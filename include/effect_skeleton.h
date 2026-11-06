@@ -214,6 +214,12 @@ enum EffectPosition {
 #define EFFECT_STAT_DELTA_AMOUNT_PRIOR   0x01
 /* The largest |amount| the manifest may give (the generator); a PER total is clamped to s16 when it is stored (effect_stat_delta.c). */
 #define EFFECT_STAT_DELTA_AMOUNT_MAX 5000
+/* B1 a2 bits of SK_STAT_DELTA with "pick": true (Forbidden Lance, Reptilianne Medusa). PICK: one face-up monster of who that matches
+ * filter is chosen (the cursor, else the automatic choice); it is kept in run->picked for the steps after it. One-shot modes only, no
+ * PER, THIS_CARD or EQUIPPED. TO_ZERO: the change makes the chosen monster's ATK 0 (minus its current final ATK; ATK only, s0 is a
+ * placeholder 1). Both bits sit in a2 bits the PER fields do not read without PER (PER zone is bits 2-4, read only with PER). */
+#define EFFECT_STAT_DELTA_TO_ZERO 0x02
+#define EFFECT_STAT_DELTA_PICK    0x04
 
 /* SK_STAT_COPY layout (generator: _stat_copy_args; runtime: effect_skeleton_ops.c StatCopyOp): a1 = the mode below, a0 = the
  * duelist side the modes read (SWAP_ORIGINAL_ATK_DEF: who; SWAP_ORIGINAL_ATK_PICKED: SELF then OPP; HALVE_AND_GIVE: BOTH;
@@ -408,6 +414,8 @@ enum EffectFilterKind {
 /* PG44 flags2 "level_lt_last" (Pandemonium's search): a monster whose base Level is below LAST CARD's base Level (a monster LAST CARD).
  * With no LAST CARD it matches nothing. Read by LevelBelowLastHolds (effect_skeleton_ops.c). */
 #define EFFECT_FILTER2_LEVEL_LT_LAST 0x40
+/* B1 "atk_final_max": 0 (Reptilianne Viper, Hydra): a monster whose current (final) ATK is zero. Needs a zone (the field). */
+#define EFFECT_FILTER2_FINAL_ATK_ZERO 0x80
 /* PG29 SK_DECK_TO_TOP a1 (or_hand_if): the hand option holds while the card named by s0 is face-up in a backrow (either side). */
 #define EFFECT_DECK_TO_TOP_HAND_IF_CARD_ON_FIELD 0x01
 /* PG29 SK_DECK_TO_TOP: the controller's pick of a card for the top of its Deck (or its hand, with or_hand_if). effect_skeleton_deck_top.c. */
@@ -513,6 +521,10 @@ struct EffectRunCtx {
   /* PG28 (Reasoning): the Level the run's SK_DECLARE_LEVEL declared (1..12), owned by the run like die; NULL, or 0 before the
    * declaration, in a context that does not declare. */
   u8 *declared;
+  /* B1 (SK_STAT_DELTA "pick"): the monster the run's latest pick chose, owned by the run like die (EffectOp_RunScript keeps the
+   * pointer on its stack). A "target": "PICKED" step (SK_BIND) reads it; NULL, or NULL pointee, when nothing was picked, and
+   * NULL in a context that does not pick (the gates, the filter match). */
+  struct DuelCard **picked;
 };
 
 /* PG28 (SK_DECLARE_LEVEL, effect_skeleton_declare.c): the Level the opponent declares. The human picks it with the Left / Right / A
@@ -668,6 +680,14 @@ u8 EffectSkeleton_RecordDelayedDestroyZone(const struct DuelCard *zone);
 /* PG25 SK_BIND a2 ("target": "LAST_CARD"): the bound monster is the LAST CARD's zone (EffectLastCard.zone, the monster the run
  * Special Summoned). Tribute Doll binds the monster it summons. */
 #define EFFECT_BIND_LAST_CARD 0x08
+/* B1 SK_BIND a2 ("until": "TARGET_LEAVES"): a monster lock with no binder (Reptilianne Medusa, Forbidden-style rules on a monster):
+ * the target keeps the rules while it stays in its cell (gEffectMonsterLocks, turnsLeft EFFECT_MONSTER_LOCK_UNTIL_LEFT). Target PICKED
+ * only. */
+#define EFFECT_BIND_UNTIL_TARGET_LEAVES 0x10
+/* B1 SK_BIND a2 ("target": "PICKED"): the target is the zone the run's earlier SK_STAT_DELTA pick chose (run->picked). */
+#define EFFECT_BIND_PICKED 0x20
+/* turnsLeft of a monster lock that ends only when its target leaves (EFFECT_BIND_UNTIL_TARGET_LEAVES); End Phases do not count it. */
+#define EFFECT_MONSTER_LOCK_UNTIL_LEFT 0xFF
 /* PG25 a1 bit of SK_TRIBUTE ("deck_level_rel" on its filter, Insect Imitation): the tributed monster is LAST CARD, so the Special
  * Summon after it can read its Level. Set by the generator only; 0x40 is clear of EFFECT_STEP_PICK (0x80) for a1. */
 #define EFFECT_TRIBUTE_NOTE_LAST 0x40

@@ -103,12 +103,8 @@ unsigned char ShouldActivateJUNK_WARRIOR(void);
 void ActivateJUNK_WARRIOR(void);
 unsigned char ShouldActivateMAGICIAN_OF_DARK_ILLUSION(void);
 void ActivateMAGICIAN_OF_DARK_ILLUSION(void);
-unsigned char ShouldActivateREPTILIANNE_HYDRA(void);
-void ActivateREPTILIANNE_HYDRA(void);
 unsigned char ShouldActivateREPTILIANNE_SERVANT(void);
 void ActivateREPTILIANNE_SERVANT(void);
-unsigned char ShouldActivateREPTILIANNE_VIPER(void);
-void ActivateREPTILIANNE_VIPER(void);
 unsigned char ShouldActivateTHE_DARK_MAGICIANS(void);
 void ActivateTHE_DARK_MAGICIANS(void);
 unsigned char ShouldActivateTIMEAEUS_THE_UNITED_MAGICAL_DRAGON(void);
@@ -286,19 +282,9 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateMAGICIAN_OF_DARK_ILLUSION,
   },
   {
-    .cardId = REPTILIANNE_HYDRA,
-    .shouldActivate = ShouldActivateREPTILIANNE_HYDRA,
-    .activate = ActivateREPTILIANNE_HYDRA,
-  },
-  {
     .cardId = REPTILIANNE_SERVANT,
     .shouldActivate = ShouldActivateREPTILIANNE_SERVANT,
     .activate = ActivateREPTILIANNE_SERVANT,
-  },
-  {
-    .cardId = REPTILIANNE_VIPER,
-    .shouldActivate = ShouldActivateREPTILIANNE_VIPER,
-    .activate = ActivateREPTILIANNE_VIPER,
   },
   {
     .cardId = THE_DARK_MAGICIANS,

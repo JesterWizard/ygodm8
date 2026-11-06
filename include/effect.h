@@ -125,6 +125,10 @@ enum EffectRule {
  * monster. The engine has no Archfiend Standby cost to waive (no card charges one), so no reader is wired yet. */
 #define EFFECT_RULE_NO_ARCHFIEND_UPKEEP ((u64)1 << 38)
 
+/* B1 (Ancient Gear Soldier): while this monster is the attacker, the opponent of its controller cannot activate Spell or Trap
+ * Cards until the end of the Damage Step. A self-only zone flag, read on the attacker's zone (effect_attack_lock.c). */
+#define EFFECT_RULE_ATTACK_LOCKS_OPP_SPELL_TRAP ((u64)1 << 39)
+
 /* "while" conditions (manifest "while" key, any scripts entry). sEffectWhileConds (generated, effect_registry.inc) holds
  * one struct EffectWhileCond per distinct condition; index 0 is EFFECT_WHILE_ALWAYS. Evaluated by Effect_WhileHolds.
  * param: FIELD_* for EFFECT_WHILE_FIELD, EFFECT_POS_ATTACK / EFFECT_POS_DEFENSE for EFFECT_WHILE_SELF_POSITION, the

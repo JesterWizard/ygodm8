@@ -269,10 +269,12 @@
     },
     {
       "cardId": "FACTORY_OF_ONE_HUNDRED_MACHINES",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
-      "missing": "Activation gate: no skeleton check for a face-up Machine you control (SK_STAGE is never gated and SK_REQUIRE has no face-up-type key). Without it the banish runs with no target, which the printed card and CanActivate forbid.",
-      "suggested_text": "Remove from play all Morphtronic monsters from your Graveyard. Target face-up Machine-Type monster you control gains 500 ATK and DEF for each card removed, until the End Phase."
+      "missing": "B1: DEFERRED, legacy kept. The legacy picks the Machine before it banishes the Morphtronics; the skeleton can only pick after the banish (the amount is the banish count), and an ACTIVATE cancel still runs the later steps, so a cancelled pick would still banish. Doing it right needs an ACTIVATE cancel that stops the run.",
+      "suggested_text": "Remove from play all Morphtronic monsters from your Graveyard. Target face-up Machine-Type monster you control gains 500 ATK and DEF for each card removed, until the End Phase.",
+      "batch": "B1",
+      "commit": "B1"
     },
     {
       "cardId": "GADGET_BOX",
@@ -353,10 +355,12 @@
     },
     {
       "cardId": "FORBIDDEN_LANCE",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "No op or rule makes a monster unaffected by Spell/Trap effects until the End Phase (the immunity is a C mark read in duel_helpers.c).",
-      "suggested_text": "Target 1 face-up monster on the field; until the end of this turn, that target loses 1000 ATK and DEF, but is unaffected by the effects of other Spells/Traps."
+      "missing": "B1: converted. SK_STAT_DELTA pick (-800 UNTIL_EOT) and SK_BIND target PICKED IMMUNE_TO_SPELLS until END_OF_TURN (the immunity was a C mark; now a binding).",
+      "suggested_text": "Target 1 face-up monster on the field; until the end of this turn, that target loses 1000 ATK and DEF, but is unaffected by the effects of other Spells/Traps.",
+      "batch": "B1",
+      "commit": "B1"
     },
     {
       "cardId": "GAGAGIGO_THE_RISEN",

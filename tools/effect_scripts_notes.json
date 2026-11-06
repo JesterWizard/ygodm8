@@ -3178,6 +3178,36 @@
         "entry": "ON_END_OF_BATTLE_PHASE",
         "note": "GB2 (approved text). Optional ('you can return it'). while self_summoned_by_gb_and_battled (Special Summoned by a Gladiator Beast effect and battled this turn). SK_RETURN_SELF_TO_DECK (shuffled; the draw can return it, as the rules' order), then SK_DRAW 1. The legacy (ActivateDeckTagOutDraw) did not check the summon. The turn duelist's Battle Phase end only, as the legacy."
       }
+    ],
+    "FORBIDDEN_LANCE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "B1 (Approved text, popup_1): Target 1 face-up monster on the field; -800 ATK until the End Phase, and unaffected by the effects of other Spells/Traps (Spell immunity only, as the legacy). ACTIVATE SPELL without stays_on_field: SK_STAT_DELTA pick (who BOTH, face_up_only MONSTER, amount -800, UNTIL_EOT) keeps the chosen monster in run->picked; SK_BIND target PICKED rules IMMUNE_TO_SPELLS until END_OF_TURN (the bind outlives the Lance). Replaces spell_effects/forbidden_lance.c."
+      }
+    ],
+    "REPTILIANNE_MEDUSA": [
+      {
+        "entry": "IGNITION",
+        "note": "B1 (Approved text, popup_1): Send 1 card from your hand to the Graveyard and select 1 face-up monster your opponent controls; its ATK becomes 0 and it cannot change its battle position. SK_DISCARD SELF pick (the hand cursor), SK_STAT_DELTA pick who OPP set_to 0 LASTING (ATK change of minus its final ATK; lasts until the monster leaves its cell), SK_BIND target PICKED CANNOT_CHANGE_POSITION until TARGET_LEAVES (a monster lock with no binder). The legacy zero was a tempStage, which the permanent scan clears. Replaces activated_effects/reptilianne_medusa.c."
+      }
+    ],
+    "REPTILIANNE_VIPER": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "B1 (Approved text, popup_1): When this card is Normal Summoned, you can select and take control of 1 face-up monster with 0 ATK your opponent controls. summon_mode NORMAL; SK_TAKE_CONTROL OPP pick PERMANENT, filter face_up_only MONSTER atk_final_max 0 (final ATK zero). The cursor's cancel is the decline, as the legacy. Replaces permanent_effects/reptilianne_viper.c."
+      }
+    ],
+    "REPTILIANNE_HYDRA": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "B1 (Approved text, popup_1): When this card is Synchro Summoned, destroy all face-up monsters with 0 ATK that your opponent controls, and draw 1 card for each monster destroyed. summon_mode SYNCHRO; SK_DESTROY OPP MONSTERS count ALL (face_up_only, atk_final_max 0), then SK_DRAW SELF count PRIOR. The Synchro procedure stays in C (synchro_duel.c). Replaces permanent_effects/reptilianne_hydra.c."
+      }
+    ],
+    "ANCIENT_GEAR_SOLDIER": [
+      {
+        "entry": "RULE",
+        "note": "B1 (Approved text, popup_1): If this card attacks, your opponent cannot activate any Spell/Trap Cards until the end of the Damage Step. RULE ATTACK_LOCKS_OPP_SPELL_TRAP (bit 39, self-only zone flag): EffectAttackLock_Begin at the attack declaration, EffectAttackLock_End in EffectEvent_AttackResolved (the Damage Step's end) and on a cost refusal; Duel_IsCardActivationBlockedById refuses the opponent's Spells and Traps while it holds. The other Ancient Gear cards keep AncientGear_AttackerBlocksOppSpellTrap. Replaces the Soldier case of card_passives/ancient_gear_attack_lock.c and activated_effects/ancient_gear_soldier.c."
+      }
     ]
   }
 }

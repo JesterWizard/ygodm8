@@ -274,8 +274,6 @@ unsigned char CanActivateREPTILIANNE_ECHIDNA(void);
 void ActivateREPTILIANNE_ECHIDNAEffect(void);
 unsigned char CanActivateREPTILIANNE_LAMIA(void);
 void ActivateREPTILIANNE_LAMIAEffect(void);
-unsigned char CanActivateREPTILIANNE_MEDUSA(void);
-void ActivateREPTILIANNE_MEDUSAEffect(void);
 unsigned char CanActivateSHADDOLL_DRAGON(void);
 void ActivateSHADDOLL_DRAGONEffect(void);
 unsigned char CanActivateSHADDOLL_FALCO(void);
@@ -414,8 +412,6 @@ unsigned char CanActivateANCIENT_GEAR_KNIGHT(void);
 void ActivateANCIENT_GEAR_KNIGHTEffect(void);
 unsigned char CanActivateANCIENT_GEAR_MEGATON_GOLEM(void);
 void ActivateANCIENT_GEAR_MEGATON_GOLEMEffect(void);
-unsigned char CanActivateANCIENT_GEAR_SOLDIER(void);
-void ActivateANCIENT_GEAR_SOLDIEREffect(void);
 unsigned char CanActivateANCIENT_GEAR_STATUE(void);
 void ActivateANCIENT_GEAR_STATUEEffect(void);
 unsigned char CanActivateARCANA_KNIGHT_JOKER(void);
@@ -1806,10 +1802,6 @@ FAILED:
     ActivateREPTILIANNE_LAMIAEffect();
     return;
   }
-  if (gMonEffect.id == REPTILIANNE_MEDUSA) {
-    ActivateREPTILIANNE_MEDUSAEffect();
-    return;
-  }
   if (gMonEffect.id == SHADDOLL_DRAGON) {
     ActivateSHADDOLL_DRAGONEffect();
     return;
@@ -2084,10 +2076,6 @@ FAILED:
   }
   if (gMonEffect.id == ANCIENT_GEAR_MEGATON_GOLEM) {
     ActivateANCIENT_GEAR_MEGATON_GOLEMEffect();
-    return;
-  }
-  if (gMonEffect.id == ANCIENT_GEAR_SOLDIER) {
-    ActivateANCIENT_GEAR_SOLDIEREffect();
     return;
   }
   if (gMonEffect.id == ANCIENT_GEAR_STATUE) {

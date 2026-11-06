@@ -16,6 +16,7 @@
 #include "en_engage_neo_space.h"
 #include "effect_events.h"
 #include "effect_global_rules.h"
+#include "effect_attack_lock.h"
 #include "ai_sim.h"
 #include "effect.h"
 #include "expanded_card_hand.h"
@@ -26,7 +27,6 @@
 #include "evil_assault.h"
 #include "forbidden_chalice.h"
 #include "forbidden_dress.h"
-#include "forbidden_lance.h"
 #include "fusion_deployment.h"
 #include "fusion_destiny.h"
 #include "hidden_temples_of_necrovalley.h"
@@ -387,6 +387,8 @@ void EffectEvent_AttackResolved(struct DuelCard *defender)
   if (!gHideEffectText && defender != NULL)
     EmitAttackedEvent(defender, EFFECT_EVENT_ATTACK_AFTER_DAMAGE);
   EffectAtkScale_EndBattle();
+  /* B1: the end of the Damage Step ends an attack lock (Ancient Gear Soldier). */
+  EffectAttackLock_End();
 }
 
 static void EmitEquipEvent(u8 eventId, u16 cardId, struct DuelCard *zone, u8 fixedDuelist)
@@ -762,6 +764,7 @@ void EffectEvent_OnTurnBoundary(void)
   EffectTurnStages_ResetAll();
   EffectTimedLocks_OnTurnBoundary();
   EffectBind_OnTurnBoundary();
+  EffectAttackLock_ResetAll();
   AncientGearDrill_OnTurnBoundary();
   AncientGearFactory_OnTurnBoundary();
   BerserkerSoul_OnTurnBoundary();
@@ -773,7 +776,6 @@ void EffectEvent_OnTurnBoundary(void)
   EvilAssault_OnTurnBoundary();
   ForbiddenChalice_ClearOnTurnBoundary();
   ForbiddenDress_ClearOnTurnBoundary();
-  ForbiddenLance_ClearOnTurnBoundary();
   SecondCoinToss_ClearOnTurnBoundary();
   SupremeKingsCastle_ClearOnTurnBoundary();
   ParallelWorldFusion_ClearOnTurnBoundary();

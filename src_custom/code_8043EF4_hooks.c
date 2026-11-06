@@ -6,6 +6,7 @@
 #include "effect_trap_window.h"
 #include "effect_events.h"
 #include "ancient_gear_attack_lock.h"
+#include "effect_attack_lock.h"
 #include "common-chax.h"
 #include "board_placement.h"
 #include "configs/runtime.h"
@@ -1533,11 +1534,13 @@ void sub_8044570__Replacement(void)
       gDuelCursor.state = 0;
       return;
     }
+    EffectAttackLock_Begin(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
     if (SasukeSamurai2_AreInactiveBackrowTrapsBlocked()
         || AncientGear_AttackerBlocksOppSpellTrap(
                gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])
         || TrapWindow_IsTriggered(TRAP_WINDOW_ATTACK) != 1) {
       if (!TryPayAttackFieldCosts()) {
+        EffectAttackLock_End();
         PlayMusic(SFX_FORBIDDEN);
         gDuelCursor.state = 0;
         return;
@@ -1667,11 +1670,13 @@ void TryAttackWithMonster__Replacement(void)
       gDuelCursor.state = 0;
       return;
     }
+    EffectAttackLock_Begin(gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
     if (SasukeSamurai2_AreInactiveBackrowTrapsBlocked()
         || AncientGear_AttackerBlocksOppSpellTrap(
                gFixedZones[gDuelCursor.destY][gDuelCursor.destX])
         || TrapWindow_IsTriggered(TRAP_WINDOW_ATTACK) != 1) {
       if (!TryPayAttackFieldCosts()) {
+        EffectAttackLock_End();
         PlayMusic(SFX_FORBIDDEN);
         WaitForVBlank();
         return;

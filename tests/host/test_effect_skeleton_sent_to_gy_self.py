@@ -62,7 +62,7 @@ NO_SEND_SITES = [
     ("src_custom/return_monster_hooks.c", "EffectEvent_ClearZoneNoSend(zone);"),  # control returns
     ("src_custom/effect_system/effect_skeleton_ops.c", "EffectEvent_ClearZoneNoSend(zone);"),  # SK_RETURN_TO_DECK
     ("src_custom/spell_effects/en_shuffle.c", "EffectEvent_ClearZoneNoSend(target);"),
-    ("src_custom/permanent_effects/reptilianne_viper.c", "EffectEvent_ClearZoneNoSend(src);"),
+    ("src_custom/duel_helpers.c", "EffectEvent_ClearZoneNoSend(src);"),  # Duel_TakeControlZone (Reptilianne Viper's control, now SK_TAKE_CONTROL)
     ("src_custom/activated_effects/shaddoll_dragon.c", "EffectEvent_ClearZoneNoSend(zone);"),
 ]
 

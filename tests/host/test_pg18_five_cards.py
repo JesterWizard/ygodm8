@@ -206,7 +206,7 @@ class Pg18RamAndBackupTests(unittest.TestCase):
         for name in ("gEffectCountdownTurns", "gEffectCountdownOwners", "gEffectBattlePhaseEnded"):
             self.assertIn(f"AiSimEffectBackupOut(b, {'&' if name.endswith('Ended') else ''}{name}", backup)
             self.assertIn(f"AiSimEffectBackupIn(b, {'&' if name.endswith('Ended') else ''}{name}", backup)
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x5D0", _read(AI_BACKUP_H))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x5C0", _read(AI_BACKUP_H))
 
     def test_no_c_file_hard_codes_the_addresses(self):
         for path in (BATTLE_PHASE_C, COUNTDOWN_C):

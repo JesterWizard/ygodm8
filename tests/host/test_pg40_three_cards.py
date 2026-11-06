@@ -153,8 +153,8 @@ class Pg40RamAndBackup(unittest.TestCase):
     def test_ram_map_and_ai_backup_size(self):
         ram = _read(RAM_MAP)
         self.assertIn("_kernel_malloc_ewram_array gEffectEndPhaseReturnIds, 0x14", ram)
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x5D0", ram)
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x5D0", _read(AI_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x5C0", ram)
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x5C0", _read(AI_BACKUP_H))
         backup = _read(AI_BACKUP_C)
         self.assertIn("AiSimEffectBackupOut(b, gEffectEndPhaseReturnIds, AI_SIM_SIZE_END_PHASE_RETURN_IDS)", backup)
         self.assertIn("AiSimEffectBackupIn(b, gEffectEndPhaseReturnIds, AI_SIM_SIZE_END_PHASE_RETURN_IDS)", backup)

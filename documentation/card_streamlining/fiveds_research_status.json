@@ -250,24 +250,30 @@
     },
     {
       "cardId": "REPTILIANNE_GORGON",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
-      "missing": "ATTACK_AFTER_DAMAGE: no trigger fires for the attacker after damage calculation, and no op sets a monster's ATK to exactly 0.",
-      "suggested_text": "If this card attacks a monster, after damage calculation: The ATK of that monster becomes 0, also it cannot change its battle position."
+      "missing": "B1: DEFERRED, legacy kept. The legacy zeroes the battled monster after damage even when Reptilianne Gorgon was destroyed (the defender survives). ON_BATTLED fires only for a surviving monster (EmitBattledEvents), so the converted row would drop that case.",
+      "suggested_text": "If this card attacks a monster, after damage calculation: The ATK of that monster becomes 0, also it cannot change its battle position.",
+      "batch": "B1",
+      "commit": "B1"
     },
     {
       "cardId": "REPTILIANNE_HYDRA",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "SYNCHRO_SUMMON: ON_SUMMON fires for every summon mode, so 'when Synchro Summoned' cannot be checked (also the 0-final-ATK filter and the draw count are missing).",
-      "suggested_text": "When this card is Synchro Summoned, destroy all face-up monsters with 0 ATK that your opponent controls, and draw 1 card for each monster destroyed."
+      "missing": "B1: converted. ON_SUMMON SYNCHRO: SK_DESTROY count ALL (atk_final_max 0) then SK_DRAW PRIOR. The Synchro procedure stays in C.",
+      "suggested_text": "When this card is Synchro Summoned, destroy all face-up monsters with 0 ATK that your opponent controls, and draw 1 card for each monster destroyed.",
+      "batch": "B1",
+      "commit": "B1"
     },
     {
       "cardId": "REPTILIANNE_MEDUSA",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "ATK_ZERO_EXACT: no skeleton op sets a monster's ATK to exactly 0 (SK_ATK_SCALE ZERO is for a trap's attacker only; stages are 500-point steps), and SK_BIND cannot bind a monster from a Monster effect.",
-      "suggested_text": "Send 1 card from your hand to the Graveyard and select 1 face-up monster your opponent controls. The ATK of the selected monster becomes 0, and it cannot change its battle position."
+      "missing": "B1: converted. IGNITION: SK_DISCARD pick, SK_STAT_DELTA pick set_to 0 LASTING (ATK 0), SK_BIND PICKED CANNOT_CHANGE_POSITION until TARGET_LEAVES (monster lock).",
+      "suggested_text": "Send 1 card from your hand to the Graveyard and select 1 face-up monster your opponent controls. The ATK of the selected monster becomes 0, and it cannot change its battle position.",
+      "batch": "B1",
+      "commit": "B1"
     },
     {
       "cardId": "REPTILIANNE_NAGA",
@@ -313,10 +319,12 @@
     },
     {
       "cardId": "REPTILIANNE_VIPER",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "TAKE_CONTROL: no skeleton op changes control of a monster (the C code uses CopyCard and ClearZone, reptilianne_viper.c:83-113).",
-      "suggested_text": "When this card is Normal Summoned, you can select and take control of 1 face-up monster with 0 ATK your opponent controls."
+      "missing": "B1: converted. ON_SUMMON NORMAL: SK_TAKE_CONTROL pick, filter atk_final_max 0 (final ATK zero).",
+      "suggested_text": "When this card is Normal Summoned, you can select and take control of 1 face-up monster with 0 ATK your opponent controls.",
+      "batch": "B1",
+      "commit": "B1"
     },
     {
       "cardId": "SILVERS_CRY",

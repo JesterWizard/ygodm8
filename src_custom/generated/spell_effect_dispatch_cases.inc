@@ -212,9 +212,6 @@
     case FORBIDDEN_DRESS:
       EffectFORBIDDEN_DRESS();
       return;
-    case FORBIDDEN_LANCE:
-      EffectFORBIDDEN_LANCE();
-      return;
     case FUSION_DEPLOYMENT:
       EffectFUSION_DEPLOYMENT();
       return;

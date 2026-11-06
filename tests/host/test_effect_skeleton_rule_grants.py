@@ -180,6 +180,9 @@ class TestGeneratedTables(unittest.TestCase):
             if name == "NO_ARCHFIEND_UPKEEP":  # PG44: bit 38, a #define as well
                 self.assertIn("#define EFFECT_RULE_NO_ARCHFIEND_UPKEEP ((u64)1 << 38)", header)
                 continue
+            if name == "ATTACK_LOCKS_OPP_SPELL_TRAP":  # B1: bit 39, a #define as well
+                self.assertIn("#define EFFECT_RULE_ATTACK_LOCKS_OPP_SPELL_TRAP ((u64)1 << 39)", header)
+                continue
             self.assertIn(f"EFFECT_RULE_{name} = 1 << ", header)
         assert_in_order(GEN.RULE_FLAG_NAMES, ["NO_TRAPS", "NO_SPELLS"])
 

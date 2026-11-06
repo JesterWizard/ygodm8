@@ -6,6 +6,7 @@
 #include "effect_timed_watch.h"
 #include "effect_once_per_duel.h"
 #include "effect_global_rules.h"
+#include "effect_attack_lock.h"
 #include "effect_cost_rules.h"
 #include "configs/runtime.h"
 #include "debug_ai_mode.h"
@@ -454,7 +455,6 @@ void EvilAssault_ResetDuelState(void);
 void FlavianColosseum_ResetDuelState(void);
 void ForbiddenChalice_ResetDuelState(void);
 void ForbiddenDress_ResetDuelState(void);
-void ForbiddenLance_ResetDuelState(void);
 void FusionDeployment_ResetDuelState(void);
 void FusionDestiny_ResetDuelState(void);
 void FutureFusion_ResetDuelState(void);
@@ -501,6 +501,7 @@ void InitBoard__Replacement(void) {
   EffectCellBattleKill_ResetAll();
   EffectTurnStages_ResetAll();
   EffectBind_ResetAll();
+  EffectAttackLock_ResetAll();
   EffectTimedLocks_ResetAll();
   EffectAtkScale_ResetAll();
   EffectStatDelta_ResetAll();
@@ -623,7 +624,6 @@ void InitBoard__Replacement(void) {
   FlavianColosseum_ResetDuelState();
   ForbiddenChalice_ResetDuelState();
   ForbiddenDress_ResetDuelState();
-  ForbiddenLance_ResetDuelState();
   FusionDeployment_ResetDuelState();
   FusionDestiny_ResetDuelState();
   FutureFusion_ResetDuelState();

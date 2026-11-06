@@ -346,7 +346,7 @@ COUNT_ALL = "EFFECT_COUNT_ALL"
 DRAW_PRIOR_COUNT = "PRIOR"
 DRAW_PRIOR_C = "EFFECT_COUNT_PRIOR"
 FILTER_KEYS = frozenset({
-    "card_kind", "type", "types", "attribute", "level_min", "level_max", "atk_min", "atk_max",
+    "card_kind", "type", "types", "attribute", "level_min", "level_max", "atk_min", "atk_max", "atk_final_max",
     "def_min", "def_max", "card_id", "name_contains", "face_up_only", "exclude_self", "atk_max_lp",
     "face_down_only", "defense_only", "color", "special_summoned", "highest_atk", "except_self_name",
     "attack_only", "mentions", "mentions_or_named", "coin_toss", "any_of", "exclude_token",
@@ -579,7 +579,11 @@ SKELETON_SPECS = {
     # (true) takes the source monster instead (no who, no filter). per {who, zone, face_up_only}: multiply by that count (SCAN
     # only). per_level (true, SCAN only): multiply by each matched monster's own Level. equipped (true, SCAN only): the monster
     # the source Equip Spell is linked to (no who, filter or this_card).
-    "SK_STAT_DELTA": {"keys": {"stat", "amount", "set_to", "mode", "who", "filter", "this_card", "per", "per_level", "equipped"},
+    # B1 "pick": true (LASTING or UNTIL_EOT only): one face-up monster of who that matches filter is chosen (the cursor, else the
+    # automatic choice) and kept in the run for a later "target": "PICKED" step (SK_BIND). "set_to": 0 (ATK, with pick) makes
+    # the chosen monster's ATK 0: the change is minus its current final ATK (effect_skeleton_ops.c StatDeltaOp).
+    "SK_STAT_DELTA": {"keys": {"stat", "amount", "set_to", "mode", "who", "filter", "this_card", "per", "per_level", "equipped",
+                               "pick"},
                       "required": {"stat", "mode"}, "filter": True},
     # Copies or swaps the original (card data) ATK / DEF of monsters (encoded by _stat_copy_args; layout in effect_skeleton.h).
     # mode SWAP_ORIGINAL_ATK_DEF (who, default BOTH; every face-up match of filter), SWAP_ORIGINAL_ATK_PICKED (one of yours
@@ -1065,7 +1069,9 @@ ZONE_RULE_NAMES = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
 # PG12 self-only zone flags: read by battle code on the monster's own zone. They take no grant or bind (the value is per card).
 # PG33 Cat's Ear Tribe: self only too (no grant, no bind); the battle reads it in effect_opp_battler_atk.c.
 SELF_ONLY_RULE_NAMES = ("BATTLE_IMMUNE_VS_ATK_MIN", "DOUBLE_DIRECT_BATTLE_DAMAGE", "BATTLE_DAMAGE_AS_EFFECT",
-                        "MUST_ATTACK", "OPP_BATTLER_ORIGINAL_ATK_200", "CANNOT_SWITCH_CONTROL")
+                        "MUST_ATTACK", "OPP_BATTLER_ORIGINAL_ATK_200", "CANNOT_SWITCH_CONTROL",
+                        # B1 (Ancient Gear Soldier): the attacker's zone locks the opponent's Spells and Traps (effect_attack_lock.c).
+                        "ATTACK_LOCKS_OPP_SPELL_TRAP")
 ZONE_RULE_NAMES = ZONE_RULE_NAMES + SELF_ONLY_RULE_NAMES
 # Global flags: an activation lock while the card is face-up, for any card kind (no grant, no target).
 # PG5 global rules: a face-up card on either side (monster or backrow) locks for both duelists, or for the opponent of its
@@ -1484,6 +1490,14 @@ class FilterTable:
             if "level_rel_last" in spec:
                 raise SystemExit(f"{where}: level_lt_last and level_rel_last cannot be used together")
             flags2.append("EFFECT_FILTER2_LEVEL_LT_LAST")
+        # B1 atk_final_max (0 only): a field monster whose current (final) ATK is zero (Reptilianne Viper, Reptilianne Hydra). The
+        # zone is read at match time (EffectFilter_MatchCard), so it needs a field zone; the value is the zero, not a range.
+        if "atk_final_max" in spec:
+            if type(spec["atk_final_max"]) is not int or spec["atk_final_max"] != 0:
+                raise SystemExit(f"{where}: atk_final_max must be 0 (a final ATK of zero), got {spec['atk_final_max']!r}")
+            if spec.get("card_kind") != "MONSTER":
+                raise SystemExit(f"{where}: atk_final_max needs card_kind MONSTER")
+            flags2.append("EFFECT_FILTER2_FINAL_ATK_ZERO")
         f2_c = " | ".join(flags2) if flags2 else "0"
         flag_c = " | ".join(flags) if flags else "0"
 
@@ -1744,12 +1758,32 @@ def _bind_last_card_args(step: dict, card_id: str, filters: FilterTable) -> tupl
     return "EFFECT_WHO_SELF", "0", "EFFECT_BIND_LAST_CARD | EFFECT_BIND_UNTIL_END_OF_TURN", s0, "0"
 
 
+# B1 SK_BIND "target": "PICKED": the monster the run's earlier SK_STAT_DELTA pick chose (run->picked). Its keys are the rules and until.
+# "until": END_OF_TURN binds it to the Spell (a Spell binder that resolves; Forbidden Lance's immunity). "until": TARGET_LEAVES makes a
+# monster lock with no binder (the rules last while the target stays in its cell; Reptilianne Medusa's position lock, an IGNITION row).
+PICKED_TARGET = "PICKED"
+PICKED_UNTIL = {"END_OF_TURN": "EFFECT_BIND_UNTIL_END_OF_TURN", "TARGET_LEAVES": "EFFECT_BIND_UNTIL_TARGET_LEAVES"}
+
+
+def _bind_picked_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
+    where = f"scripts ({card_id}) SK_BIND"
+    unknown = set(step) - {"op", "target", "rules", "until"}
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)} (with target {PICKED_TARGET} only rules and until)")
+    if step.get("until") not in PICKED_UNTIL:
+        raise SystemExit(f"{where}: with target {PICKED_TARGET} until must be one of {sorted(PICKED_UNTIL)}, got {step.get('until')!r}")
+    s0 = _bind_rules_s0(step, card_id, filters, where)
+    return "EFFECT_WHO_SELF", "0", "EFFECT_BIND_PICKED | " + PICKED_UNTIL[step["until"]], s0, "0"
+
+
 def _bind_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """SK_BIND: a0 = who, a1 = EFFECT_STEP_PICK or 0, a2 = EFFECT_BIND_DESTROY_SELF or 0, s0 = rule mask. With target EVENT
     (ON_BATTLED): see _bind_event_args."""
     where = f"scripts ({card_id}) SK_BIND"
     if "target" in step and step["target"] == LAST_CARD_TARGET:
         return _bind_last_card_args(step, card_id, filters)
+    if "target" in step and step["target"] == PICKED_TARGET:
+        return _bind_picked_args(step, card_id, filters)
     if "target" in step:
         return _bind_event_args(step, card_id, filters, trigger)
     unknown = set(step) - {"op"} - SKELETON_SPECS["SK_BIND"]["keys"]
@@ -3102,6 +3136,32 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
                 "EFFECT_STAT_DELTA_SET_TO | EFFECT_STAT_DELTA_TRIBUTE_SUM", "1", "0")
     die_amount = False
     prior_amount = False
+    pick = step.get("pick", False)
+    if not isinstance(pick, bool):
+        raise SystemExit(f"{where}: pick must be true or false")
+    if pick and step.get("mode") not in ("LASTING", "UNTIL_EOT"):
+        raise SystemExit(f"{where}: pick is only for mode LASTING or UNTIL_EOT (a one-shot change on the chosen monster)")
+    if pick and step.get("this_card", False):
+        raise SystemExit(f"{where}: pick and this_card are exclusive")
+    if pick and {"per", "per_level", "equipped"} & set(step):
+        raise SystemExit(f"{where}: pick takes no per, per_level or equipped")
+    if pick and "amount" in step and isinstance(step["amount"], dict):
+        raise SystemExit(f"{where}: pick takes a number amount (no DIE or PRIOR amount)")
+    if pick and stat != "ATK" and "set_to" in step:
+        raise SystemExit(f"{where}: set_to 0 with pick is for stat ATK")
+    if "set_to" in step and type(step["set_to"]) is int and step["set_to"] == 0:
+        # B1 (Reptilianne Medusa): the chosen monster's ATK becomes 0 (a one-shot change of minus its current final ATK).
+        if not pick or stat != "ATK" or step.get("mode") not in ("LASTING", "UNTIL_EOT"):
+            raise SystemExit(f"{where}: set_to 0 needs stat ATK, mode LASTING or UNTIL_EOT, and pick true")
+        if {"per", "per_level", "equipped", "this_card"} & set(step):
+            raise SystemExit(f"{where}: set_to 0 takes no per, per_level, equipped or this_card")
+        who = step.get("who", "SELF")
+        if who not in STAT_DELTA_WHO:
+            raise SystemExit(f"{where}: who must be one of {list(STAT_DELTA_WHO)}, got {who!r}")
+        mode_c = "EFFECT_STAT_DELTA_LASTING" if step["mode"] == "LASTING" else "EFFECT_STAT_DELTA_UNTIL_EOT"
+        filter_index = str(filters.index_for(step["filter"], card_id)) if "filter" in step else "0"
+        return (WHO_ENUM[who], f"{STAT_DELTA_STAT[stat]} | {mode_c}", "EFFECT_STAT_DELTA_TO_ZERO | EFFECT_STAT_DELTA_PICK",
+                "1", filter_index)
     if "set_to" in step:
         # PG24 (Arsenal Bug): the monster's ATK / DEF become set_to. The runtime turns it into the change from the card's
         # printed ATK / DEF (effect_skeleton_ops.c StatDeltaSetTo); SCAN on the source monster only.
@@ -3202,6 +3262,12 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
         a2 = (f"({WHO_ENUM[per['who']]} | ({ZONE_ENUM[per['zone']]} << EFFECT_STAT_DELTA_PER_ZONE_SHIFT))")
         if face_up:
             a2 += " | EFFECT_STAT_DELTA_PER_FACE_UP"
+    if pick:
+        if mode == "SCAN" or this_card or equipped:
+            raise SystemExit(f"{where}: pick is for one-shot modes on a chosen monster (not SCAN, this_card or equipped)")
+        if "set_to" in step or "per" in step:
+            raise SystemExit(f"{where}: pick with set_to or per is not supported")
+        a2 = "EFFECT_STAT_DELTA_PICK"
     a0 = WHO_ENUM[who] if not this_card and not equipped else WHO_ENUM["SELF"]
     filter_index = "0"
     if "filter" in step and not this_card:
@@ -4369,16 +4435,32 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
     if "SK_BIND" in ops:
         binds = [st for st in steps if st.get("op") == "SK_BIND"]
         event_binds = [st for st in binds if EVENT_TARGET in st.values()]
+        picked_binds = [st for st in binds if st.get("target") == PICKED_TARGET]
         if event_binds and len(event_binds) != len(binds):
             raise SystemExit(f"{where}: an SK_BIND with target {EVENT_TARGET} cannot share an entry with a binder bind")
-        if event_binds:
+        if picked_binds:
+            # B1: the target is the run's pick, so an SK_STAT_DELTA pick must come before the bind in this entry. Its one until
+            # decides the trigger: END_OF_TURN is a Spell binder that resolves (as PG18), TARGET_LEAVES a monster lock (IGNITION).
+            if len(picked_binds) != len(binds):
+                raise SystemExit(f"{where}: an SK_BIND with target {PICKED_TARGET} cannot share an entry with another bind")
+            bind_at = steps.index(picked_binds[0])
+            if not any(st.get("op") == "SK_STAT_DELTA" and st.get("pick") is True for st in steps[:bind_at]):
+                raise SystemExit(f"{where}: SK_BIND target {PICKED_TARGET} needs an SK_STAT_DELTA pick before it")
+            if len(picked_binds) != 1:
+                raise SystemExit(f"{where}: one SK_BIND with target {PICKED_TARGET} per entry")
+            until = picked_binds[0].get("until")
+            if until == "TARGET_LEAVES" and trigger != "IGNITION":
+                raise SystemExit(f"{where}: until TARGET_LEAVES is a monster lock; it needs trigger IGNITION, got {trigger!r}")
+            if until == "END_OF_TURN" and not (trigger == "ACTIVATE" and kind == "SPELL" and not s.get("stays_on_field", False)):
+                raise SystemExit(f"{where}: target {PICKED_TARGET} until END_OF_TURN needs an ACTIVATE SPELL without stays_on_field")
+        elif event_binds:
             # PG23 (Harpie Lady #3): the event card's monster lock; no binder card, so no stays_on_field and no kind.
             if trigger != "ON_BATTLED" or len(binds) != 1:
                 raise SystemExit(f"{where}: SK_BIND target {EVENT_TARGET} needs trigger ON_BATTLED and one SK_BIND step")
         elif any("until" in st for st in binds):
             if any(st.get("until") != "END_OF_TURN" for st in binds if "until" in st):
                 raise SystemExit(f"{where}: SK_BIND until must be END_OF_TURN")
-        if event_binds:
+        if picked_binds or event_binds:
             pass
         elif binds and all("until" in st for st in binds) and trigger == "TRAP_ON_ATTACK":
             pass  # a Trap binder that resolves: its END_OF_TURN binding outlives it (EffectBind_OnTurnBoundary)
@@ -6052,6 +6134,96 @@ def check_stat_delta() -> None:
     print(f"SK_STAT_DELTA ok ({len(STAT_DELTA_REJECTS)} rejections, {len(STAT_DELTA_SAMPLES)} samples)")
 
 
+# B1 (Forbidden Lance, Reptilianne Medusa, Viper, Hydra, Ancient Gear Soldier): the pick, the ATK-zero, the PICKED and TARGET_LEAVES
+# binds and atk_final_max shapes. Each rejected shape raises with its fragment; each sample renders its C row.
+B1_SPELL_PICK = {"op": "SK_STAT_DELTA", "stat": "ATK", "amount": -800, "mode": "UNTIL_EOT", "who": "BOTH", "pick": True,
+                 "filter": {"card_kind": "MONSTER", "face_up_only": True}}
+B1_PICKED_BIND = {"op": "SK_BIND", "target": "PICKED", "rules": ["IMMUNE_TO_SPELLS"], "until": "END_OF_TURN"}
+B1_REJECTS = [
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "PERMANENT",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "SCAN", "pick": True}]},
+     "pick is only for mode LASTING or UNTIL_EOT"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "set_to": 0, "mode": "LASTING", "who": "OPP"}]},
+     "set_to 0 needs stat ATK, mode LASTING or UNTIL_EOT, and pick true"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "DEF", "set_to": 0, "mode": "LASTING", "pick": True}]},
+     "set_to 0 with pick is for stat ATK"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": -100, "mode": "UNTIL_EOT", "pick": True, "this_card": True}]},
+     "pick and this_card are exclusive"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": -100, "mode": "UNTIL_EOT", "pick": True,
+                 "per": {"who": "SELF", "zone": "HAND"}}]},
+     "pick takes no per, per_level or equipped"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "filter": {"card_kind": "MONSTER"}},
+                {"op": "SK_STAT_DELTA", "stat": "ATK", "amount": {"from": "PRIOR", "mul": 200}, "mode": "UNTIL_EOT",
+                 "pick": True}]},
+     "pick takes a number amount"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_TAKE_CONTROL", "who": "OPP", "pick": True, "filter": {"card_kind": "MONSTER", "atk_final_max": 1}}]},
+     "atk_final_max must be 0"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_TAKE_CONTROL", "who": "OPP", "pick": True, "filter": {"atk_final_max": 0}}]},
+     "atk_final_max needs card_kind MONSTER"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [B1_PICKED_BIND]},
+     "needs an SK_STAT_DELTA pick before it"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [B1_SPELL_PICK, {"op": "SK_BIND", "target": "PICKED", "rules": ["IMMUNE_TO_SPELLS"], "until": "PERMANENT"}]},
+     "until must be one of"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [B1_SPELL_PICK, {"op": "SK_BIND", "target": "PICKED", "rules": ["IMMUNE_TO_SPELLS"], "until": "END_OF_TURN",
+                                "who": "OPP"}]},
+     "unknown keys ['who']"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [B1_SPELL_PICK, {"op": "SK_BIND", "target": "PICKED", "rules": ["CANNOT_CHANGE_POSITION"],
+                                "until": "TARGET_LEAVES"}]},
+     "is a monster lock; it needs trigger IGNITION"),
+    # The B1 RULE flag is self-only (the Soldier's own cell): no grant, and no param.
+    ({"cardId": "ANCIENT_GEAR_SOLDIER", "trigger": "RULE", "rules": ["ATTACK_LOCKS_OPP_SPELL_TRAP"],
+      "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER"}}},
+     "a monster grant gives"),
+    ({"cardId": "ANCIENT_GEAR_SOLDIER", "trigger": "RULE", "rules": ["ATTACK_LOCKS_OPP_SPELL_TRAP"], "param": 5},
+     '"param" is only for'),
+]
+B1_SAMPLES = [
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [B1_SPELL_PICK, B1_PICKED_BIND]},
+     "{ EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_BOTH, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_UNTIL_EOT, EFFECT_STAT_DELTA_PICK, -800, "),
+    ({"cardId": "SKELETON_SAMPLE", "trigger": "IGNITION",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "set_to": 0, "mode": "LASTING", "who": "OPP", "pick": True},
+                {"op": "SK_BIND", "target": "PICKED", "rules": ["CANNOT_CHANGE_POSITION"], "until": "TARGET_LEAVES"}]},
+     "{ EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_OPP, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_LASTING, "
+     "EFFECT_STAT_DELTA_TO_ZERO | EFFECT_STAT_DELTA_PICK, 1, "),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [B1_SPELL_PICK, B1_PICKED_BIND]},
+     "{ EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, 0, EFFECT_BIND_PICKED | EFFECT_BIND_UNTIL_END_OF_TURN, "),
+    ({"cardId": "SKELETON_SAMPLE", "trigger": "IGNITION",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "set_to": 0, "mode": "LASTING", "who": "OPP", "pick": True},
+                {"op": "SK_BIND", "target": "PICKED", "rules": ["CANNOT_CHANGE_POSITION"], "until": "TARGET_LEAVES"}]},
+     "{ EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, 0, EFFECT_BIND_PICKED | EFFECT_BIND_UNTIL_TARGET_LEAVES, "),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_TAKE_CONTROL", "who": "OPP", "pick": True, "filter": {"card_kind": "MONSTER", "atk_final_max": 0}}]},
+     "EFFECT_FILTER2_FINAL_ATK_ZERO"),
+]
+
+
+def check_b1_blocks() -> None:
+    """B1: every rejected pick / zero / PICKED / atk_final_max shape raises with its fragment; each sample renders its row."""
+    for entry, fragment in B1_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory B1 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"B1 {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"B1 {entry['steps']} was accepted; it must be rejected")
+    for entry, row in B1_SAMPLES:
+        text = render_scripts_table([entry], "in-memory B1 sample")
+        if row not in text:
+            raise SystemExit(f"B1 sample did not render {row!r}")
+    print(f"B1 ok ({len(B1_REJECTS)} rejections, {len(B1_SAMPLES)} samples)")
+
+
 def check_search_lock_name() -> None:
     """SK_SEARCH "lock_name": true renders the EFFECT_STEP_LOCK_NAME flag in a1; every other value or op is refused."""
     valid = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
@@ -7232,6 +7404,7 @@ def check_skeleton_sample() -> int:
     check_hand_ignition()
     check_search_lock_name()
     check_stat_delta()
+    check_b1_blocks()
     check_tributed_info()
     check_pg13_small_blocks()
     check_pg18_small_blocks()

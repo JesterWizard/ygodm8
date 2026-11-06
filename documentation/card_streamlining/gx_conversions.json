@@ -985,6 +985,14 @@
       "kept": "ACTIVATE (stays on the field, no steps); SPELL_IGNITION once per turn: SK_REQUIRE no_own_monster, then SK_SPECIAL_SUMMON 1 WATER Level 4 or lower from HAND (pick).",
       "dropped": [],
       "deviation": "As Valhalla: the ignition is a second activation of the placed Spell, not resolved during the placement. Replaces spell_effects/waterhazard.c (its card_hooks.c stays-on-field entry removed)."
+    },
+    {
+      "batch": "B1",
+      "cardId": "ANCIENT_GEAR_SOLDIER",
+      "approved_text": "If this card attacks, your opponent cannot activate any Spell/Trap Cards until the end of the Damage Step.",
+      "kept": "While this monster is the attacker (from the declaration to the end of the Damage Step), the opponent cannot activate Spells or Traps (RULE ATTACK_LOCKS_OPP_SPELL_TRAP, bit 39).",
+      "dropped": [],
+      "deviation": "The legacy lock skipped the attack-window Trap check only (Traps, declaration only). The converted lock also refuses Spells until the Damage Step ends, as the text says. The other Ancient Gear cards (Beast, Knight, Engineer, Gadjiltron Dragon, Golem) keep the shared AncientGear_AttackerBlocksOppSpellTrap check."
     }
   ]
 }

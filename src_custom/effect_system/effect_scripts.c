@@ -470,6 +470,7 @@ u8 EffectScript_Run(const struct EffectScript *script)
   run.prior = &prior;
   run.die = &dieResult;
   run.declared = NULL;
+  run.picked = NULL;
   return EffectScript_RunAs(script, &run);
 }
 

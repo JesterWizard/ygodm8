@@ -76,7 +76,8 @@ class RuleFlagTests(unittest.TestCase):
     def test_generator_names_the_flag_as_self_only(self):
         gen = read_text(GENERATOR)
         self.assertIn('"OPP_BATTLER_ORIGINAL_ATK_200"', gen)
-        self.assertRegex(gen, r'SELF_ONLY_RULE_NAMES = \([^)]*"OPP_BATTLER_ORIGINAL_ATK_200", "CANNOT_SWITCH_CONTROL"\)')
+        self.assertRegex(gen, r'SELF_ONLY_RULE_NAMES = \([^)]*"OPP_BATTLER_ORIGINAL_ATK_200", "CANNOT_SWITCH_CONTROL",')
+        self.assertIn('"ATTACK_LOCKS_OPP_SPELL_TRAP"', gen)  # B1 (bit 39) is self-only too
 
     def test_cats_ear_tribe_row_is_a_rule_row(self):
         rows = _manifest_rows("CATS_EAR_TRIBE", "RULE")
@@ -123,9 +124,9 @@ class HandLevelStateTests(unittest.TestCase):
     def test_state_is_declared_in_the_ram_map_and_backed_up(self):
         ram = read_text(RAM_MAP)
         self.assertIn("_kernel_malloc_ewram_array gHandLevelDeltaTurn, 2", ram)
-        self.assertRegex(ram, r"\.set AI_SIM_EFFECT_BACKUP_BYTES, 0x5D0")
-        self.assertIn("Total 0x5D0 = 1488 bytes", ram)
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x5D0", read_text(AI_BACKUP_H))
+        self.assertRegex(ram, r"\.set AI_SIM_EFFECT_BACKUP_BYTES, 0x5C0")
+        self.assertIn("Total 0x5C0 = 1472 bytes", ram)
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x5C0", read_text(AI_BACKUP_H))
         backup = read_text(AI_BACKUP_C)
         self.assertIn("AiSimEffectBackupOut(b, gHandLevelDeltaTurn, AI_SIM_SIZE_HAND_LEVEL_DELTA_TURN)", backup)
         self.assertIn("AiSimEffectBackupIn(b, gHandLevelDeltaTurn, AI_SIM_SIZE_HAND_LEVEL_DELTA_TURN)", backup)

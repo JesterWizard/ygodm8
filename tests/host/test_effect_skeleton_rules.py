@@ -46,7 +46,8 @@ FLAGS = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
 # PG37: CANNOT_SWITCH_CONTROL (Horus LV4, bit 35) is a #define too.
 DEFINE_FLAGS = ("MUST_ATTACK", "NO_BATTLE_DAMAGE_TO_CONTROLLER", "OPP_MONSTER_CAP_BY_MINE", "OPP_BATTLER_ORIGINAL_ATK_200",
                 "CANNOT_SWITCH_CONTROL", "NEGATE_SPELL_EFFECTS",  # PG43: bit 37, a #define
-                "NO_ARCHFIEND_UPKEEP")  # PG44: bit 38, a #define
+                "NO_ARCHFIEND_UPKEEP",  # PG44: bit 38, a #define
+                "ATTACK_LOCKS_OPP_SPELL_TRAP")  # B1: bit 39, a #define (Ancient Gear Soldier)
 
 
 def _load_generator():

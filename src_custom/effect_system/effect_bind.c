@@ -151,7 +151,7 @@ u8 EffectBind_RecordMonsterLock(struct DuelCard *target, u64 rules, u8 flags)
   u8 duelist;
   struct EffectMonsterLock *slot;
 
-  if (!(flags & EFFECT_BIND_UNTIL_OPP_NEXT_2_TURNS))
+  if (!(flags & (EFFECT_BIND_UNTIL_OPP_NEXT_2_TURNS | EFFECT_BIND_UNTIL_TARGET_LEAVES)))
     return FALSE;
   if (target == NULL || target->id == CARD_NONE || rules == 0)
     return FALSE;
@@ -162,7 +162,11 @@ u8 EffectBind_RecordMonsterLock(struct DuelCard *target, u64 rules, u8 flags)
   slot = &gEffectMonsterLocks[duelist][fixedCol];
   slot->targetId = target->id;
   slot->rules = rules;
-  slot->turnsLeft = WhoseTurn() == duelist ? 3 : 2;
+  /* B1 TARGET_LEAVES: no turn count; the End Phase skips the sentinel and the lock ends when the target leaves (ClearZone). */
+  if (flags & EFFECT_BIND_UNTIL_TARGET_LEAVES)
+    slot->turnsLeft = EFFECT_MONSTER_LOCK_UNTIL_LEFT;
+  else
+    slot->turnsLeft = WhoseTurn() == duelist ? 3 : 2;
   return TRUE;
 }
 
@@ -173,7 +177,10 @@ u8 EffectBind_HasMonsterTurnLock(void)
 
   for (duelist = 0; duelist < 2; duelist++) {
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-      if (gEffectMonsterLocks[duelist][col].turnsLeft > 0 && gEffectMonsterLocks[duelist][col].targetId != CARD_NONE)
+      /* The AI attack-priority check: a turn-counted lock only (a TARGET_LEAVES position lock is not an attack lock). */
+      if (gEffectMonsterLocks[duelist][col].turnsLeft > 0
+          && gEffectMonsterLocks[duelist][col].turnsLeft != EFFECT_MONSTER_LOCK_UNTIL_LEFT
+          && gEffectMonsterLocks[duelist][col].targetId != CARD_NONE)
         return TRUE;
     }
   }
@@ -278,7 +285,7 @@ void EffectBind_OnTurnBoundary(void)
   for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
     struct EffectMonsterLock *slot = &gEffectMonsterLocks[endedDuelist][col];
 
-    if (slot->turnsLeft == 0)
+    if (slot->turnsLeft == 0 || slot->turnsLeft == EFFECT_MONSTER_LOCK_UNTIL_LEFT)
       continue;
     slot->turnsLeft--;
     if (slot->turnsLeft == 0)

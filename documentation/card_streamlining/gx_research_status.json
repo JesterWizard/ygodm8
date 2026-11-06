@@ -2271,10 +2271,12 @@
     },
     {
       "cardId": "ANCIENT_GEAR_SOLDIER",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "ATTACK_SPELL_TRAP_LOCK: no skeleton lock for 'opponent cannot activate Spell/Trap during this attack'; NO_SPELLS/NO_TRAPS are permanent field locks, and the code only skips the attack-window Trap pass.",
-      "suggested_text": "If this card attacks, your opponent cannot activate any Spell/Trap Cards until the end of the Damage Step."
+      "missing": "B1: converted. RULE ATTACK_LOCKS_OPP_SPELL_TRAP (bit 39): attack declaration to the Damage Step's end; the other Ancient Gear cards keep the shared check.",
+      "suggested_text": "If this card attacks, your opponent cannot activate any Spell/Trap Cards until the end of the Damage Step.",
+      "batch": "B1",
+      "commit": "B1"
     },
     {
       "cardId": "ANCIENT_GEAR_TANK",

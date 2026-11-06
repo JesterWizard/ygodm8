@@ -3,6 +3,7 @@
 #include "effect_global_rules.h"
 #include "effect_events.h"
 #include "ancient_gear_attack_lock.h"
+#include "effect_attack_lock.h"
 #include "common-chax.h"
 #include "aroma_jar.h"
 #include "call_of_the_haunted.h"
@@ -134,6 +135,8 @@ static u8 AiTryActivateTrapOnAttack(struct DuelCard *attacker, struct DuelCard *
     return TRUE;
   }
 
+  /* B1: a flagged attacker (Ancient Gear Soldier) locks the opponent's Spells and Traps until its Damage Step ends. */
+  EffectAttackLock_Begin(attacker);
   if (SasukeSamurai2_AreInactiveBackrowTrapsBlocked()
       || AncientGear_AttackerBlocksOppSpellTrap(attacker))
     return FALSE;
@@ -158,6 +161,7 @@ static u8 AiTryActivateTrapOnAttack(struct DuelCard *attacker, struct DuelCard *
   /* ponytail: non-CoTH traps (Magic Cylinder, Negate Attack) must keep the lock */
   if (gTrapEffectData.trapCardId == TRAP_CALL_OF_THE_HAUNTED)
     CallOfTheHauntedUnlockAiAttackerAfterTrap();
+  EffectAttackLock_End();
   return TRUE;
 }
 

@@ -379,6 +379,30 @@
       "kept": "ACTIVATE (stays on the field) destroys the other Field Spells on both sides and reverts the field (SK_DESTROY, SK_REVERT_FIELD, as Pandemonium). PERMANENT SCAN ATK +1200 for BOTH, one filter: MONSTER, type AQUA, attribute AQUA (WATER), level_max 2.",
       "dropped": [],
       "deviation": "Reads the approved '/' list as one monster's properties (all three), as the legacy wetlands.c did. Read as an OR the row also boosts Kuriboh (FIEND, Level 1), which the legacy never did; the OR row was tried in E2 pass 1 (LP 7000 with Kuriboh) and dropped. Replaces spell_effects/wetlands.c."
+    },
+    {
+      "batch": "B1",
+      "cardId": "REPTILIANNE_MEDUSA",
+      "approved_text": "Send 1 card from your hand to the Graveyard and select 1 face-up monster your opponent controls. The ATK of the selected monster becomes 0, and it cannot change its battle position.",
+      "kept": "IGNITION: discard 1 (the hand cursor); the picked opponent monster's ATK becomes 0 (a LASTING change of minus its final ATK); it cannot change its battle position (SK_BIND PICKED CANNOT_CHANGE_POSITION until TARGET_LEAVES, a monster lock).",
+      "dropped": [],
+      "deviation": "The ATK zero lasts until the monster leaves the field (the card has no shorter duration). The legacy set a tempStage, which the permanent scan clears (ResetTempStagesForAllCards), so the legacy zero did not last. The AI's discard is automatic (first non-monster, else the lowest ATK monster)."
+    },
+    {
+      "batch": "B1",
+      "cardId": "REPTILIANNE_VIPER",
+      "approved_text": "When this card is Normal Summoned, you can select and take control of 1 face-up monster with 0 ATK your opponent controls.",
+      "kept": "ON_SUMMON (NORMAL): take control of one face-up opponent monster with final ATK 0 (cursor pick; cancel declines).",
+      "dropped": [],
+      "deviation": "A monster that cannot change control (CANNOT_SWITCH_CONTROL, Horus) is no target now (the skeleton's take-control filter); the legacy took it. Gods are still skipped."
+    },
+    {
+      "batch": "B1",
+      "cardId": "REPTILIANNE_HYDRA",
+      "approved_text": "1 Reptilianne Tuner + 1 or more non-Tuner monsters When this card is Synchro Summoned, destroy all face-up monsters with 0 ATK that your opponent controls, and draw 1 card for each monster destroyed.",
+      "kept": "ON_SUMMON (SYNCHRO): destroy all face-up opponent monsters with final ATK 0; draw 1 per monster destroyed (SK_DRAW PRIOR).",
+      "dropped": [],
+      "deviation": "None against the legacy. The Synchro material rules are the C procedure, unchanged (the legacy did not check the Reptilianne Tuner name either)."
     }
   ]
 }

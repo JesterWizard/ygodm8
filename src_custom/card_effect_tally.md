@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `740` effects
+- `735` effects
 
 ## Tally
 
@@ -357,15 +357,12 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Reptilanne Rage` | `src_custom/spell_effects/reptilanne_rage.c` |
 | `activated_effects` | `Reptilianne Echidna` | `src_custom/activated_effects/reptilianne_echidna.c` |
 | `battle_effects` | `Reptilianne Gorgon` | `src_custom/battle_effects/reptilianne_gorgon.c` |
-| `permanent_effects` | `Reptilianne Hydra` | `src_custom/permanent_effects/reptilianne_hydra.c` |
 | `activated_effects` | `Reptilianne Lamia` | `src_custom/activated_effects/reptilianne_lamia.c` |
-| `activated_effects` | `Reptilianne Medusa` | `src_custom/activated_effects/reptilianne_medusa.c` |
 | `spell_effects` | `Reptilianne Poison` | `src_custom/spell_effects/reptilianne_poison.c` |
 | `battle_effects` | `Reptilianne Scylla` | `src_custom/battle_effects/reptilianne_scylla.c` |
 | `permanent_effects` | `Reptilianne Servant` | `src_custom/permanent_effects/reptilianne_servant.c` |
 | `spell_effects` | `Reptilianne Spawn` | `src_custom/spell_effects/reptilianne_spawn.c` |
 | `activated_effects` | `Reptilianne Vaskii` | `src_custom/activated_effects/reptilianne_vaskii.c` |
-| `permanent_effects` | `Reptilianne Viper` | `src_custom/permanent_effects/reptilianne_viper.c` |
 | `trap_effects` | `Rise Of The Snake Deity` | `src_custom/trap_effects/rise_of_the_snake_deity.c` |
 | `spell_effects` | `Secrets Of Dark Magic` | `src_custom/spell_effects/secrets_of_dark_magic.c` |
 | `trap_effects` | `Serpent Suppression` | `src_custom/trap_effects/serpent_suppression.c` |
@@ -534,7 +531,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Ancient Gear Golem Ultimate Pound` | `src_custom/activated_effects/ancient_gear_golem_ultimate_pound.c` |
 | `activated_effects` | `Ancient Gear Knight` | `src_custom/activated_effects/ancient_gear_knight.c` |
 | `activated_effects` | `Ancient Gear Megaton Golem` | `src_custom/activated_effects/ancient_gear_megaton_golem.c` |
-| `activated_effects` | `Ancient Gear Soldier` | `src_custom/activated_effects/ancient_gear_soldier.c` |
 | `activated_effects` | `Ancient Gear Statue` | `src_custom/activated_effects/ancient_gear_statue.c` |
 | `spell_effects` | `Ancient Leaf` | `src_custom/spell_effects/ancient_leaf.c` |
 | `activated_effects` | `Arcana Knight Joker` | `src_custom/activated_effects/arcana_knight_joker.c` |
@@ -653,7 +649,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Ash Blossom And Joyous Spring` | `src_custom/activated_effects/ash_blossom_and_joyous_spring.c` |
 | `spell_effects` | `Forbidden Chalice` | `src_custom/spell_effects/forbidden_chalice.c` |
 | `spell_effects` | `Forbidden Dress` | `src_custom/spell_effects/forbidden_dress.c` |
-| `spell_effects` | `Forbidden Lance` | `src_custom/spell_effects/forbidden_lance.c` |
 | `activated_effects` | `Clear Vice Dragon` | `src_custom/activated_effects/clear_vice_dragon.c` |
 | `activated_effects` | `Cybernetic Magician` | `src_custom/activated_effects/cybernetic_magician.c` |
 | `activated_effects` | `Diviner Of The Herald` | `src_custom/activated_effects/diviner_of_the_herald.c` |

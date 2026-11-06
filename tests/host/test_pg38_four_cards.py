@@ -157,8 +157,8 @@ class Pg38RamAndBackup(unittest.TestCase):
     def test_ram_map_declares_the_per_duelist_locks_and_the_backup_size(self):
         ram = _read(RAM_MAP)
         self.assertIn("_kernel_malloc_ewram gEffectTimedSelfLocks, 16", ram)
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x5D0", ram)
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x5D0", _read(AI_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x5C0", ram)
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x5C0", _read(AI_BACKUP_H))
 
     def test_backup_saves_and_restores_the_locks(self):
         backup = _read(AI_BACKUP_C)

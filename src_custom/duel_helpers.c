@@ -14,7 +14,6 @@
 #include "evil_assault.h"
 #include "field_barrier.h"
 #include "forbidden_dress.h"
-#include "forbidden_lance.h"
 #include "flavian_colosseum_of_the_gladiator_beasts.h"
 #include "fusion_deployment.h"
 #include "fusion_destiny.h"
@@ -88,6 +87,7 @@
 #include "aromaseraphy_sweet_marjoram.h"
 #include "uria_lord_of_searing_flames.h"
 #include "raviel_lord_of_phantasms.h"
+#include "effect_attack_lock.h"
 #include "expanded_graveyard.h"
 #include "fusion_recipes.h"
 #include "removed_from_play.h"
@@ -3494,8 +3494,7 @@ u8 Duel_ZoneIsImmuneToSpellFrom(struct DuelCard *zone, u8 spellOwnerFixed)
   if (!Duel_FindTurnMonsterZone(zone, &turnRow, &col))
     return FALSE;
 
-  if (IsImmuneToSpellEffectsOnField(zone->id, turnRow)
-      || ForbiddenLance_IsImmuneToSpellTrapEffects(zone))
+  if (IsImmuneToSpellEffectsOnField(zone->id, turnRow))
     return TRUE;
 
   if (Effect_ZoneHasRule(zone, EFFECT_RULE_IMMUNE_TO_SPELLS))
@@ -3557,6 +3556,10 @@ static u8 IsCardActivationBlockedById(u16 cardId, u8 fixedDuelist)
     return TRUE;
 
   typeGroup = GetTypeGroup(cardId);
+  /* B1 (Ancient Gear Soldier): a locked attack's Damage Step refuses the opponent's Spells and Traps (effect_attack_lock.c). */
+  if ((typeGroup == TYPE_GROUP_SPELL || typeGroup == TYPE_GROUP_RITUAL || typeGroup == TYPE_GROUP_TRAP)
+      && EffectAttackLock_BlocksDuelist(fixedDuelist))
+    return TRUE;
   /* PG38 (Chaos Emperor Dragon): the fixed duelist's own NO_ACTIVATIONS timed lock refuses its Spells and Traps this turn. */
   if ((typeGroup == TYPE_GROUP_SPELL || typeGroup == TYPE_GROUP_RITUAL || typeGroup == TYPE_GROUP_TRAP)
       && EffectTimedLocks_HasFor(fixedDuelist, EFFECT_RULE_NO_ACTIVATIONS))

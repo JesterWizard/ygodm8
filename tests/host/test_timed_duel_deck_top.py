@@ -222,6 +222,10 @@ class TestLayouts(unittest.TestCase):
             # Terraforming and Trade-In layouts. The others set only the AI's Deck top (Blue-Eyes Ultimate Dragon; Dark Witch in the
             # Valhalla AI probes).
             "E2SolYes", "E2SolCtl", "E2TerYes", "E2TerCtl", "E2TraYes", "E2TraCtl",
+            # B1 (layouts 389 to 398): every B1 layout sets the Deck tops (the player's Blue-Eyes pair for the Spell and Monster
+            # proofs, and the AI's Blue-Eyes Ultimate Dragon trio so the AI draw is quiet).
+            "B1LanceYes", "B1LanceCtl", "B1MedYes", "B1MedCtl", "B1VipYes", "B1VipCtl", "B1AgsYes", "B1AgsCtl",
+            "B1HydYes", "B1HydCtl",
         }
         text = _read(LAYOUTS_C)
         names = []

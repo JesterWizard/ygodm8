@@ -85,6 +85,14 @@
       "kept": "Permanent ATK gain per battle damage inflicted, one 500-ATK stage per hit.",
       "dropped": [],
       "deviation": "200 ATK per hit -> 500 ATK and DEF per hit (rounded up to the 500 minimum, 2.5x the printed gain). The stage also moves DEF by 500 per hit, which the printed text does not give."
+    },
+    {
+      "batch": "B1",
+      "cardId": "FORBIDDEN_LANCE",
+      "approved_text": "Target 1 face-up monster on the field; until the end of this turn, that target loses 800 ATK, but is unaffected by the effects of other Spells/Traps.",
+      "kept": "-800 ATK until the End Phase on the picked face-up monster (either side); the target cannot be affected by Spells until the End Phase (SK_BIND IMMUNE_TO_SPELLS, END_OF_TURN on the picked target); the Lance goes to the Graveyard.",
+      "dropped": [],
+      "deviation": "Spell immunity only, as the legacy (the legacy mark was read only by the Spell checks). The AI's pick is the automatic order (the opponent's side first, then monsters by final ATK), not the legacy's highest-ATK rule. The pick takes face-up monsters only (the legacy also took a face-down attack-position monster that was not yet flipped). Gods are skipped."
     }
   ]
 }

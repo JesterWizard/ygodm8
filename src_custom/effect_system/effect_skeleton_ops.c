@@ -2585,6 +2585,7 @@ static u8 ShouldAskPlayer(const struct EffectScriptStep *step, const struct Effe
   return !gHideEffectText;
 }
 
+
 /* PG25 (Tribute Doll): SK_SPECIAL_SUMMON "pick" from the controller's hand, count 1. The candidates are the hand cards that match
  * (SK_FLAG_SUMMONABLE). The human picks on the hand row (the summon is mandatory, so a cancel asks again); the AI takes the first
  * match by column. The summon is a Special Summon, face-up Attack Position. */
@@ -3697,6 +3698,57 @@ static struct DuelCard *StatDeltaEquippedTarget(const struct EffectRunCtx *run)
   return target;
 }
 
+/* B1 SK_STAT_DELTA "pick" (a2 EFFECT_STAT_DELTA_PICK; a1 bit 0x80 is UNTIL_EOT here, not a pick): the human is asked by the cursor. */
+static u8 StatDeltaAskPlayer(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u8 duelist = run->controller;
+
+  if (!(step->a2 & EFFECT_STAT_DELTA_PICK))
+    return FALSE;
+  if (IsTurnPlayerWho(step->a0))
+    duelist = WhoDuelistAt(step->a0, 0, run->controller);
+  if (FixedOf(duelist) != DUEL_PLAYER)
+    return FALSE;
+  return !gHideEffectText;
+}
+
+/* B1 pick candidates: face-up monsters, not gods; a Spell's pick also skips the monsters UNTARGETABLE_BY_SPELLS (the legacy Spell check). */
+static u8 StatDeltaPickFlags(const struct EffectRunCtx *run)
+{
+  u8 flags = SK_FLAG_FACE_UP | SK_FLAG_SKIP_GODS;
+
+  if (run->cardId != CARD_NONE && GetTypeGroup(run->cardId) == TYPE_GROUP_SPELL)
+    flags |= SK_FLAG_SPELL_TARGETABLE;
+  return flags;
+}
+
+/* B1 SK_STAT_DELTA "pick": one face-up monster of who that matches the filter. The human picks with the cursor (a cancel or no
+ * candidate as PickFieldAndActOne); the AI takes the automatic choice (AutoPickZone). The zone goes out through outZone. */
+static enum DuelActionResult StatDeltaPickOne(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                              u8 askPlayer, struct DuelCard **outZone)
+{
+  struct DuelCard *candidates[EFFECT_SKEL_PICK_MAX];
+  struct DuelCard *zone;
+  u8 n;
+
+  if (step->a0 > EFFECT_WHO_BOTH)
+    return DUEL_ACTION_INVALID;
+  if (askPlayer) {
+    n = CollectPickCandidates(step->a0, EFFECT_ZONE_MONSTERS, step->filter, StatDeltaPickFlags(run), run, candidates);
+    if (n == 0)
+      return DUEL_ACTION_NO_TARGET;
+    zone = EffectSkeleton_PlayerPickZone(candidates, n, run->source);
+    if (zone == NULL)
+      return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_CANCELLED;
+  } else {
+    zone = AutoPickZone(step->a0, EFFECT_ZONE_MONSTERS, step->filter, StatDeltaPickFlags(run), FALSE, run);
+    if (zone == NULL)
+      return DUEL_ACTION_NO_TARGET;
+  }
+  *outZone = zone;
+  return DUEL_ACTION_OK;
+}
+
 /* SK_STAT_DELTA (layout: effect_skeleton.h). A SCAN step always passes (it re-runs in every permanent scan, so an empty
  * target is simply a zero delta). A LASTING step with no matching monster is NO_TARGET. Refreshes the stat overlays once; the
  * gfx only for LASTING (a SCAN runs inside the permanent scan, which updates the gfx itself). */
@@ -3710,6 +3762,8 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
   u8 perCount = (step->a1 & EFFECT_STAT_DELTA_PER) != 0;
   u8 perLevel = (step->a1 & EFFECT_STAT_DELTA_PER_LEVEL) != 0;
   u8 equipped = (step->a1 & EFFECT_STAT_DELTA_EQUIPPED) != 0;
+  u8 pick = (step->a2 & EFFECT_STAT_DELTA_PICK) != 0;
+  u8 toZero = (step->a2 & EFFECT_STAT_DELTA_TO_ZERO) != 0;
   u8 perWho = step->a2 & EFFECT_STAT_DELTA_PER_WHO_MASK;
   u8 perZone = (step->a2 >> EFFECT_STAT_DELTA_PER_ZONE_SHIFT) & 0x07;
   s32 total;
@@ -3740,13 +3794,32 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
     return DUEL_ACTION_INVALID;
   if ((step->a2 & EFFECT_STAT_DELTA_PER_FACE_UP) && !perCount)
     return DUEL_ACTION_INVALID;
+  /* B1 pick: one-shot modes on a chosen monster; TO_ZERO is ATK only and needs the pick. */
+  if (pick && (!oneShot || thisCard || equipped || perCount || perLevel))
+    return DUEL_ACTION_INVALID;
+  if (toZero && (!pick || stat != EFFECT_STAT_DELTA_ATK))
+    return DUEL_ACTION_INVALID;
 
   total = StatDeltaTotal(step, run);
   if ((step->a2 & EFFECT_STAT_DELTA_AMOUNT_DIE) && total == 0)
     return DUEL_ACTION_NO_TARGET;
   if ((step->a2 & EFFECT_STAT_DELTA_AMOUNT_PRIOR) && !(step->a2 & EFFECT_STAT_DELTA_SET_TO) && total == 0)
     return DUEL_ACTION_NO_TARGET;
-  if (equipped) {
+  if (pick) {
+    /* B1: one chosen monster. TO_ZERO makes its ATK 0: the change is minus its current final ATK. The choice is kept for a later
+     * "target": "PICKED" step (run->picked). A cancel or no candidate ends the step as the other picks do. */
+    struct DuelCard *picked = NULL;
+    enum DuelActionResult pickResult = StatDeltaPickOne(step, run, StatDeltaAskPlayer(step, run), &picked);
+
+    if (pickResult != DUEL_ACTION_OK)
+      return pickResult;
+    if (toZero)
+      total = -(s32)Duel_GetZoneFinalAtk(picked);
+    StatDeltaApplyTo(picked, step, total);
+    if (run->picked != NULL)
+      *run->picked = picked;
+    matched = 1;
+  } else if (equipped) {
     zone = StatDeltaEquippedTarget(run);
     if (zone != NULL) {
       StatDeltaApplyTo(zone, step, total);
@@ -3778,8 +3851,16 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
  * match of who. */
 static u8 StatDeltaStepHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
+  struct DuelCard *candidates[EFFECT_SKEL_PICK_MAX];
+
   if (!(step->a1 & (EFFECT_STAT_DELTA_LASTING | EFFECT_STAT_DELTA_UNTIL_EOT)))
     return TRUE;
+  /* B1 pick: the same candidates the pick offers (face-up, not gods), counted without opening the cursor. */
+  if ((step->a2 & EFFECT_STAT_DELTA_PICK) != 0) {
+    if (step->a0 > EFFECT_WHO_BOTH)
+      return FALSE;
+    return CollectPickCandidates(step->a0, EFFECT_ZONE_MONSTERS, step->filter, StatDeltaPickFlags(run), run, candidates) > 0;
+  }
   if (step->a1 & EFFECT_STAT_DELTA_THIS_CARD)
     return StatDeltaSourceMonster(run) != NULL;
   if (step->a0 > EFFECT_WHO_BOTH)
@@ -4825,6 +4906,9 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
      * summon's own gate decides whether there is a monster to bind. */
     if ((plain.a2 & EFFECT_BIND_LAST_CARD) != 0)
       return TRUE;
+    /* B1 PICKED: the target is the earlier SK_STAT_DELTA pick, whose own gate decides whether there is a monster. */
+    if ((plain.a2 & EFFECT_BIND_PICKED) != 0)
+      return TRUE;
     return CountTargetsForWho(&plain, run, EFFECT_ZONE_MONSTERS, 0) > 0;
   case EFFECT_SCRIPT_SK_REMOVE_COUNTER:
     /* Needs count counters on the owning card, so the Effect menu refuses it with none. */
@@ -4989,11 +5073,34 @@ static struct DuelCard *LastCardMonsterZone(const struct EffectRunCtx *run)
   return zone;
 }
 
+/* B1 SK_BIND "target": "PICKED": binds the monster the run's SK_STAT_DELTA pick chose (run->picked), still in its cell. END_OF_TURN
+ * binds it to the Spell (BindChosenZone, the Spell resolving is the binder). TARGET_LEAVES makes a monster lock with no binder
+ * (EffectBind_RecordMonsterLock). No binder is destroyed on a miss: the Spell goes at its own SK_DESTROY_SELF, and a monster has none. */
+static enum DuelActionResult BindPickedTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone;
+  u8 fixedRow;
+  u8 fixedCol;
+
+  if (run->picked == NULL)
+    return DUEL_ACTION_NO_TARGET;
+  zone = *run->picked;
+  if (zone == NULL || zone->id == CARD_NONE || !Duel_FindFixedMonsterZone(zone, &fixedRow, &fixedCol))
+    return DUEL_ACTION_NO_TARGET;
+  if ((step->a2 & EFFECT_BIND_UNTIL_TARGET_LEAVES) != 0)
+    return EffectBind_RecordMonsterLock(zone, EffectStep_RuleMask(step), EFFECT_BIND_UNTIL_TARGET_LEAVES)
+        ? DUEL_ACTION_OK : DUEL_ACTION_NO_TARGET;
+  return BindChosenZone(step, run, zone);
+}
+
 static enum DuelActionResult BindOneTarget(const struct EffectScriptStep *step,
                                            const struct EffectRunCtx *run, u8 askPlayer)
 {
   enum DuelActionResult result;
   struct DuelCard *lastZone;
+
+  if ((step->a2 & EFFECT_BIND_PICKED) != 0)
+    return BindPickedTarget(step, run);
 
   if ((step->a2 & EFFECT_BIND_LAST_CARD) != 0) {
     lastZone = LastCardMonsterZone(run);
@@ -5965,6 +6072,10 @@ u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zon
   /* PG29 spell_kind FIELD (An Owl of Luck): a Field Spell card, the canonical test (FieldBarrier_IsFieldSpellCard). */
   if ((filter->flags2 & EFFECT_FILTER2_FIELD_SPELL) && !FieldBarrier_IsFieldSpellCard(cardId))
     return FALSE;
+  /* B1 atk_final_max 0 (Reptilianne Viper, Hydra): a field monster whose current final ATK is zero. */
+  if ((filter->flags2 & EFFECT_FILTER2_FINAL_ATK_ZERO)
+      && (zone == NULL || Duel_GetZoneFinalAtk((struct DuelCard *)zone) != 0))
+    return FALSE;
 
   return TRUE;
 }
@@ -5988,6 +6099,7 @@ u8 EffectFilter_MatchCardOwnedBy(u8 filterIndex, u16 cardId, const struct DuelCa
   run.prior = NULL;
   run.die = NULL;
   run.declared = NULL;
+  run.picked = NULL;
   run.gyFixed = 0xFF;
   run.gyIndex = 0xFF;
   return EffectFilter_MatchCard(filterIndex, cardId, zone, &run);

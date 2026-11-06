@@ -70,7 +70,6 @@ extern void EffectFIELD_BARRIER(void);
 extern void EffectFLAVIAN_COLOSSEUM_OF_THE_GLADIATOR_BEASTS(void);
 extern void EffectFORBIDDEN_CHALICE(void);
 extern void EffectFORBIDDEN_DRESS(void);
-extern void EffectFORBIDDEN_LANCE(void);
 extern void EffectFUSION_DEPLOYMENT(void);
 extern void EffectFUSION_DESTINY(void);
 extern void EffectFUSION_GATE(void);

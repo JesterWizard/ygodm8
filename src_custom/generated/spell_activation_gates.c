@@ -46,7 +46,6 @@ extern u8 CanActivateEVIL_MIND(void);
 extern u8 CanActivateFACTORY_OF_ONE_HUNDRED_MACHINES(void);
 extern u8 CanActivateFORBIDDEN_CHALICE(void);
 extern u8 CanActivateFORBIDDEN_DRESS(void);
-extern u8 CanActivateFORBIDDEN_LANCE(void);
 extern u8 CanActivateFusionSage(void);
 extern u8 CanActivateFutureFusion(void);
 extern u8 CanActivateGLADIATOR_BEASTS_BATTLE_ARCHFIEND_SHIELD(void);
@@ -111,7 +110,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { FACTORY_OF_ONE_HUNDRED_MACHINES, CanActivateFACTORY_OF_ONE_HUNDRED_MACHINES, TRUE },
   { FORBIDDEN_CHALICE, CanActivateFORBIDDEN_CHALICE, TRUE },
   { FORBIDDEN_DRESS, CanActivateFORBIDDEN_DRESS, TRUE },
-  { FORBIDDEN_LANCE, CanActivateFORBIDDEN_LANCE, TRUE },
   { FUSION_SAGE, CanActivateFusionSage, TRUE },
   { FUTURE_FUSION, CanActivateFutureFusion, TRUE },
   { GLADIATOR_BEASTS_BATTLE_ARCHFIEND_SHIELD, CanActivateGLADIATOR_BEASTS_BATTLE_ARCHFIEND_SHIELD, TRUE },
