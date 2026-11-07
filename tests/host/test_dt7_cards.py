@@ -186,8 +186,8 @@ class LegacyRemoved(unittest.TestCase):
         self.assertNotIn("gDmPendingController", _read(AI_SIM_BACKUP_C))
 
     def test_backup_size_is_0x6BF(self):
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x6BF", _read(AI_SIM_BACKUP_H))
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x6BF", _read(RAM_MAP))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x6C5", _read(AI_SIM_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x6C5", _read(RAM_MAP))
 
 
 class LayoutsAndRecords(unittest.TestCase):
@@ -197,7 +197,7 @@ class LayoutsAndRecords(unittest.TestCase):
         for name in DT7_LAYOUTS:
             self.assertIn(f"const struct TimedDuelLayout sScreenshotLayout_{name} APPEND_RODATA", c, name)
             self.assertIn(f"MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_{name}, ", table, name)
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 733)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 743)
 
     def test_tally_has_no_black_magic_rows_and_matches_the_rows(self):
         t = _read(TALLY)

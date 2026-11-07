@@ -187,6 +187,7 @@ extern u64 gEffectTimedSelfLocks[2];       /* PG38: SK_TIMED_LOCK "who" SELF mas
 extern u16 gEffectEndPhaseReturnIds[2][MAX_ZONES_IN_ROW]; /* PG40: End Phase Extra Deck return records, effect_skeleton_delayed.c */
 extern u8 gEffectDrawWatch[0x12];      /* PG42: the draw watches (struct EffectDrawWatch x3), effect_timed_watch.c */
 extern u8 gEffectCellGbMarks[2][MAX_ZONES_IN_ROW]; /* GB1: the per-cell Gladiator Beast summon and battled marks, effect_cell_gb.c */
+extern u16 gNoEffectDamageThisTurn[2]; /* DT9: per fixed duelist, Cyber Kirin's no-effect-damage flag, effect_no_effect_damage.c */
 extern u8 gNormalSummonedThisTurn[2]; /* DT8a: per fixed duelist, a monster was placed from the hand this turn (effect_normal_summon.c) */
 extern u8 gHandLevelDeltaTurn[2];          /* PG33: Cost Down hand Level reduction per fixed duelist, effect_hand_level_delta.c */
 
@@ -372,6 +373,11 @@ extern u8 gHandLevelDeltaTurn[2];          /* PG33: Cost Down hand Level reducti
 #define AI_SIM_SIZE_NORMAL_SUMMONED_THIS_TURN 0x2
 /* DT8b: gSynchroMaterialRecord, struct SynchroMaterialRecord[2][5] (12 bytes each). */
 #define AI_SIM_SIZE_SYNCHRO_MATERIAL_RECORD 0x78
+/* DT9: gNoEffectDamageThisTurn, u8[2]. */
+#define AI_SIM_SIZE_NO_EFFECT_DAMAGE_THIS_TURN 0x4
+/* DT9 (revision 1): gEffectTurnSerial, u16. */
+#define AI_SIM_SIZE_EFFECT_TURN_SERIAL 0x2
+extern u16 gEffectTurnSerial;
 #define AI_SIM_SIZE_END_PHASE_RETURN_IDS 0x14
 
 static u8 *AiSimEffectBackupOut(u8 *cursor, const void *table, u32 size)
@@ -573,6 +579,8 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, &gEffectAttackTargetCol, AI_SIM_SIZE_ATTACK_TARGET_COL);
   b = AiSimEffectBackupOut(b, gNormalSummonedThisTurn, AI_SIM_SIZE_NORMAL_SUMMONED_THIS_TURN);
   b = AiSimEffectBackupOut(b, gSynchroMaterialRecord, AI_SIM_SIZE_SYNCHRO_MATERIAL_RECORD);
+  b = AiSimEffectBackupOut(b, gNoEffectDamageThisTurn, AI_SIM_SIZE_NO_EFFECT_DAMAGE_THIS_TURN);
+  b = AiSimEffectBackupOut(b, &gEffectTurnSerial, AI_SIM_SIZE_EFFECT_TURN_SERIAL);
 }
 
 void AiSimEffectBackup_Restore(void)
@@ -754,4 +762,6 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, &gEffectAttackTargetCol, AI_SIM_SIZE_ATTACK_TARGET_COL);
   b = AiSimEffectBackupIn(b, gNormalSummonedThisTurn, AI_SIM_SIZE_NORMAL_SUMMONED_THIS_TURN);
   b = AiSimEffectBackupIn(b, gSynchroMaterialRecord, AI_SIM_SIZE_SYNCHRO_MATERIAL_RECORD);
+  b = AiSimEffectBackupIn(b, gNoEffectDamageThisTurn, AI_SIM_SIZE_NO_EFFECT_DAMAGE_THIS_TURN);
+  b = AiSimEffectBackupIn(b, &gEffectTurnSerial, AI_SIM_SIZE_EFFECT_TURN_SERIAL);
 }

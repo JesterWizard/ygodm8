@@ -288,9 +288,9 @@ Do not mark Extra Deck or chain debt as accepted omissions.
 - path: `src_custom/activated_effects/blue_eyes_ultimate_spirit_dragon.c`
 - L24: OPT +2 tempStage (~+1000) as negate stand-in (EffectOpt). Quick field negate + destroy-SS FALSE; GY banish-lock FALSE.
 
-### `CYBER_KIRIN` (permanent)
-- path: `src_custom/permanent_effects/cyber_kirin.c`
-- L8: ATK-position spell/trap negate, battle-draw, and OPT tribute damage zero need continuous/battle/tribute hooks not wired for permanents.
+### `CYBER_KIRIN` (IGNITION; the tribute clause converted in DT9, the legacy stub is removed)
+- The approved text (DT9) "You can Tribute this card to make any effect damage you take this turn 0." is an IGNITION row (`SK_TRIBUTE this_card`, `SK_NO_EFFECT_DAMAGE_THIS_TURN`; `documentation/effect-data-system.md`, DT9).
+- NOT wired (the other two popups of the card data): ATK-position Spell/Trap negate (popup_1) and battle-destroy draw (popup_2). The activation popup still shows popup_1's text.
 
 ### `DESTINY_HERO_DARK_ANGEL` (activated)
 - path: `src_custom/activated_effects/destiny_hero_dark_angel.c`

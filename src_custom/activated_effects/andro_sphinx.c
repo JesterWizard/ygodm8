@@ -78,7 +78,7 @@ u8 TrySpecialSummonAndroSphinxFromHand(u8 handZone)
   if (IsDuelOver() == TRUE)
     return TRUE;
 
-  if (Duel_ChangeLp(ACTIVE_DUELIST, -(s32)ANDRO_SPHINX_LP_COST, TRUE) == DUEL_ACTION_DUEL_OVER)
+  if (Duel_PayLpCost(ACTIVE_DUELIST, -(s32)ANDRO_SPHINX_LP_COST, TRUE) == DUEL_ACTION_DUEL_OVER)
     return TRUE;
 
   if (IsDuelOver() == TRUE)

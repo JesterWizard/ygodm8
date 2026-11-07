@@ -93,7 +93,7 @@ class ZeradiasBookkeeping(unittest.TestCase):
     def test_tally_row_removed(self):
         text = _read(TALLY)
         self.assertNotIn("Zeradias Herald Of Heaven", text)
-        self.assertIn("- `666` effects", text)
+        self.assertIn("- `665` effects", text)
 
     def test_records_and_notes(self):
         status = json.loads(_read(GX_STATUS))["cards"]
@@ -173,7 +173,7 @@ class HarpieQueenAndKingOfTheSwamp(unittest.TestCase):
         self.assertEqual([n["entry"] for n in notes["KING_OF_THE_SWAMP"]], ["HAND_IGNITION"])
         tally = _read(TALLY)
         self.assertNotIn("Harpie Queen", tally)
-        self.assertIn("- `666` effects", tally)
+        self.assertIn("- `665` effects", tally)
 
 
 class TyrannoInfinityRow(unittest.TestCase):

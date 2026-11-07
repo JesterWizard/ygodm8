@@ -5245,6 +5245,13 @@ static const struct EffectScriptStep sTURBO_BOOSTER_2Steps[] __attribute__((sect
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sCYBER_KIRINSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_STEP_THIS_CARD, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_SK_NO_EFFECT_DAMAGE_THIS_TURN, EFFECT_WHO_SELF, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScriptStep sDE_SYNCHROSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK, EFFECT_WHO_BOTH, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 256 },
@@ -13743,6 +13750,18 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sTURBO_BOOSTER_2Steps),
     sTURBO_BOOSTER_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    CYBER_KIRIN,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sCYBER_KIRINSteps),
+    sCYBER_KIRINSteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

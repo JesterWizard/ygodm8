@@ -237,18 +237,22 @@ class B1RuntimeWiringTests(unittest.TestCase):
         self.assertIn("#define AI_SIM_SIZE_ATTACK_LOCK 0x04", backup)
         # The backup order is the same on save and restore: B2 (Aromage Bergamot) appends the two UNTIL_OPP_TURN_END stores after
         # the attack lock, so the attack lock is the second-to-last table on both.
-        out = re.findall(r"AiSimEffectBackupOut\(b, (\w+)", backup)
-        back = re.findall(r"AiSimEffectBackupIn\(b, (&?\w+)", backup)
+        out = re.findall(r"AiSimEffectBackupOut\(b, &?(\w+)", backup)
+        back = re.findall(r"AiSimEffectBackupIn\(b, &?(\w+)", backup)
         # B3 appends the two Xyz Material tables after the B2 stores (the attack lock is then the fourth-to-last table).
         # INF20 appends the attack target (Id, Row, Col) after the Xyz tables: the attack lock is now the seventh-to-last table.
         self.assertEqual(out[out.index("gEffectAttackLock") + 1], "gEffectOppEndAtkDelta")
         self.assertEqual(back[back.index("gEffectAttackLock") + 1], "gEffectOppEndAtkDelta")
         # DT8a appends gNormalSummonedThisTurn (u8[2]) after INF20's attack target stores (the last table on both lists).
         # DT8b appends gSynchroMaterialRecord after it (the last table on both lists).
-        self.assertEqual(out[-2], "gNormalSummonedThisTurn")
-        self.assertEqual(back[-2], "gNormalSummonedThisTurn")
-        self.assertEqual(out[-1], "gSynchroMaterialRecord")
-        self.assertEqual(back[-1], "gSynchroMaterialRecord")
+        self.assertEqual(out[-4], "gNormalSummonedThisTurn")
+        self.assertEqual(back[-4], "gNormalSummonedThisTurn")
+        self.assertEqual(out[-3], "gSynchroMaterialRecord")
+        self.assertEqual(out[-2], "gNoEffectDamageThisTurn")  # DT9
+        self.assertEqual(out[-1], "gEffectTurnSerial")  # DT9 rev 1
+        self.assertEqual(back[-3], "gSynchroMaterialRecord")
+        self.assertEqual(back[-2], "gNoEffectDamageThisTurn")  # DT9
+        self.assertEqual(back[-1], "gEffectTurnSerial")  # DT9 rev 1
 
     def test_backup_size_is_the_ram_map_and_header_value(self):
         header = _read(AI_BACKUP_H)

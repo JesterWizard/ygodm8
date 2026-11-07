@@ -936,4 +936,14 @@ static const u8 sShot_Title_DT8bSynNo[] APPEND_RODATA = "DT8b De-Synchro decline
 static const u8 sShot_Title_DT8bOppSyn[] APPEND_RODATA = "DT8b control: the AI Synchro, no record (layout 731)";
 static const u8 sShot_Title_DT8bNoRec[] APPEND_RODATA = "DT8b control: a layout Synchro, no record (layout 732)";
 static const u8 sShot_Title_DT8bBanish[] APPEND_RODATA = "DT8b control: a material banished before De-Synchro (layout 733)";
+static const u8 sShot_Title_DT9KirinLamia[] APPEND_RODATA = "DT9 Kirin then Lamia: no effect damage (layout 734)";
+static const u8 sShot_Title_DT9LamiaCtl[] APPEND_RODATA = "DT9 control: Lamia alone, 3000 damage taken (layout 735)";
+static const u8 sShot_Title_DT9KirinPb[] APPEND_RODATA = "DT9 Kirin then Premature Burial: the 800 LP cost is paid (layout 736)";
+static const u8 sShot_Title_DT9PbCtl[] APPEND_RODATA = "DT9 control: Premature Burial alone, 800 LP cost (layout 737)";
+static const u8 sShot_Title_DT9KirinBattle[] APPEND_RODATA = "DT9 Kirin then a direct attack: battle damage applies (layout 738)";
+static const u8 sShot_Title_DT9BattleCtl[] APPEND_RODATA = "DT9 control: direct attack with no Kirin (layout 739)";
+static const u8 sShot_Title_DT9KirinDss[] APPEND_RODATA = "DT9 Kirin, then the AI Standby burn hits again (layout 740)";
+static const u8 sShot_Title_DT9DssCtl[] APPEND_RODATA = "DT9 control: Dark Snake Syndrome at the AI Standby (layout 741)";
+static const u8 sShot_Title_DT9PwKirin[] APPEND_RODATA = "DT9 Kirin then Power Bond: the End Phase burn is 0 (layout 742)";
+static const u8 sShot_Title_DT9PwCtl[] APPEND_RODATA = "DT9 control: Power Bond alone, the End Phase burn is taken (layout 743)";
 /* DT8a END */

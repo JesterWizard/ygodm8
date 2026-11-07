@@ -294,7 +294,7 @@ static void INSTANT_CONTACT_ResolveBody(void)
   if (IsDuelOver() == TRUE || !CanActivateInstantContact())
     return;
 
-  if (Duel_ChangeLp(ACTIVE_DUELIST, -INSTANT_CONTACT_LP_COST, FALSE) == DUEL_ACTION_DUEL_OVER)
+  if (Duel_PayLpCost(ACTIVE_DUELIST, -INSTANT_CONTACT_LP_COST, FALSE) == DUEL_ACTION_DUEL_OVER)
     return;
 
   targetCount = BuildInstantContactTargets(targets, EXTRA_DECK_SIZE);

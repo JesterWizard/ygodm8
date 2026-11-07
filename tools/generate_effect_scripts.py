@@ -107,6 +107,7 @@ OP_ENUM = {
     "SK_COIN": "EFFECT_SCRIPT_SK_COIN",
     "SK_CHOICE": "EFFECT_SCRIPT_SK_CHOICE",
     "SK_SELECT": "EFFECT_SCRIPT_SK_SELECT",
+    "SK_NO_EFFECT_DAMAGE_THIS_TURN": "EFFECT_SCRIPT_SK_NO_EFFECT_DAMAGE_THIS_TURN",
     "SK_RETURN_TO_DECK": "EFFECT_SCRIPT_SK_RETURN_TO_DECK",
     "SK_CHANGE_LP_PER_COUNT": "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT",
     "SK_FUSION_SUMMON": "EFFECT_SCRIPT_SK_FUSION_SUMMON",
@@ -596,6 +597,7 @@ SKELETON_SPECS = {
     # PG33 (Cost Down, ACTIVATE SPELL): the controller's hand Levels drop by the amount (1..9) for the rest of the turn
     # (_level_delta_args; effect_hand_level_delta.c). who SELF only.
     "SK_LEVEL_DELTA_HAND_TURN": {"keys": {"who", "amount"}, "required": {"who", "amount"}, "filter": False},
+    "SK_NO_EFFECT_DAMAGE_THIS_TURN": {"keys": {"who"}, "required": {"who"}, "filter": False},
     # PG37 (Levia-Dragon - Daedalus): the IGNITION cost sends one face-up card the controller controls that matches filter to the
     # Graveyard. or_field "UMI": with no match, a Umi field is paid for by reverting the field (see _send_field_card_args).
     "SK_SEND_FIELD_CARD_TO_GY": {"keys": {"filter", "or_field"}, "required": {"filter"}, "filter": True},
@@ -2894,6 +2896,21 @@ def _level_delta_args(step: dict, card_id: str, trigger: Optional[str]) -> tuple
     return WHO_ENUM["SELF"], "0", str(-amount), "0", "0"
 
 
+def _no_effect_damage_args(step: dict, card_id: str, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    """DT9 SK_NO_EFFECT_DAMAGE_THIS_TURN (Cyber Kirin): an IGNITION entry only (the controller's own turn; the card's text has no
+    timing clause), who SELF only, and no other keys. The flag is per fixed duelist and is cleared at the turn start (effect_no_effect_damage.c)."""
+    where = f"scripts ({card_id}) SK_NO_EFFECT_DAMAGE_THIS_TURN"
+    spec = SKELETON_SPECS["SK_NO_EFFECT_DAMAGE_THIS_TURN"]
+    unknown = set(step) - {"op"} - spec["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    if trigger != "IGNITION":
+        raise SystemExit(f"{where}: only for an IGNITION entry, got {trigger!r}")
+    if step.get("who") != "SELF":
+        raise SystemExit(f"{where}: who must be SELF (the controller), got {step.get('who')!r}")
+    return WHO_ENUM["SELF"], "0", "0", "0", "0"
+
+
 def _swap_atk_def_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
     """PG29 SK_SWAP_ATK_DEF (ON_STANDBY only): who SELF, a picked monster (a1 EFFECT_STEP_PICK, count 1), the filter, and until
     OPP_NEXT_TURN_END (the swap ends at the opponent's End Phase; the runtime's rule, no s0 value)."""
@@ -4188,6 +4205,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _send_all_args(step, card_id, trigger)
     if op == "SK_LEVEL_DELTA_HAND_TURN":
         return _level_delta_args(step, card_id, trigger)
+    if op == "SK_NO_EFFECT_DAMAGE_THIS_TURN":
+        return _no_effect_damage_args(step, card_id, trigger)
     if op == "SK_TOKEN":
         return _token_args(step, card_id, filters, trigger)
     if op == "SK_CHANGE_LP_PER_COUNT":
@@ -8235,6 +8254,21 @@ def check_id_set_keys() -> None:
     print(f"id-set keys ok ({len(ID_SET_KEY_SAMPLES)} accepted, {len(ID_SET_KEY_REJECTS)} rejections)")
 
 
+# DT9 (Cyber Kirin, IGNITION): SK_TRIBUTE this_card (the card is the cost), then SK_NO_EFFECT_DAMAGE_THIS_TURN who SELF.
+DT9_RENDER_SAMPLES = [
+    ({"cardId": "CYBER_KIRIN", "trigger": "IGNITION",
+      "steps": [{"op": "SK_TRIBUTE", "this_card": True}, {"op": "SK_NO_EFFECT_DAMAGE_THIS_TURN", "who": "SELF"}]},
+     "EFFECT_SCRIPT_SK_NO_EFFECT_DAMAGE_THIS_TURN, EFFECT_WHO_SELF, 0, 0, 0, 0"),
+]
+DT9_REJECTS = [
+    ({"cardId": "CYBER_KIRIN", "trigger": "IGNITION", "steps": [{"op": "SK_NO_EFFECT_DAMAGE_THIS_TURN", "who": "OPP"}]},
+     "who must be SELF"),
+    ({"cardId": "CYBER_KIRIN", "trigger": "ACTIVATE", "kind": "SPELL",
+      "steps": [{"op": "SK_NO_EFFECT_DAMAGE_THIS_TURN", "who": "SELF"}]},
+     "only for an IGNITION entry"),
+]
+
+
 def check_skeleton_sample() -> int:
     """Render in-memory scripts that use every SK_ op and every trigger; write nothing."""
     ID_SET_LOG.clear()
@@ -8314,6 +8348,19 @@ def check_skeleton_sample() -> int:
         text += render_scripts_table([choice_entry], "in-memory SK_CHOICE render sample")
     for select_entry, _ in SELECT_SAMPLES:
         text += render_scripts_table([select_entry], "in-memory SK_SELECT render sample")
+    for dt9_entry, row in DT9_RENDER_SAMPLES:
+        dt9_text = render_scripts_table([dt9_entry], "in-memory DT9 render sample")
+        if row not in dt9_text:
+            raise SystemExit(f"DT9 sample did not render {row!r}")
+        text += dt9_text
+    for dt9_entry, fragment in DT9_REJECTS:
+        try:
+            render_scripts_table([dt9_entry], "in-memory DT9 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"DT9 {dt9_entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"DT9 {dt9_entry['steps']} was accepted; it must be rejected")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:

@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `666` effects
+- `665` effects
 
 ## Tally
 
@@ -129,7 +129,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Chimeratech Megafleet Dragon` | `src_custom/activated_effects/chimeratech_megafleet_dragon.c` |
 | `activated_effects` | `Chimeratech Rampage Dragon` | `src_custom/activated_effects/chimeratech_rampage_dragon.c` |
 | `activated_effects` | `Cyber Eltanin` | `src_custom/activated_effects/cyber_eltanin.c` |
-| `permanent_effects` | `Cyber Kirin` | `src_custom/permanent_effects/cyber_kirin.c` |
 | `activated_effects` | `Cyber Valley` | `src_custom/activated_effects/cyber_valley.c` |
 | `spell_effects` | `Cybernetic Zone` | `src_custom/spell_effects/cybernetic_zone.c` |
 | `activated_effects` | `D D Warrior` | `src_custom/activated_effects/d_d_warrior.c` |

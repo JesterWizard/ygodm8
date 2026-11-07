@@ -73,7 +73,7 @@ u8 TryPayUltimateOfferingCost(void)
   if (!ActiveDuelistCanPayUltimateOfferingCost())
     return FALSE;
 
-  if (Duel_ChangeLp(ACTIVE_DUELIST, -ULTIMATE_OFFERING_LP_COST, TRUE) == DUEL_ACTION_DUEL_OVER)
+  if (Duel_PayLpCost(ACTIVE_DUELIST, -ULTIMATE_OFFERING_LP_COST, TRUE) == DUEL_ACTION_DUEL_OVER)
     return FALSE;
 
   return TRUE;

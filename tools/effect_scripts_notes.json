@@ -3715,5 +3715,11 @@
       "entry": "ON_SENT_TO_GY",
       "note": "DT7: destroyed by a card effect (cause DESTROYED_BY_EFFECT: EFFECT and DESTROY together; a battle destroy does not match). Optional, once per turn. A face-up Level 5+ monster on either field other than this card (except_event_zone: the card is still in its zone while the event runs). Special Summon from the Graveyard, then the optional Set of a Spell or Trap from the Deck that mentions Dark Magician (the Set is optional too). Legacy ON_DESTROY / ON_FIELD_CHANGE pending record and its mentions list dropped (the text is the spec)."
     }
+  ],
+  "CYBER_KIRIN": [
+    {
+      "entry": "IGNITION",
+      "note": "DT9: You can Tribute this card to make any effect damage you take this turn 0. SK_TRIBUTE this_card (the card itself is the cost), then SK_NO_EFFECT_DAMAGE_THIS_TURN who SELF: the controller's gNoEffectDamageThisTurn flag (effect_no_effect_damage.c). Duel_ChangeLp takes an effect damage of a flagged duelist as 0; the flag is cleared at the turn start, so a burn on the next turn hits again. IGNITION is the controller's own turn only; the text has no timing clause, so this is the only entry. An LP cost (Duel_PayLpCost, the skeleton cost steps) and battle damage are not effect damage and still apply. Popup 1 is the approved text (card_data_manifest description.pages)."
+    }
   ]
 }

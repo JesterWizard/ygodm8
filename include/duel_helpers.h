@@ -94,6 +94,12 @@ s8 Duel_PickRandomHandZone(u8 turnDuelist);
 enum DuelActionResult Duel_DestroyAllHandCards(u8 duelist, u8 updateGfx);
 /* Final Destiny hand wipe — match vanilla IsGodCard skip. */
 enum DuelActionResult Duel_DestroyAllHandCardsExceptGods(u8 duelist, u8 updateGfx);
+/* DT9: LP cost marker (gLpCostDepth, asm/ram_map_ewram.s, transient). A cost is an LP payment the card's text asks for ("pay N LP"),
+ * never effect damage. Duel_PayLpCost is Duel_ChangeLp with the marker set; Duel_BeginLpCost / Duel_EndLpCost wrap a whole payment. */
+extern u8 gLpCostDepth;
+void Duel_BeginLpCost(void);
+void Duel_EndLpCost(void);
+enum DuelActionResult Duel_PayLpCost(u8 targetDuelist, s32 delta, u8 updateGfx);
 enum DuelActionResult Duel_ChangeLp(u8 targetDuelist, s32 delta, u8 updateGfx);
 /* Restructer Revolution: burn (opp hand count * perCard). */
 enum DuelActionResult Duel_BurnPerOpponentHandCard(u16 perCard, u8 updateGfx);

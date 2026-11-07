@@ -133,7 +133,7 @@ class Block1AtkLtSource(unittest.TestCase):
 
     def test_tally_is_683_without_thunder_giant_cocoon_party_and_ace_of_sword(self):
         text = _read(TALLY)
-        self.assertIn("- `666` effects", text)
+        self.assertIn("- `665` effects", text)
         self.assertNotIn("elemental_hero_thunder_giant.c", text)
         self.assertNotIn("cocoon_party.c", text)
         self.assertNotIn("ace_of_sword.c", text)
@@ -242,7 +242,7 @@ class Block4SelectLastAceOfSword(unittest.TestCase):
     def test_op_is_appended_after_choice_and_listed_as_a_skeleton_op(self):
         header = _read(ROOT / "include" / "effect_scripts.h")
         self.assertIn("  EFFECT_SCRIPT_SK_CHOICE,\n", header)
-        self.assertIn("  EFFECT_SCRIPT_SK_SELECT\n};", header)
+        self.assertIn("EFFECT_SCRIPT_SK_SELECT,", header)  # DT9: NO_EFFECT_DAMAGE_THIS_TURN is appended after it
         self.assertIn("if (op == EFFECT_SCRIPT_SK_SELECT)\n    return TRUE;", _read(OPS_C))
 
     def test_final_atk_flag_is_bit_0x08_of_the_last_card_a2(self):

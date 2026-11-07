@@ -1826,3 +1826,17 @@ ALIGN 4
 WORD $46C04778 $E59FC000 $E12FFF1C
 POIN ConditionCyberShield__Replacement
 POP
+
+PUSH
+ORG $3F99C
+ALIGN 4
+WORD $46C04778 $E59FC000 $E12FFF1C
+POIN SetPlayerLifePointsToSubtract__Replacement
+POP
+
+PUSH
+ORG $3F9E4
+ALIGN 4
+WORD $46C04778 $E59FC000 $E12FFF1C
+POIN SetOpponentLifePointsToSubtract__Replacement
+POP

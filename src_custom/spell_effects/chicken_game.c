@@ -139,7 +139,7 @@ static void ResolveChickenGameIgnition(struct DuelCard *zone)
     return;
   }
 
-  if (Duel_ChangeLp(ACTIVE_DUELIST, -CHICKEN_GAME_LP_COST, FALSE) == DUEL_ACTION_DUEL_OVER) {
+  if (Duel_PayLpCost(ACTIVE_DUELIST, -CHICKEN_GAME_LP_COST, FALSE) == DUEL_ACTION_DUEL_OVER) {
     ChickenGame_EndIgnitionNoResponse();
     return;
   }

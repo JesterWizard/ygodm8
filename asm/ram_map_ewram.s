@@ -651,6 +651,15 @@ _kernel_malloc_ewram gSpellEffectResolveDepth, 1
 _kernel_malloc_ewram gMonsterEffectResolveDepth, 1
 @ INF23 (Elemental HERO Wildheart): Trap effect resolve depth (duel_helpers.c, 1 byte). Transient like the Spell and monster depths; not backed up.
 _kernel_malloc_ewram gTrapEffectResolveDepth, 1
+@ DT9 (duel_helpers.c, Duel_PayLpCost / Duel_ChangeLp): LP cost marker depth (1 byte). Set while a card's LP cost is paid (a
+@ Spell or monster activation cost, the Skill Drain or Chicken Game payment); read and cleared on entry to Duel_ChangeLp, so a cost
+@ is never confused with effect damage. Transient: not backed up.
+_kernel_malloc_ewram gLpCostDepth, 1
+@ DT9 (revision 1): nonzero while the End Phase group of TryActivatingTurnEffects__Replacement runs (1 byte). Transient: not backed up.
+_kernel_malloc_ewram gLpEndPhaseMarker, 1
+@ DT9 (revision 1, duel_helpers.c ApplyLpDelta): set while Duel_ChangeLp applies its own change through the vanilla setters, so the vanilla
+@ setter gate (code_803F02C_hooks.c) does not gate it twice (1 byte). Transient: not backed up.
+_kernel_malloc_ewram gLpApplyingDelta, 1
 @ ai_spell_hooks.c: spell effect id of the card the AI is scoring (1 byte, scratch).
 _kernel_malloc_ewram gAiScoringSpellEffect, 1
 @ battle_effects/gladiator_beast_battled.c: TRUE while the battle phase is active (1 byte). AI backup.
@@ -1064,6 +1073,17 @@ _kernel_malloc_ewram_array gNormalSummonedThisTurn, 0x2
 @ start. AI-backed (+0x78 bytes).
 _kernel_malloc_ewram_array gSynchroMaterialRecord, 0x78
 
+@ DT9 (effect_no_effect_damage.c): gNoEffectDamageThisTurn[2] (u8 each, indexed by fixed duelist: 0 = player, 1 = AI). Set by the
+@ Kirin IGNITION (SK_NO_EFFECT_DAMAGE_THIS_TURN, Cyber Kirin); while set, Duel_ChangeLp takes an effect damage of that duelist as 0.
+@ Costs and battle damage are not effect damage. Cleared at the turn start and at duel start. AI-backed (+0x02 bytes).
+_kernel_malloc_ewram_array gNoEffectDamageThisTurn, 0x4
+@ DT9 (revision 1): the turn serial of the Kirin resolution (u16[2], 0 = none). A flag counts for the current turn serial, and for the
+@ previous one only inside the End Phase group of TryActivatingTurnEffects (gLpEndPhaseMarker). AI-backed (+0x04 bytes).
+_kernel_malloc_ewram_array gNoEffectDamageThisTurn, 0x4
+@ DT9 (revision 1): gEffectTurnSerial (u16): the number of turn starts so far in this duel (TryActivatingTurnEffects__Replacement adds
+@ one; duel start resets it). AI-backed (+0x02 bytes).
+_kernel_malloc_ewram_array gEffectTurnSerial, 0x2
+
 @ -- AI simulation effect-table backup (src_custom/ai_sim_effect_backup.c) ----------
 @ Saved by sub_800EE24__Replacement and restored by sub_800EE94__Replacement, once per candidate, so a simulated
 @ effect run does not change the real duel's effect tables. Layout (byte offsets in this order):
@@ -1108,10 +1128,11 @@ _kernel_malloc_ewram_array gSynchroMaterialRecord, 0x78
 @   then the B1 attack lock (effect_attack_lock.c): gEffectAttackLock 0x4,
 @   then the B2 UNTIL_OPP_TURN_END deltas (effect_stat_delta.c): gEffectOppEndAtkDelta 0x14, gEffectOppEndDefDelta 0x14.
 @   then the DT8a Normal Summon record (effect_normal_summon.c): gNormalSummonedThisTurn 0x2,
-@   then the DT8b Synchro material record (effect_synchro_record.c): gSynchroMaterialRecord 0x78.
-@ Total 0x6BF = 1727 bytes (DT8b: gSynchroMaterialRecord (0x78 bytes) is added at the end of the list. Before DT8b, 0x647 = 1607 bytes (DT8a: gNormalSummonedThisTurn (2 bytes) is added at the end of the list. Before DT8a, 0x645 = 1605 bytes (DT7: gDmPendingCardId (2) and gDmPendingController (1) removed with the Black Magic legacy revive; before DT7 0x648 = 1608 bytes. DT5: gEffectTimedGrantFilter widens to u16[2], +0x2; Filter index u16 for the 256-entry filter table. Before DT5, 0x646 = 1606 bytes (INF20: gEffectAttackTargetId (2 bytes), gEffectAttackTargetRow and gEffectAttackTargetCol (1 byte each), the attack
+@   then the DT8b Synchro material record (effect_synchro_record.c): gSynchroMaterialRecord 0x78,
+@   then the DT9 Cyber Kirin record (effect_no_effect_damage.c): gNoEffectDamageThisTurn 0x4, then the turn serial gEffectTurnSerial 0x2.
+@ Total 0x6C5 = 1733 bytes (DT9 revision 1: gNoEffectDamageThisTurn grows to u16[2] (+2) and gEffectTurnSerial (2 bytes) is added at the end of the list. Before that, 0x6C1 = 1729 bytes (DT9: gNoEffectDamageThisTurn (2 bytes) is added at the end of the list. Before DT9, 0x6BF = 1727 bytes. DT8b: gSynchroMaterialRecord (0x78 bytes) is added at the end of the list. Before DT8b, 0x647 = 1607 bytes (DT8a: gNormalSummonedThisTurn (2 bytes) is added at the end of the list. Before DT8a, 0x645 = 1605 bytes (DT7: gDmPendingCardId (2) and gDmPendingController (1) removed with the Black Magic legacy revive; before DT7 0x648 = 1608 bytes. DT5: gEffectTimedGrantFilter widens to u16[2], +0x2; Filter index u16 for the 256-entry filter table. Before DT5, 0x646 = 1606 bytes (INF20: gEffectAttackTargetId (2 bytes), gEffectAttackTargetRow and gEffectAttackTargetCol (1 byte each), the attack
 @ window's defender, are added at the end of the list). Before that, 0x642 = 1602 bytes (INF20: gEffectOncePerDuelUsed (1 byte) is replaced by the keyed table gEffectOncePerDuelKeys (0x10),
 @ gEffectOncePerDuelMask (0x8) and gEffectOncePerDuelCount (1): 0x19 bytes, +0x18 over the old byte; gInstantFusionStampedCardIds (0x28 bytes) is removed with the Instant Fusion legacy, -0x28). Before INF20, 0x652 = 1618 bytes (INF3: gVipersStampRow, gVipersStampCol and gVipersStampId (4 bytes) are removed with the Viper's Rebirth legacy). Before INF3, 0x656 = 1622 bytes (B3: gXyzOverlayCount (0x0A bytes) and gXyzOverlayIds (0x64 bytes), the Xyz Material tables SK_DETACH_MATERIAL changes, are added at the end). Before B3, 0x5E8 = 1512 bytes (B2: the two UNTIL_OPP_TURN_END stores (0x28 bytes) are added at the end). Before B2, 0x5C0 = 1472 bytes (B1: gEffectAttackLock (0x4 bytes) is added at the end; gForbiddenLanceSpellTrapImmunity (0x14 bytes) is
 @ removed with the Forbidden Lance legacy, which the B1 Forbidden Lance row replaces). Before B1, 0x5D0 = 1488 bytes (GB1: gEffectCellGbMarks (0xA bytes) is added at the end). Before GB1, 0x5C6 = 1478 bytes (PG44: the Pandemonium search level (0x2 bytes) is removed with the Pandemonium legacy; the Field Spell search reads LAST CARD). Before PG44, 0x5C8 = 1480 bytes (PG42: gEffectDrawWatch (0x12 bytes) is added at the end). Before PG42, 0x5B6 = 1462 bytes (PG40: gEffectEndPhaseReturnIds (0x14 bytes) is added at the end). Before PG40, 0x5A2 = 1442 bytes (PG38: gEffectTimedSelfLocks (0x10 bytes) is added at the end). Before PG38, 0x592 = 1426 bytes (PG37: the battle-kill cells (0xA bytes) are added; the Horus LV4 and Armed Dragon LV5 pending bytes (2) are removed). Before PG37, 0x58A = 1418 bytes (PG32: the Coffin Seller leave mask (2 bytes) is removed with its legacy trap; the Mask of Dispel marks (0x1E bytes) and the Ground Collapse locks (0x14 bytes) are added; PG33: the Cost Down reductions (2 bytes) replace the two legacy Cost Down bytes, which were not backed up, and add 2 backed bytes); the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x6BF
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x6C5
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

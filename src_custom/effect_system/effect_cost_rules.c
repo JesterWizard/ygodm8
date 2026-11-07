@@ -38,7 +38,7 @@ static u8 TryPayAttackLpCost(void)
 
   hideEffectText = gHideEffectText;
   gHideEffectText = TRUE;
-  Duel_ChangeLp(ACTIVE_DUELIST, -(s32)cost, TRUE);
+  Duel_PayLpCost(ACTIVE_DUELIST, -(s32)cost, TRUE);
   gHideEffectText = hideEffectText;
 
   return IsDuelOver() != TRUE;
@@ -95,7 +95,7 @@ u8 TryPayHandPlayLpCost(void)
   if (gDuelLifePoints[AttackingDuelist()] < cost)
     return FALSE;
 
-  Duel_ChangeLp(ACTIVE_DUELIST, -(s32)cost, TRUE);
+  Duel_PayLpCost(ACTIVE_DUELIST, -(s32)cost, TRUE);
 
   return IsDuelOver() != TRUE;
 }

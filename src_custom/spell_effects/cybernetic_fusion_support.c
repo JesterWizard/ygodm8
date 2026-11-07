@@ -32,7 +32,7 @@ static u8 PayHalfLpCost(void)
   if (cost == 0)
     return TRUE;
 
-  return Duel_ChangeLp(ACTIVE_DUELIST, -(s32)cost, FALSE) != DUEL_ACTION_DUEL_OVER;
+  return Duel_PayLpCost(ACTIVE_DUELIST, -(s32)cost, FALSE) != DUEL_ACTION_DUEL_OVER;
 }
 
 APPEND_TEXT void EffectCyberneticFusionSupport(void)

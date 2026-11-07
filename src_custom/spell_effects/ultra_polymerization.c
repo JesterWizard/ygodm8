@@ -154,7 +154,7 @@ static void RunPlayerUltraPolymerizationFlow(void)
   }
 
   if (!IsSpellEconomicsActiveForActiveDuelist()) {
-    if (Duel_ChangeLp(ACTIVE_DUELIST, -ULTRA_POLYMERIZATION_LP_COST, FALSE)
+    if (Duel_PayLpCost(ACTIVE_DUELIST, -ULTRA_POLYMERIZATION_LP_COST, FALSE)
         == DUEL_ACTION_DUEL_OVER)
       return;
   }
@@ -200,7 +200,7 @@ static void ULTRA_POLYMERIZATION_ResolveBody(void)
     }
 
     if (!IsSpellEconomicsActiveForActiveDuelist()) {
-      if (Duel_ChangeLp(ACTIVE_DUELIST, -ULTRA_POLYMERIZATION_LP_COST, FALSE)
+      if (Duel_PayLpCost(ACTIVE_DUELIST, -ULTRA_POLYMERIZATION_LP_COST, FALSE)
           == DUEL_ACTION_DUEL_OVER)
         return;
     }

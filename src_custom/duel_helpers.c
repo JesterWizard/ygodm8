@@ -10,6 +10,7 @@
 #include "contact_gate.h"
 #include "dynamic_equip.h"
 #include "duel_helpers.h"
+#include "effect_no_effect_damage.h"
 #include "en_engage_neo_space.h"
 #include "evil_assault.h"
 #include "field_barrier.h"
@@ -536,6 +537,8 @@ static void ApplyLpDelta(u8 turnDuelist, s32 delta)
 {
   u8 affectsPlayerSide = ((turnDuelist == ACTIVE_DUELIST) == (WhoseTurn() == DUEL_PLAYER));
 
+  /* DT9 (revision 1): Duel_ChangeLp has already decided this change (the Cyber Kirin gate); the vanilla setter gate must not run again. */
+  gLpApplyingDelta = TRUE;
   if (delta >= 0) {
     if (affectsPlayerSide)
       SetPlayerLifePointsToAdd((u32)delta);
@@ -547,6 +550,7 @@ static void ApplyLpDelta(u8 turnDuelist, s32 delta)
     else
       SetOpponentLifePointsToSubtract((u32)(-delta));
   }
+  gLpApplyingDelta = FALSE;
 }
 
 static u8 CountTributeMonstersOnRow(u8 turnDuelist, u16 avoidCardId)
@@ -1292,20 +1296,52 @@ void Duel_ApplyStopDefense(void)
   }
 }
 
+/* DT9: the cost marker is read here, once, and cleared for the work this change starts (the LP triggers it runs are not costs). */
 enum DuelActionResult Duel_ChangeLp(u8 targetDuelist, s32 delta, u8 updateGfx)
 {
+  u8 costMarked = gLpCostDepth;
+  enum DuelActionResult result = DUEL_ACTION_OK;
+
   if (delta == 0)
     return DUEL_ACTION_OK;
+  /* DT9 (Cyber Kirin): an effect damage (a negative change that is not a cost) is 0 while the target has the no-effect-damage
+   * flag. Nothing is applied and no LP event is emitted, the same as a zero change. */
+  if (delta < 0 && !costMarked
+      && EffectNoEffectDamage_Blocks(Duel_FixedDuelistForTurnDuelist(targetDuelist)))
+    return DUEL_ACTION_OK;
 
+  gLpCostDepth = 0;
   ApplyLpDelta(targetDuelist, delta);
   HandleAtkAndLifePointsAction();
   CheckLoserFlags();
   MaybeUpdateGfx(updateGfx);
 
   if (IsDuelOver() == TRUE)
-    return DUEL_ACTION_DUEL_OVER;
+    result = DUEL_ACTION_DUEL_OVER;
+  gLpCostDepth = costMarked;
+  return result;
+}
 
-  return DUEL_ACTION_OK;
+/* DT9: a payment that a card's text asks for. Wraps a whole payment (the skeleton's cost steps use it). */
+void Duel_BeginLpCost(void)
+{
+  gLpCostDepth++;
+}
+
+void Duel_EndLpCost(void)
+{
+  if (gLpCostDepth != 0)
+    gLpCostDepth--;
+}
+
+enum DuelActionResult Duel_PayLpCost(u8 targetDuelist, s32 delta, u8 updateGfx)
+{
+  enum DuelActionResult result;
+
+  Duel_BeginLpCost();
+  result = Duel_ChangeLp(targetDuelist, delta, updateGfx);
+  Duel_EndLpCost();
+  return result;
 }
 
 void Duel_IncrementPermStageOnDuelistMonsters(u8 turnDuelist)

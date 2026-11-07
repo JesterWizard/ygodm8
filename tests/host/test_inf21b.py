@@ -37,7 +37,7 @@ class Layouts(unittest.TestCase):
             self.assertIn(f"MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_{name},", _read(TABLE), name)
 
     def test_table_count_is_688(self):
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 733)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 743)
 
     def test_layouts_are_after_635(self):
         table = _read(TABLE)
@@ -88,7 +88,7 @@ class Summoner(unittest.TestCase):
 
 class NoRamChange(unittest.TestCase):
     def test_ai_sim_backup_size_unchanged(self):
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x6BF", _read(AI_BACKUP_H))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x6C5", _read(AI_BACKUP_H))
 
 
 class Documentation(unittest.TestCase):

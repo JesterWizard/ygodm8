@@ -295,7 +295,10 @@ enum EffectScriptStepOp {
   /* INF17 (Ace of Sword): pick a face-up monster that Spells may target and record it as LAST CARD (its final ATK), no action. Appended
    * after SK_CHOICE. DT4 (Blowback Dragon): a1 = EFFECT_ZONE_FIELD (with EFFECT_STEP_PICK) picks any card of who, monster or Spell/Trap,
    * face-up or not, and records it as LAST CARD with its zone; a1 = EFFECT_ZONE_MONSTERS (the default) keeps the INF17 pick. */
-  EFFECT_SCRIPT_SK_SELECT
+  EFFECT_SCRIPT_SK_SELECT,
+  /* DT9 (Cyber Kirin, an IGNITION cost after SK_TRIBUTE this_card): the controller takes no effect damage for the rest of the turn
+   * (effect_no_effect_damage.c, NoEffectDamageThisTurnOp). Appended after SK_SELECT: never insert it before another op. */
+  EFFECT_SCRIPT_SK_NO_EFFECT_DAMAGE_THIS_TURN
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

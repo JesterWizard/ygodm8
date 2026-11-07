@@ -184,17 +184,19 @@ class RamAndBackupTests(unittest.TestCase):
     def test_ram_map_entry_and_size(self):
         ram = _read(RAM_MAP)
         self.assertIn("_kernel_malloc_ewram_array gSynchroMaterialRecord, 0x78", ram)
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x6BF", ram)
-        self.assertIn("Total 0x6BF = 1727 bytes", ram)
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x6BF", _read(AI_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x6C5", ram)
+        self.assertIn("Total 0x6C5 = 1733 bytes", ram)
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x6C5", _read(AI_BACKUP_H))
 
     def test_backup_saves_and_restores_the_record_last(self):
         backup = _read(AI_BACKUP_C)
         self.assertIn("#define AI_SIM_SIZE_SYNCHRO_MATERIAL_RECORD 0x78", backup)
         self.assertIn("AiSimEffectBackupOut(b, gSynchroMaterialRecord, AI_SIM_SIZE_SYNCHRO_MATERIAL_RECORD);", backup)
         self.assertIn("AiSimEffectBackupIn(b, gSynchroMaterialRecord, AI_SIM_SIZE_SYNCHRO_MATERIAL_RECORD);", backup)
-        out = re.findall(r"AiSimEffectBackupOut\(b, (\w+)", backup)
-        self.assertEqual(out[-1], "gSynchroMaterialRecord")
+        out = re.findall(r"AiSimEffectBackupOut\(b, &?(\w+)", backup)
+        self.assertEqual(out[-3], "gSynchroMaterialRecord")  # DT9 appends gNoEffectDamageThisTurn after it
+        self.assertEqual(out[-2], "gNoEffectDamageThisTurn")  # DT9 rev 1 appends gEffectTurnSerial last
+        self.assertEqual(out[-1], "gEffectTurnSerial")
 
     def test_ram_doc_row(self):
         self.assertIn("gSynchroMaterialRecord", _read(RAM_DOC))
@@ -241,7 +243,7 @@ class DocsAndRecordsTests(unittest.TestCase):
     def test_tally_lost_the_legacy_row(self):
         tally = _read(TALLY)
         self.assertNotIn("De Synchro", tally)
-        self.assertIn("- `666` effects", tally)
+        self.assertIn("- `665` effects", tally)
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@
 #include "embodiment_of_apophis.h"
 #include "effect_mark_target.h"
 #include "effect_zone_lock.h"
+#include "effect_no_effect_damage.h"
 #include "duel_status.h"
 #include "dynamic_equip.h"
 #include "effect_atk_scale.h"
@@ -1680,8 +1681,26 @@ static enum DuelActionResult ChangeLpEvent(u8 duelist, const struct EffectScript
 }
 
 /* a1 = EFFECT_LP_HALF (a cost, who SELF): lose half the current LP, rounded down. Paying 0 is not a failure. */
+static enum DuelActionResult ChangeLpForBody(u8 duelist, const struct EffectScriptStep *step,
+                                             const struct EffectRunCtx *run);
+
+/* DT9: an SK_CHANGE_LP cost ("cost": true, EFFECT_LP_COST_FLAG) is marked as a cost for the whole payment (Duel_BeginLpCost), so
+ * Duel_ChangeLp does not take it as effect damage. Every other LP step is effect damage or a gain, and is not marked. */
 static enum DuelActionResult ChangeLpFor(u8 duelist, const struct EffectScriptStep *step,
                                          const struct EffectRunCtx *run)
+{
+  enum DuelActionResult result;
+
+  if (!(step->a2 & EFFECT_LP_COST_FLAG))
+    return ChangeLpForBody(duelist, step, run);
+  Duel_BeginLpCost();
+  result = ChangeLpForBody(duelist, step, run);
+  Duel_EndLpCost();
+  return result;
+}
+
+static enum DuelActionResult ChangeLpForBody(u8 duelist, const struct EffectScriptStep *step,
+                                             const struct EffectRunCtx *run)
 {
   s32 pay;
 
@@ -2717,13 +2736,26 @@ static enum DuelActionResult PayOrDestroySelfOp(const struct EffectScriptStep *s
 
   duelist = WhoDuelistAt(EFFECT_WHO_SELF, 0, run->controller);
   if (gDuelLifePoints[FixedOf(duelist)] >= step->s0) {
-    result = Duel_ChangeLp(duelist, -step->s0, TRUE);
+    result = Duel_PayLpCost(duelist, -step->s0, TRUE);
     return result == DUEL_ACTION_DUEL_OVER ? result : DUEL_ACTION_OK;
   }
   if (run->source == NULL || run->source->id == CARD_NONE)
     return DUEL_ACTION_OK;
   result = Duel_DestroyZone(run->source, run->controller, FALSE);
   return result == DUEL_ACTION_DUEL_OVER ? result : DUEL_ACTION_OK;
+}
+
+/* DT9 SK_NO_EFFECT_DAMAGE_THIS_TURN (Cyber Kirin, IGNITION after SK_TRIBUTE this_card): the controller's effect damage is 0 for the
+ * rest of the turn (effect_no_effect_damage.c, read by Duel_ChangeLp). Costs and battle damage are not effect damage (DT9). */
+static enum DuelActionResult NoEffectDamageThisTurnOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u8 duelist;
+
+  if (step->a0 != EFFECT_WHO_SELF)
+    return DUEL_ACTION_INVALID;
+  duelist = WhoDuelistAt(EFFECT_WHO_SELF, 0, run->controller);
+  EffectNoEffectDamage_Set(FixedOf(duelist));
+  return DUEL_ACTION_OK;
 }
 
 /* PG26 SK_SET_LP (Self-Destruct Button): every duelist of who loses all its LP (amount 0; who BOTH: the controller first). Both
@@ -6216,6 +6248,9 @@ u8 EffectSkeleton_StepHasTargetAfterHands(const struct EffectScriptStep *step, c
   case EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN:
     /* PG33 (Cost Down): always runs; the gate is the spell's SK_REQUIRE. */
     return TRUE;
+  case EFFECT_SCRIPT_SK_NO_EFFECT_DAMAGE_THIS_TURN:
+    /* DT9 (Cyber Kirin): always runs after its SK_TRIBUTE this_card (the tribute is the gate). */
+    return TRUE;
   case EFFECT_SCRIPT_SK_NOTE_BATTLE_KILL:
     /* PG28 (Vampire Baby): the event's param is the battle-destroyed monster (the loser's card id). */
     return run->eventParam != CARD_NONE;
@@ -6940,6 +6975,9 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
   /* PG33 (Cost Down). */
   if (op == EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN)
     return TRUE;
+  /* DT9 (Cyber Kirin). */
+  if (op == EFFECT_SCRIPT_SK_NO_EFFECT_DAMAGE_THIS_TURN)
+    return TRUE;
   /* PG37 (Levia-Dragon - Daedalus). */
   if (op == EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY)
     return TRUE;
@@ -7250,6 +7288,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return LockZonesOp(step, run, askPlayer);
   case EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN:
     return LevelDeltaHandTurnOp(step, run);
+  case EFFECT_SCRIPT_SK_NO_EFFECT_DAMAGE_THIS_TURN:
+    return NoEffectDamageThisTurnOp(step, run);
   case EFFECT_SCRIPT_SK_TAKE_CONTROL:
     return TakeControlOp(step, run, askPlayer);
   case EFFECT_SCRIPT_SK_SWAP_CONTROL:

@@ -905,4 +905,15 @@ extern const struct TimedDuelLayout sScreenshotLayout_DT8bSynNo;
 extern const struct TimedDuelLayout sScreenshotLayout_DT8bOppSyn;
 extern const struct TimedDuelLayout sScreenshotLayout_DT8bNoRec;
 extern const struct TimedDuelLayout sScreenshotLayout_DT8bBanish;
+/* DT9 (layouts 734-741) */
+extern const struct TimedDuelLayout sScreenshotLayout_DT9KirinLamia;
+extern const struct TimedDuelLayout sScreenshotLayout_DT9LamiaCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_DT9KirinPb;
+extern const struct TimedDuelLayout sScreenshotLayout_DT9PbCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_DT9KirinBattle;
+extern const struct TimedDuelLayout sScreenshotLayout_DT9BattleCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_DT9KirinDss;
+extern const struct TimedDuelLayout sScreenshotLayout_DT9DssCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_DT9PwKirin;
+extern const struct TimedDuelLayout sScreenshotLayout_DT9PwCtl;
 /* DT8a END */

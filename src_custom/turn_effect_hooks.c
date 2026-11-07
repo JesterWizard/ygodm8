@@ -1,5 +1,6 @@
 #include "global.h"
 #include "effect_normal_summon.h"
+#include "effect_no_effect_damage.h"
 #include "configs/runtime.h"
 #include "effect_hand_level_delta.h"
 #include "riryoku.h"
@@ -328,68 +329,10 @@ static void CheckBoardForTurnEffects__Hook(u8 animateScanner) {
 }
 
 LYN_REPLACE_CHECK(TryActivatingTurnEffects);
-void TryActivatingTurnEffects__Replacement(void) {
-  u8 endedFixedDuelist;
-  u8 standbyFixedDuelist;
-  u8 coinHeads;
-
-  gActiveEffect.turn = WhoseTurn();
-  /* Previous turn's End Phase just finished; WhoseTurn is the new turn player. */
-  endedFixedDuelist = WhoseTurn() == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
-  BigEvolutionPill_OnOpponentEndPhase(endedFixedDuelist);
-  /* PG42 (Deck Destruction Virus): the watched duelist's End Phase ends one of its draw watches' turns. */
-  EffectTimedWatch_OnEndPhase(endedFixedDuelist);
-  EffectAtkDefSwap_OnEndPhase(endedFixedDuelist);
-  /* B2 (Aromage Bergamot): the UNTIL_OPP_TURN_END ATK / DEF of the cells the other duelist controls ends here. */
-  EffectStatDelta_OnEndPhase(endedFixedDuelist);
-  TryClearGravekeepersInscriptionEndPhase();
-  EffectEvent_OnTurnBoundary();
-  NameLock_OnTurnBoundary();
-  TheWhiteStoneOfAncients_AgeSentFlags();
-  ClearRedDragonArchfiendAttackDeclaredMask();
-  ResetTheGrandJupiterEndPhaseFlags();
-  Yubel_ClearTurnState();
-  MorphtronicLantron_ClearTurnState();
-  HandLevelDelta_ClearTurn();
-  ResetUltimateOfferingTurnState();
-  ResetExecutorMakyuraTurnState();
-  AgeUltimateOfferingSetFlags();
-  ClearCyberBarrierDragonTurnState();
-  EffectCountdown_TurnStart();
-  TryApplyDarkSnakeSyndromeStandbyDamage();
-  TryApplyFutureFusionStandby();
-  TryApplyMorphtronicEngineStandby();
-  standbyFixedDuelist = WhoseTurn();
-  if (LightBarrier_IsActiveForDuelist(standbyFixedDuelist)
-      || LightForce_IsActiveForDuelist(standbyFixedDuelist)) {
-    coinHeads = RandRangeU8(0, 1) == 1;
-    LightBarrier_ResolveStandbyCoin(standbyFixedDuelist, coinHeads);
-    LightForce_ResolveStandbyCoin(standbyFixedDuelist, coinHeads);
-  }
-  TryApplyCyberneticZoneStandby();
-  TryApplyDifferentDimensionCapsuleStandby();
-  TryApplyTourOfDoomStandby();
-  TryApplyDestinyHeroDrawhandStandby();
-  TryApplyDestinyHeroDestroyDogmaStandby();
-  TryApplyDestinyHeroDogmaStandby();
-  TryApplyDestinyHeroCaptainTenaciousStandby();
-  TryApplyDestinyHeroDoomLordStandbyReturn();
-  ContinuousTraps_TryActivateOnOpponentTurnStart();
-  if (IsDuelOver() == 1)
-    return;
-  if (!gHideEffectText && !gRuntimeConfig.turn_off_visual_scanner) {
-    sub_80408BC();
-    sub_802ADA4();
-  }
-  DestroyKarateManAtEndOfTurn();
-  EffectSkeleton_RunDelayedDestroys();
-  EffectSkeleton_RunControlReturns();
-  if (IsDuelOver() == 1)
-    return;
-  ClearGladiatorBeastBattledMarks();
-  EffectNormalSummon_ClearTurn(); /* DT8a: the Normal Summon record of this turn (Turbo Booster) */
-  if (IsDuelOver() == 1)
-    return;
+/* DT9 (revision 1): the End Phase group of the turn that just ended. TryActivatingTurnEffects__Replacement runs it at the next turn
+ * start with gLpEndPhaseMarker set, so a Cyber Kirin flag of that turn still covers its End Phase burns (effect_no_effect_damage.c). */
+static void RunTurnStartEndPhaseGroup(void)
+{
   TryApplyEvilHeroInfernalProdigyEndPhase();
   if (IsDuelOver() == 1)
     return;
@@ -487,6 +430,77 @@ void TryActivatingTurnEffects__Replacement(void) {
   if (IsDuelOver() == 1)
     return;
   TryApplyHarpiesPetPhantasmalDragonEndPhase();
+  if (IsDuelOver() == 1)
+    return;
+}
+
+void TryActivatingTurnEffects__Replacement(void) {
+  u8 endedFixedDuelist;
+  u8 standbyFixedDuelist;
+  u8 coinHeads;
+
+  gActiveEffect.turn = WhoseTurn();
+  /* Previous turn's End Phase just finished; WhoseTurn is the new turn player. */
+  endedFixedDuelist = WhoseTurn() == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
+  /* DT9: one more turn start: the Cyber Kirin flags are turn serials (effect_no_effect_damage.c). */
+  EffectNoEffectDamage_AdvanceTurn();
+  BigEvolutionPill_OnOpponentEndPhase(endedFixedDuelist);
+  /* PG42 (Deck Destruction Virus): the watched duelist's End Phase ends one of its draw watches' turns. */
+  EffectTimedWatch_OnEndPhase(endedFixedDuelist);
+  EffectAtkDefSwap_OnEndPhase(endedFixedDuelist);
+  /* B2 (Aromage Bergamot): the UNTIL_OPP_TURN_END ATK / DEF of the cells the other duelist controls ends here. */
+  EffectStatDelta_OnEndPhase(endedFixedDuelist);
+  TryClearGravekeepersInscriptionEndPhase();
+  EffectEvent_OnTurnBoundary();
+  NameLock_OnTurnBoundary();
+  TheWhiteStoneOfAncients_AgeSentFlags();
+  ClearRedDragonArchfiendAttackDeclaredMask();
+  ResetTheGrandJupiterEndPhaseFlags();
+  Yubel_ClearTurnState();
+  MorphtronicLantron_ClearTurnState();
+  HandLevelDelta_ClearTurn();
+  ResetUltimateOfferingTurnState();
+  ResetExecutorMakyuraTurnState();
+  AgeUltimateOfferingSetFlags();
+  ClearCyberBarrierDragonTurnState();
+  EffectCountdown_TurnStart();
+  TryApplyDarkSnakeSyndromeStandbyDamage();
+  TryApplyFutureFusionStandby();
+  TryApplyMorphtronicEngineStandby();
+  standbyFixedDuelist = WhoseTurn();
+  if (LightBarrier_IsActiveForDuelist(standbyFixedDuelist)
+      || LightForce_IsActiveForDuelist(standbyFixedDuelist)) {
+    coinHeads = RandRangeU8(0, 1) == 1;
+    LightBarrier_ResolveStandbyCoin(standbyFixedDuelist, coinHeads);
+    LightForce_ResolveStandbyCoin(standbyFixedDuelist, coinHeads);
+  }
+  TryApplyCyberneticZoneStandby();
+  TryApplyDifferentDimensionCapsuleStandby();
+  TryApplyTourOfDoomStandby();
+  TryApplyDestinyHeroDrawhandStandby();
+  TryApplyDestinyHeroDestroyDogmaStandby();
+  TryApplyDestinyHeroDogmaStandby();
+  TryApplyDestinyHeroCaptainTenaciousStandby();
+  TryApplyDestinyHeroDoomLordStandbyReturn();
+  ContinuousTraps_TryActivateOnOpponentTurnStart();
+  if (IsDuelOver() == 1)
+    return;
+  if (!gHideEffectText && !gRuntimeConfig.turn_off_visual_scanner) {
+    sub_80408BC();
+    sub_802ADA4();
+  }
+  DestroyKarateManAtEndOfTurn();
+  EffectSkeleton_RunDelayedDestroys();
+  EffectSkeleton_RunControlReturns();
+  if (IsDuelOver() == 1)
+    return;
+  ClearGladiatorBeastBattledMarks();
+  EffectNormalSummon_ClearTurn(); /* DT8a: the Normal Summon record of this turn (Turbo Booster) */
+  if (IsDuelOver() == 1)
+    return;
+  gLpEndPhaseMarker = TRUE;
+  RunTurnStartEndPhaseGroup();
+  gLpEndPhaseMarker = FALSE;
   if (IsDuelOver() == 1)
     return;
   ResetTempStagesForAllCards();

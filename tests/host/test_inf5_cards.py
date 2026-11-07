@@ -28,7 +28,7 @@ class EnumAndDispatch(unittest.TestCase):
     def test_set_from_deck_is_appended_after_send_from_deck(self):
         header = _read(ENUM_H)
         self.assertRegex(header, re.compile(
-            r"EFFECT_SCRIPT_SK_SEND_FROM_DECK,\s*/\*.*?\*/\s*EFFECT_SCRIPT_SK_SET_FROM_DECK,[\s\S]*?EFFECT_SCRIPT_SK_CHOICE,[\s\S]*?EFFECT_SCRIPT_SK_SELECT\s*\n\};", re.S))
+            r"EFFECT_SCRIPT_SK_SEND_FROM_DECK,\s*/\*.*?\*/\s*EFFECT_SCRIPT_SK_SET_FROM_DECK,[\s\S]*?EFFECT_SCRIPT_SK_CHOICE,[\s\S]*?EFFECT_SCRIPT_SK_SELECT,[\s\S]*?EFFECT_SCRIPT_SK_NO_EFFECT_DAMAGE_THIS_TURN\s*\n\};", re.S))
 
     def test_generator_maps_the_op_and_checks_it(self):
         gen = _read(GENERATOR)

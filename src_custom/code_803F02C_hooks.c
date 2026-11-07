@@ -1,5 +1,6 @@
 #include "global.h"
 #include "effect_normal_summon.h"
+#include "effect_no_effect_damage.h"
 #include "effect_mark_target.h"
 #include "effect_zone_lock.h"
 #include "effect_battle_phase.h"
@@ -491,6 +492,7 @@ void InitBoard__Replacement(void) {
   EffectSpecialSummon_ResetAll();
   EffectCellGb_ResetAll();
   EffectNormalSummon_ClearTurn(); /* DT8a: duel start clears the Normal Summon record */
+  EffectNoEffectDamage_ResetAll(); /* DT9: duel start clears Cyber Kirin's flags and the turn serial */
   EffectSynchroRecord_ResetAll(); /* DT8b: duel start clears the Synchro material records */
   EffectCellBattleKill_ResetAll();
   EffectTurnStages_ResetAll();
@@ -1103,4 +1105,32 @@ void UnlockCardsInRow__Replacement(unsigned char turnRow)
 
     zone->isLocked = FALSE;
   }
+}
+
+/* DT9 (revision 1, Cyber Kirin): the vanilla life-point setters that monster_effects.c uses for effect damage (action ids 8 and
+ * 9, the vanilla effects such as Catapult Turtle, Penguin Torpedo, Reflect Bounder). A flagged duelist takes 0 from them
+ * (EffectNoEffectDamage_Blocks, effect_no_effect_damage.c). The body is the vanilla one with the amount changed; sActionData is
+ * the CheckLoserActionData declared above (the same layout as struct Unk2023E80 in src/duel/code_803F02C.c). */
+LYN_REPLACE_CHECK(SetPlayerLifePointsToSubtract);
+void SetPlayerLifePointsToSubtract__Replacement(unsigned lifePoints) {
+  if (!gLpApplyingDelta && EffectNoEffectDamage_Blocks(DUEL_PLAYER))
+    lifePoints = 0;
+  sActionData.id = 8;
+  sActionData.unk1A = 0;
+  sActionData.unk1B = 1;
+  sActionData.playerCardAtkOrLifePointsMod = lifePoints;
+  sActionData.playerLifePoints = gDuelLifePoints[DUEL_PLAYER];
+  sActionData.opponentLifePoints = gDuelLifePoints[DUEL_OPPONENT];
+}
+
+LYN_REPLACE_CHECK(SetOpponentLifePointsToSubtract);
+void SetOpponentLifePointsToSubtract__Replacement(unsigned lifePoints) {
+  if (!gLpApplyingDelta && EffectNoEffectDamage_Blocks(DUEL_OPPONENT))
+    lifePoints = 0;
+  sActionData.id = 9;
+  sActionData.unk1A = 0;
+  sActionData.unk1B = 1;
+  sActionData.opponentCardAtkOrLifePointsMod = lifePoints;
+  sActionData.playerLifePoints = gDuelLifePoints[DUEL_PLAYER];
+  sActionData.opponentLifePoints = gDuelLifePoints[DUEL_OPPONENT];
 }

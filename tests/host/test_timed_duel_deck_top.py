@@ -306,6 +306,11 @@ class TestLayouts(unittest.TestCase):
             "DT8aHecNs", "DT8aCGNs", "DT8aLockCtl",
             # DT8b: the De-Synchro layouts (729 to 733) set both Deck tops (Blue-Eyes Ultimate Dragon).
             "DT8bSyn", "DT8bSynNo", "DT8bOppSyn", "DT8bNoRec", "DT8bBanish",
+            # DT9: the Lamia and Premature Burial layouts (734 to 737) and the battle and Standby layouts (738 to 741) set the
+            # Deck tops (Blue-Eyes Ultimate Dragon for both duelists), or the Deck top of the player (734 to 737 and 738 to 739).
+            "DT9KirinLamia", "DT9LamiaCtl", "DT9KirinPb", "DT9PbCtl", "DT9KirinBattle", "DT9BattleCtl", "DT9KirinDss", "DT9DssCtl",
+            # DT9 revision 1: the Power Bond layouts (742 Kirin then Power Bond, 743 control) set both Deck tops.
+            "DT9PwKirin", "DT9PwCtl",
         }
         text = _read(LAYOUTS_C)
         names = []
