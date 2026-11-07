@@ -33,6 +33,7 @@
 #include "effect_skeleton.h"
 #include "effect_cell_battle_kill.h"
 #include "effect_cell_gb.h"
+#include "effect_synchro_record.h"
 #include "yowie.h"
 #include "effect_skip_draw.h"
 #include "effect_name_lock.h"
@@ -490,6 +491,7 @@ void InitBoard__Replacement(void) {
   EffectSpecialSummon_ResetAll();
   EffectCellGb_ResetAll();
   EffectNormalSummon_ClearTurn(); /* DT8a: duel start clears the Normal Summon record */
+  EffectSynchroRecord_ResetAll(); /* DT8b: duel start clears the Synchro material records */
   EffectCellBattleKill_ResetAll();
   EffectTurnStages_ResetAll();
   EffectBind_ResetAll();
@@ -854,6 +856,7 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   EffectTurnStages_OnZoneLeave(zone);
   EffectSpecialSummon_Set(zone, FALSE);
   EffectCellGb_OnZoneCleared(zone);
+  EffectSynchroRecord_Clear(zone); /* DT8b */
   EffectSkeleton_ForgetEndPhaseReturn(zone);
   EffectMarkTarget_OnZoneLeave(zone);
   EffectZoneLock_OnZoneLeave(zone);

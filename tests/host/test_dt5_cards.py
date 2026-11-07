@@ -28,12 +28,12 @@ DOC = ROOT / "documentation" / "effect-data-system.md"
 LEGACY_GONE = (
     "src_custom/activated_effects/arcana_force_xix_the_sun.c",
     "src_custom/activated_effects/turbo_booster.c",  # DT8a converted TURBO_BOOSTER (its legacy file is gone)
+    "src_custom/spell_effects/de_synchro.c",  # DT8b converted DE_SYNCHRO (its legacy file is gone)
 )
 LEGACY_KEPT = (
     "src_custom/permanent_effects/cyber_kirin.c",
-    "src_custom/spell_effects/de_synchro.c",
 )
-DEFERRED = ("CYBER_KIRIN", "DE_SYNCHRO")  # DT6 converted SOUL_LEVY; DT8a converted TURBO_BOOSTER (its legacy is gone)
+DEFERRED = ("CYBER_KIRIN",)  # DT6 converted SOUL_LEVY; DT8a converted TURBO_BOOSTER; DT8b converted DE_SYNCHRO (legacy gone)
 DT5_LAYOUTS = ("DT5ArcSun", "DT5ArcCtl", "DT5ArcCoinAi", "DT5VicNonFairy")
 
 
@@ -103,7 +103,7 @@ class ArcanaForceXixRows(unittest.TestCase):
 
     def test_tally_is_672_and_the_row_is_gone(self):  # DT6: 672 -> 670 (the Soul Levy and Reptilianne Spawn rows are gone)
         tally = _read(TALLY)
-        self.assertIn("- `667` effects", tally)
+        self.assertIn("- `666` effects", tally)
         self.assertNotIn("Arcana Force Xix The Sun", tally)
 
     def test_notes_name_both_rows(self):
@@ -162,8 +162,8 @@ class FilterIndexWidths(unittest.TestCase):
     def test_timed_grant_ram_is_four_bytes(self):
         ram = _read(ROOT / "asm" / "ram_map_ewram.s")
         self.assertIn("_kernel_malloc_ewram_array gEffectTimedGrantFilter, 4", ram)
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x647", ram)
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x647", _read(AI_SIM_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x6BF", ram)
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x6BF", _read(AI_SIM_BACKUP_H))
 
 
 class DeferredCards(unittest.TestCase):

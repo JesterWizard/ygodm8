@@ -2917,6 +2917,12 @@
         "note": "PG39 (approved text). SK_TRIBUTE count 1 (pick, cancel_ends_row) on monsters with an extra_level_rel candidate (a Level that has an active Extra Deck Fusion; the tribute notes LAST CARD). SK_SPECIAL_SUMMON from EXTRA_DECK, count 1, Fusion monster with level_rel_last 0: one candidate is taken without a menu, several go to the player's Deck menu (mandatory once the Tribute is paid) or the AI's highest ATK; the card leaves the Extra Deck before the summon. Legacy file spell_effects/metamorphosis.c removed."
       }
     ],
+    "DE_SYNCHRO": [
+      {
+        "entry": "ACTIVATE",
+        "note": "DT8b (approved text, popup_1): \"Target 1 Synchro Monster on the field; return that target to the Extra Deck, then, if all of the monsters that were used for the Synchro Summon of that monster are in your GY, you can Special Summon all of them.\" SK_RETURN_TO_EXTRA_DECK: one Synchro Monster on either side (who BOTH, filter SYNCHRO; the cursor for the human, the AI's first candidate), returned to its owner's Extra Deck as De-Fusion does. The LAST CARD keeps the Synchro's material record (the cards SynchroDuel_Execute sent from the field, gSynchroMaterialRecord, written per cell and cleared with the cell, on a control change and at duel start). Then SK_SPECIAL_SUMMON_MATERIALS (optional_step, source SYNCHRO_RECORD, a1 EFFECT_MATERIALS_SYNCHRO_RECORD): the recorded cards are Special Summoned face-up in Attack Position from the controller's Graveyard, only when the record's summoner is the controller, every recorded id is in that Graveyard (one entry per material), each can be Special Summoned, and the row has a zone for each. A Synchro with no record (a layout placement, a Fusion) summons nothing. The legacy card returned the target to the Extra Deck for the player only (ExtraDeck_AddCard even for the opponent's monster), had no material record and no Graveyard check; both differ now. Legacy file spell_effects/de_synchro.c removed."
+      }
+    ],
     "DE_FUSION": [
       {
         "entry": "ACTIVATE",

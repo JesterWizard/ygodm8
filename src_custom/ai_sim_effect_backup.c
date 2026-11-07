@@ -3,6 +3,7 @@
 #include "effect_skeleton.h"
 #include "effect_atk_scale.h"
 #include "effect_events.h"
+#include "effect_synchro_record.h"
 #include "effect_once_per_duel.h"
 #include "effect_attack_target.h"
 #include "dynamic_equip.h"
@@ -369,6 +370,8 @@ extern u8 gHandLevelDeltaTurn[2];          /* PG33: Cost Down hand Level reducti
 
 /* DT8a: gNormalSummonedThisTurn, u8[2]. */
 #define AI_SIM_SIZE_NORMAL_SUMMONED_THIS_TURN 0x2
+/* DT8b: gSynchroMaterialRecord, struct SynchroMaterialRecord[2][5] (12 bytes each). */
+#define AI_SIM_SIZE_SYNCHRO_MATERIAL_RECORD 0x78
 #define AI_SIM_SIZE_END_PHASE_RETURN_IDS 0x14
 
 static u8 *AiSimEffectBackupOut(u8 *cursor, const void *table, u32 size)
@@ -569,6 +572,7 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, &gEffectAttackTargetRow, AI_SIM_SIZE_ATTACK_TARGET_ROW);
   b = AiSimEffectBackupOut(b, &gEffectAttackTargetCol, AI_SIM_SIZE_ATTACK_TARGET_COL);
   b = AiSimEffectBackupOut(b, gNormalSummonedThisTurn, AI_SIM_SIZE_NORMAL_SUMMONED_THIS_TURN);
+  b = AiSimEffectBackupOut(b, gSynchroMaterialRecord, AI_SIM_SIZE_SYNCHRO_MATERIAL_RECORD);
 }
 
 void AiSimEffectBackup_Restore(void)
@@ -749,4 +753,5 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, &gEffectAttackTargetRow, AI_SIM_SIZE_ATTACK_TARGET_ROW);
   b = AiSimEffectBackupIn(b, &gEffectAttackTargetCol, AI_SIM_SIZE_ATTACK_TARGET_COL);
   b = AiSimEffectBackupIn(b, gNormalSummonedThisTurn, AI_SIM_SIZE_NORMAL_SUMMONED_THIS_TURN);
+  b = AiSimEffectBackupIn(b, gSynchroMaterialRecord, AI_SIM_SIZE_SYNCHRO_MATERIAL_RECORD);
 }

@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `667` effects
+- `666` effects
 
 ## Tally
 
@@ -513,7 +513,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Castel The Sky Blaster Musketeer` | `src_custom/activated_effects/castel_the_sky_blaster_musketeer.c` |
 | `trap_effects` | `Damage Equals Reptile` | `src_custom/trap_effects/damage_equals_reptile.c` |
 | `spell_effects` | `Dark Magician Circle` | `src_custom/spell_effects/dark_magician_circle.c` |
-| `spell_effects` | `De Synchro` | `src_custom/spell_effects/de_synchro.c` |
 | `spell_effects` | `Double Tool C And D` | `src_custom/spell_effects/double_tool_c_and_d.c` |
 | `spell_effects` | `End Of The World` | `src_custom/spell_effects/end_of_the_world.c` |
 | `activated_effects` | `Evolzar Dolkka` | `src_custom/activated_effects/evolzar_dolkka.c` |

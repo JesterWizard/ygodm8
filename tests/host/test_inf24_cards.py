@@ -134,7 +134,7 @@ class ProofLayouts(unittest.TestCase):
         for name in ("INF24ColYes", "INF24ColCtl", "INF24ColAtk", "INF24AtkCtl", "INF24SelfRevive"):
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", header)
         table = _read(TABLE_INC)
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 728)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 733)
         for name in ("INF24ColYes", "INF24ColCtl", "INF24ColAtk", "INF24AtkCtl", "INF24SelfRevive"):
             self.assertIn(f"MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_{name}, ", table)
         self.assertIn("sShot_Title_INF24ColYes[]", _read(TITLES))

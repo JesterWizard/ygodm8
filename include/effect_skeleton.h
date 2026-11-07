@@ -96,6 +96,9 @@ enum EffectZone {
 /* a2 of SK_DRAW "count": "PRIOR" (PG13 Reload): the number of cards the run's latest card-acting step moved (EffectPriorCount.count).
  * 0 draws nothing. INF16: SK_SPECIAL_SUMMON takes it too (up to that many; no pick, one who). The generator refuses it elsewhere. */
 #define EFFECT_COUNT_PRIOR 0xFE
+/* DT8b: a1 of SK_SPECIAL_SUMMON_MATERIALS "source": "SYNCHRO_RECORD" (De-Synchro): the materials are the LAST CARD's Synchro record
+ * (materials, materialCount, materialOwner), not the recipe of the card. 0 is the recipe (De-Fusion). */
+#define EFFECT_MATERIALS_SYNCHRO_RECORD 0x01
 /* a2 of SK_DISCARD "count": "EVENT" with pick and picker OPP (PG42, Forced Requisition): the number of cards the trigger's
  * ON_DISCARD event names (run->eventParam). The generator refuses a numeric SK_DISCARD count from this marker up. */
 #define EFFECT_COUNT_EVENT 0xFC
@@ -562,6 +565,11 @@ struct EffectLastCard {
   /* PG26: the monster's final ATK / DEF when a tribute noted it (TributeNotingLastCard); 0 for every other LAST CARD. */
   u16 finalAtk;
   u16 finalDef;
+  /* DT8b: the Synchro materials of a LAST CARD monster that was in a Synchro cell (EffectSynchroRecord_NoteInLastCard): the card ids,
+   * their count and the fixed duelist that summoned it (0xFF = none). Zero / 0xFF for every other LAST CARD. */
+  u16 materials[5];
+  u8 materialCount;
+  u8 materialOwner;
 };
 
 /* PRIOR COUNT of one script run: how many cards the run's latest card-acting step (destroy, banish, discard, return, send to

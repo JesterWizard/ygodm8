@@ -134,9 +134,6 @@
     case DARK_SNAKE_SYNDROME:
       EffectDarkSnakeSyndrome();
       return;
-    case DE_SYNCHRO:
-      EffectDE_SYNCHRO();
-      return;
     case DIFFERENT_DIMENSION_CAPSULE:
       EffectDIFFERENT_DIMENSION_CAPSULE();
       return;

@@ -2933,10 +2933,10 @@
     },
     {
       "cardId": "DE_SYNCHRO",
-      "status": "DEFERRED",
-      "batch": "DT5",
-      "missing": "SYNCHRO color for SK_RETURN_TO_EXTRA_DECK; Synchro material record per cell; SK_SPECIAL_SUMMON_RECORDED.",
-      "dt5_reason": "DEFERRED (DT5, design recorded): (1) SK_RETURN_TO_EXTRA_DECK refuses color SYNCHRO (_return_extra_deck_args; FILTER_COLOR has no SYNCHRO). (2) No record of the Synchro materials: SynchroDuel_Execute (src_custom/synchro_duel.c) knows the selected sources and the summoned id, so a per-cell record of up to SYNCHRO_MAX_SOURCES (5) card ids, stored after the summon and read before the target returns, is the design (about 100 bytes of EWRAM, AI backup included). (3) A new op SK_SPECIAL_SUMMON_RECORDED (all-or-nothing gate: every recorded id in the GY, free zones) for the second half. Not started; the legacy spell_effects/de_synchro.c (first half only) stays."
+      "status": "CONVERTED",
+      "batch": "DT8b",
+      "dt5_reason": "DEFERRED (DT5, design recorded): (1) SK_RETURN_TO_EXTRA_DECK refuses color SYNCHRO (_return_extra_deck_args; FILTER_COLOR has no SYNCHRO). (2) No record of the Synchro materials: SynchroDuel_Execute (src_custom/synchro_duel.c) knows the selected sources and the summoned id, so a per-cell record of up to SYNCHRO_MAX_SOURCES (5) card ids, stored after the summon and read before the target returns, is the design (about 100 bytes of EWRAM, AI backup included). (3) A new op SK_SPECIAL_SUMMON_RECORDED (all-or-nothing gate: every recorded id in the GY, free zones) for the second half. Not started; the legacy spell_effects/de_synchro.c (first half only) stays.",
+      "dt8b_reason": "CONVERTED (DT8b, the designer decision: the approved text is the spec). DE_SYNCHRO ACTIVATE: SK_RETURN_TO_EXTRA_DECK (who BOTH, one pick, filter SYNCHRO: the reserved color filter, a SYNCHRO-only row at 262+, so no existing filter index moves), then SK_SPECIAL_SUMMON_MATERIALS (optional_step, source SYNCHRO_RECORD: the Synchro material record of the LAST CARD, gSynchroMaterialRecord, written by SynchroDuel_Execute and cleared with the cell, on a control change and at duel start; all-or-nothing from the controller's Graveyard). Proofs: layouts 729-733 (dt8b_729 Yes, dt8b_730 decline, dt8b_731 AI Synchro with no record, dt8b_732 own layout Synchro with no record, dt8b_733 one material banished before De-Synchro). The legacy spell_effects/de_synchro.c is deleted."
     }
   ]
 }

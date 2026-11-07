@@ -29,6 +29,7 @@
 
 void SetDuelFieldGfx(u8 field);
 #include "effect_atk_def_swap.h"
+#include "effect_synchro_record.h"
 #include "effect_hand_level_delta.h"
 #include "field_barrier.h"
 #include "expanded_card_hand.h"
@@ -210,6 +211,8 @@ void EffectLastCard_Clear(struct EffectLastCard *last)
   last->stepRecorded = FALSE;
   last->finalAtk = 0;
   last->finalDef = 0;
+  last->materialCount = 0;
+  last->materialOwner = 0xFF;
 }
 
 /* Base stats come from card data (gCardData_NEW), not the zone, so they are the same before and after the card moves. */
@@ -483,6 +486,7 @@ static enum DuelActionResult ActOnFieldZoneNoting(u8 act, u8 turnDuelist, struct
     return DUEL_ACTION_NO_TARGET;
 
   EffectLastCard_Set(&snap, zone->id, FixedOf(turnDuelist));
+  EffectSynchroRecord_NoteInLastCard(zone, &snap); /* DT8b: before the zone clears */
   result = ActOnFieldZone(act, turnDuelist, zone);
   if (result == DUEL_ACTION_OK) {
     NoteLastCard(run, &snap);

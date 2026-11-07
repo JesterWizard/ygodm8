@@ -1609,4 +1609,14 @@
                            sShot_Title_DT8aAGNs, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT8aLockCtl, DUELIST_TRISTAN_092,
                            sShot_Title_DT8aLockCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT8bSyn, DUELIST_TRISTAN_092,
+                           sShot_Title_DT8bSyn, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT8bSynNo, DUELIST_TRISTAN_092,
+                           sShot_Title_DT8bSynNo, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT8bOppSyn, DUELIST_TRISTAN_092,
+                           sShot_Title_DT8bOppSyn, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT8bNoRec, DUELIST_TRISTAN_092,
+                           sShot_Title_DT8bNoRec, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT8bBanish, DUELIST_TRISTAN_092,
+                           sShot_Title_DT8bBanish, NULL, NULL, CARD_NONE)
 /* DT8a END */

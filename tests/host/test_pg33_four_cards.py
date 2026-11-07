@@ -124,9 +124,9 @@ class HandLevelStateTests(unittest.TestCase):
     def test_state_is_declared_in_the_ram_map_and_backed_up(self):
         ram = read_text(RAM_MAP)
         self.assertIn("_kernel_malloc_ewram_array gHandLevelDeltaTurn, 2", ram)
-        self.assertRegex(ram, r"\.set AI_SIM_EFFECT_BACKUP_BYTES, 0x647")
-        self.assertIn("Total 0x647 = 1607 bytes", ram)  # INF3: Viper stores removed (4 bytes)
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x647", read_text(AI_BACKUP_H))
+        self.assertRegex(ram, r"\.set AI_SIM_EFFECT_BACKUP_BYTES, 0x6BF")
+        self.assertIn("Total 0x6BF = 1727 bytes", ram)  # INF3: Viper stores removed (4 bytes)
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x6BF", read_text(AI_BACKUP_H))
         backup = read_text(AI_BACKUP_C)
         self.assertIn("AiSimEffectBackupOut(b, gHandLevelDeltaTurn, AI_SIM_SIZE_HAND_LEVEL_DELTA_TURN)", backup)
         self.assertIn("AiSimEffectBackupIn(b, gHandLevelDeltaTurn, AI_SIM_SIZE_HAND_LEVEL_DELTA_TURN)", backup)

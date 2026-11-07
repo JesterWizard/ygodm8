@@ -214,13 +214,13 @@ class Layouts(unittest.TestCase):
             self.assertIn(f"const struct TimedDuelLayout sScreenshotLayout_{name} APPEND_RODATA", layouts)
 
     def test_table_count_is_688(self):
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 728)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 733)
 
 
 class Tally(unittest.TestCase):
     def test_total_and_bond_row(self):
         text = _read(TALLY)
-        self.assertIn("- `667` effects", text)
+        self.assertIn("- `666` effects", text)
         self.assertNotIn("Bond Between Teacher And Student", text)
 
 

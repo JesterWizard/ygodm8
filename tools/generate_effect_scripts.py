@@ -400,7 +400,8 @@ ANY_OF_MAX = 4
 # Printed by --check-skeleton-sample: (filter key, card ids, card names) for every id set the check builds.
 ID_SET_LOG: list[tuple[str, list[int], list[str]]] = []
 # "color" (filter): the card data color, as the *_CARD constants of card_enums.h.
-FILTER_COLOR = {"RITUAL": "RITUAL_CARD", "FUSION": "FUSION_CARD", "NORMAL": "NORMAL_CARD", "EFFECT": "EFFECT_CARD"}
+FILTER_COLOR = {"RITUAL": "RITUAL_CARD", "FUSION": "FUSION_CARD", "NORMAL": "NORMAL_CARD", "EFFECT": "EFFECT_CARD",
+                "SYNCHRO": "SYNCHRO_CARD"}  # DT8b: SYNCHRO (De-Synchro) only in SK_RETURN_TO_EXTRA_DECK, see _return_extra_deck_args
 FILTER_EMPTY_KEY = ("EFFECT_FILTER_KIND_ANY", "0", "0", "0", "0", "0", "0xFF", "0", "0xFFFF", "0", "0xFFFF",
                     "CARD_NONE", "0", "0", "NULL", "0", "0", "0")
 # PG25: the trailing fields (flags2, levelRel, subFilter) are written only on a row that uses one; the others keep their old text.
@@ -603,6 +604,7 @@ SKELETON_SPECS = {
     "SK_SEND_ALL_TO_GY": {"keys": {"who", "zone"}, "required": {"who", "zone"}, "filter": False},
     # PG40 (De-Fusion, ACTIVATE SPELL): pick 1 Fusion Monster on either side (who BOTH only, the filter; the pick is always the
     # human's cursor or the AI's automatic choice). Returns it to its owner's Extra Deck (_return_extra_deck_args).
+    # DT8b (De-Synchro): the filter color may also be SYNCHRO (one Synchro Monster on either side).
     "SK_RETURN_TO_EXTRA_DECK": {"keys": {"who", "filter", "this_card"}, "required": {"who", "filter"}, "filter": True},
     # B3 (Thunder End Dragon): the cost of an IGNITION entry, detach count (only 1) Xyz Materials from the owning monster (overlays
     # to the Graveyard, xyz_duel.c XyzOverlays_DetachToGraveyard). The gate needs a material. No filter.
@@ -632,7 +634,7 @@ SKELETON_SPECS = {
     "SK_COPY_SPELL_FROM_OPP_GY": {"keys": set(), "required": set(), "filter": False},
     # PG40 (De-Fusion, ACTIVATE SPELL, after SK_RETURN_TO_EXTRA_DECK): Special Summons the recorded Fusion Materials from the
     # controller's Graveyard, only when all of them are there. optional_step: the controller may decline (s0 EFFECT_STEP_OPTIONAL).
-    "SK_SPECIAL_SUMMON_MATERIALS": {"keys": {"optional_step"}, "required": set(), "filter": False},
+    "SK_SPECIAL_SUMMON_MATERIALS": {"keys": {"optional_step", "source"}, "required": set(), "filter": False},
     # Swap control of one of mine with one of theirs (encoded by _swap_control_args): mine (SELF, the owning card, or PICK, a
     # face-up monster the human picks; PICK needs pick), pick (the opponent's monster), filter (on that monster). Not in PERMANENT.
     "SK_SWAP_CONTROL": {"keys": {"mine", "pick", "filter"}, "required": {"mine"}, "filter": True},
@@ -1752,7 +1754,8 @@ class FilterTable:
             f"static const struct EffectFilter sEffectFilters[{len(self.keys)}] "
             "__attribute__((section(\".text\"))) = {"
         )
-        for index, key in enumerate(self.keys):
+        rows = list(self.keys)
+        for index, key in enumerate(rows):
             # The 15 base fields, then the PG25 trailing fields when the row uses one (flags2, levelRel, subFilter).
             fields = list(key[:15])
             if fields[14] != "NULL":
@@ -3962,6 +3965,10 @@ def _send_all_args(step: dict, card_id: str, trigger: Optional[str]) -> tuple[st
 # PG40 (De-Fusion): SK_RETURN_TO_EXTRA_DECK and SK_SPECIAL_SUMMON_MATERIALS. The Fusion's Materials are read from the recipe of
 # the LAST CARD (FusionRecipe_FindByResult, concrete materials only, as the legacy card), not from a per-cell record.
 RETURN_EXTRA_FILTER_KEYS = frozenset({"card_kind", "color"})
+# DT8b: the colors SK_RETURN_TO_EXTRA_DECK takes (De-Fusion FUSION, De-Synchro SYNCHRO).
+RETURN_EXTRA_COLORS = ("FUSION", "SYNCHRO")
+# DT8b: the materials source of SK_SPECIAL_SUMMON_MATERIALS "source" (a1 EFFECT_MATERIALS_SYNCHRO_RECORD); absent = the recipe.
+SUMMON_MATERIALS_SOURCES = {"SYNCHRO_RECORD": "(EFFECT_MATERIALS_SYNCHRO_RECORD)"}
 
 
 def _return_extra_deck_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
@@ -3975,9 +3982,9 @@ def _return_extra_deck_args(step: dict, card_id: str, filters: FilterTable) -> t
         raise SystemExit(f"{where}: who must be BOTH (either side's Fusion Monster), got {step.get('who')!r}")
     filt = step.get("filter")
     if not isinstance(filt, dict) or set(filt) != RETURN_EXTRA_FILTER_KEYS:
-        raise SystemExit(f"{where}: filter must be exactly card_kind MONSTER and color FUSION")
-    if filt.get("card_kind") != "MONSTER" or filt.get("color") != "FUSION":
-        raise SystemExit(f"{where}: filter must be card_kind MONSTER and color FUSION")
+        raise SystemExit(f"{where}: filter must be exactly card_kind MONSTER and color FUSION or SYNCHRO")
+    if filt.get("card_kind") != "MONSTER" or filt.get("color") not in RETURN_EXTRA_COLORS:
+        raise SystemExit(f"{where}: filter must be card_kind MONSTER and color FUSION or SYNCHRO")
     filter_index = str(filters.index_for(filt, card_id))
     return WHO_ENUM["BOTH"], "(EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK)", "1", "0", filter_index
 
@@ -3992,7 +3999,11 @@ def _summon_materials_args(step: dict, card_id: str) -> tuple[str, str, str, str
     optional = step.get("optional_step", False)
     if not isinstance(optional, bool):
         raise SystemExit(f"{where}: optional_step must be true or false")
-    return WHO_ENUM["SELF"], "0", "0", "EFFECT_STEP_OPTIONAL" if optional else "0", "0"
+    source = step.get("source")
+    if source is not None and source not in SUMMON_MATERIALS_SOURCES:
+        raise SystemExit(f"{where}: source must be one of {sorted(SUMMON_MATERIALS_SOURCES)}, got {source!r}")
+    a1 = SUMMON_MATERIALS_SOURCES[source] if source else "0"
+    return WHO_ENUM["SELF"], a1, "0", "EFFECT_STEP_OPTIONAL" if optional else "0", "0"
 
 
 # B3 (Thunder End Dragon): SK_DETACH_MATERIAL is the cost of an IGNITION entry: one Xyz Material detached from the owning monster
@@ -4828,6 +4839,12 @@ def _check_defusion_entry(s: dict, op: str, trigger: str, steps: list, card_id: 
     names = [st.get("op") for st in steps]
     if op == "SK_SPECIAL_SUMMON_MATERIALS" and "SK_RETURN_TO_EXTRA_DECK" not in names[:names.index(op)]:
         raise SystemExit(f"{where}: needs an SK_RETURN_TO_EXTRA_DECK step before it")
+    # DT8b: source SYNCHRO_RECORD reads the Synchro record of the returned card, so the return before it must take a SYNCHRO.
+    mine = next(st for st in steps if st.get("op") == op)
+    if mine.get("source") == "SYNCHRO_RECORD":
+        returns = [st for st in steps[:names.index(op)] if st.get("op") == "SK_RETURN_TO_EXTRA_DECK"]
+        if not any((st.get("filter") or {}).get("color") == "SYNCHRO" for st in returns):
+            raise SystemExit(f"{where}: source SYNCHRO_RECORD needs an SK_RETURN_TO_EXTRA_DECK with color SYNCHRO before it")
 
 
 def _check_prior_count_position(steps: list, where: str) -> None:
@@ -8383,6 +8400,7 @@ def check_skeleton_sample() -> int:
     check_pg38_four_cards()
     check_pg39_four_cards()
     check_pg40_defusion_magsci()
+    check_dt8b_desynchro()
     check_pg42_four_cards()
     check_pg43_shapes()
     check_pg44_shapes()
@@ -11036,6 +11054,58 @@ PG40_REJECTS = [
                          "filter": {"card_kind": "MONSTER", "color": "FUSION"}}]),
      "return_to_extra_at_end must be true"),
 ]
+
+
+# DT8b (De-Synchro): SK_RETURN_TO_EXTRA_DECK with color SYNCHRO (either field, one pick), then SK_SPECIAL_SUMMON_MATERIALS with
+# "source": "SYNCHRO_RECORD" (a1 EFFECT_MATERIALS_SYNCHRO_RECORD) and optional_step. The recipe source (De-Fusion) is unchanged.
+_DT8B_DS_STEPS = [{"op": "SK_RETURN_TO_EXTRA_DECK", "who": "BOTH", "filter": {"card_kind": "MONSTER", "color": "SYNCHRO"}},
+                  {"op": "SK_SPECIAL_SUMMON_MATERIALS", "optional_step": True, "source": "SYNCHRO_RECORD"}]
+DT8B_RENDER_SAMPLES = [
+    (_pg25_entry(cardId="DE_SYNCHRO", kind="SPELL", trigger="ACTIVATE", steps=_DT8B_DS_STEPS),
+     "{ EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK, EFFECT_WHO_BOTH, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, "),
+    (_pg25_entry(cardId="DE_SYNCHRO", kind="SPELL", trigger="ACTIVATE", steps=_DT8B_DS_STEPS),
+     "{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS, EFFECT_WHO_SELF, (EFFECT_MATERIALS_SYNCHRO_RECORD), 0, EFFECT_STEP_OPTIONAL, 0 }"),
+]
+DT8B_REJECTS = [
+    (_pg25_entry(cardId="DE_SYNCHRO", kind="SPELL", trigger="ACTIVATE",
+                 steps=[{"op": "SK_RETURN_TO_EXTRA_DECK", "who": "SELF", "filter": {"card_kind": "MONSTER", "color": "SYNCHRO"}}]),
+     "who must be BOTH"),
+    (_pg25_entry(cardId="DE_SYNCHRO", kind="SPELL", trigger="ACTIVATE",
+                 steps=[{"op": "SK_RETURN_TO_EXTRA_DECK", "who": "BOTH", "filter": {"card_kind": "MONSTER", "color": "LINK"}}]),
+     "filter must be card_kind MONSTER and color FUSION or SYNCHRO"),
+    (_pg25_entry(cardId="DE_SYNCHRO", kind="SPELL", trigger="ACTIVATE",
+                 steps=[{"op": "SK_RETURN_TO_EXTRA_DECK", "who": "BOTH", "filter": {"card_kind": "MONSTER", "color": "SYNCHRO"}},
+                        {"op": "SK_SPECIAL_SUMMON_MATERIALS", "source": "RECIPE"}]),
+     "source must be one of"),
+    (_pg25_entry(cardId="DE_SYNCHRO", kind="SPELL", trigger="ACTIVATE",
+                 steps=[{"op": "SK_RETURN_TO_EXTRA_DECK", "who": "BOTH", "filter": {"card_kind": "MONSTER", "color": "FUSION"}},
+                        {"op": "SK_SPECIAL_SUMMON_MATERIALS", "optional_step": True, "source": "SYNCHRO_RECORD"}]),
+     "source SYNCHRO_RECORD needs an SK_RETURN_TO_EXTRA_DECK with color SYNCHRO before it"),
+    (_pg25_entry(cardId="DE_SYNCHRO", kind="SPELL", trigger="ACTIVATE",
+                 steps=[{"op": "SK_SPECIAL_SUMMON_MATERIALS", "optional_step": True, "source": "SYNCHRO_RECORD"}]),
+     "needs an SK_RETURN_TO_EXTRA_DECK step before it"),
+    (_pg25_entry(cardId="DE_SYNCHRO", kind="SPELL", trigger="ACTIVATE",
+                 steps=[{"op": "SK_RETURN_TO_EXTRA_DECK", "who": "BOTH", "filter": {"card_kind": "MONSTER", "color": "SYNCHRO"}},
+                        {"op": "SK_SPECIAL_SUMMON_MATERIALS", "source": "SYNCHRO_RECORD", "count": 2}]),
+     "unknown keys"),
+]
+
+
+def check_dt8b_desynchro() -> None:
+    """DT8b (De-Synchro): the SYNCHRO return and the recorded-materials summon render; every rejected shape raises with its fragment."""
+    for entry, text in DT8B_RENDER_SAMPLES:
+        rendered = render_scripts_table([entry], "in-memory DT8b render")
+        if text not in rendered:
+            raise SystemExit(f"DT8b {entry['cardId']} should render {text!r}")
+    for entry, fragment in DT8B_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory DT8b rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"DT8b {entry['cardId']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"DT8b {entry['cardId']} with {fragment!r} was accepted; it must be rejected")
+    print(f"DT8b De-Synchro ok ({len(DT8B_RENDER_SAMPLES)} renders, {len(DT8B_REJECTS)} rejections)")
 
 
 def check_pg40_defusion_magsci() -> None:

@@ -32,7 +32,6 @@ extern u8 CanActivateCONTACT(void);
 extern u8 CanActivateCONTACT_GATE(void);
 extern u8 CanActivateCYBERNETIC_ZONE(void);
 extern u8 CanActivateDARK_MAGIC_ATTACK(void);
-extern u8 CanActivateDE_SYNCHRO(void);
 extern u8 CanActivateDOUBLE_TOOL_C_AND_D(void);
 extern u8 CanActivateDRAGON_SHRINE(void);
 extern u8 CanActivateELEGANT_EGOTIST(void);
@@ -87,7 +86,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { CONTACT_GATE, CanActivateCONTACT_GATE, TRUE },
   { CYBERNETIC_ZONE, CanActivateCYBERNETIC_ZONE, TRUE },
   { DARK_MAGIC_ATTACK, CanActivateDARK_MAGIC_ATTACK, TRUE },
-  { DE_SYNCHRO, CanActivateDE_SYNCHRO, TRUE },
   { DOUBLE_TOOL_C_AND_D, CanActivateDOUBLE_TOOL_C_AND_D, TRUE },
   { DRAGON_SHRINE, CanActivateDRAGON_SHRINE, TRUE },
   { ELEGANT_EGOTIST, CanActivateELEGANT_EGOTIST, TRUE },

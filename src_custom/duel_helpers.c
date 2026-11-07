@@ -101,6 +101,7 @@
 #include "divine_serpent_geh.h"
 #include "gladiator_beast_battled.h"
 #include "effect_cell_gb.h"
+#include "effect_synchro_record.h"
 #include "harpie_conductor.h"
 #include "harpie_lady_elegance_lock.h"
 
@@ -2459,6 +2460,7 @@ struct DuelCard *Duel_TakeControlZone(struct DuelCard *src, u8 newTurnDuelist)
   dst->effectExhausted = src->effectExhausted;
   dst->effectUsedThisTurn = src->effectUsedThisTurn;
   EffectCellGb_SetMarks(dst, EffectCellGb_MarksOf(src));
+  EffectSynchroRecord_Clear(dst); /* DT8b: a Synchro record never follows its monster to another cell */
   EffectEvent_ClearZoneNoSend(src);
   Duel_NotifyMonsterZoneChanged(dst);
   if (srcFixedRow != 0xFF)
@@ -2480,6 +2482,9 @@ void Duel_SwapControlZones(struct DuelCard *zoneA, struct DuelCard *zoneB)
   CopyCard(zoneB, &temp);
   zoneA->willChangeSides = FALSE;
   zoneB->willChangeSides = FALSE;
+  /* DT8b: both monsters changed cells, so their Synchro material records go (a record never follows its monster). */
+  EffectSynchroRecord_Clear(zoneA);
+  EffectSynchroRecord_Clear(zoneB);
 }
 
 void Duel_SetMonsterBattlePosition(struct DuelCard *zone, u8 defending)

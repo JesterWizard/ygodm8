@@ -89,7 +89,7 @@ class TurboBoosterConverted(unittest.TestCase):
 
     def test_tally_is_667_without_turbo_booster(self):
         tally = _read(TALLY)
-        self.assertIn("- `667` effects", tally)
+        self.assertIn("- `666` effects", tally)
         self.assertNotIn("Turbo Booster", tally)
 
     def test_doc_has_the_dt8a_section(self):
@@ -143,9 +143,9 @@ class EnginePieces(unittest.TestCase):
     def test_ram_is_two_bytes_and_backed_up(self):
         ram = _read(RAM_MAP)
         self.assertIn("_kernel_malloc_ewram_array gNormalSummonedThisTurn, 0x2", ram)
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x647", ram)
-        self.assertIn("Total 0x647 = 1607 bytes", ram)
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x647", _read(AI_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x6BF", ram)
+        self.assertIn("Total 0x6BF = 1727 bytes", ram)
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x6BF", _read(AI_BACKUP_H))
         self.assertIn("AiSimEffectBackupOut(b, gNormalSummonedThisTurn, AI_SIM_SIZE_NORMAL_SUMMONED_THIS_TURN);", _read(AI_BACKUP_C))
         self.assertIn("gNormalSummonedThisTurn", _read(RAM_DOC))
 

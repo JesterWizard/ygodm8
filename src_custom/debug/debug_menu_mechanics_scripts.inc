@@ -931,4 +931,9 @@ static const u8 sShot_Title_DT8aHecNs[] APPEND_RODATA = "DT8a Hecatrice hand eff
 static const u8 sShot_Title_DT8aCGNs[] APPEND_RODATA = "DT8a Captain Gold hand effect after a Normal Summon (layout 726)";
 static const u8 sShot_Title_DT8aAGNs[] APPEND_RODATA = "DT8a Ancient Gear hand summon after a Normal Summon (layout 727)";
 static const u8 sShot_Title_DT8aLockCtl[] APPEND_RODATA = "DT8a hand lock control: a second Normal Summon is refused (layout 728)";
+static const u8 sShot_Title_DT8bSyn[] APPEND_RODATA = "DT8b De-Synchro Yes: both materials return (layout 729)";
+static const u8 sShot_Title_DT8bSynNo[] APPEND_RODATA = "DT8b De-Synchro decline: nothing summoned (layout 730)";
+static const u8 sShot_Title_DT8bOppSyn[] APPEND_RODATA = "DT8b control: the AI Synchro, no record (layout 731)";
+static const u8 sShot_Title_DT8bNoRec[] APPEND_RODATA = "DT8b control: a layout Synchro, no record (layout 732)";
+static const u8 sShot_Title_DT8bBanish[] APPEND_RODATA = "DT8b control: a material banished before De-Synchro (layout 733)";
 /* DT8a END */

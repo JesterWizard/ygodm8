@@ -244,8 +244,11 @@ class B1RuntimeWiringTests(unittest.TestCase):
         self.assertEqual(out[out.index("gEffectAttackLock") + 1], "gEffectOppEndAtkDelta")
         self.assertEqual(back[back.index("gEffectAttackLock") + 1], "gEffectOppEndAtkDelta")
         # DT8a appends gNormalSummonedThisTurn (u8[2]) after INF20's attack target stores (the last table on both lists).
-        self.assertEqual(out[-1], "gNormalSummonedThisTurn")
-        self.assertEqual(back[-1], "gNormalSummonedThisTurn")
+        # DT8b appends gSynchroMaterialRecord after it (the last table on both lists).
+        self.assertEqual(out[-2], "gNormalSummonedThisTurn")
+        self.assertEqual(back[-2], "gNormalSummonedThisTurn")
+        self.assertEqual(out[-1], "gSynchroMaterialRecord")
+        self.assertEqual(back[-1], "gSynchroMaterialRecord")
 
     def test_backup_size_is_the_ram_map_and_header_value(self):
         header = _read(AI_BACKUP_H)

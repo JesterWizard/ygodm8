@@ -44,7 +44,6 @@ extern void EffectDARK_MAGICAL_CIRCLE(void);
 extern void EffectDARK_MAGICIAN_CIRCLE(void);
 extern void EffectDARK_MAGIC_ATTACK(void);
 extern void EffectDarkSnakeSyndrome(void);
-extern void EffectDE_SYNCHRO(void);
 extern void EffectDIFFERENT_DIMENSION_CAPSULE(void);
 extern void EffectDiffusionWaveMotion(void);
 extern void EffectDOCTOR_D(void);

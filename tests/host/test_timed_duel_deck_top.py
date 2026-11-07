@@ -304,6 +304,8 @@ class TestLayouts(unittest.TestCase):
             # The Ancient Gear layout (727) sets no Deck top, so it is not listed.
             "DT8aTbNs", "DT8aTbNoNs", "DT8aTbSet", "DT8aBattleYes", "DT8aBattleCtl", "DT8aBattleClear",
             "DT8aHecNs", "DT8aCGNs", "DT8aLockCtl",
+            # DT8b: the De-Synchro layouts (729 to 733) set both Deck tops (Blue-Eyes Ultimate Dragon).
+            "DT8bSyn", "DT8bSynNo", "DT8bOppSyn", "DT8bNoRec", "DT8bBanish",
         }
         text = _read(LAYOUTS_C)
         names = []

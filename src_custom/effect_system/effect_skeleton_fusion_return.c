@@ -92,10 +92,23 @@ static u8 ConcreteMaterialsOf(u16 cardId, u16 *out, u8 maxOut)
   return count;
 }
 
-static u8 LastMaterials(const struct EffectRunCtx *run, u16 *out, u8 maxOut)
+/* The materials the step summons. The recipe of the LAST CARD (De-Fusion), or with a1 EFFECT_MATERIALS_SYNCHRO_RECORD (DT8b, De-Synchro)
+ * the LAST CARD's Synchro record, only when the record's summoner is the controller ("your Graveyard"). */
+static u8 LastMaterials(const struct EffectScriptStep *step, const struct EffectRunCtx *run, u16 *out, u8 maxOut)
 {
+  u8 i;
+
   if (run == NULL || run->last == NULL || run->last->cardId == CARD_NONE)
     return 0;
+  if (step != NULL && (step->a1 & EFFECT_MATERIALS_SYNCHRO_RECORD)) {
+    u8 count = run->last->materialCount;
+
+    if (count == 0 || count > maxOut || run->last->materialOwner != FixedOfController(run))
+      return 0;
+    for (i = 0; i < count; i++)
+      out[i] = run->last->materials[i];
+    return count;
+  }
   return ConcreteMaterialsOf(run->last->cardId, out, maxOut);
 }
 
@@ -156,11 +169,12 @@ static u8 MaterialsCanBeSummoned(const u16 *wanted, u8 count)
 }
 
 /* The whole set: every concrete material in the Graveyard, summonable, and a zone for each. */
-static u8 SummonMaterialsReady(const struct EffectRunCtx *run, u16 *wanted, u8 *count, u8 *indices)
+static u8 SummonMaterialsReady(const struct EffectScriptStep *step, const struct EffectRunCtx *run, u16 *wanted, u8 *count,
+                               u8 *indices)
 {
   u8 fixedDuelist = FixedOfController(run);
 
-  *count = LastMaterials(run, wanted, DEFUSION_MATERIAL_MAX);
+  *count = LastMaterials(step, run, wanted, DEFUSION_MATERIAL_MAX);
   if (*count == 0)
     return FALSE;
   if (!FindMaterialsInGraveyard(fixedDuelist, wanted, *count, indices))
@@ -182,7 +196,7 @@ u8 EffectSkeleton_SummonMaterialsHasTarget(const struct EffectScriptStep *step, 
   /* Before the LAST CARD exists (the gate runs before the return step), the summon's own check decides at resolve. */
   if (run->last == NULL || run->last->cardId == CARD_NONE)
     return TRUE;
-  return SummonMaterialsReady(run, wanted, &count, indices);
+  return SummonMaterialsReady(step, run, wanted, &count, indices);
 }
 
 enum DuelActionResult EffectSkeleton_SummonMaterials(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
@@ -198,7 +212,7 @@ enum DuelActionResult EffectSkeleton_SummonMaterials(const struct EffectScriptSt
   (void)step;
   if (run == NULL)
     return DUEL_ACTION_INVALID;
-  if (!SummonMaterialsReady(run, wanted, &count, indices))
+  if (!SummonMaterialsReady(step, run, wanted, &count, indices))
     return DUEL_ACTION_NO_TARGET;
 
   fixedDuelist = FixedOfController(run);
