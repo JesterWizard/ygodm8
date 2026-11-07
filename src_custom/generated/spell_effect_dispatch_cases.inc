@@ -410,9 +410,6 @@
     case REPTILIANNE_POISON:
       EffectREPTILIANNE_POISON();
       return;
-    case REPTILIANNE_SPAWN:
-      EffectREPTILIANNE_SPAWN();
-      return;
     case SCAPEGOAT:
       EffectSCAPEGOAT();
       return;

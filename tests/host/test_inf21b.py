@@ -37,7 +37,7 @@ class Layouts(unittest.TestCase):
             self.assertIn(f"MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_{name},", _read(TABLE), name)
 
     def test_table_count_is_688(self):
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 692)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 705)
 
     def test_layouts_are_after_635(self):
         table = _read(TABLE)

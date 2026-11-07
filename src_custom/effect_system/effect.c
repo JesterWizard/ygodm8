@@ -34,7 +34,6 @@
 #include "morphtronic_monitron.h"
 #include "harpies_hunting_ground.h"
 #include "skyscraper.h"
-#include "soul_levy.h"
 #include "supreme_kings_castle.h"
 #include "thumbs_down.h"
 #include "linked_revive_trap.h"

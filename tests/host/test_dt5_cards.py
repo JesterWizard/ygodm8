@@ -30,11 +30,10 @@ LEGACY_GONE = (
 )
 LEGACY_KEPT = (
     "src_custom/permanent_effects/cyber_kirin.c",
-    "src_custom/trap_effects/soul_levy.c",
     "src_custom/activated_effects/turbo_booster.c",
     "src_custom/spell_effects/de_synchro.c",
 )
-DEFERRED = ("CYBER_KIRIN", "SOUL_LEVY", "TURBO_BOOSTER", "DE_SYNCHRO")
+DEFERRED = ("CYBER_KIRIN", "TURBO_BOOSTER", "DE_SYNCHRO")  # DT6 converted SOUL_LEVY (its legacy file is gone)
 DT5_LAYOUTS = ("DT5ArcSun", "DT5ArcCtl", "DT5ArcCoinAi", "DT5VicNonFairy")
 
 
@@ -100,9 +99,9 @@ class ArcanaForceXixRows(unittest.TestCase):
         # code_8043EF4_hooks.c keeps the card in CardRequiresSpecialSummonOnly (the text's Special Summon only); no legacy path.
         self.assertNotIn("TrySpecialSummonArcanaForceXixTheSunFromHand", _read(ROOT / "src_custom/code_8043EF4_hooks.c"))
 
-    def test_tally_is_672_and_the_row_is_gone(self):
+    def test_tally_is_672_and_the_row_is_gone(self):  # DT6: 672 -> 670 (the Soul Levy and Reptilianne Spawn rows are gone)
         tally = _read(TALLY)
-        self.assertIn("- `672` effects", tally)
+        self.assertIn("- `670` effects", tally)
         self.assertNotIn("Arcana Force Xix The Sun", tally)
 
     def test_notes_name_both_rows(self):

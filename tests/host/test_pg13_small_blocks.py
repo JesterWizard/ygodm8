@@ -129,7 +129,8 @@ class Pg13SourceTests(unittest.TestCase):
         self.assertIn("case EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON:", ops)
         self.assertIn("EnableDoubleSummonForTurn();", ops)
         self.assertIn("if (step->a2 == EFFECT_COUNT_PRIOR) {", ops)
-        self.assertIn("if ((filter->flags & EFFECT_FILTER_EXCLUDE_TOKEN) && cardId == MOON_TOKEN)", ops)
+        self.assertIn("if ((filter->flags & EFFECT_FILTER_EXCLUDE_TOKEN)\n"
+                      "      && (cardId == MOON_TOKEN || cardId == REPTILIANNE_TOKEN || cardId == WICKED_TOKEN))", ops)
         self.assertIn("opts.summonFrom = EFFECT_SUMMON_FROM_GRAVEYARD;", ops)
 
     def test_summon_source_is_set_at_the_special_summon_sites(self):

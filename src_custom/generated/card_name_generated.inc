@@ -1288,6 +1288,8 @@ static const u8 sWarmWormName[] __attribute__((section(".append_assets"))) = "Wa
 static const u8 sWhiteHornedDragonName[] __attribute__((section(".append_assets"))) = "White-Horned Dragon";
 static const u8 sZeradiasHeraldOfHeavenName[] __attribute__((section(".append_assets"))) = "Zeradias, Herald of Heaven";
 static const u8 sTheAgentOfMysteruEarthName[] __attribute__((section(".append_assets"))) = "The Agent of Mystery - Earth";
+static const u8 sReptilianneTokenName[] __attribute__((section(".append_assets"))) = "Reptilianne Token";
+static const u8 sWickedTokenName[] __attribute__((section(".append_assets"))) = "Wicked Token";
 
 static u8 *GetCardName_Hook(unsigned short cardId) {
   if (cardId == 0x021B)
@@ -3870,6 +3872,10 @@ static u8 *GetCardName_Hook(unsigned short cardId) {
     return (u8 *)sZeradiasHeraldOfHeavenName;
   if (cardId == 0x0827)
     return (u8 *)sTheAgentOfMysteruEarthName;
+  if (cardId == 0x0828)
+    return (u8 *)sReptilianneTokenName;
+  if (cardId == 0x0829)
+    return (u8 *)sWickedTokenName;
 
   return gCardNames[cardId];
 }

@@ -11836,5 +11836,25 @@
   "series_era": "GX",
   "series_unsure": false,
   "series_basis": "Light of Destruction 2008"
+ },
+ {
+  "index": 2088,
+  "const": "REPTILIANNE_TOKEN",
+  "name": "Reptilianne Token",
+  "era": "NO_TCG",
+  "unsure": false,
+  "series_era": "FIVE_DS",
+  "series_unsure": false,
+  "series_basis": "Reptilianne support 2009 (token of Reptilianne Spawn)"
+ },
+ {
+  "index": 2089,
+  "const": "WICKED_TOKEN",
+  "name": "Wicked Token",
+  "era": "NO_TCG",
+  "unsure": false,
+  "series_era": "GX",
+  "series_unsure": false,
+  "series_basis": "Phantom Darkness 2008 (token of Statue of the Wicked)"
  }
 ]

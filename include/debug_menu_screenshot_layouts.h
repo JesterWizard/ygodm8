@@ -855,3 +855,19 @@ extern const struct TimedDuelLayout sScreenshotLayout_DT5ArcCtl;
 extern const struct TimedDuelLayout sScreenshotLayout_DT5ArcCoinAi;
 extern const struct TimedDuelLayout sScreenshotLayout_DT5VicNonFairy;
 /* DT5 END */
+
+/* DT6 BEGIN (layouts 693+) */
+extern const struct TimedDuelLayout sScreenshotLayout_DT6RepSpawn;
+extern const struct TimedDuelLayout sScreenshotLayout_DT6RepSpawnFull;
+extern const struct TimedDuelLayout sScreenshotLayout_DT6RepSpawnNoMon;
+extern const struct TimedDuelLayout sScreenshotLayout_DT6Statue;
+extern const struct TimedDuelLayout sScreenshotLayout_DT6StatueUp;
+extern const struct TimedDuelLayout sScreenshotLayout_DT6SoulAiSS;
+extern const struct TimedDuelLayout sScreenshotLayout_DT6SoulAiNS;
+extern const struct TimedDuelLayout sScreenshotLayout_DT6SoulSecond;
+extern const struct TimedDuelLayout sScreenshotLayout_DT6SoulAiSet;
+extern const struct TimedDuelLayout sScreenshotLayout_DT6SoulAiSetCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_DT6SoulPlaceCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_DT6SoulBatch;
+extern const struct TimedDuelLayout sScreenshotLayout_DT6SoulBatchCtl;
+/* DT6 END */

@@ -3636,6 +3636,24 @@
         "entry": "ON_SUMMON",
         "note": "DT5: when this card is Summoned (any way): one toss (SK_COIN). Heads: Set 1 Spell from your Deck with a coin tossing effect (SK_SET_FROM_DECK, coin_tossing). Tails: destroy all Spell & Trap cards on both sides (SK_DESTROY BOTH SPELL_TRAP ALL). Legacy activated_effects/arcana_force_xix_the_sun.c deleted; its OPT coin ignition (flip / destroy half) dropped. Proofs: layouts 689 to 691."
       }
+    ],
+    "REPTILIANNE_SPAWN": [
+      {
+        "entry": "ACTIVATE",
+        "note": "DT6: Remove from play 1 Reptilianne monster from your Graveyard (SK_BANISH GRAVEYARD, pick, exact 1: the cost gate), then Special Summon 2 Reptilianne Tokens (SK_TOKEN REPTILIANNE_TOKEN, all_or_nothing: 2 empty zones or nothing). Defense Position and the lock are the legacy's (the text gives no position). Legacy spell_effects/reptilianne_spawn.c removed. Proofs: layouts 693 to 695."
+      }
+    ],
+    "STATUE_OF_THE_WICKED": [
+      {
+        "entry": "ON_SENT_TO_GY",
+        "note": "DT6: the Set card is destroyed and sent from the field to the Graveyard (from FIELD, cause DESTROYED, was_face_down): SK_TOKEN WICKED_TOKEN 1 in Attack Position (the text gives no position: the rules default). A Trap copy reacts to its own leaving (the self row). Proofs: layouts 696 (token) and 697 (face-up control, no token)."
+      }
+    ],
+    "SOUL_LEVY": [
+      {
+        "entry": "TRAP_ON_OPP_SUMMON",
+        "note": "DT6: continuous (stays_on_field), summon_mode SPECIAL: each Special Summon action of the opponent (one event per action: SK_TOKEN batches count once, the gSummonBatchFollower flag) sends the top 3 cards of the opponent's Deck to the GY. \"You can only control 1\": effect_unique.c refuses the second copy at the player placement, the AI Set candidate and SK_SET_FROM_DECK, and the guard runs nothing with two copies. The legacy turn-start flip is dropped. Proofs: layouts 698 to 705."
+      }
     ]
   },
   "DESPAIR_FROM_THE_DARK": [

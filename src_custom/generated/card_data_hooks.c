@@ -15,7 +15,7 @@
 #define PENDULUM_CARD 11
 #define LINK_CARD 12
 
-const u8 gCardLockAfterActivation_Hook[2088] APPEND_RODATA = {
+const u8 gCardLockAfterActivation_Hook[2090] APPEND_RODATA = {
   [0x0000] = 1,
   [0x0001] = 1,
   [0x0002] = 1,
@@ -2104,9 +2104,11 @@ const u8 gCardLockAfterActivation_Hook[2088] APPEND_RODATA = {
   [0x0825] = 1,
   [0x0826] = 1,
   [0x0827] = 1,
+  [0x0828] = 1,
+  [0x0829] = 1,
 };
 
-const u8 gCardEffectUsage_Hook[2088] APPEND_RODATA = {
+const u8 gCardEffectUsage_Hook[2090] APPEND_RODATA = {
   [0x0000] = EFFECT_USAGE_ONCE_PER_TURN,
   [0x0001] = EFFECT_USAGE_NONE,
   [0x0002] = EFFECT_USAGE_NONE,
@@ -4195,9 +4197,11 @@ const u8 gCardEffectUsage_Hook[2088] APPEND_RODATA = {
   [0x0825] = EFFECT_USAGE_NONE,
   [0x0826] = EFFECT_USAGE_NONE,
   [0x0827] = EFFECT_USAGE_NONE,
+  [0x0828] = EFFECT_USAGE_NONE,
+  [0x0829] = EFFECT_USAGE_NONE,
 };
 
-const u8 gCardSelectableOnce_Hook[2088] APPEND_RODATA = {
+const u8 gCardSelectableOnce_Hook[2090] APPEND_RODATA = {
   [0x0000] = 0,
   [0x0001] = 0,
   [0x0002] = 0,
@@ -6286,9 +6290,11 @@ const u8 gCardSelectableOnce_Hook[2088] APPEND_RODATA = {
   [0x0825] = 0,
   [0x0826] = 0,
   [0x0827] = 0,
+  [0x0828] = 0,
+  [0x0829] = 0,
 };
 
-const u8 gCardIsTuner_Hook[2088] APPEND_RODATA = {
+const u8 gCardIsTuner_Hook[2090] APPEND_RODATA = {
   [0x0000] = 0,
   [0x0001] = 0,
   [0x0002] = 0,
@@ -8377,9 +8383,11 @@ const u8 gCardIsTuner_Hook[2088] APPEND_RODATA = {
   [0x0825] = 0,
   [0x0826] = 0,
   [0x0827] = 0,
+  [0x0828] = 0,
+  [0x0829] = 0,
 };
 
-const u8 gCardXyzMaterialCount_Hook[2088] APPEND_RODATA = {
+const u8 gCardXyzMaterialCount_Hook[2090] APPEND_RODATA = {
   [0x0000] = 0,
   [0x0001] = 0,
   [0x0002] = 0,
@@ -10468,9 +10476,11 @@ const u8 gCardXyzMaterialCount_Hook[2088] APPEND_RODATA = {
   [0x0825] = 0,
   [0x0826] = 0,
   [0x0827] = 0,
+  [0x0828] = 0,
+  [0x0829] = 0,
 };
 
-const CardData gCardData_NEW[2088] APPEND_RODATA = {
+const CardData gCardData_NEW[2090] APPEND_RODATA = {
   [CARD_NONE] = {
     .atk = 0xFFFF,
     .def = 0xFFFF,
@@ -38953,5 +38963,33 @@ const CardData gCardData_NEW[2088] APPEND_RODATA = {
     .trapEffect = 0,
     .password = {9, 1, 1, 8, 8, 3, 4, 3},
     .description = gDescription_TheAgentOfMysteruEarth,
+  },
+  [0x0828] = {
+    .atk = 0,
+    .def = 0,
+    .cost = 0,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 1,
+    .type = TYPE_REPTILE,
+    .color = NORMAL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 0, 0, 0, 0, 0, 0, 1},
+    .description = gDescription_ReptilianneToken,
+  },
+  [0x0829] = {
+    .atk = 1000,
+    .def = 1000,
+    .cost = 0,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 4,
+    .type = TYPE_FIEND,
+    .color = NORMAL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 0, 0, 0, 0, 0, 0, 2},
+    .description = gDescription_WickedToken,
   },
 };

@@ -5,6 +5,7 @@
 #include "effect.h"
 #include "effect_battle_phase.h"
 #include "effect_events.h"
+#include "effect_unique.h"
 #include "effect_name_lock.h"
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
@@ -173,6 +174,9 @@ u8 EffectCond_SkelSelfSentToGy(struct EffectCtx *ctx)
       return FALSE;
     /* DT3 (Despair from the Dark, "cause": "OPP_EFFECT"): the send was made by the opposing duelist's effect. */
     if ((mode & EFFECT_EVENT_SENT_BY_OPPONENT) && !(ev->flags & EFFECT_EVENT_SENT_BY_OPPONENT))
+      return FALSE;
+    /* DT6 (Statue of the Wicked, "was_face_down"): the card was face-down on the field when it was sent. */
+    if ((mode & EFFECT_SENT_WAS_FACE_DOWN_ROW) && !(ev->flags & EFFECT_EVENT_SENT_WAS_FACE_DOWN))
       return FALSE;
   }
   ctx->zone = NULL;
@@ -1157,6 +1161,33 @@ static struct DuelCard *TrapDrawZone(struct EffectCtx *ctx, u8 fixedDuelist)
   if (gDrawEventDepth > 0 && owner == gDrawEventSourceCard)
     return NULL;
   return TrapDrawCopy(ctx->effect, owner, fixedDuelist, ctx->copyIndex);
+}
+
+/* TRAP_ON_OPP_SUMMON (Soul Levy, summon_mode SPECIAL): EFFECT_EVENT_ON_SUMMON for a monster that the trap's opponent Special
+ * Summons. One Special Summon action is one event for the row: the later monsters of a batch (EffectEvent_IsSummonBatchFollower)
+ * do not run it. The copy is on the backrow of the summoner's opponent (Set or face-up, stays_on_field, the copy's own gate).
+ * "You can only control 1": two copies of the card on that backrow run nothing. */
+u8 EffectCond_SkelTrapOppSummon(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  const struct EffectScript *script;
+  u16 owner;
+  u8 fixedOwner;
+
+  if (ev == NULL || ctx->effect == NULL || ev->type != EFFECT_EVENT_ON_SUMMON || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  if (ev->cardId == CARD_NONE || GetTypeGroup(ev->cardId) != TYPE_GROUP_MONSTER)
+    return FALSE;
+  if (EffectEvent_IsSummonBatchFollower())
+    return FALSE;
+  script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
+  if (script == NULL || !SummonModeBitsMatch(script, ev->flags))
+    return FALSE;
+  owner = ctx->effect->cardId;
+  fixedOwner = OtherFixedDuelist(ev->controller);
+  if (EffectUnique_IsUniqueOnField(owner) && EffectUnique_FixedBackrowCopies(fixedOwner, owner) > 1)
+    return FALSE;
+  return TrapEventFor(ctx, fixedOwner, FALSE);
 }
 
 /* TRAP_ON_OPP_DRAW: the opponent of the trap's controller drew outside a Draw Phase (the event has no DRAW_IN_DRAW_PHASE bit). */

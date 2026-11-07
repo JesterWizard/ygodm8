@@ -22,7 +22,6 @@ void TryActivateMORPHTRONIC_MONITRONOnOpponentTurnStart(void);
 void TryActivateNECROVALLEY_TEMPLEOnOpponentTurnStart(void);
 void TryActivateSERPENT_SUPPRESSIONOnOpponentTurnStart(void);
 void TryActivateSHADDOLL_SCHISMOnOpponentTurnStart(void);
-void TryActivateSOUL_LEVYOnOpponentTurnStart(void);
 void TryActivateTHUMBS_DOWNOnOpponentTurnStart(void);
 void TryActivateTOUR_OF_DOOMOnOpponentTurnStart(void);
 
@@ -53,7 +52,6 @@ void ContinuousTraps_TryActivateOnOpponentTurnStart(void)
   TryActivateNECROVALLEY_TEMPLEOnOpponentTurnStart();
   TryActivateSERPENT_SUPPRESSIONOnOpponentTurnStart();
   TryActivateSHADDOLL_SCHISMOnOpponentTurnStart();
-  TryActivateSOUL_LEVYOnOpponentTurnStart();
   TryActivateTHUMBS_DOWNOnOpponentTurnStart();
   TryActivateTOUR_OF_DOOMOnOpponentTurnStart();
 

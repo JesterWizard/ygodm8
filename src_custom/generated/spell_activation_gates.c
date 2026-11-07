@@ -63,7 +63,6 @@ extern u8 CanActivateNEX(void);
 extern u8 CanActivateOVER_DESTINY(void);
 extern u8 CanActivateREPTILANNE_RAGE(void);
 extern u8 CanActivateREPTILIANNE_POISON(void);
-extern u8 CanActivateREPTILIANNE_SPAWN(void);
 extern u8 CanActivateSNAKE_RAIN(void);
 extern u8 CanActivateTHAT_GRASS_LOOKS_GREENER(void);
 extern u8 CanActivateTheFluteOfSummoningDragon(void);
@@ -119,7 +118,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { OVER_DESTINY, CanActivateOVER_DESTINY, TRUE },
   { REPTILANNE_RAGE, CanActivateREPTILANNE_RAGE, TRUE },
   { REPTILIANNE_POISON, CanActivateREPTILIANNE_POISON, TRUE },
-  { REPTILIANNE_SPAWN, CanActivateREPTILIANNE_SPAWN, TRUE },
   { SNAKE_RAIN, CanActivateSNAKE_RAIN, TRUE },
   { THAT_GRASS_LOOKS_GREENER, CanActivateTHAT_GRASS_LOOKS_GREENER, TRUE },
   { THE_FLUTE_OF_SUMMONING_DRAGON, CanActivateTheFluteOfSummoningDragon, TRUE },

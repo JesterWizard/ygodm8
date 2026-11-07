@@ -539,7 +539,8 @@ SKELETON_SPECS = {
     "SK_CHANGE_POSITION": {"keys": {"who", "count", "position", "filter", "pick", "this_card"},
                            "required": {"who", "count", "position"}, "filter": True},
     # Summons count tokens (card token) to who's monster row, in position. Not in PERMANENT entries (see _token_args).
-    "SK_TOKEN": {"keys": {"who", "count", "token", "position"}, "required": {"who", "count", "token", "position"},
+    # DT6: "all_or_nothing": true (Reptilianne Spawn) summons only when the row has count empty zones (EFFECT_TOKEN_ALL_OR_NOTHING in a1).
+    "SK_TOKEN": {"keys": {"who", "count", "token", "position", "all_or_nothing"}, "required": {"who", "count", "token", "position"},
                  "filter": False},
     # Doubles or halves the final ATK of face-up monsters of who (count N or ALL, filter). factor DOUBLE / HALF. The ATTACKER
     # form ("target": "ATTACKER", see ATTACKER_OPS) takes factor only.
@@ -903,6 +904,10 @@ TRIGGER_SPECS = {
                                            "EffectCond_SkelTrapCardSentToGy", False),
     # A draw action (EFFECT_EVENT_ON_DRAW, EffectEvent_EmitDraw): TRAP_ON_OPP_DRAW is the opponent's draw outside a Draw Phase,
     # TRAP_ON_MY_DRAW the controller's draw in any phase. Both need stays_on_field and "copy" (DRAW_TRAP_TRIGGERS).
+    # DT6 (Soul Levy): a Special Summon of the trap's opponent (EFFECT_EVENT_ON_SUMMON, summon_mode SPECIAL). Per copy (Set or
+    # face-up), stays_on_field; one event per Special Summon action (the batch rule, EffectCond_SkelTrapOppSummon).
+    "TRAP_ON_OPP_SUMMON": TriggerSpec("TRAP", None, (("TRIGGER", "ON_SUMMON"),),
+                                      "EffectCond_SkelTrapOppSummon", False),
     "TRAP_ON_OPP_DRAW": TriggerSpec("TRAP", None, (("TRIGGER", "ON_DRAW"),),
                                     "EffectCond_SkelTrapOppDraw", False),
     "TRAP_ON_MY_DRAW": TriggerSpec("TRAP", None, (("TRIGGER", "ON_DRAW"),),
@@ -946,7 +951,7 @@ ATTACK_TIMINGS = ("BEFORE", "AFTER_DAMAGE")
 
 # The trap event triggers (every TRAP_ON_* except TRAP_ON_ATTACK, which is the attack window). TRAP_ON_MY_STANDBY fires
 # only while the trap is face-up, so it needs stays_on_field.
-TRAP_EVENT_TRIGGERS = frozenset({"TRAP_ON_OPP_TURN_START", "TRAP_ON_MY_STANDBY", "TRAP_ON_OPP_SPELL", "TRAP_ON_TRAP",
+TRAP_EVENT_TRIGGERS = frozenset({"TRAP_ON_OPP_TURN_START", "TRAP_ON_MY_STANDBY", "TRAP_ON_OPP_SPELL", "TRAP_ON_TRAP", "TRAP_ON_OPP_SUMMON",
                                  "TRAP_ON_BATTLE_DAMAGE_DEALT", "TRAP_ON_DIRECT_DAMAGE_TAKEN",
                                  "TRAP_ON_DAMAGE_TAKEN", "TRAP_ON_ANY_SPELL", "TRAP_ON_CARD_SENT_TO_GY",
                                  "TRAP_ON_OPP_DRAW", "TRAP_ON_MY_DRAW", "TRAP_ON_MY_DISCARD"})
@@ -1059,7 +1064,7 @@ def _check_optional_row(s: dict, trigger: str, where: str) -> None:
 TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "optional", "show_text", "stays_on_field", "fires_without_target",
                                "prompt", "negates_attack", "attacker_tribute_summoned",
                                "once_per_duel",
-                               "event_filter", "timing", "while", "summon_mode", "who", "from", "cause",
+                               "event_filter", "timing", "while", "summon_mode", "who", "from", "cause", "was_face_down",
                                "tributes", "tributed_filter", "copy", "tributes_min", "summon_from",
                                "turn", "battle_position", "self_attacked", "self_defense", "opp_not_destroyed",
                                "opp_atk_lt_self_def", "flip_summon", "decider", "normal_draw", "to_opp_gy",
@@ -1067,7 +1072,7 @@ TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "optional", "show_text", "stays
 
 # "summon_mode" (ON_SUMMON and ON_OPP_SUMMON only): the row fires only for a summon of that mode. Each value is an
 # EFFECT_SUMMON_* bit (include/effect_events.h); ev.flags holds the bits of the summon. A row with no key fires for any summon.
-SUMMON_MODE_TRIGGERS = frozenset({"ON_SUMMON", "ON_OPP_SUMMON", "ON_MY_SUMMON"})
+SUMMON_MODE_TRIGGERS = frozenset({"ON_SUMMON", "ON_OPP_SUMMON", "ON_MY_SUMMON", "TRAP_ON_OPP_SUMMON"})
 # ON_MY_SUMMON (Spell or Trap): the card must be a face-up Spell or Trap that stays on the field (a Continuous card).
 MY_SUMMON_TRIGGERS = frozenset({"ON_MY_SUMMON"})
 # "summon_from" (ON_SUMMON, summon_mode SPECIAL): the zone the Special Summon came from. Stored as the EFFECT_SUMMON_FROM_* bits
@@ -1090,8 +1095,12 @@ SENT_TO_GY_TRIGGER = "ON_SENT_TO_GY"
 SENT_TO_GY_TRIGGERS = frozenset({"ON_SENT_TO_GY", "ON_ANY_SENT_TO_GY"})
 SENT_TO_GY_FROM_BITS = {"FIELD": 0x01, "HAND": 0x02, "DECK": 0x04}
 # DT3: "OPP_EFFECT" is EFFECT_EVENT_SENT_BY_OPPONENT (0x40): the send was made by the opposing duelist's effect (Despair from the Dark).
-SENT_TO_GY_CAUSE_BITS = {"BATTLE": 0x10, "EFFECT": 0x20, "OPP_EFFECT": 0x40}
-SENT_TO_GY_KEYS = frozenset({"from", "cause"})
+SENT_TO_GY_CAUSE_BITS = {"BATTLE": 0x10, "EFFECT": 0x20, "OPP_EFFECT": 0x40,
+                         # DT6 (Statue of the Wicked): a destruction by anyone (EFFECT_EVENT_SENT_BY_DESTROY, battle or effect).
+                         "DESTROYED": 0x08}
+SENT_TO_GY_KEYS = frozenset({"from", "cause", "was_face_down"})
+# DT6: "was_face_down": true (ON_SENT_TO_GY only): the card was face-down on the field when it was sent (summonMode 0x80).
+SENT_TO_GY_FACE_DOWN_BIT = 0x80
 # PG30: summonMode bit of a TRAP_ON_CARD_SENT_TO_GY row with "to_opp_gy": true (the sent card's owner is the copy's opponent).
 TO_OPP_GY_ROW_BIT = 0x40
 # Triggers that fire on the same destruction as ON_SENT_TO_GY: a card may not carry both.
@@ -2976,7 +2985,12 @@ def _token_args(step: dict, card_id: str, filters: FilterTable, trigger: Optiona
         raise SystemExit(f"{where}: token {token!r} is not a card id")
     value = filters.card_ids[token]
     s0 = str(value) if value <= 0x7FFF else f"(s16){value}"
-    return WHO_ENUM[step["who"]], TOKEN_POSITION_ENUM[step["position"]], str(count), s0, "0"
+    a1 = TOKEN_POSITION_ENUM[step["position"]]
+    if "all_or_nothing" in step:
+        if step["all_or_nothing"] is not True:
+            raise SystemExit(f"{where}: all_or_nothing must be true, got {step['all_or_nothing']!r}")
+        a1 = f"({a1} | EFFECT_TOKEN_ALL_OR_NOTHING)"
+    return WHO_ENUM[step["who"]], a1, str(count), s0, "0"
 
 
 # SK_FUSION_SUMMON (effect_skeleton_fusion.c). from: a non-empty list of zones, no repeats; a1 = their EFFECT_FUSION_FROM_* mask,
@@ -4955,6 +4969,10 @@ def _sent_to_gy_mode(s: dict, where: str) -> int:
         mode |= _sent_to_gy_bits(s["from"], SENT_TO_GY_FROM_BITS, "from", where)
     if "cause" in s:
         mode |= _sent_to_gy_bits(s["cause"], SENT_TO_GY_CAUSE_BITS, "cause", where)
+    if "was_face_down" in s:
+        if s["was_face_down"] is not True:
+            raise SystemExit(f"{where}: was_face_down must be true, got {s['was_face_down']!r}")
+        mode |= SENT_TO_GY_FACE_DOWN_BIT
     return mode
 
 
@@ -6570,6 +6588,8 @@ SKELETON_TRIGGER_SAMPLES = [
      "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": -1000}]},
     {"cardId": "APPROPRIATE", "kind": "TRAP", "trigger": "TRAP_ON_OPP_DRAW", "copy": "FACE_UP", "stays_on_field": True,
      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}]},
+    {"cardId": "SOUL_LEVY", "kind": "TRAP", "trigger": "TRAP_ON_OPP_SUMMON", "summon_mode": "SPECIAL", "stays_on_field": True,
+     "steps": [{"op": "SK_MILL", "who": "OPP", "count": 3}]},
     {"cardId": "SOLEMN_WISHES", "kind": "TRAP", "trigger": "TRAP_ON_MY_DRAW", "copy": "FACE_UP", "stays_on_field": True,
      "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 500}]},
     {"cardId": "FATAL_ABACUS", "kind": "TRAP", "trigger": "TRAP_ON_CARD_SENT_TO_GY", "stays_on_field": True,

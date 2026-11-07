@@ -4,6 +4,7 @@
 #include "effect_global_rules.h"
 #include "effect_zone_lock.h"
 #include "effect_trap_window.h"
+#include "effect_unique.h"
 #include "effect_events.h"
 #include "ancient_gear_attack_lock.h"
 #include "effect_attack_lock.h"
@@ -1250,6 +1251,13 @@ static void PlaceCursorCardOnField(u8 courtOfJusticeHand)
   }
 
   if (CardRequiresSpecialSummonOnly(gSelectedCard.id)) {
+    PlayMusic(SFX_FORBIDDEN);
+    WaitForVBlank();
+    return;
+  }
+
+  /* DT6 (Soul Levy, "You can only control 1"): a second copy is not placed or Set while the player controls one. */
+  if (EffectUnique_BlocksPlacement(DUEL_PLAYER, gSelectedCard.id)) {
     PlayMusic(SFX_FORBIDDEN);
     WaitForVBlank();
     return;

@@ -1529,3 +1529,32 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT5VicNonFairy, DUELIST_TRISTAN_092,
                            sShot_Title_DT5VicNonFairy, NULL, NULL, CARD_NONE)
 /* DT5 END */
+
+/* DT6 BEGIN (layouts 693+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT6RepSpawn, DUELIST_TRISTAN_092,
+                           sShot_Title_DT6RepSpawn, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT6RepSpawnFull, DUELIST_TRISTAN_092,
+                           sShot_Title_DT6RepSpawnFull, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT6RepSpawnNoMon, DUELIST_TRISTAN_092,
+                           sShot_Title_DT6RepSpawnNoMon, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT6Statue, DUELIST_TRISTAN_092,
+                           sShot_Title_DT6Statue, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT6StatueUp, DUELIST_TRISTAN_092,
+                           sShot_Title_DT6StatueUp, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT6SoulAiSS, DUELIST_TRISTAN_092,
+                           sShot_Title_DT6SoulAiSS, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT6SoulAiNS, DUELIST_TRISTAN_092,
+                           sShot_Title_DT6SoulAiNS, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT6SoulSecond, DUELIST_TRISTAN_092,
+                           sShot_Title_DT6SoulSecond, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT6SoulAiSet, DUELIST_TRISTAN_092,
+                           sShot_Title_DT6SoulAiSet, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT6SoulAiSetCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_DT6SoulAiSetCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT6SoulPlaceCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_DT6SoulPlaceCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT6SoulBatch, DUELIST_TRISTAN_092,
+                           sShot_Title_DT6SoulBatch, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT6SoulBatchCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_DT6SoulBatchCtl, NULL, NULL, CARD_NONE)
+/* DT6 END */

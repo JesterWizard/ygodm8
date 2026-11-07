@@ -1290,7 +1290,9 @@
     "WARM_WORM",
     "WHITE_HORNED_DRAGON",
     "ZERADIAS_HERALD_OF_HEAVEN",
-    "THE_AGENT_OF_MYSTERU_EARTH"
+    "THE_AGENT_OF_MYSTERU_EARTH",
+    "REPTILIANNE_TOKEN",
+    "WICKED_TOKEN"
   ],
   "groups": {
     "pre_gx": [
@@ -2035,7 +2037,8 @@
       "VICTORIA",
       "WARM_WORM",
       "ZERADIAS_HERALD_OF_HEAVEN",
-      "THE_AGENT_OF_MYSTERU_EARTH"
+      "THE_AGENT_OF_MYSTERU_EARTH",
+      "WICKED_TOKEN"
     ],
     "five_ds": [
       "THE_BLAZING_MARS",
@@ -2194,7 +2197,8 @@
       "SHARD_OF_GREED",
       "SPINED_GILLMAN",
       "THE_CALCULATOR",
-      "TUALATIN"
+      "TUALATIN",
+      "REPTILIANNE_TOKEN"
     ],
     "zexal": [
       "ELEMENTAL_HERO_ELECTRUM",
@@ -2594,8 +2598,8 @@
     ]
   },
   "counts": {
-    "custom_total": 1287,
-    "keep": 1287,
+    "custom_total": 1289,
+    "keep": 1289,
     "trimmed": 0
   }
 }

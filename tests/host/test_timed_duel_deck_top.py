@@ -288,6 +288,13 @@ class TestLayouts(unittest.TestCase):
             "INF18HarpieQueenHandYes", "INF18HarpieQueenHandCtl", "INF18KingSwampHandYes", "INF18KingSwampHandCtl",
             # INF21b: the Shaddoll Beast owner checks (layouts 641 to 646) set the player Deck top (Dark Magician, Kuriboh, Blue-Eyes).
             "INF21bShadAiYes", "INF21bShadAiCtl", "INF21bShadPlYes", "INF21bShadAiHandYes", "INF21bShadPlHandYes", "INF21bShadPlAiHandYes",
+            # DT6: the Reptilianne Spawn layouts (693 to 695) set the player Deck top (Blue-Eyes Ultimate Dragon).
+            "DT6RepSpawn", "DT6RepSpawnFull", "DT6RepSpawnNoMon",
+            # DT6: the Statue of the Wicked layouts (696 and 697) set the player Deck top (Blue-Eyes Ultimate Dragon).
+            "DT6Statue", "DT6StatueUp",
+            # DT6: the Soul Levy layouts (698 to 705) set the player or AI Deck top (Blue-Eyes Ultimate Dragon).
+            "DT6SoulAiSS", "DT6SoulAiNS", "DT6SoulSecond", "DT6SoulAiSet", "DT6SoulAiSetCtl", "DT6SoulPlaceCtl",
+            "DT6SoulBatch", "DT6SoulBatchCtl",
         }
         text = _read(LAYOUTS_C)
         names = []

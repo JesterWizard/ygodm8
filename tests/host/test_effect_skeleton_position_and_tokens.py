@@ -74,7 +74,7 @@ class TestGeneratorEncodings(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("position/token rejections ok (20 cases)", result.stdout)
-        self.assertIn("trigger samples ok (47 triggers", result.stdout)  # PG44 adds ON_ANY_SENT_TO_GY (the Pandemonium sample); PG42 adds TRAP_ON_MY_DISCARD (the Forced Requisition sample)  # S7b adds ON_FLIP; LPG1 adds ON_LP_GAIN and ON_EFFECT_DAMAGE; STG1 adds ON_SENT_TO_GY; PG6 adds the two draw triggers
+        self.assertIn("trigger samples ok (48 triggers", result.stdout)  # PG44 adds ON_ANY_SENT_TO_GY (the Pandemonium sample); PG42 adds TRAP_ON_MY_DISCARD (the Forced Requisition sample)  # S7b adds ON_FLIP; LPG1 adds ON_LP_GAIN and ON_EFFECT_DAMAGE; STG1 adds ON_SENT_TO_GY; PG6 adds the two draw triggers
 
     def test_op_enum_and_c_enum_agree_and_sk_negate_stays_last(self):
         header = _read(EFFECT_SCRIPTS_H)

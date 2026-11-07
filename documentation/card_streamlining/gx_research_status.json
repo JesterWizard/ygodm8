@@ -1294,10 +1294,12 @@
     },
     {
       "cardId": "STATUE_OF_THE_WICKED",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "ADD_EFFECT",
-      "missing": "TOKEN_CARD_ID: no Wicked Token card constant in include/constants (card_ids.h includes custom_card_removed_stubs.h); the token is only printed text, so SK_TOKEN has nothing to summon.",
-      "suggested_text": "When this face-down card is destroyed and sent to the Graveyard, Special Summon 1 Wicked Token (Fiend-Type/DARK/Level 4/ATK 1000/DEF 1000) on your side of the field."
+      "missing": null,
+      "suggested_text": "When this face-down card is destroyed and sent to the Graveyard, Special Summon 1 Wicked Token (Fiend-Type/DARK/Level 4/ATK 1000/DEF 1000) on your side of the field.",
+      "batch": "DT6",
+      "dt6_reason": "CONVERTED (DT6, make the cards match their text): a Trap row ON_SENT_TO_GY (from FIELD, cause DESTROYED, was_face_down: the new send bit EFFECT_EVENT_SENT_WAS_FACE_DOWN) with SK_TOKEN WICKED_TOKEN 1 (new id 0x0829, ATTACK: the text gives no position). No legacy file. Layouts 696 (token) and 697 (face-up control, no token)."
     },
     {
       "cardId": "SUMMONER_OF_ILLUSIONS",
@@ -2779,12 +2781,13 @@
     },
     {
       "cardId": "SOUL_LEVY",
-      "status": "DEFERRED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "Set refusal for a second copy (Trap placement and AI Set path); no-other-copy requirement.",
+      "missing": null,
       "suggested_text": "You can only control 1 Soul Levy. Each time your opponent Special Summons a monster(s), send the top 3 cards of your opponent's Deck to the GY.",
-      "batch": "DT5",
-      "dt5_reason": "DEFERRED (DT5, IMPORTANT RULE): the trigger is buildable (TRAP_ON_OPP_SUMMON with summon_mode SPECIAL: Special Summons of every kind carry the SPECIAL bit, so Fusion/Synchro are covered; the guard mirrors EffectCond_SkelMySummon). \"You can only control 1 Soul Levy\" is not: a second copy can be Set from hand (the Set placement is PlaceCursorCardOnField, code_803F02C_hooks.c / code_8043EF4_hooks.c, and the AI Set path, with no Trap legality gate), and a trap event fires per copy with no player choice, so refusing at the event would disable both copies (the legacy hack). Missing piece: a Set/placement refusal for a Trap whose owner is already face-up or Set on the controller's field (and the matching AI Set check), plus a no-other-copy REQ key. The legacy trap_effects/soul_levy.c (manifest ON_SUMMON row) stays."
+      "batch": "DT6",
+      "dt5_reason": "DEFERRED (DT5, IMPORTANT RULE): the trigger is buildable (TRAP_ON_OPP_SUMMON with summon_mode SPECIAL: Special Summons of every kind carry the SPECIAL bit, so Fusion/Synchro are covered; the guard mirrors EffectCond_SkelMySummon). \"You can only control 1 Soul Levy\" is not: a second copy can be Set from hand (the Set placement is PlaceCursorCardOnField, code_803F02C_hooks.c / code_8043EF4_hooks.c, and the AI Set path, with no Trap legality gate), and a trap event fires per copy with no player choice, so refusing at the event would disable both copies (the legacy hack). Missing piece: a Set/placement refusal for a Trap whose owner is already face-up or Set on the controller's field (and the matching AI Set check), plus a no-other-copy REQ key. The legacy trap_effects/soul_levy.c (manifest ON_SUMMON row) stays. [DT6: converted; see dt6_reason.]",
+      "dt6_reason": "CONVERTED (DT6, make the cards match their text): TRAP_ON_OPP_SUMMON (summon_mode SPECIAL, stays_on_field, SK_MILL OPP 3); one event per Special Summon action (SK_TOKEN batch flag); \"only control 1\" by effect_unique.c at the player placement, the AI Set candidate and SK_SET_FROM_DECK. The legacy trap_effects/soul_levy.c and its turn-start flip are removed (dropped legacy-only behaviour). Layouts 698 to 705."
     },
     {
       "cardId": "SOUL_ABSORBING_BONE_TOWER",

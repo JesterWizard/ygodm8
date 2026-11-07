@@ -16,6 +16,7 @@
 #include "effect_timed_watch.h"
 #include "effect_name_lock.h"
 #include "effect_skip_draw.h"
+#include "effect_unique.h"
 #include "effect_battle_phase.h"
 #include "effect_countdown.h"
 #include "effect_scripts.h"
@@ -790,6 +791,9 @@ static u8 SetFromDeckMatches(u8 fixedDuelist, const struct EffectScriptStep *ste
     u16 cardId = gDuelDecks[fixedDuelist].cards[i];
 
     if (GetTypeGroup(cardId) != TYPE_GROUP_SPELL && GetTypeGroup(cardId) != TYPE_GROUP_TRAP)
+      continue;
+    /* DT6 ("You can only control 1"): a unique card the duelist already controls is not a candidate. */
+    if (EffectUnique_BlocksPlacement(fixedDuelist, cardId))
       continue;
     if (SlotMatches(cardId, NULL, step->filter, run, 0))
       out[n++] = i;
@@ -4148,12 +4152,21 @@ static enum DuelActionResult SummonTokensFor(u8 duelist, const struct EffectScri
   u8 done = 0;
   u8 i;
 
-  opts.mode = step->a1 == EFFECT_POS_DEFENSE ? DUEL_SUMMON_SPECIAL_FACE_UP_DEF : DUEL_SUMMON_SPECIAL_FACE_UP_ATK;
+  opts.mode = (step->a1 & ~EFFECT_TOKEN_ALL_OR_NOTHING) == EFFECT_POS_DEFENSE
+                  ? DUEL_SUMMON_SPECIAL_FACE_UP_DEF : DUEL_SUMMON_SPECIAL_FACE_UP_ATK;
   opts.lockMonster = TRUE;
   opts.markSpecialSummon = FALSE;
 
+  /* DT6 all_or_nothing: the row must hold all a2 tokens, else none is summoned (the same test as TokenStepHasTarget). */
+  if ((step->a1 & EFFECT_TOKEN_ALL_OR_NOTHING)
+      && NumEmptyZonesInRow(gTurnZones[MonsterRowOf(duelist)]) < step->a2)
+    return DUEL_ACTION_NO_ZONE;
+
   for (i = 0; i < step->a2; i++) {
+    /* DT6: the later tokens of one batch are one Special Summon action (Soul Levy counts the first only). */
+    EffectEvent_SetSummonBatchFollower(i > 0);
     result = Duel_SpecialSummonMonsterId(duelist, tokenId, opts);
+    EffectEvent_SetSummonBatchFollower(FALSE);
     if (result == DUEL_ACTION_DUEL_OVER)
       return result;
     if (result != DUEL_ACTION_OK)
@@ -4182,6 +4195,14 @@ static u8 TokenStepHasTarget(const struct EffectScriptStep *step, const struct E
     return FALSE;
 
   duelist = WhoDuelistAt(step->a0, 0, run->controller);
+  /* DT6 all_or_nothing: the row needs a2 empty zones (a zone the step before freed counts for SELF). */
+  if (step->a1 & EFFECT_TOKEN_ALL_OR_NOTHING) {
+    s32 empty = NumEmptyZonesInRow(gTurnZones[MonsterRowOf(duelist)]);
+
+    if (monsterZoneFreed && step->a0 == EFFECT_WHO_SELF)
+      empty++;
+    return empty >= step->a2;
+  }
   if (monsterZoneFreed && step->a0 == EFFECT_WHO_SELF)
     return TRUE;
   return FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(duelist)]) >= 0;
@@ -7393,8 +7414,9 @@ u8 EffectFilter_MatchCard(u16 filterIndex, u16 cardId, const struct DuelCard *zo
     return FALSE;
   if ((filter->flags & EFFECT_FILTER_ATTACK_ONLY) && !IsAttackOnlyZone(zone))
     return FALSE;
-  /* "exclude_token": the Token monsters. MOON_TOKEN is the only Token card (tools/card_data_manifest.json); every token summon uses it. */
-  if ((filter->flags & EFFECT_FILTER_EXCLUDE_TOKEN) && cardId == MOON_TOKEN)
+  /* "exclude_token": the Token monsters (DT6: MOON_TOKEN, REPTILIANNE_TOKEN and WICKED_TOKEN, the Token cards of the card data). */
+  if ((filter->flags & EFFECT_FILTER_EXCLUDE_TOKEN)
+      && (cardId == MOON_TOKEN || cardId == REPTILIANNE_TOKEN || cardId == WICKED_TOKEN))
     return FALSE;
   if ((filter->flags & EFFECT_FILTER_FACE_DOWN_ONLY) && !IsFaceDownFieldZone(zone))
     return FALSE;

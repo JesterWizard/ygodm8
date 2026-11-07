@@ -5175,6 +5175,26 @@ static const struct EffectScriptStep sARCANA_FORCE_XIX_THE_SUN_2Steps[] __attrib
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sREPTILIANNE_SPAWNSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, (EFFECT_ZONE_GRAVEYARD | EFFECT_STEP_PICK), 1, EFFECT_STEP_EXACT, 11 },
+  { EFFECT_SCRIPT_SK_TOKEN, EFFECT_WHO_SELF, (EFFECT_POS_DEFENSE | EFFECT_TOKEN_ALL_OR_NOTHING), 2, 2088, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sSTATUE_OF_THE_WICKEDSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_TOKEN, EFFECT_WHO_SELF, EFFECT_POS_ATTACK, 1, 2089, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sSOUL_LEVYSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_MILL, EFFECT_WHO_OPP, 0, 3, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -13563,5 +13583,41 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     0,
     0,
     0,
+  },
+  {
+    REPTILIANNE_SPAWN,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sREPTILIANNE_SPAWNSteps),
+    sREPTILIANNE_SPAWNSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    STATUE_OF_THE_WICKED,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sSTATUE_OF_THE_WICKEDSteps),
+    sSTATUE_OF_THE_WICKEDSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    137,
+  },
+  {
+    SOUL_LEVY,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sSOUL_LEVYSteps),
+    sSOUL_LEVYSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    4,
   },
 };

@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `672` effects
+- `670` effects
 
 ## Tally
 
@@ -339,7 +339,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Reptilianne Poison` | `src_custom/spell_effects/reptilianne_poison.c` |
 | `battle_effects` | `Reptilianne Scylla` | `src_custom/battle_effects/reptilianne_scylla.c` |
 | `permanent_effects` | `Reptilianne Servant` | `src_custom/permanent_effects/reptilianne_servant.c` |
-| `spell_effects` | `Reptilianne Spawn` | `src_custom/spell_effects/reptilianne_spawn.c` |
 | `activated_effects` | `Reptilianne Vaskii` | `src_custom/activated_effects/reptilianne_vaskii.c` |
 | `trap_effects` | `Rise Of The Snake Deity` | `src_custom/trap_effects/rise_of_the_snake_deity.c` |
 | `spell_effects` | `Secrets Of Dark Magic` | `src_custom/spell_effects/secrets_of_dark_magic.c` |
@@ -651,7 +650,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Maxx C` | `src_custom/activated_effects/maxx_c.c` |
 | `spell_effects` | `Obliterate Blaze` | `src_custom/spell_effects/obliterate_blaze.c` |
 | `trap_effects` | `Queens Pawn` | `src_custom/trap_effects/queens_pawn.c` |
-| `trap_effects` | `Soul Levy` | `src_custom/trap_effects/soul_levy.c` |
 | `spell_effects` | `Shard Of Greed` | `src_custom/spell_effects/shard_of_greed.c` |
 | `spell_effects` | `Shining Sarcophagus` | `src_custom/spell_effects/shining_sarcophagus.c` |
 | `activated_effects` | `Silent Swordsman` | `src_custom/activated_effects/silent_swordsman.c` |

@@ -617,6 +617,18 @@ u8 EffectEvent_ShouldSuppressSentToGyOnCopy(const struct DuelCard *dst, const st
   return FALSE;
 }
 
+extern u8 gSummonBatchFollower;
+
+void EffectEvent_SetSummonBatchFollower(u8 follower)
+{
+  gSummonBatchFollower = follower ? TRUE : FALSE;
+}
+
+u8 EffectEvent_IsSummonBatchFollower(void)
+{
+  return gSummonBatchFollower;
+}
+
 void EffectEvent_SetSentToGyCause(u8 causeFlags)
 {
   gSentToGyPendingCause = causeFlags & EFFECT_EVENT_SENT_BY_OPP_MASK;
@@ -663,8 +675,11 @@ void EffectEvent_EmitSentToGraveyard(struct DuelCard *zone)
     ev.col = col;
     if (fixedRow == PLAYER_HAND)
       ev.flags |= EFFECT_EVENT_SENT_FROM_HAND;
-    else if (fixedRow < PLAYER_HAND)
+    else if (fixedRow < PLAYER_HAND) {
       ev.flags |= EFFECT_EVENT_SENT_FROM_FIELD;
+      if (!zone->isFaceUp)
+        ev.flags |= EFFECT_EVENT_SENT_WAS_FACE_DOWN;
+    }
   }
   EffectEvent_Emit(&ev);
 }

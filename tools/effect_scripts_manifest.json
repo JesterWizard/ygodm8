@@ -2056,7 +2056,10 @@
     {"cardId": "BLOWBACK_DRAGON", "trigger": "IGNITION", "opt": true, "steps": [{"op": "SK_SELECT", "who": "OPP", "zone": "FIELD", "pick": true, "filter": {"card_kind": "ANY"}}, {"op": "SK_COIN", "tosses": 3, "heads_min": 2, "heads": 1, "tails": 0}, {"op": "SK_DESTROY", "target": "LAST_CARD"}]},
     {"cardId": "R_RIGHTEOUS_JUSTICE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "pick": true, "count": "FILTER_COUNT", "count_filter": {"card_kind": "MONSTER", "face_up_only": true, "name_contains": "Elemental HERO"}, "filter": {"card_kind": "SPELL_OR_TRAP", "exclude_self": true}}]},
     {"cardId": "ARCANA_FORCE_XIX_THE_SUN", "trigger": "HAND_IGNITION", "steps": [{"op": "SK_REQUIRE", "who": "BOTH", "card_on_field_filter": {"card_kind": "ANY", "coin_tossing": true}}, {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "ARCANA_FORCE_XIX_THE_SUN"}}]},
-    {"cardId": "ARCANA_FORCE_XIX_THE_SUN", "trigger": "ON_SUMMON", "steps": [{"op": "SK_COIN", "heads": 1, "tails": 1}, {"op": "SK_SET_FROM_DECK", "filter": {"card_kind": "SPELL", "coin_tossing": true}}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": "ALL"}]}
+    {"cardId": "ARCANA_FORCE_XIX_THE_SUN", "trigger": "ON_SUMMON", "steps": [{"op": "SK_COIN", "heads": 1, "tails": 1}, {"op": "SK_SET_FROM_DECK", "filter": {"card_kind": "SPELL", "coin_tossing": true}}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": "ALL"}]},
+    {"cardId": "REPTILIANNE_SPAWN", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 1, "pick": true, "exact": true, "filter": {"card_kind": "MONSTER", "name_contains": "Reptilianne"}}, {"op": "SK_TOKEN", "who": "SELF", "count": 2, "token": "REPTILIANNE_TOKEN", "position": "DEFENSE", "all_or_nothing": true}]},
+    {"cardId": "STATUE_OF_THE_WICKED", "kind": "TRAP", "trigger": "ON_SENT_TO_GY", "from": "FIELD", "cause": "DESTROYED", "was_face_down": true, "steps": [{"op": "SK_TOKEN", "who": "SELF", "count": 1, "token": "WICKED_TOKEN", "position": "ATTACK"}]},
+    {"cardId": "SOUL_LEVY", "kind": "TRAP", "trigger": "TRAP_ON_OPP_SUMMON", "summon_mode": "SPECIAL", "stays_on_field": true, "steps": [{"op": "SK_MILL", "who": "OPP", "count": 3}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",
@@ -2095,9 +2098,6 @@
     {"cardId": "AROMA_GARDEN", "kind": "SPELL", "type": "TRIGGER", "code": "ON_BATTLE_DESTROY",
      "meta": "NONE", "flags": [], "condition": "Cond_AromaGardenOnDestroy",
      "cost": null, "target": null, "operation": "Op_AromaGardenOnDestroy"},
-    {"cardId": "SOUL_LEVY", "kind": "TRAP", "type": "TRIGGER", "code": "ON_SUMMON",
-     "meta": "NONE", "flags": [], "condition": "Cond_SoulLevyOnSummon",
-     "cost": null, "target": null, "operation": "Op_SoulLevyOnSummon"},
     {"cardId": "THUMBS_DOWN", "kind": "TRAP", "type": "TRIGGER", "code": "ON_DESTROY",
      "meta": "NONE", "flags": [], "condition": "Cond_ThumbsDownOnDestroy",
      "cost": null, "target": null, "operation": "Op_ThumbsDownOnDestroy"},

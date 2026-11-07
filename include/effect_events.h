@@ -106,6 +106,11 @@ enum EffectEventId {
 #define EFFECT_EVENT_SENT_TRAP_OWN_GY_ROW      0x80
 #define EFFECT_EVENT_SENT_TRAP_DESTROYED_ROW   0x08
 #define EFFECT_EVENT_SENT_BY_MASK    0x38
+/* DT6 (Statue of the Wicked): the send was from the field and the card was face-down (a Set Trap or Spell, or a face-down monster)
+ * when it left. Set in ev.flags by EffectEvent_EmitSentToGraveyard (read before ClearZone clears the zone). A row's "was_face_down"
+ * (ON_SENT_TO_GY) is the summonMode bit EFFECT_SENT_WAS_FACE_DOWN_ROW, the same bit value. */
+#define EFFECT_EVENT_SENT_WAS_FACE_DOWN 0x80
+#define EFFECT_SENT_WAS_FACE_DOWN_ROW   0x80
 /* DT3: the cause "OPP_EFFECT" (a row's "cause", summonMode bit 0x40 of an ON_SENT_TO_GY row; the same bit in ev.flags). The send
  * was made by an effect of the duelist opposite the card's owner (Despair from the Dark). Set by the skeleton senders only (a
  * discard, a Deck mill, a pick) when the run's controller is not the owner; a cost or an own send never sets it. */
@@ -240,6 +245,11 @@ void EffectEvent_EmitSentToGraveyardId(u16 cardId, u8 fixedDuelist, u8 flags);
 /* The cause of the next ClearZone's send (EFFECT_EVENT_SENT_BY_BATTLE or _BY_EFFECT; 0 clears it). Set around a sender
  * (battle, Duel_DestroyZone, a discard, SK_SEND_SELF_TO_GY) and read and cleared by EffectEvent_EmitSentToGraveyard. */
 void EffectEvent_SetSentToGyCause(u8 causeFlags);
+/* DT6: a Special Summon that is not the first of one summon action (SK_TOKEN puts out a batch, one action). The ON_SUMMON event of
+ * that monster is the same Special Summon, so the Soul Levy row (TRAP_ON_OPP_SUMMON, "a monster(s)") does not run for it. Set only
+ * around the batch's later Duel_SpecialSummonMonsterId calls (effect_skeleton_ops.c). */
+void EffectEvent_SetSummonBatchFollower(u8 follower);
+u8 EffectEvent_IsSummonBatchFollower(void);
 /* ClearZone of a card that does not go to the Graveyard (a return to the hand or Deck, a banish, a move, a control change).
  * The next ON_SENT_TO_GY is suppressed (the same flag CopyCard sets). */
 void EffectEvent_ClearZoneNoSend(struct DuelCard *zone);

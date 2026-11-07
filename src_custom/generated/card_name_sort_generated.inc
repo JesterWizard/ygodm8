@@ -1,6 +1,6 @@
 #include "global.h"
 
-#define NUM_CUSTOM_NAME_SORT_CARDS 1287
+#define NUM_CUSTOM_NAME_SORT_CARDS 1289
 
 static const u8 sAmazonChainMasterSortName[] APPEND_RODATA = "Amazoness Chain Master";
 static const u8 sAmazonFighterSortName[] APPEND_RODATA = "Amazoness Fighter";
@@ -1292,6 +1292,8 @@ static const u8 sWarmWormSortName[] APPEND_RODATA = "Warm Worm";
 static const u8 sWhiteHornedDragonSortName[] APPEND_RODATA = "White-Horned Dragon";
 static const u8 sZeradiasHeraldOfHeavenSortName[] APPEND_RODATA = "Zeradias, Herald of Heaven";
 static const u8 sTheAgentOfMysteruEarthSortName[] APPEND_RODATA = "The Agent of Mystery - Earth";
+static const u8 sReptilianneTokenSortName[] APPEND_RODATA = "Reptilianne Token";
+static const u8 sWickedTokenSortName[] APPEND_RODATA = "Wicked Token";
 
 static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = {
   0x078E, // A Cat of Ill Omen
@@ -2291,6 +2293,7 @@ static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = 
   0x0610, // Reptilianne Scylla
   0x0611, // Reptilianne Servant
   0x0612, // Reptilianne Spawn
+  0x0828, // Reptilianne Token
   0x0613, // Reptilianne Vaskii
   0x0614, // Reptilianne Viper
   0x06D9, // Rescue Cat
@@ -2566,6 +2569,7 @@ static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = 
   0x056D, // White Dragon Ritual
   0x0367, // White Magician Pikeru
   0x0825, // White-Horned Dragon
+  0x0829, // Wicked Token
   0x056E, // Wild Nature's Release
   0x03DC, // World Suppression
   0x056F, // Wroughtweiler
@@ -3581,296 +3585,298 @@ static const u16 sCustomCardNameSortOrder[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_ROD
   995, // Reptilianne Scylla
   996, // Reptilianne Servant
   997, // Reptilianne Spawn
-  998, // Reptilianne Vaskii
-  999, // Reptilianne Viper
-  1000, // Rescue Cat
-  1001, // Rescue Rabbit
-  1002, // Return of the Dragon Lords
-  1003, // Reversal of Fate
-  1004, // Reverse of Reverse
-  1005, // Ring of Destruction
-  1006, // Rinyan, Lightsworn Rogue
-  1007, // Riryoku
-  1008, // Rise of the Snake Deity
-  1009, // Rite of Spirit
-  1010, // Rivalry of Warlords
-  1011, // Road Synchron
-  1012, // Road Warrior
-  1013, // Robbin' Goblin
-  1014, // Robbin' Zombie
-  1015, // Rocket Hermos Cannon
-  1016, // Rope of Life
-  1017, // Royal Decree
-  1018, // Royal Knight
-  1019, // Royal Magical Library
-  1020, // Royal Tribute
-  1021, // Ryko, Lightsworn Hunter
-  1022, // Ryko, Twilightsworn Fighter
-  1023, // Ryu-Kishin Clown
-  1024, // Sage's Stone
-  1025, // Salvage
-  1026, // Sasuke Samurai
-  1027, // Sasuke Samurai #2
-  1028, // Sasuke Samurai #3
-  1029, // Scapegoat
-  1030, // Scrap-Iron Scarecrow
-  1031, // Seal of Orichalcos
-  1032, // Second Coin Toss
-  1033, // Secret Barrel
-  1034, // Secret Village of the Spellcasters
-  1035, // Secrets of Dark Magic
-  1036, // Self-Destruct Button
-  1037, // Seraphim Blaster
-  1038, // Serpent Suppression
-  1039, // Servant of Catabolism
-  1040, // Seven Tools of the Bandit
-  1041, // Shaddoll Beast
-  1042, // Shaddoll Core
-  1043, // Shaddoll Dragon
-  1044, // Shaddoll Falco
-  1045, // Shaddoll Fusion
-  1046, // Shaddoll Hedgehog
-  1047, // Shaddoll Hound
-  1048, // Shaddoll Schism
-  1049, // Shaddoll Squamata
-  1050, // Shard of Greed
-  1051, // Share the Pain
-  1052, // Shatiel
-  1053, // Shield And Sword
-  1054, // Shining Sarcophagus
-  1055, // Shire, Lightsworn Spirit
-  1056, // Silent Magician LV4
-  1057, // Silent Magician LV8
-  1058, // Silent Swordsman
-  1059, // Silent Swordsman LV3
-  1060, // Silent Swordsman LV5
-  1061, // Silent Swordsman LV7
-  1062, // Silent Swordsman Zero
-  1063, // Silver's Cry
-  1064, // Simorgh, Bird of Ancestry
-  1065, // Sixth Sense
-  1066, // Skill Drain
-  1067, // Skilled Dark Magician
-  1068, // Skilled White Magician
-  1069, // Skull Invitation
-  1070, // Skyscraper
-  1071, // Skyscraper 2 - Hero City
-  1072, // Snake Deity's Command
-  1073, // Snake Rain
-  1074, // Snake Whistle
-  1075, // Solar Flare Dragon
-  1076, // Solar Ray
-  1077, // Solar Recharge
-  1078, // Solemn Judgment
-  1079, // Solemn Wishes
-  1080, // Sorcerer of Dark Magic
-  1081, // Soul Exchange
-  1082, // Soul Levy
-  1083, // Soul Servant
-  1084, // Soul Taker
-  1085, // Soul-Absorbing Bone Tower
-  1086, // Spark Blaster
-  1087, // Spear Dragon
-  1088, // Spell Absorption
-  1089, // Spell Canceller
-  1090, // Spell Chronicle
-  1091, // Spell Economics
-  1092, // Spell Gear
-  1093, // Spell Striker
-  1094, // Sphinx Teleia
-  1095, // Spined Gillman
-  1096, // Spirit Caller
-  1097, // Spirit of the Breeze
-  1098, // Spirit of the Pot of Greed
-  1099, // Spirit Reaper
-  1100, // Spirit Ryu
-  1101, // St Joan
-  1102, // Stardust Dragon
-  1103, // Statue of the Wicked
-  1104, // Staunch Defender
-  1105, // Stealth Bird
-  1106, // Stray Lambs
-  1107, // Stronghold the Moving Fortress
-  1108, // Substitoad
-  1109, // Suit of Sword X
-  1110, // Summoner Monk
-  1111, // Summoner of Illusions
-  1112, // Summoner's Art
-  1113, // Super Polymerization
-  1114, // Supreme King's Castle
-  1115, // Surface
-  1116, // Swift Gaia The Fierce Knight
-  1117, // T.G. Hyper Librarian
-  1118, // Tatsunoko
-  1119, // Terraforming
-  1120, // Terrorking Salmon
-  1121, // Test Bear
-  1122, // Test Panther
-  1123, // Test Tiger
-  1124, // Tethys, Goddess of Light
-  1125, // That Grass Looks Greener
-  1126, // The A. Forces
-  1127, // The Agent Of Creation - Venus
-  1128, // The Agent of Destruction - Venus
-  1129, // The Agent of Entropy - Uranus
-  1130, // The Agent of Force - Mars
-  1131, // The Agent of Judgment - Saturn
-  1132, // The Agent of Life - Neptune
-  1133, // The Agent of Miracles - Jupiter
-  1134, // The Agent of Mystery - Earth
-  1135, // The Agent of Wisdom - Mercury
-  1136, // The Big Saturn
-  1137, // The Blazing Mars
-  1138, // The Calculator
-  1139, // The Claw of Hermos
-  1140, // The Creator
-  1141, // The Creator Incarnate
-  1142, // The Dark Door
-  1143, // The Dark Magicians
-  1144, // The Despair Uranus
-  1145, // The Executor of the Underworld - Pluto
-  1146, // The Eye of Timaeus
-  1147, // The Fang of Critias
-  1148, // The Flute of Summoning Dragon
-  1149, // The Forceful Sentry
-  1150, // The Gaze of Timaeus
-  1151, // The Grand Jupiter
-  1152, // The Law of the Normal
-  1153, // The Legendary Exodia Incarnate
-  1154, // The Melody of Awakening Dragon
-  1155, // The Sacred Waters in the Sky
-  1156, // The Sanctuary in the Sky
-  1157, // The Shallow Grave
-  1158, // The Splendid Venus
-  1159, // The Suppression Pluto
-  1160, // The Supremacy Sun
-  1161, // The Thing in the Crater
-  1162, // The Tricky
-  1163, // The Tripper Mercury
-  1164, // The Tyrant Neptune
-  1165, // The Unstoppable Exodia Incarnate
-  1166, // The White Stone of Ancients
-  1167, // The White Stone of Legend
-  1168, // The Wicked Avatar
-  1169, // The Wicked Dreadroot
-  1170, // The Wicked Eraser
-  1171, // Theban Nightmare
-  1172, // Theinen the Great Sphinx
-  1173, // Thestalos the Firestorm Monarch
-  1174, // Thousand Energy
-  1175, // Thousand Knives
-  1176, // Thumbs Down
-  1177, // Thunder Crash
-  1178, // Thunder Dragon Colossus
-  1179, // Thunder Dragon Titan
-  1180, // Thunder End Dragon
-  1181, // Timaeus the Knight of Destiny
-  1182, // Timaeus the United Dragon
-  1183, // Timaeus the United Magical Dragon
-  1184, // Time Magic Hammer
-  1185, // Time Seal
-  1186, // Time Thief Redoer
-  1187, // Tiny Angel
-  1188, // Toadally Awesome
-  1189, // Tohushaddoll Grysta
-  1190, // Toll
-  1191, // Toon World
-  1192, // Tornado Bird
-  1193, // Tornado Wall
-  1194, // Torpedo Fish
-  1195, // Tour of Doom
-  1196, // Trade-In
-  1197, // Trap Dustshoot
-  1198, // Trap Trick
-  1199, // Treeborn Frog
-  1200, // Triangle Ecstasy Spark
-  1201, // Triangle Power
-  1202, // Tribute Doll
-  1203, // Trishula, Dragon of the Ice Barrier
-  1204, // Trojan Gladiator Beast
-  1205, // Troop Dragon
-  1206, // Tualatin
-  1207, // Tuningware
-  1208, // Turbo Booster
-  1209, // Turbo Cannon
-  1210, // Turbo Rocket
-  1211, // Turbo Synchron
-  1212, // Twilight Cloth
-  1213, // Twilight Eraser
-  1214, // Twilight Twin Dragons
-  1215, // Twin Swords of Flashing Light - Tryce
-  1216, // Twister
-  1217, // Tyranno Infinity
-  1218, // Tyrant Burst Dragon
-  1219, // Tyrant Dragon
-  1220, // Tyrant Wing
-  1221, // Ultimate Ancient Gear Golem
-  1222, // Ultimate Conductor Tyranno
-  1223, // Ultimate Obedient Fiend
-  1224, // Ultimate Offering
-  1225, // Ultimate Tyranno
-  1226, // Ultra Polymerization
-  1227, // United We Stand
-  1228, // Unstable Evolution
-  1229, // Upstart Goblin
-  1230, // Urgent Tuning
-  1231, // Uria, Lord of Searing Flames
-  1232, // Valhalla, Hall of the Fallen
-  1233, // Vampire Baby
-  1234, // Vanquishing Light
-  1235, // Vengeful Bog Spirit
-  1236, // Vennominaga the Deity of Poisonous Snakes
-  1237, // Vennominon the King of Poisonous Snakes
-  1238, // Venom Boa
-  1239, // Venom Burn
-  1240, // Venom Cobra
-  1241, // Venom Serpent
-  1242, // Venom Shot
-  1243, // Venom Snake
-  1244, // Venom Swamp
-  1245, // Victoria
-  1246, // Viper's Rebirth
-  1247, // Vision Fusion
-  1248, // Vision HERO Adoration
-  1249, // Vision HERO Faris
-  1250, // Vision HERO Gravito
-  1251, // Vision HERO Increase
-  1252, // Vision HERO Minimum Ray
-  1253, // Vision HERO Multiply Guy
-  1254, // Vision HERO Poisoner
-  1255, // Vision HERO Trinity
-  1256, // Vision HERO Vyon
-  1257, // Vision HERO Witch Raider
-  1258, // Vision Release
-  1259, // Wall of Revealing Light
-  1260, // Warm Worm
-  1261, // Warrior of Atlantis
-  1262, // Warrior of Zera
-  1263, // Watapon
-  1264, // Water Hazard
-  1265, // Wave Motion Cannon
-  1266, // Weapon Change
-  1267, // Weather Report
-  1268, // Weiss, Lightsworn Archfiend
-  1269, // Wetlands
-  1270, // White Dragon Ritual
-  1271, // White Magician Pikeru
-  1272, // White-Horned Dragon
-  1273, // Wild Nature's Release
-  1274, // World Suppression
-  1275, // Wroughtweiler
-  1276, // Wulf, Lightsworn Beast
-  1277, // X-Saber Airbellum
-  1278, // Yamorimori
-  1279, // Yata-Garasu
-  1280, // Yellow Gadget
-  1281, // Yowie
-  1282, // Yubel
-  1283, // Yubel - Terror Incarnate
-  1284, // Yubel - The Ultimate Nightmare
-  1285, // Zaborg the Thunder Monarch
-  1286, // Zeradias, Herald of Heaven
-  1287, // Zeriel
+  998, // Reptilianne Token
+  999, // Reptilianne Vaskii
+  1000, // Reptilianne Viper
+  1001, // Rescue Cat
+  1002, // Rescue Rabbit
+  1003, // Return of the Dragon Lords
+  1004, // Reversal of Fate
+  1005, // Reverse of Reverse
+  1006, // Ring of Destruction
+  1007, // Rinyan, Lightsworn Rogue
+  1008, // Riryoku
+  1009, // Rise of the Snake Deity
+  1010, // Rite of Spirit
+  1011, // Rivalry of Warlords
+  1012, // Road Synchron
+  1013, // Road Warrior
+  1014, // Robbin' Goblin
+  1015, // Robbin' Zombie
+  1016, // Rocket Hermos Cannon
+  1017, // Rope of Life
+  1018, // Royal Decree
+  1019, // Royal Knight
+  1020, // Royal Magical Library
+  1021, // Royal Tribute
+  1022, // Ryko, Lightsworn Hunter
+  1023, // Ryko, Twilightsworn Fighter
+  1024, // Ryu-Kishin Clown
+  1025, // Sage's Stone
+  1026, // Salvage
+  1027, // Sasuke Samurai
+  1028, // Sasuke Samurai #2
+  1029, // Sasuke Samurai #3
+  1030, // Scapegoat
+  1031, // Scrap-Iron Scarecrow
+  1032, // Seal of Orichalcos
+  1033, // Second Coin Toss
+  1034, // Secret Barrel
+  1035, // Secret Village of the Spellcasters
+  1036, // Secrets of Dark Magic
+  1037, // Self-Destruct Button
+  1038, // Seraphim Blaster
+  1039, // Serpent Suppression
+  1040, // Servant of Catabolism
+  1041, // Seven Tools of the Bandit
+  1042, // Shaddoll Beast
+  1043, // Shaddoll Core
+  1044, // Shaddoll Dragon
+  1045, // Shaddoll Falco
+  1046, // Shaddoll Fusion
+  1047, // Shaddoll Hedgehog
+  1048, // Shaddoll Hound
+  1049, // Shaddoll Schism
+  1050, // Shaddoll Squamata
+  1051, // Shard of Greed
+  1052, // Share the Pain
+  1053, // Shatiel
+  1054, // Shield And Sword
+  1055, // Shining Sarcophagus
+  1056, // Shire, Lightsworn Spirit
+  1057, // Silent Magician LV4
+  1058, // Silent Magician LV8
+  1059, // Silent Swordsman
+  1060, // Silent Swordsman LV3
+  1061, // Silent Swordsman LV5
+  1062, // Silent Swordsman LV7
+  1063, // Silent Swordsman Zero
+  1064, // Silver's Cry
+  1065, // Simorgh, Bird of Ancestry
+  1066, // Sixth Sense
+  1067, // Skill Drain
+  1068, // Skilled Dark Magician
+  1069, // Skilled White Magician
+  1070, // Skull Invitation
+  1071, // Skyscraper
+  1072, // Skyscraper 2 - Hero City
+  1073, // Snake Deity's Command
+  1074, // Snake Rain
+  1075, // Snake Whistle
+  1076, // Solar Flare Dragon
+  1077, // Solar Ray
+  1078, // Solar Recharge
+  1079, // Solemn Judgment
+  1080, // Solemn Wishes
+  1081, // Sorcerer of Dark Magic
+  1082, // Soul Exchange
+  1083, // Soul Levy
+  1084, // Soul Servant
+  1085, // Soul Taker
+  1086, // Soul-Absorbing Bone Tower
+  1087, // Spark Blaster
+  1088, // Spear Dragon
+  1089, // Spell Absorption
+  1090, // Spell Canceller
+  1091, // Spell Chronicle
+  1092, // Spell Economics
+  1093, // Spell Gear
+  1094, // Spell Striker
+  1095, // Sphinx Teleia
+  1096, // Spined Gillman
+  1097, // Spirit Caller
+  1098, // Spirit of the Breeze
+  1099, // Spirit of the Pot of Greed
+  1100, // Spirit Reaper
+  1101, // Spirit Ryu
+  1102, // St Joan
+  1103, // Stardust Dragon
+  1104, // Statue of the Wicked
+  1105, // Staunch Defender
+  1106, // Stealth Bird
+  1107, // Stray Lambs
+  1108, // Stronghold the Moving Fortress
+  1109, // Substitoad
+  1110, // Suit of Sword X
+  1111, // Summoner Monk
+  1112, // Summoner of Illusions
+  1113, // Summoner's Art
+  1114, // Super Polymerization
+  1115, // Supreme King's Castle
+  1116, // Surface
+  1117, // Swift Gaia The Fierce Knight
+  1118, // T.G. Hyper Librarian
+  1119, // Tatsunoko
+  1120, // Terraforming
+  1121, // Terrorking Salmon
+  1122, // Test Bear
+  1123, // Test Panther
+  1124, // Test Tiger
+  1125, // Tethys, Goddess of Light
+  1126, // That Grass Looks Greener
+  1127, // The A. Forces
+  1128, // The Agent Of Creation - Venus
+  1129, // The Agent of Destruction - Venus
+  1130, // The Agent of Entropy - Uranus
+  1131, // The Agent of Force - Mars
+  1132, // The Agent of Judgment - Saturn
+  1133, // The Agent of Life - Neptune
+  1134, // The Agent of Miracles - Jupiter
+  1135, // The Agent of Mystery - Earth
+  1136, // The Agent of Wisdom - Mercury
+  1137, // The Big Saturn
+  1138, // The Blazing Mars
+  1139, // The Calculator
+  1140, // The Claw of Hermos
+  1141, // The Creator
+  1142, // The Creator Incarnate
+  1143, // The Dark Door
+  1144, // The Dark Magicians
+  1145, // The Despair Uranus
+  1146, // The Executor of the Underworld - Pluto
+  1147, // The Eye of Timaeus
+  1148, // The Fang of Critias
+  1149, // The Flute of Summoning Dragon
+  1150, // The Forceful Sentry
+  1151, // The Gaze of Timaeus
+  1152, // The Grand Jupiter
+  1153, // The Law of the Normal
+  1154, // The Legendary Exodia Incarnate
+  1155, // The Melody of Awakening Dragon
+  1156, // The Sacred Waters in the Sky
+  1157, // The Sanctuary in the Sky
+  1158, // The Shallow Grave
+  1159, // The Splendid Venus
+  1160, // The Suppression Pluto
+  1161, // The Supremacy Sun
+  1162, // The Thing in the Crater
+  1163, // The Tricky
+  1164, // The Tripper Mercury
+  1165, // The Tyrant Neptune
+  1166, // The Unstoppable Exodia Incarnate
+  1167, // The White Stone of Ancients
+  1168, // The White Stone of Legend
+  1169, // The Wicked Avatar
+  1170, // The Wicked Dreadroot
+  1171, // The Wicked Eraser
+  1172, // Theban Nightmare
+  1173, // Theinen the Great Sphinx
+  1174, // Thestalos the Firestorm Monarch
+  1175, // Thousand Energy
+  1176, // Thousand Knives
+  1177, // Thumbs Down
+  1178, // Thunder Crash
+  1179, // Thunder Dragon Colossus
+  1180, // Thunder Dragon Titan
+  1181, // Thunder End Dragon
+  1182, // Timaeus the Knight of Destiny
+  1183, // Timaeus the United Dragon
+  1184, // Timaeus the United Magical Dragon
+  1185, // Time Magic Hammer
+  1186, // Time Seal
+  1187, // Time Thief Redoer
+  1188, // Tiny Angel
+  1189, // Toadally Awesome
+  1190, // Tohushaddoll Grysta
+  1191, // Toll
+  1192, // Toon World
+  1193, // Tornado Bird
+  1194, // Tornado Wall
+  1195, // Torpedo Fish
+  1196, // Tour of Doom
+  1197, // Trade-In
+  1198, // Trap Dustshoot
+  1199, // Trap Trick
+  1200, // Treeborn Frog
+  1201, // Triangle Ecstasy Spark
+  1202, // Triangle Power
+  1203, // Tribute Doll
+  1204, // Trishula, Dragon of the Ice Barrier
+  1205, // Trojan Gladiator Beast
+  1206, // Troop Dragon
+  1207, // Tualatin
+  1208, // Tuningware
+  1209, // Turbo Booster
+  1210, // Turbo Cannon
+  1211, // Turbo Rocket
+  1212, // Turbo Synchron
+  1213, // Twilight Cloth
+  1214, // Twilight Eraser
+  1215, // Twilight Twin Dragons
+  1216, // Twin Swords of Flashing Light - Tryce
+  1217, // Twister
+  1218, // Tyranno Infinity
+  1219, // Tyrant Burst Dragon
+  1220, // Tyrant Dragon
+  1221, // Tyrant Wing
+  1222, // Ultimate Ancient Gear Golem
+  1223, // Ultimate Conductor Tyranno
+  1224, // Ultimate Obedient Fiend
+  1225, // Ultimate Offering
+  1226, // Ultimate Tyranno
+  1227, // Ultra Polymerization
+  1228, // United We Stand
+  1229, // Unstable Evolution
+  1230, // Upstart Goblin
+  1231, // Urgent Tuning
+  1232, // Uria, Lord of Searing Flames
+  1233, // Valhalla, Hall of the Fallen
+  1234, // Vampire Baby
+  1235, // Vanquishing Light
+  1236, // Vengeful Bog Spirit
+  1237, // Vennominaga the Deity of Poisonous Snakes
+  1238, // Vennominon the King of Poisonous Snakes
+  1239, // Venom Boa
+  1240, // Venom Burn
+  1241, // Venom Cobra
+  1242, // Venom Serpent
+  1243, // Venom Shot
+  1244, // Venom Snake
+  1245, // Venom Swamp
+  1246, // Victoria
+  1247, // Viper's Rebirth
+  1248, // Vision Fusion
+  1249, // Vision HERO Adoration
+  1250, // Vision HERO Faris
+  1251, // Vision HERO Gravito
+  1252, // Vision HERO Increase
+  1253, // Vision HERO Minimum Ray
+  1254, // Vision HERO Multiply Guy
+  1255, // Vision HERO Poisoner
+  1256, // Vision HERO Trinity
+  1257, // Vision HERO Vyon
+  1258, // Vision HERO Witch Raider
+  1259, // Vision Release
+  1260, // Wall of Revealing Light
+  1261, // Warm Worm
+  1262, // Warrior of Atlantis
+  1263, // Warrior of Zera
+  1264, // Watapon
+  1265, // Water Hazard
+  1266, // Wave Motion Cannon
+  1267, // Weapon Change
+  1268, // Weather Report
+  1269, // Weiss, Lightsworn Archfiend
+  1270, // Wetlands
+  1271, // White Dragon Ritual
+  1272, // White Magician Pikeru
+  1273, // White-Horned Dragon
+  1274, // Wicked Token
+  1275, // Wild Nature's Release
+  1276, // World Suppression
+  1277, // Wroughtweiler
+  1278, // Wulf, Lightsworn Beast
+  1279, // X-Saber Airbellum
+  1280, // Yamorimori
+  1281, // Yata-Garasu
+  1282, // Yellow Gadget
+  1283, // Yowie
+  1284, // Yubel
+  1285, // Yubel - Terror Incarnate
+  1286, // Yubel - The Ultimate Nightmare
+  1287, // Zaborg the Thunder Monarch
+  1288, // Zeradias, Herald of Heaven
+  1289, // Zeriel
 };
 
 static u8 *GetSortCardName(u16 cardId) {
@@ -6454,6 +6460,10 @@ static u8 *GetSortCardName(u16 cardId) {
     return (u8 *)sZeradiasHeraldOfHeavenSortName;
   if (cardId == 0x0827)
     return (u8 *)sTheAgentOfMysteruEarthSortName;
+  if (cardId == 0x0828)
+    return (u8 *)sReptilianneTokenSortName;
+  if (cardId == 0x0829)
+    return (u8 *)sWickedTokenSortName;
 
   return gCardNames[cardId];
 }

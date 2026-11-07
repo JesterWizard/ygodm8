@@ -25381,7 +25381,7 @@
         "pages": "When this face-down card is destroyed and sent to the Graveyard, Special Summon 1 Wicked Token (Fiend-Type/DARK/Level 4/ATK 1000/DEF 1000) on your side of the field."
       },
       "effect_texts": {
-        "popup_1": "If this Set card is destroyed: Special Summon 1 Wicked Token."
+        "popup_1": "When this face-down card is destroyed and sent to the Graveyard, Special Summon 1 Wicked Token (Fiend-Type/DARK/Level 4/ATK 1000/DEF 1000) on your side of the field."
       }
     },
     {
@@ -42124,6 +42124,44 @@
       "effect_texts": {
         "popup_1": "When this card is Normal Summoned, you can add 1 The Agent monster from your Deck to your hand, except The Agent of Mystery - Earth.",
         "popup_2": "While The Sanctuary in the Sky is face-up on the field, you can add 1 Master Hyperion from your Deck to your hand instead."
+      }
+    },
+    {
+      "card_const": "REPTILIANNE_TOKEN",
+      "card_name": "Reptilianne Token",
+      "atk": 0,
+      "def": 0,
+      "level": 1,
+      "attribute": "ATTRIBUTE_EARTH",
+      "type": "TYPE_REPTILE",
+      "color": "NORMAL_CARD",
+      "monsterEffect": 0,
+      "spellEffect": 2,
+      "trapEffect": 0,
+      "cost": 0,
+      "password": [1, 0, 0, 0, 0, 0, 0, 1],
+      "description": {
+        "symbol": "gDescription_ReptilianneToken",
+        "pages": "Special Summoned with the effect of Reptilianne Spawn."
+      }
+    },
+    {
+      "card_const": "WICKED_TOKEN",
+      "card_name": "Wicked Token",
+      "atk": 1000,
+      "def": 1000,
+      "level": 4,
+      "attribute": "ATTRIBUTE_SHADOW",
+      "type": "TYPE_FIEND",
+      "color": "NORMAL_CARD",
+      "monsterEffect": 0,
+      "spellEffect": 2,
+      "trapEffect": 0,
+      "cost": 0,
+      "password": [1, 0, 0, 0, 0, 0, 0, 2],
+      "description": {
+        "symbol": "gDescription_WickedToken",
+        "pages": "Special Summoned with the effect of Statue of the Wicked."
       }
     }
   ]

@@ -2089,12 +2089,14 @@
 #define WHITE_HORNED_DRAGON                      0x0825
 #define ZERADIAS_HERALD_OF_HEAVEN                0x0826
 #define THE_AGENT_OF_MYSTERU_EARTH               0x0827
+#define REPTILIANNE_TOKEN                        0x0828
+#define WICKED_TOKEN                             0x0829
 
 #define NUM_CARDS                               0x0321
 #define NUM_TRUE_CARDS                          (NUM_CARDS - 1)
 #define CUSTOM_CARD_START                       SORCERER_OF_DARK_MAGIC
-#define NUM_TOTAL_CARDS                         0x0828
-#define NUM_CUSTOM_CARDS                        0x0507
+#define NUM_TOTAL_CARDS                         0x082A
+#define NUM_CUSTOM_CARDS                        0x0509
 
 #include "constants/custom_card_removed_stubs.h"
 

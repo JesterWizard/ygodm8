@@ -887,3 +887,19 @@ static const u8 sShot_Title_DT5ArcCtl[] APPEND_RODATA = "DT5 Arcana Force XIX co
 static const u8 sShot_Title_DT5ArcCoinAi[] APPEND_RODATA = "DT5 Arcana Force XIX, the coin card is the AI side (layout 691)";
 static const u8 sShot_Title_DT5VicNonFairy[] APPEND_RODATA = "DT5 Victoria grant, non-Fairy AI monster attacked (layout 692)";
 /* DT5 END */
+
+/* DT6 BEGIN (layouts 693+) */
+static const u8 sShot_Title_DT6RepSpawn[] APPEND_RODATA = "DT6 Reptilianne Spawn, banish Vaskii, 2 tokens (layout 693)";
+static const u8 sShot_Title_DT6RepSpawnFull[] APPEND_RODATA = "DT6 Reptilianne Spawn control, one monster zone free (layout 694)";
+static const u8 sShot_Title_DT6RepSpawnNoMon[] APPEND_RODATA = "DT6 Reptilianne Spawn control, no Reptilianne monster in the Graveyard (layout 695)";
+static const u8 sShot_Title_DT6Statue[] APPEND_RODATA = "DT6 Statue of the Wicked, destroyed face-down by Mystical Space Typhoon (layout 696)";
+static const u8 sShot_Title_DT6StatueUp[] APPEND_RODATA = "DT6 Statue of the Wicked control, face-up destroyed (layout 697)";
+static const u8 sShot_Title_DT6SoulAiSS[] APPEND_RODATA = "DT6 Soul Levy, the AI Special Summons (Arcana Force XIX from hand) mills 3 (layout 698)";
+static const u8 sShot_Title_DT6SoulAiNS[] APPEND_RODATA = "DT6 Soul Levy, the AI Normal Summons (Kuriboh) mills nothing (layout 699)";
+static const u8 sShot_Title_DT6SoulSecond[] APPEND_RODATA = "DT6 Soul Levy, a second copy in hand is refused (layout 700)";
+static const u8 sShot_Title_DT6SoulAiSet[] APPEND_RODATA = "DT6 Soul Levy, the AI does not Set a second copy (layout 701)";
+static const u8 sShot_Title_DT6SoulAiSetCtl[] APPEND_RODATA = "DT6 Soul Levy AI Set control, no copy on the AI field (layout 702)";
+static const u8 sShot_Title_DT6SoulPlaceCtl[] APPEND_RODATA = "DT6 Soul Levy placement control, no copy on the field (layout 703)";
+static const u8 sShot_Title_DT6SoulBatch[] APPEND_RODATA = "DT6 Soul Levy (the AI copy), your Stray Lambs makes 2 tokens: one Special Summon action (layout 704)";
+static const u8 sShot_Title_DT6SoulBatchCtl[] APPEND_RODATA = "DT6 Soul Levy batch control, no Soul Levy on the field (layout 705)";
+/* DT6 END */

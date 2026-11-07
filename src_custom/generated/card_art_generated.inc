@@ -5154,6 +5154,14 @@ static const unsigned char sTheAgentOfMysteruEarthBigArt[] __attribute__((sectio
 static const unsigned short sTheAgentOfMysteruEarthBigPalette[] __attribute__((section(".append_assets"))) = INCBIN_U16("build/cards/80x80/the_agent_of_mysteru_earth.gbapal");
 static const unsigned char sTheAgentOfMysteruEarthMiniArt[] __attribute__((section(".append_assets"))) = INCBIN_U8("build/cards/24x24/the_agent_of_mysteru_earth.lz");
 
+static const unsigned char sReptilianneTokenBigArt[] __attribute__((section(".append_assets"))) = INCBIN_U8("build/cards/80x80/reptilianne_token.huff");
+static const unsigned short sReptilianneTokenBigPalette[] __attribute__((section(".append_assets"))) = INCBIN_U16("build/cards/80x80/reptilianne_token.gbapal");
+static const unsigned char sReptilianneTokenMiniArt[] __attribute__((section(".append_assets"))) = INCBIN_U8("build/cards/24x24/reptilianne_token.lz");
+
+static const unsigned char sWickedTokenBigArt[] __attribute__((section(".append_assets"))) = INCBIN_U8("build/cards/80x80/wicked_token.huff");
+static const unsigned short sWickedTokenBigPalette[] __attribute__((section(".append_assets"))) = INCBIN_U16("build/cards/80x80/wicked_token.gbapal");
+static const unsigned char sWickedTokenMiniArt[] __attribute__((section(".append_assets"))) = INCBIN_U8("build/cards/24x24/wicked_token.lz");
+
 const unsigned char *gCardArts_Hook[] APPEND_RODATA = {
   [0x00AE] = sSenjuOfTheThousandHandsBigArt,
   [0x0137] = sBlackPendantBigArt,
@@ -6445,6 +6453,8 @@ const unsigned char *gCardArts_Hook[] APPEND_RODATA = {
   [0x0825] = sWhiteHornedDragonBigArt,
   [0x0826] = sZeradiasHeraldOfHeavenBigArt,
   [0x0827] = sTheAgentOfMysteruEarthBigArt,
+  [0x0828] = sReptilianneTokenBigArt,
+  [0x0829] = sWickedTokenBigArt,
 };
 
 const unsigned short *gCardArtPalettes_Hook[] APPEND_RODATA = {
@@ -7738,6 +7748,8 @@ const unsigned short *gCardArtPalettes_Hook[] APPEND_RODATA = {
   [0x0825] = sWhiteHornedDragonBigPalette,
   [0x0826] = sZeradiasHeraldOfHeavenBigPalette,
   [0x0827] = sTheAgentOfMysteruEarthBigPalette,
+  [0x0828] = sReptilianneTokenBigPalette,
+  [0x0829] = sWickedTokenBigPalette,
 };
 
 const u8 gCardArtUsesExtendedPalette_Hook[] APPEND_RODATA = {
@@ -9031,6 +9043,8 @@ const u8 gCardArtUsesExtendedPalette_Hook[] APPEND_RODATA = {
   [0x0825] = 0,
   [0x0826] = 0,
   [0x0827] = 0,
+  [0x0828] = 0,
+  [0x0829] = 0,
 };
 
 const unsigned char *gMiniCardArts_Hook[] APPEND_RODATA = {
@@ -10324,4 +10338,6 @@ const unsigned char *gMiniCardArts_Hook[] APPEND_RODATA = {
   [0x0825] = sWhiteHornedDragonMiniArt,
   [0x0826] = sZeradiasHeraldOfHeavenMiniArt,
   [0x0827] = sTheAgentOfMysteruEarthMiniArt,
+  [0x0828] = sReptilianneTokenMiniArt,
+  [0x0829] = sWickedTokenMiniArt,
 };

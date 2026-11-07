@@ -14,6 +14,7 @@
 #include "effect_battle_phase.h"
 #include "ai_sim.h"
 #include "ai_spell_targets.h"
+#include "effect_unique.h"
 #include "expanded_graveyard.h"
 #include "permanent_effect.h"
 #include "the_unhappy_maiden.h"
@@ -284,6 +285,9 @@ void AiSimulateAllCandidateActions(void)
     u16 action;
 
     if (prune && AiSimQuickReject(i))
+      continue;
+    /* DT6 (Soul Levy, "You can only control 1"): a Set from hand the uniqueness rule refuses is not a candidate. */
+    if (EffectUnique_AiSetBlocked(i))
       continue;
     AiInitCommandData(i);
     if (CallThumbU8(0x0801A08C) != 1)

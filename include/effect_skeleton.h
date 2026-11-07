@@ -158,6 +158,10 @@ enum EffectPosition {
   EFFECT_POS_FACE_UP_DEFENSE = 5
 };
 
+/* DT6 (Reptilianne Spawn): an SK_TOKEN a1 bit, "all_or_nothing": true. The step needs a2 empty zones in who's monster row,
+ * else it summons none (a1 & ~EFFECT_TOKEN_ALL_OR_NOTHING is the position). Not set on any other token step. */
+#define EFFECT_TOKEN_ALL_OR_NOTHING 0x40
+
 /* s0 of SK_BANISH (zone GRAVEYARD or field) and SK_DISCARD, with "exact": true (a cost, who SELF): the step does nothing
  * unless at least a2 matching cards exist. Without it the step takes what matches, up to a2. */
 #define EFFECT_STEP_EXACT 1
@@ -461,7 +465,7 @@ enum EffectFilterKind {
 /* "attack_only": a face-up monster in a monster zone that is not in Defense Position (isDefending). A zone is needed: a hand,
  * Deck or Graveyard candidate never matches. */
 #define EFFECT_FILTER_ATTACK_ONLY    0x2000
-/* "exclude_token": not a Token monster (the card id is not MOON_TOKEN, the only Token card in the card data). Matches every zone. */
+/* "exclude_token": not a Token monster (the card id is not MOON_TOKEN, REPTILIANNE_TOKEN or WICKED_TOKEN). Matches every zone. */
 #define EFFECT_FILTER_EXCLUDE_TOKEN  0x4000
 /* PG25 "normal_summonable": a monster that can be Normal Summoned or Set: its color is NORMAL or EFFECT, and
  * CardRequiresSpecialSummonOnly (code_8043EF4_hooks.c, the hand-placement lock) does not name it. */
@@ -953,6 +957,7 @@ u8 EffectCond_SkelTrapMyDiscard(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapOppSpell(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapOppTrap(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapOppDraw(struct EffectCtx *ctx);
+u8 EffectCond_SkelTrapOppSummon(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapOppNormalDraw(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapMyDraw(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapBattleDamageDealt(struct EffectCtx *ctx);

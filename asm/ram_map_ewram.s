@@ -605,6 +605,9 @@ _kernel_malloc_ewram_array gEffectSpecialSummoned, 0xA
 @ The cause of the ClearZone send in progress (EFFECT_EVENT_SENT_BY_BATTLE 0x10 / _BY_EFFECT 0x20; effect_events.c). Set
 @ right before a sender's ClearZone and read and cleared by EffectEvent_EmitSentToGraveyard (1 byte, 0 = no known cause).
 _kernel_malloc_ewram gSentToGyPendingCause, 1
+@ DT6 (Soul Levy): 1 while the SK_TOKEN batch is summoning its later monsters (effect_skeleton_ops.c SummonTokensFor). Set only
+@ around each Duel_SpecialSummonMonsterId call and read by the TRAP_ON_OPP_SUMMON guard (effect_events.c). 1 byte, 0 = none.
+_kernel_malloc_ewram gSummonBatchFollower, 1
 
 @ Graveyard viewer (duel_gy_viewer.c): TRUE while the viewer lets A ignite a Graveyard effect (the player's own Graveyard on
 @ the player's turn). 1 byte. Was a static APPEND_DATA (ROM-backed, so every write was dropped and A never ignited).

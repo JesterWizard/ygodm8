@@ -131,7 +131,7 @@ class Deferred(unittest.TestCase):
 
 class Bookkeeping(unittest.TestCase):
     def test_tally_is_673_after_dt4(self):
-        self.assertIn("- `672` effects", _read(TALLY))
+        self.assertIn("- `670` effects", _read(TALLY))
         self.assertNotIn("Despair From The Dark", _read(TALLY))
         self.assertNotIn("Trishula Dragon Of The Ice Barrier", _read(TALLY))
 
@@ -151,7 +151,7 @@ class Bookkeeping(unittest.TestCase):
 
     def test_layouts_671_to_676_are_in_the_table(self):
         table = _read(ROOT / "src_custom" / "debug" / "debug_menu_mechanics_table.inc")
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 692)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 705)
 
 
 if __name__ == "__main__":
