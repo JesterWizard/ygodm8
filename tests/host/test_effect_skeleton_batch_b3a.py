@@ -270,11 +270,10 @@ class B3aRemovedWiringTests(unittest.TestCase):
         # Other cards read these ids; they must stay.
         self.assertIn("HARPIE_LADY_1", _read(ROOT / "src_custom" / "spell_effects" / "harpies_hunting_ground.c"))
         self.assertIn("AMAZONESS_TIGER", _read(ROOT / "src_custom" / "activated_effects" / "amazoness_baby_tiger.c"))
-        self.assertIn("DARK_MAGICIAN_OF_CHAOS", _read(ROOT / "src_custom" / "spell_effects" /
-                                                      "dedication_through_light_and_darkness.c"))
-        # B4 removed the Horus LV6 route (LV6 to LV8 at the End Phase); the LV4 route stays in the same file.
-        self.assertIn("HORUS_THE_BLACK_FLAME_DRAGON_LV4", _read(ROOT / "src_custom" / "permanent_effects" /
-                                                               "horus_end_phase.c"))
+        # E1: Dedication Through Light And Darkness is a skeleton row now (its legacy file is removed).
+        self.assertIn("DARK_MAGICIAN_OF_CHAOS", _read(ROOT / "tools" / "effect_scripts_manifest.json"))
+        # B4 removed the Horus LV6 route (LV6 to LV8 at the End Phase); the LV4 route is a manifest row since PG37.
+        self.assertIn("HORUS_THE_BLACK_FLAME_DRAGON_LV4", _read(ROOT / "tools" / "effect_scripts_manifest.json"))
         self.assertIn("gDrawPhaseNormalDrawActive", _read(RAM_MAP))
         self.assertIn("Necrovalley_IsActive", _read(ROOT / "src_custom" / "spell_effects" / "necrovalley.c"))
 
@@ -312,7 +311,6 @@ class B3aTallyTests(unittest.TestCase):
 class B3aLayoutTests(unittest.TestCase):
     def test_dark_dust_spirit_layout_is_the_twentieth_entry(self):
         table = _read(MECH_TABLE)
-        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 34)  # S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33)  # S7a appends White-Horned Dragon (--layout 32). S6b appends Paladin (--layout 31). S5b appends Limiter Removal. S5a appends Ring of Destruction. B3b appends Royal Magical Library; S4a appends two more; S4b two more; B4 Horus LV6
         self.assertIn("MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DarkDustSpirit", table)
         self.assertIn("sShot_Title_DarkDustSpirit", _read(MECH_SCRIPTS))
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_DarkDustSpirit;", _read(LAYOUTS_H))

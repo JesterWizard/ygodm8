@@ -126,7 +126,7 @@ static void ShuffleSelfSummonNormalHero(struct DuelCard *self)
   u16 summonId;
   struct DuelSummonOpts opts = Duel_DefaultSpecialSummonOpts(TRUE);
 
-  ClearZone(self);
+  EffectEvent_ClearZoneNoSend(self);
   ReturnCardToDeckTop(fixedDuelist, cardId);
   Duel_ShuffleDeckFromDrawn(ACTIVE_DUELIST);
   NotifyDynamicEquipFieldChanged();
@@ -143,7 +143,8 @@ static void ShuffleSelfSummonNormalHero(struct DuelCard *self)
 
 static u8 SummonModeIsSpecial(enum DuelSummonMode mode)
 {
-  return mode == DUEL_SUMMON_SPECIAL_FACE_UP_ATK || mode == DUEL_SUMMON_SPECIAL_FACE_UP_DEF;
+  return mode == DUEL_SUMMON_SPECIAL_FACE_UP_ATK || mode == DUEL_SUMMON_SPECIAL_FACE_UP_DEF
+      || mode == DUEL_SUMMON_SPECIAL_SET;
 }
 
 static u16 FindSearchTargetInDeckFor(u8 turnDuelist)
@@ -176,7 +177,7 @@ static u8 AddSearchTargetFromDeckFor(u8 turnDuelist)
   if (searchId == CARD_NONE)
     return FALSE;
 
-  if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
+  if (Duel_FirstEmptyHandSlot(turnDuelist) < 0)
     return FALSE;
 
   return Duel_AddDeckCardToHand(turnDuelist, searchId, TRUE) == DUEL_ACTION_OK;
@@ -199,7 +200,7 @@ void TryElementalHeroSpiritOfNeosOnMonsterPlacement(struct DuelCard *zone,
     return;
 
   turnDuelist = Duel_TurnDuelistForFixedDuelist(fixedDuelist);
-  if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
+  if (Duel_FirstEmptyHandSlot(turnDuelist) < 0)
     return;
 
   Duel_ShowEffectTextTyped(ELEMENTAL_HERO_SPIRIT_OF_NEOS, 8);
@@ -229,7 +230,7 @@ unsigned char CanActivateELEMENTAL_HERO_SPIRIT_OF_NEOS(void)
     return FALSE;
 
   if (!EffectOpt_IsUsed(ELEMENTAL_HERO_SPIRIT_OF_NEOS)
-      && FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) >= 0
+      && Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) >= 0
       && FindSearchTargetInDeck() != CARD_NONE)
     return TRUE;
 
@@ -248,7 +249,7 @@ void ActivateELEMENTAL_HERO_SPIRIT_OF_NEOSEffect(void)
 
   searchId = FindSearchTargetInDeck();
   if (!EffectOpt_IsUsed(ELEMENTAL_HERO_SPIRIT_OF_NEOS)
-      && FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) >= 0
+      && Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) >= 0
       && searchId != CARD_NONE) {
     if (Duel_AddDeckCardToHand(ACTIVE_DUELIST, searchId, TRUE) != DUEL_ACTION_OK)
       return;

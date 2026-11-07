@@ -16,32 +16,14 @@ static const u8 sTextboxClearSpaces[] APPEND_RODATA =
 #include "text.h"
 #include "graveyard_effects.h"
 #include "the_unhappy_maiden.h"
-#include "vampire_baby.h"
-#include "ghost_knight_of_jackal.h"
-#include "goyo_guardian.h"
 #include "arcana_force_vii_the_chariot.h"
 #include "amazoness_spy.h"
 #include "amazoness_trainee.h"
-#include "amazoness_sage.h"
-#include "guardian_angel_joan.h"
-#include "royal_knight.h"
-#include "elemental_hero_steam_healer.h"
-#include "elemental_hero_flame_wingman.h"
 #include "elemental_hero_core.h"
 #include "elemental_hero_ice_edge.h"
-#include "elemental_hero_sunrise.h"
-#include "lesser_fiend.h"
-#include "needle_burrower.h"
-#include "hyper_hammerhead.h"
-#include "des_kangaroo.h"
 #include "continuous_destruction_punch.h"
 #include "amazoness_heirloom.h"
-#include "d_d_warrior.h"
-#include "absorbing_kid_from_the_sky.h"
-#include "sasuke_samurai_3.h"
-#include "coffin_seller.h"
 #include "yubel.h"
-#include "dark_room_of_nightmare.h"
 #include "hamon_lord_of_striking_thunder.h"
 
 void sub_8040B4C(void);
@@ -353,32 +335,12 @@ void sub_8040EF0__Replacement(void) {
   REG_BLDCNT = 0xD4;
   REG_BLDY = 10;
   ResolveTheUnhappyMaidenBattleEffect();
-  ResolveVampireBabyBattleEffect();
-  ResolveGhostKnightOfJackalBattleEffect();
-  ResolveGoyoGuardianBattleEffect();
   ResolveArcanaForceViiChariotBattleEffect();
-  ResolveAmazonessSpyBattleEffect();
   ResolveAmazonessTraineeBattleEffect();
-  ResolveAmazonessSageBattleEffect();
-  ResolveGuardianAngelJoanBattleEffect();
-  ResolveRoyalKnightBattleEffect();
-  ResolveElementalHeroSteamHealerBattleEffect();
-  ResolveElementalHeroFlameWingmanBattleEffect();
-  ResolveLesserFiendBattleEffect();
-  ResolveSasukeSamurai3BattleEffect();
-  ResolveNeedleBurrowerBattleEffect();
-  ResolveHyperHammerheadBattleEffect();
-  ResolveYubelUltimateNightmareBattleEffect();
-  ResolveDDWarriorBattleEffect();
-  ResolveDesKangarooBattleEffect();
   ResolveContinuousDestructionPunchBattleEffect();
   ResolveAmazonessHeirloomBattleEffect();
-  ResolveAbsorbingKidFromTheSkyBattleEffect();
-  ResolveCoffinSellerBattleEffect();
   FinishGraveyardDrawBattleResolve();
   ResolveElementalHeroCoreBattledEffect();
   ResolveElementalHeroIceEdgeBattleEffect();
   ResolveYubelAttackedReflectEffect();
-  ResolveElementalHeroSunriseDestroyEffect();
-  ResolveHamonLordOfStrikingThunderBattleEffect();
 }

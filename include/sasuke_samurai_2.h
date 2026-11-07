@@ -3,14 +3,7 @@
 
 #include "global.h"
 
-#define SASUKE_SAMURAI_2_LP_COST 800
-
-extern u8 gSasukeSamurai2InactiveBackrowTrapBlock;
-
+/* PG21: the Trap lock check the activation paths read (the timed NO_TRAPS lock, effect_timed_locks.c). */
 u8 SasukeSamurai2_AreInactiveBackrowTrapsBlocked(void);
-void SasukeSamurai2_ClearInactiveBackrowTrapBlock(void);
-u8 SasukeSamurai2_AllowsFaceUpEffectActivation(u16 cardId);
-unsigned char CanActivateSasukeSamurai2(void);
-void ActivateSasukeSamurai2Effect(void);
 
 #endif // GUARD_SASUKE_SAMURAI_2_H

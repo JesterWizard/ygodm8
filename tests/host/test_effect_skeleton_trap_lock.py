@@ -17,6 +17,11 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    assert_in_order,
+    define_value,
+    rule_rows,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -73,9 +78,8 @@ class TestFlagEnumAndGenerator(unittest.TestCase):
 
     def test_generator_names_the_flag_last(self):
         # S6a added NO_TRAPS and NO_SPELLS after the zone flags, so the last name is now NO_SPELLS. S6b adds
-        # CANNOT_BE_ATTACKED and MUST_BE_ATTACKED after the zone flags (before the globals), so FLAG is 7th from the end.
-        self.assertEqual(GEN.RULE_FLAG_NAMES[-1], "NO_SPELLS")
-        self.assertEqual(GEN.RULE_FLAG_NAMES[-7], FLAG)
+        # CANNOT_BE_ATTACKED and MUST_BE_ATTACKED after the zone flags (before the globals), so FLAG comes before them.
+        assert_in_order(GEN.RULE_FLAG_NAMES, [FLAG, "NO_SPELLS"])
         self.assertEqual(GEN.RULE_ENUM[FLAG], "EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN")
 
     def test_enum_check_passes(self):
@@ -83,7 +87,7 @@ class TestFlagEnumAndGenerator(unittest.TestCase):
 
     def test_rule_row_renders_for_the_sorcerer(self):
         lines = [line for line in GEN.render_rule_table([ENTRY], IDS) if line.startswith("  { ")]
-        self.assertEqual(lines, [f"  {{ {CARD}, EFFECT_RULE_{FLAG} }},"])
+        self.assertEqual(lines, [f"  {{ {CARD}, EFFECT_RULE_{FLAG}, 0, 0 }},"])
 
     def test_sample_check_passes(self):
         GEN.check_rule_entries()  # raises SystemExit if the in-memory samples drift
@@ -93,13 +97,13 @@ class TestFlagEnumAndGenerator(unittest.TestCase):
         with self.assertRaises(SystemExit) as ctx:
             GEN.render_rule_table([bad], IDS)
         # S6a: a Spell may carry NO_TRAPS / NO_SPELLS or a grant; a monster-only flag without a grant is refused.
-        self.assertIn("without a grant its RULE flags are NO_TRAPS or NO_SPELLS", str(ctx.exception))
+        self.assertIn("without a grant its RULE flags are global locks", str(ctx.exception))
 
     def test_trap_card_is_rejected(self):
         bad = {"cardId": "MIRROR_WALL", "trigger": "RULE", "rules": [FLAG]}
         with self.assertRaises(SystemExit) as ctx:
             GEN.render_rule_table([bad], IDS)
-        self.assertIn("without a grant its RULE flags are NO_TRAPS or NO_SPELLS", str(ctx.exception))
+        self.assertIn("without a grant its RULE flags are global locks", str(ctx.exception))
 
     def test_steps_on_the_flag_entry_are_rejected(self):
         bad = dict(ENTRY, steps=[{"op": "SK_DRAW", "who": "SELF", "count": 1}])
@@ -130,8 +134,8 @@ class TestManifestAndGeneratedTable(unittest.TestCase):
 
     def test_generated_rule_table_has_the_row(self):
         text = _read(REGISTRY_INC)
-        self.assertIn(f"  {{ {CARD}, EFFECT_RULE_{FLAG} }},", text)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 14", text)
+        self.assertIn(f"  {{ {CARD}, EFFECT_RULE_{FLAG}, 0, 0 }},", text)
+        self.assertEqual(define_value(text, "EFFECT_RULE_ROW_COUNT"), len(rule_rows(text)))
 
     def test_generated_registry_has_no_row_for_the_sorcerer(self):
         text = _read(REGISTRY_INC)
@@ -140,12 +144,12 @@ class TestManifestAndGeneratedTable(unittest.TestCase):
 
 class TestEffectRowHasRuleHelper(unittest.TestCase):
     def test_header_declares_the_helper(self):
-        self.assertIn("u8 Effect_RowHasRule(u8 turnRow, u16 rule);", _read(EFFECT_H))
+        self.assertIn("u8 Effect_RowHasRule(u8 turnRow, u64 rule);", _read(EFFECT_H))
 
     def test_helper_is_defined_over_the_five_zones(self):
         text = _squash(_read(EFFECT_C))
         self.assertIn(
-            "u8 Effect_RowHasRule(u8 turnRow, u16 rule) { u8 i; "
+            "u8 Effect_RowHasRule(u8 turnRow, u64 rule) { u8 i; "
             "for (i = 0; i < MAX_ZONES_IN_ROW; i++) { "
             "if (Effect_ZoneHasRule(gTurnZones[turnRow][i], rule)) return TRUE; } return FALSE; }",
             text)

@@ -63,7 +63,7 @@ APPEND_TEXT void EffectSHADDOLL_CORE(void)
     Duel_DestroyZone(trapZone, INACTIVE_DUELIST, FALSE);
   }
 
-  handEmpty = FirstEmptyZoneInRow(gTurnHands[INACTIVE_DUELIST]);
+  handEmpty = Duel_FirstEmptyHandSlot(INACTIVE_DUELIST);
   if (handEmpty >= 0 && GraveyardExpand_IsEnabled()) {
     for (i = 0; i < GraveyardExpand_GetCount(fixedDuelist); i++) {
       if (IsShaddollSpellTrapExceptCore(GraveyardExpand_GetCardAt(fixedDuelist, i))) {

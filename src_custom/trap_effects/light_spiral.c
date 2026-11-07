@@ -5,7 +5,7 @@
 #include "light_spiral.h"
 #include "removed_from_play.h"
 
-static u8 sLightSpiralReentry APPEND_DATA = {0};
+extern u8 gLightSpiralReentry;
 
 static u8 FixedDuelistForTurnDuelist(u8 turnDuelist)
 {
@@ -34,7 +34,7 @@ void TryApplyLightSpiralAfterMill(u8 milledTurnDuelist, u8 count)
   u8 top;
   u16 cardId;
 
-  if (sLightSpiralReentry || count == 0 || IsDuelOver() == TRUE)
+  if (gLightSpiralReentry || count == 0 || IsDuelOver() == TRUE)
     return;
 
   fixed = FixedDuelistForTurnDuelist(milledTurnDuelist);
@@ -51,9 +51,9 @@ void TryApplyLightSpiralAfterMill(u8 milledTurnDuelist, u8 count)
     return;
 
   cardId = gDuelDecks[oppFixed].cards[top];
-  sLightSpiralReentry = TRUE;
+  gLightSpiralReentry = TRUE;
   Duel_ShowEffectText(LIGHT_SPIRAL);
   if (Duel_RemoveDeckCardAt(oppTurn, top, FALSE) == DUEL_ACTION_OK)
     RemovedFromPlay_PushFixed(oppFixed, cardId);
-  sLightSpiralReentry = FALSE;
+  gLightSpiralReentry = FALSE;
 }

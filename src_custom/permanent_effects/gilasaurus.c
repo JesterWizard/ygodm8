@@ -25,21 +25,6 @@ static void ShowGilasaurusActivationText(void)
   gHideEffectText = hideEffectText;
 }
 
-static void TrySummonOpponentGraveyardMonster(void)
-{
-  u16 cardId = gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard;
-  struct DuelSummonOpts opts = Duel_DefaultSpecialSummonOpts(FALSE);
-
-  if (cardId == CARD_NONE || GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)
-    return;
-
-  if (FirstEmptyZoneInRow(gTurnZones[INACTIVE_DUELIST_MONSTER_ROW]) < 0)
-    return;
-
-  opts.mode = DUEL_SUMMON_SPECIAL_FACE_UP_DEF;
-  Duel_SpecialSummonFromGrave(INACTIVE_DUELIST, CARD_NONE, opts);
-}
-
 u8 CanSpecialSummonGilasaurusFromHand(u8 handZone)
 {
   struct DuelCard **handRow = gTurnHands[ACTIVE_DUELIST];
@@ -65,9 +50,9 @@ u8 TrySpecialSummonGilasaurusFromHand(u8 handZone)
 
   ShowGilasaurusActivationText();
 
+  /* PG38: the opponent's Graveyard Special Summon is the registry's ON_SUMMON row (summon_from HAND, decider OPP). */
   if (Duel_SpecialSummonFromHandZone(ACTIVE_DUELIST, handZone, opts) != DUEL_ACTION_OK)
     return FALSE;
 
-  TrySummonOpponentGraveyardMonster();
   return TRUE;
 }

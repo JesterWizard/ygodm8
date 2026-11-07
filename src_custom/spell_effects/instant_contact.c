@@ -21,7 +21,7 @@ void UpdateDuelGfxExceptField(void);
 u8 ExtraDeck_TryRemoveCard(u16 cardId);
 
 static const char sNeoSpacianName[] APPEND_RODATA = "Neo-Spacian";
-static u16 sInstantContactStampedCardIds[INSTANT_CONTACT_BOARD_CELLS] APPEND_DATA = {0};
+extern u16 gInstantContactStampedCardIds[INSTANT_CONTACT_BOARD_CELLS];
 
 static const u8 sInstantContactPickLabels[] APPEND_RODATA = {
   DECK_MENU_PICK_LABEL_DETAILS,
@@ -45,7 +45,7 @@ void InstantContact_StampRestrictedSummon(struct DuelCard *zone)
   s8 cell = InstantContactBoardCellIndex(zone);
 
   if (cell >= 0 && zone->id != CARD_NONE)
-    sInstantContactStampedCardIds[cell] = zone->id;
+    gInstantContactStampedCardIds[cell] = zone->id;
 }
 
 void InstantContact_ClearRestrictedSummon(const struct DuelCard *zone)
@@ -53,14 +53,14 @@ void InstantContact_ClearRestrictedSummon(const struct DuelCard *zone)
   s8 cell = InstantContactBoardCellIndex(zone);
 
   if (cell >= 0)
-    sInstantContactStampedCardIds[cell] = CARD_NONE;
+    gInstantContactStampedCardIds[cell] = CARD_NONE;
 }
 
 u8 InstantContact_NegatesMonsterEffects(const struct DuelCard *zone)
 {
   s8 cell = InstantContactBoardCellIndex(zone);
 
-  return cell >= 0 && zone->id != CARD_NONE && sInstantContactStampedCardIds[cell] == zone->id;
+  return cell >= 0 && zone->id != CARD_NONE && gInstantContactStampedCardIds[cell] == zone->id;
 }
 
 u8 InstantContact_ShouldReturnToExtraDeckAtEndPhase(const struct DuelCard *zone)
@@ -294,7 +294,7 @@ static void INSTANT_CONTACT_ResolveBody(void)
   if (IsDuelOver() == TRUE || !CanActivateInstantContact())
     return;
 
-  if (Duel_ChangeLp(ACTIVE_DUELIST, -INSTANT_CONTACT_LP_COST, FALSE) == DUEL_ACTION_DUEL_OVER)
+  if (Duel_PayLpCost(ACTIVE_DUELIST, -INSTANT_CONTACT_LP_COST, FALSE) == DUEL_ACTION_DUEL_OVER)
     return;
 
   targetCount = BuildInstantContactTargets(targets, EXTRA_DECK_SIZE);
@@ -365,3 +365,13 @@ void INSTANT_CONTACT_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void InstantContact_ResetDuelState(void)
+{
+  u32 i;
+
+  for (i = 0; i < INSTANT_CONTACT_BOARD_CELLS; i++)
+    gInstantContactStampedCardIds[i] = 0;
+}

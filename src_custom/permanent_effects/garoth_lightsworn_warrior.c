@@ -8,7 +8,7 @@ static const char sLightswornName[] APPEND_RODATA = "Lightsworn";
 
 #define GAROTH_MILL_COUNT 2
 
-static u8 sGarothMillReentry APPEND_DATA = 0;
+extern u8 gGarothMillReentry;
 
 static u8 DuelistForMonsterTurnRow(u8 turnRow)
 {
@@ -137,7 +137,7 @@ void TryApplyGarothAfterDeckMill(u8 turnDuelist, u8 millCount)
   u8 garothMill;
   u8 drawCount;
 
-  if (sGarothMillReentry || millCount == 0 || IsDuelOver() == TRUE)
+  if (gGarothMillReentry || millCount == 0 || IsDuelOver() == TRUE)
     return;
 
   if (!ControllerHasFaceUpGaroth(fixedDuelist))
@@ -151,15 +151,15 @@ void TryApplyGarothAfterDeckMill(u8 turnDuelist, u8 millCount)
 
   drawCount = CountLightswornAmongTop(turnDuelist, garothMill);
 
-  sGarothMillReentry = TRUE;
+  gGarothMillReentry = TRUE;
   Duel_ShowEffectTextTyped(GAROTH_LIGHTSWORN_WARRIOR, 8);
   if (Duel_MillTopDeckCards(turnDuelist, garothMill, TRUE) == DUEL_ACTION_DUEL_OVER) {
-    sGarothMillReentry = FALSE;
+    gGarothMillReentry = FALSE;
     return;
   }
 
   if (drawCount > 0)
     Duel_DrawCards(turnDuelist, drawCount, TRUE);
 
-  sGarothMillReentry = FALSE;
+  gGarothMillReentry = FALSE;
 }

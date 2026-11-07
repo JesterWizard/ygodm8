@@ -16,6 +16,10 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    define_value,
+    rule_rows,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
@@ -91,6 +95,8 @@ REMOVED_NAMES = [
 KEPT_CONSTANT_REFERENCES = {
     "SPIRIT_REAPER": {
         "src_custom/duel_helpers.c": "DuelHelpers_SelfCheck asserts the RULE protection still holds",
+        # R0 adds the missing recipes: REAPER_ON_THE_NIGHTMARE takes SPIRIT_REAPER as a material.
+        "src_custom/fusion_recipes.c": "R0 adds the missing recipes (REAPER_ON_THE_NIGHTMARE material row)",
     },
     "BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING": {
         "src_custom/code_8043EF4_hooks.c": "summon procedure (cannot be Normal Summoned; hand special summon)",
@@ -130,7 +136,7 @@ def _code_files() -> list[Path]:
 
 
 REGISTRY_ROW_RE = re.compile(
-    r"  \{\n    (\w+),\n    (\w+),\n    (\w+),\n    (\w+),\n    \w+,\n    (\w+),\n    (\w+),\n"
+    r"  \{\n    (\w+),\n    (\w+),\n    (\w+),\n    (\w+),\n    \w+,\n    ([\w |]+),\n    (\w+),\n"
 )
 
 
@@ -255,14 +261,14 @@ class B1bRegistryTests(unittest.TestCase):
             "GRAVEKEEPERS_CANNONHOLDER": "EFFECT_FLAG_NONE",
             "EMERGENCY_PROVISIONS": "EFFECT_FLAG_NONE",
             "SPELL_ABSORPTION": "EFFECT_FLAG_NONE",
-            "RED_GADGET": "EFFECT_FLAG_FIRES_WITHOUT_TARGET",  # S4a: not OPT; the no-target flag
+            "RED_GADGET": "EFFECT_FLAG_FIRES_WITHOUT_TARGET | EFFECT_FLAG_OPTIONAL",  # S4a: not OPT; no-target; OPT2: optional
         }
         for card, flag in expected.items():
             self.assertEqual(self.flags.get(card), [flag], msg=card)
 
     def test_rule_row_is_in_the_rule_table_and_the_count_is_nine(self):
-        self.assertIn("  { SPIRIT_REAPER, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE },", self.text)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 14", self.text)
+        self.assertIn("  { SPIRIT_REAPER, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE, 0, 0 },", self.text)
+        self.assertEqual(define_value(self.text, "EFFECT_RULE_ROW_COUNT"), len(rule_rows(self.text)))
         self.assertNotIn("SPIRIT_REAPER,\n    EFFECT_KIND", self.text)
 
 
@@ -291,7 +297,8 @@ class B1bRemovedLegacyTests(unittest.TestCase):
 
     def test_torpedo_fish_keeps_the_other_silent_swordsmen(self):
         text = _read(ROOT / "src_custom" / "card_passives" / "torpedo_fish.c")
-        self.assertIn("if (cardId == SILENT_MAGICIAN_LV8)", text)
+        # PG3: Silent Magician LV8 left this list for the RULE flag IMMUNE_TO_OPP_SPELLS (effect_scripts_manifest.json).
+        self.assertNotIn("SILENT_MAGICIAN_LV8", text)
         self.assertNotIn("SILENT_SWORDSMAN_LV5", text)
 
     def test_second_attack_unlock_calls_are_gone(self):
@@ -393,7 +400,6 @@ class B1bLayoutTests(unittest.TestCase):
         self.assertEqual(names[15], "sScreenshotLayout_RobbinGoblin")
         # Batch B2 appends Des Counterblow and Damage Polarizer at indices 16 and 17 (--layout 17 and 18).
         # S3b appends Raigeki Break at index 18 (--layout 19).
-        self.assertEqual(len(names), 34)  # S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33). S7a appends White-Horned Dragon (--layout 32). S6b appends Paladin of White Dragon (--layout 31). S6a appends Gravity Bind (--layout 29) and Mirror Wall (--layout 30). S5b appends Limiter Removal (--layout 28). S5a appends Ring of Destruction (--layout 27). B4 appends Horus LV6 (--layout 26). B3a appends Dark Dust Spirit (--layout 20); B3b appends Royal Magical Library (--layout 21); S4a appends Silent Swordsman LV5 and Theinen (--layout 22 and 23); S4b Ryu-Kishin Clown and Ojama Trio (--layout 24 and 25)
         for key in ("BlackLusterSoldier", "SilentSwordsmanLv7", "AttackGuidanceArmor", "RobbinGoblin"):
             m = re.search(rf"MECHANICS_TUTORIAL_ENTRY\(sScreenshotLayout_{key},[^)]*\)", self.table)
             self.assertIsNotNone(m, msg=key)

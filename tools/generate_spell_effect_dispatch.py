@@ -27,10 +27,9 @@ GATE_FN_RE = re.compile(r"^u8 (CanActivate\w+)\(void\)", re.MULTILINE)
 # Cards whose legacy activation gate omits the forbidden SFX. Empty: GUARDIAN_TREASURE is a skeleton entry now.
 GATES_WITHOUT_FORBIDDEN_SFX = frozenset()
 
-# Cards with CanActivate(void) but a custom pre-activation path in code_8043EF4_hooks.c
-SKIP_ACTIVATION_GATE_STEMS = frozenset({
-    "tribute_doll",
-})
+# Cards with CanActivate(void) but a custom pre-activation path in code_8043EF4_hooks.c. Empty since PG25 (Tribute Doll is a
+# skeleton entry, and its hand branch in code_8043EF4_hooks.c is gone).
+SKIP_ACTIVATION_GATE_STEMS = frozenset()
 
 # Helper modules — no card dispatch entry
 SKIP_STEMS = frozenset({"dynamic_equip"})
@@ -42,7 +41,6 @@ TRAP_SPELL_DISPATCH_STEMS = frozenset({
     "harpie_lady_elegance",
     "harpies_feather_storm",
     "hysteric_party",
-    "level_limit_area_a",
 })
 
 # LynJump replacements on vanilla Effect* — routed via spellEffect enum, not card-id switch

@@ -29,7 +29,7 @@ unsigned char TryActivateSkillDrainAndNegateCardId(u16 negatedCardId)
 
     payerTurn = (backrowRow == PLAYER_BACKROW) == (WhoseTurn() == DUEL_PLAYER)
         ? ACTIVE_DUELIST : INACTIVE_DUELIST;
-    Duel_ChangeLp(payerTurn, -SKILL_DRAIN_LP_COST, FALSE);
+    Duel_PayLpCost(payerTurn, -SKILL_DRAIN_LP_COST, FALSE);
   }
 
   if (!gHideEffectText) {

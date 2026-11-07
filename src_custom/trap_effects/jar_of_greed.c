@@ -11,13 +11,3 @@ void ActivateJarOfGreedFromZone(struct DuelCard *zone, u8 drawTurnDuelist)
 
   Duel_DrawCards(drawTurnDuelist, 1, TRUE);
 }
-
-static void ActivateJarOfGreedZone(struct DuelCard *zone)
-{
-  ActivateJarOfGreedFromZone(zone, INACTIVE_DUELIST);
-}
-
-void TryActivateJarOfGreedOnOpponentTurnStart(void)
-{
-  Duel_TryActivateBackrowTrapOnTurnStart(JAR_OF_GREED, ActivateJarOfGreedZone);
-}

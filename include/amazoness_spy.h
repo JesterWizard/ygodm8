@@ -3,12 +3,8 @@
 
 #include "global.h"
 
-#define AMAZONESS_SPY_PENDING_NONE 0xFF
-
-extern u8 gAmazonessSpyPendingController;
-
-void ApplyAmazonessSpyBattleEffect(void);
-void ResolveAmazonessSpyBattleEffect(void);
-void ClearAmazonessSpyPending(void);
+/* Amazoness Spy's hand Special Summon (summon procedure, activated_effects/amazoness_spy.c). */
+u8 CanSpecialSummonAmazonessSpyFromHand(u8 handZone);
+u8 TrySpecialSummonAmazonessSpyFromHand(u8 handZone);
 
 #endif /* GUARD_AMAZONESS_SPY_H */

@@ -4,19 +4,10 @@
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
 #include "yubel.h"
-#include "blowback_dragon.h"
-#include "caius_the_shadow_monarch.h"
-#include "dark_magician_knight.h"
 #include "harpies_pet_baby_dragon.h"
-#include "invader_of_the_throne.h"
 #include "jowls_of_dark_demise.h"
-#include "mobius_the_frost_monarch.h"
-#include "zaborg_the_thunder_monarch.h"
 #include "elemental_hero_gaia.h"
 #include "elemental_hero_plasma_vice.h"
-#include "elemental_hero_terra_firma.h"
-#include "elemental_hero_wild_wingman.h"
-#include "elemental_hero_necroid_shaman.h"
 #include "the_grand_jupiter.h"
 #include "athena.h"
 
@@ -25,7 +16,6 @@ void UpdateDuelGfxExceptField(void);
 void TryActivatingPermanentEffects(void);
 void CheckWinConditionExodia(unsigned char);
 
-u16 gChaosCommandMagicianBlockedOriginMonsterEffectId APPEND_DATA = CARD_NONE;
 
 static u16 GetMonsterEffectTargetingOriginId(void)
 {
@@ -50,15 +40,7 @@ static u8 IsMonsterEffectTargetingCursorState(u8 state)
 {
   switch (state) {
     case DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET:
-    case DUEL_CURSOR_INVADER_OF_THE_THRONE_TARGET:
-    case DUEL_CURSOR_DARK_MAGICIAN_KNIGHT_TARGET:
-    case DUEL_CURSOR_ZABORG_THE_THUNDER_MONARCH_TARGET:
-    case DUEL_CURSOR_CAIUS_THE_SHADOW_MONARCH_TARGET:
-    case DUEL_CURSOR_MOBIUS_THE_FROST_MONARCH_TARGET:
     case DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET:
-    case DUEL_CURSOR_BLOWBACK_DRAGON_TARGET:
-    case DUEL_CURSOR_TERRA_FIRMA_TARGET:
-    case DUEL_CURSOR_ELEMENTAL_HERO_WILD_WINGMAN_TARGET:
     case DUEL_CURSOR_ELEMENTAL_HERO_GAIA_TARGET:
     case DUEL_CURSOR_ELEMENTAL_HERO_PLASMA_VICE_TARGET:
     case DUEL_CURSOR_THE_GRAND_JUPITER_ABSORB_TARGET:
@@ -190,9 +172,6 @@ u8 Duel_MonsterEffectConfirmTargetForAi(u16 originCardId, u8 targetRow, u8 targe
 #if defined(DUEL_HELPERS_SELF_CHECK)
 void ChaosCommandMagician_SelfCheck(void)
 {
-  if (TryNegateChaosCommandMagicianTargetedMonsterEffect(BLOWBACK_DRAGON, PLAYER_MONSTER_ROW, 0)
-      != FALSE)
-    __builtin_trap();
   if (TryNegateChaosCommandMagicianTargetedMonsterEffect(BOOK_OF_MOON, PLAYER_MONSTER_ROW, 0)
       != FALSE)
     __builtin_trap();
@@ -202,3 +181,9 @@ void ChaosCommandMagician_SelfCheck(void)
     __builtin_trap();
 }
 #endif
+
+/* Duel start (InitBoard__Replacement): no monster effect is blocked. */
+void ChaosCommandMagician_ResetDuelState(void)
+{
+  gChaosCommandMagicianBlockedOriginMonsterEffectId = CARD_NONE;
+}

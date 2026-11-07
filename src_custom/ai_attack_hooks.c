@@ -1,9 +1,11 @@
 #include "global.h"
+#include "effect_skeleton.h"
+#include "effect_global_rules.h"
 #include "effect_events.h"
 #include "ancient_gear_attack_lock.h"
+#include "effect_attack_lock.h"
 #include "common-chax.h"
 #include "aroma_jar.h"
-#include "flip_deck_search.h"
 #include "call_of_the_haunted.h"
 #include "constants/card_ids.h"
 #include "debug_ruleset.h"
@@ -11,50 +13,30 @@
 #include "effect.h"
 #include "effect_trap_window.h"
 #include "cyber_barrier_dragon.h"
-#include "morphtronic_boomboxen.h"
 #include "elemental_hero_core.h"
-#include "destiny_hero_celestial.h"
-#include "amazoness_princess.h"
-#include "elemental_hero_sunrise.h"
-#include "cats_ear_tribe.h"
+#include "effect_opp_battler_atk.h"
 #include "spirit_ryu.h"
 #include "embodiment_of_apophis.h"
-#include "hayabusa_knight.h"
-#include "mermaid_knight.h"
-#include "cyber_twin_dragon.h"
 #include "the_tripper_mercury.h"
 #include "chimeratech_overdragon.h"
 #include "elemental_hero_wildedge.h"
-#include "amazoness_call.h"
-#include "d_burst.h"
-#include "d_force.h"
 #include "neutron_blast.h"
 #include "extra_attack_unk4.h"
 #include "tyrant_wing.h"
-#include "arcana_force_ex_the_dark_ruler.h"
-#include "destiny_hero_double_dude.h"
 #include "aroma_gardening.h"
 #include "flavian_colosseum_of_the_gladiator_beasts.h"
-#include "lightsworn_barrier.h"
-#include "sasuke_samurai.h"
-#include "toll.h"
+#include "effect_attack_target.h"
+#include "effect_cost_rules.h"
 #include "the_dark_door.h"
 #include "harpie_lady_phoenix_formation.h"
 #include "duel_attack_restrictions.h"
 #include "level_limit_area_b.h"
-#include "level_limit_area_a.h"
-#include "black_tyranno.h"
-#include "drillago.h"
 #include "thunder_nyan_nyan.h"
-#include "elemental_hero_mariner.h"
-#include "elemental_hero_knospe.h"
 #include "elemental_hero_ice_edge.h"
 #include "hero_flash.h"
 #include "morphtronic_boarden.h"
 #include "atlantean_dragoons.h"
-#include "spell_striker.h"
 #include "mucus_yolk.h"
-#include "elemental_hero_glow_neos.h"
 #include "harpies_pet_phantasmal_dragon.h"
 #include "jowls_of_dark_demise.h"
 #include "neo_spacian_glow_moss.h"
@@ -62,8 +44,6 @@
 #include "duel_helpers.h"
 #include "gladiator_beast_battled.h"
 #include "spell_effects.h"
-#include "d_d_warrior.h"
-#include "lesser_fiend.h"
 #include "sasuke_samurai_2.h"
 
 struct AI_Command {
@@ -147,16 +127,16 @@ static u8 AiTryActivateTrapOnAttack(struct DuelCard *attacker, struct DuelCard *
     return FALSE;
 
   AiSetAttackOriginFromZone(attacker);
+  /* INF20: the defender of this attack (NULL: a direct attack) for the attack window's event_filter rows. */
+  EffectAttackTarget_SetZone(defender);
   TryActivateEmbodimentOfApophisOnAttack();
   if (TryNegateDeclaredAttackWithCyberBarrierDragon()) {
     PlayMusic(SFX_ATTACK_REBUFFED);
     return TRUE;
   }
-  if (TryNegateDeclaredAttackWithMorphtronicBoomboxen(defender)) {
-    PlayMusic(SFX_ATTACK_REBUFFED);
-    return TRUE;
-  }
 
+  /* B1: a flagged attacker (Ancient Gear Soldier) locks the opponent's Spells and Traps until its Damage Step ends. */
+  EffectAttackLock_Begin(attacker);
   if (SasukeSamurai2_AreInactiveBackrowTrapsBlocked()
       || AncientGear_AttackerBlocksOppSpellTrap(attacker))
     return FALSE;
@@ -171,7 +151,6 @@ static u8 AiTryActivateTrapOnAttack(struct DuelCard *attacker, struct DuelCard *
   if (defender != NULL)
     EffectEvent_FlipFaceUp(defender);
     TryAromaJarOnFaceUp(defender);
-    TryActivateFlipDeckSearchOnFaceUp(defender);
 
   if (gTrapEffectData.trapCardId == TRAP_CALL_OF_THE_HAUNTED)
     CallOfTheHauntedRequestAiResimulate();
@@ -182,6 +161,7 @@ static u8 AiTryActivateTrapOnAttack(struct DuelCard *attacker, struct DuelCard *
   /* ponytail: non-CoTH traps (Magic Cylinder, Negate Attack) must keep the lock */
   if (gTrapEffectData.trapCardId == TRAP_CALL_OF_THE_HAUNTED)
     CallOfTheHauntedUnlockAiAttackerAfterTrap();
+  EffectAttackLock_End();
   return TRUE;
 }
 
@@ -202,7 +182,7 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   if (!DebugRuleset_AllowDirectAttacks())
     return;
 
-  if (!DebugRuleset_CanAttackThisTurn() || !TheDarkDoor_CanAttackThisTurn()
+  if (!DebugRuleset_CanAttackThisTurn() || !OneAttackPerTurn_CanAttack()
       || HarpieLadyPhoenixFormation_CannotConductBattlePhase()
       || !Duel_CanMonsterDeclareAttack(attacker)
       || Duel_ForcedAttackBlocksDirect(
@@ -216,9 +196,7 @@ static void AiAttackDirect(struct DuelCard *attacker) {
     return;
 
   if (NumEmptyZonesInRow(gTurnZones[INACTIVE_DUELIST_MONSTER_ROW]) != MAX_ZONES_IN_ROW
-      && !CanJowlsControlledMonsterAttackDirectly(attacker)
-      && !CanElementalHeroMarinerAttackDirectly(attacker->id)
-      && !CanElementalHeroKnospeAttackDirectly(attacker->id)
+      && !EffectSkeleton_TakenMonsterAttacksDirectly(attacker)
       && !CanElementalHeroIceEdgeAttackDirectly(attacker)
       && !CanNeoSpacianGlowMossAttackDirectly(attacker)
       && !CanThunderNyanNyanAttackDirectly(attacker->id)
@@ -226,9 +204,7 @@ static void AiAttackDirect(struct DuelCard *attacker) {
       && !CanInfectedMailMonsterAttackDirectly(attacker)
       && !MorphtronicBoarden_CanMorphtronicAttackDirectly(attacker)
       && !AtlanteanDragoons_CanSeaSerpentAttackDirectly(attacker)
-      && !CanSpellStrikerAttackDirectly(attacker->id)
       && !CanMucusYolkAttackDirectly(attacker->id)
-      && !ElementalHeroGlowNeos_CanAttackDirectly(attacker)
       && !HarpiesPetPhantasmalDragon_CanAttackDirectly(attacker)
       && !Effect_ZoneHasRule(attacker, EFFECT_RULE_DIRECT_ATTACK))
     return;
@@ -246,53 +222,26 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   TryActivateEmbodimentOfApophisOnAttack();
   MarkMonsterDeclaredAttackThisTurn(attacker);
   GladiatorBeast_MarkBattlePhaseActive();
-  TryArmElementalHeroSunriseOnAttackDeclared(attacker, NULL);
-  TryDestinyHeroCelestialOnAttackDeclared(attacker, NULL);
-  TryAmazonessPrincessOnAttackDeclared(attacker, NULL);
   ApplyAromaGardeningAttackDeclare();
-  LightswornBarrier_OnAttackDeclare(attacker, NULL);
   Flavian_OnAttackDeclare();
-  TryShowBlackTyrannoDirectAttackText(attacker->id);
-  TryShowDrillagoDirectAttackText(attacker->id);
   TryShowThunderNyanNyanDirectAttackText(attacker->id);
-  TryShowElementalHeroMarinerDirectAttackText(attacker->id);
-  TryShowElementalHeroKnospeDirectAttackText(attacker->id);
   PerformDirectAttackOrRedirectToEmbodimentOfApophis(AiFixedColForZone(attacker, fixedRow));
   TrapWindow_RunAttackPassThrough();
   EffectEvent_EmitAttackDeclared(NULL);
   TryApplyElementalHeroCoreAtkDouble();
-  TryApplyCatsEarTribeToPendingAction();
+  TryApplyOppBattlerOriginalAtk200ToPendingAction();
   TryApplySpiritRyuToPendingAction();
   HandleAtkAndLifePointsAction();
   DebugRuleset_MarkAttackUsed();
-  TheDarkDoor_MarkAttackUsed();
+  OneAttackPerTurn_MarkUsed();
   CheckGraveyardAndLoserFlags();
   EffectEvent_AttackResolved(NULL);
-  ResolveDDWarriorBattleEffect();
-  ResolveLesserFiendBattleEffect();
-  TryUnlockHayabusaKnightForSecondAttack(attacker);
-  TryUnlockMermaidKnightForSecondAttack(attacker);
-  TryUnlockCyberTwinDragonForSecondAttack(attacker);
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
   TryUnlockChimeratechOverdragonForNextAttack(attacker);
   TryUnlockElementalHeroWildedgeForNextAttack(attacker, NULL);
-  TryUnlockAmazonessCallForNextAttack(attacker, NULL);
-  TryUnlockDForcePlasmaForSecondAttack(attacker);
   TryUnlockTyrantWingForSecondAttack(attacker);
-  TryUnlockArcanaForceExDarkRulerForSecondAttack(attacker);
-  TryUnlockDestinyHeroDoubleDudeForSecondAttack(attacker);
   TryUnlockNeutronBlastForExtraAttack(attacker);
   TryUnlockUnk4MarkedExtraAttack(attacker);
-  {
-    u8 fr;
-    u8 fc;
-    u8 fixed;
-
-    if (attacker != NULL && Duel_FindFixedMonsterZone(attacker, &fr, &fc)) {
-      fixed = Duel_FixedDuelistForMonsterRow(fr);
-      D_Burst_ActivateGyBattle(attacker, fixed);
-    }
-  }
 }
 
 static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender) {
@@ -300,12 +249,11 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   u8 opponentCol;
   u8 attackerWasSet;
 
-  if (!DebugRuleset_CanAttackThisTurn() || !TheDarkDoor_CanAttackThisTurn()
+  if (!DebugRuleset_CanAttackThisTurn() || !OneAttackPerTurn_CanAttack()
       || HarpieLadyPhoenixFormation_CannotConductBattlePhase()
       || !Duel_CanMonsterDeclareAttack(attacker)
       || !Duel_CanAttackMonsterZone(defender)
-      || !Duel_MonsterMayBeAttacked(defender)
-      || !Duel_CanSelectAttackTarget(attacker, defender))
+      || !Duel_MonsterMayBeAttacked(defender))
     return;
 
   if (attacker->id == CARD_NONE)
@@ -319,17 +267,12 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
 
   attackerWasSet = attacker->isDefending && !attacker->isFaceUp;
   AiPrepareAttacker(attacker);
-  RefreshPendingSasukeBattleTarget();
   AiSetAttackOriginFromZone(attacker);
   EffectEvent_EmitFlipped(attacker, attackerWasSet);
   TryActivateEmbodimentOfApophisOnAttack();
   MarkMonsterDeclaredAttackThisTurn(attacker);
   GladiatorBeast_MarkBattlePhaseActive();
-  TryArmElementalHeroSunriseOnAttackDeclared(attacker, defender);
-  TryDestinyHeroCelestialOnAttackDeclared(attacker, defender);
-  TryAmazonessPrincessOnAttackDeclared(attacker, defender);
   ApplyAromaGardeningAttackDeclare();
-  LightswornBarrier_OnAttackDeclare(attacker, defender);
   Flavian_OnAttackDeclare();
 
   if (WhoseTurn() == DUEL_PLAYER) {
@@ -344,42 +287,22 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   TrapWindow_RunAttackPassThrough();
   EffectEvent_EmitAttackDeclared(defender);
   TryApplyElementalHeroCoreAtkDouble();
-  TryApplyCatsEarTribeToPendingAction();
+  TryApplyOppBattlerOriginalAtk200ToPendingAction();
   TryApplySpiritRyuToPendingAction();
-  RunMonsterBattleAction();
+  HandleAtkAndLifePointsAction();
   if (defender->id != CARD_NONE)
     EffectEvent_FlipFaceUp(defender);
     TryAromaJarOnFaceUp(defender);
-    TryActivateFlipDeckSearchOnFaceUp(defender);
   DebugRuleset_MarkAttackUsed();
-  TheDarkDoor_MarkAttackUsed();
+  OneAttackPerTurn_MarkUsed();
   CheckGraveyardAndLoserFlags();
   EffectEvent_AttackResolved(defender);
-  ResolveDDWarriorBattleEffect();
-  ResolveLesserFiendBattleEffect();
-  TryUnlockHayabusaKnightForSecondAttack(attacker);
-  TryUnlockMermaidKnightForSecondAttack(attacker);
-  TryUnlockCyberTwinDragonForSecondAttack(attacker);
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
   TryUnlockChimeratechOverdragonForNextAttack(attacker);
   TryUnlockElementalHeroWildedgeForNextAttack(attacker, defender);
-  TryUnlockAmazonessCallForNextAttack(attacker, defender);
-  TryUnlockDForcePlasmaForSecondAttack(attacker);
   TryUnlockTyrantWingForSecondAttack(attacker);
-  TryUnlockArcanaForceExDarkRulerForSecondAttack(attacker);
-  TryUnlockDestinyHeroDoubleDudeForSecondAttack(attacker);
   TryUnlockNeutronBlastForExtraAttack(attacker);
   TryUnlockUnk4MarkedExtraAttack(attacker);
-  {
-    u8 fr;
-    u8 fc;
-    u8 fixed;
-
-    if (attacker != NULL && Duel_FindFixedMonsterZone(attacker, &fr, &fc)) {
-      fixed = Duel_FixedDuelistForMonsterRow(fr);
-      D_Burst_ActivateGyBattle(attacker, fixed);
-    }
-  }
 }
 
 LYN_REPLACE_CHECK(sub_800E50C);

@@ -6,9 +6,7 @@
 #include "dynamic_equip.h"
 #include "expanded_graveyard.h"
 #include "gladiator_beast_battled.h"
-#include "god_card.h"
 #include "monster_effect_usage.h"
-#include "six_card_hand.h"
 
 void UpdateDuelGfxExceptField(void);
 
@@ -35,103 +33,6 @@ static u8 IsGladiatorBeastMonster(u16 cardId)
   if (cardId == CARD_NONE || GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)
     return FALSE;
   return Duel_CardNameContains(cardId, sGladiatorBeastName);
-}
-
-static void InitHandSlotFromCard(struct DuelCard *handSlot, u16 cardId)
-{
-  handSlot->id = cardId;
-  handSlot->isFaceUp = FALSE;
-  handSlot->isLocked = FALSE;
-  handSlot->isDefending = FALSE;
-  handSlot->unkTwo = 0;
-  handSlot->unkThree = 0;
-  handSlot->unk4 = 0;
-  handSlot->willChangeSides = FALSE;
-  ResetPermStage(handSlot);
-  ResetTempStage(handSlot);
-}
-
-static void TryBestiariDestroyOppSpellTrap(struct DuelCard *self)
-{
-  u8 fixed = FixedDuelistForZone(self);
-  u8 oppBack = fixed == DUEL_PLAYER ? OPPONENT_BACKROW : PLAYER_BACKROW;
-  u8 oppTurn = TurnDuelistForFixed(fixed == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER);
-  u8 col;
-
-  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-    struct DuelCard *zone = gFixedZones[oppBack][col];
-    u8 typeGroup;
-
-    if (zone == NULL || zone->id == CARD_NONE)
-      continue;
-    typeGroup = GetTypeGroup(zone->id);
-    if (typeGroup != TYPE_GROUP_SPELL && typeGroup != TYPE_GROUP_TRAP)
-      continue;
-
-    Duel_ShowEffectTextTyped(GLADIATOR_BEAST_BESTIARI, 8);
-    Duel_DestroyZone(zone, oppTurn, FALSE);
-    NotifyDynamicEquipFieldChanged();
-    return;
-  }
-}
-
-static void TryMurmilloDestroyOppMonster(struct DuelCard *self)
-{
-  u8 fixed = FixedDuelistForZone(self);
-  u8 oppMon = Duel_FixedMonsterRowForDuelist(fixed == DUEL_PLAYER ? DUEL_OPPONENT
-                                                                  : DUEL_PLAYER);
-  u8 oppTurn = TurnDuelistForFixed(fixed == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER);
-  u8 col;
-
-  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-    struct DuelCard *zone = gFixedZones[oppMon][col];
-
-    if (zone == NULL || zone->id == CARD_NONE || !zone->isFaceUp)
-      continue;
-    if (GetTypeGroup(zone->id) != TYPE_GROUP_MONSTER || IsGodCard(zone->id))
-      continue;
-
-    Duel_ShowEffectTextTyped(GLADIATOR_BEAST_MURMILLO, 8);
-    Duel_DestroyZone(zone, oppTurn, FALSE);
-    NotifyDynamicEquipFieldChanged();
-    return;
-  }
-}
-
-static void TryEquesteAddGbFromGy(struct DuelCard *self)
-{
-  u8 fixed = FixedDuelistForZone(self);
-  u8 turn = TurnDuelistForFixed(fixed);
-  u8 i;
-  u16 cardId = CARD_NONE;
-  s8 empty;
-
-  empty = FirstEmptyZoneInRow(gTurnHands[turn]);
-  if (empty < 0)
-    return;
-
-  if (!GraveyardExpand_IsEnabled()) {
-    cardId = gTurnDuelistBattleState[turn]->graveyard;
-    if (!IsGladiatorBeastMonster(cardId))
-      return;
-    gTurnDuelistBattleState[turn]->graveyard = CARD_NONE;
-  } else {
-    for (i = 0; i < GraveyardExpand_GetCount(fixed); i++) {
-      u16 gyId = GraveyardExpand_GetCardAt(fixed, i);
-
-      if (!IsGladiatorBeastMonster(gyId))
-        continue;
-      cardId = GraveyardExpand_RemoveAtFixed(fixed, i);
-      GraveyardExpand_SyncLegacyTop(fixed);
-      break;
-    }
-    if (cardId == CARD_NONE)
-      return;
-  }
-
-  Duel_ShowEffectTextTyped(GLADIATOR_BEAST_EQUESTE, 8);
-  InitHandSlotFromCard(SixCardHand_ZoneAtHandRow(gTurnHands[turn], (u8)empty), cardId);
-  UpdateDuelGfxExceptField();
 }
 
 static void TryDariusSsGbFromGy(struct DuelCard *self)
@@ -192,15 +93,6 @@ void GladiatorBeast_TryTagSummonTriggers(struct DuelCard *zone)
     return;
 
   switch (zone->id) {
-  case GLADIATOR_BEAST_BESTIARI:
-    TryBestiariDestroyOppSpellTrap(zone);
-    break;
-  case GLADIATOR_BEAST_MURMILLO:
-    TryMurmilloDestroyOppMonster(zone);
-    break;
-  case GLADIATOR_BEAST_EQUESTE:
-    TryEquesteAddGbFromGy(zone);
-    break;
   case GLADIATOR_BEAST_DARIUS:
     TryDariusSsGbFromGy(zone);
     break;

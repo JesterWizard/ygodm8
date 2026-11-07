@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
@@ -43,12 +44,12 @@ static u8 BounceOppZoneToHand(struct DuelCard *zone)
     s8 empty;
     u16 cardId;
 
-    empty = FirstEmptyZoneInRow(gTurnHands[INACTIVE_DUELIST]);
+    empty = Duel_FirstEmptyHandSlot(INACTIVE_DUELIST);
     if (empty < 0)
       return FALSE;
 
     cardId = zone->id;
-    ClearZone(zone);
+    EffectEvent_ClearZoneNoSend(zone);
     InitHandSlotFromCard(gTurnHands[INACTIVE_DUELIST][empty], cardId);
     return TRUE;
   }

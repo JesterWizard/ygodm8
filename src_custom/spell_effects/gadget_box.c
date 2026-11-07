@@ -15,7 +15,7 @@
 #define GADGET_BOX_BOARD_CELLS 20
 
 /* 0 means unmarked; fixed duelist + 1 identifies the Token's summoner. */
-static u8 sGadgetBoxTokenControllers[GADGET_BOX_BOARD_CELLS] APPEND_DATA = {0};
+extern u8 gGadgetBoxTokenControllers[GADGET_BOX_BOARD_CELLS];
 
 static s8 GadgetBoxBoardCellIndex(const struct DuelCard *zone)
 {
@@ -34,7 +34,7 @@ static void GadgetBox_MarkToken(struct DuelCard *zone, u8 fixedDuelist)
   if (cell < 0 || fixedDuelist > DUEL_OPPONENT || zone->id != GADGET_BOX_TOKEN_ID)
     return;
 
-  sGadgetBoxTokenControllers[cell] = fixedDuelist + 1;
+  gGadgetBoxTokenControllers[cell] = fixedDuelist + 1;
 }
 
 void GadgetBox_ClearTokenState(void)
@@ -42,7 +42,7 @@ void GadgetBox_ClearTokenState(void)
   u8 i;
 
   for (i = 0; i < GADGET_BOX_BOARD_CELLS; i++)
-    sGadgetBoxTokenControllers[i] = 0;
+    gGadgetBoxTokenControllers[i] = 0;
 }
 
 u8 GadgetBox_HasTokenForFixedDuelist(u8 fixedDuelist)
@@ -55,13 +55,13 @@ u8 GadgetBox_HasTokenForFixedDuelist(u8 fixedDuelist)
   for (i = 0; i < GADGET_BOX_BOARD_CELLS; i++) {
     struct DuelCard *zone = &gDuel.board[0][0] + i;
 
-    if (sGadgetBoxTokenControllers[i] == 0)
+    if (gGadgetBoxTokenControllers[i] == 0)
       continue;
     if (zone->id != GADGET_BOX_TOKEN_ID) {
-      sGadgetBoxTokenControllers[i] = 0;
+      gGadgetBoxTokenControllers[i] = 0;
       continue;
     }
-    if (sGadgetBoxTokenControllers[i] == fixedDuelist + 1)
+    if (gGadgetBoxTokenControllers[i] == fixedDuelist + 1)
       return TRUE;
   }
 
@@ -135,3 +135,13 @@ void GADGET_BOX_SelfCheck(void)
     __builtin_trap();
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void GadgetBox_ResetDuelState(void)
+{
+  u32 i;
+
+  for (i = 0; i < GADGET_BOX_BOARD_CELLS; i++)
+    gGadgetBoxTokenControllers[i] = 0;
+}

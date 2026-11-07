@@ -1,4 +1,15 @@
 #include "global.h"
+#include "effect_normal_summon.h"
+#include "effect_no_effect_damage.h"
+#include "effect_mark_target.h"
+#include "effect_zone_lock.h"
+#include "effect_battle_phase.h"
+#include "effect_countdown.h"
+#include "effect_timed_watch.h"
+#include "effect_once_per_duel.h"
+#include "effect_global_rules.h"
+#include "effect_attack_lock.h"
+#include "effect_cost_rules.h"
 #include "configs/runtime.h"
 #include "debug_ai_mode.h"
 #include "debug_ruleset.h"
@@ -6,122 +17,84 @@
 #include "timed_duel.h"
 #include "mechanics_tutorial.h"
 #include "duel_helpers.h"
+#include "summon_tribute.h"
 #include "gladiator_beast_battled.h"
 #include "the_dark_door.h"
 #include "level_limit_area_b.h"
-#include "level_limit_area_a.h"
 #include "amazoness_baby_tiger.h"
-#include "blast_held_by_a_tribute.h"
-#include "vengeful_bog_spirit.h"
-#include "kaiser_colosseum.h"
+#include "tribute_summon_marks.h"
 #include "wall_of_revealing_light.h"
 #include "world_suppression.h"
 #include "spell_effects.h"
-#include "berserk_gorilla.h"
 #include "duel_opponent_hand_scroll.h"
 #include "six_card_hand.h"
 #include "removed_from_play.h"
-#include "delayed_effects.h"
-#include "court_of_justice.h"
-#include "valhalla_hall_of_the_fallen.h"
-#include "spell_gear.h"
 #include "duel_attack_restrictions.h"
 #include "effect.h"
 #include "effect_skeleton.h"
-#include "yata_garasu.h"
-#include "fenrir.h"
+#include "effect_cell_battle_kill.h"
+#include "effect_cell_gb.h"
+#include "effect_synchro_record.h"
 #include "yowie.h"
-#include "time_seal.h"
-#include "reckless_greed.h"
-#include "copycat.h"
+#include "effect_skip_draw.h"
+#include "effect_name_lock.h"
 #include "great_maju_garzett.h"
-#include "maju_garzett.h"
 #include "the_tyrant_neptune.h"
 #include "the_grand_jupiter.h"
-#include "the_big_saturn.h"
-#include "the_wicked_eraser.h"
 #include "the_wicked_avatar.h"
 #include "the_supremacy_sun.h"
 #include "archlord_kristya.h"
-#include "splendid_venus.h"
 #include "card.h"
 #include "chimeratech_overdragon.h"
 #include "evil_hero_dark_gaia.h"
 #include "cybernetic_fusion_support.h"
-#include "amazoness_secret_arts.h"
 #include "power_bond.h"
-#include "imperial_order.h"
 #include "instant_contact.h"
-#include "instant_fusion.h"
 #include "dynamic_equip.h"
 #include "embodiment_of_apophis.h"
 #include "ai_sim.h"
 #include "expanded_graveyard.h"
 #include "xyz_duel.h"
 #include "removed_from_play.h"
-#include "cost_down.h"
+#include "effect_hand_level_delta.h"
 #include "custom_field_spell.h"
 #include "graveyard_effects.h"
 #include "elemental_hero_flash.h"
-#include "familiar_knight.h"
-#include "vampire_baby.h"
-#include "ghost_knight_of_jackal.h"
-#include "goyo_guardian.h"
 #include "arcana_force_vii_the_chariot.h"
 #include "amazoness_spy.h"
 #include "amazoness_trainee.h"
-#include "amazoness_sage.h"
-#include "guardian_angel_joan.h"
-#include "royal_knight.h"
-#include "elemental_hero_steam_healer.h"
-#include "elemental_hero_flame_wingman.h"
 #include "elemental_hero_core.h"
 #include "elemental_hero_ice_edge.h"
 #include "elemental_hero_tempest.h"
 #include "elemental_hero_wildedge.h"
 #include "jenis_lightsworn_mender.h"
-#include "amazoness_call.h"
 #include "continuous_destruction_punch.h"
 #include "amazoness_heirloom.h"
 #include "elemental_hero_necroshade.h"
 #include "elemental_hero_neos_alius.h"
-#include "lesser_fiend.h"
-#include "needle_burrower.h"
-#include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
-#include "lightning_warrior.h"
 #include "neo_spacian_glow_moss.h"
 #include "neo_spacian_twinkle_moss.h"
 #include "reptilianne_gorgon.h"
-#include "don_zaloog.h"
 #include "red_dragon_archfiend.h"
 #include "reptilianne_scylla.h"
-#include "des_kangaroo.h"
-#include "absorbing_kid_from_the_sky.h"
-#include "sasuke_samurai_3.h"
 #include "riryoku.h"
 #include "effect_atk_scale.h"
+#include "effect_stat_delta.h"
 #include "cyber_barrier_dragon.h"
-#include "elemental_hero_great_tornado.h"
 #include "the_wicked_dreadroot.h"
-#include "the_wicked_eraser.h"
 #include "the_wicked_avatar.h"
-#include "elemental_hero_sunrise.h"
-#include "zeriel.h"
-#include "shatiel.h"
-#include "seraphim_blaster.h"
 #include "elemental_hero_gaia.h"
 #include "elemental_hero_absolute_zero.h"
-#include "elemental_hero_blazeman.h"
 #include "elemental_hero_the_shining.h"
 #include "monster_effect_usage.h"
 #include "effect_events.h"
-#include "coffin_seller.h"
+#include "el_shaddoll_winda.h"
+#include "harpie_perfumer.h"
+#include "harpie_lady_elegance_lock.h"
 #include "future_fusion.h"
-#include "dark_room_of_nightmare.h"
 #include "doppelganger.h"
-#include "fire_princess.h"
-#include "sasuke_samurai.h"
+#include "effect_atk_def_swap.h"
 
 void DecrementSorlTurns(unsigned char);
 
@@ -214,8 +187,6 @@ struct CheckLoserActionData {
 
 extern struct CheckLoserActionData sActionData;
 
-u8 TryPayChainEnergyCost(void);
-u8 ShouldPayChainEnergyForHandToFieldCopy(const struct DuelCard *dst, const struct DuelCard *src);
 void CopyCard(struct DuelCard *dst, struct DuelCard *src);
 u8 ShouldApplySliferSummonPenalty(struct DuelCard *dst, struct DuelCard *src);
 void MaybeApplySliferSummonPenaltyAfterCopy(struct DuelCard *dst);
@@ -224,9 +195,6 @@ void ResolvePendingSliferSummonPenalty(void);
 void ResetUltimateOfferingTurnState(void);
 void ResetExecutorMakyuraTurnState(void);
 void TryUnlockHandForUltimateOfferingExtraSummon(void);
-void TryUnlockHandForCourtOfJusticeIgnition(void);
-void CourtOfJustice_ResetTurnState(void);
-void TryUnlockHandForValhallaHallOfTheFallenIgnition(void);
 void UnlockCardsInRow(unsigned char turnRow);
 void UnblockTurnSummoning(unsigned char currPlayer);
 void BeginDuelBoardTurn(void);
@@ -275,7 +243,7 @@ static struct DuelCard *FindActiveSorlZone(void)
 
       if (zone->id == SWORDS_OF_REVEALING_LIGHT
           && zone->isFaceUp == TRUE
-          && !IsImperialOrderNegatingSpell(SWORDS_OF_REVEALING_LIGHT))
+          && !(GetTypeGroup(SWORDS_OF_REVEALING_LIGHT) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)))
         return zone;
     }
   }
@@ -433,34 +401,116 @@ unsigned char sub_803FBCC__Replacement(unsigned char a, unsigned char b) {
   return 1;
 }
 
+/* Per-duel reset of state that moved from APPEND_DATA (ROM) to EWRAM. Each lives in its owning file. */
+void TourOfDoom_ResetDuelState(void);
+void AiDecision_ResetDuelState(void);
+void DuelHelpers_ResetDuelState(void);
+void DestinyHeroDrawhand_ResetDuelState(void);
+void ChaosCommandMagician_ResetDuelState(void);
+void DrainingShield_ResetDuelState(void);
+void CallOfTheHaunted_ResetDuelState(void);
+void Hangman_ResetDuelState(void);
+void ReptilianneLamia_ResetDuelState(void);
+void AmazonessScouts_ResetDuelState(void);
+void CrimsonBlader_ResetDuelState(void);
+void WeissLightsworn_ResetDuelState(void);
+void MorphtronicLantron_ResetDuelState(void);
+void DestinyHeroDoomLordStandby_ResetDuelState(void);
+void DestinyHeroDreamer_ResetDuelState(void);
+void DestinyHeroCaptainTenacious_ResetDuelState(void);
+void CuriousLightsworn_ResetDuelState(void);
+void HeliosDuoMegistus_ResetDuelState(void);
+void DestinyHeroDecider_ResetDuelState(void);
+void DestinyHeroDynatag_ResetDuelState(void);
+void DestinyHeroDreadnoughtServant_ResetDuelState(void);
+void BrionacDragon_ResetDuelState(void);
+void ArcanaForceXv_ResetDuelState(void);
+void GungnirDragon_ResetDuelState(void);
+void CyberSlashHarpieLady_ResetDuelState(void);
+void ArmedDragonLv7_ResetDuelState(void);
+void HarpieConductor_ResetDuelState(void);
+void AncientGearDrill_ResetDuelState(void);
+void AncientGearFactory_ResetDuelState(void);
+void AromaGarden_ResetDuelState(void);
+void BerserkerSoul_ResetDuelState(void);
+void CelestialSwordEatos_ResetDuelState(void);
+void ChainSummoning_ResetDuelState(void);
+void ChickenGame_ResetDuelState(void);
+void ColdWave_ResetDuelState(void);
+void ColosseumCageOfTheGladiatorBeasts_ResetDuelState(void);
+void ContactGate_ResetDuelState(void);
+void CyberneticZone_ResetDuelState(void);
+void DarkFusion_ResetDuelState(void);
+void DarkMagicalCircle_ResetDuelState(void);
+void DarkMagicianCircle_ResetDuelState(void);
+void DifferentDimensionCapsule_ResetDuelState(void);
+void EnEngageNeoSpace_ResetDuelState(void);
+void EnShuffle_ResetDuelState(void);
+void EvilAssault_ResetDuelState(void);
+void FlavianColosseum_ResetDuelState(void);
+void ForbiddenChalice_ResetDuelState(void);
+void ForbiddenDress_ResetDuelState(void);
+void FusionDeployment_ResetDuelState(void);
+void FusionDestiny_ResetDuelState(void);
+void FutureFusion_ResetDuelState(void);
+void GadgetBox_ResetDuelState(void);
+void GenerationNext_ResetDuelState(void);
+void GravekeepersInscription_ResetDuelState(void);
+void HarpieLadyPhoenixFormation_ResetDuelState(void);
+void HarpiesHuntingGround_ResetDuelState(void);
+void HystericSign_ResetDuelState(void);
+void InfectedMail_ResetDuelState(void);
+void InstantContact_ResetDuelState(void);
+void LevelTuning_ResetDuelState(void);
+void LightBarrier_ResetDuelState(void);
+void LightForce_ResetDuelState(void);
+void MoltingEscape_ResetDuelState(void);
+void NepheShaddollFusion_ResetDuelState(void);
+void NeutronBlast_ResetDuelState(void);
+void OverDestiny_ResetDuelState(void);
+void ParallelWorldFusion_ResetDuelState(void);
+void SecondCoinToss_ResetDuelState(void);
+void ShiningSarcophagus_ResetDuelState(void);
+void SupremeKingsCastle_ResetDuelState(void);
+void TheClawOfHermos_ResetDuelState(void);
+void TheGazeOfTimaeus_ResetDuelState(void);
+void EffectAtkDefSwap_ResetDuel(void);
+
 LYN_REPLACE_CHECK(InitBoard);
 void InitBoard__Replacement(void) {
   unsigned char i, j;
 
-  ResetDelayedDuelEffects();
   Duel_ResetAttackRestrictions();
-  ResetYataGarasuSkipDraw();
-  ResetFenrirSkipDraw();
   ResetYowieSkipDraw();
-  ResetTimeSealSkipDraw();
-  ResetRecklessGreedSkipDraw();
+  EffectSkipDraw_Reset();
+  NameLock_ResetDuelState();
+  TributeSummonRecord_Reset();
   EffectSkeleton_ResetDelayedDestroys();
+  EffectSkeleton_ResetEndPhaseReturns();
+  EffectSkeleton_ResetControlReturns();
   EffectCounters_ResetAll();
   EffectSpecialSummon_ResetAll();
+  EffectCellGb_ResetAll();
+  EffectNormalSummon_ClearTurn(); /* DT8a: duel start clears the Normal Summon record */
+  EffectNoEffectDamage_ResetAll(); /* DT9: duel start clears Cyber Kirin's flags and the turn serial */
+  EffectSynchroRecord_ResetAll(); /* DT8b: duel start clears the Synchro material records */
+  EffectCellBattleKill_ResetAll();
   EffectTurnStages_ResetAll();
   EffectBind_ResetAll();
+  EffectAttackLock_ResetAll();
+  EffectTimedLocks_ResetAll();
   EffectAtkScale_ResetAll();
+  EffectStatDelta_ResetAll();
   ResetUltimateOfferingTurnState();
-  CourtOfJustice_ResetTurnState();
   ResetExecutorMakyuraTurnState();
-  BlastHeldByATribute_ClearAllMarks();
-  VengefulBogSpirit_ClearAllMarks();
+  TributeMark_ClearAll();
+  NoAttackOnSummonTurn_ClearAllMarks();
   WallOfRevealingLight_ClearThreshold();
   WorldSuppression_ClearNegation();
   ResetDynamicEquips();
   ResetTheGrandJupiterEquipState();
   ResetApophisLinks();
-  ClearCostDown();
+  HandLevelDelta_ClearTurn();
   ResetCustomFieldSpellState();
   ClearPendingSliferSummonPenalty();
   InitDuelZonePtrs(2);
@@ -473,10 +523,10 @@ void InitBoard__Replacement(void) {
   gAiSimInBatch = FALSE;
   for (i = 0; i < 4; i++)
     for (j = 0; j < 5; j++)
-      ClearZone(&gDuel.board[i][j]);
+      EffectEvent_ClearZoneNoSend(&gDuel.board[i][j]);
   for (i = 0; i < 2; i++)
     for (j = 0; j < 5; j++) {
-      ClearZone(&gDuel.hands[i][j]);
+      EffectEvent_ClearZoneNoSend(&gDuel.hands[i][j]);
       TryDrawingCard(i);
     }
   gDuel.field = gRuntimeConfig.duel_start_field < NUM_FIELDS
@@ -485,32 +535,20 @@ void InitBoard__Replacement(void) {
   gDeferGraveyardDrawBattleResolve = FALSE;
   gPendingGraveyardDrawFixedDuelist = PENDING_GRAVEYARD_DRAW_NONE;
   gGraveyardSendWasFromField = FALSE;
-  ClearFamiliarKnightBattleDestroyPending();
   ClearElementalHeroFlashBattleDestroyPending();
-  ClearVampireBabyPending();
-  ClearGhostKnightOfJackalPending();
-  ClearGoyoGuardianPending();
+  EffectBattlePhase_ClearKills();
   ClearArcanaForceViiChariotPending();
-  ClearAmazonessSpyPending();
   ClearAmazonessTraineePending();
-  ClearAmazonessSagePending();
-  ClearGuardianAngelJoanPending();
-  ClearRoyalKnightPending();
-  ClearElementalHeroSteamHealerPending();
-  ClearElementalHeroFlameWingmanPending();
   GladiatorBeast_ClearBattlePhaseActive();
+  EffectBattlePhase_ClearTurn();
+  EffectCountdown_ResetAll();
+  EffectTimedWatch_ResetAll();
   ClearElementalHeroCoreBattledPending();
   ClearCyberBarrierDragonTurnState();
   ClearElementalHeroIceEdgeBattledPending();
   gElementalHeroCoreRevivePending = FALSE;
-  ClearElementalHeroSunriseOptFlags();
-  ClearElementalHeroSunriseDestroyPending();
-  ClearElementalHeroBlazemanTurnState();
   ClearCyberneticFusionSupport();
-  AmazonessSecretArts_ClearExtraMaterial();
   PowerBond_ClearState();
-  ClearTheBigSaturnPending();
-  ClearTheWickedEraserPending();
   ClearTheWickedAvatarLock();
   ClearTheSupremacySunState();
   ClearArchlordKristyaState();
@@ -518,27 +556,94 @@ void InitBoard__Replacement(void) {
   ClearElementalHeroWildedgeState();
   JenisLightswornMender_ClearTurnState();
   ClearChimeratechOverdragonState();
-  ClearLesserFiendPending();
-  ClearSasukeSamurai3DrawPending();
-  ClearNeedleBurrowerPending();
-  ClearHyperHammerheadPending();
   ClearNeoSpacianGrandMolePending();
-  ClearLightningWarriorPending();
   gPendingNeoSpacianGlowMossDraw = FALSE;
   gPendingNeoSpacianTwinkleMossDraw = FALSE;
   gPendingReptilianneGorgonZeroAtk = FALSE;
-  ClearDonZaloogPending();
   ClearRedDragonArchfiendPending();
   ClearReptilianneScyllaPending();
-  ClearDesKangarooPending();
   ClearContinuousDestructionPunchPending();
   ClearAmazonessHeirloomPending();
-  ClearAmazonessCallMultiAttackState();
-  ClearAbsorbingKidFromTheSkyPending();
-  ClearCoffinSellerPending();
+  EffectOncePerDuel_ResetDuelState();
+  EffectMarkTarget_ResetDuelState();
+  EffectZoneLock_ResetDuelState();
+  TourOfDoom_ResetDuelState();
+  AiDecision_ResetDuelState();
+  DuelHelpers_ResetDuelState();
+  DestinyHeroDrawhand_ResetDuelState();
+  ElShaddollWinda_ClearTurnState();
+  HarpieOracle_ClearOnTurnBoundary();
+  HarpieLadyElegance_ClearOnTurnBoundary();
+  ChaosCommandMagician_ResetDuelState();
+  DrainingShield_ResetDuelState();
+  CallOfTheHaunted_ResetDuelState();
+  Hangman_ResetDuelState();
+  ReptilianneLamia_ResetDuelState();
+  AmazonessScouts_ResetDuelState();
+  CrimsonBlader_ResetDuelState();
+  WeissLightsworn_ResetDuelState();
+  MorphtronicLantron_ResetDuelState();
+  DestinyHeroDoomLordStandby_ResetDuelState();
+  DestinyHeroDreamer_ResetDuelState();
+  DestinyHeroCaptainTenacious_ResetDuelState();
+  CuriousLightsworn_ResetDuelState();
+  HeliosDuoMegistus_ResetDuelState();
+  DestinyHeroDecider_ResetDuelState();
+  DestinyHeroDynatag_ResetDuelState();
+  DestinyHeroDreadnoughtServant_ResetDuelState();
+  BrionacDragon_ResetDuelState();
+  ArcanaForceXv_ResetDuelState();
+  GungnirDragon_ResetDuelState();
+  CyberSlashHarpieLady_ResetDuelState();
+  ArmedDragonLv7_ResetDuelState();
+  HarpieConductor_ResetDuelState();
+  AncientGearDrill_ResetDuelState();
+  AncientGearFactory_ResetDuelState();
+  AromaGarden_ResetDuelState();
+  BerserkerSoul_ResetDuelState();
+  CelestialSwordEatos_ResetDuelState();
+  ChainSummoning_ResetDuelState();
+  ChickenGame_ResetDuelState();
+  ColdWave_ResetDuelState();
+  ColosseumCageOfTheGladiatorBeasts_ResetDuelState();
+  ContactGate_ResetDuelState();
+  CyberneticZone_ResetDuelState();
+  DarkFusion_ResetDuelState();
+  DarkMagicalCircle_ResetDuelState();
+  DarkMagicianCircle_ResetDuelState();
+  DifferentDimensionCapsule_ResetDuelState();
+  EnEngageNeoSpace_ResetDuelState();
+  EnShuffle_ResetDuelState();
+  EvilAssault_ResetDuelState();
+  FlavianColosseum_ResetDuelState();
+  ForbiddenChalice_ResetDuelState();
+  ForbiddenDress_ResetDuelState();
+  FusionDeployment_ResetDuelState();
+  FusionDestiny_ResetDuelState();
+  FutureFusion_ResetDuelState();
+  GadgetBox_ResetDuelState();
+  GenerationNext_ResetDuelState();
+  GravekeepersInscription_ResetDuelState();
+  HarpieLadyPhoenixFormation_ResetDuelState();
+  HarpiesHuntingGround_ResetDuelState();
+  HystericSign_ResetDuelState();
+  InfectedMail_ResetDuelState();
+  InstantContact_ResetDuelState();
+  LevelTuning_ResetDuelState();
+  LightBarrier_ResetDuelState();
+  LightForce_ResetDuelState();
+  MoltingEscape_ResetDuelState();
+  NepheShaddollFusion_ResetDuelState();
+  NeutronBlast_ResetDuelState();
+  OverDestiny_ResetDuelState();
+  ParallelWorldFusion_ResetDuelState();
+  SecondCoinToss_ResetDuelState();
+  ShiningSarcophagus_ResetDuelState();
+  SupremeKingsCastle_ResetDuelState();
+  TheClawOfHermos_ResetDuelState();
+  TheGazeOfTimaeus_ResetDuelState();
+  EffectAtkDefSwap_ResetDuel();
   Yubel_ClearBattlePending();
-  ClearDarkRoomPending();
-  ClearFirePrincessPending();
   ElementalHeroAbsoluteZero_ResetPendingState();
   gSorlSkipDecrementAfterActivation = FALSE;
   for (i = 0; i < 2; i++) {
@@ -558,10 +663,7 @@ void PlayerTurnMain__Replacement(void) {
     DebugRuleset_TryEnforceMustPlayMonsterRule();
     if (IsDuelOver() == TRUE)
       return;
-    DestroyKarateManAtEndOfTurn();
-    ClearTheBigSaturnAtkBoostAtEndOfTurn();
     EffectSkeleton_RunDelayedDestroys();
-    ResolveDelayedDuelEffectsAtTurnEnd(DUEL_PLAYER);
     UpdateDuelGfxExceptField();
     return;
   }
@@ -581,29 +683,21 @@ void PlayerTurnMain__Replacement(void) {
     switch (ProcessInput__Replacement()) {
       case 1:
         MoveCursorUp();
-        if (gDuelCursor.state == 4)
-          RefreshPendingSasukeBattleTarget();
         DisplayCardInfoBar();
         sub_8041E70(y, gDuelCursor.currentY);
         break;
       case 2:
         MoveCursorDown();
-        if (gDuelCursor.state == 4)
-          RefreshPendingSasukeBattleTarget();
         DisplayCardInfoBar();
         sub_8041E70(y, gDuelCursor.currentY);
         break;
       case 3:
         MoveCursorLeft();
-        if (gDuelCursor.state == 4)
-          RefreshPendingSasukeBattleTarget();
         DisplayCardInfoBar();
         sub_8041E70(y, gDuelCursor.currentY);
         break;
       case 4:
         MoveCursorRight();
-        if (gDuelCursor.state == 4)
-          RefreshPendingSasukeBattleTarget();
         DisplayCardInfoBar();
         sub_8041E70(y, gDuelCursor.currentY);
         break;
@@ -664,10 +758,7 @@ void PlayerTurnMain__Replacement(void) {
   if (IsDuelOver() == TRUE)
     return;
 
-  DestroyKarateManAtEndOfTurn();
-  ClearTheBigSaturnAtkBoostAtEndOfTurn();
   EffectSkeleton_RunDelayedDestroys();
-  ResolveDelayedDuelEffectsAtTurnEnd(DUEL_PLAYER);
   UpdateDuelGfxExceptField();
 }
 
@@ -686,10 +777,6 @@ void LockMonsterCardsInRow__Replacement(unsigned char turnRow) {
     TryUnlockHandForUltimateOfferingExtraSummon();
   if (turnRow == ACTIVE_DUELIST_HAND)
     TryUnlockHandForDoubleSummon();
-  if (turnRow == ACTIVE_DUELIST_HAND)
-    TryUnlockHandForCourtOfJusticeIgnition();
-  if (turnRow == ACTIVE_DUELIST_HAND)
-    TryUnlockHandForValhallaHallOfTheFallenIgnition();
 }
 
 void EnableDoubleSummonForTurn(void) {
@@ -712,15 +799,12 @@ LYN_REPLACE_CHECK(UnblockTurnSummoning);
 void UnblockTurnSummoning__Replacement(unsigned char currPlayer) {
   if (gDuelType == DUEL_TYPE_LINK)
     BeginDuelBoardTurn();
-  if (SpellGear_BlocksNormalSummon(currPlayer))
-    gTurnDuelistBattleState[currPlayer]->summoningBlocked = 1;
-  else
-    gTurnDuelistBattleState[currPlayer]->summoningBlocked = 0;
+  gTurnDuelistBattleState[currPlayer]->summoningBlocked = 0;
   gDoubleSummonExtraSummonPending = FALSE;
   gDoubleSummonExtraSummonUsed = FALSE;
   DebugRuleset_ResetTurnAttack();
-  TheDarkDoor_ResetTurnAttack();
-  VengefulBogSpirit_ClearAllMarks();
+  OneAttackPerTurn_ResetTurn();
+  NoAttackOnSummonTurn_ClearAllMarks();
   WorldSuppression_ClearNegation();
 }
 
@@ -770,11 +854,14 @@ void DecrementSorlTurns__Replacement(unsigned char currPlayer) {
 LYN_REPLACE_CHECK(ClearZone);
 void ClearZone__Replacement(struct DuelCard *zone) {
   EffectEvent_EmitSentToGraveyard(zone);
-  TryApplyCoffinSellerOnFieldLeave(zone);
   Effect_OnZoneLeave(zone);
   EffectTurnStages_OnZoneLeave(zone);
   EffectSpecialSummon_Set(zone, FALSE);
-  MaskOfDispel_OnTargetLeave(zone);
+  EffectCellGb_OnZoneCleared(zone);
+  EffectSynchroRecord_Clear(zone); /* DT8b */
+  EffectSkeleton_ForgetEndPhaseReturn(zone);
+  EffectMarkTarget_OnZoneLeave(zone);
+  EffectZoneLock_OnZoneLeave(zone);
   TryApplyFutureFusionOnMonsterLeave(zone);
   FutureFusion_OnZoneCleared(zone);
   OnCustomFieldSpellZoneCleared(zone);
@@ -783,17 +870,13 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   ClearRiryokuAtkDeltaForZone(zone);
   PowerBond_ClearAtkBonusForZone(zone);
   EffectAtkScale_OnZoneCleared(zone);
-  ElementalHeroGreatTornado_OnZoneCleared(zone);
+  EffectStatDelta_OnZoneCleared(zone);
+  EffectSkeleton_ClearDelayedDestroyZone(zone);
+  EffectAtkDefSwap_OnZoneCleared(zone);
   TheWickedDreadroot_OnZoneCleared(zone);
-  TheWickedEraser_OnZoneCleared(zone);
   TheWickedAvatar_OnZoneCleared(zone);
-  ElementalHeroSunrise_OnZoneCleared(zone);
-  Zeriel_OnZoneCleared(zone);
-  Shatiel_OnZoneCleared(zone);
-  SeraphimBlaster_OnZoneCleared(zone);
   ElementalHeroGaia_OnZoneCleared(zone);
   ElementalHeroAbsoluteZero_OnZoneCleared(zone);
-  ElementalHeroBlazeman_OnZoneCleared(zone);
   ElementalHeroTheShining_OnZoneCleared(zone);
 
   if (zone->id == THE_GRAND_JUPITER)
@@ -816,7 +899,6 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   }
 
   InstantContact_ClearRestrictedSummon(zone);
-  InstantFusion_ClearStampedZone(zone);
   zone->id = CARD_NONE;
   zone->isFaceUp = 0;
   zone->isLocked = 0;
@@ -829,26 +911,22 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   ResetTempStage(zone);
   zone->unk4 = 0;
   zone->willChangeSides = 0;
-  ClearCopycatBoardStatsForZone(zone);
   ElementalHeroNeosAlius_ClearZone(zone);
   ClearGreatMajuGarzettBoardStatsForZone(zone);
-  ClearMajuGarzettBoardStatsForZone(zone);
   ClearTheTyrantNeptuneBoardStatsForZone(zone);
   ClearChimeratechOverdragonBoardStatsForZone(zone);
   EvilHeroDarkGaia_ClearBoardStatsForZone(zone);
-  BlastHeldByATribute_ClearZoneMark(zone);
-  VengefulBogSpirit_ClearZoneMark(zone);
+  TributeMark_ClearZone(zone);
+  NoAttackOnSummonTurn_ClearZoneMark(zone);
   RecalculateAllDynamicEquips();
   SixCardHand_OnZoneCleared(zone);
-  if (gUnk2023EA0.unk18 == 0 && !gHideEffectText)
-    ResolveCoffinSellerBattleEffect();
 }
 
 LYN_REPLACE_CHECK(CopyCard);
 void CopyCard__Replacement(struct DuelCard *dst, struct DuelCard *src)
 {
   u8 checkSliferSummonPenalty = ShouldApplySliferSummonPenalty(dst, src);
-  u8 markVengefulBogOnHandSummon = FALSE;
+  u8 markNoAttackOnSummonOnHandSummon = FALSE;
   u8 dstFixedRow;
   u8 dstFixedCol;
 
@@ -856,13 +934,13 @@ void CopyCard__Replacement(struct DuelCard *dst, struct DuelCard *src)
       && GetTypeGroup(src->id) == TYPE_GROUP_MONSTER
       && Duel_ZoneIsHandSlot(src)
       && Duel_FindFixedMonsterZone(dst, &dstFixedRow, &dstFixedCol)) {
-    if (!KaiserColosseum_AllowsMonsterPlacement(dstFixedRow))
+    if (!Effect_OppMonsterCapAllows(dstFixedRow) || Effect_ZoneLocked(dstFixedRow, dstFixedCol))
       return;
-    markVengefulBogOnHandSummon = TRUE;
+    markNoAttackOnSummonOnHandSummon = TRUE;
   }
 
-  if (ShouldPayChainEnergyForHandToFieldCopy(dst, src)) {
-    if (!TryPayChainEnergyCost())
+  if (ShouldPayHandPlayLpCostForHandToFieldCopy(dst, src)) {
+    if (!TryPayHandPlayLpCost())
       return;
   }
 
@@ -881,8 +959,8 @@ void CopyCard__Replacement(struct DuelCard *dst, struct DuelCard *src)
   dst->willChangeSides = src->willChangeSides;
   dst->effectExhausted = src->effectExhausted;
   dst->effectUsedThisTurn = src->effectUsedThisTurn;
-  BlastHeldByATribute_TransferZoneMark(dst, src);
-  VengefulBogSpirit_TransferZoneMark(dst, src);
+  TributeMark_TransferZone(dst, src);
+  NoAttackOnSummonTurn_TransferZoneMark(dst, src);
   RecalculateAllDynamicEquips();
 
   if (checkSliferSummonPenalty)
@@ -890,17 +968,11 @@ void CopyCard__Replacement(struct DuelCard *dst, struct DuelCard *src)
 
   if (dst->id != CARD_NONE && GetTypeGroup(dst->id) == TYPE_GROUP_MONSTER) {
     Duel_NotifyMonsterZoneChanged(dst);
-    TryEnforceBerserkGorillaOnMonsterPlacement(dst);
-    TryLevelLimitAreaAOnMonsterPlacement(dst);
-    if (markVengefulBogOnHandSummon)
-      TryVengefulBogSpiritOnMonsterPlacement(dst);
+    if (markNoAttackOnSummonOnHandSummon)
+      NoAttackOnSummonTurn_OnMonsterPlacement(dst);
     TryAmazonessBabyTigerOnAmazonessPlacement(dst);
-    TryElementalHeroGreatTornadoOnMonsterPlacement(dst);
     TryTheWickedDreadrootOnMonsterPlacement(dst);
-    TryTheWickedEraserOnMonsterPlacement(dst);
-    TryElementalHeroSunriseOnMonsterPlacement(dst);
     TryElementalHeroAbsoluteZeroOnMonsterPlacement(dst);
-    /* Blazeman on-summon runs only from placement paths that update field gfx first. */
   }
 }
 
@@ -912,8 +984,6 @@ s8 ComputeFinalStage(const struct DuelCard *zone)
     return 0;
 
   stage = zone->permStage + zone->tempStage + GetDynamicEquipStageDelta(zone);
-
-  stage = SplendidVenus_AdjustStage((s8)stage, zone->id);
 
   /* ponytail: Orichalcos debug — only check field spell ID */
   if (gActiveCustomFieldSpellId == CUSTOM_FIELD_SPELL_SEAL_OF_ORICHALCOS)
@@ -945,28 +1015,72 @@ int GetFinalStage__Replacement(struct DuelCard *zone)
   return ComputeFinalStage(zone);
 }
 
+/* An LP action (ids 7-10, the Set*LifePoints* calls) that HandleAtkAndLifePointsAction has applied: ON_LP_GAIN for a gain
+ * (7 player, 10 opponent), ON_LP_LOSS for a loss (8 player, 9 opponent; flagged EFFECT_EVENT_LP_EFFECT). The amount is the
+ * action's requested amount. The action keeps only the post-action LP, so a loss that reaches 0 or a gain past 65000 reports
+ * the requested amount, not the applied one. The action id is cleared here, so a later CheckLoserFlags with no new action
+ * (a stale id, e.g. after Slifer's Duel_DestroyZone) emits nothing. */
+static void EmitLpActionEvent(void)
+{
+  u8 actionId = sActionData.id;
+  u8 fixedDuelist;
+  u8 isGain;
+  u16 amount;
+
+  switch (actionId) {
+  case 7:
+    fixedDuelist = DUEL_PLAYER;
+    isGain = TRUE;
+    amount = sActionData.playerCardAtkOrLifePointsMod;
+    break;
+  case 8:
+    fixedDuelist = DUEL_PLAYER;
+    isGain = FALSE;
+    amount = sActionData.playerCardAtkOrLifePointsMod;
+    break;
+  case 9:
+    fixedDuelist = DUEL_OPPONENT;
+    isGain = FALSE;
+    amount = sActionData.opponentCardAtkOrLifePointsMod;
+    break;
+  case 10:
+    fixedDuelist = DUEL_OPPONENT;
+    isGain = TRUE;
+    amount = sActionData.opponentCardAtkOrLifePointsMod;
+    break;
+  default:
+    return;
+  }
+
+  sActionData.id = 0;
+  if (amount == 0 || IsDuelOver() == TRUE)
+    return;
+  EffectEvent_EmitLpChange(fixedDuelist, isGain ? (s32)amount : -(s32)amount,
+                           isGain ? 0 : EFFECT_EVENT_LP_EFFECT);
+}
+
 LYN_REPLACE_CHECK(CheckLoserFlags);
 void CheckLoserFlags__Replacement(void)
 {
   u8 actionId = sActionData.id;
+  u16 doppelgangerDamage = 0;
 
   if (sActionData.flags & FLAG_LOSER_PLAYER)
     DeclareLoser(DUEL_PLAYER);
   if (sActionData.flags & FLAG_LOSER_OPPONENT)
     DeclareLoser(DUEL_OPPONENT);
 
-  if (actionId == 9 && sActionData.opponentCardAtkOrLifePointsMod > 0) {
-    TryApplyDarkRoomAfterEffectDamage(DUEL_OPPONENT);
-    TryApplyDoppelgangerAfterEffectDamage(DUEL_OPPONENT,
-                                          sActionData.opponentCardAtkOrLifePointsMod);
-  } else if (actionId == 8 && sActionData.playerCardAtkOrLifePointsMod > 0) {
-    TryApplyDarkRoomAfterEffectDamage(DUEL_PLAYER);
-    TryApplyDoppelgangerAfterEffectDamage(DUEL_PLAYER,
-                                          sActionData.playerCardAtkOrLifePointsMod);
-  } else if (actionId == 7 && sActionData.playerCardAtkOrLifePointsMod > 0)
-    TryApplyFirePrincessAfterLpGain(DUEL_PLAYER);
-  else if (actionId == 10 && sActionData.opponentCardAtkOrLifePointsMod > 0)
-    TryApplyFirePrincessAfterLpGain(DUEL_OPPONENT);
+  if (actionId == 9)
+    doppelgangerDamage = sActionData.opponentCardAtkOrLifePointsMod;
+  else if (actionId == 8)
+    doppelgangerDamage = sActionData.playerCardAtkOrLifePointsMod;
+
+  EmitLpActionEvent();
+
+  if (actionId == 9 && doppelgangerDamage > 0)
+    TryApplyDoppelgangerAfterEffectDamage(DUEL_OPPONENT, doppelgangerDamage);
+  else if (actionId == 8 && doppelgangerDamage > 0)
+    TryApplyDoppelgangerAfterEffectDamage(DUEL_PLAYER, doppelgangerDamage);
 }
 
 LYN_REPLACE_CHECK(UnlockCardsInRow);
@@ -976,13 +1090,9 @@ void UnlockCardsInRow__Replacement(unsigned char turnRow)
 
   if (turnRow == ACTIVE_DUELIST_MONSTER_ROW) {
     ClearElementalHeroWildedgeState();
-    ClearAmazonessCallMultiAttackState();
     ClearChimeratechOverdragonAttacksUsed();
-    ClearElementalHeroSunriseOptFlags();
     ClearElementalHeroIceEdgeDirectAttackFlags();
-    ClearElementalHeroBlazemanTurnState();
     ClearCyberneticFusionSupport();
-    AmazonessSecretArts_ClearExtraMaterial();
   }
 
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
@@ -995,4 +1105,32 @@ void UnlockCardsInRow__Replacement(unsigned char turnRow)
 
     zone->isLocked = FALSE;
   }
+}
+
+/* DT9 (revision 1, Cyber Kirin): the vanilla life-point setters that monster_effects.c uses for effect damage (action ids 8 and
+ * 9, the vanilla effects such as Catapult Turtle, Penguin Torpedo, Reflect Bounder). A flagged duelist takes 0 from them
+ * (EffectNoEffectDamage_Blocks, effect_no_effect_damage.c). The body is the vanilla one with the amount changed; sActionData is
+ * the CheckLoserActionData declared above (the same layout as struct Unk2023E80 in src/duel/code_803F02C.c). */
+LYN_REPLACE_CHECK(SetPlayerLifePointsToSubtract);
+void SetPlayerLifePointsToSubtract__Replacement(unsigned lifePoints) {
+  if (!gLpApplyingDelta && EffectNoEffectDamage_Blocks(DUEL_PLAYER))
+    lifePoints = 0;
+  sActionData.id = 8;
+  sActionData.unk1A = 0;
+  sActionData.unk1B = 1;
+  sActionData.playerCardAtkOrLifePointsMod = lifePoints;
+  sActionData.playerLifePoints = gDuelLifePoints[DUEL_PLAYER];
+  sActionData.opponentLifePoints = gDuelLifePoints[DUEL_OPPONENT];
+}
+
+LYN_REPLACE_CHECK(SetOpponentLifePointsToSubtract);
+void SetOpponentLifePointsToSubtract__Replacement(unsigned lifePoints) {
+  if (!gLpApplyingDelta && EffectNoEffectDamage_Blocks(DUEL_OPPONENT))
+    lifePoints = 0;
+  sActionData.id = 9;
+  sActionData.unk1A = 0;
+  sActionData.unk1B = 1;
+  sActionData.opponentCardAtkOrLifePointsMod = lifePoints;
+  sActionData.playerLifePoints = gDuelLifePoints[DUEL_PLAYER];
+  sActionData.opponentLifePoints = gDuelLifePoints[DUEL_OPPONENT];
 }

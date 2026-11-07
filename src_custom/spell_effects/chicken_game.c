@@ -21,7 +21,7 @@ extern u16 gNewButtons;
 extern u16 gPressedButtons;
 extern u16 gRepeatedOrNewButtons;
 
-static u8 sChickenGameIgnitionNoResponse APPEND_DATA = {0};
+extern u8 gChickenGameIgnitionNoResponse;
 
 static void WaitForNoButtonsHeld(void)
 {
@@ -58,17 +58,17 @@ u8 ChickenGame_ShouldBlockBattleDamage(u8 damagedFixedDuelist)
 
 u8 ChickenGame_ShouldSkipTrapChain(void)
 {
-  return sChickenGameIgnitionNoResponse;
+  return gChickenGameIgnitionNoResponse;
 }
 
 void ChickenGame_BeginIgnitionNoResponse(void)
 {
-  sChickenGameIgnitionNoResponse = TRUE;
+  gChickenGameIgnitionNoResponse = TRUE;
 }
 
 void ChickenGame_EndIgnitionNoResponse(void)
 {
-  sChickenGameIgnitionNoResponse = FALSE;
+  gChickenGameIgnitionNoResponse = FALSE;
 }
 
 static u8 CanPayChickenGameCost(void)
@@ -139,7 +139,7 @@ static void ResolveChickenGameIgnition(struct DuelCard *zone)
     return;
   }
 
-  if (Duel_ChangeLp(ACTIVE_DUELIST, -CHICKEN_GAME_LP_COST, FALSE) == DUEL_ACTION_DUEL_OVER) {
+  if (Duel_PayLpCost(ACTIVE_DUELIST, -CHICKEN_GAME_LP_COST, FALSE) == DUEL_ACTION_DUEL_OVER) {
     ChickenGame_EndIgnitionNoResponse();
     return;
   }
@@ -228,3 +228,10 @@ void CHICKEN_GAME_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void ChickenGame_ResetDuelState(void)
+{
+  gChickenGameIgnitionNoResponse = 0;
+}

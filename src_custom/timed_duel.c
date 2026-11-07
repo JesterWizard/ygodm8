@@ -1,12 +1,15 @@
 #include "global.h"
+#include "effect_events.h"
 #include "configs/runtime.h"
 #include "timed_duel.h"
+#include "removed_from_play.h"
 #include "debug_menu_timed_duel_layouts.h"
 #include "constants/card_ids.h"
 #include "constants/duel_fields.h"
 #include "duel.h"
 #include "duel_main.h"
 #include "duel_status.h"
+#include "xyz_duel.h"
 #include "expanded_graveyard.h"
 #include "overworld.h"
 
@@ -117,7 +120,7 @@ void TimedDuel_MarkCompleted(u8 index) {
 }
 
 static void TimedDuel_ApplyCardSlot(struct DuelCard *slot, const struct TimedDuelCardSlot *spec) {
-  ClearZone(slot);
+  EffectEvent_ClearZoneNoSend(slot);
   if (spec->cardId == CARD_NONE)
     return;
   slot->id = spec->cardId;
@@ -149,17 +152,15 @@ static void TimedDuel_ApplyGraveyardStacks(const struct TimedDuelLayout *layout)
   }
 }
 
-void TimedDuel_ApplyPlayerDeckTop(const struct TimedDuelLayout *layout) {
+static void TimedDuel_ApplyDeckTop(u8 duelist, const u16 *top) {
   struct DuelDeck *deck;
   u8 size;
   u8 i;
 
-  if (layout == NULL)
-    return;
-  deck = &gDuelDecks[DUEL_PLAYER];
-  size = (u8)NumCardsInDeck(DUEL_PLAYER);
+  deck = &gDuelDecks[duelist];
+  size = (u8)NumCardsInDeck(duelist);
   for (i = 0; i < TIMED_DUEL_DECK_TOP_SLOTS; i++) {
-    u16 cardId = layout->playerDeckTop[i];
+    u16 cardId = top[i];
     u8 index = (u8)(deck->cardsDrawn + i);
 
     /* Overwrite only cards the Deck already holds: its card list is read up to the first CARD_NONE, so a write past the
@@ -168,6 +169,65 @@ void TimedDuel_ApplyPlayerDeckTop(const struct TimedDuelLayout *layout) {
       continue;
     deck->cards[index] = cardId;
   }
+}
+
+/* PG39: the removed-from-play monsters of each duelist (RemovedFromPlay_PushFixed ignores them when the zone is off). Called
+ * after RemovedFromPlay_Init, from both the timed duel and the mechanics tutorial setup. */
+void TimedDuel_ApplyRemovedFromPlay(const struct TimedDuelLayout *layout) {
+  u8 fixed;
+  u8 slot;
+
+  if (layout == NULL)
+    return;
+  for (fixed = 0; fixed < 2; fixed++) {
+    for (slot = 0; slot < TIMED_DUEL_REMOVED_SLOTS; slot++) {
+      if (layout->removedFromPlay[fixed][slot] != CARD_NONE)
+        RemovedFromPlay_PushFixed(fixed, layout->removedFromPlay[fixed][slot]);
+    }
+  }
+}
+
+/* PG39: the player's active Extra Deck (gPlayerDeck1ExtraDeck, the default the legacy Metamorphosis reads) gets the layout's cards. */
+void TimedDuel_ApplyPlayerExtraDeck(const struct TimedDuelLayout *layout) {
+  u8 slot;
+
+  if (layout == NULL)
+    return;
+  for (slot = 0; slot < TIMED_DUEL_EXTRA_SLOTS; slot++) {
+    if (layout->playerExtraDeck[slot] != CARD_NONE)
+      gPlayerDeck1ExtraDeck[slot] = layout->playerExtraDeck[slot];
+  }
+}
+
+/* B3: the layout's Xyz Materials (layout->xyzMaterials) go on their monster cells (xyz_duel.c XyzOverlays_Attach). Called after the
+ * board is set up, which is after XyzOverlays_InitBoard (the duel start). */
+void TimedDuel_ApplyXyzMaterials(const struct TimedDuelLayout *layout) {
+  u8 fixed;
+  u8 col;
+
+  if (layout == NULL)
+    return;
+  for (fixed = 0; fixed < 2; fixed++) {
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      u16 ids[TIMED_DUEL_XYZ_SLOTS];
+      u8 count = 0;
+      u8 i;
+
+      for (i = 0; i < TIMED_DUEL_XYZ_SLOTS; i++) {
+        if (layout->xyzMaterials[fixed][col][i] != CARD_NONE)
+          ids[count++] = layout->xyzMaterials[fixed][col][i];
+      }
+      if (count > 0)
+        XyzOverlays_Attach(fixed, col, ids, count);
+    }
+  }
+}
+
+void TimedDuel_ApplyPlayerDeckTop(const struct TimedDuelLayout *layout) {
+  if (layout == NULL)
+    return;
+  TimedDuel_ApplyDeckTop(DUEL_PLAYER, layout->playerDeckTop);
+  TimedDuel_ApplyDeckTop(DUEL_OPPONENT, layout->opponentDeckTop);
 }
 
 void TimedDuel_ApplySetupIfActive(void) {
@@ -188,6 +248,10 @@ void TimedDuel_ApplySetupIfActive(void) {
     for (col = 0; col < MAX_ZONES_IN_ROW; col++)
       TimedDuel_ApplyCardSlot(&gDuel.board[row][col], &layout->board[row][col]);
   }
+
+  TimedDuel_ApplyRemovedFromPlay(layout);
+  TimedDuel_ApplyPlayerExtraDeck(layout);
+  TimedDuel_ApplyXyzMaterials(layout);
 
   for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
     TimedDuel_ApplyCardSlot(&gDuel.hands[DUEL_PLAYER][col], &layout->hands[DUEL_PLAYER][col]);

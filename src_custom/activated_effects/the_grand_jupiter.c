@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "constants/card_effect_texts.h"
 #include "constants/card_ids.h"
@@ -464,7 +465,7 @@ static void AbsorbTargetMonster(u8 targetFixedRow, u8 targetFixedCol)
   ResetPermStage(equipZone);
 
   StoreEquipLink(slotIndex, originalAtk, jupiterFixedRow, jupiterCol);
-  ClearZone(targetZone);
+  EffectEvent_ClearZoneNoSend(targetZone);
 
   RefreshGrandJupiterStatOverlays();
 }
@@ -854,7 +855,7 @@ static void SpecialSummonEquippedMonster(u8 equipBackrowRow, u8 equipBackrowCol)
   monsterId = equipZone->id;
 
   ClearTheGrandJupiterEquipSlot(equipBackrowRow, equipBackrowCol);
-  ClearZone(equipZone);
+  EffectEvent_ClearZoneNoSend(equipZone);
 
   if (Duel_SpecialSummonMonsterId(turnDuelist, monsterId, opts) != DUEL_ACTION_OK)
     return;

@@ -1,4 +1,8 @@
 #include "global.h"
+#include "effect_global_rules.h"
+#include "effect_zone_lock.h"
+#include "ai_sim.h"
+#include "ameba.h"
 #include "effect_trap_window.h"
 #include "common-chax.h"
 #include "card_passives.h"
@@ -6,11 +10,11 @@
 #include "contact_gate.h"
 #include "dynamic_equip.h"
 #include "duel_helpers.h"
+#include "effect_no_effect_damage.h"
 #include "en_engage_neo_space.h"
 #include "evil_assault.h"
 #include "field_barrier.h"
 #include "forbidden_dress.h"
-#include "forbidden_lance.h"
 #include "flavian_colosseum_of_the_gladiator_beasts.h"
 #include "fusion_deployment.h"
 #include "fusion_destiny.h"
@@ -18,10 +22,10 @@
 #include "colosseum_cage_of_the_gladiator_beasts.h"
 #include "cannot_attack_this_turn.h"
 #include "gladiator_beasts_medusa_shield.h"
-#include "d_force.h"
 #include "duel_status.h"
 #include "effect.h"
 #include "effect_events.h"
+#include "effect_name_lock.h"
 #include "god_card.h"
 #include "mask_of_restrict.h"
 #include "mini_card.h"
@@ -29,45 +33,29 @@
 #include "double_tool_c_and_d.h"
 #include "rivalry_of_warlords.h"
 #include "level_limit_area_b.h"
-#include "level_limit_area_a.h"
 #include "amazoness_baby_tiger.h"
-#include "amazoness_call.h"
 #include "gladiator_beasts_valor.h"
-#include "blast_held_by_a_tribute.h"
+#include "tribute_summon_marks.h"
 #include "effect_skeleton.h"
-#include "vengeful_bog_spirit.h"
 #include "tribute.h"
-#include "imperial_order.h"
 #include "royal_decree.h"
-#include "kishido_spirit.h"
-#include "lady_of_d.h"
 #include "harpies_pet_phantasmal_dragon.h"
 #include "light_of_destruction.h"
 #include "light_spiral.h"
-#include "kaiser_colosseum.h"
 #include "six_card_hand.h"
 #include "elemental_hero_tempest.h"
 #include "elemental_hero_neos_alius.h"
-#include "elemental_hero_great_tornado.h"
 #include "the_wicked_dreadroot.h"
 #include "evil_hero_dark_gaia.h"
 #include "harpie_perfumer.h"
-#include "oshaleon.h"
 #include "reptilianne_servant.h"
 #include "morphtronic_cameran.h"
-#include "morphtronic_magnen.h"
-#include "morphtronic_staplen.h"
-#include "the_wicked_eraser.h"
 #include "the_wicked_avatar.h"
 #include "cold_wave.h"
-#include "elemental_hero_sunrise.h"
 #include "elemental_hero_absolute_zero.h"
-#include "elemental_hero_blazeman.h"
-#include "iofiel.h"
 #include "athena.h"
 #include "archlord_kristya.h"
 #include "crimson_blader.h"
-#include "elemental_hero_stratos.h"
 #include "the_suppression_pluto.h"
 #include "elemental_hero_core.h"
 #include "summon_animations.h"
@@ -79,67 +67,49 @@
 #include "the_tyrant_neptune.h"
 #include "the_grand_jupiter.h"
 #include "lyrilusc_independent_nightingale.h"
-#include "theban_nightmare.h"
 #include "hamon_lord_of_striking_thunder.h"
 #include "hidden_temples_of_necrovalley.h"
 #include "parallel_world_fusion.h"
-#include "power_filter.h"
-#include "return_of_the_dragon_lords.h"
 #include "shining_sarcophagus.h"
 #include "el_shaddoll_winda.h"
 #include "el_shaddoll_anoyatyllis.h"
-#include "ancient_gear_cannon.h"
-#include "mirage_dragon.h"
-#include "protector_of_the_sanctuary.h"
-#include "spell_counter_on_resolve.h"
 #include "amazoness_scouts.h"
-#include "amazoness_augusta.h"
 #include "harpie_conductor.h"
-#include "blue_eyes_alternative_ultimate_dragon.h"
 #include "aromalilith_magnolia.h"
 #include "neos_wiseman.h"
-#include "azure_eyes_silver_dragon.h"
 #include "blue_eyes_protect.h"
-#include "evil_hero_infernal_sniper.h"
 #include "jenis_lightsworn_mender.h"
-#include "wulf_lightsworn_beast.h"
-#include "felis_lightsworn_archer.h"
 #include "weiss_lightsworn_archfiend.h"
 #include "garoth_lightsworn_warrior.h"
-#include "silent_magician_lv8.h"
 #include "aromaseraphy_sweet_marjoram.h"
 #include "uria_lord_of_searing_flames.h"
 #include "raviel_lord_of_phantasms.h"
+#include "effect_attack_lock.h"
 #include "expanded_graveyard.h"
 #include "fusion_recipes.h"
 #include "removed_from_play.h"
 #include "harpie_lady_phoenix_formation.h"
 #include "harpies_feather_rest.h"
 #include "spell_effects.h"
-#include "amazoness_princess.h"
 #include "destiny_hero_decider.h"
 #include "destiny_hero_drawhand.h"
 #include "minerva_lightsworn_maiden.h"
 #include "on_summon_hooks.h"
 #include "arcana_force_coin.h"
 #include "junk_synchron.h"
-#include "deep_sea_diva.h"
-#include "barrier_statue_wind_lock.h"
 #include "card_name_overrides.h"
-#include "cyber_phoenix.h"
 #include "dark_magician_the_dragon_knight.h"
 #include "divine_serpent_geh.h"
 #include "gladiator_beast_battled.h"
+#include "effect_cell_gb.h"
+#include "effect_synchro_record.h"
 #include "harpie_conductor.h"
 #include "harpie_lady_elegance_lock.h"
-#include "victoria.h"
 
 
 extern void UpdateDuelGfxExceptField(void);
 extern void UnlockCardsInRow(unsigned char turnRow);
-extern void CourtOfJustice_RefreshHandUnlocks(void);
 extern void ActivateTrapEffect(u16 lp);
-extern void TryApplyPreciousCardsFromBeyondOnTributeSummon(u16 summonCardId, u8 duelist);
 extern struct DuelCard *gSetFinalStatZone;
 
 /* Forward declarations used by PickZone targeting helpers */
@@ -150,76 +120,36 @@ extern void ResetCursorDestToCurrentPos(void);
 extern void CheckWinConditionExodia(unsigned char);
 extern void TryActivatingPermanentEffects(void);
 
-u8 ElementalHeroShiningPhoenixEnforcer_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroElectrum_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 ElementalHeroShiningFlareWingman_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 ElementalHeroEscuridao_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 ElementalHeroHeat_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 SeraphimBlaster_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 GreatMajuGarzett_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 MajuGarzett_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TheTyrantNeptune_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 AmazonessPetLiger_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 AmazonessBabyTiger_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 AncientSacredWyvern_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 AtlanteanAttackSquad_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 BootUpSoldierDreadDynamo_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 ColossalFighter_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 CyberEltanin_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 GoldenHomunculus_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 GravekeepersShaman_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 GravekeepersVisionary_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 HeliosDuoMegistus_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 HeliosThePrimordialSun_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 HeliosTriceMegistus_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MontageDragon_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MorphtronicClocken_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MorphtronicVideon_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MucusYolk_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 MagnaDrago_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TheCalculator_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 TyrannoInfinity_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 ThebanNightmare_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TheAgentOfForceMars_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 UnstoppableExodiaIncarnate_ApplyStat(struct DuelCard *zone);
 u8 HarpiesPetBabyDragon_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 HarpiesPetBabyDragon_CanAttackMonsterZone(struct DuelCard *zone);
 u8 MorphtronicCameran_CanAttackMonsterZone(struct DuelCard *zone);
-struct DuelCard *MorphtronicMagnen_GetForcedAttackTarget(u8 defenderDuelist);
-u8 MorphtronicMagnen_CanAttackMonsterZone(struct DuelCard *zone);
-u8 MorphtronicMagnen_CanSelectAttackTarget(const struct DuelCard *attacker,
-                                           const struct DuelCard *defender);
-struct DuelCard *MorphtronicStaplen_GetForcedAttackTarget(u8 defenderDuelist);
-u8 MorphtronicStaplen_CanAttackMonsterZone(struct DuelCard *zone);
-u8 ElementalHeroKnospe_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 ElementalHeroKnospe_CanAttackMonsterZone(struct DuelCard *zone);
-u8 ElementalHeroPoisonRose_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroAbsoluteZero_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 LyriluscIndependentNightingale_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 TheWickedEraser_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TheWickedAvatar_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 ElementalHeroPoisonRose_CanAttackMonsterZone(struct DuelCard *zone);
-struct DuelCard *ElementalHeroPoisonRose_GetForcedAttackTarget(u8 defenderDuelist);
 u8 SphereMode_CanAttackMonsterZone(struct DuelCard *zone);
-struct DuelCard *HamonLordOfStrikingThunder_GetForcedAttackTarget(u8 defenderDuelist);
-u8 HamonLordOfStrikingThunder_CanAttackMonsterZone(struct DuelCard *zone);
 struct DuelCard *EvilHeroMaliciousFiend_GetForcedAttackTarget(u8 defenderDuelist);
 u8 EvilHeroMaliciousFiend_CanAttackMonsterZone(struct DuelCard *zone);
-u8 UriaLordOfSearingFlames_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 AmuletDragon_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 BeastKingBarbaros_ApplyDynamicZoneStats(struct DuelCard *zone);
 void TryBeastKingBarbarosOnMonsterPlacement(struct DuelCard *zone);
-u8 NeoSpacianFlareScarab_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 OrichalcosShunoros_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 ShireLightswornSpirit_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 GaronithLightswornDragon_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroTheShining_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroFlareNeos_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 EvilDragonAnanta_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 VennominonTheKingOfPoisonousSnakes_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 VennominagaTheDeityOfPoisonousSnakes_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroAirNeos_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 ElementalHeroBraveNeos_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 CyberDragonInfinity_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 GandoraX_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ChimeratechFortressDragon_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -227,15 +157,11 @@ u8 ChimeratechMegafleetDragon_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 AromaseraphySweetMarjoram_CanAttackMonsterZone(struct DuelCard *zone);
 u8 KnightOfPentacles_ProtectsBattleZone(u8 fixedRow, u8 fixedCol);
 u8 KnightOfPentacles_CanAttackMonsterZone(struct DuelCard *zone);
-u8 LadyOfD_CanAttackMonsterZone(struct DuelCard *zone);
 u8 HarpiePerfumer_TreatsNameAsHarpieLady(const struct DuelCard *zone);
 u8 ReptilianneServant_HasOtherFaceUpMonster(struct DuelCard *zone);
 u8 ReptilianneServant_BlocksNormalSummonReptile(u16 cardId);
-struct DuelCard *Oshaleon_GetForcedAttackTarget(u8 defenderDuelist);
-u8 Oshaleon_CanAttackMonsterZone(struct DuelCard *zone);
 u8 EvilHeroDarkGaia_ApplyDynamicZoneStats(struct DuelCard *zone);
 void TryRavielOnOpponentMonsterPlacement(struct DuelCard *zone);
-void TryAmuletDragonOnMonsterPlacement(struct DuelCard *zone);
 struct DuelSummonOpts Duel_DefaultSpecialSummonOpts(u8 updateGfx)
 {
   struct DuelSummonOpts opts;
@@ -244,6 +170,9 @@ struct DuelSummonOpts Duel_DefaultSpecialSummonOpts(u8 updateGfx)
   opts.mode = DUEL_SUMMON_SPECIAL_FACE_UP_ATK;
   opts.markSpecialSummon = TRUE;
   opts.lockMonster = FALSE;
+  opts.summonKind = DUEL_SUMMON_KIND_NONE;
+  opts.summonFrom = 0;
+  opts.summonByGb = FALSE;
   return opts;
 }
 
@@ -255,6 +184,9 @@ struct DuelSummonOpts Duel_DefaultNormalSummonOpts(u8 updateGfx)
   opts.mode = DUEL_SUMMON_NORMAL_FACE_UP_ATK;
   opts.markSpecialSummon = FALSE;
   opts.lockMonster = FALSE;
+  opts.summonKind = DUEL_SUMMON_KIND_NONE;
+  opts.summonFrom = 0;
+  opts.summonByGb = FALSE;
   return opts;
 }
 
@@ -308,8 +240,8 @@ static u8 HandMatchesCardOrPredicate(u16 handCardId, u16 cardId, HandCardPredica
   return TRUE;
 }
 
-static u16 sSelectHandCardId APPEND_DATA = CARD_NONE;
-static HandCardPredicate sSelectHandPred APPEND_DATA = NULL;
+extern u16 gSelectHandCardId;
+extern HandCardPredicate gSelectHandPred;
 static const char sAmazonessArchetypeName[] APPEND_RODATA = "Amazoness";
 static const char sElementalHeroArchetypeName[] APPEND_RODATA = "Elemental HERO";
 
@@ -320,7 +252,7 @@ static u8 AnyHandCardForSelect(u16 handCardId)
 
 static u8 SelectHandWrapper(u16 handCardId)
 {
-  return HandMatchesCardOrPredicate(handCardId, sSelectHandCardId, sSelectHandPred);
+  return HandMatchesCardOrPredicate(handCardId, gSelectHandCardId, gSelectHandPred);
 }
 
 static s8 FindHandZoneMatching(u8 turnDuelist, u16 cardId, HandCardPredicate pred)
@@ -344,8 +276,8 @@ static s8 SelectHandZone(u8 turnDuelist, u16 cardId, HandCardPredicate pred)
     return -1;
 
   if (WhoseTurn() == DUEL_PLAYER) {
-    sSelectHandCardId = cardId;
-    sSelectHandPred = pred;
+    gSelectHandCardId = cardId;
+    gSelectHandPred = pred;
     return SelectHandCardMatchingPredicate(handRow, SelectHandWrapper);
   }
 
@@ -366,12 +298,6 @@ static void InitMonsterZone(struct DuelCard *zone, struct DuelSummonOpts opts)
   zone->effectExhausted = 0;
   zone->effectUsedThisTurn = 0;
 
-  // ponytail: Berserk Gorilla cannot be placed in Defense Position
-  if (zone->id == BERSERK_GORILLA
-      && mode != DUEL_SUMMON_NORMAL_FACE_UP_ATK
-      && mode != DUEL_SUMMON_SPECIAL_FACE_UP_ATK)
-    mode = DUEL_SUMMON_NORMAL_FACE_UP_ATK;
-
   switch (mode) {
   case DUEL_SUMMON_SPECIAL_FACE_UP_DEF:
     zone->isFaceUp = TRUE;
@@ -380,6 +306,7 @@ static void InitMonsterZone(struct DuelCard *zone, struct DuelSummonOpts opts)
     UnlockCard(zone);
     break;
   case DUEL_SUMMON_NORMAL_SET:
+  case DUEL_SUMMON_SPECIAL_SET:
     zone->isFaceUp = FALSE;
     zone->isDefending = TRUE;
     zone->isLocked = FALSE;
@@ -399,20 +326,23 @@ static void InitMonsterZone(struct DuelCard *zone, struct DuelSummonOpts opts)
     zone->isLocked = TRUE;
 
   if (markSpecialSummon
-      && (mode == DUEL_SUMMON_SPECIAL_FACE_UP_ATK || mode == DUEL_SUMMON_SPECIAL_FACE_UP_DEF))
+      && (mode == DUEL_SUMMON_SPECIAL_FACE_UP_ATK || mode == DUEL_SUMMON_SPECIAL_FACE_UP_DEF
+          || mode == DUEL_SUMMON_SPECIAL_SET))
     zone->unk4 = 2;
   else
     zone->unk4 = 0;
 
   /* "special_summoned" filter mark (effect_special_summon.c): every special mode, tokens included. */
   EffectSpecialSummon_Set(zone,
-      mode == DUEL_SUMMON_SPECIAL_FACE_UP_ATK || mode == DUEL_SUMMON_SPECIAL_FACE_UP_DEF);
+      mode == DUEL_SUMMON_SPECIAL_FACE_UP_ATK || mode == DUEL_SUMMON_SPECIAL_FACE_UP_DEF
+          || mode == DUEL_SUMMON_SPECIAL_SET);
 
 }
 
 static u8 SummonModeIsSpecial(enum DuelSummonMode mode)
 {
-  return mode == DUEL_SUMMON_SPECIAL_FACE_UP_ATK || mode == DUEL_SUMMON_SPECIAL_FACE_UP_DEF;
+  return mode == DUEL_SUMMON_SPECIAL_FACE_UP_ATK || mode == DUEL_SUMMON_SPECIAL_FACE_UP_DEF
+      || mode == DUEL_SUMMON_SPECIAL_SET;
 }
 
 u8 Duel_CardCannotBeSpecialSummoned(u16 cardId)
@@ -423,24 +353,28 @@ u8 Duel_CardCannotBeSpecialSummoned(u16 cardId)
   if (Yubel_IsEvolutionForm(cardId) && gYubelOwnEffectSummon)
     return FALSE;
 
-  return cardId == DARK_DUST_SPIRIT || cardId == THE_TYRANT_NEPTUNE
+  return Effect_SpecialSummonBlockedByAttribute(cardId)
+      || Effect_SpecialSummonBlockedByAtkMax(cardId)
+      || cardId == DARK_DUST_SPIRIT || cardId == THE_TYRANT_NEPTUNE
       || cardId == BEAST_KING_BARBAROS
       || cardId == THE_BIG_SATURN || cardId == THE_SUPREMACY_SUN
       || cardId == THE_WICKED_DREADROOT || cardId == THE_WICKED_ERASER
       || cardId == THE_WICKED_AVATAR
       || cardId == YUBEL_TERROR_INCARNATE
       || cardId == YUBEL_THE_ULTIMATE_NIGHTMARE
+      || cardId == YATA_GARASU
       || cardId == HAMON_LORD_OF_STRIKING_THUNDER
       || cardId == URIA_LORD_OF_SEARING_FLAMES
       || cardId == RAVIEL_LORD_OF_PHANTASMS
       || HiddenTemplesOfNecrovalley_BlocksSpecialSummon(cardId)
-      || ParallelWorldFusion_BlocksSpecialSummon(cardId)
-      || PowerFilter_BlocksSpecialSummon(cardId);
+      || ParallelWorldFusion_BlocksSpecialSummon(cardId);
 }
 
 u8 Duel_BlocksExtraDeckSpecialSummon(u16 cardId)
 {
-  if (ContactGate_BlocksExtraDeckSpecialSummon(cardId)
+  if (Effect_SpecialSummonBlockedByAttribute(cardId)
+      || Effect_SpecialSummonBlockedByAtkMax(cardId)
+      || ContactGate_BlocksExtraDeckSpecialSummon(cardId)
       || EvilAssault_BlocksExtraDeckSpecialSummon(cardId)
       || FusionDestiny_BlocksSpecialSummon(cardId)
       || GadgetBox_BlocksExtraDeckSpecialSummon(WhoseTurn(), cardId)
@@ -465,6 +399,24 @@ u8 Duel_BlocksExtraDeckSpecialSummon(u16 cardId)
   return FusionRecipe_FindByResult(cardId) == NULL;
 }
 
+/* The EFFECT_SUMMON_* bits of a placed monster (ON_SUMMON's summon_mode). The mode is tested first: a Special
+ * Summon never reads the pending Tribute count, which is not cleared on every path. */
+static u8 SummonModeBitsFor(const struct DuelSummonOpts *opts)
+{
+  if (SummonModeIsSpecial(opts->mode)) {
+    u8 from = opts->summonFrom & EFFECT_SUMMON_FROM_MASK;
+
+    if (opts->summonKind == DUEL_SUMMON_KIND_FUSION)
+      return EFFECT_SUMMON_SPECIAL | EFFECT_SUMMON_FUSION | from;
+    if (opts->summonKind == DUEL_SUMMON_KIND_SYNCHRO)
+      return EFFECT_SUMMON_SPECIAL | EFFECT_SUMMON_SYNCHRO | from;
+    return EFFECT_SUMMON_SPECIAL | from;
+  }
+  if (GetPendingSummonTributeCount() > 0)
+    return EFFECT_SUMMON_NORMAL | EFFECT_SUMMON_TRIBUTE;
+  return EFFECT_SUMMON_NORMAL;
+}
+
 static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, struct DuelSummonOpts opts)
 {
   u8 monsterRow = MonsterRowForDuelist(turnDuelist);
@@ -485,10 +437,6 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
     return DUEL_ACTION_BLOCKED;
 
   if (SummonModeIsSpecial(opts.mode)
-      && BarrierStatueOfTheStormwinds_BlocksSpecialSummon(monsterId))
-    return DUEL_ACTION_BLOCKED;
-
-  if (SummonModeIsSpecial(opts.mode)
       && HarpieLadyElegance_BlocksSpecialSummon(turnDuelist, monsterId))
     return DUEL_ACTION_BLOCKED;
 
@@ -504,55 +452,59 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
     return DUEL_ACTION_BLOCKED;
 
 
-  if (!KaiserColosseum_AllowsMonsterPlacement(Duel_FixedMonsterRowForDuelist(TurnDuelistToFixed(turnDuelist))))
+  if (!Effect_OppMonsterCapAllows(Duel_FixedMonsterRowForDuelist(TurnDuelistToFixed(turnDuelist))))
     return DUEL_ACTION_BLOCKED;
 
   monsterZone = FirstEmptyZoneInRow(gTurnZones[monsterRow]);
   if (monsterZone < 0)
     return DUEL_ACTION_NO_ZONE;
+  /* PG32 (Ground Collapse): a locked zone is not a place to summon; the first empty unlocked zone is used, or none. */
+  if (gTurnZones[monsterRow][monsterZone]->id == CARD_NONE) {
+    u8 lockFixedRow;
+    u8 lockFixedCol;
+
+    if (Duel_FindFixedZone(gTurnZones[monsterRow][monsterZone], &lockFixedRow, &lockFixedCol)
+        && Effect_ZoneLocked(lockFixedRow, lockFixedCol)) {
+      s8 unlocked = EffectZoneLock_FirstEmptyUnlockedTurnCol(monsterRow);
+
+      if (unlocked < 0)
+        return DUEL_ACTION_NO_ZONE;
+      monsterZone = unlocked;
+    }
+  }
 
   summonZone = gTurnZones[monsterRow][monsterZone];
   {
     bool32 _summonAnim = TryPlaySummonAnimation(monsterId);
     summonZone->id = monsterId;
     InitMonsterZone(summonZone, opts);
+    /* GB1: the per-cell Gladiator Beast marks (effect_cell_gb.c), set before ON_SUMMON: summoned by a GB effect, not battled. */
+    EffectCellGb_OnPlace(summonZone, opts.summonByGb);
     FinishTheWickedAvatarTributeSummon(
         summonZone,
         Duel_FixedMonsterRowForDuelist(TurnDuelistToFixed(turnDuelist)),
         (u8)monsterZone);
-    TryBlastHeldByATributeOnMonsterPlacement(summonZone);
-    TryVengefulBogSpiritOnMonsterPlacement(summonZone);
-    TryElementalHeroGreatTornadoOnMonsterPlacement(summonZone);
+    TributeMark_OnMonsterPlacement(summonZone);
+    NoAttackOnSummonTurn_OnMonsterPlacement(summonZone);
     TryTheWickedDreadrootOnMonsterPlacement(summonZone);
-    TryTheWickedEraserOnMonsterPlacement(summonZone);
     TryTheWickedAvatarOnMonsterPlacement(summonZone);
-    TryElementalHeroSunriseOnMonsterPlacement(summonZone);
     TryElementalHeroAbsoluteZeroOnMonsterPlacement(summonZone);
     MaybeUpdateGfx(opts.updateGfx);
     if (_summonAnim == TRUE)
       FinishSummonAnimation();
   }
-  /* ponytail: on-summon text after field draw (Blazeman/Stratos popup). */
-  TryElementalHeroBlazemanOnMonsterPlacement(summonZone);
   TryTheWickedDreadrootEffectTextOnMonsterPlacement(summonZone);
-  TryIofielOnMonsterPlacement(summonZone);
   TryAthenaOnMonsterPlacement(summonZone);
-  TryElementalHeroStratosOnMonsterPlacement(summonZone);
   TryTheSuppressionPlutoOnMonsterPlacement(summonZone);
-  TryAmuletDragonOnMonsterPlacement(summonZone);
   TryBeastKingBarbarosOnMonsterPlacement(summonZone);
   TryMinervaLightswornMaidenOnNormalSummon(summonZone, opts.mode);
   TryJunkSynchronOnNormalSummon(summonZone, opts.mode);
-  TryDeepSeaDivaOnNormalSummon(summonZone, opts.mode);
-  TryAmazonessPrincessOnMonsterPlacement(summonZone);
   TryDestinyHeroDeciderOnMonsterPlacement(summonZone);
   TryOnSummonPlacementHooks(summonZone, opts.mode);
   /* Permanent Arcana Force coins — SS helper never runs TryActivatingPermanentEffects. */
   TryArcanaForceOnSummonCoinHooks(summonZone);
   Duel_NotifyFixedMonsterRowChanged(Duel_FixedMonsterRowForDuelist(TurnDuelistToFixed(turnDuelist)));
-  if (turnDuelist == ACTIVE_DUELIST)
-    CourtOfJustice_RefreshHandUnlocks();
-  EffectEvent_EmitSimple(EFFECT_EVENT_ON_SUMMON, monsterId, summonZone);
+  EffectEvent_EmitSummon(monsterId, summonZone, SummonModeBitsFor(&opts));
   if (SummonModeIsSpecial(opts.mode))
     ElShaddollWinda_OnSpecialSummon(turnDuelist);
   return DUEL_ACTION_OK;
@@ -560,21 +512,7 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
 
 static u8 SpellTrapOriginUsesRow2(u16 spellId)
 {
-  if (GetSpellType(spellId) == SPELL_TYPE_EQUIP)
-    return TRUE;
-
-  switch (spellId) {
-  case MYSTICAL_SPACE_TYPHOON:
-  case DUST_TORNADO:
-  case RIRYOKU:
-  case BLOCK_ATTACK:
-  case BOOK_OF_MOON:
-  case BOOK_OF_TAIYOU:
-  case SOUL_TAKER:
-    return TRUE;
-  default:
-    return FALSE;
-  }
+  return GetSpellType(spellId) == SPELL_TYPE_EQUIP;
 }
 
 static void SetupSpellTrapOrigin(void)
@@ -599,6 +537,8 @@ static void ApplyLpDelta(u8 turnDuelist, s32 delta)
 {
   u8 affectsPlayerSide = ((turnDuelist == ACTIVE_DUELIST) == (WhoseTurn() == DUEL_PLAYER));
 
+  /* DT9 (revision 1): Duel_ChangeLp has already decided this change (the Cyber Kirin gate); the vanilla setter gate must not run again. */
+  gLpApplyingDelta = TRUE;
   if (delta >= 0) {
     if (affectsPlayerSide)
       SetPlayerLifePointsToAdd((u32)delta);
@@ -610,6 +550,7 @@ static void ApplyLpDelta(u8 turnDuelist, s32 delta)
     else
       SetOpponentLifePointsToSubtract((u32)(-delta));
   }
+  gLpApplyingDelta = FALSE;
 }
 
 static u8 CountTributeMonstersOnRow(u8 turnDuelist, u16 avoidCardId)
@@ -637,12 +578,17 @@ static enum DuelActionResult PayTributesFromMonsterRow(u8 turnDuelist, u8 count,
   u8 paid = 0;
   u8 col;
 
+  /* NO_TRIBUTES (Mask of Restrict): no tribute is paid, for a summon or any other cost that routes here. */
+  if (Effect_GlobalRuleActive(EFFECT_RULE_NO_TRIBUTES))
+    return DUEL_ACTION_BLOCKED;
+
   for (col = 0; col < MAX_ZONES_IN_ROW && paid < count; col++) {
     struct DuelCard *zone = gTurnZones[row][col];
 
     if (zone->id == CARD_NONE || zone->id == avoidCardId)
       continue;
 
+    TributeSummonRecord_Add(zone->id, 1);
     ClearZoneAndSendMonToGraveyard2(zone, fixedDuelist);
     paid++;
 
@@ -680,26 +626,56 @@ u8 Duel_CountCardsInHand(struct DuelCard **handRow)
   return count;
 }
 
-enum DuelActionResult Duel_DrawCards(u8 duelist, u8 count, u8 updateGfx)
+/* One draw action's cards, without the ON_DRAW event (the caller emits it once for the whole action). Returns DUEL_ACTION_OK
+ * with *outDrawn 0 when the OPP_DRAW_ONLY_IN_DRAW_PHASE rule (Protector of the Sanctuary) refuses the draw. *outDrawn counts the
+ * cards that reached the hand (a full hand takes none). */
+static enum DuelActionResult DrawCardsNoEmit(u8 duelist, u8 count, u8 *outDrawn)
 {
   u8 i;
   u8 fixedDuelist = TurnDuelistToFixed(duelist);
+  u16 before = gDuelDecks[fixedDuelist].cardsDrawn;
 
-  if (ProtectorOfTheSanctuary_BlocksDraw(duelist))
+  *outDrawn = 0;
+  /* OPP_DRAW_ONLY_IN_DRAW_PHASE (Protector of the Sanctuary): the drawing duelist's opponent has the rule, outside a Draw Phase
+   * draw (gDrawPhaseNormalDrawActive) the draw does not happen. */
+  if (!gDrawPhaseNormalDrawActive
+      && Effect_GlobalRuleAgainstDuelist(EFFECT_RULE_OPP_DRAW_ONLY_IN_DRAW_PHASE, fixedDuelist))
     return DUEL_ACTION_OK;
 
   for (i = 0; i < count; i++) {
     if (gDuelDecks[fixedDuelist].cardsDrawn >= NumCardsInDeck(fixedDuelist)) {
       DeclareLoser(fixedDuelist);
+      *outDrawn = (u8)(gDuelDecks[fixedDuelist].cardsDrawn - before);
       return DUEL_ACTION_DUEL_OVER;
     }
 
     TryDrawingCard(TurnDuelistToFixed(duelist));
 
-    if (IsDuelOver() == TRUE)
+    if (IsDuelOver() == TRUE) {
+      *outDrawn = (u8)(gDuelDecks[fixedDuelist].cardsDrawn - before);
       return DUEL_ACTION_DUEL_OVER;
+    }
   }
 
+  *outDrawn = (u8)(gDuelDecks[fixedDuelist].cardsDrawn - before);
+  return DUEL_ACTION_OK;
+}
+
+/* ON_DRAW for a draw action that drew drawn cards. Only the Draw Phase normal draw (duel_main_hooks.c) carries
+ * EFFECT_EVENT_DRAW_IN_DRAW_PHASE; an effect's draw, even one made during the Draw Phase, does not. */
+static void EmitDrawAction(u8 duelist, u8 drawn)
+{
+  EffectEvent_EmitDraw(TurnDuelistToFixed(duelist), drawn, 0);
+}
+
+enum DuelActionResult Duel_DrawCards(u8 duelist, u8 count, u8 updateGfx)
+{
+  u8 drawn;
+
+  if (DrawCardsNoEmit(duelist, count, &drawn) == DUEL_ACTION_DUEL_OVER)
+    return DUEL_ACTION_DUEL_OVER;
+
+  EmitDrawAction(duelist, drawn);
   MaybeUpdateGfx(updateGfx);
   return DUEL_ACTION_OK;
 }
@@ -707,19 +683,40 @@ enum DuelActionResult Duel_DrawCards(u8 duelist, u8 count, u8 updateGfx)
 enum DuelActionResult Duel_DrawCardsUntilHandSize(u8 turnDuelist, u8 targetHandSize, u8 updateGfx)
 {
   u8 maxHand = ExpandedHand_MaxSlots();
+  u8 drawn = 0;
+  u8 attempts = 0;
+  u8 oneDrawn;
 
+  /* One draw action for the whole loop: the ON_DRAW event is emitted once, for the cards this loop drew. The loop is bounded:
+   * it stops at a full hand, at targetHandSize attempts, or when a draw adds no card (a refused draw: Protector of the Sanctuary's
+   * OPP_DRAW_ONLY_IN_DRAW_PHASE, a full hand row). Without that stop a refused draw never grows the hand and the loop never ends. */
   while (Duel_CountCardsInHand(gTurnHands[turnDuelist]) < targetHandSize) {
     if (Duel_CountCardsInHand(gTurnHands[turnDuelist]) >= maxHand)
       break;
-    if (Duel_DrawCards(turnDuelist, 1, FALSE) == DUEL_ACTION_DUEL_OVER)
+    if (attempts >= targetHandSize)
+      break;
+    attempts++;
+    if (DrawCardsNoEmit(turnDuelist, 1, &oneDrawn) == DUEL_ACTION_DUEL_OVER) {
+      drawn = (u8)(drawn + oneDrawn);
       return DUEL_ACTION_DUEL_OVER;
+    }
+    if (oneDrawn == 0)
+      break;
+    drawn = (u8)(drawn + oneDrawn);
   }
 
+  EmitDrawAction(turnDuelist, drawn);
   MaybeUpdateGfx(updateGfx);
   return DUEL_ACTION_OK;
 }
 
 enum DuelActionResult Duel_MillTopDeckCards(u8 duelist, u8 count, u8 updateGfx)
+{
+  return Duel_MillTopDeckCardsCaused(duelist, count, updateGfx, 0);
+}
+
+/* causeFlags: extra EFFECT_EVENT_SENT_BY_* bits for each milled card (a mill is always BY_EFFECT). */
+enum DuelActionResult Duel_MillTopDeckCardsCaused(u8 duelist, u8 count, u8 updateGfx, u8 causeFlags)
 {
   u8 i;
   u8 fixedDuelist = TurnDuelistToFixed(duelist);
@@ -740,8 +737,9 @@ enum DuelActionResult Duel_MillTopDeckCards(u8 duelist, u8 count, u8 updateGfx)
 
     gDuelDecks[fixedDuelist].cardsDrawn++;
 
-    TryApplyWulfAfterDeckMill(duelist, cardId);
-    TryApplyFelisAfterDeckMill(duelist, cardId);
+    /* ON_SENT_TO_GY from the Deck (a mill is an effect's send). A card's own Deck-mill effect is its ON_SENT_TO_GY row. */
+    EffectEvent_EmitSentToGraveyardId(cardId, fixedDuelist,
+                                      EFFECT_EVENT_SENT_FROM_DECK | EFFECT_EVENT_SENT_BY_EFFECT | causeFlags);
     TryApplyWeissAfterDeckMill(duelist, cardId);
     JenisLightswornMender_NoteDeckMill(fixedDuelist);
 
@@ -773,25 +771,34 @@ enum DuelActionResult Duel_DestroyZone(struct DuelCard *zone, u8 graveyardDuelis
   if (zone == NULL || zone->id == CARD_NONE)
     return DUEL_ACTION_NO_TARGET;
 
-  if (DForce_PreventsPlasmaEffectDestruction(zone)
-      || ColosseumCage_TryPreventDestroyByCardEffect(zone)
+  /* A monster unaffected by the Spell now resolving is not destroyed, so no ON_DESTROY / ON_LEAVE_FIELD event fires for
+   * it. The owner is the activator (Duel_SpellEffectOwnerFixed); Dark Hole and Raigeki reach ClearZone without this (see
+   * Duel_DestroyAllMonstersMatching), and ShouldBlockEffectOnZone blocks them there. */
+  if (Duel_IsSpellEffectResolving() && Duel_ZoneIsImmuneToSpellFrom(zone, Duel_SpellEffectOwnerFixed()))
+    return DUEL_ACTION_BLOCKED;
+
+  /* INF16 (Evil HERO Infernal Sniper): a Spell's destruction does not destroy the monster (the zone flag is read while face-up).
+   * Mirrors the IMMUNE_TO_SPELLS test above, but blocks the destruction only (targeting and the other sends are not blocked).
+   * NO_TARGET, not BLOCKED: BLOCKED stops the Spell's script (the Spell would stay on the field), the destroy just does nothing. */
+  if (Duel_IsSpellEffectResolving() && Effect_ZoneHasRule(zone, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_SPELLS))
+    return DUEL_ACTION_NO_TARGET;
+
+  /* INF23 (Elemental HERO Wildheart): a Trap's destruction does not destroy the monster (the zone flag, read while a Trap resolves). */
+  if (Duel_TrapEffectBlockedOnZone(zone))
+    return DUEL_ACTION_NO_TARGET;
+
+  if (ColosseumCage_TryPreventDestroyByCardEffect(zone)
       || GladiatorBeastsMedusaShield_PreventsDestroy(zone)
       || FieldBarrier_PreventsFieldSpellDestroy(zone)
       || ForbiddenDress_IsDestroyImmune(zone)
       || GladiatorBeastsBattleArchfiendShield_PreventsDestruction(zone)
-      || ReturnOfTheDragonLords_TryProtectDragon(zone)
       || ShiningSarcophagus_PreventsDestroy(zone)
       || ElShaddollWinda_PreventsDestroy(zone)
       || AmazonessScouts_PreventsDestroy(zone)
       || AromalilithMagnolia_PreventsDestroy(zone)
       || NeosWiseman_PreventsDestroy(zone)
-      || AzureEyesSilverDragon_PreventsDestroy(zone)
-      || EvilHeroInfernalSniper_PreventsDestroy(zone)
-      || SilentMagicianLv8_PreventsDestroy(zone)
       || BlueEyesJetDragon_PreventsDestroy(zone)
       || BlueEyesSolidDragon_PreventsDestroy(zone)
-      || BlueEyesAlternativeUltimateDragon_PreventsDestroy(zone)
-      || AmazonessAugusta_PreventsDestroy(zone)
       || HarpieConductor_TryProtectHarpie(zone))
     return DUEL_ACTION_BLOCKED;
 
@@ -810,7 +817,9 @@ enum DuelActionResult Duel_DestroyZone(struct DuelCard *zone, u8 graveyardDuelis
 
   MarkElementalHeroCoreDestroyedFromField(zone);
   MarkTheSupremacySunDestroyedFromField(zone);
+  EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT | EFFECT_EVENT_SENT_BY_DESTROY);
   ClearZoneAndSendMonToGraveyard(zone, graveyardDuelist);
+  EffectEvent_SetSentToGyCause(0);
   MaybeUpdateGfx(updateGfx);
 
   if (wasMonster)
@@ -865,7 +874,9 @@ enum DuelActionResult Duel_DestroyAllMonstersMatching(u8 turnRow, MonsterZonePre
     if (pred != NULL && pred(zone) != TRUE)
       continue;
 
+    EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
     ClearZoneAndSendMonToGraveyard(zone, graveyardDuelist);
+    EffectEvent_SetSentToGyCause(0);
     result = DUEL_ACTION_OK;
 
     if (IsDuelOver() == TRUE)
@@ -896,7 +907,9 @@ enum DuelActionResult Duel_DestroyAllMonstersOfType(u8 turnRow, u8 monsterType, 
     if (!Duel_CardHasMonsterType(zone->id, monsterType))
       continue;
 
+    EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
     ClearZoneAndSendMonToGraveyard(zone, graveyardDuelist);
+    EffectEvent_SetSentToGyCause(0);
     result = DUEL_ACTION_OK;
 
     if (IsDuelOver() == TRUE)
@@ -918,7 +931,9 @@ enum DuelActionResult Duel_DestroyAllInTurnRow(u8 turnRow, u8 graveyardDuelist, 
     if (zone->id == CARD_NONE || IsGodCard(zone->id))
       continue;
 
+    EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
     ClearZoneAndSendMonToGraveyard(zone, graveyardDuelist);
+    EffectEvent_SetSentToGyCause(0);
     result = DUEL_ACTION_OK;
 
     if (IsDuelOver() == TRUE)
@@ -955,7 +970,9 @@ enum DuelActionResult Duel_DestroyMonstersInRowWithFinalAtkGte(u8 turnRow, u16 a
     if (Duel_GetZoneFinalAtk(zone) < atkMin)
       continue;
 
+    EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
     ClearZoneAndSendMonToGraveyard(zone, graveyardDuelist);
+    EffectEvent_SetSentToGyCause(0);
     result = DUEL_ACTION_OK;
 
     if (IsDuelOver() == TRUE)
@@ -1027,7 +1044,9 @@ static u8 HandCardMatchesDiscardPred(u16 cardId, HandCardPredicate pred)
   return pred(cardId);
 }
 
-enum DuelActionResult Duel_DiscardFromHand(u8 duelist, u8 count, HandCardPredicate pred, u8 updateGfx)
+/* PG42: the discard loops. discarded counts the cards this action sent to the Graveyard (also when it ends early), so the caller
+ * can emit one ON_DISCARD for the action. */
+static enum DuelActionResult DiscardFromHandCounted(u8 duelist, u8 count, HandCardPredicate pred, u8 *discarded)
 {
   struct DuelCard **handRow = gTurnHands[duelist];
   u8 i;
@@ -1057,17 +1076,34 @@ enum DuelActionResult Duel_DiscardFromHand(u8 duelist, u8 count, HandCardPredica
       return DUEL_ACTION_NO_TARGET;
 
     slot = ExpandedHand_ZoneAtHandRow(handRow, (u8)zone);
+    EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
     ClearZoneAndSendMonToGraveyard(slot, duelist);
+    EffectEvent_SetSentToGyCause(0);
+    (*discarded)++;
 
     if (IsDuelOver() == TRUE)
       return DUEL_ACTION_DUEL_OVER;
   }
 
+  return DUEL_ACTION_OK;
+}
+
+enum DuelActionResult Duel_DiscardFromHand(u8 duelist, u8 count, HandCardPredicate pred, u8 updateGfx)
+{
+  enum DuelActionResult result;
+  u8 discarded = 0;
+
+  result = DiscardFromHandCounted(duelist, count, pred, &discarded);
+  /* PG42: one ON_DISCARD for the action (its count), for the discarding duelist. A duel that ends in the loop emits nothing. */
+  if (result != DUEL_ACTION_DUEL_OVER)
+    EffectEvent_EmitDiscard(TurnDuelistToFixed(duelist), discarded);
+  if (result != DUEL_ACTION_OK)
+    return result;
   MaybeUpdateGfx(updateGfx);
   return DUEL_ACTION_OK;
 }
 
-enum DuelActionResult Duel_DiscardRandomFromHand(u8 duelist, u8 count, u8 updateGfx)
+static enum DuelActionResult DiscardRandomCounted(u8 duelist, u8 count, u8 *discarded)
 {
   struct DuelCard **handRow = gTurnHands[duelist];
   u8 i;
@@ -1084,13 +1120,30 @@ enum DuelActionResult Duel_DiscardRandomFromHand(u8 duelist, u8 count, u8 update
       return DUEL_ACTION_NO_TARGET;
 
     slot = ExpandedHand_ZoneAtHandRow(handRow, (u8)zone);
+    EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
     ClearZoneAndSendMonToGraveyard(slot, duelist);
+    EffectEvent_SetSentToGyCause(0);
+    (*discarded)++;
 
     if (IsDuelOver() == TRUE)
       return DUEL_ACTION_DUEL_OVER;
   }
 
-    MaybeUpdateGfx(updateGfx);
+  return DUEL_ACTION_OK;
+}
+
+enum DuelActionResult Duel_DiscardRandomFromHand(u8 duelist, u8 count, u8 updateGfx)
+{
+  enum DuelActionResult result;
+  u8 discarded = 0;
+
+  result = DiscardRandomCounted(duelist, count, &discarded);
+  /* PG42: one ON_DISCARD for the action (its count), for the discarding duelist. A duel that ends in the loop emits nothing. */
+  if (result != DUEL_ACTION_DUEL_OVER)
+    EffectEvent_EmitDiscard(TurnDuelistToFixed(duelist), discarded);
+  if (result != DUEL_ACTION_OK)
+    return result;
+  MaybeUpdateGfx(updateGfx);
   return DUEL_ACTION_OK;
 }
 
@@ -1112,7 +1165,9 @@ enum DuelActionResult Duel_DestroyAllHandCards(u8 duelist, u8 updateGfx)
     if (slot->id == CARD_NONE)
       continue;
 
+    EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
     ClearZoneAndSendMonToGraveyard(slot, duelist);
+    EffectEvent_SetSentToGyCause(0);
     result = DUEL_ACTION_OK;
 
     if (IsDuelOver() == TRUE)
@@ -1136,7 +1191,9 @@ enum DuelActionResult Duel_DestroyAllHandCardsExceptGods(u8 duelist, u8 updateGf
     if (slot->id == CARD_NONE || IsGodCard(slot->id))
       continue;
 
+    EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
     ClearZoneAndSendMonToGraveyard(slot, duelist);
+    EffectEvent_SetSentToGyCause(0);
     result = DUEL_ACTION_OK;
 
     if (IsDuelOver() == TRUE)
@@ -1239,21 +1296,52 @@ void Duel_ApplyStopDefense(void)
   }
 }
 
+/* DT9: the cost marker is read here, once, and cleared for the work this change starts (the LP triggers it runs are not costs). */
 enum DuelActionResult Duel_ChangeLp(u8 targetDuelist, s32 delta, u8 updateGfx)
 {
+  u8 costMarked = gLpCostDepth;
+  enum DuelActionResult result = DUEL_ACTION_OK;
+
   if (delta == 0)
     return DUEL_ACTION_OK;
+  /* DT9 (Cyber Kirin): an effect damage (a negative change that is not a cost) is 0 while the target has the no-effect-damage
+   * flag. Nothing is applied and no LP event is emitted, the same as a zero change. */
+  if (delta < 0 && !costMarked
+      && EffectNoEffectDamage_Blocks(Duel_FixedDuelistForTurnDuelist(targetDuelist)))
+    return DUEL_ACTION_OK;
 
+  gLpCostDepth = 0;
   ApplyLpDelta(targetDuelist, delta);
   HandleAtkAndLifePointsAction();
   CheckLoserFlags();
   MaybeUpdateGfx(updateGfx);
 
   if (IsDuelOver() == TRUE)
-    return DUEL_ACTION_DUEL_OVER;
+    result = DUEL_ACTION_DUEL_OVER;
+  gLpCostDepth = costMarked;
+  return result;
+}
 
-  EffectEvent_EmitLpChange(targetDuelist, delta);
-  return DUEL_ACTION_OK;
+/* DT9: a payment that a card's text asks for. Wraps a whole payment (the skeleton's cost steps use it). */
+void Duel_BeginLpCost(void)
+{
+  gLpCostDepth++;
+}
+
+void Duel_EndLpCost(void)
+{
+  if (gLpCostDepth != 0)
+    gLpCostDepth--;
+}
+
+enum DuelActionResult Duel_PayLpCost(u8 targetDuelist, s32 delta, u8 updateGfx)
+{
+  enum DuelActionResult result;
+
+  Duel_BeginLpCost();
+  result = Duel_ChangeLp(targetDuelist, delta, updateGfx);
+  Duel_EndLpCost();
+  return result;
 }
 
 void Duel_IncrementPermStageOnDuelistMonsters(u8 turnDuelist)
@@ -1428,6 +1516,45 @@ u8 Duel_CardNameContains(u16 cardId, const char *needle)
   return match;
 }
 
+/* INF14 (Oil, distinct_names): TRUE when both card ids print the same name (the name the card info shows). The card info is saved
+ * and restored as Duel_CardNameContains does. */
+u8 Duel_CardsShareName(u16 a, u16 b)
+{
+  const u8 *nameA;
+  const u8 *nameB;
+  u16 savedAtk;
+  u16 savedDef;
+  u16 savedId;
+  u8 i;
+
+  if (a == CARD_NONE || b == CARD_NONE)
+    return FALSE;
+  if (a == b)
+    return TRUE;
+
+  savedAtk = gCardInfo.atk;
+  savedDef = gCardInfo.def;
+  savedId = gCardInfo.id;
+
+  SetCardInfo(a);
+  nameA = gCardInfo.name;
+  SetCardInfo(b);
+  nameB = gCardInfo.name;
+
+  if (savedId != CARD_NONE) {
+    if (gCardInfo.id != savedId)
+      SetCardInfo(savedId);
+    gCardInfo.atk = savedAtk;
+    gCardInfo.def = savedDef;
+  }
+
+  if (nameA == NULL || nameB == NULL)
+    return FALSE;
+  for (i = 0; nameA[i] != 0 && nameA[i] == nameB[i]; i++)
+    ;
+  return nameA[i] == nameB[i];
+}
+
 u8 Duel_IsAmazonessCard(u16 cardId)
 {
   return Duel_CardNameContains(cardId, sAmazonessArchetypeName);
@@ -1456,6 +1583,20 @@ u16 Duel_EffectHostCardId(struct DuelCard *zone)
   hostId = TheTyrantNeptune_HostCardId(zone);
   if (hostId != CARD_NONE)
     return hostId;
+
+  return zone->id;
+}
+
+/* DT7: the name rules for a card-id filter on the field (see Duel_ZoneNameCardId in duel_helpers.h). */
+u16 Duel_ZoneNameCardId(struct DuelCard *zone)
+{
+  if (zone == NULL || zone->id == CARD_NONE)
+    return CARD_NONE;
+
+  if (DarkMagicianTheMagicianOfBlackMagic_TreatsNameAsDarkMagician(zone)
+      || DarkMagicianTheMagicianOfBlackChaos_TreatsNameAsDarkMagician(zone)
+      || DarkMagicianTheDragonKnight_TreatsNameAsDarkMagician(zone))
+    return DARK_MAGICIAN;
 
   return zone->id;
 }
@@ -1526,7 +1667,6 @@ struct CopiedPassiveAtkBonus {
 /* Register passive/continuous ATK bonuses that apply when a host copies this card. */
 static const struct CopiedPassiveAtkBonus sCopiedPassiveAtkBonuses[] __attribute__((section(".text"))) = {
   { LYRILUSC_INDEPENDENT_NIGHTINGALE, LyriluscIndependentNightingale_CopiedAtkBonus },
-  { THEBAN_NIGHTMARE, ThebanNightmare_CopiedAtkBonus },
 };
 
 u16 Duel_CopiedPassiveAtkBonus(struct DuelCard *hostZone, u16 effectCardId)
@@ -1735,64 +1875,34 @@ struct DuelAttackGate {
 };
 
 static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((section(".text"))) = {
-  { ELEMENTAL_HERO_SHINING_PHOENIX_ENFORCER, ElementalHeroShiningPhoenixEnforcer_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_ELECTRUM, ElementalHeroElectrum_ApplyDynamicZoneStats },
-  { ELEMENTAL_HERO_SHINING_FLARE_WINGMAN, ElementalHeroShiningFlareWingman_ApplyDynamicZoneStats },
-  { ELEMENTAL_HERO_HEAT, ElementalHeroHeat_ApplyDynamicZoneStats },
   { GREAT_MAJU_GARZETT, GreatMajuGarzett_ApplyDynamicZoneStats },
-  { MAJU_GARZETT, MajuGarzett_ApplyDynamicZoneStats },
   { THE_TYRANT_NEPTUNE, TheTyrantNeptune_ApplyDynamicZoneStats },
-  { SERAPHIM_BLASTER, SeraphimBlaster_ApplyDynamicZoneStats },
   { AMAZONESS_BABY_TIGER, AmazonessBabyTiger_ApplyDynamicZoneStats },
-  { AMAZONESS_PET_LIGER, AmazonessPetLiger_ApplyDynamicZoneStats },
-  { ANCIENT_SACRED_WYVERN, AncientSacredWyvern_ApplyDynamicZoneStats },
-  { ATLANTEAN_ATTACK_SQUAD, AtlanteanAttackSquad_ApplyDynamicZoneStats },
-  { BOOT_UP_SOLDIER_DREAD_DYNAMO, BootUpSoldierDreadDynamo_ApplyDynamicZoneStats },
-  { COLOSSAL_FIGHTER, ColossalFighter_ApplyDynamicZoneStats },
   { CYBER_ELTANIN, CyberEltanin_ApplyDynamicZoneStats },
-  { GOLDEN_HOMUNCULUS, GoldenHomunculus_ApplyDynamicZoneStats },
   { GRAVEKEEPERS_SHAMAN, GravekeepersShaman_ApplyDynamicZoneStats },
   { GRAVEKEEPERS_VISIONARY, GravekeepersVisionary_ApplyDynamicZoneStats },
   { HELIOS_DUO_MEGISTUS, HeliosDuoMegistus_ApplyDynamicZoneStats },
-  { HELIOS_THE_PRIMORDIAL_SUN, HeliosThePrimordialSun_ApplyDynamicZoneStats },
-  { HELIOS_TRICE_MEGISTUS, HeliosTriceMegistus_ApplyDynamicZoneStats },
   { MONTAGE_DRAGON, MontageDragon_ApplyDynamicZoneStats },
   { MORPHTRONIC_CLOCKEN, MorphtronicClocken_ApplyDynamicZoneStats },
   { MORPHTRONIC_VIDEON, MorphtronicVideon_ApplyDynamicZoneStats },
   { MUCUS_YOLK, MucusYolk_ApplyDynamicZoneStats },
-  { MAGNA_DRAGO, MagnaDrago_ApplyDynamicZoneStats },
   { THE_CALCULATOR, TheCalculator_ApplyDynamicZoneStats },
-  { TYRANNO_INFINITY, TyrannoInfinity_ApplyDynamicZoneStats },
-  { THEBAN_NIGHTMARE, ThebanNightmare_ApplyDynamicZoneStats },
   { THE_AGENT_OF_FORCE_MARS, TheAgentOfForceMars_ApplyDynamicZoneStats },
   { THE_UNSTOPPABLE_EXODIA_INCARNATE, UnstoppableExodiaIncarnate_ApplyStat },
   { HARPIES_PET_BABY_DRAGON, HarpiesPetBabyDragon_ApplyDynamicZoneStats },
-  { ELEMENTAL_HERO_KNOSPE, ElementalHeroKnospe_ApplyDynamicZoneStats },
-  { ELEMENTAL_HERO_POISON_ROSE, ElementalHeroPoisonRose_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_ABSOLUTE_ZERO, ElementalHeroAbsoluteZero_ApplyDynamicZoneStats },
-  { ELEMENTAL_HERO_ESCURIDAO, ElementalHeroEscuridao_ApplyDynamicZoneStats },
-  { ELEMENTAL_HERO_BLAZEMAN, ElementalHeroBlazeman_ApplyDynamicZoneStats },
   { CHIMERATECH_OVERDRAGON, ChimeratechOverdragon_ApplyDynamicZoneStats },
   { CHIMERATECH_FORTRESS_DRAGON, ChimeratechFortressDragon_ApplyDynamicZoneStats },
   { CHIMERATECH_MEGAFLEET_DRAGON, ChimeratechMegafleetDragon_ApplyDynamicZoneStats },
   { LYRILUSC_INDEPENDENT_NIGHTINGALE, LyriluscIndependentNightingale_ApplyDynamicZoneStats },
-  { THE_WICKED_ERASER, TheWickedEraser_ApplyDynamicZoneStats },
   { THE_WICKED_AVATAR, TheWickedAvatar_ApplyDynamicZoneStats },
-  { URIA_LORD_OF_SEARING_FLAMES, UriaLordOfSearingFlames_ApplyDynamicZoneStats },
-  { AMULET_DRAGON, AmuletDragon_ApplyDynamicZoneStats },
   { BEAST_KING_BARBAROS, BeastKingBarbaros_ApplyDynamicZoneStats },
-  { NEO_SPACIAN_FLARE_SCARAB, NeoSpacianFlareScarab_ApplyDynamicZoneStats },
-  { ORICHALCOS_SHUNOROS, OrichalcosShunoros_ApplyDynamicZoneStats },
-  { SHIRE_LIGHTSWORN_SPIRIT, ShireLightswornSpirit_ApplyDynamicZoneStats },
-  { GARONITH_LIGHTSWORN_DRAGON, GaronithLightswornDragon_ApplyDynamicZoneStats },
   { EVIL_HERO_DARK_GAIA, EvilHeroDarkGaia_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_THE_SHINING, ElementalHeroTheShining_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_FLARE_NEOS, ElementalHeroFlareNeos_ApplyDynamicZoneStats },
-  { EVIL_DRAGON_ANANTA, EvilDragonAnanta_ApplyDynamicZoneStats },
   { VENNOMINON_THE_KING_OF_POISONOUS_SNAKES, VennominonTheKingOfPoisonousSnakes_ApplyDynamicZoneStats },
-  { VENNOMINAGA_THE_DEITY_OF_POISONOUS_SNAKES, VennominagaTheDeityOfPoisonousSnakes_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_AIR_NEOS, ElementalHeroAirNeos_ApplyDynamicZoneStats },
-  { ELEMENTAL_HERO_BRAVE_NEOS, ElementalHeroBraveNeos_ApplyDynamicZoneStats },
   { CYBER_DRAGON_INFINITY, CyberDragonInfinity_ApplyDynamicZoneStats },
   { GANDORA_X_THE_DRAGON_OF_DESTRUCTION, GandoraX_ApplyDynamicZoneStats },
   { GANDORA_X_THE_DRAGON_OF_DEMOLITION, GandoraX_ApplyDynamicZoneStats },
@@ -1811,34 +1921,20 @@ struct DuelForcedAttackRedirect {
 static const struct DuelForcedAttackRedirect sForcedAttackRedirects[] __attribute__((section(".text"))) = {
   { Duel_GetMustBeAttackedTarget },
   { DoubleTool_GetForcedAttackTarget },
-  { ElementalHeroPoisonRose_GetForcedAttackTarget },
-  { HamonLordOfStrikingThunder_GetForcedAttackTarget },
   { EvilHeroMaliciousFiend_GetForcedAttackTarget },
-  { Oshaleon_GetForcedAttackTarget },
-  { MorphtronicMagnen_GetForcedAttackTarget },
-  { MorphtronicStaplen_GetForcedAttackTarget },
 };
 
 typedef u8 (*DuelAttackZoneCheckFn)(struct DuelCard *zone);
 
 static const DuelAttackZoneCheckFn sAttackZoneChecks[] __attribute__((section(".text"))) = {
-  AmazonessCall_CanAttackMonsterZone,
   GladiatorBeastsValor_CanAttackMonsterZone,
   HarpiesPetBabyDragon_CanAttackMonsterZone,
-  ElementalHeroKnospe_CanAttackMonsterZone,
-  ElementalHeroPoisonRose_CanAttackMonsterZone,
   SphereMode_CanAttackMonsterZone,
-  HamonLordOfStrikingThunder_CanAttackMonsterZone,
   KnightOfPentacles_CanAttackMonsterZone,
-  LadyOfD_CanAttackMonsterZone,
   HarpiesPetPhantasmalDragon_CanAttackMonsterZone,
   AromaseraphySweetMarjoram_CanAttackMonsterZone,
   EvilHeroMaliciousFiend_CanAttackMonsterZone,
-  Oshaleon_CanAttackMonsterZone,
   MorphtronicCameran_CanAttackMonsterZone,
-  MorphtronicMagnen_CanAttackMonsterZone,
-  MorphtronicStaplen_CanAttackMonsterZone,
-  Victoria_CanAttackMonsterZone,
 };
 
 u8 Duel_TryApplyDynamicZoneStats(struct DuelCard *zone)
@@ -1974,15 +2070,6 @@ u8 Duel_ForcedAttackBlocksDirect(u8 defenderDuelist)
   return Duel_GetForcedAttackTarget(defenderDuelist) != NULL;
 }
 
-u8 Duel_CanSelectAttackTarget(const struct DuelCard *attacker,
-                              const struct DuelCard *defender)
-{
-  if (!MorphtronicMagnen_CanSelectAttackTarget(attacker, defender))
-    return FALSE;
-
-  return TRUE;
-}
-
 u8 CanMonsterBeDestroyedByBattle(u16 cardId, u8 duelist, u16 battleAtk, u16 opponentBattleAtk)
 {
   (void)duelist;
@@ -1994,10 +2081,7 @@ u8 CanMonsterBeDestroyedByBattle(u16 cardId, u8 duelist, u16 battleAtk, u16 oppo
   if (Effect_CardHasRule(cardId, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE))
     return FALSE;
 
-  if (cardId == ELEMENTAL_HERO_PHOENIX_ENFORCER
-      || cardId == ELEMENTAL_HERO_SHINING_PHOENIX_ENFORCER
-      || cardId == YUBEL || cardId == YUBEL_TERROR_INCARNATE
-      || cardId == YUBEL_THE_ULTIMATE_NIGHTMARE
+  if (cardId == YUBEL || cardId == YUBEL_TERROR_INCARNATE
       || cardId == TURBO_ROCKET)
     return FALSE;
 
@@ -2055,10 +2139,10 @@ static void ApplyKishidoSpiritEqualAtkProtection(void)
           sActionData.opponentCardAtkOrLifePointsMod))
     return;
 
-  if (IsKishidoSpiritActiveForDuelist(DUEL_PLAYER))
+  if (Effect_GlobalRuleOfDuelist(EFFECT_RULE_BATTLE_IMMUNE_EQUAL_ATK, DUEL_PLAYER))
     sActionData.flags &= ~1u;
 
-  if (IsKishidoSpiritActiveForDuelist(DUEL_OPPONENT))
+  if (Effect_GlobalRuleOfDuelist(EFFECT_RULE_BATTLE_IMMUNE_EQUAL_ATK, DUEL_OPPONENT))
     sActionData.flags &= ~2u;
 }
 
@@ -2186,6 +2270,11 @@ u8 Duel_TurnMonsterRowForDuelist(u8 turnDuelist)
 u8 Duel_TurnDuelistForFixedDuelist(u8 fixedDuelist)
 {
   return FixedDuelistToTurnDuelist(fixedDuelist);
+}
+
+u8 Duel_FixedDuelistForTurnDuelist(u8 turnDuelist)
+{
+  return TurnDuelistToFixed(turnDuelist);
 }
 
 u8 Duel_TurnDuelistMatchingWhoseTurn(u8 fixedDuelist)
@@ -2369,6 +2458,71 @@ void Duel_NotifyMonsterZoneChanged(struct DuelCard *zone)
   Duel_NotifyFixedMonsterRowChanged(fixedRow);
 }
 
+/* Takes control of one monster zone: the copy goes to the first empty monster zone of newTurnDuelist (its turn row). The
+ * source is cleared with EffectEvent_ClearZoneNoSend (its bindings, turn stages and ATK scale end in ClearZone's
+ * replacement, not here), then the control switch is announced. The copy keeps its battle position (isDefending), and
+ * effectUsedThisTurn / effectExhausted, which CopyCard does not copy. Returns the new zone, or NULL when there is no
+ * source or no free zone. The caller updates the graphics. */
+struct DuelCard *Duel_TakeControlZone(struct DuelCard *src, u8 newTurnDuelist)
+{
+  s8 destCol;
+  struct DuelCard *dst;
+  u16 cardId;
+  u8 newFixedRow;
+  u8 srcFixedRow;
+  u8 srcCol;
+  u8 turnRow;
+
+  if (src == NULL || src->id == CARD_NONE)
+    return NULL;
+
+  turnRow = Duel_TurnMonsterRowForDuelist(newTurnDuelist);
+  destCol = FirstEmptyZoneInRow(gTurnZones[turnRow]);
+  if (destCol < 0)
+    return NULL;
+
+  dst = gTurnZones[turnRow][destCol];
+  cardId = src->id;
+  newFixedRow = Duel_FixedMonsterRowForDuelist(TurnDuelistToFixed(newTurnDuelist));
+  if (!Duel_FindFixedMonsterZone(src, &srcFixedRow, &srcCol))
+    srcFixedRow = 0xFF;
+
+  CopyCard(dst, src);
+  dst->isFaceUp = TRUE;
+  dst->isLocked = FALSE;
+  dst->willChangeSides = FALSE;
+  dst->unkTwo = 0;
+  dst->unk4 = 2;
+  dst->effectExhausted = src->effectExhausted;
+  dst->effectUsedThisTurn = src->effectUsedThisTurn;
+  EffectCellGb_SetMarks(dst, EffectCellGb_MarksOf(src));
+  EffectSynchroRecord_Clear(dst); /* DT8b: a Synchro record never follows its monster to another cell */
+  EffectEvent_ClearZoneNoSend(src);
+  Duel_NotifyMonsterZoneChanged(dst);
+  if (srcFixedRow != 0xFF)
+    Duel_NotifyFixedMonsterRowChanged(srcFixedRow);
+  Duel_NotifyMonsterControlSwitched(cardId, newFixedRow);
+  if (!gAiSimInBatch)
+    Duel_RefreshMonsterStatOverlays();
+  return dst;
+}
+
+/* Swaps two monster zones (the copies of CopyCard, so each card keeps its id, face, lock and battle position) and clears
+ * their willChangeSides. Does not announce the switch: the caller does (Duel_NotifyMonsterControlSwitched). */
+void Duel_SwapControlZones(struct DuelCard *zoneA, struct DuelCard *zoneB)
+{
+  struct DuelCard temp;
+
+  CopyCard(&temp, zoneA);
+  CopyCard(zoneA, zoneB);
+  CopyCard(zoneB, &temp);
+  zoneA->willChangeSides = FALSE;
+  zoneB->willChangeSides = FALSE;
+  /* DT8b: both monsters changed cells, so their Synchro material records go (a record never follows its monster). */
+  EffectSynchroRecord_Clear(zoneA);
+  EffectSynchroRecord_Clear(zoneB);
+}
+
 void Duel_SetMonsterBattlePosition(struct DuelCard *zone, u8 defending)
 {
   zone->isDefending = defending ? TRUE : FALSE;
@@ -2379,11 +2533,6 @@ void Duel_SetMonsterBattlePosition(struct DuelCard *zone, u8 defending)
 void Duel_CheckRivalryOfWarlordsAfterFieldChange(void)
 {
   RivalryOfWarlords_CheckAfterFieldChange();
-}
-
-void Duel_CheckLevelLimitAreaAAfterFieldChange(void)
-{
-  LevelLimitAreaA_CheckAfterFieldChange();
 }
 
 u8 Duel_IsMonsterZoneTarget(u16 cardId)
@@ -2400,9 +2549,9 @@ struct FaceUpBackrowCacheEntry {
   u8 fixedRow;
 };
 
-static struct FaceUpBackrowCacheEntry sFaceUpBackrowCache[FACEUP_BACKROW_CACHE_MAX] APPEND_DATA = {{0}};
-static u8 sFaceUpBackrowCacheCount APPEND_DATA = {0};
-static u8 sFaceUpBackrowCacheDepth APPEND_DATA = {0};
+extern struct FaceUpBackrowCacheEntry gFaceUpBackrowCache[FACEUP_BACKROW_CACHE_MAX];
+extern u8 gFaceUpBackrowCacheCount;
+extern u8 gFaceUpBackrowCacheDepth;
 
 void Duel_BeginFaceUpBackrowCache(void)
 {
@@ -2410,8 +2559,8 @@ void Duel_BeginFaceUpBackrowCache(void)
   u8 col;
   u8 n;
 
-  if (sFaceUpBackrowCacheDepth > 0) {
-    sFaceUpBackrowCacheDepth++;
+  if (gFaceUpBackrowCacheDepth > 0) {
+    gFaceUpBackrowCacheDepth++;
     return;
   }
 
@@ -2424,32 +2573,32 @@ void Duel_BeginFaceUpBackrowCache(void)
         continue;
       if (n >= FACEUP_BACKROW_CACHE_MAX)
         break;
-      sFaceUpBackrowCache[n].zone = zone;
-      sFaceUpBackrowCache[n].fixedRow = row;
+      gFaceUpBackrowCache[n].zone = zone;
+      gFaceUpBackrowCache[n].fixedRow = row;
       n++;
     }
   }
-  sFaceUpBackrowCacheCount = n;
-  sFaceUpBackrowCacheDepth = 1;
+  gFaceUpBackrowCacheCount = n;
+  gFaceUpBackrowCacheDepth = 1;
 }
 
 void Duel_EndFaceUpBackrowCache(void)
 {
-  if (sFaceUpBackrowCacheDepth == 0)
+  if (gFaceUpBackrowCacheDepth == 0)
     return;
-  sFaceUpBackrowCacheDepth--;
+  gFaceUpBackrowCacheDepth--;
 }
 
 static struct DuelCard *FindInFaceUpBackrowCache(u8 fixedRowOrFF, u16 cardId)
 {
   u8 i;
 
-  for (i = 0; i < sFaceUpBackrowCacheCount; i++) {
-    if (sFaceUpBackrowCache[i].zone->id != cardId)
+  for (i = 0; i < gFaceUpBackrowCacheCount; i++) {
+    if (gFaceUpBackrowCache[i].zone->id != cardId)
       continue;
-    if (fixedRowOrFF != 0xFF && sFaceUpBackrowCache[i].fixedRow != fixedRowOrFF)
+    if (fixedRowOrFF != 0xFF && gFaceUpBackrowCache[i].fixedRow != fixedRowOrFF)
       continue;
-    return sFaceUpBackrowCache[i].zone;
+    return gFaceUpBackrowCache[i].zone;
   }
   return NULL;
 }
@@ -2458,7 +2607,7 @@ struct DuelCard *Duel_FindFixedZoneById(u8 fixedRow, u16 cardId, u8 requireFaceU
 {
   u8 col;
 
-  if (sFaceUpBackrowCacheDepth > 0 && requireFaceUp
+  if (gFaceUpBackrowCacheDepth > 0 && requireFaceUp
       && (fixedRow == PLAYER_BACKROW || fixedRow == OPPONENT_BACKROW))
     return FindInFaceUpBackrowCache(fixedRow, cardId);
 
@@ -2486,7 +2635,7 @@ struct DuelCard *Duel_FindBackrowCardOnField(u16 cardId, u8 requireFaceUp)
 {
   struct DuelCard *zone;
 
-  if (sFaceUpBackrowCacheDepth > 0 && requireFaceUp)
+  if (gFaceUpBackrowCacheDepth > 0 && requireFaceUp)
     return FindInFaceUpBackrowCache(0xFF, cardId);
 
   zone = Duel_FindBackrowCard(DUEL_OPPONENT, cardId, requireFaceUp);
@@ -2950,6 +3099,22 @@ void Duel_ShuffleDeckFromDrawn(u8 duelist)
   }
 }
 
+/* INF14b: the first empty hand slot of duelist over the expanded hand (the base five, then the extra slots when the
+ * expanded hand is on), or -1 when no slot is empty. Same slot order as the FirstEmptyZoneInRow replacement, but the
+ * vanilla FirstEmptyZoneInRow returns 0 (not -1) when a full hand has no free slot, so every hand "has room" test uses this. */
+s8 Duel_FirstEmptyHandSlot(u8 duelist)
+{
+  u8 col;
+  struct DuelCard *zone;
+
+  for (col = 0; col < ExpandedHand_MaxSlots(); col++) {
+    zone = ExpandedHand_ZoneAtHandRow(gTurnHands[duelist], col);
+    if (zone != NULL && zone->id == CARD_NONE)
+      return (s8)col;
+  }
+  return -1;
+}
+
 /* Places cardId face-down in the first empty hand slot of duelist (no deck/GY side effects). */
 enum DuelActionResult Duel_AddCardIdToHand(u8 duelist, u16 cardId, u8 updateGfx)
 {
@@ -2959,11 +3124,15 @@ enum DuelActionResult Duel_AddCardIdToHand(u8 duelist, u16 cardId, u8 updateGfx)
   if (cardId == CARD_NONE)
     return DUEL_ACTION_INVALID;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[duelist]);
+  handZone = Duel_FirstEmptyHandSlot(duelist);
   if (handZone < 0)
     return DUEL_ACTION_NO_ZONE;
 
   handSlot = SixCardHand_ZoneAtHandRow(gTurnHands[duelist], (u8)handZone);
+  /* INF14: the vanilla FirstEmptyZoneInRow returns 0 (not -1) when the five base slots are full, and the expanded-hand
+   * replacement only finds extra slots when the expanded hand is on. A full hand must refuse the add, not overwrite slot 0. */
+  if (handSlot == NULL || handSlot->id != CARD_NONE)
+    return DUEL_ACTION_NO_ZONE;
   handSlot->id = cardId;
   handSlot->isFaceUp = FALSE;
   handSlot->isLocked = FALSE;
@@ -2990,7 +3159,8 @@ enum DuelActionResult Duel_AddDeckCardToHand(u8 duelist, u16 cardId, u8 updateGf
   if (cardId == CARD_NONE)
     return DUEL_ACTION_INVALID;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[duelist]);
+  /* INF14b: checked before the Deck is touched. A full hand must refuse with the card still in the Deck. */
+  handZone = Duel_FirstEmptyHandSlot(duelist);
   if (handZone < 0)
     return DUEL_ACTION_NO_ZONE;
 
@@ -3007,7 +3177,11 @@ enum DuelActionResult Duel_AddDeckCardToHand(u8 duelist, u16 cardId, u8 updateGf
 
   /* Removing from the deck and shuffling it leave the hand untouched, so the slot found
    * above is still the first empty one. */
-  return Duel_AddCardIdToHand(duelist, foundId, updateGfx);
+  result = Duel_AddCardIdToHand(duelist, foundId, updateGfx);
+  /* ON_ADDED_FROM_DECK (PG18, Watapon): a card effect took the card from the Deck to the hand. A normal draw does not come here. */
+  if (result == DUEL_ACTION_OK)
+    EffectEvent_EmitAddedFromDeck(fixedDuelist, foundId);
+  return result;
 }
 
 enum DuelActionResult Duel_SpecialSummonFromHand(u8 duelist, u16 cardId, HandCardPredicate pred,
@@ -3044,7 +3218,8 @@ enum DuelActionResult Duel_SpecialSummonFromHand(u8 duelist, u16 cardId, HandCar
   monsterId = SixCardHand_ZoneAtHandRow(handRow, handZone)->id;
   if (monsterId == ELEMENTAL_HERO_ABSOLUTE_ZERO)
     MarkAbsoluteZeroHandSummonCleanup();
-  ClearZone(SixCardHand_ZoneAtHandRow(handRow, handZone));
+  EffectEvent_ClearZoneNoSend(SixCardHand_ZoneAtHandRow(handRow, handZone));
+  opts.summonFrom = EFFECT_SUMMON_FROM_HAND;
   result = PlaceMonsterFromId(duelist, monsterId, opts);
 
   if (relockHand)
@@ -3089,7 +3264,8 @@ enum DuelActionResult Duel_SpecialSummonFromHandZoneFor(u8 handDuelist, u8 summo
     return DUEL_ACTION_BLOCKED;
   if (monsterId == ELEMENTAL_HERO_ABSOLUTE_ZERO)
     MarkAbsoluteZeroHandSummonCleanup();
-  ClearZone(SixCardHand_ZoneAtHandRow(handRow, handZone));
+  EffectEvent_ClearZoneNoSend(SixCardHand_ZoneAtHandRow(handRow, handZone));
+  opts.summonFrom = EFFECT_SUMMON_FROM_HAND;
   result = PlaceMonsterFromId(summonDuelist, monsterId, opts);
 
   if (result == DUEL_ACTION_OK && IsDuelOver() == TRUE)
@@ -3126,6 +3302,7 @@ enum DuelActionResult Duel_SpecialSummonFromGrave(u8 duelist, u16 cardId, struct
   if (cardId != CARD_NONE && revivedId != cardId)
     return DUEL_ACTION_NO_TARGET;
 
+  opts.summonFrom = EFFECT_SUMMON_FROM_GRAVEYARD;
   return PlaceMonsterFromId(duelist, revivedId, opts);
 }
 
@@ -3165,6 +3342,7 @@ enum DuelActionResult Duel_SpecialSummonFromDeckFor(u8 deckDuelist, u8 summonDue
   if (result != DUEL_ACTION_OK)
     return result;
 
+  opts.summonFrom = EFFECT_SUMMON_FROM_DECK;
   result = PlaceMonsterFromId(summonDuelist, monsterId, opts);
 
   if (result == DUEL_ACTION_OK && IsDuelOver() == TRUE)
@@ -3227,17 +3405,20 @@ enum DuelActionResult Duel_NormalSummonFromHand(u8 duelist, u16 cardId, HandCard
       return DUEL_ACTION_NO_TARGET;
 
     SetPendingTributeSummonCardId(monsterId);
+    TributeSummonRecord_Reset();
     tributeResult = PayTributesFromMonsterRow(duelist, (u8)requiredTributes, CARD_NONE);
     if (tributeResult != DUEL_ACTION_OK)
       return tributeResult;
 
     SetPendingSummonTributeCount((u8)requiredTributes);
-    TryApplyPreciousCardsFromBeyondOnTributeSummon(monsterId, duelist);
   }
 
   if (monsterId == ELEMENTAL_HERO_ABSOLUTE_ZERO)
     MarkAbsoluteZeroHandSummonCleanup();
-  ClearZone(SixCardHand_ZoneAtHandRow(handRow, handZone));
+  EffectEvent_ClearZoneNoSend(SixCardHand_ZoneAtHandRow(handRow, handZone));
+  /* A summon with no tributes must not inherit a Tribute count left by an earlier summon (ON_SUMMON's TRIBUTE bit). */
+  if (requiredTributes == 0)
+    ClearPendingSummonTributeCount();
   tributeResult = PlaceMonsterFromId(duelist, monsterId, opts);
   if (tributeResult != DUEL_ACTION_OK)
     return tributeResult;
@@ -3271,7 +3452,7 @@ enum DuelActionResult Duel_ReturnMonsterZoneToOwnerHand(struct DuelCard *zone, u
   notifyConductor = GetTypeGroup(cardId) == TYPE_GROUP_MONSTER && IsCardFaceUp(zone);
 
   turnDuelist = FixedDuelistToTurnDuelist(fixedDuelist);
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return DUEL_ACTION_NO_ZONE;
 
@@ -3304,7 +3485,7 @@ enum DuelActionResult Duel_BanishZone(struct DuelCard *zone, u8 updateGfx)
     return DUEL_ACTION_NO_TARGET;
 
   RemovedFromPlay_PushZone(zone);
-  ClearZone(zone);
+  EffectEvent_ClearZoneNoSend(zone);
   MaybeUpdateGfx(updateGfx);
 
   if (IsDuelOver() == TRUE)
@@ -3346,46 +3527,85 @@ u16 Duel_BanishGraveyardTopTurn(u8 turnDuelist)
   return Duel_BanishGraveyardAtTurn(turnDuelist, count - 1);
 }
 
-static u8 sSpellEffectResolveDepth APPEND_DATA = 0;
-static u8 sMonsterEffectResolveDepth APPEND_DATA = 0;
+extern u8 gSpellEffectResolveDepth;
+extern u8 gMonsterEffectResolveDepth;
 
 void Duel_BeginSpellEffectResolve(void)
 {
-  sSpellEffectResolveDepth++;
+  gSpellEffectResolveDepth++;
 }
 
 void Duel_EndSpellEffectResolve(void)
 {
-  if (sSpellEffectResolveDepth > 0)
-    sSpellEffectResolveDepth--;
-
-  if (sSpellEffectResolveDepth == 0) {
-    TryIncrementSpellCountersOnSpellResolve();
-  }
+  if (gSpellEffectResolveDepth > 0)
+    gSpellEffectResolveDepth--;
 }
 
 u8 Duel_IsSpellEffectResolving(void)
 {
-  return sSpellEffectResolveDepth > 0;
+  return gSpellEffectResolveDepth > 0;
+}
+
+/* INF23 (Elemental HERO Wildheart): depth of Trap resolution (ActivateTrapEffect, EffectRunPipeline for a TRAP kind).
+ * The byte lives in the RAM map (asm/ram_map_ewram.s), like the Spell and monster depths. */
+extern u8 gTrapEffectResolveDepth;
+
+void Duel_BeginTrapEffectResolve(void)
+{
+  gTrapEffectResolveDepth++;
+}
+
+void Duel_EndTrapEffectResolve(void)
+{
+  if (gTrapEffectResolveDepth > 0)
+    gTrapEffectResolveDepth--;
+}
+
+u8 Duel_IsTrapEffectResolving(void)
+{
+  return gTrapEffectResolveDepth > 0;
+}
+
+u8 Duel_ZoneIsImmuneToTrapEffects(const struct DuelCard *zone)
+{
+  if (zone == NULL || zone->id == CARD_NONE)
+    return FALSE;
+  return Effect_ZoneHasRule(zone, EFFECT_RULE_IMMUNE_TO_TRAPS);
+}
+
+u8 Duel_TrapEffectBlockedOnZone(const struct DuelCard *zone)
+{
+  return Duel_IsTrapEffectResolving() && Duel_ZoneIsImmuneToTrapEffects(zone);
 }
 
 void Duel_BeginMonsterEffectResolve(void)
 {
-  sMonsterEffectResolveDepth++;
+  gMonsterEffectResolveDepth++;
 }
 
 void Duel_EndMonsterEffectResolve(void)
 {
-  if (sMonsterEffectResolveDepth > 0)
-    sMonsterEffectResolveDepth--;
+  if (gMonsterEffectResolveDepth > 0)
+    gMonsterEffectResolveDepth--;
 }
 
 u8 Duel_IsMonsterEffectResolving(void)
 {
-  return sMonsterEffectResolveDepth > 0;
+  return gMonsterEffectResolveDepth > 0;
 }
 
-u8 Duel_ZoneIsImmuneToSpellEffects(struct DuelCard *zone)
+/* Fixed duelist that owns the Spell whose effect is resolving. The legacy callers (no script run) do not carry the owner,
+ * so this is the turn duelist: the one who activates a Spell in its own turn. A skeleton run passes its controller instead. */
+u8 Duel_SpellEffectOwnerFixed(void)
+{
+  return Duel_FixedDuelistForTurnDuelist(ACTIVE_DUELIST);
+}
+
+/* TRUE when a Spell effect from spellOwnerFixed (DUEL_PLAYER / DUEL_OPPONENT) does not affect zone: the legacy list of
+ * monsters unaffected by Spells (card_passives), Forbidden Lance, the RULE flag IMMUNE_TO_SPELLS (any Spell), or the RULE flag
+ * IMMUNE_TO_OPP_SPELLS when spellOwnerFixed is not the zone's controller. An owner that is not DUEL_PLAYER or DUEL_OPPONENT
+ * grants no opponent-only immunity. */
+u8 Duel_ZoneIsImmuneToSpellFrom(struct DuelCard *zone, u8 spellOwnerFixed)
 {
   u8 turnRow;
   u8 col;
@@ -3396,21 +3616,45 @@ u8 Duel_ZoneIsImmuneToSpellEffects(struct DuelCard *zone)
   if (!Duel_FindTurnMonsterZone(zone, &turnRow, &col))
     return FALSE;
 
-  return IsImmuneToSpellEffectsOnField(zone->id, turnRow)
-      || ForbiddenLance_IsImmuneToSpellTrapEffects(zone);
+  if (IsImmuneToSpellEffectsOnField(zone->id, turnRow))
+    return TRUE;
+
+  if (Effect_ZoneHasRule(zone, EFFECT_RULE_IMMUNE_TO_SPELLS))
+    return TRUE;
+
+  if (spellOwnerFixed <= DUEL_OPPONENT && spellOwnerFixed != GetDuelistForZone(zone)
+      && Effect_ZoneHasRule(zone, EFFECT_RULE_IMMUNE_TO_OPP_SPELLS))
+    return TRUE;
+
+  return FALSE;
+}
+
+/* Spell immunity with no known owner (the zone's own Spells are not immune to the flag IMMUNE_TO_OPP_SPELLS). */
+u8 Duel_ZoneIsImmuneToSpellEffects(struct DuelCard *zone)
+{
+  return Duel_ZoneIsImmuneToSpellFrom(zone, 0xFF);
 }
 
 u8 Duel_SpellMayTargetMonsterZone(struct DuelCard *zone)
 {
   if (Effect_ZoneHasRule(zone, EFFECT_RULE_UNTARGETABLE_BY_SPELLS))
     return FALSE;
-  return !Duel_ZoneIsImmuneToSpellEffects(zone)
+  return !Duel_ZoneIsImmuneToSpellFrom(zone, Duel_SpellEffectOwnerFixed())
       && !ForbiddenDress_IsTargetImmune(zone)
       && !AmazonessScouts_IsTargetImmune(zone)
-      && !AmazonessAugusta_IsTargetImmune(zone)
-      && !BlueEyesAlternativeUltimateDragon_IsTargetImmune(zone)
       && !DivineSerpentGeh_IsTargetImmune(zone)
       && !HarpiesPetPhantasmalDragon_IsTargetImmune(zone);
+}
+
+/* OPP_NO_TRAPS_IN_BATTLE_PHASE (Mirage Dragon): the fixed duelist's Traps cannot be activated in the Battle Phase while the
+ * other side has a face-up card with the rule. */
+u8 Duel_TrapsLockedInBattlePhaseFor(u8 fixedDuelist)
+{
+  /* The Battle phase flag (GladiatorBeast_MarkBattlePhaseActive) is set after the attack window, so the attack window itself
+   * (gTrapWindowKind TRAP_WINDOW_ATTACK, open while an attack is declared) counts as the Battle Phase. */
+  if (!GladiatorBeast_InBattlePhase() && gTrapWindowKind != TRAP_WINDOW_ATTACK)
+    return FALSE;
+  return Effect_GlobalRuleAgainstDuelist(EFFECT_RULE_OPP_NO_TRAPS_IN_BATTLE_PHASE, fixedDuelist);
 }
 
 u8 Duel_IsAnyTrapActivationBlocked(void)
@@ -3422,7 +3666,8 @@ u8 Duel_IsAnyTrapActivationBlocked(void)
   return FALSE;
 }
 
-u8 Duel_IsCardActivationBlocked(u16 cardId)
+/* The card-based activation checks (everything except the name lock). Shared by the turn-player and fixed-duelist variants. */
+static u8 IsCardActivationBlockedById(u16 cardId, u8 fixedDuelist)
 {
   u8 typeGroup;
 
@@ -3433,6 +3678,14 @@ u8 Duel_IsCardActivationBlocked(u16 cardId)
     return TRUE;
 
   typeGroup = GetTypeGroup(cardId);
+  /* B1 (Ancient Gear Soldier): a locked attack's Damage Step refuses the opponent's Spells and Traps (effect_attack_lock.c). */
+  if ((typeGroup == TYPE_GROUP_SPELL || typeGroup == TYPE_GROUP_RITUAL || typeGroup == TYPE_GROUP_TRAP)
+      && EffectAttackLock_BlocksDuelist(fixedDuelist))
+    return TRUE;
+  /* PG38 (Chaos Emperor Dragon): the fixed duelist's own NO_ACTIVATIONS timed lock refuses its Spells and Traps this turn. */
+  if ((typeGroup == TYPE_GROUP_SPELL || typeGroup == TYPE_GROUP_RITUAL || typeGroup == TYPE_GROUP_TRAP)
+      && EffectTimedLocks_HasFor(fixedDuelist, EFFECT_RULE_NO_ACTIVATIONS))
+    return TRUE;
   if (typeGroup == TYPE_GROUP_SPELL || typeGroup == TYPE_GROUP_RITUAL) {
     if (ColdWave_IsSpellTrapPlayOrSetLocked())
       return TRUE;
@@ -3440,7 +3693,7 @@ u8 Duel_IsCardActivationBlocked(u16 cardId)
       return TRUE;
     if (Effect_GlobalRuleLocks(EFFECT_RULE_NO_SPELLS, cardId))
       return TRUE;
-    if (IsImperialOrderNegatingSpell(cardId))
+    if ((GetTypeGroup(cardId) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)))
       return TRUE;
     return FALSE;
   }
@@ -3454,15 +3707,29 @@ u8 Duel_IsCardActivationBlocked(u16 cardId)
       return TRUE;
     if (Effect_RowHasRule(ACTIVE_DUELIST_MONSTER_ROW, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN))
       return TRUE;
-    if (AncientGearCannon_BlocksOppTrap())
-      return TRUE;
-    if (MirageDragon_BlocksInactiveTrapInBattlePhase()
-        || MirageDragon_BlocksActiveTrapInBattlePhase())
+    if (Duel_TrapsLockedInBattlePhaseFor(fixedDuelist))
       return TRUE;
     return FALSE;
   }
 
   return FALSE;
+}
+
+/* Turn player's activations: the turn player's name lock (NameLock_OnTurnBoundary clears it each turn), then the card checks. */
+u8 Duel_IsCardActivationBlocked(u16 cardId)
+{
+  if (NameLock_IsLocked(TurnDuelistToFixed(ACTIVE_DUELIST), cardId))
+    return TRUE;
+  return IsCardActivationBlockedById(cardId, TurnDuelistToFixed(ACTIVE_DUELIST));
+}
+
+/* A fixed duelist's activations (trap responses on the inactive backrow): that duelist's name lock, then the same card checks.
+ * The turn player's lock is not applied. */
+u8 Duel_IsCardActivationBlockedFor(u8 fixedDuelist, u16 cardId)
+{
+  if (NameLock_IsLocked(fixedDuelist, cardId))
+    return TRUE;
+  return IsCardActivationBlockedById(cardId, fixedDuelist);
 }
 
 u8 Duel_ZoneCannotChangeBattlePosition(const struct DuelCard *zone)
@@ -3651,19 +3918,6 @@ void Duel_ResolvePickZoneForAi(void)
   gPickZoneState.resolver(targetRow, targetCol);
 }
 
-void Duel_ResolveEquipStatBoost(struct DuelCard *target, struct DuelCard *spellZone,
-                                u16 spellId, u8 stages)
-{
-  if (stages > MAX_ZONES_IN_ROW)
-    stages = MAX_ZONES_IN_ROW;
-
-  ApplyDynamicEquipStages(target, stages);
-  RegisterDynamicEquip(spellZone, target, spellId, stages);
-  Duel_ActivateContinuousZone(spellZone);
-  NotifyDynamicEquipFieldChanged();
-  Duel_ShowEffectText(spellId);
-}
-
 #if defined(DUEL_HELPERS_SELF_CHECK)
 void DuelHelpers_SelfCheck(void)
 {
@@ -3726,10 +3980,6 @@ void DuelHelpers_SelfCheck(void)
     __builtin_trap();
   if (CanMonsterBeDestroyedByBattle(SPIRIT_REAPER, DUEL_PLAYER, 2000, 1999) != FALSE)
     __builtin_trap();
-  if (CanMonsterBeDestroyedByBattle(ELEMENTAL_HERO_PHOENIX_ENFORCER, DUEL_PLAYER, 2000, 2000) != FALSE)
-    __builtin_trap();
-  if (CanMonsterBeDestroyedByBattle(ELEMENTAL_HERO_SHINING_PHOENIX_ENFORCER, DUEL_PLAYER, 2000, 2000) != FALSE)
-    __builtin_trap();
   if (CanMonsterBeDestroyedByBattle(MARSHMALLON, DUEL_PLAYER, 2000, 2000) != FALSE)
     __builtin_trap();
   if (CanMonsterBeDestroyedByBattle(TURBO_ROCKET, DUEL_PLAYER, 2000, 2000) != FALSE)
@@ -3740,3 +3990,15 @@ void DuelHelpers_SelfCheck(void)
   CannotAttackThisTurn_SelfCheck();
 }
 #endif
+
+/* Duel start (InitBoard__Replacement): the hand-select filter, the face-up backrow snapshot and the effect
+ * resolve depths are per duel. A depth left above zero by an unbalanced path must not carry into the next duel. */
+void DuelHelpers_ResetDuelState(void)
+{
+  gSelectHandCardId = CARD_NONE;
+  gSelectHandPred = NULL;
+  gFaceUpBackrowCacheCount = 0;
+  gFaceUpBackrowCacheDepth = 0;
+  gSpellEffectResolveDepth = 0;
+  gMonsterEffectResolveDepth = 0;
+}

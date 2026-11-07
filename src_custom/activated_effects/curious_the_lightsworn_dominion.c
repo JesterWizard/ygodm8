@@ -16,7 +16,7 @@ void TryActivatingPermanentEffects(void);
 #define CURIOUS_MILL_COUNT 1
 
 static u8 sCuriousInit APPEND_DATA = {0};
-static u8 sPendingCuriousController APPEND_DATA = {0xFF};
+extern u8 gCuriousPendingController;
 
 static u8 FixedDuelistForActive(void)
 {
@@ -53,7 +53,7 @@ static u8 AddAnyFromGyToHand(u8 fixedDuelist, u8 turnDuelist)
   u16 cardId = CARD_NONE;
   u8 i;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return FALSE;
 
@@ -91,7 +91,7 @@ static void OnCuriousLeaveField(const struct EffectEvent *ev)
     return;
 
   /* Resolve after ClearZone so GY includes cards present post-leave. */
-  sPendingCuriousController = ev->controller;
+  gCuriousPendingController = ev->controller;
 }
 
 static void OnCuriousFieldChange(const struct EffectEvent *ev)
@@ -100,15 +100,15 @@ static void OnCuriousFieldChange(const struct EffectEvent *ev)
   u8 turnDuelist;
 
   (void)ev;
-  if (sPendingCuriousController > DUEL_OPPONENT || gHideEffectText)
+  if (gCuriousPendingController > DUEL_OPPONENT || gHideEffectText)
     return;
   if (EffectOpt_IsUsed(CURIOUS_THE_LIGHTSWORN_DOMINION)) {
-    sPendingCuriousController = 0xFF;
+    gCuriousPendingController = 0xFF;
     return;
   }
 
-  controller = sPendingCuriousController;
-  sPendingCuriousController = 0xFF;
+  controller = gCuriousPendingController;
+  gCuriousPendingController = 0xFF;
   turnDuelist = TurnDuelistForFixed(controller);
   if (!AddAnyFromGyToHand(controller, turnDuelist))
     return;
@@ -168,4 +168,10 @@ void ActivateCURIOUS_THE_LIGHTSWORN_DOMINIONEffect(void)
   CheckWinConditionExodia(WhoseTurn());
   if (IsDuelOver() != TRUE)
     TryActivatingPermanentEffects();
+}
+
+/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void CuriousLightsworn_ResetDuelState(void)
+{
+  gCuriousPendingController = 0xFF;
 }

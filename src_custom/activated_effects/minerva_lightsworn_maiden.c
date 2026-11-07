@@ -130,7 +130,7 @@ unsigned char CanActivateMINERVA_LIGHTSWORN_MAIDEN(void)
   if (!CanUseMonsterEffect(zone))
     return FALSE;
 
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   maxLevel = CountDistinctLightswornNamesInGy(fixedDuelist);

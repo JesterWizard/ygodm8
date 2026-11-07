@@ -3,16 +3,11 @@
 #include "archlord_kristya.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
-#include "dynamic_equip.h"
 #include "expanded_graveyard.h"
-#include "god_card.h"
-#include "monster_effect_usage.h"
 #include "removed_from_play.h"
 #include "six_card_hand.h"
 
 void UpdateDuelGfxExceptField(void);
-void CheckWinConditionExodia(unsigned char);
-void TryActivatingPermanentEffects(void);
 
 static const char sTheAgentName[] APPEND_RODATA = "The Agent";
 
@@ -33,62 +28,6 @@ static u8 IsTheAgentMonster(u16 cardId)
     return FALSE;
 
   return Duel_CardNameContains(cardId, sTheAgentName);
-}
-
-static u8 IsLightFairyMonster(u16 cardId)
-{
-  if (cardId == CARD_NONE || GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)
-    return FALSE;
-
-  SetCardInfo(cardId);
-  return gCardInfo.attribute == ATTRIBUTE_LIGHT && gCardInfo.type == TYPE_FAIRY;
-}
-
-static u8 GyHasLightFairy(u8 fixedDuelist)
-{
-  u8 i;
-
-  if (!GraveyardExpand_IsEnabled())
-    return IsLightFairyMonster(gDuel.duelistbattleState[fixedDuelist].graveyard);
-
-  for (i = 0; i < GraveyardExpand_GetCount(fixedDuelist); i++) {
-    if (IsLightFairyMonster(GraveyardExpand_GetCardAt(fixedDuelist, i)))
-      return TRUE;
-  }
-
-  return FALSE;
-}
-
-static u16 BanishFirstLightFairyFromGy(u8 fixedDuelist)
-{
-  u8 i;
-
-  if (!GraveyardExpand_IsEnabled()) {
-    u16 cardId = gDuel.duelistbattleState[fixedDuelist].graveyard;
-
-    if (!IsLightFairyMonster(cardId))
-      return CARD_NONE;
-
-    Duel_BanishGraveyardTopTurn(
-        gTurnDuelistBattleState[ACTIVE_DUELIST] == &gDuel.duelistbattleState[fixedDuelist]
-            ? ACTIVE_DUELIST
-            : INACTIVE_DUELIST);
-    return cardId;
-  }
-
-  for (i = 0; i < GraveyardExpand_GetCount(fixedDuelist); i++) {
-    u16 cardId = GraveyardExpand_GetCardAt(fixedDuelist, i);
-
-    if (!IsLightFairyMonster(cardId))
-      continue;
-
-    cardId = GraveyardExpand_RemoveAtFixed(fixedDuelist, i);
-    GraveyardExpand_SyncLegacyTop(fixedDuelist);
-    RemovedFromPlay_PushFixed(fixedDuelist, cardId);
-    return cardId;
-  }
-
-  return CARD_NONE;
 }
 
 static u8 HasTheAgentAccessible(void)
@@ -163,122 +102,6 @@ static u8 BanishOneTheAgent(void)
   }
 
   return FALSE;
-}
-
-static u8 IsDestroyableFieldCard(u8 fixedRow, u8 fixedCol)
-{
-  struct DuelCard *zone = gFixedZones[fixedRow][fixedCol];
-
-  if (zone == NULL || zone->id == CARD_NONE)
-    return FALSE;
-
-  return !IsGodCard(zone->id);
-}
-
-static u8 FieldHasDestroyableCard(void)
-{
-  u8 row;
-  u8 col;
-
-  for (row = OPPONENT_MONSTER_ROW; row <= PLAYER_BACKROW; row++) {
-    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-      if (IsDestroyableFieldCard(row, col))
-        return TRUE;
-    }
-  }
-
-  return FALSE;
-}
-
-static u8 GraveyardDuelistForZone(u8 fixedRow)
-{
-  if (fixedRow == OPPONENT_MONSTER_ROW || fixedRow == OPPONENT_BACKROW)
-    return INACTIVE_DUELIST;
-
-  return ACTIVE_DUELIST;
-}
-
-static void ResolveDestroyTarget(u8 fixedRow, u8 fixedCol)
-{
-  struct DuelCard *zone = gFixedZones[fixedRow][fixedCol];
-  struct DuelCard *self = gTurnZones[gMonEffect.row][gMonEffect.zone];
-  u8 fixedDuelist = FixedDuelistForActive();
-
-  if (!IsDestroyableFieldCard(fixedRow, fixedCol) || zone == NULL || self == NULL)
-    return;
-
-  if (BanishFirstLightFairyFromGy(fixedDuelist) == CARD_NONE)
-    return;
-
-  if (Duel_DestroyZone(zone, GraveyardDuelistForZone(fixedRow), TRUE) == DUEL_ACTION_DUEL_OVER)
-    return;
-
-  NotifyDynamicEquipFieldChanged();
-  MarkMonsterEffectUsed(self);
-  UpdateDuelGfxExceptField();
-  CheckWinConditionExodia(WhoseTurn());
-  if (IsDuelOver() != TRUE)
-    TryActivatingPermanentEffects();
-}
-
-static void CancelTargeting(void)
-{
-  PlayMusic(SFX_CANCEL);
-}
-
-static u8 AiPickDestroyTarget(u8 *outRow, u8 *outCol)
-{
-  u8 row;
-  u8 col;
-
-  for (row = OPPONENT_MONSTER_ROW; row <= PLAYER_BACKROW; row++) {
-    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-      if (IsDestroyableFieldCard(row, col)) {
-        *outRow = row;
-        *outCol = col;
-        return TRUE;
-      }
-    }
-  }
-
-  return FALSE;
-}
-
-unsigned char CanActivateMASTER_HYPERION(void)
-{
-  struct DuelCard *zone;
-  u8 fixedDuelist = FixedDuelistForActive();
-
-  if (gMonEffect.id != MASTER_HYPERION)
-    return FALSE;
-
-  zone = gTurnZones[gMonEffect.row][gMonEffect.zone];
-  if (zone == NULL || zone->id != MASTER_HYPERION)
-    return FALSE;
-
-  if (!CanUseMonsterEffect(zone))
-    return FALSE;
-
-  return GyHasLightFairy(fixedDuelist) && FieldHasDestroyableCard();
-}
-
-void ActivateMASTER_HYPERIONEffect(void)
-{
-  Duel_ShowEffectTextTyped(MASTER_HYPERION, 2);
-
-  if (IsDuelOver() == TRUE)
-    return;
-
-  gDuelCursor.destY = gMonEffect.row;
-  gDuelCursor.destX = gMonEffect.zone;
-
-  Duel_SetupPickZone(IsDestroyableFieldCard, ResolveDestroyTarget, CancelTargeting,
-                     AiPickDestroyTarget);
-
-  if (WhoseTurn() == DUEL_PLAYER)
-    Duel_EnterPickZoneTargeting();
-  else
-    Duel_ResolvePickZoneForAi();
 }
 
 u8 CanSpecialSummonMasterHyperionFromHand(u8 handZone)

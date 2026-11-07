@@ -10,27 +10,27 @@ void CheckWinConditionExodia(unsigned char);
 void TryActivatingPermanentEffects(void);
 
 /* Bit0 = player Amazoness protected; bit1 = opponent. */
-static u8 sScoutsProtect APPEND_DATA = {0};
+extern u8 gScoutsProtect;
 
 void AmazonessScouts_ArmProtection(u8 controller)
 {
   if (controller == DUEL_PLAYER)
-    sScoutsProtect |= 1;
+    gScoutsProtect |= 1;
   else if (controller == DUEL_OPPONENT)
-    sScoutsProtect |= 2;
+    gScoutsProtect |= 2;
 }
 
 void AmazonessScouts_ClearTurnState(void)
 {
-  sScoutsProtect = 0;
+  gScoutsProtect = 0;
 }
 
 static u8 ControllerHasScoutsProtect(u8 controller)
 {
   if (controller == DUEL_PLAYER)
-    return (sScoutsProtect & 1) != 0;
+    return (gScoutsProtect & 1) != 0;
   if (controller == DUEL_OPPONENT)
-    return (sScoutsProtect & 2) != 0;
+    return (gScoutsProtect & 2) != 0;
   return FALSE;
 }
 
@@ -106,4 +106,10 @@ void ActivateAMAZONESS_SCOUTSEffect(void)
   CheckWinConditionExodia(WhoseTurn());
   if (IsDuelOver() != TRUE)
     TryActivatingPermanentEffects();
+}
+
+/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void AmazonessScouts_ResetDuelState(void)
+{
+  gScoutsProtect = 0;
 }

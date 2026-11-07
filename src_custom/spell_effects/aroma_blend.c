@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "constants/music_ids.h"
@@ -218,7 +219,7 @@ static u8 PlaceAromaWindsFromLocation(u8 loc)
     if (!IsAromaWindsCard(cardId))
       return FALSE;
 
-    ClearZone(handSlot);
+    EffectEvent_ClearZoneNoSend(handSlot);
     InitFaceUpBackrowSlot(gTurnZones[ACTIVE_DUELIST_BACKROW][backCol], cardId);
     return TRUE;
   }

@@ -162,7 +162,7 @@ void ActivateAROMALILITH_MAGNOLIAEffect(void)
   if (winds == 0)
     return;
 
-  if (Duel_ChangeLp(ACTIVE_DUELIST, -(s32)MAGNOLIA_LP_COST, TRUE) == DUEL_ACTION_DUEL_OVER)
+  if (Duel_PayLpCost(ACTIVE_DUELIST, -(s32)MAGNOLIA_LP_COST, TRUE) == DUEL_ACTION_DUEL_OVER)
     return;
 
   if (IsDuelOver() == TRUE)

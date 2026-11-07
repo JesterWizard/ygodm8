@@ -8,7 +8,7 @@
 #include "expanded_graveyard.h"
 #include "spell_effects.h"
 
-static u16 sAncientGearFactoryRevealId APPEND_DATA = {0};
+extern u16 gAncientGearFactoryRevealId;
 
 #define ANCIENT_GEAR_FACTORY_MAX_GY 15
 
@@ -65,12 +65,12 @@ static int BaseRequiredTributesForCard(u16 cardId)
 
 void AncientGearFactory_OnTurnBoundary(void)
 {
-  sAncientGearFactoryRevealId = CARD_NONE;
+  gAncientGearFactoryRevealId = CARD_NONE;
 }
 
 u8 AncientGearFactory_CanNormalSummonWithoutTribute(u16 cardId)
 {
-  if (sAncientGearFactoryRevealId == CARD_NONE || cardId != sAncientGearFactoryRevealId)
+  if (gAncientGearFactoryRevealId == CARD_NONE || cardId != gAncientGearFactoryRevealId)
     return FALSE;
 
   return BaseRequiredTributesForCard(cardId) > 0;
@@ -81,7 +81,7 @@ u8 AncientGearFactory_TryConsumeOnNormalSummon(u16 cardId)
   if (!AncientGearFactory_CanNormalSummonWithoutTribute(cardId))
     return FALSE;
 
-  sAncientGearFactoryRevealId = CARD_NONE;
+  gAncientGearFactoryRevealId = CARD_NONE;
   return TRUE;
 }
 
@@ -238,7 +238,7 @@ static void ANCIENT_GEAR_FACTORY_ResolveBody(void)
     return;
 
   BanishGyMask(fixedDuelist, gyIndex, candCount, mask);
-  sAncientGearFactoryRevealId = revealId;
+  gAncientGearFactoryRevealId = revealId;
 
   if (spellZone != NULL && spellZone->id == ANCIENT_GEAR_FACTORY)
     Duel_DestroyZone(spellZone, ACTIVE_DUELIST, TRUE);
@@ -275,3 +275,10 @@ void ANCIENT_GEAR_FACTORY_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void AncientGearFactory_ResetDuelState(void)
+{
+  gAncientGearFactoryRevealId = 0;
+}

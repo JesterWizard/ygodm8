@@ -3,24 +3,17 @@
 #include "card_passives.h"
 #include "embodiment_of_apophis.h"
 #include "call_of_the_haunted.h"
-#include "negate_attack.h"
 #include "gravity_bind.h"
 #include "wall_of_revealing_light.h"
 #include "world_suppression.h"
-#include "imperial_order.h"
 #include "royal_decree.h"
-#include "mirage_dragon.h"
 #include "sasuke_samurai_2.h"
-#include "seven_tools_of_the_bandit.h"
-#include "blast_held_by_a_tribute.h"
-#include "mirror_force.h"
 #include "a_hero_emerges.h"
 #include "double_tool_c_and_d.h"
 #include "riryoku.h"
 #include "effect.h"
 #include "effect_skeleton.h"
 #include "effect_trap_window.h"
-#include "ancient_gear_cannon.h"
 
 static u8 OriginMonsterCanBeHarmfullyTargeted(void) {
   if (GetTypeGroup(gTrapEffectData.originCardId) != TYPE_GROUP_MONSTER)
@@ -30,6 +23,9 @@ static u8 OriginMonsterCanBeHarmfullyTargeted(void) {
   if (IsImmuneToHarmfulTargetedEffectsOnField(gTrapEffectData.originCardId, gTrapEffectData.originRow))
     return FALSE;
   if (IsImmuneToTrapEffectsOnField(gTrapEffectData.originCardId, gTrapEffectData.originRow))
+    return FALSE;
+  /* INF23 (Elemental HERO Wildheart): the zone flag IMMUNE_TO_TRAPS (no Trap resolution needed; the Trap window reads it). */
+  if (Duel_ZoneIsImmuneToTrapEffects(gTurnZones[gTrapEffectData.originRow][gTrapEffectData.originCol]))
     return FALSE;
   return TRUE;
 }
@@ -55,10 +51,6 @@ static u8 OriginMonsterCanBeHarmfullyTargeted(void) {
 #define TRAP_SPIRIT_MESSAGE_A 18
 #define TRAP_SPIRIT_MESSAGE_L 19
 #define TRAP_DRAGON_CAPTURE_JAR 20
-#define TRAP_MAGIC_JAMMER 21
-#define TRAP_JAR_ROBBER 40
-#define TRAP_MAGIC_CYLINDER 23
-#define TRAP_DRAINING_SHIELD 24
 extern s16 gUnk_8E1172C[];
 extern s16 gUnk_8E11738[];
 extern s16 gUnk_8E11744[];
@@ -94,12 +86,12 @@ void TrapWindow_RunAttackPassThrough(void)
 {
   u8 col;
 
-  if (!SasukeSamurai2_AreInactiveBackrowTrapsBlocked() && !MirageDragon_BlocksActiveTrapInBattlePhase()
-      && !AncientGearCannon_BlocksOppTrap()) {
+  if (!SasukeSamurai2_AreInactiveBackrowTrapsBlocked()) {
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
       struct DuelCard *zone = gTurnZones[INACTIVE_DUELIST_BACKROW][col];
 
-      if (zone == NULL || zone->id == CARD_NONE || Duel_IsCardActivationBlocked(zone->id))
+      if (zone == NULL || zone->id == CARD_NONE
+          || Duel_IsCardActivationBlockedFor(Duel_FixedDuelistForTurnDuelist(INACTIVE_DUELIST), zone->id))
         continue;
       gTrapEffectData.trapZoneCol = col;
       Effect_RunTrapAttackPassThrough(zone->id);
@@ -112,10 +104,7 @@ void TrapWindow_RunAttackPassThrough(void)
 static bool8 CheckTrapActivationConditions__Hook(u16 id) {
   unsigned char ret;
 
-  if (MirageDragon_BlocksActiveTrapInBattlePhase())
-    return FALSE;
-
-  if (Duel_IsCardActivationBlocked(id))
+  if (Duel_IsCardActivationBlockedFor(Duel_FixedDuelistForTurnDuelist(INACTIVE_DUELIST), id))
     return FALSE;
 
   SetCardInfo(id);
@@ -284,31 +273,6 @@ static bool8 CheckTrapActivationConditions__Hook(u16 id) {
     case TRAP_DRAGON_CAPTURE_JAR:
       ret = FALSE;
       break;
-    case TRAP_MAGIC_JAMMER:
-      ret = FALSE;
-      if (GetTypeGroup(gTrapEffectData.originCardId) == TYPE_GROUP_SPELL) {
-        gTrapEffectData.trapCardId = TRAP_MAGIC_JAMMER;
-        ret = TRUE;
-      }
-      break;
-    case TRAP_JAR_ROBBER:
-      ret = FALSE;
-      break;
-    case TRAP_SEVEN_TOOLS_OF_THE_BANDIT:
-      ret = FALSE;
-      if (GetTypeGroup(gTrapEffectData.originCardId) == TYPE_GROUP_TRAP) {
-        gTrapEffectData.trapCardId = TRAP_SEVEN_TOOLS_OF_THE_BANDIT;
-        ret = TRUE;
-      }
-      break;
-    case TRAP_IMPERIAL_ORDER:
-      ret = FALSE;
-      if (GetTypeGroup(gTrapEffectData.originCardId) == TYPE_GROUP_SPELL
-          && gTurnZones[INACTIVE_DUELIST_BACKROW][gTrapEffectData.trapZoneCol]->isFaceUp == FALSE) {
-        gTrapEffectData.trapCardId = TRAP_IMPERIAL_ORDER;
-        ret = TRUE;
-      }
-      break;
     case TRAP_EMBODIMENT_OF_APOPHIS:
       ret = FALSE;
       if (GetTypeGroup(gTrapEffectData.originCardId) == TYPE_GROUP_MONSTER
@@ -319,21 +283,6 @@ static bool8 CheckTrapActivationConditions__Hook(u16 id) {
         gTrapEffectData.trapCardId = TRAP_EMBODIMENT_OF_APOPHIS;
         ret = TRUE;
       }
-      break;
-    case TRAP_MAGIC_CYLINDER:
-      ret = OriginMonsterCanBeHarmfullyTargeted();
-      if (ret)
-        gTrapEffectData.trapCardId = TRAP_MAGIC_CYLINDER;
-      break;
-    case TRAP_DRAINING_SHIELD:
-      ret = GetTypeGroup(gTrapEffectData.originCardId) == TYPE_GROUP_MONSTER;
-      if (ret)
-        gTrapEffectData.trapCardId = TRAP_DRAINING_SHIELD;
-      break;
-    case TRAP_NEGATE_ATTACK:
-      ret = GetTypeGroup(gTrapEffectData.originCardId) == TYPE_GROUP_MONSTER;
-      if (ret)
-        gTrapEffectData.trapCardId = TRAP_NEGATE_ATTACK;
       break;
     case TRAP_CALL_OF_THE_HAUNTED:
       ret = FALSE;
@@ -367,16 +316,6 @@ static bool8 CheckTrapActivationConditions__Hook(u16 id) {
       ret = WorldSuppression_ShouldActivateTrapOnFieldSpell(gTrapEffectData.originCardId);
       if (ret)
         gTrapEffectData.trapCardId = TRAP_WORLD_SUPPRESSION;
-      break;
-    case TRAP_BLAST_HELD_BY_A_TRIBUTE:
-      ret = BlastHeldByATribute_ShouldActivateTrap();
-      if (ret)
-        gTrapEffectData.trapCardId = TRAP_BLAST_HELD_BY_A_TRIBUTE;
-      break;
-    case TRAP_MIRROR_FORCE:
-      ret = GetTypeGroup(gTrapEffectData.originCardId) == TYPE_GROUP_MONSTER;
-      if (ret)
-        gTrapEffectData.trapCardId = TRAP_MIRROR_FORCE;
       break;
     case TRAP_A_HERO_EMERGES:
       ret = FALSE;
@@ -422,15 +361,13 @@ unsigned IsTrapTriggered__Replacement(void) {
     gTrapEffectData.trapZoneCol = i;
     if (trapId == CARD_NONE)
       continue;
-    if (Duel_IsCardActivationBlocked(trapId))
+    if (Duel_IsCardActivationBlockedFor(Duel_FixedDuelistForTurnDuelist(INACTIVE_DUELIST), trapId))
       continue;
     // ponytail: AI sim (gHideEffectText) must not treat unknown face-down opponent
     // backrow as chainable — sub_801B35C/sub_801B3AC gate spell actions on this.
     if (gHideEffectText && !zone->isFaceUp)
       continue;
     if (CheckTrapActivationConditions__Hook(trapId) == TRUE) {
-      if (gTrapEffectData.trapCardId == TRAP_IMPERIAL_ORDER)
-        continue;
       if (gTrapEffectData.trapCardId == TRAP_ROYAL_DECREE)
         continue;
       if (gTrapEffectData.trapCardId != TRAP_EMBODIMENT_OF_APOPHIS)
@@ -441,15 +378,8 @@ unsigned IsTrapTriggered__Replacement(void) {
   return FALSE;
 }
 
-/* LEVEL_LIMIT_AREA_A handled via spell_effect_hooks.c (manual activation) */
 /* ANTI_SPELL_FRAGRANCE trap effect */
   /* TODO: wire ANTI_SPELL_FRAGRANCE in trap dispatcher */
-/* APPROPRIATE trap effect */
-  /* TODO: wire APPROPRIATE in trap dispatcher */
-/* ATTACK_REFLECTOR_UNIT trap effect */
-  /* TODO: wire ATTACK_REFLECTOR_UNIT in trap dispatcher */
-/* BACKFIRE trap effect */
-  /* TODO: wire BACKFIRE in trap dispatcher */
 /* BREAK_THE_DESTINY trap effect */
   /* TODO: wire BREAK_THE_DESTINY in trap dispatcher */
 /* D_TACTICS trap effect */
@@ -460,8 +390,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire DOPPELGANGER in trap dispatcher */
 /* DRAGON_S_RAGE trap effect */
   /* TODO: wire DRAGON_S_RAGE in trap dispatcher */
-/* GIFT_CARD trap effect */
-  /* TODO: wire GIFT_CARD in trap dispatcher */
 /* MAGICAL_HATS trap effect */
   /* TODO: wire MAGICAL_HATS in trap dispatcher */
 /* METEORAIN trap effect */
@@ -472,8 +400,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire PROPHECY in trap dispatcher */
 /* SPARK_BLASTER trap effect */
   /* TODO: wire SPARK_BLASTER in trap dispatcher */
-/* TORNADO_WALL trap effect */
-  /* TODO: wire TORNADO_WALL in trap dispatcher */
 /* TYRANT_WING trap effect */
   /* TODO: wire TYRANT_WING in trap dispatcher */
 /* AMBUSH_FANGS trap effect */
@@ -492,14 +418,10 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire DESTINED_RIVALS in trap dispatcher */
 /* DRIED_WINDS trap effect */
   /* TODO: wire DRIED_WINDS in trap dispatcher */
-/* ETERNAL_SOUL trap effect */
-  /* TODO: wire ETERNAL_SOUL in trap dispatcher */
 /* HARPIE_LADY_ELEGANCE trap effect */
   /* TODO: wire HARPIE_LADY_ELEGANCE in trap dispatcher */
 /* HARPIES_FEATHER_STORM trap effect */
   /* TODO: wire HARPIES_FEATHER_STORM in trap dispatcher */
-/* HUMID_WINDS trap effect */
-  /* TODO: wire HUMID_WINDS in trap dispatcher */
 /* HYSTERIC_PARTY trap effect */
   /* TODO: wire HYSTERIC_PARTY in trap dispatcher */
 /* MAGICIAN_NAVIGATION trap effect */
@@ -508,8 +430,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire MAGICIANS_COMBINATION in trap dispatcher */
 /* METAVERSE trap effect */
   /* TODO: wire METAVERSE in trap dispatcher */
-/* OFFERING_TO_THE_SNAKE_DEITY trap effect */
-  /* TODO: wire OFFERING_TO_THE_SNAKE_DEITY in trap dispatcher */
 /* RED_REBOOT trap effect */
   /* TODO: wire RED_REBOOT in trap dispatcher */
 /* RISE_OF_THE_SNAKE_DEITY trap effect */
@@ -522,8 +442,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire SHADDOLL_SCHISM in trap dispatcher */
 /* SNAKE_DEITYS_COMMAND trap effect */
   /* TODO: wire SNAKE_DEITYS_COMMAND in trap dispatcher */
-/* SNAKE_WHISTLE trap effect */
-  /* TODO: wire SNAKE_WHISTLE in trap dispatcher */
 /* TRAP_TRICK trap effect */
   /* TODO: wire TRAP_TRICK in trap dispatcher */
 /* VENOM_BURN trap effect */
@@ -551,8 +469,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire LIGHT_SPIRAL in trap dispatcher */
 /* LIGHTSWORN_AEGIS trap effect */
   /* TODO: wire LIGHTSWORN_AEGIS in trap dispatcher */
-/* LIGHTSWORN_BARRIER trap effect */
-  /* TODO: wire LIGHTSWORN_BARRIER in trap dispatcher */
 /* LIGHTSWORN_JUDGEMENT trap effect */
   /* TODO: wire LIGHTSWORN_JUDGEMENT in trap dispatcher */
 /* NEXT trap effect */
@@ -563,8 +479,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire THUMBS_DOWN in trap dispatcher */
 /* TOUR_OF_DOOM trap effect */
   /* TODO: wire TOUR_OF_DOOM in trap dispatcher */
-/* TROJAN_GLADIATOR_BEAST trap effect */
-  /* TODO: wire TROJAN_GLADIATOR_BEAST in trap dispatcher */
 /* TWILIGHT_CLOTH trap effect */
   /* TODO: wire TWILIGHT_CLOTH in trap dispatcher */
 /* TWILIGHT_ERASER trap effect */
@@ -579,14 +493,8 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire CROSS_DIMENSONAL_DUEL in trap dispatcher */
 /* DAMAGE_EQUALS_REPTILE trap effect */
   /* TODO: wire DAMAGE_EQUALS_REPTILE in trap dispatcher */
-/* EXCHANGE_OF_THE_SPIRIT trap effect */
-  /* TODO: wire EXCHANGE_OF_THE_SPIRIT in trap dispatcher */
-/* FOSSIL_EXCAVATION trap effect */
-  /* TODO: wire FOSSIL_EXCAVATION in trap dispatcher */
 /* HUNTING_INSTINCT trap effect */
   /* TODO: wire HUNTING_INSTINCT in trap dispatcher */
-/* ICARUS_ATTACK trap effect */
-  /* TODO: wire ICARUS_ATTACK in trap dispatcher */
 /* MACRO_COSMOS trap effect */
   /* TODO: wire MACRO_COSMOS in trap dispatcher */
 /* MAGICAL_ARM_SHIELD trap effect */
@@ -613,8 +521,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire AMAZONESS_HOT_SPRING in trap dispatcher */
 /* AMAZONESS_ONSLAUGHT trap effect */
   /* TODO: wire AMAZONESS_ONSLAUGHT in trap dispatcher */
-/* AMAZONESS_SHAMANISM trap effect */
-  /* TODO: wire AMAZONESS_SHAMANISM in trap dispatcher */
 /* AMAZONESS_WILLPOWER trap effect */
   /* TODO: wire AMAZONESS_WILLPOWER in trap dispatcher */
 /* GRAVEKEEPERS_TRAP trap effect */
@@ -629,5 +535,3 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire NECROVALLEY_TEMPLE in trap dispatcher */
 /* QUEENS_PAWN trap effect */
   /* TODO: wire QUEENS_PAWN in trap dispatcher */
-/* SOUL_LEVY trap effect */
-  /* TODO: wire SOUL_LEVY in trap dispatcher */

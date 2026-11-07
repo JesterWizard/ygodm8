@@ -2,6 +2,7 @@
 #include "common-chax.h"
 #include "arcana_force_0_the_fool.h"
 #include "arcana_force_coin.h"
+#include "dynamic_equip.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
 
@@ -45,7 +46,7 @@ void ActivateARCANA_FORCE_0_THE_FOOL(void)
   if (zone == NULL || !ArcanaForce_CoinPending(zone))
     return;
 
-  heads = RandRangeU8(0, 1) == 1;
+  heads = ArcanaForce_SummonCoinHeads(GetDuelistForZone(zone), zone->id);
   ArcanaForce_SetCoin(zone, heads);
   /* Printed remainder omitted by this ruleset. */
 }

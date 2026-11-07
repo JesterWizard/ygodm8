@@ -211,7 +211,7 @@ void ActivatePUNISHMENT_DRAGONEffect(void)
   if (EffectOpt_IsUsed(PUNISHMENT_DRAGON))
     return;
 
-  if (Duel_ChangeLp(ACTIVE_DUELIST, -(s32)PUNISHMENT_DRAGON_LP_COST, FALSE) == DUEL_ACTION_DUEL_OVER)
+  if (Duel_PayLpCost(ACTIVE_DUELIST, -(s32)PUNISHMENT_DRAGON_LP_COST, FALSE) == DUEL_ACTION_DUEL_OVER)
     return;
 
   if (!ShuffleAllBanishedIntoDecks())

@@ -5,24 +5,24 @@
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
 
-static u8 sWindOnlyLockTurnDuelist APPEND_DATA = {0xFF};
-static u8 sWindOnlyLockActive APPEND_DATA = {0};
+extern u8 gWindOnlyLockTurnDuelist;
+extern u8 gWindOnlyLockActive;
 
 void HarpieLadyElegance_MarkWindOnlyLock(u8 turnDuelist)
 {
-  sWindOnlyLockTurnDuelist = turnDuelist;
-  sWindOnlyLockActive = TRUE;
+  gWindOnlyLockTurnDuelist = turnDuelist;
+  gWindOnlyLockActive = TRUE;
 }
 
 void HarpieLadyElegance_ClearOnTurnBoundary(void)
 {
-  sWindOnlyLockTurnDuelist = 0xFF;
-  sWindOnlyLockActive = FALSE;
+  gWindOnlyLockTurnDuelist = 0xFF;
+  gWindOnlyLockActive = FALSE;
 }
 
 u8 HarpieLadyElegance_BlocksSpecialSummon(u8 turnDuelist, u16 cardId)
 {
-  if (!sWindOnlyLockActive || turnDuelist != sWindOnlyLockTurnDuelist)
+  if (!gWindOnlyLockActive || turnDuelist != gWindOnlyLockTurnDuelist)
     return FALSE;
 
   if (cardId == CARD_NONE || GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)

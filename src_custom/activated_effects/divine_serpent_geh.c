@@ -84,7 +84,7 @@ u8 TrySpecialSummonDivineSerpentGehFromHand(u8 handZone)
   if (cost == 0)
     return FALSE;
 
-  if (Duel_ChangeLp(ACTIVE_DUELIST, -(s32)cost, TRUE) == DUEL_ACTION_DUEL_OVER)
+  if (Duel_PayLpCost(ACTIVE_DUELIST, -(s32)cost, TRUE) == DUEL_ACTION_DUEL_OVER)
     return TRUE;
 
   if (IsDuelOver() == TRUE)

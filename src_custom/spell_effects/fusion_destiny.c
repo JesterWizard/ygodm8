@@ -23,9 +23,9 @@ void UpdateDuelGfxExceptField(void);
 #define FUSION_DESTINY_BOARD_CELLS 20
 #define FUSION_DESTINY_DESTROY_STAMP_TURNS 2
 
-static u8 sFusionDestinyDestroyStamps[FUSION_DESTINY_BOARD_CELLS] APPEND_DATA = {0};
-static u16 sFusionDestinyStampedCardIds[FUSION_DESTINY_BOARD_CELLS] APPEND_DATA = {0};
-static u8 sFusionDestinyDarkHeroSpecialSummonLock APPEND_DATA = {0};
+extern u8 gFusionDestinyDestroyStamps[FUSION_DESTINY_BOARD_CELLS];
+extern u16 gFusionDestinyStampedCardIds[FUSION_DESTINY_BOARD_CELLS];
+extern u8 gFusionDestinyDarkHeroSpecialSummonLock;
 
 static const char sDestinyHeroName[] APPEND_RODATA = "Destiny HERO";
 static const char sHeroName[] APPEND_RODATA = "HERO";
@@ -74,8 +74,8 @@ void FusionDestiny_StampSummonedZone(struct DuelCard *zone)
   if (cell < 0 || zone->id == CARD_NONE)
     return;
 
-  sFusionDestinyDestroyStamps[cell] = FUSION_DESTINY_DESTROY_STAMP_TURNS;
-  sFusionDestinyStampedCardIds[cell] = zone->id;
+  gFusionDestinyDestroyStamps[cell] = FUSION_DESTINY_DESTROY_STAMP_TURNS;
+  gFusionDestinyStampedCardIds[cell] = zone->id;
 }
 
 void FusionDestiny_ClearStampedZone(const struct DuelCard *zone)
@@ -85,23 +85,23 @@ void FusionDestiny_ClearStampedZone(const struct DuelCard *zone)
   if (cell < 0)
     return;
 
-  sFusionDestinyDestroyStamps[cell] = 0;
-  sFusionDestinyStampedCardIds[cell] = CARD_NONE;
+  gFusionDestinyDestroyStamps[cell] = 0;
+  gFusionDestinyStampedCardIds[cell] = CARD_NONE;
 }
 
 void FusionDestiny_MarkDarkHeroSpecialSummonLock(void)
 {
-  sFusionDestinyDarkHeroSpecialSummonLock = TRUE;
+  gFusionDestinyDarkHeroSpecialSummonLock = TRUE;
 }
 
 void FusionDestiny_ClearDarkHeroSpecialSummonLock(void)
 {
-  sFusionDestinyDarkHeroSpecialSummonLock = FALSE;
+  gFusionDestinyDarkHeroSpecialSummonLock = FALSE;
 }
 
 u8 FusionDestiny_BlocksSpecialSummon(u16 cardId)
 {
-  return sFusionDestinyDarkHeroSpecialSummonLock && !IsDarkHeroMonster(cardId);
+  return gFusionDestinyDarkHeroSpecialSummonLock && !IsDarkHeroMonster(cardId);
 }
 
 void TryApplyFusionDestinyEndPhase(void)
@@ -113,21 +113,21 @@ void TryApplyFusionDestinyEndPhase(void)
     u8 fixedRow;
     u8 fixedCol;
 
-    if (sFusionDestinyDestroyStamps[i] == 0)
+    if (gFusionDestinyDestroyStamps[i] == 0)
       continue;
 
     zone = &gDuel.board[0][0] + i;
-    if (zone->id != sFusionDestinyStampedCardIds[i]) {
-      sFusionDestinyDestroyStamps[i] = 0;
-      sFusionDestinyStampedCardIds[i] = CARD_NONE;
+    if (zone->id != gFusionDestinyStampedCardIds[i]) {
+      gFusionDestinyDestroyStamps[i] = 0;
+      gFusionDestinyStampedCardIds[i] = CARD_NONE;
       continue;
     }
 
-    sFusionDestinyDestroyStamps[i]--;
-    if (sFusionDestinyDestroyStamps[i] != 0)
+    gFusionDestinyDestroyStamps[i]--;
+    if (gFusionDestinyDestroyStamps[i] != 0)
       continue;
 
-    sFusionDestinyStampedCardIds[i] = CARD_NONE;
+    gFusionDestinyStampedCardIds[i] = CARD_NONE;
     if (!Duel_FindFixedMonsterZone(zone, &fixedRow, &fixedCol))
       continue;
 
@@ -544,3 +544,16 @@ void FUSION_DESTINY_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void FusionDestiny_ResetDuelState(void)
+{
+  u32 i;
+
+  for (i = 0; i < FUSION_DESTINY_BOARD_CELLS; i++)
+    gFusionDestinyDestroyStamps[i] = 0;
+  for (i = 0; i < FUSION_DESTINY_BOARD_CELLS; i++)
+    gFusionDestinyStampedCardIds[i] = 0;
+  gFusionDestinyDarkHeroSpecialSummonLock = 0;
+}

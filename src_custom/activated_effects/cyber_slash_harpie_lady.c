@@ -12,10 +12,10 @@ void CheckWinConditionExodia(unsigned char);
 void TryActivatingPermanentEffects(void);
 
 static u8 sCyberSlashInit APPEND_DATA = {0};
-static u8 sPendingController APPEND_DATA = {0xFF};
-static u16 sPendingCardId APPEND_DATA = {CARD_NONE};
-static u8 sPendingFixedRow APPEND_DATA = {0};
-static u8 sPendingCol APPEND_DATA = {0};
+extern u8 gCyberSlashPendingController;
+extern u16 gCyberSlashPendingCardId;
+extern u8 gCyberSlashPendingFixedRow;
+extern u8 gCyberSlashPendingCol;
 
 static const char sHarpieName[] APPEND_RODATA = "Harpie";
 
@@ -62,7 +62,7 @@ static u8 BounceOppZoneToHand(u8 controller, struct DuelCard *zone)
   if (zone == NULL || zone->id == CARD_NONE)
     return FALSE;
 
-  if (FirstEmptyZoneInRow(gTurnHands[oppTurn]) < 0)
+  if (Duel_FirstEmptyHandSlot(oppTurn) < 0)
     return FALSE;
 
   typeGroup = GetTypeGroup(zone->id);
@@ -70,14 +70,14 @@ static u8 BounceOppZoneToHand(u8 controller, struct DuelCard *zone)
     return Duel_ReturnMonsterZoneToOwnerHand(zone, FALSE) == DUEL_ACTION_OK;
 
   if (typeGroup == TYPE_GROUP_SPELL || typeGroup == TYPE_GROUP_TRAP) {
-    s8 empty = FirstEmptyZoneInRow(gTurnHands[oppTurn]);
+    s8 empty = Duel_FirstEmptyHandSlot(oppTurn);
     u16 cardId;
 
     if (empty < 0)
       return FALSE;
 
     cardId = zone->id;
-    ClearZone(zone);
+    EffectEvent_ClearZoneNoSend(zone);
     InitHandSlotFromCard(gTurnHands[oppTurn][empty], cardId);
     return TRUE;
   }
@@ -112,13 +112,13 @@ static u8 IsValidTargetFor(u8 controller, u8 fixedRow, u8 fixedCol)
 
   if (fixedRow == OppMonsterFixedRowFor(controller)
       || fixedRow == OppBackrowFixedRowFor(controller)) {
-    if (FirstEmptyZoneInRow(gTurnHands[oppTurn]) < 0)
+    if (Duel_FirstEmptyHandSlot(oppTurn) < 0)
       return FALSE;
     return TRUE;
   }
 
   if (fixedRow == OwnMonsterFixedRowFor(controller))
-    return IsHarpieMonster(zone->id) && FirstEmptyZoneInRow(gTurnHands[turn]) >= 0;
+    return IsHarpieMonster(zone->id) && Duel_FirstEmptyHandSlot(turn) >= 0;
 
   return FALSE;
 }
@@ -173,7 +173,7 @@ static void ResolveTarget(u8 fixedRow, u8 fixedCol)
 {
   struct DuelCard *zone = gFixedZones[fixedRow][fixedCol];
   struct DuelCard *self;
-  u8 controller = sPendingController;
+  u8 controller = gCyberSlashPendingController;
   u8 ok = FALSE;
 
   if (controller > DUEL_OPPONENT)
@@ -181,7 +181,7 @@ static void ResolveTarget(u8 fixedRow, u8 fixedCol)
   if (!IsValidTargetFor(controller, fixedRow, fixedCol) || zone == NULL)
     return;
 
-  self = gFixedZones[sPendingFixedRow][sPendingCol];
+  self = gFixedZones[gCyberSlashPendingFixedRow][gCyberSlashPendingCol];
   if (self == NULL || !IsCyberSlashId(self->id))
     return;
 
@@ -194,10 +194,10 @@ static void ResolveTarget(u8 fixedRow, u8 fixedCol)
   if (!ok)
     return;
 
-  EffectOpt_MarkUsed(sPendingCardId);
+  EffectOpt_MarkUsed(gCyberSlashPendingCardId);
   MarkMonsterEffectUsed(self);
-  sPendingController = 0xFF;
-  sPendingCardId = CARD_NONE;
+  gCyberSlashPendingController = 0xFF;
+  gCyberSlashPendingCardId = CARD_NONE;
   UpdateDuelGfxExceptField();
   CheckWinConditionExodia(WhoseTurn());
   if (IsDuelOver() != TRUE)
@@ -206,14 +206,14 @@ static void ResolveTarget(u8 fixedRow, u8 fixedCol)
 
 static void CancelTargeting(void)
 {
-  sPendingController = 0xFF;
-  sPendingCardId = CARD_NONE;
+  gCyberSlashPendingController = 0xFF;
+  gCyberSlashPendingCardId = CARD_NONE;
   PlayMusic(SFX_CANCEL);
 }
 
 static u8 AiPickTarget(u8 *outRow, u8 *outCol)
 {
-  u8 controller = sPendingController;
+  u8 controller = gCyberSlashPendingController;
   u8 rows[2];
   u8 r;
   u8 col;
@@ -247,17 +247,17 @@ static u8 AiPickTarget(u8 *outRow, u8 *outCol)
 
 static u8 IsValidTargetBridge(u8 fixedRow, u8 fixedCol)
 {
-  if (sPendingController > DUEL_OPPONENT)
+  if (gCyberSlashPendingController > DUEL_OPPONENT)
     return FALSE;
-  return IsValidTargetFor(sPendingController, fixedRow, fixedCol);
+  return IsValidTargetFor(gCyberSlashPendingController, fixedRow, fixedCol);
 }
 
 static void ArmPending(u8 controller, u8 fixedRow, u8 col, u16 cardId)
 {
-  sPendingController = controller;
-  sPendingFixedRow = fixedRow;
-  sPendingCol = col;
-  sPendingCardId = cardId;
+  gCyberSlashPendingController = controller;
+  gCyberSlashPendingFixedRow = fixedRow;
+  gCyberSlashPendingCol = col;
+  gCyberSlashPendingCardId = cardId;
 }
 
 static void OnCardActivate(const struct EffectEvent *ev)
@@ -273,7 +273,7 @@ static void OnCardActivate(const struct EffectEvent *ev)
     return;
   if (!(ev->flags & (EFFECT_EVENT_ACTIVATE_SPELL | EFFECT_EVENT_ACTIVATE_TRAP)))
     return;
-  if (sPendingController <= DUEL_OPPONENT)
+  if (gCyberSlashPendingController <= DUEL_OPPONENT)
     return;
 
   activator = ev->controller;
@@ -294,25 +294,25 @@ static void OnCardActivate(const struct EffectEvent *ev)
 
 void TryResolvePendingCyberSlashBounce(void)
 {
-  if (sPendingController > DUEL_OPPONENT || sPendingCardId == CARD_NONE)
+  if (gCyberSlashPendingController > DUEL_OPPONENT || gCyberSlashPendingCardId == CARD_NONE)
     return;
   if (IsDuelOver() == TRUE) {
-    sPendingController = 0xFF;
-    sPendingCardId = CARD_NONE;
+    gCyberSlashPendingController = 0xFF;
+    gCyberSlashPendingCardId = CARD_NONE;
     return;
   }
-  if (!FieldHasTargetFor(sPendingController)) {
-    sPendingController = 0xFF;
-    sPendingCardId = CARD_NONE;
+  if (!FieldHasTargetFor(gCyberSlashPendingController)) {
+    gCyberSlashPendingController = 0xFF;
+    gCyberSlashPendingCardId = CARD_NONE;
     return;
   }
 
-  Duel_ShowEffectTextTyped(sPendingCardId, 2);
-  gDuelCursor.destY = sPendingFixedRow;
-  gDuelCursor.destX = sPendingCol;
+  Duel_ShowEffectTextTyped(gCyberSlashPendingCardId, 2);
+  gDuelCursor.destY = gCyberSlashPendingFixedRow;
+  gDuelCursor.destX = gCyberSlashPendingCol;
   Duel_SetupPickZone(IsValidTargetBridge, ResolveTarget, CancelTargeting, AiPickTarget);
 
-  if (sPendingController == DUEL_PLAYER && WhoseTurn() == DUEL_PLAYER && !gHideEffectText)
+  if (gCyberSlashPendingController == DUEL_PLAYER && WhoseTurn() == DUEL_PLAYER && !gHideEffectText)
     Duel_EnterPickZoneTargeting();
   else
     Duel_ResolvePickZoneForAi();
@@ -344,4 +344,13 @@ unsigned char CanActivateCYBER_SLASH_HARPY_LADY(void)
 
 void ActivateCYBER_SLASH_HARPY_LADYEffect(void)
 {
+}
+
+/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void CyberSlashHarpieLady_ResetDuelState(void)
+{
+  gCyberSlashPendingController = 0xFF;
+  gCyberSlashPendingCardId = CARD_NONE;
+  gCyberSlashPendingFixedRow = 0;
+  gCyberSlashPendingCol = 0;
 }

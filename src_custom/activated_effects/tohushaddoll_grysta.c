@@ -24,7 +24,7 @@ unsigned char CanActivateTOHUSHADDOLL_GRYSTA(void)
   if (!CanUseMonsterEffect(zone))
     return FALSE;
 
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   return Duel_FindDeckCardIndex(ACTIVE_DUELIST, SHADDOLL_FUSION) >= 0;

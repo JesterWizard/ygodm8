@@ -16,232 +16,112 @@ struct SpellActivationGateEntry {
   u8 playForbiddenSfx;
 };
 
-extern u8 CanActivateACE_OF_SWORD(void);
 extern u8 CanActivateAMAZONESS_HEIRLOOM(void);
-extern u8 CanActivateAMAZONESS_SPELLCASTER(void);
 extern u8 CanActivateANCIENT_GEAR_DRILL(void);
-extern u8 CanActivateANCIENT_GEAR_EXPLOSIVE(void);
 extern u8 CanActivateANCIENT_GEAR_FIST(void);
-extern u8 CanActivateANCIENT_GEAR_TANK(void);
 extern u8 CanActivateAncientLeaf(void);
 extern u8 CanActivateANTE(void);
-extern u8 CanActivateAQUA_JET(void);
-extern u8 CanActivateA_HERO_LIVES(void);
-extern u8 CanActivateA_WINGBEAT_OF_GIANT_DRAGON(void);
 extern u8 CanActivateBERSERKER_SOUL(void);
 extern u8 CanActivateBIG_EVOLUTION_PILL(void);
-extern u8 CanActivateBOND_BETWEEN_TEACHER_AND_STUDENT(void);
-extern u8 CanActivateBookOfLife(void);
-extern u8 CanActivateBUBBLE_BLASTER(void);
 extern u8 CanActivateCELESTIAL_SWORD_EATOS(void);
-extern u8 CanActivateCHAIN_STRIKE(void);
 extern u8 CanActivateCHAIN_SUMMONING(void);
 extern u8 CanActivateChaosGreed(void);
-extern u8 CanActivateCHARGE_OF_THE_LIGHT_BRIGADE(void);
 extern u8 CanActivateCOCOON_REBIRTH(void);
 extern u8 CanActivateCOLD_WAVE(void);
-extern u8 CanActivateConfiscation(void);
 extern u8 CanActivateCONTACT(void);
 extern u8 CanActivateCONTACT_GATE(void);
-extern u8 CanActivateCONVERT_CONTACT(void);
 extern u8 CanActivateCYBERNETIC_ZONE(void);
-extern u8 CanActivateDARK_BURNING_ATTACK(void);
-extern u8 CanActivateDARK_BURNING_MAGIC(void);
 extern u8 CanActivateDARK_MAGIC_ATTACK(void);
-extern u8 CanActivateDARK_MAGIC_VEIL(void);
-extern u8 CanActivateDedicationThroughLightAndDarkness(void);
-extern u8 CanActivateDelinquentDuo(void);
-extern u8 CanActivateDESTINY_DRAW(void);
-extern u8 CanActivateDE_SYNCHRO(void);
-extern u8 CanActivateDIMENSION_FUSION(void);
-extern u8 CanActivateDOUBLE_CYCLONE(void);
-extern u8 CanActivateDOUBLE_SPELL(void);
 extern u8 CanActivateDOUBLE_TOOL_C_AND_D(void);
 extern u8 CanActivateDRAGON_SHRINE(void);
-extern u8 CanActivateD_BURST(void);
 extern u8 CanActivateELEGANT_EGOTIST(void);
 extern u8 CanActivateEN_ENGAGE_NEO_SPACE(void);
 extern u8 CanActivateEVIL_MIND(void);
-extern u8 CanActivateEEmergencyCall(void);
 extern u8 CanActivateFACTORY_OF_ONE_HUNDRED_MACHINES(void);
-extern u8 CanActivateFinalCountdown(void);
 extern u8 CanActivateFORBIDDEN_CHALICE(void);
 extern u8 CanActivateFORBIDDEN_DRESS(void);
-extern u8 CanActivateFORBIDDEN_LANCE(void);
 extern u8 CanActivateFusionSage(void);
 extern u8 CanActivateFutureFusion(void);
 extern u8 CanActivateGLADIATOR_BEASTS_BATTLE_ARCHFIEND_SHIELD(void);
-extern u8 CanActivateGLADIATOR_BEASTS_BATTLE_GLADIUS(void);
-extern u8 CanActivateGLADIATOR_BEASTS_BATTLE_MANICA(void);
 extern u8 CanActivateGLADIATOR_BEAST_BATTLE_HALBERD(void);
 extern u8 CanActivateGRAND_CONVERGENCE(void);
-extern u8 CanActivateGROUND_COLLAPSE(void);
 extern u8 CanActivateHARPIE_LADY_PHOENIX_FORMATION(void);
 extern u8 CanActivateILLUSION_MAGIC(void);
-extern u8 CanActivateINFERNO_FIRE_BLAST(void);
-extern u8 CanActivateINSECT_IMITATION(void);
-extern u8 CanActivateKnightsTitle(void);
 extern u8 CanActivateLEVEL_TUNING(void);
 extern u8 CanActivateLIGHTNING_STORM(void);
-extern u8 CanActivateLIGHTSWORN_SABRE(void);
-extern u8 CanActivateMAGICAL_DIMENSION(void);
 extern u8 CanActivateMARCH_OF_THE_DARK_BRIGADE(void);
-extern u8 CanActivateMASK_OF_DISPEL(void);
-extern u8 CanActivateMETAMORPHOSIS(void);
 extern u8 CanActivateMeteorOfDestruction(void);
 extern u8 CanActivateMOLTING_ESCAPE(void);
-extern u8 CanActivateMONSTER_GATE(void);
 extern u8 CanActivateMonsterReborn(void);
-extern u8 CanActivateMONSTER_RECOVERY(void);
-extern u8 CanActivateMORAY_OF_GREED(void);
-extern u8 CanActivateMORPHTRONIC_ACCELERATOR(void);
 extern u8 CanActivateMORPHTRONIC_CONVERTER(void);
 extern u8 CanActivateMORPHTRONIC_CORD(void);
 extern u8 CanActivateMORPHTRONIC_ENGINE(void);
 extern u8 CanActivateMORPHTRONIC_RUSTY_ENGINE(void);
-extern u8 CanActivateMYSTIK_WOK(void);
-extern u8 CanActivateNECROVALLEY_THRONE(void);
 extern u8 CanActivateNEUTRON_BLAST(void);
 extern u8 CanActivateNEX(void);
-extern u8 CanActivateOIL(void);
 extern u8 CanActivateOVER_DESTINY(void);
-extern u8 CanActivatePAINFUL_CHOICE(void);
-extern u8 CanActivatePHOTON_GENERATOR_UNIT(void);
-extern u8 CanActivateREASONING(void);
 extern u8 CanActivateREPTILANNE_RAGE(void);
 extern u8 CanActivateREPTILIANNE_POISON(void);
-extern u8 CanActivateREPTILIANNE_SPAWN(void);
-extern u8 CanActivateROYAL_TRIBUTE(void);
-extern u8 CanActivateSHARE_THE_PAIN(void);
 extern u8 CanActivateSNAKE_RAIN(void);
-extern u8 CanActivateSOLAR_RECHARGE(void);
-extern u8 CanActivateSPELL_GEAR(void);
-extern u8 CanActivateSUMMONERS_ART(void);
 extern u8 CanActivateTHAT_GRASS_LOOKS_GREENER(void);
 extern u8 CanActivateTheFluteOfSummoningDragon(void);
-extern u8 CanActivateTheForcefulSentry(void);
 extern u8 CanActivateTHE_LAW_OF_THE_NORMAL(void);
-extern u8 CanActivateTHE_SHALLOW_GRAVE(void);
-extern u8 CanActivateTradeIn(void);
-extern u8 CanActivateTWISTER(void);
-extern u8 CanActivateTWLIGHT_TWIN_DRAGONS(void);
 extern u8 CanActivateUNSTABLE_EVOLUTION(void);
 extern u8 CanActivateVENOM_SHOT(void);
-extern u8 CanActivateVIPERS_REBIRTH(void);
 
 static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute__((section(".text"))) = {
-  { ACE_OF_SWORD, CanActivateACE_OF_SWORD, TRUE },
   { AMAZONESS_HEIRLOOM, CanActivateAMAZONESS_HEIRLOOM, TRUE },
-  { AMAZONESS_SPELLCASTER, CanActivateAMAZONESS_SPELLCASTER, TRUE },
   { ANCIENT_GEAR_DRILL, CanActivateANCIENT_GEAR_DRILL, TRUE },
-  { ANCIENT_GEAR_EXPLOSIVE, CanActivateANCIENT_GEAR_EXPLOSIVE, TRUE },
   { ANCIENT_GEAR_FIST, CanActivateANCIENT_GEAR_FIST, TRUE },
-  { ANCIENT_GEAR_TANK, CanActivateANCIENT_GEAR_TANK, TRUE },
   { ANCIENT_LEAF, CanActivateAncientLeaf, TRUE },
   { ANTE, CanActivateANTE, TRUE },
-  { AQUA_JET, CanActivateAQUA_JET, TRUE },
-  { A_HERO_LIVES, CanActivateA_HERO_LIVES, TRUE },
-  { A_WINGBEAT_OF_GIANT_DRAGON, CanActivateA_WINGBEAT_OF_GIANT_DRAGON, TRUE },
   { BERSERKER_SOUL, CanActivateBERSERKER_SOUL, TRUE },
   { BIG_EVOLUTION_PILL, CanActivateBIG_EVOLUTION_PILL, TRUE },
-  { BOND_BETWEEN_TEACHER_AND_STUDENT, CanActivateBOND_BETWEEN_TEACHER_AND_STUDENT, TRUE },
-  { BOOK_OF_LIFE, CanActivateBookOfLife, TRUE },
-  { BUBBLE_BLASTER, CanActivateBUBBLE_BLASTER, TRUE },
   { CELESTIAL_SWORD_EATOS, CanActivateCELESTIAL_SWORD_EATOS, TRUE },
-  { CHAIN_STRIKE, CanActivateCHAIN_STRIKE, TRUE },
   { CHAIN_SUMMONING, CanActivateCHAIN_SUMMONING, TRUE },
   { CHAOS_GREED, CanActivateChaosGreed, TRUE },
-  { CHARGE_OF_THE_LIGHT_BRIGADE, CanActivateCHARGE_OF_THE_LIGHT_BRIGADE, TRUE },
   { COCOON_REBIRTH, CanActivateCOCOON_REBIRTH, TRUE },
   { COLD_WAVE, CanActivateCOLD_WAVE, TRUE },
-  { CONFISCATION, CanActivateConfiscation, TRUE },
   { CONTACT, CanActivateCONTACT, TRUE },
   { CONTACT_GATE, CanActivateCONTACT_GATE, TRUE },
-  { CONVERT_CONTACT, CanActivateCONVERT_CONTACT, TRUE },
   { CYBERNETIC_ZONE, CanActivateCYBERNETIC_ZONE, TRUE },
-  { DARK_BURNING_ATTACK, CanActivateDARK_BURNING_ATTACK, TRUE },
-  { DARK_BURNING_MAGIC, CanActivateDARK_BURNING_MAGIC, TRUE },
   { DARK_MAGIC_ATTACK, CanActivateDARK_MAGIC_ATTACK, TRUE },
-  { DARK_MAGIC_VEIL, CanActivateDARK_MAGIC_VEIL, TRUE },
-  { DEDICATION_THROUGH_LIGHT_AND_DARKNESS, CanActivateDedicationThroughLightAndDarkness, TRUE },
-  { DELINQUENT_DUO, CanActivateDelinquentDuo, TRUE },
-  { DESTINY_DRAW, CanActivateDESTINY_DRAW, TRUE },
-  { DE_SYNCHRO, CanActivateDE_SYNCHRO, TRUE },
-  { DIMENSION_FUSION, CanActivateDIMENSION_FUSION, TRUE },
-  { DOUBLE_CYCLONE, CanActivateDOUBLE_CYCLONE, TRUE },
-  { DOUBLE_SPELL, CanActivateDOUBLE_SPELL, TRUE },
   { DOUBLE_TOOL_C_AND_D, CanActivateDOUBLE_TOOL_C_AND_D, TRUE },
   { DRAGON_SHRINE, CanActivateDRAGON_SHRINE, TRUE },
-  { D_BURST, CanActivateD_BURST, TRUE },
   { ELEGANT_EGOTIST, CanActivateELEGANT_EGOTIST, TRUE },
   { EN_ENGAGE_NEO_SPACE, CanActivateEN_ENGAGE_NEO_SPACE, TRUE },
   { EVIL_MIND, CanActivateEVIL_MIND, TRUE },
-  { E_EMERGENCY_CALL, CanActivateEEmergencyCall, TRUE },
   { FACTORY_OF_ONE_HUNDRED_MACHINES, CanActivateFACTORY_OF_ONE_HUNDRED_MACHINES, TRUE },
-  { FINAL_COUNTDOWN, CanActivateFinalCountdown, TRUE },
   { FORBIDDEN_CHALICE, CanActivateFORBIDDEN_CHALICE, TRUE },
   { FORBIDDEN_DRESS, CanActivateFORBIDDEN_DRESS, TRUE },
-  { FORBIDDEN_LANCE, CanActivateFORBIDDEN_LANCE, TRUE },
   { FUSION_SAGE, CanActivateFusionSage, TRUE },
   { FUTURE_FUSION, CanActivateFutureFusion, TRUE },
   { GLADIATOR_BEASTS_BATTLE_ARCHFIEND_SHIELD, CanActivateGLADIATOR_BEASTS_BATTLE_ARCHFIEND_SHIELD, TRUE },
-  { GLADIATOR_BEASTS_BATTLE_GLADIUS, CanActivateGLADIATOR_BEASTS_BATTLE_GLADIUS, TRUE },
-  { GLADIATOR_BEASTS_BATTLE_MANICA, CanActivateGLADIATOR_BEASTS_BATTLE_MANICA, TRUE },
   { GLADIATOR_BEAST_BATTLE_HALBERD, CanActivateGLADIATOR_BEAST_BATTLE_HALBERD, TRUE },
   { GRAND_CONVERGENCE, CanActivateGRAND_CONVERGENCE, TRUE },
-  { GROUND_COLLAPSE, CanActivateGROUND_COLLAPSE, TRUE },
   { HARPIE_LADY_PHOENIX_FORMATION, CanActivateHARPIE_LADY_PHOENIX_FORMATION, TRUE },
   { ILLUSION_MAGIC, CanActivateILLUSION_MAGIC, TRUE },
-  { INFERNO_FIRE_BLAST, CanActivateINFERNO_FIRE_BLAST, TRUE },
-  { INSECT_IMITATION, CanActivateINSECT_IMITATION, TRUE },
-  { KNIGHTS_TITLE, CanActivateKnightsTitle, TRUE },
   { LEVEL_TUNING, CanActivateLEVEL_TUNING, TRUE },
   { LIGHTNING_STORM, CanActivateLIGHTNING_STORM, TRUE },
-  { LIGHTSWORN_SABRE, CanActivateLIGHTSWORN_SABRE, TRUE },
-  { MAGICAL_DIMENSION, CanActivateMAGICAL_DIMENSION, TRUE },
   { MARCH_OF_THE_DARK_BRIGADE, CanActivateMARCH_OF_THE_DARK_BRIGADE, TRUE },
-  { MASK_OF_DISPEL, CanActivateMASK_OF_DISPEL, TRUE },
-  { METAMORPHOSIS, CanActivateMETAMORPHOSIS, TRUE },
   { METEOR_OF_DESTRUCTION, CanActivateMeteorOfDestruction, TRUE },
   { MOLTING_ESCAPE, CanActivateMOLTING_ESCAPE, TRUE },
-  { MONSTER_GATE, CanActivateMONSTER_GATE, TRUE },
   { MONSTER_REBORN, CanActivateMonsterReborn, TRUE },
-  { MONSTER_RECOVERY, CanActivateMONSTER_RECOVERY, TRUE },
-  { MORAY_OF_GREED, CanActivateMORAY_OF_GREED, TRUE },
-  { MORPHTRONIC_ACCELERATOR, CanActivateMORPHTRONIC_ACCELERATOR, TRUE },
   { MORPHTRONIC_CONVERTER, CanActivateMORPHTRONIC_CONVERTER, TRUE },
   { MORPHTRONIC_CORD, CanActivateMORPHTRONIC_CORD, TRUE },
   { MORPHTRONIC_ENGINE, CanActivateMORPHTRONIC_ENGINE, TRUE },
   { MORPHTRONIC_RUSTY_ENGINE, CanActivateMORPHTRONIC_RUSTY_ENGINE, TRUE },
-  { MYSTIK_WOK, CanActivateMYSTIK_WOK, TRUE },
-  { NECROVALLEY_THRONE, CanActivateNECROVALLEY_THRONE, TRUE },
   { NEUTRON_BLAST, CanActivateNEUTRON_BLAST, TRUE },
   { NEX, CanActivateNEX, TRUE },
-  { OIL, CanActivateOIL, TRUE },
   { OVER_DESTINY, CanActivateOVER_DESTINY, TRUE },
-  { PAINFUL_CHOICE, CanActivatePAINFUL_CHOICE, TRUE },
-  { PHOTON_GENERATOR_UNIT, CanActivatePHOTON_GENERATOR_UNIT, TRUE },
-  { REASONING, CanActivateREASONING, TRUE },
   { REPTILANNE_RAGE, CanActivateREPTILANNE_RAGE, TRUE },
   { REPTILIANNE_POISON, CanActivateREPTILIANNE_POISON, TRUE },
-  { REPTILIANNE_SPAWN, CanActivateREPTILIANNE_SPAWN, TRUE },
-  { ROYAL_TRIBUTE, CanActivateROYAL_TRIBUTE, TRUE },
-  { SHARE_THE_PAIN, CanActivateSHARE_THE_PAIN, TRUE },
   { SNAKE_RAIN, CanActivateSNAKE_RAIN, TRUE },
-  { SOLAR_RECHARGE, CanActivateSOLAR_RECHARGE, TRUE },
-  { SPELL_GEAR, CanActivateSPELL_GEAR, TRUE },
-  { SUMMONERS_ART, CanActivateSUMMONERS_ART, TRUE },
   { THAT_GRASS_LOOKS_GREENER, CanActivateTHAT_GRASS_LOOKS_GREENER, TRUE },
   { THE_FLUTE_OF_SUMMONING_DRAGON, CanActivateTheFluteOfSummoningDragon, TRUE },
-  { THE_FORCEFUL_SENTRY, CanActivateTheForcefulSentry, TRUE },
   { THE_LAW_OF_THE_NORMAL, CanActivateTHE_LAW_OF_THE_NORMAL, TRUE },
-  { THE_SHALLOW_GRAVE, CanActivateTHE_SHALLOW_GRAVE, TRUE },
-  { TRADE_IN, CanActivateTradeIn, TRUE },
-  { TWISTER, CanActivateTWISTER, TRUE },
-  { TWLIGHT_TWIN_DRAGONS, CanActivateTWLIGHT_TWIN_DRAGONS, TRUE },
   { UNSTABLE_EVOLUTION, CanActivateUNSTABLE_EVOLUTION, TRUE },
   { VENOM_SHOT, CanActivateVENOM_SHOT, TRUE },
-  { VIPERS_REBIRTH, CanActivateVIPERS_REBIRTH, TRUE },
 };
 
 u8 TryRejectSpellActivationGate(u16 cardId)

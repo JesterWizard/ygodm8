@@ -7,8 +7,8 @@
 
 void UpdateDuelGfxExceptField(void);
 
-static u8 sNeutronBlastAttacksUsed APPEND_DATA = {0};
-static u8 sNeutronBlastBlockOppEffects APPEND_DATA = {FALSE};
+extern u8 gNeutronBlastAttacksUsed;
+extern u8 gNeutronBlastBlockOppEffects;
 
 /* Attack-position summons keep isFaceUp=0 until end-of-turn flip. */
 static u8 MonsterIsFaceUp(struct DuelCard *zone)
@@ -89,8 +89,8 @@ static void ApplyNeutronBlast(struct DuelCard *zone)
   /* Flag BEUD for Neutron Blast this turn (unkThree is a 1-bit field). */
   zone->unkThree = 1;
   zone->effectUsedThisTurn = FALSE;
-  sNeutronBlastAttacksUsed = 0;
-  sNeutronBlastBlockOppEffects = FALSE;
+  gNeutronBlastAttacksUsed = 0;
+  gNeutronBlastBlockOppEffects = FALSE;
 }
 
 void TryUnlockNeutronBlastForExtraAttack(struct DuelCard *attacker)
@@ -99,23 +99,23 @@ void TryUnlockNeutronBlastForExtraAttack(struct DuelCard *attacker)
     return;
   if (attacker->unkThree == 0)
     return;
-  if (sNeutronBlastAttacksUsed >= 2)
+  if (gNeutronBlastAttacksUsed >= 2)
     return;
 
-  sNeutronBlastAttacksUsed++;
+  gNeutronBlastAttacksUsed++;
   attacker->isLocked = FALSE;
-  sNeutronBlastBlockOppEffects = TRUE;
+  gNeutronBlastBlockOppEffects = TRUE;
 }
 
 u8 NeutronBlast_ShouldBlockOpponentEffects(const struct DuelCard *attacker)
 {
   (void)attacker;
-  return sNeutronBlastBlockOppEffects;
+  return gNeutronBlastBlockOppEffects;
 }
 
 void NeutronBlast_ClearDamageStepBlock(void)
 {
-  sNeutronBlastBlockOppEffects = FALSE;
+  gNeutronBlastBlockOppEffects = FALSE;
 }
 
 static void ResolveNeutronBlastTarget(u8 fixedRow, u8 fixedCol)
@@ -192,3 +192,11 @@ void NEUTRON_BLAST_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void NeutronBlast_ResetDuelState(void)
+{
+  gNeutronBlastAttacksUsed = 0;
+  gNeutronBlastBlockOppEffects = FALSE;
+}

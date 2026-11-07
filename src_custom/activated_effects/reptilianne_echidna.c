@@ -123,7 +123,7 @@ static u8 CanSearchReptiles(void)
   if (zeroCount == 0)
     return FALSE;
 
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   return FindReptileInDeckExcluding(CARD_NONE, CARD_NONE) != CARD_NONE;
@@ -190,7 +190,7 @@ static void AddReptilesFromDeck(void)
   u16 addedB = CARD_NONE;
   u8 added = 0;
 
-  while (added < maxAdd && FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) >= 0) {
+  while (added < maxAdd && Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) >= 0) {
     u16 cardId = FindReptileInDeckExcluding(addedA, addedB);
 
     if (cardId == CARD_NONE)

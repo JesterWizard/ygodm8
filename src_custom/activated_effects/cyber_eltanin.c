@@ -93,29 +93,6 @@ static u8 BanishAllLightMachinesFromFieldAndGy(u8 *banishedCount)
   return TRUE;
 }
 
-static void SendOtherFaceUpMonstersToGy(struct DuelCard *self)
-{
-  u8 row;
-  u8 col;
-
-  for (row = OPPONENT_MONSTER_ROW; row <= PLAYER_MONSTER_ROW; row++) {
-    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-      struct DuelCard *zone = gFixedZones[row][col];
-
-      if (zone == self || zone == NULL || zone->id == CARD_NONE || !zone->isFaceUp)
-        continue;
-
-      if (GetTypeGroup(zone->id) != TYPE_GROUP_MONSTER)
-        continue;
-
-      if (Duel_DestroyZone(zone, TurnDuelistForFixedRow(row), FALSE) == DUEL_ACTION_DUEL_OVER)
-        return;
-    }
-  }
-
-  NotifyDynamicEquipFieldChanged();
-}
-
 static u8 CountBanishedLightMachines(void)
 {
   u8 total = 0;
@@ -146,20 +123,6 @@ u8 CyberEltanin_ApplyDynamicZoneStats(struct DuelCard *zone)
   return TRUE;
 }
 
-unsigned char CanActivateCYBER_ELTANIN(void)
-{
-  if (gMonEffect.id != CYBER_ELTANIN)
-    return FALSE;
-
-  /* Printed remainder omitted by this ruleset. */
-  return FALSE;
-}
-
-void ActivateCYBER_ELTANINEffect(void)
-{
-  Duel_ShowEffectTextTyped(CYBER_ELTANIN, 2);
-}
-
 u8 CanSpecialSummonCyberEltaninFromHand(u8 handZone)
 {
   struct DuelCard **handRow = gTurnHands[ACTIVE_DUELIST];
@@ -179,7 +142,6 @@ u8 CanSpecialSummonCyberEltaninFromHand(u8 handZone)
 u8 TrySpecialSummonCyberEltaninFromHand(u8 handZone)
 {
   struct DuelSummonOpts opts = Duel_DefaultSpecialSummonOpts(TRUE);
-  struct DuelCard *self;
 
   if (!CanSpecialSummonCyberEltaninFromHand(handZone))
     return FALSE;
@@ -198,23 +160,6 @@ u8 TrySpecialSummonCyberEltaninFromHand(u8 handZone)
 
   if (Duel_SpecialSummonFromHandZone(ACTIVE_DUELIST, handZone, opts) != DUEL_ACTION_OK)
     return FALSE;
-
-  self = NULL;
-  {
-    u8 col;
-
-    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-      struct DuelCard *zone = gTurnZones[ACTIVE_DUELIST_MONSTER_ROW][col];
-
-      if (zone != NULL && zone->id == CYBER_ELTANIN) {
-        self = zone;
-        break;
-      }
-    }
-  }
-
-  if (self != NULL)
-    SendOtherFaceUpMonstersToGy(self);
 
   RefreshFieldMonsterStatOverlays();
   UpdateDuelGfxExceptField();

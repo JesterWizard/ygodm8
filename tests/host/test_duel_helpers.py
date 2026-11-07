@@ -61,7 +61,8 @@ class DuelHelpersSourceTests(unittest.TestCase):
 
         self.assertIn("zone->unk4 = 2", source)
         self.assertIn("BlockTurnSummoning(duelist)", source)
-        self.assertIn("TryApplyPreciousCardsFromBeyondOnTributeSummon", source)
+        # PG13: Precious Cards From Beyond is an ON_MY_SUMMON row now; the legacy call is gone.
+        self.assertNotIn("TryApplyPreciousCardsFromBeyondOnTributeSummon", source)
         self.assertIn("APPEND_DATA", source)
 
     def test_spell_hooks_delegate_trap_resolution(self):

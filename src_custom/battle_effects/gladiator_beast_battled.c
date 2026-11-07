@@ -1,11 +1,12 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_ids.h"
-#include "destiny_hero_dasher.h"
 #include "duel_helpers.h"
 #include "dynamic_equip.h"
 #include "gladiator_beast_battled.h"
+#include "effect_cell_gb.h"
 #include "monster_effect_usage.h"
 #include "extra_attack_unk4.h"
 
@@ -16,10 +17,8 @@ void TryActivatingPermanentEffects(void);
 
 #define FLAG_GRAVEYARD_PLAYER 1
 #define FLAG_GRAVEYARD_OPPONENT 2
-#define GLADIATOR_BEAST_HOPLOMUS_TAG_DEF 2400
-#define GLADIATOR_BEAST_LAQUARI_TAG_ATK 2100
 
-static u8 sGladiatorBeastBattlePhaseActive APPEND_DATA = {FALSE};
+extern u8 gGladiatorBeastBattlePhaseActive;
 
 static const char sGladiatorBeastName[] APPEND_RODATA = "Gladiator Beast";
 
@@ -57,15 +56,15 @@ static u8 IsGladiatorBeastMonster(u16 cardId)
 
 static void MarkBattledZone(u8 fixedRow, u8 fixedCol)
 {
-  struct DuelCard *zone = gFixedZones[fixedRow][fixedCol];
-
-  if (zone != NULL && zone->id != CARD_NONE)
-    zone->unk4 |= GLADIATOR_BEAST_BATTLED_MARK;
+  /* GB1: the per-cell battled mark (effect_cell_gb.c), read by self_battled_this_turn. */
+  EffectCellGb_SetBattled(gFixedZones[fixedRow][fixedCol]);
 }
 
+/* GB1: every monster that battled is marked (self_battled_this_turn reads it for any card); the Gladiator Beast readers
+ * (GladiatorBeast_ZoneBattledThisBattlePhase) only ever ask about Gladiator Beast cards. */
 static void MarkGladiatorFromBattle(u16 cardId, u8 fixedRow, u8 fixedCol)
 {
-  if (!IsGladiatorBeastMonster(cardId))
+  if (cardId == CARD_NONE || GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)
     return;
 
   MarkBattledZone(fixedRow, fixedCol);
@@ -73,18 +72,17 @@ static void MarkGladiatorFromBattle(u16 cardId, u8 fixedRow, u8 fixedCol)
 
 u8 GladiatorBeast_InBattlePhase(void)
 {
-  return sGladiatorBeastBattlePhaseActive;
+  return gGladiatorBeastBattlePhaseActive;
 }
 
 void GladiatorBeast_MarkBattlePhaseActive(void)
 {
-  sGladiatorBeastBattlePhaseActive = TRUE;
+  gGladiatorBeastBattlePhaseActive = TRUE;
 }
 
 void GladiatorBeast_ClearBattlePhaseActive(void)
 {
-  TryApplyDestinyHeroDasherBattlePhaseEnd();
-  sGladiatorBeastBattlePhaseActive = FALSE;
+  gGladiatorBeastBattlePhaseActive = FALSE;
 }
 
 u8 GladiatorBeast_CanActivateTagOutEffect(const struct DuelCard *zone)
@@ -136,7 +134,7 @@ static void ShuffleSelfToDeck(struct DuelCard *self)
   u8 fixedDuelist = FixedDuelistForActive();
   u16 cardId = self->id;
 
-  ClearZone(self);
+  EffectEvent_ClearZoneNoSend(self);
   ReturnCardToDeckTop(fixedDuelist, cardId);
   Duel_ShuffleDeckFromDrawn(ACTIVE_DUELIST);
   NotifyDynamicEquipFieldChanged();
@@ -205,6 +203,8 @@ void GladiatorBeast_ActivateDeckTagOut(struct DuelCard *self, u16 selfCardId)
   if (tagId == CARD_NONE)
     return;
 
+  /* GB1: a Gladiator Beast effect summon (the TAG_SS mark, EFFECT_SUMMON_TAG_GB). */
+  opts.summonByGb = TRUE;
   Duel_SpecialSummonFromDeck(ACTIVE_DUELIST, tagId, opts);
   GladiatorBeast_MarkTagSummonedZone(tagId);
   UpdateDuelGfxExceptField();
@@ -255,7 +255,6 @@ void GladiatorBeast_MarkTagSummonedZone(u16 cardId)
     struct DuelCard *zone = gFixedZones[row][col];
 
     if (zone != NULL && zone->id == cardId) {
-      zone->unk4 |= GLADIATOR_BEAST_TAG_SS_MARK;
       TryMarkBuiltInExtraAttackOnPlacement(zone);
       GladiatorBeast_TryTagSummonTriggers(zone);
       return;
@@ -263,32 +262,9 @@ void GladiatorBeast_MarkTagSummonedZone(u16 cardId)
   }
 }
 
-void ApplyGladiatorBeastTagOutStatBoostToCardInfo(const struct DuelCard *zone)
-{
-  if (zone == NULL || zone->id == CARD_NONE)
-    return;
-
-  if ((zone->unk4 & GLADIATOR_BEAST_TAG_SS_MARK) == 0)
-    return;
-
-  if (zone->id == GLADIATOR_BEAST_HOPLOMUS) {
-    if (gCardInfo.def < GLADIATOR_BEAST_HOPLOMUS_TAG_DEF)
-      gCardInfo.def = GLADIATOR_BEAST_HOPLOMUS_TAG_DEF;
-    return;
-  }
-
-  if (zone->id == GLADIATOR_BEAST_LAQUARI
-      && gCardInfo.atk < GLADIATOR_BEAST_LAQUARI_TAG_ATK) {
-    gCardInfo.atk = GLADIATOR_BEAST_LAQUARI_TAG_ATK;
-  }
-}
-
 u8 GladiatorBeast_ZoneBattledThisBattlePhase(const struct DuelCard *zone)
 {
-  if (zone == NULL || zone->id == CARD_NONE)
-    return FALSE;
-
-  return (zone->unk4 & GLADIATOR_BEAST_BATTLED_MARK) != 0;
+  return EffectCellGb_Battled(zone);
 }
 
 void ApplyGladiatorBeastBattledMarks(void)
@@ -304,17 +280,7 @@ void ApplyGladiatorBeastBattledMarks(void)
 
 void ClearGladiatorBeastBattledMarks(void)
 {
-  u8 row;
-  u8 col;
-
-  for (row = OPPONENT_MONSTER_ROW; row <= PLAYER_MONSTER_ROW; row++) {
-    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-      struct DuelCard *zone = gFixedZones[row][col];
-
-      if (zone != NULL)
-        zone->unk4 &= (u8)~GLADIATOR_BEAST_BATTLED_MARK;
-    }
-  }
+  EffectCellGb_ClearBattled();
 }
 
 u16 GladiatorBeast_GetCopiedEffectCardId(const struct DuelCard *zone)
@@ -332,31 +298,6 @@ u16 GladiatorBeast_GetCopiedEffectCardId(const struct DuelCard *zone)
     return CARD_NONE;
 
   return copied;
-}
-
-static u8 TurnDuelistForFixed(u8 fixedDuelist)
-{
-  if (gTurnDuelistBattleState[ACTIVE_DUELIST] == &gDuel.duelistbattleState[fixedDuelist])
-    return ACTIVE_DUELIST;
-
-  return INACTIVE_DUELIST;
-}
-
-static u16 FindGladiatorBeastInDeck(u16 excludeId)
-{
-  u8 fixedDuelist = FixedDuelistForActive();
-  u8 deckSize = NumCardsInDeck(fixedDuelist);
-  u8 top = gDuelDecks[fixedDuelist].cardsDrawn;
-  u8 i;
-
-  for (i = top; i < deckSize; i++) {
-    u16 cardId = gDuelDecks[fixedDuelist].cards[i];
-
-    if (IsGladiatorBeastMonster(cardId) && cardId != excludeId)
-      return cardId;
-  }
-
-  return CARD_NONE;
 }
 
 u8 GladiatorBeast_DeckHasTwoDifferentGladiatorBeasts(u16 excludeId)
@@ -412,6 +353,7 @@ void GladiatorBeast_SpecialSummonTwoFromDeck(u16 excludeId)
     }
   }
 
+  opts.summonByGb = TRUE; /* GB1: a Gladiator Beast effect summon (the TAG_SS mark). */
   if (first != CARD_NONE)
     Duel_SpecialSummonFromDeck(ACTIVE_DUELIST, first, opts);
 
@@ -440,84 +382,6 @@ void GladiatorBeast_ActivateDeckTagOutTwo(struct DuelCard *self, u16 selfCardId)
     TryActivatingPermanentEffects();
 }
 
-static u8 AttackerDestroyedDefenderByBattle(u16 attackerId, u8 attackerFixed,
-                                            u16 *outDef)
-{
-  if (sActionData.id != 1 && sActionData.id != 2 && sActionData.id != 5)
-    return FALSE;
-
-  if (attackerFixed == DUEL_PLAYER && sActionData.playerCardId == attackerId
-      && (sActionData.flags & FLAG_GRAVEYARD_OPPONENT)
-      && !(sActionData.flags & FLAG_GRAVEYARD_PLAYER)) {
-    *outDef = sActionData.opponentCardDefense;
-    return TRUE;
-  }
-
-  if (attackerFixed == DUEL_OPPONENT && sActionData.opponentCardId == attackerId
-      && (sActionData.flags & FLAG_GRAVEYARD_PLAYER)
-      && !(sActionData.flags & FLAG_GRAVEYARD_OPPONENT)) {
-    *outDef = sActionData.playerCardDefense;
-    return TRUE;
-  }
-
-  return FALSE;
-}
-
-void ApplyGladiatorBeastPermanentBattleEffects(void)
-{
-  u16 def;
-  u8 turnDuelist;
-  u16 deckCard;
-
-  if (gHideEffectText)
-    return;
-
-  if (AttackerDestroyedDefenderByBattle(GLADIATOR_BEAST_SAMNITE, DUEL_PLAYER, &def)) {
-    turnDuelist = TurnDuelistForFixed(DUEL_PLAYER);
-    if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
-      return;
-
-    deckCard = FindGladiatorBeastInDeck(GLADIATOR_BEAST_SAMNITE);
-    if (deckCard == CARD_NONE)
-      return;
-
-    Duel_ShowEffectTextTyped(GLADIATOR_BEAST_SAMNITE, 2);
-    Duel_AddDeckCardToHand(turnDuelist, deckCard, TRUE);
-    return;
-  }
-
-  if (AttackerDestroyedDefenderByBattle(GLADIATOR_BEAST_SAMNITE, DUEL_OPPONENT, &def)) {
-    turnDuelist = TurnDuelistForFixed(DUEL_OPPONENT);
-    if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
-      return;
-
-    deckCard = FindGladiatorBeastInDeck(GLADIATOR_BEAST_SAMNITE);
-    if (deckCard == CARD_NONE)
-      return;
-
-    Duel_ShowEffectTextTyped(GLADIATOR_BEAST_SAMNITE, 2);
-    Duel_AddDeckCardToHand(turnDuelist, deckCard, TRUE);
-    return;
-  }
-
-  if (AttackerDestroyedDefenderByBattle(GLADIATOR_BEAST_GAIODIAZ, DUEL_PLAYER, &def)) {
-    if (def == 0)
-      return;
-
-    Duel_ShowEffectTextTyped(GLADIATOR_BEAST_GAIODIAZ, 2);
-    Duel_ChangeLp(INACTIVE_DUELIST, -(s32)def, TRUE);
-    return;
-  }
-
-  if (AttackerDestroyedDefenderByBattle(GLADIATOR_BEAST_GAIODIAZ, DUEL_OPPONENT, &def)) {
-    if (def == 0)
-      return;
-
-    Duel_ShowEffectTextTyped(GLADIATOR_BEAST_GAIODIAZ, 2);
-    Duel_ChangeLp(ACTIVE_DUELIST, -(s32)def, TRUE);
-  }
-}
-
 #if !defined(__GNUC__)
 void GladiatorBeastBattled_SelfCheck(void);
 #endif
@@ -525,13 +389,6 @@ void GladiatorBeastBattled_SelfCheck(void);
 void GladiatorBeastBattled_SelfCheck(void)
 {
   struct DuelCard fake;
-
-  fake.id = GLADIATOR_BEAST_HOPLOMUS;
-  fake.unk4 = GLADIATOR_BEAST_TAG_SS_MARK;
-  SetCardInfo(fake.id);
-  ApplyGladiatorBeastTagOutStatBoostToCardInfo(&fake);
-  if (gCardInfo.def != GLADIATOR_BEAST_HOPLOMUS_TAG_DEF)
-    return;
 
   fake.id = GLADIATOR_BEAST_ATTORIX;
   fake.unkTwo = (u8)GLADIATOR_BEAST_LAQUARI;

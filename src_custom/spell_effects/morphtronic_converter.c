@@ -187,7 +187,7 @@ static void ResolveAttackPosition(struct DuelCard *zone)
     return;
 
   PlaceCardOnDeckTop(ACTIVE_DUELIST, excludeId);
-  ClearZone(zone);
+  EffectEvent_ClearZoneNoSend(zone);
 }
 
 static void ResolveDefensePosition(struct DuelCard *zone)

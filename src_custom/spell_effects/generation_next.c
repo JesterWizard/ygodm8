@@ -27,21 +27,21 @@ static const u8 sGenerationNextPickLabels[] APPEND_RODATA = {
 };
 
 /* OPT via EffectOpt_* — cleared on turn boundary (EffectEvent_OnTurnBoundary). */
-static u16 sGenerationNextLockedCardId APPEND_DATA = {CARD_NONE};
+extern u16 gGenerationNextLockedCardId;
 
 u8 GenerationNext_BlocksCardActivation(u16 cardId)
 {
-  return cardId != CARD_NONE && cardId == sGenerationNextLockedCardId;
+  return cardId != CARD_NONE && cardId == gGenerationNextLockedCardId;
 }
 
 void GenerationNext_ClearOnTurnBoundary(void)
 {
-  sGenerationNextLockedCardId = CARD_NONE;
+  gGenerationNextLockedCardId = CARD_NONE;
 }
 
 static void LockGenerationNextCardActivation(u16 cardId)
 {
-  sGenerationNextLockedCardId = cardId;
+  gGenerationNextLockedCardId = cardId;
 }
 
 static u8 FixedDuelistForTurnDuelist(u8 turnDuelist)
@@ -110,7 +110,7 @@ static u8 IsGenerationNextTarget(u16 cardId, u16 maxAtk)
 
 static u8 HasEmptyHandSlot(void)
 {
-  return FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) >= 0;
+  return Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) >= 0;
 }
 
 static u8 CanSpecialSummonTarget(void)
@@ -359,7 +359,7 @@ static u8 AddCardIdToHand(u16 cardId)
 {
   s8 handZone;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+  handZone = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
   if (handZone < 0)
     return FALSE;
 
@@ -525,3 +525,10 @@ void GENERATION_NEXT_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void GenerationNext_ResetDuelState(void)
+{
+  gGenerationNextLockedCardId = CARD_NONE;
+}

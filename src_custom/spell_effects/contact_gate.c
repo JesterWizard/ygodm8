@@ -17,8 +17,8 @@ void UpdateDuelGfxExceptField(void);
 static const char sNeoSpacianName[] APPEND_RODATA = "Neo-Spacian";
 static const char sNeosName[] APPEND_RODATA = "Neos";
 
-static u8 sContactGateFusionOnlyLock APPEND_DATA = {0};
-static u8 sContactGateFusionReturnController APPEND_DATA = {0xFF};
+extern u8 gContactGateFusionOnlyLock;
+extern u8 gContactGateFusionReturnController;
 
 static const u8 sContactGatePickLabels[] APPEND_RODATA = {
   DECK_MENU_PICK_LABEL_DETAILS,
@@ -113,17 +113,17 @@ static s16 FindBanishedNeoSpacianIndex(u8 fixedDuelist)
 void ContactGate_NotifyNeosFusionReturnedToExtra(u8 controllerFixedDuelist)
 {
   if (controllerFixedDuelist == DUEL_PLAYER || controllerFixedDuelist == DUEL_OPPONENT)
-    sContactGateFusionReturnController = controllerFixedDuelist;
+    gContactGateFusionReturnController = controllerFixedDuelist;
 }
 
 void ContactGate_ArmExtraDeckFusionOnlyLock(void)
 {
-  sContactGateFusionOnlyLock = TRUE;
+  gContactGateFusionOnlyLock = TRUE;
 }
 
 u8 ContactGate_BlocksExtraDeckSpecialSummon(u16 cardId)
 {
-  if (!sContactGateFusionOnlyLock)
+  if (!gContactGateFusionOnlyLock)
     return FALSE;
 
   if (cardId == CARD_NONE)
@@ -141,8 +141,8 @@ u8 ContactGate_BlocksExtraDeckSpecialSummon(u16 cardId)
 
 void ContactGate_OnTurnBoundary(void)
 {
-  sContactGateFusionOnlyLock = FALSE;
-  sContactGateFusionReturnController = 0xFF;
+  gContactGateFusionOnlyLock = FALSE;
+  gContactGateFusionReturnController = 0xFF;
 }
 
 u8 Cond_ContactGateOnFusionReturn(struct EffectCtx *ctx)
@@ -151,7 +151,7 @@ u8 Cond_ContactGateOnFusionReturn(struct EffectCtx *ctx)
 
   (void)ctx;
 
-  fixedDuelist = sContactGateFusionReturnController;
+  fixedDuelist = gContactGateFusionReturnController;
   if (fixedDuelist > DUEL_OPPONENT)
     return FALSE;
 
@@ -476,7 +476,7 @@ u8 CanActivateContactGateGy(u8 fixedDuelist, u8 gyIndex)
   if (!GraveyardExpand_IsEnabled())
     return FALSE;
 
-  if (sContactGateFusionReturnController != fixedDuelist)
+  if (gContactGateFusionReturnController != fixedDuelist)
     return FALSE;
 
   if (gyIndex >= GraveyardExpand_GetCount(fixedDuelist))
@@ -520,7 +520,7 @@ void ActivateContactGateGy(u8 fixedDuelist, u8 gyIndex)
     return;
 
   Duel_BanishGraveyardAtFixed(fixedDuelist, gyIndex);
-  sContactGateFusionReturnController = 0xFF;
+  gContactGateFusionReturnController = 0xFF;
 
   turnDuelist = TurnDuelistForFixed(fixedDuelist);
   opts = Duel_DefaultSpecialSummonOpts(TRUE);
@@ -534,4 +534,12 @@ APPEND_TEXT void EffectCONTACT_GATE(void)
 {
   if (Duel_TryResolveSpellThroughTraps(CONTACT_GATE, CONTACT_GATE_ResolveBody) == DUEL_ACTION_BLOCKED)
     return;
+}
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void ContactGate_ResetDuelState(void)
+{
+  gContactGateFusionOnlyLock = 0;
+  gContactGateFusionReturnController = 0xFF;
 }

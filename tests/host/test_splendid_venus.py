@@ -34,18 +34,16 @@ def extract_function_body(source: str, function_name: str) -> str:
 
 
 class TestSplendidVenus(unittest.TestCase):
-    def test_compute_final_stage_applies_venus_stage_adjust(self):
+    def test_compute_final_stage_no_longer_applies_venus_stage_adjust(self):
+        # G7: The Splendid Venus is a skeleton PERMANENT entry (SK_STAGE), not C.
         body = extract_function_body(
             COMPUTE_FINAL_STAGE_SOURCE.read_text(), "ComputeFinalStage"
         )
-        self.assertIn("SplendidVenus_AdjustStage", body)
+        self.assertNotIn("SplendidVenus_AdjustStage", body)
 
-    def test_venus_stage_adjust_uses_fairy_type_gate(self):
-        body = extract_function_body(
-            SPLENDID_VENUS_SOURCE.read_text(), "SplendidVenus_AdjustStage"
-        )
-        self.assertIn("TYPE_FAIRY", body)
-        self.assertIn("stage - 1", body)
+    def test_venus_legacy_stage_file_is_removed(self):
+        # G7: the stage gate (non-Fairy, -1 stage) now lives in the manifest entry.
+        self.assertFalse(SPLENDID_VENUS_SOURCE.exists())
 
     def test_spell_trap_chain_respects_venus_protection(self):
         helpers = DUEL_HELPERS_SOURCE.read_text()
@@ -53,7 +51,8 @@ class TestSplendidVenus(unittest.TestCase):
         self.assertIn("Duel_DuelistActivationsProtectedFromNegation", helpers)
         self.assertIn("Duel_IsOriginActivationProtectedFromNegation", helpers)
         self.assertNotIn("SplendidVenus", helpers)
-        self.assertIn("TheSplendidVenus_DuelistHasNegationImmunity", providers)
+        # G7: Venus no longer provides negation immunity (dropped); the seam returns FALSE.
+        self.assertNotIn("TheSplendidVenus_DuelistHasNegationImmunity", providers)
         spell_start = helpers.find("Duel_TryResolveSpellThroughTrapsEx")
         trap_start = helpers.find("Duel_TryResolveTrapThroughTraps")
         self.assertNotEqual(spell_start, -1)

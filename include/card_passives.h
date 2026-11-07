@@ -4,6 +4,8 @@
 #include "global.h"
 
 u8 IsImmuneToControlSwitch(u16 cardId);
+u8 IsZoneImmuneToControlSwitch(struct DuelCard *zone);
+u8 RowHasControlSwitchableMonster(struct DuelCard **zonePtr);
 extern u16 gChaosCommandMagicianBlockedOriginMonsterEffectId;
 
 u8 TryNegateChaosCommandMagicianTargetedMonsterEffect(u16 originCardId, u8 targetFixedRow,

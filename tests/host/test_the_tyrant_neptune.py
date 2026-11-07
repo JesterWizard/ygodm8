@@ -143,16 +143,12 @@ class TheTyrantNeptuneTests(unittest.TestCase):
         nightingale = (
             ROOT / "src_custom" / "activated_effects" / "lyrilusc_independent_nightingale.c"
         ).read_text()
-        theban = (ROOT / "src_custom" / "permanent_effects" / "theban_nightmare.c").read_text()
         helpers_c = DUEL_HELPERS.read_text()
         self.assertIn("LyriluscIndependentNightingale_CopiedAtkBonus", nightingale)
         self.assertIn("Duel_EffectHostCardId", nightingale)
         self.assertIn("Duel_ZoneHasEffectOfCard", nightingale)
         self.assertNotIn("the_tyrant_neptune.h", nightingale)
-        self.assertIn("ThebanNightmare_CopiedAtkBonus", theban)
-        self.assertNotIn("the_tyrant_neptune.h", theban)
         self.assertIn("LyriluscIndependentNightingale_CopiedAtkBonus", helpers_c)
-        self.assertIn("ThebanNightmare_CopiedAtkBonus", helpers_c)
 
 
 if __name__ == "__main__":

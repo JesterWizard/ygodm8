@@ -113,7 +113,7 @@ APPEND_TEXT void EffectWallOfRevealingLight(void)
 
   gWallOfRevealingLightAttackThreshold = cost;
 
-  if (Duel_ChangeLp(INACTIVE_DUELIST, -(s32)cost, FALSE) == DUEL_ACTION_DUEL_OVER)
+  if (Duel_PayLpCost(INACTIVE_DUELIST, -(s32)cost, FALSE) == DUEL_ACTION_DUEL_OVER)
     return;
 
   Duel_ActivateContinuousZone(zone);

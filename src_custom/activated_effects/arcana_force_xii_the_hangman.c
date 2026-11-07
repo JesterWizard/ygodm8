@@ -18,9 +18,10 @@ extern const CardData gCardData_NEW[];
 
 static const char sArcanaForceName[] APPEND_RODATA = "Arcana Force";
 
-static u8 sHangmanTargetRow APPEND_DATA = {0};
-static u8 sHangmanBurnTarget APPEND_DATA = {0};
-static struct DuelCard *sHangmanSelf APPEND_DATA = {NULL};
+extern u8 gHangmanTargetRow;
+extern u8 gHangmanBurnTarget;
+/* The Hangman that set the pending burn (EWRAM, asm/ram_map_ewram.s). Tied to the duel: NULL at duel start. */
+extern struct DuelCard *gHangmanSelf;
 
 static u8 IsArcanaForceMonster(u16 cardId)
 {
@@ -85,7 +86,7 @@ static u8 FieldHasOppMonster(void)
 
 static u8 IsHangmanCoinTarget(u8 fixedRow, u8 fixedCol)
 {
-  return fixedRow == sHangmanTargetRow && IsDestroyableMonsterZone(fixedRow, fixedCol);
+  return fixedRow == gHangmanTargetRow && IsDestroyableMonsterZone(fixedRow, fixedCol);
 }
 
 static void CancelHangmanTargeting(void)
@@ -102,10 +103,10 @@ static u8 AiPickHangmanTarget(u8 *outRow, u8 *outCol)
   for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
     u16 atk;
 
-    if (!IsHangmanCoinTarget(sHangmanTargetRow, col))
+    if (!IsHangmanCoinTarget(gHangmanTargetRow, col))
       continue;
 
-    atk = gCardData_NEW[gFixedZones[sHangmanTargetRow][col]->id].atk;
+    atk = gCardData_NEW[gFixedZones[gHangmanTargetRow][col]->id].atk;
     if (bestCol == 0xFF || atk > bestAtk) {
       bestCol = col;
       bestAtk = atk;
@@ -115,7 +116,7 @@ static u8 AiPickHangmanTarget(u8 *outRow, u8 *outCol)
   if (bestCol == 0xFF)
     return FALSE;
 
-  *outRow = sHangmanTargetRow;
+  *outRow = gHangmanTargetRow;
   *outCol = bestCol;
   return TRUE;
 }
@@ -133,8 +134,8 @@ static void ResolveHangmanTarget(u8 fixedRow, u8 fixedCol)
   originalAtk = gCardData_NEW[zone->id].atk;
   owner = (fixedRow == ActiveFixedMonsterRow()) ? ACTIVE_DUELIST : INACTIVE_DUELIST;
 
-  if (sHangmanSelf != NULL)
-    MarkMonsterEffectUsed(sHangmanSelf);
+  if (gHangmanSelf != NULL)
+    MarkMonsterEffectUsed(gHangmanSelf);
 
   if (Duel_DestroyZone(zone, owner, FALSE) == DUEL_ACTION_DUEL_OVER)
     return;
@@ -143,7 +144,7 @@ static void ResolveHangmanTarget(u8 fixedRow, u8 fixedCol)
     return;
 
   if (originalAtk > 0)
-    Duel_ChangeLp(sHangmanBurnTarget, -(s32)originalAtk, TRUE);
+    Duel_ChangeLp(gHangmanBurnTarget, -(s32)originalAtk, TRUE);
 
   NotifyDynamicEquipFieldChanged();
   UpdateDuelGfxExceptField();
@@ -171,29 +172,34 @@ static void SetCursorAtZone(struct DuelCard *zone)
   }
 }
 
-static u8 ResolveArcanaForceXiiTheHangmanCoin(struct DuelCard *self, u8 blockingPick)
+static u8 ResolveArcanaForceXiiTheHangmanCoin(struct DuelCard *self, u8 blockingPick, u8 summonFixed)
 {
   u8 heads;
 
   if (IsDuelOver() == TRUE)
     return FALSE;
 
-  heads = RandRangeU8(0, 1) == 1;
+  /* summonFixed: the summoning duelist for the "When this card is Summoned" coin (Light Barrier may choose it); 0xFF for the
+   * OPT coin, which is a plain toss. */
+  if (summonFixed <= DUEL_OPPONENT)
+    heads = ArcanaForce_SummonCoinHeads(summonFixed, ARCANA_FORCE_XII_THE_HANGMAN);
+  else
+    heads = RandRangeU8(0, 1) == 1;
   ArcanaForce_AnnounceCoinResult(ARCANA_FORCE_XII_THE_HANGMAN, heads);
 
   if (heads) {
     if (!FieldHasOwnMonster())
       return FALSE;
-    sHangmanTargetRow = ActiveFixedMonsterRow();
-    sHangmanBurnTarget = ACTIVE_DUELIST;
+    gHangmanTargetRow = ActiveFixedMonsterRow();
+    gHangmanBurnTarget = ACTIVE_DUELIST;
   } else {
     if (!FieldHasOppMonster())
       return FALSE;
-    sHangmanTargetRow = InactiveFixedMonsterRow();
-    sHangmanBurnTarget = INACTIVE_DUELIST;
+    gHangmanTargetRow = InactiveFixedMonsterRow();
+    gHangmanBurnTarget = INACTIVE_DUELIST;
   }
 
-  sHangmanSelf = self;
+  gHangmanSelf = self;
 
   if (self != NULL)
     SetCursorAtZone(self);
@@ -264,7 +270,7 @@ void ActivateARCANA_FORCE_XII_THE_HANGMANEffect(void)
 
   Duel_ShowEffectTextTyped(ARCANA_FORCE_XII_THE_HANGMAN, 2);
 
-  (void)ResolveArcanaForceXiiTheHangmanCoin(self, FALSE);
+  (void)ResolveArcanaForceXiiTheHangmanCoin(self, FALSE, 0xFF);
 }
 
 void TryArcanaForceXiiTheHangmanOnMonsterPlacement(struct DuelCard *zone)
@@ -273,7 +279,7 @@ void TryArcanaForceXiiTheHangmanOnMonsterPlacement(struct DuelCard *zone)
     return;
 
   Duel_ShowEffectTextTyped(ARCANA_FORCE_XII_THE_HANGMAN, 2);
-  (void)ResolveArcanaForceXiiTheHangmanCoin(NULL, TRUE);
+  (void)ResolveArcanaForceXiiTheHangmanCoin(NULL, TRUE, GetDuelistForZone(zone));
 }
 
 u8 CanActivateArcanaForceXiiTheHangmanFromHand(u8 handZone)
@@ -327,3 +333,11 @@ u8 TryActivateArcanaForceXiiTheHangmanFromHand(u8 handZone)
 u8 CanActivateArcanaForceXiiTheHangmanFromHand(u8 handZone);
 u8 TryActivateArcanaForceXiiTheHangmanFromHand(u8 handZone);
 #endif
+
+/* Per-duel reset of the batch B and batch E EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void Hangman_ResetDuelState(void)
+{
+  gHangmanTargetRow = 0;
+  gHangmanBurnTarget = 0;
+  gHangmanSelf = NULL;
+}

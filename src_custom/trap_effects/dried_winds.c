@@ -48,7 +48,7 @@ static void ActivateDRIED_WINDSZone(struct DuelCard *zone)
     u16 pay = myLp - oppLp;
     u16 budget;
 
-    Duel_ChangeLp(INACTIVE_DUELIST, -(s32)pay, FALSE);
+    Duel_PayLpCost(INACTIVE_DUELIST, -(s32)pay, FALSE);
     budget = pay;
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
       struct DuelCard *m = gFixedZones[oppRow][col];

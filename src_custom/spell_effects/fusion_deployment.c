@@ -17,21 +17,21 @@
 void UpdateDuelGfxExceptField(void);
 
 /* OPT via EffectOpt_* — cleared on turn boundary (EffectEvent_OnTurnBoundary). */
-static u8 sFusionDeploymentFusionOnlyLock APPEND_DATA = {0};
+extern u8 gFusionDeploymentFusionOnlyLock;
 
 u8 FusionDeployment_IsLocked(void)
 {
-  return sFusionDeploymentFusionOnlyLock;
+  return gFusionDeploymentFusionOnlyLock;
 }
 
 void FusionDeployment_MarkLocked(void)
 {
-  sFusionDeploymentFusionOnlyLock = TRUE;
+  gFusionDeploymentFusionOnlyLock = TRUE;
 }
 
 void FusionDeployment_ClearOnTurnBoundary(void)
 {
-  sFusionDeploymentFusionOnlyLock = FALSE;
+  gFusionDeploymentFusionOnlyLock = FALSE;
 }
 
 static const u8 sFusionDeploymentPickLabels[] APPEND_RODATA = {
@@ -379,3 +379,10 @@ void FUSION_DEPLOYMENT_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void FusionDeployment_ResetDuelState(void)
+{
+  gFusionDeploymentFusionOnlyLock = 0;
+}

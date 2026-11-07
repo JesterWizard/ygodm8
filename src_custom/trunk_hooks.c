@@ -5,9 +5,11 @@
 #include "player_decks.h"
 #include "gfx_reg_buffers.h"
 #include "text.h"
+#include "digit.h"
 #include "generated/card_trunk_generated.inc"
 #include "deck_menu.h"
 #include "duel_helpers.h"
+#include "card_era.h"
 
 extern const unsigned char gStarterTrunk[];
 extern unsigned char gTrunkCardQty[];
@@ -67,6 +69,12 @@ void sub_800ABD0(void);
 void sub_800AA58(unsigned char);
 extern u8 gTrunkSubMenuExitRequest;
 extern u8 gTrunkExtraDeckViewActive;
+extern u8 gTrunkEraFilter;
+extern u8 gTrunkRTapArmed;
+extern u8 gTrunkEraFilterEnabled;
+extern unsigned short gNewButtons;
+extern unsigned short gFilteredInput;
+void UpdateFilteredInput_NoRepeat(void);
 u16 GetSelectedCardWithOffset(u8 offset);
 unsigned IsPlayerDeckNonempty(void);
 
@@ -191,6 +199,20 @@ static bool8 TrunkHidesUnownedCards(void) {
   return gRuntimeConfig.hide_unowned_trunk_cards;
 }
 
+/* Era filter: 0 = all eras; N = only cards whose CardEra is N-1 are listed. */
+#define TRUNK_ERA_FILTER_ALL 0
+
+/* Era filter applies only while the out-of-duel trunk menu is open (gTrunkEraFilterEnabled),
+ * so a stale gTrunkEraFilter can never filter the in-duel trunk. */
+static bool8 TrunkEraFilterActive(void) {
+  return gTrunkEraFilterEnabled == TRUE && gTrunkEraFilter != TRUNK_ERA_FILTER_ALL;
+}
+
+/* True when the trunk list is the compacted visible list (hide-unowned and/or era filter). */
+static bool8 TrunkListIsFiltered(void) {
+  return TrunkHidesUnownedCards() || TrunkEraFilterActive();
+}
+
 static u8 GetDeckQtyForOwnershipTotals(u16 cardId);
 static u8 GetExtraDeckQtyForOwnershipTotals(u16 cardId);
 static void WrapTrunkCursorToList(void);
@@ -259,6 +281,10 @@ static void SetTrunkQtyForCard(u16 cardId, u8 qty) {
 static bool8 CardIsVisibleInTrunkList(u16 cardId) {
   if (cardId == CARD_NONE)
     return FALSE;
+  if (TrunkEraFilterActive() && Card_GetEra(cardId) != gTrunkEraFilter - 1)
+    return FALSE;
+  if (!TrunkHidesUnownedCards())
+    return TRUE;
   /* Match on-screen trunk/main/extra counts (active deck only), not all-deck totals. */
   return GetTrunkQtyForCard(cardId) + GetDeckCardQty(cardId) + ExtraDeck_GetCardQty(cardId) >= 1;
 }
@@ -284,7 +310,7 @@ static void RebuildVisibleTrunkCardList(void) {
   u16 write = 0;
   u16 i;
 
-  if (!TrunkHidesUnownedCards())
+  if (!TrunkListIsFiltered())
     return;
 
   for (i = 0; i < NUM_TRUE_CARDS; i++) {
@@ -324,13 +350,13 @@ static u16 GetFullTrunkCardCount(void) {
 u16 GetTrunkCardCount(void) {
   if (gTrunkExtraDeckViewActive)
     return GetExtraDeckSize();
-  if (TrunkHidesUnownedCards())
+  if (TrunkListIsFiltered())
     return gTrunkVisibleCardCount;
   return GetFullTrunkCardCount();
 }
 
 static u16 GetTrunkSortCardCount(void) {
-  if (TrunkHidesUnownedCards() || gRuntimeConfig.dynamic_card_shop_and_trunk_sorting == TRUE)
+  if (TrunkListIsFiltered() || gRuntimeConfig.dynamic_card_shop_and_trunk_sorting == TRUE)
     return GetTrunkCardCount();
   return NUM_TRUE_CARDS;
 }
@@ -445,14 +471,14 @@ static void RebuildFullTrunkMenuCardList(void) {
   for (cardId = 0; cardId < NUM_TRUE_CARDS; cardId++)
     gTrunkMenu.cards[cardId] = cardId + 1;
 
-  if (!TrunkHidesUnownedCards())
+  if (!TrunkListIsFiltered())
     AppendCustomTrunkCard();
 }
 
 static void BuildTrunkSortCardList(void) {
   u16 i;
 
-  if (TrunkHidesUnownedCards())
+  if (TrunkListIsFiltered())
     return;
 
   for (i = 0; i < NUM_TRUE_CARDS; i++)
@@ -484,7 +510,7 @@ static void FinalizeVisibleTrunkSortCardList(u16 count) {
 static void ApplyTrunkSortCardList(void) {
   u16 i;
 
-  if (TrunkHidesUnownedCards()) {
+  if (TrunkListIsFiltered()) {
     u16 count = gCardSortContext.cardCount;
 
     if (count == 0)
@@ -508,7 +534,7 @@ static u16 GetTrunkMenuCardAtIndex(u16 index) {
   if (gTrunkExtraDeckViewActive)
     return ExtraDeck_GetNthCard(index);
 
-  if (TrunkHidesUnownedCards()) {
+  if (TrunkListIsFiltered()) {
     u16 cardId;
 
     if (index >= gTrunkVisibleCardCount)
@@ -755,6 +781,8 @@ void InitTrunkData__Replacement(void) {
   gTrunkMenu.displayMode = 1;
   gTrunkMenu.sortMode = CARD_SORT_NUMBER;
   gTrunkExtraDeckViewActive = FALSE;
+  gTrunkEraFilter = TRUNK_ERA_FILTER_ALL;
+  gTrunkRTapArmed = 0;
 
   RefreshTrunkOwnershipTotals();
   RebuildVisibleTrunkCardList();
@@ -764,7 +792,7 @@ void InitTrunkData__Replacement(void) {
 LYN_REPLACE_CHECK(TrunkMenuDefaultSort);
 void TrunkMenuDefaultSort__Replacement(void) {
   RefreshTrunkOwnershipTotals();
-  if (TrunkHidesUnownedCards())
+  if (TrunkListIsFiltered())
     RebuildVisibleTrunkCardList();
   else
     RebuildFullTrunkMenuCardList();
@@ -775,7 +803,7 @@ void TrunkMenuDefaultSort__Replacement(void) {
   SortCardsAccordingToContext();
   ApplyTrunkSortCardList();
   gCardSortContext.cardCount = 0;
-  if (!TrunkHidesUnownedCards() && gRuntimeConfig.dynamic_card_shop_and_trunk_sorting == FALSE)
+  if (!TrunkListIsFiltered() && gRuntimeConfig.dynamic_card_shop_and_trunk_sorting == FALSE)
     AppendCustomTrunkCard();
   WrapTrunkCursorToList();
 }
@@ -783,7 +811,7 @@ void TrunkMenuDefaultSort__Replacement(void) {
 LYN_REPLACE_CHECK(ApplyNewSortMode);
 void ApplyNewSortMode__Replacement(unsigned char val) {
   RefreshTrunkOwnershipTotals();
-  if (TrunkHidesUnownedCards())
+  if (TrunkListIsFiltered())
     RebuildVisibleTrunkCardList();
   else
     RebuildFullTrunkMenuCardList();
@@ -794,10 +822,223 @@ void ApplyNewSortMode__Replacement(unsigned char val) {
   SortCardsAccordingToContext();
   ApplyTrunkSortCardList();
   gCardSortContext.cardCount = 0;
-  if (!TrunkHidesUnownedCards() && gRuntimeConfig.dynamic_card_shop_and_trunk_sorting == FALSE)
+  if (!TrunkListIsFiltered() && gRuntimeConfig.dynamic_card_shop_and_trunk_sorting == FALSE)
     AppendCustomTrunkCard();
   gTrunkMenu.currentPos = 0;
   WrapTrunkCursorToList();
+}
+
+/* True when at least one trunk card (vanilla or enabled custom) has the given era. */
+static bool8 TrunkHasCardInEra(u8 era) {
+  u16 i;
+
+  for (i = 1; i <= NUM_TRUE_CARDS; i++)
+    if (Card_GetEra(i) == era)
+      return TRUE;
+#if NUM_CUSTOM_TRUNK_CARDS > 0
+  if (gRuntimeConfig.enable_custom_cards_past_800 == TRUE) {
+    for (i = 0; i < NUM_CUSTOM_TRUNK_CARDS; i++)
+      if (Card_GetEra(gCustomTrunkCards[i]) == era)
+        return TRUE;
+  }
+#endif
+  return FALSE;
+}
+
+/* Advances the era filter ALL -> PRE_GX -> ... -> VRAINS_LATER -> ALL, skipping eras with no
+ * cards in the trunk. Always terminates on ALL at the latest, since the sequence wraps within
+ * CARD_ERA_COUNT + 1 steps. */
+static void TrunkCycleEraFilter(void) {
+  u8 next = gTrunkEraFilter;
+  u8 step;
+
+  if (gTrunkExtraDeckViewActive) {
+    PlayMusic(SFX_FORBIDDEN);
+    return;
+  }
+
+  for (step = 0; step <= CARD_ERA_COUNT; step++) {
+    if (next >= CARD_ERA_COUNT)
+      next = TRUNK_ERA_FILTER_ALL;
+    else
+      next++;
+    if (next == TRUNK_ERA_FILTER_ALL || TrunkHasCardInEra(next - 1))
+      break;
+  }
+
+  gTrunkEraFilter = next;
+  ApplyNewSortMode__Replacement(gTrunkMenu.sortMode);
+  /* ApplyNewSortMode only rebuilds the card array; redraw the rows and the header. Mode 2 is the
+   * full redraw used by the extra-deck exit: it re-runs sub_8009228 (restores the "Trunk" title
+   * map in sbb7) and sub_8009784__Replacement (redraws the header and the era label). Mode 3 only
+   * redraws the rows and does not touch the header. LoadCharblock0 uploads the title map, which
+   * lives in charblock 0 / sbb7 and is not uploaded by sub_800ABB4. */
+  sub_800A3D8(2);
+  LoadCharblock0();
+  sub_800ABB4();
+  PlayMusic(SFX_SELECT);
+}
+
+/* ---- Trunk header: era filter label ----
+ * While the era filter is active the baked "Trunk" title on BG3 (sbb7, rows 0-2, cols 0-8) is
+ * blanked and the active era name is drawn on BG2 (sbb17, rows 0-1, cols 1-8) using 8x16 font
+ * tiles 64..87 of charblock 2, which are unused on this screen. */
+#define TRUNK_ERA_LABEL_TILE 64
+#define TRUNK_ERA_LABEL_MAX_CHARS 8
+/* BG3 palette bank 1, tile 8: a plain piece of the title-bar marble. */
+#define TRUNK_ERA_TITLE_BLANK_ENTRY 0x1008
+/* Label text: palette bank 1 (the bank of the blue "Trunk" title, shared by all BGs), colour
+ * index 13 = (0,48,128), a dark navy that reads on the pale marble. */
+#define TRUNK_ERA_LABEL_ENTRY 0x1000
+#define TRUNK_ERA_LABEL_COLOUR 13
+
+static const u8 kEraLabelPreGX[] APPEND_TEXT = "Pre-GX";
+static const u8 kEraLabelGX[] APPEND_TEXT = "GX";
+static const u8 kEraLabel5DS[] APPEND_TEXT = "5D's";
+static const u8 kEraLabelZexal[] APPEND_TEXT = "Zexal ";
+static const u8 kEraLabelArcV[] APPEND_TEXT = "Arc-V ";
+static const u8 kEraLabelVrains[] APPEND_TEXT = "VRAINS";
+
+/* Copies of the vanilla static header strings from src/trunk.c (g8090B94, g8090B98). Static
+ * data in trunk.c cannot be referenced from here, so the bytes are duplicated verbatim. */
+static const unsigned char kTrunkHeaderSlash[] APPEND_TEXT = __("／");
+
+static const unsigned char kTrunkHeaderCols[] APPEND_TEXT = __(
+  "{ENG}"
+    "No" "NM" "AT" "DF" "TY" "SU" "QT" "CS" "ST" "EF"
+  "{FRE}"
+    "N°" "NM" "AT" "DF" "TY" "IN" "QT" "CT" "ET" "EF"
+  "{GER}"
+    "Nr" "NM" "AG" "DF" "TY" "RF" "MG" "KS" "ST" "EF"
+  "{ITA}"
+    "N°" "NM" "AT" "DF" "TI" "EV" "QT" "CS" "ST" "EF"
+  "{SPA}"
+    "Nú" "NO" "AT" "DE" "TI" "LL" "CA" "CO" "ES" "EF"
+  "{JAP}"
+    "№" "名" "攻" "守" "族" "召" "枚" "コ" "星" "効"
+);
+
+extern union {
+  unsigned char a[0x4000];
+  unsigned short b[0x2000];
+} gVr;
+extern u8 g8DF811C[];
+void sub_8009784(void);
+unsigned GetDeckCapacity(void);
+
+static const u8 *TrunkEraLabelText(u8 era) {
+  switch (era) {
+    case CARD_ERA_PRE_GX:
+      return kEraLabelPreGX;
+    case CARD_ERA_GX:
+      return kEraLabelGX;
+    case CARD_ERA_5DS:
+      return kEraLabel5DS;
+    case CARD_ERA_ZEXAL:
+      return kEraLabelZexal;
+    case CARD_ERA_ARC_V:
+      return kEraLabelArcV;
+    default:
+      return kEraLabelVrains;
+  }
+}
+
+/* Draws the era label over the title. Does nothing when the filter is All, so the vanilla
+ * "Trunk" title (restored by sub_8009228) stays. Called after the vanilla header redraw. */
+static void TrunkDrawEraLabel(void) {
+  struct Sbb *sbb = (struct Sbb *)&gBgVram;
+  u8 *glyphs = &gBgVram.cbb2[TRUNK_ERA_LABEL_TILE * 32];
+  const u8 *label;
+  u16 n;
+  u8 i;
+  u8 r;
+  u8 c;
+
+  if (!TrunkEraFilterActive())
+    return;
+
+  label = TrunkEraLabelText(gTrunkEraFilter - 1);
+  CpuFill16(0, glyphs, 24 * 32);
+  CopyStringTilesToVRAMBuffer(glyphs, label, 0x901);
+  /* The glyph writer only ever produces colour index 1 (glyph and outline pixels alike), so
+   * recolour those nibbles to TRUNK_ERA_LABEL_COLOUR. Only the cleared label tiles are touched. */
+  for (n = 0; n < 24 * 32; n++) {
+    u8 lo = glyphs[n] & 0xF;
+    u8 hi = glyphs[n] >> 4;
+    if (lo == 1)
+      lo = TRUNK_ERA_LABEL_COLOUR;
+    if (hi == 1)
+      hi = TRUNK_ERA_LABEL_COLOUR;
+    glyphs[n] = (hi << 4) | lo;
+  }
+  for (i = 0; i < TRUNK_ERA_LABEL_MAX_CHARS && label[i] != 0; i++) {
+    sbb->sbb17[0][1 + i] = TRUNK_ERA_LABEL_ENTRY | (TRUNK_ERA_LABEL_TILE + g8DF811C[i]);
+    sbb->sbb17[1][1 + i] = TRUNK_ERA_LABEL_ENTRY | (TRUNK_ERA_LABEL_TILE + g8DF811C[i] + 2);
+  }
+  for (r = 0; r < 3; r++)
+    for (c = 0; c < 9; c++)
+      sbb->sbb7[r][c] = TRUNK_ERA_TITLE_BLANK_ENTRY;
+}
+
+/* Vanilla sub_8009784 (src/trunk.c) plus the era label. */
+LYN_REPLACE_CHECK(sub_8009784);
+void sub_8009784__Replacement(void) {
+  unsigned char i;
+  CpuFill16(0, gVr.a + 0x8000, 32);
+  CpuFill16(0, gVr.b + 0x5C00, 0x800);
+  CopyStringTilesToVRAMBuffer(gVr.a + 0x8020, kTrunkHeaderSlash, 0x801);
+  CopyStringTilesToVRAMBuffer(gVr.a + 0x8040, kTrunkHeaderCols, 0x901);
+  gVr.b[0x5C2F] = 0x5001;
+  ConvertU16ToDigitBuffer(GetDeckCapacity(), DIGIT_FLAG_NONE);
+  for (i = 0; i < 5; i++)
+    gVr.b[0x5C30 + i] = gDigitBufferU16[i] + 0x5209;
+  gVr.b[0x5C38] = 0x5001;
+  gVr.b[0x5C39] = 0x520D;
+  gVr.b[0x5C3A] = 0x5209;
+  TrunkDrawEraLabel();
+}
+
+/* Vanilla body plus an R-tap (press R, release R with no D-pad during the hold) that cycles
+ * the era filter. The R-tap runs only while gTrunkEraFilterEnabled is TRUE; otherwise this is
+ * exactly the vanilla function. */
+int TrunkProcessInput(void);
+LYN_REPLACE_CHECK(TrunkProcessInput);
+int TrunkProcessInput__Replacement(void) {
+  unsigned char i;
+  unsigned short mask;
+  unsigned short ret = 0;
+  UpdateFilteredInput_NoRepeat();
+
+  if (gTrunkEraFilterEnabled == TRUE) {
+    if (gNewButtons & R_BUTTON)
+      gTrunkRTapArmed = 1;
+    if (gPressedButtons & R_BUTTON) {
+      if (gPressedButtons & (DPAD_UP | DPAD_DOWN | DPAD_LEFT | DPAD_RIGHT))
+        gTrunkRTapArmed = 0;
+    } else if (gTrunkRTapArmed) {
+      gTrunkRTapArmed = 0;
+      TrunkCycleEraFilter();
+      return 0;
+    }
+  }
+
+  mask = 1;
+  for (i = 0; i < NUM_BUTTONS; i++) {
+    if (mask & gNewButtons)
+      ret = mask & gNewButtons;
+    mask <<= 1;
+  }
+  mask = 0x10;
+  for (i = 0; i < 4; i++) {
+    if (mask & gFilteredInput)
+      ret = mask & gFilteredInput;
+    mask <<= 1;
+  }
+  if (gFilteredInput & DPAD_UP && gPressedButtons & R_BUTTON)
+    ret = REPEAT_DPAD_UP | REPEAT_R_BUTTON;
+  if (gFilteredInput & DPAD_DOWN && gPressedButtons & R_BUTTON)
+    ret = REPEAT_DPAD_DOWN | REPEAT_R_BUTTON;
+  return ret;
 }
 
 LYN_REPLACE_CHECK(GetNthCardOnScreen);

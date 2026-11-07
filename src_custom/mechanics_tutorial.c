@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "configs/runtime.h"
 #include "mechanics_tutorial.h"
 #include "debug_menu_mechanics_layouts.h"
@@ -28,17 +29,17 @@ static const struct MechanicsTutorialEntry sMechanicsTutorials[] APPEND_RODATA =
 
 #undef MECHANICS_TUTORIAL_ENTRY
 
-static const struct MechanicsTutorialEntry *MechanicsTutorial_EntryForIndex(u8 index) {
+static const struct MechanicsTutorialEntry *MechanicsTutorial_EntryForIndex(u16 index) {
   if (index >= ARRAY_COUNT(sMechanicsTutorials))
     return NULL;
   return &sMechanicsTutorials[index];
 }
 
-u8 MechanicsTutorial_GetCount(void) {
+u16 MechanicsTutorial_GetCount(void) {
   return ARRAY_COUNT(sMechanicsTutorials);
 }
 
-const struct MechanicsTutorialEntry *MechanicsTutorial_GetEntry(u8 index) {
+const struct MechanicsTutorialEntry *MechanicsTutorial_GetEntry(u16 index) {
   return MechanicsTutorial_EntryForIndex(index);
 }
 
@@ -57,7 +58,7 @@ const struct TimedDuelLayout *MechanicsTutorial_GetActiveLayout(void) {
   return entry->layout;
 }
 
-void MechanicsTutorial_FormatMenuTitle(u8 index, u8 *out) {
+void MechanicsTutorial_FormatMenuTitle(u16 index, u8 *out) {
   const struct MechanicsTutorialEntry *entry;
   u8 i;
 
@@ -106,7 +107,7 @@ static void MechanicsTutorial_PlayLines(const struct MechanicsTutorialLine *line
 
 static void MechanicsTutorial_ApplyCardSlot(struct DuelCard *slot,
                                            const struct TimedDuelCardSlot *spec) {
-  ClearZone(slot);
+  EffectEvent_ClearZoneNoSend(slot);
   if (spec->cardId == CARD_NONE)
     return;
   slot->id = spec->cardId;
@@ -166,6 +167,9 @@ void MechanicsTutorial_ApplySetupIfActive(void) {
 
   MechanicsTutorial_ApplyGraveyardStacks(layout);
   TimedDuel_ApplyPlayerDeckTop(layout);
+  TimedDuel_ApplyRemovedFromPlay(layout);
+  TimedDuel_ApplyPlayerExtraDeck(layout);
+  TimedDuel_ApplyXyzMaterials(layout);
   MechanicsTutorial_ApplyLifePointsIfActive();
 }
 
@@ -253,7 +257,7 @@ void MechanicsTutorial_OnDuelEnd(void) {
   gMechanicsTutorialPendingCardId = CARD_NONE;
 }
 
-void MechanicsTutorial_RunAtIndex(u8 index) {
+void MechanicsTutorial_RunAtIndex(u16 index) {
   const struct MechanicsTutorialEntry *entry;
   u8 savedSummonAnims;
 

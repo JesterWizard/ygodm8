@@ -267,7 +267,7 @@ static void DiffusionWaveMotion_ResolveBody(void)
   if (IsDuelOver() == TRUE)
     return;
 
-  if (Duel_ChangeLp(ACTIVE_DUELIST, -DIFFUSION_WAVE_MOTION_LP_COST, FALSE) == DUEL_ACTION_DUEL_OVER)
+  if (Duel_PayLpCost(ACTIVE_DUELIST, -DIFFUSION_WAVE_MOTION_LP_COST, FALSE) == DUEL_ACTION_DUEL_OVER)
     return;
 
   Duel_DestroyZone(spellZone, ACTIVE_DUELIST, FALSE);

@@ -112,7 +112,9 @@ enum {
   MONSTER_EFFECT_AMAZON_CHAIN_MASTER,
   MONSTER_EFFECT_PENGUIN_SOLDIER,
   MONSTER_EFFECT_KARATE_MAN,
-  MONSTER_EFFECT_COPYCAT,
+  /* Slot of the removed Copycat effect (PG11 moved Copycat to a skeleton row). Kept so the later enum values, which index the
+   * monster-effect tables, do not move. No card uses it. */
+  MONSTER_EFFECT_UNUSED_COPYCAT,
   MONSTER_EFFECT_KAIBAMAN,
   MONSTER_EFFECT_NEEDLE_WORM,
   MONSTER_EFFECT_CANNON_SOLDIER,
@@ -120,31 +122,36 @@ enum {
   MONSTER_EFFECT_WEATHER_REPORT,
   MONSTER_EFFECT_THE_AGENT_OF_CREATION_VENUS,
   MONSTER_EFFECT_STEALTH_BIRD,
-  MONSTER_EFFECT_MAGICAL_MERCHANT,
+  /* Slot of the removed Magical Merchant effect (PG25 moved it to a skeleton ON_FLIP row). Kept so the later enum values, which index
+   * the monster-effect tables, do not move. No card uses it. */
+  MONSTER_EFFECT_UNUSED_MAGICAL_MERCHANT,
   MONSTER_EFFECT_SASUKE_SAMURAI_2,
-  MONSTER_EFFECT_MAN_THRO_TRO,
+  /* Slot of the removed Man-Thro' Tro' effect (PG13 moved it to a skeleton IGNITION row). Kept so the later enum values, which
+   * index the monster-effect tables, do not move. No card uses it. */
+  MONSTER_EFFECT_UNUSED_MAN_THRO_TRO,
   MONSTER_EFFECT_BREAKER_THE_MAGICAL_WARRIOR,
   MONSTER_EFFECT_DICE_JAR,
-  MONSTER_EFFECT_JOWLS_OF_DARK_DEMISE,
+  /* Slot of the removed Jowls of Dark Demise effect (PG25 moved it to a skeleton ON_FLIP row). Kept for the enum order. */
+  MONSTER_EFFECT_UNUSED_JOWLS_OF_DARK_DEMISE,
   MONSTER_EFFECT_POSSESSED_DARK_SOUL,
   MONSTER_EFFECT_INVADER_OF_THE_THRONE,
   MONSTER_EFFECT_SPIRIT_CALLER,
   MONSTER_EFFECT_RYU_KISHIN_CLOWN,
   MONSTER_EFFECT_DARK_DUST_SPIRIT,
-  MONSTER_EFFECT_LEVIA_DRAGON_DAEDALUS,
-  MONSTER_EFFECT_BUBBLEMAN,
+  MONSTER_EFFECT_UNUSED_LEVIA_DRAGON_DAEDALUS, /* PG37: converted to a skeleton row (slot kept) */
+  MONSTER_EFFECT_UNUSED_BUBBLEMAN, /* INF19: converted to skeleton rows (slot kept) */
   MONSTER_EFFECT_HARPIES_PET_BABY_DRAGON,
-  MONSTER_EFFECT_BLOWBACK_DRAGON,
+  MONSTER_EFFECT_UNUSED_BLOWBACK_DRAGON, /* DT4: now the registry IGNITION row (slot kept) */
   MONSTER_EFFECT_ELEMENTAL_HERO_RAMPART_BLASTER,
   MONSTER_EFFECT_ELEMENTAL_HERO_TEMPEST,
   MONSTER_EFFECT_ELEMENTAL_HERO_WILDEDGE,
-  MONSTER_EFFECT_ELEMENTAL_HERO_THUNDER_GIANT,
-  MONSTER_EFFECT_CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END,
+  MONSTER_EFFECT_UNUSED_ELEMENTAL_HERO_THUNDER_GIANT, /* INF17: now the registry IGNITION row (slot kept) */
+  MONSTER_EFFECT_UNUSED_CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END, /* PG38: now the registry IGNITION row (slot kept) */
   MONSTER_EFFECT_BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING,
   MONSTER_EFFECT_ELEMENTAL_HERO_WOODSMAN,
   MONSTER_EFFECT_ELEMENTAL_HERO_OCEAN,
   MONSTER_EFFECT_ELEMENTAL_HERO_LADY_HEAT,
-  MONSTER_EFFECT_ELEMENTAL_HERO_TERRA_FIRMA,
+  MONSTER_EFFECT_UNUSED_ELEMENTAL_HERO_TERRA_FIRMA, /* DT2: now the registry IGNITION row (slot kept) */
   MONSTER_EFFECT_ELEMENTAL_HERO_WILD_WINGMAN,
   MONSTER_EFFECT_ELEMENTAL_HERO_PLASMA_VICE,
   MONSTER_EFFECT_ELEMENTAL_HERO_ICE_EDGE,
@@ -156,7 +163,7 @@ enum {
   MONSTER_EFFECT_THE_BLAZING_MARS,
   MONSTER_EFFECT_ATHENA,
   MONSTER_EFFECT_THE_WICKED_ERASER,
-  MONSTER_EFFECT_CYBER_LASER_DRAGON,
+  MONSTER_EFFECT_UNUSED_CYBER_LASER_DRAGON, /* INF14: now the registry IGNITION row (slot kept) */
   MONSTER_EFFECT_DARK_ARMED_DRAGON,
   MONSTER_EFFECT_DARK_END_DRAGON,
   MONSTER_EFFECT_LIGHT_END_DRAGON,
@@ -170,9 +177,11 @@ enum {
   MONSTER_EFFECT_CYBER_ELTANIN,
   MONSTER_EFFECT_CYBER_PHOENIX,
   MONSTER_EFFECT_CYBER_VALLEY,
-  MONSTER_EFFECT_D_D_WARRIOR,
+  /* Slot of the removed D.D. Warrior effect (PG23 moved it to a skeleton ON_BATTLED row). Kept so the later enum values, which
+   * index the monster-effect tables, do not move. No card uses it. */
+  MONSTER_EFFECT_UNUSED_D_D_WARRIOR,
   MONSTER_EFFECT_DARK_BLADE_THE_DRAGON_KNIGHT,
-  MONSTER_EFFECT_DARK_GREPHER,
+  MONSTER_EFFECT_UNUSED_DARK_GREPHER, /* INF3: converted to a skeleton row (slot kept) */
   MONSTER_EFFECT_DARK_MAGICIAN_GIRL_THE_DRAGON_KNIGHT,
   MONSTER_EFFECT_DARK_MAGICIAN_THE_DRAGON_KNIGHT,
   MONSTER_EFFECT_DARKLORD_NURSE_REFICULE,
@@ -190,7 +199,7 @@ enum {
   MONSTER_EFFECT_DESTINY_HERO_DENIER,
   MONSTER_EFFECT_DESTINY_HERO_DESTROYER_PHOENIX_ENFORCER,
   MONSTER_EFFECT_DESTINY_HERO_DIAMOND_DUDE,
-  MONSTER_EFFECT_DESTINY_HERO_DISK_COMMANDER,
+  MONSTER_EFFECT_UNUSED_DISK_COMMANDER, /* INF20: converted to skeleton rows (slot kept) */
   MONSTER_EFFECT_DESTINY_HERO_DOMINANCE,
 };
 
@@ -205,45 +214,12 @@ extern unsigned char CanActivateKarateMan(void);
 extern void ActivateKarateManEffect(void);
 extern void DestroyKarateManAtEndOfTurn(void);
 extern void ActivateSkullMarkLadyBugEffect(void);
-extern void ActivateCopycatEffect(void);
-extern unsigned char CanActivateKaibaman(void);
-extern void ActivateKaibamanEffect(void);
 extern unsigned char CanActivateCannonSoldier(void);
 extern void ActivateCannonSoldierEffect(void);
-extern unsigned char CanActivateDesKoala(void);
-extern void ActivateDesKoalaEffect(void);
-extern unsigned char CanActivateWeatherReport(void);
-extern void ActivateWeatherReportEffect(void);
-extern unsigned char CanActivateTheAgentOfCreationVenus(void);
-extern void ActivateTheAgentOfCreationVenusEffect(void);
-extern void ActivateStealthBirdEffect(void);
-extern unsigned char CanActivateMagicalMerchant(void);
-extern void ActivateMagicalMerchantEffect(void);
-extern unsigned char CanActivateSasukeSamurai2(void);
-extern void ActivateSasukeSamurai2Effect(void);
-extern unsigned char CanActivateManThroTro(void);
-extern void ActivateManThroTroEffect(void);
-extern void ActivateDiceJarEffect(void);
-extern unsigned char CanActivateJowlsOfDarkDemise(void);
-extern void ActivateJowlsOfDarkDemiseEffect(void);
-extern unsigned char CanActivatePossessedDarkSoul(void);
-extern void ActivatePossessedDarkSoulEffect(void);
-extern unsigned char CanActivateInvaderOfTheThrone(void);
-extern void ActivateInvaderOfTheThroneEffect(void);
-extern unsigned char CanActivateSpiritCaller(void);
-extern void ActivateSpiritCallerEffect(void);
-extern unsigned char CanActivateLeviaDragonDaedalus(void);
-extern void ActivateLeviaDragonDaedalusEffect(void);
-extern unsigned char CanActivateBLOWBACK_DRAGON(void);
-extern void ActivateBLOWBACK_DRAGONEffect(void);
 extern unsigned char CanActivateElementalHeroRampartBlaster(void);
 extern void ActivateElementalHeroRampartBlasterEffect(void);
 extern unsigned char CanActivateElementalHeroWildedge(void);
 extern void ActivateElementalHeroWildedgeEffect(void);
-extern unsigned char CanActivateElementalHeroThunderGiant(void);
-extern void ActivateElementalHeroThunderGiantEffect(void);
-extern unsigned char CanActivateElementalHeroWildWingman(void);
-extern void ActivateElementalHeroWildWingmanEffect(void);
 extern unsigned char CanActivateElementalHeroPlasmaVice(void);
 extern void ActivateElementalHeroPlasmaViceEffect(void);
 extern unsigned char CanActivateTheWingedDragonOfRaSphereMode(void);
@@ -252,51 +228,22 @@ extern unsigned char CanActivateLyriluscIndependentNightingale(void);
 extern void ActivateLyriluscIndependentNightingaleEffect(void);
 extern unsigned char CanActivateTheGrandJupiter(void);
 extern void ActivateTheGrandJupiterEffect(void);
-extern unsigned char CanActivateTheBlazingMars(void);
-extern void ActivateTheBlazingMarsEffect(void);
-extern u8 CanSpecialSummonTheBlazingMarsFromHandOrGrave(void);
 extern unsigned char CanActivateATHENA(void);
 extern void ActivateATHENAEffect(void);
-extern unsigned char CanActivateCYBER_LASER_DRAGON(void);
-extern void ActivateCYBER_LASER_DRAGONEffect(void);
-extern unsigned char CanActivateDARK_END_DRAGON(void);
-extern void ActivateDARK_END_DRAGONEffect(void);
-extern unsigned char CanActivateLIGHT_END_DRAGON(void);
-extern void ActivateLIGHT_END_DRAGONEffect(void);
-extern unsigned char CanActivateURIA_LORD_OF_SEARING_FLAMES(void);
-extern void ActivateURIA_LORD_OF_SEARING_FLAMESEffect(void);
 extern unsigned char CanActivateRAVIEL_LORD_OF_PHANTASMS(void);
 extern void ActivateRAVIEL_LORD_OF_PHANTASMSEffect(void);
-extern unsigned char CanActivateBIRDFACE(void);
-extern void ActivateBIRDFACEEffect(void);
-extern unsigned char CanActivateBLUE_EYES_ALTERNATIVE_ULTIMATE_DRAGON(void);
-extern void ActivateBLUE_EYES_ALTERNATIVE_ULTIMATE_DRAGONEffect(void);
 extern unsigned char CanActivateCHIMERATECH_FORTRESS_DRAGON(void);
 extern void ActivateCHIMERATECH_FORTRESS_DRAGONEffect(void);
 extern unsigned char CanActivateCHIMERATECH_MEGAFLEET_DRAGON(void);
 extern void ActivateCHIMERATECH_MEGAFLEET_DRAGONEffect(void);
 extern unsigned char CanActivateCHIMERATECH_RAMPAGE_DRAGON(void);
 extern void ActivateCHIMERATECH_RAMPAGE_DRAGONEffect(void);
-extern unsigned char CanActivateCYBER_ELTANIN(void);
-extern void ActivateCYBER_ELTANINEffect(void);
-extern unsigned char CanActivateCYBER_PHOENIX(void);
-extern void ActivateCYBER_PHOENIXEffect(void);
 extern unsigned char CanActivateCYBER_VALLEY(void);
 extern void ActivateCYBER_VALLEYEffect(void);
-extern unsigned char CanActivateD_D_WARRIOR(void);
-extern void ActivateD_D_WARRIOREffect(void);
-extern unsigned char CanActivateDARK_BLADE_THE_DRAGON_KNIGHT(void);
-extern void ActivateDARK_BLADE_THE_DRAGON_KNIGHTEffect(void);
-extern unsigned char CanActivateDARK_GREPHER(void);
-extern void ActivateDARK_GREPHEREffect(void);
-extern unsigned char CanActivateDARK_MAGICIAN_GIRL_THE_DRAGON_KNIGHT(void);
-extern void ActivateDARK_MAGICIAN_GIRL_THE_DRAGON_KNIGHTEffect(void);
 extern unsigned char CanActivateDARK_MAGICIAN_THE_DRAGON_KNIGHT(void);
 extern void ActivateDARK_MAGICIAN_THE_DRAGON_KNIGHTEffect(void);
 extern unsigned char CanActivateDARK_MAGICIAN_THE_DRAGON_KNIGHT(void);
 extern void ActivateDARK_MAGICIAN_THE_DRAGON_KNIGHTEffect(void);
-extern unsigned char CanActivateDARKNESS_NEOSPHERE(void);
-extern void ActivateDARKNESS_NEOSPHEREEffect(void);
 extern unsigned char CanActivateDECOY_DRAGON(void);
 extern void ActivateDECOY_DRAGONEffect(void);
 extern unsigned char CanActivateDESTINY_END_DRAGOON(void);
@@ -305,26 +252,16 @@ extern unsigned char CanActivateDESTINY_HERO_BLADE_MASTER(void);
 extern void ActivateDESTINY_HERO_BLADE_MASTEREffect(void);
 extern unsigned char CanActivateDESTINY_HERO_CAPTAIN_TENACIOUS(void);
 extern void ActivateDESTINY_HERO_CAPTAIN_TENACIOUSEffect(void);
-extern unsigned char CanActivateDESTINY_HERO_CELESTIAL(void);
-extern void ActivateDESTINY_HERO_CELESTIALEffect(void);
 extern unsigned char CanActivateDESTINY_HERO_DANGEROUS(void);
 extern void ActivateDESTINY_HERO_DANGEROUSEffect(void);
 extern unsigned char CanActivateDESTINY_HERO_DARK_ANGEL(void);
 extern void ActivateDESTINY_HERO_DARK_ANGELEffect(void);
-extern unsigned char CanActivateDESTINY_HERO_DASHER(void);
-extern void ActivateDESTINY_HERO_DASHEREffect(void);
 extern unsigned char CanActivateDESTINY_HERO_DECIDER(void);
 extern void ActivateDESTINY_HERO_DECIDEREffect(void);
 extern unsigned char CanActivateDESTINY_HERO_DENIER(void);
 extern void ActivateDESTINY_HERO_DENIEREffect(void);
-extern unsigned char CanActivateDESTINY_HERO_DESTROYER_PHOENIX_ENFORCER(void);
-extern void ActivateDESTINY_HERO_DESTROYER_PHOENIX_ENFORCEREffect(void);
 extern unsigned char CanActivateDESTINY_HERO_DIAMOND_DUDE(void);
 extern void ActivateDESTINY_HERO_DIAMOND_DUDEEffect(void);
-extern unsigned char CanActivateDESTINY_HERO_DISK_COMMANDER(void);
-extern void ActivateDESTINY_HERO_DISK_COMMANDEREffect(void);
-extern unsigned char CanActivateDESTINY_HERO_DOMINANCE(void);
-extern void ActivateDESTINY_HERO_DOMINANCEEffect(void);
 
 
 #endif // GUARD_CONSTANTS_MONSTER_EFFECTS_H

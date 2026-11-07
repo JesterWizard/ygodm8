@@ -23,15 +23,15 @@ struct MechanicsTutorialEntry {
 #define MT_LINE(portrait, textPtr) { (portrait), (textPtr) }
 #define MT_END                     { PORTRAIT_NONE, NULL }
 
-extern u8 gMechanicsTutorialActiveId;
+extern u16 gMechanicsTutorialActiveId; /* index + 1; 0 = none */
 extern u8 gMechanicsTutorialIntroDone;
 extern u16 gMechanicsTutorialPendingCardId;
 
-u8 MechanicsTutorial_GetCount(void);
-const struct MechanicsTutorialEntry *MechanicsTutorial_GetEntry(u8 index);
+u16 MechanicsTutorial_GetCount(void);
+const struct MechanicsTutorialEntry *MechanicsTutorial_GetEntry(u16 index);
 const struct MechanicsTutorialEntry *MechanicsTutorial_GetActiveEntry(void);
 const struct TimedDuelLayout *MechanicsTutorial_GetActiveLayout(void);
-void MechanicsTutorial_FormatMenuTitle(u8 index, u8 *out);
+void MechanicsTutorial_FormatMenuTitle(u16 index, u8 *out);
 
 u8 MechanicsTutorial_IsActive(void);
 void MechanicsTutorial_ApplySetupIfActive(void);
@@ -42,6 +42,6 @@ void MechanicsTutorial_NoteSummonAnim(u16 cardId);
 void MechanicsTutorial_OnSummonAnimFinished(void);
 void MechanicsTutorial_HandleWin(void);
 void MechanicsTutorial_OnDuelEnd(void);
-void MechanicsTutorial_RunAtIndex(u8 index);
+void MechanicsTutorial_RunAtIndex(u16 index);
 
 #endif // GUARD_MECHANICS_TUTORIAL_H

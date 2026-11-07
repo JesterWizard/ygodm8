@@ -3,13 +3,3 @@
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
 
-unsigned char ShouldActivateGLADIATOR_BEAST_ESSEDARII(void)
-{
-  /* Contact Fusion has no permanent ignition path. */
-  (void)gActiveEffect;
-  return FALSE;
-}
-
-void ActivateGLADIATOR_BEAST_ESSEDARII(void)
-{
-}

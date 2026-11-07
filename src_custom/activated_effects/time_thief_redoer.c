@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
@@ -80,7 +81,7 @@ static void ResolveReturnToDeck(u8 fixedRow, u8 fixedCol)
                      ? DUEL_PLAYER
                      : DUEL_OPPONENT;
   cardId = zone->id;
-  ClearZone(zone);
+  EffectEvent_ClearZoneNoSend(zone);
   ReturnCardToDeckTop(fixedDuelist, cardId);
   ShuffleDeckForFixedDuelist(fixedDuelist);
   NotifyDynamicEquipFieldChanged();
@@ -145,7 +146,7 @@ unsigned char CanActivateTIME_THIEF_REDOER(void)
   if (OppHasFaceUpMonster())
     return TRUE;
 
-  return FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) >= 0;
+  return Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) >= 0;
 }
 
 void ActivateTIME_THIEF_REDOEREffect(void)

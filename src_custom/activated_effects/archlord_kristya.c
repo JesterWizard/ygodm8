@@ -233,7 +233,7 @@ static u8 AddGraveyardFairyToHand(u8 turnDuelist, u8 gyIndex)
   s8 handZone;
   u16 cardId;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return FALSE;
 
@@ -262,7 +262,7 @@ static void ResolveArchlordKristyaGyToHand(u8 turnDuelist)
   if (!GraveyardHasTargetableFairy(fixedDuelist))
     return;
 
-  if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
+  if (Duel_FirstEmptyHandSlot(turnDuelist) < 0)
     return;
 
   Duel_ShowEffectTextTyped(ARCHLORD_KRISTYA, 1);

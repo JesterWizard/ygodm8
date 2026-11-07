@@ -4,7 +4,7 @@
 #include "duel_helpers.h"
 #include "light_of_destruction.h"
 
-static u8 sLightOfDestructionReentry APPEND_DATA = {0};
+extern u8 gLightOfDestructionReentry;
 
 static u8 FixedDuelistForTurnDuelist(u8 turnDuelist)
 {
@@ -31,7 +31,7 @@ void TryApplyLightOfDestructionAfterMill(u8 milledTurnDuelist, u8 count)
   u8 milledFixed;
   u8 controller;
 
-  if (sLightOfDestructionReentry || count == 0 || IsDuelOver() == TRUE)
+  if (gLightOfDestructionReentry || count == 0 || IsDuelOver() == TRUE)
     return;
 
   milledFixed = FixedDuelistForTurnDuelist(milledTurnDuelist);
@@ -39,8 +39,8 @@ void TryApplyLightOfDestructionAfterMill(u8 milledTurnDuelist, u8 count)
   if (Duel_FindBackrowCard(controller, LIGHT_OF_DESTRUCTION, TRUE) == NULL)
     return;
 
-  sLightOfDestructionReentry = TRUE;
+  gLightOfDestructionReentry = TRUE;
   Duel_ShowEffectText(LIGHT_OF_DESTRUCTION);
   Duel_MillTopDeckCards(milledTurnDuelist, 3, TRUE);
-  sLightOfDestructionReentry = FALSE;
+  gLightOfDestructionReentry = FALSE;
 }

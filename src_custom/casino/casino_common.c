@@ -170,7 +170,7 @@ static void CasinoApplyStartMenuBg2(void) {
   LoadBgOffsets();
 }
 
-static u8 sPlayFieldKeepDark APPEND_DATA = 0;
+extern u8 gPlayFieldKeepDark;
 
 static void CasinoMenuVBlank(void) {
   ((void (*)(void))(DEBUG_SM_THUMB_VBLANK_WIN | 1))();
@@ -189,7 +189,7 @@ static void CasinoPlayVBlank(void) {
   LoadBgOffsets();
   REG_WIN0H = 0x00F0;
   REG_WIN0V = 0x00A0;
-  if (sPlayFieldKeepDark) {
+  if (gPlayFieldKeepDark) {
     gBLDCNT = BLDCNT_TGT1_ALL | BLDCNT_EFFECT_DARKEN;
     gBLDY = 16;
     LoadBlendingRegs();
@@ -230,7 +230,7 @@ void Casino_FadeOutOverlay(void) {
 
 void Casino_BeginPlayField(void) {
   /* Stay fully darkened from FadeOutOverlay — no DisableDisplay flash. */
-  sPlayFieldKeepDark = TRUE;
+  gPlayFieldKeepDark = TRUE;
   InitButtonMaps();
   gBLDCNT = BLDCNT_TGT1_ALL | BLDCNT_EFFECT_DARKEN;
   gBLDY = 16;
@@ -259,7 +259,7 @@ void Casino_FadeInPlayField(void) {
     LoadBlendingRegs();
     WaitForVBlank();
   }
-  sPlayFieldKeepDark = FALSE;
+  gPlayFieldKeepDark = FALSE;
   /* Restore start-menu BG3 darken used by play field. */
   gBLDCNT = 0xE8;
   gBLDY = 8;
@@ -269,7 +269,7 @@ void Casino_FadeInPlayField(void) {
 void Casino_EndOverlay(void) {
   Casino_ClearOam();
   LoadOam();
-  sPlayFieldKeepDark = FALSE;
+  gPlayFieldKeepDark = FALSE;
   gBLDCNT = 0;
   gBLDY = 0;
   LoadBlendingRegs();

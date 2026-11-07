@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_ids.h"
@@ -132,7 +133,7 @@ static void ShuffleSelfTagOut(struct DuelCard *self)
   u8 fixedDuelist = FixedDuelistForActive();
   u16 cardId = self->id;
 
-  ClearZone(self);
+  EffectEvent_ClearZoneNoSend(self);
   ReturnCardToDeckTop(fixedDuelist, cardId);
   Duel_ShuffleDeckFromDrawn(ACTIVE_DUELIST);
   NotifyDynamicEquipFieldChanged();

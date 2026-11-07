@@ -74,7 +74,7 @@ static u8 CountDestinyHeroInGy(u8 fixedDuelist)
 
 static u8 HasEmptyHandSlot(void)
 {
-  return FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) >= 0;
+  return Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) >= 0;
 }
 
 static u8 CanSpecialSummonRecover(void)
@@ -217,7 +217,7 @@ static u8 AddGraveyardCardToHand(u8 turnDuelist, u8 gyIndex)
   s8 handZone;
   u16 cardId;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return FALSE;
 

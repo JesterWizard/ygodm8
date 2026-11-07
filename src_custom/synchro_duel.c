@@ -7,6 +7,7 @@
 #include "duel_helpers.h"
 #include "player_decks.h"
 #include "synchro_duel.h"
+#include "effect_synchro_record.h"
 
 void ClearZoneAndSendMonToGraveyard(struct DuelCard *zone, u8 graveyardDuelist);
 void UpdateDuelGfxExceptField(void);
@@ -280,20 +281,55 @@ u16 SynchroDuel_PlayerPickTarget(const u16 *targetIds, u8 count)
   return chosenId;
 }
 
+/* DT8b: the zone of the active duelist's monster row that holds a monster now and did not before the summon (occupied[] is the
+ * row's state before it). NULL when the summon placed nothing. */
+static struct DuelCard *NewlyOccupiedMonsterZone(const u8 *occupied)
+{
+  u8 row = Duel_TurnMonsterRowForDuelist(ACTIVE_DUELIST);
+  u8 col;
+
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    struct DuelCard *zone = gTurnZones[row][col];
+
+    if (zone != NULL && zone->id != CARD_NONE && !occupied[col])
+      return zone;
+  }
+  return NULL;
+}
+
 void SynchroDuel_Execute(u16 resultId, const struct SynchroMaterialSource *selected,
                          u8 selectedCount)
 {
   struct DuelSummonOpts opts;
+  u16 materialIds[SYNCHRO_MAX_SOURCES];
+  u8 occupied[MAX_ZONES_IN_ROW];
+  struct DuelCard *newZone;
+  u8 materialCount = 0;
+  u8 row = Duel_TurnMonsterRowForDuelist(ACTIVE_DUELIST);
   u8 i;
+  u8 col;
 
   for (i = 0; i < selectedCount; i++) {
-    if (selected[i].zone != NULL)
+    if (selected[i].zone != NULL) {
+      if (materialCount < SYNCHRO_MAX_SOURCES)
+        materialIds[materialCount++] = selected[i].zone->id;
       ClearZoneAndSendMonToGraveyard(selected[i].zone, ACTIVE_DUELIST);
+    }
   }
+
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++)
+    occupied[col] = gTurnZones[row][col] != NULL && gTurnZones[row][col]->id != CARD_NONE;
 
   opts = Duel_DefaultSpecialSummonOpts(FALSE);
   opts.mode = DUEL_SUMMON_SPECIAL_FACE_UP_ATK;
+  opts.summonKind = DUEL_SUMMON_KIND_SYNCHRO;
   Duel_SpecialSummonMonsterId(ACTIVE_DUELIST, resultId, opts);
+
+  /* DT8b: the summoned Synchro's cell records its materials (De-Synchro reads them). */
+  newZone = NewlyOccupiedMonsterZone(occupied);
+  if (newZone != NULL && newZone->id == resultId)
+    EffectSynchroRecord_Write(newZone, materialIds, materialCount,
+                              Duel_FixedDuelistForTurnDuelist(ACTIVE_DUELIST));
   UpdateDuelGfxExceptField();
 }
 

@@ -22,10 +22,10 @@ u8 ExtraDeck_TryRemoveCard(u16 cardId);
 
 /* OPT via EffectOpt_* — cleared on turn boundary (EffectEvent_OnTurnBoundary). */
 
-static u8 sGazeStampRow APPEND_DATA = {0xFF};
-static u8 sGazeStampCol APPEND_DATA = {0xFF};
-static u16 sGazeStampId APPEND_DATA = {CARD_NONE};
-static u8 sGazeStampTurnsLeft APPEND_DATA = {0};
+extern u8 gGazeStampRow;
+extern u8 gGazeStampCol;
+extern u16 gGazeStampId;
+extern u8 gGazeStampTurnsLeft;
 
 static const u8 sGazePickLabels[] APPEND_RODATA = {
   DECK_MENU_PICK_LABEL_DETAILS,
@@ -360,7 +360,7 @@ static void ShuffleSourceIntoDeck(const struct FusionMaterialSource *source)
 
   if (source->zone != NULL) {
     cardId = source->zone->id;
-    ClearZone(source->zone);
+    EffectEvent_ClearZoneNoSend(source->zone);
     ReturnCardToDeck(ACTIVE_DUELIST, cardId);
   } else if (source->gyIndex != FUSION_GY_INDEX_NONE) {
     cardId = GraveyardExpand_RemoveAtFixed(fixedDuelist, source->gyIndex);
@@ -417,38 +417,38 @@ void TheGazeOfTimaeus_StampSummonedZone(struct DuelCard *zone)
   if (!Duel_FindFixedMonsterZone(zone, &fixedRow, &fixedCol))
     return;
 
-  sGazeStampRow = fixedRow;
-  sGazeStampCol = fixedCol;
-  sGazeStampId = zone->id;
+  gGazeStampRow = fixedRow;
+  gGazeStampCol = fixedCol;
+  gGazeStampId = zone->id;
   /* Banish during controller's next End Phase (skip this turn's EP). */
-  sGazeStampTurnsLeft = 2;
+  gGazeStampTurnsLeft = 2;
 }
 
 void TryApplyTheGazeOfTimaeusEndPhase(void)
 {
   struct DuelCard *zone;
 
-  if (sGazeStampTurnsLeft == 0)
+  if (gGazeStampTurnsLeft == 0)
     return;
 
-  sGazeStampTurnsLeft--;
-  if (sGazeStampTurnsLeft > 0)
+  gGazeStampTurnsLeft--;
+  if (gGazeStampTurnsLeft > 0)
     return;
 
-  if (sGazeStampRow > PLAYER_MONSTER_ROW || sGazeStampCol >= MAX_ZONES_IN_ROW) {
-    sGazeStampRow = 0xFF;
-    sGazeStampCol = 0xFF;
-    sGazeStampId = CARD_NONE;
+  if (gGazeStampRow > PLAYER_MONSTER_ROW || gGazeStampCol >= MAX_ZONES_IN_ROW) {
+    gGazeStampRow = 0xFF;
+    gGazeStampCol = 0xFF;
+    gGazeStampId = CARD_NONE;
     return;
   }
 
-  zone = gFixedZones[sGazeStampRow][sGazeStampCol];
-  if (zone != NULL && zone->id == sGazeStampId && zone->id != CARD_NONE)
+  zone = gFixedZones[gGazeStampRow][gGazeStampCol];
+  if (zone != NULL && zone->id == gGazeStampId && zone->id != CARD_NONE)
     Duel_BanishZone(zone, TRUE);
 
-  sGazeStampRow = 0xFF;
-  sGazeStampCol = 0xFF;
-  sGazeStampId = CARD_NONE;
+  gGazeStampRow = 0xFF;
+  gGazeStampCol = 0xFF;
+  gGazeStampId = CARD_NONE;
 }
 
 static void RunGazeOfTimaeusFlow(void)
@@ -575,3 +575,13 @@ void THE_GAZE_OF_TIMAEUS_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void TheGazeOfTimaeus_ResetDuelState(void)
+{
+  gGazeStampRow = 0xFF;
+  gGazeStampCol = 0xFF;
+  gGazeStampId = CARD_NONE;
+  gGazeStampTurnsLeft = 0;
+}

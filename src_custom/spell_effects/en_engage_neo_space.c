@@ -18,7 +18,7 @@ void IncrementPermStage(struct DuelCard *zone);
 void UpdateDuelGfxExceptField(void);
 
 static const char sNeoSpacianName[] APPEND_RODATA = "Neo-Spacian";
-static u8 sEnEngageNeoSpaceFusionOnlyLock APPEND_DATA = {0};
+extern u8 gEnEngageNeoSpaceFusionOnlyLock;
 
 static const u8 sEnEngagePickLabels[] APPEND_RODATA = {
   DECK_MENU_PICK_LABEL_DETAILS,
@@ -29,17 +29,17 @@ static const u8 sEnEngagePickLabels[] APPEND_RODATA = {
 
 u8 EN_ENGAGE_NEO_SPACE_IsLocked(void)
 {
-  return sEnEngageNeoSpaceFusionOnlyLock;
+  return gEnEngageNeoSpaceFusionOnlyLock;
 }
 
 void EN_ENGAGE_NEO_SPACE_MarkLocked(void)
 {
-  sEnEngageNeoSpaceFusionOnlyLock = TRUE;
+  gEnEngageNeoSpaceFusionOnlyLock = TRUE;
 }
 
 void EN_ENGAGE_NEO_SPACE_ClearOnTurnBoundary(void)
 {
-  sEnEngageNeoSpaceFusionOnlyLock = FALSE;
+  gEnEngageNeoSpaceFusionOnlyLock = FALSE;
 }
 
 static u8 FixedDuelistForTurnDuelist(u8 turnDuelist)
@@ -193,7 +193,7 @@ static void AddPolymerization(void)
   u8 i;
   u16 cardId = CARD_NONE;
 
-  empty = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+  empty = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
   if (empty < 0)
     return;
 
@@ -345,4 +345,11 @@ APPEND_TEXT void EffectEN_ENGAGE_NEO_SPACE(void)
   if (Duel_TryResolveSpellThroughTraps(EN_ENGAGE_NEO_SPACE, EN_ENGAGE_NEO_SPACE_ResolveBody)
       == DUEL_ACTION_BLOCKED)
     return;
+}
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void EnEngageNeoSpace_ResetDuelState(void)
+{
+  gEnEngageNeoSpaceFusionOnlyLock = 0;
 }

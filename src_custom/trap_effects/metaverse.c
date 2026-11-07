@@ -135,7 +135,7 @@ APPEND_TEXT void EffectMETAVERSE(void)
     ResetPermStage(slot);
     ResetTempStage(slot);
   } else {
-    empty = FirstEmptyZoneInRow(gTurnHands[INACTIVE_DUELIST]);
+    empty = Duel_FirstEmptyHandSlot(INACTIVE_DUELIST);
     if (empty >= 0)
       InitHandSlotFromCard(gTurnHands[INACTIVE_DUELIST][empty], cardId);
   }

@@ -1,6 +1,8 @@
 #include "global.h"
+#include "effect_events.h"
 #include "ameba.h"
 #include "arcana_force_coin.h"
+#include "dynamic_equip.h"
 #include "arcana_force_vii_the_chariot.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
@@ -104,7 +106,7 @@ static void GiveSelfToOpponent(struct DuelCard *self)
     dst->unkTwo = 0;
     dst->unk4 = 2;
     dst->willChangeSides = TRUE;
-    ClearZone(self);
+    EffectEvent_ClearZoneNoSend(self);
     Duel_NotifyMonsterZoneChanged(dst);
     Duel_NotifyMonsterControlSwitched(cardId, newFixedRow);
   }
@@ -256,7 +258,7 @@ void ActivateARCANA_FORCE_VII_THE_CHARIOT(void)
   if (zone == NULL || !ArcanaForce_CoinPending(zone))
     return;
 
-  heads = RandRangeU8(0, 1) == 1;
+  heads = ArcanaForce_SummonCoinHeads(GetDuelistForZone(zone), zone->id);
   ArcanaForce_SetCoin(zone, heads);
 
   if (heads)

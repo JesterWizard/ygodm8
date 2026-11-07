@@ -124,7 +124,7 @@ static u8 HandHasRoomForDeckSearch(u8 turnDuelist)
 {
   u8 i;
 
-  if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) >= 0)
+  if (Duel_FirstEmptyHandSlot(turnDuelist) >= 0)
     return TRUE;
 
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
@@ -356,7 +356,7 @@ static u8 AddDeckCardAtIndexToHand(u8 turnDuelist, u8 deckIndex, u8 (*pred)(u16)
       || deckIndex >= NumCardsInDeck(fixedDuelist))
     return FALSE;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return FALSE;
 

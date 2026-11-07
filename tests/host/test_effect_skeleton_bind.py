@@ -23,6 +23,10 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    tally_rows,
+    tally_stated_total,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -121,17 +125,18 @@ class TestSkBindRender(unittest.TestCase):
     def test_wheel_bind_step_encodes_pick_destroy_and_rules(self):
         table = _read(TABLE_INC)
         self.assertIn(
-            "{ EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_OPP, EFFECT_STEP_PICK, EFFECT_BIND_DESTROY_SELF, "
-            "(EFFECT_RULE_CANNOT_ATTACK | EFFECT_RULE_CANNOT_CHANGE_POSITION), 0 },",
+            "{ EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_OPP, EFFECT_STEP_PICK, EFFECT_BIND_DESTROY_SELF, 1, 0 },",
             table,
         )
+        self.assertIn("  (EFFECT_RULE_CANNOT_ATTACK | EFFECT_RULE_CANNOT_CHANGE_POSITION), /* 1 */", table)
 
     def test_bind_without_pick_or_destroy_encodes_zeros(self):
         entry = {"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE",
                  "stays_on_field": True,
                  "steps": [{"op": "SK_BIND", "who": "BOTH", "rules": ["CANNOT_ATTACK"]}]}
         text = GEN.render_scripts_table([entry], "test bind plain")
-        self.assertIn("{ EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_BOTH, 0, 0, (EFFECT_RULE_CANNOT_ATTACK), 0 },", text)
+        self.assertIn("{ EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_BOTH, 0, 0, 1, 0 },", text)  # s0 = index of the mask
+        self.assertIn("  (EFFECT_RULE_CANNOT_ATTACK), /* 1 */", text)
 
     def test_stays_on_field_registry_flag_on_the_activate_row_only(self):
         rows = _registry_rows(CARD)
@@ -253,9 +258,32 @@ class TestPerCopyTurnRows(unittest.TestCase):
         # B3b adds the Standby rows of Burning Land (two) and Mask of the Accursed (one). S4a adds the two Silent
         # Swordsman Standby pilots (ON_STANDBY).
         # S7b adds Mirage of Nightmare (ON_END_PHASE, the opponent's Standby draw).
+        # C6 adds Ebon Magician Curran and White Magician Pikeru (ON_STANDBY).
+        # B2 converts Dancing Fairy from a TURN row to an ON_STANDBY row with a "while" (self_position DEFENSE).
+        # G5 adds Destiny HERO - Defender, Elemental HERO Lady Heat, Evil Dragon Ananta and Jain (ON_END_PHASE).
+        # F2 adds Aurkus, Ehren and Shire (ON_END_PHASE).
+        # C7 converts Spirit of the Breeze from a turn_effects row to an ON_STANDBY row with a "while" (self_position ATTACK).
+        # G6 adds Elemental HERO Ocean and Elemental HERO Woodsman (ON_STANDBY), The Agent of Wisdom - Mercury (ON_STANDBY)
+        # and Yubel - Terror Incarnate (ON_END_PHASE).
+        # F3 adds The Legendary Exodia Incarnate (ON_END_PHASE).
+        # A1 adds Azure-Eyes Silver Dragon (ON_STANDBY, Normal Monster revival from the GY).
+        # V2 adds The Unstoppable Exodia Incarnate (ON_STANDBY).
+        # V5 adds Silent Swordsman and Silent Swordsman Zero (ON_STANDBY).
+        # ARMED_DRAGON_LV3 converts from a turn_effects row to an ON_STANDBY row (SSM2).
+        # PG21 adds Ectoplasmer (ON_END_PHASE, "turn": "BOTH": each End Phase, either side).
+        # PG24 adds Yata-Garasu (ON_END_PHASE return, while self_summoned_or_flipped_this_turn).
+        # PG29 adds Weapon Change (ON_STANDBY, optional, the swap until the opponent's End Phase).
+        # PG31 adds Wave-Motion Cannon (ON_STANDBY, the counter: its own permStage, one per own Standby Phase).
+        # PG32 adds Mask of Dispel (ON_STANDBY, 500 to the controller of the Spell it marked, on its own Standby Phase).
+        # PG37 adds Armed Dragon LV5 and Horus the Black Flame Dragon LV4 (ON_END_PHASE, optional, while self_battle_killed_this_turn).
+        # INF16 adds Evil HERO Infernal Sniper (ON_STANDBY, the 1000 burn while face-up Defense; its RULE row is not a turn row).
         self.assertEqual(sorted(s["cardId"] for s in turn),
-                         ["BURNING_LAND", "BURNING_LAND", "MASK_OF_THE_ACCURSED", "MIRAGE_OF_NIGHTMARE", "NIGHTMARE_WHEEL",
-                          "SILENT_MAGICIAN_LV4", "SILENT_SWORDSMAN_LV3", "SILENT_SWORDSMAN_LV5"])
+                         ["ARMED_DRAGON_LV3", "ARMED_DRAGON_LV5", "AURKUS_LIGHTSWORN_DRUID", "AZURE_EYES_SILVER_DRAGON", "BOWGANIAN", "BURNING_LAND", "BURNING_LAND", "CURE_MERMAID", "DANCING_FAIRY", "DESTINY_HERO_DEFENDER", "EBON_MAGICIAN_CURRAN", "ECTOPLASMER",
+                          "EHREN_LIGHTSWORN_MONK", "ELEMENTAL_HERO_LADY_HEAT", "ELEMENTAL_HERO_OCEAN", "ELEMENTAL_HERO_WOODSMAN", "EVIL_DRAGON_ANANTA", "EVIL_HERO_INFERNAL_SNIPER", "HORUS_THE_BLACK_FLAME_DRAGON_LV4",
+                          "IMPERIAL_ORDER", "JAIN_LIGHTSWORN_PALADIN", "MASK_OF_DISPEL", "MASK_OF_THE_ACCURSED", "MIRAGE_OF_NIGHTMARE", "NIGHTMARE_WHEEL", "SHIRE_LIGHTSWORN_SPIRIT",
+                          "SILENT_MAGICIAN_LV4", "SILENT_SWORDSMAN", "SILENT_SWORDSMAN_LV3", "SILENT_SWORDSMAN_LV5", "SILENT_SWORDSMAN_ZERO",
+                          "SOLAR_FLARE_DRAGON",
+                          "SPIRIT_OF_THE_BREEZE", "THE_AGENT_OF_WISDOM_MERCURY", "THE_LEGENDARY_EXODIA_INCARNATE", "THE_UNSTOPPABLE_EXODIA_INCARNATE", "WAVE_MOTION_CANNON", "WEAPON_CHANGE", "WHITE_MAGICIAN_PIKERU", "YATA_GARASU", "YUBEL_TERROR_INCARNATE"])
         standby = [r for r in _registry_rows(CARD) if "EFFECT_EVENT_ON_TURN_STANDBY" in r]
         self.assertEqual(len(standby), 1)
         self.assertIn("EFFECT_FLAG_PER_COPY", standby[0])
@@ -299,7 +327,7 @@ class TestPerCopyTurnRows(unittest.TestCase):
     def test_imperial_order_guard_still_per_copy(self):
         text = _read(TRIGGERS_C)
         for name in ("u8 EffectCond_SkelStandby(", "u8 EffectCond_SkelEndPhase("):
-            self.assertIn("IsImperialOrderNegatingSpell(ctx->effect->cardId)", _function_body(text, name))
+            self.assertIn("Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)", _function_body(text, name))
 
 
 class TestLegacyWiringRemoved(unittest.TestCase):
@@ -331,7 +359,7 @@ class TestLegacyWiringRemoved(unittest.TestCase):
     def test_tally_row_and_total_updated(self):
         tally = _read(TALLY_MD)
         self.assertNotIn("nightmare_wheel.c", tally)
-        self.assertIn("- `1141` effects", tally)  # S7b removes three rows (1144 - 3)  # S7a removes six rows (1150 - 6)  # S6a removed four tally rows (1159 - 4); B3b removed nine tally rows (1187 - 9); S4a removed four (1178 - 4); S4b removed four (1174 - 4); S5a four (1167 - 4)
+        self.assertEqual(tally_stated_total(tally), len(tally_rows(tally)))  # STG1 removes four rows (885 - 4: Burning Algae, Light Serpent, The White Stone of Legend, Wulf); POS1 removes three rows (890 - 3); SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7b removes three rows (1144 - 3)  # S7a removes six rows (1150 - 6)  # S6a removed four tally rows (1159 - 4); B3b removed nine tally rows (1187 - 9); S4a removed four (1178 - 4); S4b removed four (1174 - 4); S5a four (1167 - 4)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
 
     def test_pre_activation_branch_and_cursor_cases_are_gone(self):
         text = _read(CODE_8043_C)
@@ -351,7 +379,7 @@ class TestSharedHelpers(unittest.TestCase):
         self.assertIn("void Effect_OnZoneLeave(struct DuelCard *zone);", _read(EFFECT_H))
         self.assertIn("EFFECT_FLAG_STAYS_ON_FIELD = 1 << 1", _read(EFFECT_H))
         skel = _read(SKELETON_H)
-        self.assertIn("u8 EffectBind_ZoneHasRule(const struct DuelCard *zone, u16 rule);", skel)
+        self.assertIn("u8 EffectBind_ZoneHasRule(const struct DuelCard *zone, u64 rule);", skel)
         self.assertIn("#define EFFECT_BIND_DESTROY_SELF 0x01", skel)
 
     def test_zone_has_rule_consults_bindings_before_the_face_up_test(self):
@@ -365,14 +393,14 @@ class TestSharedHelpers(unittest.TestCase):
 
     def test_ram_map_has_the_binding_array_at_100_bytes(self):
         text = _read(EWRAM_S)
-        self.assertIn("_kernel_malloc_ewram_array gEffectBindings, 0x64", text)
+        self.assertIn("_kernel_malloc_ewram_array gEffectBindings, 0xA0", text)
 
     def test_binding_slots_are_two_backrows_by_five_columns(self):
         text = _read(BIND_C)
         self.assertIn("#define BIND_BACKROWS 2", text)
         self.assertIn("gEffectBindings[BIND_BACKROWS][MAX_ZONES_IN_ROW]", text)
-        # 2 * MAX_ZONES_IN_ROW slots of struct EffectBinding (10 bytes: 3 u16, 3 u8, 1 pad) = 0x64 bytes in EWRAM.
-        self.assertEqual(2 * 5 * 10, 0x64)
+        # 2 * MAX_ZONES_IN_ROW slots of struct EffectBinding (16 bytes: 2 u16, 1 u64 rules, 3 u8, 1 pad) = 0xA0 bytes in EWRAM.
+        self.assertEqual(2 * 5 * 16, 0xA0)
 
 
 class TestWiringAtCallSites(unittest.TestCase):
@@ -413,7 +441,7 @@ class TestWiringAtCallSites(unittest.TestCase):
 
 class TestSkeletonOpSource(unittest.TestCase):
     def test_bind_step_target_check_exists(self):
-        body = _function_body(_read(OPS_C), "u8 EffectSkeleton_StepHasTargetAfter(")
+        body = _function_body(_read(OPS_C), "u8 EffectSkeleton_StepHasTargetAfterHands(")
         self.assertIn("case EFFECT_SCRIPT_SK_BIND:", body)
 
     def test_bind_routes_through_the_pick_and_auto_pick_machinery(self):
@@ -435,7 +463,7 @@ class TestSkeletonOpSource(unittest.TestCase):
 
     def test_bind_flips_the_binder_face_up_and_records(self):
         body = _function_body(_read(OPS_C), "static enum DuelActionResult BindChosenZone(")
-        self.assertIn("EffectBind_Record(run->source, target, (u16)step->s0, step->a2)", body)
+        self.assertIn("EffectBind_Record(run->source, target, EffectStep_RuleMask(step), step->a2)", body)
         self.assertIn("Duel_ActivateContinuousZone(run->source)", body)
 
     def test_gods_are_not_skipped_for_the_bind_pick(self):
@@ -447,7 +475,7 @@ class TestSkeletonOpSource(unittest.TestCase):
     def test_standby_and_end_phase_guards_check_imperial_order(self):
         text = _read(TRIGGERS_C)
         for name in ("u8 EffectCond_SkelStandby(", "u8 EffectCond_SkelEndPhase("):
-            self.assertIn("IsImperialOrderNegatingSpell(ctx->effect->cardId)", _function_body(text, name))
+            self.assertIn("Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)", _function_body(text, name))
 
 
 class TestPickCursorForSpells(unittest.TestCase):

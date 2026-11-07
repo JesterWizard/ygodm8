@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "card_passives.h"
 #include "hysteric_sign.h"
@@ -13,11 +14,7 @@
 #include "elemental_hero_core.h"
 #include "the_despair_uranus.h"
 #include "archlord_kristya.h"
-#include "the_wicked_eraser.h"
 #include "morphtronic_cameran.h"
-#include "amazoness_augusta.h"
-#include "blue_eyes_alternative_ultimate_dragon.h"
-#include "cyber_phoenix.h"
 #include "dark_magician_the_dragon_knight.h"
 #include "divine_serpent_geh.h"
 #include "xyz_duel.h"
@@ -55,18 +52,14 @@ static u8 ShouldBlockHarmfulEffectOnZone(struct DuelCard *zone) {
   if (DarkMagicianTheDragonKnight_ProtectsSpellTrap(zone))
     return TRUE;
 
-  if (Duel_IsSpellEffectResolving() && CyberPhoenix_BlocksSpellTrapTarget(zone))
-    return TRUE;
-
-  return AmazonessAugusta_IsTargetImmune(zone)
-      || BlueEyesAlternativeUltimateDragon_IsTargetImmune(zone);
+  return FALSE;
 }
 
 static u8 ShouldBlockEffectOnZone(struct DuelCard *zone) {
   if (ShouldBlockHarmfulEffectOnZone(zone))
     return TRUE;
 
-  if (Duel_IsSpellEffectResolving() && Duel_ZoneIsImmuneToSpellEffects(zone))
+  if (Duel_IsSpellEffectResolving() && Duel_ZoneIsImmuneToSpellFrom(zone, Duel_SpellEffectOwnerFixed()))
     return TRUE;
 
   if (Duel_IsMonsterEffectResolving() && !Duel_IsSpellEffectResolving()
@@ -88,7 +81,7 @@ void ClearZoneAndSendMonToGraveyard__Replacement(struct DuelCard *zone, u8 turn)
 
   if (ArchlordKristya_TrySendFaceUpFieldToDeckTop(zone, turn)) {
     XyzOverlays_OnMonsterZoneCleared(zone, turn);
-    ClearZone(zone);
+    EffectEvent_ClearZoneNoSend(zone);
     return;
   }
 
@@ -112,7 +105,6 @@ void ClearZoneAndSendMonToGraveyard__Replacement(struct DuelCard *zone, u8 turn)
   XyzOverlays_OnMonsterZoneCleared(zone, turn);
   ClearZone(zone);
   TryShowPendingExecutorMakyuraPopup();
-  TheWickedEraser_TryResolveFieldWipe();
 }
 
 LYN_REPLACE_CHECK(DecrementPermStage);
@@ -120,7 +112,7 @@ void DecrementPermStage__Replacement(struct DuelCard *zone) {
   if (ShouldBlockHarmfulEffectOnZone(zone))
     return;
 
-  if (Duel_IsSpellEffectResolving() && Duel_ZoneIsImmuneToSpellEffects(zone))
+  if (Duel_IsSpellEffectResolving() && Duel_ZoneIsImmuneToSpellFrom(zone, Duel_SpellEffectOwnerFixed()))
     return;
 
   if (zone->permStage > -128)
@@ -132,7 +124,7 @@ void DecrementTempStage__Replacement(struct DuelCard *zone) {
   if (ShouldBlockHarmfulEffectOnZone(zone))
     return;
 
-  if (Duel_IsSpellEffectResolving() && Duel_ZoneIsImmuneToSpellEffects(zone))
+  if (Duel_IsSpellEffectResolving() && Duel_ZoneIsImmuneToSpellFrom(zone, Duel_SpellEffectOwnerFixed()))
     return;
 
   if (zone->tempStage > -128)

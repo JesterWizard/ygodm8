@@ -282,7 +282,7 @@ static u8 AddDeckCardAtIndexToHand(u8 turnDuelist, u8 deckIndex)
       || deckIndex >= NumCardsInDeck(fixedDuelist))
     return FALSE;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return FALSE;
 

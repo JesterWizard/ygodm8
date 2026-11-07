@@ -16,6 +16,10 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    define_value,
+    rule_rows,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -28,7 +32,25 @@ TALLY_MD = ROOT / "src_custom" / "card_effect_tally.md"
 FLAGS = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
          "CANNOT_BE_DESTROYED_BY_BATTLE", "CANNOT_CHANGE_POSITION", "UNTARGETABLE_BY_SPELLS",
          "NO_TRAPS_ON_YOUR_TURN", "ATTACK_ONLY_IF_ALONE", "EXTRA_ATTACK_MONSTERS_ONLY", "CANNOT_BE_ATTACKED",
-         "MUST_BE_ATTACKED", "NO_TRAPS", "NO_SPELLS")  # S6b: CANNOT_BE_ATTACKED and MUST_BE_ATTACKED
+         "MUST_BE_ATTACKED", "IMMUNE_TO_SPELLS", "IMMUNE_TO_OPP_SPELLS",
+         "BATTLE_IMMUNE_VS_ATK_MIN", "DOUBLE_DIRECT_BATTLE_DAMAGE", "BATTLE_DAMAGE_AS_EFFECT",  # PG12: self-only (bits 22, 24, 26)
+         "NO_TRAPS", "NO_SPELLS",  # S6b: CANNOT_BE_ATTACKED and MUST_BE_ATTACKED
+         "NO_ATTACK_ON_SUMMON_TURN", "OPP_NO_TRAPS_IN_BATTLE_PHASE", "OPP_DRAW_ONLY_IN_DRAW_PHASE", "NO_TRIBUTES",
+         "ONE_ATTACK_PER_BATTLE_PHASE",  # PG5: global rules (bits 16..20)
+         "NO_SPELL_LP_COST",  # PG9: global rule (bit 21), own side only
+         "BATTLE_IMMUNE_EQUAL_ATK", "BATTLE_DAMAGE_ZERO_FOR_TYPE", "SS_ONLY_ATTRIBUTE",  # PG12: globals (bits 23, 25, 27)
+         "ATTACK_COST_LP", "ATTACK_COST_MILL_OPP", "HAND_PLAY_COST_LP")  # PG16: cost rules (bits 28, 29, 30)
+# PG30: NO_BATTLE_DAMAGE_TO_CONTROLLER (bit 32) is a #define below the enum, like MUST_ATTACK (bit 31): not in FLAGS.
+# PG32: OPP_MONSTER_CAP_BY_MINE (Kaiser Colosseum, bit 33) is a #define too.
+# PG33: OPP_BATTLER_ORIGINAL_ATK_200 (Cat's Ear Tribe, bit 34) is a #define too.
+# PG37: CANNOT_SWITCH_CONTROL (Horus LV4, bit 35) is a #define too.
+DEFINE_FLAGS = ("MUST_ATTACK", "NO_BATTLE_DAMAGE_TO_CONTROLLER", "OPP_MONSTER_CAP_BY_MINE", "OPP_BATTLER_ORIGINAL_ATK_200",
+                "CANNOT_SWITCH_CONTROL", "NEGATE_SPELL_EFFECTS",  # PG43: bit 37, a #define
+                "NO_ARCHFIEND_UPKEEP",  # PG44: bit 38, a #define
+                "ATTACK_LOCKS_OPP_SPELL_TRAP",  # B1: bit 39, a #define (Ancient Gear Soldier)
+                "SS_BLOCK_ATK_MAX",  # INF16: bit 40, a #define (Power Filter, global with an ATK param)
+                "CANNOT_BE_DESTROYED_BY_SPELLS",  # INF16: bit 41, a #define (Evil HERO Infernal Sniper, a zone flag)
+                "IMMUNE_TO_TRAPS")  # INF23: bit 42, a #define (Elemental HERO Wildheart, a zone flag)
 
 
 def _load_generator():
@@ -74,33 +96,33 @@ class TestRuleTableRendering(unittest.TestCase):
         cards = ["BLUE_EYES_WHITE_DRAGON", "DARK_MAGICIAN", "SUMMONED_SKULL"]
         expected_order = sorted(cards, key=lambda c: IDS[c])
         self.assertEqual([line.split()[1].rstrip(",") for line in lines], expected_order)
-        self.assertIn("  { BLUE_EYES_WHITE_DRAGON, EFFECT_RULE_PIERCING | EFFECT_RULE_DIRECT_ATTACK },",
+        self.assertIn("  { BLUE_EYES_WHITE_DRAGON, EFFECT_RULE_PIERCING | EFFECT_RULE_DIRECT_ATTACK, 0, 0 },",
                       lines)
-        self.assertIn("  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK },", lines)
+        self.assertIn("  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK, 0, 0 },", lines)
         self.assertIn("  { SUMMONED_SKULL, EFFECT_RULE_EXTRA_ATTACK | EFFECT_RULE_CANNOT_CHANGE_POSITION"
-                      " | EFFECT_RULE_UNTARGETABLE_BY_SPELLS },", lines)
+                      " | EFFECT_RULE_UNTARGETABLE_BY_SPELLS, 0, 0 },", lines)
 
     def test_mask_follows_enum_order_not_manifest_order(self):
         lines = _rule_lines([_rule("BLUE_EYES_WHITE_DRAGON", "DIRECT_ATTACK", "PIERCING")])
-        self.assertEqual(lines, ["  { BLUE_EYES_WHITE_DRAGON, EFFECT_RULE_PIERCING | EFFECT_RULE_DIRECT_ATTACK },"])
+        self.assertEqual(lines, ["  { BLUE_EYES_WHITE_DRAGON, EFFECT_RULE_PIERCING | EFFECT_RULE_DIRECT_ATTACK, 0, 0 },"])
 
     def test_count_macro_and_table_declaration(self):
         text = "\n".join(GEN.render_rule_table([_rule("DARK_MAGICIAN", "PIERCING")], IDS))
         self.assertIn("static const struct EffectRuleRow sEffectRuleRows[] "
                       "__attribute__((section(\".text\"))) = {", text)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 1", text)
+        self.assertEqual(define_value(text, "EFFECT_RULE_ROW_COUNT"), len(rule_rows(text)))
 
     def test_empty_table_is_a_valid_placeholder(self):
         text = "\n".join(GEN.render_rule_table([], IDS))
-        self.assertIn("  { CARD_NONE, 0 },", text)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 0", text)
+        self.assertIn("  { CARD_NONE, 0, 0, 0 },", text)
+        self.assertEqual(define_value(text, "EFFECT_RULE_ROW_COUNT"), len(rule_rows(text)))
 
     def test_registry_file_carries_the_rule_table(self):
         text = _read(REGISTRY_INC)
-        self.assertIn("  { SERVANT_OF_CATABOLISM, EFFECT_RULE_DIRECT_ATTACK },", text)
-        self.assertIn("  { GRAVEKEEPERS_SPEAR_SOLDIER, EFFECT_RULE_PIERCING },", text)
-        self.assertIn("  { SORCERER_OF_DARK_MAGIC, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN },", text)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 14", text)
+        self.assertIn("  { SERVANT_OF_CATABOLISM, EFFECT_RULE_DIRECT_ATTACK, 0, 0 },", text)
+        self.assertIn("  { GRAVEKEEPERS_SPEAR_SOLDIER, EFFECT_RULE_PIERCING, 0, 0 },", text)
+        self.assertIn("  { SORCERER_OF_DARK_MAGIC, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN, 0, 0 },", text)
+        self.assertEqual(define_value(text, "EFFECT_RULE_ROW_COUNT"), len(rule_rows(text)))
 
     def test_rule_rows_never_become_registry_rows(self):
         rows, _ = GEN.build_registry_rows({"scripts": [_rule("BLUE_EYES_WHITE_DRAGON", "PIERCING")],
@@ -121,18 +143,20 @@ class TestRuleEntriesWithOtherEntries(unittest.TestCase):
         mine = [r for r in rows if r.card == "DARK_MAGICIAN"]
         self.assertEqual([r.kind for r in mine], ["EFFECT_KIND_ACTIVATED"])
         self.assertEqual([r.script_index for r in mine], [0])
-        self.assertIn("  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK },",
+        self.assertIn("  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK, 0, 0 },",
                       GEN.render_rule_table(scripts, IDS))
 
     def test_rule_counts_toward_the_two_entry_limit(self):
+        # PG30: the limit is three; a RULE entry counts, so a fourth entry is the refusal.
         scripts = [
             _rule("DARK_MAGICIAN", "CANNOT_ATTACK"),
             {"cardId": "DARK_MAGICIAN", "trigger": "IGNITION", "steps": _draw()},
             {"cardId": "DARK_MAGICIAN", "trigger": "ON_SUMMON", "steps": _draw()},
+            {"cardId": "DARK_MAGICIAN", "trigger": "ON_ATTACKED", "steps": _draw()},
         ]
         with self.assertRaises(SystemExit) as ctx:
             GEN.build_registry_rows({"scripts": scripts, "effects": []})
-        self.assertIn("at most 2", str(ctx.exception))
+        self.assertIn("at most 3", str(ctx.exception))
 
     def test_rule_and_a_second_entry_is_allowed(self):
         scripts = [
@@ -210,9 +234,9 @@ class TestEffectHeader(unittest.TestCase):
         self.text = _read(EFFECT_H)
 
     def test_three_query_functions_are_declared(self):
-        self.assertIn("u16 Effect_CardRules(u16 cardId);", self.text)
-        self.assertIn("u8 Effect_CardHasRule(u16 cardId, u16 rule);", self.text)
-        self.assertIn("u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule);", self.text)
+        self.assertIn("u64 Effect_CardRules(u16 cardId);", self.text)
+        self.assertIn("u8 Effect_CardHasRule(u16 cardId, u64 rule);", self.text)
+        self.assertIn("u8 Effect_ZoneHasRule(const struct DuelCard *zone, u64 rule);", self.text)
 
     def test_all_flags_are_in_the_enum(self):
         enum = re.search(r"enum EffectRule \{(.*?)\};", self.text, re.S)
@@ -221,13 +245,16 @@ class TestEffectHeader(unittest.TestCase):
         self.assertEqual(names, [f"EFFECT_RULE_{name}" for name in FLAGS])
 
     def test_row_struct(self):
-        self.assertRegex(self.text, r"struct EffectRuleRow \{\s*u16 cardId;\s*u16 rules;\s*\};")
+        self.assertRegex(self.text, r"struct EffectRuleRow \{\s*u16 cardId;\s*u64 rules;\s*u8 whileCond;\s*u16 param;[^}]*\};")
 
     def test_generator_enum_check_passes(self):
         GEN.check_rule_enum()  # raises SystemExit on drift
 
     def test_manifest_flag_names_match_the_generator(self):
-        self.assertEqual(tuple(GEN.RULE_FLAG_NAMES), FLAGS)
+        # PG24: MUST_ATTACK (bit 31) is a #define below the enum (EFFECT_RULE_MUST_ATTACK), so it is not an enumerator.
+        self.assertIn("MUST_ATTACK", GEN.RULE_FLAG_NAMES)
+        self.assertIn("NO_BATTLE_DAMAGE_TO_CONTROLLER", GEN.RULE_FLAG_NAMES)
+        self.assertEqual(tuple(n for n in GEN.RULE_FLAG_NAMES if n not in DEFINE_FLAGS), FLAGS)
 
 
 class TestEffectC(unittest.TestCase):
@@ -235,9 +262,9 @@ class TestEffectC(unittest.TestCase):
         self.text = _squash(_read(EFFECT_C))
 
     def test_functions_are_defined(self):
-        self.assertIn("u16 Effect_CardRules(u16 cardId) {", self.text)
-        self.assertIn("u8 Effect_CardHasRule(u16 cardId, u16 rule) {", self.text)
-        self.assertIn("u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule) {", self.text)
+        self.assertIn("u64 Effect_CardRules(u16 cardId) {", self.text)
+        self.assertIn("u8 Effect_CardHasRule(u16 cardId, u64 rule) {", self.text)
+        self.assertIn("u8 Effect_ZoneHasRule(const struct DuelCard *zone, u64 rule) {", self.text)
 
     def test_zone_query_requires_a_face_up_card(self):
         # Face-up for effects is the shared helper (attack-position monsters count; see test_effect_skeleton_counters.py).
@@ -246,7 +273,7 @@ class TestEffectC(unittest.TestCase):
     def test_lookup_is_a_binary_search_over_the_rule_table(self):
         self.assertIn("u16 hi = EFFECT_RULE_ROW_COUNT;", self.text)
         self.assertIn("if (sEffectRuleRows[mid].cardId < cardId) lo = (u16)(mid + 1);", self.text)
-        self.assertIn("sEffectRuleRows[lo].cardId == cardId) return sEffectRuleRows[lo].rules;", self.text)
+        self.assertIn("sEffectRuleRows[lo].cardId == cardId) return &sEffectRuleRows[lo];", self.text)
 
 
 # Each flag's central site: (file, regex over whitespace-squashed text). A DIRECT_ATTACK flag appears in
@@ -262,7 +289,7 @@ SITES = {
     ],
     "PIERCING": [
         ("src_custom/battle_effects/simple_piercers.c",
-         r"static u8 IsPiercingAttacker\(const struct DuelCard \*zone, u16 cardId, u8 controller\) \{ if \(zone != NULL \? Effect_ZoneHasRule\(zone, EFFECT_RULE_PIERCING\) : Effect_CardHasRule\(cardId, EFFECT_RULE_PIERCING\)\) return TRUE;"),
+         r"static u8 IsPiercingAttacker\(const struct DuelCard \*zone, u16 cardId\) \{ if \(zone != NULL \? Effect_ZoneHasRule\(zone, EFFECT_RULE_PIERCING\) : Effect_CardHasRule\(cardId, EFFECT_RULE_PIERCING\)\) return TRUE;"),
     ],
     "CANNOT_ATTACK": [
         ("src_custom/duel_attack_restrictions.c",
@@ -270,7 +297,7 @@ SITES = {
     ],
     "EXTRA_ATTACK": [
         ("src_custom/card_passives/extra_attack_unk4.c",
-         r"attacker->unk4 < 2 && !Effect_ZoneHasRule\(attacker, EFFECT_RULE_EXTRA_ATTACK\)\)"),
+         r"!EffectCellGb_ExtraAttackGranted\(attacker\) && !Effect_ZoneHasRule\(attacker, EFFECT_RULE_EXTRA_ATTACK\)\)"),  # BUG1: the per-cell grant, not unk4
     ],
     "DIRECT_ATTACK": [
         ("src_custom/code_8043EF4_hooks.c",
@@ -289,6 +316,14 @@ SITES = {
     "UNTARGETABLE_BY_SPELLS": [
         ("src_custom/duel_helpers.c",
          r"if \(Effect_ZoneHasRule\(zone, EFFECT_RULE_UNTARGETABLE_BY_SPELLS\)\) return FALSE;"),
+    ],
+    "IMMUNE_TO_SPELLS": [
+        ("src_custom/duel_helpers.c",
+         r"if \(Effect_ZoneHasRule\(zone, EFFECT_RULE_IMMUNE_TO_SPELLS\)\) return TRUE;"),
+    ],
+    "IMMUNE_TO_OPP_SPELLS": [
+        ("src_custom/duel_helpers.c",
+         r"&& Effect_ZoneHasRule\(zone, EFFECT_RULE_IMMUNE_TO_OPP_SPELLS\)\)"),
     ],
     "NO_TRAPS_ON_YOUR_TURN": [
         ("src_custom/duel_helpers.c",
@@ -310,6 +345,86 @@ SITES = {
         ("src_custom/duel_helpers.c",
          r"Effect_GlobalRuleLocks\(EFFECT_RULE_NO_SPELLS, cardId\)"),
     ],
+    "NO_ATTACK_ON_SUMMON_TURN": [
+        ("src_custom/duel_attack_restrictions.c",
+         r"if \(Effect_GlobalRuleActive\(EFFECT_RULE_NO_ATTACK_ON_SUMMON_TURN\)\)"),
+        ("src_custom/effect_system/effect_global_rules.c",
+         r"if \(!Effect_GlobalRuleActive\(EFFECT_RULE_NO_ATTACK_ON_SUMMON_TURN\)\) return TRUE;"),
+    ],
+    "OPP_NO_TRAPS_IN_BATTLE_PHASE": [
+        ("src_custom/duel_helpers.c",
+         r"Effect_GlobalRuleAgainstDuelist\(EFFECT_RULE_OPP_NO_TRAPS_IN_BATTLE_PHASE, fixedDuelist\)"),
+    ],
+    "OPP_DRAW_ONLY_IN_DRAW_PHASE": [
+        ("src_custom/duel_helpers.c",
+         r"Effect_GlobalRuleAgainstDuelist\(EFFECT_RULE_OPP_DRAW_ONLY_IN_DRAW_PHASE, fixedDuelist\)"),
+    ],
+    "NO_TRIBUTES": [
+        ("src_custom/tribute_hooks.c",
+         r"Effect_GlobalRuleActive\(EFFECT_RULE_NO_TRIBUTES\)"),
+    ],
+    "ONE_ATTACK_PER_BATTLE_PHASE": [
+        ("src_custom/effect_system/effect_global_rules.c",
+         r"if \(!Effect_GlobalRuleActive\(EFFECT_RULE_ONE_ATTACK_PER_BATTLE_PHASE\)\)"),
+    ],
+    # PG9: the skeleton cost waiver (a Spell's cost step and its lp_min) and the legacy LP-cost reader, both through the
+    # controller's own side (Effect_GlobalRuleOfDuelist, not the both-sides reader).
+    "NO_SPELL_LP_COST": [
+        ("src_custom/effect_system/effect_skeleton_ops.c",
+         r"Effect_GlobalRuleOfDuelist\(EFFECT_RULE_NO_SPELL_LP_COST, FixedOf\(run->controller\)\)"),
+        ("src_custom/spell_effects/spell_economics.c",
+         r"Effect_GlobalRuleOfDuelist\(EFFECT_RULE_NO_SPELL_LP_COST, duelist\)"),
+    ],
+    # PG12: the battle and summon check sites (battle_damage_hooks.c, duel_helpers.c, effect_global_rules.c).
+    "BATTLE_IMMUNE_VS_ATK_MIN": [
+        ("src_custom/battle_damage_hooks.c",
+         r"Effect_ZoneHasRule\(zone, EFFECT_RULE_BATTLE_IMMUNE_VS_ATK_MIN\)"),
+    ],
+    "BATTLE_IMMUNE_EQUAL_ATK": [
+        ("src_custom/duel_helpers.c",
+         r"Effect_GlobalRuleOfDuelist\(EFFECT_RULE_BATTLE_IMMUNE_EQUAL_ATK, DUEL_PLAYER\)"),
+    ],
+    "DOUBLE_DIRECT_BATTLE_DAMAGE": [
+        ("src_custom/battle_damage_hooks.c",
+         r"Effect_ZoneHasRule\(zone, EFFECT_RULE_DOUBLE_DIRECT_BATTLE_DAMAGE\)"),
+    ],
+    "BATTLE_DAMAGE_ZERO_FOR_TYPE": [
+        ("src_custom/battle_damage_hooks.c",
+         r"Effect_GlobalRuleParamMatch\(EFFECT_RULE_BATTLE_DAMAGE_ZERO_FOR_TYPE, gCardInfo.type\)"),
+    ],
+    "BATTLE_DAMAGE_AS_EFFECT": [
+        ("src_custom/battle_damage_hooks.c",
+         r"Effect_ZoneHasRule\(dealer, EFFECT_RULE_BATTLE_DAMAGE_AS_EFFECT\)"),
+    ],
+    "SS_ONLY_ATTRIBUTE": [
+        ("src_custom/effect_system/effect_global_rules.c",
+         r"Effect_GlobalRuleParamMismatch\(EFFECT_RULE_SS_ONLY_ATTRIBUTE, gCardInfo.attribute\)"),
+    ],
+    # INF16: the Spell destruction block (Evil HERO Infernal Sniper) is read by Duel_DestroyZone while a Spell resolves.
+    "CANNOT_BE_DESTROYED_BY_SPELLS": [
+        ("src_custom/duel_helpers.c",
+         r"Duel_IsSpellEffectResolving\(\) && Effect_ZoneHasRule\(zone, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_SPELLS\)"),
+    ],
+    # INF16: the ATK-max summon block (Power Filter) reads the global source through Effect_GlobalRuleActive.
+    "SS_BLOCK_ATK_MAX": [
+        ("src_custom/effect_system/effect_global_rules.c",
+         r"Effect_GlobalRuleActive\(EFFECT_RULE_SS_BLOCK_ATK_MAX\)"),
+    ],
+    # PG16: the cost routines (effect_cost_rules.c) read the three cost flags.
+    "ATTACK_COST_LP": [
+        ("src_custom/effect_system/effect_cost_rules.c", r"Effect_GlobalRuleParamSum\(EFFECT_RULE_ATTACK_COST_LP\)"),
+    ],
+    "ATTACK_COST_MILL_OPP": [
+        ("src_custom/effect_system/effect_cost_rules.c",
+         r"Effect_GlobalRuleAgainstDuelist\(EFFECT_RULE_ATTACK_COST_MILL_OPP, attacker\)"),
+    ],
+    "HAND_PLAY_COST_LP": [
+        ("src_custom/effect_system/effect_cost_rules.c", r"Effect_GlobalRuleParamSum\(EFFECT_RULE_HAND_PLAY_COST_LP\)"),
+    ],
+    # PG30: the controller's battle damage is refused (battle_damage_hooks.c, both players).
+    "NO_BATTLE_DAMAGE_TO_CONTROLLER": [
+        ("src_custom/battle_damage_hooks.c", r"Effect_ControllerTakesNoBattleDamage\(DUEL_PLAYER\)"),
+    ],
 }
 
 
@@ -321,7 +436,7 @@ class TestCheckSites(unittest.TestCase):
                 self.assertRegex(text, pattern, msg=f"{flag} in {rel}")
 
     def test_every_flag_is_checked_somewhere(self):
-        self.assertEqual(sorted(SITES), sorted(FLAGS))
+        self.assertEqual(sorted(SITES), sorted(FLAGS + ("NO_BATTLE_DAMAGE_TO_CONTROLLER", "SS_BLOCK_ATK_MAX", "CANNOT_BE_DESTROYED_BY_SPELLS")))  # PG30: a #define flag (bit 32); INF16: bits 40, 41
 
     def test_each_site_file_includes_effect_h(self):
         for rel in {rel for sites in SITES.values() for rel, _ in sites}:
@@ -338,9 +453,11 @@ class TestCheckSites(unittest.TestCase):
         body = text[text.index("static u8 IsPiercingAttacker"):]
         self.assertLess(body.index("EFFECT_RULE_PIERCING"), body.index("IsListedPiercer(cardId)"))
 
-    def test_extra_attack_guard_keeps_the_unk4_mark(self):
+    def test_extra_attack_guard_reads_the_per_cell_grant_not_unk4(self):
+        # BUG1: a Special Summon sets unk4 = 2, so the guard must not read unk4 (test_bug1_extra_attack.py).
         text = _squash(_read(ROOT / "src_custom" / "card_passives" / "extra_attack_unk4.c"))
-        self.assertIn("attacker->unk4 < 2 && !Effect_ZoneHasRule(attacker, EFFECT_RULE_EXTRA_ATTACK)", text)
+        self.assertIn("!EffectCellGb_ExtraAttackGranted(attacker) && !Effect_ZoneHasRule(attacker, EFFECT_RULE_EXTRA_ATTACK)", text)
+        self.assertNotIn("attacker->unk4 < 2", text)
 
 
 class TestPilots(unittest.TestCase):
@@ -366,7 +483,10 @@ class TestPilots(unittest.TestCase):
         block = re.search(r"sPiercerIds\[\] APPEND_RODATA = \{(.*?)\};", text, re.S)
         self.assertIsNotNone(block)
         self.assertNotIn("GRAVEKEEPERS_SPEAR_SOLDIER", block.group(1))
-        self.assertIn("ENRAGED_BATTLE_OX", block.group(1))  # the other piercers are untouched
+        self.assertNotIn("ENRAGED_BATTLE_OX", block.group(1))  # G8: the Ox is a PIERCING grant now
+        self.assertNotIn("EVIL_HERO_MALICIOUS_EDGE", block.group(1))  # G8: PIERCING rule now
+        self.assertNotIn("MAJESTIC_MECH_GORYU", block.group(1))  # G8: PIERCING rule now
+        self.assertNotIn("DESTINY_HERO_DRILLDARK", block.group(1))  # V1: Drilldark PIERCING dropped; the other piercers are untouched
 
     def test_player_direct_attack_list_no_longer_calls_the_servant_function(self):
         text = _squash(_read(ROOT / "src_custom" / "code_8043EF4_hooks.c"))

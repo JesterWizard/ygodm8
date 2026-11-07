@@ -2,6 +2,7 @@
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "arcana_force_coin.h"
+#include "dynamic_equip.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
 #include "six_card_hand.h"
@@ -9,7 +10,6 @@
 void UpdateDuelGfxExceptField(void);
 void CheckWinConditionExodia(unsigned char);
 void TryActivatingPermanentEffects(void);
-u8 GetDuelistForZone(struct DuelCard *zone);
 
 static const char sArcanaForceName[] APPEND_RODATA = "Arcana Force";
 
@@ -104,7 +104,7 @@ void ActivateARCANA_FORCE_III_THE_EMPRESS(void)
   if (zone == NULL || !ArcanaForce_CoinPending(zone))
     return;
 
-  heads = RandRangeU8(0, 1) == 1;
+  heads = ArcanaForce_SummonCoinHeads(GetDuelistForZone(zone), zone->id);
   ArcanaForce_SetCoin(zone, heads);
 }
 

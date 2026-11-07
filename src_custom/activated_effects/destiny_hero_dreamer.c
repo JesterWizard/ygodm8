@@ -13,7 +13,7 @@ void CheckWinConditionExodia(unsigned char);
 void TryActivatingPermanentEffects(void);
 
 static u8 sDreamerInit APPEND_DATA = {0};
-static u8 sPendingDreamerBanish APPEND_DATA = {0xFF};
+extern u8 gDreamerPendingBanish;
 static const char sDestinyHeroName[] APPEND_RODATA = "Destiny HERO";
 
 static u8 FixedDuelistForActive(void)
@@ -130,7 +130,7 @@ static void OnDreamerLeaveField(const struct EffectEvent *ev)
     return;
 
   /* Resolve after ClearZone sends to GY — banish from GY. */
-  sPendingDreamerBanish = ev->controller;
+  gDreamerPendingBanish = ev->controller;
 }
 
 static void OnDreamerFieldChange(const struct EffectEvent *ev)
@@ -139,11 +139,11 @@ static void OnDreamerFieldChange(const struct EffectEvent *ev)
   s8 gyIndex;
 
   (void)ev;
-  if (sPendingDreamerBanish > DUEL_OPPONENT)
+  if (gDreamerPendingBanish > DUEL_OPPONENT)
     return;
 
-  controller = sPendingDreamerBanish;
-  sPendingDreamerBanish = 0xFF;
+  controller = gDreamerPendingBanish;
+  gDreamerPendingBanish = 0xFF;
   gyIndex = FindDreamerGyIndexFixed(controller);
   if (gyIndex < 0)
     return;
@@ -187,4 +187,10 @@ void ActivateDESTINY_HERO_DREAMEREffect(void)
     return;
 
   TrySpecialSummonDreamer();
+}
+
+/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void DestinyHeroDreamer_ResetDuelState(void)
+{
+  gDreamerPendingBanish = 0xFF;
 }

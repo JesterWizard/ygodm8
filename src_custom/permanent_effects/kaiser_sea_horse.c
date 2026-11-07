@@ -1,7 +1,7 @@
 #include "global.h"
 #include "constants/card_ids.h"
 #include "constants/card_enums.h"
-#include "cost_down.h"
+#include "effect_hand_level_delta.h"
 #include "duel_helpers.h"
 #include "summon_tribute.h"
 #include "tribute.h"
@@ -57,6 +57,8 @@ unsigned char GetKaiserSeaHorseTributeCount(u16 cardId) {
 void AddTributeCredit(u16 tributeCardId)
 {
   gNumTributes += GetKaiserSeaHorseTributeCount(tributeCardId);
+  /* The tribute summon record mirrors gNumTributes (same units), with the card id. */
+  TributeSummonRecord_Add(tributeCardId, GetKaiserSeaHorseTributeCount(tributeCardId));
 
   if (tributeCardId == DOUBLE_COSTON && HandHasDarkMonsterNeedingTwoTributes())
     RecordDoubleCostonDarkBonusPaid(1);

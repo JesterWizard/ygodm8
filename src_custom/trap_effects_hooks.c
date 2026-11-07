@@ -1,23 +1,17 @@
 #include "global.h"
+#include "effect.h"
 #include "common-chax.h"
 #include "draining_shield.h"
 #include "call_of_the_haunted.h"
-#include "negate_attack.h"
 #include "gravity_bind.h"
 #include "wall_of_revealing_light.h"
 #include "world_suppression.h"
-#include "imperial_order.h"
 #include "royal_decree.h"
 #include "duel_helpers.h"
 #include "effect_system.h"
 #include "spell_effects.h"
 #include "sasuke_samurai_2.h"
-#include "seven_tools_of_the_bandit.h"
-#include "blast_held_by_a_tribute.h"
-#include "mirror_force.h"
 #include "a_hero_emerges.h"
-#include "ancient_gear_cannon.h"
-#include "mirage_dragon.h"
 #include "cyber_slash_harpie_lady.h"
 
 #define TRAP_NONE 0
@@ -40,16 +34,10 @@
 #define TRAP_SPIRIT_MESSAGE_N 17
 #define TRAP_SPIRIT_MESSAGE_A 18
 #define TRAP_SPIRIT_MESSAGE_L 19
-#define TRAP_MAGIC_JAMMER 21
 #define TRAP_EMBODIMENT_OF_APOPHIS 22
-#define TRAP_MAGIC_CYLINDER 23
-#define TRAP_DRAINING_SHIELD 24
 
-extern void EffectMagicJammer(void);
 extern void EffectWorldSuppression(void);
-extern void EffectSevenToolsOfTheBandit(void);
 extern void EffectEmbodimentOfApophis(void);
-extern void EffectMagicCylinder(void);
 
 extern void EffectTrapNone(void);
 extern void EffectWideSpreadRuin(void);
@@ -143,8 +131,8 @@ static void ActivateTrapEffectVanillaBody(u16 lp)
   }
 }
 
-LYN_REPLACE_CHECK(ActivateTrapEffect);
-void ActivateTrapEffect__Replacement(u16 lp)
+/* INF23: the legacy Trap body with Duel_IsTrapEffectResolving set (Elemental HERO Wildheart). */
+static void ActivateTrapEffectResolveBody(u16 lp)
 {
   struct DuelCard *respondingZone;
 
@@ -159,7 +147,8 @@ void ActivateTrapEffect__Replacement(u16 lp)
   }
 
   respondingZone = gTurnZones[INACTIVE_DUELIST_BACKROW][gTrapEffectData.trapZoneCol];
-  if (respondingZone != NULL && Duel_IsCardActivationBlocked(respondingZone->id)) {
+  if (respondingZone != NULL
+      && Duel_IsCardActivationBlockedFor(Duel_FixedDuelistForTurnDuelist(INACTIVE_DUELIST), respondingZone->id)) {
     if (!gHideEffectText)
       PlayMusic(SFX_FORBIDDEN);
     if (GetTypeGroup(gTrapEffectData.originCardId) == TYPE_GROUP_MONSTER) {
@@ -169,8 +158,7 @@ void ActivateTrapEffect__Replacement(u16 lp)
     return;
   }
 
-  if (AncientGearCannon_BlocksOppTrap()
-      || MirageDragon_BlocksInactiveTrapInBattlePhase()) {
+  if (Duel_TrapsLockedInBattlePhaseFor(Duel_FixedDuelistForTurnDuelist(INACTIVE_DUELIST))) {
     if (!gHideEffectText)
       PlayMusic(SFX_FORBIDDEN);
     if (GetTypeGroup(gTrapEffectData.originCardId) == TYPE_GROUP_MONSTER) {
@@ -196,7 +184,7 @@ void ActivateTrapEffect__Replacement(u16 lp)
     TryActivateRoyalDecreeOnRespondingTrap();
     respondingZone = gTurnZones[INACTIVE_DUELIST_BACKROW][gTrapEffectData.trapZoneCol];
     if (respondingZone != NULL
-        && Duel_IsCardActivationBlocked(respondingZone->id)) {
+        && Duel_IsCardActivationBlockedFor(Duel_FixedDuelistForTurnDuelist(INACTIVE_DUELIST), respondingZone->id)) {
       if (!gHideEffectText)
         PlayMusic(SFX_FORBIDDEN);
       if (GetTypeGroup(gTrapEffectData.originCardId) == TYPE_GROUP_MONSTER) {
@@ -216,46 +204,10 @@ void ActivateTrapEffect__Replacement(u16 lp)
       return;
   }
 
-  if (gTrapEffectData.trapCardId == TRAP_MAGIC_JAMMER) {
-    ResetCardEffectTextData();
-    SetCardEffectTextType(3);
-    EffectMagicJammer();
-    return;
-  }
-
-  if (gTrapEffectData.trapCardId == TRAP_SEVEN_TOOLS_OF_THE_BANDIT) {
-    ResetCardEffectTextData();
-    SetCardEffectTextType(3);
-    EffectSevenToolsOfTheBandit();
-    return;
-  }
-
   if (gTrapEffectData.trapCardId == TRAP_EMBODIMENT_OF_APOPHIS) {
     ResetCardEffectTextData();
     SetCardEffectTextType(3);
     EffectEmbodimentOfApophis();
-    return;
-  }
-
-  if (gTrapEffectData.trapCardId == TRAP_MAGIC_CYLINDER) {
-    ResetCardEffectTextData();
-    SetCardEffectTextType(3);
-    EffectMagicCylinder();
-    return;
-  }
-
-  if (gTrapEffectData.trapCardId == TRAP_DRAINING_SHIELD) {
-    ResetCardEffectTextData();
-    SetCardEffectTextType(3);
-    EffectDrainingShield();
-    TryResumeInterruptedAttackAfterDrainingShield();
-    return;
-  }
-
-  if (gTrapEffectData.trapCardId == TRAP_NEGATE_ATTACK) {
-    ResetCardEffectTextData();
-    SetCardEffectTextType(3);
-    EffectNegateAttack();
     return;
   }
 
@@ -294,31 +246,10 @@ void ActivateTrapEffect__Replacement(u16 lp)
     return;
   }
 
-  if (gTrapEffectData.trapCardId == TRAP_IMPERIAL_ORDER) {
-    ResetCardEffectTextData();
-    SetCardEffectTextType(3);
-    EffectImperialOrder();
-    return;
-  }
-
   if (gTrapEffectData.trapCardId == TRAP_ROYAL_DECREE) {
     ResetCardEffectTextData();
     SetCardEffectTextType(3);
     EffectRoyalDecree();
-    return;
-  }
-
-  if (gTrapEffectData.trapCardId == TRAP_BLAST_HELD_BY_A_TRIBUTE) {
-    ResetCardEffectTextData();
-    SetCardEffectTextType(3);
-    EffectBlastHeldByATribute();
-    return;
-  }
-
-  if (gTrapEffectData.trapCardId == TRAP_MIRROR_FORCE) {
-    ResetCardEffectTextData();
-    SetCardEffectTextType(3);
-    EffectMirrorForce();
     return;
   }
 
@@ -332,4 +263,12 @@ void ActivateTrapEffect__Replacement(u16 lp)
 
   ActivateTrapEffectVanillaBody(lp);
   TryResolvePendingCyberSlashBounce();
+}
+
+LYN_REPLACE_CHECK(ActivateTrapEffect);
+void ActivateTrapEffect__Replacement(u16 lp)
+{
+  Duel_BeginTrapEffectResolve();
+  ActivateTrapEffectResolveBody(lp);
+  Duel_EndTrapEffectResolve();
 }

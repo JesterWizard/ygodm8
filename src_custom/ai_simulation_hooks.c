@@ -1,7 +1,8 @@
 #include "global.h"
+#include "effect_global_rules.h"
 #include "common-chax.h"
 #include "ai_sim.h"
-#include "coffin_seller.h"
+#include "ai_sim_effect_backup.h"
 #include "call_of_the_haunted.h"
 #include "configs/runtime.h"
 #include "debug_ruleset.h"
@@ -9,7 +10,6 @@
 #include "expanded_graveyard.h"
 #include "the_dark_door.h"
 #include "the_wicked_avatar.h"
-#include "vengeful_bog_spirit.h"
 #include "cyber_barrier_dragon.h"
 
 struct AiDuelSimulationState {
@@ -21,12 +21,14 @@ struct AiDuelSimulationState {
 
 extern struct AiDuelSimulationState *gUnk_8DFF6A4;
 extern u8 gDebugRulesetTurnAttackUsed;
-extern u8 gTheDarkDoorTurnAttackUsed;
+extern u8 gOneAttackPerTurnUsed;
 extern u8 gAiSimSavedDebugRulesetTurnAttackUsed;
-extern u8 gAiSimSavedTheDarkDoorTurnAttackUsed;
+extern u8 gAiSimSavedOneAttackPerTurnUsed;
 extern u8 gAiSimSavedResimulateAfterCallOfTheHaunted;
-extern u8 gAiSimSavedVengefulBogSpiritMaskOpponentRow;
-extern u8 gAiSimSavedVengefulBogSpiritMaskPlayerRow;
+extern u8 gAiSimSavedNoAttackOnSummonTurnMaskOpponentRow;
+extern u8 gAiSimSavedNoAttackOnSummonTurnMaskPlayerRow;
+extern u8 gAiSimSavedSummonedOrFlippedMaskOpponentRow;
+extern u8 gAiSimSavedSummonedOrFlippedMaskPlayerRow;
 extern u8 gAmebaPendingCount;
 extern u8 gAmebaPendingDamageTarget0;
 extern u8 gAmebaPendingDamageTarget1;
@@ -83,10 +85,12 @@ void sub_800EE24__Replacement(void)
     GraveyardExpand_CopyStacks(AiSimCandidateGraveyardSnapshot());
 
   gAiSimSavedDebugRulesetTurnAttackUsed = gDebugRulesetTurnAttackUsed;
-  gAiSimSavedTheDarkDoorTurnAttackUsed = gTheDarkDoorTurnAttackUsed;
+  gAiSimSavedOneAttackPerTurnUsed = gOneAttackPerTurnUsed;
   gAiSimSavedResimulateAfterCallOfTheHaunted = gAiResimulateAfterCallOfTheHaunted;
-  gAiSimSavedVengefulBogSpiritMaskOpponentRow = gVengefulBogSpiritSummonedMaskOpponentRow;
-  gAiSimSavedVengefulBogSpiritMaskPlayerRow = gVengefulBogSpiritSummonedMaskPlayerRow;
+  gAiSimSavedNoAttackOnSummonTurnMaskOpponentRow = gNoAttackOnSummonTurnMaskOpponentRow;
+  gAiSimSavedNoAttackOnSummonTurnMaskPlayerRow = gNoAttackOnSummonTurnMaskPlayerRow;
+  gAiSimSavedSummonedOrFlippedMaskOpponentRow = gSummonedOrFlippedMaskOpponentRow;
+  gAiSimSavedSummonedOrFlippedMaskPlayerRow = gSummonedOrFlippedMaskPlayerRow;
   gAiSimSavedAmebaPendingCount = gAmebaPendingCount;
   gAiSimSavedAmebaPendingDamageTarget0 = gAmebaPendingDamageTarget0;
   gAiSimSavedAmebaPendingDamageTarget1 = gAmebaPendingDamageTarget1;
@@ -110,6 +114,7 @@ void sub_800EE24__Replacement(void)
             GraveyardExpand_GetCardAt(i, count - 1);
     }
   }
+  AiSimEffectBackup_Save();
 }
 
 LYN_REPLACE_CHECK(sub_800EE94);
@@ -130,15 +135,17 @@ void sub_800EE94__Replacement(void)
   }
 
   gDebugRulesetTurnAttackUsed = gAiSimSavedDebugRulesetTurnAttackUsed;
-  gTheDarkDoorTurnAttackUsed = gAiSimSavedTheDarkDoorTurnAttackUsed;
+  gOneAttackPerTurnUsed = gAiSimSavedOneAttackPerTurnUsed;
   gAiResimulateAfterCallOfTheHaunted = gAiSimSavedResimulateAfterCallOfTheHaunted;
-  gVengefulBogSpiritSummonedMaskOpponentRow = gAiSimSavedVengefulBogSpiritMaskOpponentRow;
-  gVengefulBogSpiritSummonedMaskPlayerRow = gAiSimSavedVengefulBogSpiritMaskPlayerRow;
+  gNoAttackOnSummonTurnMaskOpponentRow = gAiSimSavedNoAttackOnSummonTurnMaskOpponentRow;
+  gNoAttackOnSummonTurnMaskPlayerRow = gAiSimSavedNoAttackOnSummonTurnMaskPlayerRow;
+  gSummonedOrFlippedMaskOpponentRow = gAiSimSavedSummonedOrFlippedMaskOpponentRow;
+  gSummonedOrFlippedMaskPlayerRow = gAiSimSavedSummonedOrFlippedMaskPlayerRow;
   gAmebaPendingCount = gAiSimSavedAmebaPendingCount;
   gAmebaPendingDamageTarget0 = gAiSimSavedAmebaPendingDamageTarget0;
   gAmebaPendingDamageTarget1 = gAiSimSavedAmebaPendingDamageTarget1;
   gTheWickedAvatarLockFixedDuelist = gAiSimSavedTheWickedAvatarLockFixedDuelist;
   gTheWickedAvatarLockTurnsRemaining = gAiSimSavedTheWickedAvatarLockTurnsRemaining;
   gCyberBarrierDragonUsedMask = gAiSimSavedCyberBarrierDragonUsedMask;
-  ClearCoffinSellerPending();
+  AiSimEffectBackup_Restore();
 }

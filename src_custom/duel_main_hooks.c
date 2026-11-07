@@ -1,4 +1,6 @@
 #include "global.h"
+#include "effect_battle_phase.h"
+#include "effect_global_rules.h"
 #include "effect.h"
 #include "common-chax.h"
 #include "configs/runtime.h"
@@ -12,34 +14,23 @@
 #include "duel_main.h"
 #include "expanded_graveyard.h"
 #include "duel_status.h"
-#include "drop_off.h"
 #include "jar_of_greed.h"
 #include "six_card_hand.h"
 #include "royal_decree.h"
 #include "call_of_the_haunted.h"
-#include "secret_barrel.h"
-#include "just_deserts.h"
-#include "gift_of_the_mystical_elf.h"
-#include "time_seal.h"
-#include "reckless_greed.h"
+#include "effect_skip_draw.h"
 #include "self_destruct_button.h"
-#include "blasting_the_ruins.h"
-#include "solar_ray.h"
-#include "level_limit_area_a.h"
 #include "angels_tear.h"
-#include "yata_garasu.h"
-#include "fenrir.h"
 #include "yowie.h"
 #include "life_points.h"
 #include "text.h"
 #include "summon_tribute.h"
 #include "duel_attack_restrictions.h"
-#include "vengeful_bog_spirit.h"
 #include "world_suppression.h"
 #include "timed_duel.h"
 #include "mechanics_tutorial.h"
 #include "the_wicked_avatar.h"
-#include "d_force.h"
+#include "duel_prompt.h"
 
 void sub_8041B38(void);
 void sub_8041014(void);
@@ -84,107 +75,12 @@ extern u16 gNewButtons;
 
 int GetCardsDrawn(u8);
 
-#define DUEL_RETRY_YES_ROW_TILE 28
-#define DUEL_RETRY_NO_ROW_TILE 56
-#define DUEL_TEXTBOX_TILE_SELECTED 0x7281
-#define DUEL_TEXTBOX_TILE_BLANK 0x4081
-
 static const u8 sText_DuelRetryPrompt[] APPEND_RODATA = "Retry duel?#0  Yes#0  No";
 
-static void WriteDuelTextboxTile(u16 tileCursor, u16 tile) {
-  if (tileCursor % 2)
-    sub_8020968(gBgVram.cbb0 + 0x88C0 + tileCursor / 2 * 128, tile, 0x101);
-  else
-    sub_8020968(gBgVram.cbb0 + 0x88A0 + tileCursor / 2 * 128, tile, 0x101);
-}
-
-static void HighlightDuelRetryOption(u8 selectYes) {
-  WriteDuelTextboxTile(DUEL_RETRY_YES_ROW_TILE,
-                       selectYes == TRUE ? DUEL_TEXTBOX_TILE_SELECTED : DUEL_TEXTBOX_TILE_BLANK);
-  WriteDuelTextboxTile(DUEL_RETRY_NO_ROW_TILE,
-                       selectYes == FALSE ? DUEL_TEXTBOX_TILE_SELECTED : DUEL_TEXTBOX_TILE_BLANK);
-}
-
-static void RestoreDuelPromptTextboxDisplay(void) {
-  REG_WINOUT = 30;
-  REG_WIN1H = 0x3ED;
-  REG_WIN1V = 0x438D;
-  *(vu8 *)(REG_BASE + 0x49) = 54;
-  REG_BLDY = 7;
-  REG_DISPCNT = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
-}
-
-static void ShowDuelRetryPromptText(void) {
-  struct DuelTextbox textbox;
-
-  textbox.textCursor = 0;
-  textbox.tileCursor = 0;
-  textbox.mode = 0;
-  textbox.textBuffer = (u8 *)sText_DuelRetryPrompt;
-  textbox.blinkFrameCounter = 0;
-  textbox.glyphOffset = 0;
-  textbox.unk14 = 0;
-  textbox.unk16 = 0;
-  textbox.unk18 = 0;
-  textbox.unk1A = 0;
-
-  sub_8041B38();
-  RunTextRenderTask(&textbox);
-  RestoreDuelPromptTextboxDisplay();
-  sub_8041014();
-}
-
-static void EnsureVBlankInterruptEnabled(void) {
-  /* ponytail: Defensive re-enable of the VBlank IRQ before WaitForVBlank polls.
-   * The WaitForVBlank loop (0x8008234-0x800823C) spins on a software flag that
-   * the VBlank ISR sets via sub_8008208.  If the VBlank interrupt enable (IE bit 0)
-   * got lost between matches — e.g. the ISR never restored it because a callback
-   * or m4aSoundVSync() hung — the flag never fires and we black-screen forever.
-   * Upgrade: if per-match IRQ routing is ever configurable, stash & restore the
-   * full IE value instead of blindly setting bit 0. */
-  REG_IME = 0;
-  REG_IE |= 1;
-  REG_IME = 1;
-}
-
+/* The retry offer is the shared two-option prompt (duel_prompt.c): Yes is the first option, No the second. The
+ * hidden default (gHideEffectText) is No, so a hidden text never starts a retry. */
 static bool8 PromptDuelRetry(void) {
-  u8 selectYes = TRUE;
-  u8 keepProcessing = TRUE;
-  bool8 retry = FALSE;
-
-  ShowDuelRetryPromptText();
-  HighlightDuelRetryOption(selectYes);
-  sub_8041014();
-
-  while (keepProcessing) {
-    if (gNewButtons & (DPAD_UP | DPAD_LEFT) && selectYes == FALSE) {
-      selectYes = TRUE;
-      PlayMusic(SFX_MOVE_CURSOR);
-      HighlightDuelRetryOption(selectYes);
-    }
-    if (gNewButtons & (DPAD_DOWN | DPAD_RIGHT) && selectYes == TRUE) {
-      selectYes = FALSE;
-      PlayMusic(SFX_MOVE_CURSOR);
-      HighlightDuelRetryOption(selectYes);
-    }
-    if (gNewButtons & A_BUTTON) {
-      retry = selectYes;
-      PlayMusic(SFX_SELECT);
-      keepProcessing = FALSE;
-    }
-    if (gNewButtons & B_BUTTON) {
-      retry = FALSE;
-      PlayMusic(SFX_CANCEL);
-      keepProcessing = FALSE;
-    }
-
-    EnsureVBlankInterruptEnabled();
-    RestoreDuelPromptTextboxDisplay();
-    WaitForVBlank();
-    sub_8041014();
-  }
-
-  return retry;
+  return Duel_PromptTwoOption(sText_DuelRetryPrompt, CARD_NONE, TRUE) == 0;
 }
 
 static void InitDuelMetaDataForRetry(void) {
@@ -240,7 +136,7 @@ static void FadeDuelToBlack(void) {
   u16 i, j;
   struct PlttData *pltt;
 
-  EnsureVBlankInterruptEnabled();
+  Duel_EnsureVBlankInterruptEnabled();
 
   for (i = 0; i < 32; i++) {
     for (j = 0; j < 512; j++) {
@@ -253,7 +149,7 @@ static void FadeDuelToBlack(void) {
         pltt->b--;
     }
     SetVBlankCallback(LoadPalettes);
-    EnsureVBlankInterruptEnabled();
+    Duel_EnsureVBlankInterruptEnabled();
     WaitForVBlank();
   }
   /* ponytail: Clear residual display hardware state so nothing leaks between
@@ -306,6 +202,7 @@ static bool8 RunDuelTurnLoop(void) {
 
   while (1) {
     unsigned char turn;
+    u8 drawnThisPhase = 0;
 
     BeginDuelBoardTurn();
     turn = WhoseTurn();
@@ -335,35 +232,14 @@ static bool8 RunDuelTurnLoop(void) {
   EffectEvent_EmitSimple(EFFECT_EVENT_ON_FIELD_CHANGE, CARD_NONE, NULL);
     Duel_RefreshAttackRestrictions();
     if (!Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, CARD_NONE)) {
-    TryActivateJarOfGreedOnOpponentTurnStart();
     TryActivateCallOfTheHauntedOnOpponentTurnStart();
-    TryActivateSecretBarrelOnOpponentTurnStart();
-    TryActivateJustDesertsOnOpponentTurnStart();
-    TryActivateGiftOfTheMysticalElfOnOpponentTurnStart();
-    TryActivateTimeSealOnOpponentTurnStart();
-    TryActivateRecklessGreedOnOpponentTurnStart();
     TryActivateSelfDestructButtonOnOpponentTurnStart();
-    TryActivateBlastingTheRuinsOnOpponentTurnStart();
-    TryActivateSolarRayOnOpponentTurnStart();
-    TryActivateLevelLimitAreaAOnOpponentTurnStart();
     TryActivateAngelsTearOnOpponentTurnStart();
     }
     if (IsDuelOver() == TRUE)
       return TRUE;
-    if (ShouldSkipDrawPhaseForYataGarasu(turn)) {
-      ConsumeYataGarasuSkipDraw(turn);
-      if (!gHideEffectText) {
-        gCardEffectTextData.cardId = YATA_GARASU;
-        ActivateCardEffectText();
-      }
-    } else if (ShouldSkipDrawPhaseForFenrir(turn)) {
-      ConsumeFenrirSkipDraw(turn);
-      if (!gHideEffectText)
-        Duel_ShowEffectText(FENRIR);
-    } else if (ShouldSkipDrawPhaseForTimeSeal(turn)) {
-      ConsumeTimeSealSkipDraw(turn);
-    } else if (ShouldSkipDrawPhaseForRecklessGreed(turn)) {
-      ConsumeRecklessGreedSkipDraw(turn);
+    if (EffectSkipDraw_ShouldSkip(turn)) {
+      EffectSkipDraw_Consume(turn);
     } else if (ShouldSkipDrawPhaseForYowie(turn)) {
       ConsumeYowieSkipDraw(turn);
       if (!gHideEffectText)
@@ -372,16 +248,19 @@ static bool8 RunDuelTurnLoop(void) {
       /* ponytail: board and hand are pre-seeded; skip the draw phase. */
     } else if (MechanicsTutorial_ShouldSkipDrawPhase(turn)) {
       /* ponytail: board and hand are pre-seeded; skip the draw phase. */
-    } else if (DForce_ShouldBlockDrawPhase()) {
-      /* D - Force: neither player draws while Plasma is controlled. */
     } else if (SixCardHand_HasDrawRoom(turn)
                || NumEmptyZonesInRow(gTurnZones[ACTIVE_DUELIST_HAND]) > 0) {
       BeginDrawPhaseNormalDraws();
-      if (SixCardHand_HasDrawRoom(turn))
+      if (SixCardHand_HasDrawRoom(turn)) {
+        u8 drawnBefore = gDuelDecks[turn].cardsDrawn;
+
         TryDrawingCard(turn);
+        drawnThisPhase = (u8)(gDuelDecks[turn].cardsDrawn - drawnBefore);
+      }
       EndDrawPhaseNormalDraws();
       if (IsDuelOver() == TRUE)
         return TRUE;
+      EffectEvent_EmitDraw(turn, drawnThisPhase, EFFECT_EVENT_DRAW_IN_DRAW_PHASE);
       PlayMusic(SFX_DRAW_CARD);
       if (turn == DUEL_PLAYER && gRuntimeConfig.move_cursor_to_hand_on_draw == TRUE) {
         gDuelCursor.currentY = PLAYER_HAND;
@@ -401,6 +280,10 @@ static bool8 RunDuelTurnLoop(void) {
       PlayerTurnMain();
     else
       AI_Main();
+    if (IsDuelOver() == TRUE)
+      return TRUE;
+    /* PG28 (Vampire Baby): the turn's main and battle loop has returned, so the turn duelist's Battle Phase has ended. */
+    EffectEvent_EmitEndOfBattlePhase(turn);
     if (IsDuelOver() == TRUE)
       return TRUE;
     if (TimedDuel_IsActive() == TRUE && turn == DUEL_PLAYER)
@@ -427,8 +310,9 @@ static bool8 RunDuelTurnLoop(void) {
     TheWickedAvatar_TryDecrementLockAtTurnEnd();
     UnlockCardsInRow(ACTIVE_DUELIST_MONSTER_ROW);
     UnlockCardsInRow(ACTIVE_DUELIST_HAND);
-    VengefulBogSpirit_ClearAllMarks();
+    NoAttackOnSummonTurn_ClearAllMarks();
     GladiatorBeast_ClearBattlePhaseActive();
+    EffectBattlePhase_ClearTurn();
     WorldSuppression_ClearNegation();
   }
 }
@@ -489,7 +373,7 @@ void DuelMain__Replacement(void) {
   do {
     retryDuel = FALSE;
     if (fadedIn == FALSE) {
-      EnsureVBlankInterruptEnabled();
+      Duel_EnsureVBlankInterruptEnabled();
       MosaicEffect();
       fadedIn = TRUE;
     }

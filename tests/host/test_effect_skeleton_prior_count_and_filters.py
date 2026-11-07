@@ -22,6 +22,10 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    tally_rows,
+    tally_stated_total,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
@@ -188,7 +192,7 @@ class LegacyRemovedTests(unittest.TestCase):
 
     def test_tally_total_and_rows(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `1141` effects", tally)  # S7b: 1144 - 3 rows (Tornado Bird x2, Trap Dustshoot). 1150 - 6 rows (Bottomless x2, Manju x2, Bazoo, White-Horned)
+        self.assertEqual(tally_stated_total(tally), len(tally_rows(tally)))  # STG1 removes four rows (885 - 4: Burning Algae, Light Serpent, The White Stone of Legend, Wulf); POS1 removes three rows (890 - 3); SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7b: 1144 - 3 rows (Tornado Bird x2, Trap Dustshoot). 1150 - 6 rows (Bottomless x2, Manju x2, Bazoo, White-Horned)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
         for name in ("bottomless_shifting_sand.c", "manju_of_the_ten_thousand_hands.c", "bazoo_the_soul_eater.c",
                      "white_horned_dragon.c"):
             self.assertNotIn(name, tally)
@@ -200,7 +204,6 @@ class ScreenshotLayoutTests(unittest.TestCase):
         self.assertIn('static const u8 sShot_Title_WhiteHornedDragon[] APPEND_RODATA = "White-Horned Dragon";',
                       _read(MECH_SCRIPTS))
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 34)  # S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33)
         self.assertEqual(names[31], "sScreenshotLayout_WhiteHornedDragon")  # --layout 32
         self.assertEqual(names[32], "sScreenshotLayout_WildNaturesRelease")  # --layout 33
 
@@ -248,10 +251,12 @@ class CSideTests(unittest.TestCase):
 
     def test_every_card_move_site_counts_one(self):
         ops = _read(OPS_C)
-        self.assertIn("static void NotePriorMoved(const struct EffectRunCtx *run)", ops)
+        self.assertIn("static void NotePriorMoved(const struct EffectRunCtx *run, u8 turnDuelist)", ops)
         # destroy / return / banish / tribute (ActOnFieldZoneNoting), graveyard banish, random discard, discard pick,
         # send self to the GY, automatic tribute.
-        self.assertGreaterEqual(ops.count("NotePriorMoved(run);"), 7)
+        # PG20: each site passes the turn duelist it moved from (the per-duelist count that "PRIOR" with who BOTH reads).
+        self.assertGreaterEqual(ops.count("NotePriorMoved(run, "), 7)
+        self.assertNotIn("NotePriorMoved(run);", ops)
         self.assertIn("if (act == SK_ACT_TRIBUTE) {\n    result = ActOnFieldZone(act, turnDuelist, zone);", ops)
 
     def test_highest_atk_destroy_takes_one_threshold_before_any_destroy(self):
@@ -276,14 +281,16 @@ class CSideTests(unittest.TestCase):
         self.assertIn("void EffectSpecialSummon_ResetAll(void)", special)
         ram = _read(RAM_EWRAM)
         self.assertIn("_kernel_malloc_ewram_array gEffectSpecialSummoned, 0xA", ram)
-        self.assertTrue(ram.rstrip().endswith("_kernel_malloc_ewram_array gEffectSpecialSummoned, 0xA"),
+        self.assertIn("_kernel_malloc_ewram gSentToGyPendingCause, 1", ram)  # STG1: appended after gEffectSpecialSummoned
+        self.assertLess(ram.index("_kernel_malloc_ewram gSentToGyPendingCause, 1"), ram.index("gAiSimEffectBackup,"),
                         "the new RAM entry is appended, so existing addresses do not move")
 
     def test_set_sites_are_the_summon_placement_and_the_hand_placement(self):
         helpers = _read(DUEL_HELPERS_C)
         self.assertEqual(helpers.count("EffectSpecialSummon_Set(zone,"), 1)  # InitMonsterZone: every summon placement
         # the special modes, tokens included
-        self.assertIn("mode == DUEL_SUMMON_SPECIAL_FACE_UP_ATK || mode == DUEL_SUMMON_SPECIAL_FACE_UP_DEF);", helpers)
+        self.assertIn("mode == DUEL_SUMMON_SPECIAL_FACE_UP_ATK || mode == DUEL_SUMMON_SPECIAL_FACE_UP_DEF\n"
+                      "          || mode == DUEL_SUMMON_SPECIAL_SET);", helpers)  # SPECIAL_SET (face-down special summon) is special too
         hooks = _read(CODE_8043_HOOKS)
         self.assertIn("carriedSpecialSummon = EffectSpecialSummon_Get(sourceZone);", hooks)
         self.assertIn("EffectSpecialSummon_Set(gFixedZones[placedRow][placedCol], carriedSpecialSummon);", hooks)

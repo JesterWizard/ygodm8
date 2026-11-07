@@ -181,7 +181,7 @@ static u8 AddGraveyardCardToHand(u8 turnDuelist, u8 gyIndex)
   s8 handZone;
   u16 cardId;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return FALSE;
 

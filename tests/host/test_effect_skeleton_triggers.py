@@ -75,7 +75,7 @@ class TestSkeletonSampleCheck(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
         self.assertIn("skeleton sample ok", result.stdout)
-        self.assertIn("trigger samples ok (28 triggers", result.stdout)  # S4b adds a PERMANENT sample; S7b adds ON_FLIP
+        self.assertIn("trigger samples ok (48 triggers", result.stdout)  # PG44 adds ON_ANY_SENT_TO_GY (the Pandemonium sample); PG42 adds TRAP_ON_MY_DISCARD (the Forced Requisition sample)  # S4b adds a PERMANENT sample; S7b adds ON_FLIP; LPG1 adds ON_LP_GAIN and ON_EFFECT_DAMAGE; STG1 adds ON_SENT_TO_GY; PG6 adds the two draw triggers
 
     def test_every_trigger_has_a_sample(self):
         triggers = {s["trigger"] for s in GEN.SKELETON_TRIGGER_SAMPLES}
@@ -122,7 +122,8 @@ class TestTriggerRows(unittest.TestCase):
                          [("EFFECT_TYPE_ACTIVATE", "EFFECT_CODE_ACTIVATE", "EFFECT_KIND_SPELL")])
 
     def test_stays_on_field_skips_self_destroy(self):
-        steps = GEN.expand_scripts([_entry(trigger="ACTIVATE", kind="TRAP", stays_on_field=True)])[0]["steps"]
+        steps = GEN.expand_scripts([_entry(cardId="ICARUS_ATTACK", trigger="ACTIVATE", kind="TRAP",
+                                          stays_on_field=True)])[0]["steps"]  # a manual Trap needs a Trap Card
         self.assertEqual(_ops(steps), ["SHOW_TEXT", "SK_DRAW", "END"])
 
     def test_show_text_false_and_permanent_skip_show_text(self):
@@ -259,7 +260,7 @@ class TestIntegrationPoints(unittest.TestCase):
 
     def test_ai_summon_emits_on_summon_once(self):
         text = AI_TRIBUTE_C.read_text(encoding="utf-8")
-        self.assertIn("EffectEvent_EmitSimple(EFFECT_EVENT_ON_SUMMON, cardId, zone)", text)
+        self.assertIn("EffectEvent_EmitSummon(cardId, zone,", text)  # SMT1: summon_mode bits (was EmitSimple)
         self.assertIn("EmitAiSummonOnSummon(aiSummonCardId)", text)
         self.assertIn("sAI_Command.action != AI_ACTION_ACTIVATE_RITUAL_SPELL", text)
 

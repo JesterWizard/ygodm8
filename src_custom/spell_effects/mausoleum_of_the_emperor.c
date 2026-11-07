@@ -197,7 +197,7 @@ static void ResolveMausoleumIgnition(struct DuelCard *zone)
     return;
   }
 
-  if (Duel_ChangeLp(ACTIVE_DUELIST, -(s32)LpCostForTributes(tributes), FALSE)
+  if (Duel_PayLpCost(ACTIVE_DUELIST, -(s32)LpCostForTributes(tributes), FALSE)
       == DUEL_ACTION_DUEL_OVER)
     return;
 

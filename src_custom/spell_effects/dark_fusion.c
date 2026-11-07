@@ -11,15 +11,15 @@
 #include "player_decks.h"
 #include "spell_effects.h"
 
-static u8 sDarkFusionProtectedMaskOpponentRow APPEND_DATA = {0};
-static u8 sDarkFusionProtectedMaskPlayerRow APPEND_DATA = {0};
+extern u8 gDarkFusionProtectedMaskOpponentRow;
+extern u8 gDarkFusionProtectedMaskPlayerRow;
 
 static u8 *ProtectedMaskForMonsterRow(u8 fixedRow)
 {
   if (fixedRow == OPPONENT_MONSTER_ROW)
-    return &sDarkFusionProtectedMaskOpponentRow;
+    return &gDarkFusionProtectedMaskOpponentRow;
   if (fixedRow == PLAYER_MONSTER_ROW)
-    return &sDarkFusionProtectedMaskPlayerRow;
+    return &gDarkFusionProtectedMaskPlayerRow;
   return NULL;
 }
 
@@ -58,8 +58,8 @@ u8 DarkFusion_IsTargetProtected(const struct DuelCard *zone)
 
 void DarkFusion_ClearOnTurnBoundary(void)
 {
-  sDarkFusionProtectedMaskOpponentRow = 0;
-  sDarkFusionProtectedMaskPlayerRow = 0;
+  gDarkFusionProtectedMaskOpponentRow = 0;
+  gDarkFusionProtectedMaskPlayerRow = 0;
 }
 
 static u8 RecipeIsFiendFusion(const struct FusionRecipe *recipe)
@@ -187,4 +187,12 @@ APPEND_TEXT void EffectDARK_FUSION(void)
   }
 
   RunPlayerDarkFusionFlow();
+}
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void DarkFusion_ResetDuelState(void)
+{
+  gDarkFusionProtectedMaskOpponentRow = 0;
+  gDarkFusionProtectedMaskPlayerRow = 0;
 }

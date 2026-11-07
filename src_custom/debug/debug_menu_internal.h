@@ -226,7 +226,7 @@ void DebugMenuDrawTimedDuels(u8 scrollTop, u8 cursor);
 void DebugTimedDuelViewer(void);
 void DebugMenuDrawRuntimeConfig(u8 scrollTop, u8 cursor);
 void DebugRuntimeConfigViewer(void);
-void DebugMenuDrawMechanics(u8 scrollTop, u8 cursor);
+void DebugMenuDrawMechanics(u16 scrollTop, u16 cursor);
 void DebugMechanicsViewer(void);
 
 #endif // GUARD_DEBUG_MENU_INTERNAL_H

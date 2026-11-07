@@ -5,8 +5,9 @@
 #include "duel.h"
 #include "elemental_hero_core.h"
 #include "elemental_hero_ice_edge.h"
-#include "elemental_hero_sunrise.h"
 #include "expanded_graveyard.h"
+#include "gy_ignition.h"
+#include "hand_ignition.h"
 #include "graveyard_effects.h"
 #include "permanent_effect.h"
 #include "yubel.h"
@@ -29,6 +30,20 @@ void sub_800E0D4__Replacement(void);
 
 void AI_Main(void);
 
+/* After a Graveyard ignition (gy_ignition.c): the board refresh the action path makes after each action. */
+static void AiRefreshAfterGyIgnition(void)
+{
+  if (GraveyardExpand_IsEnabled()) {
+    GraveyardExpand_SyncAllLegacyTops();
+    if (!gRuntimeConfig.fast_ai)
+      GraveyardExpand_RefreshDisplay();
+  }
+  UpdateDuelGfxExceptField();
+  CheckWinConditionFINAL();
+  CheckWinConditionExodia();
+  TryActivatingPermanentEffects();
+}
+
 LYN_REPLACE_CHECK(AI_Main);
 void AI_Main__Replacement(void)
 {
@@ -41,6 +56,18 @@ void AI_Main__Replacement(void)
 
   while (IsDuelOver() != TRUE) {
     u16 temp;
+
+    /* A Graveyard ignition (GY_IGNITION), at most one per decision step, before the candidate simulation, so the choice sees the
+     * board after it. Each one removes a Graveyard card, so the loop still ends. The rest of the step is unchanged. */
+    if (GyIgnition_AiTryOne()) {
+      AiRefreshAfterGyIgnition();
+      continue;
+    }
+    /* A hand ignition (HAND_IGNITION, hand_ignition.c): the same step, for a card of the active duelist's hand. */
+    if (HandIgnition_AiTryOne()) {
+      AiRefreshAfterGyIgnition();
+      continue;
+    }
 
     AiSimulateAllCandidateActions();
     GraveyardExpand_ClearOpponentAfterSimIfFirstTurn();
@@ -71,8 +98,6 @@ void AI_Main__Replacement(void)
     ResolveElementalHeroCoreBattledEffect();
     ResolveElementalHeroIceEdgeBattleEffect();
     ResolveYubelAttackedReflectEffect();
-    ResolveElementalHeroSunriseDestroyEffect();
-    ResolveHamonLordOfStrikingThunderBattleEffect();
     PlayActionSoundEffect();
     CheckWinConditionFINAL();
     CheckWinConditionExodia();

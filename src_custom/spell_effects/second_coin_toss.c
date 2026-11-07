@@ -10,8 +10,8 @@
 extern u16 gNewButtons;
 void WaitForVBlank(void);
 
-static u8 sSecondCoinTossUsedPlayer APPEND_DATA = {FALSE};
-static u8 sSecondCoinTossUsedOpponent APPEND_DATA = {FALSE};
+extern u8 gSecondCoinTossUsedPlayer;
+extern u8 gSecondCoinTossUsedOpponent;
 
 u8 SecondCoinToss_CanRedo(u8 fixedDuelist)
 {
@@ -22,24 +22,24 @@ u8 SecondCoinToss_CanRedo(u8 fixedDuelist)
     return FALSE;
 
   if (fixedDuelist == DUEL_PLAYER)
-    return !sSecondCoinTossUsedPlayer;
+    return !gSecondCoinTossUsedPlayer;
   if (fixedDuelist == DUEL_OPPONENT)
-    return !sSecondCoinTossUsedOpponent;
+    return !gSecondCoinTossUsedOpponent;
   return FALSE;
 }
 
 void SecondCoinToss_MarkUsed(u8 fixedDuelist)
 {
   if (fixedDuelist == DUEL_PLAYER)
-    sSecondCoinTossUsedPlayer = TRUE;
+    gSecondCoinTossUsedPlayer = TRUE;
   else if (fixedDuelist == DUEL_OPPONENT)
-    sSecondCoinTossUsedOpponent = TRUE;
+    gSecondCoinTossUsedOpponent = TRUE;
 }
 
 void SecondCoinToss_ClearOnTurnBoundary(void)
 {
-  sSecondCoinTossUsedPlayer = FALSE;
-  sSecondCoinTossUsedOpponent = FALSE;
+  gSecondCoinTossUsedPlayer = FALSE;
+  gSecondCoinTossUsedOpponent = FALSE;
 }
 
 static u8 PlayerWantsCoinRedo(void)
@@ -80,4 +80,12 @@ APPEND_TEXT void EffectSECOND_COIN_TOSS(void)
   if (script != NULL)
     EffectScript_Run(script);
   /* Parent: coin callers use SecondCoinToss_Flip(controllerFixed). */
+}
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void SecondCoinToss_ResetDuelState(void)
+{
+  gSecondCoinTossUsedPlayer = FALSE;
+  gSecondCoinTossUsedOpponent = FALSE;
 }

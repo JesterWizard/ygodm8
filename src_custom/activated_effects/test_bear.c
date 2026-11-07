@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_ids.h"
@@ -157,8 +158,8 @@ static void ResolveShuffleTarget(u8 fixedRow, u8 fixedCol)
     return;
 
   cardId = target->id;
-  ClearZone(self);
-  ClearZone(target);
+  EffectEvent_ClearZoneNoSend(self);
+  EffectEvent_ClearZoneNoSend(target);
   ReturnCardToDeckTop(fixedDuelist, cardId);
   Duel_ShuffleDeckFromDrawn(ACTIVE_DUELIST);
   NotifyDynamicEquipFieldChanged();
@@ -205,8 +206,8 @@ static void ResolveHandShufflePath(struct DuelCard *self)
     return;
 
   cardId = handGb->id;
-  ClearZone(self);
-  ClearZone(handGb);
+  EffectEvent_ClearZoneNoSend(self);
+  EffectEvent_ClearZoneNoSend(handGb);
   ReturnCardToDeckTop(fixedDuelist, cardId);
   Duel_ShuffleDeckFromDrawn(ACTIVE_DUELIST);
   NotifyDynamicEquipFieldChanged();

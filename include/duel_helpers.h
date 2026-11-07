@@ -22,6 +22,16 @@ enum DuelSummonMode {
   DUEL_SUMMON_SPECIAL_FACE_UP_DEF,
   DUEL_SUMMON_NORMAL_FACE_UP_ATK,
   DUEL_SUMMON_NORMAL_SET,
+  /* Special Summoned face-down in Defense Position (a Set). A special summon: SummonModeIsSpecial is TRUE for it. */
+  DUEL_SUMMON_SPECIAL_SET,
+};
+
+/* DuelSummonOpts.summonKind: how a special summon was made, for ON_SUMMON's summon_mode (EFFECT_SUMMON_* in
+ * include/effect_events.h). NONE is every ordinary Special Summon; FUSION and SYNCHRO are set by their callers. */
+enum DuelSummonKind {
+  DUEL_SUMMON_KIND_NONE,
+  DUEL_SUMMON_KIND_FUSION,
+  DUEL_SUMMON_KIND_SYNCHRO,
 };
 
 struct DuelSummonOpts {
@@ -29,6 +39,13 @@ struct DuelSummonOpts {
   enum DuelSummonMode mode;
   u8 markSpecialSummon;
   u8 lockMonster;
+  u8 summonKind; /* enum DuelSummonKind */
+  /* The zone a Special Summon came from: EFFECT_SUMMON_FROM_* (effect_events.h), set by the Duel_SpecialSummon* helper that
+   * takes the monster. 0 for a Normal Summon and for a summon with no known source (ON_SUMMON's summon_from matches none). */
+  u8 summonFrom;
+  /* GB1: the monster is Special Summoned by the effect of a Gladiator Beast (the legacy TAG_SS zone mark, set in PlaceMonsterFromId
+   * before the ON_SUMMON event, so a self_summoned_by_gb row sees it). FALSE for every other summon. */
+  u8 summonByGb;
 };
 
 typedef u8 (*MonsterZonePredicate)(struct DuelCard *zone);
@@ -43,6 +60,8 @@ u8 Duel_CountCardsInHand(struct DuelCard **handRow);
 enum DuelActionResult Duel_DrawCards(u8 duelist, u8 count, u8 updateGfx);
 enum DuelActionResult Duel_DrawCardsUntilHandSize(u8 turnDuelist, u8 targetHandSize, u8 updateGfx);
 enum DuelActionResult Duel_MillTopDeckCards(u8 duelist, u8 count, u8 updateGfx);
+/* DT3: a mill whose cards carry extra cause bits (EFFECT_EVENT_SENT_BY_OPPONENT for an opponent's effect). */
+enum DuelActionResult Duel_MillTopDeckCardsCaused(u8 duelist, u8 count, u8 updateGfx, u8 causeFlags);
 
 enum DuelActionResult Duel_DestroyZone(struct DuelCard *zone, u8 graveyardDuelist, u8 updateGfx);
 
@@ -75,6 +94,12 @@ s8 Duel_PickRandomHandZone(u8 turnDuelist);
 enum DuelActionResult Duel_DestroyAllHandCards(u8 duelist, u8 updateGfx);
 /* Final Destiny hand wipe — match vanilla IsGodCard skip. */
 enum DuelActionResult Duel_DestroyAllHandCardsExceptGods(u8 duelist, u8 updateGfx);
+/* DT9: LP cost marker (gLpCostDepth, asm/ram_map_ewram.s, transient). A cost is an LP payment the card's text asks for ("pay N LP"),
+ * never effect damage. Duel_PayLpCost is Duel_ChangeLp with the marker set; Duel_BeginLpCost / Duel_EndLpCost wrap a whole payment. */
+extern u8 gLpCostDepth;
+void Duel_BeginLpCost(void);
+void Duel_EndLpCost(void);
+enum DuelActionResult Duel_PayLpCost(u8 targetDuelist, s32 delta, u8 updateGfx);
 enum DuelActionResult Duel_ChangeLp(u8 targetDuelist, s32 delta, u8 updateGfx);
 /* Restructer Revolution: burn (opp hand count * perCard). */
 enum DuelActionResult Duel_BurnPerOpponentHandCard(u16 perCard, u8 updateGfx);
@@ -96,11 +121,15 @@ u16 Duel_StageModifiedStat(u16 stat, s8 stage);
 u16 Duel_StatFromCount(u32 count, u16 perUnit, u32 base);
 u8 Duel_CardHasMonsterType(u16 cardId, u8 monsterType);
 u8 Duel_CardNameContains(u16 cardId, const char *needle);
+u8 Duel_CardsShareName(u16 a, u16 b);
 u16 Duel_GetEffectiveCardId(struct DuelCard *zone);
 /* Card whose printed Level/stats "this card" refers to (host when effects are copied). */
 u16 Duel_EffectHostCardId(struct DuelCard *zone);
 /* Effect card currently active on the zone (copied effect id, else zone->id). */
 u16 Duel_ZoneEffectCardId(struct DuelCard *zone);
+/* DT7: the card id a field zone shows for a card-id filter: the name rules only (Dark Magician the Magician of Black Magic / of Black
+ * Chaos / the Dragon Knight name themselves Dark Magician on the field). Copy identities are not applied here. */
+u16 Duel_ZoneNameCardId(struct DuelCard *zone);
 /* True if zone is effectCardId, or a host that has copied effectCardId's effects. */
 u8 Duel_ZoneHasEffectOfCard(struct DuelCard *zone, u16 effectCardId);
 /* Additive ATK from a copied passive/continuous effect (0 if none registered). */
@@ -131,8 +160,6 @@ struct DuelCard *Duel_GetForcedAttackTarget(u8 defenderDuelist);
 struct DuelCard *Duel_GetMustBeAttackedTarget(u8 defenderDuelist);
 u8 Duel_MonsterMayBeAttacked(struct DuelCard *zone);
 u8 Duel_ForcedAttackBlocksDirect(u8 defenderDuelist);
-u8 Duel_CanSelectAttackTarget(const struct DuelCard *attacker,
-                              const struct DuelCard *defender);
 
 u8 CanMonsterBeDestroyedByBattle(u16 cardId, u8 duelist, u16 battleAtk, u16 opponentBattleAtk);
 /* As CanMonsterBeDestroyedByBattle, and FALSE for a zone that a grant or binding gives CANNOT_BE_DESTROYED_BY_BATTLE. */
@@ -150,6 +177,8 @@ u8 Duel_FixedMonsterRowForDuelist(u8 fixedDuelist);
 u8 Duel_FixedDuelistForMonsterRow(u8 fixedRow);
 u8 Duel_TurnMonsterRowForDuelist(u8 turnDuelist);
 u8 Duel_TurnDuelistForFixedDuelist(u8 fixedDuelist);
+/* Fixed duelist (DUEL_PLAYER / DUEL_OPPONENT) of a turn duelist (ACTIVE_DUELIST / INACTIVE_DUELIST). */
+u8 Duel_FixedDuelistForTurnDuelist(u8 turnDuelist);
 u8 Duel_TurnDuelistMatchingWhoseTurn(u8 fixedDuelist);
 u8 Duel_CountMonstersOnTurnRow(u8 turnRow);
 u8 Duel_IsFixedMonsterRow(u8 fixedRow);
@@ -161,8 +190,11 @@ enum DuelActionResult Duel_EnforceSingleMonsterTypeOnFixedRow(u8 fixedRow, u8 up
 void Duel_EnforceSingleMonsterTypeOnBothMonsterRows(u8 updateGfx);
 void Duel_NotifyFixedMonsterRowChanged(u8 fixedRow);
 void Duel_NotifyMonsterZoneChanged(struct DuelCard *zone);
+/* Control change (duel_helpers.c). Duel_TakeControlZone moves src to the first empty monster zone of newTurnDuelist and returns
+ * the new zone, or NULL when src is empty or that row is full. Duel_SwapControlZones swaps two zones (no announcement). */
+struct DuelCard *Duel_TakeControlZone(struct DuelCard *src, u8 newTurnDuelist);
+void Duel_SwapControlZones(struct DuelCard *zoneA, struct DuelCard *zoneB);
 void Duel_CheckRivalryOfWarlordsAfterFieldChange(void);
-void Duel_CheckLevelLimitAreaAAfterFieldChange(void);
 u8 Duel_IsMonsterZoneTarget(u16 cardId);
 u8 Duel_CardIsMonster(u16 cardId);
 struct DuelCard *Duel_FindFixedZoneById(u8 fixedRow, u16 cardId, u8 requireFaceUp);
@@ -195,9 +227,6 @@ enum DuelActionResult Duel_TryResolveDestroyActiveMonstersBurnPerThroughTraps(u1
 enum DuelActionResult Duel_MillDeckDifferenceToMatchOpponent(u8 updateGfx);
 void Duel_ShowTrapResponseText(u16 trapId, u16 originCardId);
 
-void Duel_ResolveEquipStatBoost(struct DuelCard *target, struct DuelCard *spellZone,
-                                u16 spellId, u8 stages);
-
 void Duel_ShowEffectText(u16 cardId);
 void Duel_ShowEffectTextTyped(u16 cardId, u8 textType);
 /* Popup for one of a card's manifest effect_texts (see card_effect_texts.h). */
@@ -212,6 +241,8 @@ s16 Duel_FindDeckCardIndex(u8 duelist, u16 cardId);
 enum DuelActionResult Duel_RemoveDeckCardAt(u8 duelist, u8 index, u8 updateGfx);
 void Duel_ShuffleDeckFromDrawn(u8 duelist);
 enum DuelActionResult Duel_AddDeckCardToHand(u8 duelist, u16 cardId, u8 updateGfx);
+/* INF14b: first empty hand slot of duelist over the expanded hand, or -1 when the hand is full. */
+s8 Duel_FirstEmptyHandSlot(u8 duelist);
 /* Face-down card into the first empty hand slot (no deck or graveyard change). */
 enum DuelActionResult Duel_AddCardIdToHand(u8 duelist, u16 cardId, u8 updateGfx);
 
@@ -242,13 +273,31 @@ u16 Duel_BanishGraveyardTopTurn(u8 turnDuelist);
 void Duel_BeginSpellEffectResolve(void);
 void Duel_EndSpellEffectResolve(void);
 u8 Duel_IsSpellEffectResolving(void);
+/* INF23 (Elemental HERO Wildheart): a Trap card is resolving (ActivateTrapEffect and the Trap skeleton run). */
+void Duel_BeginTrapEffectResolve(void);
+void Duel_EndTrapEffectResolve(void);
+u8 Duel_IsTrapEffectResolving(void);
+/* INF23: TRUE when zone is a face-up monster with EFFECT_RULE_IMMUNE_TO_TRAPS (the zone flag only; no Trap resolution needed). */
+u8 Duel_ZoneIsImmuneToTrapEffects(const struct DuelCard *zone);
+/* INF23: TRUE when a Trap that is resolving may not destroy, return or banish zone (the flag with a Trap resolving). */
+u8 Duel_TrapEffectBlockedOnZone(const struct DuelCard *zone);
 void Duel_BeginMonsterEffectResolve(void);
 void Duel_EndMonsterEffectResolve(void);
 u8 Duel_IsMonsterEffectResolving(void);
+/* Fixed duelist of the Spell whose effect is resolving (the turn duelist for legacy callers; see duel_helpers.c). */
+u8 Duel_SpellEffectOwnerFixed(void);
+/* TRUE when a Spell effect from spellOwnerFixed (DUEL_PLAYER / DUEL_OPPONENT) does not affect zone (legacy list, IMMUNE_TO_SPELLS,
+ * IMMUNE_TO_OPP_SPELLS). */
+u8 Duel_ZoneIsImmuneToSpellFrom(struct DuelCard *zone, u8 spellOwnerFixed);
+/* As Duel_ZoneIsImmuneToSpellFrom with no known owner: IMMUNE_TO_OPP_SPELLS does not apply. */
 u8 Duel_ZoneIsImmuneToSpellEffects(struct DuelCard *zone);
 u8 Duel_SpellMayTargetMonsterZone(struct DuelCard *zone);
 u8 Duel_IsAnyTrapActivationBlocked(void);
 u8 Duel_IsCardActivationBlocked(u16 cardId);
+/* As Duel_IsCardActivationBlocked, for the fixed duelist's own activations (trap responses): that duelist's name lock. */
+u8 Duel_IsCardActivationBlockedFor(u8 fixedDuelist, u16 cardId);
+/* TRUE when the fixed duelist's Traps are locked in the Battle Phase by OPP_NO_TRAPS_IN_BATTLE_PHASE (Mirage Dragon). */
+u8 Duel_TrapsLockedInBattlePhaseFor(u8 fixedDuelist);
 u8 Duel_DuelistActivationsProtectedFromNegation(u8 fixedDuelist);
 /* True when gTrapEffectData.origin is a spell/trap activation protected from negation. */
 u8 Duel_IsOriginActivationProtectedFromNegation(void);

@@ -18,8 +18,6 @@ void MarkElementalHeroCoreDestroyedFromField(struct DuelCard *zone);
 /* Clear arming if Core is sent from hand (discard). */
 void ClearElementalHeroCoreReviveIfHandSend(struct DuelCard *zone);
 
-unsigned char ShouldActivateElementalHeroCore(void);
-void ActivateElementalHeroCore(void);
 /* Call after FinishGraveyardDrawBattleResolve — shows popup_2 and GY revive. */
 void ElementalHeroCore_TryResolveRevive(void);
 

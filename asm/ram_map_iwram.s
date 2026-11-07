@@ -25,8 +25,9 @@ SET_DATA MixerBuffer, 0x03001BF8
 @ Randomized card costs (one u16 per card ID).
 _kernel_malloc sRandomizedCardCosts, CARD_COST_TABLE_BYTES
 
-@ Reentrancy guard while Copycat resolves copied stats.
-_kernel_malloc gComputingCopycatStats, 1
+@ ponytail: 1-byte pad where the Copycat reentrancy guard was (removed with the Copycat card). Keeps the IWRAM u16
+@ allocations after it 2-byte aligned, so the layout does not move.
+_kernel_malloc gComputingCopycatStatsPad, 1
 @ Reentrancy guard while Neos Alius patches display name from SetCardInfo.
 _kernel_malloc gApplyingNeosAliusCardInfo, 1
 @ ponytail: pad so following IWRAM u16 allocations stay 2-byte aligned.
@@ -37,10 +38,6 @@ _kernel_malloc gApplyingNeosAliusCardInfoPad, 1
 @ Ultimate Offering extra-summon state for the active duelist's turn.
 _kernel_malloc gUltimateOfferingExtraSummonPending, 1
 _kernel_malloc gUltimateOfferingExtraSummonUsed, 1
-
-@ Court of Justice hand ignition after a face-up Level 1 Fairy is on field.
-_kernel_malloc gCourtOfJusticeIgnitionPending, 1
-_kernel_malloc gCourtOfJusticeHandPlacementActive, 1
 
 @ Executor Makyura: owner may activate eligible traps from hand this turn.
 _kernel_malloc gExecutorMakyuraActivePlayer, 1
@@ -93,13 +90,18 @@ _kernel_malloc gPendingTributeSummonCardId, 2
 @ Sasuke Samurai #2: blocks inactive-duelist backrow trap activations until end phase.
 _kernel_malloc gSasukeSamurai2InactiveBackrowTrapBlock, 1
 
-@ Blast Held by a Tribute: tribute-summon marks per fixed monster row (5 cols each).
+@ Tribute-summon marks per fixed monster row (5 cols each; src_custom/tribute_summon_marks.c, PG36: was Blast Held by a Tribute).
 _kernel_malloc gTributeSummonedMonsterMaskOpponentRow, 1
 _kernel_malloc gTributeSummonedMonsterMaskPlayerRow, 1
 
 @ Vengeful Bog Spirit: same-turn summon marks per fixed monster row (5 cols each).
-_kernel_malloc gVengefulBogSpiritSummonedMaskOpponentRow, 1
-_kernel_malloc gVengefulBogSpiritSummonedMaskPlayerRow, 1
+_kernel_malloc gNoAttackOnSummonTurnMaskOpponentRow, 1
+_kernel_malloc gNoAttackOnSummonTurnMaskPlayerRow, 1
+
+@ PG24 (Yata-Garasu, the summoned-or-flipped condition): a monster Summoned face-up or flipped face-up this turn, per fixed
+@ monster row (5 cols). Cleared after the turn boundary's End Phase events (EffectEvent_OnTurnBoundary).
+_kernel_malloc gSummonedOrFlippedMaskOpponentRow, 1
+_kernel_malloc gSummonedOrFlippedMaskPlayerRow, 1
 
 @ Extra tribute credit from Double Coston's dark-only bonus (not generic).
 _kernel_malloc gDoubleCostonDarkBonusPaid, 1
@@ -138,14 +140,9 @@ _kernel_malloc gWallOfRevealingLightAttackThreshold, 2
 @ World Suppression: field spell effects negated until end of turn.
 _kernel_malloc gWorldSuppressionNegatesFieldSpells, 1
 
-@ ---------------------------------------------------------------------------
-@ Hamon, Lord of Striking Thunder: battle-burn pending state
-@ ponytail: 3 bytes pad (1 existing + 1 new for u16 alignment) + 1 duelist byte
-@ ensures gPendingHamonBattleBurnEffectCardId (u16) is 2-byte aligned.
-_kernel_malloc gPendingHamonBattleBurnDuelistPad, 1
-_kernel_malloc gPendingHamonBattleBurnDuelist, 1
-_kernel_malloc gPendingHamonBattleBurnEffectCardIdUnalign, 1
-_kernel_malloc gPendingHamonBattleBurnEffectCardId, 2
+@ ponytail: 1-byte pad left where the Hamon battle-burn state (5 bytes) was, so the
+@ allocations below keep their alignment (a net shift of 4 bytes).
+_kernel_malloc gIwramFreedHamonPad, 1
 
 @ Raviel, Lord of Phantasms: token-summon pending state
 _kernel_malloc gRavielTokenSummonDuelist, 1

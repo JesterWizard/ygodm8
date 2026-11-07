@@ -171,7 +171,7 @@ class TestEffectFollowups(unittest.TestCase):
         self.assertIn("Duel_BeginFaceUpBackrowCache", hdr)
         self.assertIn("Duel_EndFaceUpBackrowCache", hdr)
         helpers = read("src_custom/duel_helpers.c")
-        self.assertIn("sFaceUpBackrowCacheDepth", helpers)
+        self.assertIn("gFaceUpBackrowCacheDepth", helpers)
         hooks = read("src_custom/card_hooks.c")
         self.assertIn("Duel_BeginFaceUpBackrowCache", hooks)
         self.assertIn("Duel_EndFaceUpBackrowCache", hooks)

@@ -9,8 +9,8 @@
 #include "removed_from_play.h"
 #include "spell_effects.h"
 
-static u8 sCelestialSwordLeaveBanishCount APPEND_DATA = {0};
-static u8 sCelestialSwordLeaveController APPEND_DATA = {0};
+extern u8 gCelestialSwordLeaveBanishCount;
+extern u8 gCelestialSwordLeaveController;
 
 static u8 ActiveMonsterFixedRowForController(u8 fixedDuelist)
 {
@@ -21,7 +21,7 @@ static u8 IsValidEatosBoostTarget(u8 fixedRow, u8 fixedCol)
 {
   struct DuelCard *zone;
 
-  if (fixedRow != ActiveMonsterFixedRowForController(sCelestialSwordLeaveController))
+  if (fixedRow != ActiveMonsterFixedRowForController(gCelestialSwordLeaveController))
     return FALSE;
 
   zone = gFixedZones[fixedRow][fixedCol];
@@ -79,13 +79,13 @@ static void ResolveEatosBoostTarget(u8 fixedRow, u8 fixedCol)
   if (IsDuelOver() == TRUE)
     return;
 
-  ApplyEatosBanishBoost(zone, sCelestialSwordLeaveBanishCount);
+  ApplyEatosBanishBoost(zone, gCelestialSwordLeaveBanishCount);
 }
 
 static u8 AiPickEatosBoostTarget(u8 *outRow, u8 *outCol)
 {
   u8 col;
-  u8 fixedRow = ActiveMonsterFixedRowForController(sCelestialSwordLeaveController);
+  u8 fixedRow = ActiveMonsterFixedRowForController(gCelestialSwordLeaveController);
 
   for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
     if (!IsValidEatosBoostTarget(fixedRow, col))
@@ -104,7 +104,7 @@ static u8 HasEatosBoostTarget(u8 fixedDuelist)
   u8 row;
   u8 col;
 
-  sCelestialSwordLeaveController = fixedDuelist;
+  gCelestialSwordLeaveController = fixedDuelist;
   return AiPickEatosBoostTarget(&row, &col);
 }
 
@@ -113,8 +113,8 @@ static void BeginCelestialSwordLeaveBoost(u8 controllerFixedDuelist)
   u8 row;
   u8 col;
 
-  sCelestialSwordLeaveBanishCount = CountBanishedMonsters();
-  sCelestialSwordLeaveController = controllerFixedDuelist;
+  gCelestialSwordLeaveBanishCount = CountBanishedMonsters();
+  gCelestialSwordLeaveController = controllerFixedDuelist;
 
   if (!HasEatosBoostTarget(controllerFixedDuelist))
     return;
@@ -307,3 +307,11 @@ void CELESTIAL_SWORD_EATOS_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void CelestialSwordEatos_ResetDuelState(void)
+{
+  gCelestialSwordLeaveBanishCount = 0;
+  gCelestialSwordLeaveController = 0;
+}

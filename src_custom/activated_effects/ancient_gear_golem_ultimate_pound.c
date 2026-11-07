@@ -3,6 +3,7 @@
 #include "constants/card_enums.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
+#include "effect_cell_gb.h"
 #include "monster_effect_usage.h"
 #include "six_card_hand.h"
 
@@ -35,7 +36,7 @@ static struct DuelCard *FindMachineInHand(void)
 
 static u8 AddPolymerizationFromDeck(void)
 {
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   if (Duel_FindDeckCardIndex(ACTIVE_DUELIST, POLYMERIZATION) < 0)
@@ -56,14 +57,14 @@ unsigned char CanActivateANCIENT_GEAR_GOLEM_ULTIMATE_POUND(void)
     return FALSE;
 
   /* Pierce via ApplyAncientGearGolemPiercingBattleEffect (IsGolemAttacker);
-   * multi-attack via TryMarkBuiltInExtraAttackOnPlacement + TryUnlockUnk4MarkedExtraAttack. */
+   * multi-attack via TryMarkBuiltInExtraAttackOnPlacement + TryUnlockUnk4MarkedExtraAttack (the per-cell grant). */
   if (!CanUseMonsterEffect(zone))
     return FALSE;
 
   if (FindMachineInHand() != NULL)
     return TRUE;
 
-  return FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) >= 0
+  return Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) >= 0
       && Duel_FindDeckCardIndex(ACTIVE_DUELIST, POLYMERIZATION) >= 0;
 }
 
@@ -82,8 +83,8 @@ void ActivateANCIENT_GEAR_GOLEM_ULTIMATE_POUNDEffect(void)
     if (Duel_DestroyZone(machine, ACTIVE_DUELIST, TRUE) == DUEL_ACTION_DUEL_OVER)
       return;
 
-    /* Third attack stand-in via TryUnlockUnk4MarkedExtraAttack (unk4=2). */
-    self->unk4 = 2;
+    /* The extra attack is a per-cell grant (TryUnlockUnk4MarkedExtraAttack reads it). */
+    EffectCellGb_GrantExtraAttack(self);
     MarkMonsterEffectUsed(self);
     UpdateDuelGfxExceptField();
     CheckWinConditionExodia(WhoseTurn());

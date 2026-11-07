@@ -74,7 +74,7 @@ static void TryBaboonSsOnBeastDestroy(u8 fixedDuelist)
     return;
 
   Duel_ShowEffectTextTyped(GREEN_BABOON_DEFENDER_OF_THE_FOREST, 2);
-  if (Duel_ChangeLp(turnDuelist, -(s32)GREEN_BABOON_LP_COST, TRUE) == DUEL_ACTION_DUEL_OVER)
+  if (Duel_PayLpCost(turnDuelist, -(s32)GREEN_BABOON_LP_COST, TRUE) == DUEL_ACTION_DUEL_OVER)
     return;
   if (IsDuelOver() == TRUE)
     return;
@@ -165,7 +165,7 @@ u8 TrySpecialSummonGreenBaboonFromHand(u8 handZone)
   Duel_ShowEffectTextTyped(GREEN_BABOON_DEFENDER_OF_THE_FOREST, 2);
   if (IsDuelOver() == TRUE)
     return TRUE;
-  if (Duel_ChangeLp(ACTIVE_DUELIST, -(s32)GREEN_BABOON_LP_COST, TRUE) == DUEL_ACTION_DUEL_OVER)
+  if (Duel_PayLpCost(ACTIVE_DUELIST, -(s32)GREEN_BABOON_LP_COST, TRUE) == DUEL_ACTION_DUEL_OVER)
     return TRUE;
   if (IsDuelOver() == TRUE)
     return TRUE;

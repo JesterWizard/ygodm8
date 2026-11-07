@@ -87,7 +87,7 @@ static u8 AddMorphtronicFromDeckToHand(u16 cardId)
   s16 deckIndex;
   s8 handZone;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+  handZone = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
   if (handZone < 0 || cardId == CARD_NONE)
     return FALSE;
 
@@ -182,7 +182,7 @@ unsigned char CanActivateMORPHTRONIC_TELEFON(void)
     return FALSE;
 
   if (zone->isDefending) {
-    if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+    if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
       return FALSE;
     return DeckCardsRemaining() > 0;
   }

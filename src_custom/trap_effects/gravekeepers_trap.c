@@ -86,7 +86,7 @@ static void ActivateGRAVEKEEPERS_TRAPZone(struct DuelCard *zone)
   if (Duel_DiscardFromHand(INACTIVE_DUELIST, 1, AnyHandCard, TRUE) != DUEL_ACTION_OK)
     return;
 
-  empty = FirstEmptyZoneInRow(gTurnHands[INACTIVE_DUELIST]);
+  empty = Duel_FirstEmptyHandSlot(INACTIVE_DUELIST);
   if (empty < 0)
     return;
 

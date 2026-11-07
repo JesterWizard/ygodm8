@@ -86,7 +86,6 @@ class MiniCardStatOverlayTests(unittest.TestCase):
         """GetTypeGroup→SetCardInfo wipes stage ATK mid-ApplyFieldZoneStats (Hourglass)."""
         paths = [
             ROOT / "src_custom" / "spell_effects" / "ancient_gear_castle.c",
-            ROOT / "src_custom" / "activated_effects" / "spined_gillman.c",
             ROOT / "src_custom" / "activated_effects" / "morphtronic_radion.c",
             ROOT / "src_custom" / "spell_effects" / "colosseum_cage_of_the_gladiator_beasts.c",
             ROOT / "src_custom" / "spell_effects" / "morphtronic_map.c",

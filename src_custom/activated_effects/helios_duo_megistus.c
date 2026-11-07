@@ -155,7 +155,7 @@ struct HeliosDuoBdActionData {
 };
 
 extern struct HeliosDuoBdActionData sActionData;
-static u8 sHeliosDuoPending APPEND_DATA = {0};
+extern u8 gHeliosDuoPending;
 
 static u8 TurnDuelistForFixedDuo(u8 fixedDuelist)
 {
@@ -168,10 +168,10 @@ void ApplyHeliosDuoMegistusBattleDestroyPending(void)
 {
   if ((sActionData.flags & FLAG_GRAVEYARD_PLAYER)
       && sActionData.playerCardId == HELIOS_DUO_MEGISTUS)
-    sHeliosDuoPending |= 1;
+    gHeliosDuoPending |= 1;
   if ((sActionData.flags & FLAG_GRAVEYARD_OPPONENT)
       && sActionData.opponentCardId == HELIOS_DUO_MEGISTUS)
-    sHeliosDuoPending |= 2;
+    gHeliosDuoPending |= 2;
 }
 
 void TryApplyHeliosDuoMegistusEndPhase(void)
@@ -184,9 +184,9 @@ void TryApplyHeliosDuoMegistusEndPhase(void)
   struct DuelCard *zone;
   u8 col;
 
-  if ((sHeliosDuoPending & bit) == 0)
+  if ((gHeliosDuoPending & bit) == 0)
     return;
-  sHeliosDuoPending &= (u8)~bit;
+  gHeliosDuoPending &= (u8)~bit;
 
   turnDuelist = TurnDuelistForFixedDuo(fixed);
   monsterRow = turnDuelist == ACTIVE_DUELIST
@@ -212,4 +212,10 @@ void TryApplyHeliosDuoMegistusEndPhase(void)
   }
   RefreshFieldMonsterStatOverlays();
   UpdateDuelGfxExceptField();
+}
+
+/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void HeliosDuoMegistus_ResetDuelState(void)
+{
+  gHeliosDuoPending = 0;
 }

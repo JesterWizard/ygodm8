@@ -38,7 +38,7 @@ static u8 DeckHasCard(u8 turnDuelist)
 static u8 CanPlayerDrawOne(u8 turnDuelist)
 {
   return DeckHasCard(turnDuelist)
-      && FirstEmptyZoneInRow(gTurnHands[turnDuelist]) >= 0;
+      && Duel_FirstEmptyHandSlot(turnDuelist) >= 0;
 }
 
 static u8 CanBothPlayersDrawOne(void)

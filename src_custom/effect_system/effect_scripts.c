@@ -3,29 +3,64 @@
 #include "constants/card_ids.h"
 #include "constants/music_ids.h"
 #include "duel.h"
+#include "ai_sim.h"
+#include "arcana_force_coin.h"
 #include "duel_helpers.h"
 #include "dynamic_equip.h"
 #include "effect_conditions.h"
 #include "effect_events.h"
 #include "effect_ops.h"
+#include "effect_optional.h"
 #include "effect_scripts.h"
 #include "effect_selectors.h"
 #include "effect_skeleton.h"
-#include "imperial_order.h"
 #include "effect_system.h"
 #include "effect.h"
-#include "spirit_of_the_pot_of_greed.h"
 #include "card.h"
 #include "constants/spell_effects.h"
 
 /* Filter table, step arrays + sEffectScripts[] from the JSON manifest. */
 #include "../generated/effect_scripts_table.inc"
 
-const struct EffectFilter *EffectFilter_Get(u8 index)
+const struct EffectFilter *EffectFilter_Get(u16 index)
 {
   if (index < ARRAY_COUNT(sEffectFilters))
     return &sEffectFilters[index];
   return NULL;
+}
+
+/* SK_BIND / SK_EQUIP keep a 64-bit RULE mask in sEffectStepRuleMasks; the step's s0 is its index (s0 is only 32 bits). */
+u64 EffectStep_RuleMask(const struct EffectScriptStep *step)
+{
+  if (step->s0 < 0 || step->s0 >= ARRAY_COUNT(sEffectStepRuleMasks))
+    return 0;
+  return sEffectStepRuleMasks[step->s0];
+}
+
+/* The ids of an id set are sorted (the generator sorts them), so a binary search finds one. */
+u8 EffectIdSet_Contains(u8 setIndex, u16 cardId)
+{
+  const struct EffectIdSet *set;
+  u16 lo;
+  u16 hi;
+
+  if (setIndex == 0 || setIndex >= ARRAY_COUNT(sEffectIdSets) || cardId == CARD_NONE)
+    return FALSE;
+  set = &sEffectIdSets[setIndex];
+  lo = 0;
+  hi = set->count;
+  while (lo < hi) {
+    u16 mid = (u16)((lo + hi) / 2);
+    u16 id = set->ids[mid];
+
+    if (id == cardId)
+      return TRUE;
+    if (id < cardId)
+      lo = (u16)(mid + 1);
+    else
+      hi = mid;
+  }
+  return FALSE;
 }
 
 const struct EffectScript *EffectScript_Find(u16 cardId, u8 kind)
@@ -123,6 +158,25 @@ u8 EffectMeta_GetCategory(u16 cardId)
 
   /* Legacy fallback for unconverted cards with known spellEffect tags. */
   return EffectMeta_GetCategoryLegacy(cardId);
+}
+
+/* DT4 (Blowback Dragon, "toss a coin 3 times"): tosses coins, each one RandRangeU8 and each announced (the Heads / Tails popup,
+ * ArcanaForce_AnnounceCoinResult, skipped in an AI simulation). TRUE when at least needHeads of them land heads. */
+static u8 MultiTossHeadsEnough(const struct EffectRunCtx *run, u8 tosses, u8 needHeads)
+{
+  u8 heads = 0;
+  u8 k;
+  u8 roll;
+
+  /* A roll of 0 is heads (the SK_COIN runner's tailsRoll: 0 takes the heads branch). */
+  for (k = 0; k < tosses; k++) {
+    roll = RandRangeU8(0, 1);
+    if (roll == 0)
+      heads++;
+    if (!gAiSimInBatch)
+      ArcanaForce_AnnounceCoinResult(run->cardId, roll == 0);
+  }
+  return heads >= needHeads;
 }
 
 static enum DuelActionResult RunStep(const struct EffectScript *script,
@@ -307,7 +361,10 @@ u8 EffectScript_RunAsCancellable(const struct EffectScript *script, const struct
   enum DuelActionResult result;
   u8 blocked = FALSE;
   u8 cancelled = FALSE;
-  u8 coinTails = FALSE;
+  u8 skipFrom = 0; /* the steps in [skipFrom, skipTo) are the branch the coin did not land on */
+  u8 skipTo = 0;
+  u8 priorOk = FALSE; /* PG36: the previous step ran and returned DUEL_ACTION_OK (SK_CHANGE_LP "if_prior") */
+  u8 handAdded = 0; /* INF22: the hand cards the steps run so far added (SK_DRAW / SK_SEARCH / SK_ADD_FROM_GY) */
 
   if (outCancelled != NULL)
     *outCancelled = FALSE;
@@ -324,22 +381,84 @@ u8 EffectScript_RunAsCancellable(const struct EffectScript *script, const struct
     if (script->steps[i].op == EFFECT_SCRIPT_END)
       break;
     if (script->steps[i].op == EFFECT_SCRIPT_SK_COIN) {
-      /* Tails (50%, the game's RNG) skips the next step; heads runs it. The generator requires a step after it. */
-      coinTails = RandRangeU8(0, 1) != 0;
+      /* A 50% toss (the game's RNG). a1 + 1 steps follow on heads, a0 steps on tails (SK_COIN in effect_scripts_table.inc).
+       * Heads skips the tails steps, tails skips the heads steps. The generator checks the steps exist and hold no coin. */
+      u8 heads = (u8)(script->steps[i].a1 + 1);
+      u8 tails = script->steps[i].a0;
+      u8 tailsRoll;
+
+      /* An ON_SUMMON row of an Arcana Force card, summoned by its own owner: Light Barrier may choose the result
+       * (ArcanaForce_SummonCoinHeads, arcana_force_coin.c). The result is announced. Any other coin is a plain toss. */
+      if (script->steps[i].s0 > 1) {
+        /* DT4 (Blowback Dragon): several tosses, the heads branch when at least a2 (or one) land heads. */
+        tailsRoll = !MultiTossHeadsEnough(run, (u8)script->steps[i].s0, script->steps[i].a2 > 0 ? script->steps[i].a2 : 1);
+      } else if (run->summonFixed <= DUEL_OPPONENT && run->eventCardId == run->cardId
+          && ArcanaForce_IsArcanaForceCard(run->cardId))
+        tailsRoll = !ArcanaForce_SkeletonSummonCoinHeads(run->summonFixed, run->cardId);
+      else
+        tailsRoll = RandRangeU8(0, 1);
+
+      if (tailsRoll != 0) {
+        skipFrom = (u8)(i + 1);
+        skipTo = (u8)(i + 1 + heads);
+      } else {
+        skipFrom = (u8)(i + 1 + heads);
+        skipTo = (u8)(skipFrom + tails);
+      }
       continue;
     }
-    if (coinTails) {
-      coinTails = FALSE;
+    if (script->steps[i].op == EFFECT_SCRIPT_SK_CHOICE) {
+      /* INF12: the controller picks branch 1 (a1 + 1 steps after it) or branch 2 (a0 steps after branch 1). The branch not
+       * picked is skipped. a2 is the AI's branch. The generator checks the steps exist and hold no choice, coin or END. */
+      u8 first = (u8)(script->steps[i].a1 + 1);
+      u8 second = script->steps[i].a0;
+      u8 branch = EffectChoice_PickBranch(run, script->steps[i].a2);
+
+      if (branch == 1) {
+        skipFrom = (u8)(i + 1 + first);
+        skipTo = (u8)(skipFrom + second);
+      } else {
+        skipFrom = (u8)(i + 1);
+        skipTo = (u8)(i + 1 + first);
+      }
+      continue;
+    }
+    if (i >= skipFrom && i < skipTo) {
+      priorOk = FALSE;
+      continue;
+    }
+    /* PG29: an optional step ("optional_step") runs only when it has a target and the controller says yes. */
+    if (EffectStep_IsOptional(&script->steps[i])
+        && (!EffectSkeleton_StepHasTargetAfterHands(&script->steps[i], run, FALSE, FALSE, handAdded)
+            || !EffectOptionalStep_AcceptsStep(&script->steps[i], run)))
+      continue;
+
+    /* PG36 "if_prior": an LP step that runs only when the step before it affected a card. */
+    if (script->steps[i].op == EFFECT_SCRIPT_SK_CHANGE_LP && (script->steps[i].a2 & EFFECT_LP_IF_PRIOR_FLAG) != 0
+        && !priorOk) {
+      priorOk = FALSE;
       continue;
     }
 
     result = RunStep(script, &script->steps[i], run);
+    priorOk = (u8)(result == DUEL_ACTION_OK);
+    if (result == DUEL_ACTION_OK)
+      handAdded = (u8)(handAdded + EffectSkeleton_StepHandAddCount(&script->steps[i]));
     if (result == DUEL_ACTION_CANCELLED) {
       /* A cancelled pick on an activated (IGNITION) effect stops it: the rest does not run, nothing is
        * marked and afterSteps is skipped. Every other kind keeps the old path (the step counts as no target). */
       if (script->kind == EFFECT_KIND_ACTIVATED) {
         cancelled = TRUE;
         break;
+      }
+      /* PG29: a cancelled tribute that ends the row: the steps up to the Spell's own Graveyard send are skipped. */
+      if (script->steps[i].op == EFFECT_SCRIPT_SK_TRIBUTE && (script->steps[i].s0 & EFFECT_STEP_CANCEL_ENDS_ROW) != 0) {
+        u8 j;
+
+        for (j = (u8)(i + 1); j < script->stepCount && script->steps[j].op != EFFECT_SCRIPT_SK_DESTROY_SELF; j++)
+          ;
+        skipFrom = (u8)(i + 1);
+        skipTo = j;
       }
       result = DUEL_ACTION_NO_TARGET;
     }
@@ -373,6 +492,7 @@ u8 EffectScript_Run(const struct EffectScript *script)
   struct EffectRunCtx run;
   struct EffectLastCard last;
   struct EffectPriorCount prior;
+  u8 dieResult = 0;
 
   run.controller = ACTIVE_DUELIST;
   run.cardId = script != NULL ? script->cardId : CARD_NONE;
@@ -382,10 +502,18 @@ u8 EffectScript_Run(const struct EffectScript *script)
   run.eventZone = NULL;
   run.eventCardId = CARD_NONE;
   run.eventDuelist = 0xFF;
+  run.eventParam = 0;
+  run.eventBattled = FALSE;
+  run.summonFixed = 0xFF;
+  run.gyFixed = 0xFF;
+  run.gyIndex = 0xFF;
   EffectLastCard_Clear(&last);
   run.last = &last;
   EffectPriorCount_Clear(&prior);
   run.prior = &prior;
+  run.die = &dieResult;
+  run.declared = NULL;
+  run.picked = NULL;
   return EffectScript_RunAs(script, &run);
 }
 
@@ -395,7 +523,7 @@ static u8 GrantSourceIsInPlay(u16 cardId, u8 fixedRow)
 {
   u8 col;
 
-  if (GetTypeGroup(cardId) == TYPE_GROUP_SPELL && IsImperialOrderNegatingSpell(cardId))
+  if ((GetTypeGroup(cardId) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)))
     return FALSE;
 
   for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
@@ -418,6 +546,23 @@ static u8 GrantWhoCoversDuelist(u8 who, u8 sourceDuelist, u8 zoneDuelist)
 
 /* A monster source (a grant on a monster card): a face-up copy of grant->cardId on a monster row that the who covers. Each
  * copy is a source, so a copy with "exclude_self" in its filter does not grant to itself, and the other copies still do. */
+/* B2: the grant's while (EffectGrantRow.whileCond) on a face-up source of the grant: the first face-up copy of cardId on fixedRow.
+ * The LP whiles read the source's side, so the copies of one row agree. */
+static u8 GrantWhileHolds(const struct EffectGrantRow *grant, u8 fixedRow, u8 fixedDuelist)
+{
+  u8 col;
+
+  if (grant->whileCond == EFFECT_WHILE_ALWAYS)
+    return TRUE;
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    const struct DuelCard *source = gFixedZones[fixedRow][col];
+
+    if (source != NULL && source->id == grant->cardId && EffectZone_IsFaceUpForEffects(source))
+      return Effect_WhileHolds(grant->whileCond, source, fixedDuelist);
+  }
+  return FALSE;
+}
+
 static u8 MonsterGrantCovers(const struct EffectGrantRow *grant, const struct DuelCard *zone, u8 zoneDuelist)
 {
   const struct EffectFilter *filter = EffectFilter_Get(grant->filter);
@@ -438,14 +583,16 @@ static u8 MonsterGrantCovers(const struct EffectGrantRow *grant, const struct Du
         continue;
       if (excludeSelf && source == zone)
         continue;
-      if (EffectFilter_MatchCard(grant->filter, zone->id, zone, NULL))
+      if (!Effect_WhileHolds(grant->whileCond, source, sourceDuelist))
+        continue;
+      if (EffectFilter_MatchCardOwnedBy(grant->filter, zone->id, zone, grant->cardId))
         return TRUE;
     }
   }
   return FALSE;
 }
 
-u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u16 rule)
+u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u64 rule)
 {
   u8 monsterRow;
   u8 monsterCol;
@@ -480,7 +627,9 @@ u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u16 rule)
         continue;
       if (!GrantSourceIsInPlay(grant->cardId, sourceRow))
         continue;
-      if (EffectFilter_MatchCard(grant->filter, zone->id, zone, NULL))
+      if (!GrantWhileHolds(grant, sourceRow, sourceDuelist))
+        continue;
+      if (EffectFilter_MatchCardOwnedBy(grant->filter, zone->id, zone, grant->cardId))
         return TRUE;
     }
   }

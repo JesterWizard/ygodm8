@@ -31,25 +31,25 @@ static const u8 sNepheAttributes[] APPEND_RODATA = {
   ATTRIBUTE_FOREST,
 };
 
-static u8 sNepheReqRow APPEND_DATA = {0};
-static u8 sNepheReqCol APPEND_DATA = {0};
-static u8 sNepheReqSet APPEND_DATA = {0};
+extern u8 gNepheReqRow;
+extern u8 gNepheReqCol;
+extern u8 gNepheReqSet;
 
 static void SetNepheRequiredEquipped(struct DuelCard *equipped)
 {
   u8 col;
   u8 row;
 
-  sNepheReqSet = FALSE;
+  gNepheReqSet = FALSE;
   if (equipped == NULL)
     return;
 
   for (row = OPPONENT_MONSTER_ROW; row <= PLAYER_MONSTER_ROW; row++) {
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
       if (gFixedZones[row][col] == equipped) {
-        sNepheReqRow = row;
-        sNepheReqCol = col;
-        sNepheReqSet = TRUE;
+        gNepheReqRow = row;
+        gNepheReqCol = col;
+        gNepheReqSet = TRUE;
         return;
       }
     }
@@ -58,15 +58,15 @@ static void SetNepheRequiredEquipped(struct DuelCard *equipped)
 
 static struct DuelCard *GetNepheRequiredEquipped(void)
 {
-  if (!sNepheReqSet)
+  if (!gNepheReqSet)
     return NULL;
 
-  return gFixedZones[sNepheReqRow][sNepheReqCol];
+  return gFixedZones[gNepheReqRow][gNepheReqCol];
 }
 
 static void ClearNepheRequiredEquipped(void)
 {
-  sNepheReqSet = FALSE;
+  gNepheReqSet = FALSE;
 }
 
 static u8 RecipeIsShaddollFusion(const struct FusionRecipe *recipe)
@@ -551,3 +551,12 @@ void NEPHE_SHADDOLL_FUSION_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void NepheShaddollFusion_ResetDuelState(void)
+{
+  gNepheReqRow = 0;
+  gNepheReqCol = 0;
+  gNepheReqSet = 0;
+}

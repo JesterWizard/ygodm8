@@ -9,7 +9,7 @@
 void EnableDoubleSummonForTurn(void);
 void UnlockCardsInRow(unsigned char turnRow);
 
-static u8 sChainSummoningExtraPending APPEND_DATA = {0};
+extern u8 gChainSummoningExtraPending;
 
 u8 ChainSummoning_CanActivateForChain(u8 linkCount, u8 sameNameOnChain)
 {
@@ -25,7 +25,7 @@ u8 ChainSummoning_CanActivateForChain(u8 linkCount, u8 sameNameOnChain)
 void ChainSummoning_GrantExtraNormalSummons(void)
 {
   /* Parent: ChainSummoning_TryUnlockAfterNormalSummon in code_8043EF4_hooks. */
-  sChainSummoningExtraPending = CHAIN_SUMMONING_EXTRA_NORMAL_SUMMONS;
+  gChainSummoningExtraPending = CHAIN_SUMMONING_EXTRA_NORMAL_SUMMONS;
 
   if (gTurnDuelistBattleState[ACTIVE_DUELIST]->summoningBlocked)
     UnlockCardsInRow(ACTIVE_DUELIST_HAND);
@@ -33,17 +33,17 @@ void ChainSummoning_GrantExtraNormalSummons(void)
 
 u8 ChainSummoning_ExtraSummonsRemaining(void)
 {
-  return sChainSummoningExtraPending;
+  return gChainSummoningExtraPending;
 }
 
 u8 ChainSummoning_TryUnlockAfterNormalSummon(void)
 {
-  if (sChainSummoningExtraPending == 0)
+  if (gChainSummoningExtraPending == 0)
     return FALSE;
 
-  sChainSummoningExtraPending--;
+  gChainSummoningExtraPending--;
 
-  if (sChainSummoningExtraPending > 0
+  if (gChainSummoningExtraPending > 0
       && gTurnDuelistBattleState[ACTIVE_DUELIST]->summoningBlocked)
     UnlockCardsInRow(ACTIVE_DUELIST_HAND);
 
@@ -52,7 +52,7 @@ u8 ChainSummoning_TryUnlockAfterNormalSummon(void)
 
 void ChainSummoning_ResetTurnState(void)
 {
-  sChainSummoningExtraPending = 0;
+  gChainSummoningExtraPending = 0;
 }
 
 u8 CanActivateCHAIN_SUMMONING(void)
@@ -104,3 +104,10 @@ void CHAIN_SUMMONING_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void ChainSummoning_ResetDuelState(void)
+{
+  gChainSummoningExtraPending = 0;
+}

@@ -13,10 +13,10 @@
 static const char sAromaArchetypeName[] APPEND_RODATA = "Aroma";
 
 /* Mask of fixed monster cols that keep +1 temp stage until opp next EP. */
-static u8 sAromaGardenBoostMaskPlayer APPEND_DATA = {0};
-static u8 sAromaGardenBoostMaskOpponent APPEND_DATA = {0};
-static u8 sAromaGardenBoostTurnsLeft APPEND_DATA = {0};
-static u8 sAromaGardenBoostController APPEND_DATA = {0xFF};
+extern u8 gAromaGardenBoostMaskPlayer;
+extern u8 gAromaGardenBoostMaskOpponent;
+extern u8 gAromaGardenBoostTurnsLeft;
+extern u8 gAromaGardenBoostController;
 static u8 IsAromaMonster(u16 cardId)
 {
   if (cardId == CARD_NONE || GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)
@@ -73,14 +73,14 @@ static void BoostOwnMonstersTempStages(void)
   u8 *mask;
 
   if (fixedDuelist == DUEL_PLAYER)
-    mask = &sAromaGardenBoostMaskPlayer;
+    mask = &gAromaGardenBoostMaskPlayer;
   else
-    mask = &sAromaGardenBoostMaskOpponent;
+    mask = &gAromaGardenBoostMaskOpponent;
 
   *mask = 0;
-  sAromaGardenBoostController = fixedDuelist;
+  gAromaGardenBoostController = fixedDuelist;
   /* Clear on End Phase of opponent's next turn: this EP + opp EP = 2. */
-  sAromaGardenBoostTurnsLeft = 2;
+  gAromaGardenBoostTurnsLeft = 2;
 
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     struct DuelCard *zone = gTurnZones[ACTIVE_DUELIST_MONSTER_ROW][i];
@@ -123,14 +123,14 @@ void AromaGarden_ReapplyTempBoostAfterReset(void)
   u8 row;
   u8 *mask;
 
-  if (sAromaGardenBoostTurnsLeft == 0)
+  if (gAromaGardenBoostTurnsLeft == 0)
     return;
 
-  if (sAromaGardenBoostController == DUEL_PLAYER) {
-    mask = &sAromaGardenBoostMaskPlayer;
+  if (gAromaGardenBoostController == DUEL_PLAYER) {
+    mask = &gAromaGardenBoostMaskPlayer;
     row = PLAYER_MONSTER_ROW;
-  } else if (sAromaGardenBoostController == DUEL_OPPONENT) {
-    mask = &sAromaGardenBoostMaskOpponent;
+  } else if (gAromaGardenBoostController == DUEL_OPPONENT) {
+    mask = &gAromaGardenBoostMaskOpponent;
     row = OPPONENT_MONSTER_ROW;
   } else {
     return;
@@ -152,16 +152,16 @@ void AromaGarden_ReapplyTempBoostAfterReset(void)
 
 void AromaGarden_OnEndPhase(void)
 {
-  if (sAromaGardenBoostTurnsLeft == 0)
+  if (gAromaGardenBoostTurnsLeft == 0)
     return;
 
-  sAromaGardenBoostTurnsLeft--;
-  if (sAromaGardenBoostTurnsLeft > 0)
+  gAromaGardenBoostTurnsLeft--;
+  if (gAromaGardenBoostTurnsLeft > 0)
     return;
 
-  sAromaGardenBoostMaskPlayer = 0;
-  sAromaGardenBoostMaskOpponent = 0;
-  sAromaGardenBoostController = 0xFF;
+  gAromaGardenBoostMaskPlayer = 0;
+  gAromaGardenBoostMaskOpponent = 0;
+  gAromaGardenBoostController = 0xFF;
 }
 
 u8 Cond_AromaGardenOnDestroy(struct EffectCtx *ctx)
@@ -241,3 +241,13 @@ void AROMA_GARDEN_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void AromaGarden_ResetDuelState(void)
+{
+  gAromaGardenBoostMaskPlayer = 0;
+  gAromaGardenBoostMaskOpponent = 0;
+  gAromaGardenBoostTurnsLeft = 0;
+  gAromaGardenBoostController = 0xFF;
+}

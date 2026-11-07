@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_enums.h"
@@ -70,6 +71,9 @@ static u8 PayThreeWaterTributes(void)
   u8 paid = 0;
   u8 fixedDuelist = FixedDuelistForActive();
 
+  if (Effect_GlobalRuleActive(EFFECT_RULE_NO_TRIBUTES))
+    return FALSE;
+
   for (col = 0; col < MAX_ZONES_IN_ROW && paid < POSEIDRA_TRIBUTE_COUNT; col++) {
     struct DuelCard *zone = gTurnZones[ACTIVE_DUELIST_MONSTER_ROW][col];
 
@@ -118,12 +122,12 @@ static u8 BounceBackrowToOwnerHand(struct DuelCard *zone, u8 turnDuelist)
   if (typeGroup != TYPE_GROUP_SPELL && typeGroup != TYPE_GROUP_TRAP)
     return FALSE;
 
-  empty = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  empty = Duel_FirstEmptyHandSlot(turnDuelist);
   if (empty < 0)
     return FALSE;
 
   cardId = zone->id;
-  ClearZone(zone);
+  EffectEvent_ClearZoneNoSend(zone);
   InitHandSlotFromCard(gTurnHands[turnDuelist][empty], cardId);
   return TRUE;
 }

@@ -12,6 +12,9 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    assert_in_order,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -64,7 +67,7 @@ class TestTrapOnAttackRows(unittest.TestCase):
         self.assertEqual(row.kind, "EFFECT_KIND_TRAP")
         self.assertEqual(row.type_name, "EFFECT_TYPE_ACTIVATE")
         self.assertEqual(row.code, "EFFECT_CODE_ACTIVATE")
-        self.assertEqual(row.condition, "EffectCond_SkeletonGate")
+        self.assertEqual(row.condition, "EffectCond_SkelTrapAttack")  # INF20: the attack guard (event_filter aware)
         self.assertEqual(row.flags, "EFFECT_FLAG_WINDOW_ATTACK | EFFECT_FLAG_NEGATES_ATTACK")  # S5b: the default entry negates
 
     def test_window_flag_is_a_new_bit_after_per_copy(self):
@@ -194,7 +197,7 @@ class TestNegateAttack(unittest.TestCase):
         self.assertLess(names.index("EFFECT_SCRIPT_SK_DESTROY_SELF"), names.index("EFFECT_SCRIPT_SK_NEGATE_ATTACK"))
         self.assertLess(names.index("EFFECT_SCRIPT_SK_NEGATE_ATTACK"), names.index("EFFECT_SCRIPT_SK_NEGATE"))
         self.assertLess(names.index("EFFECT_SCRIPT_SK_NEGATE"), names.index("EFFECT_SCRIPT_SK_ATK_SCALE"))  # S5b
-        self.assertEqual(names[-3:], ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_RETURN_TO_DECK"])  # S6b: SK_COIN after SK_ATK_SCALE; S7b: SK_RETURN_TO_DECK
+        assert_in_order(names, ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_RETURN_TO_DECK", "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT", "EFFECT_SCRIPT_SK_FUSION_SUMMON", "EFFECT_SCRIPT_SK_EQUIP", "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE"])
 
     def test_op_map_and_no_argument_spec(self):
         self.assertEqual(GEN.OP_ENUM["SK_NEGATE_ATTACK"], "EFFECT_SCRIPT_SK_NEGATE_ATTACK")
@@ -216,11 +219,12 @@ class TestNegateAttack(unittest.TestCase):
             GEN.render_scripts_table([{"cardId": "SOLEMN_JUDGMENT", "kind": "TRAP", "trigger": "ON_OPP_ACTIVATE",
                                        "steps": [{"op": "SK_NEGATE_ATTACK"}]}], "t")
 
-    def test_runtime_case_is_a_no_op_success(self):
+    def test_runtime_case_locks_the_attacker_and_succeeds(self):
         text = _read(SKELETON_OPS_C)
         self.assertIn("case EFFECT_SCRIPT_SK_NEGATE_ATTACK:", text)
         case = text[text.index("case EFFECT_SCRIPT_SK_NEGATE_ATTACK:"):]
-        self.assertIn("return DUEL_ACTION_OK;", case[:400])
+        self.assertIn("attackerZone->isLocked = TRUE;", case[:700])  # the attacker alone is locked (no attack again this turn)
+        self.assertIn("return DUEL_ACTION_OK;", case[:700])
         self.assertNotIn("EffectEvent_RequestActivationNegate", case[:200])
 
     def test_skeleton_range_still_covers_the_new_op(self):
@@ -294,9 +298,9 @@ class TestManifestUnchanged(unittest.TestCase):
         text = _read(MANIFEST)
         data = json.loads(text)
         negate = [s["cardId"] for s in data.get("scripts", []) if any(st.get("op") == "SK_NEGATE_ATTACK" for st in s.get("steps", []))]
-        self.assertEqual(negate, ["ATTACK_GUIDANCE_ARMOR"])  # S5b: only the row that ends the attack negates it
+        self.assertEqual(negate, ["ATTACK_GUIDANCE_ARMOR", "LIGHTSWORN_BARRIER", "MAGIC_CYLINDER", "DRAINING_SHIELD", "MIRROR_FORCE", "NEGATE_ATTACK"])  # INF20: Lightsworn Barrier negates the attacked-Lightsworn attack  # PG18: Negate Attack  # FK1: Mirror Force negates too (its destroy runs first); S5b: only the row that ends the attack negates it; Magic Cylinder (LP formula batch) negates too; C6 Draining Shield
         attack = [s["cardId"] for s in data.get("scripts", []) if s.get("trigger") == "TRAP_ON_ATTACK"]
-        self.assertEqual(attack, ["ATTACK_GUIDANCE_ARMOR", "MAGICIANS_CIRCLE", "MIRROR_WALL", "STAUNCH_DEFENDER", "FAIRY_BOX"])  # S5a, S5b; S6b Staunch, Fairy Box
+        self.assertEqual(attack, ["ATTACK_GUIDANCE_ARMOR", "MAGICIANS_CIRCLE", "LIGHTSWORN_BARRIER", "MIRROR_WALL", "STAUNCH_DEFENDER", "FAIRY_BOX", "MAGIC_CYLINDER", "DRAINING_SHIELD", "MIRROR_FORCE", "NEGATE_ATTACK", "BLAST_HELD_BY_A_TRIBUTE"])  # PG36: Blast Held by a Tribute (window row). PG18: Negate Attack  # FK1 Mirror Force; S5a, S5b; S6b Staunch, Fairy Box; Magic Cylinder (LP formula batch); C6 Draining Shield
 
 
 if __name__ == "__main__":

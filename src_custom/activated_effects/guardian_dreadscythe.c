@@ -37,38 +37,6 @@ static u8 GyHasGuardianEatos(void)
   return FALSE;
 }
 
-static u8 CountAllGyMonsters(void)
-{
-  u8 fixed;
-  u8 count = 0;
-  u8 i;
-
-  for (fixed = 0; fixed < 2; fixed++) {
-    if (!GraveyardExpand_IsEnabled()) {
-      if (GetTypeGroup(gDuel.duelistbattleState[fixed].graveyard) == TYPE_GROUP_MONSTER)
-        count++;
-      continue;
-    }
-
-    for (i = 0; i < GraveyardExpand_GetCount(fixed); i++) {
-      if (GetTypeGroup(GraveyardExpand_GetCardAt(fixed, i)) == TYPE_GROUP_MONSTER)
-        count++;
-    }
-  }
-
-  return count;
-}
-
-static u8 ReaperScytheStagesFromGyCount(void)
-{
-  u8 stages = CountAllGyMonsters();
-
-  if (stages > 126)
-    stages = 126;
-
-  return stages;
-}
-
 static u8 SetReaperScytheFromDeck(void)
 {
   s8 empty;
@@ -104,7 +72,6 @@ static u8 SetReaperScytheFromDeck(void)
 
 static u8 EquipReaperScytheToDreadscythe(struct DuelCard *dreadscythe)
 {
-  u8 stages;
   struct DuelCard *spellZone;
   u8 col;
 
@@ -137,9 +104,8 @@ static u8 EquipReaperScytheToDreadscythe(struct DuelCard *dreadscythe)
   if (spellZone == NULL)
     return FALSE;
 
-  stages = ReaperScytheStagesFromGyCount();
-  ApplyDynamicEquipStages(dreadscythe, stages);
-  if (!RegisterDynamicEquip(spellZone, dreadscythe, REAPER_SCYTHE_DREADSCYTHE, stages))
+  /* INF7: the ATK is the Reaper Scythe SK_STAT_DELTA SCAN row (live count of both Graveyards); no static stages here. */
+  if (!RegisterDynamicEquip(spellZone, dreadscythe, REAPER_SCYTHE_DREADSCYTHE, 0))
     return FALSE;
 
   Duel_ActivateContinuousZone(spellZone);

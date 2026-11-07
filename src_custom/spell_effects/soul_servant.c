@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "constants/music_ids.h"
@@ -385,7 +386,7 @@ static u8 StackFromHand(void)
     return FALSE;
 
   cardId = gTurnHands[ACTIVE_DUELIST][handZone]->id;
-  ClearZone(gTurnHands[ACTIVE_DUELIST][handZone]);
+  EffectEvent_ClearZoneNoSend(gTurnHands[ACTIVE_DUELIST][handZone]);
   PlaceCardOnDeckTop(fixedDuelist, cardId);
   return TRUE;
 }

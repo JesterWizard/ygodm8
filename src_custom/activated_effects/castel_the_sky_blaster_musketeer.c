@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
@@ -77,7 +78,7 @@ static void ReturnMonsterToDeck(u8 fixedRow, u8 fixedCol)
 
   fixedDuelist = (fixedRow == PLAYER_MONSTER_ROW) ? DUEL_PLAYER : DUEL_OPPONENT;
   cardId = zone->id;
-  ClearZone(zone);
+  EffectEvent_ClearZoneNoSend(zone);
   ReturnCardToDeckTop(fixedDuelist, cardId);
   ShuffleDeckForFixedDuelist(fixedDuelist);
   NotifyDynamicEquipFieldChanged();

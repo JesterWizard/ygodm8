@@ -159,7 +159,7 @@ static u8 BounceZoneToOwnerHand(struct DuelCard *zone, u8 ownerTurn)
   if (zone == NULL || zone->id == CARD_NONE)
     return FALSE;
 
-  if (FirstEmptyZoneInRow(gTurnHands[ownerTurn]) < 0)
+  if (Duel_FirstEmptyHandSlot(ownerTurn) < 0)
     return FALSE;
 
   typeGroup = GetTypeGroup(zone->id);
@@ -169,11 +169,11 @@ static u8 BounceZoneToOwnerHand(struct DuelCard *zone, u8 ownerTurn)
   if (typeGroup == TYPE_GROUP_SPELL || typeGroup == TYPE_GROUP_TRAP) {
     u16 cardId = zone->id;
 
-    empty = FirstEmptyZoneInRow(gTurnHands[ownerTurn]);
+    empty = Duel_FirstEmptyHandSlot(ownerTurn);
     if (empty < 0)
       return FALSE;
 
-    ClearZone(zone);
+    EffectEvent_ClearZoneNoSend(zone);
     InitHandSlotFromCard(gTurnHands[ownerTurn][empty], cardId);
     return TRUE;
   }
@@ -206,7 +206,7 @@ static u8 IsValidBounceTarget(u8 fixedRow, u8 fixedCol)
   if (zone == self)
     return FALSE;
 
-  return FirstEmptyZoneInRow(gTurnHands[OwnerTurnForFixedRow(fixedRow)]) >= 0;
+  return Duel_FirstEmptyHandSlot(OwnerTurnForFixedRow(fixedRow)) >= 0;
 }
 
 static u8 FieldHasBounceTarget(void)

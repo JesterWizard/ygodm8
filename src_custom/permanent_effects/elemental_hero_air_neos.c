@@ -39,17 +39,6 @@ u8 ElementalHeroAirNeos_ApplyDynamicZoneStats(struct DuelCard *zone)
   return TRUE;
 }
 
-unsigned char ShouldActivateELEMENTAL_HERO_AIR_NEOS(void)
-{
-  /* End Phase Extra return is live via TryReturnContactFusionsAtEndPhase. */
-  (void)gActiveEffect;
-  return FALSE;
-}
-
-void ActivateELEMENTAL_HERO_AIR_NEOS(void)
-{
-}
-
 #if !defined(__GNUC__)
 #error Elemental HERO Air Neos stat hook self-check requires GCC
 #elif __GNUC__

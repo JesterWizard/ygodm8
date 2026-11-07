@@ -182,7 +182,7 @@ void ActivateGANDORA_G_THE_DRAGON_OF_DESTRUCTIONEffect(void)
   if (cost == 0)
     return;
 
-  if (Duel_ChangeLp(ACTIVE_DUELIST, -(s32)cost, TRUE) == DUEL_ACTION_DUEL_OVER)
+  if (Duel_PayLpCost(ACTIVE_DUELIST, -(s32)cost, TRUE) == DUEL_ACTION_DUEL_OVER)
     return;
 
   if (IsDuelOver() == TRUE)

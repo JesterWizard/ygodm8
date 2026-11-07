@@ -14,6 +14,10 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    tally_rows,
+    tally_stated_total,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -69,8 +73,8 @@ class TestGeneratorEncodings(unittest.TestCase):
         result = subprocess.run([sys.executable, str(GENERATOR), "--check-skeleton-sample"], cwd=str(ROOT),
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("position/token rejections ok (17 cases)", result.stdout)
-        self.assertIn("trigger samples ok (28 triggers", result.stdout)  # S7b adds ON_FLIP
+        self.assertIn("position/token rejections ok (20 cases)", result.stdout)
+        self.assertIn("trigger samples ok (48 triggers", result.stdout)  # PG44 adds ON_ANY_SENT_TO_GY (the Pandemonium sample); PG42 adds TRAP_ON_MY_DISCARD (the Forced Requisition sample)  # S7b adds ON_FLIP; LPG1 adds ON_LP_GAIN and ON_EFFECT_DAMAGE; STG1 adds ON_SENT_TO_GY; PG6 adds the two draw triggers
 
     def test_op_enum_and_c_enum_agree_and_sk_negate_stays_last(self):
         header = _read(EFFECT_SCRIPTS_H)
@@ -89,8 +93,18 @@ class TestGeneratorEncodings(unittest.TestCase):
         self.assertNotEqual(filt, "0")
 
         token = {"op": "SK_TOKEN", "who": "OPP", "count": 3, "token": "MOON_TOKEN", "position": "DEFENSE"}
+        # MOON_TOKEN's id moves with the keep list (a kept card is 0xHEX in card_ids.h; a removed card is
+        # 0xE000 + N in custom_card_removed_stubs.h), so derive the value from whichever generated header defines it.
+        constants = ROOT / "include" / "constants"
+        ids_h = (constants / "card_ids.h").read_text(encoding="utf-8")
+        stubs_h = (constants / "custom_card_removed_stubs.h").read_text(encoding="utf-8")
+        m_id = re.search(r"#define\s+MOON_TOKEN\s+0x([0-9A-Fa-f]+)\b", ids_h)
+        m_stub = re.search(r"#define\s+MOON_TOKEN\s+\(0xE000 \+ (\d+)\)", stubs_h)
+        self.assertTrue(m_id or m_stub, "MOON_TOKEN not defined in card_ids.h or custom_card_removed_stubs.h")
+        token_value = int(m_id.group(1), 16) if m_id else 0xE000 + int(m_stub.group(1))
+        expected_token = str(token_value) if token_value <= 0x7FFF else f"(s16){token_value}"
         self.assertEqual(GEN._skeleton_args(token, "X", filters, "TRAP_ON_OPP_TURN_START"),
-                         ("EFFECT_WHO_OPP", "EFFECT_POS_DEFENSE", "3", "(s16)57968", "0"))
+                         ("EFFECT_WHO_OPP", "EFFECT_POS_DEFENSE", "3", expected_token, "0"))
 
     def test_exact_flag_encodes_as_s0_on_banish_and_discard(self):
         filters = GEN.FilterTable(GEN.load_card_ids())
@@ -202,7 +216,7 @@ class TestLegacyRemoved(unittest.TestCase):
         tally = _read(TALLY_MD)
         for name in ("ryu_kishin_clown.c", "lekunga.c", "battle_mania.c", "ojama_trio.c"):
             self.assertNotIn(name, tally)
-        self.assertIn("- `1141` effects", tally)
+        self.assertEqual(tally_stated_total(tally), len(tally_rows(tally)))  # STG1 removes four rows (885 - 4: Burning Algae, Light Serpent, The White Stone of Legend, Wulf); POS1 removes three rows (890 - 3); SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
 
 
 class TestRuntimeSource(unittest.TestCase):
@@ -248,7 +262,6 @@ class TestScreenshotLayouts(unittest.TestCase):
         self.assertIn("const struct TimedDuelLayout sScreenshotLayout_RyuKishinClown", layouts)
         self.assertIn("const struct TimedDuelLayout sScreenshotLayout_OjamaTrio", layouts)
         table = [line for line in _read(MECHANICS_TABLE).splitlines() if "MECHANICS_TUTORIAL_ENTRY(" in line]
-        self.assertEqual(len(table), 34)  # S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33). S7a appends White-Horned Dragon (--layout 32). B4 appends Horus LV6 after Ojama Trio; S5a Ring of Destruction; S5b Limiter Removal
         self.assertIn("sScreenshotLayout_RyuKishinClown", table[23])
         self.assertIn("sScreenshotLayout_OjamaTrio", table[24])
 

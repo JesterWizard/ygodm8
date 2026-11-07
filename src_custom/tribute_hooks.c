@@ -1,14 +1,13 @@
 #include "global.h"
+#include "effect.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "mask_of_restrict.h"
 #include "soul_exchange.h"
-#include "cost_down.h"
+#include "effect_hand_level_delta.h"
 #include "a_legendary_ocean.h"
-#include "divine_sanctuary.h"
 #include "debug_ruleset.h"
 #include "elemental_hero_necroshade.h"
-#include "ancient_gear_advance.h"
 #include "ancient_gear_castle.h"
 #include "ancient_gear_factory.h"
 #include "beast_king_barbaros.h"
@@ -117,9 +116,6 @@ static int GetBaseRequiredTributes(u16 cardId)
   if (ElementalHeroNecroshade_CanNormalSummonWithoutTribute(cardId))
     return 0;
 
-  if (AncientGearAdvance_CanNormalSummonWithoutTribute(cardId))
-    return 0;
-
   if (AncientGearFactory_CanNormalSummonWithoutTribute(cardId))
     return 0;
 
@@ -133,14 +129,13 @@ static int GetBaseRequiredTributes(u16 cardId)
   if (cardId == THE_TYRANT_NEPTUNE)
     return 1;
 
-  if (ShouldApplyCostDownLevelForTribute(cardId))
-    gCardInfo.level = GetCostDownAdjustedLevel(cardId, gCardInfo.level);
+  if (ShouldApplyHandLevelDeltaForTribute(cardId))
+    gCardInfo.level = GetHandLevelDeltaAdjustedLevel(cardId, gCardInfo.level);
 
   gCardInfo.level = GetLegendaryOceanAdjustedLevel(cardId, gCardInfo.level);
 
   {
-    int required =
-        ApplyDivineSanctuaryTributeOverride(cardId, LookupRequiredTributes(gCardInfo.level));
+    int required = LookupRequiredTributes(gCardInfo.level);
 
     required = Geartown_ReduceRequiredTributes(cardId, required);
     if (AncientGearCastle_CanSubstituteTributes(cardId, required))
@@ -175,9 +170,6 @@ int GetNumRequiredTributesForHandSlot(u8 handSlot, u16 cardId)
   if (ElementalHeroNecroshade_CanNormalSummonWithoutTributeForHandSlot(handSlot, cardId))
     return 0;
 
-  if (AncientGearAdvance_CanNormalSummonWithoutTribute(cardId))
-    return 0;
-
   if (AncientGearFactory_CanNormalSummonWithoutTribute(cardId))
     return 0;
 
@@ -190,14 +182,13 @@ int GetNumRequiredTributesForHandSlot(u8 handSlot, u16 cardId)
   if (cardId == THE_TYRANT_NEPTUNE)
     return 1;
 
-  if (ShouldApplyCostDownForHandSlot(handSlot, cardId))
-    gCardInfo.level = GetCostDownAdjustedLevel(cardId, gCardInfo.level);
+  if (ShouldApplyHandLevelDeltaForHandSlot(handSlot, cardId))
+    gCardInfo.level = GetHandLevelDeltaAdjustedLevel(cardId, gCardInfo.level);
 
   gCardInfo.level = GetLegendaryOceanAdjustedLevel(cardId, gCardInfo.level);
 
   {
-    int required =
-        ApplyDivineSanctuaryTributeOverride(cardId, LookupRequiredTributes(gCardInfo.level));
+    int required = LookupRequiredTributes(gCardInfo.level);
 
     required = Geartown_ReduceRequiredTributes(cardId, required);
     if (AncientGearCastle_CanSubstituteTributes(cardId, required))
@@ -220,6 +211,7 @@ LYN_REPLACE_CHECK(ResetNumTributes);
 void ResetNumTributes__Replacement(void)
 {
   gNumTributes = 0;
+  TributeSummonRecord_Reset();
   ClearDoubleCostonDarkBonusPaid();
   ClearSoulExchangeTributeCredit();
   ClearSoulExchange();
@@ -276,7 +268,7 @@ static int SubtractPaidTributesForCard(int requiredTributes, u16 summonCardId)
   if (requiredTributes < 0)
     requiredTributes = 0;
 
-  if (requiredTributes > 0 && IsMaskOfRestrictActiveOnField())
+  if (requiredTributes > 0 && Effect_GlobalRuleActive(EFFECT_RULE_NO_TRIBUTES))
     return MASK_OF_RESTRICT_TRIBUTE_BLOCK;
 
   return (unsigned char)requiredTributes;
@@ -297,7 +289,7 @@ int GetMonsterNumRequiredTributesForHandSlot(u8 handSlot, u16 cardId)
   if (GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)
     return 0;
 
-  if (gCostDownActive && ShouldApplyCostDownForHandSlot(handSlot, cardId))
+  if (HandLevelDelta_IsActive() && ShouldApplyHandLevelDeltaForHandSlot(handSlot, cardId))
     requiredTributes = GetNumRequiredTributesForHandSlot(handSlot, cardId);
   else
     requiredTributes = GetNumRequiredTributesWithCostDown(cardId);

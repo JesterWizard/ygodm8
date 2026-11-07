@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_ids.h"
@@ -108,7 +109,7 @@ static void ShuffleSelfTagOut(struct DuelCard *self)
   struct DuelSummonOpts opts = Duel_DefaultSpecialSummonOpts(TRUE);
   u16 tagId;
 
-  ClearZone(self);
+  EffectEvent_ClearZoneNoSend(self);
   ReturnCardToDeckTop(fixedDuelist, cardId);
   Duel_ShuffleDeckFromDrawn(ACTIVE_DUELIST);
   NotifyDynamicEquipFieldChanged();
@@ -125,7 +126,7 @@ static void ShuffleSelfTagOut(struct DuelCard *self)
 
 static u8 CanSearch(void)
 {
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   return FindGladiatorSpellTrapInDeck() != CARD_NONE;

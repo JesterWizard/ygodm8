@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "call_of_the_haunted.h"
 #include "expanded_graveyard.h"
@@ -9,7 +10,6 @@
 #include "embodiment_of_apophis.h"
 #include "sasuke_samurai_2.h"
 #include "the_supremacy_sun.h"
-#include "the_wicked_eraser.h"
 #include "duel.h"
 #include "xyz_duel.h"
 
@@ -472,7 +472,11 @@ void OnEmbodimentOfApophisZoneAboutToClear(struct DuelCard *zone)
     MarkGraveyardSendFromField();
   if (partnerToGrave)
     GraveyardExpand_PushFixed(DUEL_PLAYER, partner->id);
-  ClearZone(partner);
+  /* The partner goes to the Graveyard only when it sat on the monster row; otherwise it is a removal, not a send. */
+  if (partnerToGrave)
+    ClearZone(partner);
+  else
+    EffectEvent_ClearZoneNoSend(partner);
   gApophisClearingPartner = FALSE;
 }
 
@@ -502,5 +506,4 @@ void ClearZoneAndSendMonToGraveyard2__Replacement(struct DuelCard *zone, u8 turn
   XyzOverlays_OnMonsterZoneCleared(zone, turn);
   ClearZone(zone);
   TryShowPendingExecutorMakyuraPopup();
-  TheWickedEraser_TryResolveFieldWipe();
 }

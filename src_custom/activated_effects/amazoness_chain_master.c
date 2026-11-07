@@ -35,7 +35,11 @@ static void TransferRandomOpponentHandCard(void)
   u8 chosen = 0;
   u8 occupied = 0;
   u8 taken = 0;
-  u8 destZone = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+  s8 destZone = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
+
+  /* INF14b: a full hand takes nothing (the opponent's card stays where it is). */
+  if (destZone < 0)
+    return;
 
   for (i = 0; i < MAX_ZONES_IN_ROW; i++)
     if (gTurnHands[INACTIVE_DUELIST][i]->id != CARD_NONE)

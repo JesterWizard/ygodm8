@@ -181,15 +181,6 @@ void ClearElementalHeroCoreReviveIfHandSend(struct DuelCard *zone)
 
 /* Revive is resolved explicitly via ElementalHeroCore_TryResolveRevive after battle
  * finish — permanent-effect GY scan is unreliable on the opponent's turn. */
-unsigned char ShouldActivateElementalHeroCore(void)
-{
-  return FALSE;
-}
-
-void ActivateElementalHeroCore(void)
-{
-}
-
 void ElementalHeroCore_TryResolveRevive(void)
 {
   u8 fixedDuelist;

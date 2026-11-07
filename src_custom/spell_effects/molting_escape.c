@@ -8,7 +8,7 @@
 #define MOLTING_ESCAPE_EXACT_ATK_BONUS 300
 #define MOLTING_ESCAPE_BOARD_CELLS 20
 
-static u8 sMoltingEscapeBoostCells[MOLTING_ESCAPE_BOARD_CELLS] APPEND_DATA = {0};
+extern u8 gMoltingEscapeBoostCells[MOLTING_ESCAPE_BOARD_CELLS];
 
 static u16 GetDuelBoardCellIndex(const struct DuelCard *zone)
 {
@@ -109,7 +109,7 @@ void MoltingEscape_ApplyBattleProtection(struct DuelCard *target)
     u16 cell = GetDuelBoardCellIndex(target);
 
     if (cell < MOLTING_ESCAPE_BOARD_CELLS)
-      sMoltingEscapeBoostCells[cell] = TRUE;
+      gMoltingEscapeBoostCells[cell] = TRUE;
   }
   Duel_RefreshMonsterStatOverlays();
 }
@@ -123,7 +123,7 @@ void ApplyMoltingEscapeAtkBonusToCardInfo(const struct DuelCard *zone)
     return;
 
   cell = GetDuelBoardCellIndex(zone);
-  if (cell >= MOLTING_ESCAPE_BOARD_CELLS || !sMoltingEscapeBoostCells[cell])
+  if (cell >= MOLTING_ESCAPE_BOARD_CELLS || !gMoltingEscapeBoostCells[cell])
     return;
 
   atk = (u32)gCardInfo.atk + MOLTING_ESCAPE_EXACT_ATK_BONUS;
@@ -220,3 +220,13 @@ void MOLTING_ESCAPE_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void MoltingEscape_ResetDuelState(void)
+{
+  u32 i;
+
+  for (i = 0; i < MOLTING_ESCAPE_BOARD_CELLS; i++)
+    gMoltingEscapeBoostCells[i] = 0;
+}

@@ -1,4 +1,7 @@
 #include "global.h"
+#include "effect_skeleton.h"
+#include "effect_global_rules.h"
+#include "effect_zone_lock.h"
 #include "common-chax.h"
 #include "ai_actions.h"
 #include "ai_decision.h"
@@ -10,7 +13,6 @@
 #include "configs/runtime.h"
 #include "duel_helpers.h"
 #include "effect.h"
-#include "harpie_lady_3.h"
 
 extern u16 RandRangeU16(u16 min, u16 max);
 
@@ -283,15 +285,15 @@ static u16 PickFromCandidates(
   return pickedAction;
 }
 
-static u8 sAiWasPlayerTurn APPEND_DATA = TRUE;
+extern u8 gAiWasPlayerTurn;
 
 static void AiDecision_TrackOpponentTurn(void) {
-  if (sAiWasPlayerTurn && WhoseTurn() == DUEL_OPPONENT) {
+  if (gAiWasPlayerTurn && WhoseTurn() == DUEL_OPPONENT) {
     AiMemory_OnOpponentTurnStart();
-    sAiWasPlayerTurn = FALSE;
+    gAiWasPlayerTurn = FALSE;
   }
   if (WhoseTurn() == DUEL_PLAYER)
-    sAiWasPlayerTurn = TRUE;
+    gAiWasPlayerTurn = TRUE;
 }
 
 static void AiDecision_BuildMinimalContext(struct AiDecisionContext *ctx) {
@@ -448,9 +450,7 @@ static u8 AiDecision_ActionDealsFaceUpBattleDamage(
 
 static u8 AiDecision_AttackPriorityFixesNeeded(void)
 {
-  u8 i;
-
-  if (!DebugRuleset_CanAttackThisTurn() || !TheDarkDoor_CanAttackThisTurn()
+  if (!DebugRuleset_CanAttackThisTurn() || !OneAttackPerTurn_CanAttack()
       || HarpieLadyPhoenixFormation_CannotConductBattlePhase())
     return TRUE;
   if (AiDecision_FieldHasIndestructibleFaceUpTarget())
@@ -462,10 +462,9 @@ static u8 AiDecision_AttackPriorityFixesNeeded(void)
   if (gDuelAttackRestrictionsActive != 0)
     return TRUE;
 
-  for (i = 0; i < 10; i++) {
-    if (gHarpieLady3RestrictTurns[i] > 0)
-      return TRUE;
-  }
+  /* A monster attack lock of a turn count (SK_BIND "until": "OPP_NEXT_2_TURNS", Harpie Lady #3) also needs the fixes. */
+  if (EffectBind_HasMonsterTurnLock())
+    return TRUE;
 
   return FALSE;
 }
@@ -473,7 +472,7 @@ static u8 AiDecision_AttackPriorityFixesNeeded(void)
 static void AiDecision_ApplyVanillaPriorityFixes(struct AiDecisionContext *ctx) {
   u16 i;
   u8 globalAttackAllowed =
-      DebugRuleset_CanAttackThisTurn() && TheDarkDoor_CanAttackThisTurn()
+      DebugRuleset_CanAttackThisTurn() && OneAttackPerTurn_CanAttack()
       && !HarpieLadyPhoenixFormation_CannotConductBattlePhase();
   u8 boostIndestructibleLines = AiDecision_FieldHasIndestructibleFaceUpTarget();
 
@@ -484,6 +483,14 @@ static void AiDecision_ApplyVanillaPriorityFixes(struct AiDecisionContext *ctx) 
     struct DuelCard *defender;
 
     AiDecodeActionIndex(ctx->entries[i].actionIndex, &decoded);
+
+    /* PG32 (Ground Collapse): a summon into a locked monster zone is not a candidate. */
+    if (decoded.category == AI_CATEGORY_SUMMON && decoded.action != AI_ACTION_ACTIVATE_RITUAL_SPELL
+        && decoded.zone1Row == ACTIVE_DUELIST_MONSTER_ROW
+        && Effect_ZoneLocked(Duel_FixedMonsterRowForDuelist(Duel_FixedDuelistForTurnDuelist(ACTIVE_DUELIST)), decoded.zone1Col)) {
+      ctx->entries[i].priority = 0;
+      continue;
+    }
 
     if (AiDecision_ShouldDisableAttackAction(&decoded)) {
       if (!globalAttackAllowed ||
@@ -553,3 +560,9 @@ u16 AiDecision_PickAction(void) {
 }
 
 void AiApplyModifiers(struct AiDecisionContext *ctx);
+
+/* Duel start (InitBoard__Replacement): the duel starts on the player's turn. */
+void AiDecision_ResetDuelState(void)
+{
+  gAiWasPlayerTurn = TRUE;
+}

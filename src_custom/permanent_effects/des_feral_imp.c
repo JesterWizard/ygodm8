@@ -28,7 +28,7 @@ static u8 CanReturnGraveyardMonsterToHand(u8 turnDuelist)
   if (!GraveyardHasMonster(turnDuelist))
     return FALSE;
 
-  return FirstEmptyZoneInRow(gTurnHands[turnDuelist]) >= 0;
+  return Duel_FirstEmptyHandSlot(turnDuelist) >= 0;
 }
 
 static u8 ReturnGraveyardMonsterToHand(u8 turnDuelist)
@@ -41,7 +41,7 @@ static u8 ReturnGraveyardMonsterToHand(u8 turnDuelist)
     return FALSE;
 
   cardId = GetGraveCardAndClearGrave(turnDuelist);
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0 || cardId == CARD_NONE)
     return FALSE;
 

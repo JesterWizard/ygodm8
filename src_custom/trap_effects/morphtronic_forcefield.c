@@ -51,7 +51,7 @@ static void SearchMorphtronic(void)
   u16 cardId = CARD_NONE;
   u8 deckIndex = 0;
 
-  empty = FirstEmptyZoneInRow(gTurnHands[INACTIVE_DUELIST]);
+  empty = Duel_FirstEmptyHandSlot(INACTIVE_DUELIST);
   if (empty < 0)
     return;
 

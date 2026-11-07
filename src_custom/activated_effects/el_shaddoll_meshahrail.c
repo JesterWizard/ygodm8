@@ -82,7 +82,7 @@ unsigned char CanActivateEL_SHADDOLL_MESHAHRAIL(void)
   if (!CanPayMeshahrailCost())
     return FALSE;
 
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   return FindDeckShaddollOrVoid() != CARD_NONE;
@@ -105,7 +105,7 @@ void ActivateEL_SHADDOLL_MESHAHRAILEffect(void)
   if (cardId == CARD_NONE || !CanPayMeshahrailCost())
     return;
 
-  if (Duel_ChangeLp(ACTIVE_DUELIST, -(s32)MESHAHRAIL_LP_COST, TRUE) == DUEL_ACTION_DUEL_OVER)
+  if (Duel_PayLpCost(ACTIVE_DUELIST, -(s32)MESHAHRAIL_LP_COST, TRUE) == DUEL_ACTION_DUEL_OVER)
     return;
 
   if (IsDuelOver() == TRUE)

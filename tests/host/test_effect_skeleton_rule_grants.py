@@ -16,6 +16,12 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    assert_in_order,
+    layout_number,
+    tally_rows,
+    tally_stated_total,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -29,7 +35,7 @@ EFFECT_H = ROOT / "include" / "effect.h"
 EFFECT_SKELETON_H = ROOT / "include" / "effect_skeleton.h"
 DUEL_HELPERS_C = ROOT / "src_custom" / "duel_helpers.c"
 DUEL_MAIN_HOOKS_C = ROOT / "src_custom" / "duel_main_hooks.c"
-DROP_OFF_C = ROOT / "src_custom" / "trap_effects" / "drop_off.c"
+DROP_OFF_C = ROOT / "src_custom" / "effect_system" / "effect_skeleton_triggers.c"  # PG28: Drop Off is a skeleton row now
 WALL_C = ROOT / "src_custom" / "trap_effects" / "wall_of_revealing_light.c"
 ROYAL_DECREE_C = ROOT / "src_custom" / "trap_effects" / "royal_decree.c"
 SIMPLE_PIERCERS_C = ROOT / "src_custom" / "battle_effects" / "simple_piercers.c"
@@ -128,8 +134,8 @@ class TestGeneratedTables(unittest.TestCase):
     def test_grant_rows_render_with_who_filter_and_rules(self):
         self.assertIn("  { GRAVITY_BIND, EFFECT_WHO_BOTH, ", self.scripts)
         self.assertIn("  { DRAGON_S_RAGE, EFFECT_WHO_SELF, ", self.scripts)
-        self.assertIn("EFFECT_RULE_CANNOT_ATTACK },", self.scripts)
-        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 3", self.scripts)  # S6b adds MAGICIANS_VALKYRIA
+        self.assertIn("EFFECT_RULE_CANNOT_ATTACK, 0 },", self.scripts)
+        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 12", self.scripts)  # INF9 adds Morphtronic Bind (RULE grant); B2 adds Bergamot (monster grant); V4 adds AMAZONESS_QUEEN (RULE grant); V2 adds EGYPTIAN_GOD_SLIME; G8 adds ENRAGED_BATTLE_OX; S6b adds MAGICIANS_VALKYRIA
 
     def test_grant_cards_have_no_self_rule_row(self):
         rules = re.search(r"sEffectRuleRows\[\] .*?= \{(.*?)\};", self.registry, re.S)
@@ -138,21 +144,56 @@ class TestGeneratedTables(unittest.TestCase):
         self.assertNotIn("DRAGON_S_RAGE", rules.group(1))
 
     def test_global_and_monster_rule_rows_are_in_the_rule_table(self):
-        for want in ("  { ROYAL_DECREE, EFFECT_RULE_NO_TRAPS },",
-                     "  { SPELL_CANCELLER, EFFECT_RULE_NO_SPELLS },",
-                     "  { TYRANT_DRAGON, EFFECT_RULE_EXTRA_ATTACK_MONSTERS_ONLY },",
-                     "  { ULTIMATE_OBEDIENT_FIEND, EFFECT_RULE_ATTACK_ONLY_IF_ALONE },"):
+        for want in ("  { ROYAL_DECREE, EFFECT_RULE_NO_TRAPS, 0, 0 },",
+                     "  { SPELL_CANCELLER, EFFECT_RULE_NO_SPELLS, 0, 0 },",
+                     "  { TYRANT_DRAGON, EFFECT_RULE_EXTRA_ATTACK_MONSTERS_ONLY, 0, 0 },",
+                     "  { ULTIMATE_OBEDIENT_FIEND, EFFECT_RULE_ATTACK_ONLY_IF_ALONE, 0, 0 },"):
             self.assertIn(want, self.registry)
 
     def test_twin_swords_bind_step_carries_extra_attack(self):
-        self.assertIn("{ EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, EFFECT_STEP_PICK, EFFECT_BIND_DESTROY_SELF, "
-                      "(EFFECT_RULE_EXTRA_ATTACK), 0 },", self.scripts)
+        m = re.search(r"\{ EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, EFFECT_STEP_PICK, EFFECT_BIND_DESTROY_SELF, (\d+), 0 \},",
+                      self.scripts)
+        self.assertIsNotNone(m, msg="no SK_BIND step with the Twin Swords shape")
+        self.assertIn(f"  (EFFECT_RULE_EXTRA_ATTACK), /* {m.group(1)} */", self.scripts)
 
     def test_rule_flag_bits_in_the_header_are_the_generator_names(self):
         header = _read(EFFECT_H)
         for name in GEN.RULE_FLAG_NAMES:
+            if name == "MUST_ATTACK":  # PG24: bit 31 is written as a #define ((u64)1 << 31), not an enumerator
+                self.assertIn("#define EFFECT_RULE_MUST_ATTACK ((u64)1 << 31)", header)
+                continue
+            if name == "NO_BATTLE_DAMAGE_TO_CONTROLLER":  # PG30: bit 32, a #define as well
+                self.assertIn("#define EFFECT_RULE_NO_BATTLE_DAMAGE_TO_CONTROLLER ((u64)1 << 32)", header)
+                continue
+            if name == "OPP_MONSTER_CAP_BY_MINE":  # PG32: bit 33, a #define as well
+                self.assertIn("#define EFFECT_RULE_OPP_MONSTER_CAP_BY_MINE ((u64)1 << 33)", header)
+                continue
+            if name == "OPP_BATTLER_ORIGINAL_ATK_200":  # PG33: bit 34, a #define as well
+                self.assertIn("#define EFFECT_RULE_OPP_BATTLER_ORIGINAL_ATK_200 ((u64)1 << 34)", header)
+                continue
+            if name == "CANNOT_SWITCH_CONTROL":  # PG37: bit 35, a #define as well
+                self.assertIn("#define EFFECT_RULE_CANNOT_SWITCH_CONTROL ((u64)1 << 35)", header)
+                continue
+            if name == "NEGATE_SPELL_EFFECTS":  # PG43: bit 37, a #define as well
+                self.assertIn("#define EFFECT_RULE_NEGATE_SPELL_EFFECTS ((u64)1 << 37)", header)
+                continue
+            if name == "NO_ARCHFIEND_UPKEEP":  # PG44: bit 38, a #define as well
+                self.assertIn("#define EFFECT_RULE_NO_ARCHFIEND_UPKEEP ((u64)1 << 38)", header)
+                continue
+            if name == "ATTACK_LOCKS_OPP_SPELL_TRAP":  # B1: bit 39, a #define as well
+                self.assertIn("#define EFFECT_RULE_ATTACK_LOCKS_OPP_SPELL_TRAP ((u64)1 << 39)", header)
+                continue
+            if name == "SS_BLOCK_ATK_MAX":  # INF16: bit 40, a #define as well
+                self.assertIn("#define EFFECT_RULE_SS_BLOCK_ATK_MAX ((u64)1 << 40)", header)
+                continue
+            if name == "CANNOT_BE_DESTROYED_BY_SPELLS":  # INF16: bit 41, a #define as well
+                self.assertIn("#define EFFECT_RULE_CANNOT_BE_DESTROYED_BY_SPELLS ((u64)1 << 41)", header)
+                continue
+            if name == "IMMUNE_TO_TRAPS":  # INF23: bit 42, a #define as well
+                self.assertIn("#define EFFECT_RULE_IMMUNE_TO_TRAPS ((u64)1 << 42)", header)
+                continue
             self.assertIn(f"EFFECT_RULE_{name} = 1 << ", header)
-        self.assertEqual(GEN.RULE_FLAG_NAMES[-2:], ("NO_TRAPS", "NO_SPELLS"))
+        assert_in_order(GEN.RULE_FLAG_NAMES, ["NO_TRAPS", "NO_SPELLS"])
 
 
 class TestGeneratorRules(unittest.TestCase):
@@ -188,56 +229,62 @@ class TestGeneratorRules(unittest.TestCase):
         self.assertEqual(rows, [])
         lines = [line for line in GEN.render_rule_table([{"cardId": "MONSTER_REBORN", "trigger": "RULE",
                                                           "rules": ["NO_TRAPS"]}], IDS) if line.startswith("  { ")]
-        self.assertEqual(lines, ["  { MONSTER_REBORN, EFFECT_RULE_NO_TRAPS },"])
+        self.assertEqual(lines, ["  { MONSTER_REBORN, EFFECT_RULE_NO_TRAPS, 0, 0 },"])
 
     def test_bind_accepts_every_zone_flag_and_refuses_the_global_locks(self):
-        for name in GEN.ZONE_RULE_NAMES:
+        for name in GEN.BIND_RULE_NAMES:
             entry = {"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": True,
                      "steps": [{"op": "SK_BIND", "who": "OPP", "rules": [name]}]}
             GEN.render_scripts_table([entry], "test")  # must not raise
+        # PG12: the self-only flags (they carry a per-card param) are not bindable.
+        self._rejects([{"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": True,
+                        "steps": [{"op": "SK_BIND", "who": "OPP", "rules": ["DOUBLE_DIRECT_BATTLE_DAMAGE"]}]}],
+                      "bind rule 'DOUBLE_DIRECT_BATTLE_DAMAGE' is not wired to bindings")
         self._rejects([{"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": True,
                         "steps": [{"op": "SK_BIND", "who": "OPP", "rules": ["NO_SPELLS"]}]}],
                       "bind rule 'NO_SPELLS' is not wired to bindings")
 
     def test_grant_table_is_a_placeholder_when_empty(self):
-        text = "\n".join(GEN.render_grant_table([], IDS, GEN.FilterTable(IDS)))
-        self.assertIn("{ CARD_NONE, 0, 0, 0 }", text)
+        text = "\n".join(GEN.render_grant_table([], IDS, GEN.FilterTable(IDS), {("ALWAYS", "0"): 0}))
+        self.assertIn("{ CARD_NONE, 0, 0, 0, 0 }", text)
         self.assertIn("#define EFFECT_GRANT_ROW_COUNT 0", text)
 
     def test_grant_row_filter_index_is_the_shared_filter_table(self):
         entries = [{"cardId": "GRAVITY_BIND", "trigger": "RULE", "rules": ["CANNOT_ATTACK"],
                     "grant": {"who": "BOTH", "filter": {"card_kind": "MONSTER", "level_min": 4}}}]
         filters = GEN.FilterTable(IDS)
-        lines = GEN.render_grant_table(entries, IDS, filters)
+        lines = GEN.render_grant_table(entries, IDS, filters, {("ALWAYS", "0"): 0})
         index = filters.index_for({"card_kind": "MONSTER", "level_min": 4}, "GRAVITY_BIND")
-        self.assertIn(f"  {{ GRAVITY_BIND, EFFECT_WHO_BOTH, {index}, EFFECT_RULE_CANNOT_ATTACK }},", lines)
+        self.assertIn(f"  {{ GRAVITY_BIND, EFFECT_WHO_BOTH, {index}, EFFECT_RULE_CANNOT_ATTACK, 0 }},", lines)
 
     def test_only_the_grant_pilots_have_grant_entries(self):
         data = json.loads(_read(MANIFEST))
         grant_cards = {s["cardId"] for s in data["scripts"] if s.get("grant")}
         # S6b adds MAGICIANS_VALKYRIA, a monster grant (CANNOT_BE_ATTACKED to its other Spellcasters).
-        self.assertEqual(grant_cards, {"GRAVITY_BIND", "DRAGON_S_RAGE", "MAGICIANS_VALKYRIA"})
+        self.assertEqual(grant_cards, {"GRAVITY_BIND", "DRAGON_S_RAGE", "MAGICIANS_VALKYRIA", "ENRAGED_BATTLE_OX",
+                                       "LADY_OF_D", "AMAZONESS_PET_LIGER", "EGYPTIAN_GOD_SLIME", "AMAZONESS_QUEEN",
+                                       "AROMAGE_BERGAMOT", "VICTORIA", "SUBSTITOAD", "MORPHTRONIC_BIND"})  # INF9: Morphtronic Bind (RULE grant, Level 4+ opponent monsters); INF7: Victoria and Substitoad (RULE grants)  # B2 adds Bergamot (monster grant of PIERCING, while lp_higher)  # V4 adds the Queen (RULE grant); V2 adds the Slime (RULE grant); G8 adds the Ox (monster grant)
 
 
 class TestReaders(unittest.TestCase):
     def test_zone_query_falls_through_to_the_grant_reader(self):
         text = _squash(_read(EFFECT_C))
-        self.assertRegex(text, r"if \(Effect_CardHasRule\(zone->id, rule\)\) return TRUE;.*?return EffectGrant_ZoneHasRule\(zone, rule\); \}")
+        self.assertRegex(text, r"row = RuleRowOfCard\(zone->id\); if \(row != NULL && \(row->rules & rule\) != 0 && Effect_WhileHolds\(row->whileCond, zone, ZoneTurnController\(zone\)\) && !SkillDrainNegatesMonsterZone\(zone\)\) return TRUE;.*?return EffectGrant_ZoneHasRule\(zone, rule\); \}")  # INF4: Skill Drain negates a monster's own RULE bits
 
     def test_global_lock_query_is_declared_and_defined(self):
-        self.assertIn("u8 Effect_GlobalRuleLocks(u16 rule, u16 exceptCardId);", _read(EFFECT_H))
-        self.assertIn("u8 Effect_GlobalRuleLocks(u16 rule, u16 exceptCardId)", _read(EFFECT_C))
+        self.assertIn("u8 Effect_GlobalRuleLocks(u64 rule, u16 exceptCardId);", _read(EFFECT_H))
+        self.assertIn("u8 Effect_GlobalRuleLocks(u64 rule, u16 exceptCardId)", _read(EFFECT_C))
 
     def test_grant_reader_checks_source_face_up_negation_and_filter(self):
         text = _squash(_read(EFFECT_SCRIPTS_C))
-        self.assertIn("u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u16 rule) {", text)
-        self.assertIn("IsImperialOrderNegatingSpell(cardId)", text)
+        self.assertIn("u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u64 rule) {", text)
+        self.assertIn("Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)", text)  # PG43: the rule, not the card id
         self.assertIn("EffectZone_IsFaceUpForEffects(source)", text)
-        self.assertIn("EffectFilter_MatchCard(grant->filter, zone->id, zone, NULL)", text)
-        self.assertIn('#include "imperial_order.h"', _read(EFFECT_SCRIPTS_C))
+        self.assertIn("EffectFilter_MatchCardOwnedBy(grant->filter, zone->id, zone, grant->cardId)", text)
+        self.assertNotIn('#include "imperial_order.h"', _read(EFFECT_SCRIPTS_C))  # PG43: the legacy header is removed
 
     def test_grant_reader_is_declared_for_effect_c(self):
-        self.assertIn("u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u16 rule);", _read(EFFECT_SKELETON_H))
+        self.assertIn("u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u64 rule);", _read(EFFECT_SKELETON_H))
 
     def test_activation_locks_read_the_global_check(self):
         text = _squash(_read(DUEL_HELPERS_C))
@@ -249,7 +296,7 @@ class TestReaders(unittest.TestCase):
 
     def test_turn_start_and_trap_drawers_read_the_global_check(self):
         self.assertIn("Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, CARD_NONE)", _read(DUEL_MAIN_HOOKS_C))
-        self.assertIn("Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, CARD_NONE)", _read(DROP_OFF_C))
+        self.assertIn("Duel_IsCardActivationBlockedFor(fixedDuelist, owner)", _read(DROP_OFF_C))  # the draw-trap copy gate (NO_TRAPS)
         self.assertIn("Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, WALL_OF_REVEALING_LIGHT)", _read(WALL_C))
 
     def test_royal_decree_keeps_only_its_chain_activation(self):
@@ -260,7 +307,7 @@ class TestReaders(unittest.TestCase):
 
     def test_piercing_reads_the_attacker_zone(self):
         text = _squash(_read(SIMPLE_PIERCERS_C))
-        self.assertIn("static u8 IsPiercingAttacker(const struct DuelCard *zone, u16 cardId, u8 controller) {", text)
+        self.assertIn("static u8 IsPiercingAttacker(const struct DuelCard *zone, u16 cardId) {", text)
         self.assertIn("Effect_ZoneHasRule(zone, EFFECT_RULE_PIERCING)", text)
         self.assertIn("IsPiercingAttacker(AttackerZoneForCard(sActionData.playerMonsterRow, sActionData.unkA,", text)
         self.assertIn("IsPiercingAttacker(AttackerZoneForCard(sActionData.opponentMonsterRow, sActionData.unk16,", text)
@@ -344,7 +391,7 @@ class TestLegacyRemoved(unittest.TestCase):
 
     def test_tally_total_is_1141(self):
         # S6b removes five rows (Raregold Armor, Fairy Box x2, Marshmallon x2) from 1155.
-        self.assertIn("- `1141` effects", _read(TALLY_MD))  # S7b removes three rows (1144 - 3)
+        self.assertEqual(tally_stated_total(_read(TALLY_MD)), len(tally_rows(_read(TALLY_MD))))  # STG1 removes four rows (885 - 4: Burning Algae, Light Serpent, The White Stone of Legend, Wulf); POS1 removes three rows (890 - 3); SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7b removes three rows (1144 - 3)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
 
 
 class TestCardText(unittest.TestCase):
@@ -363,11 +410,10 @@ class TestCardText(unittest.TestCase):
 class TestScreenshotLayouts(unittest.TestCase):
     def test_gravity_bind_is_layout_29_and_mirror_wall_is_layout_30(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 34)  # S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33); S7a appends White-Horned Dragon (--layout 32); S6b appends Paladin (--layout 31)
-        self.assertEqual(names[30], "sScreenshotLayout_PaladinOfWhiteDragon")
-        self.assertEqual(names[28], "sScreenshotLayout_GravityBind")
-        self.assertEqual(names[29], "sScreenshotLayout_MirrorWall")
-        self.assertEqual(names[27], "sScreenshotLayout_LimiterRemoval")
+        self.assertEqual(layout_number("sScreenshotLayout_PaladinOfWhiteDragon", names), 31)
+        self.assertEqual(layout_number("sScreenshotLayout_GravityBind", names), 29)
+        self.assertEqual(layout_number("sScreenshotLayout_MirrorWall", names), 30)
+        self.assertEqual(layout_number("sScreenshotLayout_LimiterRemoval", names), 28)
 
     def test_layouts_are_declared_and_titled(self):
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_GravityBind;", _read(LAYOUTS_H))

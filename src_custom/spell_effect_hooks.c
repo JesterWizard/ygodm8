@@ -3,23 +3,19 @@
 #include "configs/runtime.h"
 #include "constants/card_ids.h"
 #include "constants/spell_effects.h"
-#include "cost_down.h"
 #include "custom_field_spell.h"
-#include "soul_taker.h"
 #include "spell_effects.h"
-#include "imperial_order.h"
 #include "royal_decree.h"
-#include "jar_robber.h"
-#include "spirit_of_the_pot_of_greed.h"
 #include "duel_helpers.h"
 #include "effect_system.h"
+#include "effect.h"
+#include "effect_cost_rules.h"
 #include "effect_events.h"
 #include "cyber_slash_harpie_lady.h"
 #include "field_barrier.h"
 #include "secret_village_of_the_spellcasters.h"
 #include "world_suppression.h"
 #include "kishido_spirit.h"
-#include "dust_tornado.h"
 #include "spell_economics.h"
 #include "monster_reborn.h"
 #include "generated/spell_effect_dispatch_decls.inc"
@@ -29,8 +25,6 @@ extern const u8 gCardSelectableOnce_Hook[];
 void ActivateSpellEffect(void);
 void ActivateTrapEffect(u16 lp);
 unsigned IsTrapTriggered(void);
-u8 TryPayChainEnergyCost(void);
-u8 TryMaryokutaiSpellCounter(void);
 
 static void SetupSpellTrapOrigin(void)
 {
@@ -56,29 +50,14 @@ static u8 SpellHandlesOwnTrapResponse(u16 spellId, u8 spellEffect)
     return TRUE;
 
   switch (spellId) {
-    case MAGE_POWER:
-    case UNITED_WE_STAND:
-    case MYSTICAL_SPACE_TYPHOON:
-    case RIRYOKU:
-    case WAVE_MOTION_CANNON:
     case GOBLIN_THIEF:
-    case DELINQUENT_DUO:
-    case CONFISCATION:
     case METEOR_OF_DESTRUCTION:
-    case BLOCK_ATTACK:
-    case BOOK_OF_MOON:
-    case H_HEATED_HEART:
-    case E_EMERGENCY_CALL:
     case ELEGANT_EGOTIST:
-    case BOOK_OF_TAIYOU:
-    case DE_FUSION:
     case DIFFUSION_WAVE_MOTION:
-    case SOUL_TAKER:
     case CREATURE_SWAP:
     case THUNDER_CRASH:
     case RAIN_OF_MERCY:
     case UPSTART_GOBLIN:
-    case R_RIGHTEOUS_JUSTICE:
       return TRUE;
     default:
       break;
@@ -112,9 +91,10 @@ LYN_REPLACE_CHECK(ActivateSpellEffect);
 static void ActivateSpellEffect__Body(void)
 {
   struct DuelCard *zone;
+  u8 manualTrap;
 
   if (gSpellEffectData.row1 == ACTIVE_DUELIST_HAND) {
-    if (!TryPayChainEnergyCost())
+    if (!TryPayHandPlayLpCost())
       return;
   }
 
@@ -122,6 +102,8 @@ static void ActivateSpellEffect__Body(void)
   SetCardEffectTextType(1);
   SetCardInfo(gSpellEffectData.id);
   SetupSpellTrapOrigin();
+  /* A manual Trap (TRAP_MANUAL_ACTIVATE) got its trap-response window at Duel_TryResolveTrapThroughTraps below. */
+  manualTrap = GetTypeGroup(gSpellEffectData.id) == TYPE_GROUP_TRAP && Effect_HasManualTrap(gSpellEffectData.id);
 
   if (Duel_IsCardActivationBlocked(gSpellEffectData.id)) {
     if (!gHideEffectText)
@@ -162,8 +144,6 @@ static void ActivateSpellEffect__Body(void)
     return;
   }
 
-  TryActivateImperialOrderOnSpellChain();
-
   if (Duel_IsCardActivationBlocked(gSpellEffectData.id)) {
     if (!gHideEffectText)
       PlayMusic(SFX_FORBIDDEN);
@@ -181,13 +161,7 @@ static void ActivateSpellEffect__Body(void)
       return;
   }
 
-  if (TryJarRobberPotOfGreedCounter())
-    return;
-
-  if (TryMaryokutaiSpellCounter())
-    return;
-
-  if (!SpellHandlesOwnTrapResponse(gSpellEffectData.id, gCardInfo.spellEffect)) {
+  if (!manualTrap && !SpellHandlesOwnTrapResponse(gSpellEffectData.id, gCardInfo.spellEffect)) {
     if (!TryResolveSpellActivationThroughTraps(gSpellEffectData.id))
       return;
   }
@@ -230,6 +204,13 @@ static void ActivateSpellEffect__Body(void)
         Duel_DestroyZone(actZone, ACTIVE_DUELIST, TRUE);
       return;
     }
+    /* PG43: a Set Imperial Order turns face-up in response to this activation (its TRAP_ON_OPP_SPELL row, above). Once it stands,
+     * no Spell can be activated (IsCardActivationBlockedById), so the activation is refused here, as the legacy chain did before it. */
+    if (Duel_IsCardActivationBlocked(gSpellEffectData.id)) {
+      if (!gHideEffectText)
+        PlayMusic(SFX_FORBIDDEN);
+      return;
+    }
   }
 
   if (TryActivateCustomFieldSpell(gSpellEffectData.id))
@@ -242,6 +223,27 @@ static void ActivateSpellEffect__Body(void)
       && gCardInfo.spellEffect <= SPELL_EFFECT_YAMI) {
     gSpellEffects[gCardInfo.spellEffect]();
     return;
+  }
+
+  if (manualTrap) {
+    u8 manualResult = Effect_TryActivateManualTrap(gSpellEffectData.id,
+                                                   gTurnZones[gSpellEffectData.row1][gSpellEffectData.col1]);
+
+    if (manualResult == EFFECT_DISPATCH_HANDLED || manualResult == EFFECT_DISPATCH_CANCELLED)
+      return;
+  }
+
+  /* SPELL_IGNITION Spell (PG31, Wave-Motion Cannon): a charged copy runs its ignition row; otherwise this is the placement, which
+   * charges the copy (legacy PlaceWaveMotionCannon: face-up and locked), and the ACTIVATE row below runs with no steps. */
+  if (gSpellEffectData.row1 != ACTIVE_DUELIST_HAND && Effect_HasSpellIgnition(gSpellEffectData.id)) {
+    struct DuelCard *ignitionZone = gTurnZones[gSpellEffectData.row1][gSpellEffectData.col1];
+
+    if (Effect_SpellIgnitionCharged(ignitionZone)) {
+      Effect_TryActivateSpellIgnition(gSpellEffectData.id, ignitionZone);
+      return;
+    }
+    if (ignitionZone != NULL)
+      Duel_ActivateContinuousZone(ignitionZone);
   }
 
   if (EffectDispatch_TryActivate(gSpellEffectData.id, EFFECT_KIND_SPELL) == EFFECT_DISPATCH_HANDLED)

@@ -16,6 +16,10 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    layout_number,
+    mechanics_symbols,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
@@ -170,7 +174,8 @@ class GeneratedTableTests(unittest.TestCase):
         blocks = text[start:].split("  {\n")[1:]
         fatal = next(b for b in blocks if b.split("\n")[0].strip() == "FATAL_ABACUS,")
         values = [line.strip() for line in fatal.split("\n")[1:] if line.strip() and line.strip() != "},"]
-        self.assertNotEqual(values[-1].rstrip(","), "0", "FATAL_ABACUS should carry a non-zero eventFilter index")
+        # The row ends with whileCond (B2) and summonMode (SMT1); eventFilter is the field before whileCond.
+        self.assertNotEqual(values[-3].rstrip(","), "0", "FATAL_ABACUS should carry a non-zero eventFilter index")
         self.assertIn("EFFECT_WHO_EVENT_OWNER", text)
 
 
@@ -223,9 +228,7 @@ class RemovedLegacyTests(unittest.TestCase):
     def test_limiter_removal_layout_is_entry_28(self):
         self.assertIn("sScreenshotLayout_LimiterRemoval", _read(LAYOUTS_H))
         self.assertIn("sScreenshotLayout_LimiterRemoval APPEND_RODATA", _read(LAYOUTS_C))
-        entries = [line for line in _read(MECH_TABLE).split("\n") if "MECHANICS_TUTORIAL_ENTRY(" in line]
-        self.assertEqual(len(entries), 34)  # S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33). S7a appends White-Horned Dragon (--layout 32). S6a appends Gravity Bind and Mirror Wall after Limiter Removal; S6b appends Paladin
-        self.assertIn("sScreenshotLayout_LimiterRemoval", entries[27])  # --layout 28
+        self.assertEqual(layout_number("sScreenshotLayout_LimiterRemoval", mechanics_symbols()), 28)
         self.assertIn("sShot_Title_LimiterRemoval", _read(MECH_SCRIPTS))
 
 
@@ -238,7 +241,8 @@ class CSideTests(unittest.TestCase):
     def test_clear_zone_emits_send_event_first(self):
         text = _read(CLEAR_HOOKS_C)
         body = text[text.index("void ClearZone__Replacement(struct DuelCard *zone) {"):]
-        self.assertLess(body.index("EffectEvent_EmitSentToGraveyard(zone);"), body.index("TryApplyCoffinSellerOnFieldLeave(zone);"))
+        # PG32: the Coffin Seller leave hook is gone (its row is a sent-to-GY trigger); the emit still runs first.
+        self.assertLess(body.index("EffectEvent_EmitSentToGraveyard(zone);"), body.index("Effect_OnZoneLeave(zone);"))
         self.assertIn("EffectAtkScale_OnZoneCleared(zone);", body)
 
     def test_detection_is_the_legacy_one(self):
@@ -261,7 +265,7 @@ class CSideTests(unittest.TestCase):
         guard = text[text.index("u8 EffectCond_SkelTrapCardSentToGy"):]
         guard = guard[:guard.index("/* TRAP_ON_OPP_TURN_START")]
         self.assertIn("TrapEventCopyAnySideExcept(ctx->effect->cardId, ctx->copyIndex, ev->zone)", guard)
-        self.assertIn("EffectFilter_MatchCard(script->eventFilter", guard)
+        self.assertIn("EffectFilter_MatchCardOwnedBy(script->eventFilter", guard)
         self.assertIn("return EffectCond_SkeletonGate(ctx);", guard)
 
     def test_owner_who_routes_to_the_event_duelist(self):

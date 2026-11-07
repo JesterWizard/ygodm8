@@ -3,12 +3,10 @@
 #include "constants/card_effect_texts.h"
 #include "constants/card_ids.h"
 #include "constants/music_ids.h"
-#include "dust_tornado.h"
 #include "duel_helpers.h"
 #include "executor_makyura.h"
 #include "expanded_graveyard.h"
 #include "gravity_bind.h"
-#include "imperial_order.h"
 #include "jar_of_greed.h"
 #include "royal_decree.h"
 #include "world_suppression.h"
@@ -95,7 +93,6 @@ static u8 TrapEffectAllowsMakyuraManualActivation(u8 trapEffect)
 
   switch (trapEffect) {
   case TRAP_ROYAL_DECREE:
-  case TRAP_IMPERIAL_ORDER:
   case TRAP_GRAVITY_BIND:
   case TRAP_WORLD_SUPPRESSION:
     return TRUE;
@@ -107,12 +104,9 @@ static u8 TrapEffectAllowsMakyuraManualActivation(u8 trapEffect)
 static u8 TrapHasImmediateSpellEffectHandler(u16 trapId)
 {
   switch (trapId) {
-    case DUST_TORNADO:
     case JAR_OF_GREED:
-    case COFFIN_SELLER:
     case LEVEL_LIMIT_AREA_A:
     case LEVEL_LIMIT_AREA_B:
-    case R_RIGHTEOUS_JUSTICE:
       return TRUE;
     default:
       return FALSE;
@@ -123,11 +117,11 @@ static u8 TrapNeedsMakyuraContinuousFlip(u16 trapId)
 {
   switch (trapId) {
   case ROYAL_DECREE:
-  case SOLEMN_WISHES:
   case SKILL_DRAIN:
   case MASK_OF_RESTRICT:
   case ULTIMATE_OFFERING:
   case IMPERIAL_ORDER:
+  case COFFIN_SELLER:
     return TRUE;
   default:
     return FALSE;
@@ -154,21 +148,6 @@ u8 CanPlayTrapFromHandViaMakyura(u16 trapId)
     return TRUE;
 
   return TrapHasImmediateSpellEffectHandler(trapId);
-}
-
-static u8 BeginMakyuraTrapTargeting(u16 trapId, u8 originFixedRow, u8 originFixedCol)
-{
-  if (trapId == DUST_TORNADO) {
-    if (!FieldHasDustTornadoTarget(originFixedRow, originFixedCol))
-      return FALSE;
-
-    BeginDustTornadoTargeting(originFixedRow, originFixedCol);
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return TRUE;
-  }
-
-  return FALSE;
 }
 
 static void ActivateMakyuraContinuousTrap(struct DuelCard *zone, u16 trapId)
@@ -221,9 +200,6 @@ static u8 TryActivateExecutorMakyuraTrapFromZone(u8 originFixedRow, u8 originFix
 
   if (!CanPlayTrapFromHandViaMakyura(trapId))
     return FALSE;
-
-  if (BeginMakyuraTrapTargeting(trapId, originFixedRow, originFixedCol))
-    return TRUE;
 
   FinishMakyuraTrapActivation(trapId, originFixedRow, originFixedCol);
   return TRUE;

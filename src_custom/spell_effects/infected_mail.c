@@ -8,8 +8,8 @@
 
 #define INFECTED_MAIL_MAX_LEVEL 4
 
-static struct DuelCard *sInfectedMailDirectAttackTarget APPEND_DATA = {NULL};
-static u16 sInfectedMailDirectAttackTargetId APPEND_DATA = {0};
+extern struct DuelCard *gInfectedMailDirectAttackTarget;
+extern u16 gInfectedMailDirectAttackTargetId;
 
 static u8 ActiveMonsterFixedRow(void)
 {
@@ -65,19 +65,19 @@ static u8 CanActivateInfectedMailIgnition(struct DuelCard *zone)
 
 static void GrantDirectAttackThisTurn(struct DuelCard *target)
 {
-  sInfectedMailDirectAttackTarget = target;
-  sInfectedMailDirectAttackTargetId = target->id;
+  gInfectedMailDirectAttackTarget = target;
+  gInfectedMailDirectAttackTargetId = target->id;
 }
 
 u8 CanInfectedMailMonsterAttackDirectly(const struct DuelCard *zone)
 {
-  return zone != NULL && zone == sInfectedMailDirectAttackTarget
-      && zone->id == sInfectedMailDirectAttackTargetId;
+  return zone != NULL && zone == gInfectedMailDirectAttackTarget
+      && zone->id == gInfectedMailDirectAttackTargetId;
 }
 
 void InfectedMail_SendTargetToGraveyardAtBattlePhaseEnd(void)
 {
-  struct DuelCard *target = sInfectedMailDirectAttackTarget;
+  struct DuelCard *target = gInfectedMailDirectAttackTarget;
   u8 fixedRow;
   u8 fixedCol;
 
@@ -86,8 +86,8 @@ void InfectedMail_SendTargetToGraveyardAtBattlePhaseEnd(void)
     Duel_DestroyZone(target, Duel_FixedDuelistForMonsterRow(fixedRow), FALSE);
   }
 
-  sInfectedMailDirectAttackTarget = NULL;
-  sInfectedMailDirectAttackTargetId = CARD_NONE;
+  gInfectedMailDirectAttackTarget = NULL;
+  gInfectedMailDirectAttackTargetId = CARD_NONE;
 }
 
 static void ResolveInfectedMailTarget(u8 fixedRow, u8 fixedCol)
@@ -192,3 +192,11 @@ void INFECTED_MAIL_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void InfectedMail_ResetDuelState(void)
+{
+  gInfectedMailDirectAttackTarget = NULL;
+  gInfectedMailDirectAttackTargetId = 0;
+}

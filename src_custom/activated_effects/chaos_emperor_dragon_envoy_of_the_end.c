@@ -3,31 +3,19 @@
 #include "chaos_emperor_dragon_envoy_of_the_end.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
-#include "dynamic_equip.h"
 #include "expanded_graveyard.h"
 #include "monster_effect_usage.h"
 #include "six_card_hand.h"
 
-void TryActivatingPermanentEffects(void);
-void CheckWinConditionExodia(unsigned char);
-void UpdateDuelGfxExceptField(void);
-void sub_8022080(void);
-
-extern const u8 gActivationDescription_ChaosEmperorDragonEnvoyOfTheEnd_Popup1[];
+/* PG38: the effect (the 1000 LP cost, the board wipe, the 300 damage per card and the activation lock) is the registry's IGNITION
+ * row (tools/effect_scripts_manifest.json). What stays here is the summon procedure, which is not an effect: the Special Summon
+ * from the hand by banishing 1 LIGHT and 1 DARK monster from the Graveyard (code_8043EF4_hooks.c calls it). */
 
 #define CED_BANISH_INDEX_NONE 0xFF
 
 static u8 FixedDuelistYouControl(void)
 {
   return WhoseTurn() == DUEL_PLAYER ? DUEL_PLAYER : DUEL_OPPONENT;
-}
-
-static u8 IsOnActiveDuelistMonsterRow(void)
-{
-  if (WhoseTurn() == DUEL_PLAYER)
-    return gMonEffect.row == PLAYER_MONSTER_ROW;
-
-  return gMonEffect.row == OPPONENT_MONSTER_ROW;
 }
 
 static u8 GraveyardMonsterHasAttribute(u16 cardId, u16 attribute)
@@ -167,139 +155,4 @@ u8 TrySpecialSummonChaosEmperorDragonEnvoyOfTheEndFromHand(u8 handZone)
   EnsureChaosEmperorDragonSummonedFaceUp();
   BlockTurnSummoning(ACTIVE_DUELIST);
   return TRUE;
-}
-
-static u8 CanPayChaosEmperorDragonCost(void)
-{
-  u8 turn = WhoseTurn();
-
-  return gDuelLifePoints[turn] >= 1000;
-}
-
-static void SendHandToGraveyardAndCount(u8 duelist, u16 *gyCount)
-{
-  struct DuelCard **handRow = gTurnHands[duelist];
-  u8 i;
-
-  for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
-    if (handRow[i]->id == CARD_NONE)
-      continue;
-
-    (*gyCount)++;
-
-    if (Duel_DestroyZone(handRow[i], duelist, FALSE) == DUEL_ACTION_DUEL_OVER)
-      return;
-  }
-}
-
-static u8 TurnDuelistForFixedRow(u8 fixedRow)
-{
-  if (fixedRow <= OPPONENT_MONSTER_ROW)
-    return WhoseTurn() == DUEL_PLAYER ? INACTIVE_DUELIST : ACTIVE_DUELIST;
-
-  return WhoseTurn() == DUEL_PLAYER ? ACTIVE_DUELIST : INACTIVE_DUELIST;
-}
-
-static void SendFieldToGraveyardAndCount(struct DuelCard *protectedZone, u16 *gyCount)
-{
-  u8 row;
-  u8 col;
-
-  for (row = 0; row < 4; row++) {
-    u8 graveyardDuelist = TurnDuelistForFixedRow(row);
-
-    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-      struct DuelCard *zone = &gDuel.board[row][col];
-
-      if (zone == protectedZone || zone->id == CARD_NONE || IsGodCard(zone->id))
-        continue;
-
-      (*gyCount)++;
-
-      if (Duel_DestroyZone(zone, graveyardDuelist, FALSE) == DUEL_ACTION_DUEL_OVER)
-        return;
-    }
-  }
-}
-
-static void ResolveChaosEmperorDragonBoardWipe(void)
-{
-  u16 gyCount = 0;
-  u16 damage;
-  struct DuelCard *cedZone = gTurnZones[gMonEffect.row][gMonEffect.zone];
-
-  SendHandToGraveyardAndCount(ACTIVE_DUELIST, &gyCount);
-  if (IsDuelOver() == TRUE)
-    return;
-
-  SendHandToGraveyardAndCount(INACTIVE_DUELIST, &gyCount);
-  if (IsDuelOver() == TRUE)
-    return;
-
-  SendFieldToGraveyardAndCount(cedZone, &gyCount);
-  if (IsDuelOver() == TRUE)
-    return;
-
-  NotifyDynamicEquipFieldChanged();
-  UpdateDuelGfxExceptField();
-
-  damage = gyCount * 300;
-  if (damage > 0) {
-    if (Duel_ChangeLp(INACTIVE_DUELIST, -(s32)damage, TRUE) == DUEL_ACTION_DUEL_OVER)
-      return;
-  }
-
-  CheckWinConditionExodia(WhoseTurn());
-  TryActivatingPermanentEffects();
-}
-
-unsigned char CanActivateChaosEmperorDragonEnvoyOfTheEnd(void)
-{
-  struct DuelCard *zone;
-
-  if (gMonEffect.id != CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END)
-    return FALSE;
-
-  if (!IsOnActiveDuelistMonsterRow())
-    return FALSE;
-
-  if (!CanPayChaosEmperorDragonCost())
-    return FALSE;
-
-  zone = gTurnZones[gMonEffect.row][gMonEffect.zone];
-  return CanUseMonsterEffect(zone);
-}
-
-static void ShowChaosEmperorDragonActivationText(void)
-{
-  if (gHideEffectText)
-    return;
-
-  ResetCardEffectTextData();
-  gCardEffectTextData.cardId = CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END;
-  PlayMusic(SFX_SPELL_ACTIVATION_START);
-  sub_8041C94((u8 *)gActivationDescription_ChaosEmperorDragonEnvoyOfTheEnd_Popup1,
-              CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END, CARD_NONE, 0, 0);
-  SetCardInfo(CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END);
-  PlayMusic(SFX_SPELL_ACTIVATION_END);
-  sub_8022080();
-}
-
-void ActivateChaosEmperorDragonEnvoyOfTheEndEffect(void)
-{
-  ShowChaosEmperorDragonActivationText();
-
-  if (IsDuelOver() == TRUE)
-    return;
-
-  if (!CanPayChaosEmperorDragonCost())
-    return;
-
-  if (Duel_ChangeLp(ACTIVE_DUELIST, -1000, FALSE) == DUEL_ACTION_DUEL_OVER)
-    return;
-
-  if (IsDuelOver() == TRUE)
-    return;
-
-  ResolveChaosEmperorDragonBoardWipe();
 }

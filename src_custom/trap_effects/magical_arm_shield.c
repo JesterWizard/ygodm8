@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "ameba.h"
 #include "archlord_kristya.h"
@@ -52,7 +53,7 @@ APPEND_TEXT void EffectMAGICAL_ARM_SHIELD(void)
     dst->unk4 = 2;
     SetPermStage(dst, PermStage(taken));
     dst->willChangeSides = FALSE;
-    ClearZone(taken);
+    EffectEvent_ClearZoneNoSend(taken);
     Duel_NotifyMonsterControlSwitched(cardId, myRow);
   }
 

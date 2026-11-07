@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_enums.h"
@@ -64,7 +65,7 @@ APPEND_TEXT void EffectHARPIE_LADY_ELEGANCE(void)
       if (gDuelDecks[fixedDuelist].cardsDrawn > 0)
         gDuelDecks[fixedDuelist].cardsDrawn--;
       gDuelDecks[fixedDuelist].cards[gDuelDecks[fixedDuelist].cardsDrawn] = HARPIE_LADY_SISTERS;
-      ClearZone(zone);
+      EffectEvent_ClearZoneNoSend(zone);
       break;
     }
   }

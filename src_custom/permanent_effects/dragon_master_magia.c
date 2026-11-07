@@ -3,13 +3,3 @@
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
 
-unsigned char ShouldActivateDRAGON_MASTER_MAGIA(void)
-{
-  /* Quick negate-by-card-type needs chain/OPT hooks. */
-  (void)gActiveEffect;
-  return FALSE;
-}
-
-void ActivateDRAGON_MASTER_MAGIA(void)
-{
-}

@@ -19,6 +19,9 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    assert_in_order,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -88,8 +91,8 @@ class TestGeneratorOp(unittest.TestCase):
     def test_op_is_mapped_and_its_spec_is_who_and_filter_only(self):
         self.assertEqual(GEN.OP_ENUM["SK_DESTROY_AT_END_PHASE"], "EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE")
         spec = GEN.SKELETON_SPECS["SK_DESTROY_AT_END_PHASE"]
-        self.assertEqual(spec["keys"], {"who", "filter"})
-        self.assertEqual(spec["required"], {"who"})
+        self.assertEqual(spec["keys"], {"who", "filter", "target"})  # INF3: target LAST_CARD
+        self.assertEqual(spec["required"], set())  # INF3: who is required unless target LAST_CARD (the generator checks it)
         self.assertTrue(spec["filter"])
 
     def test_enum_is_declared_before_destroy_self_and_inside_the_skeleton_range(self):
@@ -98,7 +101,7 @@ class TestGeneratorOp(unittest.TestCase):
         self.assertLess(names.index("EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE"),
                         names.index("EFFECT_SCRIPT_SK_DESTROY_SELF"))
         # EffectSkeleton_IsSkeletonOp is a range check from SK_DRAW to SK_NEGATE; the new op must sit in it.
-        self.assertEqual(names[-3:], ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_RETURN_TO_DECK"])  # S6b: SK_COIN after SK_ATK_SCALE; S7b: SK_RETURN_TO_DECK after it
+        assert_in_order(names, ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_RETURN_TO_DECK", "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT", "EFFECT_SCRIPT_SK_FUSION_SUMMON", "EFFECT_SCRIPT_SK_EQUIP", "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE"])
 
     def test_row_renders_with_who_and_no_zone_count_or_pick(self):
         script = {"cardId": "DARK_MAGICIAN", "kind": "SPELL",
@@ -271,7 +274,8 @@ class TestOverlayRefresh(unittest.TestCase):
         # S4b adds ChangePositionOp (SK_CHANGE_POSITION), which refreshes once after a change.
         # S5b adds AtkScaleOp and AtkScaleAttacker (effect_skeleton_ops.c), each refreshing once after a change.
         # S7b adds AtkScalePickOne (SK_ATK_SCALE with pick), which refreshes once after a change.
-        self.assertEqual(text.count("Duel_RefreshMonsterStatOverlays();"), 9)
+        # SD1 adds StatDeltaOp (SK_STAT_DELTA), which refreshes once after a change.
+        self.assertEqual(text.count("Duel_RefreshMonsterStatOverlays();"), 12)  # TAKE_CONTROL (batch-aware), SWAP_CONTROL and PG11 StatCopyRefresh
 
     def test_every_stage_mode_goes_through_the_op(self):
         text = _read(SKELETON_OPS_C)
@@ -333,7 +337,7 @@ class TestHookWiring(unittest.TestCase):
         self.assertRegex(text, r"extern u16 gEffectDelayedDestroyIds\[2\]\[MAX_ZONES_IN_ROW\];")
         self.assertIn("void EffectSkeleton_RunDelayedDestroys(void);", text)
         self.assertIn("void EffectSkeleton_ResetDelayedDestroys(void);", text)
-        self.assertIn("EffectSkeleton_RecordDelayedDestroy(u8 fixedDuelist, u8 filter,", text)
+        self.assertIn("EffectSkeleton_RecordDelayedDestroy(u8 fixedDuelist, u16 filter,", text)
 
     def test_helper_file_defines_the_three_functions(self):
         text = _read(SKELETON_DELAYED_C)

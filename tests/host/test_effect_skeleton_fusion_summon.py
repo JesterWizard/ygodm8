@@ -1,0 +1,251 @@
+"""SK_FUSION_SUMMON: a Spell Fusion Summons from a manifest entry. The op is the shared Fusion block (effect_skeleton_fusion.c,
+fusion_duel.c): the materials come from the zones named in "from", the recipes from FusionDuel_BuildFeasibleRecipeIndices, the
+player's list is cut by the Extra Deck gate that Polymerization uses (FusionDuel_FilterIndicesByExtraDeck), and the execute is
+Polymerization's (SEND) or Miracle Fusion's (BANISH). One pilot: DRAGONS_MIRROR (BANISH, from FIELD and GRAVEYARD, a Dragon filter).
+
+The C runtime is not run on the host. These tests check the generator (its accepted shapes, its rejections, the self-check),
+the generated table row of the pilot, the header enum (appended last), the C wiring, the shared Extra Deck helper, the removed
+legacy Dragon's Mirror, the tally, the screenshot layout and the docs.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import re
+import unittest
+from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    assert_in_order,
+    layout_number,
+    script_index,
+    tally_rows,
+    tally_stated_total,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
+MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
+TABLE_INC = ROOT / "src_custom" / "generated" / "effect_scripts_table.inc"
+SCRIPTS_H = ROOT / "include" / "effect_scripts.h"
+SKELETON_H = ROOT / "include" / "effect_skeleton.h"
+OPS_C = ROOT / "src_custom" / "effect_system" / "effect_skeleton_ops.c"
+FUSION_C = ROOT / "src_custom" / "effect_system" / "effect_skeleton_fusion.c"
+FUSION_DUEL_C = ROOT / "src_custom" / "fusion_duel.c"
+FUSION_DUEL_H = ROOT / "include" / "fusion_duel.h"
+POLYMERIZATION_C = ROOT / "src_custom" / "spell_effects" / "polymerization.c"
+DRAGONS_MIRROR_C = ROOT / "src_custom" / "spell_effects" / "dragons_mirror.c"
+DISPATCH_CASES = ROOT / "src_custom" / "generated" / "spell_effect_dispatch_cases.inc"
+DISPATCH_DECLS = ROOT / "src_custom" / "generated" / "spell_effect_dispatch_decls.inc"
+TALLY_MD = ROOT / "src_custom" / "card_effect_tally.md"
+LAYOUT_H = ROOT / "include" / "debug_menu_screenshot_layouts.h"
+LAYOUT_C = ROOT / "src_custom" / "debug" / "debug_menu_screenshot_layouts.c"
+MECHANICS_TABLE = ROOT / "src_custom" / "debug" / "debug_menu_mechanics_table.inc"
+MECHANICS_TITLES = ROOT / "src_custom" / "debug" / "debug_menu_mechanics_scripts.inc"
+EFFECT_DOC = ROOT / "documentation" / "effect-data-system.md"
+SKILL_MD = ROOT / ".agents" / "skills" / "add-card-effect-skeleton" / "SKILL.md"
+
+PILOT_ROW = ("{ EFFECT_SCRIPT_SK_FUSION_SUMMON, 0, (EFFECT_FUSION_FROM_FIELD | EFFECT_FUSION_FROM_GRAVEYARD), 0, "
+             "EFFECT_FUSION_BANISH, ")
+PILOT_STEP = {"op": "SK_FUSION_SUMMON", "from": ["FIELD", "GRAVEYARD"], "materials": "BANISH",
+              "filter": {"card_kind": "MONSTER", "type": "DRAGON"}}
+
+
+def _load_generator():
+    spec = importlib.util.spec_from_file_location("generate_effect_scripts", GENERATOR)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+GEN = _load_generator()
+
+
+def _read(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def _entry(step: dict, **over) -> dict:
+    entry = {"cardId": "DRAGONS_MIRROR", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [step]}
+    entry.update(over)
+    return entry
+
+
+def _steps_block(text: str, symbol: str) -> list[str]:
+    lines = text.splitlines()
+    head = f"static const struct EffectScriptStep {symbol}[] __attribute__((section(\".text\"))) = {{"
+    start = lines.index(head)
+    end = lines.index("};", start)
+    return lines[start + 1:end]
+
+
+class FusionSummonGeneratorTests(unittest.TestCase):
+    def test_pilot_entry_is_the_nineteenth_from_last_script_and_has_no_comment(self):
+        scripts = json.loads(_read(MANIFEST))["scripts"]
+        last = scripts[script_index(scripts, "DRAGONS_MIRROR", "ACTIVATE")]
+        self.assertEqual(last["cardId"], "DRAGONS_MIRROR")
+        self.assertEqual(last["trigger"], "ACTIVATE")
+        self.assertEqual(last["kind"], "SPELL")
+        self.assertEqual(last["steps"], [PILOT_STEP])
+        self.assertNotIn("comment", last)
+
+    def test_generator_accepts_the_pilot_and_renders_its_row(self):
+        scripts = json.loads(_read(MANIFEST))["scripts"]
+        pilot = [s for s in scripts if s.get("cardId") == "DRAGONS_MIRROR"]
+        self.assertEqual(len(pilot), 1)
+        text = GEN.render_scripts_table(pilot, "pilot")
+        self.assertIn(PILOT_ROW, text)
+        self.assertIn("EFFECT_SCRIPT_SHOW_TEXT", text)
+        self.assertIn("EFFECT_SCRIPT_SK_DESTROY_SELF", text)  # the Spell is used up
+
+    def test_generator_accepts_banish_with_hand_and_every_zone_order(self):
+        for zones in (["HAND"], ["GRAVEYARD", "HAND", "FIELD"], ["FIELD"], ["GRAVEYARD"]):
+            step = {"op": "SK_FUSION_SUMMON", "from": zones, "materials": "BANISH"}
+            GEN.render_scripts_table([_entry(step)], "accepted")  # must not raise
+        text = GEN.render_scripts_table(
+            [_entry({"op": "SK_FUSION_SUMMON", "from": ["GRAVEYARD", "HAND", "FIELD"], "materials": "BANISH"})], "x")
+        self.assertIn("(EFFECT_FUSION_FROM_HAND | EFFECT_FUSION_FROM_FIELD | EFFECT_FUSION_FROM_GRAVEYARD), 0, "
+                      "EFFECT_FUSION_BANISH, 0 },", text)
+
+    def test_materials_default_to_send(self):
+        text = GEN.render_scripts_table(
+            [_entry({"op": "SK_FUSION_SUMMON", "from": ["HAND", "FIELD"]})], "x")
+        self.assertIn("{ EFFECT_SCRIPT_SK_FUSION_SUMMON, 0, (EFFECT_FUSION_FROM_HAND | EFFECT_FUSION_FROM_FIELD), 0, "
+                      "EFFECT_FUSION_SEND, 0 },", text)
+
+    def test_rejections(self):
+        cases = [
+            (_entry({"op": "SK_FUSION_SUMMON"}), "missing keys ['from']"),
+            (_entry({"op": "SK_FUSION_SUMMON", "from": []}), "from must be a non-empty list"),
+            (_entry({"op": "SK_FUSION_SUMMON", "from": ["DECK"]}), "from 'DECK' is not one of"),
+            (_entry({"op": "SK_FUSION_SUMMON", "from": ["FIELD", "FIELD"]}), "from repeats a zone"),
+            (_entry({"op": "SK_FUSION_SUMMON", "from": ["FIELD"], "count": 1}), "unknown keys ['count']"),
+            (_entry({"op": "SK_FUSION_SUMMON", "from": ["FIELD"], "who": "SELF"}), "unknown keys ['who']"),
+            (_entry({"op": "SK_FUSION_SUMMON", "from": ["FIELD"], "materials": "DESTROY"}),
+             "materials 'DESTROY' is not one of"),
+            (_entry({"op": "SK_FUSION_SUMMON", "from": ["FIELD"], "filter": {"card_kind": "TRAP"}}),
+             "filter card_kind must be ANY or MONSTER"),
+            (_entry({"op": "SK_FUSION_SUMMON", "from": ["FIELD"], "filter": {"special_summoned": True}}),
+             "filter flag special_summoned needs a zone"),
+            (_entry({"op": "SK_FUSION_SUMMON", "from": ["FIELD"], "filter": {"exclude_self": True}}),
+             "filter flag exclude_self needs a zone"),
+            (_entry({"op": "SK_FUSION_SUMMON", "from": ["FIELD"], "filter": {"bogus": 1}}), "unknown keys ['bogus']"),
+            (_entry(dict(PILOT_STEP), trigger="IGNITION", kind=None), "SK_FUSION_SUMMON needs trigger ACTIVATE"),
+            (_entry(dict(PILOT_STEP), kind="TRAP"), "SK_FUSION_SUMMON needs trigger ACTIVATE and kind SPELL"),
+            (_entry(dict(PILOT_STEP), stays_on_field=True), "SK_FUSION_SUMMON needs no stays_on_field"),
+            ({"cardId": "DRAGONS_MIRROR", "kind": "SPELL", "steps": [dict(PILOT_STEP)]},
+             "SK_FUSION_SUMMON is only valid in an ACTIVATE SPELL entry"),
+        ]
+        for entry, fragment in cases:
+            clean = {k: v for k, v in entry.items() if v is not None}
+            with self.subTest(entry=clean, fragment=fragment):
+                with self.assertRaises(SystemExit) as ctx:
+                    GEN.render_scripts_table([clean], "rejection")
+                self.assertIn(fragment, str(ctx.exception))
+
+    def test_generator_self_check_passes(self):
+        self.assertEqual(GEN.check_skeleton_sample(), 0)
+        GEN.check_fusion_summon()
+
+    def test_generated_table_has_the_pilot_row(self):
+        text = _read(TABLE_INC)
+        rows = _steps_block(text, "sDRAGONS_MIRRORSteps")
+        self.assertEqual(rows[0].strip(), "{ EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },")
+        fusion = [r for r in rows if "EFFECT_SCRIPT_SK_FUSION_SUMMON" in r]
+        self.assertEqual(len(fusion), 1)
+        self.assertTrue(fusion[0].strip().startswith(PILOT_ROW), fusion[0])
+        self.assertEqual(rows[-2].strip(), "{ EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },")
+        self.assertEqual(rows[-1].strip(), "{ EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },")
+
+
+class FusionSummonCTests(unittest.TestCase):
+    def test_enum_value_is_appended_last(self):
+        text = _read(SCRIPTS_H)
+        match = re.search(r"enum\s+\w*\s*\{([^}]*EFFECT_SCRIPT_SK_DRAW[^}]*)\};", text, re.S)
+        self.assertIsNotNone(match)
+        body = re.sub(r"/\*.*?\*/", "", match.group(1), flags=re.S)
+        names = re.findall(r"\b(EFFECT_SCRIPT_[A-Z0-9_]+)\b", body)
+        assert_in_order(names, ["EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT", "EFFECT_SCRIPT_SK_FUSION_SUMMON"])
+        self.assertEqual(names.count("EFFECT_SCRIPT_SK_FUSION_SUMMON"), 1)
+
+    def test_c_op_case_exists_and_is_wired(self):
+        ops = _read(OPS_C)
+        self.assertIn("case EFFECT_SCRIPT_SK_FUSION_SUMMON:\n    return EffectSkeleton_FusionSummon(step, run);", ops)
+        self.assertIn("case EFFECT_SCRIPT_SK_FUSION_SUMMON:\n    return EffectSkeleton_FusionSummonHasTarget(&plain, run);",
+                      ops)
+        self.assertIn("op == EFFECT_SCRIPT_SK_FUSION_SUMMON", ops)  # IsSkeletonOp
+
+    def test_runtime_file_and_declarations(self):
+        fusion = _read(FUSION_C)
+        self.assertIn("u8 EffectSkeleton_FusionSummonHasTarget(", fusion)
+        self.assertIn("enum DuelActionResult EffectSkeleton_FusionSummon(", fusion)
+        self.assertIn("FusionDuel_CollectSourcesFromZones(", fusion)
+        self.assertIn("FusionDuel_FilterIndicesByExtraDeck(", fusion)
+        self.assertIn("FusionDuel_AiPickBestRecipeIndexFromList(", fusion)
+        self.assertIn("FusionDuel_ExecuteMiracleFusion(", fusion)
+        self.assertIn("FusionDuel_ExecutePolymerization(", fusion)
+        self.assertNotIn("static u8 sFusionSummon", fusion)  # no writable RAM in custom code: no static state
+        skeleton = _read(SKELETON_H)
+        self.assertIn("EffectSkeleton_FusionSummonHasTarget", skeleton)
+        self.assertIn("EffectSkeleton_FusionSummon(", skeleton)
+        self.assertIn("#define EFFECT_FUSION_BANISH 1", skeleton)
+        self.assertIn("#define EFFECT_FUSION_SEND 0", skeleton)
+
+    def test_shared_extra_deck_helper_is_used_by_polymerization(self):
+        fusion_duel = _read(FUSION_DUEL_C)
+        header = _read(FUSION_DUEL_H)
+        poly = _read(POLYMERIZATION_C)
+        self.assertIn("u8 FusionDuel_FilterIndicesByExtraDeck(u8 *indices, u8 count)", fusion_duel)
+        self.assertIn("u8 FusionDuel_FilterIndicesByExtraDeck(u8 *indices, u8 count);", header)
+        self.assertIn("u8 FusionDuel_CollectSourcesFromZones(u8 zoneMask, struct FusionMaterialSource *out, u8 maxOut);",
+                      header)
+        self.assertIn("FusionDuel_FilterIndicesByExtraDeck(feasibleIndices, feasibleCount)", poly)
+        # the Extra Deck arrays are read in one place (fusion_duel.c), not copied into Polymerization
+        self.assertNotIn("gPlayerDeck1ExtraDeck", poly)
+        self.assertNotIn("EXTRA_DECK_SIZE", poly)
+        self.assertEqual(fusion_duel.count("case 1: extra = gPlayerDeck1ExtraDeck; break;"), 1)
+
+    def test_legacy_dragons_mirror_is_gone(self):
+        self.assertFalse(DRAGONS_MIRROR_C.exists())
+        self.assertNotIn("DRAGONS_MIRROR", _read(DISPATCH_CASES))
+        self.assertNotIn("EffectDRAGONS_MIRROR", _read(DISPATCH_DECLS))
+
+    def test_tally_row_is_removed_and_total_is_952(self):  # B2 removes the Gladius row (966 - 1)
+        tally = _read(TALLY_MD)
+        self.assertNotIn("dragons_mirror.c", tally)
+        self.assertEqual(tally_stated_total(tally), len(tally_rows(tally)))  # STG1 removes four rows (885 - 4: Burning Algae, Light Serpent, The White Stone of Legend, Wulf); POS1 removes three rows (890 - 3); SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)
+        rows = [line for line in tally.splitlines() if line.startswith("| `")]
+        self.assertEqual(len(rows), tally_stated_total(tally))  # STG1 removes four rows (885 - 4: Burning Algae, Light Serpent, The White Stone of Legend, Wulf); POS1 removes three rows (890 - 3); SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows
+
+
+class FusionSummonLayoutAndDocsTests(unittest.TestCase):
+    def test_layout_is_appended_and_numbered_37(self):
+        entries = re.findall(r"^\s*MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECHANICS_TABLE), re.M)
+        self.assertEqual(layout_number("sScreenshotLayout_MirrorForceAi", entries), 43)  # POS1 appends Book of Moon (--layout 44). 
+        self.assertEqual(layout_number("sScreenshotLayout_BookOfMoon", entries), 44)  # FK1: MIRROR_FORCE_AI appends --layout 43 (PHOTON_GENERATOR_UNIT is --layout 42)  # --layout 41
+        self.assertEqual(layout_number("sScreenshotLayout_FirePrincess", entries), 45)  # LPG1: --layout 45
+        self.assertEqual(layout_number("sScreenshotLayout_InvaderOfTheThrone", entries), 46)  # ITT: Invader of the Throne is --layout 46, the last entry
+        self.assertEqual(layout_number("sScreenshotLayout_Fenrir", entries), 47)
+        self.assertEqual(layout_number("sScreenshotLayout_DarklordMarie", entries), 48)  # GY1: Darklord Marie is --layout 48
+        self.assertEqual(layout_number("sScreenshotLayout_DestinyHeroMalicious", entries), 49)  # GY_IGNITION: Destiny HERO - Malicious is --layout 49, the last entry
+        self.assertEqual(layout_number("sScreenshotLayout_Surface", entries), 41)  # --layout 41
+        self.assertEqual(layout_number("sScreenshotLayout_IcarusAttackAi", entries), 40)  # --layout 40
+        self.assertEqual(layout_number("sScreenshotLayout_IcarusAttack", entries), 39)  # --layout 39
+        self.assertEqual(layout_number("sScreenshotLayout_GladiatorBeastsBattleGladius", entries), 38)
+        self.assertEqual(layout_number("sScreenshotLayout_DragonsMirror", entries), 37)
+        self.assertEqual(layout_number("sScreenshotLayout_Kaibaman", entries), 36)  # existing layouts keep their numbers
+        self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_DragonsMirror;", _read(LAYOUT_H))
+        self.assertIn("const struct TimedDuelLayout sScreenshotLayout_DragonsMirror APPEND_RODATA = {", _read(LAYOUT_C))
+        self.assertIn('static const u8 sShot_Title_DragonsMirror[] APPEND_RODATA = "Dragon\'s Mirror";',
+                      _read(MECHANICS_TITLES))
+
+    def test_docs_have_the_op_row_and_the_subsection(self):
+        doc = _read(EFFECT_DOC)
+        self.assertRegex(doc, r"\| `SK_FUSION_SUMMON` \|")
+        self.assertIn("### Fusion Summon", doc)
+        self.assertIn("effect_skeleton_fusion.c", doc)
+        self.assertIn("SK_FUSION_SUMMON", _read(SKILL_MD))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -101,7 +101,7 @@ unsigned char CanActivateAROMASERAPHY_SWEET_MARJORAM(void)
   if (!CanUseMonsterEffect(zone))
     return FALSE;
 
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   return FindDeckAromaPlant() != CARD_NONE;

@@ -1,7 +1,7 @@
 #include "global.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
-#include "cost_down.h"
+#include "effect_hand_level_delta.h"
 #include "a_legendary_ocean.h"
 #include "duel.h"
 #include "duel_helpers.h"
@@ -55,8 +55,8 @@ static int BaseRequiredTributesForCard(u16 cardId)
 {
   SetCardInfo(cardId);
 
-  if (ShouldApplyCostDownLevelForTribute(cardId))
-    gCardInfo.level = GetCostDownAdjustedLevel(cardId, gCardInfo.level);
+  if (ShouldApplyHandLevelDeltaForTribute(cardId))
+    gCardInfo.level = GetHandLevelDeltaAdjustedLevel(cardId, gCardInfo.level);
 
   gCardInfo.level = GetLegendaryOceanAdjustedLevel(cardId, gCardInfo.level);
   return LookupRequiredTributes(gCardInfo.level);
@@ -66,8 +66,8 @@ static int BaseRequiredTributesForHandSlot(u8 handSlot, u16 cardId)
 {
   SetCardInfo(cardId);
 
-  if (ShouldApplyCostDownForHandSlot(handSlot, cardId))
-    gCardInfo.level = GetCostDownAdjustedLevel(cardId, gCardInfo.level);
+  if (ShouldApplyHandLevelDeltaForHandSlot(handSlot, cardId))
+    gCardInfo.level = GetHandLevelDeltaAdjustedLevel(cardId, gCardInfo.level);
 
   gCardInfo.level = GetLegendaryOceanAdjustedLevel(cardId, gCardInfo.level);
   return LookupRequiredTributes(gCardInfo.level);

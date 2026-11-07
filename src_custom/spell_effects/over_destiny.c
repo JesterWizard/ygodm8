@@ -10,9 +10,9 @@
 
 void UpdateDuelGfxExceptField(void);
 
-static u8 sOverDestinyStampRow APPEND_DATA = {0xFF};
-static u8 sOverDestinyStampCol APPEND_DATA = {0xFF};
-static u16 sOverDestinyStampId APPEND_DATA = {CARD_NONE};
+extern u8 gOverDestinyStampRow;
+extern u8 gOverDestinyStampCol;
+extern u16 gOverDestinyStampId;
 
 static const char sDestinyHeroArchetypeName[] APPEND_RODATA = "Destiny HERO";
 
@@ -298,29 +298,29 @@ void OverDestiny_StampSummonedZone(struct DuelCard *zone)
   if (!Duel_FindFixedMonsterZone(zone, &fixedRow, &fixedCol))
     return;
 
-  sOverDestinyStampRow = fixedRow;
-  sOverDestinyStampCol = fixedCol;
-  sOverDestinyStampId = zone->id;
+  gOverDestinyStampRow = fixedRow;
+  gOverDestinyStampCol = fixedCol;
+  gOverDestinyStampId = zone->id;
 }
 
 void TryApplyOverDestinyEndPhase(void)
 {
   struct DuelCard *zone;
 
-  if (sOverDestinyStampRow > PLAYER_MONSTER_ROW || sOverDestinyStampCol >= MAX_ZONES_IN_ROW) {
-    sOverDestinyStampRow = 0xFF;
-    sOverDestinyStampCol = 0xFF;
-    sOverDestinyStampId = CARD_NONE;
+  if (gOverDestinyStampRow > PLAYER_MONSTER_ROW || gOverDestinyStampCol >= MAX_ZONES_IN_ROW) {
+    gOverDestinyStampRow = 0xFF;
+    gOverDestinyStampCol = 0xFF;
+    gOverDestinyStampId = CARD_NONE;
     return;
   }
 
-  zone = gFixedZones[sOverDestinyStampRow][sOverDestinyStampCol];
-  if (zone != NULL && zone->id == sOverDestinyStampId && zone->id != CARD_NONE)
-    Duel_DestroyZone(zone, Duel_FixedDuelistForMonsterRow(sOverDestinyStampRow), TRUE);
+  zone = gFixedZones[gOverDestinyStampRow][gOverDestinyStampCol];
+  if (zone != NULL && zone->id == gOverDestinyStampId && zone->id != CARD_NONE)
+    Duel_DestroyZone(zone, Duel_FixedDuelistForMonsterRow(gOverDestinyStampRow), TRUE);
 
-  sOverDestinyStampRow = 0xFF;
-  sOverDestinyStampCol = 0xFF;
-  sOverDestinyStampId = CARD_NONE;
+  gOverDestinyStampRow = 0xFF;
+  gOverDestinyStampCol = 0xFF;
+  gOverDestinyStampId = CARD_NONE;
 }
 
 static u16 GyCardIdAtIndex(u8 fixedDuelist, s8 gyIndex)
@@ -415,3 +415,12 @@ void OVER_DESTINY_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void OverDestiny_ResetDuelState(void)
+{
+  gOverDestinyStampRow = 0xFF;
+  gOverDestinyStampCol = 0xFF;
+  gOverDestinyStampId = CARD_NONE;
+}

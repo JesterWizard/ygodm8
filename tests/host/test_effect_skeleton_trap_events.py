@@ -15,6 +15,9 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    assert_in_order,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -132,11 +135,11 @@ class TestTrapEventSpecs(unittest.TestCase):
         self.assertIn("TRAP_ON_MY_STANDBY needs stays_on_field true", str(ctx.exception))
 
     def test_sk_negate_is_allowed_for_an_opponent_spell_only_among_the_spell_triggers(self):
-        self.assertEqual(GEN.SK_NEGATE_TRIGGERS, frozenset({"ON_OPP_ACTIVATE", "TRAP_ON_OPP_SPELL"}))
+        self.assertEqual(GEN.SK_NEGATE_TRIGGERS, frozenset({"ON_OPP_ACTIVATE", "TRAP_ON_OPP_SPELL", "TRAP_ON_TRAP"}))
         GEN.expand_scripts([_trap("MAGIC_JAMMER", "TRAP_ON_OPP_SPELL", [{"op": "SK_NEGATE"}])])
         with self.assertRaises(SystemExit) as ctx:
             GEN.render_scripts_table([_trap("SIXTH_SENSE", "TRAP_ON_OPP_TURN_START", [{"op": "SK_NEGATE"}])], "t")
-        self.assertIn("SK_NEGATE is only valid in an ON_OPP_ACTIVATE or TRAP_ON_OPP_SPELL entry",
+        self.assertIn("SK_NEGATE is only valid in an ON_OPP_ACTIVATE, TRAP_ON_OPP_SPELL or TRAP_ON_TRAP entry",
                       str(ctx.exception))
 
     def test_target_attacker_is_allowed_on_direct_damage_and_refused_on_the_others(self):
@@ -165,7 +168,7 @@ class TestTrapEventSpecs(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
         self.assertIn("trap event rejections ok (10 cases)", result.stdout)
-        self.assertIn("trigger samples ok (28 triggers", result.stdout)  # S4b adds a PERMANENT sample; S7b adds ON_FLIP
+        self.assertIn("trigger samples ok (48 triggers", result.stdout)  # PG44 adds ON_ANY_SENT_TO_GY (the Pandemonium sample); PG42 adds TRAP_ON_MY_DISCARD (the Forced Requisition sample)  # S4b adds a PERMANENT sample; S7b adds ON_FLIP; LPG1 adds ON_LP_GAIN and ON_EFFECT_DAMAGE; STG1 adds ON_SENT_TO_GY; PG6 adds the two draw triggers
 
 
 class TestPilotManifest(unittest.TestCase):
@@ -239,7 +242,8 @@ class TestBattleEvents(unittest.TestCase):
         self.assertLess(text.index("EFFECT_EVENT_ON_CARD_ACTIVATE,"), text.index("EFFECT_EVENT_ON_BATTLE_DAMAGE,"))
         names = [n for n, _ in GEN._enum_items(EFFECT_EVENTS_H, "EffectEventId")]
         self.assertEqual(names[-1], "EFFECT_EVENT_COUNT")
-        self.assertEqual(names[-4:-1], ["EFFECT_EVENT_ON_ATTACK_DECLARED", "EFFECT_EVENT_ON_ATTACKED", "EFFECT_EVENT_ON_FLIP"])  # S6b adds the attack events; S7b ON_FLIP
+        assert_in_order(names, ["EFFECT_EVENT_ON_ATTACK_DECLARED", "EFFECT_EVENT_ON_ATTACKED",
+                               "EFFECT_EVENT_ON_FLIP"])  # S6b adds the attack events; S7b ON_FLIP
         self.assertIn("#define EFFECT_EVENT_BATTLE_DIRECT 0x01", text)
 
     def test_emitters_are_defined_and_declared(self):
@@ -254,10 +258,11 @@ class TestBattleEvents(unittest.TestCase):
         self.assertIn("ev.type = EFFECT_EVENT_ON_BATTLE_DESTROYS;", source)
 
     def test_lp_events_carry_the_fixed_duelist(self):
+        # LPG1: EffectEvent_EmitLpChange takes the fixed duelist (CheckLoserFlags passes one), the flags and the AI-sim gate.
         source = _read(EFFECT_EVENTS_C)
-        self.assertIn("ev.controller = FixedDuelistOfTurnDuelist(turnDuelist);", source)
-        self.assertIn("((turnDuelist == ACTIVE_DUELIST) == (WhoseTurn() == DUEL_PLAYER)) ? DUEL_PLAYER : DUEL_OPPONENT",
-                      source)
+        self.assertIn("ev.controller = fixedDuelist;", source)
+        self.assertIn("ev.flags = flags;", source)
+        self.assertIn("gAiSimInBatch", source)
 
     def test_battle_damage_is_emitted_once_per_loser_and_not_in_the_ai_sim(self):
         text = _read(BATTLE_HOOKS_C)
@@ -274,7 +279,7 @@ class TestBattleEvents(unittest.TestCase):
         text = _read(BATTLE_HOOKS_C)
         self.assertIn("if ((sActionData.flags & 2) == 0)\n        EmitBattleDestroysFor(DUEL_OPPONENT,", text)
         self.assertIn("if ((sActionData.flags & 1) == 0)\n        EmitBattleDestroysFor(DUEL_PLAYER,", text)
-        self.assertIn("EffectEvent_EmitBattleDestroys(winnerDuelist, winner->id, winner, loserCardId, loserDuelist);", text)
+        self.assertIn("EffectEvent_EmitBattleDestroys(winnerDuelist, winner->id, winner, loserCardId, loserDuelist, loserDefense);", text)
 
 
 class TestResolvePath(unittest.TestCase):
@@ -297,7 +302,7 @@ class TestResolvePath(unittest.TestCase):
         text = _read(TRIGGERS_C)
         self.assertIn("static struct DuelCard *TrapEventCopy(u16 owner, u8 fixedDuelist, u8 copyIndex, u8 faceUpOnly)",
                       text)
-        self.assertIn("if (owner == CARD_NONE || fixedDuelist > DUEL_OPPONENT || Duel_IsCardActivationBlocked(owner))",
+        self.assertIn("if (owner == CARD_NONE || fixedDuelist > DUEL_OPPONENT || Duel_IsCardActivationBlockedFor(fixedDuelist, owner))",
                       text)
         self.assertIn("Effect_CardStaysOnField(owner)", text)
 

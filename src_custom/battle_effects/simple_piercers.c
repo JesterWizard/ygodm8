@@ -36,18 +36,8 @@ struct SimplePiercerActionData {
 extern struct SimplePiercerActionData sActionData;
 
 static const u16 sPiercerIds[] APPEND_RODATA = {
-  ENRAGED_BATTLE_OX,
-  DESTINY_HERO_DRILLDARK,
-  EVIL_HERO_MALICIOUS_EDGE,
-  EVIL_HERO_INFERNO_WING,
   EVIL_HERO_MALICIOUS_FIEND,
-  GARONITH_LIGHTSWORN_DRAGON,
-  MAJESTIC_MECH_GORYU,
-  CHAOS_ANCIENT_GEAR_GIANT,
   ELEMENTAL_HERO_WILDEDGE,
-  HAMON_LORD_OF_STRIKING_THUNDER,
-  ARMITYLE_THE_CHAOS_PHANTASM,
-  CELESTIAL_KNIGHTLORD_PARSHATH,
 };
 
 static u8 IsListedPiercer(u16 cardId)
@@ -61,24 +51,6 @@ static u8 IsListedPiercer(u16 cardId)
   return FALSE;
 }
 
-static u8 ControllerHasBergamotLpHigher(u8 controller)
-{
-  u8 row = Duel_FixedMonsterRowForDuelist(controller);
-  u8 col;
-  u8 opp = controller == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
-
-  if (gDuelLifePoints[controller] <= gDuelLifePoints[opp])
-    return FALSE;
-
-  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-    struct DuelCard *zone = gFixedZones[row][col];
-
-    if (zone != NULL && zone->isFaceUp && zone->id == AROMAGE_BERGAMOT)
-      return TRUE;
-  }
-  return FALSE;
-}
-
 /* The attacker's zone (fixed monster zone) when it still holds cardId; NULL otherwise. */
 static const struct DuelCard *AttackerZoneForCard(u8 fixedRow, u8 col, u16 cardId)
 {
@@ -87,15 +59,13 @@ static const struct DuelCard *AttackerZoneForCard(u8 fixedRow, u8 col, u16 cardI
   return (zone != NULL && zone->id == cardId) ? zone : NULL;
 }
 
-/* PIERCING is read through the zone (Effect_ZoneHasRule), so a grant from a face-up Spell or Trap and a binding count. */
-static u8 IsPiercingAttacker(const struct DuelCard *zone, u16 cardId, u8 controller)
+/* PIERCING is read through the zone (Effect_ZoneHasRule), so a grant from a face-up Spell or Trap, a monster grant (Aromage
+ * Bergamot, B2: its Plant grant is while LP is higher) and a binding count. */
+static u8 IsPiercingAttacker(const struct DuelCard *zone, u16 cardId)
 {
   if (zone != NULL ? Effect_ZoneHasRule(zone, EFFECT_RULE_PIERCING) : Effect_CardHasRule(cardId, EFFECT_RULE_PIERCING))
     return TRUE;
   if (IsListedPiercer(cardId))
-    return TRUE;
-  if (Duel_CardHasMonsterType(cardId, TYPE_PLANT)
-      && ControllerHasBergamotLpHigher(controller))
     return TRUE;
   return FALSE;
 }
@@ -135,7 +105,7 @@ void ApplySimplePiercersBattleEffect(void)
 
   if (sActionData.id == 2
       && IsPiercingAttacker(AttackerZoneForCard(sActionData.playerMonsterRow, sActionData.unkA, sActionData.playerCardId),
-                            sActionData.playerCardId, DUEL_PLAYER)
+                            sActionData.playerCardId)
       && (sActionData.flags & FLAG_GRAVEYARD_OPPONENT)) {
     atk = sActionData.playerCardAtkOrLifePointsMod;
     def = sActionData.opponentCardDefense;
@@ -146,7 +116,7 @@ void ApplySimplePiercersBattleEffect(void)
 
   if (sActionData.id == 5
       && IsPiercingAttacker(AttackerZoneForCard(sActionData.opponentMonsterRow, sActionData.unk16, sActionData.opponentCardId),
-                            sActionData.opponentCardId, DUEL_OPPONENT)
+                            sActionData.opponentCardId)
       && (sActionData.flags & FLAG_GRAVEYARD_PLAYER)) {
     atk = sActionData.opponentCardAtkOrLifePointsMod;
     def = sActionData.playerCardDefense;

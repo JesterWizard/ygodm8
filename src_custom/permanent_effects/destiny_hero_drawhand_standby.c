@@ -6,7 +6,7 @@
 #include "duel_helpers.h"
 #include "expanded_graveyard.h"
 
-static u8 sDrawhandStandbyPending APPEND_DATA = {0};
+extern u8 gDrawhandStandbyPending;
 
 static u8 TurnDuelistForFixed(u8 fixedDuelist)
 {
@@ -51,9 +51,9 @@ static s16 FindDrawhandGyIndex(u8 fixedDuelist)
 void DestinyHeroDrawhand_OnSentToGraveyard(u8 fixedDuelist)
 {
   if (fixedDuelist == DUEL_PLAYER)
-    sDrawhandStandbyPending |= 1;
+    gDrawhandStandbyPending |= 1;
   else if (fixedDuelist == DUEL_OPPONENT)
-    sDrawhandStandbyPending |= 2;
+    gDrawhandStandbyPending |= 2;
 }
 
 void TryApplyDestinyHeroDrawhandStandby(void)
@@ -67,7 +67,7 @@ void TryApplyDestinyHeroDrawhandStandby(void)
   for (fixed = DUEL_PLAYER; fixed <= DUEL_OPPONENT; fixed++) {
     bit = fixed == DUEL_PLAYER ? 1 : 2;
 
-    if ((sDrawhandStandbyPending & bit) == 0)
+    if ((gDrawhandStandbyPending & bit) == 0)
       continue;
 
     turnDuelist = TurnDuelistForFixed(fixed);
@@ -86,7 +86,7 @@ void TryApplyDestinyHeroDrawhandStandby(void)
             : INACTIVE_DUELIST_MONSTER_ROW]) < 0)
       continue;
 
-    sDrawhandStandbyPending &= (u8)~bit;
+    gDrawhandStandbyPending &= (u8)~bit;
     Duel_ShowEffectTextTyped(DESTINY_HERO_DRAWHAND, 9);
 
     if (!GraveyardExpand_IsEnabled()) {
@@ -102,4 +102,10 @@ void TryApplyDestinyHeroDrawhandStandby(void)
     Duel_SpecialSummonMonsterId(turnDuelist, DESTINY_HERO_DRAWHAND, opts);
     return;
   }
+}
+
+/* Duel start (InitBoard__Replacement): no standby draw is pending. */
+void DestinyHeroDrawhand_ResetDuelState(void)
+{
+  gDrawhandStandbyPending = 0;
 }

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_battle_phase.h"
 #include "common-chax.h"
 #include "configs/runtime.h"
 #include "card.h"
@@ -340,6 +341,12 @@ static void BMenuMainVanilla(void) {
           }
           return;
         case B_MENU_TURN_END:
+          /* PG24 MUST_ATTACK (Berserk Gorilla): the turn cannot end while a must-attack monster can still attack. */
+          if (EffectBattlePhase_MustAttackPending()) {
+            PlayMusic(SFX_FORBIDDEN);
+            UpdateDuelGfxExceptField();
+            return;
+          }
           PlayMusic(SFX_SELECT);
           UpdateDuelGfxExceptField();
           if (!Yubel_ConfirmTurnEndFromMenu())
@@ -417,6 +424,12 @@ static void BMenuMainWithSurrender(void) {
           }
           return;
         case B_MENU_TURN_END:
+          /* PG24 MUST_ATTACK (Berserk Gorilla): the turn cannot end while a must-attack monster can still attack. */
+          if (EffectBattlePhase_MustAttackPending()) {
+            PlayMusic(SFX_FORBIDDEN);
+            UpdateDuelGfxExceptField();
+            return;
+          }
           PlayMusic(SFX_SELECT);
           UpdateDuelGfxExceptField();
           if (!Yubel_ConfirmTurnEndFromMenu())

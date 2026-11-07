@@ -40,6 +40,8 @@ void SetPendingTributeSummonCardId(u16 cardId)
 void ClearPendingTributeSummonCardId(void)
 {
   gPendingTributeSummonCardId = CARD_NONE;
+  /* Called after the summon event (ON_SUMMON has read the record by then). */
+  TributeSummonRecord_Reset();
 }
 
 u16 GetPendingTributeSummonCardId(void)
@@ -89,4 +91,46 @@ void RecordDoubleCostonDarkBonusPaid(u8 bonusPaid)
 u8 GetDoubleCostonDarkBonusPaid(void)
 {
   return gDoubleCostonDarkBonusPaid;
+}
+
+/* The tribute summon record: the cards paid for the current Tribute Summon (payment order) and the tribute units paid, the
+ * same units gNumTributes and gPendingSummonTributeCount count. A card past the three slots still adds its units, so the
+ * count stays exact; only its id is lost. */
+void TributeSummonRecord_Reset(void)
+{
+  u8 i;
+
+  for (i = 0; i < TRIBUTE_SUMMON_RECORD_MAX; i++)
+    gTributeSummonTributedIds[i] = CARD_NONE;
+  gTributeSummonTributedCount = 0;
+}
+
+void TributeSummonRecord_Add(u16 cardId, u8 units)
+{
+  u8 i;
+
+  if (cardId != CARD_NONE) {
+    for (i = 0; i < TRIBUTE_SUMMON_RECORD_MAX; i++) {
+      if (gTributeSummonTributedIds[i] == CARD_NONE) {
+        gTributeSummonTributedIds[i] = cardId;
+        break;
+      }
+    }
+  }
+  if (gTributeSummonTributedCount + units > 0xFF)
+    gTributeSummonTributedCount = 0xFF;
+  else
+    gTributeSummonTributedCount += units;
+}
+
+u8 TributeSummonRecord_Count(void)
+{
+  return gTributeSummonTributedCount;
+}
+
+u16 TributeSummonRecord_CardId(u8 index)
+{
+  if (index >= TRIBUTE_SUMMON_RECORD_MAX)
+    return CARD_NONE;
+  return gTributeSummonTributedIds[index];
 }

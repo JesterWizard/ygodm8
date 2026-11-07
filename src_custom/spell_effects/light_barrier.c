@@ -29,7 +29,7 @@ struct LightBarrierActionData {
 
 extern struct LightBarrierActionData sActionData;
 
-static u8 sLightBarrierNegated[2] APPEND_DATA = {FALSE, FALSE};
+extern u8 gLightBarrierNegated[2];
 static const char sArcanaForceArchetypeName[] APPEND_RODATA = "Arcana Force";
 
 u8 LightBarrier_IsActiveForDuelist(u8 fixedDuelist)
@@ -45,7 +45,7 @@ u8 LightBarrier_IsNegatedForDuelist(u8 fixedDuelist)
   if (fixedDuelist != DUEL_PLAYER && fixedDuelist != DUEL_OPPONENT)
     return FALSE;
 
-  return sLightBarrierNegated[fixedDuelist];
+  return gLightBarrierNegated[fixedDuelist];
 }
 
 void LightBarrier_ResolveStandbyCoin(u8 fixedDuelist, u8 heads)
@@ -53,7 +53,7 @@ void LightBarrier_ResolveStandbyCoin(u8 fixedDuelist, u8 heads)
   if (fixedDuelist != DUEL_PLAYER && fixedDuelist != DUEL_OPPONENT)
     return;
 
-  sLightBarrierNegated[fixedDuelist] =
+  gLightBarrierNegated[fixedDuelist] =
       LightBarrier_IsActiveForDuelist(fixedDuelist) && !heads;
 }
 
@@ -109,4 +109,14 @@ APPEND_TEXT void EffectLIGHT_BARRIER(void)
 
   if (script != NULL)
     EffectScript_Run(script);
+}
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void LightBarrier_ResetDuelState(void)
+{
+  u32 i;
+
+  for (i = 0; i < 2; i++)
+    gLightBarrierNegated[i] = FALSE;
 }

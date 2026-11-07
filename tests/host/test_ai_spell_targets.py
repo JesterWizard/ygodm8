@@ -27,12 +27,12 @@ class TestAiSpellTargets(unittest.TestCase):
 
     def test_force_activation_uses_shared_helper(self):
         hooks = read("src_custom/ai_hooks.c")
-        self.assertIn("AiNormalSpellHasActivationTargets(zone->id)", hooks)
+        self.assertIn("AiSpellZoneCanActivate(zone)", hooks)  # PG31: the zone form (SPELL_IGNITION gate, else the vanilla check)
         self.assertNotIn("SetNormalSpellHasActivationTargets", hooks)
 
     def test_fast_ai_rejects_targetless_normal_spell_activation(self):
         source = read("src_custom/ai_sim_fast.c")
-        self.assertIn("AiNormalSpellHasActivationTargets(cardId)", source)
+        self.assertIn("AiSpellZoneCanActivate(", source)  # PG31: the zone form, which keeps the vanilla check for other Spells
         self.assertIn("Duel_IsCardActivationBlocked(cardId)", source)
 
     def test_fast_ai_prune_reject_classes(self):

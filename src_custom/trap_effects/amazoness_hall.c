@@ -42,7 +42,7 @@ static void ActivateAMAZONESS_HALLZone(struct DuelCard *zone)
   /* On activate: add 1 Amazoness from GY to hand.
    * Extra Deck / Pendulum place + opp SS gain LP need hooks. */
 
-  empty = FirstEmptyZoneInRow(gTurnHands[INACTIVE_DUELIST]);
+  empty = Duel_FirstEmptyHandSlot(INACTIVE_DUELIST);
   if (empty < 0)
     return;
 

@@ -36,9 +36,7 @@ extern struct AncientGearGolemActionData sActionData;
 
 static u8 IsGolemAttacker(u16 cardId)
 {
-  return cardId == ANCIENT_GEAR_GOLEM
-      || cardId == ULTIMATE_ANCIENT_GEAR_GOLEM
-      || cardId == ANCIENT_GEAR_GOLEM_ULTIMATE_POUND
+  return cardId == ANCIENT_GEAR_GOLEM_ULTIMATE_POUND
       || cardId == ANCIENT_GEAR_GADJILTRON_DRAGON
       || cardId == ANCIENT_GEAR_MEGATON_GOLEM;
 }
@@ -105,19 +103,4 @@ void ApplyAncientGearGolemPiercingBattleEffect(void)
     if (atk > def)
       ApplyPiercingDamageToPlayer(atk - def);
   }
-}
-
-unsigned char CanActivateANCIENT_GEAR_GOLEM(void)
-{
-  if (gMonEffect.id != ANCIENT_GEAR_GOLEM)
-    return FALSE;
-
-  /* Attack S/T lock via AncientGear_AttackerBlocksOppSpellTrap;
-   * pierce via ApplyAncientGearGolemPiercingBattleEffect. */
-  return FALSE;
-}
-
-void ActivateANCIENT_GEAR_GOLEMEffect(void)
-{
-  Duel_ShowEffectTextTyped(ANCIENT_GEAR_GOLEM, 2);
 }

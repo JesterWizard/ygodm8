@@ -148,8 +148,8 @@ class B3bManifestTests(unittest.TestCase):
     def test_premature_burial_steps(self):
         (entry,) = _manifest_entries("PREMATURE_BURIAL")
         self.assertEqual(entry["steps"], [
-            {"op": "SK_REQUIRE", "lp_min": 800},
-            {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -800},
+            {"op": "SK_REQUIRE", "lp_min": 800, "cost": True},
+            {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -800, "cost": True},
             {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER"}},
         ])
 
@@ -278,7 +278,7 @@ class B3bRemovedWiringTests(unittest.TestCase):
         text = _read(TURN_HOOKS)
         self.assertNotIn("TryApplyBurningLandStandbyDamage", text)
         self.assertNotIn("TryApplyMaskOfTheAccursedStandbyDamage", text)
-        self.assertIn("TryApplyMaskOfDispelStandbyDamage", text)
+        self.assertNotIn("TryApplyMaskOfDispelStandbyDamage", text)  # PG32: Mask of Dispel is a skeleton ON_STANDBY row
 
     def test_generated_dispatch_drops_removed_spell_cases(self):
         cases = _read(DISPATCH_CASES)
@@ -296,18 +296,14 @@ class B3bRemovedWiringTests(unittest.TestCase):
         self.assertNotIn("PREMATURE_BURIAL", text)
         self.assertIn("|| cardId == BURNING_LAND || cardId == LEVEL_LIMIT_AREA_B", text)
 
-    def test_on_resolve_counter_list_keeps_only_marionette(self):
-        text = _read(COUNTER_ON_RESOLVE)
-        self.assertNotIn("ROYAL_MAGICAL_LIBRARY", text)
-        self.assertNotIn("SKILLED_DARK_MAGICIAN", text)
-        self.assertNotIn("SKILLED_WHITE_MAGICIAN", text)
-        self.assertIn("MAGICAL_MARIONETTE", text)
+    def test_on_resolve_counter_file_is_removed(self):
+        # Magical Marionette's counter now runs from its ON_ANY_SPELL skeleton row.
+        self.assertFalse(COUNTER_ON_RESOLVE.exists())
 
     def test_kept_references_are_still_there(self):
         # Other cards and the shared systems still read these.
         self.assertIn("IsActivatedBurningLandZone", _read(ROOT / "src_custom" / "duel_activated_backrow.c"))
         self.assertIn("gElementalHeroGaiaBoostAmount", _read(RAM_MAP))
-        self.assertIn("TryIncrementSpellCountersOnSpellResolve", _read(COUNTER_ON_RESOLVE))
 
 
 class B3bCardTextTests(unittest.TestCase):
@@ -344,7 +340,6 @@ class B3bTallyTests(unittest.TestCase):
 class B3bLayoutTests(unittest.TestCase):
     def test_royal_magical_library_layout_is_the_twenty_first_entry(self):
         table = _read(MECH_TABLE)
-        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 34)  # S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33)  # S7a appends White-Horned Dragon (--layout 32). S6b appends Paladin (--layout 31). S4a appends two entries after it; S4b two more; B4 one more; S5a one more; S5b one more
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", table)
         self.assertEqual(names[20], "sScreenshotLayout_RoyalMagicalLibrary")
         self.assertIn("sShot_Title_RoyalMagicalLibrary, NULL, NULL, CARD_NONE)", table)

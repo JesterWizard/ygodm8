@@ -10,7 +10,7 @@ void UpdateDuelGfxExceptField(void);
 #define FORBIDDEN_DRESS_ATK_LOSS 600
 
 /* Attack-position summons keep isFaceUp=0 until end-of-turn flip. */
-static u8 sForbiddenDressProtection[MAX_DUEL_BOARD_CELLS] APPEND_DATA = {0};
+extern u8 gForbiddenDressProtection[MAX_DUEL_BOARD_CELLS];
 
 static u16 GetForbiddenDressProtectionIndex(const struct DuelCard *zone)
 {
@@ -27,14 +27,14 @@ static void MarkForbiddenDressProtection(const struct DuelCard *zone)
   u16 index = GetForbiddenDressProtectionIndex(zone);
 
   if (index < MAX_DUEL_BOARD_CELLS)
-    sForbiddenDressProtection[index] = TRUE;
+    gForbiddenDressProtection[index] = TRUE;
 }
 
 u8 ForbiddenDress_IsTargetImmune(const struct DuelCard *zone)
 {
   u16 index = GetForbiddenDressProtectionIndex(zone);
 
-  return index < MAX_DUEL_BOARD_CELLS && sForbiddenDressProtection[index];
+  return index < MAX_DUEL_BOARD_CELLS && gForbiddenDressProtection[index];
 }
 
 u8 ForbiddenDress_IsDestroyImmune(const struct DuelCard *zone)
@@ -47,7 +47,7 @@ void ForbiddenDress_ClearOnTurnBoundary(void)
   u8 i;
 
   for (i = 0; i < MAX_DUEL_BOARD_CELLS; i++)
-    sForbiddenDressProtection[i] = FALSE;
+    gForbiddenDressProtection[i] = FALSE;
 }
 
 static u8 MonsterIsFaceUp(struct DuelCard *zone)
@@ -203,3 +203,13 @@ void ForbiddenDress_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void ForbiddenDress_ResetDuelState(void)
+{
+  u32 i;
+
+  for (i = 0; i < MAX_DUEL_BOARD_CELLS; i++)
+    gForbiddenDressProtection[i] = 0;
+}

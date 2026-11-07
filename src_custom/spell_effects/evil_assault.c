@@ -26,9 +26,9 @@ static const u8 sEvilAssaultPickLabels[] APPEND_RODATA = {
   DECK_MENU_PICK_LABEL_SELECT_CARD,
 };
 
-static u8 sEvilAssaultExtraDeckHeroOnlyLock APPEND_DATA = {0};
-static u8 sEvilAssaultSentToGyThisTurn APPEND_DATA = {0};
-static u8 sEvilAssaultGyUsedThisTurn APPEND_DATA = {0};
+extern u8 gEvilAssaultExtraDeckHeroOnlyLock;
+extern u8 gEvilAssaultSentToGyThisTurn;
+extern u8 gEvilAssaultGyUsedThisTurn;
 
 static u8 FixedDuelistForTurnDuelist(u8 turnDuelist)
 {
@@ -91,7 +91,7 @@ static u8 HandHasRoomForSearch(void)
 {
   u8 i;
 
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) >= 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) >= 0)
     return TRUE;
 
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
@@ -241,7 +241,7 @@ static u8 AddDeckCardAtIndexToHand(u8 deckIndex)
       || deckIndex >= NumCardsInDeck(fixedDuelist))
     return FALSE;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+  handZone = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
   if (handZone < 0)
     return FALSE;
 
@@ -293,19 +293,19 @@ static s8 FindDarkFusionGyIndex(u8 fixedDuelist)
 
 u8 EvilAssault_BlocksExtraDeckSpecialSummon(u16 cardId)
 {
-  return sEvilAssaultExtraDeckHeroOnlyLock && !IsHeroMonster(cardId);
+  return gEvilAssaultExtraDeckHeroOnlyLock && !IsHeroMonster(cardId);
 }
 
 void EvilAssault_OnTurnBoundary(void)
 {
-  sEvilAssaultExtraDeckHeroOnlyLock = FALSE;
-  sEvilAssaultSentToGyThisTurn = FALSE;
-  sEvilAssaultGyUsedThisTurn = FALSE;
+  gEvilAssaultExtraDeckHeroOnlyLock = FALSE;
+  gEvilAssaultSentToGyThisTurn = FALSE;
+  gEvilAssaultGyUsedThisTurn = FALSE;
 }
 
 void EvilAssault_NotifySentToGraveyard(void)
 {
-  sEvilAssaultSentToGyThisTurn = TRUE;
+  gEvilAssaultSentToGyThisTurn = TRUE;
 }
 
 u8 CanActivateEvilAssaultGy(u8 fixedDuelist, u8 gyIndex)
@@ -314,14 +314,14 @@ u8 CanActivateEvilAssaultGy(u8 fixedDuelist, u8 gyIndex)
 
   if (!GraveyardExpand_IsEnabled() || fixedDuelist > DUEL_OPPONENT)
     return FALSE;
-  if (sEvilAssaultSentToGyThisTurn || sEvilAssaultGyUsedThisTurn)
+  if (gEvilAssaultSentToGyThisTurn || gEvilAssaultGyUsedThisTurn)
     return FALSE;
   if (gyIndex >= GraveyardExpand_GetCount(fixedDuelist)
       || GraveyardExpand_GetCardAt(fixedDuelist, gyIndex) != EVIL_ASSAULT)
     return FALSE;
 
   turnDuelist = Duel_TurnDuelistForFixedDuelist(fixedDuelist);
-  if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
+  if (Duel_FirstEmptyHandSlot(turnDuelist) < 0)
     return FALSE;
 
   return FindDarkFusionGyIndex(fixedDuelist) >= 0;
@@ -349,7 +349,7 @@ void ActivateEvilAssaultGy(u8 fixedDuelist, u8 gyIndex)
     return;
 
   turnDuelist = Duel_TurnDuelistForFixedDuelist(fixedDuelist);
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return;
 
@@ -360,7 +360,7 @@ void ActivateEvilAssaultGy(u8 fixedDuelist, u8 gyIndex)
   InitHandSlotFromCard(SixCardHand_ZoneAtHandRow(gTurnHands[turnDuelist], (u8)handZone), cardId);
   GraveyardExpand_SyncLegacyTop(fixedDuelist);
   GraveyardExpand_RefreshDisplay();
-  sEvilAssaultGyUsedThisTurn = TRUE;
+  gEvilAssaultGyUsedThisTurn = TRUE;
   UpdateDuelGfxExceptField();
 }
 
@@ -428,7 +428,7 @@ static void EVIL_ASSAULT_ResolveBody(void)
       return;
   }
 
-  sEvilAssaultExtraDeckHeroOnlyLock = TRUE;
+  gEvilAssaultExtraDeckHeroOnlyLock = TRUE;
   EvilAssault_NotifySentToGraveyard();
 
   DestroyEvilAssaultSpellZone();
@@ -468,3 +468,12 @@ void EVIL_ASSAULT_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void EvilAssault_ResetDuelState(void)
+{
+  gEvilAssaultExtraDeckHeroOnlyLock = 0;
+  gEvilAssaultSentToGyThisTurn = 0;
+  gEvilAssaultGyUsedThisTurn = 0;
+}

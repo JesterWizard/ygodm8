@@ -1,8 +1,8 @@
 #include "global.h"
+#include "effect.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
-#include "imperial_order.h"
 #include "level_limit_area_b.h"
 #include "spell_effects.h"
 
@@ -22,7 +22,7 @@ u8 IsActivatedLevelLimitAreaBZone(const struct DuelCard *zone)
 
 u8 IsLevelLimitAreaBActiveOnField(void)
 {
-  if (IsImperialOrderNegatingSpell(LEVEL_LIMIT_AREA_B))
+  if ((GetTypeGroup(LEVEL_LIMIT_AREA_B) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)))
     return FALSE;
 
   return Duel_IsBackrowCardOnField(LEVEL_LIMIT_AREA_B, TRUE);

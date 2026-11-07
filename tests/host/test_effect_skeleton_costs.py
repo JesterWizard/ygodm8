@@ -15,6 +15,7 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import filter_name, filter_rows, step_filter_index  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -75,9 +76,15 @@ class TestEncoding(unittest.TestCase):
         self.assertIn("{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, EFFECT_LP_HALF, 0, 0, 0 },", lines)
 
     def test_tribute_has_count_one_and_optional_pick_and_filter(self):
-        lines = _lines(_activate([{"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER"}, "pick": True}]))
-        self.assertEqual([l for l in lines if "SK_TRIBUTE" in l],
-                         ["{ EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, 0, 1 },"])
+        entry = _activate([{"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER"}, "pick": True}])
+        lines = _lines(entry)
+        tributes = [l for l in lines if "SK_TRIBUTE" in l]
+        self.assertEqual(len(tributes), 1)
+        self.assertTrue(tributes[0].startswith("{ EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, 0, "))
+        # The filter is found in the rendered filter table by its content (MONSTER), not by its number.
+        table = GEN.render_scripts_table([dict(entry)], "costs test")
+        row = filter_rows(table)[step_filter_index(table, "{ EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, 0, ")]
+        self.assertEqual(row[0], "EFFECT_FILTER_KIND_MONSTER")
         lines = _lines(_activate([{"op": "SK_TRIBUTE"}]))
         self.assertIn("{ EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, 0, 1, 0, 0 },", lines)
 
@@ -112,7 +119,8 @@ class TestEncoding(unittest.TestCase):
 
     def test_gate_triggers_are_the_ones_that_run_skeleton_gate(self):
         self.assertEqual(GEN.REQUIRE_TRIGGERS,
-                         frozenset({"ACTIVATE", "IGNITION", "TRAP_ON_ATTACK"}) | GEN.TRAP_EVENT_TRIGGERS
+                         frozenset({"ACTIVATE", "IGNITION", "SPELL_IGNITION", "TRAP_ON_ATTACK", "HAND_IGNITION", "GY_IGNITION"})  # INF18 block 1
+                         | GEN.TRAP_EVENT_TRIGGERS  # PG35: SPELL_IGNITION
                          | GEN.GATED_TRIGGERS)
 
 
@@ -165,7 +173,7 @@ class TestRuntimeWiring(unittest.TestCase):
 
     def test_send_helper_does_not_emit_destroy_events(self):
         text = _read(SKELETON_OPS_C)
-        body = text[text.index("static enum DuelActionResult SendZoneToGraveyard("):]
+        body = text[text.index("static enum DuelActionResult SendZoneToGraveyardCaused("):]
         body = body[:body.index("\n}\n") + 3]
         self.assertIn("ClearZoneAndSendMonToGraveyard(zone, turnDuelist);", body)
         self.assertNotIn("EFFECT_EVENT_ON_DESTROY", body)
@@ -285,10 +293,10 @@ class TestPilotEntries(unittest.TestCase):
         self.assertNotIn("solemn_judgment.c", tally)
 
     def test_armed_dragon_lv5_keeps_its_working_ignition(self):
-        # Skipped by S3: its ignition is a working C path (the ATK limit follows the sent card), which a skeleton
-        # entry cannot express. The manifest must not carry a skeleton entry for it.
-        self.assertEqual(_manifest_scripts("ARMED_DRAGON_LV5"), [])
-        self.assertTrue((ROOT / "src_custom" / "activated_effects" / "armed_dragon_lv5.c").exists())
+        # PG37: converted. The ignition is a skeleton row (SK_DISCARD pick, SK_DESTROY with atk_le_last) and the End Phase
+        # evolution is a second row; the legacy C file is removed.
+        self.assertEqual([s["trigger"] for s in _manifest_scripts("ARMED_DRAGON_LV5")], ["IGNITION", "ON_END_PHASE"])
+        self.assertFalse((ROOT / "src_custom" / "activated_effects" / "armed_dragon_lv5.c").exists())
 
 
 if __name__ == "__main__":

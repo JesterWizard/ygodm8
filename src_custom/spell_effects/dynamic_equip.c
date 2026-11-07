@@ -4,7 +4,8 @@
 #include "constants/card_ids.h"
 #include "dynamic_equip.h"
 #include "duel_helpers.h"
-#include "imperial_order.h"
+#include "effect.h"
+#include "effect_skeleton.h"
 #include "reptilanne_rage.h"
 #include "spell_effects.h"
 
@@ -12,13 +13,6 @@ void UpdateDuelGfxExceptField(void);
 
 static struct DynamicEquipLink *FindDynamicEquipForSpellZone(const struct DuelCard *zone);
 static struct DynamicEquipLink *FindDynamicEquipForTargetZone(const struct DuelCard *zone);
-
-static u8 IsSpellOrTrapCard(u16 cardId)
-{
-  u8 typeGroup = GetTypeGroup(cardId);
-
-  return typeGroup == TYPE_GROUP_SPELL || typeGroup == TYPE_GROUP_TRAP;
-}
 
 static u8 IsMonsterCard(u16 cardId)
 {
@@ -67,54 +61,14 @@ u8 GetDuelistForZone(const struct DuelCard *zone)
   return DUEL_PLAYER;
 }
 
-u8 CountDuelistSpellTrapBackrowCards(u8 duelist)
+/* Stages of a linked Equip Spell: its sEffectEquipRows row (every Equip Spell has one). 0 for a card without a row. */
+static u8 CountStagesForSpell(u16 spellId)
 {
-  u8 backrowRow = duelist == DUEL_PLAYER ? PLAYER_BACKROW : OPPONENT_BACKROW;
-  u8 i;
-  u8 count = 0;
+  const struct EffectEquipRow *equip = Effect_EquipRowOfCard(spellId);
 
-  for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
-    u16 id = gFixedZones[backrowRow][i]->id;
-
-    if (id == CARD_NONE)
-      continue;
-
-    if (IsSpellOrTrapCard(id))
-      count++;
-  }
-
-  return count;
-}
-
-u8 CountDuelistMonsterRowCards(u8 duelist)
-{
-  u8 monsterRow = duelist == DUEL_PLAYER ? PLAYER_MONSTER_ROW : OPPONENT_MONSTER_ROW;
-  u8 i;
-  u8 count = 0;
-
-  for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
-    if (gFixedZones[monsterRow][i]->id != CARD_NONE)
-      count++;
-  }
-
-  return count;
-}
-
-static u8 CountStagesForSpell(u16 spellId, u8 duelist)
-{
-  u8 count;
-
-  if (spellId == MAGE_POWER)
-    count = CountDuelistSpellTrapBackrowCards(duelist);
-  else if (spellId == UNITED_WE_STAND)
-    count = CountDuelistMonsterRowCards(duelist);
-  else
-    return 0;
-
-  if (count > MAX_ZONES_IN_ROW)
-    count = MAX_ZONES_IN_ROW;
-
-  return count;
+  if (equip != NULL)
+    return equip->stages;
+  return 0;
 }
 
 static void ClearDynamicEquipLink(struct DynamicEquipLink *link)
@@ -128,12 +82,18 @@ static void ClearDynamicEquipLink(struct DynamicEquipLink *link)
   link->appliedStages = 0;
 }
 
+/* PG30: the fixed duelist that controls the link's Spell (its Spell row is one of the two backrows). */
+static u8 LinkSpellFixedDuelist(const struct DynamicEquipLink *link)
+{
+  return link->spellFixedRow == PLAYER_BACKROW ? DUEL_PLAYER : DUEL_OPPONENT;
+}
+
 static void DiscardDynamicEquipLink(struct DynamicEquipLink *link)
 {
   struct DuelCard *spellZone = GetZoneFromFixedCoords(link->spellFixedRow, link->spellFixedCol);
   u16 spellId = link->spellId;
 
-  MoraleBoost_OnEquipSpellSentFromField();
+  EffectEvent_EmitEquipLeave(spellId, spellZone, LinkSpellFixedDuelist(link));
   RemoveDynamicEquipStages(link);
   ClearDynamicEquipLink(link);
 
@@ -251,7 +211,7 @@ u8 RegisterDynamicEquip(struct DuelCard *spellZone, struct DuelCard *targetZone,
   link->targetFixedCol = targetCol;
   link->spellId = spellId;
   link->appliedStages = stages;
-  MoraleBoost_OnEquipSpellEquipped();
+  EffectEvent_EmitEquip(spellId, spellZone, GetDuelistForZone(spellZone));
   return TRUE;
 }
 
@@ -294,6 +254,20 @@ static struct DynamicEquipLink *FindDynamicEquipForSpellZone(const struct DuelCa
   return FindDynamicEquipForSpellCoords(row, col);
 }
 
+/* The monster the active link of spellZone equips (a monster cell), or NULL when the Spell has no link. Read by
+ * SK_STAT_DELTA with EQUIPPED (effect_skeleton_ops.c). */
+struct DuelCard *DynamicEquip_TargetOfSpellZone(const struct DuelCard *spellZone)
+{
+  struct DynamicEquipLink *link;
+
+  if (spellZone == NULL || spellZone->id == CARD_NONE)
+    return NULL;
+  link = FindDynamicEquipForSpellZone(spellZone);
+  if (link == NULL || link->spellId != spellZone->id)
+    return NULL;
+  return GetZoneFromFixedCoords(link->targetFixedRow, link->targetFixedCol);
+}
+
 static struct DynamicEquipLink *FindDynamicEquipForTargetZone(const struct DuelCard *zone)
 {
   u8 row;
@@ -317,8 +291,7 @@ static u8 RecalculateDynamicEquip(struct DynamicEquipLink *link)
   if (!link->active)
     return FALSE;
 
-  if (link->spellId == H_HEATED_HEART
-      || link->spellId == UNSTABLE_EVOLUTION)
+  if (link->spellId == UNSTABLE_EVOLUTION)
     return FALSE;
 
   spellZone = GetZoneFromFixedCoords(link->spellFixedRow, link->spellFixedCol);
@@ -339,7 +312,7 @@ static u8 RecalculateDynamicEquip(struct DynamicEquipLink *link)
     return TRUE;
   }
 
-  newStages = CountStagesForSpell(link->spellId, duelist);
+  newStages = CountStagesForSpell(link->spellId);
   delta = newStages - link->appliedStages;
 
   if (delta == 0)
@@ -390,7 +363,7 @@ s8 GetDynamicEquipStageDelta(const struct DuelCard *zone)
     if (!link->active)
       continue;
 
-    if (link->spellId == H_HEATED_HEART || link->spellId == UNSTABLE_EVOLUTION)
+    if (link->spellId == UNSTABLE_EVOLUTION)
       continue;
 
     if (link->targetFixedRow != row || link->targetFixedCol != col)
@@ -404,7 +377,7 @@ s8 GetDynamicEquipStageDelta(const struct DuelCard *zone)
     if (duelist == 0xFF)
       continue;
 
-    liveStages = CountStagesForSpell(link->spellId, duelist);
+    liveStages = CountStagesForSpell(link->spellId);
     delta += liveStages - link->appliedStages;
   }
 
@@ -428,21 +401,17 @@ u8 IsActiveDynamicEquipSpellZone(const struct DuelCard *zone)
   if (zone == NULL || zone->id == CARD_NONE)
     return FALSE;
 
+  /* SK_EQUIP Spells (the generated sEffectEquipRows) are equip Spells too: the same face-up and not-negated test. */
+  if (Effect_EquipRowOfCard(zone->id) != NULL)
+    return zone->isFaceUp == TRUE && zone->isLocked == TRUE && !(GetTypeGroup(zone->id) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS));
+
   switch (zone->id) {
-    case MAGE_POWER:
-    case UNITED_WE_STAND:
-    case H_HEATED_HEART:
     case AMAZONESS_HEIRLOOM:
     case ANCIENT_GEAR_FIST:
-    case ANCIENT_GEAR_TANK:
-    case BUBBLE_BLASTER:
     case CELESTIAL_SWORD_EATOS:
     case GLADIATOR_BEAST_BATTLE_HALBERD:
     case GLADIATOR_BEASTS_BATTLE_ARCHFIEND_SHIELD:
-    case GLADIATOR_BEASTS_BATTLE_GLADIUS:
-    case GLADIATOR_BEASTS_BATTLE_MANICA:
     case INSTANT_NEO_SPACE:
-    case LIGHTSWORN_SABRE:
     case MOLTING_ESCAPE:
     case MORPHTRONIC_CORD:
     case MORPHTRONIC_ENGINE:
@@ -451,10 +420,38 @@ u8 IsActiveDynamicEquipSpellZone(const struct DuelCard *zone)
     case REPTILANNE_RAGE:
     case UNSTABLE_EVOLUTION:
       return zone->isFaceUp == TRUE && zone->isLocked == TRUE
-          && !IsImperialOrderNegatingSpell(zone->id);
+          && !(GetTypeGroup(zone->id) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS));
     default:
       return FALSE;
   }
+}
+
+/* SK_EQUIP rules (Effect_ZoneHasRule, effect.c): the rule bits of the equip row of each active link to this monster, while
+ * its Spell is an active equip. Walks the five links only. */
+u8 EffectEquip_ZoneHasRule(const struct DuelCard *zone, u64 rule)
+{
+  u8 row;
+  u8 col;
+  u8 i;
+
+  if (zone == NULL || zone->id == CARD_NONE || rule == 0)
+    return FALSE;
+  if (!Duel_FindFixedMonsterZone((struct DuelCard *)zone, &row, &col))
+    return FALSE;
+
+  for (i = 0; i < MAX_DYNAMIC_EQUIP_SLOTS; i++) {
+    const struct DynamicEquipLink *link = &gDynamicEquipLinks[i];
+    const struct EffectEquipRow *equip;
+
+    if (!link->active || link->targetFixedRow != row || link->targetFixedCol != col)
+      continue;
+    equip = Effect_EquipRowOfCard(link->spellId);
+    if (equip == NULL || (equip->rules & rule) == 0)
+      continue;
+    if (IsActiveDynamicEquipSpellZone(GetZoneFromFixedCoords(link->spellFixedRow, link->spellFixedCol)))
+      return TRUE;
+  }
+  return FALSE;
 }
 
 u8 DynamicEquipTargetsMonsterWithSpell(const struct DuelCard *target, u16 spellId)
@@ -529,7 +526,7 @@ void OnDynamicEquipZoneAboutToClear(struct DuelCard *zone)
         controllerFixed = DUEL_PLAYER;
     }
 
-    MoraleBoost_OnEquipSpellSentFromField();
+    EffectEvent_EmitEquipLeave(link->spellId, zone, LinkSpellFixedDuelist(link));
     RemoveDynamicEquipStages(link);
     ClearDynamicEquipLink(link);
 
@@ -547,4 +544,33 @@ void OnDynamicEquipZoneAboutToClear(struct DuelCard *zone)
     DiscardDynamicEquipLink(link);
     return;
   }
+}
+
+/* PG42 (Guardian Eatos): the Equip Spell of ownerFixed that is linked to target (an active link whose target cell is target's, and
+ * whose Spell zone belongs to ownerFixed). The first link in the table. NULL when there is none, or target is not on a fixed cell. */
+struct DuelCard *DynamicEquip_SpellOfTargetFor(const struct DuelCard *target, u8 ownerFixed)
+{
+  u8 targetRow;
+  u8 targetCol;
+  u8 i;
+
+  if (target == NULL || ownerFixed > DUEL_OPPONENT)
+    return NULL;
+  if (!Duel_FindFixedMonsterZone((struct DuelCard *)target, &targetRow, &targetCol))
+    return NULL;
+
+  for (i = 0; i < MAX_DYNAMIC_EQUIP_SLOTS; i++) {
+    struct DynamicEquipLink *link = &gDynamicEquipLinks[i];
+    struct DuelCard *spellZone;
+
+    if (!link->active || link->targetFixedRow != targetRow || link->targetFixedCol != targetCol)
+      continue;
+    spellZone = gFixedZones[link->spellFixedRow][link->spellFixedCol];
+    if (spellZone == NULL || spellZone->id == CARD_NONE)
+      continue;
+    if (GetDuelistForZone(spellZone) != ownerFixed)
+      continue;
+    return spellZone;
+  }
+  return NULL;
 }

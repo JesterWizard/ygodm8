@@ -17,6 +17,9 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    assert_in_order,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -93,7 +96,7 @@ class TestEnumAndSpecs(unittest.TestCase):
             self.assertIn(op, names)
             self.assertLess(names.index("EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE"), names.index(op))
             self.assertLess(names.index(op), names.index("EFFECT_SCRIPT_SK_DESTROY_SELF"))
-        self.assertEqual(names[-3:], ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_RETURN_TO_DECK"])  # S6b appends SK_COIN after SK_ATK_SCALE; S7b appends SK_RETURN_TO_DECK
+        assert_in_order(names, ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_RETURN_TO_DECK", "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT", "EFFECT_SCRIPT_SK_FUSION_SUMMON", "EFFECT_SCRIPT_SK_EQUIP", "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE"])
 
     def test_op_map_and_specs(self):
         self.assertEqual(GEN.OP_ENUM["SK_ADD_COUNTER"], "EFFECT_SCRIPT_SK_ADD_COUNTER")
@@ -320,7 +323,7 @@ class TestAutoPickWithoutCursor(unittest.TestCase):
     def test_should_ask_player_does_not_depend_on_the_turn(self):
         body = _function_body(_read(SKELETON_OPS_C), "static u8 ShouldAskPlayer(")
         self.assertIn("if (!(step->a1 & EFFECT_STEP_PICK))", body)
-        self.assertIn("if (FixedOf(run->controller) != DUEL_PLAYER)", body)
+        self.assertIn("if (FixedOf(duelist) != DUEL_PLAYER)", body)
         self.assertIn("return !gHideEffectText;", body)
         self.assertNotIn("WhoseTurn()", body)
 
@@ -384,7 +387,7 @@ class TestCancelledPick(unittest.TestCase):
     def test_cursor_cancel_reports_cancelled_for_field_and_stage_picks(self):
         text = _read(SKELETON_OPS_C)
         # S4b: ChangePositionOp (SK_CHANGE_POSITION pick) is the fourth cancellable pick.
-        self.assertEqual(text.count(": DUEL_ACTION_CANCELLED;"), 5)  # S7b: AtkScalePickOne is the fifth
+        self.assertEqual(text.count(": DUEL_ACTION_CANCELLED;"), 14)  # INF17: SelectLastOp (SK_SELECT pick) adds one cancelled pick. # INF9: ReturnHandToDeckPickSelf (Moray of Greed) adds one cancelled pick. B1: StatDeltaPickOne (SK_STAT_DELTA pick) is the twelfth. PG32: LockZonesOp (SK_LOCK_ZONES) adds the two cancelled picks. S7b: AtkScalePickOne is the fifth; TAKE_CONTROL and SWAP_CONTROL picks add three; PG11 StatCopyCancelled is the ninth
 
     def test_runner_stops_only_activated_scripts_and_skips_after_steps(self):
         body = _function_text(ROOT / "src_custom" / "effect_system" / "effect_scripts.c",
@@ -482,10 +485,10 @@ class TestResets(unittest.TestCase):
 
     def test_hand_placement_resets_counters_before_the_summon_hooks_and_event(self):
         text = _read(HOOKS_8043EF4_C)
-        body = _function_body(text, "void sub_80449D8__Replacement(void)")
+        body = _function_body(text, "static void PlaceCursorCardOnField(u8 courtOfJusticeHand)\n{")  # SMT1: the body moved here
         copy_at = body.index("CopySelectedCardToZone(")
         reset_at = body.index("EffectCounters_ResetZone(")
-        emit_at = body.index("EffectEvent_EmitSimple(EFFECT_EVENT_ON_SUMMON")
+        emit_at = body.index("EffectEvent_EmitSummon(")  # SMT1: the summon emit carries summon_mode
         self.assertLess(copy_at, reset_at)
         self.assertLess(reset_at, emit_at)
 

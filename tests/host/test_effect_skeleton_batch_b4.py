@@ -15,6 +15,11 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    entries_between,
+    layout_number,
+    mechanics_symbols,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
@@ -60,8 +65,8 @@ REMOVED_NAMES = (
 KEPT_REFERENCES = {
     # The summon procedure (Special Summon from hand by tributing a Warrior of Zera) is not an effect.
     "MAZERA_DEVILLE": {"src_custom/code_8043EF4_hooks.c", "src_custom/activated_effects/mazera_deville.c"},
-    # LV4 evolves into LV6 at the End Phase; LV6 is the target of that route.
-    "HORUS_THE_BLACK_FLAME_DRAGON_LV6": {"src_custom/permanent_effects/horus_end_phase.c"},
+    # PG37: the LV4 End Phase route to LV6 is a skeleton row in the manifest; horus_end_phase.c is removed (no C reference).
+    "HORUS_THE_BLACK_FLAME_DRAGON_LV6": set(),
     # Harpie Perfumer's list of Spells and Traps that name Harpie Lady Sisters (archetype support).
     "TRIANGLE_ECSTASY_SPARK": {"src_custom/permanent_effects/harpie_perfumer.c"},
     "SILENT_MAGICIAN_LV4": set(),
@@ -219,11 +224,13 @@ class TestLegacyWiringRemoved(unittest.TestCase):
             self.assertEqual(found, allowed, msg=card)
 
     def test_horus_lv6_route_is_gone_but_lv4_route_stays(self):
-        text = _read(ROOT / "src_custom" / "permanent_effects" / "horus_end_phase.c")
-        self.assertIn("{ HORUS_THE_BLACK_FLAME_DRAGON_LV4, HORUS_THE_BLACK_FLAME_DRAGON_LV6 },", text)
-        self.assertNotIn("HORUS_THE_BLACK_FLAME_DRAGON_LV8", text)
-        self.assertNotIn("{ 4, 8 }", text)
-        self.assertIn("MarkHorusPendingIfDestroyedOpponent(HORUS_THE_BLACK_FLAME_DRAGON_LV4, 0);", text)
+        # PG37: the LV4 -> LV6 End Phase route is the LV4 manifest row (ON_END_PHASE, summons LV6); the legacy C file is removed.
+        self.assertFalse((ROOT / "src_custom" / "permanent_effects" / "horus_end_phase.c").exists())
+        lv4 = [s for s in json.loads(_read(ROOT / "tools" / "effect_scripts_manifest.json"))["scripts"]
+               if s.get("cardId") == "HORUS_THE_BLACK_FLAME_DRAGON_LV4" and s.get("trigger") == "ON_END_PHASE"]
+        self.assertEqual(len(lv4), 1)
+        self.assertIn("HORUS_THE_BLACK_FLAME_DRAGON_LV6", json.dumps(lv4[0]))
+        self.assertNotIn("HORUS_THE_BLACK_FLAME_DRAGON_LV8", json.dumps(lv4[0]))
 
     def test_mazera_summon_procedure_is_still_wired(self):
         hooks = _read(ROOT / "src_custom" / "code_8043EF4_hooks.c")
@@ -234,7 +241,8 @@ class TestLegacyWiringRemoved(unittest.TestCase):
 
     def test_torpedo_fish_keeps_the_other_spell_immunities(self):
         text = _read(ROOT / "src_custom" / "card_passives" / "torpedo_fish.c")
-        self.assertIn("if (cardId == SILENT_MAGICIAN_LV8)", text)
+        # PG3: Silent Magician LV8 left this list for the RULE flag IMMUNE_TO_OPP_SPELLS (effect_scripts_manifest.json).
+        self.assertNotIn("SILENT_MAGICIAN_LV8", text)
         self.assertIn("if (cardId == THE_AGENT_OF_FORCE_MARS", text)
 
 
@@ -289,15 +297,14 @@ class TestScreenshotLayout(unittest.TestCase):
         self.assertIn('static const u8 sShot_Title_HorusTheBlackFlameDragonLv6[] APPEND_RODATA = "Horus the Black Flame Dragon LV6";',
                       _read(MECH_SCRIPTS))
         # S7a appends White-Horned Dragon, S7b Wild Nature's Release, S8 Tornado Bird; this test checks the entries before them.
-        entries = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))[:-3]
-        self.assertEqual(entries[-6], "sScreenshotLayout_HorusTheBlackFlameDragonLv6")  # S5a appended Ring, S5b Limiter Removal (S6a/S6b after)
-        self.assertEqual(entries[-5], "sScreenshotLayout_RingOfDestruction")
-        self.assertEqual(entries[-4], "sScreenshotLayout_LimiterRemoval")
-        # S6a appended Gravity Bind (--layout 29) and Mirror Wall (--layout 30)
-        self.assertEqual(entries[-3], "sScreenshotLayout_GravityBind")
-        self.assertEqual(entries[-2], "sScreenshotLayout_MirrorWall")
-        self.assertEqual(entries[-1], "sScreenshotLayout_PaladinOfWhiteDragon")  # S6b, --layout 31
-        self.assertEqual(len(entries), 31)  # --layout 26 (Horus LV6), --layout 27 (Ring of Destruction, S5a), 28 (Limiter, S5b), 29 and 30 (S6a), 31 (S6b)
+        entries = mechanics_symbols()
+        self.assertEqual(entries_between(entries, "sScreenshotLayout_HorusTheBlackFlameDragonLv6",
+                                          "sScreenshotLayout_PaladinOfWhiteDragon"),
+                         ["sScreenshotLayout_HorusTheBlackFlameDragonLv6", "sScreenshotLayout_RingOfDestruction",
+                          "sScreenshotLayout_LimiterRemoval", "sScreenshotLayout_GravityBind",
+                          "sScreenshotLayout_MirrorWall", "sScreenshotLayout_PaladinOfWhiteDragon"])
+        self.assertEqual(layout_number("sScreenshotLayout_HorusTheBlackFlameDragonLv6", entries), 26)
+        self.assertEqual(layout_number("sScreenshotLayout_PaladinOfWhiteDragon", entries), 31)  # S6b, --layout 31
 
 
 class TestGuardsRespectNegation(unittest.TestCase):
@@ -314,7 +321,7 @@ class TestGuardsRespectNegation(unittest.TestCase):
     )
 
     def test_helpers_are_declared_where_the_guards_include_them(self):
-        self.assertIn("u8 IsImperialOrderNegatingSpell(u16 cardId);", _read(IMPERIAL_H))
+        self.assertFalse(IMPERIAL_H.exists())  # PG43: the legacy Imperial Order header is removed (the RULE flag replaces it)
         self.assertIn("u8 IsWorldSuppressionNegatingFieldSpell(u16 cardId);", _read(WORLD_H))
         self.assertIn('#include "world_suppression.h"', _read(TRIGGERS_C))
 
@@ -322,9 +329,9 @@ class TestGuardsRespectNegation(unittest.TestCase):
         text = _read(TRIGGERS_C)
         for signature in self.SPELL_ROW_GUARDS:
             body = _function_body(text, signature)
-            self.assertIn("IsImperialOrderNegatingSpell(", body, msg=signature)
+            self.assertIn("EFFECT_RULE_NEGATE_SPELL_EFFECTS", body, msg=signature)
             self.assertIn("IsWorldSuppressionNegatingFieldSpell(", body, msg=signature)
-            io_at = body.index("IsImperialOrderNegatingSpell(")
+            io_at = body.index("EFFECT_RULE_NEGATE_SPELL_EFFECTS")
             ws_at = body.index("IsWorldSuppressionNegatingFieldSpell(")
             for at in (io_at, ws_at):
                 self.assertIn("return FALSE;", body[at:at + 200], msg=signature)
@@ -335,12 +342,12 @@ class TestGuardsRespectNegation(unittest.TestCase):
     def test_standby_and_end_phase_keep_the_imperial_order_literal(self):
         text = _read(TRIGGERS_C)
         for signature in ("u8 EffectCond_SkelStandby(", "u8 EffectCond_SkelEndPhase("):
-            self.assertIn("IsImperialOrderNegatingSpell(ctx->effect->cardId)", _function_body(text, signature))
+            self.assertIn("Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)", _function_body(text, signature))
             self.assertIn("IsWorldSuppressionNegatingFieldSpell(ctx->effect->cardId)", _function_body(text, signature))
 
     def test_activate_gate_is_unchanged(self):
         body = _function_body(_read(TRIGGERS_C), "u8 EffectCond_SkeletonGate(")
-        self.assertNotIn("IsImperialOrderNegatingSpell", body)
+        self.assertNotIn("EFFECT_RULE_NEGATE_SPELL_EFFECTS", body)
         self.assertNotIn("IsWorldSuppressionNegatingFieldSpell", body)
 
     def test_monster_event_and_trap_guards_do_not_check_negation(self):
@@ -349,7 +356,7 @@ class TestGuardsRespectNegation(unittest.TestCase):
                           "u8 EffectCond_SkelBattleDamage(", "u8 EffectCond_SkelOppSummon(",
                           "u8 EffectCond_SkelTrapOppSpell(", "u8 EffectCond_SkelTrapAnySpell("):
             body = _function_body(text, signature)
-            self.assertNotIn("IsImperialOrderNegatingSpell", body, msg=signature)
+            self.assertNotIn("EFFECT_RULE_NEGATE_SPELL_EFFECTS", body, msg=signature)
             self.assertNotIn("IsWorldSuppressionNegatingFieldSpell", body, msg=signature)
 
 

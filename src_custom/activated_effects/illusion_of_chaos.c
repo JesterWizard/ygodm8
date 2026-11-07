@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "constants/card_enums.h"
 #include "constants/card_ids.h"
@@ -84,7 +85,7 @@ static u8 AddSearchTargetToHand(u16 cardId)
   s8 handZone;
   s16 deckIndex;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+  handZone = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
   if (handZone < 0 || cardId == CARD_NONE)
     return FALSE;
 
@@ -119,7 +120,7 @@ static u8 PlaceOneHandCardOnDeckTop(u8 skipHandZone)
       continue;
 
     cardId = slot->id;
-    ClearZone(slot);
+    EffectEvent_ClearZoneNoSend(slot);
     ReturnCardToDeckTop(fixedDuelist, cardId);
     return TRUE;
   }
@@ -152,7 +153,7 @@ u8 CanActivateIllusionOfChaosFromHand(u8 handZone)
   if (SixCardHand_ZoneAtHandRow(handRow, handZone)->id != ILLUSION_OF_CHAOS)
     return FALSE;
 
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   /* After add, place 1 hand card on top (added card always available). */

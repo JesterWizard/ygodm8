@@ -3,6 +3,7 @@
 #include "archlord_kristya.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
+#include "effect_events.h"
 #include "expanded_graveyard.h"
 #include "monster_reborn.h"
 #include "spell_effects.h"
@@ -50,6 +51,7 @@ static void MonsterReborn_ResolveBody(void)
 
   revivedId = GetGraveCardAndClearGrave(INACTIVE_DUELIST);
   if (revivedId != CARD_NONE && GetTypeGroup(revivedId) == TYPE_GROUP_MONSTER) {
+    opts.summonFrom = EFFECT_SUMMON_FROM_GRAVEYARD;
     if (Duel_SpecialSummonMonsterId(ACTIVE_DUELIST, revivedId, opts) == DUEL_ACTION_DUEL_OVER)
       return;
   }

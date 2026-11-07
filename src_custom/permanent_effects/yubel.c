@@ -150,9 +150,6 @@ void Yubel_NoteMonsterLeftField(struct DuelCard *zone)
     gYubelLeftFieldPending = TRUE;
     return;
   }
-
-  if (zone->id == YUBEL_TERROR_INCARNATE)
-    gYubelTerrorLeftFieldPending = TRUE;
 }
 
 static u8 GraveyardTopMatches(u8 turnDuelist, u16 cardId)
@@ -204,49 +201,4 @@ void ActivateYubelEvolution(void)
 
   GetGraveCardAndClearGrave(turnDuelist);
   TrySpecialSummonEvolution(turnDuelist, YUBEL_TERROR_INCARNATE);
-}
-
-unsigned char ShouldActivateYubelTerrorEvolution(void)
-{
-  u8 turnDuelist;
-
-  if (gDeferGraveyardDrawBattleResolve)
-    return FALSE;
-
-  if (!gYubelTerrorLeftFieldPending)
-    return FALSE;
-
-  if (gActiveEffect.turnRow != 6 && gActiveEffect.turnRow != 7)
-    return FALSE;
-
-  if (gActiveEffect.cardId != YUBEL_TERROR_INCARNATE)
-    return FALSE;
-
-  if (!GraveyardTopMatches(
-          gActiveEffect.turnRow == 7 ? INACTIVE_DUELIST : ACTIVE_DUELIST,
-          YUBEL_TERROR_INCARNATE))
-    return FALSE;
-
-  turnDuelist = gActiveEffect.turnRow == 7 ? INACTIVE_DUELIST : ACTIVE_DUELIST;
-  return CanSpecialSummonEvolution(turnDuelist, YUBEL_THE_ULTIMATE_NIGHTMARE);
-}
-
-void ActivateYubelTerrorEvolution(void)
-{
-  u8 turnDuelist = gActiveEffect.turnRow == 7 ? INACTIVE_DUELIST : ACTIVE_DUELIST;
-  u8 hideEffectText;
-
-  gYubelTerrorLeftFieldPending = FALSE;
-
-  hideEffectText = gHideEffectText;
-  gHideEffectText = FALSE;
-  Duel_ShowCardEffectText(YUBEL_TERROR_INCARNATE,
-                          CARD_EFFECT_TEXT_YUBEL_TERROR_INCARNATE_POPUP_3);
-  gHideEffectText = hideEffectText;
-
-  if (IsDuelOver() == TRUE)
-    return;
-
-  GetGraveCardAndClearGrave(turnDuelist);
-  TrySpecialSummonEvolution(turnDuelist, YUBEL_THE_ULTIMATE_NIGHTMARE);
 }

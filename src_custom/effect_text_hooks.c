@@ -2,8 +2,6 @@
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "card_passives.h"
-#include "dark_room_of_nightmare.h"
-#include "fire_princess.h"
 #include "duel_main.h"
 
 extern unsigned char* gDuelTextStrings[];
@@ -68,10 +66,7 @@ void ActivateCardEffectText__Replacement(void)
     } while (g3000C6C);
   }
 
-  TryNotifyFirePrincessOnLpGainAction();
   sub_801CF08();
-  ResolveDarkRoomEffect();
-  ResolveFirePrincessEffect();
 }
 
 LYN_REPLACE_CHECK(sub_801CF08);
@@ -87,9 +82,7 @@ void sub_801CF08__Replacement(void)
 
   /* ponytail: envoy monsters show activation text only from field-effect handlers. */
   if (activationText != NULL
-      && gCardEffectTextData.cardId != CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END
-      && gCardEffectTextData.cardId != ELEMENTAL_HERO_ABSOLUTE_ZERO
-      && gCardEffectTextData.cardId != DARK_ARMED_DRAGON) {
+      && gCardEffectTextData.cardId != ELEMENTAL_HERO_ABSOLUTE_ZERO) {
     PlayActivationDescriptionText(activationText);
     sub_8022080();
     return;

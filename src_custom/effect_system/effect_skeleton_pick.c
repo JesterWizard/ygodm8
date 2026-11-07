@@ -1,9 +1,13 @@
 #include "global.h"
+#include "common-chax.h"
 #include "constants/music_ids.h"
 #include "duel.h"
 #include "duel_helpers.h"
 #include "effect_skeleton.h"
 #include "expanded_card_hand.h"
+#include "exchange_hand_selection.h"
+#include "deck_menu.h"
+#include "expanded_graveyard.h"
 
 void DisplayCardInfoBar(void);
 void sub_8041E70(u8, u8);
@@ -87,8 +91,9 @@ static u8 AiPickFieldTarget(u8 *outRow, u8 *outCol)
   return FindFixedZone(gEffectSkelPickCandidates[0], outRow, outCol);
 }
 
-struct DuelCard *EffectSkeleton_PlayerPickZone(struct DuelCard **candidates, u8 count,
-                                               struct DuelCard *origin)
+/* One field pick. startOnFirst: the cursor starts on candidates[0] (the own-side first candidate of a two-pick mode); otherwise
+ * Duel_EnterPickZoneTargeting starts it on the first valid target in row order. */
+static struct DuelCard *PickZoneRun(struct DuelCard **candidates, u8 count, struct DuelCard *origin, u8 startOnFirst)
 {
   struct DuelCard *savedChosen = gEffectSkelPickChosen;
   struct DuelCard *chosen;
@@ -115,6 +120,15 @@ struct DuelCard *EffectSkeleton_PlayerPickZone(struct DuelCard **candidates, u8 
 
   Duel_SetupPickZone(IsPickFieldTarget, ResolvePickFieldTarget, CancelPickFieldTarget,
                      AiPickFieldTarget);
+  if (startOnFirst && FindFixedZone(candidates[0], &startRow, &startCol)) {
+    /* The loop does not enter targeting when the state is already PICK_ZONE, so the cursor stays where it is put here. */
+    PlayMusic(SFX_SELECT);
+    gDuelCursor.state = DUEL_CURSOR_PICK_ZONE;
+    gPickZoneReentered = TRUE;
+    gDuelCursor.currentY = startRow;
+    gDuelCursor.currentX = startCol;
+    DisplayCardInfoBar();
+  }
   Duel_RunPickZoneInputLoop();
   /* Callers that block on the loop must not leave their callbacks registered: an end-of-turn
    * pass would otherwise re-enter targeting with a stale validator. */
@@ -126,6 +140,16 @@ struct DuelCard *EffectSkeleton_PlayerPickZone(struct DuelCard **candidates, u8 
   gEffectSkelPickChosen = savedChosen;
   gEffectSkelPickCancelled = savedCancelled;
   return chosen;
+}
+
+struct DuelCard *EffectSkeleton_PlayerPickZone(struct DuelCard **candidates, u8 count, struct DuelCard *origin)
+{
+  return PickZoneRun(candidates, count, origin, FALSE);
+}
+
+struct DuelCard *EffectSkeleton_PlayerPickZoneOwnFirst(struct DuelCard **candidates, u8 count, struct DuelCard *origin)
+{
+  return PickZoneRun(candidates, count, origin, TRUE);
 }
 
 /* ---- hand row (SK_DISCARD "pick") ----------------------------------------------------------
@@ -204,5 +228,129 @@ struct DuelCard *EffectSkeleton_PlayerPickHandCard(struct DuelCard **candidates,
   gEffectSkelPickCount = 0;
   gEffectSkelPickChosen = savedChosen;
   gEffectSkelPickCancelled = savedCancelled;
+  return chosen;
+}
+
+/* ---- picker SELF on who OPP (PG8) ----------------------------------------------------------
+ * The human controller looks at the opponent's hand (the same revealed-hand selection the legacy Confiscation and
+ * The Forceful Sentry used) and picks one card. The selection has no cancel: a card must be chosen.
+ */
+
+struct DuelCard *EffectSkeleton_PlayerPickOppHand(struct DuelCard **handRow)
+{
+  s8 col;
+
+  col = SelectExchangeHandCard(handRow);
+  if (col < 0)
+    return NULL;
+  return handRow[(u8)col];
+}
+
+void EffectSkeleton_ShowOppHandResult(void)
+{
+  ShowExchangeOpponentHandResult();
+}
+
+/* ---- Graveyard pick (SK_ADD_FROM_GY "pick", PG18 Salvage) ---------------------------------- */
+
+/* The player's choice of one Graveyard card: the menu lists the cards at indices (newest first, as the caller built them). One
+ * candidate needs no menu. Cancel gives -1. The deck menu state is saved and restored, as the legacy Salvage pick did. */
+s16 EffectSkeleton_PlayerPickGraveyardIndex(u8 fixedDuelist, const u8 *indices, u8 count)
+{
+  static const u8 labels[] APPEND_RODATA = {
+    DECK_MENU_PICK_LABEL_DETAILS,
+    DECK_MENU_PICK_LABEL_SELECT_CARD,
+  };
+  u8 savedDeckMenu[sizeof(gDeckMenu)];
+  u8 i;
+  s16 chosen;
+
+  if (count == 0 || count > EXPANDED_GRAVEYARD_CAPACITY)
+    return -1;
+
+  DECKMENU_SAVE();
+
+  for (i = 0; i < EXPANDED_GRAVEYARD_CAPACITY; i++)
+    gDeckMenu.cards[i] = CARD_NONE;
+  for (i = 0; i < count; i++)
+    gDeckMenu.cards[i] = GraveyardExpand_GetCardAt(fixedDuelist, indices[i]);
+
+  gDeckMenu.cost = 0;
+  gDeckMenu.currentPos = 0;
+  gDeckMenu.sortMode = 0;
+  gDeckMenu.displayMode = 1;
+  gDeckMenu.cardCount = count;
+
+  if (count == 1) {
+    chosen = (s16)indices[0];
+    DECKMENU_RESTORE();
+    return chosen;
+  }
+
+  DeckMenu_BeginDuelTrunkView();
+  if (!DeckMenuMainPickConfirmWithLabels(labels, ARRAY_COUNT(labels))) {
+    DECKMENU_RESTORE();
+    DeckMenu_EndDuelTrunkView();
+    return -1;
+  }
+
+  chosen = (s16)indices[gDeckMenu.currentPos];
+  DECKMENU_RESTORE();
+  DeckMenu_EndDuelTrunkView();
+  return chosen;
+}
+
+/* B3 (Snake Rain): the human's pick of one undrawn Deck card of fixedDuelist from indices[] (the Deck menu). The chosen entry is read
+ * by its card id (the menu is shown sorted, so currentPos is not an index into indices), and mapped to the first index with that
+ * id, as PickDeckIndexExcluding does (effect_skeleton_deck_pick.c). -1 on cancel. */
+s16 EffectSkeleton_PlayerPickDeckIndex(u8 fixedDuelist, const u8 *indices, u8 count)
+{
+  static const u8 labels[] APPEND_RODATA = {
+    DECK_MENU_PICK_LABEL_DETAILS,
+    DECK_MENU_PICK_LABEL_SELECT_CARD,
+  };
+  u8 savedDeckMenu[sizeof(gDeckMenu)];
+  u16 chosenId;
+  u8 i;
+  s16 chosen = -1;
+
+  if (count == 0 || count > EXPANDED_GRAVEYARD_CAPACITY)
+    return -1;
+
+  DECKMENU_SAVE();
+
+  for (i = 0; i < EXPANDED_GRAVEYARD_CAPACITY; i++)
+    gDeckMenu.cards[i] = CARD_NONE;
+  for (i = 0; i < count; i++)
+    gDeckMenu.cards[i] = gDuelDecks[fixedDuelist].cards[indices[i]];
+
+  gDeckMenu.cost = 0;
+  gDeckMenu.currentPos = 0;
+  gDeckMenu.sortMode = 0;
+  gDeckMenu.displayMode = 1;
+  gDeckMenu.cardCount = count;
+
+  if (count == 1) {
+    chosen = (s16)indices[0];
+    DECKMENU_RESTORE();
+    return chosen;
+  }
+
+  DeckMenu_BeginDuelTrunkView();
+  if (!DeckMenuMainPickConfirmWithLabels(labels, ARRAY_COUNT(labels))) {
+    DECKMENU_RESTORE();
+    DeckMenu_EndDuelTrunkView();
+    return -1;
+  }
+
+  chosenId = gDeckMenu.cards[gDeckMenu.currentPos];
+  DECKMENU_RESTORE();
+  DeckMenu_EndDuelTrunkView();
+  for (i = 0; i < count; i++) {
+    if (gDuelDecks[fixedDuelist].cards[indices[i]] == chosenId) {
+      chosen = (s16)indices[i];
+      break;
+    }
+  }
   return chosen;
 }

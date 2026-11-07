@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_normal_summon.h"
 #include "common-chax.h"
 #include "ai_actions.h"
 #include "ai_decision.h"
@@ -7,12 +8,9 @@
 #include "mask_of_restrict.h"
 #include "summon_tribute.h"
 #include "great_maju_garzett.h"
-#include "maju_garzett.h"
 #include "the_tyrant_neptune.h"
-#include "precious_cards_from_beyond.h"
-#include "blast_held_by_a_tribute.h"
+#include "tribute_summon_marks.h"
 #include "elemental_hero_necroshade.h"
-#include "ancient_gear_advance.h"
 #include "ancient_gear_castle.h"
 #include "ancient_gear_factory.h"
 #include "big_evolution_pill.h"
@@ -123,6 +121,33 @@ static void RecordAiSummonTributeCount(void)
   }
 }
 
+/* The AI's tribute cards (sub_800E1C4 and the N-tribute handlers in src/duel/ai.c): zone2 is the first tribute, zone3 the
+ * second, zone4 the third. Double Coston's one-card payment records 2 units. Read before the vanilla action clears them. */
+static void RecordAiTributeSummonTributes(void)
+{
+  u8 pos;
+  u8 count;
+  u8 i;
+  u16 cardId;
+
+  if (!IsAiTributeSummonAction(sAI_Command.action))
+    return;
+
+  TributeSummonRecord_Reset();
+  count = GetPendingSummonTributeCount();
+  if (AiUsesDoubleCostonForOneTributeDarkSummon()) {
+    pos = sAI_Command.zone2Position;
+    cardId = gTurnZones[pos >> 4][pos & 0xF]->id;
+    TributeSummonRecord_Add(cardId, count);
+    return;
+  }
+  for (i = 0; i < count && i < TRIBUTE_SUMMON_RECORD_MAX; i++) {
+    pos = (i == 0) ? sAI_Command.zone2Position : (i == 1) ? sAI_Command.zone3Position : sAI_Command.zone4Position;
+    cardId = gTurnZones[pos >> 4][pos & 0xF]->id;
+    TributeSummonRecord_Add(cardId, 1);
+  }
+}
+
 static void AiTempoMaybeDelayBeforeAction(void)
 {
   u8 i;
@@ -162,8 +187,15 @@ static void EmitAiSummonOnSummon(u16 cardId)
       zone = gTurnZones[ACTIVE_DUELIST_MONSTER_ROW][i];
   }
 
-  if (zone != NULL)
-    EffectEvent_EmitSimple(EFFECT_EVENT_ON_SUMMON, cardId, zone);
+  /* Every AI summon here is a Normal or Tribute Summon. RecordAiSummonTributeCount set the count for this action. */
+  if (zone != NULL) {
+    /* DT8a: a face-up summon from the hand is a Normal or Tribute Summon (the record is the active duelist's); a Set is not. */
+    if (zone->isFaceUp)
+      EffectNormalSummon_Mark();
+    EffectEvent_EmitSummon(cardId, zone,
+                           GetPendingSummonTributeCount() > 0 ? (EFFECT_SUMMON_NORMAL | EFFECT_SUMMON_TRIBUTE)
+                                                               : EFFECT_SUMMON_NORMAL);
+  }
 }
 
 LYN_REPLACE_CHECK(sub_800E0D4);
@@ -175,8 +207,8 @@ void sub_800E0D4__Replacement(void)
   AiTempoMaybeDelayBeforeAction();
   RecordPendingAiTributeSummonCard();
   RecordAiSummonTributeCount();
+  RecordAiTributeSummonTributes();
   TryCaptureGreatMajuGarzettAiTribute();
-  TryCaptureMajuGarzettAiTribute();
   TryCaptureTheTyrantNeptuneAiTribute();
   sub_803FD14();
   {
@@ -197,12 +229,9 @@ void sub_800E0D4__Replacement(void)
       EmitAiSummonOnSummon(aiSummonCardId);
   }
   if (IsAiTributeSummonAction(sAI_Command.action)) {
-    BlastHeldByATribute_MarkTributeSummonedMonster(GetPendingTributeSummonCardId());
-    TryApplyPreciousCardsFromBeyondOnTributeSummon(
-        GetPendingTributeSummonCardId(), WhoseTurn());
+    TributeMark_MarkTributeSummonedMonster(GetPendingTributeSummonCardId());
     ElementalHeroNecroshade_TryConsumeOnNormalSummon(GetPendingTributeSummonCardId());
     AncientGearCastle_TryConsumeOnNormalSummon(GetPendingTributeSummonCardId());
-    AncientGearAdvance_TryConsumeOnNormalSummon(GetPendingTributeSummonCardId());
     AncientGearFactory_TryConsumeOnNormalSummon(GetPendingTributeSummonCardId());
     BigEvolutionPill_TryConsumeOnNormalSummon(GetPendingTributeSummonCardId());
   }

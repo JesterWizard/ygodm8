@@ -10,7 +10,7 @@ void UpdateDuelGfxExceptField(void);
 void CheckWinConditionExodia(unsigned char);
 void TryActivatingPermanentEffects(void);
 
-static u8 sDestroyRemaining APPEND_DATA = {0};
+extern u8 gGungnirDestroyRemaining;
 
 static u8 CountOpponentCards(void)
 {
@@ -120,14 +120,14 @@ static u8 AiPickTarget(u8 *outRow, u8 *outCol)
 static void CancelTargeting(void)
 {
   PlayMusic(SFX_CANCEL);
-  sDestroyRemaining = 0;
+  gGungnirDestroyRemaining = 0;
 }
 
 static void FinishGungnir(void)
 {
   struct DuelCard *self = gTurnZones[gMonEffect.row][gMonEffect.zone];
 
-  sDestroyRemaining = 0;
+  gGungnirDestroyRemaining = 0;
   if (self != NULL)
     MarkMonsterEffectUsed(self);
 
@@ -151,10 +151,10 @@ static void ResolveTarget(u8 fixedRow, u8 fixedCol)
 
   NotifyDynamicEquipFieldChanged();
 
-  if (sDestroyRemaining > 0)
-    sDestroyRemaining--;
+  if (gGungnirDestroyRemaining > 0)
+    gGungnirDestroyRemaining--;
 
-  if (sDestroyRemaining > 0 && IsDuelOver() != TRUE && FieldHasDestroyTarget()) {
+  if (gGungnirDestroyRemaining > 0 && IsDuelOver() != TRUE && FieldHasDestroyTarget()) {
     BeginDestroyPick();
     return;
   }
@@ -211,6 +211,12 @@ void ActivateGUNGNIR_DRAGON_OF_THE_ICE_BARRIEREffect(void)
   if (IsDuelOver() == TRUE)
     return;
 
-  sDestroyRemaining = discardCount;
+  gGungnirDestroyRemaining = discardCount;
   BeginDestroyPick();
+}
+
+/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void GungnirDragon_ResetDuelState(void)
+{
+  gGungnirDestroyRemaining = 0;
 }

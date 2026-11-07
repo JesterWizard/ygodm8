@@ -4,12 +4,11 @@
 #include "card.h"
 #include "constants/card_ids.h"
 #include "duel.h"
-#include "elemental_hero_terra_firma.h"
 #include "riryoku.h"
 #include "duel_opponent_hand_scroll.h"
 #include "six_card_hand.h"
 #include "wave_motion_cannon.h"
-#include "cost_down.h"
+#include "effect_hand_level_delta.h"
 #include "tribute.h"
 #include "duel_helpers.h"
 
@@ -238,11 +237,11 @@ static int GetMiniCardTributeCount(u16 cardId)
     }
   }
 
-  if (!gCostDownActive)
+  if (!HandLevelDelta_IsActive())
     return GetNumRequiredTributesWithCostDown(cardId);
 
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
-    if (ShouldApplyCostDownForHandSlot(i, cardId))
+    if (ShouldApplyHandLevelDeltaForHandSlot(i, cardId))
       return GetNumRequiredTributesForHandSlot(i, cardId);
   }
 
@@ -337,7 +336,7 @@ static void RefreshAllFieldCardTiles(void)
     StampFieldCardStage(tilePtr, ComputeFinalStage(zone));
     StampFieldCardAtkDefForZone(tilePtr, zone);
 
-    if (!zone->isFaceUp && !ElementalHeroTerraFirma_RevealsAllyZone(PLAYER_MONSTER_ROW, i)) {
+    if (!zone->isFaceUp) {
       tilePtr += 0xC80;
       CpuCopy16(g89A7BDE, tilePtr, 64);
     }

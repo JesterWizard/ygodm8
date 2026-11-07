@@ -16,6 +16,9 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    assert_in_order,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -148,20 +151,20 @@ class EnumAndReservationTests(unittest.TestCase):
     def test_new_values_are_appended_not_inserted(self):
         events = [e for e in _enum_names(EFFECT_EVENTS_H.read_text(encoding="utf-8"), "EffectEventId")
                   if e != "EFFECT_EVENT_COUNT"]
-        self.assertEqual(events[-2:], ["EFFECT_EVENT_ON_ATTACKED", "EFFECT_EVENT_ON_FLIP"])
-        self.assertEqual(len(events), 16)
+        assert_in_order(events, ["EFFECT_EVENT_ON_ATTACKED", "EFFECT_EVENT_ON_FLIP"])
 
         atk = _enum_names(EFFECT_SKELETON_H.read_text(encoding="utf-8"), "EffectAtkFactor")
         self.assertEqual(atk, ["EFFECT_ATK_DOUBLE", "EFFECT_ATK_HALF", "EFFECT_ATK_ZERO", "EFFECT_ATK_ADD_DEF"])
 
         ops = _enum_names(EFFECT_SCRIPTS_H.read_text(encoding="utf-8"), "EffectScriptStepOp")
-        self.assertEqual(ops[-1], "EFFECT_SCRIPT_SK_RETURN_TO_DECK")
-        self.assertEqual(ops[-2], "EFFECT_SCRIPT_SK_COIN")
+        assert_in_order(ops, ["EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT",
+                               "EFFECT_SCRIPT_SK_FUSION_SUMMON", "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE",
+                               "EFFECT_SCRIPT_SK_TAKE_CONTROL", "EFFECT_SCRIPT_SK_SWAP_CONTROL"])
 
     def test_event_handler_reservation_covers_every_event(self):
         ram = RAM_MAP.read_text(encoding="utf-8")
-        self.assertRegex(ram, r"gEffectEventHandlers, 0x800\b")
-        self.assertRegex(ram, r"gEffectEventHandlerCounts, 16\b")
+        self.assertRegex(ram, r"gEffectEventHandlers, 0x880\b")
+        self.assertRegex(ram, r"gEffectEventHandlerCounts, 17\b")
 
     def test_registry_event_start_table_covers_the_new_event(self):
         registry = (ROOT / "src_custom" / "generated" / "effect_registry.inc").read_text(encoding="utf-8")
@@ -173,7 +176,7 @@ class EmitSiteTests(unittest.TestCase):
 
     def test_flip_sites_use_the_flip_emitter(self):
         sites = {
-            "monster_effect_hooks.c": "EffectEvent_EmitFlipped(zone, wasSet);",
+            "monster_effect_hooks.c": "EffectEvent_EmitFlipSummon(zone, wasSet);",
             "code_8043EF4_hooks.c": "EffectEvent_FlipFaceUp(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);",
             "ai_attack_hooks.c": "EffectEvent_FlipFaceUp(defender);",
             "call_of_the_haunted_hooks.c": "EffectEvent_FlipFaceUp(defender);",

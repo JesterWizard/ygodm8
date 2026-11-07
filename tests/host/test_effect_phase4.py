@@ -33,7 +33,8 @@ class TestEffectPhase4(unittest.TestCase):
         self.assertIn("POT_OF_GREED", table)
         self.assertIn("GRAND_CONVERGENCE", table)
         self.assertIn("sEffectScripts", table)
-        self.assertIn("TrySpiritOfThePotOfGreedAfterPotOfGreed", table)
+        # PG24: the Pot of Greed's afterSteps hook (the legacy Spirit of the Pot of Greed) is gone.
+        self.assertNotIn("TrySpiritOfThePotOfGreedAfterPotOfGreed", table)
 
     def test_dispatch_uses_scripts(self):
         src = read("src_custom/effect_system/effect_dispatch.c")

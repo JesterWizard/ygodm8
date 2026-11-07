@@ -12,7 +12,7 @@ void CheckWinConditionExodia(unsigned char);
 void TryActivatingPermanentEffects(void);
 
 /* Bit0 = ACTIVE already SS'd this turn while Winda up; bit1 = INACTIVE. */
-static u8 sWindaSsUsed APPEND_DATA = {0};
+extern u8 gWindaSsUsed;
 
 static u8 FaceUpWindaOnField(void)
 {
@@ -47,7 +47,7 @@ u8 ElShaddollWinda_IsSpecialSummonLockedFor(u8 turnDuelist)
     return FALSE;
 
   bit = (turnDuelist == ACTIVE_DUELIST) ? 1 : 2;
-  return (sWindaSsUsed & bit) != 0;
+  return (gWindaSsUsed & bit) != 0;
 }
 
 void ElShaddollWinda_OnSpecialSummon(u8 turnDuelist)
@@ -56,14 +56,14 @@ void ElShaddollWinda_OnSpecialSummon(u8 turnDuelist)
     return;
 
   if (turnDuelist == ACTIVE_DUELIST)
-    sWindaSsUsed |= 1;
+    gWindaSsUsed |= 1;
   else
-    sWindaSsUsed |= 2;
+    gWindaSsUsed |= 2;
 }
 
 void ElShaddollWinda_ClearTurnState(void)
 {
-  sWindaSsUsed = 0;
+  gWindaSsUsed = 0;
 }
 
 static const char sShaddollName[] APPEND_RODATA = "Shaddoll";
@@ -113,7 +113,7 @@ static u8 CanAddShaddollSpellTrapFromGy(u8 turnDuelist)
 {
   u8 fixedDuelist = FixedDuelistForTurnDuelist(turnDuelist);
 
-  if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
+  if (Duel_FirstEmptyHandSlot(turnDuelist) < 0)
     return FALSE;
 
   return FindShaddollSpellTrapGyIndex(fixedDuelist) >= 0;
@@ -126,7 +126,7 @@ static u8 AddShaddollSpellTrapFromGyToHand(u8 turnDuelist, s16 gyIndex)
   u16 cardId;
   struct DuelCard *handSlot;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return FALSE;
 

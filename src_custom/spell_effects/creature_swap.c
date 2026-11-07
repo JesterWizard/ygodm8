@@ -28,7 +28,7 @@ static u8 IsSwappableMonsterAt(u8 fixedRow, u8 fixedCol)
   if (GetTypeGroup(zone->id) != TYPE_GROUP_MONSTER)
     return FALSE;
 
-  if (IsGodCard(zone->id) || IsImmuneToControlSwitch(zone->id))
+  if (IsGodCard(zone->id) || IsZoneImmuneToControlSwitch(zone))
     return FALSE;
 
   return TRUE;
@@ -69,7 +69,7 @@ static int LowestAtkMonInRowExceptGodCards(struct DuelCard **zonePtr)
       zonePtr++;
       continue;
     }
-    if (IsGodCard((*zonePtr)->id) || IsImmuneToControlSwitch((*zonePtr)->id)) {
+    if (IsGodCard((*zonePtr)->id) || IsZoneImmuneToControlSwitch(*zonePtr)) {
       zonePtr++;
       continue;
     }
@@ -86,17 +86,6 @@ static int LowestAtkMonInRowExceptGodCards(struct DuelCard **zonePtr)
   }
 
   return found ? (signed char)zoneIndex : -1;
-}
-
-static void SwapMonsterZones(struct DuelCard *zoneA, struct DuelCard *zoneB)
-{
-  struct DuelCard temp;
-
-  CopyCard(&temp, zoneA);
-  CopyCard(zoneA, zoneB);
-  CopyCard(zoneB, &temp);
-  zoneA->willChangeSides = FALSE;
-  zoneB->willChangeSides = FALSE;
 }
 
 static u8 TargetsAreReady(void)
@@ -140,7 +129,7 @@ static void CreatureSwap_ResolveBody(void)
     u8 playerRow = gCreatureSwapPlayerRow;
     u8 oppRow = gCreatureSwapOppRow;
 
-    SwapMonsterZones(playerZone, oppZone);
+    Duel_SwapControlZones(playerZone, oppZone);
     Duel_NotifyMonsterControlSwitched(playerCardId, oppRow);
     if (IsDuelOver() != TRUE)
       Duel_NotifyMonsterControlSwitched(oppCardId, playerRow);

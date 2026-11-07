@@ -1,10 +1,11 @@
 #include "global.h"
+#include "effect_normal_summon.h"
+#include "effect_no_effect_damage.h"
 #include "configs/runtime.h"
-#include "delayed_effects.h"
-#include "cost_down.h"
+#include "effect_hand_level_delta.h"
 #include "riryoku.h"
 #include "effect_skeleton.h"
-#include "imperial_order.h"
+#include "effect_stat_delta.h"
 #include "royal_decree.h"
 #include "dark_snake_syndrome.h"
 #include "duel_helpers.h"
@@ -14,68 +15,44 @@
 #include "venom_swamp.h"
 #include "glorious_illusion.h"
 #include "tyrant_wing.h"
-#include "arcana_force_ex_the_dark_ruler.h"
-#include "aurkus_lightsworn_druid.h"
-#include "ehren_lightsworn_monk.h"
 #include "morphtronic_lantron.h"
-#include "shire_lightsworn_spirit.h"
-#include "jain_lightsworn_paladin.h"
-#include "lumina_lightsworn_summoner.h"
 #include "jenis_lightsworn_mender.h"
-#include "lyla_lightsworn_sorceress.h"
-#include "garonith_lightsworn_dragon.h"
 #include "raiden_hand_of_the_lightsworn.h"
-#include "michael_the_arch_lightsworn.h"
 #include "cannot_attack_this_turn.h"
 #include "morphtronic_magnen_bar.h"
 #include "destiny_hero_doom_lord.h"
 #include "helios_duo_megistus.h"
-#include "helios_trice_megistus.h"
 #include "aroma_jar.h"
 #include "contact_fusion_end_phase.h"
-#include "destiny_hero_double_dude.h"
-#include "weapon_change.h"
+#include "effect_atk_def_swap.h"
 #include "cyber_barrier_dragon.h"
-#include "ectoplasmer.h"
 #include "future_fusion.h"
 #include "cybernetic_zone.h"
 #include "different_dimension_capsule.h"
 #include "power_bond.h"
-#include "the_big_saturn.h"
 #include "the_grand_jupiter.h"
 #include "the_supremacy_sun.h"
-#include "light_end_dragon.h"
 #include "yubel.h"
 #include "effect_system.h"
 #include "effect_events.h"
+#include "effect_timed_watch.h"
+#include "effect_name_lock.h"
 #include "aroma_garden.h"
 #include "big_evolution_pill.h"
 #include "flavian_colosseum_of_the_gladiator_beasts.h"
 #include "fusion_destiny.h"
-#include "harpie_harpist.h"
 #include "harpies_pet_phantasmal_dragon.h"
 #include "hysteric_sign.h"
-#include "instant_fusion.h"
 #include "over_destiny.h"
 #include "the_gaze_of_timaeus.h"
-#include "vipers_rebirth.h"
 #include "red_dragon_archfiend.h"
-#include "destiny_hero_defender.h"
-#include "armed_dragon_lv5.h"
 #include "armed_dragon_lv7.h"
-#include "horus_end_phase.h"
 #include "gladiator_beast_battled.h"
 #include "gandora_x.h"
 #include "judgment_the_dragon_of_heaven.h"
-#include "reptilianne_naga.h"
-#include "majestic_mech_goryu.h"
 #include "twilightsworn_end_phase.h"
 #include "treeborn_frog.h"
-#include "evil_dragon_ananta.h"
-#include "azure_eyes_silver_dragon.h"
 #include "evil_hero_infernal_prodigy.h"
-#include "evil_hero_infernal_sniper.h"
-#include "silent_swordsman.h"
 #include "destiny_hero_captain_tenacious.h"
 #include "diviner_of_the_herald.h"
 #include "harpie_perfumer.h"
@@ -85,14 +62,11 @@
 #include "destiny_hero_dusktopia.h"
 #include "destiny_hero_drawhand.h"
 #include "destiny_hero_decider.h"
-#include "elemental_hero_glow_neos.h"
 #include "spell_effects.h"
 
 void TryApplyElementalHeroNebulaNeosEndPhase(void);
 void TryApplyElementalHeroCosmoNeosEndPhase(void);
 void TryApplyElementalHeroChaosNeosEndPhase(void);
-
-#define gShieldAndSwordActive (*(u8 *)0x02022EBC)
 
 extern void (*g8E0C940[])(void);
 extern unsigned char (*g8E0CA80[])(void);
@@ -103,34 +77,14 @@ u8 ShouldActivateSinisterSerpentEffect(void);
 void ActivateSinisterSerpentEffect(void);
 unsigned char ShouldActivateMysteriousPuppeteerTurnEffect(void);
 void ActivateMysteriousPuppeteerTurnEffect(void);
-unsigned char ShouldActivateWhiteMagicianPikeruTurnEffect(void);
-void ActivateWhiteMagicianPikeruTurnEffect(void);
-void ActivateDeckDestructionVirusEffect(void);
 void ResetUltimateOfferingTurnState(void);
-void CourtOfJustice_ResetTurnState(void);
 void ResetExecutorMakyuraTurnState(void);
 void AgeUltimateOfferingSetFlags(void);
 unsigned char ShouldActivateUltimateOfferingTurnEffect(void);
 void ActivateUltimateOfferingTurnEffect(void);
-void AgeWaveMotionCannonTurns(void);
-void AgeFinalCountdownTurns(void);
-unsigned char ShouldActivateBowganianTurnEffect(void);
-void ActivateBowganianTurnEffect(void);
-unsigned char ShouldActivateCureMermaidTurnEffect(void);
-void ActivateCureMermaidTurnEffect(void);
-unsigned char ShouldActivateSolarFlareDragonTurnEffect(void);
-void ActivateSolarFlareDragonTurnEffect(void);
-unsigned char ShouldActivateEbonMagicianCurranTurnEffect(void);
-void ActivateEbonMagicianCurranTurnEffect(void);
-unsigned char ShouldActivateDancingFairyTurnEffect(void);
-void ActivateDancingFairyTurnEffect(void);
-unsigned char ShouldActivateSpiritOfTheBreezeTurnEffect(void);
-void ActivateSpiritOfTheBreezeTurnEffect(void);
-void ActivateDarklordMarieTurnEffect(void);
+void EffectCountdown_TurnStart(void);
 u8 ShouldActivateDestinyHeroFearMongerTurnEffect(void);
 void ActivateDestinyHeroFearMongerTurnEffect(void);
-u8 ShouldActivateArmedDragonLv3TurnEffect(void);
-void ActivateArmedDragonLv3TurnEffect(void);
 u8 ShouldActivateTheWhiteStoneOfAncientsTurnEffect(void);
 void ActivateTheWhiteStoneOfAncientsTurnEffect(void);
 void TheWhiteStoneOfAncients_AgeSentFlags(void);
@@ -148,21 +102,6 @@ void sub_802ADA4(void);
 void ResetTempStagesForAllCards(void);
 void DestroyKarateManAtEndOfTurn(void);
 
-static void DestroyInstantFusionMonstersAtEndPhase(void)
-{
-  u8 fixedRow;
-  u8 col;
-
-  for (fixedRow = OPPONENT_MONSTER_ROW; fixedRow <= PLAYER_MONSTER_ROW; fixedRow++) {
-    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-      struct DuelCard *zone = gFixedZones[fixedRow][col];
-
-      if (InstantFusion_ShouldDestroyAtEndPhase(zone))
-        Duel_DestroyZone(zone, Duel_FixedDuelistForMonsterRow(fixedRow), FALSE);
-    }
-  }
-}
-
 typedef unsigned char (*TurnEffectRowMatch)(void);
 typedef unsigned char (*TurnEffectCondition)(void);
 typedef void (*TurnEffectHandler)(void);
@@ -177,11 +116,6 @@ typedef struct {
 static unsigned char MatchGraveyardRows(void)
 {
   return gActiveEffect.turnRow == 6 || gActiveEffect.turnRow == 7;
-}
-
-static unsigned char MatchDeckDestructionVirusRow(void)
-{
-  return gActiveEffect.turnRow == 0;
 }
 
 static unsigned char MatchActiveDuelistMonsterRow(void)
@@ -216,26 +150,12 @@ static const TurnEffectOverride sTurnEffectOverrides[] __attribute__((section(".
   { SKULL_MARK_LADY_BUG, MatchGraveyardRows, NULL, ActivateSkullMarkLadyBugEffect },
   { SINISTER_SERPENT, MatchGraveyardRows, ShouldActivateSinisterSerpentEffect, ActivateSinisterSerpentEffect },
   { MYSTERIOUS_PUPPETEER, MatchActiveDuelistMonsterRow, ShouldActivateMysteriousPuppeteerTurnEffect, ActivateMysteriousPuppeteerTurnEffect },
-  { WHITE_MAGICIAN_PIKERU, MatchActiveDuelistMonsterRow, ShouldActivateWhiteMagicianPikeruTurnEffect, ActivateWhiteMagicianPikeruTurnEffect },
   { THE_UNHAPPY_MAIDEN, MatchGraveyardRows, NeverActivateTurnEffect, NULL },
-  { DECK_DESTRUCTION_VIRUS, MatchDeckDestructionVirusRow, NULL, ActivateDeckDestructionVirusEffect },
   { ULTIMATE_OFFERING, MatchActiveDuelistBackrow, ShouldActivateUltimateOfferingTurnEffect, ActivateUltimateOfferingTurnEffect },
-  { IMPERIAL_ORDER, MatchActiveDuelistBackrow, ShouldActivateImperialOrderUpkeep, ActivateImperialOrderUpkeep },
-  { BOWGANIAN, MatchActiveDuelistMonsterRow, ShouldActivateBowganianTurnEffect, ActivateBowganianTurnEffect },
-  { CURE_MERMAID, MatchActiveDuelistMonsterRow, ShouldActivateCureMermaidTurnEffect, ActivateCureMermaidTurnEffect },
-  { SOLAR_FLARE_DRAGON, MatchActiveDuelistMonsterRow, ShouldActivateSolarFlareDragonTurnEffect, ActivateSolarFlareDragonTurnEffect },
-  { EBON_MAGICIAN_CURRAN, MatchActiveDuelistMonsterRow, ShouldActivateEbonMagicianCurranTurnEffect, ActivateEbonMagicianCurranTurnEffect },
-  { DANCING_FAIRY, MatchActiveDuelistMonsterRow, ShouldActivateDancingFairyTurnEffect, ActivateDancingFairyTurnEffect },
-  { SPIRIT_OF_THE_BREEZE, MatchActiveDuelistMonsterRow, ShouldActivateSpiritOfTheBreezeTurnEffect, ActivateSpiritOfTheBreezeTurnEffect },
-  { DARKLORD_MARIE, MatchActiveDuelistGraveyard, NULL, ActivateDarklordMarieTurnEffect },
   { DESTINY_HERO_FEAR_MONGER, MatchActiveDuelistGraveyard, ShouldActivateDestinyHeroFearMongerTurnEffect, ActivateDestinyHeroFearMongerTurnEffect },
-  { DESTINY_HERO_DOUBLE_DUDE, MatchActiveDuelistGraveyard, ShouldActivateDestinyHeroDoubleDudeTurnEffect, ActivateDestinyHeroDoubleDudeTurnEffect },
-  { ARMED_DRAGON_LV3, MatchActiveDuelistMonsterRow, ShouldActivateArmedDragonLv3TurnEffect, ActivateArmedDragonLv3TurnEffect },
   { TREEBORN_FROG, MatchActiveDuelistGraveyard, ShouldActivateTreebornFrogTurnEffect, ActivateTreebornFrogTurnEffect },
   { THE_WHITE_STONE_OF_ANCIENTS, MatchActiveDuelistGraveyard, ShouldActivateTheWhiteStoneOfAncientsTurnEffect, ActivateTheWhiteStoneOfAncientsTurnEffect },
-  { THE_UNSTOPPABLE_EXODIA_INCARNATE, MatchActiveDuelistMonsterRow, ShouldActivateUnstoppableExodiaIncarnateTurnEffect, ActivateUnstoppableExodiaIncarnateTurnEffect },
   { BLUE_EYES_CHAOS_DRAGON, MatchActiveDuelistMonsterRow, ShouldActivateBlueEyesChaosDragonTurnEffect, ActivateBlueEyesChaosDragonTurnEffect },
-  { EVIL_HERO_INFERNAL_SNIPER, MatchActiveDuelistMonsterRow, ShouldActivateEvilHeroInfernalSniperTurnEffect, ActivateEvilHeroInfernalSniperTurnEffect },
   { THE_GRAND_JUPITER, MatchAnyMonsterRow, ShouldActivateTheGrandJupiterTurnEffect, ActivateTheGrandJupiterTurnEffect },
 };
 
@@ -282,9 +202,28 @@ static void TryActivatingTurnEffect__Hook(void) {
   g8E0C940[gCardInfo.unk1E]();
 }
 
+/* Fixed duelist who controls the turn effect on turnRow (the turn player for the active side's rows and its graveyard, as
+ * ActiveEffectRowController in effect.c). */
+static u8 TurnRowFixedDuelist(u8 turnRow)
+{
+  switch (turnRow) {
+  case ACTIVE_DUELIST_MONSTER_ROW:
+  case ACTIVE_DUELIST_BACKROW:
+  case ACTIVE_DUELIST_HAND:
+  case 6:
+    return Duel_FixedDuelistForTurnDuelist(ACTIVE_DUELIST);
+  default:
+    return Duel_FixedDuelistForTurnDuelist(INACTIVE_DUELIST);
+  }
+}
+
 static unsigned char ShouldActivateTurnEffect__Hook(void) {
   const TurnEffectOverride *override;
   u8 should;
+
+  /* Name lock (Sangan, Witch of the Black Forest): the controller cannot use this card's effects this turn. */
+  if (NameLock_IsLocked(TurnRowFixedDuelist(gActiveEffect.turnRow), gActiveEffect.cardId))
+    return FALSE;
 
   should = EffectDispatch_QueryShouldActivate(gActiveEffect.cardId, EFFECT_KIND_TURN);
   if (should == EFFECT_SHOULD_YES)
@@ -390,73 +329,10 @@ static void CheckBoardForTurnEffects__Hook(u8 animateScanner) {
 }
 
 LYN_REPLACE_CHECK(TryActivatingTurnEffects);
-void TryActivatingTurnEffects__Replacement(void) {
-  u8 endedFixedDuelist;
-  u8 standbyFixedDuelist;
-  u8 coinHeads;
-
-  gActiveEffect.turn = WhoseTurn();
-  gShieldAndSwordActive = FALSE;
-  /* Previous turn's End Phase just finished; WhoseTurn is the new turn player. */
-  endedFixedDuelist = WhoseTurn() == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
-  BigEvolutionPill_OnOpponentEndPhase(endedFixedDuelist);
-  TryClearWeaponChangeOnOpponentEndPhase(endedFixedDuelist);
-  TryClearGravekeepersInscriptionEndPhase();
-  EffectEvent_OnTurnBoundary();
-  TheWhiteStoneOfAncients_AgeSentFlags();
-  ClearRedDragonArchfiendAttackDeclaredMask();
-  ResetTheGrandJupiterEndPhaseFlags();
-  Yubel_ClearTurnState();
-  MorphtronicLantron_ClearTurnState();
-  ClearCostDown();
-  ResetUltimateOfferingTurnState();
-  CourtOfJustice_ResetTurnState();
-  ResetExecutorMakyuraTurnState();
-  AgeUltimateOfferingSetFlags();
-  ClearCyberBarrierDragonTurnState();
-  AgeWaveMotionCannonTurns();
-  AgeFinalCountdownTurns();
-  TryApplyDarkSnakeSyndromeStandbyDamage();
-  TryApplyMaskOfDispelStandbyDamage();
-  TryApplyFutureFusionStandby();
-  TryApplyMorphtronicEngineStandby();
-  standbyFixedDuelist = WhoseTurn();
-  if (LightBarrier_IsActiveForDuelist(standbyFixedDuelist)
-      || LightForce_IsActiveForDuelist(standbyFixedDuelist)) {
-    coinHeads = RandRangeU8(0, 1) == 1;
-    LightBarrier_ResolveStandbyCoin(standbyFixedDuelist, coinHeads);
-    LightForce_ResolveStandbyCoin(standbyFixedDuelist, coinHeads);
-  }
-  TryApplyCyberneticZoneStandby();
-  TryApplyDifferentDimensionCapsuleStandby();
-  TryApplyWeaponChangeStandby();
-  TryApplyTourOfDoomStandby();
-  TryApplyDestinyHeroDefenderStandbyDraw();
-  TryApplyDestinyHeroDrawhandStandby();
-  TryApplyDestinyHeroDestroyDogmaStandby();
-  TryApplyDestinyHeroDogmaStandby();
-  TryApplySilentSwordsmanStandby();
-  TryApplySilentSwordsmanZeroStandby();
-  TryApplyAzureEyesSilverDragonStandby();
-  TryApplyDestinyHeroCaptainTenaciousStandby();
-  TryApplyDestinyHeroDoomLordStandbyReturn();
-  ContinuousTraps_TryActivateOnOpponentTurnStart();
-  if (IsDuelOver() == 1)
-    return;
-  if (!gHideEffectText && !gRuntimeConfig.turn_off_visual_scanner) {
-    sub_80408BC();
-    sub_802ADA4();
-  }
-  DestroyKarateManAtEndOfTurn();
-  ClearTheBigSaturnAtkBoostAtEndOfTurn();
-  EffectSkeleton_RunDelayedDestroys();
-  SasukeSamurai2_ClearInactiveBackrowTrapBlock();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyEctoplasmerEndPhaseEffect();
-  ClearGladiatorBeastBattledMarks();
-  if (IsDuelOver() == 1)
-    return;
+/* DT9 (revision 1): the End Phase group of the turn that just ended. TryActivatingTurnEffects__Replacement runs it at the next turn
+ * start with gLpEndPhaseMarker set, so a Cyber Kirin flag of that turn still covers its End Phase burns (effect_no_effect_damage.c). */
+static void RunTurnStartEndPhaseGroup(void)
+{
   TryApplyEvilHeroInfernalProdigyEndPhase();
   if (IsDuelOver() == 1)
     return;
@@ -475,40 +351,13 @@ void TryActivatingTurnEffects__Replacement(void) {
   TryDestroyTyrantWingAtEndPhase();
   if (IsDuelOver() == 1)
     return;
-  TryApplyArcanaForceExDarkRulerEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyAurkusEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyJainEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyEhrenEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyShireEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyLylaEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyGaronithEndPhase();
-  if (IsDuelOver() == 1)
-    return;
   TryApplyRaidenEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyLuminaEndPhase();
   if (IsDuelOver() == 1)
     return;
   TryApplyTwilightswornEndPhase();
   if (IsDuelOver() == 1)
     return;
   TryApplyJenisEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyMichaelEndPhase();
   if (IsDuelOver() == 1)
     return;
   DestinyHeroDoomLord_ClearAttackLockAtEndPhase();
@@ -523,45 +372,27 @@ void TryActivatingTurnEffects__Replacement(void) {
   TryApplyHeliosDuoMegistusEndPhase();
   if (IsDuelOver() == 1)
     return;
-  TryApplyHeliosTriceMegistusEndPhase();
-  if (IsDuelOver() == 1)
-    return;
   TryApplyAromaJarEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyEvilDragonAnantaEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyArmedDragonLv5EndPhase();
   if (IsDuelOver() == 1)
     return;
   TryApplyArmedDragonLv7EndPhase();
   if (IsDuelOver() == 1)
     return;
-  TryApplyHorusEndPhase();
-  if (IsDuelOver() == 1)
-    return;
   TryApplyJudgmentEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyReptilianneNagaEndPhase();
   if (IsDuelOver() == 1)
     return;
   TryApplyDestinyHeroDeciderEndPhase();
   if (IsDuelOver() == 1)
     return;
   TryClearDestinyHeroDusktopiaProtectionEndPhase();
-  TryClearAzureEyesSilverDragonProtectEndPhase();
-  ElementalHeroGlowNeos_ClearTurnMarksAtEndPhase();
-  if (IsDuelOver() == 1)
-    return;
   TryApplyGandoraXEndPhase();
   if (IsDuelOver() == 1)
     return;
-  TryApplyMajesticMechGoryuEndPhase();
+  TryReturnContactFusionsAtEndPhase();
   if (IsDuelOver() == 1)
     return;
-  TryReturnContactFusionsAtEndPhase();
+  /* PG40 (Magical Scientist): the monsters that return to the Extra Deck at the End Phase (effect_skeleton_delayed.c). */
+  EffectSkeleton_RunEndPhaseReturns();
   if (IsDuelOver() == 1)
     return;
   TryApplyFlavianEndPhase();
@@ -576,14 +407,8 @@ void TryActivatingTurnEffects__Replacement(void) {
   TryApplyTheGazeOfTimaeusEndPhase();
   if (IsDuelOver() == 1)
     return;
-  TryApplyVipersRebirthEndPhase();
-  if (IsDuelOver() == 1)
-    return;
   HystericSign_TryResolveEndPhase();
   TryApplyMysticMineEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  DestroyInstantFusionMonstersAtEndPhase();
   if (IsDuelOver() == 1)
     return;
   TryApplyRescueEndPhaseDestroy();
@@ -599,7 +424,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   if (IsDuelOver() == 1)
     return;
   TryClearDivinerOfTheHeraldEndPhase();
-  TryApplyHarpieHarpistEndPhase();
   if (IsDuelOver() == 1)
     return;
   TryApplyHarpieOracleEndPhase();
@@ -608,11 +432,82 @@ void TryActivatingTurnEffects__Replacement(void) {
   TryApplyHarpiesPetPhantasmalDragonEndPhase();
   if (IsDuelOver() == 1)
     return;
+}
+
+void TryActivatingTurnEffects__Replacement(void) {
+  u8 endedFixedDuelist;
+  u8 standbyFixedDuelist;
+  u8 coinHeads;
+
+  gActiveEffect.turn = WhoseTurn();
+  /* Previous turn's End Phase just finished; WhoseTurn is the new turn player. */
+  endedFixedDuelist = WhoseTurn() == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
+  /* DT9: one more turn start: the Cyber Kirin flags are turn serials (effect_no_effect_damage.c). */
+  EffectNoEffectDamage_AdvanceTurn();
+  BigEvolutionPill_OnOpponentEndPhase(endedFixedDuelist);
+  /* PG42 (Deck Destruction Virus): the watched duelist's End Phase ends one of its draw watches' turns. */
+  EffectTimedWatch_OnEndPhase(endedFixedDuelist);
+  EffectAtkDefSwap_OnEndPhase(endedFixedDuelist);
+  /* B2 (Aromage Bergamot): the UNTIL_OPP_TURN_END ATK / DEF of the cells the other duelist controls ends here. */
+  EffectStatDelta_OnEndPhase(endedFixedDuelist);
+  TryClearGravekeepersInscriptionEndPhase();
+  EffectEvent_OnTurnBoundary();
+  NameLock_OnTurnBoundary();
+  TheWhiteStoneOfAncients_AgeSentFlags();
+  ClearRedDragonArchfiendAttackDeclaredMask();
+  ResetTheGrandJupiterEndPhaseFlags();
+  Yubel_ClearTurnState();
+  MorphtronicLantron_ClearTurnState();
+  HandLevelDelta_ClearTurn();
+  ResetUltimateOfferingTurnState();
+  ResetExecutorMakyuraTurnState();
+  AgeUltimateOfferingSetFlags();
+  ClearCyberBarrierDragonTurnState();
+  EffectCountdown_TurnStart();
+  TryApplyDarkSnakeSyndromeStandbyDamage();
+  TryApplyFutureFusionStandby();
+  TryApplyMorphtronicEngineStandby();
+  standbyFixedDuelist = WhoseTurn();
+  if (LightBarrier_IsActiveForDuelist(standbyFixedDuelist)
+      || LightForce_IsActiveForDuelist(standbyFixedDuelist)) {
+    coinHeads = RandRangeU8(0, 1) == 1;
+    LightBarrier_ResolveStandbyCoin(standbyFixedDuelist, coinHeads);
+    LightForce_ResolveStandbyCoin(standbyFixedDuelist, coinHeads);
+  }
+  TryApplyCyberneticZoneStandby();
+  TryApplyDifferentDimensionCapsuleStandby();
+  TryApplyTourOfDoomStandby();
+  TryApplyDestinyHeroDrawhandStandby();
+  TryApplyDestinyHeroDestroyDogmaStandby();
+  TryApplyDestinyHeroDogmaStandby();
+  TryApplyDestinyHeroCaptainTenaciousStandby();
+  TryApplyDestinyHeroDoomLordStandbyReturn();
+  ContinuousTraps_TryActivateOnOpponentTurnStart();
+  if (IsDuelOver() == 1)
+    return;
+  if (!gHideEffectText && !gRuntimeConfig.turn_off_visual_scanner) {
+    sub_80408BC();
+    sub_802ADA4();
+  }
+  DestroyKarateManAtEndOfTurn();
+  EffectSkeleton_RunDelayedDestroys();
+  EffectSkeleton_RunControlReturns();
+  if (IsDuelOver() == 1)
+    return;
+  ClearGladiatorBeastBattledMarks();
+  EffectNormalSummon_ClearTurn(); /* DT8a: the Normal Summon record of this turn (Turbo Booster) */
+  if (IsDuelOver() == 1)
+    return;
+  gLpEndPhaseMarker = TRUE;
+  RunTurnStartEndPhaseGroup();
+  gLpEndPhaseMarker = FALSE;
+  if (IsDuelOver() == 1)
+    return;
   ResetTempStagesForAllCards();
   AromaGarden_ReapplyTempBoostAfterReset();
   AromaGarden_OnEndPhase();
   ClearAllRiryokuAtkDeltas();
-  ClearLightEndDragonDefStages();
+  EffectStatDelta_ClearEot();
   TheSupremacySun_AgeStandbyFlags();
   TheSupremacySun_TryResolveStandbyRevive();
   if (IsDuelOver() == 1)

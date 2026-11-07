@@ -64,7 +64,7 @@ APPEND_TEXT void EffectD_TIME(void)
       maxLevel = gCardInfo.level;
   }
 
-  empty = FirstEmptyZoneInRow(gTurnHands[INACTIVE_DUELIST]);
+  empty = Duel_FirstEmptyHandSlot(INACTIVE_DUELIST);
   if (empty >= 0) {
     for (i = top; i < deckSize; i++) {
       if (IsDestinyHeroLvOrLess(gDuelDecks[fixedDuelist].cards[i], maxLevel)) {

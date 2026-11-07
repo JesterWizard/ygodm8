@@ -49,6 +49,27 @@ APPEND_RODATA const struct FusionRecipe gFusionRecipes[] = {
   { AMULET_DRAGON, DARK_MAGICIAN, FUSION_RECIPE_DRAGON, 0, 0 },
   { .result=CYBER_TWIN_DRAGON, .material1=CYBER_DRAGON, .material2=CYBER_DRAGON, 0, 0},
   { .result=CYBER_END_DRAGON, .material1=CYBER_DRAGON, .material2=CYBER_DRAGON, CYBER_DRAGON, 0},
+  /* R0 adds the missing recipes. Skipped (material not in the build): ST_JOAN (THE_FORGIVING_MAIDEN),
+   * DARK_BLADE_THE_DRAGON_KNIGHT (DARK_BLADE, PITCH_DARK_DRAGON), KING_DRAGUN (DIVINE_DRAGON_RAGNAROK),
+   * OJAMA_KING (OJAMA_GREEN, OJAMA_YELLOW, OJAMA_BLACK). */
+  { EL_SHADDOLL_CONSTRUCT, FUSION_RECIPE_SHADDOLL, FUSION_RECIPE_ATTRIBUTE_LIGHT, 0, 0 },
+  { EL_SHADDOLL_WINDA, FUSION_RECIPE_SHADDOLL, FUSION_RECIPE_ATTRIBUTE_SHADOW, 0, 0 },
+  { EL_SHADDOLL_ANOYATYLLIS, FUSION_RECIPE_SHADDOLL, FUSION_RECIPE_ATTRIBUTE_WATER, 0, 0 },
+  { EL_SHADDOLL_GRYSTA, FUSION_RECIPE_SHADDOLL, FUSION_RECIPE_ATTRIBUTE_FIRE, 0, 0 },
+  { EL_SHADDOLL_SHEKHINAGA, FUSION_RECIPE_SHADDOLL, FUSION_RECIPE_ATTRIBUTE_EARTH, 0, 0 },
+  { EL_SHADDOLL_WENDIGO, FUSION_RECIPE_SHADDOLL, FUSION_RECIPE_ATTRIBUTE_WIND, 0, 0 },
+  { REAPER_ON_THE_NIGHTMARE, SPIRIT_REAPER, NIGHTMARE_HORSE, 0, 0 },
+  { DESTINY_END_DRAGOON, DESTINY_HERO_PLASMA, DESTINY_HERO_DOGMA, 0, 0 },
+  { ARCANA_KNIGHT_JOKER, QUEENS_KNIGHT, JACKS_KNIGHT, KINGS_KNIGHT, 0 },
+  { DARK_MAGICIAN_THE_DRAGON_KNIGHT, DARK_MAGICIAN, FUSION_RECIPE_DRAGON, 0, 0 },
+  { DARK_MAGICIAN_GIRL_THE_DRAGON_KNIGHT, DARK_MAGICIAN_GIRL, FUSION_RECIPE_DRAGON, 0, 0 },
+  { VISION_HERO_ADORATION, FUSION_RECIPE_HERO, FUSION_RECIPE_HERO, 0, 0 },
+  { VISION_HERO_TRINITY, FUSION_RECIPE_HERO, FUSION_RECIPE_HERO, FUSION_RECIPE_HERO, 0 },
+  { ULTIMATE_ANCIENT_GEAR_GOLEM, ANCIENT_GEAR_GOLEM, FUSION_RECIPE_ANCIENT_GEAR,
+    FUSION_RECIPE_ANCIENT_GEAR, 0 },
+  { CHAOS_ANCIENT_GEAR_GIANT, FUSION_RECIPE_ANCIENT_GEAR, FUSION_RECIPE_ANCIENT_GEAR,
+    FUSION_RECIPE_ANCIENT_GEAR, FUSION_RECIPE_ANCIENT_GEAR },
+  { AMAZONESS_PET_LIGER, AMAZONESS_TIGER, FUSION_RECIPE_AMAZONESS, 0, 0 },
 };
 
 u8 FusionRecipe_Count(void)
@@ -116,10 +137,29 @@ u8 FusionRecipe_MaterialIsConcrete(u16 material)
   if (material == FUSION_RECIPE_DRAGON)
     return FALSE;
 
+  /* R0 name wildcards (also inside the attribute mask range below). */
+  if (material == FUSION_RECIPE_AMAZONESS || material == FUSION_RECIPE_ANCIENT_GEAR
+      || material == FUSION_RECIPE_HERO || material == FUSION_RECIPE_SHADDOLL)
+    return FALSE;
+
   if ((material & ~FUSION_RECIPE_ATTRIBUTE_VALUE_MASK) == FUSION_RECIPE_ATTRIBUTE_BASE)
     return FALSE;
 
   return TRUE;
+}
+
+/* Name wildcards match monsters only (spells named "Ancient Gear Fusion" are not materials). */
+static const char sRecipeAmazonessName[] APPEND_RODATA = "Amazoness";
+static const char sRecipeAncientGearName[] APPEND_RODATA = "Ancient Gear";
+static const char sRecipeHeroName[] APPEND_RODATA = "HERO";
+static const char sRecipeShaddollName[] APPEND_RODATA = "Shaddoll";
+
+static u8 MaterialNameMatches(u16 cardId, const char *name)
+{
+  if (GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)
+    return FALSE;
+
+  return Duel_CardNameContains(cardId, name);
 }
 
 u8 FusionRecipe_MaterialMatches(u16 need, u16 cardId)
@@ -141,7 +181,20 @@ u8 FusionRecipe_MaterialMatches(u16 need, u16 cardId)
   if (need == FUSION_RECIPE_DRAGON)
     return Duel_CardHasMonsterType(cardId, TYPE_DRAGON);
 
-  if ((need & ~FUSION_RECIPE_ATTRIBUTE_VALUE_MASK) == FUSION_RECIPE_ATTRIBUTE_BASE) {
+  /* Name wildcards: their values are inside the attribute mask range, so the Attribute check also requires 1..11. */
+  if (need == FUSION_RECIPE_AMAZONESS)
+    return MaterialNameMatches(cardId, sRecipeAmazonessName);
+  if (need == FUSION_RECIPE_ANCIENT_GEAR)
+    return MaterialNameMatches(cardId, sRecipeAncientGearName);
+  if (need == FUSION_RECIPE_HERO)
+    return MaterialNameMatches(cardId, sRecipeHeroName);
+  if (need == FUSION_RECIPE_SHADDOLL)
+    return MaterialNameMatches(cardId, sRecipeShaddollName);
+
+  /* Only a real Attribute value (1..11); the name wildcards above and the 0xFFFC-0xFFFE wildcards never reach here. */
+  if ((need & ~FUSION_RECIPE_ATTRIBUTE_VALUE_MASK) == FUSION_RECIPE_ATTRIBUTE_BASE
+      && (need & FUSION_RECIPE_ATTRIBUTE_VALUE_MASK) >= ATTRIBUTE_SHADOW
+      && (need & FUSION_RECIPE_ATTRIBUTE_VALUE_MASK) <= ATTRIBUTE_DIVINE) {
     attribute = need & FUSION_RECIPE_ATTRIBUTE_VALUE_MASK;
     SetCardInfo(cardId);
     return gCardInfo.attribute == attribute;

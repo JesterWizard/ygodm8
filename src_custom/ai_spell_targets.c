@@ -6,6 +6,7 @@
 #include "constants/spell_effects.h"
 #include "duel.h"
 #include "duel_helpers.h"
+#include "effect.h"
 #include "monster_reborn.h"
 
 static u8 TurnBackrowHasAnyCard(u8 turnBackrowRow)
@@ -21,6 +22,54 @@ static u8 FieldHasDestroyableSpellTrapBoardState(void)
               != MAX_ZONES_IN_ROW
           || TurnBackrowHasAnyCard(INACTIVE_DUELIST_BACKROW)
           || TurnBackrowHasAnyCard(ACTIVE_DUELIST_BACKROW));
+}
+
+/* TRAP_MANUAL_ACTIVATE: a face-down Trap in zone the AI may activate from its backrow, as it would a Set Spell.
+ * Read-only: Effect_QueryManualTrap only runs the OPT and gate checks of the manual rows. */
+u8 AiIsManualTrapReady(struct DuelCard *zone)
+{
+  u16 id = zone->id;
+
+  if (id == CARD_NONE)
+    return FALSE;
+  if (GetTypeGroup(id) != TYPE_GROUP_TRAP)
+    return FALSE;
+  if (!Effect_HasManualTrap(id))
+    return FALSE;
+  if (zone->isFaceUp != FALSE)
+    return FALSE;
+  if (Duel_IsCardActivationBlocked(id))
+    return FALSE;
+
+  return Effect_QueryManualTrap(id, zone) == EFFECT_SHOULD_YES;
+}
+
+/* PG31 (Wave-Motion Cannon): a Spell with a SPELL_IGNITION row is offered from its zone only when its own gate passes (the
+ * charged zone's ignition row; a zero counter is no target). Effect_QueryShouldActivateAt is the same gate the player's A press
+ * uses, so the AI cannot pick an activation the activation path refuses. Other Spells keep the vanilla target check. */
+u8 AiSpellZoneCanActivate(struct DuelCard *zone)
+{
+  if (zone == NULL || zone->id == CARD_NONE)
+    return FALSE;
+  /* PG32: a face-up Spell in a backrow zone is already activated (a Set Spell is face-down until it activates). Only a
+   * SPELL_IGNITION row (a second activation of the same card) is offered from a face-up zone; any other face-up Spell (a
+   * stays_on_field Continuous Spell such as Morale Boost) would be re-offered every turn, and its activation does nothing. */
+  if (zone->isFaceUp != FALSE && !Effect_HasSpellIgnition(zone->id))
+    return FALSE;
+  if (Effect_HasSpellIgnition(zone->id))
+    return Effect_QueryShouldActivateAt(zone->id, EFFECT_KIND_SPELL, zone) == EFFECT_SHOULD_YES;
+  return AiNormalSpellHasActivationTargets(zone->id);
+}
+
+/* Zone form of the activation targets: a manual Trap uses its gate, a Spell uses AiNormalSpellHasActivationTargets.
+ * A Trap that is not a manual Trap is never an activation target here. */
+u8 AiActivateZoneHasTargets(struct DuelCard *zone)
+{
+  if (zone->id == CARD_NONE)
+    return FALSE;
+  if (GetTypeGroup(zone->id) == TYPE_GROUP_TRAP)
+    return AiIsManualTrapReady(zone);
+  return AiSpellZoneCanActivate(zone);
 }
 
 /* Match vanilla AI target checks for board-wipe normals (see src/duel/ai.c). */

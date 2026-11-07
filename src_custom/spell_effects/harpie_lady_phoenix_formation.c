@@ -9,10 +9,10 @@
 
 void UpdateDuelGfxExceptField(void);
 
-static u8 sPhoenixMaxTargets APPEND_DATA = {0};
-static u8 sPhoenixDestroyed APPEND_DATA = {0};
-static u16 sPhoenixHighestAtk APPEND_DATA = {0};
-static u8 sPhoenixPicking APPEND_DATA = {0};
+extern u8 gPhoenixMaxTargets;
+extern u8 gPhoenixDestroyed;
+extern u16 gPhoenixHighestAtk;
+extern u8 gPhoenixPicking;
 
 static u8 IsHarpieLadyOrSisters(u16 cardId)
 {
@@ -92,15 +92,15 @@ u8 HarpieLadyPhoenixFormation_CannotConductBattlePhase(void)
 
 static void FinishPhoenixFormation(void)
 {
-  sPhoenixPicking = FALSE;
+  gPhoenixPicking = FALSE;
 
-  if (sPhoenixDestroyed > 0 && sPhoenixHighestAtk > 0) {
-    if (Duel_ChangeLp(INACTIVE_DUELIST, -(s32)sPhoenixHighestAtk, TRUE)
+  if (gPhoenixDestroyed > 0 && gPhoenixHighestAtk > 0) {
+    if (Duel_ChangeLp(INACTIVE_DUELIST, -(s32)gPhoenixHighestAtk, TRUE)
         == DUEL_ACTION_DUEL_OVER)
       return;
   }
 
-  if (sPhoenixDestroyed > 0)
+  if (gPhoenixDestroyed > 0)
     EffectOpt_MarkUsed(HARPIE_LADY_PHOENIX_FORMATION);
 
   UpdateDuelGfxExceptField();
@@ -118,18 +118,18 @@ static void ResolvePhoenixTarget(u8 fixedRow, u8 fixedCol)
 
   SetCardInfo(zone->id);
   atk = gCardInfo.atk;
-  if (atk > sPhoenixHighestAtk)
-    sPhoenixHighestAtk = atk;
+  if (atk > gPhoenixHighestAtk)
+    gPhoenixHighestAtk = atk;
 
   Duel_DestroyZone(zone, Duel_FixedDuelistForMonsterRow(fixedRow), FALSE);
-  sPhoenixDestroyed++;
+  gPhoenixDestroyed++;
 
   if (IsDuelOver() == TRUE) {
-    sPhoenixPicking = FALSE;
+    gPhoenixPicking = FALSE;
     return;
   }
 
-  if (sPhoenixDestroyed >= sPhoenixMaxTargets || !FieldHasPhoenixTarget()) {
+  if (gPhoenixDestroyed >= gPhoenixMaxTargets || !FieldHasPhoenixTarget()) {
     FinishPhoenixFormation();
     return;
   }
@@ -140,10 +140,10 @@ static void ResolvePhoenixTarget(u8 fixedRow, u8 fixedCol)
 static void CancelPhoenixTargeting(void)
 {
   /* Optional: stop early after destroying some (still burn). */
-  if (sPhoenixDestroyed > 0)
+  if (gPhoenixDestroyed > 0)
     FinishPhoenixFormation();
   else {
-    sPhoenixPicking = FALSE;
+    gPhoenixPicking = FALSE;
     PlayMusic(SFX_CANCEL);
   }
 }
@@ -188,17 +188,17 @@ static void ContinuePhoenixPick(void)
     Duel_EnterPickZoneTargeting();
   else {
     /* AI: destroy up to max, highest ATK first each pick. */
-    while (sPhoenixDestroyed < sPhoenixMaxTargets && FieldHasPhoenixTarget()) {
+    while (gPhoenixDestroyed < gPhoenixMaxTargets && FieldHasPhoenixTarget()) {
       u8 row;
       u8 col;
 
       if (!AiPickPhoenixTarget(&row, &col))
         break;
       ResolvePhoenixTarget(row, col);
-      if (IsDuelOver() == TRUE || !sPhoenixPicking)
+      if (IsDuelOver() == TRUE || !gPhoenixPicking)
         return;
     }
-    if (sPhoenixPicking)
+    if (gPhoenixPicking)
       FinishPhoenixFormation();
   }
 }
@@ -215,10 +215,10 @@ static void HARPIE_LADY_PHOENIX_FORMATION_ResolveBody(void)
   if (IsDuelOver() == TRUE)
     return;
 
-  sPhoenixMaxTargets = CountHarpieLadyOrSisters();
-  sPhoenixDestroyed = 0;
-  sPhoenixHighestAtk = 0;
-  sPhoenixPicking = TRUE;
+  gPhoenixMaxTargets = CountHarpieLadyOrSisters();
+  gPhoenixDestroyed = 0;
+  gPhoenixHighestAtk = 0;
+  gPhoenixPicking = TRUE;
   ContinuePhoenixPick();
 }
 
@@ -228,4 +228,14 @@ APPEND_TEXT void EffectHARPIE_LADY_PHOENIX_FORMATION(void)
                                        HARPIE_LADY_PHOENIX_FORMATION_ResolveBody)
       == DUEL_ACTION_BLOCKED)
     return;
+}
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void HarpieLadyPhoenixFormation_ResetDuelState(void)
+{
+  gPhoenixMaxTargets = 0;
+  gPhoenixDestroyed = 0;
+  gPhoenixHighestAtk = 0;
+  gPhoenixPicking = 0;
 }

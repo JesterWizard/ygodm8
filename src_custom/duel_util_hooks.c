@@ -6,11 +6,9 @@
 #include "configs/runtime.h"
 #include "custom_decks/custom_decks.h"
 #include "dynamic_equip.h"
+#include "effect_events.h"
+#include "effect_timed_watch.h"
 #include "embodiment_of_apophis.h"
-#include "solemn_wishes.h"
-#include "appropriate.h"
-#include "drop_off.h"
-#include "destiny_hero_dasher.h"
 #include "shard_of_greed.h"
 #include "tethys_goddess_of_light.h"
 #include "six_card_hand.h"
@@ -183,7 +181,7 @@ int HighestAtkMonInRowExceptGodCards__Replacement(struct DuelCard **zonePtr) {
       zonePtr++;
       continue;
     }
-    if (IsGodCard((*zonePtr)->id) == 1 || IsImmuneToControlSwitch((*zonePtr)->id)) {
+    if (IsGodCard((*zonePtr)->id) == 1 || IsZoneImmuneToControlSwitch(*zonePtr)) {
       zonePtr++;
       continue;
     }
@@ -351,14 +349,13 @@ void TryDrawingCard__Replacement(unsigned turn) {
     }
     if (cardDrawn != CARD_NONE) {
       gDuel.hands[turn_u8][i].id = cardDrawn;
-      TryApplySolemnWishesOnDraw(turn_u8, cardDrawn, i);
       TryApplyTethysGoddessOfLightOnDraw(turn_u8, cardDrawn, i);
-      TryApplyAppropriateOnDraw(turn_u8);
       if (gDrawPhaseNormalDrawActive) {
-        TryApplyDropOffOnDrawPhaseDraw(turn_u8, i);
-        TryApplyDestinyHeroDasherOnDraw(turn_u8, cardDrawn, i);
+        EffectEvent_NoteDrawPhaseCard(turn_u8, i);
         ShardOfGreed_OnNormalDraw(turn_u8);
       }
+      /* PG42 (Deck Destruction Virus): a draw of a watched duelist may send a monster it drew to the Graveyard. */
+      EffectTimedWatch_OnCardDrawn(turn_u8, &gDuel.hands[turn_u8][i]);
     } else
       DeclareLoser(turn_u8); // deck out
     return;
@@ -378,14 +375,13 @@ void TryDrawingCard__Replacement(unsigned turn) {
         u8 handSlot = HAND_SLOT_FIRST_EXTRA + i;
 
         gHandExtraSlots[turn_u8][i].id = cardDrawn;
-        TryApplySolemnWishesOnDraw(turn_u8, cardDrawn, handSlot);
         TryApplyTethysGoddessOfLightOnDraw(turn_u8, cardDrawn, handSlot);
-        TryApplyAppropriateOnDraw(turn_u8);
         if (gDrawPhaseNormalDrawActive) {
-          TryApplyDropOffOnDrawPhaseDraw(turn_u8, handSlot);
-          TryApplyDestinyHeroDasherOnDraw(turn_u8, cardDrawn, handSlot);
+          EffectEvent_NoteDrawPhaseCard(turn_u8, handSlot);
           ShardOfGreed_OnNormalDraw(turn_u8);
         }
+        /* PG42 (Deck Destruction Virus): as the main hand slots above. */
+        EffectTimedWatch_OnCardDrawn(turn_u8, &gHandExtraSlots[turn_u8][i]);
       } else
         DeclareLoser(turn_u8);
       return;

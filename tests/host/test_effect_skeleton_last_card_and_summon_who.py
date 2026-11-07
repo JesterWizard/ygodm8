@@ -20,6 +20,12 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import filter_name, filter_rows, step_filter_index  # noqa: E402
+from tests.host.layout_helpers import (  # noqa: E402
+    layout_number,
+    tally_rows,
+    tally_stated_total,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
@@ -122,8 +128,8 @@ class ManifestEntryTests(unittest.TestCase):
         self.assertEqual((entry["kind"], entry["trigger"]), ("SPELL", "ACTIVATE"))
         self.assertNotIn("stays_on_field", entry)
         self.assertEqual(entry["steps"], [
-            {"op": "SK_REQUIRE", "lp_min": 1500},
-            {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1500},
+            {"op": "SK_REQUIRE", "lp_min": 1500, "cost": True},
+            {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1500, "cost": True},
             {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "count": 1,
              "filter": {"card_kind": "MONSTER"}}])
 
@@ -150,7 +156,7 @@ class GeneratedTableTests(unittest.TestCase):
         rows = [
             "{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_BOTH, EFFECT_LP_LAST_CARD, EFFECT_LAST_ATK, -1, 0 },",
             "{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_LAST_CARD, EFFECT_LAST_DEF | EFFECT_LAST_DIV_2, -1, 0 },",
-            "{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_LAST_CARD, EFFECT_LAST_LEVEL | EFFECT_LAST_MUL_100, -1, 0 },",
+            "{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_LAST_CARD, EFFECT_LAST_LEVEL, -100, 0 },",
         ]
         for row in rows:
             self.assertIn(row, self.table)
@@ -161,15 +167,15 @@ class GeneratedTableTests(unittest.TestCase):
         self.assertIn("{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_OPP, EFFECT_ZONE_DECK, 1, EFFECT_WHO_OPP, ", self.table)
         self.assertIn("{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_OPP, ",
                       self.table)
-        self.assertIn("{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 27 },",
-                      self.table)
+        index = step_filter_index(self.table, "{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, ", "sSKILLED_DARK_MAGICIAN_2Steps")
+        self.assertEqual(filter_rows(self.table)[index][11], "DARK_MAGICIAN")  # the filter is the card id DARK_MAGICIAN
 
     def test_registry_rows_use_the_trigger_guards(self):
         expected = {
             "RING_OF_DESTRUCTION": "EffectCond_SkelTrapOppTurnStart",
             "SPHINX_TELEIA": "EffectCond_SkelBattleDestroys",
             "THESTALOS_THE_FIRESTORM_MONARCH": "EffectCond_SkelSelfSummoned",
-            "MAGICIANS_CIRCLE": "EffectCond_SkeletonGate",
+            "MAGICIANS_CIRCLE": "EffectCond_SkelTrapAttack",  # INF20: every TRAP_ON_ATTACK row takes the attack guard
         }
         for card, condition in expected.items():
             block = self.registry[self.registry.index(f"    {card},"):]
@@ -234,7 +240,7 @@ class CardTextTests(unittest.TestCase):
 
     def test_tally_rows_and_total(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `1141` effects", tally)  # S7a removes six rows (1150 - 6)  # S6a removes four rows (1159 - 4); S5b removes four rows (1163 - 4)
+        self.assertEqual(tally_stated_total(tally), len(tally_rows(tally)))  # STG1 removes four rows (885 - 4: Burning Algae, Light Serpent, The White Stone of Legend, Wulf); POS1 removes three rows (890 - 3); SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7a removes six rows (1150 - 6)  # S6a removes four rows (1159 - 4); S5b removes four rows (1163 - 4)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
         for name in ("ring_of_destruction.c", "autonomous_action_unit.c", "thestalos_the_firestorm_monarch.c",
                      "magicians_circle.c"):
             self.assertNotIn(name, tally)
@@ -246,12 +252,18 @@ class RingLayoutTests(unittest.TestCase):
         self.assertIn('static const u8 sShot_Title_RingOfDestruction[] APPEND_RODATA = "Ring of Destruction";',
                       _read(MECH_SCRIPTS))
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 34)  # S8 appends Tornado Bird (--layout 34). S7b: Wild Nature's Release is --layout 33. S7a: White-Horned Dragon is --layout 32; --layout 27 (Ring, S5a); --layout 28 is Limiter Removal (S5b); 29 and 30 are S6a; 31 is S6b
         self.assertEqual(names[26], "sScreenshotLayout_RingOfDestruction")
-        self.assertEqual(names[-4], "sScreenshotLayout_PaladinOfWhiteDragon")  # S7b adds Wild Nature's Release after White-Horned; S8 adds Tornado Bird last
-        self.assertEqual(names[-3], "sScreenshotLayout_WhiteHornedDragon")
-        self.assertEqual(names[-5], "sScreenshotLayout_MirrorWall")
-        self.assertEqual(names[-7], "sScreenshotLayout_LimiterRemoval")  # S7a adds White-Horned Dragon after Paladin
+        self.assertEqual(layout_number("sScreenshotLayout_PaladinOfWhiteDragon", names), 31)  # B2 appends Gladius (--layout 38): one entry later. S7b adds Wild Nature's Release after White-Horned; S8 adds Tornado Bird last. B1 appends Dragon's Mirror (--layout 37) last
+        self.assertEqual(layout_number("sScreenshotLayout_WhiteHornedDragon", names), 32)  # B2 appends Gladius (--layout 38); B1 appends Dragon's Mirror (--layout 37)
+        self.assertEqual(layout_number("sScreenshotLayout_MirrorWall", names), 30)  # B2 appends Gladius (--layout 38); B1 appends Dragon's Mirror (--layout 37)
+        self.assertEqual(layout_number("sScreenshotLayout_LimiterRemoval", names), 28)
+        self.assertEqual(layout_number("sScreenshotLayout_MirrorForceAi", names), 43)  # POS1 appends Book of Moon (--layout 44). 
+        self.assertEqual(layout_number("sScreenshotLayout_BookOfMoon", names), 44)  # FK1: MIRROR_FORCE_AI appends --layout 43 (PHOTON_GENERATOR_UNIT is --layout 42)  # --layout 41 is the last entry  # S7a adds White-Horned Dragon after Paladin. B1 appends Dragon's Mirror (--layout 37); B2 appends Gladius (--layout 38)
+        self.assertEqual(layout_number("sScreenshotLayout_FirePrincess", names), 45)  # LPG1: --layout 45
+        self.assertEqual(layout_number("sScreenshotLayout_InvaderOfTheThrone", names), 46)  # ITT: Invader of the Throne is --layout 46, the last entry
+        self.assertEqual(layout_number("sScreenshotLayout_Fenrir", names), 47)
+        self.assertEqual(layout_number("sScreenshotLayout_DarklordMarie", names), 48)  # GY1: Darklord Marie is --layout 48
+        self.assertEqual(layout_number("sScreenshotLayout_DestinyHeroMalicious", names), 49)  # GY_IGNITION: Destiny HERO - Malicious is --layout 49, the last entry
 
     def test_layout_board_and_life_points(self):
         text = _read(LAYOUTS_C)
@@ -282,7 +294,7 @@ class CSourceTests(unittest.TestCase):
         self.assertIn("if (act == SK_ACT_TRIBUTE) {\n    result = ActOnFieldZone(act, turnDuelist, zone);", ops)
         self.assertIn("return ActOnFieldZoneNoting(act, OwnerOfZone(zone, step->a0, run->controller), zone, run);", ops)
         self.assertIn("return DiscardRandomNoting(duelist, step->a2, run);", ops)
-        self.assertIn("return SendZoneToGraveyardNoting(zone, run->controller, run);", ops)
+        self.assertIn("return SendZoneToGraveyardNoting(zone, run->controller, run, TRUE);", ops)
 
     def test_random_discard_keeps_the_engine_picks(self):
         ops = _read(OPS_C)
@@ -299,7 +311,7 @@ class CSourceTests(unittest.TestCase):
         self.assertIn("if (last == NULL || last->cardId == CARD_NONE || !last->isMonster)", body)
         self.assertIn("return DUEL_ACTION_NO_TARGET;", body)
         self.assertIn("value *= 100;", body)
-        self.assertIn("value /= 2;", body)
+        self.assertIn("amount /= 2;", body)
         self.assertIn("amount = (s32)value * (s32)step->s0;", body)
         self.assertIn("return Duel_ChangeLp(duelist, amount, TRUE);", ops)
         self.assertIn("if (step->a1 == EFFECT_LP_LAST_CARD)\n    return ChangeLpLastCard(duelist, step, run);", ops)
@@ -307,7 +319,7 @@ class CSourceTests(unittest.TestCase):
     def test_gate_passes_last_card_amounts(self):
         ops = _read(OPS_C)
         # SK_CHANGE_LP falls through to the default: TRUE (its value is known only at resolve time).
-        gate = ops[ops.index("u8 EffectSkeleton_StepHasTargetAfter("):]
+        gate = ops[ops.index("u8 EffectSkeleton_StepHasTargetAfterHands("):]
         gate = gate[:gate.index("\n}\n")]
         self.assertIn("  default:\n    return TRUE;", gate)
         self.assertNotIn("case EFFECT_SCRIPT_SK_CHANGE_LP:", gate)
@@ -321,7 +333,9 @@ class CSourceTests(unittest.TestCase):
     def test_special_summon_from_and_to(self):
         ops = _read(OPS_C)
         self.assertIn("summonTurn = WhoDuelistAt(step->a0, 0, controller);", ops)
-        self.assertIn("fromTurn = WhoDuelistAt((u8)step->s0, 0, controller);", ops)
+        self.assertIn("fromTurn = WhoDuelistAt(SummonFromWhoOf(step), 0, controller);", ops)  # s0 low byte: from_who
+        self.assertIn("opts.mode = SummonModeOf(step);", ops)  # s0 high byte: the position (ATTACK / DEFENSE / SET)
+        self.assertIn("fromTurn = WhoDuelistAt(SummonFromWhoOf(&plain), 0, controller);", ops)
         self.assertIn("Duel_SpecialSummonFromDeckFor(fromTurn, summonTurn,", ops)
         self.assertIn("Duel_SpecialSummonFromHandZoneFor(fromTurn, summonTurn, (s8)index, opts);", ops)
         self.assertIn("GraveyardExpand_RemoveAtTurn(fromTurn, (u8)index);", ops)
@@ -331,7 +345,9 @@ class CSourceTests(unittest.TestCase):
     def test_generator_writes_summon_who_into_a0_and_s0(self):
         gen = _read(GENERATOR)
         self.assertIn('a0 = _summon_duelist(step.get("to_who", "SELF"), "to_who", where)', gen)
-        self.assertIn('s0 = _summon_duelist(step.get("from_who", "SELF"), "from_who", where)', gen)
+        self.assertIn("s0 = _summon_s0(step, where)", gen)
+        # PG39: _summon_s0 takes an explicit from_who (who BOTH); the key is read as before.
+        self.assertIn('who = from_who if from_who is not None else _summon_duelist(step.get("from_who", "SELF"), "from_who", where)', gen)
 
     def test_run_starts_with_the_battle_loser(self):
         effect = _read(EFFECT_C)
@@ -346,10 +362,10 @@ class CSourceTests(unittest.TestCase):
     def test_battle_event_carries_the_loser(self):
         hooks = _read(BATTLE_HOOKS_C)
         self.assertIn("EmitBattleDestroysFor(DUEL_OPPONENT, gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16],\n"
-                      "                              destroyedId, DUEL_PLAYER);", hooks)
+                      "                              destroyedId, DUEL_PLAYER, loserDefense);", hooks)
         self.assertIn("EmitBattleDestroysFor(DUEL_PLAYER, gFixedZones[sActionData.playerMonsterRow][sActionData.unkA],\n"
-                      "                              destroyedId, DUEL_OPPONENT);", hooks)
-        self.assertIn("EffectEvent_EmitBattleDestroys(winnerDuelist, winner->id, winner, loserCardId, loserDuelist);", hooks)
+                      "                              destroyedId, DUEL_OPPONENT, loserDefense);", hooks)
+        self.assertIn("EffectEvent_EmitBattleDestroys(winnerDuelist, winner->id, winner, loserCardId, loserDuelist, loserDefense);", hooks)
         events = _read(EVENTS_C)
         self.assertIn("ev.flags = loserDuelist;", events)
         self.assertIn("ev.param = loserCardId;", events)
@@ -377,7 +393,7 @@ class GeneratorCheckTests(unittest.TestCase):
         result = subprocess.run([sys.executable, str(GENERATOR), "--check-skeleton-sample"],
                                 capture_output=True, text=True, cwd=str(ROOT))
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
-        self.assertIn("LAST_CARD and summon-who ok (5 samples, 13 rejections)", result.stdout)
+        self.assertIn("LAST_CARD and summon-who ok (5 samples, 14 rejections)", result.stdout)
 
 
 if __name__ == "__main__":

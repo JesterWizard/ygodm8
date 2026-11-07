@@ -45,7 +45,7 @@ static const u8 sDmcPickLabels[] APPEND_RODATA = {
   DECK_MENU_PICK_LABEL_SELECT_CARD,
 };
 
-static u8 sDarkMagicalCircleTriggerOwner APPEND_DATA = {0xFF};
+extern u8 gDarkMagicalCircleTriggerOwner;
 
 static u8 FixedDuelistForTurnDuelist(u8 turnDuelist)
 {
@@ -100,10 +100,10 @@ static u8 IsDmcLookTarget(u16 cardId)
 
 static u8 IsDarkMagicalCircleOpponentRow(u8 fixedRow)
 {
-  if (sDarkMagicalCircleTriggerOwner == DUEL_PLAYER)
+  if (gDarkMagicalCircleTriggerOwner == DUEL_PLAYER)
     return fixedRow == OPPONENT_MONSTER_ROW || fixedRow == OPPONENT_BACKROW;
 
-  if (sDarkMagicalCircleTriggerOwner == DUEL_OPPONENT)
+  if (gDarkMagicalCircleTriggerOwner == DUEL_OPPONENT)
     return fixedRow == PLAYER_MONSTER_ROW || fixedRow == PLAYER_BACKROW;
 
   return FALSE;
@@ -117,7 +117,8 @@ static u8 IsDarkMagicalCircleBanishTarget(u8 fixedRow, u8 fixedCol)
     return FALSE;
 
   zone = gFixedZones[fixedRow][fixedCol];
-  if (zone == NULL || zone->id == CARD_NONE || Duel_ZoneIsImmuneToSpellEffects(zone))
+  if (zone == NULL || zone->id == CARD_NONE
+      || Duel_ZoneIsImmuneToSpellFrom(zone, Duel_SpellEffectOwnerFixed()))
     return FALSE;
 
   return !Duel_IsFixedMonsterRow(fixedRow) || Duel_SpellMayTargetMonsterZone(zone);
@@ -139,7 +140,7 @@ static u8 HasDarkMagicalCircleBanishTarget(u8 fixedDuelist)
     return FALSE;
   }
 
-  sDarkMagicalCircleTriggerOwner = fixedDuelist;
+  gDarkMagicalCircleTriggerOwner = fixedDuelist;
   for (rowIndex = 0; rowIndex < ARRAY_COUNT(rows); rowIndex++) {
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
       if (IsDarkMagicalCircleBanishTarget(rows[rowIndex], col))
@@ -214,7 +215,7 @@ enum DuelActionResult Op_DarkMagicalCircleOnDarkMagicianSummon(struct EffectCtx 
 
   /* EffectOpt is cleared by EffectEvent_OnTurnBoundary. */
   EffectOpt_MarkUsed(DARK_MAGICAL_CIRCLE);
-  sDarkMagicalCircleTriggerOwner = ctx->event->controller;
+  gDarkMagicalCircleTriggerOwner = ctx->event->controller;
   gDuelCursor.destY = row;
   gDuelCursor.destX = col;
   Duel_SetupPickZone(IsDarkMagicalCircleBanishTarget, ResolveDarkMagicalCircleBanishTarget,
@@ -260,7 +261,7 @@ static void ResolveDarkMagicalCircleLook(u16 effectCardId)
   if (peekCount == 0)
     return;
 
-  empty = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+  empty = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
   for (i = 0; i < peekCount; i++) {
     if (empty < 0)
       break;
@@ -293,7 +294,7 @@ static void ResolveDarkMagicalCircleLook(u16 effectCardId)
   }
 
   if (addIdx >= 0) {
-    empty = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+    empty = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
     if (empty >= 0) {
       InitHandSlotFromCard(gTurnHands[ACTIVE_DUELIST][empty], peeked[addIdx]);
       peeked[addIdx] = CARD_NONE;
@@ -324,4 +325,11 @@ APPEND_TEXT void EffectDARK_MAGICAL_CIRCLE(void)
 {
   if (Duel_TryResolveSpellThroughTraps(DARK_MAGICAL_CIRCLE, DARK_MAGICAL_CIRCLE_ResolveBody) == DUEL_ACTION_BLOCKED)
     return;
+}
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void DarkMagicalCircle_ResetDuelState(void)
+{
+  gDarkMagicalCircleTriggerOwner = 0xFF;
 }

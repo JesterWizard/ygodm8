@@ -6,8 +6,8 @@
 #include "duel_helpers.h"
 #include "spell_effects.h"
 
-static u8 sColdWaveLockActive APPEND_DATA = {0};
-static u8 sColdWaveLockController APPEND_DATA = {0xFF};
+extern u8 gColdWaveLockActive;
+extern u8 gColdWaveLockController;
 
 static u8 FixedDuelistForTurnDuelist(u8 turnDuelist)
 {
@@ -32,30 +32,30 @@ u8 CanActivateCOLD_WAVE(void)
 
 void ColdWave_ArmSpellTrapLock(void)
 {
-  sColdWaveLockActive = TRUE;
-  sColdWaveLockController = FixedDuelistForTurnDuelist(ACTIVE_DUELIST);
+  gColdWaveLockActive = TRUE;
+  gColdWaveLockController = FixedDuelistForTurnDuelist(ACTIVE_DUELIST);
 }
 
 u8 ColdWave_IsSpellTrapPlayOrSetLocked(void)
 {
-  return sColdWaveLockActive;
+  return gColdWaveLockActive;
 }
 
 void ColdWave_ClearLockAtControllerStandby(u8 controllerFixedDuelist)
 {
-  if (!sColdWaveLockActive)
+  if (!gColdWaveLockActive)
     return;
 
-  if (sColdWaveLockController == controllerFixedDuelist) {
-    sColdWaveLockActive = FALSE;
-    sColdWaveLockController = 0xFF;
+  if (gColdWaveLockController == controllerFixedDuelist) {
+    gColdWaveLockActive = FALSE;
+    gColdWaveLockController = 0xFF;
   }
 }
 
 void ColdWave_OnTurnBoundary(void)
 {
-  sColdWaveLockActive = FALSE;
-  sColdWaveLockController = 0xFF;
+  gColdWaveLockActive = FALSE;
+  gColdWaveLockController = 0xFF;
 }
 
 static void COLD_WAVE_ResolveBody(void)
@@ -109,3 +109,11 @@ void COLD_WAVE_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void ColdWave_ResetDuelState(void)
+{
+  gColdWaveLockController = 0xFF;
+  gColdWaveLockActive = 0;
+}

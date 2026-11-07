@@ -6,23 +6,17 @@
 #include "duel.h"
 #include "duel_helpers.h"
 #include "elemental_hero_electrum.h"
-#include "elemental_hero_great_tornado.h"
 #include "elemental_hero_gaia.h"
-#include "elemental_hero_necroid_shaman.h"
 #include "elemental_hero_absolute_zero.h"
-#include "elemental_hero_sunrise.h"
 #include "chimeratech_overdragon.h"
 #include "expanded_graveyard.h"
 #include "cybernetic_fusion_support.h"
-#include "amazoness_secret_arts.h"
 #include "fusion_duel.h"
 #include "player_decks.h"
 #include "power_bond.h"
 #include "spell_effects.h"
 #include "chimeratech_fusion_stats.h"
 #include "evil_hero_dark_gaia.h"
-#include "amazoness_augusta.h"
-#include "blue_eyes_alternative_ultimate_dragon.h"
 #include "chimeratech_rampage_dragon.h"
 #include "evil_hero_darkest_knight.h"
 #include "fusion_recipes.h"
@@ -82,7 +76,10 @@ static u8 MaterialMatches(u16 need, u16 have, struct DuelCard *zone)
   if (zone == NULL)
     effective = have;
 
-  if ((need & ~FUSION_RECIPE_ATTRIBUTE_VALUE_MASK) == FUSION_RECIPE_ATTRIBUTE_BASE) {
+  /* Only a real Attribute value (1..11); the R0 name wildcards 0xFFF8-0xFFFB and the 0xFFFC-0xFFFE wildcards fall through. */
+  if ((need & ~FUSION_RECIPE_ATTRIBUTE_VALUE_MASK) == FUSION_RECIPE_ATTRIBUTE_BASE
+      && (need & FUSION_RECIPE_ATTRIBUTE_VALUE_MASK) >= ATTRIBUTE_SHADOW
+      && (need & FUSION_RECIPE_ATTRIBUTE_VALUE_MASK) <= ATTRIBUTE_DIVINE) {
     u8 declared = NepheShaddollFusion_GetDeclaredAttribute(zone);
     u8 want = (u8)(need & FUSION_RECIPE_ATTRIBUTE_VALUE_MASK);
 
@@ -122,7 +119,7 @@ u8 FusionDuel_CollectHandAndFieldSources(struct FusionMaterialSource *out, u8 ma
       AddSource(out, &count, maxOut, zone, FUSION_GY_INDEX_NONE, zone->id);
   }
 
-  return AmazonessSecretArts_AppendExtraDeckSources(out, count, maxOut);
+  return count;
 }
 
 u8 FusionDuel_CollectFieldAndGraveyardSources(struct FusionMaterialSource *out, u8 maxOut)
@@ -207,6 +204,44 @@ u8 FusionDuel_CollectDeckSources(struct FusionMaterialSource *out, u8 maxOut)
     if (cardId == CARD_NONE || GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)
       continue;
     AddSource(out, &count, maxOut, NULL, i, cardId);
+  }
+
+  return count;
+}
+
+/* Monsters of the active duelist from the zones in zoneMask. Hand and field are the zone pointers (paid like any
+ * zone source); the graveyard is the fixed duelist's graveyard (gyIndex). Unlike FusionDuel_CollectHandAndFieldSources
+ * this never appends Amazoness Secret Arts Extra Deck sources. */
+u8 FusionDuel_CollectSourcesFromZones(u8 zoneMask, struct FusionMaterialSource *out, u8 maxOut)
+{
+  u8 count = 0;
+  u8 fixedDuelist = TurnDuelistToFixed(ACTIVE_DUELIST);
+  u8 gyCount;
+  u8 i;
+
+  if (zoneMask & FUSION_SOURCE_ZONE_HAND) {
+    for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
+      struct DuelCard *zone = gTurnHands[ACTIVE_DUELIST][i];
+      if (zone->id != CARD_NONE && GetTypeGroup(zone->id) == TYPE_GROUP_MONSTER)
+        AddSource(out, &count, maxOut, zone, FUSION_GY_INDEX_NONE, zone->id);
+    }
+  }
+
+  if (zoneMask & FUSION_SOURCE_ZONE_FIELD) {
+    for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
+      struct DuelCard *zone = gTurnZones[ACTIVE_DUELIST_MONSTER_ROW][i];
+      if (zone->id != CARD_NONE && GetTypeGroup(zone->id) == TYPE_GROUP_MONSTER)
+        AddSource(out, &count, maxOut, zone, FUSION_GY_INDEX_NONE, zone->id);
+    }
+  }
+
+  if (zoneMask & FUSION_SOURCE_ZONE_GRAVEYARD) {
+    gyCount = GraveyardExpand_GetCount(fixedDuelist);
+    for (i = 0; i < gyCount; i++) {
+      u16 cardId = GraveyardExpand_GetCardAt(fixedDuelist, i);
+      if (cardId != CARD_NONE && GetTypeGroup(cardId) == TYPE_GROUP_MONSTER)
+        AddSource(out, &count, maxOut, NULL, i, cardId);
+    }
   }
 
   return count;
@@ -696,6 +731,43 @@ u8 FusionDuel_BuildFeasibleRecipeIndices(const struct FusionMaterialSource *sour
   return count;
 }
 
+u8 FusionDuel_FilterIndicesByExtraDeck(u8 *indices, u8 count)
+{
+  u16 *extra;
+  u8 active;
+  u8 kept = 0;
+  u8 i;
+
+  if (!gRuntimeConfig.enable_extra_deck)
+    return count;
+
+  active = gActiveDeckIndex;
+  if (active >= PLAYER_DECK_INDEX_MIN && active <= PLAYER_DECK_INDEX_MAX) {
+    switch (active) {
+    case 1: extra = gPlayerDeck1ExtraDeck; break;
+    case 2: extra = gPlayerDeck2ExtraDeck; break;
+    case 3: extra = gPlayerDeck3ExtraDeck; break;
+    default: extra = gPlayerDeck1ExtraDeck; break;
+    }
+  } else {
+    extra = gPlayerDeck1ExtraDeck;
+  }
+
+  for (i = 0; i < count; i++) {
+    u16 result = gFusionRecipes[indices[i]].result;
+    u8 k;
+
+    for (k = 0; k < EXTRA_DECK_SIZE; k++) {
+      if (extra[k] == result) {
+        indices[kept++] = indices[i];
+        break;
+      }
+    }
+  }
+
+  return kept;
+}
+
 const struct FusionRecipe *FusionDuel_PlayerPickRecipe(const u8 *recipeIndices, u8 count)
 {
   u8 savedDeckMenu[sizeof(gDeckMenu)];
@@ -755,43 +827,12 @@ const struct FusionRecipe *FusionDuel_PlayerConfirmFusionPick(const u8 *recipeIn
    * that are actually present in the player's extra deck. */
   if (gRuntimeConfig.enable_extra_deck) {
     u8 i;
-    u16 *extra;
-    u8 active;
-    u8 filteredCount;
 
-    active = gActiveDeckIndex;
-    if (active >= PLAYER_DECK_INDEX_MIN && active <= PLAYER_DECK_INDEX_MAX) {
-      switch (active) {
-      case 1: extra = gPlayerDeck1ExtraDeck; break;
-      case 2: extra = gPlayerDeck2ExtraDeck; break;
-      case 3: extra = gPlayerDeck3ExtraDeck; break;
-      default: extra = gPlayerDeck1ExtraDeck; break;
-      }
-    } else {
-      extra = gPlayerDeck1ExtraDeck;
-    }
-
-    filteredCount = 0;
-    for (i = 0; i < count; i++) {
-      u16 result = gFusionRecipes[recipeIndices[i]].result;
-      u8 found = FALSE;
-      u8 k;
-
-      for (k = 0; k < EXTRA_DECK_SIZE; k++) {
-        if (extra[k] == result) {
-          found = TRUE;
-          break;
-        }
-      }
-
-      if (found)
-        filteredRecipeIndices[filteredCount++] = recipeIndices[i];
-    }
-
-    if (filteredCount == 0)
+    for (i = 0; i < count; i++)
+      filteredRecipeIndices[i] = recipeIndices[i];
+    count = FusionDuel_FilterIndicesByExtraDeck(filteredRecipeIndices, count);
+    if (count == 0)
       return NULL;
-
-    count = filteredCount;
     recipeIndices = filteredRecipeIndices;
   }
 
@@ -833,8 +874,6 @@ static void PayPolymerizationMaterials(const struct FusionMaterialSource *select
   for (i = 0; i < selectedCount; i++) {
     if (selected[i].zone != NULL)
       ClearZoneAndSendMonToGraveyard(selected[i].zone, ACTIVE_DUELIST);
-    else if (AmazonessSecretArts_IsExtraDeckSource(&selected[i]))
-      AmazonessSecretArts_PayExtraDeckSource(&selected[i]);
   }
 }
 
@@ -874,14 +913,14 @@ void FusionDuel_SpecialSummonResultWithMaterials(u16 resultId, u8 materialCount,
 
   opts = Duel_DefaultSpecialSummonOpts(FALSE);
   opts.mode = DUEL_SUMMON_SPECIAL_FACE_UP_ATK;
+  opts.summonKind = DUEL_SUMMON_KIND_FUSION;
   Duel_SpecialSummonMonsterId(ACTIVE_DUELIST, resultId, opts);
 
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     struct DuelCard *zone = gTurnZones[ACTIVE_DUELIST_MONSTER_ROW][i];
     if (zone->id == resultId && zone->isFaceUp) {
       summoned = zone;
-      /* Great Tornado's halving is continuous while face-up on the field. */
-      if (resultId != ELEMENTAL_HERO_GREAT_TORNADO
+      if (resultId != ELEMENTAL_HERO_GREAT_TORNADO /* DT2: its halving is the registry ON_SUMMON row now */
           && resultId != ELEMENTAL_HERO_ABSOLUTE_ZERO
           && resultId != ELEMENTAL_HERO_GAIA
           && resultId != ELEMENTAL_HERO_NECROID_SHAMAN
@@ -905,32 +944,17 @@ void FusionDuel_SpecialSummonResultWithMaterials(u16 resultId, u8 materialCount,
   if (resultId == ELEMENTAL_HERO_ELECTRUM)
     ElementalHeroElectrum_OnFusionSummoned();
 
-  if (resultId == ELEMENTAL_HERO_GREAT_TORNADO)
-    ElementalHeroGreatTornado_OnFusionSummoned();
-
   if (resultId == ELEMENTAL_HERO_GAIA)
     ElementalHeroGaia_OnFusionSummoned();
 
-  if (resultId == ELEMENTAL_HERO_NECROID_SHAMAN)
-    ElementalHeroNecroidShaman_OnFusionSummoned();
-
-  if (resultId == ELEMENTAL_HERO_SUNRISE)
-    ElementalHeroSunrise_OnFusionSummoned();
-
   if (resultId == CHIMERATECH_OVERDRAGON)
     ChimeratechOverdragon_OnFusionSummoned(materialCount);
-
-  if (resultId == AMAZONESS_AUGUSTA && summoned != NULL)
-    AmazonessAugusta_OnFusionSummoned(summoned, materialIds, materialCount);
 
   if (resultId == CHIMERATECH_RAMPAGE_DRAGON && summoned != NULL)
     ChimeratechRampageDragon_OnFusionSummoned(summoned, materialCount);
 
   if (resultId == EVIL_HERO_DARKEST_KNIGHT && summoned != NULL)
     EvilHeroDarkestKnight_OnFusionSummoned(summoned, materialIds, materialCount);
-
-  if (resultId == BLUE_EYES_ALTERNATIVE_ULTIMATE_DRAGON && summoned != NULL)
-    BlueEyesAlternativeUltimateDragon_OnFusionSummoned(summoned, materialIds, materialCount);
 }
 
 void FusionDuel_SpecialSummonResult(u16 resultId, u8 materialCount)
@@ -1066,6 +1090,40 @@ s8 FusionDuel_AiPickBestRecipeIndex(const struct FusionMaterialSource *sources,
 
     if (bestIdx < 0 || candidateAtk > bestAtk) {
       bestIdx = (s8)i;
+      bestAtk = candidateAtk;
+    }
+  }
+
+  return bestIdx;
+}
+
+/* The AI's best pick among a list of recipe indices the caller already checked (feasible and filtered). Same rule as
+ * FusionDuel_AiPickBestRecipeIndex: the highest ATK, the first one on a tie. */
+s8 FusionDuel_AiPickBestRecipeIndexFromList(const struct FusionMaterialSource *sources, u8 sourceCount,
+                                            const u8 *indices, u8 count)
+{
+  u8 i;
+  u16 bestAtk = 0;
+  s8 bestIdx = -1;
+
+  for (i = 0; i < count; i++) {
+    const struct FusionRecipe *recipe = &gFusionRecipes[indices[i]];
+    u16 candidateAtk;
+
+    if (recipe->result == CHIMERATECH_OVERDRAGON) {
+      u8 selectedCount;
+      struct FusionMaterialSource selected[FUSION_MAX_MATERIALS];
+
+      selectedCount = FusionRecipe_SelectSources(recipe, sources, sourceCount, selected,
+                                                 FUSION_MAX_MATERIALS);
+      candidateAtk = ChimeratechOverdragon_EstimateAtk(selectedCount);
+    } else {
+      SetCardInfo(recipe->result);
+      candidateAtk = gCardInfo.atk;
+    }
+
+    if (bestIdx < 0 || candidateAtk > bestAtk) {
+      bestIdx = (s8)indices[i];
       bestAtk = candidateAtk;
     }
   }

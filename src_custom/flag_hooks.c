@@ -6,10 +6,10 @@
 extern unsigned char gFlags[];
 extern u8 g8E0FD44[];
 
-static u16 sLatestThoughtBubbleEventFlag APPEND_DATA = THOUGHT_BUBBLE_EVENT_FLAG_NONE;
+extern u16 gLatestThoughtBubbleEventFlag;
 
 u16 GetLatestThoughtBubbleEventFlag(void) {
-  return sLatestThoughtBubbleEventFlag;
+  return gLatestThoughtBubbleEventFlag;
 }
 
 LYN_REPLACE_CHECK(InitFlags);
@@ -19,7 +19,7 @@ void InitFlags__Replacement(void) {
   for (i = 0; i < 50; i++)
     gFlags[i] = 0;
 
-  sLatestThoughtBubbleEventFlag = THOUGHT_BUBBLE_EVENT_FLAG_NONE;
+  gLatestThoughtBubbleEventFlag = THOUGHT_BUBBLE_EVENT_FLAG_NONE;
   gShowThoughtBubbles = 0;
   ShinyZones_ResetFlags();
 }
@@ -30,5 +30,5 @@ void SetFlag__Replacement(u32 flag) {
     return;
 
   gFlags[flag >> 3] |= g8E0FD44[flag & 7];
-  sLatestThoughtBubbleEventFlag = (u16)flag;
+  gLatestThoughtBubbleEventFlag = (u16)flag;
 }

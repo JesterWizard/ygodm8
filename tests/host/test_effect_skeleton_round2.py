@@ -107,9 +107,7 @@ REMOVED_BRANCH_IDS = [
 
 # Other cards read these IDs (Gravekeeper name checks in the Necrovalley / Stele family). Kept on purpose.
 KEPT_REFERENCES = {
-    "src_custom/spell_effects/gravekeepers_stele.c": "GRAVEKEEPERS_SPY",
     "src_custom/spell_effects/hidden_temples_of_necrovalley.c": "GRAVEKEEPERS_SPY",
-    "src_custom/spell_effects/necrovalley_throne.c": "GRAVEKEEPERS_SPY",
 }
 
 # Old printed sentences that must be gone from the card descriptions.
@@ -318,6 +316,8 @@ class Round2LegacyRemovalTests(unittest.TestCase):
         for rel, ident in KEPT_REFERENCES.items():
             text = (ROOT / rel).read_text(encoding="utf-8")
             self.assertIn(ident, text, msg=rel)
+        # V5: the Necrovalley Throne file (its self-check was the last kept reference) is removed.
+        self.assertFalse((ROOT / "src_custom/spell_effects/necrovalley_throne.c").exists())
 
     def test_tally_has_no_rows_for_deleted_files(self):
         tally = TALLY_MD.read_text(encoding="utf-8")

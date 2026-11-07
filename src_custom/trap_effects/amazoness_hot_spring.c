@@ -45,7 +45,7 @@ static void ActivateAMAZONESS_HOT_SPRINGZone(struct DuelCard *zone)
   /* Activation adds one Amazoness monster from the deck to the controller's hand.
    * The other printed modes are intentionally omitted by this ruleset. */
 
-  empty = FirstEmptyZoneInRow(gTurnHands[INACTIVE_DUELIST]);
+  empty = Duel_FirstEmptyHandSlot(INACTIVE_DUELIST);
   if (empty < 0)
     return;
 

@@ -57,7 +57,7 @@ static u8 CanAddShaddollSpellTrapFromGy(u8 turnDuelist)
 {
   u8 fixedDuelist = FixedDuelistForTurnDuelist(turnDuelist);
 
-  if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
+  if (Duel_FirstEmptyHandSlot(turnDuelist) < 0)
     return FALSE;
 
   return FindShaddollSpellTrapGyIndex(fixedDuelist) >= 0;
@@ -70,7 +70,7 @@ static u8 AddShaddollSpellTrapFromGyToHand(u8 turnDuelist, s16 gyIndex)
   u16 cardId;
   struct DuelCard *handSlot;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return FALSE;
 

@@ -15,7 +15,7 @@
 void ClearZoneAndSendMonToGraveyard(struct DuelCard *zone, u8 graveyard);
 void UpdateDuelGfxExceptField(void);
 
-static u8 sParallelWorldFusionSpecialSummonLock APPEND_DATA = {FALSE};
+extern u8 gParallelWorldFusionSpecialSummonLock;
 
 static u8 TurnDuelistToFixed(u8 turnDuelist)
 {
@@ -210,18 +210,18 @@ static void ExecuteParallelWorldFusion(const struct FusionRecipe *recipe,
 
 void ParallelWorldFusion_MarkSpecialSummonLock(void)
 {
-  sParallelWorldFusionSpecialSummonLock = TRUE;
+  gParallelWorldFusionSpecialSummonLock = TRUE;
 }
 
 void ParallelWorldFusion_ClearOnTurnBoundary(void)
 {
-  sParallelWorldFusionSpecialSummonLock = FALSE;
+  gParallelWorldFusionSpecialSummonLock = FALSE;
 }
 
 u8 ParallelWorldFusion_BlocksSpecialSummon(u16 cardId)
 {
   (void)cardId;
-  return sParallelWorldFusionSpecialSummonLock;
+  return gParallelWorldFusionSpecialSummonLock;
 }
 
 static void RunPlayerParallelWorldFusionFlow(void)
@@ -319,3 +319,10 @@ void PARALLEL_WORLD_FUSION_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void ParallelWorldFusion_ResetDuelState(void)
+{
+  gParallelWorldFusionSpecialSummonLock = FALSE;
+}

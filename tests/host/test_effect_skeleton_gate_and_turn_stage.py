@@ -14,6 +14,11 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    layout_number,
+    registry_rows_fields,
+    symbols_from,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -88,13 +93,21 @@ GATED_GUARDS = {
 }
 
 GATED_TRIGGERS = {"ON_SUMMON", "ON_STANDBY", "ON_END_PHASE", "ON_BATTLE_DESTROYS", "ON_BATTLE_DAMAGE", "ON_ANY_SPELL",
-                  "ON_OPP_SUMMON", "ON_OPP_ACTIVATE", "ON_DESTROYED", "ON_BATTLE_DESTROYED",
-                  "ON_ATTACK_DECLARED", "ON_ATTACKED", "ON_FLIP"}  # S6b: the attack triggers are gated too; S7b: ON_FLIP
+                  "ON_OPP_SUMMON", "ON_MY_SUMMON", "ON_OPP_ACTIVATE", "ON_DESTROYED", "ON_BATTLE_DESTROYED",
+                  "ON_ATTACK_DECLARED", "ON_ATTACKED", "ON_FLIP",  # S6b: the attack triggers are gated too; S7b: ON_FLIP
+                  "ON_LP_GAIN", "ON_EFFECT_DAMAGE", "ON_ADDED_TO_HAND_FROM_DECK",  # PG18: Watapon's hand row
+                  "ON_BATTLED",  # PG23: the surviving monster's battle (D.D. Warrior, Des Kangaroo, Hyper Hammerhead, Harpie Lady #3)
+                  "ON_END_OF_BATTLE_PHASE",  # PG28: Vampire Baby's Battle Phase end (the target gate; the summon needs a target)
+                  # LPG1: the LP triggers (the face-up monster or Spell guard)
+                  "ON_SENT_TO_GY",  # STG1: the card's own send (the target gate)
+                  "ON_ANY_SENT_TO_GY",  # PG44: a Field Spell row on any card's send (the target gate: the Archfiend search)
+                  "GY_STANDBY", "GY_END_PHASE"}  # GY1: the Graveyard turn triggers (the target gate, per copy)
 
 # Existing manifest rows that fire with no target (the gate would refuse them; their behaviour before S4a was the popup).
 FIRES_WITHOUT_TARGET = {"DOOM_VIRUS_DRAGON", "REPTILIANNE_GARDNA", "GRAVEKEEPERS_CHIEF", "YELLOW_GADGET", "RED_GADGET",
                         "KAISER_GLIDER", "DARK_MAGICIAN_OF_CHAOS", "DARK_DUST_SPIRIT", "KING_TIGER_WANGHU",
-                        "REAPER_ON_THE_NIGHTMARE"}
+                        "REAPER_ON_THE_NIGHTMARE", "FAMILIAR_KNIGHT", "GREEN_GADGET", "RYKO_LIGHTSWORN_HUNTER",
+                        "CELESTIA_LIGHTSWORN_ANGEL"}
 
 
 class TestTargetGateWiring(unittest.TestCase):
@@ -116,15 +129,29 @@ class TestTargetGateWiring(unittest.TestCase):
 
     def test_gate_tracks_the_zone_freed_by_a_send_to_gy(self):
         body = _function_body(_read(TRIGGERS_C), "u8 EffectCond_SkeletonGate(struct EffectCtx *ctx)")
-        self.assertIn("EffectSkeleton_StepHasTargetAfter(&script->steps[i], &run, monsterZoneFreed)", body)
+        self.assertIn("EffectSkeleton_StepHasTargetAfterHands(&script->steps[i], &run, monsterZoneFreed, handFreed, handAdded)", body)  # INF14 revision
         self.assertIn("EffectSkeleton_StepFreesMonsterZone(&script->steps[i], &run)", body)
 
     def test_special_summon_gate_accepts_a_freed_zone(self):
         ops = _read(OPS_C)
-        body = _function_body(ops, "u8 EffectSkeleton_StepHasTargetAfter(")
+        body = _function_body(ops, "u8 EffectSkeleton_StepHasTargetAfterHands(")
         self.assertIn("if (!(monsterZoneFreed && summonTurn == controller)", body)  # S5a: the freed row is the controller's own
         self.assertIn("EffectSkeleton_StepHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run)",
                       ops)
+
+    def test_tribute_counts_as_a_freed_zone_for_a_later_summon(self):
+        # FIX1 (A): an SK_TRIBUTE of count monsters from the controller's row frees a zone, so a later SK_SPECIAL_SUMMON
+        # in the same entry passes the gate even with the row full (Photon Generator Unit).
+        ops = _read(OPS_C)
+        body = _function_body(ops, "u8 EffectSkeleton_StepFreesMonsterZone(")
+        self.assertIn("if (step->op == EFFECT_SCRIPT_SK_TRIBUTE)", body)
+        self.assertIn("return TributeFreesMonsterZone(step, run);", body)
+        helper = _function_body(ops, "static u8 TributeFreesMonsterZone(")
+        self.assertIn("CountZonesFor(WhoDuelistAt(step->a0, 0, run->controller), EFFECT_ZONE_MONSTERS, step->filter, run, SK_FLAG_SKIP_GODS)",
+                      helper)
+        self.assertIn("u16 want = step->a2 == 0 ? 1 : step->a2;", helper)
+        self.assertIn("if (!(monsterZoneFreed && summonTurn == controller)", _function_body(
+            ops, "u8 EffectSkeleton_StepHasTargetAfterHands("))
 
     def test_flag_is_declared_in_the_header(self):
         self.assertIn("EFFECT_FLAG_FIRES_WITHOUT_TARGET = 1 << 4", _read(EFFECT_H))
@@ -139,6 +166,14 @@ class TestGeneratorGate(unittest.TestCase):
             self.assertIn(trigger, GEN.REQUIRE_TRIGGERS)
             entry = {"cardId": "SUMMONED_SKULL", "trigger": trigger,
                      "steps": [{"op": "SK_REQUIRE", "lp_min": 1000}]}
+            if trigger in GEN.LP_WHO_TRIGGERS:  # LPG1: the LP triggers need who
+                entry["who"] = "SELF"
+            if trigger in GEN.MY_SUMMON_TRIGGERS:  # PG13: ON_MY_SUMMON is a face-up Spell or Trap row
+                entry = {"cardId": "PRECIOUS_CARDS_FROM_BEYOND", "kind": "SPELL", "trigger": trigger,
+                         "stays_on_field": True, "steps": [{"op": "SK_REQUIRE", "lp_min": 1000}]}
+            if trigger == "ON_ANY_SENT_TO_GY":  # PG44: a Field Spell row (kind SPELL)
+                entry = {"cardId": "PANDEMONIUM", "kind": "SPELL", "trigger": trigger,
+                         "steps": [{"op": "SK_REQUIRE", "lp_min": 1000}]}
             GEN.render_scripts_table([entry], f"require on {trigger}")
 
     def test_require_is_refused_on_the_permanent_and_rule_triggers(self):
@@ -191,7 +226,8 @@ class TestManifestAudit(unittest.TestCase):
         registry = _read(ROOT / "src_custom" / "generated" / "effect_registry.inc")
         for card in FIRES_WITHOUT_TARGET:
             self.assertIn(f"    {card},", registry, msg=card)
-        self.assertEqual(registry.count("EFFECT_FLAG_FIRES_WITHOUT_TARGET"), 12)
+        self.assertEqual(registry.count("EFFECT_FLAG_FIRES_WITHOUT_TARGET"),
+                         sum(1 for f in registry_rows_fields(registry) if "EFFECT_FLAG_FIRES_WITHOUT_TARGET" in f[5]))  # TS2 adds CELESTIA_LIGHTSWORN_ANGEL; C2 adds FAMILIAR_KNIGHT; C3 adds GREEN_GADGET; G6 adds RYKO_LIGHTSWORN_HUNTER
 
 
 class TestTurnStageGenerator(unittest.TestCase):
@@ -292,7 +328,7 @@ class TestTurnStageRuntime(unittest.TestCase):
     def test_turn_table_is_cleared_for_the_turn_change_not_at_the_end_phase_destroy(self):
         # The boundary clear runs in EffectEvent_OnTurnBoundary (after the End Phase work, before the new turn's scan).
         body = _function_body(_read(EVENTS_C), "void EffectEvent_OnTurnBoundary(void)")
-        self.assertLess(body.index("EffectTurnStages_ResetAll();"), body.index("AncientGearAdvance_OnTurnBoundary();"))
+        self.assertLess(body.index("EffectTurnStages_ResetAll();"), body.index("AncientGearDrill_OnTurnBoundary();"))
 
 
 class TestPilotEntries(unittest.TestCase):
@@ -418,8 +454,18 @@ class TestPilotLegacyRemoved(unittest.TestCase):
 class TestScreenshotLayouts(unittest.TestCase):
     def test_two_layouts_are_the_last_two_table_entries(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(names[-4:], ["sScreenshotLayout_PaladinOfWhiteDragon", "sScreenshotLayout_WhiteHornedDragon", "sScreenshotLayout_WildNaturesRelease", "sScreenshotLayout_TornadoBird"])  # S6a; S6b; S7a
-        self.assertEqual(len(names), 34)  # S8 appends Tornado Bird (--layout 34). S7b: Wild Nature's Release (--layout 33) is the last entry. S7a: White-Horned Dragon (--layout 32). --layout 22 and --layout 23 (S4a); --layout 24 and 25 (S4b); --layout 26 (B4); 27 (S5a); 28 (S5b); 29 and 30 (S6a)
+        self.assertEqual(symbols_from(names, "sScreenshotLayout_PaladinOfWhiteDragon", 7), ["sScreenshotLayout_PaladinOfWhiteDragon", "sScreenshotLayout_WhiteHornedDragon", "sScreenshotLayout_WildNaturesRelease", "sScreenshotLayout_TornadoBird", "sScreenshotLayout_MysticalSpaceTyphoon", "sScreenshotLayout_Kaibaman", "sScreenshotLayout_DragonsMirror"])  # B2 appends Gladius (--layout 38): the last entry. B1 appends Dragon's Mirror (--layout 37), after Kaibaman. S6a; S6b; S7a
+        self.assertEqual(layout_number("sScreenshotLayout_GladiatorBeastsBattleGladius", names), 38)
+        self.assertEqual(layout_number("sScreenshotLayout_IcarusAttack", names), 39)  # --layout 39
+        self.assertEqual(layout_number("sScreenshotLayout_IcarusAttackAi", names), 40)  # --layout 40
+        self.assertEqual(layout_number("sScreenshotLayout_Surface", names), 41)  # SURFACE appends --layout 41
+        self.assertEqual(layout_number("sScreenshotLayout_MirrorForceAi", names), 43)  # POS1 appends Book of Moon (--layout 44). 
+        self.assertEqual(layout_number("sScreenshotLayout_BookOfMoon", names), 44)  # FK1: MIRROR_FORCE_AI appends --layout 43 (PHOTON_GENERATOR_UNIT is --layout 42)  # PHOTON_GENERATOR_UNIT appends --layout 42
+        self.assertEqual(layout_number("sScreenshotLayout_FirePrincess", names), 45)  # LPG1: --layout 45
+        self.assertEqual(layout_number("sScreenshotLayout_InvaderOfTheThrone", names), 46)  # ITT: Invader of the Throne is --layout 46, the last entry
+        self.assertEqual(layout_number("sScreenshotLayout_Fenrir", names), 47)
+        self.assertEqual(layout_number("sScreenshotLayout_DarklordMarie", names), 48)  # GY1: Darklord Marie is --layout 48
+        self.assertEqual(layout_number("sScreenshotLayout_DestinyHeroMalicious", names), 49)  # GY_IGNITION: Destiny HERO - Malicious is --layout 49, the last entry
 
     def test_titles_and_declarations(self):
         scripts = _read(MECH_SCRIPTS)

@@ -185,7 +185,7 @@ static u8 AddLightswornFromGyToHand(u8 turnDuelist, u8 gyIndex, u16 *outCardId)
   s8 handZone;
   u16 cardId;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return FALSE;
 
@@ -239,7 +239,7 @@ static u8 CanActivateMarchOfTheDarkBrigade(void)
 {
   u8 fixedDuelist = FixedDuelistForTurnDuelist(ACTIVE_DUELIST);
 
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   return GraveyardHasLightswornWithLevel(fixedDuelist);

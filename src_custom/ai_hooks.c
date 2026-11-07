@@ -11,8 +11,10 @@
 #include "configs/runtime.h"
 #include "duel.h"
 #include "duel_helpers.h"
+#include "effect_battle_phase.h"
 #include "ai_sim.h"
 #include "ai_spell_targets.h"
+#include "effect_unique.h"
 #include "expanded_graveyard.h"
 #include "permanent_effect.h"
 #include "the_unhappy_maiden.h"
@@ -106,6 +108,40 @@ static u16 AiFindActionIndex(u16 action, u8 zone1, u8 zone2)
   return 0;
 }
 
+/* PG24 MUST_ATTACK (Berserk Gorilla): the AI ends its turn only when no must-attack monster can still attack, so when the AI
+ * would end (action 0), this returns the attack for the first pending monster: a direct attack when the opponent has no
+ * monster, else an attack on the first opposing monster (face-down ones with the face-down action). 0 when nothing is pending. */
+static u16 AiForceMustAttackAction(void)
+{
+  u8 col;
+  u8 oppCol;
+  u16 actionIndex;
+
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    struct DuelCard *zone = gTurnZones[ACTIVE_DUELIST_MONSTER_ROW][col];
+
+    if (!EffectBattlePhase_MustAttackCanAttack(zone))
+      continue;
+    for (oppCol = 0; oppCol < MAX_ZONES_IN_ROW; oppCol++) {
+      struct DuelCard *target = gTurnZones[INACTIVE_DUELIST_MONSTER_ROW][oppCol];
+      u16 action;
+
+      if (target == NULL || target->id == CARD_NONE)
+        continue;
+      action = (target->isDefending && !target->isFaceUp) ? AI_ACTION_ATTACK_FACE_DOWN_NO_TRAP
+                                                          : AI_ACTION_ATTACK_FACE_UP_NO_TRAP;
+      actionIndex = AiFindActionIndex(action, ZONE_POSITION(ACTIVE_DUELIST_MONSTER_ROW, col),
+                                      ZONE_POSITION(INACTIVE_DUELIST_MONSTER_ROW, oppCol));
+      if (actionIndex != 0)
+        return actionIndex;
+    }
+    actionIndex = AiFindActionIndex(AI_ACTION_DIRECT_ATTACK_NO_TRAP, ZONE_POSITION(ACTIVE_DUELIST_MONSTER_ROW, col), 0);
+    if (actionIndex != 0)
+      return actionIndex;
+  }
+  return 0;
+}
+
 static u8 BackrowHasTerrainSpellWaiting(u8 targetField)
 {
   u8 col;
@@ -172,7 +208,10 @@ static u16 AiForceTerrainFieldSpellAction(void)
 }
 
 /* ponytail: place priority outranks activate, so fast_ai can set Raigeki then idle.
- * Force-flip set normals with live targets (same idea as terrain force above). */
+ * Force-flip set normals with live targets (same idea as terrain force above).
+ * Accepted design (TMA2): a manual Trap (TRAP_MANUAL_ACTIVATE) is forced here like a set normal Spell. Its scored priority
+ * stays AI_PRIORITY_DISABLE (spellEffect 2 -> sub_80125B8), exactly as skeleton Spells score, so the AI activates it through
+ * this forced path and not through the priority table. AiIsManualTrapReady is the only gate for a Trap. */
 static u16 AiForceSetNormalSpellActivation(void)
 {
   u8 col;
@@ -183,12 +222,18 @@ static u16 AiForceSetNormalSpellActivation(void)
 
     if (zone->id == CARD_NONE)
       continue;
-    if (GetTypeGroup(zone->id) != TYPE_GROUP_SPELL)
-      continue;
-    if (GetSpellType(zone->id) != SPELL_TYPE_NORMAL)
-      continue;
-    if (!AiNormalSpellHasActivationTargets(zone->id))
-      continue;
+    if (GetTypeGroup(zone->id) == TYPE_GROUP_TRAP) {
+      /* TRAP_MANUAL_ACTIVATE: a face-down manual Trap whose gate passes, as a set normal Spell. */
+      if (!AiIsManualTrapReady(zone))
+        continue;
+    } else {
+      if (GetTypeGroup(zone->id) != TYPE_GROUP_SPELL)
+        continue;
+      if (GetSpellType(zone->id) != SPELL_TYPE_NORMAL)
+        continue;
+      if (!AiSpellZoneCanActivate(zone))
+        continue;
+    }
 
     actionIndex = AiFindActionIndex(
         AI_ACTION_ACTIVATE_NORMAL_SPELL_NO_TRAP,
@@ -240,6 +285,9 @@ void AiSimulateAllCandidateActions(void)
     u16 action;
 
     if (prune && AiSimQuickReject(i))
+      continue;
+    /* DT6 (Soul Levy, "You can only control 1"): a Set from hand the uniqueness rule refuses is not a candidate. */
+    if (EffectUnique_AiSetBlocked(i))
       continue;
     AiInitCommandData(i);
     if (CallThumbU8(0x0801A08C) != 1)
@@ -343,6 +391,8 @@ u16 sub_800EF0C__Replacement(void) {
     action = AiForceSetNormalSpellActivation();
   if (action == 0)
     action = AiDecision_PickAction();
+  if (action == 0)
+    action = AiForceMustAttackAction();
   if (action == 0)
     DebugRuleset_TryEnforceMustPlayMonsterRule();
 

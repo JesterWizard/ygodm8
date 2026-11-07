@@ -228,7 +228,7 @@ static u8 AddBlueEyesFromGyToHand(u8 fixedDuelist, s8 gyIndex)
   s8 handZone;
   u16 cardId;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+  handZone = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
   if (handZone < 0 || gyIndex < 0 || !GraveyardExpand_IsEnabled())
     return FALSE;
 
@@ -321,7 +321,7 @@ u8 CanActivateTheWhiteStoneOfAncientsGy(u8 fixedDuelist, u8 gyIndex)
   if (GraveyardExpand_GetCardAt(fixedDuelist, gyIndex) != THE_WHITE_STONE_OF_ANCIENTS)
     return FALSE;
 
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   return GyHasBlueEyesBesides(fixedDuelist, gyIndex);
@@ -341,7 +341,7 @@ void ActivateTheWhiteStoneOfAncientsGy(u8 fixedDuelist, u8 gyIndex)
   EffectOpt_MarkUsed(THE_WHITE_STONE_OF_ANCIENTS);
   Duel_BanishGraveyardAtFixed(fixedDuelist, gyIndex);
 
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return;
 
   if (WhoseTurn() == DUEL_PLAYER)

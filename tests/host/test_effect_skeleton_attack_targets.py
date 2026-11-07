@@ -16,6 +16,12 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    assert_in_order,
+    define_value,
+    layout_number,
+    rule_rows,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -141,17 +147,19 @@ class TestGeneratedTables(unittest.TestCase):
         self.assertIn("EFFECT_ATK_ZERO = 2", _read(ROOT / "include" / "effect_skeleton.h"))
 
     def test_until_end_of_turn_bind_sets_its_flag(self):
-        self.assertRegex(self.scripts, r"\{ EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, EFFECT_STEP_PICK, "
-                                       r"EFFECT_BIND_UNTIL_END_OF_TURN, \(EFFECT_RULE_MUST_BE_ATTACKED\), \d+ \},")
+        m = re.search(r"\{ EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, EFFECT_STEP_PICK, "
+                      r"EFFECT_BIND_UNTIL_END_OF_TURN, (\d+), \d+ \},", self.scripts)
+        self.assertIsNotNone(m, msg="no until-end-of-turn SK_BIND step")
+        self.assertIn(f"  (EFFECT_RULE_MUST_BE_ATTACKED), /* {m.group(1)} */", self.scripts)
 
     def test_valkyria_grant_row_carries_its_filter_and_flag(self):
-        match = re.search(r"\{ MAGICIANS_VALKYRIA, EFFECT_WHO_SELF, (\d+), EFFECT_RULE_CANNOT_BE_ATTACKED \},", self.scripts)
+        match = re.search(r"\{ MAGICIANS_VALKYRIA, EFFECT_WHO_SELF, (\d+), EFFECT_RULE_CANNOT_BE_ATTACKED, 0 \},", self.scripts)
         self.assertIsNotNone(match)
-        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 3", self.scripts)
+        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 12", self.scripts)  # INF9 adds Morphtronic Bind; B2 adds Bergamot; V4 adds AMAZONESS_QUEEN; V2 adds EGYPTIAN_GOD_SLIME
 
     def test_rule_rows_for_the_new_flags(self):
-        self.assertIn("  { MARSHMALLON, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE },", self.registry)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 14", self.registry)
+        self.assertIn("  { MARSHMALLON, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE, 0, 0 },", self.registry)
+        self.assertEqual(define_value(self.registry, "EFFECT_RULE_ROW_COUNT"), len(rule_rows(self.registry)))
         self.assertNotIn("MAGICIANS_VALKYRIA, EFFECT_RULE_CANNOT_BE_ATTACKED", self.registry.split("sEffectRuleRows")[1][:400])
 
     def test_attack_events_are_registered_and_marshmallon_is_after_damage(self):
@@ -183,12 +191,12 @@ class TestGeneratorRejections(unittest.TestCase):
 
     def test_coin_must_be_followed_by_a_step(self):
         self._rejects([{"cardId": "FAIRY_BOX", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": True,
-                        "steps": [{"op": "SK_COIN"}]}], "SK_COIN must be followed by the step that runs on heads")
+                        "steps": [{"op": "SK_COIN"}]}], "SK_COIN needs 1 step(s) after it")
 
     def test_coin_takes_no_keys(self):
         self._rejects([{"cardId": "FAIRY_BOX", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": True,
                         "steps": [{"op": "SK_COIN", "who": "SELF"}, {"op": "SK_DRAW", "who": "SELF", "count": 1}]}],
-                      "SK_COIN takes no keys")
+                      "SK_COIN takes heads and tails only")
 
     def test_zero_factor_is_only_for_the_attacker(self):
         self._rejects([{"cardId": "FAIRY_BOX", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": True,
@@ -284,7 +292,7 @@ class TestAttackSourceChecks(unittest.TestCase):
         text = _squash(_read(EFFECT_TRIGGERS_C))
         attack = text[text.index("u8 EffectCond_SkelAttackDeclared"):text.index("u8 EffectCond_SkelAttacked")]
         self.assertIn("EffectSkeleton_AttackOriginZone()", attack)
-        self.assertIn("EffectFilter_MatchCard(script->eventFilter, ev->cardId, ev->zone, NULL)", attack)
+        self.assertIn("EffectFilter_MatchCardOwnedBy(script->eventFilter, ev->cardId, ev->zone, owner)", attack)
         attacked = text[text.index("u8 EffectCond_SkelAttacked"):text.index("u8 EffectCond_SkelOppSummon")]
         self.assertIn("rowAfter != eventAfter", attacked)
 
@@ -295,11 +303,18 @@ class TestAttackSourceChecks(unittest.TestCase):
         self.assertIn("EFFECT_FILTER_EXCLUDE_SELF", grant)
         self.assertIn("GetTypeGroup(grant->cardId) == TYPE_GROUP_MONSTER", text)
 
+    def test_coin_gate_reads_the_heads_and_tails_branches(self):
+        text = _squash(_read(ROOT / "src_custom" / "effect_system" / "effect_skeleton_triggers.c"))
+        self.assertIn("if (!headsOk && !tailsOk)", text)  # at least one branch has its targets
+        self.assertIn("CoinBranchHasTargets(script, &run, (u8)(i + 1 + heads), tails, monsterZoneFreed, handFreed, handAdded, &tailsFreed, &tailsHandFreed, &tailsHandAdded)", text)  # INF14 revision
+        self.assertIn("i = (u8)(i + heads + tails);", text)  # the branch steps are not checked as plain steps
+
     def test_coin_op_is_run_by_the_script_runner_before_each_step(self):
         text = _squash(_read(EFFECT_SCRIPTS_C))
         self.assertIn("if (script->steps[i].op == EFFECT_SCRIPT_SK_COIN)", text)
-        self.assertIn("coinTails = RandRangeU8(0, 1) != 0;", text)
-        self.assertIn("if (coinTails)", text)
+        self.assertIn("tailsRoll = RandRangeU8(0, 1);", text)  # the plain toss; an Arcana Force ON_SUMMON row takes the Light Barrier path
+        self.assertIn("if (tailsRoll != 0) {", text)
+        self.assertIn("if (i >= skipFrom && i < skipTo)", text)
 
     def test_zero_factor_is_battle_only_and_undone_after_damage(self):
         text = _squash(_read(EFFECT_ATK_SCALE_C))
@@ -347,11 +362,11 @@ class TestAttackSourceChecks(unittest.TestCase):
                         hits.append(f"{rel}: {name}")
         self.assertEqual(hits, [])
 
-    def test_event_handler_reservation_covers_sixteen_events(self):
+    def test_event_handler_reservation_covers_seventeen_events(self):
         ram = _read(RAM_MAP)
-        self.assertIn("_kernel_malloc_ewram_array gEffectEventHandlers, 0x800", ram)  # S7b adds ON_FLIP (16 events)
-        self.assertIn("_kernel_malloc_ewram_array gEffectEventHandlerCounts, 16", ram)
-        self.assertIn("EFFECT_EVENT_COUNT(16) * EFFECT_EVENT_MAX_SUBSCRIBERS(32) * 4 = 2048", ram)
+        self.assertIn("_kernel_malloc_ewram_array gEffectEventHandlers, 0x880", ram)  # PG6 adds ON_DRAW (17 events)
+        self.assertIn("_kernel_malloc_ewram_array gEffectEventHandlerCounts, 17", ram)
+        self.assertIn("EFFECT_EVENT_COUNT(17) * EFFECT_EVENT_MAX_SUBSCRIBERS(32) * 4 = 2176", ram)
         self.assertIn("gEffectAtkBattleOnly, 0xA", ram)
 
 
@@ -361,8 +376,7 @@ class TestScreenshotLayoutAndTally(unittest.TestCase):
         self.assertIn('static const u8 sShot_Title_PaladinOfWhiteDragon[] APPEND_RODATA = "Paladin of White Dragon";',
                       _read(MECH_SCRIPTS))
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 34)  # S8 appends Tornado Bird (--layout 34). S7a appends White-Horned Dragon (--layout 32); S7b appends Wild Nature's Release (--layout 33)
-        self.assertEqual(names[30], "sScreenshotLayout_PaladinOfWhiteDragon")  # --layout 31
+        self.assertEqual(layout_number("sScreenshotLayout_PaladinOfWhiteDragon", names), 31)
 
     def test_paladin_layout_has_a_face_up_attacker_and_a_face_down_defense_target(self):
         text = _squash(_read(LAYOUTS_C))
@@ -397,7 +411,10 @@ class TestOpValuesAreStable(unittest.TestCase):
     def test_atk_scale_keeps_the_value_it_had_before_s6b(self):
         ops = self._ops()
         self.assertEqual(ops.index("EFFECT_SCRIPT_SK_ATK_SCALE"), 55)  # 55 at HEAD (315a926) and before S6b
-        self.assertEqual(ops[-1], "EFFECT_SCRIPT_SK_RETURN_TO_DECK")  # S7b appends SK_RETURN_TO_DECK after SK_COIN
+        assert_in_order(ops, ["EFFECT_SCRIPT_SK_RETURN_TO_DECK", "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT",
+                               "EFFECT_SCRIPT_SK_FUSION_SUMMON", "EFFECT_SCRIPT_SK_EQUIP",
+                               "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE", "EFFECT_SCRIPT_SK_TAKE_CONTROL",
+                               "EFFECT_SCRIPT_SK_SWAP_CONTROL"])  # declared in this order; new ops are appended
 
     def test_the_generator_maps_names_not_numbers(self):
         self.assertEqual(GEN.OP_ENUM["SK_ATK_SCALE"], "EFFECT_SCRIPT_SK_ATK_SCALE")

@@ -2,47 +2,31 @@
 #include "common-chax.h"
 #include "configs/runtime.h"
 #include "player_decks.h"
-#include "copycat.h"
-#include "cost_down.h"
+#include "effect_hand_level_delta.h"
 #include "a_legendary_ocean.h"
 #include "amazoness_village.h"
 #include "ancient_gear_castle.h"
-#include "ancient_gear_tank.h"
-#include "bubble_blaster.h"
-#include "burden_of_the_mighty.h"
 #include "colosseum_cage_of_the_gladiator_beasts.h"
 #include "gladiator_beast_battled.h"
 #include "cybernetic_zone.h"
-#include "d_force.h"
 #include "double_tool_c_and_d.h"
-#include "divine_sanctuary.h"
 #include "constants/spell_effects.h"
 #include "custom_field_spell.h"
 #include "embodiment_of_apophis.h"
 #include "elemental_hero_neos_alius.h"
 #include "riryoku.h"
 #include "power_bond.h"
-#include "h_heated_heart.h"
 #include "lemuria_the_forgotten_city.h"
 #include "effect_atk_scale.h"
-#include "neo_space.h"
+#include "effect_stat_delta.h"
 #include "necrovalley_temple.h"
-#include "the_a_forces.h"
 #include "unstable_evolution.h"
-#include "weapon_change.h"
-#include "wetlands.h"
-#include "spined_gillman.h"
+#include "effect_atk_def_swap.h"
 #include "morphtronic_radion.h"
 #include "gravekeepers_priestess.h"
-#include "aromage_cananga.h"
 #include "aromaseraphy_rosemary.h"
 #include "aromaseraphy_sweet_marjoram.h"
 #include "clear_vice_dragon.h"
-#include "ehren_lightsworn_monk.h"
-#include "jain_lightsworn_paladin.h"
-#include "light_end_dragon.h"
-#include "elemental_hero_great_tornado.h"
-#include "elemental_hero_sunrise.h"
 #include "junk_warrior.h"
 #include "black_winged_dragon.h"
 #include "elemental_hero_gaia.h"
@@ -56,8 +40,6 @@
 #include "the_wicked_dreadroot.h"
 #include "the_grand_jupiter.h"
 #include "the_despair_uranus.h"
-#include "zeriel.h"
-#include "shatiel.h"
 #include "duel.h"
 #include "dynamic_equip.h"
 #include "world_suppression.h"
@@ -65,8 +47,6 @@
 #include "constants/card_ids.h"
 
 #include "generated/field_spell_stat_mods_generated.inc"
-
-void ApplyMagicalMarionetteStatBoostToCardInfo(const struct DuelCard *zone);
 
 struct PendingBattleActionData {
   unsigned short playerCardId;
@@ -166,7 +146,6 @@ static u8 GetCardEffectDispatchOverride(u16 id) {
   return gUnk8094CC3[id];
 }
 
-#define gShieldAndSwordActive (*(u8 *)0x02022EBC)
 #define CARD_COST_TABLE_COUNT NUM_TOTAL_CARDS
 #define COST_SEED_MAGIC_0 'C'
 #define COST_SEED_MAGIC_1 'S'
@@ -477,19 +456,15 @@ int GetSpellType__Replacement(u16 cardId) {
   /* Continuous / face-up OPT re-activate: treat as NORMAL so the spell menu
    * can fire again while the card stays face-up (Valhalla pattern). */
   if (Effect_CardStaysOnField(cardId) || cardId == JAM_BREEDING_MACHINE || cardId == CHAIN_ENERGY || cardId == TOLL
-      || cardId == THE_DARK_DOOR || cardId == DARK_ROOM_OF_NIGHTMARE
-      || cardId == WAVE_MOTION_CANNON || cardId == PYRAMID_OF_LIGHT
+      || cardId == THE_DARK_DOOR
+      || cardId == PYRAMID_OF_LIGHT
       || cardId == SWORDS_OF_REVEALING_LIGHT
-      || cardId == PRECIOUS_CARDS_FROM_BEYOND || cardId == FINAL_COUNTDOWN
       || cardId == BURNING_LAND || cardId == LEVEL_LIMIT_AREA_B
       || cardId == VENGEFUL_BOG_SPIRIT
-      || cardId == KAISER_COLOSSEUM
-      || cardId == ECTOPLASMER
       || cardId == DARK_SNAKE_SYNDROME || cardId == GRAVEKEEPERS_SERVANT
-      || cardId == E_EMERGENCY_CALL || cardId == FUTURE_FUSION
-      || cardId == VALHALLA_HALL_OF_THE_FALLEN || cardId == COURT_OF_JUSTICE
+      || cardId == FUTURE_FUSION
       || cardId == ARCANE_BARRIER || cardId == AROMA_GARDEN
-      || cardId == CALL_OF_THE_MUMMY || cardId == CHICKEN_GAME
+      || cardId == CHICKEN_GAME
       || cardId == DRAGON_RAVINE
       || cardId == FLAVIAN_COLOSSEUM_OF_THE_GLADIATOR_BEASTS
       || cardId == FUSION_GATE || cardId == INFECTED_MAIL
@@ -497,15 +472,14 @@ int GetSpellType__Replacement(u16 cardId) {
       || cardId == LIGHTSWORN_SANCTUARY || cardId == MAUSOLEUM_OF_THE_EMPEROR
       || cardId == PSEUDO_SPACE
       || cardId == SHARD_OF_GREED || cardId == SKYSCRAPER_2_HERO_CITY
-      || cardId == WATERHAZARD || cardId == WEAPON_CHANGE
+      || cardId == WEAPON_CHANGE
       || cardId == ELEGANT_EGOTIST)
     return SPELL_TYPE_NORMAL;
 
   /* Dynamic equip spells (RegisterDynamicEquip + IsActiveDynamicEquipSpellZone). */
   if (cardId == MAGE_POWER || cardId == UNITED_WE_STAND
-      || cardId == H_HEATED_HEART
       || cardId == AMAZONESS_HEIRLOOM
-      || cardId == ANCIENT_GEAR_FIST || cardId == ANCIENT_GEAR_TANK
+      || cardId == ANCIENT_GEAR_FIST
       || cardId == BUBBLE_BLASTER || cardId == CELESTIAL_SWORD_EATOS
       || cardId == GLADIATOR_BEAST_BATTLE_HALBERD
       || cardId == GLADIATOR_BEASTS_BATTLE_ARCHFIEND_SHIELD
@@ -575,8 +549,8 @@ void ApplyCardInfoBarLevelOverrides(u16 cardId)
     return;
 
   if (gDuelCursor.currentY == PLAYER_HAND
-      && ShouldApplyCostDownForHandSlot(gDuelCursor.currentX, cardId))
-    gCardInfo.level = GetCostDownAdjustedLevel(cardId, gCardInfo.level);
+      && ShouldApplyHandLevelDeltaForHandSlot(gDuelCursor.currentX, cardId))
+    gCardInfo.level = GetHandLevelDeltaAdjustedLevel(cardId, gCardInfo.level);
 
   gCardInfo.level = GetLegendaryOceanAdjustedLevel(cardId, gCardInfo.level);
 }
@@ -605,26 +579,15 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
     stage = ComputeFinalStage(zone);
     gCardInfo.atk = GetStageModifiedStat_Hook(gCardInfo.atk, stage);
     gCardInfo.def = GetStageModifiedStat_Hook(gCardInfo.def, stage);
-    ApplyGladiatorBeastsBattleGladiusAtkCorrection(zone);
     ApplyHarpiesHuntingGroundStatBonusToCardInfo(zone);
-    ApplyGreatTornadoStatHalving(zone);
     ApplyTheWickedDreadrootStatHalving(zone);
-    ApplyElementalHeroSunriseAtkBoost(zone);
     ApplyJunkWarriorContinuousAtkToCardInfo(zone);
-    ApplyZerielFairyAtkBoost(zone);
-    ApplyShatielFairyStatBoost(zone);
     ApplyElementalHeroGaiaStatMod(zone);
     ApplyTheTripperMercuryOpponentAtkDrain(zone);
     ApplyEvilHeroDarkestKnightOppAtkPenalty(zone);
     ApplyTheGrandJupiterEquipAtkBonus(zone);
     ApplyTheDespairUranusAtkBoost(zone);
-    gSetFinalStatZone = NULL;
-    Duel_EndFaceUpBackrowCache();
-    return;
-  }
-
-  if (zone->id == COPYCAT && gComputingCopycatStats == FALSE) {
-    ApplyCopycatStatsToCardInfo(&statMod);
+    ApplyEffectStatDeltasToCardInfo(zone);
     gSetFinalStatZone = NULL;
     Duel_EndFaceUpBackrowCache();
     return;
@@ -643,61 +606,35 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   gCardInfo.def = GetStageModifiedStat_Hook(
       GetFieldModifiedStat_Hook(gCardInfo.def, fieldMod), stage);
 
-  if (gShieldAndSwordActive == TRUE && CardUsesMonsterCombatStats(zone->id)) {
-    u16 atk = gCardInfo.atk;
-    gCardInfo.atk = gCardInfo.def;
-    gCardInfo.def = atk;
-  }
-
   ApplyRiryokuAtkDeltaToCardInfo(zone);
   ApplyEffectAtkScaleToCardInfo(zone);
-  ApplyLightEndDragonDefStagesToCardInfo(zone);
+  ApplyEffectStatDeltasToCardInfo(zone);
   ApplyPowerBondAtkBonusToCardInfo(zone);
-  ApplyHeatedHeartAtkBonusToCardInfo(zone);
-  ApplyAncientGearTankAtkBonusToCardInfo(zone);
-  ApplyBubbleBlasterAtkBonusToCardInfo(zone);
-  ApplyGreatTornadoStatHalving(zone);
   ApplyTheWickedDreadrootStatHalving(zone);
-  ApplyElementalHeroSunriseAtkBoost(zone);
   ApplyJunkWarriorContinuousAtkToCardInfo(zone);
   ApplyBlackWingedDragonContinuousAtkToCardInfo(zone);
-  ApplyZerielFairyAtkBoost(zone);
-  ApplyShatielFairyStatBoost(zone);
   ApplyElementalHeroGaiaStatMod(zone);
   ApplyLegendaryOceanFieldStatBoostForZone(zone);
   ApplyLemuriaFieldStatBoostForZone(zone);
   ApplyAmazonessVillageFieldStatBoostForZone(zone);
   ApplyLightForceFairyStatBoostForZone(zone);
   ApplyAncientGearCastleAtkBoostForZone(zone);
-  ApplyBurdenOfTheMightyStatForZone(zone);
   ApplyColosseumCageStatForZone(zone);
-  ApplyDivineSanctuaryFieldStatPenaltyForZone(zone);
   ApplyTheTripperMercuryOpponentAtkDrain(zone);
   ApplyEvilHeroDarkestKnightOppAtkPenalty(zone);
   ApplyTheGrandJupiterEquipAtkBonus(zone);
   ApplyTheDespairUranusAtkBoost(zone);
-  ApplyGladiatorBeastsBattleGladiusAtkCorrection(zone);
-  ApplyGladiatorBeastTagOutStatBoostToCardInfo(zone);
   ApplyHarpiesHuntingGroundStatBonusToCardInfo(zone);
-  ApplyLightswornSabreAtkBonusToCardInfo(zone);
   ApplyCyberneticZoneAtkBonusToCardInfo(zone);
   ApplyUnstableEvolutionAtkToCardInfo(zone);
-  ApplyWeaponChangeAtkDefSwapToCardInfo(zone);
+  EffectAtkDefSwap_ApplyToCardInfo(zone);
   ApplyMorphtronicEngineAtkBonusToCardInfo(zone);
-  ApplyMorphtronicMapAtkBonusToCardInfo(zone);
   ApplyMoltingEscapeAtkBonusToCardInfo(zone);
   ApplyNecrovalleyTempleOppStatPenaltyToCardInfo(zone);
-  ApplyTheAForcesAtkBoostToCardInfo(zone);
-  ApplyWetlandsAtkBoostToCardInfo(zone);
-  ApplySpinedGillmanAtkBoostToCardInfo(zone);
   ApplyMorphtronicRadionStatBoostToCardInfo(zone);
   ApplyGravekeepersPriestessStatBoostToCardInfo(zone);
-  ApplyMagicalMarionetteStatBoostToCardInfo(zone);
-  ApplyAromageCanangaStatPenaltyToCardInfo(zone);
   ApplyAromaseraphyRosemaryStatBoostToCardInfo(zone);
-  ApplyJainLightswornPaladinDamageStepAtk(zone);
   ApplyClearViceDragonDamageStepAtk(zone);
-  ApplyNeoSpaceAtkBoostForZone(zone);
   LevelTuning_ApplyLevelToCardInfo(zone);
   HarpieChanneler_ApplyLevelToCardInfo(zone);
   gSetFinalStatZone = NULL;
@@ -743,8 +680,6 @@ void RefreshPendingBattleActionStatsFromZones(void)
   if (!IsPendingMonsterAttackAction(sActionData.id))
     return;
 
-  ApplyEhrenLightswornMonkBeforeDamageCalc();
-
   if (sActionData.id == 2 && sActionData.opponentCardId == CARD_NONE)
     return;
   if (sActionData.id == 5 && sActionData.playerCardId == CARD_NONE)
@@ -785,9 +720,7 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ElementalHeroNeosAlius_ApplyCardInfoOverrides(cursorZone);
   ApplyEmbodimentOfApophisCardInfoOverridesForStatMod(ptr);
 
-  if (ptr->card == COPYCAT && gComputingCopycatStats == FALSE)
-    ApplyCopycatStatsToCardInfo(ptr);
-  else if (Duel_TryApplyDynamicStatMod(ptr)) {
+  if (Duel_TryApplyDynamicStatMod(ptr)) {
     s8 stage = ptr->stage;
 
     if (gSetFinalStatZone != NULL && gSetFinalStatZone->id == ptr->card)
@@ -810,17 +743,11 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
   }
 
   if (gDuelCursor.currentY == PLAYER_HAND
-      && ShouldApplyCostDownForHandSlot(gDuelCursor.currentX, gCardInfo.id))
-    gCardInfo.level = GetCostDownAdjustedLevel(gCardInfo.id, gCardInfo.level);
+      && ShouldApplyHandLevelDeltaForHandSlot(gDuelCursor.currentX, gCardInfo.id))
+    gCardInfo.level = GetHandLevelDeltaAdjustedLevel(gCardInfo.id, gCardInfo.level);
 
   if (CardUsesMonsterCombatStats(gCardInfo.id))
     gCardInfo.level = GetLegendaryOceanAdjustedLevel(gCardInfo.id, gCardInfo.level);
-
-  if (gShieldAndSwordActive == TRUE && CardUsesMonsterCombatStats(gCardInfo.id)) {
-    u16 atk = gCardInfo.atk;
-    gCardInfo.atk = gCardInfo.def;
-    gCardInfo.def = atk;
-  }
 
   if (gSetFinalStatZone != NULL
       && gSetFinalStatZone->id == ptr->card
@@ -828,51 +755,33 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     Duel_BeginFaceUpBackrowCache();
     ApplyRiryokuAtkDeltaToCardInfo(gSetFinalStatZone);
     ApplyEffectAtkScaleToCardInfo(gSetFinalStatZone);
-    ApplyLightEndDragonDefStagesToCardInfo(gSetFinalStatZone);
+    ApplyEffectStatDeltasToCardInfo(gSetFinalStatZone);
     ApplyPowerBondAtkBonusToCardInfo(gSetFinalStatZone);
-    ApplyHeatedHeartAtkBonusToCardInfo(gSetFinalStatZone);
-    ApplyAncientGearTankAtkBonusToCardInfo(gSetFinalStatZone);
-    ApplyBubbleBlasterAtkBonusToCardInfo(gSetFinalStatZone);
-    ApplyGreatTornadoStatHalving(gSetFinalStatZone);
     ApplyTheWickedDreadrootStatHalving(gSetFinalStatZone);
-    ApplyElementalHeroSunriseAtkBoost(gSetFinalStatZone);
     ApplyJunkWarriorContinuousAtkToCardInfo(gSetFinalStatZone);
     ApplyBlackWingedDragonContinuousAtkToCardInfo(gSetFinalStatZone);
-    ApplyZerielFairyAtkBoost(gSetFinalStatZone);
-    ApplyShatielFairyStatBoost(gSetFinalStatZone);
     ApplyElementalHeroGaiaStatMod(gSetFinalStatZone);
     ApplyLegendaryOceanFieldStatBoostForZone(gSetFinalStatZone);
     ApplyLemuriaFieldStatBoostForZone(gSetFinalStatZone);
     ApplyAmazonessVillageFieldStatBoostForZone(gSetFinalStatZone);
     ApplyLightForceFairyStatBoostForZone(gSetFinalStatZone);
     ApplyAncientGearCastleAtkBoostForZone(gSetFinalStatZone);
-    ApplyBurdenOfTheMightyStatForZone(gSetFinalStatZone);
     ApplyColosseumCageStatForZone(gSetFinalStatZone);
-    ApplyDForcePlasmaAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyDoubleToolCAndDAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyTheTripperMercuryOpponentAtkDrain(gSetFinalStatZone);
     ApplyEvilHeroDarkestKnightOppAtkPenalty(gSetFinalStatZone);
     ApplyTheGrandJupiterEquipAtkBonus(gSetFinalStatZone);
     ApplyTheDespairUranusAtkBoost(gSetFinalStatZone);
-    ApplyGladiatorBeastsBattleGladiusAtkCorrection(gSetFinalStatZone);
-    ApplyGladiatorBeastTagOutStatBoostToCardInfo(gSetFinalStatZone);
     ApplyHarpiesHuntingGroundStatBonusToCardInfo(gSetFinalStatZone);
-    ApplyLightswornSabreAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyCyberneticZoneAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyUnstableEvolutionAtkToCardInfo(gSetFinalStatZone);
-    ApplyWeaponChangeAtkDefSwapToCardInfo(gSetFinalStatZone);
+    EffectAtkDefSwap_ApplyToCardInfo(gSetFinalStatZone);
     ApplyMorphtronicEngineAtkBonusToCardInfo(gSetFinalStatZone);
-    ApplyMorphtronicMapAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyMoltingEscapeAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyNecrovalleyTempleOppStatPenaltyToCardInfo(gSetFinalStatZone);
-    ApplyNeoSpaceAtkBoostForZone(gSetFinalStatZone);
-    ApplySpinedGillmanAtkBoostToCardInfo(gSetFinalStatZone);
     ApplyMorphtronicRadionStatBoostToCardInfo(gSetFinalStatZone);
     ApplyGravekeepersPriestessStatBoostToCardInfo(gSetFinalStatZone);
-    ApplyMagicalMarionetteStatBoostToCardInfo(gSetFinalStatZone);
-    ApplyAromageCanangaStatPenaltyToCardInfo(gSetFinalStatZone);
     ApplyAromaseraphyRosemaryStatBoostToCardInfo(gSetFinalStatZone);
-    ApplyJainLightswornPaladinDamageStepAtk(gSetFinalStatZone);
     ApplyClearViceDragonDamageStepAtk(gSetFinalStatZone);
     LevelTuning_ApplyLevelToCardInfo(gSetFinalStatZone);
     HarpieChanneler_ApplyLevelToCardInfo(gSetFinalStatZone);

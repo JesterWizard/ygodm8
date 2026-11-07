@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "ameba.h"
 #include "duel_helpers.h"
@@ -23,7 +24,7 @@ static void ReturnMonsterToOpponentWithNotify(struct DuelCard *zone)
     gTurnZones[1][emptyZoneId]->willChangeSides = FALSE;
   }
 
-  ClearZone(zone);
+  EffectEvent_ClearZoneNoSend(zone);
 
   if (cardId != CARD_NONE)
     Duel_NotifyMonsterControlSwitched(cardId, newFixedRow);

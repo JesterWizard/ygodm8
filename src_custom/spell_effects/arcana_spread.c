@@ -186,7 +186,7 @@ static u8 AddGyCardToHand(u8 turnDuelist, s8 gyIndex)
   if (gyIndex < 0)
     return FALSE;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return FALSE;
 
@@ -524,7 +524,7 @@ u8 CanActivateArcanaSpreadGy(u8 fixedDuelist, u8 gyIndex)
     return FALSE;
 
   turnDuelist = Duel_TurnDuelistForFixedDuelist(fixedDuelist);
-  return FirstEmptyZoneInRow(gTurnHands[turnDuelist]) >= 0;
+  return Duel_FirstEmptyHandSlot(turnDuelist) >= 0;
 }
 
 void ActivateArcanaSpreadGy(u8 fixedDuelist, u8 gyIndex)
