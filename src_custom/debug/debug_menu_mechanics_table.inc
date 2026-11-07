@@ -1558,3 +1558,32 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT6SoulBatchCtl, DUELIST_TRISTAN_092,
                            sShot_Title_DT6SoulBatchCtl, NULL, NULL, CARD_NONE)
 /* DT6 END */
+
+/* DT7 BEGIN (layouts 706+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT7BMHandYes, DUELIST_TRISTAN_092,
+                           sShot_Title_DT7BMHandYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT7BMHandCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_DT7BMHandCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT7BMHandAi, DUELIST_TRISTAN_092,
+                           sShot_Title_DT7BMHandAi, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT7BMReviveYes, DUELIST_TRISTAN_092,
+                           sShot_Title_DT7BMReviveYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT7BMReviveNo, DUELIST_TRISTAN_092,
+                           sShot_Title_DT7BMReviveNo, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT7BMReviveNoLv5, DUELIST_TRISTAN_092,
+                           sShot_Title_DT7BMReviveNoLv5, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT7BMBattleCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_DT7BMBattleCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT7BMBond, DUELIST_TRISTAN_092,
+                           sShot_Title_DT7BMBond, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT7BCHandYes, DUELIST_TRISTAN_092,
+                           sShot_Title_DT7BCHandYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT7BCReviveYes, DUELIST_TRISTAN_092,
+                           sShot_Title_DT7BCReviveYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT7BCReviveNoLv5, DUELIST_TRISTAN_092,
+                           sShot_Title_DT7BCReviveNoLv5, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT7BCBattleCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_DT7BCBattleCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT7BCBond, DUELIST_TRISTAN_092,
+                           sShot_Title_DT7BCBond, NULL, NULL, CARD_NONE)
+/* DT7 END */

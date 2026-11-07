@@ -194,13 +194,13 @@ class TestRamAndBackup(unittest.TestCase):
         self.assertIn("_kernel_malloc_ewram_array gEffectAtkDefSwapUntil, 20", ram)
         self.assertNotIn("gWeaponChangeSwapCells", ram)
         self.assertNotIn("gWeaponChangeClearOnEndedFixed", ram)
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x648", ram)
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x645", ram)
 
     def test_ai_backup_carries_the_array(self):
         backup = read_text(AI_BACKUP_C)
         self.assertIn("gEffectAtkDefSwapUntil", backup)
         self.assertIn("AI_SIM_SIZE_EFFECT_ATK_DEF_SWAP_UNTIL 0x14", backup)
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x648", read_text(AI_BACKUP_H))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x645", read_text(AI_BACKUP_H))
 
 
 class TestLayouts(unittest.TestCase):

@@ -420,7 +420,6 @@ void HeliosDuoMegistus_ResetDuelState(void);
 void DestinyHeroDecider_ResetDuelState(void);
 void DestinyHeroDynatag_ResetDuelState(void);
 void DestinyHeroDreadnoughtServant_ResetDuelState(void);
-void DarkMagicianDestroyRevive_ResetDuelState(void);
 void BrionacDragon_ResetDuelState(void);
 void ArcanaForceXv_ResetDuelState(void);
 void GungnirDragon_ResetDuelState(void);
@@ -586,7 +585,6 @@ void InitBoard__Replacement(void) {
   DestinyHeroDecider_ResetDuelState();
   DestinyHeroDynatag_ResetDuelState();
   DestinyHeroDreadnoughtServant_ResetDuelState();
-  DarkMagicianDestroyRevive_ResetDuelState();
   BrionacDragon_ResetDuelState();
   ArcanaForceXv_ResetDuelState();
   GungnirDragon_ResetDuelState();

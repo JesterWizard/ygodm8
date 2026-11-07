@@ -1550,6 +1550,20 @@ u16 Duel_EffectHostCardId(struct DuelCard *zone)
   return zone->id;
 }
 
+/* DT7: the name rules for a card-id filter on the field (see Duel_ZoneNameCardId in duel_helpers.h). */
+u16 Duel_ZoneNameCardId(struct DuelCard *zone)
+{
+  if (zone == NULL || zone->id == CARD_NONE)
+    return CARD_NONE;
+
+  if (DarkMagicianTheMagicianOfBlackMagic_TreatsNameAsDarkMagician(zone)
+      || DarkMagicianTheMagicianOfBlackChaos_TreatsNameAsDarkMagician(zone)
+      || DarkMagicianTheDragonKnight_TreatsNameAsDarkMagician(zone))
+    return DARK_MAGICIAN;
+
+  return zone->id;
+}
+
 u16 Duel_ZoneEffectCardId(struct DuelCard *zone)
 {
   u16 copied;

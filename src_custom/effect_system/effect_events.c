@@ -70,7 +70,6 @@ void TheWhiteStoneOfAncients_EnsureInit(void);
 void AmazonessEmpress_EnsureInit(void);
 void EvilHeroDarkestKnight_EnsureInit(void);
 void CuriousTheLightswornDominion_EnsureInit(void);
-void DarkMagicianDestroyRevive_EnsureInit(void);
 void ElderEntityNorden_EnsureInit(void);
 void GladiatorBeastDarius_EnsureInit(void);
 void EvilHeroViciousClaws_EnsureInit(void);
@@ -113,7 +112,6 @@ void EffectEvent_EnsureInit(void)
   AromaLpGain_EnsureInit();
   NecrovalleyTemple_EnsureInit();
   CuriousTheLightswornDominion_EnsureInit();
-  DarkMagicianDestroyRevive_EnsureInit();
   ElderEntityNorden_EnsureInit();
   GladiatorBeastDarius_EnsureInit();
   EvilHeroViciousClaws_EnsureInit();

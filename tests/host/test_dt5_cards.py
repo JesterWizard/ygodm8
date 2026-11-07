@@ -101,7 +101,7 @@ class ArcanaForceXixRows(unittest.TestCase):
 
     def test_tally_is_672_and_the_row_is_gone(self):  # DT6: 672 -> 670 (the Soul Levy and Reptilianne Spawn rows are gone)
         tally = _read(TALLY)
-        self.assertIn("- `670` effects", tally)
+        self.assertIn("- `668` effects", tally)
         self.assertNotIn("Arcana Force Xix The Sun", tally)
 
     def test_notes_name_both_rows(self):
@@ -160,8 +160,8 @@ class FilterIndexWidths(unittest.TestCase):
     def test_timed_grant_ram_is_four_bytes(self):
         ram = _read(ROOT / "asm" / "ram_map_ewram.s")
         self.assertIn("_kernel_malloc_ewram_array gEffectTimedGrantFilter, 4", ram)
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x648", ram)
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x648", _read(AI_SIM_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x645", ram)
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x645", _read(AI_SIM_BACKUP_H))
 
 
 class DeferredCards(unittest.TestCase):

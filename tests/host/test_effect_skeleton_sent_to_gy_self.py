@@ -205,7 +205,7 @@ class Part2CSide(unittest.TestCase):
         body = t.split("u8 EffectCond_SkelSelfSentToGy(struct EffectCtx *ctx)", 1)[1].split("\n}\n", 1)[0]
         self.assertIn("ev->cardId != owner", body)
         self.assertIn("EFFECT_EVENT_SENT_FROM_MASK", body)
-        self.assertIn("EFFECT_EVENT_SENT_BY_MASK", body)
+        self.assertIn("SentByGroupHolds(mode, ev->flags)", body)  # DT7: the cause group test is the helper (AND for DESTROYED_BY_EFFECT)
         self.assertIn("ctx->zone = NULL;", body)
         self.assertIn("return SkelTargetGate(ctx);", body)
         self.assertIn("u8 EffectCond_SkelSelfSentToGy(struct EffectCtx *ctx);", _read(SKELETON_H))

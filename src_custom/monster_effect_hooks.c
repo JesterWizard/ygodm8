@@ -186,8 +186,6 @@ unsigned char CanActivateBRIONAC_DRAGON_OF_THE_ICE_BARRIER(void);
 void ActivateBRIONAC_DRAGON_OF_THE_ICE_BARRIEREffect(void);
 unsigned char CanActivateCYBER_SLASH_HARPIE_LADY(void);
 void ActivateCYBER_SLASH_HARPIE_LADYEffect(void);
-unsigned char CanActivateDARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_MAGIC(void);
-void ActivateDARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_MAGICEffect(void);
 unsigned char CanActivateEBON_ILLUSION_MAGICIAN(void);
 void ActivateEBON_ILLUSION_MAGICIANEffect(void);
 unsigned char CanActivateEL_SHADDOLL_MESHAHRAIL(void);
@@ -394,8 +392,6 @@ unsigned char CanActivateCYBER_SLASH_HARPY_LADY(void);
 void ActivateCYBER_SLASH_HARPY_LADYEffect(void);
 unsigned char CanActivateCASTEL_THE_SKY_BLASTER_MUSKETEER(void);
 void ActivateCASTEL_THE_SKY_BLASTER_MUSKETEEREffect(void);
-unsigned char CanActivateDARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOS(void);
-void ActivateDARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOSEffect(void);
 unsigned char CanActivateEVOLZAR_DOLKKA(void);
 void ActivateEVOLZAR_DOLKKAEffect(void);
 unsigned char CanActivateFLAME_RULER(void);
@@ -1529,10 +1525,6 @@ FAILED:
     ActivateCYBER_SLASH_HARPIE_LADYEffect();
     return;
   }
-  if (gMonEffect.id == DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_MAGIC) {
-    ActivateDARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_MAGICEffect();
-    return;
-  }
   if (gMonEffect.id == EBON_ILLUSION_MAGICIAN) {
     ActivateEBON_ILLUSION_MAGICIANEffect();
     return;
@@ -1943,10 +1935,6 @@ FAILED:
   }
   if (gMonEffect.id == CASTEL_THE_SKY_BLASTER_MUSKETEER) {
     ActivateCASTEL_THE_SKY_BLASTER_MUSKETEEREffect();
-    return;
-  }
-  if (gMonEffect.id == DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOS) {
-    ActivateDARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOSEffect();
     return;
   }
   if (gMonEffect.id == EVOLZAR_DOLKKA) {

@@ -2905,21 +2905,23 @@
     },
     {
       "cardId": "DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOS",
-      "status": "DEFERRED",
+      "status": "CONVERTED",
       "verdict": "CHANGE",
       "missing": null,
       "suggested_text": "This card's name becomes Dark Magician while on the field. You can only use each of the following effects of Dark Magician the Magician of Black Magic once per turn. If Shining Sarcophagus is on the field: You can Special Summon this card from your hand. If this card is destroyed by card effect and a Level 5 or higher monster is on the field: You can Special Summon this card, then you can Set 1 Spell/Trap from your Deck that mentions Dark Magician.",
-      "batch": "INF5",
-      "deferred_reason": "Designer decision needed: the legacy behaviour differs from the approved text. Research only. The hand Special Summon (Shining Sarcophagus) and the name alias are C (card_name_overrides.c). The destroy revive is split across ON_DESTROY and ON_FIELD_CHANGE events with a pending record (dark_magician_the_magician_of_black_magic.c, shared by both cards), and the Set is run by that pending record. A row for the Set alone would need the revive to stay in C with the once-per-turn mark shared between them. Not a clean split."
+      "batch": "DT7",
+      "deferred_reason": "Designer decision needed: the legacy behaviour differs from the approved text. Research only. The hand Special Summon (Shining Sarcophagus) and the name alias are C (card_name_overrides.c). The destroy revive is split across ON_DESTROY and ON_FIELD_CHANGE events with a pending record (dark_magician_the_magician_of_black_magic.c, shared by both cards), and the Set is run by that pending record. A row for the Set alone would need the revive to stay in C with the once-per-turn mark shared between them. Not a clean split.",
+      "dt7_reason": "DT7 (the designer decision \"make the cards match their text\"): CONVERTED. Two HAND_IGNITION Special Summon rows (Shining Sarcophagus face-up on either field, who BOTH, card_on_field_filter; the summon from the hand) and one ON_SENT_TO_GY row (cause DESTROYED_BY_EFFECT, both EFFECT and DESTROY bits; optional; once per turn; a face-up Level 5+ monster on either field other than the card itself (except_event_zone); SK_SPECIAL_SUMMON from the Graveyard; then the optional SK_SET_FROM_DECK of a Spell or Trap that mentions Dark Magician). The name rule is the existing card_name_overrides.c mechanism, now read by the field requirements (Duel_ZoneNameCardId). Dropped (decision): the legacy automatic Set (the text says 'you can'), the legacy hand Special Summon being player-only (the AI can use the row now), the legacy 'mentions' name list (the text decides), and the legacy Archlord Kristya check (the skeleton summon honours the same lock). Proofs: layouts 706-718 (hand, revive with and without the Set, controls, battle, Bond)."
     },
     {
       "cardId": "DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_MAGIC",
-      "status": "DEFERRED",
+      "status": "CONVERTED",
       "verdict": "CHANGE",
       "missing": null,
       "suggested_text": "This card's name becomes Dark Magician while on the field. You can only use each of the following effects of Dark Magician the Magician of Black Magic once per turn. If Shining Sarcophagus is on the field: You can Special Summon this card from your hand. If this card is destroyed by card effect and a Level 5 or higher monster is on the field: You can Special Summon this card, then you can Set 1 Spell/Trap from your Deck that mentions Dark Magician.",
-      "batch": "INF5",
-      "deferred_reason": "Designer decision needed: the legacy behaviour differs from the approved text. Research only, the same shape as Black Chaos (the card id differs). The hand Special Summon and the name alias stay in C; the destroy revive and its Set run from a pending record in dark_magician_the_magician_of_black_magic.c. Not a clean split."
+      "batch": "DT7",
+      "deferred_reason": "Designer decision needed: the legacy behaviour differs from the approved text. Research only, the same shape as Black Chaos (the card id differs). The hand Special Summon and the name alias stay in C; the destroy revive and its Set run from a pending record in dark_magician_the_magician_of_black_magic.c. Not a clean split.",
+      "dt7_reason": "DT7 (the designer decision \"make the cards match their text\"): CONVERTED. Two HAND_IGNITION Special Summon rows (Shining Sarcophagus face-up on either field, who BOTH, card_on_field_filter; the summon from the hand) and one ON_SENT_TO_GY row (cause DESTROYED_BY_EFFECT, both EFFECT and DESTROY bits; optional; once per turn; a face-up Level 5+ monster on either field other than the card itself (except_event_zone); SK_SPECIAL_SUMMON from the Graveyard; then the optional SK_SET_FROM_DECK of a Spell or Trap that mentions Dark Magician). The name rule is the existing card_name_overrides.c mechanism, now read by the field requirements (Duel_ZoneNameCardId). Dropped (decision): the legacy automatic Set (the text says 'you can'), the legacy hand Special Summon being player-only (the AI can use the row now), the legacy 'mentions' name list (the text decides), and the legacy Archlord Kristya check (the skeleton summon honours the same lock). Proofs: layouts 706-718 (hand, revive with and without the Set, controls, battle, Bond)."
     },
     {
       "cardId": "TURBO_BOOSTER",

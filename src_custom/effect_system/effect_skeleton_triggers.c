@@ -144,6 +144,21 @@ u8 EffectCond_SkelAddedFromDeck(struct EffectCtx *ctx)
   return SkelTargetGate(ctx);
 }
 
+/* The "cause" group of an ON_SENT_TO_GY summonMode byte. Any bit of the group matches (a list of causes), except the DT7
+ * pair DESTROYED_BY_EFFECT (EFFECT and DESTROY, 0x28): the send must be a destruction by a card effect, so both bits are
+ * needed. A destruction by battle carries BATTLE and DESTROY, and an effect send that is not a destruction carries EFFECT only. */
+static u8 SentByGroupHolds(u8 mode, u8 flags)
+{
+  u8 by = mode & EFFECT_EVENT_SENT_BY_MASK;
+
+  if (by == 0)
+    return TRUE;
+  if ((by & (EFFECT_EVENT_SENT_BY_EFFECT | EFFECT_EVENT_SENT_BY_DESTROY)) == (EFFECT_EVENT_SENT_BY_EFFECT | EFFECT_EVENT_SENT_BY_DESTROY)
+      && by == (EFFECT_EVENT_SENT_BY_EFFECT | EFFECT_EVENT_SENT_BY_DESTROY))
+    return (flags & by) == by;
+  return (flags & by) != 0;
+}
+
 u8 EffectCond_SkelSelfSentToGy(struct EffectCtx *ctx)
 {
   const struct EffectScript *script;
@@ -170,7 +185,7 @@ u8 EffectCond_SkelSelfSentToGy(struct EffectCtx *ctx)
     mode = script->summonMode;
     if ((mode & EFFECT_EVENT_SENT_FROM_MASK) && !(ev->flags & (mode & EFFECT_EVENT_SENT_FROM_MASK)))
       return FALSE;
-    if ((mode & EFFECT_EVENT_SENT_BY_MASK) && !(ev->flags & (mode & EFFECT_EVENT_SENT_BY_MASK)))
+    if (!SentByGroupHolds(mode, ev->flags))
       return FALSE;
     /* DT3 (Despair from the Dark, "cause": "OPP_EFFECT"): the send was made by the opposing duelist's effect. */
     if ((mode & EFFECT_EVENT_SENT_BY_OPPONENT) && !(ev->flags & EFFECT_EVENT_SENT_BY_OPPONENT))
@@ -494,7 +509,7 @@ u8 EffectCond_SkelAnySentToGy(struct EffectCtx *ctx)
     mode = script->summonMode;
     if ((mode & EFFECT_EVENT_SENT_FROM_MASK) && !(ev->flags & (mode & EFFECT_EVENT_SENT_FROM_MASK)))
       return FALSE;
-    if ((mode & EFFECT_EVENT_SENT_BY_MASK) && !(ev->flags & (mode & EFFECT_EVENT_SENT_BY_MASK)))
+    if (!SentByGroupHolds(mode, ev->flags))
       return FALSE;
     if ((mode & EFFECT_EVENT_SENT_BY_OPPONENT) && !(ev->flags & EFFECT_EVENT_SENT_BY_OPPONENT))
       return FALSE;

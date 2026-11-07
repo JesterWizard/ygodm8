@@ -295,6 +295,10 @@ class TestLayouts(unittest.TestCase):
             # DT6: the Soul Levy layouts (698 to 705) set the player or AI Deck top (Blue-Eyes Ultimate Dragon).
             "DT6SoulAiSS", "DT6SoulAiNS", "DT6SoulSecond", "DT6SoulAiSet", "DT6SoulAiSetCtl", "DT6SoulPlaceCtl",
             "DT6SoulBatch", "DT6SoulBatchCtl",
+            # DT7: the Black Magic layouts (706 to 713) and the Black Chaos layouts (714 to 718) set the player Deck top (Blue-Eyes
+            # Ultimate Dragon; Dark Magic Attack on top for the revive, Kuriboh for the Bond); the AI Deck top is Blue-Eyes x3.
+            "DT7BMHandYes", "DT7BMHandCtl", "DT7BMHandAi", "DT7BMReviveYes", "DT7BMReviveNo", "DT7BMReviveNoLv5",
+            "DT7BMBattleCtl", "DT7BMBond", "DT7BCHandYes", "DT7BCReviveYes", "DT7BCReviveNoLv5", "DT7BCBattleCtl", "DT7BCBond",
         }
         text = _read(LAYOUTS_C)
         names = []

@@ -430,6 +430,11 @@ enum EffectRequireKind {
   EFFECT_REQ_CARD_ON_FIELD_FILTER
 };
 
+/* DT7 (Dark Magician the Magician of Black Magic / of Black Chaos, the revive): the card_on_field_filter requirement of an
+ * ON_SENT_TO_GY row reads s0 = EFFECT_REQ_FILTER_EXCEPT_EVENT_ZONE: the zone the event sends (eventZone, still occupied while
+ * the send's event runs) is not a match. Without it the destroyed card itself counts as the Level 5 monster. */
+#define EFFECT_REQ_FILTER_EXCEPT_EVENT_ZONE 0x01
+
 enum EffectFilterKind {
   EFFECT_FILTER_KIND_ANY = 0,
   EFFECT_FILTER_KIND_MONSTER,

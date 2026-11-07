@@ -3679,5 +3679,25 @@
       "entry": "ACTIVATE",
       "note": "DT4: destroy Spell/Traps equal to the face-up Elemental HERO monsters you control (SK_DESTROY count FILTER_COUNT, count_filter perFilter; one pick per card; all there are if fewer; exclude_self). Gate: at least 1 HERO and at least 1 other Spell/Trap. Legacy r_righteous_justice.c removed. Proofs: layouts 682 to 685."
     }
+  ],
+  "DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_MAGIC": [
+    {
+      "entry": "HAND_IGNITION",
+      "note": "DT7: the hand Special Summon while Shining Sarcophagus is face-up on either field (who BOTH). Once per turn (opt). Both duelists can use it (the legacy was player-only; the text has no owner limit). The legacy Archlord Kristya check is the summon's own lock (duel_helpers.c). Popup_1 is the name clause; the text is the spec."
+    },
+    {
+      "entry": "ON_SENT_TO_GY",
+      "note": "DT7: destroyed by a card effect (cause DESTROYED_BY_EFFECT: EFFECT and DESTROY together; a battle destroy does not match). Optional, once per turn. A face-up Level 5+ monster on either field other than this card (except_event_zone: the card is still in its zone while the event runs). Special Summon from the Graveyard, then the optional Set of a Spell or Trap from the Deck that mentions Dark Magician (the Set is optional too). Legacy ON_DESTROY / ON_FIELD_CHANGE pending record and its mentions list dropped (the text is the spec)."
+    }
+  ],
+  "DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOS": [
+    {
+      "entry": "HAND_IGNITION",
+      "note": "DT7: the hand Special Summon while Shining Sarcophagus is face-up on either field (who BOTH). Once per turn (opt). Both duelists can use it (the legacy was player-only; the text has no owner limit). The legacy Archlord Kristya check is the summon's own lock (duel_helpers.c). Popup_1 is the name clause; the text is the spec."
+    },
+    {
+      "entry": "ON_SENT_TO_GY",
+      "note": "DT7: destroyed by a card effect (cause DESTROYED_BY_EFFECT: EFFECT and DESTROY together; a battle destroy does not match). Optional, once per turn. A face-up Level 5+ monster on either field other than this card (except_event_zone: the card is still in its zone while the event runs). Special Summon from the Graveyard, then the optional Set of a Spell or Trap from the Deck that mentions Dark Magician (the Set is optional too). Legacy ON_DESTROY / ON_FIELD_CHANGE pending record and its mentions list dropped (the text is the spec)."
+    }
   ]
 }

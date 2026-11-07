@@ -532,7 +532,7 @@ SKELETON_SPECS = {
     "SK_SEND_SELF_TO_GY": {"keys": set(), "required": set(), "filter": False},
     # Gate only (no effect at resolve). Keys are the REQUIRE_CONDITIONS names plus "who" (see _require_entries).
     # cost (PG9): true on an lp_min condition marks it as the LP minimum of a Spell's activation cost (the next step).
-    "SK_REQUIRE": {"keys": set(REQUIRE_CONDITIONS) | {"who", "cost"}, "required": set(), "filter": False},
+    "SK_REQUIRE": {"keys": set(REQUIRE_CONDITIONS) | {"who", "cost", "except_event_zone"}, "required": set(), "filter": False},
     # Field monsters of who (gods skipped). position ATTACK / DEFENSE / TOGGLE: face-up monsters. FACE_DOWN_DEFENSE: face-up
     # monsters, set face-down in Defense. FACE_UP_ATTACK / FACE_UP_DEFENSE: face-down monsters, flipped face-up (ON_FLIP).
     # count N or ALL; pick (count 1). Not in PERMANENT entries except ATTACK / DEFENSE (see POSITION_PERMANENT_REFUSED).
@@ -1097,7 +1097,11 @@ SENT_TO_GY_FROM_BITS = {"FIELD": 0x01, "HAND": 0x02, "DECK": 0x04}
 # DT3: "OPP_EFFECT" is EFFECT_EVENT_SENT_BY_OPPONENT (0x40): the send was made by the opposing duelist's effect (Despair from the Dark).
 SENT_TO_GY_CAUSE_BITS = {"BATTLE": 0x10, "EFFECT": 0x20, "OPP_EFFECT": 0x40,
                          # DT6 (Statue of the Wicked): a destruction by anyone (EFFECT_EVENT_SENT_BY_DESTROY, battle or effect).
-                         "DESTROYED": 0x08}
+                         "DESTROYED": 0x08,
+                         # DT7 (Dark Magician the Magician of Black Magic): a destruction by a card effect, both bits (0x28). The
+                         # runtime (SentByGroupHolds, effect_skeleton_triggers.c) reads these two bits together; it is not a list item.
+                         "DESTROYED_BY_EFFECT": 0x28}
+SENT_TO_GY_BOTH_CAUSE = "DESTROYED_BY_EFFECT"
 SENT_TO_GY_KEYS = frozenset({"from", "cause", "was_face_down"})
 # DT6: "was_face_down": true (ON_SENT_TO_GY only): the card was face-down on the field when it was sent (summonMode 0x80).
 SENT_TO_GY_FACE_DOWN_BIT = 0x80
@@ -2237,7 +2241,13 @@ def _require_entries(step: dict, card_id: str, filters: FilterTable,
                 raise SystemExit(f"{where}: card_on_field_filter must be a non-empty filter object, got {step[key]!r}")
             if step[key].get("card_kind", "ANY") not in ("ANY", "MONSTER", "SPELL", "TRAP", "SPELL_OR_TRAP"):
                 raise SystemExit(f"{where}: card_on_field_filter has an unknown card_kind")
-            entries.append((WHO_ENUM[who], req, "0", str(filters.index_for({"card_kind": "ANY", **step[key]}, card_id))))
+            # DT7: "except_event_zone" (ON_SENT_TO_GY only): the event's own zone (the card being sent) is not a match (s0 bit).
+            s0 = "0"
+            if "except_event_zone" in step:
+                if step["except_event_zone"] is not True or trigger != "ON_SENT_TO_GY":
+                    raise SystemExit(f"{where}: except_event_zone is true on an ON_SENT_TO_GY row only")
+                s0 = "EFFECT_REQ_FILTER_EXCEPT_EVENT_ZONE"
+            entries.append((WHO_ENUM[who], req, s0, str(filters.index_for({"card_kind": "ANY", **step[key]}, card_id))))
             continue
         if key == "card_on_field":
             name = step[key]
@@ -4022,8 +4032,9 @@ def _set_from_deck_args(step: dict, card_id: str, filters: FilterTable,
         # DT2: the controller may decline the Set (EFFECT_STEP_OPTIONAL in s0, effect_optional.c EffectStep_IsOptional).
         if step["optional_step"] is not True:
             raise SystemExit(f"{where}: optional_step must be true, got {step['optional_step']!r}")
-        if trigger not in ("ACTIVATE", "IGNITION"):
-            raise SystemExit(f"{where}: optional_step is for an ACTIVATE or IGNITION entry, got {trigger!r}")
+        # DT7 (Dark Magician the Magician of Black Magic): the Set after the revive of an ON_SENT_TO_GY row is optional too.
+        if trigger not in ("ACTIVATE", "IGNITION", "ON_SENT_TO_GY"):
+            raise SystemExit(f"{where}: optional_step is for an ACTIVATE, IGNITION or ON_SENT_TO_GY entry, got {trigger!r}")
         s0 = "EFFECT_STEP_OPTIONAL"
     return "EFFECT_WHO_SELF", "0", "0", s0, str(filters.index_for(filt, card_id))
 
@@ -4841,6 +4852,8 @@ def _sent_to_gy_bits(value, table: dict, key: str, where: str) -> int:
     names = value if isinstance(value, list) else [value]
     if not names or any(not isinstance(n, str) for n in names):
         raise SystemExit(f"{where}: {key} must be a name or a non-empty list of names, got {value!r}")
+    if SENT_TO_GY_BOTH_CAUSE in names and len(names) > 1:
+        raise SystemExit(f"{where}: {key} {SENT_TO_GY_BOTH_CAUSE!r} is one value (both bits), not a list item")
     bits = 0
     for n in names:
         if n not in table:

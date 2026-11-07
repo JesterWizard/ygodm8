@@ -62,8 +62,6 @@ extern u8 gDeciderEpPending;
 extern u8 gDynatagMonRow;
 extern u8 gDreadnoughtServantSummonerFixed;
 extern s8 gDreadnoughtServantGyIndex;
-extern u16 gDmPendingCardId;
-extern u8 gDmPendingController;
 extern u8 gBrionacBounceRemaining;
 extern u8 gArcanaXvMarkOpt;
 extern u8 gGungnirDestroyRemaining;
@@ -243,8 +241,6 @@ extern u8 gHandLevelDeltaTurn[2];          /* PG33: Cost Down hand Level reducti
 #define AI_SIM_SIZE_DYNATAG_MON_ROW            0x1
 #define AI_SIM_SIZE_SERVANT_SUMMONER_FIXED     0x1
 #define AI_SIM_SIZE_SERVANT_GY_INDEX           0x1
-#define AI_SIM_SIZE_DM_PENDING_CARD_ID         0x2
-#define AI_SIM_SIZE_DM_PENDING_CONTROLLER      0x1
 #define AI_SIM_SIZE_BRIONAC_BOUNCE             0x1
 #define AI_SIM_SIZE_ARCANA_XV_MARK_OPT         0x1
 #define AI_SIM_SIZE_GUNGNIR_DESTROY            0x1
@@ -445,8 +441,6 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, &gDynatagMonRow, AI_SIM_SIZE_DYNATAG_MON_ROW);
   b = AiSimEffectBackupOut(b, &gDreadnoughtServantSummonerFixed, AI_SIM_SIZE_SERVANT_SUMMONER_FIXED);
   b = AiSimEffectBackupOut(b, &gDreadnoughtServantGyIndex, AI_SIM_SIZE_SERVANT_GY_INDEX);
-  b = AiSimEffectBackupOut(b, &gDmPendingCardId, AI_SIM_SIZE_DM_PENDING_CARD_ID);
-  b = AiSimEffectBackupOut(b, &gDmPendingController, AI_SIM_SIZE_DM_PENDING_CONTROLLER);
   b = AiSimEffectBackupOut(b, &gBrionacBounceRemaining, AI_SIM_SIZE_BRIONAC_BOUNCE);
   b = AiSimEffectBackupOut(b, &gArcanaXvMarkOpt, AI_SIM_SIZE_ARCANA_XV_MARK_OPT);
   b = AiSimEffectBackupOut(b, &gGungnirDestroyRemaining, AI_SIM_SIZE_GUNGNIR_DESTROY);
@@ -626,8 +620,6 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, &gDynatagMonRow, AI_SIM_SIZE_DYNATAG_MON_ROW);
   b = AiSimEffectBackupIn(b, &gDreadnoughtServantSummonerFixed, AI_SIM_SIZE_SERVANT_SUMMONER_FIXED);
   b = AiSimEffectBackupIn(b, &gDreadnoughtServantGyIndex, AI_SIM_SIZE_SERVANT_GY_INDEX);
-  b = AiSimEffectBackupIn(b, &gDmPendingCardId, AI_SIM_SIZE_DM_PENDING_CARD_ID);
-  b = AiSimEffectBackupIn(b, &gDmPendingController, AI_SIM_SIZE_DM_PENDING_CONTROLLER);
   b = AiSimEffectBackupIn(b, &gBrionacBounceRemaining, AI_SIM_SIZE_BRIONAC_BOUNCE);
   b = AiSimEffectBackupIn(b, &gArcanaXvMarkOpt, AI_SIM_SIZE_ARCANA_XV_MARK_OPT);
   b = AiSimEffectBackupIn(b, &gGungnirDestroyRemaining, AI_SIM_SIZE_GUNGNIR_DESTROY);

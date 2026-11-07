@@ -45,6 +45,8 @@ APPROVED_OPTIONAL_ROWS = (
     ("DARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICE", "ON_SUMMON"),
     ("DARK_MAGICIAN_GIRL_THE_MAGICIAN_S_APPRENTICE", "ON_SUMMON"),
     ("DARK_MAGICIAN_OF_DESTRUCTION", "ON_SUMMON"),
+    ("DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOS", "ON_SENT_TO_GY"),
+    ("DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_MAGIC", "ON_SENT_TO_GY"),
     ("DEEP_SEA_DIVA", "ON_SUMMON"),
     ("DESTINY_HERO_CELESTIAL", "ON_ATTACK_DECLARED"),
     ("DESTINY_HERO_DISK_COMMANDER", "ON_SUMMON"),  # INF20: Special Summoned from the GY, draw 2 (once per Duel)
@@ -144,7 +146,7 @@ class OptionalTriggerRowTests(unittest.TestCase):
 
     def test_frozen_list_is_sorted_and_unique(self):
         self.assertEqual(list(APPROVED_OPTIONAL_ROWS), sorted(set(APPROVED_OPTIONAL_ROWS)))
-        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 102)  # DT3: + Trishula (ON_SUMMON SYNCHRO, optional, "You can"). DT1: + Neo Space Connector (ON_SUMMON, optional). INF24: + Colossal Fighter (ON_SENT_TO_GY from FIELD cause BATTLE, optional, GY pick). INF20: + Destiny HERO - Disk Commander (ON_SUMMON, optional, once per Duel). INF19: + Elemental HERO Bubbleman (ON_SUMMON, optional)  # INF13: + Gravekeepers Nobleman (ON_BATTLE_DESTROYED, as_defender, optional)  # INF11: + Snake Whistle (TRAP_ON_CARD_SENT_TO_GY, Set copy, optional)  # INF8: + Brave Neos (ON_BATTLE_DESTROYS, optional search). INF4: + Armageddon Knight (ON_SUMMON, optional). GB2: + nine Gladiator Beast rows (Retiari, Sagittarii and Tygerius ON_SUMMON; the tag-outs of Retiari, Sagittarii, Dimacari, Alexander, Secutor, Torax). GB1: + the five Gladiator Beast tag-out rows (79 before GB1). E1: + Elemental HERO Voltic (ON_BATTLE_DAMAGE, optional). PG44: + Pandemonium (ON_ANY_SENT_TO_GY). PG38: + Gilasaurus (ON_SUMMON, decider OPP). PG37: + Armed Dragon LV5 and Horus LV4 (End Phase). 68 + Ghost Knight of Jackal and Goyo Guardian (PG7); + Watapon (PG18); + Spirit of the Pot of Greed (PG24); + Vampire Baby (PG28); + Weapon Change (PG29)
+        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 104)  # DT7: + Dark Magician the Magician of Black Magic and of Black Chaos (ON_SENT_TO_GY from FIELD, cause DESTROYED_BY_EFFECT, optional revive). DT3: + Trishula (ON_SUMMON SYNCHRO, optional, "You can"). DT1: + Neo Space Connector (ON_SUMMON, optional). INF24: + Colossal Fighter (ON_SENT_TO_GY from FIELD cause BATTLE, optional, GY pick). INF20: + Destiny HERO - Disk Commander (ON_SUMMON, optional, once per Duel). INF19: + Elemental HERO Bubbleman (ON_SUMMON, optional)  # INF13: + Gravekeepers Nobleman (ON_BATTLE_DESTROYED, as_defender, optional)  # INF11: + Snake Whistle (TRAP_ON_CARD_SENT_TO_GY, Set copy, optional)  # INF8: + Brave Neos (ON_BATTLE_DESTROYS, optional search). INF4: + Armageddon Knight (ON_SUMMON, optional). GB2: + nine Gladiator Beast rows (Retiari, Sagittarii and Tygerius ON_SUMMON; the tag-outs of Retiari, Sagittarii, Dimacari, Alexander, Secutor, Torax). GB1: + the five Gladiator Beast tag-out rows (79 before GB1). E1: + Elemental HERO Voltic (ON_BATTLE_DAMAGE, optional). PG44: + Pandemonium (ON_ANY_SENT_TO_GY). PG38: + Gilasaurus (ON_SUMMON, decider OPP). PG37: + Armed Dragon LV5 and Horus LV4 (End Phase). 68 + Ghost Knight of Jackal and Goyo Guardian (PG7); + Watapon (PG18); + Spirit of the Pot of Greed (PG24); + Vampire Baby (PG28); + Weapon Change (PG29)
 
     def test_optional_rows_equal_the_approved_list(self):
         self.assertEqual(_optional_pairs(self.scripts), list(APPROVED_OPTIONAL_ROWS))

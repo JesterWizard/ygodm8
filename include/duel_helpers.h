@@ -121,6 +121,9 @@ u16 Duel_GetEffectiveCardId(struct DuelCard *zone);
 u16 Duel_EffectHostCardId(struct DuelCard *zone);
 /* Effect card currently active on the zone (copied effect id, else zone->id). */
 u16 Duel_ZoneEffectCardId(struct DuelCard *zone);
+/* DT7: the card id a field zone shows for a card-id filter: the name rules only (Dark Magician the Magician of Black Magic / of Black
+ * Chaos / the Dragon Knight name themselves Dark Magician on the field). Copy identities are not applied here. */
+u16 Duel_ZoneNameCardId(struct DuelCard *zone);
 /* True if zone is effectCardId, or a host that has copied effectCardId's effects. */
 u8 Duel_ZoneHasEffectOfCard(struct DuelCard *zone, u16 effectCardId);
 /* Additive ATK from a copied passive/continuous effect (0 if none registered). */

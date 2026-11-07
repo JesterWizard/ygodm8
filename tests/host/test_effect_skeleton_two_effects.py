@@ -195,6 +195,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
                                  "ZERADIAS_HERALD_OF_HEAVEN",
                                  # INF24: Colossal Fighter (PERMANENT ATK row plus ON_BATTLE_DESTROYED GY pick)
                                  "COLOSSAL_FIGHTER",
+                                 # DT7: Dark Magician the Magician of Black Magic and of Black Chaos (HAND_IGNITION Special Summon plus the ON_SENT_TO_GY revive)
+                                 "DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_MAGIC", "DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOS",
                                  # DT1: Neo Space Connector (ON_SUMMON optional row plus IGNITION)
                                  "NEO_SPACE_CONNECTOR",
                                  # DT5: Arcana Force XIX - The Sun (HAND_IGNITION Special Summon plus ON_SUMMON coin)

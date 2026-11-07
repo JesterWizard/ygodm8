@@ -903,3 +903,19 @@ static const u8 sShot_Title_DT6SoulPlaceCtl[] APPEND_RODATA = "DT6 Soul Levy pla
 static const u8 sShot_Title_DT6SoulBatch[] APPEND_RODATA = "DT6 Soul Levy (the AI copy), your Stray Lambs makes 2 tokens: one Special Summon action (layout 704)";
 static const u8 sShot_Title_DT6SoulBatchCtl[] APPEND_RODATA = "DT6 Soul Levy batch control, no Soul Levy on the field (layout 705)";
 /* DT6 END */
+
+/* DT7 BEGIN (layouts 706+) */
+static const u8 sShot_Title_DT7BMHandYes[] APPEND_RODATA = "DT7 Black Magic hand Special Summon, Sarcophagus on your backrow (layout 706)";
+static const u8 sShot_Title_DT7BMHandCtl[] APPEND_RODATA = "DT7 Black Magic hand control, no Sarcophagus (layout 707)";
+static const u8 sShot_Title_DT7BMHandAi[] APPEND_RODATA = "DT7 Black Magic hand, Sarcophagus on the AI backrow (layout 708)";
+static const u8 sShot_Title_DT7BMReviveYes[] APPEND_RODATA = "DT7 Black Magic destroyed by Lightning Golem, revive and Set (layout 709)";
+static const u8 sShot_Title_DT7BMReviveNo[] APPEND_RODATA = "DT7 Black Magic revive, Set declined (layout 710)";
+static const u8 sShot_Title_DT7BMReviveNoLv5[] APPEND_RODATA = "DT7 Black Magic destroyed by Soul Taker, no Level 5+ monster (layout 711)";
+static const u8 sShot_Title_DT7BMBattleCtl[] APPEND_RODATA = "DT7 Black Magic destroyed in battle, no revive (layout 712)";
+static const u8 sShot_Title_DT7BMBond[] APPEND_RODATA = "DT7 Bond with Black Magic on the field (layout 713)";
+static const u8 sShot_Title_DT7BCHandYes[] APPEND_RODATA = "DT7 Black Chaos hand Special Summon, Sarcophagus on your backrow (layout 714)";
+static const u8 sShot_Title_DT7BCReviveYes[] APPEND_RODATA = "DT7 Black Chaos destroyed by Lightning Golem, revive and Set (layout 715)";
+static const u8 sShot_Title_DT7BCReviveNoLv5[] APPEND_RODATA = "DT7 Black Chaos destroyed by Soul Taker, no Level 5+ monster (layout 716)";
+static const u8 sShot_Title_DT7BCBattleCtl[] APPEND_RODATA = "DT7 Black Chaos destroyed in battle, no revive (layout 717)";
+static const u8 sShot_Title_DT7BCBond[] APPEND_RODATA = "DT7 Bond with Black Chaos on the field (layout 718)";
+/* DT7 END */

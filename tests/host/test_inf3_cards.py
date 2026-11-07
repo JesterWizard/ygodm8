@@ -112,7 +112,7 @@ class LegacyRemoved(unittest.TestCase):
     def test_viper_ram_is_gone_and_backup_size_moved(self):
         self.assertNotIn("_kernel_malloc_ewram gVipersStamp", _read(ROOT / "asm" / "ram_map_ewram.s"))
         self.assertNotIn("gVipersStamp", _read(ROOT / "src_custom" / "ai_sim_effect_backup.c"))
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x648", _read(ROOT / "include" / "ai_sim_effect_backup.h"))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x645", _read(ROOT / "include" / "ai_sim_effect_backup.h"))
 
     def test_dark_grepher_enum_slot_is_kept_as_unused(self):
         text = _read(ROOT / "include" / "constants" / "monster_effects.h")

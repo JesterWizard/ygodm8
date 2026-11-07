@@ -39,7 +39,6 @@ ALLOWLIST = {
     "src_custom/activated_effects/shaddoll_dragon.c:sShaddollDragonInit": LATCH,
     "src_custom/activated_effects/green_baboon_defender_of_the_forest.c:sBaboonInit": LATCH,
     "src_custom/activated_effects/aroma_lp_gain.c:sAromaLpInit": LATCH,
-    "src_custom/activated_effects/dark_magician_the_magician_of_black_magic.c:sDmDestroyInit": LATCH,
     "src_custom/activated_effects/destiny_hero_denier.c:sDenierInit": LATCH,
     "src_custom/activated_effects/cyber_slash_harpie_lady.c:sCyberSlashInit": LATCH,
     "src_custom/activated_effects/gladiator_beast_darius.c:sDariusInit": LATCH,

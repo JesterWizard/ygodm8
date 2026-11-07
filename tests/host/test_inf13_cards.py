@@ -215,11 +215,11 @@ class Layouts(unittest.TestCase):
 
     def test_table_entry_count(self):
         # INF13 appends 525 to 534 (10 layouts); the INF12 count of 524 is pinned in the other INF test files.
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 705)  # INF24 appends 5 (651 to 655)  # INF21b appends 13 (636 to 648)  # INF18 appends 581 to 596 (Zeradias, Harpie Queen, King of the Swamp, Tyranno Infinity, Ancient Gear, Flare Scarab)  #  # INF16 appends 553 to 564 (12 layouts: Power Filter, Shamanism, Sniper)  # INF14b appends 551 and 552 (2 layouts); INF14 appends 535 to 550 (16 layouts)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 718)  # INF24 appends 5 (651 to 655)  # INF21b appends 13 (636 to 648)  # INF18 appends 581 to 596 (Zeradias, Harpie Queen, King of the Swamp, Tyranno Infinity, Ancient Gear, Flare Scarab)  #  # INF16 appends 553 to 564 (12 layouts: Power Filter, Shamanism, Sniper)  # INF14b appends 551 and 552 (2 layouts); INF14 appends 535 to 550 (16 layouts)
 
     def test_ai_backup_unchanged(self):
         # INF13 adds no game-state RAM (Crimson Blader stays on the legacy globals), so the AI-sim backup size is unchanged.
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x648", _read(AI_BACKUP_H))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x645", _read(AI_BACKUP_H))
 
 
 class Docs(unittest.TestCase):

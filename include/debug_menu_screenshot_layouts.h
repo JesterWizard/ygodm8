@@ -871,3 +871,19 @@ extern const struct TimedDuelLayout sScreenshotLayout_DT6SoulPlaceCtl;
 extern const struct TimedDuelLayout sScreenshotLayout_DT6SoulBatch;
 extern const struct TimedDuelLayout sScreenshotLayout_DT6SoulBatchCtl;
 /* DT6 END */
+
+/* DT7 BEGIN (layouts 706+) */
+extern const struct TimedDuelLayout sScreenshotLayout_DT7BMHandYes;
+extern const struct TimedDuelLayout sScreenshotLayout_DT7BMHandCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_DT7BMHandAi;
+extern const struct TimedDuelLayout sScreenshotLayout_DT7BMReviveYes;
+extern const struct TimedDuelLayout sScreenshotLayout_DT7BMReviveNo;
+extern const struct TimedDuelLayout sScreenshotLayout_DT7BMReviveNoLv5;
+extern const struct TimedDuelLayout sScreenshotLayout_DT7BMBattleCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_DT7BMBond;
+extern const struct TimedDuelLayout sScreenshotLayout_DT7BCHandYes;
+extern const struct TimedDuelLayout sScreenshotLayout_DT7BCReviveYes;
+extern const struct TimedDuelLayout sScreenshotLayout_DT7BCReviveNoLv5;
+extern const struct TimedDuelLayout sScreenshotLayout_DT7BCBattleCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_DT7BCBond;
+/* DT7 END */

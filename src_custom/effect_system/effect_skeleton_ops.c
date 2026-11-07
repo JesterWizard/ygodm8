@@ -3917,17 +3917,18 @@ static u16 CountZonesFor(u8 turnDuelist, u8 zoneKind, u16 filter, const struct E
     return count;
   }
 
+  /* DT7: the field zones match on the name-rule id (Duel_ZoneNameCardId), as the other field requirements do. */
   if (zoneKind == EFFECT_ZONE_MONSTERS || zoneKind == EFFECT_ZONE_FIELD) {
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
       zone = gTurnZones[MonsterRowOf(turnDuelist)][col];
-      if (SlotMatches(zone->id, zone, filter, run, flags))
+      if (SlotMatches(Duel_ZoneNameCardId(zone), zone, filter, run, flags))
         count++;
     }
   }
   if (zoneKind == EFFECT_ZONE_SPELL_TRAP || zoneKind == EFFECT_ZONE_FIELD) {
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
       zone = gTurnZones[BackrowOf(turnDuelist)][col];
-      if (SlotMatches(zone->id, zone, filter, run, flags))
+      if (SlotMatches(Duel_ZoneNameCardId(zone), zone, filter, run, flags))
         count++;
     }
   }
@@ -5639,7 +5640,8 @@ static u16 CountTargetsForWho(const struct EffectScriptStep *step, const struct 
   return total;
 }
 
-/* SK_REQUIRE: a face-up copy of cardId on the monster or backrow of turnDuelist. */
+/* SK_REQUIRE: a face-up copy of cardId on the monster or backrow of turnDuelist. DT7: the card's effective id, so a card
+ * whose name becomes another card's name on the field (Dark Magician the Magician of Black Magic) counts as that card. */
 static u8 CardOnFieldFor(u8 turnDuelist, u16 cardId)
 {
   struct DuelCard *zone;
@@ -5647,10 +5649,10 @@ static u8 CardOnFieldFor(u8 turnDuelist, u16 cardId)
 
   for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
     zone = gTurnZones[MonsterRowOf(turnDuelist)][col];
-    if (zone->id == cardId && EffectZone_IsFaceUpForEffects(zone))
+    if (Duel_ZoneNameCardId(zone) == cardId && EffectZone_IsFaceUpForEffects(zone))
       return TRUE;
     zone = gTurnZones[BackrowOf(turnDuelist)][col];
-    if (zone->id == cardId && EffectZone_IsFaceUpForEffects(zone))
+    if (Duel_ZoneNameCardId(zone) == cardId && EffectZone_IsFaceUpForEffects(zone))
       return TRUE;
   }
   return FALSE;
@@ -5660,7 +5662,7 @@ static u8 CardOnFieldFor(u8 turnDuelist, u16 cardId)
  * generator emits one step per condition, so each call tests one. a0 = EFFECT_WHO_BOTH is a card_on_field presence test
  * on either duelist (the generator allows BOTH for card_on_field alone). */
 /* DT5 (Arcana Force XIX): a face-up card of one duelist's field (monster and Spell/Trap rows) that matches the filter. */
-static u8 CardOnFieldFilterFor(u8 turnDuelist, const struct EffectRunCtx *run, u16 filter)
+static u8 CardOnFieldFilterFor(u8 turnDuelist, const struct EffectRunCtx *run, u16 filter, u8 exceptEventZone)
 {
   u8 col;
   u8 row;
@@ -5671,8 +5673,12 @@ static u8 CardOnFieldFilterFor(u8 turnDuelist, const struct EffectRunCtx *run, u
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
       struct DuelCard *zone = gTurnZones[fieldRow][col];
 
+      /* DT7: the effective id (the name rule) is the one the filter's card_id tests. exceptEventZone: the event's own zone
+       * (a card being sent to the Graveyard) is not on the field for this requirement. */
+      if (exceptEventZone && run != NULL && zone == run->eventZone)
+        continue;
       if (zone != NULL && zone->id != CARD_NONE && EffectZone_IsFaceUpForEffects(zone)
-          && SlotMatches(zone->id, zone, filter, run, 0))
+          && SlotMatches(Duel_ZoneNameCardId(zone), zone, filter, run, 0))
         return TRUE;
     }
   }
@@ -5683,14 +5689,15 @@ static u8 RequireHolds(const struct EffectScriptStep *step, const struct EffectR
 {
   u8 duelist;
   s32 lp;
+  u8 exceptEvent = (step->s0 & EFFECT_REQ_FILTER_EXCEPT_EVENT_ZONE) != 0;
 
   if (step->a0 == EFFECT_WHO_BOTH)
     return (step->a1 == EFFECT_REQ_CARD_ON_FIELD
             && (CardOnFieldFor(run->controller, (u16)step->s0)
                 || CardOnFieldFor(OtherDuelist(run->controller), (u16)step->s0)))
         || (step->a1 == EFFECT_REQ_CARD_ON_FIELD_FILTER
-            && (CardOnFieldFilterFor(run->controller, run, step->filter)
-                || CardOnFieldFilterFor(OtherDuelist(run->controller), run, step->filter)));
+            && (CardOnFieldFilterFor(run->controller, run, step->filter, exceptEvent)
+                || CardOnFieldFilterFor(OtherDuelist(run->controller), run, step->filter, exceptEvent)));
   if (step->a0 > EFFECT_WHO_OPP)
     return FALSE;
 
@@ -5698,7 +5705,7 @@ static u8 RequireHolds(const struct EffectScriptStep *step, const struct EffectR
   lp = (s32)gDuelLifePoints[FixedOf(duelist)];
   switch (step->a1) {
   case EFFECT_REQ_CARD_ON_FIELD_FILTER:
-    return CardOnFieldFilterFor(duelist, run, step->filter);
+    return CardOnFieldFilterFor(duelist, run, step->filter, exceptEvent);
   case EFFECT_REQ_LP_MIN:
     return lp >= (s32)step->s0;
   case EFFECT_REQ_LP_MIN_COST:
