@@ -112,13 +112,13 @@
     },
     {
       "cardId": "BLOWBACK_DRAGON",
-      "status": "DEFERRED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "COIN3_MAJORITY: SK_COIN is one silent 50% toss (no three-toss form, no heads_min). The target is chosen before the tosses, but SK_DESTROY has no LAST_CARD target (SK_SELECT records the card; only SK_DESTROY_AT_END_PHASE reads LAST_CARD). A single 50% toss has the same odds but not the text.",
       "suggested_text": "Once per turn: You can target 1 card your opponent controls; toss a coin 3 times and destroy that target if at least 2 of the results are heads.",
-      "batch": "DT2",
+      "batch": "DT4",
       "dt2_reason": "DEFERRED (DT2, IMPORTANT RULE): \"toss a coin 3 times and destroy that target if at least 2 of the results are heads\" needs three tosses with heads_min 2 (the coin is one silent toss today) and a destroy of the picked target (LAST CARD). A one-toss approximation is not the text. The legacy (activated_effects/blowback_dragon.c) stays.",
-      "dt3_reason": "DEFERRED (DT3, the IMPORTANT RULE): still missing. (1) SK_SELECT takes face-up monsters only (SK_SELECT_FLAGS); a Spell/Trap pick on the opponent's field is not built. (2) SK_COIN is one toss with heads and tails branches; \"tosses\": 3 and \"heads_min\": 2 do not exist. (3) SK_DESTROY has no LAST CARD (or PICKED) target for the picked card. A one-toss approximation has different odds and is not the text. The legacy (activated_effects/blowback_dragon.c) stays."
+      "dt3_reason": "DEFERRED (DT3, the IMPORTANT RULE): still missing. (1) SK_SELECT takes face-up monsters only (SK_SELECT_FLAGS); a Spell/Trap pick on the opponent's field is not built. (2) SK_COIN is one toss with heads and tails branches; \"tosses\": 3 and \"heads_min\": 2 do not exist. (3) SK_DESTROY has no LAST CARD (or PICKED) target for the picked card. A one-toss approximation has different odds and is not the text. The legacy (activated_effects/blowback_dragon.c) stays.",
+      "dt4_reason": "DT4 (the decision \"make the cards match their text\"; IMPORTANT RULE satisfied): converted. Row in tools/effect_scripts_manifest.json: IGNITION, opt (once per turn): SK_SELECT who OPP, zone FIELD (any card the opponent controls, face-up or Set, monster or Spell/Trap), pick; SK_COIN tosses 3, heads_min 2 (heads branch = the destroy, tails branch none); SK_DESTROY target LAST_CARD (the picked card, if it still stands in its zone). The three tosses are shown one popup each (ArcanaForce_AnnounceCoinResult, skipped in an AI simulation). The legacy activated_effects/blowback_dragon.c and include/blowback_dragon.h are deleted; card data monsterEffect 0; MONSTER_EFFECT_BLOWBACK_DRAGON renamed MONSTER_EFFECT_UNUSED_BLOWBACK_DRAGON (slot kept). Proofs: layout 677 (Warm Worm; tosses T, T, H; no destroy; control of the failure path), 686 (Cup of Ace first for a different RNG state; tosses T, H, H; the Warm Worm destroyed to the AI Graveyard), 687 (Cup first; a face-down Set Mirror Force on the AI backrow; T, H, H; destroyed), 678 (Set Mirror Force target; T, T, H; not destroyed), 679 (Kuriboh control; no effect), 680 (once per turn: the first activation's tosses run, a second attempt with the Warm Worm still there is refused), 681 (no target; refused). The RNG is not moved by frame waits, menu moves or cancels (only by an earlier coin toss), so the success case uses the Cup of Ace toss."
     },
     {
       "cardId": "ELEMENTAL_HERO_RAMPART_BLASTER",
@@ -363,13 +363,13 @@
     },
     {
       "cardId": "R_RIGHTEOUS_JUSTICE",
-      "status": "DEFERRED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "COUNT_FROM_FIELD: SK_DESTROY count is a number or ALL (no count read from the controller's Elemental HERO monsters). The legacy also refuses the activation when the field has fewer Spell/Traps than HEROs (exact count), and a human pick of several field cards is not built (PickOneField takes count 1).",
       "suggested_text": "Destroy Spell/Trap Cards equal to the number of Elemental HERO cards you control.",
-      "batch": "DT2",
+      "batch": "DT4",
       "dt2_reason": "DEFERRED (DT2, IMPORTANT RULE): \"equal to the number of Elemental HERO cards you control\" needs a dynamic SK_DESTROY count with an exact-count gate, and a multi-card human pick for SK_DESTROY field zones. Neither exists. The legacy (spell_effects/r_righteous_justice.c) stays.",
-      "dt3_reason": "DEFERRED (DT3, the IMPORTANT RULE): still missing. An SK_DESTROY count equal to the number of face-up Elemental HERO monsters you control (a dynamic zone count; the count types have no such source), with the legacy's exact-count gate (refused when the field holds fewer Spell/Traps than HEROs), and a multi-card human pick on the Spell/Trap rows (PickOneField takes count 1; a loop of count picks is not built). The legacy (spell_effects/r_righteous_justice.c) stays."
+      "dt3_reason": "DEFERRED (DT3, the IMPORTANT RULE): still missing. An SK_DESTROY count equal to the number of face-up Elemental HERO monsters you control (a dynamic zone count; the count types have no such source), with the legacy's exact-count gate (refused when the field holds fewer Spell/Traps than HEROs), and a multi-card human pick on the Spell/Trap rows (PickOneField takes count 1; a loop of count picks is not built). The legacy (spell_effects/r_righteous_justice.c) stays.",
+      "dt4_reason": "DT4 (the decision \"make the cards match their text\"; IMPORTANT RULE satisfied): converted. Row in tools/effect_scripts_manifest.json: ACTIVATE SPELL: SK_DESTROY who BOTH, zone SPELL_TRAP, pick, count FILTER_COUNT (one pick per face-up monster of the controller matching count_filter: card_kind MONSTER, face_up_only, name_contains Elemental HERO), filter SPELL_OR_TRAP with exclude_self. The count is read once; each pick is PickOneField (the cursor for the player, the AI's automatic first candidate, which is the opponent's side first). Reading of \"equal to\": exactly N when N Spell/Traps stand, else all of them (the picks stop when none is left); the gate needs at least 1 HERO and at least 1 other Spell/Trap. The legacy spell_effects/r_righteous_justice.c and include/r_righteous_justice.h are deleted (the spell_effect_hooks list entry, the code_8043EF4 gate and the executor_makyura trap list entry too). Proofs: layout 682 (2 HEROs, 3 others: 2 destroyed, the 3rd and R kept as expected, R to the Graveyard), 683 (0 HEROs: refused), 684 (2 HEROs, 1 other: that one destroyed, all there are), 685 (1 HERO, no other: refused). NOT proven: the AI's own activation and its pick order (layout 688 did not reach the AI's Main Phase on the emulator)."
     },
     {
       "cardId": "O_OVERSOUL",

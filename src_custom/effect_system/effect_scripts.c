@@ -3,6 +3,7 @@
 #include "constants/card_ids.h"
 #include "constants/music_ids.h"
 #include "duel.h"
+#include "ai_sim.h"
 #include "arcana_force_coin.h"
 #include "duel_helpers.h"
 #include "dynamic_equip.h"
@@ -157,6 +158,25 @@ u8 EffectMeta_GetCategory(u16 cardId)
 
   /* Legacy fallback for unconverted cards with known spellEffect tags. */
   return EffectMeta_GetCategoryLegacy(cardId);
+}
+
+/* DT4 (Blowback Dragon, "toss a coin 3 times"): tosses coins, each one RandRangeU8 and each announced (the Heads / Tails popup,
+ * ArcanaForce_AnnounceCoinResult, skipped in an AI simulation). TRUE when at least needHeads of them land heads. */
+static u8 MultiTossHeadsEnough(const struct EffectRunCtx *run, u8 tosses, u8 needHeads)
+{
+  u8 heads = 0;
+  u8 k;
+  u8 roll;
+
+  /* A roll of 0 is heads (the SK_COIN runner's tailsRoll: 0 takes the heads branch). */
+  for (k = 0; k < tosses; k++) {
+    roll = RandRangeU8(0, 1);
+    if (roll == 0)
+      heads++;
+    if (!gAiSimInBatch)
+      ArcanaForce_AnnounceCoinResult(run->cardId, roll == 0);
+  }
+  return heads >= needHeads;
 }
 
 static enum DuelActionResult RunStep(const struct EffectScript *script,
@@ -369,7 +389,10 @@ u8 EffectScript_RunAsCancellable(const struct EffectScript *script, const struct
 
       /* An ON_SUMMON row of an Arcana Force card, summoned by its own owner: Light Barrier may choose the result
        * (ArcanaForce_SummonCoinHeads, arcana_force_coin.c). The result is announced. Any other coin is a plain toss. */
-      if (run->summonFixed <= DUEL_OPPONENT && run->eventCardId == run->cardId
+      if (script->steps[i].s0 > 1) {
+        /* DT4 (Blowback Dragon): several tosses, the heads branch when at least a2 (or one) land heads. */
+        tailsRoll = !MultiTossHeadsEnough(run, (u8)script->steps[i].s0, script->steps[i].a2 > 0 ? script->steps[i].a2 : 1);
+      } else if (run->summonFixed <= DUEL_OPPONENT && run->eventCardId == run->cardId
           && ArcanaForce_IsArcanaForceCard(run->cardId))
         tailsRoll = !ArcanaForce_SkeletonSummonCoinHeads(run->summonFixed, run->cardId);
       else

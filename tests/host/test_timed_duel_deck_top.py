@@ -271,6 +271,10 @@ class TestLayouts(unittest.TestCase):
             # DT3: the Despair layouts (671 to 673) and the Trishula layouts (674 to 676) set the player Deck top (Despair, Kuriboh,
             # Blue-Eyes Ultimate Dragon).
             "DT3DespairWW", "DT3DespairWWCtl", "DT3DespairOwn", "DT3TriFull", "DT3TriCtl", "DT3TriDecline",
+            # DT4: the Blowback Dragon layouts (677 to 681, 686, 687) and R - Righteous Justice layouts (682 to 685, 688)
+            # set the player Deck top.
+            "DT4BlowWW", "DT4BlowSet", "DT4BlowCtl", "DT4BlowOnce", "DT4BlowNoTgt", "DT4BlowCup", "DT4BlowCupSet",
+            "DT4RJ2H3", "DT4RJ0H", "DT4RJ2H1", "DT4RJ1H0", "DT4RJAi",
             # INF17: the Illusion Magic layouts (572 to 575) set the player Deck top (Dark Magician); the card is DEFERRED (legacy row restored).
             "INF17IMDeckGyYes", "INF17IMNoSpellcasterCtl", "INF17IMNecroCtl", "INF17IMNecroSquamataCtl",
             # INF17: the Ace of Sword layouts (576 to 580) copy the INF14 layout 552 tail (Blaze Man on the player Deck top; no draw is made).

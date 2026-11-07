@@ -3675,13 +3675,33 @@ static enum DuelActionResult SwapAtkDefOp(const struct EffectScriptStep *step, c
  * takes the first candidate. */
 #define SK_SELECT_FLAGS (SK_FLAG_FACE_UP | SK_FLAG_SPELL_TARGETABLE)
 
+/* DT4 (Blowback Dragon): a1 of SK_SELECT is the zone. EFFECT_ZONE_MONSTERS (the INF17 pick) takes the face-up monsters Spells may
+ * target. EFFECT_ZONE_FIELD takes any card of who, monster or Spell/Trap, face-up or not (the text's "target 1 card your opponent
+ * controls"); a Trap or monster effect has no Spell-target rule, so no flags. Any other zone is refused. */
+static u8 SelectZoneKind(const struct EffectScriptStep *step)
+{
+  return (u8)(step->a1 & EFFECT_STEP_A1_MASK);
+}
+
+static u8 SelectZoneOk(const struct EffectScriptStep *step)
+{
+  u8 zoneKind = SelectZoneKind(step);
+
+  return zoneKind == EFFECT_ZONE_MONSTERS || zoneKind == EFFECT_ZONE_FIELD;
+}
+
+static u8 SelectFlags(const struct EffectScriptStep *step)
+{
+  return SelectZoneKind(step) == EFFECT_ZONE_FIELD ? 0 : SK_SELECT_FLAGS;
+}
+
 static u8 SelectLastHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
   struct DuelCard *candidates[EFFECT_SKEL_PICK_MAX];
 
-  if (!WhoInRange(step->a0))
+  if (!WhoInRange(step->a0) || !SelectZoneOk(step))
     return FALSE;
-  return CollectPickCandidates(step->a0, EFFECT_ZONE_MONSTERS, step->filter, SK_SELECT_FLAGS, run, candidates) > 0;
+  return CollectPickCandidates(step->a0, SelectZoneKind(step), step->filter, SelectFlags(step), run, candidates) > 0;
 }
 
 static enum DuelActionResult SelectLastOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run, u8 askPlayer)
@@ -3691,9 +3711,9 @@ static enum DuelActionResult SelectLastOp(const struct EffectScriptStep *step, c
   struct EffectLastCard snap;
   u8 n;
 
-  if (!WhoInRange(step->a0))
+  if (!WhoInRange(step->a0) || !SelectZoneOk(step))
     return DUEL_ACTION_INVALID;
-  n = CollectPickCandidates(step->a0, EFFECT_ZONE_MONSTERS, step->filter, SK_SELECT_FLAGS, run, candidates);
+  n = CollectPickCandidates(step->a0, SelectZoneKind(step), step->filter, SelectFlags(step), run, candidates);
   if (n == 0)
     return DUEL_ACTION_NO_TARGET;
 
@@ -3708,8 +3728,96 @@ static enum DuelActionResult SelectLastOp(const struct EffectScriptStep *step, c
   EffectLastCard_Set(&snap, zone->id, FixedOf(OwnerOfZone(zone, step->a0, run->controller)));
   snap.finalAtk = Duel_GetZoneFinalAtk(zone);
   snap.finalDef = Duel_GetZoneFinalDef(zone);
+  /* DT4: the zone is kept, so SK_DESTROY "target": "LAST_CARD" can destroy the card while it stands there (DestroyLastCardTarget). */
+  snap.zone = zone;
   NoteLastCard(run, &snap);
   return DUEL_ACTION_OK;
+}
+
+/* DT4 (Blowback Dragon, "destroy that target"): SK_DESTROY "target": "LAST_CARD" destroys the card the SK_SELECT pick recorded, if it
+ * still stands in the zone it was picked from (the same card id). The owner's Graveyard takes it, as any destroy (ActOnFieldZoneNoting).
+ * A card that has left the field, or changed zone, is NO_TARGET and the run goes on. */
+static u8 LastCardZoneOwner(const struct DuelCard *zone, u8 *outDuelist)
+{
+  u8 i;
+  u8 col;
+  u8 duelist;
+
+  for (i = 0; i < 2; i++) {
+    duelist = i == 0 ? ACTIVE_DUELIST : INACTIVE_DUELIST;
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      if (gTurnZones[MonsterRowOf(duelist)][col] == zone || gTurnZones[BackrowOf(duelist)][col] == zone) {
+        *outDuelist = duelist;
+        return TRUE;
+      }
+    }
+  }
+  return FALSE;
+}
+
+static enum DuelActionResult DestroyLastCardTarget(const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone;
+  enum DuelActionResult result;
+  u8 duelist;
+
+  if (run->last == NULL || run->last->cardId == CARD_NONE || run->last->zone == NULL)
+    return DUEL_ACTION_NO_TARGET;
+  zone = run->last->zone;
+  if (zone->id != run->last->cardId || zone->id == CARD_NONE)
+    return DUEL_ACTION_NO_TARGET;
+  if (!LastCardZoneOwner(zone, &duelist))
+    return DUEL_ACTION_NO_TARGET;
+
+  result = ActOnFieldZoneNoting(SK_ACT_DESTROY, duelist, zone, run);
+  if (result == DUEL_ACTION_DUEL_OVER || IsDuelOver() == TRUE)
+    return DUEL_ACTION_DUEL_OVER;
+  return result;
+}
+
+/* DT4 (R - Righteous Justice): the count of SK_DESTROY "count": "FILTER_COUNT" is the controller's face-up monsters that match the
+ * step's perFilter ("count_filter"), read once before the first pick. */
+static u16 CountFilterMonsters(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct SkPick picks[SK_MAX_PICKS];
+  u8 n;
+  u8 i;
+  u16 count = 0;
+
+  n = BuildPicks(run->controller, EFFECT_ZONE_MONSTERS, picks);
+  for (i = 0; i < n; i++) {
+    if (SlotMatches(picks[i].zone->id, picks[i].zone, step->perFilter, run, SK_FLAG_FACE_UP))
+      count++;
+  }
+  return count;
+}
+
+/* DT4 (R - Righteous Justice): one pick after another, up to the count (CountFilterMonsters). Each pick is PickOneField (the cursor for
+ * the player, the AI's automatic first candidate, opponent's side first). The count is "equal to" the number of HEROs when that many
+ * Spells or Traps stand; otherwise every one that stands is destroyed (the picks stop when no candidate is left). A cancel stops the
+ * picks; the row is OK when at least one was destroyed. */
+static enum DuelActionResult DestroyPickFilterCount(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                                    u8 askPlayer)
+{
+  enum DuelActionResult result = DUEL_ACTION_NO_TARGET;
+  u16 want;
+  u16 done = 0;
+  u16 i;
+
+  want = CountFilterMonsters(step, run);
+  if (want == 0)
+    return DUEL_ACTION_NO_TARGET;
+  for (i = 0; i < want; i++) {
+    result = PickOneField(SK_ACT_DESTROY, (u8)(step->a1 & EFFECT_STEP_A1_MASK), askPlayer, step, run);
+    if (result == DUEL_ACTION_DUEL_OVER || IsDuelOver() == TRUE)
+      return DUEL_ACTION_DUEL_OVER;
+    if (result != DUEL_ACTION_OK)
+      break;
+    done++;
+  }
+  if (done > 0)
+    return DUEL_ACTION_OK;
+  return result;
 }
 
 /* Turns one face-up monster of who, picked by the player, into the stage target. */
@@ -5936,8 +6044,16 @@ u8 EffectSkeleton_StepHasTargetAfterHands(const struct EffectScriptStep *step, c
     /* PG42 (Deck Destruction Virus): a HAND destroy sends the matching hand cards to the Graveyard (count ALL, may_be_empty). */
     if (plain.a1 == EFFECT_ZONE_HAND && plain.a0 <= EFFECT_WHO_BOTH)
       return (plain.s0 & EFFECT_STEP_MAY_BE_EMPTY) != 0 || CountHandGateTargets(plain.a0, plain.filter, run, 0) > 0;
+    /* DT4 (Blowback Dragon): "target": "LAST_CARD" is checked when it runs (DestroyLastCardTarget); the SK_SELECT before it, in the
+     * same row, already holds a target, so the gate does not need the card here (no LAST CARD exists yet at the gate). */
+    if (plain.s0 & EFFECT_STEP_LAST_TARGET)
+      return TRUE;
     if (plain.a0 > EFFECT_WHO_BOTH || plain.a1 > EFFECT_ZONE_FIELD)
       return FALSE;
+    /* DT4 (R - Righteous Justice): the count FILTER_COUNT pick needs at least one matching monster of the controller (the count)
+     * and a target of who (a Spell or Trap other than the source, the filter's exclude_self). */
+    if (plain.a2 == EFFECT_COUNT_FILTER)
+      return CountFilterMonsters(&plain, run) > 0 && CountTargetsForWho(&plain, run, plain.a1, SK_FLAG_SKIP_GODS) > 0;
     /* PG37 may_be_empty (Levia-Dragon - Daedalus): the row fires with no target (the destroy of the field may match nothing). */
     if (plain.s0 & EFFECT_STEP_MAY_BE_EMPTY)
       return TRUE;
@@ -6843,6 +6959,12 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
       return DiscardPick(step, run, askPlayer);
     return ForEachWho(step, run, DiscardFor);
   case EFFECT_SCRIPT_SK_DESTROY:
+    /* DT4 (Blowback Dragon): "target": "LAST_CARD" destroys the card the SK_SELECT before it recorded. */
+    if (step->s0 & EFFECT_STEP_LAST_TARGET)
+      return DestroyLastCardTarget(run);
+    /* DT4 (R - Righteous Justice): a pick with count FILTER_COUNT is one pick per matching monster (DestroyPickFilterCount). */
+    if (wantsPick && step->a2 == EFFECT_COUNT_FILTER)
+      return DestroyPickFilterCount(step, run, askPlayer);
     if (wantsPick && step->a1 <= EFFECT_ZONE_FIELD)
       return PickOneField(SK_ACT_DESTROY, step->a1, askPlayer, step, run);
     if (step->a1 == EFFECT_ZONE_MONSTERS && FilterHighestAtk(step->filter))

@@ -27,7 +27,6 @@
 #include "sasuke_samurai_2.h"
 #include "jowls_of_dark_demise.h"
 #include "harpies_pet_baby_dragon.h"
-#include "blowback_dragon.h"
 #include "elemental_hero_rampart_blaster.h"
 #include "elemental_hero_tempest.h"
 #include "elemental_hero_wildedge.h"
@@ -80,8 +79,6 @@ void ActivateMonsterTamerEffect(void);
 void ActivateHourglassOfLifeEffect(void);
 unsigned char CanActivateHARPIES_PET_BABY_DRAGON(void);
 void ActivateHARPIES_PET_BABY_DRAGONEffect(void);
-unsigned char CanActivateBLOWBACK_DRAGON(void);
-void ActivateBLOWBACK_DRAGONEffect(void);
 unsigned char CanActivateRAVIEL_LORD_OF_PHANTASMS(void);
 void ActivateRAVIEL_LORD_OF_PHANTASMSEffect(void);
 unsigned char CanActivateCHIMERATECH_FORTRESS_DRAGON(void);
@@ -784,9 +781,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_HARPIES_PET_BABY_DRAGON:
         canActivate = CanActivateHARPIES_PET_BABY_DRAGON();
         break;
-      case MONSTER_EFFECT_BLOWBACK_DRAGON:
-        canActivate = CanActivateBLOWBACK_DRAGON();
-        break;
       case MONSTER_EFFECT_RAVIEL_LORD_OF_PHANTASMS:
         canActivate = CanActivateRAVIEL_LORD_OF_PHANTASMS();
         break;
@@ -950,11 +944,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_HARPIES_PET_BABY_DRAGON) {
     ActivateHARPIES_PET_BABY_DRAGONEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_BLOWBACK_DRAGON) {
-    ActivateBLOWBACK_DRAGONEffect();
     return;
   }
 
@@ -1270,7 +1259,6 @@ void MonsterActionMenu__Replacement(void) {
         zone->isDefending = 0;
       if (!isFaceUp || zone->id == CANNON_SOLDIER || zone->id == MAN_THRO_TRO
           || zone->id == HARPIES_PET_BABY_DRAGON
-          || zone->id == BLOWBACK_DRAGON
           || zone->id == ELEMENTAL_HERO_RAMPART_BLASTER
           || zone->id == ELEMENTAL_HERO_TEMPEST
           || zone->id == ELEMENTAL_HERO_WILDEDGE
@@ -1392,7 +1380,6 @@ FAILED:
           if (gDuelCursor.state == DUEL_CURSOR_CANNON_SOLDIER_TARGET
               || gDuelCursor.state == DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET
               || gDuelCursor.state == DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET
-              || gDuelCursor.state == DUEL_CURSOR_BLOWBACK_DRAGON_TARGET
               || gDuelCursor.state == DUEL_CURSOR_ELEMENTAL_HERO_GAIA_TARGET
               || gDuelCursor.state == DUEL_CURSOR_ELEMENTAL_HERO_PLASMA_VICE_TARGET
               || gDuelCursor.state == DUEL_CURSOR_THE_GRAND_JUPITER_ABSORB_TARGET

@@ -5134,6 +5134,21 @@ static const struct EffectScriptStep sTRISHULA_DRAGON_OF_THE_ICE_BARRIERSteps[] 
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sBLOWBACK_DRAGONSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SELECT, EFFECT_WHO_OPP, (EFFECT_ZONE_FIELD | EFFECT_STEP_PICK), 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_COIN, 0, 0, 2, 3, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, 0, 0, 0, EFFECT_STEP_LAST_TARGET, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sR_RIGHTEOUS_JUSTICESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), EFFECT_COUNT_FILTER, 0, 64, 82 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -13474,5 +13489,29 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     0,
     0,
     16,
+  },
+  {
+    BLOWBACK_DRAGON,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sBLOWBACK_DRAGONSteps),
+    sBLOWBACK_DRAGONSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    R_RIGHTEOUS_JUSTICE,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sR_RIGHTEOUS_JUSTICESteps),
+    sR_RIGHTEOUS_JUSTICESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
   },
 };

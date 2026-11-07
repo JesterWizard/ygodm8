@@ -293,7 +293,8 @@ enum EffectScriptStepOp {
    * ACTIVATE SPELL entry. Runs in effect_scripts.c; the gate is in effect_skeleton_triggers.c. Appended after SK_SET_FROM_DECK. */
   EFFECT_SCRIPT_SK_CHOICE,
   /* INF17 (Ace of Sword): pick a face-up monster that Spells may target and record it as LAST CARD (its final ATK), no action. Appended
-   * after SK_CHOICE. */
+   * after SK_CHOICE. DT4 (Blowback Dragon): a1 = EFFECT_ZONE_FIELD (with EFFECT_STEP_PICK) picks any card of who, monster or Spell/Trap,
+   * face-up or not, and records it as LAST CARD with its zone; a1 = EFFECT_ZONE_MONSTERS (the default) keeps the INF17 pick. */
   EFFECT_SCRIPT_SK_SELECT
 };
 

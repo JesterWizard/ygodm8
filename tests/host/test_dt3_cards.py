@@ -24,10 +24,8 @@ FIVEDS = ROOT / "documentation" / "card_streamlining" / "fiveds_research_status.
 
 DESPAIR_LEGACY = ROOT / "src_custom" / "permanent_effects" / "despair_from_the_dark.c"
 TRISHULA_LEGACY = ROOT / "src_custom" / "activated_effects" / "trishula_dragon_of_the_ice_barrier.c"
-DEFERRED_LEGACY = (
-    "src_custom/spell_effects/r_righteous_justice.c",
-    "src_custom/activated_effects/blowback_dragon.c",
-)
+# DT4: R - Righteous Justice and Blowback Dragon are converted (their legacy files are deleted; test_dt4_cards.py checks that).
+DEFERRED_LEGACY = ()
 
 
 def _read(path):
@@ -126,13 +124,14 @@ class Deferred(unittest.TestCase):
             self.assertTrue((ROOT / rel).is_file(), rel)
 
     def test_no_rows(self):
+        # DT4: both cards have rows now (they were deferred in DT3).
         for cid in ("R_RIGHTEOUS_JUSTICE", "BLOWBACK_DRAGON"):
-            self.assertEqual(_rows(cid), [], cid)
+            self.assertNotEqual(_rows(cid), [], cid)
 
 
 class Bookkeeping(unittest.TestCase):
-    def test_tally_is_675(self):
-        self.assertIn("- `675` effects", _read(TALLY))
+    def test_tally_is_673_after_dt4(self):
+        self.assertIn("- `673` effects", _read(TALLY))
         self.assertNotIn("Despair From The Dark", _read(TALLY))
         self.assertNotIn("Trishula Dragon Of The Ice Barrier", _read(TALLY))
 
@@ -152,7 +151,7 @@ class Bookkeeping(unittest.TestCase):
 
     def test_layouts_671_to_676_are_in_the_table(self):
         table = _read(ROOT / "src_custom" / "debug" / "debug_menu_mechanics_table.inc")
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 676)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 688)
 
 
 if __name__ == "__main__":

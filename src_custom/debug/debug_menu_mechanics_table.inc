@@ -1491,3 +1491,30 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT3TriDecline, DUELIST_TRISTAN_092,
                            sShot_Title_DT3TriDecline, NULL, NULL, CARD_NONE)
 /* DT3 END */
+
+/* DT4 BEGIN (layouts 677+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT4BlowWW, DUELIST_TRISTAN_092,
+                           sShot_Title_DT4BlowWW, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT4BlowSet, DUELIST_TRISTAN_092,
+                           sShot_Title_DT4BlowSet, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT4BlowCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_DT4BlowCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT4BlowOnce, DUELIST_TRISTAN_092,
+                           sShot_Title_DT4BlowOnce, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT4BlowNoTgt, DUELIST_TRISTAN_092,
+                           sShot_Title_DT4BlowNoTgt, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT4RJ2H3, DUELIST_TRISTAN_092,
+                           sShot_Title_DT4RJ2H3, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT4RJ0H, DUELIST_TRISTAN_092,
+                           sShot_Title_DT4RJ0H, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT4RJ2H1, DUELIST_TRISTAN_092,
+                           sShot_Title_DT4RJ2H1, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT4RJ1H0, DUELIST_TRISTAN_092,
+                           sShot_Title_DT4RJ1H0, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT4BlowCup, DUELIST_TRISTAN_092,
+                           sShot_Title_DT4BlowCup, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT4BlowCupSet, DUELIST_TRISTAN_092,
+                           sShot_Title_DT4BlowCupSet, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT4RJAi, DUELIST_TRISTAN_092,
+                           sShot_Title_DT4RJAi, NULL, NULL, CARD_NONE)
+/* DT4 END */

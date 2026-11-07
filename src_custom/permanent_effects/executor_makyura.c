@@ -107,7 +107,6 @@ static u8 TrapHasImmediateSpellEffectHandler(u16 trapId)
     case JAR_OF_GREED:
     case LEVEL_LIMIT_AREA_A:
     case LEVEL_LIMIT_AREA_B:
-    case R_RIGHTEOUS_JUSTICE:
       return TRUE;
     default:
       return FALSE;

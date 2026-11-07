@@ -106,6 +106,10 @@ enum EffectZone {
 /* INF17 a2 of SK_SPECIAL_SUMMON "count": "DISTINCT_NAMES_IN_GY" (Cocoon Party): one summon per distinct name among the cards of the
  * controller's Graveyard that match the step's perFilter ("count_filter"). The generator refuses a numeric count from 0xFB up on this op. */
 #define EFFECT_COUNT_DISTINCT_GY 0xFB
+/* DT4 a2 of SK_DESTROY "count": "FILTER_COUNT" with pick (R - Righteous Justice): the picks are one count, the number of the
+ * controller's face-up monsters that match the step's perFilter ("count_filter"). Each pick destroys one matching Spell or Trap card,
+ * one after another; the count is read once, before the first pick. The generator refuses a numeric SK_DESTROY count from 0xFA up. */
+#define EFFECT_COUNT_FILTER 0xFA
 
 /* a2 of SK_DISCARD "all" (PG20, Card Destruction and Royal Tribute): every matching card of the hand (filter), not a count. The
  * same value as a count ALL; SK_DISCARD takes no count ALL from the manifest, only "all": true. */
@@ -168,6 +172,13 @@ enum EffectPosition {
 /* s0 of SK_DESTROY with "may_be_empty": true (PG37, Levia-Dragon - Daedalus "destroy all other cards"): the step does not need a
  * target for the row to fire (the gate passes); with no target the run goes on with NO_TARGET, as the legacy card did. */
 #define EFFECT_STEP_MAY_BE_EMPTY 0x10
+/* DT4: s0 of SK_DESTROY with "target": "LAST_CARD" (Blowback Dragon, "destroy that target"): the card LAST CARD holds (the SK_SELECT
+ * pick, noted with its zone) is destroyed when it still stands in that zone. No zone, who or filter. 0x20 is clear of the other
+ * SK_DESTROY s0 bits (EXACT and OPTIONAL are 1, RANDOM 0x02, MAY_BE_EMPTY 0x10). Read by DestroyLastCardTarget (effect_skeleton_ops.c). */
+#define EFFECT_STEP_LAST_TARGET 0x20
+/* DT4: s0 and a2 of SK_COIN with "tosses" (Blowback Dragon: 3 tosses, "heads_min" 2). s0 = the number of tosses (0 = one toss, the
+ * legacy row); a2 = the heads needed for the heads branch (0 = one). With more than one toss the runner tosses that many coins, each
+ * shown, and takes the heads branch when at least a2 land heads (effect_scripts.c). */
 
 /* s0 of SK_TRIBUTE with "cancel_ends_row": true (PG29, Magical Dimension): a cancelled tribute pick on a Spell's ACTIVATE row ends
  * the row's steps before its last step (the Spell's own Graveyard send still runs). Read by EffectScript_RunAsCancellable. */

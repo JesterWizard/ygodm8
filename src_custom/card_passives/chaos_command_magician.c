@@ -4,7 +4,6 @@
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
 #include "yubel.h"
-#include "blowback_dragon.h"
 #include "harpies_pet_baby_dragon.h"
 #include "jowls_of_dark_demise.h"
 #include "elemental_hero_gaia.h"
@@ -42,7 +41,6 @@ static u8 IsMonsterEffectTargetingCursorState(u8 state)
   switch (state) {
     case DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET:
     case DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET:
-    case DUEL_CURSOR_BLOWBACK_DRAGON_TARGET:
     case DUEL_CURSOR_ELEMENTAL_HERO_GAIA_TARGET:
     case DUEL_CURSOR_ELEMENTAL_HERO_PLASMA_VICE_TARGET:
     case DUEL_CURSOR_THE_GRAND_JUPITER_ABSORB_TARGET:
@@ -174,9 +172,6 @@ u8 Duel_MonsterEffectConfirmTargetForAi(u16 originCardId, u8 targetRow, u8 targe
 #if defined(DUEL_HELPERS_SELF_CHECK)
 void ChaosCommandMagician_SelfCheck(void)
 {
-  if (TryNegateChaosCommandMagicianTargetedMonsterEffect(BLOWBACK_DRAGON, PLAYER_MONSTER_ROW, 0)
-      != FALSE)
-    __builtin_trap();
   if (TryNegateChaosCommandMagicianTargetedMonsterEffect(BOOK_OF_MOON, PLAYER_MONSTER_ROW, 0)
       != FALSE)
     __builtin_trap();

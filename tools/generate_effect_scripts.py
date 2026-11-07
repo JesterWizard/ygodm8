@@ -372,6 +372,11 @@ PRIOR_COUNT_OPS = ("SK_DRAW", "SK_SPECIAL_SUMMON")
 DISTINCT_COUNT = "DISTINCT_NAMES_IN_GY"
 DISTINCT_COUNT_C = "EFFECT_COUNT_DISTINCT_GY"
 DISTINCT_COUNT_VALUE = 0xFB
+# DT4 (R - Righteous Justice): SK_DESTROY "count": "FILTER_COUNT" with pick, one pick per face-up monster of the controller that matches
+# count_filter (the step's perFilter). EFFECT_COUNT_FILTER is 0xFA; a numeric SK_DESTROY count from 0xFA up is refused.
+FILTER_COUNT = "FILTER_COUNT"
+FILTER_COUNT_C = "EFFECT_COUNT_FILTER"
+FILTER_COUNT_VALUE = 0xFA
 FILTER_KEYS = frozenset({
     "card_kind", "type", "types", "attribute", "level_min", "level_max", "atk_min", "atk_max", "atk_final_max",
     "def_min", "def_max", "card_id", "name_contains", "face_up_only", "exclude_self", "atk_max_lp",
@@ -426,7 +431,9 @@ SKELETON_SPECS = {
     # from the drawing duelist's hand (who OPP). Count is implied 1 and no filter, pick, picker, exact or all.
     "SK_DISCARD": {"keys": {"who", "count", "pick", "picker", "exact", "all", "filter", "event_card", "ai"}, "required": {"who"}, "filter": True},
     # PG42 (Deck Destruction Virus): zone HAND sends the matching hand cards to the Graveyard (count ALL only, no pick).
-    "SK_DESTROY": {"keys": {"who", "zone", "count", "filter", "pick", "this_card", "optional_step", "may_be_empty"},
+    # DT4: "count_filter" with count "FILTER_COUNT" and pick (R - Righteous Justice): one pick per face-up monster of the controller
+    # that matches count_filter. "target": "LAST_CARD" (Blowback Dragon) takes no other key (see _last_target_destroy_args).
+    "SK_DESTROY": {"keys": {"who", "zone", "count", "filter", "pick", "this_card", "optional_step", "may_be_empty", "count_filter"},
                    "required": {"who", "zone", "count"},
                    "zones": {"MONSTERS", "SPELL_TRAP", "FIELD", "HAND"}, "filter": True},
     # zone MONSTERS (the default) or SPELL_TRAP (a face-up or Set card goes to its owner's hand).
@@ -507,7 +514,9 @@ SKELETON_SPECS = {
     # _check_coin_branches with the SK_COIN branches.
     "SK_CHOICE": {"keys": {"first", "second", "ai_branch"}, "required": set(), "filter": False},
     # INF17 (Ace of Sword): pick one face-up monster (either side, Spell-targetable, the filter), recorded as LAST CARD with its final ATK.
-    "SK_SELECT": {"keys": {"who", "pick", "filter"}, "required": {"who", "pick", "filter"}, "filter": True},
+    # DT4 (Blowback Dragon): "zone" FIELD picks any card of who (monster or Spell/Trap); the default is MONSTERS (the INF17 pick).
+    "SK_SELECT": {"keys": {"who", "pick", "filter", "zone"}, "required": {"who", "pick", "filter"}, "filter": True,
+                  "zones": {"MONSTERS", "FIELD"}},
     # No arguments. Only in a TRAP_ON_ATTACK trigger entry: it marks the trap as the one that negates the
     # declared attack (see emit_steps and effect_skeleton_ops.c).
     "SK_NEGATE_ATTACK": {"keys": set(), "required": set(), "filter": False},
@@ -1785,8 +1794,12 @@ def _pick_a1(op: str, step: dict, a1: str, where: str) -> str:
     Picks take exactly one target, so count must be 1; the zone must be a field zone (no
     GRAVEYARD); SK_STAGE takes the monster modes only (PERM, TEMP, TURN; self modes target the owning card).
     """
-    # INF17 (Ace of Sword): SK_SELECT is one monster pick (the zone is always the monsters; no count).
+    # INF17 (Ace of Sword): SK_SELECT is one monster pick (the zone is always the monsters; no count). DT4: a zone FIELD pick (Blowback
+    # Dragon) takes the zone in a1 (the monsters are the default), with the pick bit.
     if op == "SK_SELECT":
+        return f"({a1} | EFFECT_STEP_PICK)"
+    # DT4 (R - Righteous Justice): SK_DESTROY count FILTER_COUNT is one pick per counted card (_filter_count_check).
+    if op == "SK_DESTROY" and step.get("count") == FILTER_COUNT:
         return f"({a1} | EFFECT_STEP_PICK)"
     # INF17 (Illusion Magic): SK_SEARCH "from" DECK and GRAVEYARD is a pick over both zones (count 1 or 2, _search_from_gy_args).
     if op == "SK_SEARCH" and "from" in step:
@@ -3100,11 +3113,30 @@ COIN_HEADS_RANGE = (1, 4)  # SK_COIN "heads": steps after the toss that run on h
 COIN_TAILS_RANGE = (0, 4)  # SK_COIN "tails": steps after the heads steps that run on tails
 
 
+COIN_TOSSES_RANGE = (1, 3)  # DT4 SK_COIN "tosses": the coins tossed (1 is the single toss of every older row)
+
+
+def _coin_tosses(step: dict, where: str) -> tuple[int, int]:
+    """DT4: (tosses, heads_min) of an SK_COIN. tosses 1..3 (default 1); heads_min 1..tosses (default 1: one head is enough). A
+    heads_min is only written with tosses above 1, so a single toss keeps its row."""
+    tosses = step.get("tosses", 1)
+    lo, hi = COIN_TOSSES_RANGE
+    if isinstance(tosses, bool) or not isinstance(tosses, int) or not lo <= tosses <= hi:
+        raise SystemExit(f"{where}: tosses must be an integer {lo}..{hi}, got {tosses!r}")
+    heads_min = step.get("heads_min", 1)
+    if isinstance(heads_min, bool) or not isinstance(heads_min, int) or not 1 <= heads_min <= tosses:
+        raise SystemExit(f"{where}: heads_min must be an integer 1..tosses ({tosses}), got {heads_min!r}")
+    if tosses == 1 and "heads_min" in step:
+        raise SystemExit(f"{where}: heads_min needs tosses above 1")
+    return tosses, heads_min
+
+
 def _coin_branch_counts(step: dict, where: str) -> tuple[int, int]:
-    """(heads, tails) of an SK_COIN: the keys are heads (default 1) and tails (default 0), integers in their ranges."""
-    unknown = set(step) - {"op", "heads", "tails"}
+    """(heads, tails) of an SK_COIN: the keys are heads (default 1) and tails (default 0), integers in their ranges. DT4: tosses
+    and heads_min (see _coin_tosses) are the other keys."""
+    unknown = set(step) - {"op", "heads", "tails", "tosses", "heads_min"}
     if unknown:
-        raise SystemExit(f"{where}: unknown keys {sorted(unknown)} (SK_COIN takes heads and tails only)")
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)} (SK_COIN takes heads and tails only; tosses and heads_min are the multi-toss keys)")
     counts = []
     for name, default, (lo, hi) in (("heads", 1, COIN_HEADS_RANGE), ("tails", 0, COIN_TAILS_RANGE)):
         val = step.get(name, default)
@@ -3115,9 +3147,13 @@ def _coin_branch_counts(step: dict, where: str) -> tuple[int, int]:
 
 
 def _coin_args(step: dict, where: str) -> tuple[str, str, str, str, str]:
-    """SK_COIN encoding: a0 = tails count (0 today), a1 = heads count - 1 (0 today), so the default row is unchanged."""
+    """SK_COIN encoding: a0 = tails count (0 today), a1 = heads count - 1 (0 today), so the default row is unchanged. DT4: with
+    tosses above 1, a2 = heads_min and s0 = tosses (the runner tosses that many and takes heads at heads_min or more)."""
     heads, tails = _coin_branch_counts(step, where)
-    return str(tails), str(heads - 1), "0", "0", "0"
+    tosses, heads_min = _coin_tosses(step, where)
+    if tosses == 1:
+        return str(tails), str(heads - 1), "0", "0", "0"
+    return str(tails), str(heads - 1), str(heads_min), str(tosses), "0"
 
 
 CHOICE_FIRST_RANGE = (1, 4)  # SK_CHOICE "first": steps of branch 1
@@ -3296,6 +3332,41 @@ def _inf17_filter_context(step: dict, op: str, card_id: str, where: str) -> None
     filt = step.get("filter")
     if isinstance(filt, dict) and "atk_lt_source" in filt and op != "SK_DESTROY":
         raise SystemExit(f"{where}: atk_lt_source is only for SK_DESTROY (it reads the source card's final ATK)")
+
+
+def _last_target_destroy_args(step: dict, card_id: str) -> tuple[str, str, str, str, str]:
+    """DT4 (Blowback Dragon, "destroy that target"): SK_DESTROY "target": "LAST_CARD" destroys the card the SK_SELECT before it
+    recorded, if it still stands in its zone (DestroyLastCardTarget). It takes no other key: a0, a1 and a2 are 0 and s0 is
+    EFFECT_STEP_LAST_TARGET."""
+    where = f"scripts ({card_id}) SK_DESTROY"
+    if step["target"] != LAST_CARD_TARGET:
+        raise SystemExit(f"{where}: target {step['target']!r} is not {LAST_CARD_TARGET} (SK_DESTROY takes {LAST_CARD_TARGET} only)")
+    extra = set(step) - {"op", "target"}
+    if extra:
+        raise SystemExit(f"{where}: target {LAST_CARD_TARGET} takes no keys but target, got {sorted(extra)}")
+    return "0", "0", "0", "EFFECT_STEP_LAST_TARGET", "0"
+
+
+def _last_target_destroy_order(steps: list, where: str) -> None:
+    """DT4: an SK_DESTROY with target LAST_CARD follows an SK_SELECT in the same entry (the card the select recorded)."""
+    for index, st in enumerate(steps):
+        if st.get("op") == "SK_DESTROY" and st.get("target") == LAST_CARD_TARGET:
+            if not any(prev.get("op") == "SK_SELECT" for prev in steps[:index]):
+                raise SystemExit(f"{where}: SK_DESTROY target {LAST_CARD_TARGET} needs an SK_SELECT before it (the card it destroys)")
+
+
+def _filter_count_check(step: dict, card_id: str, where: str) -> None:
+    """DT4 (R - Righteous Justice): count FILTER_COUNT is a pick of SK_DESTROY (one pick per counted card), with a count_filter of
+    face-up or any monsters of the controller (card_kind MONSTER). It takes no count ALL, no all and no event."""
+    if step.get("pick") is not True:
+        raise SystemExit(f"{where}: count {FILTER_COUNT} needs pick true (one pick per counted card)")
+    cf = step.get("count_filter")
+    if not isinstance(cf, dict) or cf.get("card_kind") != "MONSTER":
+        raise SystemExit(f"{where}: count {FILTER_COUNT} needs count_filter, a dict with card_kind MONSTER (the controller's monsters)")
+    if step.get("zone") not in ("SPELL_TRAP", "FIELD"):
+        raise SystemExit(f"{where}: count {FILTER_COUNT} needs zone SPELL_TRAP or FIELD (the cards destroyed)")
+    if "filter" not in step:
+        raise SystemExit(f"{where}: count {FILTER_COUNT} needs a filter (the cards destroyed)")
 
 
 def _pg25_entry_order(steps: list, where: str) -> None:
@@ -4057,6 +4128,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _return_extra_deck_args(step, card_id, filters)
     if op == "SK_SPECIAL_SUMMON_MATERIALS":
         return _summon_materials_args(step, card_id)
+    if op == "SK_DESTROY" and step.get("target") == LAST_CARD_TARGET:
+        return _last_target_destroy_args(step, card_id)
     if "target" in step:
         return _target_args(step, card_id, filters)
     where = f"scripts ({card_id}) {op}"
@@ -4145,7 +4218,12 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
             raise SystemExit(f"{where}: count ALL is not valid for this op")
         if op == "SK_RETURN_TO_DECK" and step["count"] == "ALL":
             raise SystemExit(f"{where}: count ALL is not valid for SK_RETURN_TO_DECK; use \"all\": true")
-        if step["count"] == DRAW_PRIOR_COUNT:
+        if step["count"] == FILTER_COUNT:
+            if op != "SK_DESTROY":
+                raise SystemExit(f"{where}: count {FILTER_COUNT} is only for SK_DESTROY")
+            _filter_count_check(step, card_id, where)
+            a2 = FILTER_COUNT_C
+        elif step["count"] == DRAW_PRIOR_COUNT:
             if op not in PRIOR_COUNT_OPS:
                 raise SystemExit(f"{where}: count {DRAW_PRIOR_COUNT} is only for SK_DRAW and SK_SPECIAL_SUMMON")
             if op == "SK_SPECIAL_SUMMON" and (step.get("pick") or step.get("who") == "BOTH"):
@@ -4165,6 +4243,9 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
             # INF17: the SK_SPECIAL_SUMMON count marker EFFECT_COUNT_DISTINCT_GY is 0xFB; a numeric count from it up would read as it.
             if op == "SK_SPECIAL_SUMMON" and isinstance(step["count"], int) and step["count"] >= DISTINCT_COUNT_VALUE:
                 raise SystemExit(f"{where}: an SK_SPECIAL_SUMMON count must be below {DISTINCT_COUNT_VALUE}, got {step['count']}")
+            # DT4: the SK_DESTROY count marker EFFECT_COUNT_FILTER is 0xFA; a numeric count from it up would be read as the marker.
+            if op == "SK_DESTROY" and isinstance(step["count"], int) and step["count"] >= FILTER_COUNT_VALUE:
+                raise SystemExit(f"{where}: an SK_DESTROY count must be below {FILTER_COUNT_VALUE}, got {step['count']}")
             # PG42: the SK_DISCARD count marker EFFECT_COUNT_EVENT is 0xFC; a numeric count from it up would be read as the marker.
             if op == "SK_DISCARD" and int(a2) >= DISCARD_EVENT_C_VALUE:
                 raise SystemExit(f"{where}: an SK_DISCARD count must be below {DISCARD_EVENT_C_VALUE}, got {step['count']}")
@@ -4511,6 +4592,9 @@ def emit_steps(card_id: str, symbol: str, steps: list[dict], filters: FilterTabl
             filt = "0"
         per_filt = _stat_delta_per_filter_index(step, card_id, filters) if op == "SK_STAT_DELTA" else None
         if op == "SK_SPECIAL_SUMMON" and "count_filter" in step:
+            per_filt = str(filters.index_for(step["count_filter"], card_id))
+        # DT4 (R - Righteous Justice): the SK_DESTROY count filter (the controller's monsters) is the step's perFilter.
+        if op == "SK_DESTROY" and "count_filter" in step:
             per_filt = str(filters.index_for(step["count_filter"], card_id))
         if per_filt is not None:
             lines.append(f"  {{ {OP_ENUM[op]}, {a0}, {a1}, {a2}, {s0}, {filt}, {per_filt} }},")
@@ -5040,6 +5124,7 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         if st.get("op") == "SK_TIMED_LOCK" and trigger not in TIMED_LOCK_TRIGGERS:
             raise SystemExit(f"{where}: SK_TIMED_LOCK is only for an ACTIVATE or IGNITION entry, not {trigger}")
     _pg25_entry_order(steps, where)
+    _last_target_destroy_order(steps, where)
     _pg37_entry_order(steps, where)
     _pg44_entry_checks(s, trigger, steps, where)
     # PG21: a DIE amount reads the run's roll, so an SK_ROLL_DIE must come first in the entry.

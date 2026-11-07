@@ -413,9 +413,6 @@
     case REPTILIANNE_SPAWN:
       EffectREPTILIANNE_SPAWN();
       return;
-    case R_RIGHTEOUS_JUSTICE:
-      EffectRRighteousJustice();
-      return;
     case SCAPEGOAT:
       EffectSCAPEGOAT();
       return;

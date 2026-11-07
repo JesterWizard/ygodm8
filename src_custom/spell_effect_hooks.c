@@ -58,7 +58,6 @@ static u8 SpellHandlesOwnTrapResponse(u16 spellId, u8 spellEffect)
     case THUNDER_CRASH:
     case RAIN_OF_MERCY:
     case UPSTART_GOBLIN:
-    case R_RIGHTEOUS_JUSTICE:
       return TRUE;
     default:
       break;

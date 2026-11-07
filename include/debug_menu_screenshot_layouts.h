@@ -833,3 +833,18 @@ extern const struct TimedDuelLayout sScreenshotLayout_DT3TriFull;
 extern const struct TimedDuelLayout sScreenshotLayout_DT3TriCtl;
 extern const struct TimedDuelLayout sScreenshotLayout_DT3TriDecline;
 /* DT3 END */
+
+/* DT4 BEGIN (layouts 677+) */
+extern const struct TimedDuelLayout sScreenshotLayout_DT4BlowWW;
+extern const struct TimedDuelLayout sScreenshotLayout_DT4BlowSet;
+extern const struct TimedDuelLayout sScreenshotLayout_DT4BlowCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_DT4BlowOnce;
+extern const struct TimedDuelLayout sScreenshotLayout_DT4BlowNoTgt;
+extern const struct TimedDuelLayout sScreenshotLayout_DT4RJ2H3;
+extern const struct TimedDuelLayout sScreenshotLayout_DT4RJ0H;
+extern const struct TimedDuelLayout sScreenshotLayout_DT4RJ2H1;
+extern const struct TimedDuelLayout sScreenshotLayout_DT4RJ1H0;
+extern const struct TimedDuelLayout sScreenshotLayout_DT4BlowCup;
+extern const struct TimedDuelLayout sScreenshotLayout_DT4BlowCupSet;
+extern const struct TimedDuelLayout sScreenshotLayout_DT4RJAi;
+/* DT4 END */

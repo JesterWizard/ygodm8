@@ -865,3 +865,18 @@ static const u8 sShot_Title_DT3TriFull[] APPEND_RODATA = "DT3 Trishula Synchro S
 static const u8 sShot_Title_DT3TriCtl[] APPEND_RODATA = "DT3 Trishula placed, no Synchro Summon (layout 675)";
 static const u8 sShot_Title_DT3TriDecline[] APPEND_RODATA = "DT3 Trishula Synchro Summon, the optional effect declined (layout 676)";
 /* DT3 END */
+
+/* DT4 BEGIN (layouts 677+) */
+static const u8 sShot_Title_DT4BlowWW[] APPEND_RODATA = "DT4 Blowback Dragon on the Warm Worm (layout 677)";
+static const u8 sShot_Title_DT4BlowSet[] APPEND_RODATA = "DT4 Blowback Dragon on a Set Spell/Trap (layout 678)";
+static const u8 sShot_Title_DT4BlowCtl[] APPEND_RODATA = "DT4 Blowback Dragon control, Kuriboh in place (layout 679)";
+static const u8 sShot_Title_DT4BlowOnce[] APPEND_RODATA = "DT4 Blowback Dragon, a second activation in the same turn (layout 680)";
+static const u8 sShot_Title_DT4BlowNoTgt[] APPEND_RODATA = "DT4 Blowback Dragon, the AI has no card (layout 681)";
+static const u8 sShot_Title_DT4RJ2H3[] APPEND_RODATA = "DT4 R - Righteous Justice, 2 HEROs and 3 other Spell/Traps (layout 682)";
+static const u8 sShot_Title_DT4RJ0H[] APPEND_RODATA = "DT4 R - Righteous Justice control, no HERO (layout 683)";
+static const u8 sShot_Title_DT4RJ2H1[] APPEND_RODATA = "DT4 R - Righteous Justice, 2 HEROs and 1 other Spell/Trap (layout 684)";
+static const u8 sShot_Title_DT4RJ1H0[] APPEND_RODATA = "DT4 R - Righteous Justice, 1 HERO and no other Spell/Trap (layout 685)";
+static const u8 sShot_Title_DT4BlowCup[] APPEND_RODATA = "DT4 Blowback Dragon after Cup of Ace (layout 686)";
+static const u8 sShot_Title_DT4BlowCupSet[] APPEND_RODATA = "DT4 Blowback Dragon after Cup of Ace, Set Mirror Force target (layout 687)";
+static const u8 sShot_Title_DT4RJAi[] APPEND_RODATA = "DT4 R - Righteous Justice, the AI activates it (layout 688)";
+/* DT4 END */

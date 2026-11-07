@@ -45,7 +45,6 @@
 #include "tribute_summon_marks.h"
 #include "jowls_of_dark_demise.h"
 #include "harpies_pet_baby_dragon.h"
-#include "blowback_dragon.h"
 #include "effect_opp_battler_atk.h"
 #include "spirit_ryu.h"
 #include "graveyard_effects.h"
@@ -98,7 +97,6 @@
 #include "effect_events.h"
 #include "effect_skeleton.h"
 #include "creature_swap.h"
-#include "r_righteous_justice.h"
 #include "diffusion_wave_motion.h"
 #include "effect_cost_rules.h"
 #include "call_of_the_haunted.h"
@@ -1089,15 +1087,6 @@ void HandlePlayerBackrowAction__Replacement(void) {
     return;
   }
 
-  if (id == R_RIGHTEOUS_JUSTICE
-      && !CanActivateRRighteousJustice(gDuelCursor.currentY, gDuelCursor.currentX)) {
-    PlayMusic(SFX_FORBIDDEN);
-    gDuelCursor.state = 0;
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return;
-  }
-
   if (TryActivateExecutorMakyuraTrapFromBackrow(gDuelCursor.currentY, gDuelCursor.currentX)) {
     gDuelCursor.state = 0;
     DisplayCardInfoBar();
@@ -1701,9 +1690,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET:
       TrySelectHarpiesPetBabyDragonTarget();
       break;
-    case DUEL_CURSOR_BLOWBACK_DRAGON_TARGET:
-      TrySelectBlowbackDragonTarget();
-      break;
     case DUEL_CURSOR_ELEMENTAL_HERO_GAIA_TARGET:
       TrySelectElementalHeroGaiaTarget();
       break;
@@ -1751,9 +1737,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET:
       CancelHarpiesPetBabyDragonTargeting();
-      break;
-    case DUEL_CURSOR_BLOWBACK_DRAGON_TARGET:
-      CancelBlowbackDragonTargeting();
       break;
     case DUEL_CURSOR_ELEMENTAL_HERO_GAIA_TARGET:
       CancelElementalHeroGaiaTargeting();

@@ -133,7 +133,7 @@ class Block1AtkLtSource(unittest.TestCase):
 
     def test_tally_is_683_without_thunder_giant_cocoon_party_and_ace_of_sword(self):
         text = _read(TALLY)
-        self.assertIn("- `675` effects", text)
+        self.assertIn("- `673` effects", text)
         self.assertNotIn("elemental_hero_thunder_giant.c", text)
         self.assertNotIn("cocoon_party.c", text)
         self.assertNotIn("ace_of_sword.c", text)
@@ -252,7 +252,7 @@ class Block4SelectLastAceOfSword(unittest.TestCase):
 
     def test_select_op_records_last_card_with_final_atk_and_no_action(self):
         body = _function_body(_read(OPS_C), "static enum DuelActionResult SelectLastOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run, u8 askPlayer)")
-        self.assertIn("CollectPickCandidates(step->a0, EFFECT_ZONE_MONSTERS, step->filter, SK_SELECT_FLAGS, run, candidates)", body)
+        self.assertIn("CollectPickCandidates(step->a0, SelectZoneKind(step), step->filter, SelectFlags(step), run, candidates)", body)  # DT4: zone and flags by a1
         self.assertIn("snap.finalAtk = Duel_GetZoneFinalAtk(zone);", body)
         self.assertIn("NoteLastCard(run, &snap);", body)
         self.assertNotIn("ActOnChosenZone", body)
@@ -265,7 +265,7 @@ class Block4SelectLastAceOfSword(unittest.TestCase):
     def test_generator_knows_select_and_the_final_key(self):
         text = _read(GENERATOR)
         self.assertIn('"SK_SELECT": "EFFECT_SCRIPT_SK_SELECT"', text)
-        self.assertIn('"SK_SELECT": {"keys": {"who", "pick", "filter"}, "required": {"who", "pick", "filter"}, "filter": True}', text)
+        self.assertIn('"SK_SELECT": {"keys": {"who", "pick", "filter", "zone"}, "required": {"who", "pick", "filter"}, "filter": True,', text)  # DT4
         self.assertIn('a2.append("EFFECT_LAST_FINAL_ATK")', text)
 
     def test_ace_of_sword_row_is_select_coin_then_two_final_atk_losses(self):

@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `675` effects
+- `673` effects
 
 ## Tally
 
@@ -88,7 +88,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Gren Maju Da Eiza` | `src_custom/permanent_effects/gren_maju_da_eiza.c` |
 | `permanent_effects` | `Des Feral Imp` | `src_custom/permanent_effects/des_feral_imp.c` |
 | `permanent_effects` | `Fenrir` | `src_custom/permanent_effects/fenrir.c` |
-| `activated_effects` | `Blowback Dragon` | `src_custom/activated_effects/blowback_dragon.c` |
 | `spell_effects` | `Diffusion Wave Motion` | `src_custom/spell_effects/diffusion_wave_motion.c` |
 | `activated_effects` | `Elemental Hero Rampart Blaster` | `src_custom/activated_effects/elemental_hero_rampart_blaster.c` |
 | `activated_effects` | `Elemental HERO Tempest` | `src_custom/activated_effects/elemental_hero_tempest.c` |
@@ -98,7 +97,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `battle_effects` | `Elemental Hero Plasma Vice` | `src_custom/battle_effects/elemental_hero_plasma_vice.c` |
 | `activated_effects` | `Elemental Hero Plasma Vice` | `src_custom/activated_effects/elemental_hero_plasma_vice.c` |
 | `spell_effects` | `Fusion Recovery` | `src_custom/spell_effects/fusion_recovery.c` |
-| `spell_effects` | `R Righteous Justice` | `src_custom/spell_effects/r_righteous_justice.c` |
 | `spell_effects` | `Future Fusion` | `src_custom/spell_effects/future_fusion.c` |
 | `spell_effects` | `Cybernetic Fusion Support` | `src_custom/spell_effects/cybernetic_fusion_support.c` |
 | `spell_effects` | `Fusion Sage` | `src_custom/spell_effects/fusion_sage.c` |

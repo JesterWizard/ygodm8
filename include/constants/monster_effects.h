@@ -141,7 +141,7 @@ enum {
   MONSTER_EFFECT_UNUSED_LEVIA_DRAGON_DAEDALUS, /* PG37: converted to a skeleton row (slot kept) */
   MONSTER_EFFECT_UNUSED_BUBBLEMAN, /* INF19: converted to skeleton rows (slot kept) */
   MONSTER_EFFECT_HARPIES_PET_BABY_DRAGON,
-  MONSTER_EFFECT_BLOWBACK_DRAGON,
+  MONSTER_EFFECT_UNUSED_BLOWBACK_DRAGON, /* DT4: now the registry IGNITION row (slot kept) */
   MONSTER_EFFECT_ELEMENTAL_HERO_RAMPART_BLASTER,
   MONSTER_EFFECT_ELEMENTAL_HERO_TEMPEST,
   MONSTER_EFFECT_ELEMENTAL_HERO_WILDEDGE,
@@ -216,8 +216,6 @@ extern void DestroyKarateManAtEndOfTurn(void);
 extern void ActivateSkullMarkLadyBugEffect(void);
 extern unsigned char CanActivateCannonSoldier(void);
 extern void ActivateCannonSoldierEffect(void);
-extern unsigned char CanActivateBLOWBACK_DRAGON(void);
-extern void ActivateBLOWBACK_DRAGONEffect(void);
 extern unsigned char CanActivateElementalHeroRampartBlaster(void);
 extern void ActivateElementalHeroRampartBlasterEffect(void);
 extern unsigned char CanActivateElementalHeroWildedge(void);

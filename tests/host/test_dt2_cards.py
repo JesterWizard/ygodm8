@@ -32,10 +32,8 @@ TERRA_HEADER = ROOT / "include" / "elemental_hero_terra_firma.h"
 TORNADO_LEGACY = ROOT / "src_custom" / "activated_effects" / "elemental_hero_great_tornado.c"
 TORNADO_HEADER = ROOT / "include" / "elemental_hero_great_tornado.h"
 
-DEFERRED_LEGACY = (
-    "src_custom/spell_effects/r_righteous_justice.c",
-    "src_custom/activated_effects/blowback_dragon.c",
-)
+# DT4: R - Righteous Justice and Blowback Dragon are converted (their legacy files are deleted; test_dt4_cards.py checks that).
+DEFERRED_LEGACY = ()
 DT2_LAYOUTS = ("DT2BondYes", "DT2BondNo", "DT2BondCtl", "DT2BondFull", "DT2TerraYes", "DT2TerraCtl",
                "DT2TornadoFusion", "DT2TornadoPlaced")
 
@@ -193,13 +191,15 @@ class DeferredCards(unittest.TestCase):
             self.assertTrue((ROOT / rel).is_file(), rel)
 
     def test_no_rows_for_deferred(self):
+        # DT4: both cards have rows now (they were deferred in DT2 and DT3).
         for cid in ("R_RIGHTEOUS_JUSTICE", "BLOWBACK_DRAGON"):
-            self.assertEqual(_rows(cid), [], cid)
+            self.assertNotEqual(_rows(cid), [], cid)
 
     def test_records_say_deferred_with_reason(self):
+        # DT4: the records are CONVERTED (batch DT4); the DT2 reason stays as history.
         for cid in ("R_RIGHTEOUS_JUSTICE", "BLOWBACK_DRAGON"):
             record = _records(GX, cid)
-            self.assertEqual((record["status"], record["batch"]), ("DEFERRED", "DT2"), cid)
+            self.assertEqual((record["status"], record["batch"]), ("CONVERTED", "DT4"), cid)
             self.assertTrue(record["dt2_reason"].startswith("DEFERRED (DT2"), cid)
 
 
@@ -213,14 +213,14 @@ class Layouts(unittest.TestCase):
             self.assertIn(f"sScreenshotLayout_{name}, DUELIST_TRISTAN_092", table)
             self.assertIn(f"const struct TimedDuelLayout sScreenshotLayout_{name} APPEND_RODATA", layouts)
 
-    def test_table_count_is_670(self):
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 676)
+    def test_table_count_is_688(self):
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 688)
 
 
 class Tally(unittest.TestCase):
     def test_total_and_bond_row(self):
         text = _read(TALLY)
-        self.assertIn("- `675` effects", text)
+        self.assertIn("- `673` effects", text)
         self.assertNotIn("Bond Between Teacher And Student", text)
 
 

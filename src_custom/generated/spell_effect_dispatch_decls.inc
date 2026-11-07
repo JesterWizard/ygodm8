@@ -137,7 +137,6 @@ extern void EffectREALM_OF_LIGHT(void);
 extern void EffectREPTILANNE_RAGE(void);
 extern void EffectREPTILIANNE_POISON(void);
 extern void EffectREPTILIANNE_SPAWN(void);
-extern void EffectRRighteousJustice(void);
 extern void EffectSCAPEGOAT(void);
 extern void EffectSECOND_COIN_TOSS(void);
 extern void EffectSECRETS_OF_DARK_MAGIC(void);

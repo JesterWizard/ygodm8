@@ -3639,5 +3639,17 @@
       "entry": "ON_SUMMON",
       "note": "DT3: Synchro only (summon_mode SYNCHRO), optional (\"You can banish up to 1 card each\"). Three SK_BANISH steps, each up to 1 and may_be_empty: the opponent's hand card at random (\"random\": true), a field pick, a Graveyard pick. Legacy dropped: none beyond the text. Proofs: layouts 674 to 676."
     }
+  ],
+  "BLOWBACK_DRAGON": [
+    {
+      "entry": "IGNITION",
+      "note": "DT4: once per turn (opt). Target any card the opponent controls (SK_SELECT zone FIELD, face-up or Set; monsters and Spell/Traps), then 3 tosses (SK_COIN tosses 3, heads_min 2): the heads branch destroys the target (SK_DESTROY target LAST_CARD, if it still stands). Legacy blowback_dragon.c and the cursor state removed; monsterEffect 0. The text is the spec. Proofs: layouts 677, 678, 679, 680, 681, 686, 687."
+    }
+  ],
+  "R_RIGHTEOUS_JUSTICE": [
+    {
+      "entry": "ACTIVATE",
+      "note": "DT4: destroy Spell/Traps equal to the face-up Elemental HERO monsters you control (SK_DESTROY count FILTER_COUNT, count_filter perFilter; one pick per card; all there are if fewer; exclude_self). Gate: at least 1 HERO and at least 1 other Spell/Trap. Legacy r_righteous_justice.c removed. Proofs: layouts 682 to 685."
+    }
   ]
 }
