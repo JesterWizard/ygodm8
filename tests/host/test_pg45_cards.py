@@ -93,8 +93,8 @@ class Pg45Legacy(unittest.TestCase):
 
 class Pg45RamAndRules(unittest.TestCase):
     def test_ai_backup_size_is_unchanged(self):
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x645", _read(AI_BACKUP_H))
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x645", _read(RAM_MAP))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x647", _read(AI_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x647", _read(RAM_MAP))
 
     def test_rule_bit_39_is_the_attack_lock(self):
         # B1 took bit 39 (Ancient Gear Soldier, ATTACK_LOCKS_OPP_SPELL_TRAP); the PG45 cards never used it.

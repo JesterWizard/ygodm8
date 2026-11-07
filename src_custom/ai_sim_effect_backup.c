@@ -186,6 +186,7 @@ extern u64 gEffectTimedSelfLocks[2];       /* PG38: SK_TIMED_LOCK "who" SELF mas
 extern u16 gEffectEndPhaseReturnIds[2][MAX_ZONES_IN_ROW]; /* PG40: End Phase Extra Deck return records, effect_skeleton_delayed.c */
 extern u8 gEffectDrawWatch[0x12];      /* PG42: the draw watches (struct EffectDrawWatch x3), effect_timed_watch.c */
 extern u8 gEffectCellGbMarks[2][MAX_ZONES_IN_ROW]; /* GB1: the per-cell Gladiator Beast summon and battled marks, effect_cell_gb.c */
+extern u8 gNormalSummonedThisTurn[2]; /* DT8a: per fixed duelist, a monster was placed from the hand this turn (effect_normal_summon.c) */
 extern u8 gHandLevelDeltaTurn[2];          /* PG33: Cost Down hand Level reduction per fixed duelist, effect_hand_level_delta.c */
 
 #define AI_SIM_SIZE_ZONE_COUNTERS          0xA
@@ -365,6 +366,9 @@ extern u8 gHandLevelDeltaTurn[2];          /* PG33: Cost Down hand Level reducti
 #define AI_SIM_SIZE_DRAW_WATCH 0x12
 /* GB1: gEffectCellGbMarks, u8[2][5]. */
 #define AI_SIM_SIZE_CELL_GB_MARKS 0xA
+
+/* DT8a: gNormalSummonedThisTurn, u8[2]. */
+#define AI_SIM_SIZE_NORMAL_SUMMONED_THIS_TURN 0x2
 #define AI_SIM_SIZE_END_PHASE_RETURN_IDS 0x14
 
 static u8 *AiSimEffectBackupOut(u8 *cursor, const void *table, u32 size)
@@ -564,6 +568,7 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, &gEffectAttackTargetId, AI_SIM_SIZE_ATTACK_TARGET_ID);
   b = AiSimEffectBackupOut(b, &gEffectAttackTargetRow, AI_SIM_SIZE_ATTACK_TARGET_ROW);
   b = AiSimEffectBackupOut(b, &gEffectAttackTargetCol, AI_SIM_SIZE_ATTACK_TARGET_COL);
+  b = AiSimEffectBackupOut(b, gNormalSummonedThisTurn, AI_SIM_SIZE_NORMAL_SUMMONED_THIS_TURN);
 }
 
 void AiSimEffectBackup_Restore(void)
@@ -743,4 +748,5 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, &gEffectAttackTargetId, AI_SIM_SIZE_ATTACK_TARGET_ID);
   b = AiSimEffectBackupIn(b, &gEffectAttackTargetRow, AI_SIM_SIZE_ATTACK_TARGET_ROW);
   b = AiSimEffectBackupIn(b, &gEffectAttackTargetCol, AI_SIM_SIZE_ATTACK_TARGET_COL);
+  b = AiSimEffectBackupIn(b, gNormalSummonedThisTurn, AI_SIM_SIZE_NORMAL_SUMMONED_THIS_TURN);
 }

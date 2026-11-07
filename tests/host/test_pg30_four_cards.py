@@ -181,8 +181,8 @@ class TestRemovedLegacy(unittest.TestCase):
         self.assertIn("gSuppressSentToGyEvent", ram)
 
     def test_ai_backup_size_and_entries(self):
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x645", read_text(AI_BACKUP_H))
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x645", read_text(RAM_MAP))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x647", read_text(AI_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x647", read_text(RAM_MAP))
         backup = read_text(AI_BACKUP_C)
         self.assertIn("gEffectTimedGrantRules, AI_SIM_SIZE_TIMED_GRANT_RULES", backup)
         self.assertIn("gEffectTimedGrantFilter, AI_SIM_SIZE_TIMED_GRANT_FILTER", backup)
@@ -206,7 +206,7 @@ class TestTallyTriageAndLayouts(unittest.TestCase):
         for name in ("Morale Boost", "Tornado Wall", "Charm Of Shabti"):
             self.assertNotIn(f"| `{name}` |", text)
         self.assertNotIn("| `trap_effects` | `Coffin Seller` |", text)  # PG32: converted, legacy row removed
-        self.assertIn("- `668` effects", text)  # INF16: Power Filter, Amazoness Shamanism and Evil HERO Infernal Sniper rows dropped (700 -> 697)  # INF14: Destiny Draw, Dunker, Stele and Oil rows dropped (704 -> 700)  # INF12: Poison of the Old Man row dropped (707 -> 706)  # INF6 (Golden Homunculus, Helios and Heat rows dropped, 724 -> 721). INF5 (Pot of Avarice row dropped, 725 -> 724). INF4 (five rows dropped, 730 -> 725)  # B1 (five rows dropped, 740 -> 735). GB2 (seven rows dropped, 747 -> 740). GB1 (five rows dropped, 752 -> 747). E2 (five rows dropped, 757 -> 752). E1 (five rows dropped, 761 -> 756). PG44 (Double Spell and Pandemonium rows dropped, 763 -> 761). PG43 (Imperial Order rows dropped, 765 -> 763). PG42 (Deck Destruction Virus, Guardian Eatos rows removed: 767 -> 765). PG40: De-Fusion and Magical Scientist rows removed (770 -> 767). PG39: Dimension Fusion and Metamorphosis rows removed (772 -> 770). PG38: Gilasaurus and Chaos Emperor rows removed (774 -> 772). PG37: four rows removed (778 -> 774). PG36: Blast removed (779 -> 778). PG35: Call of the Mummy removed; PG31: four rows removed; PG32: four more (see test_pg32_four_cards)  # INF13: Overflowing Treasure and Gravekeepers Nobleman rows dropped (706 -> 704)
+        self.assertIn("- `667` effects", text)  # INF16: Power Filter, Amazoness Shamanism and Evil HERO Infernal Sniper rows dropped (700 -> 697)  # INF14: Destiny Draw, Dunker, Stele and Oil rows dropped (704 -> 700)  # INF12: Poison of the Old Man row dropped (707 -> 706)  # INF6 (Golden Homunculus, Helios and Heat rows dropped, 724 -> 721). INF5 (Pot of Avarice row dropped, 725 -> 724). INF4 (five rows dropped, 730 -> 725)  # B1 (five rows dropped, 740 -> 735). GB2 (seven rows dropped, 747 -> 740). GB1 (five rows dropped, 752 -> 747). E2 (five rows dropped, 757 -> 752). E1 (five rows dropped, 761 -> 756). PG44 (Double Spell and Pandemonium rows dropped, 763 -> 761). PG43 (Imperial Order rows dropped, 765 -> 763). PG42 (Deck Destruction Virus, Guardian Eatos rows removed: 767 -> 765). PG40: De-Fusion and Magical Scientist rows removed (770 -> 767). PG39: Dimension Fusion and Metamorphosis rows removed (772 -> 770). PG38: Gilasaurus and Chaos Emperor rows removed (774 -> 772). PG37: four rows removed (778 -> 774). PG36: Blast removed (779 -> 778). PG35: Call of the Mummy removed; PG31: four rows removed; PG32: four more (see test_pg32_four_cards)  # INF13: Overflowing Treasure and Gravekeepers Nobleman rows dropped (706 -> 704)
 
     def test_triage_records_pg30(self):
         triage = {item["const"]: item for item in json.loads(read_text(TRIAGE))}

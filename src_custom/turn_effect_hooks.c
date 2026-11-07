@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_normal_summon.h"
 #include "configs/runtime.h"
 #include "effect_hand_level_delta.h"
 #include "riryoku.h"
@@ -386,6 +387,7 @@ void TryActivatingTurnEffects__Replacement(void) {
   if (IsDuelOver() == 1)
     return;
   ClearGladiatorBeastBattledMarks();
+  EffectNormalSummon_ClearTurn(); /* DT8a: the Normal Summon record of this turn (Turbo Booster) */
   if (IsDuelOver() == 1)
     return;
   TryApplyEvilHeroInfernalProdigyEndPhase();

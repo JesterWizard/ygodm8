@@ -206,7 +206,7 @@ class Pg43Deferred(unittest.TestCase):
     def test_tally_has_no_imperial_order_row(self):
         text = _read(TALLY)
         self.assertNotIn("imperial_order.c", text)
-        self.assertIn("- `668` effects", text)  # INF16: Power Filter, Amazoness Shamanism and Evil HERO Infernal Sniper rows dropped (700 -> 697)  # INF14: Destiny Draw, Dunker, Stele and Oil rows dropped (704 -> 700)  # INF12: Poison of the Old Man row dropped (707 -> 706)  # INF6 (Golden, Helios and Heat rows dropped, 724 -> 721). INF5 (Pot of Avarice row dropped, 725 -> 724). INF4 (five rows dropped, 730 -> 725)  # B1 (five rows dropped, 740 -> 735). GB2 (seven rows dropped, 747 -> 740). GB1 (five rows dropped, 752 -> 747). E2 (five rows dropped, 757 -> 752). E1 (five rows dropped, 761 -> 756). PG44 (two rows dropped, 763 -> 761)  # INF13: Overflowing Treasure and Gravekeepers Nobleman rows dropped (706 -> 704)
+        self.assertIn("- `667` effects", text)  # INF16: Power Filter, Amazoness Shamanism and Evil HERO Infernal Sniper rows dropped (700 -> 697)  # INF14: Destiny Draw, Dunker, Stele and Oil rows dropped (704 -> 700)  # INF12: Poison of the Old Man row dropped (707 -> 706)  # INF6 (Golden, Helios and Heat rows dropped, 724 -> 721). INF5 (Pot of Avarice row dropped, 725 -> 724). INF4 (five rows dropped, 730 -> 725)  # B1 (five rows dropped, 740 -> 735). GB2 (seven rows dropped, 747 -> 740). GB1 (five rows dropped, 752 -> 747). E2 (five rows dropped, 757 -> 752). E1 (five rows dropped, 761 -> 756). PG44 (two rows dropped, 763 -> 761)  # INF13: Overflowing Treasure and Gravekeepers Nobleman rows dropped (706 -> 704)
 
 
 class Pg43Layouts(unittest.TestCase):

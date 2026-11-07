@@ -27,13 +27,13 @@ DOC = ROOT / "documentation" / "effect-data-system.md"
 
 LEGACY_GONE = (
     "src_custom/activated_effects/arcana_force_xix_the_sun.c",
+    "src_custom/activated_effects/turbo_booster.c",  # DT8a converted TURBO_BOOSTER (its legacy file is gone)
 )
 LEGACY_KEPT = (
     "src_custom/permanent_effects/cyber_kirin.c",
-    "src_custom/activated_effects/turbo_booster.c",
     "src_custom/spell_effects/de_synchro.c",
 )
-DEFERRED = ("CYBER_KIRIN", "TURBO_BOOSTER", "DE_SYNCHRO")  # DT6 converted SOUL_LEVY (its legacy file is gone)
+DEFERRED = ("CYBER_KIRIN", "DE_SYNCHRO")  # DT6 converted SOUL_LEVY; DT8a converted TURBO_BOOSTER (its legacy is gone)
 DT5_LAYOUTS = ("DT5ArcSun", "DT5ArcCtl", "DT5ArcCoinAi", "DT5VicNonFairy")
 
 
@@ -82,7 +82,9 @@ class ArcanaForceXixRows(unittest.TestCase):
     def test_engine_requirement_kind_is_appended_last(self):
         skel = _read(SKELETON_H)
         self.assertIn("  EFFECT_REQ_NO_OTHER_OWN_CARDS,\n", skel)
-        self.assertIn("  EFFECT_REQ_CARD_ON_FIELD_FILTER\n};", skel)
+        # DT8a appends EFFECT_REQ_NORMAL_SUMMONED_THIS_TURN after CARD_ON_FIELD_FILTER (the last entry is now the DT8a one).
+        self.assertIn("  EFFECT_REQ_CARD_ON_FIELD_FILTER,\n", skel)
+        self.assertIn("  EFFECT_REQ_NORMAL_SUMMONED_THIS_TURN\n};", skel)
 
     def test_runtime_checks_both_fields_and_face_up(self):
         ops = _read(OPS_C)
@@ -101,7 +103,7 @@ class ArcanaForceXixRows(unittest.TestCase):
 
     def test_tally_is_672_and_the_row_is_gone(self):  # DT6: 672 -> 670 (the Soul Levy and Reptilianne Spawn rows are gone)
         tally = _read(TALLY)
-        self.assertIn("- `668` effects", tally)
+        self.assertIn("- `667` effects", tally)
         self.assertNotIn("Arcana Force Xix The Sun", tally)
 
     def test_notes_name_both_rows(self):
@@ -160,8 +162,8 @@ class FilterIndexWidths(unittest.TestCase):
     def test_timed_grant_ram_is_four_bytes(self):
         ram = _read(ROOT / "asm" / "ram_map_ewram.s")
         self.assertIn("_kernel_malloc_ewram_array gEffectTimedGrantFilter, 4", ram)
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x645", ram)
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x645", _read(AI_SIM_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x647", ram)
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x647", _read(AI_SIM_BACKUP_H))
 
 
 class DeferredCards(unittest.TestCase):

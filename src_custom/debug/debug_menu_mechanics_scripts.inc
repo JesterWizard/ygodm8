@@ -919,3 +919,16 @@ static const u8 sShot_Title_DT7BCReviveNoLv5[] APPEND_RODATA = "DT7 Black Chaos 
 static const u8 sShot_Title_DT7BCBattleCtl[] APPEND_RODATA = "DT7 Black Chaos destroyed in battle, no revive (layout 717)";
 static const u8 sShot_Title_DT7BCBond[] APPEND_RODATA = "DT7 Bond with Black Chaos on the field (layout 718)";
 /* DT7 END */
+
+/* DT8a BEGIN (layouts 719-728) */
+static const u8 sShot_Title_DT8aTbNs[] APPEND_RODATA = "DT8a Turbo Booster hand Special Summon after a Normal Summon (layout 719)";
+static const u8 sShot_Title_DT8aTbNoNs[] APPEND_RODATA = "DT8a Turbo Booster hand control, no summon (layout 720)";
+static const u8 sShot_Title_DT8aTbSet[] APPEND_RODATA = "DT8a Turbo Booster after a face-down monster only (layout 721)";
+static const u8 sShot_Title_DT8aBattleYes[] APPEND_RODATA = "DT8a Turbo Booster destroys the AI monster that battled ours (layout 722)";
+static const u8 sShot_Title_DT8aBattleCtl[] APPEND_RODATA = "DT8a Turbo Booster control, no battle (layout 723)";
+static const u8 sShot_Title_DT8aBattleClear[] APPEND_RODATA = "DT8a battled mark cleared at the turn start (layout 724)";
+static const u8 sShot_Title_DT8aHecNs[] APPEND_RODATA = "DT8a Hecatrice hand effect after a Normal Summon (layout 725)";
+static const u8 sShot_Title_DT8aCGNs[] APPEND_RODATA = "DT8a Captain Gold hand effect after a Normal Summon (layout 726)";
+static const u8 sShot_Title_DT8aAGNs[] APPEND_RODATA = "DT8a Ancient Gear hand summon after a Normal Summon (layout 727)";
+static const u8 sShot_Title_DT8aLockCtl[] APPEND_RODATA = "DT8a hand lock control: a second Normal Summon is refused (layout 728)";
+/* DT8a END */

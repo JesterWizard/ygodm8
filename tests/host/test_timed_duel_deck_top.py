@@ -299,6 +299,11 @@ class TestLayouts(unittest.TestCase):
             # Ultimate Dragon; Dark Magic Attack on top for the revive, Kuriboh for the Bond); the AI Deck top is Blue-Eyes x3.
             "DT7BMHandYes", "DT7BMHandCtl", "DT7BMHandAi", "DT7BMReviveYes", "DT7BMReviveNo", "DT7BMReviveNoLv5",
             "DT7BMBattleCtl", "DT7BMBond", "DT7BCHandYes", "DT7BCReviveYes", "DT7BCReviveNoLv5", "DT7BCBattleCtl", "DT7BCBond",
+            # DT8a: the Turbo Booster layouts (719 to 724) set the player Deck top (Blue-Eyes Ultimate Dragon); the Hecatrice (725,
+            # Valhalla) and Captain Gold (726, Skyscraper) layouts set it too; the lock control (728) sets Blue-Eyes Ultimate Dragon.
+            # The Ancient Gear layout (727) sets no Deck top, so it is not listed.
+            "DT8aTbNs", "DT8aTbNoNs", "DT8aTbSet", "DT8aBattleYes", "DT8aBattleCtl", "DT8aBattleClear",
+            "DT8aHecNs", "DT8aCGNs", "DT8aLockCtl",
         }
         text = _read(LAYOUTS_C)
         names = []

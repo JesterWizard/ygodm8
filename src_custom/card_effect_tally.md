@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `668` effects
+- `667` effects
 
 ## Tally
 
@@ -574,7 +574,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Tatsunoko` | `src_custom/activated_effects/tatsunoko.c` |
 | `activated_effects` | `Time Thief Redoer` | `src_custom/activated_effects/time_thief_redoer.c` |
 | `activated_effects` | `Tuningware` | `src_custom/activated_effects/tuningware.c` |
-| `activated_effects` | `Turbo Booster` | `src_custom/activated_effects/turbo_booster.c` |
 | `activated_effects` | `Turbo Cannon` | `src_custom/activated_effects/turbo_cannon.c` |
 | `activated_effects` | `Turbo Rocket` | `src_custom/activated_effects/turbo_rocket.c` |
 | `activated_effects` | `Turbo Synchron` | `src_custom/activated_effects/turbo_synchron.c` |

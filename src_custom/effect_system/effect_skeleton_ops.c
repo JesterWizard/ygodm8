@@ -21,6 +21,8 @@
 #include "effect_countdown.h"
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
+#include "effect_normal_summon.h"
+#include "effect_cell_gb.h"
 #include "effect_copy_spell.h"
 #include "custom_field_spell.h"
 #include "summon_tribute.h"
@@ -2173,6 +2175,29 @@ static enum DuelActionResult TributeNotingLastCard(u8 duelist, struct DuelCard *
   return result;
 }
 
+static u8 SourceOnField(const struct EffectRunCtx *run);
+
+/* DT8a (Turbo Booster, "Tribute this card"): SK_TRIBUTE with a0 EFFECT_STEP_THIS_CARD sends the owning monster itself, the source
+ * zone and no other copy of its card. The source must still be on the controller's monster row. Not a pick. */
+static enum DuelActionResult TributeThisCard(const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone = run->source;
+  u8 col;
+  u8 onRow = FALSE;
+
+  if (Effect_GlobalRuleActive(EFFECT_RULE_NO_TRIBUTES))
+    return DUEL_ACTION_BLOCKED;
+  if (!SourceOnField(run))
+    return DUEL_ACTION_NO_TARGET;
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    if (gTurnZones[MonsterRowOf(run->controller)][col] == zone)
+      onRow = TRUE;
+  }
+  if (!onRow)
+    return DUEL_ACTION_NO_TARGET;
+  return ActOnFieldZone(SK_ACT_TRIBUTE, run->controller, zone);
+}
+
 /* SK_TRIBUTE: one monster of the controller is sent to the graveyard. Pick: the cursor (PickFieldAndActOne), else the
  * automatic choice. A cancelled pick returns DUEL_ACTION_CANCELLED through PickFieldAndActOne. */
 static enum DuelActionResult TributeOne(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
@@ -2184,6 +2209,9 @@ static enum DuelActionResult TributeOne(const struct EffectScriptStep *step, con
 
   if (Effect_GlobalRuleActive(EFFECT_RULE_NO_TRIBUTES))
     return DUEL_ACTION_BLOCKED;
+  /* DT8a: "this_card" (a0 EFFECT_STEP_THIS_CARD): the owning monster is the tribute, whatever the filter or the pick. */
+  if (step->a0 & EFFECT_STEP_THIS_CARD)
+    return TributeThisCard(run);
   if (askPlayer) {
     result = PickFieldAndActOne(SK_ACT_TRIBUTE, EFFECT_ZONE_MONSTERS, step, run);
     /* PG21: the turn-player tribute is mandatory ("the turn player must Tribute 1 face-up monster"), so a cancelled cursor
@@ -5367,6 +5395,9 @@ static enum DuelActionResult ThisCardStep(const struct EffectScriptStep *step, c
     SetTargetPosition(zone, step->a1);
     Duel_NotifyMonsterZoneChanged(zone);
     return DUEL_ACTION_OK;
+  case EFFECT_SCRIPT_SK_TRIBUTE:
+    /* DT8a (Turbo Booster): the owning monster is tributed (TributeThisCard). */
+    return TributeThisCard(run);
   default:
     return DUEL_ACTION_INVALID;
   }
@@ -5388,6 +5419,9 @@ static u8 ThisCardStepHasTargetFor(const struct EffectScriptStep *step, const st
 
   if (!ThisCardStepHasTarget(run))
     return FALSE;
+  /* DT8a (Turbo Booster, SK_TRIBUTE this_card): the tribute is the source itself; NO_TRIBUTES refuses it. */
+  if (step->op == EFFECT_SCRIPT_SK_TRIBUTE)
+    return !Effect_GlobalRuleActive(EFFECT_RULE_NO_TRIBUTES);
   if (step->op == EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK)
     return !ReturnSelfToExtraBlocked(run->source);
   if (step->op == EFFECT_SCRIPT_SK_DETACH_MATERIAL)
@@ -5783,6 +5817,9 @@ static u8 RequireHolds(const struct EffectScriptStep *step, const struct EffectR
       }
       return TRUE;
     }
+  case EFFECT_REQ_NORMAL_SUMMONED_THIS_TURN:
+    /* DT8a (Turbo Booster): the controller has Normal Summoned a monster this turn (the flag is cleared at the turn start). */
+    return EffectNormalSummon_Done(FixedOf(duelist));
   case EFFECT_REQ_LP_BEHIND_BY:
     /* PG26 (Self-Destruct Button): the controller's LP is below the opponent's by at least s0. */
     return lp < (s32)gDuelLifePoints[FixedOf(OtherDuelist(duelist))]
@@ -7518,6 +7555,9 @@ u8 EffectFilter_MatchCard(u16 filterIndex, u16 cardId, const struct DuelCard *zo
     return FALSE;
   /* INF17 atk_lt_source (Thunder Giant): last, because Duel_GetZoneFinalAtk overwrites gCardInfo. */
   if ((filter->flags2 & EFFECT_FILTER2_ATK_LT_SOURCE) && !AtkBelowSourceHolds(cardId, run))
+    return FALSE;
+  /* DT8a battled_this_turn (Turbo Booster): the zone's cell has the BATTLED mark (a hand, Deck or GY candidate reads FALSE). */
+  if ((filter->flags2 & EFFECT_FILTER2_BATTLED_THIS_TURN) && !EffectCellGb_Battled(zone))
     return FALSE;
 
   return TRUE;

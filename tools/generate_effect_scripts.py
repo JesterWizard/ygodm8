@@ -353,6 +353,8 @@ REQUIRE_CONDITIONS = {
     # DT5 (Arcana Force XIX): a face-up card matching a filter object (the step's filter index, as own_monster) on the field of
     # who (SELF, OPP or BOTH: either duelist's field). The card needs no name: an id-set key (coin_toss) selects the cards.
     "card_on_field_filter": ("EFFECT_REQ_CARD_ON_FIELD_FILTER", None, None, None),
+    # DT8a (Turbo Booster): the controller has Normal Summoned a monster this turn (gNormalSummonedThisTurn). Value true only; s0 0.
+    "normal_summoned_this_turn": ("EFFECT_REQ_NORMAL_SUMMONED_THIS_TURN", "SELF", 0, 0),
 }
 REQUIRE_WHO_KEYS = frozenset({"hand_min", "hand_max", "gy_min", "card_on_field", "card_on_field_filter"})
 
@@ -386,7 +388,7 @@ FILTER_KEYS = frozenset({
     "face_down_only", "defense_only", "color", "special_summoned", "highest_atk", "except_self_name",
     "attack_only", "mentions", "mentions_or_named", "coin_toss", "coin_tossing", "any_of", "exclude_token",
     "normal_summonable", "level_rel_last", "deck_level_rel", "extra_level_rel", "owned_by_self", "spell_kind", "atk_le_last",
-    "level_lt_last", "tuner", "atk_lt_source",
+    "level_lt_last", "tuner", "atk_lt_source", "battled_this_turn",
 })
 # Id-set keys: a filter carries at most one. The generator compiles each into a sorted list of card ids (see FilterTable).
 ID_SET_KEYS = ("mentions", "mentions_or_named", "coin_toss", "coin_tossing", "any_of")
@@ -525,7 +527,7 @@ SKELETON_SPECS = {
     "SK_NEGATE_ATTACK": {"keys": set(), "required": set(), "filter": False},
     # Cost: tribute one monster the controller controls (a0 = 0, a1 = EFFECT_STEP_PICK or 0, a2 = 1, filter).
     # Matches gods never; pick: the cursor, else the lowest final ATK match. See effect_skeleton_ops.c.
-    "SK_TRIBUTE": {"keys": {"filter", "pick", "count", "note_last", "cancel_ends_row"}, "required": set(), "filter": True},
+    "SK_TRIBUTE": {"keys": {"filter", "pick", "count", "note_last", "cancel_ends_row", "this_card"}, "required": set(), "filter": True},
     # PG26 (Self-Destruct Button): sets the LP of who to 0. amount must be 0 (_set_lp_args). Both duelists for BOTH.
     "SK_SET_LP": {"keys": {"who", "amount"}, "required": {"who", "amount"}, "filter": False},
     # Cost: send the owning card (run->source) from the field to its owner's GY. No args (it is not a destroy).
@@ -1650,6 +1652,15 @@ class FilterTable:
             if spec.get("card_kind") != "MONSTER":
                 raise SystemExit(f"{where}: atk_lt_source needs card_kind MONSTER")
             flags2.append("EFFECT_FILTER2_ATK_LT_SOURCE")
+        # DT8a battled_this_turn (Turbo Booster): a monster whose cell has the BATTLED mark (gEffectCellGbMarks, set when it battles
+        # and cleared at the turn start). Battles are between the two sides, so on the opponent's monsters it means "battled one of
+        # yours this turn". A zone is needed: a hand, Deck or Graveyard candidate never has the mark (EffectCellGb_Battled reads FALSE).
+        if "battled_this_turn" in spec:
+            if spec["battled_this_turn"] is not True:
+                raise SystemExit(f"{where}: battled_this_turn must be true, got {spec['battled_this_turn']!r}")
+            if spec.get("card_kind") != "MONSTER":
+                raise SystemExit(f"{where}: battled_this_turn needs card_kind MONSTER")
+            flags2.append("EFFECT_FILTER2_BATTLED_THIS_TURN")
         f2_c = " | ".join(flags2) if flags2 else "0"
         flag_c = " | ".join(flags) if flags else "0"
 
@@ -2230,7 +2241,7 @@ def _require_entries(step: dict, card_id: str, filters: FilterTable,
                 raise SystemExit(f"{where}: hand_no_opp_owned must be true, got {step[key]!r}")
             entries.append((WHO_ENUM[who], req, "0", "0"))
             continue
-        if key in ("no_own_monster", "no_own_faceup_monster", "no_other_own_cards"):
+        if key in ("no_own_monster", "no_own_faceup_monster", "no_other_own_cards", "normal_summoned_this_turn"):
             if step[key] is not True:
                 raise SystemExit(f"{where}: {key} must be true, got {step[key]!r}")
             entries.append((WHO_ENUM[who], req, "0", "0"))
@@ -2937,6 +2948,17 @@ def _tribute_args(step: dict, card_id: str, filters: FilterTable, trigger: Optio
     a0 = "EFFECT_WHO_SELF"
     if turn_who:
         a0 = _who_value(step["who"], "SK_TRIBUTE", trigger, where)
+    # DT8a (Turbo Booster, "Tribute this card"): "this_card": true tributes the owning monster itself (a0 EFFECT_STEP_THIS_CARD,
+    # checked before who, as the other this_card ops). An IGNITION cost only: no filter, pick, count or who.
+    if "this_card" in step:
+        if step["this_card"] is not True:
+            raise SystemExit(f"{where}: this_card must be true, got {step['this_card']!r}")
+        if trigger != "IGNITION":
+            raise SystemExit(f"{where}: this_card needs trigger IGNITION (the owner tributes itself as its cost), got {trigger!r}")
+        extra = set(step) - {"op", "this_card"}
+        if extra:
+            raise SystemExit(f"{where}: this_card takes only the op and this_card, not {sorted(extra)}")
+        return "EFFECT_STEP_THIS_CARD", "0", "1", "0", "0"
     a1 = "0"
     if "pick" in step:
         if not isinstance(step["pick"], bool):
@@ -5810,6 +5832,8 @@ def expand_scripts(scripts: list[dict]) -> list[dict]:
 # Triggers the player starts from the Effect menu or by playing the card. Two of these on one card
 # would both run from the menu, so a card keeps at most one.
 PLAYER_ACTIVATED_TRIGGERS = frozenset({"ACTIVATE", "IGNITION", GY_IGNITION_TRIGGER, HAND_IGNITION_TRIGGER})
+# DT8a: the only two player-activated entries one card may have (HAND_IGNITION from the hand, IGNITION on the field).
+ALLOWED_PLAYER_ACTIVATED_PAIR = frozenset({HAND_IGNITION_TRIGGER, "IGNITION"})
 # PG30: 3 (Tornado Wall: activation, RULE, destroy; Morale Boost: activation, equip, leave). Nothing at runtime keys on the
 # count: OPT marks, optional prompts, registry rows and the popups all key by script entry (scriptIndex), not by card.
 MAX_TRIGGER_ENTRIES_PER_CARD = 3
@@ -5863,10 +5887,13 @@ def check_card_entries(expanded: list[dict]) -> None:
                              f"a card may have at most {MAX_TRIGGER_ENTRIES_PER_CARD}")
 
         player = [s["_trigger"] for s in triggered if s["_trigger"] in PLAYER_ACTIVATED_TRIGGERS]
-        if len(player) == 2:
+        # DT8a (Turbo Booster): the one allowed pair is a HAND_IGNITION row (the hand path, Effect_QueryHandIgnition, reads only
+        # EFFECT_CODE_HAND_IGNITION rows) and an IGNITION row (the field menu, Effect_TryActivate, reads only EFFECT_CODE_ACTIVATE
+        # rows). Every other pair stays refused.
+        if len(player) >= 2 and not (len(player) == 2 and set(player) == ALLOWED_PLAYER_ACTIVATED_PAIR):
             raise SystemExit(f"scripts ({card}): two player-activated entries ({player[0]} and "
                              f"{player[1]}); the Effect menu would run both. Keep at most one "
-                             f"IGNITION or ACTIVATE per card")
+                             f"IGNITION or ACTIVATE per card (only HAND_IGNITION with IGNITION is allowed)")
 
         names = [s["_trigger"] for s in triggered]
         if names.count(RULE_TRIGGER) > 1:
@@ -7200,6 +7227,34 @@ HAND_IGNITION_REJECTS = [
 ]
 
 
+# DT8a (Turbo Booster): a card may have one HAND_IGNITION and one IGNITION entry (ALLOWED_PLAYER_ACTIVATED_PAIR). Any other pair of
+# player-activated entries is refused with the same message as before.
+DT8A_PAIR_SAMPLE_IGNITION = {"cardId": "WARRIOR_OF_ATLANTIS", "trigger": "IGNITION", "steps": [{"op": "SK_TRIBUTE"}]}
+
+
+def check_player_activated_pair() -> None:
+    """DT8a: the HAND_IGNITION + IGNITION pair renders (both rows, the hand table lists the card); a pair of ACTIVATE and IGNITION
+    on one card is refused with 'two player-activated entries'."""
+    pair = [HAND_IGNITION_SAMPLE, DT8A_PAIR_SAMPLE_IGNITION]
+    rows, _ = build_registry_rows({"scripts": pair, "effects": []})
+    codes = sorted(r.code for r in rows)
+    if len(rows) != 2 or HAND_IGNITION_CODE_C not in codes or ACTIVATE_CODE_C not in codes:
+        raise SystemExit(f"DT8a pair sample: want one HAND_IGNITION and one ACTIVATE row, got {codes}")
+    table = "\n".join(render_hand_ignition_table(pair, load_card_ids()))
+    if "{ WARRIOR_OF_ATLANTIS }" not in table or "EFFECT_HAND_IGNITION_ROW_COUNT 1" not in table:
+        raise SystemExit(f"DT8a pair sample: the hand table must list the card once: {table}")
+    try:
+        render_scripts_table([{"cardId": "MONSTER_REBORN", "kind": "SPELL", "trigger": "ACTIVATE"},
+                              {"cardId": "MONSTER_REBORN", "trigger": "IGNITION", "steps": [{"op": "SK_TRIBUTE"}]}],
+                             "in-memory DT8a refused pair")
+    except SystemExit as exc:
+        if "two player-activated entries" not in str(exc):
+            raise SystemExit(f"DT8a refused pair: message {exc} lacks 'two player-activated entries'")
+    else:
+        raise SystemExit("DT8a refused pair (ACTIVATE and IGNITION on one card) was accepted; it must be rejected")
+    print("player-activated pair ok (HAND_IGNITION + IGNITION allowed; ACTIVATE + IGNITION refused)")
+
+
 def check_hand_ignition() -> None:
     """HAND_IGNITION: the rejected shapes raise with their fragment; the sample renders the discard as the first step, the row
     carries EFFECT_CODE_HAND_IGNITION (kind ACTIVATED, no OPT, no PER_COPY) with the activation gate, and the table lists the card."""
@@ -8307,6 +8362,7 @@ def check_skeleton_sample() -> int:
     check_control_rejections()
     check_gy_ignition()
     check_hand_ignition()
+    check_player_activated_pair()
     check_search_lock_name()
     check_stat_delta()
     check_b1_blocks()

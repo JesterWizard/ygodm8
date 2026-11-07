@@ -462,8 +462,6 @@ unsigned char CanActivateTIME_THIEF_REDOER(void);
 void ActivateTIME_THIEF_REDOEREffect(void);
 unsigned char CanActivateTUNINGWARE(void);
 void ActivateTUNINGWAREEffect(void);
-unsigned char CanActivateTURBO_BOOSTER(void);
-void ActivateTURBO_BOOSTEREffect(void);
 unsigned char CanActivateTURBO_CANNON(void);
 void ActivateTURBO_CANNONEffect(void);
 unsigned char CanActivateTURBO_ROCKET(void);
@@ -2077,10 +2075,6 @@ FAILED:
   }
   if (gMonEffect.id == TUNINGWARE) {
     ActivateTUNINGWAREEffect();
-    return;
-  }
-  if (gMonEffect.id == TURBO_BOOSTER) {
-    ActivateTURBO_BOOSTEREffect();
     return;
   }
   if (gMonEffect.id == TURBO_CANNON) {

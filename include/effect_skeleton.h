@@ -427,7 +427,10 @@ enum EffectRequireKind {
   EFFECT_REQ_NO_OTHER_OWN_CARDS,
   /* DT5 (Arcana Force XIX - The Sun): a face-up card matching the step's filter (the filter index, as own_monster) on either
    * duelist's field, or on the controller's or the opponent's only (a0 SELF / OPP). Appended after NO_OTHER_OWN_CARDS. */
-  EFFECT_REQ_CARD_ON_FIELD_FILTER
+  EFFECT_REQ_CARD_ON_FIELD_FILTER,
+  /* DT8a (Turbo Booster, HAND_IGNITION): the controller has Normal Summoned a monster this turn (gNormalSummonedThisTurn, the
+   * controller's flag; a0 SELF, value true only). Appended after CARD_ON_FIELD_FILTER. */
+  EFFECT_REQ_NORMAL_SUMMONED_THIS_TURN
 };
 
 /* DT7 (Dark Magician the Magician of Black Magic / of Black Chaos, the revive): the card_on_field_filter requirement of an
@@ -505,6 +508,9 @@ enum EffectFilterKind {
 /* INF17 "atk_lt_source": a monster whose ORIGINAL (printed) ATK is below the source card's CURRENT final ATK (Elemental HERO Thunder
  * Giant). Reads run->source through Duel_GetZoneFinalAtk, so it is checked last in EffectFilter_MatchCard (that call clobbers gCardInfo). */
 #define EFFECT_FILTER2_ATK_LT_SOURCE 0x400
+/* DT8a "battled_this_turn" (Turbo Booster): the candidate's cell has the BATTLED mark (EffectCellGb_Battled, effect_cell_gb.c). The
+ * mark is set when the monster battles and cleared at the turn start (ClearGladiatorBeastBattledMarks). Needs a zone. */
+#define EFFECT_FILTER2_BATTLED_THIS_TURN 0x800
 /* PG29 SK_DECK_TO_TOP a1 (or_hand_if): the hand option holds while the card named by s0 is face-up in a backrow (either side). */
 #define EFFECT_DECK_TO_TOP_HAND_IF_CARD_ON_FIELD 0x01
 /* PG29 SK_DECK_TO_TOP: the controller's pick of a card for the top of its Deck (or its hand, with or_hand_if). effect_skeleton_deck_top.c. */

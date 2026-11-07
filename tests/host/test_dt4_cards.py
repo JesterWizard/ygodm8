@@ -170,13 +170,13 @@ class CoinAndSelectEngine(unittest.TestCase):
         self.assertIn("an SK_DESTROY count must be below {FILTER_COUNT_VALUE}", text)
 
     def test_ram_backup_size_unchanged(self):
-        self.assertIn("0x645", _read(AI_SIM_BACKUP_H))
+        self.assertIn("0x647", _read(AI_SIM_BACKUP_H))
 
 
 class Bookkeeping(unittest.TestCase):
     def test_tally_is_673_and_rows_gone(self):
         tally = _read(TALLY)
-        self.assertIn("- `668` effects", tally)
+        self.assertIn("- `667` effects", tally)
         self.assertNotIn("Blowback Dragon", tally)
         self.assertNotIn("R Righteous Justice", tally)
 

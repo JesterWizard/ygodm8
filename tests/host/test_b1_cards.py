@@ -243,8 +243,9 @@ class B1RuntimeWiringTests(unittest.TestCase):
         # INF20 appends the attack target (Id, Row, Col) after the Xyz tables: the attack lock is now the seventh-to-last table.
         self.assertEqual(out[out.index("gEffectAttackLock") + 1], "gEffectOppEndAtkDelta")
         self.assertEqual(back[back.index("gEffectAttackLock") + 1], "gEffectOppEndAtkDelta")
-        self.assertEqual(out[-1], "gXyzOverlayIds")  # the Xyz tables; INF20's attack target stores take &-names (not in the \w+ regex)
-        self.assertEqual(back[-1], "&gEffectAttackTargetCol")
+        # DT8a appends gNormalSummonedThisTurn (u8[2]) after INF20's attack target stores (the last table on both lists).
+        self.assertEqual(out[-1], "gNormalSummonedThisTurn")
+        self.assertEqual(back[-1], "gNormalSummonedThisTurn")
 
     def test_backup_size_is_the_ram_map_and_header_value(self):
         header = _read(AI_BACKUP_H)

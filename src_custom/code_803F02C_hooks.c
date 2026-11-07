@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_normal_summon.h"
 #include "effect_mark_target.h"
 #include "effect_zone_lock.h"
 #include "effect_battle_phase.h"
@@ -488,6 +489,7 @@ void InitBoard__Replacement(void) {
   EffectCounters_ResetAll();
   EffectSpecialSummon_ResetAll();
   EffectCellGb_ResetAll();
+  EffectNormalSummon_ClearTurn(); /* DT8a: duel start clears the Normal Summon record */
   EffectCellBattleKill_ResetAll();
   EffectTurnStages_ResetAll();
   EffectBind_ResetAll();

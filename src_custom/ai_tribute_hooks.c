@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_normal_summon.h"
 #include "common-chax.h"
 #include "ai_actions.h"
 #include "ai_decision.h"
@@ -187,10 +188,14 @@ static void EmitAiSummonOnSummon(u16 cardId)
   }
 
   /* Every AI summon here is a Normal or Tribute Summon. RecordAiSummonTributeCount set the count for this action. */
-  if (zone != NULL)
+  if (zone != NULL) {
+    /* DT8a: a face-up summon from the hand is a Normal or Tribute Summon (the record is the active duelist's); a Set is not. */
+    if (zone->isFaceUp)
+      EffectNormalSummon_Mark();
     EffectEvent_EmitSummon(cardId, zone,
                            GetPendingSummonTributeCount() > 0 ? (EFFECT_SUMMON_NORMAL | EFFECT_SUMMON_TRIBUTE)
                                                                : EFFECT_SUMMON_NORMAL);
+  }
 }
 
 LYN_REPLACE_CHECK(sub_800E0D4);

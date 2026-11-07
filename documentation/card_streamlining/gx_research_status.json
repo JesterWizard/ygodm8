@@ -2925,10 +2925,11 @@
     },
     {
       "cardId": "TURBO_BOOSTER",
-      "status": "DEFERRED",
-      "batch": "DT5",
-      "missing": "HAND_IGNITION+IGNITION on one card; per-turn Normal Summon record; battled-this-turn filter over gEffectCellGbMarks.",
-      "dt5_reason": "DEFERRED (DT5, IMPORTANT RULE): three gaps. (1) the generator refuses HAND_IGNITION together with IGNITION on one card (\"two player-activated entries\"), and the text has both. (2) \"If you have Normal Summoned a monster this turn\" has no record: the vanilla summon mark (MarkIsSetAtFixedMonsterZone, used by NO_ATTACK_ON_SUMMON) covers every summon, Special Summons included, so a per-turn Normal Summon record (set at the Normal Summon, cleared at the turn boundary, RAM plus AI backup) is needed. (3) \"a monster your opponent controls that battled one of your monsters this turn\": gEffectCellGbMarks BATTLED exists (effect_cell_gb.c), but it is per cell and set by the battle path; direct attacks and the 'this turn' clearing still need checking. The legacy activated_effects/turbo_booster.c (both conditions omitted, any opponent monster) stays."
+      "status": "CONVERTED",
+      "batch": "DT8a",
+      "missing": "",
+      "dt5_reason": "DEFERRED (DT5, IMPORTANT RULE): three gaps. (1) the generator refuses HAND_IGNITION together with IGNITION on one card (\"two player-activated entries\"), and the text has both. (2) \"If you have Normal Summoned a monster this turn\" has no record: the vanilla summon mark (MarkIsSetAtFixedMonsterZone, used by NO_ATTACK_ON_SUMMON) covers every summon, Special Summons included, so a per-turn Normal Summon record (set at the Normal Summon, cleared at the turn boundary, RAM plus AI backup) is needed. (3) \"a monster your opponent controls that battled one of your monsters this turn\": gEffectCellGbMarks BATTLED exists (effect_cell_gb.c), but it is per cell and set by the battle path; direct attacks and the 'this turn' clearing still need checking. The legacy activated_effects/turbo_booster.c (both conditions omitted, any opponent monster) stays.",
+      "dt8a_reason": "CONVERTED (DT8a, the designer decision: the approved text is the spec). HAND_IGNITION: SK_REQUIRE normal_summoned_this_turn, then SK_SPECIAL_SUMMON self from the hand. IGNITION: SK_TRIBUTE this_card (the owning monster), then SK_DESTROY OPP MONSTERS 1 pick battled_this_turn. Needed the hand-lock exemption (HAND_IGNITION rows run on a monster locked by a Normal Summon; the lock still refuses summons and Sets) and SK_TRIBUTE this_card. Proofs: layouts 719-728 (dt8a_719n, dt8a_720c, dt8a_721c, dt8a_722e, dt8a_722t, dt8a_723, dt8a_724, dt8a_728b, dt8a_727c, dt8a_725, dt8a_726cg, dt8a_494base, dt8a_342base). The legacy activated_effects/turbo_booster.c is deleted. dt5_reason and deferred history kept."
     },
     {
       "cardId": "DE_SYNCHRO",

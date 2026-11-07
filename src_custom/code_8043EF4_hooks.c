@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_normal_summon.h"
 #include "effect_cell_gb.h"
 #include "effect_skeleton.h"
 #include "effect_global_rules.h"
@@ -188,7 +189,6 @@ u8 TrySpecialSummonTheTrickyFromHand(u8);
 u8 TrySpecialSummonHamonLordOfStrikingThunderFromHand(u8);
 u8 TrySpecialSummonUriaLordOfSearingFlamesFromHand(u8);
 u8 TrySpecialSummonRavielLordOfPhantasmsFromHand(u8);
-u8 TrySpecialSummonTurboBoosterFromHand(u8);
 u8 TrySpecialSummonGreenBaboonFromHand(u8);
 u8 TrySpecialSummonBeastMachineKingBarbarosUrFromHand(u8);
 u8 TryActivateMagiciansRobeFromHand(u8);
@@ -444,6 +444,12 @@ void sub_80441D0__Replacement(void)
       if (handCardId == CARD_NONE) {
         PlayMusic(SFX_FORBIDDEN);
         WaitForVBlank();
+      } else if (handZone->isLocked && HandIgnition_TryAt(handZone)) {
+        /* DT8a: the hand lock (LockMonsterCardsInRow after a Normal Summon) refuses a summon or Set of the monster, not its
+         * HAND_IGNITION row: the row runs when its gate passes (a hand effect is not a summon). */
+        PlayMusic(SFX_PLACE_CARD);
+        UpdateDuelGfxExceptField();
+        TryActivatingPermanentEffects();
       } else if (handZone->isLocked) {
         PlayMusic(SFX_FORBIDDEN);
         WaitForVBlank();
@@ -539,11 +545,6 @@ void sub_80441D0__Replacement(void)
         TryActivatingPermanentEffects();
       } else if (handCardId == RAVIEL_LORD_OF_PHANTASMS
           && TrySpecialSummonRavielLordOfPhantasmsFromHand(gDuelCursor.currentX)) {
-        PlayMusic(SFX_PLACE_CARD);
-        UpdateDuelGfxExceptField();
-        TryActivatingPermanentEffects();
-      } else if (handCardId == TURBO_BOOSTER
-          && TrySpecialSummonTurboBoosterFromHand(gDuelCursor.currentX)) {
         PlayMusic(SFX_PLACE_CARD);
         UpdateDuelGfxExceptField();
         TryActivatingPermanentEffects();
@@ -1348,6 +1349,10 @@ static void PlaceCursorCardOnField(u8 courtOfJusticeHand)
     EffectEvent_EmitSummon(gFixedZones[placedRow][placedCol]->id,
                            gFixedZones[placedRow][placedCol],
                            PlayerPlacementSummonBits(gDuelCursor.destY == PLAYER_HAND, courtOfJusticeHand));
+    /* DT8a: a face-up monster placed from the hand is a Normal (or Tribute) Summon (the event above); a Special Summon and a Set
+     * (face-down) are not. */
+    if (gDuelCursor.destY == PLAYER_HAND && gFixedZones[placedRow][placedCol]->isFaceUp)
+      EffectNormalSummon_Mark();
   }
   gDuelCursor.state = 0;
   ResetCursorDestToCurrentPos();

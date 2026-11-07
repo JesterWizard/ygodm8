@@ -187,6 +187,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
         # Batch B4 adds Silent Magician LV4 (ON_ANY_SPELL counter plus ON_STANDBY evolve).
         # PG6 adds Solemn Wishes (ACTIVATE plus TRAP_ON_MY_DRAW) and Appropriate (two TRAP_ON_OPP_DRAW copies).
         self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR", "NIGHTMARE_WHEEL", "NEEDLE_WALL", "BOTTOMLESS_SHIFTING_SAND",
+                                 # DT8a: Turbo Booster (HAND_IGNITION Special Summon plus IGNITION Tribute and destroy; the one allowed pair)
+                                 "TURBO_BOOSTER",
                                  # INF7: Victoria (IGNITION plus the RULE grant) and Substitoad (IGNITION plus the RULE grant)
                                  "VICTORIA", "SUBSTITOAD",
                                  # INF9: Captain Gold (HAND_IGNITION search plus the PERMANENT destroy) and Morphtronic Bind (flip plus RULE)

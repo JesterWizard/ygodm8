@@ -1587,3 +1587,26 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT7BCBond, DUELIST_TRISTAN_092,
                            sShot_Title_DT7BCBond, NULL, NULL, CARD_NONE)
 /* DT7 END */
+
+/* DT8a BEGIN (layouts 719-728) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT8aTbNs, DUELIST_TRISTAN_092,
+                           sShot_Title_DT8aTbNs, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT8aTbNoNs, DUELIST_TRISTAN_092,
+                           sShot_Title_DT8aTbNoNs, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT8aTbSet, DUELIST_TRISTAN_092,
+                           sShot_Title_DT8aTbSet, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT8aBattleYes, DUELIST_TRISTAN_092,
+                           sShot_Title_DT8aBattleYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT8aBattleCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_DT8aBattleCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT8aBattleClear, DUELIST_TRISTAN_092,
+                           sShot_Title_DT8aBattleClear, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT8aHecNs, DUELIST_TRISTAN_092,
+                           sShot_Title_DT8aHecNs, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT8aCGNs, DUELIST_TRISTAN_092,
+                           sShot_Title_DT8aCGNs, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT8aAGNs, DUELIST_TRISTAN_092,
+                           sShot_Title_DT8aAGNs, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT8aLockCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_DT8aLockCtl, NULL, NULL, CARD_NONE)
+/* DT8a END */

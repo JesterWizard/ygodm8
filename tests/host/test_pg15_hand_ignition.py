@@ -129,7 +129,7 @@ class GeneratedTableTests(unittest.TestCase):
         self.assertEqual(re.findall(r"\{ (\w+) \}", match.group(1)),
                          ["ELEMENTAL_HERO_BUBBLEMAN", "ELEMENTAL_HERO_CAPTAIN_GOLD", "HECATRICE", "KING_OF_THE_SWAMP",
                           "DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_MAGIC", "EVIL_HERO_ADUSTED_GOLD", "HARPIE_QUEEN",
-                          "ARCANA_FORCE_XIX_THE_SUN", "ANCIENT_GEAR", "DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOS", CARD, "CHARM_OF_SHABTI", "GRAVEKEEPERS_COMMANDANT", "ZERADIAS_HERALD_OF_HEAVEN"])  # DT7 adds both Dark Magician the Magician of Black Magic cards (HAND_IGNITION Special Summon). DT5 adds Arcana Force XIX (sorted by card id)  # INF19 adds Bubbleman (HAND_IGNITION Special Summon, first in the generated order); INF9 adds Captain Gold (HAND_IGNITION search); INF10 adds Adusted Gold; INF18 adds Zeradias, Harpie Queen, King of the Swamp and Ancient Gear
+                          "ARCANA_FORCE_XIX_THE_SUN", "ANCIENT_GEAR", "DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOS", "TURBO_BOOSTER", CARD, "CHARM_OF_SHABTI", "GRAVEKEEPERS_COMMANDANT", "ZERADIAS_HERALD_OF_HEAVEN"])  # DT8a converts Turbo Booster (HAND_IGNITION Special Summon). DT7 adds both Dark Magician the Magician of Black Magic cards (HAND_IGNITION Special Summon). DT5 adds Arcana Force XIX (sorted by card id)  # INF19 adds Bubbleman (HAND_IGNITION Special Summon, first in the generated order); INF9 adds Captain Gold (HAND_IGNITION search); INF10 adds Adusted Gold; INF18 adds Zeradias, Harpie Queen, King of the Swamp and Ancient Gear
         self.assertRegex(registry, r"#define EFFECT_HAND_IGNITION_ROW_COUNT \d+")
 
     def test_registry_row_uses_the_hand_ignition_code_and_the_gate(self):

@@ -3654,6 +3654,16 @@
         "entry": "TRAP_ON_OPP_SUMMON",
         "note": "DT6: continuous (stays_on_field), summon_mode SPECIAL: each Special Summon action of the opponent (one event per action: SK_TOKEN batches count once, the gSummonBatchFollower flag) sends the top 3 cards of the opponent's Deck to the GY. \"You can only control 1\": effect_unique.c refuses the second copy at the player placement, the AI Set candidate and SK_SET_FROM_DECK, and the guard runs nothing with two copies. The legacy turn-start flip is dropped. Proofs: layouts 698 to 705."
       }
+    ],
+    "TURBO_BOOSTER": [
+      {
+        "entry": "HAND_IGNITION",
+        "note": "DT8a: If you have Normal Summoned a monster this turn, you can Special Summon this card from your hand. SK_REQUIRE normal_summoned_this_turn (gNormalSummonedThisTurn, a face-up Normal or Tribute Summon; a Set does not count), then SK_SPECIAL_SUMMON from the hand. The hand lock (LockMonsterCardsInRow after a Normal Summon) does not stop this row (the HAND_IGNITION exemption in code_8043EF4_hooks.c). Popup 1 is the approved text (card_data_manifest description.pages)."
+      },
+      {
+        "entry": "IGNITION",
+        "note": "DT8a: You can Tribute this card to destroy 1 monster your opponent controls that battled one of your monsters this turn. SK_TRIBUTE this_card (EFFECT_STEP_THIS_CARD: the owning monster itself, not another copy), then SK_DESTROY OPP MONSTERS count 1 pick, filter battled_this_turn (the BATTLED cell mark, cleared at the turn start). Not once per turn: the text has no limit."
+      }
     ]
   },
   "DESPAIR_FROM_THE_DARK": [

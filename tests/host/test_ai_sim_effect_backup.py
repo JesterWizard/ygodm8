@@ -195,6 +195,7 @@ EXPECTED_TABLES = [
     ("gEffectAttackTargetId", "AI_SIM_SIZE_ATTACK_TARGET_ID", "gEffectAttackTargetId"),  # INF20 (Lightsworn Barrier)
     ("gEffectAttackTargetRow", "AI_SIM_SIZE_ATTACK_TARGET_ROW", "gEffectAttackTargetRow"),
     ("gEffectAttackTargetCol", "AI_SIM_SIZE_ATTACK_TARGET_COL", "gEffectAttackTargetCol"),
+    ("gNormalSummonedThisTurn", "AI_SIM_SIZE_NORMAL_SUMMONED_THIS_TURN", "gNormalSummonedThisTurn"),  # DT8a (Turbo Booster), last
 ]
 
 CALL_RE = re.compile(r"b = AiSimEffectBackup(Out|In)\(b, (&?\w+), (\w+)\);")
@@ -280,7 +281,7 @@ class AiSimEffectBackupTests(unittest.TestCase):
 
     def test_buffer_size_is_sum_of_table_sizes(self):
         total = sum(self.ram_sizes[ram_name] for _, _, ram_name in EXPECTED_TABLES)
-        self.assertEqual(total, 1605)  # DT7: 1608 minus gDmPendingCardId (2) and gDmPendingController (1). INF20: 1606 (gEffectOncePerDuelUsed, 1 byte, replaced by the 0x19-byte keyed table). INF3: 1618 (gVipersStamp* removed, 4 bytes). B3: 0x648 (gXyzOverlayCount, 0x0A bytes, and gXyzOverlayIds, 0x64 bytes, are added). B2: 0x5E8 (gEffectOppEndAtkDelta and gEffectOppEndDefDelta, 0x14 bytes each, are added). B1: 0x5C0 (gForbiddenLanceSpellTrapImmunity, 0x14 bytes, is removed; gEffectAttackLock, 0x4 bytes, is added). PG44: 0x5D0 (PG42 was 0x5D0 = 1480: gPandemoniumSearchMaxLevel, 2 bytes, is removed). PG42: 0x5C8 (PG40 was 0x5B6 = 1462; PG42 adds gEffectDrawWatch, 0x12 bytes)
+        self.assertEqual(total, 1607)  # DT8a: 1605 plus gNormalSummonedThisTurn (2). DT7: 1608 minus gDmPendingCardId (2) and gDmPendingController (1). INF20: 1606 (gEffectOncePerDuelUsed, 1 byte, replaced by the 0x19-byte keyed table). INF3: 1618 (gVipersStamp* removed, 4 bytes). B3: 0x648 (gXyzOverlayCount, 0x0A bytes, and gXyzOverlayIds, 0x64 bytes, are added). B2: 0x5E8 (gEffectOppEndAtkDelta and gEffectOppEndDefDelta, 0x14 bytes each, are added). B1: 0x5C0 (gForbiddenLanceSpellTrapImmunity, 0x14 bytes, is removed; gEffectAttackLock, 0x4 bytes, is added). PG44: 0x5D0 (PG42 was 0x5D0 = 1480: gPandemoniumSearchMaxLevel, 2 bytes, is removed). PG42: 0x5C8 (PG40 was 0x5B6 = 1462; PG42 adds gEffectDrawWatch, 0x12 bytes)
         self.assertEqual(self.header_sizes["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_consts["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_sizes["gAiSimEffectBackup"], total)
