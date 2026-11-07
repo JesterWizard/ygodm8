@@ -148,7 +148,7 @@ class HandGateSourceTests(unittest.TestCase):
     def test_hand_zone_gates_count_through_the_source_exclusion(self):
         ops = read_text(OPS)
         self.assertIn("static u8 ZoneInHandOf(u8 turnDuelist, const struct DuelCard *zone)", ops)
-        self.assertIn("static u16 CountHandGateTargets(u8 who, u8 filter, const struct EffectRunCtx *run, u8 flags)", ops)
+        self.assertIn("static u16 CountHandGateTargets(u8 who, u16 filter, const struct EffectRunCtx *run, u8 flags)", ops)
         helper = ops[ops.index("static u16 CountHandGateTargets("):]
         helper = helper[:helper.index("\n}\n")]
         self.assertIn("ZoneInHandOf(duelist, run->source)", helper)

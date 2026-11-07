@@ -270,8 +270,6 @@ unsigned char CanActivateARCANA_FORCE_V_THE_HIEROPHANT(void);
 void ActivateARCANA_FORCE_V_THE_HIEROPHANTEffect(void);
 unsigned char CanActivateARCANA_FORCE_XII_THE_HANGMAN(void);
 void ActivateARCANA_FORCE_XII_THE_HANGMANEffect(void);
-unsigned char CanActivateARCANA_FORCE_XIX_THE_SUN(void);
-void ActivateARCANA_FORCE_XIX_THE_SUNEffect(void);
 unsigned char CanActivateARCANA_FORCE_XV_THE_FIEND(void);
 void ActivateARCANA_FORCE_XV_THE_FIENDEffect(void);
 unsigned char CanActivateARMED_NEOS(void);
@@ -1697,10 +1695,6 @@ FAILED:
   }
   if (gMonEffect.id == ARCANA_FORCE_XII_THE_HANGMAN) {
     ActivateARCANA_FORCE_XII_THE_HANGMANEffect();
-    return;
-  }
-  if (gMonEffect.id == ARCANA_FORCE_XIX_THE_SUN) {
-    ActivateARCANA_FORCE_XIX_THE_SUNEffect();
     return;
   }
   if (gMonEffect.id == ARCANA_FORCE_XV_THE_FIEND) {

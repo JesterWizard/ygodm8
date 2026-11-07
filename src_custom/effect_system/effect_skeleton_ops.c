@@ -102,8 +102,8 @@ struct SkPick {
 typedef enum DuelActionResult (*SkDuelistFn)(u8 duelist, const struct EffectScriptStep *step,
                                              const struct EffectRunCtx *run);
 
-static u16 CountZonesFor(u8 turnDuelist, u8 zoneKind, u8 filter, const struct EffectRunCtx *run, u8 flags);
-static u16 CountDistinctNamesInGraveyard(u8 turnDuelist, u8 filter, const struct EffectRunCtx *run); /* INF17, after CountZonesFor */
+static u16 CountZonesFor(u8 turnDuelist, u8 zoneKind, u16 filter, const struct EffectRunCtx *run, u8 flags);
+static u16 CountDistinctNamesInGraveyard(u8 turnDuelist, u16 filter, const struct EffectRunCtx *run); /* INF17, after CountZonesFor */
 static enum DuelActionResult ForEachWho(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
                                         SkDuelistFn fn);
 static struct DuelCard *AttackerZone(const struct EffectRunCtx *run);
@@ -306,7 +306,7 @@ static u8 TakeUntil(const struct EffectScriptStep *step)
 static u8 AtkLeLastHolds(u16 cardId, const struct EffectRunCtx *run); /* PG37, defined with the LAST CARD filters */
 static u8 AtkLeLastGateHolds(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
 static u8 AtkBelowSourceHolds(u16 cardId, const struct EffectRunCtx *run); /* INF17, defined with the LAST CARD filters */
-static u8 SlotMatches(u16 cardId, const struct DuelCard *zone, u8 filter,
+static u8 SlotMatches(u16 cardId, const struct DuelCard *zone, u16 filter,
                       const struct EffectRunCtx *run, u8 flags)
 {
   if (cardId == CARD_NONE)
@@ -539,7 +539,7 @@ static enum DuelActionResult PickFieldAndAct(u8 turnDuelist, u8 zoneKind, u8 act
  * the filter are the candidates, and only those with the highest final ATK among all of them are destroyed, ties included.
  * The highest ATK is read before any destroy, so destroying one duelist's monsters does not change the other's set. count
  * applies to each duelist, as for SK_DESTROY. */
-static u8 FilterHighestAtk(u8 filterIndex)
+static u8 FilterHighestAtk(u16 filterIndex)
 {
   const struct EffectFilter *filter = EffectFilter_Get(filterIndex);
 
@@ -610,7 +610,7 @@ static enum DuelActionResult DestroyHighestAtk(const struct EffectScriptStep *st
 /* ---- graveyard (turn duelist) ------------------------------------------------------- */
 
 /* Top-most graveyard entry (highest index) that matches, or -1. */
-static s16 FindGraveyardIndex(u8 fixedDuelist, u8 filter, const struct EffectRunCtx *run, u8 flags)
+static s16 FindGraveyardIndex(u8 fixedDuelist, u16 filter, const struct EffectRunCtx *run, u8 flags)
 {
   u8 count = GraveyardExpand_GetCount(fixedDuelist);
   u8 i;
@@ -657,7 +657,7 @@ static enum DuelActionResult BanishGraveyardFor(u8 turnDuelist, const struct Eff
 /* ---- deck / hand (turn duelist) ----------------------------------------------------- */
 
 /* First deck entry from the top (cardsDrawn) that matches, as an index into cards[], or -1. */
-static s16 FindDeckIndex(u8 turnDuelist, u8 filter, const struct EffectRunCtx *run, u8 flags)
+static s16 FindDeckIndex(u8 turnDuelist, u16 filter, const struct EffectRunCtx *run, u8 flags)
 {
   u8 fixedDuelist = FixedOf(turnDuelist);
   u8 size = NumCardsInDeck(fixedDuelist);
@@ -671,7 +671,7 @@ static s16 FindDeckIndex(u8 turnDuelist, u8 filter, const struct EffectRunCtx *r
 }
 
 /* First hand slot (column) that matches, or -1. */
-static s8 FindHandZone(u8 turnDuelist, u8 filter, const struct EffectRunCtx *run, u8 flags)
+static s8 FindHandZone(u8 turnDuelist, u16 filter, const struct EffectRunCtx *run, u8 flags)
 {
   u8 col;
   struct DuelCard *zone;
@@ -943,7 +943,7 @@ static u8 SharesNameWithTaken(u8 fixedDuelist, u8 gyIndex, const s16 *taken, u8 
   return FALSE;
 }
 
-static s16 PickGraveyardIndexEx(u8 fixedDuelist, u8 filter, const struct EffectRunCtx *run, u8 askPlayer,
+static s16 PickGraveyardIndexEx(u8 fixedDuelist, u16 filter, const struct EffectRunCtx *run, u8 askPlayer,
                                 const s16 *taken, u8 takenCount, u8 distinctNames)
 {
   u8 count = GraveyardExpand_GetCount(fixedDuelist);
@@ -976,7 +976,7 @@ static s16 PickGraveyardIndexEx(u8 fixedDuelist, u8 filter, const struct EffectR
   return EffectSkeleton_PlayerPickGraveyardIndex(fixedDuelist, indices, n);
 }
 
-static s16 PickGraveyardIndex(u8 fixedDuelist, u8 filter, const struct EffectRunCtx *run, u8 askPlayer,
+static s16 PickGraveyardIndex(u8 fixedDuelist, u16 filter, const struct EffectRunCtx *run, u8 askPlayer,
                               const s16 *taken, u8 takenCount)
 {
   return PickGraveyardIndexEx(fixedDuelist, filter, run, askPlayer, taken, takenCount, 0);
@@ -1235,7 +1235,7 @@ static enum DuelActionResult SummonPassFromZone(u8 bit, const struct EffectScrip
  * loser's Graveyard). It is taken only when it is the top Graveyard entry of that duelist, the entry the send just pushed
  * (ON_BATTLE_DESTROYS is emitted after the send, battle_damage_hooks.c). A card that did not reach the Graveyard is not on
  * top, and an older copy lower down is never taken. Returns its index, or -1. */
-static s16 EventCardGraveyardIndex(u8 fixedDuelist, u8 filter, const struct EffectRunCtx *run)
+static s16 EventCardGraveyardIndex(u8 fixedDuelist, u16 filter, const struct EffectRunCtx *run)
 {
   u8 count;
   u16 cardId = run->eventParam;
@@ -2949,7 +2949,7 @@ static enum DuelActionResult ReturnHandToDeckPick(const struct EffectScriptStep 
  * which is shuffled, from the top of the Graveyard down so the indices stay valid. */
 #define RETURN_GY_PICK_MAX 5
 
-static s16 AiLeastValuableGraveyardIndex(u8 fixedDuelist, u8 filter, const struct EffectRunCtx *run, const s16 *taken,
+static s16 AiLeastValuableGraveyardIndex(u8 fixedDuelist, u16 filter, const struct EffectRunCtx *run, const s16 *taken,
                                          u8 takenCount)
 {
   u8 count = GraveyardExpand_GetCount(fixedDuelist);
@@ -3164,7 +3164,7 @@ static enum DuelActionResult SpecialSummonPickHand(const struct EffectScriptStep
 /* INF3 (SK_SPECIAL_SUMMON "pick" from GRAVEYARD, count 1): the controller picks one matching monster of its Graveyard on the
  * Graveyard menu (PickGraveyardIndex); the AI takes the highest-ATK match. The card leaves the Graveyard and is summoned from it
  * (the automatic path's Graveyard branch). A failed summon puts it back on top. */
-static s16 PickBestGraveyardMatch(u8 fixedDuelist, u8 filter, const struct EffectRunCtx *run)
+static s16 PickBestGraveyardMatch(u8 fixedDuelist, u16 filter, const struct EffectRunCtx *run)
 {
   u8 count = GraveyardExpand_GetCount(fixedDuelist);
   s16 best = -1;
@@ -3345,7 +3345,7 @@ static enum DuelActionResult SpecialSummonPickDeck(const struct EffectScriptStep
 }
 
 /* Matching zones for one pick, duelist by duelist in who order, in the automatic path's order. */
-static u8 CollectPickCandidates(u8 who, u8 zoneKind, u8 filter, u8 flags,
+static u8 CollectPickCandidates(u8 who, u8 zoneKind, u16 filter, u8 flags,
                                 const struct EffectRunCtx *run, struct DuelCard **out)
 {
   struct SkPick picks[SK_MAX_PICKS];
@@ -3472,7 +3472,7 @@ static u8 WhoIncludesDuelist(u8 who, u8 duelist, u8 controller)
  * then the controller (destroy, return, banish). With ownSideFirst the controller is tried first (a positive
  * stage boost). Each side is in the automatic order of BuildPicks (monsters by final ATK, spell / trap by
  * lowest column). who limits the sides. NULL when nothing matches. */
-static struct DuelCard *AutoPickZone(u8 who, u8 zoneKind, u8 filter, u8 flags, u8 ownSideFirst,
+static struct DuelCard *AutoPickZone(u8 who, u8 zoneKind, u16 filter, u8 flags, u8 ownSideFirst,
                                      const struct EffectRunCtx *run)
 {
   struct SkPick picks[SK_MAX_PICKS];
@@ -3847,7 +3847,7 @@ static enum DuelActionResult PickStageOne(const struct EffectScriptStep *step,
 /* Matching cards a duelist has in zoneKind (no ATK sort needed for counting). flags as SlotMatches. */
 /* INF17 (Cocoon Party): the number of distinct names among the controller's Graveyard cards that match the filter. A card counts
  * when it matches and no earlier matching card in the Graveyard has the same name (Duel_CardsShareName, as Oil's distinct_names). */
-static u16 CountDistinctNamesInGraveyard(u8 turnDuelist, u8 filter, const struct EffectRunCtx *run)
+static u16 CountDistinctNamesInGraveyard(u8 turnDuelist, u16 filter, const struct EffectRunCtx *run)
 {
   u8 fixedDuelist = FixedOf(turnDuelist);
   u8 n = GraveyardExpand_GetCount(fixedDuelist);
@@ -3873,7 +3873,7 @@ static u16 CountDistinctNamesInGraveyard(u8 turnDuelist, u8 filter, const struct
   return count;
 }
 
-static u16 CountZonesFor(u8 turnDuelist, u8 zoneKind, u8 filter, const struct EffectRunCtx *run,
+static u16 CountZonesFor(u8 turnDuelist, u8 zoneKind, u16 filter, const struct EffectRunCtx *run,
                          u8 flags)
 {
   u16 count = 0;
@@ -3931,7 +3931,7 @@ static u16 CountZonesFor(u8 turnDuelist, u8 zoneKind, u8 filter, const struct Ef
 }
 
 /* Matching cards in a duelist's deck (FindDeckIndex's scan, counted). */
-static u16 CountDeckFor(u8 turnDuelist, u8 filter, const struct EffectRunCtx *run, u8 flags)
+static u16 CountDeckFor(u8 turnDuelist, u16 filter, const struct EffectRunCtx *run, u8 flags)
 {
   u8 fixedDuelist = FixedOf(turnDuelist);
   u8 size = NumCardsInDeck(fixedDuelist);
@@ -4949,7 +4949,7 @@ static s32 StatCopyOriginalDef(const struct DuelCard *zone)
 }
 
 /* Face-up monsters of who that match the filter, in the automatic order (the first is the AI's choice). */
-static u8 StatCopyCandidates(u8 who, u8 filter, const struct EffectRunCtx *run, struct DuelCard **out)
+static u8 StatCopyCandidates(u8 who, u16 filter, const struct EffectRunCtx *run, struct DuelCard **out)
 {
   return CollectPickCandidates(who, EFFECT_ZONE_MONSTERS, filter, STAT_COPY_PICK_FLAGS, run, out);
 }
@@ -5638,21 +5638,46 @@ static u8 CardOnFieldFor(u8 turnDuelist, u16 cardId)
 /* SK_REQUIRE (gate only): one condition, for the duelist a0 names (SELF or OPP, relative to the controller). The
  * generator emits one step per condition, so each call tests one. a0 = EFFECT_WHO_BOTH is a card_on_field presence test
  * on either duelist (the generator allows BOTH for card_on_field alone). */
+/* DT5 (Arcana Force XIX): a face-up card of one duelist's field (monster and Spell/Trap rows) that matches the filter. */
+static u8 CardOnFieldFilterFor(u8 turnDuelist, const struct EffectRunCtx *run, u16 filter)
+{
+  u8 col;
+  u8 row;
+
+  for (row = 0; row < 2; row++) {
+    u8 fieldRow = row == 0 ? MonsterRowOf(turnDuelist) : BackrowOf(turnDuelist);
+
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      struct DuelCard *zone = gTurnZones[fieldRow][col];
+
+      if (zone != NULL && zone->id != CARD_NONE && EffectZone_IsFaceUpForEffects(zone)
+          && SlotMatches(zone->id, zone, filter, run, 0))
+        return TRUE;
+    }
+  }
+  return FALSE;
+}
+
 static u8 RequireHolds(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
   u8 duelist;
   s32 lp;
 
   if (step->a0 == EFFECT_WHO_BOTH)
-    return step->a1 == EFFECT_REQ_CARD_ON_FIELD
-        && (CardOnFieldFor(run->controller, (u16)step->s0)
-            || CardOnFieldFor(OtherDuelist(run->controller), (u16)step->s0));
+    return (step->a1 == EFFECT_REQ_CARD_ON_FIELD
+            && (CardOnFieldFor(run->controller, (u16)step->s0)
+                || CardOnFieldFor(OtherDuelist(run->controller), (u16)step->s0)))
+        || (step->a1 == EFFECT_REQ_CARD_ON_FIELD_FILTER
+            && (CardOnFieldFilterFor(run->controller, run, step->filter)
+                || CardOnFieldFilterFor(OtherDuelist(run->controller), run, step->filter)));
   if (step->a0 > EFFECT_WHO_OPP)
     return FALSE;
 
   duelist = WhoDuelistAt(step->a0, 0, run->controller);
   lp = (s32)gDuelLifePoints[FixedOf(duelist)];
   switch (step->a1) {
+  case EFFECT_REQ_CARD_ON_FIELD_FILTER:
+    return CardOnFieldFilterFor(duelist, run, step->filter);
   case EFFECT_REQ_LP_MIN:
     return lp >= (s32)step->s0;
   case EFFECT_REQ_LP_MIN_COST:
@@ -5838,7 +5863,7 @@ static u8 ZoneInHandOf(u8 turnDuelist, const struct DuelCard *zone)
 /* Hand-zone gates (SK_BANISH HAND, SK_DISCARD, SK_RETURN_TO_DECK HAND): the matching cards in each hand the step names, not
  * counting the run's source when the source is still in that hand (a HAND_IGNITION card). A Spell is Set from the hand with no
  * gate; its activation gate runs on the backrow card, where the source is no longer in the hand and the exclusion is a no-op. */
-static u16 CountHandGateTargets(u8 who, u8 filter, const struct EffectRunCtx *run, u8 flags)
+static u16 CountHandGateTargets(u8 who, u16 filter, const struct EffectRunCtx *run, u8 flags)
 {
   u16 total = 0;
   u8 n = WhoCount(who);
@@ -7313,7 +7338,7 @@ static u8 LevelBelowLastHolds(u16 cardId, const struct EffectRunCtx *run)
 /* PG25: TRUE when the controller's Deck holds a card that matches filterIndex, with lastCardId as LAST CARD (the level relation of
  * the filter reads it). Used for a tribute candidate (deck_level_rel), and for the Special Summon gate of level_rel_last, which has
  * no LAST CARD yet: each monster of the controller stands in for the tributed one. */
-static u8 DeckHoldsWithLast(u8 filterIndex, u16 lastCardId, const struct EffectRunCtx *run)
+static u8 DeckHoldsWithLast(u16 filterIndex, u16 lastCardId, const struct EffectRunCtx *run)
 {
   struct EffectRunCtx probe;
   struct EffectLastCard fake;
@@ -7344,7 +7369,7 @@ static u8 LevelRelSummonGateHolds(const struct EffectScriptStep *step, const str
   return FALSE;
 }
 
-u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zone,
+u8 EffectFilter_MatchCard(u16 filterIndex, u16 cardId, const struct DuelCard *zone,
                           const struct EffectRunCtx *run)
 {
   const struct EffectFilter *filter = EffectFilter_Get(filterIndex);
@@ -7469,7 +7494,7 @@ u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zon
   return TRUE;
 }
 
-u8 EffectFilter_MatchCardOwnedBy(u8 filterIndex, u16 cardId, const struct DuelCard *zone, u16 ownerCardId)
+u8 EffectFilter_MatchCardOwnedBy(u16 filterIndex, u16 cardId, const struct DuelCard *zone, u16 ownerCardId)
 {
   struct EffectRunCtx run;
 

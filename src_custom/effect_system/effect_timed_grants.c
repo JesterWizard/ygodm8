@@ -10,9 +10,9 @@
  * filter is the same for every copy, so the two agree. */
 
 u64 gEffectTimedGrantRules[2];
-u8 gEffectTimedGrantFilter[2];
+u16 gEffectTimedGrantFilter[2];
 
-void EffectTimedGrant_Set(u8 fixedDuelist, u64 rules, u8 filter)
+void EffectTimedGrant_Set(u8 fixedDuelist, u64 rules, u16 filter)
 {
   if (fixedDuelist > DUEL_OPPONENT || rules == 0)
     return;

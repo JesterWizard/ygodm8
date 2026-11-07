@@ -67,14 +67,14 @@ static u16 *ActiveExtraDeck(void)
 
 /* A monster of the Extra Deck that matches the filter. The zone is NULL: the PG39 filters carry no zone keys (the generator
  * refuses them on these sources). */
-static u8 ExtraCardMatches(u16 cardId, u8 filterIndex, const struct EffectRunCtx *run)
+static u8 ExtraCardMatches(u16 cardId, u16 filterIndex, const struct EffectRunCtx *run)
 {
   if (cardId == CARD_NONE || GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)
     return FALSE;
   return EffectFilter_MatchCard(filterIndex, cardId, NULL, run);
 }
 
-u8 ExtraHoldsWithLast(u8 filterIndex, u16 lastCardId, const struct EffectRunCtx *run)
+u8 ExtraHoldsWithLast(u16 filterIndex, u16 lastCardId, const struct EffectRunCtx *run)
 {
   struct EffectRunCtx probe;
   struct EffectLastCard fake;
@@ -96,7 +96,7 @@ u8 ExtraHoldsWithLast(u8 filterIndex, u16 lastCardId, const struct EffectRunCtx 
 }
 
 /* The gate before the Tribute: no LAST CARD yet, so each monster of the controller stands in for the tributed one. */
-static u8 ExtraGateHoldsBeforeTribute(u8 filterIndex, const struct EffectRunCtx *run)
+static u8 ExtraGateHoldsBeforeTribute(u16 filterIndex, const struct EffectRunCtx *run)
 {
   struct DuelCard *zone;
   u8 col;
@@ -286,7 +286,7 @@ static enum DuelActionResult SummonExtraDeck(const struct EffectScriptStep *step
 
 /* ---- BANISHED (the removed-from-play list of each duelist) ----------------------------- */
 
-static u8 BanishedMatches(u16 cardId, u8 filterIndex, const struct EffectRunCtx *run)
+static u8 BanishedMatches(u16 cardId, u16 filterIndex, const struct EffectRunCtx *run)
 {
   if (cardId == CARD_NONE || !Duel_CardIsMonster(cardId) || Duel_CardCannotBeSpecialSummoned(cardId))
     return FALSE;
@@ -295,7 +295,7 @@ static u8 BanishedMatches(u16 cardId, u8 filterIndex, const struct EffectRunCtx 
   return EffectFilter_MatchCard(filterIndex, cardId, NULL, run);
 }
 
-static s16 FindBanishedIndex(u8 fixedDuelist, u8 filterIndex, const struct EffectRunCtx *run)
+static s16 FindBanishedIndex(u8 fixedDuelist, u16 filterIndex, const struct EffectRunCtx *run)
 {
   u8 count = RemovedFromPlay_GetCount(fixedDuelist);
   u8 i;

@@ -15,7 +15,7 @@
 #define DELAYED_DESTROY_ROWS 2
 
 /* Records the zones of one fixed duelist that match filter. */
-enum DuelActionResult EffectSkeleton_RecordDelayedDestroy(u8 fixedDuelist, u8 filter,
+enum DuelActionResult EffectSkeleton_RecordDelayedDestroy(u8 fixedDuelist, u16 filter,
                                                           const struct EffectRunCtx *run)
 {
   u8 fixedRow = fixedDuelist == DUEL_PLAYER ? PLAYER_MONSTER_ROW : OPPONENT_MONSTER_ROW;

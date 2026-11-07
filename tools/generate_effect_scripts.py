@@ -350,8 +350,11 @@ REQUIRE_CONDITIONS = {
     "no_other_own_cards": ("EFFECT_REQ_NO_OTHER_OWN_CARDS", "SELF", 0, 0),
     # INF3 (Viper's Rebirth): every monster of the controller's Graveyard matches the filter object (a filter index, as own_monster).
     "gy_all": ("EFFECT_REQ_GY_ALL", "SELF", None, None),
+    # DT5 (Arcana Force XIX): a face-up card matching a filter object (the step's filter index, as own_monster) on the field of
+    # who (SELF, OPP or BOTH: either duelist's field). The card needs no name: an id-set key (coin_toss) selects the cards.
+    "card_on_field_filter": ("EFFECT_REQ_CARD_ON_FIELD_FILTER", None, None, None),
 }
-REQUIRE_WHO_KEYS = frozenset({"hand_min", "hand_max", "gy_min", "card_on_field"})
+REQUIRE_WHO_KEYS = frozenset({"hand_min", "hand_max", "gy_min", "card_on_field", "card_on_field_filter"})
 
 FILTER_KIND_ENUM = {
     "ANY": "EFFECT_FILTER_KIND_ANY",
@@ -381,12 +384,12 @@ FILTER_KEYS = frozenset({
     "card_kind", "type", "types", "attribute", "level_min", "level_max", "atk_min", "atk_max", "atk_final_max",
     "def_min", "def_max", "card_id", "name_contains", "face_up_only", "exclude_self", "atk_max_lp",
     "face_down_only", "defense_only", "color", "special_summoned", "highest_atk", "except_self_name",
-    "attack_only", "mentions", "mentions_or_named", "coin_toss", "any_of", "exclude_token",
+    "attack_only", "mentions", "mentions_or_named", "coin_toss", "coin_tossing", "any_of", "exclude_token",
     "normal_summonable", "level_rel_last", "deck_level_rel", "extra_level_rel", "owned_by_self", "spell_kind", "atk_le_last",
     "level_lt_last", "tuner", "atk_lt_source",
 })
 # Id-set keys: a filter carries at most one. The generator compiles each into a sorted list of card ids (see FilterTable).
-ID_SET_KEYS = ("mentions", "mentions_or_named", "coin_toss", "any_of")
+ID_SET_KEYS = ("mentions", "mentions_or_named", "coin_toss", "coin_tossing", "any_of")
 # any_of: 2-4 sub-filters, each with static card-data keys only (no zone, owner or id-set keys).
 ANY_OF_KEYS = frozenset({"card_kind", "type", "types", "attribute", "level_min", "level_max", "atk_min", "atk_max",
                          "def_min", "def_max", "card_id", "name_contains", "color"})
@@ -1415,6 +1418,13 @@ def _id_set_ids(key: str, value, where: str, card_ids: dict[str, int]) -> tuple[
             raise SystemExit(f"{where}: coin_toss must be true")
         chosen = [const for _, const, card in rows if "coin" in card["text"].lower()]
         label = "coin_toss"
+    elif key == "coin_tossing":
+        # DT5 (Arcana Force XIX): the cards whose approved text has an effect that tosses a coin ("toss a coin", any case).
+        # Unlike coin_toss, a card that only refers to a coin toss's result (Arcana Call, Reversal of Fate) is not in it.
+        if value is not True:
+            raise SystemExit(f"{where}: coin_tossing must be true")
+        chosen = [const for _, const, card in rows if "toss a coin" in card["text"].lower()]
+        label = "coin_tossing"
     else:  # any_of
         if not isinstance(value, list) or not (ANY_OF_MIN <= len(value) <= ANY_OF_MAX):
             raise SystemExit(f"{where}: any_of needs {ANY_OF_MIN}-{ANY_OF_MAX} sub-filters, got "
@@ -2173,9 +2183,9 @@ def _require_entries(step: dict, card_id: str, filters: FilterTable,
         raise SystemExit(f"{where}: who is not used without one of {sorted(REQUIRE_WHO_KEYS)}")
     # BOTH (either duelist) is a presence test, so it is allowed only for card_on_field alone. A count
     # (hand_min, hand_max, gy_min) needs one duelist, so BOTH is refused there.
-    if "who" in step and step["who"] == "BOTH" and conditions != ["card_on_field"]:
-        raise SystemExit(f"{where}: who must be SELF or OPP (BOTH is only allowed with card_on_field alone, "
-                         f"not with {conditions}), got 'BOTH'")
+    if "who" in step and step["who"] == "BOTH" and conditions not in (["card_on_field"], ["card_on_field_filter"]):
+        raise SystemExit(f"{where}: who must be SELF or OPP (BOTH is only allowed with card_on_field or card_on_field_filter "
+                         f"alone, not with {conditions}), got 'BOTH'")
     if "who" in step and step["who"] not in ("SELF", "OPP", "BOTH"):
         raise SystemExit(f"{where}: who must be SELF, OPP or BOTH, got {step['who']!r}")
 
@@ -2211,6 +2221,14 @@ def _require_entries(step: dict, card_id: str, filters: FilterTable,
             if step[key] is not True:
                 raise SystemExit(f"{where}: {key} must be true, got {step[key]!r}")
             entries.append((WHO_ENUM[who], req, "0", "0"))
+            continue
+        if key == "card_on_field_filter":
+            # DT5: a filter object (any card kind; the id-set keys pick the cards). The face-up test is the runtime's.
+            if not isinstance(step[key], dict) or not step[key]:
+                raise SystemExit(f"{where}: card_on_field_filter must be a non-empty filter object, got {step[key]!r}")
+            if step[key].get("card_kind", "ANY") not in ("ANY", "MONSTER", "SPELL", "TRAP", "SPELL_OR_TRAP"):
+                raise SystemExit(f"{where}: card_on_field_filter has an unknown card_kind")
+            entries.append((WHO_ENUM[who], req, "0", str(filters.index_for({"card_kind": "ANY", **step[key]}, card_id))))
             continue
         if key == "card_on_field":
             name = step[key]
@@ -6338,6 +6356,39 @@ def check_no_entry_comments(scripts: list) -> None:
                          f"{NOTES_PATH.relative_to(ROOT)} under its cardId instead")
 
 
+# DT5 (filter-index width guard): every C field, parameter and RAM array that carries a sEffectFilters index, with the header that
+# declares it. The index of the largest filter must fit each declared unsigned width, or the build fails (a u8 index past 255
+# wraps to 0, which matches every card).
+FILTER_INDEX_CARRIERS = (
+    ("include/effect_scripts.h", r"\bu(\d+) filter;", "EffectScriptStep.filter"),
+    ("include/effect_scripts.h", r"\bu(\d+) perFilter;", "EffectScriptStep.perFilter"),
+    ("include/effect_scripts.h", r"\bu(\d+) eventFilter;", "EffectScript.eventFilter"),
+    ("include/effect_skeleton.h", r"\bu(\d+) subFilter;", "EffectScriptMeta.subFilter"),
+    ("include/effect.h", r"\bu(\d+) filter; /\* index into sEffectFilters", "EffectGrantRow.filter"),
+    ("include/effect_skeleton.h", r"extern u(\d+) gEffectTimedGrantFilter\[", "gEffectTimedGrantFilter"),
+    ("include/effect_skeleton.h", r"void EffectTimedGrant_Set\(u8 fixedDuelist, u64 rules, u(\d+) filter\)", "EffectTimedGrant_Set.filter"),
+    ("include/effect_skeleton.h", r"EffectFilter_MatchCard\(u(\d+) filterIndex", "EffectFilter_MatchCard.filterIndex"),
+    ("include/effect_skeleton.h", r"EffectFilter_MatchCardOwnedBy\(u(\d+) filterIndex", "EffectFilter_MatchCardOwnedBy.filterIndex"),
+    ("include/effect_skeleton.h", r"EffectSkeleton_RecordDelayedDestroy\(u8 fixedDuelist, u(\d+) filter", "EffectSkeleton_RecordDelayedDestroy.filter"),
+    ("include/effect_skeleton.h", r"u8 ExtraHoldsWithLast\(u(\d+) filterIndex", "ExtraHoldsWithLast.filterIndex"),
+)
+
+
+def check_filter_index_widths() -> None:
+    """Every declared filter-index carrier must hold the largest sEffectFilters index (len - 1) at its declared width."""
+    largest = len(_shared_filters().keys) - 1
+    for rel, pattern, label in FILTER_INDEX_CARRIERS:
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        found = [int(width) for width in re.findall(pattern, text)]
+        if not found:
+            raise SystemExit(f"filter width check: {label} is not declared in {rel} (pattern {pattern!r})")
+        for bits in found:
+            if bits not in (8, 16, 32) or largest > (1 << bits) - 1:
+                raise SystemExit(f"filter index {largest} does not fit {label} (declared u{bits} in {rel}); "
+                                 f"widen the field to u16")
+    print(f"filter widths ok ({len(FILTER_INDEX_CARRIERS)} carriers, largest index {largest})")
+
+
 def generate(manifest_path: Path, out_path: Path, registry_path: Path) -> None:
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
     scripts = data.get("scripts", [])
@@ -6346,6 +6397,7 @@ def generate(manifest_path: Path, out_path: Path, registry_path: Path) -> None:
     check_no_entry_comments(scripts)
 
     table_text = render_scripts_table(scripts, str(manifest_path.relative_to(ROOT)))
+    check_filter_index_widths()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(table_text, encoding="utf-8")
     print(f"wrote {out_path.relative_to(ROOT)} ({len(scripts)} scripts)")
@@ -8056,7 +8108,7 @@ def _log_id_sets(title: str) -> None:
     print(f"{title}: {len(ID_SET_LOG)} id set(s)")
     for label, ids, names in ID_SET_LOG:
         print(f"  id set {label}: {len(ids)} cards")
-        if label == "coin_toss":
+        if label in ("coin_toss", "coin_tossing"):
             print("    " + ", ".join(names))
 
 

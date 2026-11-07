@@ -22,7 +22,7 @@
 /* Filter table, step arrays + sEffectScripts[] from the JSON manifest. */
 #include "../generated/effect_scripts_table.inc"
 
-const struct EffectFilter *EffectFilter_Get(u8 index)
+const struct EffectFilter *EffectFilter_Get(u16 index)
 {
   if (index < ARRAY_COUNT(sEffectFilters))
     return &sEffectFilters[index];

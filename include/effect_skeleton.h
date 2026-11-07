@@ -420,7 +420,10 @@ enum EffectRequireKind {
   EFFECT_REQ_NO_OWN_FACEUP_MONSTER,
   /* INF19 (Elemental HERO Bubbleman): the controller controls no other card, monster or Spell/Trap zone, excluding the source
    * (SK_REQUIRE no_other_own_cards: true). Appended after NO_OWN_FACEUP_MONSTER. */
-  EFFECT_REQ_NO_OTHER_OWN_CARDS
+  EFFECT_REQ_NO_OTHER_OWN_CARDS,
+  /* DT5 (Arcana Force XIX - The Sun): a face-up card matching the step's filter (the filter index, as own_monster) on either
+   * duelist's field, or on the controller's or the opponent's only (a0 SELF / OPP). Appended after NO_OTHER_OWN_CARDS. */
+  EFFECT_REQ_CARD_ON_FIELD_FILTER
 };
 
 enum EffectFilterKind {
@@ -517,7 +520,7 @@ struct EffectFilter {
   /* PG25 trailing fields: a row that does not use them is written with the fields above only (the rest are zero). */
   u16 flags2;    /* EFFECT_FILTER2_* (16 bits from INF3: the Tuner keys take 0x100 and 0x200) */
   s8 levelRel;   /* LEVEL_REL_LAST: the offset from LAST CARD's Level (signed) */
-  u8 subFilter;  /* DECK_LEVEL_REL: the index of the Deck sub-filter (sEffectFilters) */
+  u16 subFilter;  /* DECK_LEVEL_REL: the index of the Deck sub-filter (sEffectFilters) */
 };
 
 /* One row of sEffectIdSets (generated): the sorted card ids of an id-set filter key, and how many. Row 0 is {NULL, 0}. */
@@ -638,15 +641,15 @@ void EffectTimedLocks_ResetAll(void);
  * match a filter a RULE mask (CANNOT_BE_DESTROYED_BY_BATTLE) until the turn boundary. Per fixed duelist: the mask and the filter
  * index (sEffectFilters). Read by Effect_ZoneHasRule (effect.c) for a face-up monster, so the battle check sees it. AI-backed. */
 extern u64 gEffectTimedGrantRules[2];
-extern u8 gEffectTimedGrantFilter[2];
-void EffectTimedGrant_Set(u8 fixedDuelist, u64 rules, u8 filter);
+extern u16 gEffectTimedGrantFilter[2];
+void EffectTimedGrant_Set(u8 fixedDuelist, u64 rules, u16 filter);
 u8 EffectTimedGrant_ZoneHasRule(const struct DuelCard *zone, u64 rule);
 void EffectTimedGrants_ResetAll(void);
 
 struct EffectScriptStep;
 
 /* Const row of sEffectFilters, or NULL when out of range (effect_scripts.c). */
-const struct EffectFilter *EffectFilter_Get(u8 index);
+const struct EffectFilter *EffectFilter_Get(u16 index); /* u16 since DT5 (grant rows can index past 255) */
 
 /* The RULE mask of an SK_BIND / SK_EQUIP step: sEffectStepRuleMasks[step->s0] (generated, effect_scripts_table.inc).
  * 0 when the index is out of range (effect_scripts.c). */
@@ -661,12 +664,12 @@ enum DuelActionResult EffectSkeleton_DeckToTop(const struct EffectScriptStep *st
 u8 EffectIdSet_Contains(u8 setIndex, u16 cardId);
 
 /* TRUE when cardId (in zone, may be NULL for deck/graveyard entries) matches filter index. */
-u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zone,
+u8 EffectFilter_MatchCard(u16 filterIndex, u16 cardId, const struct DuelCard *zone,
                           const struct EffectRunCtx *run);
 
 /* EffectFilter_MatchCard for the card that owns the effect (ownerCardId), with no source zone: an event filter or a grant
  * filter, which have no run. Only "except_self_name" reads the owner; exclude_self stays off as it is with a NULL run. */
-u8 EffectFilter_MatchCardOwnedBy(u8 filterIndex, u16 cardId, const struct DuelCard *zone, u16 ownerCardId);
+u8 EffectFilter_MatchCardOwnedBy(u16 filterIndex, u16 cardId, const struct DuelCard *zone, u16 ownerCardId);
 
 /* TRUE when a face-up grant row (sEffectGrantRows, generated) gives zone the rule: its Spell or Trap is face-up on the
  * field and not negated, zone is a face-up monster of the grant's who, and the grant's filter matches it. Zone-aware
@@ -694,7 +697,7 @@ u8 EffectSkeleton_SpellSkipsZone(const struct DuelCard *zone, const struct Effec
 extern u16 gEffectDelayedDestroyIds[2][MAX_ZONES_IN_ROW];
 /* Records the zones of one fixed duelist (DUEL_PLAYER / DUEL_OPPONENT) that match filter. Returns
  * DUEL_ACTION_OK if any zone was recorded, else DUEL_ACTION_NO_TARGET. Never blocks. */
-enum DuelActionResult EffectSkeleton_RecordDelayedDestroy(u8 fixedDuelist, u8 filter,
+enum DuelActionResult EffectSkeleton_RecordDelayedDestroy(u8 fixedDuelist, u16 filter,
                                                           const struct EffectRunCtx *run);
 /* Destroys each recorded zone that still holds the recorded card, then clears every slot. Called at
  * the end phase (turn_effect_hooks.c and code_803F02C_hooks.c, the end-phase destroy call sites). */
@@ -1009,6 +1012,6 @@ u8 EffectSkeleton_SummonBanishedOrExtraHasTarget(const struct EffectScriptStep *
 enum DuelActionResult EffectSkeleton_SummonBanishedOrExtra(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
 /* extra_level_rel (EFFECT_FILTER2_EXTRA_LEVEL_REL): TRUE when the active Extra Deck holds a card that matches filterIndex with
  * lastCardId as LAST CARD. Used by the tribute candidate check, through EffectFilter_MatchCard. */
-u8 ExtraHoldsWithLast(u8 filterIndex, u16 lastCardId, const struct EffectRunCtx *run);
+u8 ExtraHoldsWithLast(u16 filterIndex, u16 lastCardId, const struct EffectRunCtx *run);
 
 #endif /* GUARD_EFFECT_SKELETON_H */

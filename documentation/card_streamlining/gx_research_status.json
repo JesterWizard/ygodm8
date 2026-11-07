@@ -801,10 +801,12 @@
     },
     {
       "cardId": "CYBER_KIRIN",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "ADD_EFFECT",
-      "missing": "EFFECT_DAMAGE_ZERO: no skeleton step sets this-turn effect damage to 0 (SK_CHANGE_LP only changes LP).",
-      "suggested_text": "You can Tribute this card: Any effect damage you take this turn becomes 0."
+      "missing": "EFFECT_DAMAGE classification: no LP funnel separates effect damage from costs (146 Duel_ChangeLp/ApplyLpDelta call sites).",
+      "suggested_text": "You can Tribute this card: Any effect damage you take this turn becomes 0.",
+      "batch": "DT5",
+      "dt5_reason": "DEFERRED (DT5, IMPORTANT RULE): \"make any effect damage you take this turn 0\" needs every effect LP loss to be classified. Duel_ChangeLp (src_custom/duel_helpers.c, 146 call sites across src and src_custom, incl. Duel_ResolveBurnSpell and Duel_BurnPerOpponentHandCard) is shared by effect damage and costs (Chicken Game, Instant Contact, Ultimate Offering, Skill Drain, Wall of Revealing Light, Mausoleum tributes). The engine's EFFECT_EVENT_LP_EFFECT flag (EmitLpActionEvent, code_803F02C_hooks.c) marks costs too. A zeroing gate on the skeleton path only would leave legacy burns (Power Bond, Berserker Soul, Dark Snake Syndrome, Thumbs Down, Venom Burn, Doppelganger) taking damage, so it is not exact. Missing piece: an explicit effect-damage argument at each damage call site (or a Duel_EffectDamage wrapper), then the RULE bit 43 NO_EFFECT_DAMAGE read there, cleared at the turn boundary. Legacy stub permanent_effects/cyber_kirin.c left as is."
     },
     {
       "cardId": "CYBER_PHOENIX",
@@ -2777,10 +2779,12 @@
     },
     {
       "cardId": "SOUL_LEVY",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
-      "missing": "TRAP_ON_OPP_SPECIAL_SUMMON: no trap trigger for the opponent's Special Summon (the summon event is only a monster trigger, ON_OPP_SUMMON).",
-      "suggested_text": "You can only control 1 Soul Levy. Each time your opponent Special Summons a monster(s), send the top 3 cards of your opponent's Deck to the GY."
+      "missing": "Set refusal for a second copy (Trap placement and AI Set path); no-other-copy requirement.",
+      "suggested_text": "You can only control 1 Soul Levy. Each time your opponent Special Summons a monster(s), send the top 3 cards of your opponent's Deck to the GY.",
+      "batch": "DT5",
+      "dt5_reason": "DEFERRED (DT5, IMPORTANT RULE): the trigger is buildable (TRAP_ON_OPP_SUMMON with summon_mode SPECIAL: Special Summons of every kind carry the SPECIAL bit, so Fusion/Synchro are covered; the guard mirrors EffectCond_SkelMySummon). \"You can only control 1 Soul Levy\" is not: a second copy can be Set from hand (the Set placement is PlaceCursorCardOnField, code_803F02C_hooks.c / code_8043EF4_hooks.c, and the AI Set path, with no Trap legality gate), and a trap event fires per copy with no player choice, so refusing at the event would disable both copies (the legacy hack). Missing piece: a Set/placement refusal for a Trap whose owner is already face-up or Set on the controller's field (and the matching AI Set check), plus a no-other-copy REQ key. The legacy trap_effects/soul_levy.c (manifest ON_SUMMON row) stays."
     },
     {
       "cardId": "SOUL_ABSORBING_BONE_TOWER",
@@ -2880,12 +2884,13 @@
     },
     {
       "cardId": "ARCANA_FORCE_XIX_THE_SUN",
-      "status": "DEFERRED",
+      "status": "CONVERTED",
       "verdict": "CHANGE",
       "missing": null,
       "suggested_text": "If this card is Summoned: Toss a coin. Heads: Set 1 Spell from your Deck that has a coin tossing effect. Tails: Destroy all cards in the Spell & Trap Zones.",
-      "batch": "INF5",
-      "deferred_reason": "Designer decision needed: the legacy behaviour differs from the approved text. The legacy implements other clauses: a once-per-turn coin ignition (flip the opponent's monsters to Defense, or destroy half of yours) and a summon coin that does the same. Neither is in the approved text, so a row would drop them. The hand Special Summon is a C summon procedure that skips the coin-on-field condition. Splitting one OPT between C and rows is not clean."
+      "batch": "DT5",
+      "deferred_reason": "Designer decision needed: the legacy behaviour differs from the approved text. The legacy implements other clauses: a once-per-turn coin ignition (flip the opponent's monsters to Defense, or destroy half of yours) and a summon coin that does the same. Neither is in the approved text, so a row would drop them. The hand Special Summon is a C summon procedure that skips the coin-on-field condition. Splitting one OPT between C and rows is not clean.",
+      "dt5_reason": "CONVERTED (DT5, the decision \"make the cards match their text\"): the approved text is the spec. Two rows (tools/effect_scripts_manifest.json): HAND_IGNITION (SK_REQUIRE card_on_field_filter BOTH coin_tossing, then SK_SPECIAL_SUMMON this card from the HAND; once per turn by the row's opt default) and ON_SUMMON (SK_COIN 1 toss: heads SK_SET_FROM_DECK a Spell with coin_tossing; tails SK_DESTROY BOTH SPELL_TRAP ALL). The new SK_REQUIRE kind card_on_field_filter (EFFECT_REQ_CARD_ON_FIELD_FILTER) is the engine block. Legacy activated_effects/arcana_force_xix_the_sun.c deleted with its hook wiring; the OPT coin ignition (flip/destroy half) and the legacy 'requires coin card' skip were dropped by the decision. Proofs: layouts 689 to 691."
     },
     {
       "cardId": "BOND_BETWEEN_TEACHER_AND_STUDENT",
@@ -2912,6 +2917,20 @@
       "suggested_text": "This card's name becomes Dark Magician while on the field. You can only use each of the following effects of Dark Magician the Magician of Black Magic once per turn. If Shining Sarcophagus is on the field: You can Special Summon this card from your hand. If this card is destroyed by card effect and a Level 5 or higher monster is on the field: You can Special Summon this card, then you can Set 1 Spell/Trap from your Deck that mentions Dark Magician.",
       "batch": "INF5",
       "deferred_reason": "Designer decision needed: the legacy behaviour differs from the approved text. Research only, the same shape as Black Chaos (the card id differs). The hand Special Summon and the name alias stay in C; the destroy revive and its Set run from a pending record in dark_magician_the_magician_of_black_magic.c. Not a clean split."
+    },
+    {
+      "cardId": "TURBO_BOOSTER",
+      "status": "DEFERRED",
+      "batch": "DT5",
+      "missing": "HAND_IGNITION+IGNITION on one card; per-turn Normal Summon record; battled-this-turn filter over gEffectCellGbMarks.",
+      "dt5_reason": "DEFERRED (DT5, IMPORTANT RULE): three gaps. (1) the generator refuses HAND_IGNITION together with IGNITION on one card (\"two player-activated entries\"), and the text has both. (2) \"If you have Normal Summoned a monster this turn\" has no record: the vanilla summon mark (MarkIsSetAtFixedMonsterZone, used by NO_ATTACK_ON_SUMMON) covers every summon, Special Summons included, so a per-turn Normal Summon record (set at the Normal Summon, cleared at the turn boundary, RAM plus AI backup) is needed. (3) \"a monster your opponent controls that battled one of your monsters this turn\": gEffectCellGbMarks BATTLED exists (effect_cell_gb.c), but it is per cell and set by the battle path; direct attacks and the 'this turn' clearing still need checking. The legacy activated_effects/turbo_booster.c (both conditions omitted, any opponent monster) stays."
+    },
+    {
+      "cardId": "DE_SYNCHRO",
+      "status": "DEFERRED",
+      "batch": "DT5",
+      "missing": "SYNCHRO color for SK_RETURN_TO_EXTRA_DECK; Synchro material record per cell; SK_SPECIAL_SUMMON_RECORDED.",
+      "dt5_reason": "DEFERRED (DT5, design recorded): (1) SK_RETURN_TO_EXTRA_DECK refuses color SYNCHRO (_return_extra_deck_args; FILTER_COLOR has no SYNCHRO). (2) No record of the Synchro materials: SynchroDuel_Execute (src_custom/synchro_duel.c) knows the selected sources and the summoned id, so a per-cell record of up to SYNCHRO_MAX_SOURCES (5) card ids, stored after the summon and read before the target returns, is the design (about 100 bytes of EWRAM, AI backup included). (3) A new op SK_SPECIAL_SUMMON_RECORDED (all-or-nothing gate: every recorded id in the GY, free zones) for the second half. Not started; the legacy spell_effects/de_synchro.c (first half only) stays."
     }
   ]
 }

@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `673` effects
+- `672` effects
 
 ## Tally
 
@@ -381,7 +381,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Arcana Force Viii The Strength` | `src_custom/permanent_effects/arcana_force_viii_the_strength.c` |
 | `activated_effects` | `Arcana Force Xii The Hangman` | `src_custom/activated_effects/arcana_force_xii_the_hangman.c` |
 | `permanent_effects` | `Arcana Force Xiv Temperance` | `src_custom/permanent_effects/arcana_force_xiv_temperance.c` |
-| `activated_effects` | `Arcana Force Xix The Sun` | `src_custom/activated_effects/arcana_force_xix_the_sun.c` |
 | `activated_effects` | `Arcana Force Xv The Fiend` | `src_custom/activated_effects/arcana_force_xv_the_fiend.c` |
 | `permanent_effects` | `Arcana Force Xviii The Moon` | `src_custom/permanent_effects/arcana_force_xviii_the_moon.c` |
 | `permanent_effects` | `Arcana Force Xxi The World` | `src_custom/permanent_effects/arcana_force_xxi_the_world.c` |

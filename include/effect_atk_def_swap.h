@@ -20,7 +20,7 @@ void EffectAtkDefSwap_OnEndPhase(u8 endedFixed);
 void EffectAtkDefSwap_OnZoneCleared(const struct DuelCard *zone);
 /* The automatic target of SK_SWAP_ATK_DEF (the AI, a hidden text): the first matching monster of the controller's own row in fixed
  * column order (NULL when none). */
-struct DuelCard *EffectAtkDefSwap_AutoTarget(u8 filter, const struct EffectRunCtx *run);
+struct DuelCard *EffectAtkDefSwap_AutoTarget(u16 filter, const struct EffectRunCtx *run);
 /* Per-duel reset (InitBoard). */
 void EffectAtkDefSwap_ResetDuel(void);
 

@@ -151,7 +151,14 @@ static const u16 sEffectIdSet9[9] APPEND_RODATA = {
 static const u16 sEffectIdSet10[3] APPEND_RODATA = {
   DARK_BURNING_ATTACK, DARK_BURNING_MAGIC, DARK_MAGIC_ATTACK,
 };
-static const struct EffectIdSet sEffectIdSets[11] APPEND_RODATA = {
+/* id set 11: coin_tossing, 32 cards */
+static const u16 sEffectIdSet11[32] APPEND_RODATA = {
+  GODDESS_OF_WHIM, FAIRY_BOX, BLOWBACK_DRAGON, CUP_OF_ACE, ACE_OF_SWORD, ACE_OF_WAND, ARCANA_FORCE_0_THE_FOOL, ARCANA_FORCE_EX_THE_DARK_RULER,
+  ARCANA_FORCE_EX_THE_LIGHT_RULER, ARCANA_FORCE_I_THE_MAGICIAN, ARCANA_FORCE_III_THE_EMPRESS, ARCANA_FORCE_IV_THE_EMPEROR, ARCANA_FORCE_THE_CHAOS_RULER, ARCANA_FORCE_V_THE_HIEROPHANT, ARCANA_FORCE_VI_THE_LOVERS, ARCANA_FORCE_VII_THE_CHARIOT,
+  ARCANA_FORCE_VIII_THE_STRENGTH, ARCANA_FORCE_XII_THE_HANGMAN, ARCANA_FORCE_XIV_TEMPERANCE, ARCANA_FORCE_XIX_THE_SUN, ARCANA_FORCE_XV_THE_FIEND, ARCANA_FORCE_XVIII_THE_MOON, ARCANA_FORCE_XXI_THE_WORLD, ARCANA_READING,
+  ARCANA_SPREAD, ELEMENTAL_HERO_CHAOS_NEOS, KNIGHT_OF_PENTACLES, LIGHT_BARRIER, LIGHT_FORCE, PENTACLE_OF_ACE, SUIT_OF_SWORD_X, TOUR_OF_DOOM,
+};
+static const struct EffectIdSet sEffectIdSets[12] APPEND_RODATA = {
   { NULL, 0 }, /* 0: none */
   { sEffectIdSet1, 43 }, /* 1 */
   { sEffectIdSet2, 125 }, /* 2 */
@@ -163,6 +170,7 @@ static const struct EffectIdSet sEffectIdSets[11] APPEND_RODATA = {
   { sEffectIdSet8, 356 }, /* 8 */
   { sEffectIdSet9, 9 }, /* 9 */
   { sEffectIdSet10, 3 }, /* 10 */
+  { sEffectIdSet11, 32 }, /* 11 */
 };
 
 static const u64 sEffectStepRuleMasks[11] __attribute__((section(".text"))) = {
@@ -239,11 +247,11 @@ static const char sEffectFilterName225[] __attribute__((section(".text"))) = "El
 static const char sEffectFilterName232[] __attribute__((section(".text"))) = "Gravekeeper's";
 static const char sEffectFilterName240[] __attribute__((section(".text"))) = "Chrysalis";
 static const char sEffectFilterName245[] __attribute__((section(".text"))) = "Elemental HERO";
-static const char sEffectFilterName248[] __attribute__((section(".text"))) = "Gadget";
-static const char sEffectFilterName249[] __attribute__((section(".text"))) = "Morphtronic";
-static const char sEffectFilterName252[] __attribute__((section(".text"))) = "Amazoness";
+static const char sEffectFilterName251[] __attribute__((section(".text"))) = "Gadget";
+static const char sEffectFilterName252[] __attribute__((section(".text"))) = "Morphtronic";
+static const char sEffectFilterName255[] __attribute__((section(".text"))) = "Amazoness";
 
-static const struct EffectFilter sEffectFilters[254] __attribute__((section(".text"))) = {
+static const struct EffectFilter sEffectFilters[257] __attribute__((section(".text"))) = {
   { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 0 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 1 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName2 }, /* 2 */
@@ -492,27 +500,30 @@ static const struct EffectFilter sEffectFilters[254] __attribute__((section(".te
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName245 }, /* 245 */
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPE, TYPE_FAIRY, 0, 0, 0, 1, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 246 */
   { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, DESPAIR_FROM_THE_DARK, 0, 0, NULL }, /* 247 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName248 }, /* 248 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName249 }, /* 249 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_HAS_TYPE, TYPE_SPELLCASTER, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 250 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_BEAST) | (1u << TYPE_BEAST_WARRIOR) | (1u << TYPE_WINGED_BEAST)), 0, NULL }, /* 251 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName252 }, /* 252 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPE, TYPE_FAIRY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 253 */
+  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 11, NULL }, /* 248 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, ARCANA_FORCE_XIX_THE_SUN, 0, 0, NULL }, /* 249 */
+  { EFFECT_FILTER_KIND_SPELL, EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 11, NULL }, /* 250 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName251 }, /* 251 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName252 }, /* 252 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_HAS_TYPE, TYPE_SPELLCASTER, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 253 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_BEAST) | (1u << TYPE_BEAST_WARRIOR) | (1u << TYPE_WINGED_BEAST)), 0, NULL }, /* 254 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName255 }, /* 255 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPE, TYPE_FAIRY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 256 */
 };
 
 /* RULE grants: one row per grant, in manifest order. Read by EffectGrant_ZoneHasRule (effect_scripts.c). */
 static const struct EffectGrantRow sEffectGrantRows[] __attribute__((section(".text"))) = {
   { GRAVITY_BIND, EFFECT_WHO_BOTH, 39, EFFECT_RULE_CANNOT_ATTACK, 0 },
   { DRAGON_S_RAGE, EFFECT_WHO_SELF, 20, EFFECT_RULE_PIERCING, 0 },
-  { MAGICIANS_VALKYRIA, EFFECT_WHO_SELF, 250, EFFECT_RULE_CANNOT_BE_ATTACKED, 0 },
-  { ENRAGED_BATTLE_OX, EFFECT_WHO_SELF, 251, EFFECT_RULE_PIERCING, 0 },
-  { AMAZONESS_PET_LIGER, EFFECT_WHO_SELF, 252, EFFECT_RULE_CANNOT_BE_ATTACKED, 0 },
+  { MAGICIANS_VALKYRIA, EFFECT_WHO_SELF, 253, EFFECT_RULE_CANNOT_BE_ATTACKED, 0 },
+  { ENRAGED_BATTLE_OX, EFFECT_WHO_SELF, 254, EFFECT_RULE_PIERCING, 0 },
+  { AMAZONESS_PET_LIGER, EFFECT_WHO_SELF, 255, EFFECT_RULE_CANNOT_BE_ATTACKED, 0 },
   { LADY_OF_D, EFFECT_WHO_SELF, 20, EFFECT_RULE_CANNOT_BE_ATTACKED, 0 },
   { EGYPTIAN_GOD_SLIME, EFFECT_WHO_SELF, 69, EFFECT_RULE_UNTARGETABLE_BY_SPELLS | EFFECT_RULE_CANNOT_BE_ATTACKED, 0 },
   { AMAZONESS_QUEEN, EFFECT_WHO_SELF, 29, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE, 0 },
   { AROMAGE_BERGAMOT, EFFECT_WHO_SELF, 108, EFFECT_RULE_PIERCING, 18 },
   { MORPHTRONIC_BIND, EFFECT_WHO_OPP, 39, EFFECT_RULE_CANNOT_ATTACK | EFFECT_RULE_CANNOT_CHANGE_POSITION, 22 },
-  { VICTORIA, EFFECT_WHO_SELF, 253, EFFECT_RULE_CANNOT_BE_ATTACKED, 0 },
+  { VICTORIA, EFFECT_WHO_SELF, 256, EFFECT_RULE_CANNOT_BE_ATTACKED, 0 },
   { SUBSTITOAD, EFFECT_WHO_SELF, 235, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE, 0 },
 };
 #define EFFECT_GRANT_ROW_COUNT 12
@@ -5146,6 +5157,21 @@ static const struct EffectScriptStep sR_RIGHTEOUS_JUSTICESteps[] __attribute__((
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), EFFECT_COUNT_FILTER, 0, 64, 82 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sARCANA_FORCE_XIX_THE_SUNSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_BOTH, EFFECT_REQ_CARD_ON_FIELD_FILTER, 0, 0, 248 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 249 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sARCANA_FORCE_XIX_THE_SUN_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_COIN, 1, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SET_FROM_DECK, EFFECT_WHO_SELF, 0, 0, 0, 250 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_SPELL_TRAP, EFFECT_COUNT_ALL, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -13507,6 +13533,30 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_SPELL,
     ARRAY_COUNT(sR_RIGHTEOUS_JUSTICESteps),
     sR_RIGHTEOUS_JUSTICESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    ARCANA_FORCE_XIX_THE_SUN,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sARCANA_FORCE_XIX_THE_SUNSteps),
+    sARCANA_FORCE_XIX_THE_SUNSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    ARCANA_FORCE_XIX_THE_SUN,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sARCANA_FORCE_XIX_THE_SUN_2Steps),
+    sARCANA_FORCE_XIX_THE_SUN_2Steps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

@@ -85,7 +85,7 @@ class GeneratorBlocks(unittest.TestCase):
         for needle in ("SpecialSummonPickGraveyard", "SpecialSummonPickDeck", "RecordDelayedDestroyLast", "EFFECT_REQ_GY_ALL",
                        "step->perFilter", "!perCount && (step->a2 & EFFECT_STAT_DELTA_PICK)", "EFFECT_FILTER2_NON_TUNER"):
             self.assertIn(needle, ops, needle)
-        self.assertIn("u8 perFilter;", _read(EFFECT_SCRIPTS_H))
+        self.assertIn("u16 perFilter;", _read(EFFECT_SCRIPTS_H))  # DT5: filter indices are u16
         self.assertIn("#define EFFECT_FILTER2_NON_TUNER 0x200", _read(FILTER_H))
 
     def test_enum_slot_kept_and_no_reorder(self):
@@ -112,7 +112,7 @@ class LegacyRemoved(unittest.TestCase):
     def test_viper_ram_is_gone_and_backup_size_moved(self):
         self.assertNotIn("_kernel_malloc_ewram gVipersStamp", _read(ROOT / "asm" / "ram_map_ewram.s"))
         self.assertNotIn("gVipersStamp", _read(ROOT / "src_custom" / "ai_sim_effect_backup.c"))
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x646", _read(ROOT / "include" / "ai_sim_effect_backup.h"))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x648", _read(ROOT / "include" / "ai_sim_effect_backup.h"))
 
     def test_dark_grepher_enum_slot_is_kept_as_unused(self):
         text = _read(ROOT / "include" / "constants" / "monster_effects.h")

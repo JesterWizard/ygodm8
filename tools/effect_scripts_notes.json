@@ -3626,6 +3626,16 @@
         "entry": "ON_SUMMON",
         "note": "DT2: summon_mode FUSION (the Fusion Summon of this card). SK_STAT_DELTA who OPP, stat BOTH, mode LASTING, filter face-up monsters, amount {\"from\": \"HALF_CURRENT\"}: each monster loses half its own final ATK (the ATK store, as SK_ATK_SCALE HALF) and half its own final DEF (the LASTING DEF store), rounded down. A one-shot change: a monster summoned later is not changed (the legacy continuous halving is dropped)."
       }
+    ],
+    "ARCANA_FORCE_XIX_THE_SUN": [
+      {
+        "entry": "HAND_IGNITION",
+        "note": "DT5: Special Summon this card from the hand if a face-up card with a coin tossing effect (SK_REQUIRE card_on_field_filter, who BOTH, coin_tossing id set) is on either field. Once per turn (the row's opt default). The text is the spec."
+      },
+      {
+        "entry": "ON_SUMMON",
+        "note": "DT5: when this card is Summoned (any way): one toss (SK_COIN). Heads: Set 1 Spell from your Deck with a coin tossing effect (SK_SET_FROM_DECK, coin_tossing). Tails: destroy all Spell & Trap cards on both sides (SK_DESTROY BOTH SPELL_TRAP ALL). Legacy activated_effects/arcana_force_xix_the_sun.c deleted; its OPT coin ignition (flip / destroy half) dropped. Proofs: layouts 689 to 691."
+      }
     ]
   },
   "DESPAIR_FROM_THE_DARK": [

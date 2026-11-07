@@ -275,6 +275,8 @@ class TestLayouts(unittest.TestCase):
             # set the player Deck top.
             "DT4BlowWW", "DT4BlowSet", "DT4BlowCtl", "DT4BlowOnce", "DT4BlowNoTgt", "DT4BlowCup", "DT4BlowCupSet",
             "DT4RJ2H3", "DT4RJ0H", "DT4RJ2H1", "DT4RJ1H0", "DT4RJAi",
+            # DT5: Arcana Force XIX layouts (689 to 691) set the player Deck top (Cup of Ace on top; Blue-Eyes below).
+            "DT5ArcSun", "DT5ArcCtl", "DT5ArcCoinAi", "DT5VicNonFairy",
             # INF17: the Illusion Magic layouts (572 to 575) set the player Deck top (Dark Magician); the card is DEFERRED (legacy row restored).
             "INF17IMDeckGyYes", "INF17IMNoSpellcasterCtl", "INF17IMNecroCtl", "INF17IMNecroSquamataCtl",
             # INF17: the Ace of Sword layouts (576 to 580) copy the INF14 layout 552 tail (Blaze Man on the player Deck top; no draw is made).

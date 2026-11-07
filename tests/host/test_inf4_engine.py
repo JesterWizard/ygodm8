@@ -50,7 +50,7 @@ class BattleRescan(unittest.TestCase):
         self.assertIn("gPermanentScanAfterBattleActive", _read(RAM_DOC))
 
     def test_no_new_game_state_in_the_ai_backup(self):
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x646", _read(ROOT / "include" / "ai_sim_effect_backup.h"))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x648", _read(ROOT / "include" / "ai_sim_effect_backup.h"))
         self.assertNotIn("gPermanentScanAfterBattleActive", _read(ROOT / "src_custom" / "ai_sim_effect_backup.c"))
 
 

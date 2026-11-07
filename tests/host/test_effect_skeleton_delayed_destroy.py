@@ -337,7 +337,7 @@ class TestHookWiring(unittest.TestCase):
         self.assertRegex(text, r"extern u16 gEffectDelayedDestroyIds\[2\]\[MAX_ZONES_IN_ROW\];")
         self.assertIn("void EffectSkeleton_RunDelayedDestroys(void);", text)
         self.assertIn("void EffectSkeleton_ResetDelayedDestroys(void);", text)
-        self.assertIn("EffectSkeleton_RecordDelayedDestroy(u8 fixedDuelist, u8 filter,", text)
+        self.assertIn("EffectSkeleton_RecordDelayedDestroy(u8 fixedDuelist, u16 filter,", text)
 
     def test_helper_file_defines_the_three_functions(self):
         text = _read(SKELETON_DELAYED_C)

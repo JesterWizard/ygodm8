@@ -104,13 +104,12 @@ class DeferredCardsUnchanged(unittest.TestCase):
     def test_deferred_cards_have_no_rows(self):
         # DT1: RINYAN_LIGHTSWORN_ROGUE is converted (removed from this list; its legacy file is deleted).
         # DT2: BOND_BETWEEN_TEACHER_AND_STUDENT is converted (removed from this list; its legacy file is deleted).
-        for card in ("ARCANA_FORCE_XIX_THE_SUN",
-                     "DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOS", "DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_MAGIC"):
+        # DT5: ARCANA_FORCE_XIX_THE_SUN is converted (removed from this list; its legacy file is deleted; two rows now).
+        for card in ("DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOS", "DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_MAGIC"):
             self.assertEqual(_rows(card), [], card)
 
     def test_deferred_legacy_files_still_present(self):
-        for rel in ("src_custom/activated_effects/arcana_force_xix_the_sun.c",
-                    "src_custom/activated_effects/dark_magician_the_magician_of_black_chaos.c",
+        for rel in ("src_custom/activated_effects/dark_magician_the_magician_of_black_chaos.c",
                     "src_custom/activated_effects/dark_magician_the_magician_of_black_magic.c"):
             self.assertTrue((ROOT / rel).is_file(), rel)
 

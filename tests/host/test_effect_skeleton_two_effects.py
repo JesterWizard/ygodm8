@@ -197,6 +197,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
                                  "COLOSSAL_FIGHTER",
                                  # DT1: Neo Space Connector (ON_SUMMON optional row plus IGNITION)
                                  "NEO_SPACE_CONNECTOR",
+                                 # DT5: Arcana Force XIX - The Sun (HAND_IGNITION Special Summon plus ON_SUMMON coin)
+                                 "ARCANA_FORCE_XIX_THE_SUN",
                                  # INF19: Elemental HERO Knospe (ON_BATTLE_DAMAGE stat step plus the RULE CANNOT_BE_ATTACKED / DIRECT_ATTACK)
                                  "ELEMENTAL_HERO_KNOSPE",
                                  # INF19: Elemental HERO Poison Rose (ON_BATTLE_DAMAGE stat step plus the RULE MUST_BE_ATTACKED)

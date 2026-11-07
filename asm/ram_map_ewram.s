@@ -1013,7 +1013,7 @@ _kernel_malloc_ewram gEffectTimedRuleLocks, 8
 @ PG30 timed grants (effect_timed_grants.c, SK_TIMED_GRANT / Charm of Shabti): per fixed duelist, the RULE mask and the filter
 @ index of the monsters it reaches. Cleared at every turn boundary and at duel start. AI-backed (+0x12 bytes).
 _kernel_malloc_ewram gEffectTimedGrantRules, 16
-_kernel_malloc_ewram_array gEffectTimedGrantFilter, 2
+_kernel_malloc_ewram_array gEffectTimedGrantFilter, 4
 @ PG32 (Mask of Dispel, effect_mark_target.c): the card each backrow Spell marked, per backrow row (0 opponent, 1 player) and column:
 @ the marked cell + 1 (u8, 0 = none; gEffectMarkCell 10 bytes) and the marked card id (u16; gEffectMarkCardId 20 bytes). Cleared at
 @ duel start and when the Spell's zone is cleared. AI-backed (+0x1E bytes).
@@ -1087,7 +1087,7 @@ _kernel_malloc_ewram_array gEffectCellGbMarks, 0xA
 @   then the PG21 timed rule locks: gEffectTimedRuleLocks 8,
 @   then the PG23 monster locks: gEffectMonsterLocks 0xA0,
 @   then the PG28 Vampire Baby kills: gEffectBattleKillCardIds 4,
-@   then the PG30 timed grants (effect_timed_grants.c): gEffectTimedGrantRules 0x10, gEffectTimedGrantFilter 0x2.
+@   then the PG30 timed grants (effect_timed_grants.c): gEffectTimedGrantRules 0x10, gEffectTimedGrantFilter 0x4.
 @   then the PG32 marks (effect_mark_target.c): gEffectMarkCell 0xA, gEffectMarkCardId 0x14,
 @   then the PG32 zone locks (effect_zone_lock.c): gEffectZoneLockCells 0x14,
 @   then the PG33 hand Level reductions (effect_hand_level_delta.c): gHandLevelDeltaTurn 0x2,
@@ -1098,9 +1098,9 @@ _kernel_malloc_ewram_array gEffectCellGbMarks, 0xA
 @   then the GB1 per-cell Gladiator Beast marks (effect_cell_gb.c): gEffectCellGbMarks 0xA,
 @   then the B1 attack lock (effect_attack_lock.c): gEffectAttackLock 0x4,
 @   then the B2 UNTIL_OPP_TURN_END deltas (effect_stat_delta.c): gEffectOppEndAtkDelta 0x14, gEffectOppEndDefDelta 0x14.
-@ Total 0x646 = 1606 bytes (INF20: gEffectAttackTargetId (2 bytes), gEffectAttackTargetRow and gEffectAttackTargetCol (1 byte each), the attack
+@ Total 0x648 = 1608 bytes (DT5: gEffectTimedGrantFilter widens to u16[2], +0x2; Filter index u16 for the 256-entry filter table. Before DT5, 0x646 = 1606 bytes (INF20: gEffectAttackTargetId (2 bytes), gEffectAttackTargetRow and gEffectAttackTargetCol (1 byte each), the attack
 @ window's defender, are added at the end of the list). Before that, 0x642 = 1602 bytes (INF20: gEffectOncePerDuelUsed (1 byte) is replaced by the keyed table gEffectOncePerDuelKeys (0x10),
 @ gEffectOncePerDuelMask (0x8) and gEffectOncePerDuelCount (1): 0x19 bytes, +0x18 over the old byte; gInstantFusionStampedCardIds (0x28 bytes) is removed with the Instant Fusion legacy, -0x28). Before INF20, 0x652 = 1618 bytes (INF3: gVipersStampRow, gVipersStampCol and gVipersStampId (4 bytes) are removed with the Viper's Rebirth legacy). Before INF3, 0x656 = 1622 bytes (B3: gXyzOverlayCount (0x0A bytes) and gXyzOverlayIds (0x64 bytes), the Xyz Material tables SK_DETACH_MATERIAL changes, are added at the end). Before B3, 0x5E8 = 1512 bytes (B2: the two UNTIL_OPP_TURN_END stores (0x28 bytes) are added at the end). Before B2, 0x5C0 = 1472 bytes (B1: gEffectAttackLock (0x4 bytes) is added at the end; gForbiddenLanceSpellTrapImmunity (0x14 bytes) is
 @ removed with the Forbidden Lance legacy, which the B1 Forbidden Lance row replaces). Before B1, 0x5D0 = 1488 bytes (GB1: gEffectCellGbMarks (0xA bytes) is added at the end). Before GB1, 0x5C6 = 1478 bytes (PG44: the Pandemonium search level (0x2 bytes) is removed with the Pandemonium legacy; the Field Spell search reads LAST CARD). Before PG44, 0x5C8 = 1480 bytes (PG42: gEffectDrawWatch (0x12 bytes) is added at the end). Before PG42, 0x5B6 = 1462 bytes (PG40: gEffectEndPhaseReturnIds (0x14 bytes) is added at the end). Before PG40, 0x5A2 = 1442 bytes (PG38: gEffectTimedSelfLocks (0x10 bytes) is added at the end). Before PG38, 0x592 = 1426 bytes (PG37: the battle-kill cells (0xA bytes) are added; the Horus LV4 and Armed Dragon LV5 pending bytes (2) are removed). Before PG37, 0x58A = 1418 bytes (PG32: the Coffin Seller leave mask (2 bytes) is removed with its legacy trap; the Mask of Dispel marks (0x1E bytes) and the Ground Collapse locks (0x14 bytes) are added; PG33: the Cost Down reductions (2 bytes) replace the two legacy Cost Down bytes, which were not backed up, and add 2 backed bytes); the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x646
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x648
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

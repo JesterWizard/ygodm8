@@ -86,7 +86,7 @@ void EffectAtkDefSwap_OnZoneCleared(const struct DuelCard *zone)
 /* The automatic target (the AI, a hidden text) of SK_SWAP_ATK_DEF: the first monster of the controller's own monster row, in fixed
  * column order, that the filter matches (not a god, spell-targetable), as the legacy Weapon Change chose it. The fixed row is read
  * here (not in the skeleton ops, which work on the turn rows). */
-struct DuelCard *EffectAtkDefSwap_AutoTarget(u8 filter, const struct EffectRunCtx *run)
+struct DuelCard *EffectAtkDefSwap_AutoTarget(u16 filter, const struct EffectRunCtx *run)
 {
   u8 fixedRow = gTurnDuelistBattleState[run->controller] == &gDuel.duelistbattleState[DUEL_PLAYER]
       ? PLAYER_MONSTER_ROW : OPPONENT_MONSTER_ROW;

@@ -179,7 +179,7 @@ extern u64 gEffectTimedRuleLocks;          /* effect_timed_locks.c (SK_TIMED_LOC
 extern u8 gEffectMonsterLocks[];           /* struct EffectMonsterLock[2][MAX_ZONES_IN_ROW], effect_bind.c (PG23) */
 extern u8 gEffectBattleKillCardIds[4];     /* PG28: Vampire Baby's remembered battle kills, effect_battle_phase.c */
 extern u64 gEffectTimedGrantRules[2];      /* PG30: SK_TIMED_GRANT masks per duelist, effect_timed_grants.c */
-extern u8 gEffectTimedGrantFilter[2];      /* PG30: SK_TIMED_GRANT filter index per duelist */
+extern u16 gEffectTimedGrantFilter[2];      /* PG30: SK_TIMED_GRANT filter index per duelist */
 extern u8 gEffectMarkCell[2][MAX_ZONES_IN_ROW];    /* PG32: Mask of Dispel marked cell + 1 per backrow Spell, effect_mark_target.c */
 extern u16 gEffectMarkCardId[2][MAX_ZONES_IN_ROW]; /* PG32: the card id each backrow Spell marked */
 extern u8 gEffectZoneLockCells[2][MAX_ZONES_IN_ROW][2]; /* PG32: Ground Collapse locked cells + 1, effect_zone_lock.c */
@@ -356,7 +356,7 @@ extern u8 gHandLevelDeltaTurn[2];          /* PG33: Cost Down hand Level reducti
 #define AI_SIM_SIZE_MONSTER_LOCKS 0xA0
 #define AI_SIM_SIZE_BATTLE_KILL_CARD_IDS 0x4
 #define AI_SIM_SIZE_TIMED_GRANT_RULES 0x10
-#define AI_SIM_SIZE_TIMED_GRANT_FILTER 0x2
+#define AI_SIM_SIZE_TIMED_GRANT_FILTER 0x4
 #define AI_SIM_SIZE_MARK_CELL 0xA
 #define AI_SIM_SIZE_MARK_CARD_ID 0x14
 #define AI_SIM_SIZE_ZONE_LOCK_CELLS 0x14

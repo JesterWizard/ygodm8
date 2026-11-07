@@ -433,7 +433,7 @@ static u8 WhileSelfControlsMonster(u8 fixedDuelist, const struct DuelCard *owner
 
     if (zone == NULL || zone == ownerZone || zone->id == CARD_NONE)
       continue;
-    if (EffectFilter_MatchCard((u8)filterIndex, zone->id, zone, NULL))
+    if (EffectFilter_MatchCard(filterIndex, zone->id, zone, NULL))
       return TRUE;
   }
   return FALSE;

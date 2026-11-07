@@ -1518,3 +1518,14 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT4RJAi, DUELIST_TRISTAN_092,
                            sShot_Title_DT4RJAi, NULL, NULL, CARD_NONE)
 /* DT4 END */
+
+/* DT5 BEGIN (layouts 689+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT5ArcSun, DUELIST_TRISTAN_092,
+                           sShot_Title_DT5ArcSun, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT5ArcCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_DT5ArcCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT5ArcCoinAi, DUELIST_TRISTAN_092,
+                           sShot_Title_DT5ArcCoinAi, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT5VicNonFairy, DUELIST_TRISTAN_092,
+                           sShot_Title_DT5VicNonFairy, NULL, NULL, CARD_NONE)
+/* DT5 END */

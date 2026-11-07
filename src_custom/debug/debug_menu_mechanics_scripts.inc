@@ -880,3 +880,10 @@ static const u8 sShot_Title_DT4BlowCup[] APPEND_RODATA = "DT4 Blowback Dragon af
 static const u8 sShot_Title_DT4BlowCupSet[] APPEND_RODATA = "DT4 Blowback Dragon after Cup of Ace, Set Mirror Force target (layout 687)";
 static const u8 sShot_Title_DT4RJAi[] APPEND_RODATA = "DT4 R - Righteous Justice, the AI activates it (layout 688)";
 /* DT4 END */
+
+/* DT5 BEGIN (layouts 689+) */
+static const u8 sShot_Title_DT5ArcSun[] APPEND_RODATA = "DT5 Arcana Force XIX from hand, coin card on field (layout 689)";
+static const u8 sShot_Title_DT5ArcCtl[] APPEND_RODATA = "DT5 Arcana Force XIX control, no coin card on the field (layout 690)";
+static const u8 sShot_Title_DT5ArcCoinAi[] APPEND_RODATA = "DT5 Arcana Force XIX, the coin card is the AI side (layout 691)";
+static const u8 sShot_Title_DT5VicNonFairy[] APPEND_RODATA = "DT5 Victoria grant, non-Fairy AI monster attacked (layout 692)";
+/* DT5 END */

@@ -223,8 +223,8 @@ class RamAndAiBackup(unittest.TestCase):
         self.assertIn("AiSimEffectBackupOut(b, gEffectOncePerDuelKeys, AI_SIM_SIZE_ONCE_PER_DUEL_KEYS)", backup)
         self.assertIn("AiSimEffectBackupIn(b, gEffectOncePerDuelMask, AI_SIM_SIZE_ONCE_PER_DUEL_MASK)", backup)
         self.assertIn("#define AI_SIM_SIZE_ONCE_PER_DUEL_COUNT    0x1", backup)
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x646", read_text(AI_BACKUP_H))
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x646", ram)
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x648", read_text(AI_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x648", ram)
 
     def test_once_per_duel_store_and_reset(self):
         self.assertIn("gEffectOncePerDuelKeys", read_text(ONCE_H))

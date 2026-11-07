@@ -848,3 +848,10 @@ extern const struct TimedDuelLayout sScreenshotLayout_DT4BlowCup;
 extern const struct TimedDuelLayout sScreenshotLayout_DT4BlowCupSet;
 extern const struct TimedDuelLayout sScreenshotLayout_DT4RJAi;
 /* DT4 END */
+
+/* DT5 BEGIN (layouts 689+) */
+extern const struct TimedDuelLayout sScreenshotLayout_DT5ArcSun;
+extern const struct TimedDuelLayout sScreenshotLayout_DT5ArcCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_DT5ArcCoinAi;
+extern const struct TimedDuelLayout sScreenshotLayout_DT5VicNonFairy;
+/* DT5 END */

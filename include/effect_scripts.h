@@ -318,10 +318,10 @@ struct EffectScriptStep {
   u8 a1; /* count / updateGfx high uses */
   u8 a2; /* updateGfx */
   s32 s0; /* LP delta; also the token id (u16 cast); SK_BIND / SK_EQUIP: index of the RULE mask in sEffectStepRuleMasks */
-  u8 filter; /* index into sEffectFilters; 0 = match anything (skeleton ops only) */
+  u16 filter; /* index into sEffectFilters; 0 = match anything (skeleton ops only) */
   /* INF3: SK_STAT_DELTA "per" (SCAN): the filter index the counted cards match ("per": {"filter"}); 0 = match anything.
    * Trailing so the rows without it stay valid (zero). The generator writes it only for a per row with a filter or exclude_self. */
-  u8 perFilter;
+  u16 perFilter;
 };
 
 struct EffectScriptMeta {
@@ -339,7 +339,7 @@ struct EffectScript {
   u8 (*canActivate)(void);
   void (*afterSteps)(void);
   /* Trigger rows with "event_filter" (TRAP_ON_CARD_SENT_TO_GY): the filter index that the event's card must match. 0 = any. */
-  u8 eventFilter;
+  u16 eventFilter;
   /* Index into sEffectWhileConds (effect_registry.inc): the row runs only while it holds (Effect_WhileHolds). 0 = always. */
   u8 whileCond;
   /* ON_SUMMON / ON_OPP_SUMMON "summon_mode": the EFFECT_SUMMON_* bits the event's ev.flags must hold (any one of them).

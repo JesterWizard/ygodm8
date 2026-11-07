@@ -121,10 +121,9 @@ class SummonSiteTests(unittest.TestCase):
         self.assertIn("heads = ArcanaForce_SummonCoinHeads(summonFixed, ARCANA_FORCE_XII_THE_HANGMAN);", text)
 
     def test_sun_summon_coin_uses_the_helper_and_the_opt_coin_stays_plain(self):
-        text = _read(ACT_DIR / "arcana_force_xix_the_sun.c")
-        self.assertIn("(void)ResolveArcanaForceXixTheSunCoin(GetDuelistForZone(zone));", text)  # summon
-        self.assertIn("if (!ResolveArcanaForceXixTheSunCoin(0xFF))", text)  # OPT: plain
-        self.assertIn("heads = ArcanaForce_SummonCoinHeads(summonFixed, ARCANA_FORCE_XIX_THE_SUN);", text)
+        # DT5 pin: Arcana Force XIX is converted (its ON_SUMMON coin is the skeleton SK_COIN, routed through the helper by
+        # SkeletonRoutingTests); its legacy file is deleted, so the legacy OPT coin no longer exists.
+        self.assertFalse((ACT_DIR / "arcana_force_xix_the_sun.c").exists())
 
     def test_hierophant_summon_coin_uses_the_helper_and_the_opt_coin_stays_plain(self):
         text = _read(ACT_DIR / "arcana_force_v_the_hierophant.c")
@@ -143,7 +142,7 @@ class SummonSiteTests(unittest.TestCase):
 
     def test_non_summon_activated_coins_are_plain_tosses(self):
         # Hangman, Sun, Hierophant: one plain toss each, the helper only in the summonFixed branch.
-        for name in ("arcana_force_xii_the_hangman.c", "arcana_force_xix_the_sun.c", "arcana_force_v_the_hierophant.c"):
+        for name in ("arcana_force_xii_the_hangman.c", "arcana_force_v_the_hierophant.c"):  # DT5: XIX removed
             text = _read(ACT_DIR / name)
             self.assertEqual(text.count("heads = RandRangeU8(0, 1) == 1;"), 1, msg=name)
             self.assertIn("if (summonFixed <= DUEL_OPPONENT)", text, msg=name)

@@ -214,7 +214,7 @@ class WhileEngineTests(unittest.TestCase):
 
     def test_script_struct_appends_whilecond_after_eventfilter(self):
         text = _squash(_read(SCRIPTS_H))
-        self.assertRegex(text, r"u8 eventFilter; .*?u8 whileCond; .*?u8 summonMode; \};")
+        self.assertRegex(text, r"u16 eventFilter; .*?u8 whileCond; .*?u8 summonMode; \};")
 
     def test_effect_zone_has_rule_calls_effect_while_holds(self):
         body = _function_body(_read(EFFECT_C), "u8 Effect_ZoneHasRule(")

@@ -133,7 +133,7 @@ class Block1AtkLtSource(unittest.TestCase):
 
     def test_tally_is_683_without_thunder_giant_cocoon_party_and_ace_of_sword(self):
         text = _read(TALLY)
-        self.assertIn("- `673` effects", text)
+        self.assertIn("- `672` effects", text)
         self.assertNotIn("elemental_hero_thunder_giant.c", text)
         self.assertNotIn("cocoon_party.c", text)
         self.assertNotIn("ace_of_sword.c", text)
@@ -143,7 +143,7 @@ class Block2DistinctNamesInGy(unittest.TestCase):
     def test_sentinel_is_0xfb_and_the_count_is_read_from_the_graveyard(self):
         self.assertIn("#define EFFECT_COUNT_DISTINCT_GY 0xFB", _read(SKELETON_H))
         text = _read(OPS_C)
-        body = _function_body(text, "static u16 CountDistinctNamesInGraveyard(u8 turnDuelist, u8 filter, const struct EffectRunCtx *run)")
+        body = _function_body(text, "static u16 CountDistinctNamesInGraveyard(u8 turnDuelist, u16 filter, const struct EffectRunCtx *run)")
         self.assertIn("GraveyardExpand_GetCount(fixedDuelist)", body)
         self.assertIn("Duel_CardsShareName(cardId, earlier)", body)
         self.assertIn("SlotMatches(cardId, NULL, filter, run, 0)", body)

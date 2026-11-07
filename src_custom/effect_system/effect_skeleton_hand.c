@@ -33,7 +33,7 @@ static u8 BackrowRowOfTurn(u8 turnDuelist)
 }
 
 /* The filled hand zones of turnDuelist that match filter, in column order. Returns the count (at most EFFECT_SKEL_PICK_MAX). */
-static u8 MatchingHandZones(u8 turnDuelist, u8 filter, const struct EffectRunCtx *run, struct DuelCard **out)
+static u8 MatchingHandZones(u8 turnDuelist, u16 filter, const struct EffectRunCtx *run, struct DuelCard **out)
 {
   struct DuelCard *zone;
   u8 n = 0;

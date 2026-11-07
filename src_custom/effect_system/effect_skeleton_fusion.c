@@ -47,7 +47,7 @@ static u8 ZoneMaskOf(const struct EffectScriptStep *step)
 }
 
 /* Keeps the indices whose Fusion result matches the filter, in place (order kept). Returns the new count. */
-static u8 KeepMatchingResults(u8 filterIndex, u8 *indices, u8 count)
+static u8 KeepMatchingResults(u16 filterIndex, u8 *indices, u8 count)
 {
   u8 kept = 0;
   u8 i;
@@ -70,7 +70,7 @@ static u8 CollectCandidates(const struct EffectScriptStep *step, struct FusionMa
     return 0;
   *sourceCount = FusionDuel_CollectSourcesFromZones(ZoneMaskOf(step), sources, FUSION_MAX_SOURCES);
   count = FusionDuel_BuildFeasibleRecipeIndices(sources, *sourceCount, indices, FUSION_SUMMON_CANDIDATE_MAX, NULL);
-  count = KeepMatchingResults((u8)step->filter, indices, count);
+  count = KeepMatchingResults(step->filter, indices, count);
   if (WhoseTurn() == DUEL_PLAYER)
     count = FusionDuel_FilterIndicesByExtraDeck(indices, count);
   return count;

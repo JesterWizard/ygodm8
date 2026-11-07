@@ -174,7 +174,7 @@ class Tally(unittest.TestCase):
         total = re.search(r"^- `(\d+)` effects$", tally, re.M)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
         self.assertEqual(int(total.group(1)), len(rows))
-        self.assertEqual(len(rows), 673)
+        self.assertEqual(len(rows), 672)
 
 
 class Layouts(unittest.TestCase):
@@ -190,7 +190,7 @@ class Layouts(unittest.TestCase):
             self.assertIn(f"sShot_Title_{name}[]", titles, name)
 
     def test_table_count_is_688(self):
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 688)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 692)
 
     def test_rinyan_and_neo_layouts_are_the_expected_cards(self):
         layouts = _read(LAYOUTS_C)

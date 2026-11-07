@@ -188,7 +188,7 @@ struct EffectRuleRow {
 struct EffectGrantRow {
   u16 cardId;
   u8 who;    /* EFFECT_WHO_SELF / OPP / BOTH */
-  u8 filter; /* index into sEffectFilters */
+  u16 filter; /* index into sEffectFilters (u16 since DT5: the shared table passes 255 entries; grant rows only) */
   u64 rules; /* EFFECT_RULE_* bits granted */
   u8 whileCond; /* index into sEffectWhileConds: the grant counts only while it holds (B2; 0 = always). Last member. */
 };

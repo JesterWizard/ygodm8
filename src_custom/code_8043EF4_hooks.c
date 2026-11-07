@@ -194,7 +194,6 @@ u8 TryActivateMagiciansRobeFromHand(u8);
 u8 TryActivateGravekeepersWatcherFromHand(u8);
 u8 TrySpecialSummonReptilianneVaskiiFromHand(u8);
 u8 TrySpecialSummonMontageDragonFromHand(u8);
-u8 TrySpecialSummonArcanaForceXixTheSunFromHand(u8);
 u8 TryActivateArcanaForceVTheHierophantFromHand(u8);
 u8 TrySpecialSummonAromageLaurelFromHand(u8);
 u8 TryActivateAromalilithRosalinaFromHand(u8);
@@ -571,11 +570,6 @@ void sub_80441D0__Replacement(void)
         TryActivatingPermanentEffects();
       } else if (handCardId == MONTAGE_DRAGON
           && TrySpecialSummonMontageDragonFromHand(gDuelCursor.currentX)) {
-        PlayMusic(SFX_PLACE_CARD);
-        UpdateDuelGfxExceptField();
-        TryActivatingPermanentEffects();
-      } else if (handCardId == ARCANA_FORCE_XIX_THE_SUN
-          && TrySpecialSummonArcanaForceXixTheSunFromHand(gDuelCursor.currentX)) {
         PlayMusic(SFX_PLACE_CARD);
         UpdateDuelGfxExceptField();
         TryActivatingPermanentEffects();
