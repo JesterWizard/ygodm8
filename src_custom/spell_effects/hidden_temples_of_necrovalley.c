@@ -47,10 +47,30 @@ u8 HiddenTemplesOfNecrovalley_BlocksSpecialSummon(u16 cardId)
          && !IsGravekeeperMonster(cardId);
 }
 
+static u8 FaceUpHiddenTemplesOnField(void)
+{
+  u8 row;
+  u8 col;
+
+  for (row = OPPONENT_BACKROW; row <= PLAYER_BACKROW; row++) {
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      struct DuelCard *zone = gFixedZones[row][col];
+
+      if (zone->id == HIDDEN_TEMPLES_OF_NECROVALLEY && zone->isFaceUp)
+        return TRUE;
+    }
+  }
+
+  return FALSE;
+}
+
 void HiddenTemplesOfNecrovalley_CheckAfterFieldChange(void)
 {
   u8 row;
   u8 col;
+
+  if (!FaceUpHiddenTemplesOnField())
+    return;
 
   if (FieldHasGravekeeperMonster() && NecrovalleyOnField())
     return;
