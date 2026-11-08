@@ -105,6 +105,7 @@
 #include "effect_synchro_record.h"
 #include "harpie_conductor.h"
 #include "harpie_lady_elegance_lock.h"
+#include "generated/card_name_needles_generated.inc"
 
 
 extern void UpdateDuelGfxExceptField(void);
@@ -1414,6 +1415,33 @@ u8 Duel_CardHasMonsterType(u16 cardId, u8 monsterType)
   return gCardData_NEW[cardId].type == monsterType;
 }
 
+/* Index of needle in sCardNameNeedles (sorted by unsigned bytes), or -1. Binary search; compares as unsigned bytes. */
+static s16 CardNameNeedleIndex(const char *needle)
+{
+  s16 lo = 0;
+  s16 hi = CARD_NAME_NEEDLE_COUNT - 1;
+
+  while (lo <= hi) {
+    s16 mid = (s16)((lo + hi) / 2);
+    const u8 *a = (const u8 *)sCardNameNeedles[mid];
+    const u8 *b = (const u8 *)needle;
+    s16 cmp;
+
+    while (*a != 0 && *a == *b) {
+      a++;
+      b++;
+    }
+    cmp = (s16)*a - (s16)*b;
+    if (cmp == 0)
+      return mid;
+    if (cmp < 0)
+      lo = (s16)(mid + 1);
+    else
+      hi = (s16)(mid - 1);
+  }
+  return -1;
+}
+
 u8 Duel_CardNameContains(u16 cardId, const char *needle)
 {
   const u8 *name;
@@ -1483,6 +1511,16 @@ u8 Duel_CardNameContains(u16 cardId, const char *needle)
       && needle[9] == 'm' && needle[10] == 'a' && needle[11] == 'e'
       && needle[12] == 'u' && needle[13] == 's')
     return TRUE;
+
+  /* Precomputed name bits (tools/generate_card_name_needles.py): no SetCardInfo, no scan. Neos Alius (its name depends on the
+   * board) and custom ids while custom cards are disabled keep the scan below. */
+  if (cardId < CARD_NAME_NEEDLE_CARD_COUNT && cardId != ELEMENTAL_HERO_NEOS_ALIUS
+      && !(gRuntimeConfig.enable_custom_cards_past_800 == FALSE && cardId >= CUSTOM_CARD_START)) {
+    s16 needleIndex = CardNameNeedleIndex(needle);
+
+    if (needleIndex >= 0)
+      return (sCardNameNeedleBits[cardId][needleIndex >> 5] >> (needleIndex & 31)) & 1;
+  }
 
   /* ponytail: SetCardInfo clobbers stage/field ATK·DEF mid-overlay; restore. */
   savedAtk = gCardInfo.atk;
