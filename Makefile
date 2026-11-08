@@ -166,6 +166,9 @@ EFFECT_SCRIPTS_MANIFEST := tools/effect_scripts_manifest.json
 EFFECT_SCRIPTS_GENERATED := src_custom/generated/effect_scripts_table.inc
 EFFECT_REGISTRY_GENERATED := src_custom/generated/effect_registry.inc
 EFFECT_SCRIPT_OUTPUTS := $(EFFECT_SCRIPTS_GENERATED) $(EFFECT_REGISTRY_GENERATED)
+CARD_NAME_NEEDLES_GENERATOR := tools/generate_card_name_needles.py
+CARD_NAME_NEEDLES_GENERATED := src_custom/generated/card_name_needles_generated.inc
+CARD_NAME_NEEDLE_SOURCES := $(shell find src_custom -name '*.c')
 EVENTS_YAML := events/vanilla/vanilla_events.yaml
 EVENTS_CATALOG := events/vanilla/vanilla_event_catalog.md
 EVENTS_C_DIR := events/scripts
@@ -413,6 +416,10 @@ $(EFFECT_SCRIPT_OUTPUTS): $(EFFECT_SCRIPTS_INPUTS) | tools-rules
 	@echo "EFFECT  script + Effect registry tables"
 	python3 $(EFFECT_SCRIPTS_GENERATOR)
 
+$(CARD_NAME_NEEDLES_GENERATED): $(CARD_NAME_NEEDLES_GENERATOR) baserom.gba src_custom/generated/card_name_generated.inc $(EFFECT_SCRIPTS_GENERATED) $(CARD_NAME_NEEDLE_SOURCES) include/constants/card_ids.h | tools-rules
+	@echo "NEEDLE  $(CARD_NAME_NEEDLES_GENERATED)"
+	python3 $(CARD_NAME_NEEDLES_GENERATOR)
+
 $(DUELIST_REWARDS_GENERATED): $(DUELIST_REWARD_MANIFEST) $(DUELIST_REWARD_GENERATOR)
 	@echo "REWARDS $@"
 	python3 $(DUELIST_REWARD_GENERATOR) $(DUELIST_REWARD_MANIFEST) --out $@
@@ -524,6 +531,7 @@ $(eval $(call custom_object_dep,trunk_hooks,$(CARD_TRUNK_GENERATED)))
 $(eval $(call custom_object_dep,card_shop_hooks,$(CARD_TRUNK_GENERATED) $(CARD_PACK_GENERATED)))
 $(eval $(call custom_object_dep,duel_util_hooks,$(DUELIST_DECKS_GENERATED)))
 $(eval $(call custom_object_dep,ai_hooks,$(AI_ACTION_TABLE_GENERATED)))
+$(eval $(call custom_object_dep,duel_helpers,$(CARD_NAME_NEEDLES_GENERATED)))
 $(eval $(call custom_object_dep,ai_decision/ai_action_decode,$(AI_ACTION_TABLE_GENERATED)))
 $(eval $(call custom_object_dep,effect_text_hooks,$(CARD_ACTIVATION_TEXT_GENERATED) $(CARD_ACTIVATION_TEXT_LOOKUP_GENERATED) $(CARD_EFFECT_TEXTS_H)))
 $(eval $(call custom_object_dep,spell_effects/polymerization,$(CARD_EFFECT_TEXTS_H)))
