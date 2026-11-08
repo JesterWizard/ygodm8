@@ -91,6 +91,8 @@ void ElementalHeroNecroshade_Reset(void)
 
 u8 ElementalHeroNecroshade_CanNormalSummonWithoutTribute(u16 cardId)
 {
+  if (gElementalHeroNecroshadeUsed || !NecroshadeInActiveGraveyard())
+    return FALSE;
   if (!QualifiesForNecroshadeSummon(cardId))
     return FALSE;
 
@@ -99,6 +101,8 @@ u8 ElementalHeroNecroshade_CanNormalSummonWithoutTribute(u16 cardId)
 
 u8 ElementalHeroNecroshade_CanNormalSummonWithoutTributeForHandSlot(u8 handSlot, u16 cardId)
 {
+  if (gElementalHeroNecroshadeUsed || !NecroshadeInActiveGraveyard())
+    return FALSE;
   if (!QualifiesForNecroshadeSummon(cardId))
     return FALSE;
 

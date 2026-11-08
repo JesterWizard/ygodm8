@@ -38,14 +38,14 @@ void ApplyAncientGearCastleAtkBoostForZone(struct DuelCard *zone)
   if (zone == NULL || zone->id == CARD_NONE)
     return;
 
-  if (!IsAncientGearMonster(zone->id))
-    return;
-
   if (!Duel_FindFixedZone(zone, &row, &col) || !Duel_IsFixedMonsterRow(row))
     return;
 
   fixedDuelist = Duel_FixedDuelistForMonsterRow(row);
   if (Duel_FindBackrowCard(fixedDuelist, ANCIENT_GEAR_CASTLE, TRUE) == NULL)
+    return;
+
+  if (!IsAncientGearMonster(zone->id))
     return;
 
   if (gCardInfo.atk != 0xFFFF) {

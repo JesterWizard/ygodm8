@@ -833,16 +833,37 @@ def render_asset_inc(entries: list[CardArtEntry]) -> str:
 
 
 def render_name_inc(manifest: dict) -> str:
+    entries = manifest_name_hook_entries(manifest)
     lines = []
-    for index, item in manifest_name_hook_entries(manifest):
+    for index, item in entries:
         name_symbol = to_symbol(item["card_const"].lower(), "Name")
         lines.append(f'static const u8 {name_symbol}[] __attribute__((section(".append_assets"))) = "{item["card_name"]}";')
     lines.append("")
-    lines.append("static u8 *GetCardName_Hook(unsigned short cardId) {")
-    for index, item in manifest_name_hook_entries(manifest):
+    if not entries:
+        lines.append("static u8 *GetCardName_Hook(unsigned short cardId) {")
+        lines.append("  return gCardNames[cardId];")
+        lines.append("}")
+        lines.append("")
+        return "\n".join(lines)
+    min_index = entries[0][0]
+    max_index = entries[-1][0]
+    lines.append(f"#define CARD_NAME_HOOK_MIN 0x{min_index:04X}")
+    lines.append(f"#define CARD_NAME_HOOK_COUNT {max_index - min_index + 1}")
+    lines.append("")
+    lines.append("static const u8 *const sCardNameHookTable[CARD_NAME_HOOK_COUNT] APPEND_RODATA = {")
+    for index, item in entries:
         name_symbol = to_symbol(item["card_const"].lower(), "Name")
-        lines.append(f"  if (cardId == 0x{index:04X})")
-        lines.append(f"    return (u8 *){name_symbol};")
+        lines.append(f"  [0x{index - min_index:04X}] = {name_symbol},")
+    lines.append("};")
+    lines.append("")
+    lines.append("static u8 *GetCardName_Hook(unsigned short cardId) {")
+    lines.append("  const u8 *name;")
+    lines.append("")
+    lines.append("  if (cardId >= CARD_NAME_HOOK_MIN && cardId - CARD_NAME_HOOK_MIN < CARD_NAME_HOOK_COUNT) {")
+    lines.append("    name = sCardNameHookTable[cardId - CARD_NAME_HOOK_MIN];")
+    lines.append("    if (name != NULL)")
+    lines.append("      return (u8 *)name;")
+    lines.append("  }")
     lines.append("")
     lines.append("  return gCardNames[cardId];")
     lines.append("}")

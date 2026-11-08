@@ -63,6 +63,7 @@ extern u8 gEffectEventHandlerCounts[EFFECT_EVENT_COUNT];
 extern u16 gEffectOptUsedIds[EFFECT_OPT_MAX_CARDS];
 extern u8 gEffectOptUsedCount;
 extern u8 gEffectActivationNegated;
+extern u8 gEffectEventsInited;
 
 void DestinyHeroFearMonger_EnsureInit(void);
 void DestinyHeroCaptainTenacious_EnsureInit(void);
@@ -77,8 +78,6 @@ void EvilHeroViciousClaws_EnsureInit(void);
 void CrossKeeper_EnsureInit(void);
 void DestinyHeroDenier_EnsureInit(void);
 void ShaddollDragon_EnsureInit(void);
-
-static u8 sEffectEventsInited APPEND_DATA = {0};
 
 static void EffectEvent_OnFieldChangeHandler(const struct EffectEvent *ev)
 {
@@ -95,10 +94,10 @@ static void EffectEvent_OnFieldChangeHandler(const struct EffectEvent *ev)
 
 void EffectEvent_EnsureInit(void)
 {
-  if (sEffectEventsInited)
+  if (gEffectEventsInited)
     return;
 
-  sEffectEventsInited = TRUE;
+  gEffectEventsInited = TRUE;
   EffectEvent_Subscribe(EFFECT_EVENT_ON_FIELD_CHANGE, EffectEvent_OnFieldChangeHandler);
   DestinyHeroFearMonger_EnsureInit();
   DestinyHeroCaptainTenacious_EnsureInit();

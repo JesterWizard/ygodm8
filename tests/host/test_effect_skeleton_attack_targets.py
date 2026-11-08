@@ -364,9 +364,9 @@ class TestAttackSourceChecks(unittest.TestCase):
 
     def test_event_handler_reservation_covers_seventeen_events(self):
         ram = _read(RAM_MAP)
-        self.assertIn("_kernel_malloc_ewram_array gEffectEventHandlers, 0x880", ram)  # PG6 adds ON_DRAW (17 events)
-        self.assertIn("_kernel_malloc_ewram_array gEffectEventHandlerCounts, 17", ram)
-        self.assertIn("EFFECT_EVENT_COUNT(17) * EFFECT_EVENT_MAX_SUBSCRIBERS(32) * 4 = 2176", ram)
+        self.assertIn("_kernel_malloc_ewram_array gEffectEventHandlers, 0xB80", ram)  # 23 events (ON_DRAW ... ON_DISCARD)
+        self.assertIn("_kernel_malloc_ewram_array gEffectEventHandlerCounts, 23", ram)
+        self.assertIn("EFFECT_EVENT_COUNT(23) * EFFECT_EVENT_MAX_SUBSCRIBERS(32) * 4 = 2944", ram)
         self.assertIn("gEffectAtkBattleOnly, 0xA", ram)
 
 
