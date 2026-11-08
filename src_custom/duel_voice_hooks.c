@@ -86,6 +86,21 @@ static const u8 sPortraitByOpponent[] APPEND_RODATA = {
 #include "duel_voice_portrait_table.inc"
 };
 
+static const u16 sPortraitExpressionMask[] APPEND_RODATA = {
+#include "duel_voice_expression_table.inc"
+};
+
+#define DUEL_VOICE_STAGE_TURN_START 0
+#define DUEL_VOICE_STAGE_LP_LOW 1
+
+static const u8 sLowLpExpressionOrder[] APPEND_RODATA = {
+    PORTRAIT_EXPR_TEETH_GRITTED,
+    PORTRAIT_EXPR_ANGRY,
+    PORTRAIT_EXPR_SWEATDROP,
+    PORTRAIT_EXPR_SAD,
+    PORTRAIT_EXPR_DEFEATED,
+};
+
 static const struct AttackVoicing sVanillaAttackVoices[] APPEND_RODATA = {
     {AI_DUELIST_KAIBA, BLUE_EYES_WHITE_DRAGON, SFX_KAIBA_BLUE_EYES_VOICE},
     {AI_DUELIST_JOEY, RED_EYES_B_DRAGON, SFX_JOEY_RED_EYES_VOICE},
@@ -256,15 +271,28 @@ static void PlacePortraitOam(u8 hideBoardSprites) {
   LoadOam();
 }
 
-void Duel_ShowPortraitForTextbox(u8 portraitId, u8 hideBoardSprites) {
+u8 Duel_PortraitHasExpression(u8 portraitId, u8 expression) {
+  if (expression == PORTRAIT_EXPR_NEUTRAL)
+    return TRUE;
+  if (expression > 15 || portraitId >= ARRAY_COUNT(sPortraitExpressionMask))
+    return FALSE;
+  return (sPortraitExpressionMask[portraitId] >> expression) & 1;
+}
+
+void Duel_ShowPortraitExpressionForTextbox(u8 portraitId, u8 expression, u8 hideBoardSprites) {
   if (portraitId == PORTRAIT_NONE)
     return;
 
-  LoadPortraitGfx(portraitId, EXPRESSION_NEUTRAL);
+  LoadPortraitGfx(portraitId,
+                  Duel_PortraitHasExpression(portraitId, expression) ? expression : EXPRESSION_NEUTRAL);
   PlacePortraitOam(hideBoardSprites);
   LoadObjVRAM();
   LoadPalettes();
   LoadOam();
+}
+
+void Duel_ShowPortraitForTextbox(u8 portraitId, u8 hideBoardSprites) {
+  Duel_ShowPortraitExpressionForTextbox(portraitId, EXPRESSION_NEUTRAL, hideBoardSprites);
 }
 
 /* Re-place OAM only — tiles/palettes must already be loaded for this portrait. */
@@ -274,10 +302,31 @@ void Duel_PlacePortraitForTextbox(u8 portraitId, u8 hideBoardSprites) {
   PlacePortraitOam(hideBoardSprites);
 }
 
-static void ShowDuelVoicePortrait(void) {
+static u8 ExpressionForVoiceStage(u8 portraitId, u8 stage) {
+  u8 i;
+
+  if (stage == DUEL_VOICE_STAGE_TURN_START) {
+    if (gDuelLifePoints[DUEL_OPPONENT] > gDuelLifePoints[DUEL_PLAYER])
+      return PORTRAIT_EXPR_HAPPY;
+    return PORTRAIT_EXPR_NEUTRAL;
+  }
+
+  for (i = 0; i < ARRAY_COUNT(sLowLpExpressionOrder); i++) {
+    if (Duel_PortraitHasExpression(portraitId, sLowLpExpressionOrder[i]))
+      return sLowLpExpressionOrder[i];
+  }
+  return PORTRAIT_EXPR_NEUTRAL;
+}
+
+static void ShowDuelVoicePortrait(u8 stage) {
+  u8 portrait;
+
   if (gRuntimeConfig.show_duel_voice_portraits != TRUE)
     return;
-  Duel_ShowPortraitForTextbox(PortraitForCurrentOpponent(), FALSE);
+  portrait = PortraitForCurrentOpponent();
+  if (portrait == PORTRAIT_NONE)
+    return;
+  Duel_ShowPortraitExpressionForTextbox(portrait, ExpressionForVoiceStage(portrait, stage), FALSE);
 }
 
 static bool8 TryCustomVoiceMatch(u8 triggerType, u16 cardId, u16 *clipIndexOut) {
@@ -340,7 +389,7 @@ static bool8 ResolveTurnStartClipIndex(u16 *clipIndexOut) {
   return TRUE;
 }
 
-static bool8 TryCustomVoiceTurnStart(void) {
+static bool8 TryCustomVoiceTurnStart(u8 *stageOut) {
   u16 clipIndex;
   const struct CustomVoiceClipMeta *clip;
 
@@ -348,6 +397,10 @@ static bool8 TryCustomVoiceTurnStart(void) {
     return FALSE;
 
   clip = &sCustomVoiceClips[clipIndex];
+  if (clip->triggerType == CUSTOM_VOICE_TRIGGER_OPPONENT_LP_BELOW)
+    *stageOut = DUEL_VOICE_STAGE_LP_LOW;
+  else
+    *stageOut = DUEL_VOICE_STAGE_TURN_START;
   PlayDuelCustomVoiceClip(clip->songIndex);
   return TRUE;
 }
@@ -428,13 +481,15 @@ LYN_REPLACE_CHECK(OpponentTurnTextAndVoice);
 void OpponentTurnTextAndVoice__Replacement(void) {
   u8 *text;
   bool8 voiced;
+  u8 stage;
 
-  voiced = TryCustomVoiceTurnStart();
+  stage = DUEL_VOICE_STAGE_TURN_START;
+  voiced = TryCustomVoiceTurnStart(&stage);
   if (!voiced)
     voiced = PlayVanillaTurnVoice();
 
   if (voiced)
-    ShowDuelVoicePortrait();
+    ShowDuelVoicePortrait(stage);
 
   text = GetCustomOpponentTurnText();
   if (text != NULL)
