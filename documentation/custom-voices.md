@@ -112,6 +112,7 @@ File: [`tools/voice_manifest.json`](tools/voice_manifest.json)
 | `lp_threshold` | LP only | Use this clip for **turn_start** while **opponent** LP is strictly below this value |
 | `title` | no | Debug menu label (≤ 15 visible chars) |
 | `turn_text` | no | Replaces the opponent-turn duel textbox line (e.g. vanilla “It's my turn.”). Only on `turn_start` / `opponent_lp_below`; uses the same LP rule as the voice clip. Plain ASCII; `\n` becomes a line break. All in-game languages show the same text; the textbox waits for A/B/R before the turn continues. |
+| `expression` | no | Portrait expression for this clip. Only on `turn_start` / `opponent_lp_below`. One of `neutral`, `happy`, `angry`, `sad`, `defeated`, `teeth_gritted`, `surprised`, `sweatdrop`, `possessed`, `eyes_closed`, or `0`–`9`. Overrides the automatic choice from the duel stage (see Runtime Behavior). Omit it for automatic. Emitted as `CustomVoiceClipMeta.expression` (`0xFF` = automatic). No clip sets it yet. |
 | `gain_db` | no | Per-clip loudness boost/cut in dB before peak normalization |
 | `trim_silence` | no | Strip leading/trailing near-silence before DPCM (default **true**; manifest-level default supported) |
 | `trim_silence_threshold` | no | \|s8\| sample magnitude treated as silence at edges (default **8**) |
@@ -164,7 +165,16 @@ Duel hook (turn / attack / LP)  →  lookup sCustomVoiceClips  →  PlayCustomVo
                                     (no match) → vanilla gTurnVoices / gB0AE8 table
 ```
 
-When `gRuntimeConfig.show_duel_voice_portraits` is TRUE (default) and a **turn-start** voice plays, the opponent's dialogue portrait is shown at the **top-left** for the duration of the turn textbox. Field/hand mini-cards stay visible; only the opponent backrow col-0 sprite (OAM 102) is hidden because it alone shares portrait OBJ VRAM at tile 256. Cursor OAM is cleared while the portrait is up. Attack voicing is audio-only and does not show a portrait yet. Toggle via debug menu → Runtime Config → **Voice Port**.
+When `gRuntimeConfig.show_duel_voice_portraits` is TRUE (default) and a **turn-start** voice plays, the opponent's dialogue portrait is shown at the **top-left** for the duration of the turn textbox. The portrait's expression is chosen by the duel stage:
+
+| Voice line | Expression |
+|------------|------------|
+| `turn_start` (custom or vanilla) | `happy` when the opponent has more LP than the player, otherwise `neutral` |
+| `opponent_lp_below` | The first of `teeth_gritted`, `angry`, `sweatdrop`, `sad`, `defeated` that the portrait has, otherwise `neutral` |
+
+A portrait only uses an expression it has its own image for. Otherwise it shows the neutral face. The per-portrait list is `sPortraitExpressionMask` in [`src_custom/duel_voice_expression_table.inc`](../src_custom/duel_voice_expression_table.inc). A clip's `expression` manifest field overrides the automatic choice. The mechanics tutorial still uses the neutral face.
+
+Field/hand mini-cards stay visible; only the opponent backrow col-0 sprite (OAM 102) is hidden because it alone shares portrait OBJ VRAM at tile 256. Cursor OAM is cleared while the portrait is up. Attack voicing is audio-only and does not show a portrait yet. Toggle via debug menu → Runtime Config → **Voice Port**.
 
 While a **custom** opponent voice clip plays, duel BGM is ducked to `duel_voice_bgm_volume_percent` (default **70**). Volume restores when the voice player goes idle (checked on each duel graphics refresh). Set the percent to **100** to disable. Vanilla turn/attack lines that take over the music player are unchanged.
 
@@ -182,6 +192,9 @@ The **Voice Viewer** lists vanilla clips from `debug_menu_voice_table.inc` plus 
 | ROM assets | `src_custom/generated/voice_assets_generated.s` | Linked `.voice_pcm_rom` |
 | Trigger engine | `src_custom/duel_voice_hooks.c` | Turn, attack, LP hooks + playback + optional voice portrait + BGM duck |
 | Opponent→portrait | `src_custom/duel_voice_portrait_table.inc` | `DUELIST_*` → `PORTRAIT_*` lookup |
+| Portrait expressions | `src_custom/duel_voice_expression_table.inc` | `sPortraitExpressionMask`: which expressions each portrait has |
+| Expression choice | `src_custom/duel_voice_hooks.c` | `ExpressionForVoiceStage`, `ShowDuelVoicePortrait`, `Duel_ShowPortraitExpressionForTextbox`, `Duel_PortraitHasExpression` |
+| Expression constants / manifest | `include/duel_voice.h`, `tools/generate_voices.py` | `PORTRAIT_EXPR_*`; `resolve_expression` turns the manifest `expression` field into `CustomVoiceClipMeta.expression` |
 | Generated tables | `src_custom/generated/voice_triggers_generated.inc` | Clip metadata and song pointers |
 | Song IDs | `include/constants/custom_voices_generated.h` | Generated constants |
 | LynJump wiring | `src_custom/LynJump.event` | Patches vanilla duel functions |
@@ -205,3 +218,5 @@ The **Voice Viewer** lists vanilla clips from `debug_menu_voice_table.inc` plus 
 - **`opponent_lp_below`** replaces the normal `turn_start` line for that duelist once opponent LP is below the threshold; it does not play mid-battle. If LP rises back above the threshold (heal), the normal `turn_start` clip is used again.
 - **Custom song IDs** (601+) cannot use `PlayMusic()` directly; always use `PlayCustomVoiceClip()` or the debug menu path.
 - **Voice portraits** only wrap turn-start textboxes; `UpdateDuelGfxExceptField` clears the OAM slot when the textbox closes.
+- **Starting LP** — some story duelists start with more LP than the player (for example Ishizu with 20000), so they show their `happy` face on their first turn until they fall behind.
+- **Expressions** exist only for portraits that have them in the vanilla data; many duelists only have a neutral face.
