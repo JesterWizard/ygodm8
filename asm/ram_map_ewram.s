@@ -571,9 +571,11 @@ _kernel_malloc_ewram gBuyShopPackView, 1
 _kernel_malloc_ewram_array gBuyShopPackStock, 16
 
 @ Effect data system Phase 3+: event subscribers + generic OPT card ids.
-@ Handlers: EFFECT_EVENT_COUNT(17) * EFFECT_EVENT_MAX_SUBSCRIBERS(32) * 4 = 2176
-_kernel_malloc_ewram_array gEffectEventHandlers, 0x880
-_kernel_malloc_ewram_array gEffectEventHandlerCounts, 17
+@ Handlers: EFFECT_EVENT_COUNT(23) * EFFECT_EVENT_MAX_SUBSCRIBERS(32) * 4 = 2944
+_kernel_malloc_ewram_array gEffectEventHandlers, 0xB80
+_kernel_malloc_ewram_array gEffectEventHandlerCounts, 23
+@ EffectEvent_EnsureInit done flag (1 byte); was APPEND_DATA, which is ROM, so the write was lost.
+_kernel_malloc_ewram gEffectEventsInited, 1
 @ OPT: EFFECT_OPT_MAX_CARDS(48) * u16 = 96
 _kernel_malloc_ewram_array gEffectOptUsedIds, 96
 _kernel_malloc_ewram gEffectOptUsedCount, 1

@@ -43,8 +43,6 @@ ALLOWLIST = {
     "src_custom/activated_effects/cyber_slash_harpie_lady.c:sCyberSlashInit": LATCH,
     "src_custom/activated_effects/gladiator_beast_darius.c:sDariusInit": LATCH,
     "src_custom/activated_effects/harpie_conductor.c:sHarpieConductorInit": LATCH,
-    "src_custom/effect_system/effect_events.c:sEffectEventsInited":
-        "EffectEvent_EnsureInit latch: subscribe-only, plus nested EnsureInit calls that are themselves subscribe-only",
     "src_custom/card_sort_hooks.c:gSortableEntries":
         "pointer to gExpandedSortableEntries, set by the initialiser and never reassigned",
     "src_custom/spell_effects/morphtronic_converter.c:sMorphConverterExcludeId":
