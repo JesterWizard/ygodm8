@@ -138,9 +138,6 @@ void ApplyColosseumCageStatForZone(struct DuelCard *zone)
   if (zone == NULL || zone->id == CARD_NONE || !ZoneShowsCombatStats(zone))
     return;
 
-  if (!IsGladiatorBeastMonster(zone->id))
-    return;
-
   if (!Duel_FindFixedZone(zone, &row, &col) || !Duel_IsFixedMonsterRow(row))
     return;
 
@@ -150,6 +147,9 @@ void ApplyColosseumCageStatForZone(struct DuelCard *zone)
     return;
 
   if (colosseum->unk4 == 0)
+    return;
+
+  if (!IsGladiatorBeastMonster(zone->id))
     return;
 
   if (gCardInfo.atk != 0xFFFF) {

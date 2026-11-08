@@ -72,9 +72,9 @@ void ApplyGravekeepersPriestessStatBoostToCardInfo(const struct DuelCard *zone)
 {
   if (zone == NULL || zone->id == CARD_NONE || !zone->isFaceUp)
     return;
-  if (!Necrovalley_IsGravekeeperMonster(zone->id))
-    return;
   if (!AnyFaceUpPriestess())
+    return;
+  if (!Necrovalley_IsGravekeeperMonster(zone->id))
     return;
 
   gCardInfo.atk = Duel_ClampStat((u32)gCardInfo.atk + PRIESTESS_GK_STAT_BONUS);

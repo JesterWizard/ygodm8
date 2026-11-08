@@ -39,8 +39,6 @@ void ApplyMorphtronicRadionStatBoostToCardInfo(const struct DuelCard *zone)
 
   if (zone == NULL || zone->id == CARD_NONE || !zone->isFaceUp)
     return;
-  if (!IsMorphtronic(zone->id))
-    return;
 
   controller = GetDuelistForZone((struct DuelCard *)zone);
   if (controller > DUEL_OPPONENT)
@@ -48,6 +46,9 @@ void ApplyMorphtronicRadionStatBoostToCardInfo(const struct DuelCard *zone)
 
   radion = FindFaceUpRadion(controller);
   if (radion == NULL)
+    return;
+
+  if (!IsMorphtronic(zone->id))
     return;
 
   if (radion->isDefending)
