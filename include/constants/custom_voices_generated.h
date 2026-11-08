@@ -104,6 +104,7 @@ struct CustomVoiceClipMeta {
   u8 priority;
   u8 replaceVanilla;
   u8 songIndex;
+  u8 expression; /* PORTRAIT_EXPR_* index for the voice portrait, or 0xFF = chosen by the duel stage */
   const u8 *turnText;
 };
 

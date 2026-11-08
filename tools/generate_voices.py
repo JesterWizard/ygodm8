@@ -555,6 +555,37 @@ def resolve_card_targets(raw_card_id, card_ids):
     ]
 
 
+EXPRESSION_NAMES = {
+    "neutral": 0,
+    "happy": 1,
+    "angry": 2,
+    "sad": 3,
+    "defeated": 4,
+    "teeth_gritted": 5,
+    "surprised": 6,
+    "sweatdrop": 7,
+    "possessed": 8,
+    "eyes_closed": 9,
+}
+EXPRESSION_AUTO = 0xFF
+
+
+def resolve_expression(entry, clip_id, trigger):
+    """Return the PORTRAIT_EXPR_* index for entry['expression'], or EXPRESSION_AUTO."""
+    if "expression" not in entry:
+        return EXPRESSION_AUTO
+    raw = entry["expression"]
+    if trigger not in ("turn_start", "opponent_lp_below"):
+        raise SystemExit(f"{clip_id}: expression is only valid for turn_start or opponent_lp_below")
+    if isinstance(raw, bool):
+        raise SystemExit(f"{clip_id}: unknown expression {raw!r}")
+    if isinstance(raw, str) and raw in EXPRESSION_NAMES:
+        return EXPRESSION_NAMES[raw]
+    if isinstance(raw, int) and 0 <= raw <= 9:
+        return raw
+    raise SystemExit(f"{clip_id}: unknown expression {raw!r}")
+
+
 def validate_clip(entry, ai_ids, opponent_ids, card_ids, sample_rate, manifest=None):
     clip_id = entry["clip_id"]
     trigger = entry["trigger"]
@@ -584,6 +615,7 @@ def validate_clip(entry, ai_ids, opponent_ids, card_ids, sample_rate, manifest=N
                 raise SystemExit(f"{clip_id}: unknown card_id {target['ref']!r}")
     if "turn_text" in entry and trigger not in ("turn_start", "opponent_lp_below"):
         raise SystemExit(f"{clip_id}: turn_text is only valid for turn_start or opponent_lp_below")
+    resolve_expression(entry, clip_id, trigger)
 
 
 def m4a_note_ticks(cmd, gate, extra=None):
@@ -945,6 +977,7 @@ def render_header(manifest, songs_meta, clips_meta):
     lines.append("  u8 priority;")
     lines.append("  u8 replaceVanilla;")
     lines.append("  u8 songIndex;")
+    lines.append("  u8 expression; /* PORTRAIT_EXPR_* index for the voice portrait, or 0xFF = chosen by the duel stage */")
     lines.append("  const u8 *turnText;")
     lines.append("};")
     lines.append("")
@@ -971,6 +1004,7 @@ def render_triggers_inc(clips_meta):
             f"{meta['priority']}, "
             f"{meta['replace_vanilla']}, "
             f"{meta['song_index']}, "
+            f"0x{meta['expression']:02X}, "
             f"{meta['turn_text_ref']}"
             "},"
         )
@@ -1467,6 +1501,7 @@ def main():
         turn_text_ref = (
             turn_text_symbol_for(sym) if "turn_text" in entry else "NULL"
         )
+        expression = resolve_expression(entry, entry["clip_id"], trigger)
 
         for card_target in resolve_card_targets(entry.get("card_id", "CARD_NONE"), card_ids):
             for target in resolve_duelist_targets(entry["duelist"], ai_ids, opponent_ids):
@@ -1483,6 +1518,7 @@ def main():
                         "priority": entry.get("priority", 0),
                         "replace_vanilla": 1 if entry.get("replace_vanilla", False) else 0,
                         "song_index": song_index,
+                        "expression": expression,
                         "turn_text_ref": turn_text_ref,
                     }
                 )

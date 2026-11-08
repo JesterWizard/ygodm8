@@ -318,7 +318,7 @@ static u8 ExpressionForVoiceStage(u8 portraitId, u8 stage) {
   return PORTRAIT_EXPR_NEUTRAL;
 }
 
-static void ShowDuelVoicePortrait(u8 stage) {
+static void ShowDuelVoicePortrait(u8 stage, u8 expression) {
   u8 portrait;
 
   if (gRuntimeConfig.show_duel_voice_portraits != TRUE)
@@ -326,6 +326,10 @@ static void ShowDuelVoicePortrait(u8 stage) {
   portrait = PortraitForCurrentOpponent();
   if (portrait == PORTRAIT_NONE)
     return;
+  if (expression != PORTRAIT_EXPR_AUTO) {
+    Duel_ShowPortraitExpressionForTextbox(portrait, expression, FALSE);
+    return;
+  }
   Duel_ShowPortraitExpressionForTextbox(portrait, ExpressionForVoiceStage(portrait, stage), FALSE);
 }
 
@@ -389,7 +393,7 @@ static bool8 ResolveTurnStartClipIndex(u16 *clipIndexOut) {
   return TRUE;
 }
 
-static bool8 TryCustomVoiceTurnStart(u8 *stageOut) {
+static bool8 TryCustomVoiceTurnStart(u8 *stageOut, u8 *expressionOut) {
   u16 clipIndex;
   const struct CustomVoiceClipMeta *clip;
 
@@ -401,6 +405,7 @@ static bool8 TryCustomVoiceTurnStart(u8 *stageOut) {
     *stageOut = DUEL_VOICE_STAGE_LP_LOW;
   else
     *stageOut = DUEL_VOICE_STAGE_TURN_START;
+  *expressionOut = clip->expression;
   PlayDuelCustomVoiceClip(clip->songIndex);
   return TRUE;
 }
@@ -482,14 +487,16 @@ void OpponentTurnTextAndVoice__Replacement(void) {
   u8 *text;
   bool8 voiced;
   u8 stage;
+  u8 expression;
 
   stage = DUEL_VOICE_STAGE_TURN_START;
-  voiced = TryCustomVoiceTurnStart(&stage);
+  expression = PORTRAIT_EXPR_AUTO;
+  voiced = TryCustomVoiceTurnStart(&stage, &expression);
   if (!voiced)
     voiced = PlayVanillaTurnVoice();
 
   if (voiced)
-    ShowDuelVoicePortrait(stage);
+    ShowDuelVoicePortrait(stage, expression);
 
   text = GetCustomOpponentTurnText();
   if (text != NULL)
