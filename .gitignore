@@ -26,3 +26,7 @@ build/
 *.tilemap.c
 .env
 tools/emu_shot/emu_shot
+
+# Python bytecode caches (host tests, tools)
+__pycache__/
+*.pyc
