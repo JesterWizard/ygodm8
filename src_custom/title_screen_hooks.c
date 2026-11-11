@@ -242,6 +242,7 @@ void TitleScreenMain__Replacement(void) {
     option = TitleScreenChooseOption();
 
   if (option == OPTION_NEW_GAME) {
+    gLoadCustomSaveExtrasPending = FALSE;
     sub_800AF68();
     sub_80354A8();
     return;
@@ -252,6 +253,14 @@ void TitleScreenMain__Replacement(void) {
   sub_800ACE8(sub_800AC64());
   sub_800ADC4();
   sub_80354A8();
+
+  /*
+   * The custom flash extras (decks, shiny zones, save-anywhere, ...) load
+   * at the first overworld entry, or at the first save if that comes first
+   * (a Trade from the Game Menu). Not here: loading them on the title or
+   * Game Menu fade path crashed MyBoy.
+   */
+  gLoadCustomSaveExtrasPending = TRUE;
 
   /*
    * Title fade leaves BLDCNT/BLDY hot and VBlank on sub_8035AD8. Blank +
@@ -266,14 +275,10 @@ void TitleScreenMain__Replacement(void) {
 
   GameMenuMain();
 
-  /*
-   * Same cleanup before OverworldMain. Extras load is no-op'd for MyBoy
-   * Continue bisect — do not set pending until loaders are re-enabled.
-   */
+  /* Same cleanup before OverworldMain. */
   REG_DISPCNT = DISPCNT_FORCED_BLANK;
   gBLDCNT = 0;
   gBLDY = 0;
   LoadBlendingRegs();
   SetVBlankCallback(NULL);
-  gLoadCustomSaveExtrasPending = FALSE;
 }

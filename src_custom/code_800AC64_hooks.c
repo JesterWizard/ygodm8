@@ -64,6 +64,9 @@ static void SyncCustomCardQtyFromFlashBuffers(void) {
   }
 }
 
+extern u8 gLoadCustomSaveExtrasPending;
+void LoadCustomSaveExtrasFromFlashPrimaryIfPending(void);
+
 static inline void Test(int a, u8 *b, int c) {
   g20245AC(a, b, c);
 }
@@ -71,6 +74,12 @@ static inline void Test(int a, u8 *b, int c) {
 LYN_REPLACE_CHECK(SaveGame);
 void SaveGame__Replacement(void) {
   u16 temp;
+
+  /*
+   * A save before the first overworld entry (a Trade from the Game Menu)
+   * would otherwise write the unloaded EWRAM extras over the saved ones.
+   */
+  LoadCustomSaveExtrasFromFlashPrimaryIfPending();
 
   if (gDebugSaveAnywherePendingCapture == TRUE) {
     DebugSaveAnywhere_CaptureCurrentPosition();
@@ -142,18 +151,16 @@ void sub_800ADC4__Replacement(void) {
 
   g20245AC(temp, temp2, 0x747);
   sub_803519C();
-  /* Optional custom flash extras — pending flag set after Game Menu. */
+  /* Custom flash extras load later: see LoadCustomSaveExtrasFromFlashPrimary. */
 }
-
-extern u8 gLoadCustomSaveExtrasPending;
 
 void LoadCustomSaveExtrasFromFlashPrimary(void) {
   /*
-   * MyBoy Continue bisect: entire extras load is a no-op.
-   * Confirm title Continue → Game Menu → Continue → overworld, then
-   * re-enable one loader at a time (PlayerDecks, SaveAnywhere, …).
+   * Runs off the title/Game Menu fade path (MyBoy crashed when the extras
+   * loaded there): TitleScreenMain__Replacement only sets
+   * gLoadCustomSaveExtrasPending, and the load happens at the first overworld
+   * entry (sub_80523EC__Replacement) or at the first save, whichever is first.
    */
-#if 0
   /* Idempotent; covers paths that wiped EWRAM flash stubs. */
   sub_800AEC4();
 
@@ -166,7 +173,6 @@ void LoadCustomSaveExtrasFromFlashPrimary(void) {
   DebugSaveAnywhere_LoadFromFlashPrimary();
   TimedDuel_LoadFromFlashPrimary();
   MillenniumItems_LoadFromFlashPrimary();
-#endif
 }
 
 void LoadCustomSaveExtrasFromFlashPrimaryIfPending(void) {
