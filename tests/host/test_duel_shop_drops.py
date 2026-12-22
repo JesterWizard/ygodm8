@@ -34,8 +34,8 @@ class DuelShopDropValidatorTests(unittest.TestCase):
         )
         roll_body = _extract_function_body(source, "sub_8020050__Replacement")
 
-        self.assertIn("PickUniformRewardCard(gCustomTrunkCards", roll_body)
-        self.assertIn("enable_custom_cards_past_800", roll_body)
+        self.assertIn("PickUniformRewardCard(CardSet_CustomCards()", roll_body)
+        self.assertIn("CardSet_CustomCount", roll_body)
 
     def test_popup_rolls_and_displays_in_one_pass(self):
         sys.path.insert(0, str(ROOT / "tools"))

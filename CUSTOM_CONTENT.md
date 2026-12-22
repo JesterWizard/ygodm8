@@ -30,6 +30,7 @@ This repository keeps custom work outside the vanilla source tree. These are com
 | `documentation/custom-maps.md` | Edit overworld map backgrounds, swap graphics between maps, add custom collision, create new maps. |
 | `documentation/adding-custom-cards.md` | How to add custom cards, including 80×80 big card art from source PNGs. |
 | `documentation/duel-board-life-points.md` | Runtime toggle to show player and opponent LP on the duel field. |
+| `documentation/card-sets.md` | Retail / launch / all card pools: the `CARD_SET` make option and the debug menu toggle. |
 | `documentation/duel-retry-after-defeat.md` | Runtime toggle to offer an immediate duel restart after losing. |
 | `documentation/ante-card-viewer.md` | Overworld **SELECT** UI to preview a duelist’s normal and low ante card pools. |
 | `documentation/expanded-graveyard.md` | 40-card graveyard stacks, B-menu viewer, EWRAM layout, and AI sim save/restore. |

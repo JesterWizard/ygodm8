@@ -6,6 +6,11 @@
 #include "constants/spell_effects.h"
 #include "overworld.h"
 
+/* Set by the Makefile from CARD_SET. */
+#ifndef CARD_SET_DEFAULT
+#define CARD_SET_DEFAULT CARD_SET_ALL
+#endif
+
 /* Must fit the EWRAM mirror allocated in asm/ram_map_ewram.s (gRuntimeConfigEwram, 0x60 bytes). */
 typedef char runtime_config_fits_ewram[(sizeof(RuntimeConfig) <= 0x60) ? 1 : -1];
 
@@ -35,7 +40,7 @@ const RuntimeConfig gRuntimeConfigRom __attribute__((section(".runtime_config"))
     .start_shop_with_one_copy_of_every_card = FALSE,
     .start_with_three_copies_of_every_card = TRUE,
     .randomize_card_costs_at_start = FALSE,
-    .enable_custom_cards_past_800 = TRUE,
+    .card_set = CARD_SET_DEFAULT,
     .enable_custom_decks = TRUE,
     .enable_multiple_decks = TRUE,
     .enable_custom_events = TRUE,

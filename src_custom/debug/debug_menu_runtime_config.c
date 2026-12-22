@@ -44,7 +44,7 @@ static const struct {
     CONF("Start 1x",     start_shop_with_one_copy_of_every_card),
     CONF("Start 3x",     start_with_three_copies_of_every_card),
     CONF("Rand Costs",   randomize_card_costs_at_start),
-    CONF("Custom 800+",  enable_custom_cards_past_800),
+    CONF_ENUM("Card Set", card_set, CARD_SET_COUNT),
     CONF("Cust Decks",   enable_custom_decks),
     CONF("Multi Decks",  enable_multiple_decks),
     CONF("Cust Events",  enable_custom_events),
@@ -95,6 +95,12 @@ static const char sDescFontLabels[CARD_DESC_FONT_COUNT][4] APPEND_RODATA = {
     "Emr", /* CARD_DESC_FONT_EMERALD_NARROW */
 };
 
+static const char sCardSetLabels[CARD_SET_COUNT][4] APPEND_RODATA = {
+    "Ret", /* CARD_SET_RETAIL */
+    "Lch", /* CARD_SET_LAUNCH */
+    "All", /* CARD_SET_ALL */
+};
+
 static void FormatConfigValue(u8 *dest3, u8 value, u8 enumMax, u16 offset) {
     if (enumMax == 0) {
         if (value) {
@@ -116,6 +122,13 @@ static void FormatConfigValue(u8 *dest3, u8 value, u8 enumMax, u16 offset) {
             mode = CARD_DESC_FONT_VANILLA;
         for (i = 0; i < 3; i++)
             dest3[i] = sDescFontLabels[mode][i];
+        return;
+    }
+
+    if (offset == offsetof(RuntimeConfig, card_set) && value < CARD_SET_COUNT) {
+        u8 i;
+        for (i = 0; i < 3; i++)
+            dest3[i] = sCardSetLabels[value][i];
         return;
     }
 

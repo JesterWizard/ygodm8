@@ -1,4 +1,5 @@
 #include "global.h"
+#include "card_set.h"
 #include "configs/runtime.h"
 #include "constants/music_ids.h"
 #include "digit.h"
@@ -198,7 +199,7 @@ void SetPlayerTempCardQty(u16 cardId, u8 qty) {
 }
 
 static u16 GetShopCustomCardCount(void) {
-  return gRuntimeConfig.enable_custom_cards_past_800 == TRUE ? NUM_CUSTOM_TRUNK_CARDS : 0;
+  return CardSet_CustomCount();
 }
 
 static u16 GetShopCardCount(void) {
@@ -640,9 +641,11 @@ static void BuildShopCardList(void) {
     gCustomShopCardList[next++] = i;
 
 #if NUM_CUSTOM_TRUNK_CARDS > 0
-  if (gRuntimeConfig.enable_custom_cards_past_800 == TRUE) {
-    for (i = 0; i < NUM_CUSTOM_TRUNK_CARDS; i++)
-      gCustomShopCardList[next++] = gCustomTrunkCards[i];
+  {
+    const u16 *customCards = CardSet_CustomCards();
+
+    for (i = 0; i < CardSet_CustomCount(); i++)
+      gCustomShopCardList[next++] = customCards[i];
   }
 #endif
 }

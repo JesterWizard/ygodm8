@@ -1,4 +1,5 @@
 #include "global.h"
+#include "card_set.h"
 #include "common-chax.h"
 #include "configs/runtime.h"
 
@@ -56,7 +57,8 @@ APPEND_TEXT void SearchForMatchingCard__Replacement(void)
     {
         const u8 *password = gCardData_NEW[sPasswordData.cardId].password;
 
-        if (ComparePasswords_Hook(g8E11684, password) != RESULT_MATCH &&
+        if (Card_IsCollectible(sPasswordData.cardId) &&
+            ComparePasswords_Hook(g8E11684, password) != RESULT_MATCH &&
             ComparePasswords_Hook(sPasswordData.digits, password) == RESULT_MATCH)
         {
             sPasswordData.result = RESULT_MATCH;

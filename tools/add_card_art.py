@@ -44,6 +44,8 @@ GENERATED_NAME_INC = GENERATED_DIR / "card_name_generated.inc"
 GENERATED_NAME_SORT_INC = GENERATED_DIR / "card_name_sort_generated.inc"
 GENERATED_CARD_ERA_INC = GENERATED_DIR / "card_era_generated.inc"
 CARD_ERA_CLASSIFICATION_JSON = ROOT / "documentation/card_streamlining/era_classification.json"
+GENERATED_CARD_SET_INC = GENERATED_DIR / "card_set_generated.inc"
+CARD_RELEASE_DATES_JSON = ROOT / "tools/card_release_dates.json"
 GENERATED_DATA_INC = GENERATED_DIR / "card_data_generated.inc"
 GENERATED_DATA_SRC = GENERATED_DIR / "card_data_hooks.c"
 GENERATED_TRUNK_INC = GENERATED_DIR / "card_trunk_generated.inc"
@@ -995,6 +997,48 @@ def render_era_inc(manifest: dict, era_rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def load_card_release_dates(path: pathlib.Path | None = None) -> dict:
+    return json.loads((path or CARD_RELEASE_DATES_JSON).read_text(encoding="utf-8"))
+
+
+def render_card_set_inc(manifest: dict, release: dict) -> str:
+    """The "launch" card set: custom cards first printed in English by launch_cutoff."""
+    custom_start = manifest_custom_start(manifest)
+    cutoff = release["launch_cutoff"]
+    dates = release["tcg_dates"]
+    cards = manifest["cards"]
+    launch: list[tuple[int, str]] = []
+    for index, item in enumerate(cards[custom_start:], start=custom_start):
+        const = item["card_const"]
+        if const not in dates:
+            print(
+                f"WARNING: {const} is not in card_release_dates.json, so it is left out of the launch card set. "
+                "Run tools/update_card_release_dates.py.",
+                file=sys.stderr,
+            )
+            continue
+        if dates[const] is not None and dates[const] <= cutoff:
+            launch.append((index, const))
+
+    lines = [
+        "#include \"global.h\"",
+        "",
+        f"#define NUM_LAUNCH_CUSTOM_CARDS {len(launch)}",
+        "",
+        f"/* Custom cards first printed in English on or before {cutoff}. */",
+        "static const u8 sCardInLaunchSet[NUM_TOTAL_CARDS] APPEND_RODATA = {",
+    ]
+    lines.extend(f"  [0x{index:04X}] = 1, // {const}" for index, const in launch)
+    lines.extend([
+        "};",
+        "",
+        "static const u16 sLaunchCustomCards[NUM_LAUNCH_CUSTOM_CARDS + 1] APPEND_RODATA = {",
+    ])
+    lines.extend(f"  {const}," for _, const in launch)
+    lines.extend(["  CARD_NONE,", "};", ""])
+    return "\n".join(lines)
+
+
 def render_data_inc(entries: list[CardArtEntry]) -> str:
     lines = []
     for entry in entries:
@@ -1505,9 +1549,9 @@ def render_activation_description_lookup_inc(
     return "\n".join(lines)
 
 
-def render_trunk_inc(manifest: dict, enable_custom_cards_past_800: bool) -> str:
+def render_trunk_inc(manifest: dict) -> str:
     custom_start = manifest_custom_start(manifest)
-    cards = [item["card_const"] for item in manifest["cards"][custom_start:]] if enable_custom_cards_past_800 else []
+    cards = [item["card_const"] for item in manifest["cards"][custom_start:]]
     lines = [
         "#include \"global.h\"",
         "",
@@ -1828,7 +1872,8 @@ def main() -> int:
     activation_description_inc = render_activation_description_inc(manifest, full_manifest)
     activation_description_lookup_inc = render_activation_description_lookup_inc(manifest, full_manifest)
     effect_text_ids_h = render_effect_text_ids_header(full_manifest)
-    trunk_inc = render_trunk_inc(manifest, load_runtime_flag("enable_custom_cards_past_800"))
+    trunk_inc = render_trunk_inc(manifest)
+    card_set_inc = render_card_set_inc(manifest, load_card_release_dates())
 
     if args.print:
         print(f"--- {CARD_IDS_H} ---")
@@ -1841,6 +1886,8 @@ def main() -> int:
         print(name_sort_inc, end="")
         print(f"--- {GENERATED_CARD_ERA_INC} ---")
         print(card_era_inc, end="")
+        print(f"--- {GENERATED_CARD_SET_INC} ---")
+        print(card_set_inc, end="")
         print(f"--- {GENERATED_DATA_INC} ---")
         print(data_inc, end="")
         print(f"--- {GENERATED_DATA_SRC} ---")
@@ -1862,6 +1909,7 @@ def main() -> int:
     update_file(GENERATED_NAME_INC, name_inc)
     update_file(GENERATED_NAME_SORT_INC, name_sort_inc)
     update_file(GENERATED_CARD_ERA_INC, card_era_inc)
+    update_file(GENERATED_CARD_SET_INC, card_set_inc)
     update_file(GENERATED_DATA_INC, data_inc)
     update_file(GENERATED_DATA_SRC, data_src)
     update_file(ROOT / "src_custom/card_description_data_generated.inc", description_inc)

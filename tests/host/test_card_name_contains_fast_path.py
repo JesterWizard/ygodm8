@@ -43,7 +43,7 @@ class TestCardNameContainsFastPath(unittest.TestCase):
         lookup = body.index("CardNameNeedleIndex(needle)")
         guard = body[:lookup]
         self.assertIn("ELEMENTAL_HERO_NEOS_ALIUS", guard)
-        self.assertIn("enable_custom_cards_past_800", guard)
+        self.assertIn("Card_IsInActiveSet", guard)
 
 
 if __name__ == "__main__":
