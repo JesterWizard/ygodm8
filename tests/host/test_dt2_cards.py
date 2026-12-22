@@ -220,7 +220,7 @@ class Layouts(unittest.TestCase):
 class Tally(unittest.TestCase):
     def test_total_and_bond_row(self):
         text = _read(TALLY)
-        self.assertIn("- `631` effects", text)
+        self.assertIn("- `664` effects", text)
         self.assertNotIn("Bond Between Teacher And Student", text)
 
 

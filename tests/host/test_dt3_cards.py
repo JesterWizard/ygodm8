@@ -131,7 +131,7 @@ class Deferred(unittest.TestCase):
 
 class Bookkeeping(unittest.TestCase):
     def test_tally_is_673_after_dt4(self):
-        self.assertIn("- `631` effects", _read(TALLY))
+        self.assertIn("- `664` effects", _read(TALLY))
         self.assertNotIn("Despair From The Dark", _read(TALLY))
         self.assertNotIn("Trishula Dragon Of The Ice Barrier", _read(TALLY))
 

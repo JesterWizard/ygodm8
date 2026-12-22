@@ -174,7 +174,7 @@ class Tally(unittest.TestCase):
         total = re.search(r"^- `(\d+)` effects$", tally, re.M)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
         self.assertEqual(int(total.group(1)), len(rows))
-        self.assertEqual(len(rows), 631)
+        self.assertEqual(len(rows), 664)
 
 
 class Layouts(unittest.TestCase):
