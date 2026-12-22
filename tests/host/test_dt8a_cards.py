@@ -89,7 +89,7 @@ class TurboBoosterConverted(unittest.TestCase):
 
     def test_tally_is_667_without_turbo_booster(self):
         tally = _read(TALLY)
-        self.assertIn("- `665` effects", tally)
+        self.assertIn("- `631` effects", tally)
         self.assertNotIn("Turbo Booster", tally)
 
     def test_doc_has_the_dt8a_section(self):

@@ -107,7 +107,7 @@ class PoisonRow(unittest.TestCase):
 
     def test_tally_is_704_without_poison(self):  # INF13: 706 -> 704 (Overflowing Treasure, Nobleman)
         text = _read(TALLY)
-        self.assertIn("- `665` effects", text)  # INF16: Power Filter, Amazoness Shamanism and Evil HERO Infernal Sniper rows dropped (700 -> 697)  # INF14: Destiny Draw, Dunker, Stele and Oil rows dropped (704 -> 700)  # INF13: Overflowing Treasure and Gravekeepers Nobleman rows dropped (706 -> 704)
+        self.assertIn("- `631` effects", text)  # INF16: Power Filter, Amazoness Shamanism and Evil HERO Infernal Sniper rows dropped (700 -> 697)  # INF14: Destiny Draw, Dunker, Stele and Oil rows dropped (704 -> 700)  # INF13: Overflowing Treasure and Gravekeepers Nobleman rows dropped (706 -> 704)
         self.assertNotIn("poison_of_the_old_man.c", text)
 
     def test_popup_text_unchanged(self):

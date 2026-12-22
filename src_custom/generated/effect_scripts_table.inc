@@ -5260,6 +5260,82 @@ static const struct EffectScriptStep sDE_SYNCHROSteps[] __attribute__((section("
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sARMORY_ARMSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, 0, 0, -1000, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sEVOLZAR_DOLKKASteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 1 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sHERALD_OF_PERFECTIONSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, 0, 90 },
+  { EFFECT_SCRIPT_SK_NEGATE, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sHERALD_OF_ULIMATENESSSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, 0, 90 },
+  { EFFECT_SCRIPT_SK_NEGATE, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sHERALD_OF_ULTIMATENESSSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, 0, 90 },
+  { EFFECT_SCRIPT_SK_NEGATE, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sHERALD_OF_THE_ARC_LIGHTSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 50 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sMIRROR_FORCE_DRAGONSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sNATURIA_BEASTSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_MILL, EFFECT_WHO_SELF, 0, 2, 0, 0 },
+  { EFFECT_SCRIPT_SK_NEGATE, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sTIME_MAGIC_HAMMERSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_OPP, (EFFECT_ZONE_FIELD | EFFECT_STEP_PICK), 1, 0, 1 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sTUNINGWARESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_SELF, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sTURBO_SYNCHRONSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_POSITION, EFFECT_WHO_OPP, (EFFECT_POS_DEFENSE | EFFECT_STEP_PICK), 1, 0, 25 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sT_G_HYPER_LIBRARIANSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_SELF, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -13774,6 +13850,150 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_SPELL,
     ARRAY_COUNT(sDE_SYNCHROSteps),
     sDE_SYNCHROSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    ARMORY_ARM,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sARMORY_ARMSteps),
+    sARMORY_ARMSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    EVOLZAR_DOLKKA,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sEVOLZAR_DOLKKASteps),
+    sEVOLZAR_DOLKKASteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    HERALD_OF_PERFECTION,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sHERALD_OF_PERFECTIONSteps),
+    sHERALD_OF_PERFECTIONSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    HERALD_OF_ULIMATENESS,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sHERALD_OF_ULIMATENESSSteps),
+    sHERALD_OF_ULIMATENESSSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    HERALD_OF_ULTIMATENESS,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sHERALD_OF_ULTIMATENESSSteps),
+    sHERALD_OF_ULTIMATENESSSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    HERALD_OF_THE_ARC_LIGHT,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sHERALD_OF_THE_ARC_LIGHTSteps),
+    sHERALD_OF_THE_ARC_LIGHTSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    MIRROR_FORCE_DRAGON,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sMIRROR_FORCE_DRAGONSteps),
+    sMIRROR_FORCE_DRAGONSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    NATURIA_BEAST,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sNATURIA_BEASTSteps),
+    sNATURIA_BEASTSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    TIME_MAGIC_HAMMER,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sTIME_MAGIC_HAMMERSteps),
+    sTIME_MAGIC_HAMMERSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    TUNINGWARE,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sTUNINGWARESteps),
+    sTUNINGWARESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    TURBO_SYNCHRON,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sTURBO_SYNCHRONSteps),
+    sTURBO_SYNCHRONSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    T_G_HYPER_LIBRARIAN,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sT_G_HYPER_LIBRARIANSteps),
+    sT_G_HYPER_LIBRARIANSteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

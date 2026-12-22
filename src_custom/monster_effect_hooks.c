@@ -81,10 +81,6 @@ unsigned char CanActivateHARPIES_PET_BABY_DRAGON(void);
 void ActivateHARPIES_PET_BABY_DRAGONEffect(void);
 unsigned char CanActivateRAVIEL_LORD_OF_PHANTASMS(void);
 void ActivateRAVIEL_LORD_OF_PHANTASMSEffect(void);
-unsigned char CanActivateCHIMERATECH_FORTRESS_DRAGON(void);
-void ActivateCHIMERATECH_FORTRESS_DRAGONEffect(void);
-unsigned char CanActivateCHIMERATECH_MEGAFLEET_DRAGON(void);
-void ActivateCHIMERATECH_MEGAFLEET_DRAGONEffect(void);
 unsigned char CanActivateCHIMERATECH_RAMPAGE_DRAGON(void);
 void ActivateCHIMERATECH_RAMPAGE_DRAGONEffect(void);
 unsigned char CanActivateCYBER_VALLEY(void);
@@ -128,20 +124,12 @@ unsigned char CanActivateLORD_OF_THE_RED(void);
 void ActivateLORD_OF_THE_REDEffect(void);
 unsigned char CanActivateMA_AT(void);
 void ActivateMA_ATEffect(void);
-unsigned char CanActivateMAGICAL_PLANT_MANDRAGOLA(void);
-void ActivateMAGICAL_PLANT_MANDRAGOLAEffect(void);
 unsigned char CanActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KING(void);
 void ActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KINGEffect(void);
-unsigned char CanActivateMIRROR_FORCE_DRAGON(void);
-void ActivateMIRROR_FORCE_DRAGONEffect(void);
 unsigned char CanActivateTHE_AGENT_OF_JUDGMENT_SATURN(void);
 void ActivateTHE_AGENT_OF_JUDGMENT_SATURNEffect(void);
 unsigned char CanActivateTIMAEUS_THE_KNIGHT_OF_DESTINY(void);
 void ActivateTIMAEUS_THE_KNIGHT_OF_DESTINYEffect(void);
-unsigned char CanActivateTIME_MAGIC_HAMMER(void);
-void ActivateTIME_MAGIC_HAMMEREffect(void);
-unsigned char CanActivateTYRANT_BURST_DRAGON(void);
-void ActivateTYRANT_BURST_DRAGONEffect(void);
 unsigned char CanActivateULTIMATE_CONDUCTOR_TYRANNO(void);
 void ActivateULTIMATE_CONDUCTOR_TYRANNOEffect(void);
 unsigned char CanActivateVISION_HERO_ADORATION(void);
@@ -150,8 +138,6 @@ unsigned char CanActivateVISION_HERO_GRAVITO(void);
 void ActivateVISION_HERO_GRAVITOEffect(void);
 unsigned char CanActivateARCANITE_MAGICIAN(void);
 void ActivateARCANITE_MAGICIANEffect(void);
-unsigned char CanActivateARMORY_ARM(void);
-void ActivateARMORY_ARMEffect(void);
 unsigned char CanActivateAROMA_JAR(void);
 void ActivateAROMA_JAREffect(void);
 unsigned char CanActivateAROMAGE_JASMINE(void);
@@ -218,10 +204,6 @@ unsigned char CanActivateHARPIE_ORACLE(void);
 void ActivateHARPIE_ORACLEEffect(void);
 unsigned char CanActivateHELSHADDOLL_HOLLOW(void);
 void ActivateHELSHADDOLL_HOLLOWEffect(void);
-unsigned char CanActivateHERALD_OF_PERFECTION(void);
-void ActivateHERALD_OF_PERFECTIONEffect(void);
-unsigned char CanActivateHERALD_OF_ULTIMATENESS(void);
-void ActivateHERALD_OF_ULTIMATENESSEffect(void);
 unsigned char CanActivateILLUSION_OF_CHAOS(void);
 void ActivateILLUSION_OF_CHAOSEffect(void);
 unsigned char CanActivateKEEPER_OF_DRAGON_MAGIC(void);
@@ -336,8 +318,6 @@ unsigned char CanActivateMINERVA_THE_EXHALTED_LIGHTSWORN(void);
 void ActivateMINERVA_THE_EXHALTED_LIGHTSWORNEffect(void);
 unsigned char CanActivateNEO_SPACIAN_AQUA_DOLPHIN(void);
 void ActivateNEO_SPACIAN_AQUA_DOLPHINEffect(void);
-unsigned char CanActivateNEO_SPACIAN_DARK_PANTHER(void);
-void ActivateNEO_SPACIAN_DARK_PANTHEREffect(void);
 unsigned char CanActivateNEO_SPACIAN_MARINE_DOLPHIN(void);
 void ActivateNEO_SPACIAN_MARINE_DOLPHINEffect(void);
 unsigned char CanActivatePUNISHMENT_DRAGON(void);
@@ -354,30 +334,20 @@ unsigned char CanActivateTEST_BEAR(void);
 void ActivateTEST_BEAREffect(void);
 unsigned char CanActivateWEISS_LIGHTSWORN_ARCHFIEND(void);
 void ActivateWEISS_LIGHTSWORN_ARCHFIENDEffect(void);
-unsigned char CanActivateANCIENT_GEAR_BEAST(void);
-void ActivateANCIENT_GEAR_BEASTEffect(void);
 unsigned char CanActivateANCIENT_GEAR_COMMANDER(void);
 void ActivateANCIENT_GEAR_COMMANDEREffect(void);
 unsigned char CanActivateANCIENT_GEAR_DARK_GOLEM(void);
 void ActivateANCIENT_GEAR_DARK_GOLEMEffect(void);
 unsigned char CanActivateANCIENT_GEAR_DRAGON(void);
 void ActivateANCIENT_GEAR_DRAGONEffect(void);
-unsigned char CanActivateANCIENT_GEAR_ENGINEER(void);
-void ActivateANCIENT_GEAR_ENGINEEREffect(void);
-unsigned char CanActivateANCIENT_GEAR_GADJILTRON_CHIMERA(void);
-void ActivateANCIENT_GEAR_GADJILTRON_CHIMERAEffect(void);
 unsigned char CanActivateANCIENT_GEAR_GADJILTRON_DRAGON(void);
 void ActivateANCIENT_GEAR_GADJILTRON_DRAGONEffect(void);
 unsigned char CanActivateANCIENT_GEAR_GOLEM_ULTIMATE_POUND(void);
 void ActivateANCIENT_GEAR_GOLEM_ULTIMATE_POUNDEffect(void);
-unsigned char CanActivateANCIENT_GEAR_KNIGHT(void);
-void ActivateANCIENT_GEAR_KNIGHTEffect(void);
 unsigned char CanActivateANCIENT_GEAR_MEGATON_GOLEM(void);
 void ActivateANCIENT_GEAR_MEGATON_GOLEMEffect(void);
 unsigned char CanActivateANCIENT_GEAR_STATUE(void);
 void ActivateANCIENT_GEAR_STATUEEffect(void);
-unsigned char CanActivateARCANA_KNIGHT_JOKER(void);
-void ActivateARCANA_KNIGHT_JOKEREffect(void);
 unsigned char CanActivateBABYCERASAURUS(void);
 void ActivateBABYCERASAURUSEffect(void);
 unsigned char CanActivateBLACK_WINGED_DRAGON(void);
@@ -392,22 +362,12 @@ unsigned char CanActivateCYBER_SLASH_HARPY_LADY(void);
 void ActivateCYBER_SLASH_HARPY_LADYEffect(void);
 unsigned char CanActivateCASTEL_THE_SKY_BLASTER_MUSKETEER(void);
 void ActivateCASTEL_THE_SKY_BLASTER_MUSKETEEREffect(void);
-unsigned char CanActivateEVOLZAR_DOLKKA(void);
-void ActivateEVOLZAR_DOLKKAEffect(void);
-unsigned char CanActivateFLAME_RULER(void);
-void ActivateFLAME_RULEREffect(void);
 unsigned char CanActivateGANDORA_X_THE_DRAGON_OF_DESTRUCTION(void);
 void ActivateGANDORA_X_THE_DRAGON_OF_DESTRUCTIONEffect(void);
-unsigned char CanActivateGREAT_POSEIDON_BEETLE(void);
-void ActivateGREAT_POSEIDON_BEETLEEffect(void);
 unsigned char CanActivateGREEN_BABOON_DEFENDER_OF_THE_FOREST(void);
 void ActivateGREEN_BABOON_DEFENDER_OF_THE_FORESTEffect(void);
 unsigned char CanActivateGUNGNIR_DRAGON_OF_THE_ICE_BARRIER(void);
 void ActivateGUNGNIR_DRAGON_OF_THE_ICE_BARRIEREffect(void);
-unsigned char CanActivateHERALD_OF_THE_ARC_LIGHT(void);
-void ActivateHERALD_OF_THE_ARC_LIGHTEffect(void);
-unsigned char CanActivateHERALD_OF_ULIMATENESS(void);
-void ActivateHERALD_OF_ULIMATENESSEffect(void);
 unsigned char CanActivateJUNK_SYNCHRON(void);
 void ActivateJUNK_SYNCHRONEffect(void);
 unsigned char CanActivateLEVIAIR_THE_SEA_DRAGON(void);
@@ -444,32 +404,18 @@ unsigned char CanActivateMORPHTRONIC_VACUUMEN(void);
 void ActivateMORPHTRONIC_VACUUMENEffect(void);
 unsigned char CanActivateMORPHTRONIC_VIDEON(void);
 void ActivateMORPHTRONIC_VIDEONEffect(void);
-unsigned char CanActivateNATURIA_BEAST(void);
-void ActivateNATURIA_BEASTEffect(void);
 unsigned char CanActivateRAINBOW_DARK_DRAGON(void);
 void ActivateRAINBOW_DARK_DRAGONEffect(void);
-unsigned char CanActivateROAD_SYNCHRON(void);
-void ActivateROAD_SYNCHRONEffect(void);
 unsigned char CanActivateSILENT_MAGICIAN_LV8(void);
 void ActivateSILENT_MAGICIAN_LV8Effect(void);
 unsigned char CanActivateSIMORGH_BIRD_OF_ANCESTRY(void);
 void ActivateSIMORGH_BIRD_OF_ANCESTRYEffect(void);
-unsigned char CanActivateT_G_HYPER_LIBRARIAN(void);
-void ActivateT_G_HYPER_LIBRARIANEffect(void);
-unsigned char CanActivateTATSUNOKO(void);
-void ActivateTATSUNOKOEffect(void);
 unsigned char CanActivateTIME_THIEF_REDOER(void);
 void ActivateTIME_THIEF_REDOEREffect(void);
-unsigned char CanActivateTUNINGWARE(void);
-void ActivateTUNINGWAREEffect(void);
 unsigned char CanActivateTURBO_CANNON(void);
 void ActivateTURBO_CANNONEffect(void);
 unsigned char CanActivateTURBO_ROCKET(void);
 void ActivateTURBO_ROCKETEffect(void);
-unsigned char CanActivateTURBO_SYNCHRON(void);
-void ActivateTURBO_SYNCHRONEffect(void);
-unsigned char CanActivateULTIMATE_TYRANNO(void);
-void ActivateULTIMATE_TYRANNOEffect(void);
 unsigned char CanActivateAMAZONESS_BABY_TIGER(void);
 void ActivateAMAZONESS_BABY_TIGEREffect(void);
 unsigned char CanActivateAMAZONESS_EMPRESS(void);
@@ -498,12 +444,6 @@ unsigned char CanActivateDIVINER_OF_THE_HERALD(void);
 void ActivateDIVINER_OF_THE_HERALDEffect(void);
 unsigned char CanActivateELDER_ENTITY_NORDEN(void);
 void ActivateELDER_ENTITY_NORDENEffect(void);
-unsigned char CanActivateFOG_KING(void);
-void ActivateFOG_KINGEffect(void);
-unsigned char CanActivateGAGAGIGO_THE_RISEN(void);
-void ActivateGAGAGIGO_THE_RISENEffect(void);
-unsigned char CanActivateFUSILIER_DRAGON_THE_DUAL_MODE_BEAST(void);
-void ActivateFUSILIER_DRAGON_THE_DUAL_MODE_BEASTEffect(void);
 unsigned char CanActivateGAMECIAL_THE_SEA_TURTLE_KAIJU(void);
 void ActivateGAMECIAL_THE_SEA_TURTLE_KAIJUEffect(void);
 unsigned char CanActivateGATE_GUARDIANS_COMBINED(void);
@@ -514,14 +454,10 @@ unsigned char CanActivateGORZ_THE_EMISSARY_OF_DARKNESS(void);
 void ActivateGORZ_THE_EMISSARY_OF_DARKNESSEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_AMBUSHER(void);
 void ActivateGRAVEKEEPERS_AMBUSHEREffect(void);
-unsigned char CanActivateGRAVEKEEPERS_HERATIC(void);
-void ActivateGRAVEKEEPERS_HERATICEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_PRIESTESS(void);
 void ActivateGRAVEKEEPERS_PRIESTESSEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_SHAMAN(void);
 void ActivateGRAVEKEEPERS_SHAMANEffect(void);
-unsigned char CanActivateGRAVEKEEPERS_SPIRITUALIST(void);
-void ActivateGRAVEKEEPERS_SPIRITUALISTEffect(void);
 unsigned char CanActivateHELIOS_DUO_MEGISTUS(void);
 void ActivateHELIOS_DUO_MEGISTUSEffect(void);
 unsigned char CanActivateLEVEL_EATER(void);
@@ -538,8 +474,6 @@ unsigned char CanActivateMAJESTY_HYPERION(void);
 void ActivateMAJESTY_HYPERIONEffect(void);
 unsigned char CanActivateNECROFACE(void);
 void ActivateNECROFACEEffect(void);
-unsigned char CanActivateNUMBER_39_UTOPIA(void);
-void ActivateNUMBER_39_UTOPIAEffect(void);
 unsigned char CanActivateOCEAN_DRAGON_LORD_NEO_DAEDALUS(void);
 void ActivateOCEAN_DRAGON_LORD_NEO_DAEDALUSEffect(void);
 unsigned char CanActivatePOSEIDRA_THE_ATLANTEAN_DRAGON(void);
@@ -1017,14 +951,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
     ActivateARMED_DRAGON_LV7Effect();
     return;
   }
-  if (gMonEffect.id == CHIMERATECH_FORTRESS_DRAGON) {
-    ActivateCHIMERATECH_FORTRESS_DRAGONEffect();
-    return;
-  }
-  if (gMonEffect.id == CHIMERATECH_MEGAFLEET_DRAGON) {
-    ActivateCHIMERATECH_MEGAFLEET_DRAGONEffect();
-    return;
-  }
   if (gMonEffect.id == CHIMERATECH_RAMPAGE_DRAGON) {
     ActivateCHIMERATECH_RAMPAGE_DRAGONEffect();
     return;
@@ -1115,16 +1041,8 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
     ActivateMA_ATEffect();
     return;
   }
-  if (gMonEffect.id == MAGICAL_PLANT_MANDRAGOLA) {
-    ActivateMAGICAL_PLANT_MANDRAGOLAEffect();
-    return;
-  }
   if (gMonEffect.id == MASTER_PEACE_THE_TRUE_DRACOSLAYING_KING) {
     ActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KINGEffect();
-    return;
-  }
-  if (gMonEffect.id == MIRROR_FORCE_DRAGON) {
-    ActivateMIRROR_FORCE_DRAGONEffect();
     return;
   }
   if (gMonEffect.id == MUCUS_YOLK) {
@@ -1427,14 +1345,6 @@ FAILED:
     ActivateTIMAEUS_THE_KNIGHT_OF_DESTINYEffect();
     return;
   }
-  if (gMonEffect.id == TIME_MAGIC_HAMMER) {
-    ActivateTIME_MAGIC_HAMMEREffect();
-    return;
-  }
-  if (gMonEffect.id == TYRANT_BURST_DRAGON) {
-    ActivateTYRANT_BURST_DRAGONEffect();
-    return;
-  }
   if (gMonEffect.id == ULTIMATE_CONDUCTOR_TYRANNO) {
     ActivateULTIMATE_CONDUCTOR_TYRANNOEffect();
     return;
@@ -1449,10 +1359,6 @@ FAILED:
   }
   if (gMonEffect.id == ARCANITE_MAGICIAN) {
     ActivateARCANITE_MAGICIANEffect();
-    return;
-  }
-  if (gMonEffect.id == ARMORY_ARM) {
-    ActivateARMORY_ARMEffect();
     return;
   }
   if (gMonEffect.id == AROMA_JAR) {
@@ -1585,14 +1491,6 @@ FAILED:
   }
   if (gMonEffect.id == HELSHADDOLL_HOLLOW) {
     ActivateHELSHADDOLL_HOLLOWEffect();
-    return;
-  }
-  if (gMonEffect.id == HERALD_OF_PERFECTION) {
-    ActivateHERALD_OF_PERFECTIONEffect();
-    return;
-  }
-  if (gMonEffect.id == HERALD_OF_ULTIMATENESS) {
-    ActivateHERALD_OF_ULTIMATENESSEffect();
     return;
   }
   if (gMonEffect.id == ILLUSION_OF_CHAOS) {
@@ -1823,10 +1721,6 @@ FAILED:
     ActivateNEO_SPACIAN_AQUA_DOLPHINEffect();
     return;
   }
-  if (gMonEffect.id == NEO_SPACIAN_DARK_PANTHER) {
-    ActivateNEO_SPACIAN_DARK_PANTHEREffect();
-    return;
-  }
   if (gMonEffect.id == NEO_SPACIAN_MARINE_DOLPHIN) {
     ActivateNEO_SPACIAN_MARINE_DOLPHINEffect();
     return;
@@ -1859,10 +1753,6 @@ FAILED:
     ActivateWEISS_LIGHTSWORN_ARCHFIENDEffect();
     return;
   }
-  if (gMonEffect.id == ANCIENT_GEAR_BEAST) {
-    ActivateANCIENT_GEAR_BEASTEffect();
-    return;
-  }
   if (gMonEffect.id == ANCIENT_GEAR_COMMANDER) {
     ActivateANCIENT_GEAR_COMMANDEREffect();
     return;
@@ -1875,14 +1765,6 @@ FAILED:
     ActivateANCIENT_GEAR_DRAGONEffect();
     return;
   }
-  if (gMonEffect.id == ANCIENT_GEAR_ENGINEER) {
-    ActivateANCIENT_GEAR_ENGINEEREffect();
-    return;
-  }
-  if (gMonEffect.id == ANCIENT_GEAR_GADJILTRON_CHIMERA) {
-    ActivateANCIENT_GEAR_GADJILTRON_CHIMERAEffect();
-    return;
-  }
   if (gMonEffect.id == ANCIENT_GEAR_GADJILTRON_DRAGON) {
     ActivateANCIENT_GEAR_GADJILTRON_DRAGONEffect();
     return;
@@ -1891,20 +1773,12 @@ FAILED:
     ActivateANCIENT_GEAR_GOLEM_ULTIMATE_POUNDEffect();
     return;
   }
-  if (gMonEffect.id == ANCIENT_GEAR_KNIGHT) {
-    ActivateANCIENT_GEAR_KNIGHTEffect();
-    return;
-  }
   if (gMonEffect.id == ANCIENT_GEAR_MEGATON_GOLEM) {
     ActivateANCIENT_GEAR_MEGATON_GOLEMEffect();
     return;
   }
   if (gMonEffect.id == ANCIENT_GEAR_STATUE) {
     ActivateANCIENT_GEAR_STATUEEffect();
-    return;
-  }
-  if (gMonEffect.id == ARCANA_KNIGHT_JOKER) {
-    ActivateARCANA_KNIGHT_JOKEREffect();
     return;
   }
   if (gMonEffect.id == BABYCERASAURUS) {
@@ -1935,20 +1809,8 @@ FAILED:
     ActivateCASTEL_THE_SKY_BLASTER_MUSKETEEREffect();
     return;
   }
-  if (gMonEffect.id == EVOLZAR_DOLKKA) {
-    ActivateEVOLZAR_DOLKKAEffect();
-    return;
-  }
-  if (gMonEffect.id == FLAME_RULER) {
-    ActivateFLAME_RULEREffect();
-    return;
-  }
   if (gMonEffect.id == GANDORA_X_THE_DRAGON_OF_DESTRUCTION) {
     ActivateGANDORA_X_THE_DRAGON_OF_DESTRUCTIONEffect();
-    return;
-  }
-  if (gMonEffect.id == GREAT_POSEIDON_BEETLE) {
-    ActivateGREAT_POSEIDON_BEETLEEffect();
     return;
   }
   if (gMonEffect.id == GREEN_BABOON_DEFENDER_OF_THE_FOREST) {
@@ -1957,14 +1819,6 @@ FAILED:
   }
   if (gMonEffect.id == GUNGNIR_DRAGON_OF_THE_ICE_BARRIER) {
     ActivateGUNGNIR_DRAGON_OF_THE_ICE_BARRIEREffect();
-    return;
-  }
-  if (gMonEffect.id == HERALD_OF_THE_ARC_LIGHT) {
-    ActivateHERALD_OF_THE_ARC_LIGHTEffect();
-    return;
-  }
-  if (gMonEffect.id == HERALD_OF_ULIMATENESS) {
-    ActivateHERALD_OF_ULIMATENESSEffect();
     return;
   }
   if (gMonEffect.id == JUNK_SYNCHRON) {
@@ -2041,16 +1895,8 @@ FAILED:
     ActivateMORPHTRONIC_VIDEONEffect();
     return;
   }
-  if (gMonEffect.id == NATURIA_BEAST) {
-    ActivateNATURIA_BEASTEffect();
-    return;
-  }
   if (gMonEffect.id == RAINBOW_DARK_DRAGON) {
     ActivateRAINBOW_DARK_DRAGONEffect();
-    return;
-  }
-  if (gMonEffect.id == ROAD_SYNCHRON) {
-    ActivateROAD_SYNCHRONEffect();
     return;
   }
   if (gMonEffect.id == SILENT_MAGICIAN_LV8) {
@@ -2061,20 +1907,8 @@ FAILED:
     ActivateSIMORGH_BIRD_OF_ANCESTRYEffect();
     return;
   }
-  if (gMonEffect.id == T_G_HYPER_LIBRARIAN) {
-    ActivateT_G_HYPER_LIBRARIANEffect();
-    return;
-  }
-  if (gMonEffect.id == TATSUNOKO) {
-    ActivateTATSUNOKOEffect();
-    return;
-  }
   if (gMonEffect.id == TIME_THIEF_REDOER) {
     ActivateTIME_THIEF_REDOEREffect();
-    return;
-  }
-  if (gMonEffect.id == TUNINGWARE) {
-    ActivateTUNINGWAREEffect();
     return;
   }
   if (gMonEffect.id == TURBO_CANNON) {
@@ -2083,14 +1917,6 @@ FAILED:
   }
   if (gMonEffect.id == TURBO_ROCKET) {
     ActivateTURBO_ROCKETEffect();
-    return;
-  }
-  if (gMonEffect.id == TURBO_SYNCHRON) {
-    ActivateTURBO_SYNCHRONEffect();
-    return;
-  }
-  if (gMonEffect.id == ULTIMATE_TYRANNO) {
-    ActivateULTIMATE_TYRANNOEffect();
     return;
   }
   if (gMonEffect.id == AMAZONESS_BABY_TIGER) {
@@ -2149,18 +1975,6 @@ FAILED:
     ActivateELDER_ENTITY_NORDENEffect();
     return;
   }
-  if (gMonEffect.id == FOG_KING) {
-    ActivateFOG_KINGEffect();
-    return;
-  }
-  if (gMonEffect.id == GAGAGIGO_THE_RISEN) {
-    ActivateGAGAGIGO_THE_RISENEffect();
-    return;
-  }
-  if (gMonEffect.id == FUSILIER_DRAGON_THE_DUAL_MODE_BEAST) {
-    ActivateFUSILIER_DRAGON_THE_DUAL_MODE_BEASTEffect();
-    return;
-  }
   if (gMonEffect.id == GAMECIAL_THE_SEA_TURTLE_KAIJU) {
     ActivateGAMECIAL_THE_SEA_TURTLE_KAIJUEffect();
     return;
@@ -2182,20 +1996,12 @@ FAILED:
     ActivateGRAVEKEEPERS_AMBUSHEREffect();
     return;
   }
-  if (gMonEffect.id == GRAVEKEEPERS_HERATIC) {
-    ActivateGRAVEKEEPERS_HERATICEffect();
-    return;
-  }
   if (gMonEffect.id == GRAVEKEEPERS_PRIESTESS) {
     ActivateGRAVEKEEPERS_PRIESTESSEffect();
     return;
   }
   if (gMonEffect.id == GRAVEKEEPERS_SHAMAN) {
     ActivateGRAVEKEEPERS_SHAMANEffect();
-    return;
-  }
-  if (gMonEffect.id == GRAVEKEEPERS_SPIRITUALIST) {
-    ActivateGRAVEKEEPERS_SPIRITUALISTEffect();
     return;
   }
   if (gMonEffect.id == HELIOS_DUO_MEGISTUS) {
@@ -2228,10 +2034,6 @@ FAILED:
   }
   if (gMonEffect.id == NECROFACE) {
     ActivateNECROFACEEffect();
-    return;
-  }
-  if (gMonEffect.id == NUMBER_39_UTOPIA) {
-    ActivateNUMBER_39_UTOPIAEffect();
     return;
   }
   if (gMonEffect.id == OCEAN_DRAGON_LORD_NEO_DAEDALUS) {

@@ -243,7 +243,7 @@ class DocsAndRecordsTests(unittest.TestCase):
     def test_tally_lost_the_legacy_row(self):
         tally = _read(TALLY)
         self.assertNotIn("De Synchro", tally)
-        self.assertIn("- `665` effects", tally)
+        self.assertIn("- `631` effects", tally)
 
 
 if __name__ == "__main__":

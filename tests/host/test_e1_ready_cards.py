@@ -51,7 +51,6 @@ KEPT_FILES = (
     "src_custom/activated_effects/ancient_gear_statue.c",
     "src_custom/trap_effects/angels_tear.c",
     "src_custom/activated_effects/babycerasaurus.c",
-    "src_custom/activated_effects/fog_king.c",
     "src_custom/field_spell_effects/divine_sanctuary.c",
 )
 
@@ -169,9 +168,9 @@ class E1LegacyRemoved(unittest.TestCase):
                 with self.subTest(path=path.name, name=name):
                     self.assertNotIn(name, text)
 
-    def test_monster_hooks_keep_fog_king_and_drop_gravekeepers(self):
+    def test_monster_hooks_drop_fog_king_and_gravekeepers(self):
         text = _read(MONSTER_HOOKS_C)
-        self.assertIn("if (gMonEffect.id == FOG_KING) {", text)
+        self.assertNotIn("FOG_KING", text)
         self.assertNotIn("GRAVEKEEPERS_COMMANDANT", text)
 
     def test_tally_has_no_rows_for_removed_files(self):
@@ -180,7 +179,7 @@ class E1LegacyRemoved(unittest.TestCase):
                     "elemental_hero_voltic.c"):
             with self.subTest(file=rel):
                 self.assertNotIn(rel, text)
-        self.assertIn("activated_effects/fog_king.c", text)  # deferred: the row stays
+        self.assertNotIn("activated_effects/fog_king.c", text)
 
 
 class E1Records(unittest.TestCase):

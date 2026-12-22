@@ -29,7 +29,7 @@ RESEARCH = ROOT / "documentation" / "card_streamlining"
 
 CONVERTED = ("SOLAR_RECHARGE", "TRADE_IN", "TERRAFORMING", "WETLANDS", "SPINED_GILLMAN",
              "VALHALLA_HALL_OF_THE_FALLEN", "WATERHAZARD")
-DEFERRED = ("OCEAN_DRAGON_LORD_NEO_DAEDALUS", "T_G_HYPER_LIBRARIAN")  # INF18: NEO_SPACIAN_FLARE_SCARAB converted (block 6)
+DEFERRED = ("OCEAN_DRAGON_LORD_NEO_DAEDALUS",)  # INF18: NEO_SPACIAN_FLARE_SCARAB converted (block 6)
 
 # The legacy files the conversions removed.
 REMOVED_FILES = (
@@ -46,7 +46,6 @@ REMOVED_FILES = (
 # The legacy files of the deferred cards stay.
 KEPT_FILES = (
     "src_custom/activated_effects/ocean_dragon_lord_neo_daedalus.c",
-    "src_custom/activated_effects/t_g_hyper_librarian.c",
 )
 
 E2_LAYOUTS = ("E2ScarYes", "E2ScarCtl", "E2SolYes", "E2SolCtl", "E2TerYes", "E2TerCtl", "E2TraYes", "E2TraCtl",
