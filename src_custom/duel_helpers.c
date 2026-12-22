@@ -1,4 +1,5 @@
 #include "global.h"
+#include "card_set.h"
 #include "effect_global_rules.h"
 #include "effect_zone_lock.h"
 #include "ai_sim.h"
@@ -1396,7 +1397,7 @@ u8 Duel_CardIsMonster(u16 cardId)
   if (cardId == CARD_NONE || cardId >= NUM_TOTAL_CARDS)
     return FALSE;
 
-  if (gRuntimeConfig.enable_custom_cards_past_800 == FALSE && cardId >= CUSTOM_CARD_START)
+  if (!Card_IsInActiveSet(cardId))
     return FALSE;
 
   return gCardData_NEW[cardId].type < TYPE_SPELL;
@@ -1513,9 +1514,9 @@ u8 Duel_CardNameContains(u16 cardId, const char *needle)
     return TRUE;
 
   /* Precomputed name bits (tools/generate_card_name_needles.py): no SetCardInfo, no scan. Neos Alius (its name depends on the
-   * board) and custom ids while custom cards are disabled keep the scan below. */
+   * board) and ids outside the active card set keep the scan below. */
   if (cardId < CARD_NAME_NEEDLE_CARD_COUNT && cardId != ELEMENTAL_HERO_NEOS_ALIUS
-      && !(gRuntimeConfig.enable_custom_cards_past_800 == FALSE && cardId >= CUSTOM_CARD_START)) {
+      && !(!Card_IsInActiveSet(cardId))) {
     s16 needleIndex = CardNameNeedleIndex(needle);
 
     if (needleIndex >= 0)

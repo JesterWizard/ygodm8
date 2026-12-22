@@ -1,4 +1,5 @@
 #include "global.h"
+#include "card_set.h"
 #include "effect_events.h"
 #include "common-chax.h"
 #include "constants/card_effect_texts.h"
@@ -132,7 +133,7 @@ static u16 GetOriginalAtk(u16 cardId)
   if (cardId == CARD_NONE || cardId >= NUM_TOTAL_CARDS)
     return 0;
 
-  if (gRuntimeConfig.enable_custom_cards_past_800 == FALSE && cardId >= CUSTOM_CARD_START)
+  if (!Card_IsInActiveSet(cardId))
     return 0;
 
   return gCardData_NEW[cardId].atk;

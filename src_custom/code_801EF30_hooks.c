@@ -1,4 +1,5 @@
 #include "global.h"
+#include "card_set.h"
 #include "configs/runtime.h"
 #include "duel.h"
 #include "duel_main.h"
@@ -878,11 +879,11 @@ u16 sub_8020050__Replacement(void) {
 
 #if NUM_CUSTOM_TRUNK_CARDS > 0
   // ponytail: carve custom picks from the vanilla success band so hit rate stays ~vanillaMaxChance/30000
-  if (gRuntimeConfig.enable_custom_cards_past_800 == TRUE && vanillaMaxChance != 0) {
+  if (CardSet_CustomCount() != 0 && vanillaMaxChance != 0) {
     u16 customThreshold = vanillaMaxChance / 4;
 
     if (random < customThreshold)
-      return PickUniformRewardCard(gCustomTrunkCards, NUM_CUSTOM_TRUNK_CARDS);
+      return PickUniformRewardCard(CardSet_CustomCards(), CardSet_CustomCount());
   }
 #endif
 

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "card_set.h"
 #include "common-chax.h"
 #include "configs/runtime.h"
 #include "player_decks.h"
@@ -424,7 +425,7 @@ void SetCardInfo__Replacement(unsigned short id) {
 
   if (id >= NUM_TOTAL_CARDS)
     id = CARD_NONE;
-  else if (gRuntimeConfig.enable_custom_cards_past_800 == FALSE && id >= CUSTOM_CARD_START)
+  else if (!Card_IsInActiveSet(id))
     id = CARD_NONE;
   else if (id >= CUSTOM_CARD_START)
     customCard = 1;

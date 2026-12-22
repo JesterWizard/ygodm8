@@ -28,6 +28,18 @@ FALSE := 0
 TRUE  := 1
 
 BUILD_UPS ?= $(FALSE)
+# Which cards a fresh boot uses: retail, launch (retail + customs printed by the
+# game's release date) or all. The debug menu's "Card Set" entry changes it in-game.
+CARD_SET ?= all
+ifeq ($(CARD_SET),retail)
+CARD_SET_DEFAULT := CARD_SET_RETAIL
+else ifeq ($(CARD_SET),launch)
+CARD_SET_DEFAULT := CARD_SET_LAUNCH
+else ifeq ($(CARD_SET),all)
+CARD_SET_DEFAULT := CARD_SET_ALL
+else
+$(error CARD_SET must be retail, launch or all, not '$(CARD_SET)')
+endif
 CUSTOM_CODE ?= $(TRUE)
 CUSTOM_EVENTS ?= $(CUSTOM_CODE)
 CUSTOM_CARD_MANIFEST ?= $(CUSTOM_CODE)
@@ -346,7 +358,7 @@ CARD_GENERATED_STAMP_HEADERS := include/constants/monster_effects.h include/cons
 CARD_GENERATED_STAMP_INPUTS := $(CARD_DATA_MANIFEST) $(CARD_ART_GENERATOR) configs/runtime.c \
 	$(CARD_IDS_GENERATED) $(CARD_ART_STAMP) documentation/card_streamlining/era_classification.json \
 	$(CARD_GENERATED_STAMP_HEADERS) src/data/cards_data.c tools/card_manifest.py \
-	tools/custom_card_keep_list.json
+	tools/custom_card_keep_list.json tools/card_release_dates.json
 
 $(CARD_GENERATED_STAMP): $(CARD_GENERATED_STAMP_INPUTS)
 	@mkdir -p $(dir $@)
@@ -359,6 +371,11 @@ $(CARD_ERA_GENERATED): $(CARD_GENERATED_STAMP)
 	@test -f $@
 
 $(C_BUILDDIR_CUSTOM)/card_era.o: $(CARD_ERA_GENERATED)
+
+src_custom/generated/card_set_generated.inc: $(CARD_GENERATED_STAMP)
+	@test -f $@
+
+$(C_BUILDDIR_CUSTOM)/card_set.o: src_custom/generated/card_set_generated.inc $(CARD_TRUNK_GENERATED)
 
 else
 $(CARD_IDS_STAMP):
@@ -495,7 +512,7 @@ $(FIELD_SPELL_GFX_GENERATED): $(FIELD_SPELL_GFX_STAMP)
 define compile_c_object_rule
 $1/%.o: $2/%.c $(CARD_IDS_GENERATED) configs/runtime.h | $(CARD_IDS_STAMP) tools/preproc/preproc
 	@echo "CC      $$<"
-	$(CPP) $(CPPFLAGS) -MMD -MP -MT $$@ -MF $1/$$*.d $$< -o $1/$$*.i
+	$(CPP) $$(CPPFLAGS) -MMD -MP -MT $$@ -MF $1/$$*.d $$< -o $1/$$*.i
 	@$(PREPROC) $1/$$*.i charmap.txt | $(CC1) $(CFLAGS) -o $1/$$*.s
 	@echo ".text\\n\\t.align\\t2, 0\\n" >> $1/$$*.s
 	@echo "AS      $$@"
@@ -509,6 +526,17 @@ endef
 $(eval $(call compile_c_object_rule,$(C_BUILDDIR),$(C_SUBDIR)))
 $(eval $(call compile_c_object_rule,$(C_BUILDDIR_CUSTOM),$(C_SUBDIR_CUSTOM)))
 $(eval $(call compile_c_object_rule,$(CONFIGS_BUILDDIR),$(CONFIGS_SUBDIR)))
+
+# Rebuild the runtime defaults when CARD_SET changes between builds.
+CARD_SET_STAMP := $(BUILD_DIR)/.card_set
+
+.PHONY: FORCE
+$(CARD_SET_STAMP): FORCE
+	@mkdir -p $(dir $@)
+	@echo $(CARD_SET) | cmp -s - $@ || echo $(CARD_SET) > $@
+
+$(CONFIGS_BUILDDIR)/runtime.o: $(CARD_SET_STAMP)
+$(CONFIGS_BUILDDIR)/runtime.o: CPPFLAGS += -DCARD_SET_DEFAULT=$(CARD_SET_DEFAULT)
 
 $(C_BUILDDIR)/duel/trap_effects.o: src/duel/trap_effects.c $(CARD_IDS_GENERATED) | $(CARD_IDS_STAMP) tools/preproc/preproc
 	@echo "CC      $<"

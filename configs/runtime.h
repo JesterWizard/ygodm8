@@ -9,6 +9,7 @@
 #endif
 
 #include "constants/card_description_font.h"
+#include "constants/card_sets.h"
 typedef struct {
     u8 restore_life_points_after_duel;
     u8 cap_life_points_after_duel;
@@ -35,7 +36,7 @@ typedef struct {
     u8 start_shop_with_one_copy_of_every_card;
     u8 start_with_three_copies_of_every_card;
     u8 randomize_card_costs_at_start;
-    u8 enable_custom_cards_past_800;
+    u8 card_set; // CARD_SET_* from constants/card_sets.h; make CARD_SET=retail|launch|all.
     u8 enable_custom_decks;
     u8 enable_multiple_decks;
     u8 enable_custom_events; // Use custom event script replacements instead of vanilla overworld scripts.

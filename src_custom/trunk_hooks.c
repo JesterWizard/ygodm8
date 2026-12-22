@@ -1,4 +1,5 @@
 #include "global.h"
+#include "card_set.h"
 #include "card.h"
 #include "configs/runtime.h"
 #include "duel.h"
@@ -210,7 +211,8 @@ static bool8 TrunkEraFilterActive(void) {
 
 /* True when the trunk list is the compacted visible list (hide-unowned and/or era filter). */
 static bool8 TrunkListIsFiltered(void) {
-  return TrunkHidesUnownedCards() || TrunkEraFilterActive();
+  return TrunkHidesUnownedCards() || TrunkEraFilterActive()
+      || gRuntimeConfig.card_set == CARD_SET_LAUNCH;
 }
 
 static u8 GetDeckQtyForOwnershipTotals(u16 cardId);
@@ -279,7 +281,7 @@ static void SetTrunkQtyForCard(u16 cardId, u8 qty) {
 }
 
 static bool8 CardIsVisibleInTrunkList(u16 cardId) {
-  if (cardId == CARD_NONE)
+  if (cardId == CARD_NONE || !Card_IsCollectible(cardId))
     return FALSE;
   if (TrunkEraFilterActive() && Card_GetEra(cardId) != gTrunkEraFilter - 1)
     return FALSE;
@@ -321,7 +323,7 @@ static void RebuildVisibleTrunkCardList(void) {
   }
 
 #if NUM_CUSTOM_TRUNK_CARDS > 0
-  if (gRuntimeConfig.enable_custom_cards_past_800 == TRUE) {
+  if (gRuntimeConfig.card_set != CARD_SET_RETAIL) {
     for (i = 0; i < NUM_CUSTOM_TRUNK_CARDS; i++) {
       u16 cardId = gCustomTrunkCards[i];
 
@@ -344,7 +346,7 @@ static void RebuildVisibleTrunkCardList(void) {
 }
 
 static u16 GetFullTrunkCardCount(void) {
-  return NUM_TRUE_CARDS + (gRuntimeConfig.enable_custom_cards_past_800 == TRUE ? NUM_CUSTOM_TRUNK_CARDS : 0);
+  return NUM_TRUE_CARDS + (gRuntimeConfig.card_set != CARD_SET_RETAIL ? NUM_CUSTOM_TRUNK_CARDS : 0);
 }
 
 u16 GetTrunkCardCount(void) {
@@ -362,7 +364,7 @@ static u16 GetTrunkSortCardCount(void) {
 }
 
 static u16 GetLastTrackedCardId(void) {
-  return CUSTOM_CARD_START + (gRuntimeConfig.enable_custom_cards_past_800 == TRUE ? NUM_CUSTOM_TRUNK_CARDS : 0);
+  return CUSTOM_CARD_START + (gRuntimeConfig.card_set != CARD_SET_RETAIL ? NUM_CUSTOM_TRUNK_CARDS : 0);
 }
 
 static u8 GetDeckQtyForOwnershipTotals(u16 cardId) {
@@ -452,7 +454,7 @@ static void RefreshTrunkOwnershipTotals(void) {
 }
 
 static void AppendCustomTrunkCard(void) {
-  if (gRuntimeConfig.enable_custom_cards_past_800 == FALSE)
+  if (gRuntimeConfig.card_set == CARD_SET_RETAIL)
     return;
 
 #if NUM_CUSTOM_TRUNK_CARDS > 0
@@ -485,7 +487,7 @@ static void BuildTrunkSortCardList(void) {
     gTrunkMenuSortCards[i] = gTrunkMenu.cards[i];
 
 #if NUM_CUSTOM_TRUNK_CARDS > 0
-  if (gRuntimeConfig.enable_custom_cards_past_800 == TRUE) {
+  if (gRuntimeConfig.card_set != CARD_SET_RETAIL) {
     for (i = 0; i < NUM_CUSTOM_TRUNK_CARDS; i++)
       gTrunkMenuSortCards[NUM_TRUE_CARDS + i] = gTrunkMenuCustomCards[i];
   }
@@ -523,7 +525,7 @@ static void ApplyTrunkSortCardList(void) {
     gTrunkMenu.cards[i] = gTrunkMenuSortCards[i];
 
 #if NUM_CUSTOM_TRUNK_CARDS > 0
-  if (gRuntimeConfig.enable_custom_cards_past_800 == TRUE) {
+  if (gRuntimeConfig.card_set != CARD_SET_RETAIL) {
     for (i = 0; i < NUM_CUSTOM_TRUNK_CARDS; i++)
       gTrunkMenuCustomCards[i] = gTrunkMenuSortCards[NUM_TRUE_CARDS + i];
   }
@@ -760,7 +762,8 @@ void InitTrunkCards__Replacement(void) {
 
   SanitizeCustomCardQtyBuffers();
 
-  for (id = 0; id < GetLastTrackedCardId(); id++) {
+  /* Every custom card, so changing the card set never exposes a previous save's counts. */
+  for (id = 0; id < NUM_TOTAL_CARDS; id++) {
     if (id >= CUSTOM_CARD_START) {
       u8 qty = 0;
 
@@ -836,7 +839,7 @@ static bool8 TrunkHasCardInEra(u8 era) {
     if (Card_GetEra(i) == era)
       return TRUE;
 #if NUM_CUSTOM_TRUNK_CARDS > 0
-  if (gRuntimeConfig.enable_custom_cards_past_800 == TRUE) {
+  if (gRuntimeConfig.card_set != CARD_SET_RETAIL) {
     for (i = 0; i < NUM_CUSTOM_TRUNK_CARDS; i++)
       if (Card_GetEra(gCustomTrunkCards[i]) == era)
         return TRUE;

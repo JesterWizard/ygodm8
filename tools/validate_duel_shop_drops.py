@@ -72,9 +72,8 @@ def validate_hooks(source: str, path: Path) -> list[str]:
     for needle in (
         "gDuelData.duelist.shopCards",
         "RandRangeU16(0, 29999)",
-        "enable_custom_cards_past_800",
-        "gCustomTrunkCards",
-        "NUM_CUSTOM_TRUNK_CARDS",
+        "CardSet_CustomCards",
+        "CardSet_CustomCount",
         "PickUniformRewardCard",
         "vanillaMaxChance / 4",
     ):
