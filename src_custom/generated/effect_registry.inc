@@ -764,11 +764,11 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
   }, /* row 51 */
   {
     ULTIMATE_OFFERING,
-    EFFECT_KIND_TRAP,
+    EFFECT_KIND_SPELL,
     EFFECT_TYPE_ACTIVATE,
     EFFECT_CODE_ACTIVATE,
     EFFECT_META_NONE,
-    EFFECT_FLAG_MANUAL_TRAP,
+    EFFECT_FLAG_NONE,
     EffectCond_SkeletonGate,
     NULL,
     NULL,

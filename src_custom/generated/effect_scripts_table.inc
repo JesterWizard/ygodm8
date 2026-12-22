@@ -5413,8 +5413,8 @@ static const struct EffectScriptStep sTHE_LAW_OF_THE_NORMALSteps[] __attribute__
 
 static const struct EffectScriptStep sULTIMATE_OFFERINGSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_LP_MIN, 0, 500, 0 },
-  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, -500, 0 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_LP_MIN_COST, 0, 500, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, EFFECT_LP_COST_FLAG, -500, 0 },
   { EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -14202,7 +14202,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     ULTIMATE_OFFERING,
-    EFFECT_KIND_TRAP,
+    EFFECT_KIND_SPELL,
     ARRAY_COUNT(sULTIMATE_OFFERINGSteps),
     sULTIMATE_OFFERINGSteps,
     { EFFECT_META_NONE, 0, 0 },

@@ -2275,11 +2275,11 @@
     },
     {
       "cardId": "ULTIMATE_OFFERING",
-      "kind": "TRAP",
+      "kind": "SPELL",
       "trigger": "ACTIVATE",
       "steps": [
-        { "op": "SK_REQUIRE", "lp_min": 500 },
-        { "op": "SK_CHANGE_LP", "who": "SELF", "amount": -500 },
+        { "op": "SK_REQUIRE", "lp_min": 500, "cost": true },
+        { "op": "SK_CHANGE_LP", "who": "SELF", "amount": -500, "cost": true },
         { "op": "SK_EXTRA_NORMAL_SUMMON" }
       ]
     },
