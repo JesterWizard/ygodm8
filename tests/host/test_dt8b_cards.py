@@ -73,7 +73,7 @@ class DeSynchroRowTests(unittest.TestCase):
                       table)
         self.assertIn("{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS, EFFECT_WHO_SELF, (EFFECT_MATERIALS_SYNCHRO_RECORD), 0, "
                       "EFFECT_STEP_OPTIONAL, 0 }", table)
-        self.assertIn("static const struct EffectFilter sEffectFilters[263]", table)
+        self.assertIn("static const struct EffectFilter sEffectFilters[265]", table)
         self.assertIn("{ EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_COLOR, 0, 0, SYNCHRO_CARD, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, "
                       "CARD_NONE, 0, 0, NULL }, /* 256 */", table)
 
@@ -243,7 +243,7 @@ class DocsAndRecordsTests(unittest.TestCase):
     def test_tally_lost_the_legacy_row(self):
         tally = _read(TALLY)
         self.assertNotIn("De Synchro", tally)
-        self.assertIn("- `665` effects", tally)
+        self.assertIn("- `638` effects", tally)
 
 
 if __name__ == "__main__":

@@ -140,9 +140,6 @@ static void ResolveHarpiesPetBabyDragonEffectForAi(void)
   if (!FindFirstDestroyTarget(&targetRow, &targetCol))
     return;
 
-  if (Duel_MonsterEffectConfirmTargetForAi(HARPIES_PET_BABY_DRAGON, targetRow, targetCol))
-    return;
-
   DestroyTarget(targetRow, targetCol);
   UpdateDuelGfxExceptField();
   CheckWinConditionExodia(WhoseTurn());

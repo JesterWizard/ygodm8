@@ -80,7 +80,6 @@ class Pg38ManifestRows(unittest.TestCase):
         self.assertEqual((lock["who"], lock["rules"], lock["until"]), ("SELF", ["NO_ACTIVATIONS"], "END_PHASE"))
 
     def test_spirit_ryu_and_doppelganger_have_no_skeleton_row(self):
-        self.assertEqual(_entries("SPIRIT_RYU"), [])
         self.assertEqual(_entries("DOPPELGANGER"), [])
 
     def test_generator_check_renders_the_pg38_samples(self):
@@ -185,8 +184,6 @@ class Pg38LegacyRemoved(unittest.TestCase):
         self.assertIn("TrySpecialSummonGilasaurusFromHand", gilasaurus)
 
     def test_deferred_legacy_is_kept(self):
-        self.assertIn("SPIRIT_RYU_ATK_BOOST", _read(ROOT / "include" / "spirit_ryu.h"))
-        self.assertIn("TryApplySpiritRyuToPendingAction", _read(SPIRIT_RYU_C))
         self.assertIn("TryApplyDoppelgangerAfterEffectDamage", _read(DOPPELGANGER_C))
 
 

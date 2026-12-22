@@ -175,7 +175,7 @@ class Block3CannotBeDestroyedBySpells(unittest.TestCase):
 class Bookkeeping(unittest.TestCase):
     def test_tally_total_and_rows(self):
         text = _read(TALLY)
-        self.assertIn("- `665` effects", text)
+        self.assertIn("- `638` effects", text)
         for row in ("Power Filter", "Amazoness Shamanism", "Evil Hero Infernal Sniper"):
             self.assertNotIn(f"`{row}`", text, row)
 

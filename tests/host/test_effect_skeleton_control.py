@@ -169,8 +169,7 @@ class ControlCardsManifestTests(unittest.TestCase):
                  "DUEL_CURSOR_INVADER_OF_THE_THRONE_TARGET", "MONSTER_EFFECT_POSSESSED_DARK_SOUL",
                  "MONSTER_EFFECT_INVADER_OF_THE_THRONE")
         for path in (ROOT / "src_custom" / "monster_effect_hooks.c", ROOT / "src_custom" / "on_summon_hooks.c",
-                     ROOT / "src_custom" / "code_8043EF4_hooks.c",
-                     ROOT / "src_custom" / "card_passives" / "chaos_command_magician.c"):
+                     ROOT / "src_custom" / "code_8043EF4_hooks.c"):
             text = _read(path)
             for name in names:
                 self.assertNotIn(name, text, f"{name} in {path.name}")
@@ -194,11 +193,6 @@ class ControlHelpersSourceTests(unittest.TestCase):
         self.assertIn("dst->willChangeSides = FALSE;", take)
         self.assertIn("if (!gAiSimInBatch)\n    Duel_RefreshMonsterStatOverlays();", take)
         self.assertIn("return NULL;", take)
-
-    def test_creature_swap_uses_the_shared_swap_and_has_no_static_copy(self):
-        text = _read(CREATURE_SWAP_C)
-        self.assertIn("Duel_SwapControlZones(playerZone, oppZone);", text)
-        self.assertNotIn("static void SwapMonsterZones", text)
 
     def test_control_switch_flags_and_slot_count(self):
         ops = _read(OPS_C)

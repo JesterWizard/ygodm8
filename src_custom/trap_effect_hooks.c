@@ -305,13 +305,6 @@ static bool8 CheckTrapActivationConditions__Hook(u16 id) {
       if (ret)
         gTrapEffectData.trapCardId = TRAP_GRAVITY_BIND;
       break;
-    case TRAP_WALL_OF_REVEALING_LIGHT:
-      ret = WallOfRevealingLight_ShouldActivateTrapOnAttack(
-          gTurnZones[INACTIVE_DUELIST_BACKROW][gTrapEffectData.trapZoneCol],
-          gTrapEffectData.originCardId);
-      if (ret)
-        gTrapEffectData.trapCardId = TRAP_WALL_OF_REVEALING_LIGHT;
-      break;
     case TRAP_WORLD_SUPPRESSION:
       ret = WorldSuppression_ShouldActivateTrapOnFieldSpell(gTrapEffectData.originCardId);
       if (ret)

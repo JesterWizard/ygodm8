@@ -84,9 +84,6 @@ static void ResolveEffectForAi(u8 originFixedRow, u8 originFixedCol)
   if (!FindFirstTarget(&targetRow, &targetCol))
     return;
 
-  if (Duel_MonsterEffectConfirmTargetForAi(ELEMENTAL_HERO_PLASMA_VICE, targetRow, targetCol))
-    return;
-
   DestroyTarget(targetRow, targetCol);
 }
 

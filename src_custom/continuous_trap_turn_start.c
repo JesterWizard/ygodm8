@@ -27,7 +27,6 @@ void TryActivateTOUR_OF_DOOMOnOpponentTurnStart(void);
 
 void TryActivateAngelsTearOnOpponentTurnStart(void);
 void TryActivateCallOfTheHauntedOnOpponentTurnStart(void);
-void TryActivateSelfDestructButtonOnOpponentTurnStart(void);
 
 void ContinuousTraps_TryActivateOnOpponentTurnStart(void)
 {
@@ -57,5 +56,4 @@ void ContinuousTraps_TryActivateOnOpponentTurnStart(void)
 
   TryActivateAngelsTearOnOpponentTurnStart();
   TryActivateCallOfTheHauntedOnOpponentTurnStart();
-  TryActivateSelfDestructButtonOnOpponentTurnStart();
 }

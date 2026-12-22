@@ -128,13 +128,6 @@ class CSideTests(unittest.TestCase):
         for rel in LEGACY_FILES:
             self.assertFalse((ROOT / rel).exists(), rel)
 
-    def test_chaos_command_magician_keeps_the_jowls_cursor_define(self):
-        header = read_text(ROOT / "include" / "jowls_of_dark_demise.h")
-        self.assertIn("#define DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET 17", header)
-        self.assertIn("DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET",
-                      read_text(ROOT / "src_custom" / "card_passives" / "chaos_command_magician.c"))
-
-
 class LayoutTests(unittest.TestCase):
     def test_pg25_layouts_are_in_the_mechanics_table_after_the_old_ones(self):
         symbols = mechanics_symbols(read_text(MECH_TABLE))

@@ -176,7 +176,7 @@ class CoinAndSelectEngine(unittest.TestCase):
 class Bookkeeping(unittest.TestCase):
     def test_tally_is_673_and_rows_gone(self):
         tally = _read(TALLY)
-        self.assertIn("- `665` effects", tally)
+        self.assertIn("- `638` effects", tally)
         self.assertNotIn("Blowback Dragon", tally)
         self.assertNotIn("R Righteous Justice", tally)
 

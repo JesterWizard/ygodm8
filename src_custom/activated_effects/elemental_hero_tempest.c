@@ -252,18 +252,12 @@ static void ResolveTempestEffectForAi(void)
   if (!AiPickCost(&row, &col))
     return;
 
-  if (Duel_MonsterEffectConfirmTargetForAi(ELEMENTAL_HERO_TEMPEST, row, col))
-    return;
-
   ResolveCostTarget(row, col);
 
   if (IsDuelOver() == TRUE || gElementalHeroTempestPickPhase != TEMPEST_PICK_PROTECT)
     return;
 
   if (!AiPickProtect(&row, &col))
-    return;
-
-  if (Duel_MonsterEffectConfirmTargetForAi(ELEMENTAL_HERO_TEMPEST, row, col))
     return;
 
   ResolveProtectTarget(row, col);

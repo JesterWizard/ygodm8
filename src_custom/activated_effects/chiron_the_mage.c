@@ -22,8 +22,7 @@ void ActivateChironTheMageEffect(void)
   if (target == NULL || target->id == CARD_NONE)
     goto show_text;
 
-  if (!Duel_TryNegateMonsterEffectOnZone(CHIRON_THE_MAGE, target))
-    ClearZoneAndSendMonToGraveyard(target, INACTIVE_DUELIST);
+  ClearZoneAndSendMonToGraveyard(target, INACTIVE_DUELIST);
 
 show_text:
   if (gHideEffectText)

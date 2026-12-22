@@ -74,11 +74,6 @@ void sub_801CF08__Replacement(void)
 {
   const u8 *activationText = GetCardActivationText(gCardEffectTextData.cardId);
 
-  if (Duel_ShouldSuppressChaosCommandMagicianBlockedMonsterEffectText(
-          gCardEffectTextData.cardId)) {
-    sub_8022080();
-    return;
-  }
 
   /* ponytail: envoy monsters show activation text only from field-effect handlers. */
   if (activationText != NULL

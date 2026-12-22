@@ -204,7 +204,6 @@ static void AiAttackDirect(struct DuelCard *attacker) {
       && !CanInfectedMailMonsterAttackDirectly(attacker)
       && !MorphtronicBoarden_CanMorphtronicAttackDirectly(attacker)
       && !AtlanteanDragoons_CanSeaSerpentAttackDirectly(attacker)
-      && !CanMucusYolkAttackDirectly(attacker->id)
       && !HarpiesPetPhantasmalDragon_CanAttackDirectly(attacker)
       && !Effect_ZoneHasRule(attacker, EFFECT_RULE_DIRECT_ATTACK))
     return;
@@ -230,7 +229,6 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   EffectEvent_EmitAttackDeclared(NULL);
   TryApplyElementalHeroCoreAtkDouble();
   TryApplyOppBattlerOriginalAtk200ToPendingAction();
-  TryApplySpiritRyuToPendingAction();
   HandleAtkAndLifePointsAction();
   DebugRuleset_MarkAttackUsed();
   OneAttackPerTurn_MarkUsed();
@@ -288,7 +286,6 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   EffectEvent_EmitAttackDeclared(defender);
   TryApplyElementalHeroCoreAtkDouble();
   TryApplyOppBattlerOriginalAtk200ToPendingAction();
-  TryApplySpiritRyuToPendingAction();
   HandleAtkAndLifePointsAction();
   if (defender->id != CARD_NONE)
     EffectEvent_FlipFaceUp(defender);

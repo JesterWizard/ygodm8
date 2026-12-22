@@ -19,7 +19,6 @@
 #include "burning_land.h"
 #include "future_fusion.h"
 
-u8 IsActivatedUltimateOfferingZone(const struct DuelCard *zone);
 
 u8 Duel_ZoneIsNonSelectableActivatedBackrow(const struct DuelCard *zone)
 {
@@ -38,23 +37,17 @@ u8 Duel_ZoneIsNonSelectableActivatedBackrow(const struct DuelCard *zone)
     return TRUE;
   if (IsActivatedPyramidOfLightZone(zone))
     return TRUE;
-  if (IsActivatedUltimateOfferingZone(zone))
-    return TRUE;
   if (IsActivatedMaskOfRestrictZone(zone))
     return TRUE;
   if (IsActivatedRivalryOfWarlordsZone(zone))
     return TRUE;
   if (IsActivatedGravityBindZone(zone))
     return TRUE;
-  if (IsActivatedSelfDestructButtonZone(zone))
-    return TRUE;
   if (IsActivatedLevelLimitAreaBZone(zone))
     return TRUE;
   if (IsActivatedDarkSnakeSyndromeZone(zone))
     return TRUE;
   if (IsActivatedVengefulBogSpiritZone(zone))
-    return TRUE;
-  if (IsActivatedWallOfRevealingLightZone(zone))
     return TRUE;
   /* Continuous skeleton spells (stays_on_field): face-up means activated, so it cannot be picked again. A card with a
    * SPELL_IGNITION row (PG31, Wave-Motion Cannon) is picked again by its own gate (charged or not, effect.c). */

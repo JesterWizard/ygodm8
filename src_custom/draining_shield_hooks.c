@@ -171,7 +171,6 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
   TrapWindow_RunAttackPassThrough();
   TryApplyElementalHeroCoreAtkDouble();
   TryApplyOppBattlerOriginalAtk200ToPendingAction();
-  TryApplySpiritRyuToPendingAction();
   HandleAtkAndLifePointsAction();
   DebugRuleset_MarkAttackUsed();
   OneAttackPerTurn_MarkUsed();

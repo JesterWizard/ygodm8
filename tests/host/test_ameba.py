@@ -39,10 +39,7 @@ class TestAmeba(unittest.TestCase):
         self.assertNotIn("gTrapEffectData.trapCardId", helpers.split("Duel_IsSpellEffectResolving")[1][:120])
 
     def test_control_switch_hooks_queue_without_extra_gfx(self):
-        creature_swap = (ROOT / "src_custom" / "spell_effects" / "creature_swap.c").read_text()
         brain_control = (ROOT / "src_custom" / "spell_effects" / "brain_control.c").read_text()
-        self.assertIn("Duel_NotifyMonsterControlSwitched", creature_swap)
-        self.assertNotIn("Duel_FlushMonsterControlSwitchEffects", creature_swap)
         self.assertNotIn("UpdateDuelGfxExceptField();", brain_control)
         self.assertNotIn("Duel_FlushMonsterControlSwitchEffects", brain_control)
 

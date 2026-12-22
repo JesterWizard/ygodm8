@@ -119,7 +119,6 @@ static u8 TrapNeedsMakyuraContinuousFlip(u16 trapId)
   case ROYAL_DECREE:
   case SKILL_DRAIN:
   case MASK_OF_RESTRICT:
-  case ULTIMATE_OFFERING:
   case IMPERIAL_ORDER:
   case COFFIN_SELLER:
     return TRUE;

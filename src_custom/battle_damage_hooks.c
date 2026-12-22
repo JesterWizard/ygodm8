@@ -533,7 +533,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyAncientGearGolemPiercingBattleEffect();
   ApplySimplePiercersBattleEffect();
   ApplyElementalHeroPlasmaVicePiercingBattleEffect();
-  ApplyMeteorainPiercingBattleEffect();
   ApplyContinuousDestructionPunchBattleEffect();
   ApplyAmazonessHeirloomBattleEffect();
   ApplyAncientGearFistBattleEffect();
@@ -541,7 +540,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyAttackPheromonesBattleEffect();
   ApplyAmazonessTraineeBattleEffect();
   ApplyTurboRocketBattleEffect();
-  ApplyMucusYolkBattleEffect();
   ApplyNeosWisemanBattleEffect();
   ApplyCrimsonBladerBattleEffect();
   ApplyHeliosDuoMegistusBattleDestroyPending();

@@ -208,7 +208,6 @@ void sub_800E0D4__Replacement(void)
   RecordPendingAiTributeSummonCard();
   RecordAiSummonTributeCount();
   RecordAiTributeSummonTributes();
-  TryCaptureGreatMajuGarzettAiTribute();
   TryCaptureTheTyrantNeptuneAiTribute();
   sub_803FD14();
   {

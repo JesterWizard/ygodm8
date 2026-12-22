@@ -26,8 +26,6 @@ void TryDestinyHeroDreadnoughtServantOnMonsterPlacement(struct DuelCard *zone,
                                                         enum DuelSummonMode mode);
 /* BATCH15 — Round 17 on-summon / other-Zombie mill wires. */
 void TryRykoTwilightswornFighterOnNormalSummon(struct DuelCard *zone, enum DuelSummonMode mode);
-void TrySoulAbsorbingBoneTowerOnOtherZombieSummon(struct DuelCard *zone,
-                                                  enum DuelSummonMode mode);
 /* BATCH53 — OnSummon residuals. */
 void TryArcanaForceIiiTheEmpressOnOppNormalSummon(struct DuelCard *zone,
                                                   enum DuelSummonMode mode);
@@ -61,7 +59,6 @@ void TryOnSummonPlacementHooks(struct DuelCard *zone, enum DuelSummonMode mode)
   TryDestinyHeroDreadnoughtServantOnMonsterPlacement(zone, mode);
   /* BATCH15 */
   TryRykoTwilightswornFighterOnNormalSummon(zone, mode);
-  TrySoulAbsorbingBoneTowerOnOtherZombieSummon(zone, mode);
   /* BATCH53 */
   TryArcanaForceIiiTheEmpressOnOppNormalSummon(zone, mode);
   TryHarpieOracleOnMonsterPlacement(zone, mode);

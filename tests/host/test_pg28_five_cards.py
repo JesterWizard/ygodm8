@@ -39,8 +39,6 @@ LEGACY_FILES = [
 KEPT_FILES = [
     "src_custom/battle_effects/harpie_lady_2.c",
     "include/harpie_lady_2.h",
-    "src_custom/spell_effects/cold_wave.c",
-    "include/cold_wave.h",
 ]
 LEGACY_SYMBOLS = ["TryApplyDropOffOnDrawPhaseDraw", "ResolveVampireBabyBattleEffect", "MarkVampireBabyBattleDestruction",
                   "ClearVampireBabyPending", "gVampireBabyPending", "VAMPIRE_BABY_PENDING_NONE", "REASONING_ResolveBody",
@@ -85,7 +83,7 @@ class TestManifestRows(unittest.TestCase):
         self.assertEqual(end[0]["steps"], [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "remembered": True}])
 
     def test_deferred_cards_have_no_row(self):
-        for card in ("HARPIE_LADY_2", "COLD_WAVE"):
+        for card in ("HARPIE_LADY_2",):
             with self.subTest(card=card):
                 self.assertEqual(_manifest_rows(card), [])
 

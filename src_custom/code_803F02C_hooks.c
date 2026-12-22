@@ -192,9 +192,7 @@ u8 ShouldApplySliferSummonPenalty(struct DuelCard *dst, struct DuelCard *src);
 void MaybeApplySliferSummonPenaltyAfterCopy(struct DuelCard *dst);
 void ClearPendingSliferSummonPenalty(void);
 void ResolvePendingSliferSummonPenalty(void);
-void ResetUltimateOfferingTurnState(void);
 void ResetExecutorMakyuraTurnState(void);
-void TryUnlockHandForUltimateOfferingExtraSummon(void);
 void UnlockCardsInRow(unsigned char turnRow);
 void UnblockTurnSummoning(unsigned char currPlayer);
 void BeginDuelBoardTurn(void);
@@ -406,7 +404,6 @@ void TourOfDoom_ResetDuelState(void);
 void AiDecision_ResetDuelState(void);
 void DuelHelpers_ResetDuelState(void);
 void DestinyHeroDrawhand_ResetDuelState(void);
-void ChaosCommandMagician_ResetDuelState(void);
 void DrainingShield_ResetDuelState(void);
 void CallOfTheHaunted_ResetDuelState(void);
 void Hangman_ResetDuelState(void);
@@ -436,14 +433,12 @@ void BerserkerSoul_ResetDuelState(void);
 void CelestialSwordEatos_ResetDuelState(void);
 void ChainSummoning_ResetDuelState(void);
 void ChickenGame_ResetDuelState(void);
-void ColdWave_ResetDuelState(void);
 void ColosseumCageOfTheGladiatorBeasts_ResetDuelState(void);
 void ContactGate_ResetDuelState(void);
 void CyberneticZone_ResetDuelState(void);
 void DarkFusion_ResetDuelState(void);
 void DarkMagicalCircle_ResetDuelState(void);
 void DarkMagicianCircle_ResetDuelState(void);
-void DifferentDimensionCapsule_ResetDuelState(void);
 void EnEngageNeoSpace_ResetDuelState(void);
 void EnShuffle_ResetDuelState(void);
 void EvilAssault_ResetDuelState(void);
@@ -501,11 +496,9 @@ void InitBoard__Replacement(void) {
   EffectTimedLocks_ResetAll();
   EffectAtkScale_ResetAll();
   EffectStatDelta_ResetAll();
-  ResetUltimateOfferingTurnState();
   ResetExecutorMakyuraTurnState();
   TributeMark_ClearAll();
   NoAttackOnSummonTurn_ClearAllMarks();
-  WallOfRevealingLight_ClearThreshold();
   WorldSuppression_ClearNegation();
   ResetDynamicEquips();
   ResetTheGrandJupiterEquipState();
@@ -574,7 +567,6 @@ void InitBoard__Replacement(void) {
   ElShaddollWinda_ClearTurnState();
   HarpieOracle_ClearOnTurnBoundary();
   HarpieLadyElegance_ClearOnTurnBoundary();
-  ChaosCommandMagician_ResetDuelState();
   DrainingShield_ResetDuelState();
   CallOfTheHaunted_ResetDuelState();
   Hangman_ResetDuelState();
@@ -604,14 +596,12 @@ void InitBoard__Replacement(void) {
   CelestialSwordEatos_ResetDuelState();
   ChainSummoning_ResetDuelState();
   ChickenGame_ResetDuelState();
-  ColdWave_ResetDuelState();
   ColosseumCageOfTheGladiatorBeasts_ResetDuelState();
   ContactGate_ResetDuelState();
   CyberneticZone_ResetDuelState();
   DarkFusion_ResetDuelState();
   DarkMagicalCircle_ResetDuelState();
   DarkMagicianCircle_ResetDuelState();
-  DifferentDimensionCapsule_ResetDuelState();
   EnEngageNeoSpace_ResetDuelState();
   EnShuffle_ResetDuelState();
   EvilAssault_ResetDuelState();
@@ -774,7 +764,6 @@ void LockMonsterCardsInRow__Replacement(unsigned char turnRow) {
   }
 
   if (turnRow == ACTIVE_DUELIST_HAND)
-    TryUnlockHandForUltimateOfferingExtraSummon();
   if (turnRow == ACTIVE_DUELIST_HAND)
     TryUnlockHandForDoubleSummon();
 }
@@ -912,7 +901,6 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   zone->unk4 = 0;
   zone->willChangeSides = 0;
   ElementalHeroNeosAlius_ClearZone(zone);
-  ClearGreatMajuGarzettBoardStatsForZone(zone);
   ClearTheTyrantNeptuneBoardStatsForZone(zone);
   ClearChimeratechOverdragonBoardStatsForZone(zone);
   EvilHeroDarkGaia_ClearBoardStatsForZone(zone);

@@ -62,15 +62,6 @@ class ManifestShapeTests(unittest.TestCase):
         self.assertEqual(steps[1], {"op": "SK_CHANGE_LP", "who": "SELF",
                                     "amount": {"from": "LAST_CARD", "stat": "CHOOSE_ATK_DEF", "sign": 1}})
 
-    def test_deferred_cards_have_no_skeleton_entry(self):
-        for card in DEFERRED:
-            self.assertEqual(_entries(card), [], card)
-
-    def test_deferred_cards_keep_their_legacy_files(self):
-        for rel in ["src_custom/trap_effects/self_destruct_button.c", "src_custom/trap_effects/ultimate_offering.c",
-                    "include/self_destruct_button.h"]:
-            self.assertTrue((ROOT / rel).exists(), rel)
-
     def test_notes_exist_for_the_five_cards_without_comment_keys(self):
         notes = json.loads(read_text(NOTES))["notes"]
         for card in CARDS:
@@ -83,7 +74,7 @@ class ManifestShapeTests(unittest.TestCase):
         by_const = {c["card_const"]: c for c in manifest}
         for card in CARDS:
             self.assertEqual(by_const[card]["effect_texts"]["popup_1"], by_const[card]["description"]["pages"], card)
-        self.assertEqual(by_const["SELF_DESTRUCT_BUTTON"]["spellEffect"], 0)
+        self.assertEqual(by_const["SELF_DESTRUCT_BUTTON"]["spellEffect"], 2)
 
 
 class GeneratedTableTests(unittest.TestCase):
@@ -127,8 +118,6 @@ class CSideTests(unittest.TestCase):
         tally = read_text(TALLY_MD)
         for name in ["Monster Recovery", "Mystik Wok"]:
             self.assertNotIn("`" + name + "`", tally)
-        self.assertIn("`Self-Destruct Button`", tally)
-        self.assertIn("`Ultimate Offering`", tally)
 
 
 class LayoutTests(unittest.TestCase):

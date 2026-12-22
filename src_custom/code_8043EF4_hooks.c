@@ -122,10 +122,6 @@
 #include "raviel_lord_of_phantasms.h"
 
 u8 IsActivatedTheDarkDoorZone(const struct DuelCard *zone);
-u8 TryConsumeUltimateOfferingExtraSummonPayment(void);
-void TryEnableUltimateOfferingExtraSummonAfterPlacement(void);
-u8 IsActivatedUltimateOfferingZone(const struct DuelCard *zone);
-void MarkUltimateOfferingJustSet(struct DuelCard *zone);
 unsigned IsTrapTriggered(void);
 void ActivateTrapEffect(u16 lp);
 
@@ -192,7 +188,6 @@ u8 TrySpecialSummonRavielLordOfPhantasmsFromHand(u8);
 u8 TrySpecialSummonGreenBaboonFromHand(u8);
 u8 TrySpecialSummonBeastMachineKingBarbarosUrFromHand(u8);
 u8 TryActivateMagiciansRobeFromHand(u8);
-u8 TryActivateGravekeepersWatcherFromHand(u8);
 u8 TrySpecialSummonReptilianneVaskiiFromHand(u8);
 u8 TrySpecialSummonMontageDragonFromHand(u8);
 u8 TryActivateArcanaForceVTheHierophantFromHand(u8);
@@ -558,11 +553,7 @@ void sub_80441D0__Replacement(void)
         PlayMusic(SFX_PLACE_CARD);
         UpdateDuelGfxExceptField();
         TryActivatingPermanentEffects();
-      } else if (handCardId == GRAVEKEEPERS_WATCHER
-          && TryActivateGravekeepersWatcherFromHand(gDuelCursor.currentX)) {
-        PlayMusic(SFX_PLACE_CARD);
-        UpdateDuelGfxExceptField();
-        TryActivatingPermanentEffects();
+      
       } else if (handCardId == REPTILIANNE_VASKII
           && TrySpecialSummonReptilianneVaskiiFromHand(gDuelCursor.currentX)) {
         PlayMusic(SFX_PLACE_CARD);
@@ -925,7 +916,6 @@ void sub_80441D0__Replacement(void)
             PlayMusic(SFX_FORBIDDEN);
             WaitForVBlank();
           } else {
-            SetGreatMajuGarzettPendingSummon(handCardId == GREAT_MAJU_GARZETT);
             /* Clear then arm so a fresh tribute list is used for this summon. */
             SetTheTyrantNeptunePendingSummon(FALSE);
             SetTheTyrantNeptunePendingSummon(handCardId == THE_TYRANT_NEPTUNE);
@@ -936,7 +926,6 @@ void sub_80441D0__Replacement(void)
           }
         } else {
           if (handCardId != GREAT_MAJU_GARZETT)
-            SetGreatMajuGarzettPendingSummon(FALSE);
           if (handCardId != THE_TYRANT_NEPTUNE)
             SetTheTyrantNeptunePendingSummon(FALSE);
           PlayMusic(SFX_SELECT);
@@ -999,35 +988,7 @@ void HandlePlayerBackrowAction__Replacement(void) {
     return;
   }
 
-  if (IsCreatureSwapCard(id)) {
-    if (!FieldHasCreatureSwapTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
-      PlayMusic(SFX_FORBIDDEN);
-      gDuelCursor.state = 0;
-      DisplayCardInfoBar();
-      sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-      return;
-    }
 
-    BeginCreatureSwapTargeting(gDuelCursor.currentY, gDuelCursor.currentX);
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return;
-  }
-
-  if (IsDiffusionWaveMotionCard(id)) {
-    if (!FieldHasDiffusionWaveMotionTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
-      PlayMusic(SFX_FORBIDDEN);
-      gDuelCursor.state = 0;
-      DisplayCardInfoBar();
-      sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-      return;
-    }
-
-    BeginDiffusionWaveMotionTargeting(gDuelCursor.currentY, gDuelCursor.currentX);
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return;
-  }
 
   if (!zone->isLocked && FieldBarrier_IsFieldSpellCard(id)
       && FieldBarrier_BlocksNewFieldSpellActivation(WhoseTurn())) {
@@ -1178,7 +1139,6 @@ void sub_80442AC__Replacement(void) {
 
   id = zone->id;
 
-  SetGreatMajuGarzettPendingSummon(id == GREAT_MAJU_GARZETT);
   SetTheTyrantNeptunePendingSummon(id == THE_TYRANT_NEPTUNE);
   if (!PendingTributeSummonStillUnpaid())
     SetPendingTributeSummonCardId(id);
@@ -1216,11 +1176,6 @@ static void PlaceCursorCardOnField(u8 courtOfJusticeHand)
     return;
   }
 
-  if (!TryConsumeUltimateOfferingExtraSummonPayment()) {
-    PlayMusic(SFX_FORBIDDEN);
-    WaitForVBlank();
-    return;
-  }
 
   if (ShouldBlockGodCardSummon(gSelectedCard.id)) {
     PlayMusic(SFX_FORBIDDEN);
@@ -1252,14 +1207,6 @@ static void PlaceCursorCardOnField(u8 courtOfJusticeHand)
     return;
   }
 
-  if ((GetTypeGroup(gSelectedCard.id) == TYPE_GROUP_SPELL
-       || GetTypeGroup(gSelectedCard.id) == TYPE_GROUP_TRAP
-       || GetTypeGroup(gSelectedCard.id) == TYPE_GROUP_RITUAL)
-      && ColdWave_IsSpellTrapPlayOrSetLocked()) {
-    PlayMusic(SFX_FORBIDDEN);
-    WaitForVBlank();
-    return;
-  }
 
   if (gRuntimeConfig.enable_smarter_ai == TRUE) {
     u8 preferredCol;
@@ -1321,12 +1268,8 @@ static void PlaceCursorCardOnField(u8 courtOfJusticeHand)
       TryTheWickedAvatarOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryElementalHeroAbsoluteZeroOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     }
-    FinishGreatMajuGarzettTributeSummon(
-        gFixedZones[placedRow][placedCol], placedRow, placedCol);
     FinishTheTyrantNeptuneTributeSummon(
         gFixedZones[placedRow][placedCol], placedRow, placedCol);
-    MarkUltimateOfferingJustSet(gFixedZones[placedRow][placedCol]);
-    TryEnableUltimateOfferingExtraSummonAfterPlacement();
     UpdateDuelGfxExceptField();
     if (_summonAnim == TRUE)
       FinishSummonAnimation();
@@ -1407,8 +1350,6 @@ void sub_8044570__Replacement(void)
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])
       || AtlanteanDragoons_CanSeaSerpentAttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])
-      || CanMucusYolkAttackDirectly(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
       || HarpiesPetPhantasmalDragon_CanAttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]))
       && !Duel_ForcedAttackBlocksDirect(
@@ -1462,7 +1403,6 @@ void sub_8044570__Replacement(void)
       TryApplyElementalHeroCoreAtkDouble();
       TryApplyElementalHeroCoreAtkDouble();
       TryApplyOppBattlerOriginalAtk200ToPendingAction();
-      TryApplySpiritRyuToPendingAction();
       HandleAtkAndLifePointsAction();
       DebugRuleset_MarkAttackUsed();
       OneAttackPerTurn_MarkUsed();
@@ -1590,7 +1530,6 @@ void TryAttackWithMonster__Replacement(void)
       EffectEvent_EmitAttackDeclared(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryApplyElementalHeroCoreAtkDouble();
       TryApplyOppBattlerOriginalAtk200ToPendingAction();
-      TryApplySpiritRyuToPendingAction();
       HandleAtkAndLifePointsAction();
       if (gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id != CARD_NONE) {
         EffectEvent_FlipFaceUp(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
@@ -1657,9 +1596,6 @@ void TryAttackWithMonster__Replacement(void)
 LYN_REPLACE_CHECK(HandleAButtonAction);
 void HandleAButtonAction__Replacement(void)
 {
-  if (Duel_TryNegateMonsterEffectTargetSelection())
-    return;
-
   switch (gDuelCursor.state) {
     case 0:
       sub_80441D0__Replacement();
@@ -1675,12 +1611,6 @@ void HandleAButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_CANNON_SOLDIER_TARGET:
       TrySelectCannonSoldierTarget();
-      break;
-    case DUEL_CURSOR_CREATURE_SWAP_OWN:
-      TrySelectCreatureSwapOwnTarget();
-      break;
-    case DUEL_CURSOR_DIFFUSION_WAVE_MOTION_TARGET:
-      TrySelectDiffusionWaveMotionTarget();
       break;
     case DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET:
       TrySelectHarpiesPetBabyDragonTarget();
@@ -1723,12 +1653,6 @@ void HandleBButtonAction__Replacement(void)
     case DUEL_CURSOR_YUBEL_TRIBUTE_TARGET:
       PlayMusic(SFX_FORBIDDEN);
       WaitForVBlank();
-      break;
-    case DUEL_CURSOR_CREATURE_SWAP_OWN:
-      CancelCreatureSwapTargeting();
-      break;
-    case DUEL_CURSOR_DIFFUSION_WAVE_MOTION_TARGET:
-      CancelDiffusionWaveMotionTargeting();
       break;
     case DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET:
       CancelHarpiesPetBabyDragonTargeting();

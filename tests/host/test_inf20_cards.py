@@ -254,7 +254,7 @@ class LayoutsAndRecords(unittest.TestCase):
         tally = _read(TALLY)
         for name in ("Destiny Hero Disk Commander", "Instant Fusion", "Evil Hero Inferno Wing"):
             self.assertNotIn(f"`{name}`", tally, name)
-        self.assertIn("- `665` effects", tally)
+        self.assertIn("- `638` effects", tally)
 
 
 if __name__ == "__main__":

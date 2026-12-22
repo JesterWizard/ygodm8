@@ -105,7 +105,6 @@ void EffectEvent_EnsureInit(void)
   AmazonessEmpress_EnsureInit();
   EvilHeroDarkestKnight_EnsureInit();
   MorphtronicCameran_EnsureInit();
-  MucusYolk_EnsureInit();
   Babycerasaurus_EnsureInit();
   GreenBaboon_EnsureInit();
   AromaLpGain_EnsureInit();
@@ -810,7 +809,6 @@ void EffectEvent_OnTurnBoundary(void)
   AncientGearFactory_OnTurnBoundary();
   BerserkerSoul_OnTurnBoundary();
   ChainSummoning_ResetTurnState();
-  ColdWave_OnTurnBoundary();
   ContactGate_OnTurnBoundary();
   DarkFusion_ClearOnTurnBoundary();
   EN_ENGAGE_NEO_SPACE_ClearOnTurnBoundary();
@@ -829,7 +827,6 @@ void EffectEvent_OnTurnBoundary(void)
   AmazonessScouts_ClearTurnState();
   ElShaddollWendigo_ClearTurnMarks();
   DestinedRivals_ClearExhaustedOnTurnBoundary();
-  Meteorain_ClearOnTurnBoundary();
   HarpiesFeatherStorm_ClearAtTurnBoundary();
   Alector_ClearNegateMarksAtTurnBoundary();
   CrimsonBlader_ClearOnTurnBoundary();

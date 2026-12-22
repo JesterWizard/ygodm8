@@ -20,14 +20,12 @@ extern u8 CanActivateAMAZONESS_HEIRLOOM(void);
 extern u8 CanActivateANCIENT_GEAR_DRILL(void);
 extern u8 CanActivateANCIENT_GEAR_FIST(void);
 extern u8 CanActivateAncientLeaf(void);
-extern u8 CanActivateANTE(void);
 extern u8 CanActivateBERSERKER_SOUL(void);
 extern u8 CanActivateBIG_EVOLUTION_PILL(void);
 extern u8 CanActivateCELESTIAL_SWORD_EATOS(void);
 extern u8 CanActivateCHAIN_SUMMONING(void);
 extern u8 CanActivateChaosGreed(void);
 extern u8 CanActivateCOCOON_REBIRTH(void);
-extern u8 CanActivateCOLD_WAVE(void);
 extern u8 CanActivateCONTACT(void);
 extern u8 CanActivateCONTACT_GATE(void);
 extern u8 CanActivateCYBERNETIC_ZONE(void);
@@ -64,8 +62,6 @@ extern u8 CanActivateREPTILANNE_RAGE(void);
 extern u8 CanActivateREPTILIANNE_POISON(void);
 extern u8 CanActivateSNAKE_RAIN(void);
 extern u8 CanActivateTHAT_GRASS_LOOKS_GREENER(void);
-extern u8 CanActivateTheFluteOfSummoningDragon(void);
-extern u8 CanActivateTHE_LAW_OF_THE_NORMAL(void);
 extern u8 CanActivateUNSTABLE_EVOLUTION(void);
 extern u8 CanActivateVENOM_SHOT(void);
 
@@ -74,14 +70,12 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { ANCIENT_GEAR_DRILL, CanActivateANCIENT_GEAR_DRILL, TRUE },
   { ANCIENT_GEAR_FIST, CanActivateANCIENT_GEAR_FIST, TRUE },
   { ANCIENT_LEAF, CanActivateAncientLeaf, TRUE },
-  { ANTE, CanActivateANTE, TRUE },
   { BERSERKER_SOUL, CanActivateBERSERKER_SOUL, TRUE },
   { BIG_EVOLUTION_PILL, CanActivateBIG_EVOLUTION_PILL, TRUE },
   { CELESTIAL_SWORD_EATOS, CanActivateCELESTIAL_SWORD_EATOS, TRUE },
   { CHAIN_SUMMONING, CanActivateCHAIN_SUMMONING, TRUE },
   { CHAOS_GREED, CanActivateChaosGreed, TRUE },
   { COCOON_REBIRTH, CanActivateCOCOON_REBIRTH, TRUE },
-  { COLD_WAVE, CanActivateCOLD_WAVE, TRUE },
   { CONTACT, CanActivateCONTACT, TRUE },
   { CONTACT_GATE, CanActivateCONTACT_GATE, TRUE },
   { CYBERNETIC_ZONE, CanActivateCYBERNETIC_ZONE, TRUE },
@@ -118,8 +112,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { REPTILIANNE_POISON, CanActivateREPTILIANNE_POISON, TRUE },
   { SNAKE_RAIN, CanActivateSNAKE_RAIN, TRUE },
   { THAT_GRASS_LOOKS_GREENER, CanActivateTHAT_GRASS_LOOKS_GREENER, TRUE },
-  { THE_FLUTE_OF_SUMMONING_DRAGON, CanActivateTheFluteOfSummoningDragon, TRUE },
-  { THE_LAW_OF_THE_NORMAL, CanActivateTHE_LAW_OF_THE_NORMAL, TRUE },
   { UNSTABLE_EVOLUTION, CanActivateUNSTABLE_EVOLUTION, TRUE },
   { VENOM_SHOT, CanActivateVENOM_SHOT, TRUE },
 };

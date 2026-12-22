@@ -54,8 +54,6 @@ unsigned char ShouldActivateYamataDragon(void);
 void ActivateYamataDragon(void);
 unsigned char ShouldActivateYubelEvolution(void);
 void ActivateYubelEvolution(void);
-unsigned char ShouldActivateGrenMajuDaEiza(void);
-void ActivateGrenMajuDaEiza(void);
 unsigned char ShouldActivateDesFeralImp(void);
 void ActivateDesFeralImp(void);
 unsigned char ShouldActivateTheWickedAvatar(void);
@@ -146,11 +144,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateElementalHeroFlash,
   },
   {
-    .cardId = GREAT_MAJU_GARZETT,
-    .shouldActivate = ShouldActivateGreatMajuGarzett,
-    .activate = ActivateGreatMajuGarzett,
-  },
-  {
     .cardId = THE_TYRANT_NEPTUNE,
     .shouldActivate = ShouldActivateTheTyrantNeptune,
     .activate = ActivateTheTyrantNeptune,
@@ -159,11 +152,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = YUBEL,
     .shouldActivate = ShouldActivateYubelEvolution,
     .activate = ActivateYubelEvolution,
-  },
-  {
-    .cardId = GREN_MAJU_DA_EIZA,
-    .shouldActivate = ShouldActivateGrenMajuDaEiza,
-    .activate = ActivateGrenMajuDaEiza,
   },
   {
     .cardId = DES_FERAL_IMP,

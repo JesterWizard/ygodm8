@@ -232,12 +232,6 @@ static void ActivateTrapEffectResolveBody(u16 lp)
     return;
   }
 
-  if (gTrapEffectData.trapCardId == TRAP_WALL_OF_REVEALING_LIGHT) {
-    ResetCardEffectTextData();
-    SetCardEffectTextType(3);
-    EffectWallOfRevealingLight();
-    return;
-  }
 
   if (gTrapEffectData.trapCardId == TRAP_WORLD_SUPPRESSION) {
     ResetCardEffectTextData();
@@ -253,13 +247,6 @@ static void ActivateTrapEffectResolveBody(u16 lp)
     return;
   }
 
-  if (gTrapEffectData.trapCardId == TRAP_A_HERO_EMERGES) {
-    ResetCardEffectTextData();
-    SetCardEffectTextType(3);
-    EffectAHeroEmerges();
-    TryResumeInterruptedAttackAfterDrainingShield();
-    return;
-  }
 
   ActivateTrapEffectVanillaBody(lp);
   TryResolvePendingCyberSlashBounce();

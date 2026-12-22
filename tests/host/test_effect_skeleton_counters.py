@@ -232,7 +232,6 @@ class TestLegacyRemoved(unittest.TestCase):
 
     def test_hook_call_sites_are_removed(self):
         self.assertNotIn("BREAKER", _read(MONSTER_EFFECT_HOOKS_C))
-        self.assertNotIn("BREAKER", _read(CHAOS_COMMAND_C))
         self.assertNotIn("BREAKER", _read(HOOKS_8043EF4_C))
         self.assertNotIn("BREAKER", _read(DUEL_HELPERS_C))
 
