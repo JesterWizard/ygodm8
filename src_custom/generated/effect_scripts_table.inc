@@ -5260,6 +5260,12 @@ static const struct EffectScriptStep sDE_SYNCHROSteps[] __attribute__((section("
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sMAGICAL_PLANT_MANDRAGOLASteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_ADD_COUNTER, 0, 0, 1, 1, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -13774,6 +13780,18 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_SPELL,
     ARRAY_COUNT(sDE_SYNCHROSteps),
     sDE_SYNCHROSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    MAGICAL_PLANT_MANDRAGOLA,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sMAGICAL_PLANT_MANDRAGOLASteps),
+    sMAGICAL_PLANT_MANDRAGOLASteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
