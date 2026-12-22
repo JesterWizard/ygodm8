@@ -61,7 +61,6 @@ void ApplyMonsterTributeFromFixedRow(struct DuelCard *zone, u8 fixedMonsterRow)
     GrantSoulExchangeTributeCredit();
     TributeSummonRecord_Add(zone->id, 1);
   } else {
-    TryCaptureGreatMajuGarzettTributeFromZone(zone);
     TryCaptureTheTyrantNeptuneTributeFromZone(zone);
     AddTributeCredit(zone->id);
   }

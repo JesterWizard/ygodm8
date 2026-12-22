@@ -165,11 +165,11 @@ class DarkMagicianKnightMobiusSummonTests(unittest.TestCase):
         self.assertNotIn(".cardId = MOBIUS_THE_FROST_MONARCH", perm)
         self.assertNotIn("dark_magician_knight.h", perm)
         self.assertNotIn("mobius_the_frost_monarch.h", perm)
-        for rel in (CURSOR_HOOKS, CHAOS_CMD, PERM_HOOKS):
+        for rel in (CURSOR_HOOKS, PERM_HOOKS):
             text = _read(rel)
             for symbol in LEGACY_SYMBOLS:
                 self.assertNotIn(symbol, text, f"{symbol} in {rel}")
-        for rel in (CURSOR_HOOKS, CHAOS_CMD):
+        for rel in (CURSOR_HOOKS,):
             self.assertNotIn("dark_magician_knight.h", _read(rel))
             self.assertNotIn("mobius_the_frost_monarch.h", _read(rel))
 

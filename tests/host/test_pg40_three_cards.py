@@ -173,11 +173,6 @@ class Pg40LegacyRemoved(unittest.TestCase):
                      "DUEL_CURSOR_DE_FUSION_TARGET", "de_fusion.h"):
             self.assertNotIn(name, duel)
 
-    def test_fusion_gate_is_kept(self):
-        self.assertTrue((ROOT / "src_custom" / "spell_effects" / "fusion_gate.c").exists())
-        self.assertTrue((ROOT / "include" / "fusion_gate.h").exists())
-
-
 class Pg40DocsAndLayouts(unittest.TestCase):
     def test_triage_rows(self):
         cards = json.loads(_read(TRIAGE))
@@ -198,7 +193,6 @@ class Pg40DocsAndLayouts(unittest.TestCase):
         tally = _read(TALLY)
         self.assertNotIn("src_custom/spell_effects/de_fusion.c", tally)
         self.assertNotIn("src_custom/activated_effects/magical_scientist.c", tally)
-        self.assertIn("Fusion Gate", tally)
 
     def test_layouts_294_to_300_are_in_the_table(self):
         layouts = _read(LAYOUTS_C)

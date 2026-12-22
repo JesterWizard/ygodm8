@@ -80,10 +80,6 @@ class ManifestEntriesTests(unittest.TestCase):
         self.assertEqual(entry["steps"][2]["zone"], "HAND")
         self.assertEqual(entry["steps"][3], {"op": "SK_TIMED_WATCH", "who": "OPP", "turns": 3, "atk_max": 1500})
 
-    def test_gravekeepers_watcher_has_no_script_entry(self):
-        self.assertEqual(_script_entries("GRAVEKEEPERS_WATCHER"), [])
-
-
 class GeneratedRowsTests(unittest.TestCase):
     def test_the_discard_trap_row_carries_the_event_and_the_flags(self):
         registry = _read(REGISTRY_INC)
@@ -213,11 +209,6 @@ class LegacyRemovalTests(unittest.TestCase):
         hooks = _read(TURN_HOOKS_C)
         for name in TURN_EFFECT_HOOKS_LEGACY:
             self.assertNotIn(name, hooks)
-
-    def test_gravekeepers_watcher_legacy_is_kept(self):
-        self.assertTrue(GRAVEKEEPERS_WATCHER_C.exists())
-        self.assertIn("TryActivateGravekeepersWatcherFromHand", _read(DUEL_HOOKS_C))
-
 
 class TriageAndTallyTests(unittest.TestCase):
     def _entry(self, const):

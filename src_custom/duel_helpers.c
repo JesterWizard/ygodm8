@@ -123,7 +123,6 @@ extern void CheckWinConditionExodia(unsigned char);
 extern void TryActivatingPermanentEffects(void);
 
 u8 ElementalHeroElectrum_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 GreatMajuGarzett_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TheTyrantNeptune_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 AmazonessBabyTiger_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 CyberEltanin_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -133,9 +132,7 @@ u8 HeliosDuoMegistus_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MontageDragon_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MorphtronicClocken_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MorphtronicVideon_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 MucusYolk_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TheCalculator_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 TheAgentOfForceMars_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 UnstoppableExodiaIncarnate_ApplyStat(struct DuelCard *zone);
 u8 HarpiesPetBabyDragon_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 HarpiesPetBabyDragon_CanAttackMonsterZone(struct DuelCard *zone);
@@ -1915,7 +1912,6 @@ struct DuelAttackGate {
 
 static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((section(".text"))) = {
   { ELEMENTAL_HERO_ELECTRUM, ElementalHeroElectrum_ApplyDynamicZoneStats },
-  { GREAT_MAJU_GARZETT, GreatMajuGarzett_ApplyDynamicZoneStats },
   { THE_TYRANT_NEPTUNE, TheTyrantNeptune_ApplyDynamicZoneStats },
   { AMAZONESS_BABY_TIGER, AmazonessBabyTiger_ApplyDynamicZoneStats },
   { CYBER_ELTANIN, CyberEltanin_ApplyDynamicZoneStats },
@@ -1925,9 +1921,7 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { MONTAGE_DRAGON, MontageDragon_ApplyDynamicZoneStats },
   { MORPHTRONIC_CLOCKEN, MorphtronicClocken_ApplyDynamicZoneStats },
   { MORPHTRONIC_VIDEON, MorphtronicVideon_ApplyDynamicZoneStats },
-  { MUCUS_YOLK, MucusYolk_ApplyDynamicZoneStats },
   { THE_CALCULATOR, TheCalculator_ApplyDynamicZoneStats },
-  { THE_AGENT_OF_FORCE_MARS, TheAgentOfForceMars_ApplyDynamicZoneStats },
   { THE_UNSTOPPABLE_EXODIA_INCARNATE, UnstoppableExodiaIncarnate_ApplyStat },
   { HARPIES_PET_BABY_DRAGON, HarpiesPetBabyDragon_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_ABSOLUTE_ZERO, ElementalHeroAbsoluteZero_ApplyDynamicZoneStats },
@@ -3726,8 +3720,6 @@ static u8 IsCardActivationBlockedById(u16 cardId, u8 fixedDuelist)
       && EffectTimedLocks_HasFor(fixedDuelist, EFFECT_RULE_NO_ACTIVATIONS))
     return TRUE;
   if (typeGroup == TYPE_GROUP_SPELL || typeGroup == TYPE_GROUP_RITUAL) {
-    if (ColdWave_IsSpellTrapPlayOrSetLocked())
-      return TRUE;
     if (TheWickedAvatar_IsSpellTrapActivationLocked())
       return TRUE;
     if (Effect_GlobalRuleLocks(EFFECT_RULE_NO_SPELLS, cardId))
@@ -3738,8 +3730,6 @@ static u8 IsCardActivationBlockedById(u16 cardId, u8 fixedDuelist)
   }
 
   if (typeGroup == TYPE_GROUP_TRAP) {
-    if (ColdWave_IsSpellTrapPlayOrSetLocked())
-      return TRUE;
     if (TheWickedAvatar_IsSpellTrapActivationLocked())
       return TRUE;
     if (Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, cardId))
@@ -3950,9 +3940,6 @@ void Duel_ResolvePickZoneForAi(void)
     originId = gActiveEffect.cardId;
   else
     originId = CARD_NONE;
-
-  if (Duel_TryNegateMonsterEffectOnTarget(originId, targetRow, targetCol))
-    return;
 
   gPickZoneState.resolver(targetRow, targetCol);
 }

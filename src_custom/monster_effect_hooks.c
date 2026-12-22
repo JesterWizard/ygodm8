@@ -51,7 +51,6 @@ extern void (*const gMonEffects[])(void);
 void ActivateMonsterEffect(void);
 void MonsterActionMenu(void);
 unsigned char HandlePlayerMonsterAction(void);
-void ActivateMUCUS_YOLKEffect(void);
 unsigned char CanActivateNEO_BLUE_EYES_ULTIMATE_DRAGON(void);
 void ActivateNEO_BLUE_EYES_ULTIMATE_DRAGONEffect(void);
 void ActivateNEOS_WISEMANEffect(void);
@@ -132,8 +131,6 @@ unsigned char CanActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KING(void);
 void ActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KINGEffect(void);
 unsigned char CanActivateMIRROR_FORCE_DRAGON(void);
 void ActivateMIRROR_FORCE_DRAGONEffect(void);
-unsigned char CanActivateTHE_AGENT_OF_JUDGMENT_SATURN(void);
-void ActivateTHE_AGENT_OF_JUDGMENT_SATURNEffect(void);
 unsigned char CanActivateTIMAEUS_THE_KNIGHT_OF_DESTINY(void);
 void ActivateTIMAEUS_THE_KNIGHT_OF_DESTINYEffect(void);
 unsigned char CanActivateTIME_MAGIC_HAMMER(void);
@@ -530,8 +527,6 @@ unsigned char CanActivateLIGHTRAY_GEARFRIED(void);
 void ActivateLIGHTRAY_GEARFRIEDEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_VISIONARY(void);
 void ActivateGRAVEKEEPERS_VISIONARYEffect(void);
-unsigned char CanActivateGRAVEKEEPERS_WATCHER(void);
-void ActivateGRAVEKEEPERS_WATCHEREffect(void);
 unsigned char CanActivateMAJESTY_HYPERION(void);
 void ActivateMAJESTY_HYPERIONEffect(void);
 unsigned char CanActivateNECROFACE(void);
@@ -544,8 +539,6 @@ unsigned char CanActivatePOSEIDRA_THE_ATLANTEAN_DRAGON(void);
 void ActivatePOSEIDRA_THE_ATLANTEAN_DRAGONEffect(void);
 unsigned char CanActivateMAXX_C(void);
 void ActivateMAXX_CEffect(void);
-unsigned char CanActivateSOUL_ABSORBING_BONE_TOWER(void);
-void ActivateSOUL_ABSORBING_BONE_TOWEREffect(void);
 unsigned char CanActivateTHE_AGENT_OF_DESTRUCTION_VENUS(void);
 void ActivateTHE_AGENT_OF_DESTRUCTION_VENUSEffect(void);
 unsigned char CanActivateTHE_AGENT_OF_ENTROPY_URANUS(void);
@@ -1121,10 +1114,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
     ActivateMIRROR_FORCE_DRAGONEffect();
     return;
   }
-  if (gMonEffect.id == MUCUS_YOLK) {
-    ActivateMUCUS_YOLKEffect();
-    return;
-  }
   if (gMonEffect.id == NEO_BLUE_EYES_ULTIMATE_DRAGON) {
     ActivateNEO_BLUE_EYES_ULTIMATE_DRAGONEffect();
     return;
@@ -1204,8 +1193,6 @@ void MonsterActionMenu__Replacement(void) {
         ApplyMonsterTributeFromFixedRow(
             gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], OPPONENT_MONSTER_ROW);
       } else {
-        TryCaptureGreatMajuGarzettTributeFromZone(
-            gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
         TryCaptureTheTyrantNeptuneTributeFromZone(
             gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
         AddTributeCredit(
@@ -1412,10 +1399,6 @@ FAILED:
       TryActivatingPermanentEffects();
       CheckWinConditionExodia();
       break;
-  }
-  if (gMonEffect.id == THE_AGENT_OF_JUDGMENT_SATURN) {
-    ActivateTHE_AGENT_OF_JUDGMENT_SATURNEffect();
-    return;
   }
   if (gMonEffect.id == TIMAEUS_THE_KNIGHT_OF_DESTINY) {
     ActivateTIMAEUS_THE_KNIGHT_OF_DESTINYEffect();
@@ -2212,10 +2195,6 @@ FAILED:
     ActivateGRAVEKEEPERS_VISIONARYEffect();
     return;
   }
-  if (gMonEffect.id == GRAVEKEEPERS_WATCHER) {
-    ActivateGRAVEKEEPERS_WATCHEREffect();
-    return;
-  }
   if (gMonEffect.id == MAJESTY_HYPERION) {
     ActivateMAJESTY_HYPERIONEffect();
     return;
@@ -2238,10 +2217,6 @@ FAILED:
   }
   if (gMonEffect.id == MAXX_C) {
     ActivateMAXX_CEffect();
-    return;
-  }
-  if (gMonEffect.id == SOUL_ABSORBING_BONE_TOWER) {
-    ActivateSOUL_ABSORBING_BONE_TOWEREffect();
     return;
   }
   if (gMonEffect.id == THE_AGENT_OF_DESTRUCTION_VENUS) {

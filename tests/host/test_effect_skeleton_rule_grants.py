@@ -135,7 +135,7 @@ class TestGeneratedTables(unittest.TestCase):
         self.assertIn("  { GRAVITY_BIND, EFFECT_WHO_BOTH, ", self.scripts)
         self.assertIn("  { DRAGON_S_RAGE, EFFECT_WHO_SELF, ", self.scripts)
         self.assertIn("EFFECT_RULE_CANNOT_ATTACK, 0 },", self.scripts)
-        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 12", self.scripts)  # INF9 adds Morphtronic Bind (RULE grant); B2 adds Bergamot (monster grant); V4 adds AMAZONESS_QUEEN (RULE grant); V2 adds EGYPTIAN_GOD_SLIME; G8 adds ENRAGED_BATTLE_OX; S6b adds MAGICIANS_VALKYRIA
+        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 14", self.scripts)  # INF9 adds Morphtronic Bind (RULE grant); B2 adds Bergamot (monster grant); V4 adds AMAZONESS_QUEEN (RULE grant); V2 adds EGYPTIAN_GOD_SLIME; G8 adds ENRAGED_BATTLE_OX; S6b adds MAGICIANS_VALKYRIA
 
     def test_grant_cards_have_no_self_rule_row(self):
         rules = re.search(r"sEffectRuleRows\[\] .*?= \{(.*?)\};", self.registry, re.S)
@@ -263,7 +263,8 @@ class TestGeneratorRules(unittest.TestCase):
         # S6b adds MAGICIANS_VALKYRIA, a monster grant (CANNOT_BE_ATTACKED to its other Spellcasters).
         self.assertEqual(grant_cards, {"GRAVITY_BIND", "DRAGON_S_RAGE", "MAGICIANS_VALKYRIA", "ENRAGED_BATTLE_OX",
                                        "LADY_OF_D", "AMAZONESS_PET_LIGER", "EGYPTIAN_GOD_SLIME", "AMAZONESS_QUEEN",
-                                       "AROMAGE_BERGAMOT", "VICTORIA", "SUBSTITOAD", "MORPHTRONIC_BIND"})  # INF9: Morphtronic Bind (RULE grant, Level 4+ opponent monsters); INF7: Victoria and Substitoad (RULE grants)  # B2 adds Bergamot (monster grant of PIERCING, while lp_higher)  # V4 adds the Queen (RULE grant); V2 adds the Slime (RULE grant); G8 adds the Ox (monster grant)
+                                       "AROMAGE_BERGAMOT", "VICTORIA", "SUBSTITOAD", "MORPHTRONIC_BIND",
+                                       "METEORAIN", "WALL_OF_REVEALING_LIGHT"})  # INF9: Morphtronic Bind (RULE grant, Level 4+ opponent monsters); INF7: Victoria and Substitoad (RULE grants)  # B2 adds Bergamot (monster grant of PIERCING, while lp_higher)  # V4 adds the Queen (RULE grant); V2 adds the Slime (RULE grant); G8 adds the Ox (monster grant)
 
 
 class TestReaders(unittest.TestCase):
@@ -297,7 +298,6 @@ class TestReaders(unittest.TestCase):
     def test_turn_start_and_trap_drawers_read_the_global_check(self):
         self.assertIn("Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, CARD_NONE)", _read(DUEL_MAIN_HOOKS_C))
         self.assertIn("Duel_IsCardActivationBlockedFor(fixedDuelist, owner)", _read(DROP_OFF_C))  # the draw-trap copy gate (NO_TRAPS)
-        self.assertIn("Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, WALL_OF_REVEALING_LIGHT)", _read(WALL_C))
 
     def test_royal_decree_keeps_only_its_chain_activation(self):
         text = _read(ROYAL_DECREE_C)

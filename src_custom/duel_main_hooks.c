@@ -233,7 +233,6 @@ static bool8 RunDuelTurnLoop(void) {
     Duel_RefreshAttackRestrictions();
     if (!Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, CARD_NONE)) {
     TryActivateCallOfTheHauntedOnOpponentTurnStart();
-    TryActivateSelfDestructButtonOnOpponentTurnStart();
     TryActivateAngelsTearOnOpponentTurnStart();
     }
     if (IsDuelOver() == TRUE)

@@ -101,7 +101,7 @@ class ArcanaForceXixRows(unittest.TestCase):
 
     def test_tally_is_672_and_the_row_is_gone(self):  # DT6: 672 -> 670 (the Soul Levy and Reptilianne Spawn rows are gone)
         tally = _read(TALLY)
-        self.assertIn("- `664` effects", tally)
+        self.assertIn("- `638` effects", tally)
         self.assertNotIn("Arcana Force Xix The Sun", tally)
 
     def test_notes_name_both_rows(self):

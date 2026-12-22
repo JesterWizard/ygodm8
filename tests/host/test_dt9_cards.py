@@ -40,16 +40,14 @@ DT9_LAYOUTS = ("DT9KirinLamia", "DT9LamiaCtl", "DT9KirinPb", "DT9PbCtl", "DT9Kir
 
 # The LP payments that are costs (marked with Duel_PayLpCost): file -> the number of marked call sites.
 COST_SITES = {
-    "trap_effects/ultimate_offering.c": 1,
     "trap_effects/skill_drain.c": 1,
-    "trap_effects/wall_of_revealing_light.c": 1,
+    
     "trap_effects/dried_winds.c": 1,
     "spell_effects/instant_contact.c": 1,
     "spell_effects/chicken_game.c": 1,
     "spell_effects/mausoleum_of_the_emperor.c": 1,
     "spell_effects/cybernetic_fusion_support.c": 1,
     "spell_effects/ultra_polymerization.c": 2,
-    "spell_effects/diffusion_wave_motion.c": 1,
     "activated_effects/green_baboon_defender_of_the_forest.c": 2,
     "activated_effects/aromalilith_magnolia.c": 1,
     "activated_effects/el_shaddoll_meshahrail.c": 1,

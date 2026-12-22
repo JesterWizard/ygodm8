@@ -231,7 +231,7 @@ class Legacy(unittest.TestCase):
         total = re.search(r"^- `(\d+)` effects$", tally, re.M)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
         self.assertEqual(int(total.group(1)), len(rows))
-        self.assertEqual(len(rows), 664)  # INF20: Disk Commander row dropped  # INF18: Zeradias row dropped  # INF13 704 - four rows (Cyber Laser had no tally row); INF16: Power Filter, Shamanism and Sniper rows dropped (700 -> 697)
+        self.assertEqual(len(rows), 638)  # INF20: Disk Commander row dropped  # INF18: Zeradias row dropped  # INF13 704 - four rows (Cyber Laser had no tally row); INF16: Power Filter, Shamanism and Sniper rows dropped (700 -> 697)
 
 
 class Records(unittest.TestCase):

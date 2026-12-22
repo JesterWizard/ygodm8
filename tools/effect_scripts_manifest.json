@@ -2075,6 +2075,229 @@
       "steps": [
         { "op": "SK_ADD_COUNTER", "count": 1, "stages": 1 }
       ]
+    },
+    {
+      "cardId": "ANTE",
+      "kind": "SPELL",
+      "trigger": "ACTIVATE",
+      "meta": "BURN",
+      "steps": [
+        { "op": "SK_CHANGE_LP", "who": "OPP", "amount": -1000 }
+      ]
+    },
+    {
+      "cardId": "A_HERO_EMERGES",
+      "trigger": "TRAP_ON_ATTACK",
+      "kind": "TRAP",
+      "steps": [
+        { "op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER"} }
+      ]
+    },
+    {
+      "cardId": "CHAOS_COMMAND_MAGICIAN",
+      "trigger": "RULE",
+      "rules": ["UNTARGETABLE_BY_SPELLS"]
+    },
+    {
+      "cardId": "COLD_WAVE",
+      "kind": "SPELL",
+      "trigger": "ACTIVATE",
+      "meta": "DESTROY",
+      "steps": [
+        { "op": "SK_DESTROY", "who": "OPP", "zone": "SPELL_TRAP", "count": 1, "pick": true }
+      ]
+    },
+    {
+      "cardId": "CREATURE_SWAP",
+      "kind": "SPELL",
+      "trigger": "ACTIVATE",
+      "steps": [
+        { "op": "SK_SWAP_CONTROL", "mine": "PICK", "pick": true }
+      ]
+    },
+    {
+      "cardId": "DIFFERENT_DIMENSION_CAPSULE",
+      "kind": "SPELL",
+      "trigger": "ACTIVATE",
+      "meta": "SEARCH",
+      "steps": [
+        { "op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "ANY"} }
+      ]
+    },
+    {
+      "cardId": "DIFFUSION_WAVE_MOTION",
+      "kind": "SPELL",
+      "trigger": "ACTIVATE",
+      "meta": "DESTROY",
+      "steps": [
+        { "op": "SK_REQUIRE", "lp_min": 1000, "cost": true },
+        { "op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000, "cost": true },
+        { "op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER"} }
+      ]
+    },
+    {
+      "cardId": "FUSION_GATE",
+      "kind": "SPELL",
+      "trigger": "ACTIVATE",
+      "steps": [
+        { "op": "SK_FUSION_SUMMON", "from": ["HAND", "FIELD"], "materials": "BANISH", "filter": {"card_kind": "MONSTER"} }
+      ]
+    },
+    {
+      "cardId": "GRAVEKEEPERS_WATCHER",
+      "trigger": "ON_OPP_ACTIVATE",
+      "steps": [
+        { "op": "SK_NEGATE" },
+        { "op": "SK_SEND_SELF_TO_GY" }
+      ]
+    },
+    {
+      "cardId": "GREAT_MAJU_GARZETT",
+      "trigger": "ON_SUMMON",
+      "summon_mode": "TRIBUTE",
+      "tributes": 1,
+      "steps": [
+        { "op": "SK_STAGE", "mode": "SELF_PERM", "amount": 4 }
+      ]
+    },
+    {
+      "cardId": "GREN_MAJU_DA_EIZA",
+      "trigger": "RULE",
+      "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"]
+    },
+    {
+      "cardId": "MAGICAL_HATS",
+      "trigger": "TRAP_ON_ATTACK",
+      "kind": "TRAP",
+      "steps": [
+        { "op": "SK_NEGATE_ATTACK" }
+      ]
+    },
+    {
+      "cardId": "METEORAIN",
+      "kind": "TRAP",
+      "trigger": "ACTIVATE",
+      "stays_on_field": true,
+      "steps": []
+    },
+    {
+      "cardId": "METEORAIN",
+      "trigger": "RULE",
+      "rules": ["PIERCING"],
+      "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER"}}
+    },
+    {
+      "cardId": "MUCUS_YOLK",
+      "trigger": "RULE",
+      "rules": ["DIRECT_ATTACK"]
+    },
+    {
+      "cardId": "NUMINOUS_HEALER",
+      "trigger": "TRAP_ON_DAMAGE_TAKEN",
+      "kind": "TRAP",
+      "meta": "HEAL",
+      "steps": [
+        { "op": "SK_CHANGE_LP", "who": "SELF", "amount": 1000 }
+      ]
+    },
+    {
+      "cardId": "SCAPEGOAT",
+      "kind": "SPELL",
+      "trigger": "ACTIVATE",
+      "steps": [
+        { "op": "SK_TOKEN", "who": "SELF", "count": 4, "token": "MOON_TOKEN", "position": "DEFENSE" }
+      ]
+    },
+    {
+      "cardId": "SELF_DESTRUCT_BUTTON",
+      "kind": "TRAP",
+      "trigger": "ACTIVATE",
+      "steps": [
+        { "op": "SK_REQUIRE", "lp_behind_by": 7000 },
+        { "op": "SK_SET_LP", "who": "BOTH", "amount": 0 }
+      ]
+    },
+    {
+      "cardId": "SOUL_ABSORBING_BONE_TOWER",
+      "trigger": "ON_STANDBY",
+      "steps": [
+        { "op": "SK_MILL", "who": "OPP", "count": 2 }
+      ]
+    },
+    {
+      "cardId": "SOUL_EXCHANGE",
+      "kind": "SPELL",
+      "trigger": "ACTIVATE",
+      "steps": [
+        { "op": "SK_TAKE_CONTROL", "who": "OPP", "count": 1, "pick": true, "until": "END_OF_TURN" }
+      ]
+    },
+    {
+      "cardId": "SPIRIT_RYU",
+      "trigger": "IGNITION",
+      "steps": [
+        { "op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "type": "DRAGON"} },
+        { "op": "SK_STAGE", "mode": "SELF_TURN", "amount": 2 }
+      ]
+    },
+    {
+      "cardId": "THE_AGENT_OF_FORCE_MARS",
+      "trigger": "RULE",
+      "rules": ["IMMUNE_TO_SPELLS"]
+    },
+    {
+      "cardId": "THE_AGENT_OF_JUDGMENT_SATURN",
+      "trigger": "IGNITION",
+      "meta": "BURN",
+      "steps": [
+        { "op": "SK_SEND_SELF_TO_GY" },
+        { "op": "SK_CHANGE_LP", "who": "OPP", "amount": -1000 }
+      ]
+    },
+    {
+      "cardId": "THE_FLUTE_OF_SUMMONING_DRAGON",
+      "kind": "SPELL",
+      "trigger": "ACTIVATE",
+      "steps": [
+        { "op": "SK_REQUIRE", "who": "SELF", "card_on_field": "LORD_OF_D" },
+        { "op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 2, "filter": {"card_kind": "MONSTER", "type": "DRAGON"} }
+      ]
+    },
+    {
+      "cardId": "THE_LAW_OF_THE_NORMAL",
+      "kind": "SPELL",
+      "trigger": "ACTIVATE",
+      "meta": "DESTROY",
+      "steps": [
+        { "op": "SK_REQUIRE", "who": "SELF", "card_on_field_filter": {"card_kind": "MONSTER", "color": "NORMAL", "level_max": 2} },
+        { "op": "SK_DESTROY", "who": "OPP", "zone": "FIELD", "count": "ALL" }
+      ]
+    },
+    {
+      "cardId": "ULTIMATE_OFFERING",
+      "kind": "TRAP",
+      "trigger": "ACTIVATE",
+      "steps": [
+        { "op": "SK_REQUIRE", "lp_min": 500 },
+        { "op": "SK_CHANGE_LP", "who": "SELF", "amount": -500 },
+        { "op": "SK_EXTRA_NORMAL_SUMMON" }
+      ]
+    },
+    {
+      "cardId": "WALL_OF_REVEALING_LIGHT",
+      "kind": "TRAP",
+      "trigger": "ACTIVATE",
+      "stays_on_field": true,
+      "steps": [
+        { "op": "SK_REQUIRE", "lp_min": 2000 },
+        { "op": "SK_CHANGE_LP", "who": "SELF", "amount": -2000 }
+      ]
+    },
+    {
+      "cardId": "WALL_OF_REVEALING_LIGHT",
+      "trigger": "RULE",
+      "rules": ["CANNOT_ATTACK"],
+      "grant": {"who": "OPP", "filter": {"card_kind": "MONSTER", "atk_max": 2000}}
     }
   ],
   "effects": [

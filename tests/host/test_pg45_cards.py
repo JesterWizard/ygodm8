@@ -25,7 +25,6 @@ LEGACY_FILES = (
     ROOT / "src_custom" / "field_spell_effects" / "a_legendary_ocean.c",
     ROOT / "src_custom" / "a_legendary_ocean.c",
     ROOT / "include" / "a_legendary_ocean.h",
-    ROOT / "src_custom" / "trap_effects" / "magical_hats.c",
     ROOT / "src_custom" / "field_spell_effects" / "seal_of_orichalcos.c",
 )
 

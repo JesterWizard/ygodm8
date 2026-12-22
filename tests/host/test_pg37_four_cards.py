@@ -149,9 +149,6 @@ class Pg37Runtime(unittest.TestCase):
     def test_control_switch_sites_read_the_zone_rule(self):
         self.assertIn("IsZoneImmuneToControlSwitch((struct DuelCard *)zone)", _read(OPS_C))
         self.assertIn("IsZoneImmuneToControlSwitch(*zonePtr)", _read(ROOT / "src_custom" / "duel_util_hooks.c"))
-        creature = _read(ROOT / "src_custom" / "spell_effects" / "creature_swap.c")
-        self.assertIn("IsZoneImmuneToControlSwitch(zone)", creature)
-        self.assertIn("IsZoneImmuneToControlSwitch(*zonePtr)", creature)
         passives = _read(PASSIVES_C)
         self.assertIn("Effect_ZoneHasRule(zone, EFFECT_RULE_CANNOT_SWITCH_CONTROL)", passives)
         for spell in ("change_of_heart.c", "brain_control.c"):

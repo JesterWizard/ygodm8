@@ -33,10 +33,6 @@ void Duel_RefreshAttackRestrictions(void)
   if (Effect_GlobalRuleActive(EFFECT_RULE_NO_ATTACK_ON_SUMMON_TURN))
     flags |= DUEL_ATTACK_RESTRICT_NO_ATTACK_ON_SUMMON_TURN;
 
-  if (IsWallOfRevealingLightActiveOnField())
-    flags |= DUEL_ATTACK_RESTRICT_WALL_OF_REVEALING_LIGHT;
-  else
-    WallOfRevealingLight_ClearThreshold();
 
   gDuelAttackRestrictionsActive = flags;
 }
@@ -137,10 +133,6 @@ u8 Duel_CanMonsterDeclareAttackWithCachedRestrictions(const struct DuelCard *zon
 
   if ((gDuelAttackRestrictionsActive & DUEL_ATTACK_RESTRICT_NO_ATTACK_ON_SUMMON_TURN)
       && !NoAttackOnSummonTurn_CanMonsterAttack(zone))
-    return FALSE;
-
-  if ((gDuelAttackRestrictionsActive & DUEL_ATTACK_RESTRICT_WALL_OF_REVEALING_LIGHT)
-      && !WallOfRevealingLight_CanMonsterAttack(zone))
     return FALSE;
 
   return TRUE;

@@ -27,16 +27,5 @@ class GreatMajuGarzettTests(unittest.TestCase):
         atk, def_ = great_maju_stats_from_tribute(0, 0)
         self.assertEqual((atk, def_), (0, 0))
 
-    def test_finish_tribute_summon_refreshes_field_stat_overlays(self):
-        source = GREAT_MAJU_EFFECT.read_text()
-        finish_body = re.search(
-            r"void FinishGreatMajuGarzettTributeSummon\([^)]*\)\s*\{(.*?)^\}",
-            source,
-            re.S | re.M,
-        )
-        self.assertIsNotNone(finish_body)
-        self.assertIn("RefreshFieldMonsterStatOverlays();", finish_body.group(1))
-
-
 if __name__ == "__main__":
     unittest.main()

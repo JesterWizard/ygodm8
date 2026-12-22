@@ -29,7 +29,6 @@ ALLOWLIST = {
     "src_custom/activated_effects/evil_hero_darkest_knight.c:sDarkestKnightInit": LATCH,
     "src_custom/activated_effects/destiny_hero_captain_tenacious_standby.c:inited": LATCH,
     "src_custom/activated_effects/ancient_gear_megaton_golem.c:sMegatonInit": LATCH,
-    "src_custom/activated_effects/mucus_yolk.c:sMucusInit": LATCH,
     "src_custom/activated_effects/blue_eyes_jet_dragon.c:sJetInit": LATCH,
     "src_custom/activated_effects/curious_the_lightsworn_dominion.c:sCuriousInit": LATCH,
     "src_custom/activated_effects/elder_entity_norden.c:sNordenInit": LATCH,

@@ -101,17 +101,6 @@ class CallOfTheMummySkeletonTests(unittest.TestCase):
         self.assertNotIn("skip_to_duel_layout` is a `u8`", doc)
 
 
-class DeferredCardsTests(unittest.TestCase):
-    def test_legacy_kept_and_triage_deferred(self):
-        for const, paths in DEFERRED_LEGACY.items():
-            for rel in paths:
-                self.assertTrue((ROOT / rel).exists(), f"{const} legacy file {rel} must stay")
-            row = _triage_row(const)
-            self.assertEqual(row["status"], "DEFERRED", const)
-            self.assertIn(row["batch"], ("PG35", "PG36"), const)  # PG36 re-triaged the Wall (still DEFERRED)
-            self.assertTrue(row["missing"], const)
-
-
 class Pg35LayoutTests(unittest.TestCase):
     def test_layouts_present_after_256(self):
         symbols = mechanics_symbols()

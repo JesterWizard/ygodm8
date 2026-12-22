@@ -137,8 +137,7 @@ class TerraFirmaRow(unittest.TestCase):
         self.assertEqual(card["monsterEffect"], 0)
 
     def test_no_cursor_or_reveal_left(self):
-        for rel in ("src_custom/code_8043EF4_hooks.c", "src_custom/mini_card_hooks.c", "src_custom/monster_effect_hooks.c",
-                    "src_custom/card_passives/chaos_command_magician.c"):
+        for rel in ("src_custom/code_8043EF4_hooks.c", "src_custom/mini_card_hooks.c", "src_custom/monster_effect_hooks.c"):
             self.assertNotIn("TERRA_FIRMA", _read(ROOT / rel), rel)
         self.assertNotIn("RevealsAllyZone", _read(ROOT / "src_custom" / "mini_card_hooks.c"))
 
@@ -220,7 +219,7 @@ class Layouts(unittest.TestCase):
 class Tally(unittest.TestCase):
     def test_total_and_bond_row(self):
         text = _read(TALLY)
-        self.assertIn("- `664` effects", text)
+        self.assertIn("- `638` effects", text)
         self.assertNotIn("Bond Between Teacher And Student", text)
 
 

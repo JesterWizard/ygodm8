@@ -32,9 +32,6 @@
     case ANCIENT_LEAF:
       EffectANCIENT_LEAF();
       return;
-    case ANTE:
-      EffectANTE();
-      return;
     case ARCANA_READING:
       EffectARCANA_READING();
       return;
@@ -92,9 +89,6 @@
     case COCOON_REBIRTH:
       EffectCOCOON_REBIRTH();
       return;
-    case COLD_WAVE:
-      EffectCOLD_WAVE();
-      return;
     case COLOSSEUM_CAGE_OF_THE_GLADIATOR_BEASTS:
       EffectCOLOSSEUM_CAGE_OF_THE_GLADIATOR_BEASTS();
       return;
@@ -106,9 +100,6 @@
       return;
     case CONTINUOUS_DESTRUCTION_PUNCH:
       EffectCONTINUOUS_DESTRUCTION_PUNCH();
-      return;
-    case CREATURE_SWAP:
-      EffectCreatureSwap();
       return;
     case CYBERNETIC_FUSION_SUPPORT:
       EffectCyberneticFusionSupport();
@@ -133,12 +124,6 @@
       return;
     case DARK_SNAKE_SYNDROME:
       EffectDarkSnakeSyndrome();
-      return;
-    case DIFFERENT_DIMENSION_CAPSULE:
-      EffectDIFFERENT_DIMENSION_CAPSULE();
-      return;
-    case DIFFUSION_WAVE_MOTION:
-      EffectDiffusionWaveMotion();
       return;
     case DOCTOR_D:
       EffectDOCTOR_D();
@@ -193,9 +178,6 @@
       return;
     case FUSION_DESTINY:
       EffectFUSION_DESTINY();
-      return;
-    case FUSION_GATE:
-      EffectFUSION_GATE();
       return;
     case FUSION_RECOVERY:
       EffectFusionRecovery();
@@ -407,9 +389,6 @@
     case REPTILIANNE_POISON:
       EffectREPTILIANNE_POISON();
       return;
-    case SCAPEGOAT:
-      EffectSCAPEGOAT();
-      return;
     case SECOND_COIN_TOSS:
       EffectSECOND_COIN_TOSS();
       return;
@@ -430,9 +409,6 @@
       return;
     case SNAKE_RAIN:
       EffectSNAKE_RAIN();
-      return;
-    case SOUL_EXCHANGE:
-      EffectSoulExchange();
       return;
     case SOUL_SERVANT:
       EffectSOUL_SERVANT();
@@ -464,14 +440,8 @@
     case THE_FANG_OF_CRITIAS:
       EffectTHE_FANG_OF_CRITIAS();
       return;
-    case THE_FLUTE_OF_SUMMONING_DRAGON:
-      EffectTheFluteOfSummoningDragon();
-      return;
     case THE_GAZE_OF_TIMAEUS:
       EffectTHE_GAZE_OF_TIMAEUS();
-      return;
-    case THE_LAW_OF_THE_NORMAL:
-      EffectTHE_LAW_OF_THE_NORMAL();
       return;
     case THE_SACRED_WATERS_IN_THE_SKY:
       EffectTHE_SACRED_WATERS_IN_THE_SKY();

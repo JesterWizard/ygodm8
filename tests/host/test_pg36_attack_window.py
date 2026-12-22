@@ -175,16 +175,6 @@ class BlastConversionTests(unittest.TestCase):
         self.assertRegex(text, re.compile(r"^- `\d+` effects$", re.M))
 
 
-class WallDeferredTests(unittest.TestCase):
-    def test_wall_legacy_kept_and_deferred(self):
-        self.assertTrue((ROOT / "src_custom" / "trap_effects" / "wall_of_revealing_light.c").exists())
-        self.assertTrue((ROOT / "include" / "wall_of_revealing_light.h").exists())
-        row = _record(TRIAGE, "const", WALL)
-        self.assertEqual(row["status"], "DEFERRED")
-        self.assertEqual(row["batch"], "PG36")
-        self.assertIn("does not ask", row["missing"])
-
-
 class PassThroughUsersTests(unittest.TestCase):
     def test_mirror_wall_magician_fairy_box_keep_pass_through_rows(self):
         for card in PASS_THROUGH_USERS:

@@ -274,7 +274,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
                                  # PG10: United We Stand and Mage Power (stays-on-field ACTIVATE equip plus PERMANENT stat row)
                                  "UNITED_WE_STAND", "MAGE_POWER",
                                  # INF7: Reaper Scythe - Dreadscythe (stays-on-field ACTIVATE equip plus PERMANENT stat row)
-                                 "REAPER_SCYTHE_DREADSCYTHE"})  # S6b: ON_ATTACKED plus its battle-indestructible RULE
+                                 "REAPER_SCYTHE_DREADSCYTHE",
+                                 "METEORAIN", "WALL_OF_REVEALING_LIGHT"})  # S6b: ON_ATTACKED plus its battle-indestructible RULE
 
 
 if __name__ == "__main__":

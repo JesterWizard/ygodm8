@@ -298,9 +298,9 @@ class TestManifestUnchanged(unittest.TestCase):
         text = _read(MANIFEST)
         data = json.loads(text)
         negate = [s["cardId"] for s in data.get("scripts", []) if any(st.get("op") == "SK_NEGATE_ATTACK" for st in s.get("steps", []))]
-        self.assertEqual(negate, ["ATTACK_GUIDANCE_ARMOR", "LIGHTSWORN_BARRIER", "MAGIC_CYLINDER", "DRAINING_SHIELD", "MIRROR_FORCE", "NEGATE_ATTACK"])  # INF20: Lightsworn Barrier negates the attacked-Lightsworn attack  # PG18: Negate Attack  # FK1: Mirror Force negates too (its destroy runs first); S5b: only the row that ends the attack negates it; Magic Cylinder (LP formula batch) negates too; C6 Draining Shield
+        self.assertEqual(negate, ["ATTACK_GUIDANCE_ARMOR", "LIGHTSWORN_BARRIER", "MAGIC_CYLINDER", "DRAINING_SHIELD", "MIRROR_FORCE", "NEGATE_ATTACK", "MAGICAL_HATS"])  # INF20: Lightsworn Barrier negates the attacked-Lightsworn attack  # PG18: Negate Attack  # FK1: Mirror Force negates too (its destroy runs first); S5b: only the row that ends the attack negates it; Magic Cylinder (LP formula batch) negates too; C6 Draining Shield
         attack = [s["cardId"] for s in data.get("scripts", []) if s.get("trigger") == "TRAP_ON_ATTACK"]
-        self.assertEqual(attack, ["ATTACK_GUIDANCE_ARMOR", "MAGICIANS_CIRCLE", "LIGHTSWORN_BARRIER", "MIRROR_WALL", "STAUNCH_DEFENDER", "FAIRY_BOX", "MAGIC_CYLINDER", "DRAINING_SHIELD", "MIRROR_FORCE", "NEGATE_ATTACK", "BLAST_HELD_BY_A_TRIBUTE"])  # PG36: Blast Held by a Tribute (window row). PG18: Negate Attack  # FK1 Mirror Force; S5a, S5b; S6b Staunch, Fairy Box; Magic Cylinder (LP formula batch); C6 Draining Shield
+        self.assertEqual(attack, ["ATTACK_GUIDANCE_ARMOR", "MAGICIANS_CIRCLE", "LIGHTSWORN_BARRIER", "MIRROR_WALL", "STAUNCH_DEFENDER", "FAIRY_BOX", "MAGIC_CYLINDER", "DRAINING_SHIELD", "MIRROR_FORCE", "NEGATE_ATTACK", "BLAST_HELD_BY_A_TRIBUTE", "A_HERO_EMERGES", "MAGICAL_HATS"])  # PG36: Blast Held by a Tribute (window row). PG18: Negate Attack  # FK1 Mirror Force; S5a, S5b; S6b Staunch, Fairy Box; Magic Cylinder (LP formula batch); C6 Draining Shield
 
 
 if __name__ == "__main__":

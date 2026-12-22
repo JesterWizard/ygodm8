@@ -77,11 +77,7 @@ u8 ShouldActivateSinisterSerpentEffect(void);
 void ActivateSinisterSerpentEffect(void);
 unsigned char ShouldActivateMysteriousPuppeteerTurnEffect(void);
 void ActivateMysteriousPuppeteerTurnEffect(void);
-void ResetUltimateOfferingTurnState(void);
 void ResetExecutorMakyuraTurnState(void);
-void AgeUltimateOfferingSetFlags(void);
-unsigned char ShouldActivateUltimateOfferingTurnEffect(void);
-void ActivateUltimateOfferingTurnEffect(void);
 void EffectCountdown_TurnStart(void);
 u8 ShouldActivateDestinyHeroFearMongerTurnEffect(void);
 void ActivateDestinyHeroFearMongerTurnEffect(void);
@@ -151,7 +147,6 @@ static const TurnEffectOverride sTurnEffectOverrides[] __attribute__((section(".
   { SINISTER_SERPENT, MatchGraveyardRows, ShouldActivateSinisterSerpentEffect, ActivateSinisterSerpentEffect },
   { MYSTERIOUS_PUPPETEER, MatchActiveDuelistMonsterRow, ShouldActivateMysteriousPuppeteerTurnEffect, ActivateMysteriousPuppeteerTurnEffect },
   { THE_UNHAPPY_MAIDEN, MatchGraveyardRows, NeverActivateTurnEffect, NULL },
-  { ULTIMATE_OFFERING, MatchActiveDuelistBackrow, ShouldActivateUltimateOfferingTurnEffect, ActivateUltimateOfferingTurnEffect },
   { DESTINY_HERO_FEAR_MONGER, MatchActiveDuelistGraveyard, ShouldActivateDestinyHeroFearMongerTurnEffect, ActivateDestinyHeroFearMongerTurnEffect },
   { TREEBORN_FROG, MatchActiveDuelistGraveyard, ShouldActivateTreebornFrogTurnEffect, ActivateTreebornFrogTurnEffect },
   { THE_WHITE_STONE_OF_ANCIENTS, MatchActiveDuelistGraveyard, ShouldActivateTheWhiteStoneOfAncientsTurnEffect, ActivateTheWhiteStoneOfAncientsTurnEffect },
@@ -459,9 +454,7 @@ void TryActivatingTurnEffects__Replacement(void) {
   Yubel_ClearTurnState();
   MorphtronicLantron_ClearTurnState();
   HandLevelDelta_ClearTurn();
-  ResetUltimateOfferingTurnState();
   ResetExecutorMakyuraTurnState();
-  AgeUltimateOfferingSetFlags();
   ClearCyberBarrierDragonTurnState();
   EffectCountdown_TurnStart();
   TryApplyDarkSnakeSyndromeStandbyDamage();
@@ -475,7 +468,6 @@ void TryActivatingTurnEffects__Replacement(void) {
     LightForce_ResolveStandbyCoin(standbyFixedDuelist, coinHeads);
   }
   TryApplyCyberneticZoneStandby();
-  TryApplyDifferentDimensionCapsuleStandby();
   TryApplyTourOfDoomStandby();
   TryApplyDestinyHeroDrawhandStandby();
   TryApplyDestinyHeroDestroyDogmaStandby();
