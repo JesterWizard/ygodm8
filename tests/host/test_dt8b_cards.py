@@ -69,13 +69,13 @@ class DeSynchroRowTests(unittest.TestCase):
 
     def test_rendered_rows(self):
         table = _read(TABLE_INC)
-        self.assertIn("{ EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK, EFFECT_WHO_BOTH, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 256 }",
+        self.assertIn("{ EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK, EFFECT_WHO_BOTH, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 257 }",
                       table)
         self.assertIn("{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS, EFFECT_WHO_SELF, (EFFECT_MATERIALS_SYNCHRO_RECORD), 0, "
                       "EFFECT_STEP_OPTIONAL, 0 }", table)
-        self.assertIn("static const struct EffectFilter sEffectFilters[265]", table)
+        self.assertIn("static const struct EffectFilter sEffectFilters[266]", table)
         self.assertIn("{ EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_COLOR, 0, 0, SYNCHRO_CARD, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, "
-                      "CARD_NONE, 0, 0, NULL }, /* 256 */", table)
+                      "CARD_NONE, 0, 0, NULL }, /* 257 */", table)
 
     def test_registry_has_de_synchro(self):
         self.assertIn("    DE_SYNCHRO,", _read(REGISTRY_INC))

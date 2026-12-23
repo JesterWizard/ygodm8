@@ -122,10 +122,7 @@ class LegacyRemoved(unittest.TestCase):
 
 
 class StayingLegacy(unittest.TestCase):
-    def test_deferred_cards_keep_their_legacy_and_have_no_row(self):
-        # INF4 converts Armageddon Knight and Iofiel (ON_SUMMON rows); they are no longer deferred.
-        for card in ("SUMMONER_OF_ILLUSIONS",):
-            self.assertEqual(_rows(card), [], card)
+    def test_instant_fusion_has_no_legacy_file(self):
         # INF20: Instant Fusion has a row now and its legacy file is removed.
         self.assertFalse((ROOT / "src_custom" / "spell_effects" / "instant_fusion.c").exists())
 
