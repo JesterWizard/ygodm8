@@ -47,7 +47,6 @@ class ConvertedRows(unittest.TestCase):
 
     def test_deferred_cards_have_no_inf7_row(self):
         self.assertTrue(_rows("INSTANT_FUSION"))  # INF20 converted Instant Fusion (INF7 kept it deferred)
-        self.assertEqual(_rows("SUMMONER_OF_ILLUSIONS"), [])
 
 
 class LegacyRemovedOrKept(unittest.TestCase):

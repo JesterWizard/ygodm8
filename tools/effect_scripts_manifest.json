@@ -1866,6 +1866,9 @@
     {"cardId": "WARRIOR_OF_ATLANTIS", "trigger": "HAND_IGNITION", "opt": false, "steps": [{"op": "SK_DISCARD_SELF"}, {"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "A_LEGENDARY_OCEAN"}}]},
     {"cardId": "SALVAGE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_ADD_FROM_GY", "count": 2, "pick": true, "exact": true, "filter": {"card_kind": "MONSTER", "attribute": "AQUA", "atk_max": 1500}}]},
     {"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "steps": [{"op": "SK_NEGATE_ATTACK"}, {"op": "SK_END_BATTLE_PHASE"}]},
+    {"cardId": "WHITE_DRAGON_RITUAL", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_TOKEN", "who": "SELF", "count": 1, "token": "PALADIN_OF_WHITE_DRAGON", "position": "ATTACK", "ready": true}]},
+    {"cardId": "SUMMONER_OF_ILLUSIONS", "trigger": "IGNITION", "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "exclude_self": true}}, {"op": "SK_SPECIAL_SUMMON", "from": "EXTRA_DECK", "count": 1, "filter": {"card_kind": "MONSTER", "color": "FUSION"}}, {"op": "SK_DESTROY_AT_END_PHASE", "target": "LAST_CARD"}]},
+    {"cardId": "LAST_TURN", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "negates_attack": true, "steps": [{"op": "SK_REQUIRE", "lp_max": 1000}, {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": "ALL"}]},
     {"cardId": "BLAST_HELD_BY_A_TRIBUTE", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "negates_attack": true, "attacker_tribute_summoned": true, "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": "ALL", "filter": {"face_up_only": true, "attack_only": true}}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -1000, "if_prior": true}]},
     {"cardId": "WATAPON", "trigger": "ON_ADDED_TO_HAND_FROM_DECK", "optional": true, "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_id": "WATAPON"}}]},
     {"cardId": "FINAL_COUNTDOWN", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_REQUIRE", "lp_min": 2000, "cost": true}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -2000, "cost": true}, {"op": "SK_WIN_COUNTDOWN", "turns": 20}]},
@@ -2071,9 +2074,9 @@
     {"cardId": "DE_SYNCHRO", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_RETURN_TO_EXTRA_DECK", "who": "BOTH", "filter": {"card_kind": "MONSTER", "color": "SYNCHRO"}}, {"op": "SK_SPECIAL_SUMMON_MATERIALS", "optional_step": true, "source": "SYNCHRO_RECORD"}]},
     {
       "cardId": "MAGICAL_PLANT_MANDRAGOLA",
-      "trigger": "ON_FLIP",
+      "trigger": "IGNITION",
       "steps": [
-        { "op": "SK_ADD_COUNTER", "count": 1, "stages": 1 }
+        { "op": "SK_ADD_COUNTER", "count": 1, "max": 1, "stages": 1 }
       ]
     },
     {

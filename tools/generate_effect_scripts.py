@@ -544,7 +544,7 @@ SKELETON_SPECS = {
                            "required": {"who", "count", "position"}, "filter": True},
     # Summons count tokens (card token) to who's monster row, in position. Not in PERMANENT entries (see _token_args).
     # DT6: "all_or_nothing": true (Reptilianne Spawn) summons only when the row has count empty zones (EFFECT_TOKEN_ALL_OR_NOTHING in a1).
-    "SK_TOKEN": {"keys": {"who", "count", "token", "position", "all_or_nothing"}, "required": {"who", "count", "token", "position"},
+    "SK_TOKEN": {"keys": {"who", "count", "token", "position", "all_or_nothing", "ready"}, "required": {"who", "count", "token", "position"},
                  "filter": False},
     # Doubles or halves the final ATK of face-up monsters of who (count N or ALL, filter). factor DOUBLE / HALF. The ATTACKER
     # form ("target": "ATTACKER", see ATTACKER_OPS) takes factor only.
@@ -3042,6 +3042,10 @@ def _token_args(step: dict, card_id: str, filters: FilterTable, trigger: Optiona
         if step["all_or_nothing"] is not True:
             raise SystemExit(f"{where}: all_or_nothing must be true, got {step['all_or_nothing']!r}")
         a1 = f"({a1} | EFFECT_TOKEN_ALL_OR_NOTHING)"
+    if "ready" in step:
+        if step["ready"] is not True:
+            raise SystemExit(f"{where}: ready must be true, got {step['ready']!r}")
+        a1 = f"({a1} | EFFECT_TOKEN_READY)"
     return WHO_ENUM[step["who"]], a1, str(count), s0, "0"
 
 

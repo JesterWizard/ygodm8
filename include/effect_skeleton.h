@@ -164,6 +164,9 @@ enum EffectPosition {
 /* DT6 (Reptilianne Spawn): an SK_TOKEN a1 bit, "all_or_nothing": true. The step needs a2 empty zones in who's monster row,
  * else it summons none (a1 & ~EFFECT_TOKEN_ALL_OR_NOTHING is the position). Not set on any other token step. */
 #define EFFECT_TOKEN_ALL_OR_NOTHING 0x40
+/* SK_TOKEN a1 bit: the monster arrives unlocked and counts as Special Summoned (White Dragon Ritual's Paladin, as
+ * Ancient Lamp's La Jinn). */
+#define EFFECT_TOKEN_READY 0x20
 
 /* s0 of SK_BANISH (zone GRAVEYARD or field) and SK_DISCARD, with "exact": true (a cost, who SELF): the step does nothing
  * unless at least a2 matching cards exist. Without it the step takes what matches, up to a2. */

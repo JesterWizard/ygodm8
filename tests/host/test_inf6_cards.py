@@ -63,12 +63,6 @@ class LegacyKept(unittest.TestCase):
                     "src_custom/permanent_effects/elemental_hero_heat.c"):
             self.assertFalse((ROOT / rel).exists(), rel)
 
-    def test_deferred_or_reverted_cards_have_no_row_and_keep_legacy(self):
-        # INF7: REAPER_SCYTHE_DREADSCYTHE, VICTORIA and SUBSTITOAD have rows now (see tests/host/test_inf7_cards.py).
-        # DT1: NEO_SPACE_CONNECTOR is converted (rows now; its legacy file is deleted), so it is no longer in this list.
-        for card in ("SUMMONER_OF_ILLUSIONS",):
-            self.assertEqual(_rows(card), [], card)
-
 
 class LayoutsRegistered(unittest.TestCase):
     def test_layouts_450_to_455_are_declared(self):

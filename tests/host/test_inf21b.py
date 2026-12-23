@@ -70,11 +70,6 @@ class Controller(unittest.TestCase):
 
 
 class Summoner(unittest.TestCase):
-    def test_summoner_has_no_row(self):
-        self.assertNotIn('"cardId": "SUMMONER_OF_ILLUSIONS"', _read(MANIFEST))
-        self.assertNotIn("EFFECT_EVENT_ON_FLIP", "".join(
-            line for line in _read(REGISTRY_INC).split("\n") if "SUMMONER_OF_ILLUSIONS" in line))
-
     def test_summoner_status_is_deferred_with_reason(self):
         data = json.loads(_read(GX_STATUS))
         entries = [c for c in data["cards"] if c["cardId"] == "SUMMONER_OF_ILLUSIONS"]

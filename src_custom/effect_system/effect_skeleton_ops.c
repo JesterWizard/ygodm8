@@ -4217,10 +4217,14 @@ static enum DuelActionResult SummonTokensFor(u8 duelist, const struct EffectScri
   u8 done = 0;
   u8 i;
 
-  opts.mode = (step->a1 & ~EFFECT_TOKEN_ALL_OR_NOTHING) == EFFECT_POS_DEFENSE
+  opts.mode = (step->a1 & ~(EFFECT_TOKEN_ALL_OR_NOTHING | EFFECT_TOKEN_READY)) == EFFECT_POS_DEFENSE
                   ? DUEL_SUMMON_SPECIAL_FACE_UP_DEF : DUEL_SUMMON_SPECIAL_FACE_UP_ATK;
   opts.lockMonster = TRUE;
   opts.markSpecialSummon = FALSE;
+  if (step->a1 & EFFECT_TOKEN_READY) {
+    opts.lockMonster = FALSE;
+    opts.markSpecialSummon = TRUE;
+  }
 
   /* DT6 all_or_nothing: the row must hold all a2 tokens, else none is summoned (the same test as TokenStepHasTarget). */
   if ((step->a1 & EFFECT_TOKEN_ALL_OR_NOTHING)
