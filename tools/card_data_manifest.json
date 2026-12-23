@@ -23993,10 +23993,10 @@
       "password": [0, 7, 8, 0, 2, 0, 0, 6],
       "description": {
         "symbol": "gDescription_MagicalPlantMandragola",
-        "pages": "FLIP: Add 1 Spell Counter to this card. It gains 500 ATK and DEF."
+        "pages": "Add 1 Spell Counter to this card (max 1). It gains 500 ATK and DEF."
       },
       "effect_texts": {
-        "popup_1": "FLIP: Add 1 Spell Counter to this card. It gains 500 ATK and DEF."
+        "popup_1": "Add 1 Spell Counter to this card (max 1). It gains 500 ATK and DEF."
       }
     },
     {
@@ -25488,10 +25488,10 @@
       "password": [1, 4, 6, 4, 4, 9, 0, 2],
       "description": {
         "symbol": "gDescription_SummonerOfIllusions",
-        "pages": "FLIP: Tribute 1 other monster: Special Summon 1 Fusion Monster from your Extra Deck. Destroy it at the End Phase."
+        "pages": "Tribute 1 other monster: Special Summon 1 Fusion Monster from your Extra Deck. Destroy it at the End Phase."
       },
       "effect_texts": {
-        "popup_1": "FLIP: Tribute 1 other monster: Special Summon 1 Fusion Monster from your Extra Deck. Destroy it at the End Phase."
+        "popup_1": "Tribute 1 other monster: Special Summon 1 Fusion Monster from your Extra Deck. Destroy it at the End Phase."
       }
     },
     {
@@ -26387,10 +26387,10 @@
       "password": [0, 9, 7, 8, 6, 4, 9, 2],
       "description": {
         "symbol": "gDescription_WhiteDragonRitual",
-        "pages": "Tribute 1 Level 4 or higher monster: Special Summon Paladin of White Dragon from your hand."
+        "pages": "Special Summon 1 Paladin of White Dragon."
       },
       "effect_texts": {
-        "popup_1": "Tribute 1 Level 4 or higher monster: Special Summon Paladin of White Dragon from your hand."
+        "popup_1": "Special Summon 1 Paladin of White Dragon."
       }
     },
     {
