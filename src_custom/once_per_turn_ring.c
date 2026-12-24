@@ -19,6 +19,19 @@ static u8 *RingPixel(u8 *tilePtr, int x, int y)
   return tilePtr + (y >> 3) * 0x400 + (x >> 3) * 0x40 + (y & 7) * 8 + (x & 7);
 }
 
+/* Field rows 0 and 1 are the opponent's; every other card that gets here is the player's. */
+static u8 IsOpponentCard(const struct DuelCard *card)
+{
+  int row;
+  int col;
+
+  for (row = 0; row < 2; row++)
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++)
+      if (gFixedZones[row][col] == card)
+        return TRUE;
+  return FALSE;
+}
+
 /* Call after every other stamp: recolours the outermost opaque pixels of the composed card. */
 void OncePerTurnRing_Apply(u8 *tilePtr, const struct DuelCard *card)
 {
@@ -30,6 +43,10 @@ void OncePerTurnRing_Apply(u8 *tilePtr, const struct DuelCard *card)
   /* A locked card has used its effect, so the outline goes out until it unlocks. */
   if (cardId == CARD_NONE || card->isLocked || GetTypeGroup(cardId) != TYPE_GROUP_MONSTER
       || !MonsterEffectIsOncePerTurn(cardId))
+    return;
+
+  /* Only the cards of whoever's turn it is can be activated. */
+  if (IsOpponentCard(card) != (WhoseTurn() == DUEL_OPPONENT))
     return;
 
   for (y = 0; y < 32; y++) {
