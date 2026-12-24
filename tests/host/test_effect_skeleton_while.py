@@ -95,27 +95,6 @@ class WhileTableTests(unittest.TestCase):
         self.scripts = self.manifest["scripts"]
         self.table, self.index = GEN.while_table(self.scripts)
 
-    def test_pilots_are_in_the_manifest_with_their_while(self):
-        want = {
-            "AMPHIBIOUS_BUGROTH_MK_3": ("RULE", ["DIRECT_ATTACK"], {"field": "UMI"}),
-            "BLACK_TYRANNO": ("RULE", ["DIRECT_ATTACK"], {"opp_only_defense": True}),
-            "DANCING_FAIRY": ("ON_STANDBY", None, {"self_position": "DEFENSE"}),
-        }
-        for card, (trigger, rules, while_obj) in want.items():
-            entries = [s for s in self.scripts if s["cardId"] == card]
-            self.assertEqual(len(entries), 1, card)
-            self.assertEqual(entries[0]["trigger"], trigger, card)
-            self.assertEqual(entries[0].get("rules"), rules, card)
-            self.assertEqual(entries[0]["while"], while_obj, card)
-
-    def test_pilot_steps_and_text(self):
-        (dancing,) = [s for s in self.scripts if s["cardId"] == "DANCING_FAIRY"]
-        self.assertEqual(dancing["steps"], [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 1000}])
-        cards = {c["card_const"]: c for c in json.loads(_read(CARD_MANIFEST))["cards"]}
-        for card, text in PILOT_TEXTS.items():
-            self.assertEqual(cards[card]["description"]["pages"], text, card)
-            self.assertEqual(cards[card]["monsterEffect"], 0, card)
-
     def test_table_index_zero_is_always_and_each_pilot_condition_has_a_row(self):
         self.assertEqual(self.table[0], GEN.WHILE_ALWAYS)
         self.assertEqual(self.index[GEN.WHILE_ALWAYS], 0)

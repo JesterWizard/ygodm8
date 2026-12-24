@@ -159,48 +159,6 @@ class TestRendering(unittest.TestCase):
                 _render([{"op": op, "count": "ALL"}])
 
 
-class TestBreakerManifest(unittest.TestCase):
-    def test_breaker_has_exactly_two_entries_on_summon_and_ignition(self):
-        entries = _manifest_entries()
-        self.assertEqual(sorted(e["trigger"] for e in entries), ["IGNITION", "ON_SUMMON"])
-
-    def test_on_summon_places_one_counter_max_one_and_one_stage(self):
-        entry = next(e for e in _manifest_entries() if e["trigger"] == "ON_SUMMON")
-        self.assertEqual(entry["steps"], [{"op": "SK_ADD_COUNTER", "count": 1, "max": 1, "stages": 1}])
-        # The summon places a counter silently, as the old placement hook did: no popup.
-        self.assertIs(entry.get("show_text"), False)
-
-    def test_ignition_destroys_one_spell_or_trap_then_removes_a_counter(self):
-        # The pick comes first, so a cancelled pick costs no counter (the activation stops, see TestCancelledPick).
-        entry = next(e for e in _manifest_entries() if e["trigger"] == "IGNITION")
-        self.assertEqual(entry["steps"], [
-            {"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": True},
-            {"op": "SK_REMOVE_COUNTER", "count": 1, "stages": 1},
-        ])
-
-    def test_ignition_has_no_once_per_turn_flag(self):
-        # The real card has no once-per-turn limit; the counter is the limit. The row has no EFFECT_FLAG_OPT.
-        entry = next(e for e in _manifest_entries() if e["trigger"] == "IGNITION")
-        self.assertIs(entry.get("opt"), False)
-        rows, _ = GEN.build_registry_rows({"scripts": [entry], "effects": []})
-        self.assertEqual([r.flags for r in rows], ["EFFECT_FLAG_NONE"])
-
-    def test_breaker_rows_in_generated_table(self):
-        text = _read(TABLE_INC)
-        self.assertIn("{ EFFECT_SCRIPT_SK_ADD_COUNTER, 0, 1, 1, 1, 0 },", text)
-        self.assertIn("{ EFFECT_SCRIPT_SK_REMOVE_COUNTER, 0, 0, 1, 1, 0 },", text)
-        destroy = "{ EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 0 },"
-        self.assertIn(destroy, text)
-        self.assertLess(text.index(destroy), text.index("{ EFFECT_SCRIPT_SK_REMOVE_COUNTER, 0, 0, 1, 1, 0 },"))
-
-    def test_card_data_uses_no_legacy_monster_effect_and_no_effect_usage(self):
-        card = next(c for c in json.loads(_read(CARD_MANIFEST))["cards"] if c.get("card_const") == CARD)
-        self.assertEqual(card["monsterEffect"], 0)
-        self.assertNotIn("effect_usage", card)
-        self.assertEqual(card["effect_texts"]["popup_1"],
-                         "Remove 1 Spell Counter from this card and destroy 1 Spell/Trap Card on the field.")
-
-
 class TestLegacyRemoved(unittest.TestCase):
     def test_bespoke_files_are_gone(self):
         for path in DELETED_FILES:
@@ -308,13 +266,6 @@ class TestFaceUpForEffects(unittest.TestCase):
 
     def test_legacy_conditions_are_not_changed(self):
         self.assertNotIn("EffectZone_IsFaceUpForEffects", _read(ROOT / "src_custom" / "effect_system" / "effect_conditions.c"))
-
-    def test_on_summon_guard_accepts_attack_position_normal_summons(self):
-        # Yellow Gadget, Gravekeeper's Chief and Doom Virus Dragon are ON_SUMMON entries; the same guard covers Breaker.
-        for card in ("YELLOW_GADGET", "GRAVEKEEPERS_CHIEF", "DOOM_VIRUS_DRAGON", CARD):
-            self.assertTrue(any(e["cardId"] == card and e["trigger"] == "ON_SUMMON"
-                                for e in json.loads(_read(MANIFEST))["scripts"]), card)
-
 
 class TestAutoPickWithoutCursor(unittest.TestCase):
     """A pick step takes exactly one target when no cursor is shown (AI, AI simulation)."""

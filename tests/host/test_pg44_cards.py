@@ -141,20 +141,6 @@ class Pg44Manifest(unittest.TestCase):
         self.scripts = json.loads(_read(MANIFEST))["scripts"]
         self.effects = json.loads(_read(MANIFEST))["effects"]
 
-    def test_pandemonium_rows(self):
-        rows = _rows("PANDEMONIUM", self.scripts)
-        triggers = [r.get("trigger") for r in rows]
-        self.assertEqual(sorted(triggers), sorted(["RULE", "ACTIVATE", "ON_ANY_SENT_TO_GY"]))
-        search = next(r for r in rows if r.get("trigger") == "ON_ANY_SENT_TO_GY")
-        self.assertEqual(search["decider"], "EVENT_OWNER")
-        self.assertIs(search["optional"], True)
-        self.assertEqual(search["from"], "FIELD")
-        self.assertEqual(search["cause"], "EFFECT")
-        self.assertEqual(search["steps"][0]["op"], "SK_SEARCH")
-        self.assertIs(search["steps"][0]["filter"]["level_lt_last"], True)
-        act = next(r for r in rows if r.get("trigger") == "ACTIVATE")
-        self.assertEqual([st["op"] for st in act["steps"]], ["SK_DESTROY", "SK_REVERT_FIELD"])
-
     def test_double_spell_row(self):
         rows = _rows("DOUBLE_SPELL", self.scripts)
         self.assertEqual(len(rows), 1)

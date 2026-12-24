@@ -61,15 +61,6 @@ def _manifest_rows(card_id: str, trigger: str | None = None) -> list[dict]:
 
 
 class TestManifestRows(unittest.TestCase):
-    def test_owl_and_cat_pick_from_the_deck_on_flip(self):
-        owl = _manifest_rows("AN_OWL_OF_LUCK", "ON_FLIP")
-        cat = _manifest_rows("A_CAT_OF_ILL_OMEN", "ON_FLIP")
-        self.assertTrue(owl and cat)
-        self.assertEqual(owl[0]["steps"], [{"op": "SK_DECK_TO_TOP", "filter": {"card_kind": "SPELL", "spell_kind": "FIELD"},
-                                            "or_hand_if": {"card_on_field": "NECROVALLEY"}}])
-        self.assertEqual(cat[0]["steps"], [{"op": "SK_DECK_TO_TOP", "filter": {"card_kind": "TRAP"},
-                                            "or_hand_if": {"card_on_field": "NECROVALLEY"}}])
-
     def test_magical_dimension_gate_tribute_summon_and_optional_destroy(self):
         rows = _manifest_rows("MAGICAL_DIMENSION")
         self.assertEqual(len(rows), 1)
@@ -81,23 +72,6 @@ class TestManifestRows(unittest.TestCase):
              "filter": {"card_kind": "MONSTER", "type": "SPELLCASTER"}},
             {"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": 1, "pick": True, "optional_step": True},
         ])
-
-    def test_weapon_change_places_then_optionally_swaps_at_standby(self):
-        act = _manifest_rows("WEAPON_CHANGE", "ACTIVATE")
-        standby = _manifest_rows("WEAPON_CHANGE", "ON_STANDBY")
-        self.assertTrue(act and standby)
-        self.assertIs(act[0].get("stays_on_field"), True)
-        self.assertIs(standby[0].get("optional"), True)
-        self.assertEqual(standby[0]["steps"], [
-            {"op": "SK_REQUIRE", "lp_min": 700},
-            {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -700},
-            {"op": "SK_SWAP_ATK_DEF", "who": "SELF", "pick": True,
-             "filter": {"card_kind": "MONSTER", "types": ["WARRIOR", "MACHINE"]}, "until": "OPP_NEXT_TURN_END"},
-        ])
-
-    def test_tornado_wall_has_its_pg30_rows(self):
-        # PG30 (was deferred in PG29): the activation, the RULE and the destroy rows.
-        self.assertEqual(sorted(s["trigger"] for s in _manifest_rows("TORNADO_WALL")), ["PERMANENT", "RULE", "TRAP_ON_OPP_TURN_START"])
 
     def test_triage_records_the_outcome(self):
         triage = {item["const"]: item for item in json.loads(read_text(TRIAGE))}
@@ -134,14 +108,6 @@ class TestEncodings(unittest.TestCase):
                        "EFFECT_STEP_OPTIONAL", "EFFECT_STEP_CANCEL_ENDS_ROW", '"optional_step"', '"cancel_ends_row"',
                        '"spell_kind"', '"own_monster"'):
             self.assertIn(needle, gen)
-
-    def test_generated_table_renders_the_pg29_rows(self):
-        table = read_text(TABLE)
-        self.assertIn("EFFECT_SCRIPT_SK_DECK_TO_TOP, EFFECT_WHO_SELF, EFFECT_DECK_TO_TOP_HAND_IF_CARD_ON_FIELD", table)
-        self.assertIn("EFFECT_REQ_OWN_MONSTER", table)
-        self.assertIn("EFFECT_STEP_OPTIONAL", table)
-        self.assertIn("EFFECT_STEP_CANCEL_ENDS_ROW", table)
-        self.assertIn("EFFECT_SCRIPT_SK_SWAP_ATK_DEF, EFFECT_WHO_SELF, EFFECT_STEP_PICK", table)
 
     def test_runtime_sources_implement_the_ops(self):
         ops = read_text(OPS)

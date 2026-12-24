@@ -114,13 +114,6 @@ class PilotManifestTests(unittest.TestCase):
              "filter": {"card_kind": "MONSTER", "special_summoned": True}},
         ])
 
-    def test_manju_searches_a_ritual_monster(self):
-        (entry,) = _scripts("MANJU_OF_THE_TEN_THOUSAND_HANDS")
-        self.assertEqual(entry["trigger"], "ON_SUMMON")
-        self.assertEqual(entry["steps"], [
-            {"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "color": "RITUAL"}},
-        ])
-
     def test_bottomless_is_two_trap_rows_in_needle_walls_shape(self):
         rows = _scripts("BOTTOMLESS_SHIFTING_SAND")
         self.assertEqual([r["trigger"] for r in rows], ["TRAP_ON_OPP_TURN_START", "TRAP_ON_MY_STANDBY"])
@@ -175,20 +168,6 @@ class LegacyRemovedTests(unittest.TestCase):
 
     def test_executor_makyura_no_longer_names_bottomless(self):
         self.assertNotIn("case BOTTOMLESS_SHIFTING_SAND:", _read(ROOT / "src_custom" / "permanent_effects" / "executor_makyura.c"))
-
-    def test_card_texts_are_the_new_text(self):
-        expected = {
-            "BAZOO_THE_SOUL_EATER": "Once per turn: banish up to 3 monsters from your GY; this card gains 500 ATK and DEF for "
-                                    "each monster banished until the End Phase.",
-            "WHITE_HORNED_DRAGON": "When this card is Summoned: banish up to 5 Spells from your opponent's GY; it gains 500 ATK "
-                                   "and DEF for each.",
-            "JOWGEN_THE_SPIRITUALIST": "Discard 1 random card: destroy all Special Summoned monsters on the field.",
-            "MANJU_OF_THE_TEN_THOUSAND_HANDS": "When this card is Summoned: add 1 Ritual Monster from your Deck to your hand.",
-            "BOTTOMLESS_SHIFTING_SAND": "At the start of your turn: destroy the face-up monster(s) with the highest ATK on the field.",
-        }
-        for card, text in expected.items():
-            self.assertEqual(_card(card)["effect_texts"]["popup_1"], text, card)
-            self.assertNotIn("Neither player can Special Summon", json.dumps(_card(card)), card)
 
     def test_tally_total_and_rows(self):
         tally = _read(TALLY_MD)

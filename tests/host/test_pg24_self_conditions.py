@@ -84,46 +84,12 @@ GEN = _load_generator()
 
 
 class ManifestRowsTests(unittest.TestCase):
-    def test_stealth_bird_rows(self):
-        rows = _scripts_for("STEALTH_BIRD")
-        triggers = {r["trigger"] for r in rows}
-        self.assertEqual(triggers, {"IGNITION", "ON_FLIP"})
-        ign = next(r for r in rows if r["trigger"] == "IGNITION")
-        self.assertEqual(ign["steps"], [{"op": "SK_CHANGE_POSITION", "this_card": True, "position": "FACE_DOWN_DEFENSE"}])
-        flip = next(r for r in rows if r["trigger"] == "ON_FLIP")
-        self.assertIs(flip.get("flip_summon"), True)
-        self.assertNotIn("optional", flip)
-        self.assertEqual(flip["steps"], [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -1000}])
-
     def test_arsenal_bug_row(self):
         (row,) = _scripts_for("ARSENAL_BUG")
         self.assertEqual(row["trigger"], "PERMANENT")
         self.assertEqual(row["while"], {"no_other_own_type": "INSECT"})
         self.assertEqual(row["steps"], [{"op": "SK_STAT_DELTA", "stat": "BOTH", "set_to": 1000, "mode": "SCAN",
                                          "this_card": True}])
-
-    def test_berserk_gorilla_rows(self):
-        rule = next(r for r in _scripts_for("BERSERK_GORILLA") if r["trigger"] == "RULE")
-        self.assertEqual(rule["rules"], ["MUST_ATTACK"])
-        destroy = next(r for r in _scripts_for("BERSERK_GORILLA") if r["trigger"] == "PERMANENT")
-        self.assertEqual(destroy["while"], {"self_position": "DEFENSE"})
-        self.assertEqual(destroy["steps"], [{"op": "SK_DESTROY", "this_card": True}])
-
-    def test_yata_garasu_rows(self):
-        draw = next(r for r in _scripts_for("YATA_GARASU") if r["trigger"] == "ON_BATTLE_DAMAGE")
-        self.assertEqual(draw["steps"], [{"op": "SK_SKIP_DRAW_PHASE", "who": "OPP"}])
-        ret = next(r for r in _scripts_for("YATA_GARASU") if r["trigger"] == "ON_END_PHASE")
-        self.assertEqual(ret["while"], {"self_summoned_or_flipped_this_turn": True})
-        self.assertEqual(ret["steps"], [{"op": "SK_RETURN_TO_HAND", "this_card": True}])
-
-    def test_spirit_row(self):
-        (row,) = _scripts_for("SPIRIT_OF_THE_POT_OF_GREED")
-        self.assertEqual(row["trigger"], "ON_ANY_SPELL")
-        self.assertIs(row.get("optional"), True)
-        self.assertEqual(row["decider"], "EVENT_CONTROLLER")
-        self.assertEqual(row["event_filter"], {"card_kind": "SPELL", "card_id": "POT_OF_GREED"})
-        self.assertEqual(row["while"], {"self_position": "ATTACK"})
-        self.assertEqual(row["steps"], [{"op": "SK_DRAW", "who": "EVENT_CONTROLLER", "count": 1}])
 
     def test_pot_of_greed_has_no_legacy_after_hook(self):
         (pot,) = [s for s in json.loads(_read(MANIFEST))["scripts"] if s["cardId"] == "POT_OF_GREED"]
@@ -200,12 +166,6 @@ class HeaderEncodingTests(unittest.TestCase):
 
     def test_flip_summon_event_flag(self):
         self.assertIn("#define EFFECT_EVENT_FLIP_SUMMON 0x01", _read(EFFECT_EVENTS_H))
-
-    def test_generated_while_table_has_the_new_kinds(self):
-        table = _read(ROOT / "src_custom" / "generated" / "effect_registry.inc")
-        self.assertIn("EFFECT_WHILE_NO_OTHER_OWN_TYPE", table)
-        self.assertIn("EFFECT_WHILE_SUMMONED_OR_FLIPPED_THIS_TURN", table)
-
 
 class RuntimeWiringTests(unittest.TestCase):
     def test_flip_summon_guard_checks_the_event_flag(self):

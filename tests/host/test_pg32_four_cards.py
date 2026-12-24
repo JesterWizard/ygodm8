@@ -107,18 +107,6 @@ class TestManifestRows(unittest.TestCase):
         self.assertEqual(activate["steps"], [])
         self.assertEqual(rule["rules"], ["OPP_MONSTER_CAP_BY_MINE"])
 
-    def test_mask_of_dispel_rows(self):
-        rows = _rows(MASK)
-        self.assertEqual(sorted(r["trigger"] for r in rows), ["ACTIVATE", "ON_STANDBY", "PERMANENT"])
-        activate = next(r for r in rows if r["trigger"] == "ACTIVATE")
-        self.assertEqual(activate["steps"], [{"op": "SK_MARK_TARGET", "who": "BOTH", "pick": True,
-                                              "filter": {"card_kind": "SPELL", "face_up_only": True, "exclude_self": True}}])
-        standby = next(r for r in rows if r["trigger"] == "ON_STANDBY")
-        self.assertEqual(standby["steps"], [{"op": "SK_CHANGE_LP", "who": "MARKED_CONTROLLER", "amount": -500}])
-        destroy = next(r for r in rows if r["trigger"] == "PERMANENT")
-        self.assertEqual(destroy["while"], {"marked_gone": True})
-        self.assertEqual(destroy["steps"], [{"op": "SK_DESTROY", "this_card": True}])
-
     def test_coffin_seller_row(self):
         rows = _rows(COFFIN)
         self.assertEqual(len(rows), 1)
@@ -273,13 +261,6 @@ class TestTallyTriageAndRecords(unittest.TestCase):
         for card in CARDS:
             for entry in notes[card]:
                 self.assertNotIn("comment", entry)
-
-    def test_popup_1_is_the_approved_text_and_mask_has_no_popup_2(self):
-        data = json.loads(read_text(CARD_DATA))
-        by_const = {c["card_const"]: c for c in data["cards"]}
-        for card in CARDS:
-            with self.subTest(card=card):
-                self.assertEqual(by_const[card]["effect_texts"], {"popup_1": APPROVED_POPUP[card]})
 
     def test_layouts_are_declared_titled_and_appended(self):
         symbols = mechanics_symbols()

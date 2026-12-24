@@ -13235,10 +13235,10 @@
       "password": [15, 15, 15, 15, 15, 15, 15, 14],
       "description": {
         "symbol": "gDescription_PaladinOfWhiteDragon",
-        "pages": "You can Ritual Summon this card with White Dragon Ritual. When this card attacks a face-down Defense Position monster: destroy that monster before damage calculation."
+        "pages": "You can Ritual Summon this card with White Dragon Ritual. Destroy 1 face-down monster."
       },
       "effect_texts": {
-        "popup_1": "When this card attacks a face-down Defense Position monster: destroy that monster before damage calculation."
+        "popup_1": "You can Ritual Summon this card with White Dragon Ritual. Destroy 1 face-down monster."
       },
       "big_art": "src_custom/assets/cards/80x80/paladin_of_white_dragon.huff",
       "big_palette": "src_custom/assets/cards/80x80/paladin_of_white_dragon.gbapal",
@@ -13563,10 +13563,10 @@
       "password": [15, 15, 15, 15, 15, 15, 15, 14],
       "description": {
         "symbol": "gDescription_WaveMotionCannon",
-        "pages": "During your Main Phase: You can send this face-up card to the GY; inflict 1000 damage to your opponent for each of your Standby Phases that have passed since this card was activated."
+        "pages": "Send this card to the GY: Inflict 1000 damage to your opponent."
       },
       "effect_texts": {
-        "popup_1": "During your Main Phase: You can send this face-up card to the GY; inflict 1000 damage to your opponent for each of your Standby Phases that have passed since this card was activated."
+        "popup_1": "Send this card to the GY: Inflict 1000 damage to your opponent."
       },
       "big_art": "src_custom/assets/cards/80x80/wave_motion_cannon.huff",
       "big_palette": "src_custom/assets/cards/80x80/wave_motion_cannon.gbapal",
@@ -14034,10 +14034,10 @@
       "password": [5, 6, 8, 7, 1, 3, 2, 4],
       "description": {
         "symbol": "gDescription_Bowganian",
-        "pages": "During each of your Standby Phases: inflict 600 damage to your opponent."
+        "pages": "Inflict 600 damage to your opponent."
       },
       "effect_texts": {
-        "popup_1": "During each of your Standby Phases: inflict 600 damage to your opponent."
+        "popup_1": "Inflict 600 damage to your opponent."
       }
     },
     {
@@ -14103,10 +14103,10 @@
       "password": [8, 0, 0, 2, 1, 0, 4, 0],
       "description": {
         "symbol": "gDescription_CureMermaid",
-        "pages": "During each of your Standby Phases, while this card is face-up: gain 800 LP."
+        "pages": "Gain 800 LP."
       },
       "effect_texts": {
-        "popup_1": "During each of your Standby Phases, while this card is face-up: gain 800 LP."
+        "popup_1": "Gain 800 LP."
       }
     },
     {
@@ -14511,10 +14511,10 @@
       "password": [3, 7, 4, 8, 2, 1, 5, 9],
       "description": {
         "symbol": "gDescription_SolarFlareDragon",
-        "pages": "During each of your End Phases: Inflict 500 damage to your opponent."
+        "pages": "Inflict 500 damage to your opponent."
       },
       "effect_texts": {
-        "popup_1": "During each of your End Phases: Inflict 500 damage to your opponent."
+        "popup_1": "Inflict 500 damage to your opponent."
       }
     },
     {
@@ -14533,10 +14533,10 @@
       "password": [5, 2, 4, 9, 0, 3, 1, 8],
       "description": {
         "symbol": "gDescription_YataGarasu",
-        "pages": "This card cannot be Special Summoned. This card returns to its owner's hand during the End Phase of the turn it is Normal Summoned or flipped face-up. When this card inflicts Battle Damage to your opponent, they skip their next Draw Phase."
+        "pages": "Your opponent skips their next Draw Phase. Return this card to your hand."
       },
       "effect_texts": {
-        "popup_1": "This card cannot be Special Summoned. This card returns to its owner's hand during the End Phase of the turn it is Normal Summoned or flipped face-up. When this card inflicts Battle Damage to your opponent, they skip their next Draw Phase."
+        "popup_1": "Your opponent skips their next Draw Phase. Return this card to your hand."
       }
     },
     {
@@ -14621,10 +14621,10 @@
       "password": [7, 4, 6, 7, 7, 0, 5, 5],
       "description": {
         "symbol": "gDescription_MaraudingCaptain",
-        "pages": "When this card is Normal Summoned: You can Special Summon 1 Level 4 or lower monster from your hand."
+        "pages": "Special Summon 1 Level 4 or lower monster from your hand."
       },
       "effect_texts": {
-        "popup_1": "When this card is Normal Summoned: You can Special Summon 1 Level 4 or lower monster from your hand."
+        "popup_1": "Special Summon 1 Level 4 or lower monster from your hand."
       }
     },
     {
@@ -14775,10 +14775,10 @@
       "password": [8, 6, 1, 3, 3, 0, 7, 4],
       "description": {
         "symbol": "gDescription_MoisterCreature",
-        "pages": "This damp terror can be summoned with 3 tributes instead of 2 If you do, destroy all your opponent Spells and Traps."
+        "pages": "Tribute 2 other monsters: Destroy all your opponent's Spells and Traps."
       },
       "effect_texts": {
-        "popup_1": "This damp terror can be summoned with 3 tributes instead of 2 If you do, destroy all your opponent Spells and Traps."
+        "popup_1": "Tribute 2 other monsters: Destroy all your opponent's Spells and Traps."
       }
     },
     {
@@ -14797,10 +14797,10 @@
       "password": [8, 1, 3, 8, 3, 9, 4, 7],
       "description": {
         "symbol": "gDescription_WhiteMagicianPikeru",
-        "pages": "During your Standby Phase: Gain 400 LP for each monster you control."
+        "pages": "Gain 400 LP for each monster you control."
       },
       "effect_texts": {
-        "popup_1": "During your Standby Phase: Gain 400 LP for each monster you control."
+        "popup_1": "Gain 400 LP for each monster you control."
       }
     },
     {
@@ -15045,10 +15045,10 @@
       "password": [1, 0, 6, 6, 7, 3, 4, 8],
       "description": {
         "symbol": "gDescription_VampireBaby",
-        "pages": "At the end of the Battle Phase, if this card destroyed a monster by battle and sent it to the Graveyard this turn: You can Special Summon that monster to your side of the field."
+        "pages": "Special Summon 1 monster from your opponent's GY."
       },
       "effect_texts": {
-        "popup_1": "At the end of the Battle Phase, if this card destroyed a monster by battle and sent it to the Graveyard this turn: You can Special Summon that monster to your side of the field."
+        "popup_1": "Special Summon 1 monster from your opponent's GY."
       }
     },
     {
@@ -15111,10 +15111,10 @@
       "password": [5, 8, 0, 3, 3, 4, 3, 4],
       "description": {
         "symbol": "gDescription_SasukeSamurai",
-        "pages": "If this card attacks a face-down Defense Position monster: Destroy that monster."
+        "pages": "Destroy 1 face-down monster."
       },
       "effect_texts": {
-        "popup_1": "If this card attacks a face-down Defense Position monster: Destroy that monster."
+        "popup_1": "Destroy 1 face-down monster."
       }
     },
     {
@@ -15133,10 +15133,10 @@
       "password": [8, 1, 4, 7, 2, 0, 3, 6],
       "description": {
         "symbol": "gDescription_Maryokutai",
-        "pages": "During your opponent's turn, when they activate a Spell Card: Negate it, destroy it, and destroy this card."
+        "pages": "Tribute this card: Destroy 1 Spell your opponent controls."
       },
       "effect_texts": {
-        "popup_1": "During your opponent's turn, when they activate a Spell Card: Negate it, destroy it, and destroy this card."
+        "popup_1": "Tribute this card: Destroy 1 Spell your opponent controls."
       }
     },
     {
@@ -15199,10 +15199,10 @@
       "password": [1, 6, 0, 2, 3, 9, 2, 0],
       "description": {
         "symbol": "gDescription_GuardianAngelJoan",
-        "pages": "When this card destroys a monster by battle and sends it to the Graveyard: Gain LP equal to that monster's original ATK."
+        "pages": "Gain 1000 LP."
       },
       "effect_texts": {
-        "popup_1": "Increase your Life Points by the original ATK of the destroyed monster."
+        "popup_1": "Gain 1000 LP."
       }
     },
     {
@@ -15290,13 +15290,10 @@
       "password": [4, 8, 9, 5, 7, 8, 6, 4],
       "description": {
         "symbol": "gDescription_Gilasaurus",
-        "pages": "You can Special Summon this card (from your hand). If Summoned this way: Activate this effect; your opponent can Special Summon 1 monster from their GY."
+        "pages": "You can Special Summon this card from your hand."
       },
       "effect_texts": {
-        "popup_1": [
-          "Special summon this card from your hand.",
-          "Your opponent special summons 1 monster from their graveyard."
-        ]
+        "popup_1": "You can Special Summon this card from your hand."
       }
     },
     {
@@ -15448,10 +15445,10 @@
       "password": [9, 1, 1, 8, 8, 3, 4, 3],
       "description": {
         "symbol": "gDescription_TheAgentOfCreationVenus",
-        "pages": "When this card is Normal Summoned, you can add 1 \"The Agent\" monster from your Deck to your hand."
+        "pages": "Add 1 \"The Agent\" monster from your Deck to your hand."
       },
       "effect_texts": {
-        "popup_1": "When this card is Normal Summoned, you can add 1 \"The Agent\" monster from your Deck to your hand."
+        "popup_1": "Add 1 \"The Agent\" monster from your Deck to your hand."
       },
       "lock_after_activation": false
     },
@@ -15625,10 +15622,10 @@
       "password": [0, 5, 3, 5, 7, 2, 6, 8],
       "description": {
         "symbol": "gDescription_GreatMajuGarzett",
-        "pages": "When Tribute Summoned: This card gains 2000 ATK and DEF."
+        "pages": "This card gains 2000 ATK and DEF."
       },
       "effect_texts": {
-        "popup_1": "When Tribute Summoned: This card gains 2000 ATK and DEF."
+        "popup_1": "This card gains 2000 ATK and DEF."
       }
     },
     {
@@ -15782,10 +15779,10 @@
       "password": [0, 3, 5, 1, 0, 5, 6, 5],
       "description": {
         "symbol": "gDescription_StealthBird",
-        "pages": "Once per turn: You can change this card to face-down Defense Position. When this card is Flip Summoned: Inflict 1000 damage to your opponent."
+        "pages": "Inflict 500 damage to your opponent."
       },
       "effect_texts": {
-        "popup_1": "Once per turn: You can change this card to face-down Defense Position. When this card is Flip Summoned: Inflict 1000 damage to your opponent."
+        "popup_1": "Inflict 500 damage to your opponent."
       }
     },
     {
@@ -15804,10 +15801,10 @@
       "password": [9, 8, 1, 6, 2, 2, 4, 2],
       "description": {
         "symbol": "gDescription_NeedleBurrower",
-        "pages": "When this card destroys a monster by battle: Inflict 500 damage to your opponent for each Level of that monster."
+        "pages": "Inflict 1000 damage to your opponent."
       },
       "effect_texts": {
-        "popup_1": "When this card destroys a monster by battle: Inflict 500 damage to your opponent for each Level of that monster."
+        "popup_1": "Inflict 1000 damage to your opponent."
       }
     },
     {
@@ -15826,10 +15823,10 @@
       "password": [5, 2, 7, 6, 8, 1, 0, 3],
       "description": {
         "symbol": "gDescription_Ka2DesScissors",
-        "pages": "When this card destroys a monster by battle: Inflict 500 damage to your opponent for each Level of that monster."
+        "pages": "Inflict 500 damage to your opponent."
       },
       "effect_texts": {
-        "popup_1": "When this card destroys a monster by battle: Inflict 500 damage to your opponent for each Level of that monster."
+        "popup_1": "Inflict 500 damage to your opponent."
       }
     },
     {
@@ -15848,10 +15845,10 @@
       "password": [6, 1, 7, 4, 0, 6, 7, 3],
       "description": {
         "symbol": "gDescription_ImperialOrder",
-        "pages": "Negate all Spell effects on the field. Once per turn, during the Standby Phase, you must pay 700 LP (this is not optional), or this card is destroyed."
+        "pages": "Negate all Spell effects on the field."
       },
       "effect_texts": {
-        "popup_1": "Negate all Spell effects on the field. Once per turn, during the Standby Phase, you must pay 700 LP (this is not optional), or this card is destroyed."
+        "popup_1": "Negate all Spell effects on the field."
       }
     },
     {
@@ -15915,10 +15912,10 @@
       "password": [2, 7, 0, 5, 4, 3, 4, 2],
       "description": {
         "symbol": "gDescription_ReaperOnTheNightmare",
-        "pages": "Spirit Reaper + Nightmare Horse When this card inflicts battle damage to your opponent: they discard 1 random card."
+        "pages": "Your opponent discards 1 random card."
       },
       "effect_texts": {
-        "popup_1": "When this card inflicts battle damage to your opponent: they discard 1 random card."
+        "popup_1": "Your opponent discards 1 random card."
       }
     },
     {
@@ -16070,10 +16067,10 @@
       "password": [4, 9, 7, 7, 1, 6, 0, 8],
       "description": {
         "symbol": "gDescription_AbsorbingKidFromTheSky",
-        "pages": "When this card destroys a monster by battle: Gain 300 LP for each Level of the destroyed monster."
+        "pages": "Gain 500 LP."
       },
       "effect_texts": {
-        "popup_1": "Increase your Life Points by the destroyed monster's Level x 300."
+        "popup_1": "Gain 500 LP."
       }
     },
     {
@@ -16114,10 +16111,10 @@
       "password": [5, 1, 2, 6, 3, 4, 6, 3],
       "description": {
         "symbol": "gDescription_BurningLand",
-        "pages": "When this card is activated: If there are any Field Spell Cards on the field, destroy them. During each player's Standby Phase, that player takes 500 damage."
+        "pages": "During each Standby Phase: that player takes 500 damage."
       },
       "effect_texts": {
-        "popup_1": "During each player's Standby Phase, that player takes 500 damage."
+        "popup_1": "During each Standby Phase: that player takes 500 damage."
       }
     },
     {
@@ -16155,10 +16152,10 @@
       "password": [9, 0, 9, 2, 5, 1, 6, 3],
       "description": {
         "symbol": "gDescription_DancingFairy",
-        "pages": "As long as this card is face-up in Defense Position on your side: Gain 1000 LP during each of your Standby Phases."
+        "pages": "While in Defense Position: Gain 1000 LP."
       },
       "effect_texts": {
-        "popup_1": "As long as this card is face-up in Defense Position on your side: Gain 1000 LP during each of your Standby Phases."
+        "popup_1": "While in Defense Position: Gain 1000 LP."
       }
     },
     {
@@ -16177,10 +16174,10 @@
       "password": [5, 3, 5, 3, 0, 0, 6, 9],
       "description": {
         "symbol": "gDescription_SpiritOfTheBreeze",
-        "pages": "As long as this card is face-up in Attack Position on your side: Gain 1000 LP during each of your Standby Phases."
+        "pages": "While in Attack Position: Gain 1000 LP."
       },
       "effect_texts": {
-        "popup_1": "As long as this card is face-up in Attack Position on your side: Gain 1000 LP during each of your Standby Phases."
+        "popup_1": "While in Attack Position: Gain 1000 LP."
       }
     },
     {
@@ -16265,10 +16262,10 @@
       "password": [0, 2, 6, 7, 1, 3, 3, 0],
       "description": {
         "symbol": "gDescription_HyperHammerhead",
-        "pages": "At the end of the Damage Step, if an opponent's monster that battled this card is not destroyed: Return that opponent's monster to the hand."
+        "pages": "Return 1 opposing monster to the hand."
       },
       "effect_texts": {
-        "popup_1": "At the end of the Damage Step, if an opponent's monster that battled this card is not destroyed: Return that opponent's monster to the hand."
+        "popup_1": "Return 1 opposing monster to the hand."
       }
     },
     {
@@ -16331,10 +16328,10 @@
       "password": [3, 9, 1, 6, 8, 8, 9, 5],
       "description": {
         "symbol": "gDescription_BerserkGorilla",
-        "pages": "If this card is in face-up Defense Position, destroy this card. This card must attack if able."
+        "pages": "This card must attack if able."
       },
       "effect_texts": {
-        "popup_1": "If this card is in face-up Defense Position, destroy this card. This card must attack if able."
+        "popup_1": "This card must attack if able."
       }
     },
     {
@@ -16463,10 +16460,10 @@
       "password": [3, 2, 3, 6, 2, 5, 7, 5],
       "description": {
         "symbol": "gDescription_MagicalMerchant",
-        "pages": "FLIP: Excavate cards from the top of your Deck until you excavate a Spell/Trap, then add that card to your hand, also send the remaining cards to the GY."
+        "pages": "Add the next Spell or Trap in your Deck to your hand."
       },
       "effect_texts": {
-        "popup_1": "FLIP: Excavate cards from the top of your Deck until you excavate a Spell/Trap, then add that card to your hand, also send the remaining cards to the GY."
+        "popup_1": "Add the next Spell or Trap in your Deck to your hand."
       }
     },
     {
@@ -16663,10 +16660,10 @@
       "password": [7, 7, 3, 7, 9, 4, 8, 1],
       "description": {
         "symbol": "gDescription_SasukeSamurai3",
-        "pages": "When this card inflicts battle damage to your opponent's Life Points, your opponent draws cards until they have 7 cards in hand."
+        "pages": "Your opponent draws until they hold 7 cards."
       },
       "effect_texts": {
-        "popup_1": "When this card inflicts battle damage to your opponent's Life Points, your opponent draws cards until they have 7 cards in hand."
+        "popup_1": "Your opponent draws until they hold 7 cards."
       }
     },
     {
@@ -16866,10 +16863,10 @@
       "password": [7, 1, 4, 1, 3, 9, 0, 1],
       "description": {
         "symbol": "gDescription_BreakerTheMagicalWarrior",
-        "pages": "If this card is Normal Summoned: Place 1 Spell Counter on it (max. 1). Gains 300 ATK for each Spell Counter on it. You can remove 1 Spell Counter from this card, then target 1 Spell/Trap on the field; destroy that target."
+        "pages": "Destroy 1 Spell or Trap."
       },
       "effect_texts": {
-        "popup_1": "Remove 1 Spell Counter from this card and destroy 1 Spell/Trap Card on the field."
+        "popup_1": "Destroy 1 Spell or Trap."
       },
       "lock_after_activation": false
     },
@@ -16889,10 +16886,10 @@
       "password": [7, 8, 6, 1, 3, 6, 2, 7],
       "description": {
         "symbol": "gDescription_DesKangaroo",
-        "pages": "If the ATK of a monster that attacks this monster in Defense Position is lower than the DEF of this card, destroy the attacking monster. (Damage calculation is applied normally.)"
+        "pages": "Cannot be destroyed by battle while in Defense Position."
       },
       "effect_texts": {
-        "popup_1": "If the ATK of a monster that attacks this monster in Defense Position is lower than the DEF of this card, destroy the attacking monster. (Damage calculation is applied normally.)"
+        "popup_1": "Cannot be destroyed by battle while in Defense Position."
       }
     },
     {
@@ -16999,10 +16996,10 @@
       "password": [0, 3, 5, 4, 9, 2, 7, 5],
       "description": {
         "symbol": "gDescription_DiceJar",
-        "pages": "FLIP: Both players roll a six-sided die. The player with the lower result takes damage equal to their opponent's roll x 500. However, if the winner rolled a 6, the loser takes 6000 damage. If the rolls are the same, both players roll again."
+        "pages": "Both players roll a die; the lower roll takes damage."
       },
       "effect_texts": {
-        "popup_1": "FLIP: Both players roll a six-sided die. The player with the lower result takes damage equal to their opponent's roll x 500. However, if the winner rolled a 6, the loser takes 6000 damage. If the rolls are the same, both players roll again."
+        "popup_1": "Both players roll a die; the lower roll takes damage."
       }
     },
     {
@@ -17043,10 +17040,10 @@
       "password": [0, 5, 2, 5, 7, 6, 8, 7],
       "description": {
         "symbol": "gDescription_JowlsOfDarkDemise",
-        "pages": "FLIP: Take control of 1 monster on your opponent's side of the field until the end of the turn that this card's effect is activated. When the controlled monster attacks, it can attack your opponent's Life Points directly."
+        "pages": "Take control of 1 opposing monster until the End Phase."
       },
       "effect_texts": {
-        "popup_1": "FLIP: Take control of 1 monster on your opponent's side of the field until the end of the turn that this card's effect is activated. When the controlled monster attacks, it can attack your opponent's Life Points directly."
+        "popup_1": "Take control of 1 opposing monster until the End Phase."
       }
     },
     {
@@ -17175,10 +17172,10 @@
       "password": [1, 6, 4, 7, 5, 4, 7, 2],
       "description": {
         "symbol": "gDescription_LesserFiend",
-        "pages": "Banish any monster destroyed by battle with this card."
+        "pages": "Banish 1 card from your opponent's GY."
       },
       "effect_texts": {
-        "popup_1": "Banish any monster destroyed by battle with this card."
+        "popup_1": "Banish 1 card from your opponent's GY."
       }
     },
     {
@@ -17197,10 +17194,10 @@
       "password": [0, 4, 8, 9, 6, 7, 8, 8],
       "description": {
         "symbol": "gDescription_SpiritOfThePotOfGreed",
-        "pages": "While this card is in face-up Attack Position on the field, if a player activates Pot of Greed, they can draw 1 more card."
+        "pages": "Add 1 Pot of Greed from your Deck to your hand."
       },
       "effect_texts": {
-        "popup_1": "While this card is in face-up Attack Position on the field, if a player activates Pot of Greed, they can draw 1 more card."
+        "popup_1": "Add 1 Pot of Greed from your Deck to your hand."
       }
     },
     {
@@ -17219,10 +17216,10 @@
       "password": [5, 1, 9, 4, 5, 5, 5, 6],
       "description": {
         "symbol": "gDescription_ZaborgTheThunderMonarch",
-        "pages": "If this card is Tribute Summoned: Target 1 monster on the field; destroy that target."
+        "pages": "Destroy 1 monster."
       },
       "effect_texts": {
-        "popup_1": "If this card is Tribute Summoned: Target 1 monster on the field; destroy that target."
+        "popup_1": "Destroy 1 monster."
       }
     },
     {
@@ -17263,10 +17260,10 @@
       "password": [6, 4, 7, 5, 2, 6, 4, 6],
       "description": {
         "symbol": "gDescription_FirePrincess",
-        "pages": "Each time you gain Life Points, inflict 500 damage to your opponent."
+        "pages": "Inflict 500 damage to your opponent."
       },
       "effect_texts": {
-        "popup_1": "Each time you gain Life Points, inflict 500 damage to your opponent."
+        "popup_1": "Inflict 500 damage to your opponent."
       }
     },
     {
@@ -17285,10 +17282,10 @@
       "password": [0, 3, 0, 5, 6, 2, 6, 7],
       "description": {
         "symbol": "gDescription_InvaderOfTheThrone",
-        "pages": "FLIP: Select 1 monster on your opponent's side of the field and switch control of it with this card. This effect cannot be activated during the Battle Phase."
+        "pages": "Swap control of this card with 1 opposing monster."
       },
       "effect_texts": {
-        "popup_1": "Target one monster on the opponent's field and switch control of it with this card."
+        "popup_1": "Swap control of this card with 1 opposing monster."
       }
     },
     {
@@ -17421,10 +17418,10 @@
       "password": [4, 2, 6, 4, 7, 5, 3, 9],
       "description": {
         "symbol": "gDescription_RyuKishinClown",
-        "pages": "When this card is Summoned: Change the battle position of 1 face-up monster on the field."
+        "pages": "Change the battle position of 1 face-up monster."
       },
       "effect_texts": {
-        "popup_1": "When this card is Summoned: Change the battle position of 1 face-up monster on the field."
+        "popup_1": "Change the battle position of 1 face-up monster."
       }
     },
     {
@@ -17443,10 +17440,10 @@
       "password": [8, 9, 1, 1, 1, 3, 9, 8],
       "description": {
         "symbol": "gDescription_DarkDustSpirit",
-        "pages": "Cannot be Special Summoned. When this card is Summoned: destroy all other face-up monsters on the field."
+        "pages": "Destroy all other face-up monsters."
       },
       "effect_texts": {
-        "popup_1": "When this card is Summoned: destroy all other face-up monsters on the field."
+        "popup_1": "Destroy all other face-up monsters."
       }
     },
     {
@@ -17465,10 +17462,10 @@
       "password": [1, 3, 3, 8, 6, 5, 0, 3],
       "description": {
         "symbol": "gDescription_GhostKnightOfJackal",
-        "pages": "You can Special Summon an opponent's monster that is destroyed and sent to the Graveyard by this card as a result of battle to your side of the field in face-up Defense Position."
+        "pages": "Special Summon 1 monster from your opponent's GY in Defense Position."
       },
       "effect_texts": {
-        "popup_1": "You can Special Summon an opponent's monster that is destroyed and sent to the Graveyard by this card as a result of battle to your side of the field in face-up Defense Position."
+        "popup_1": "Special Summon 1 monster from your opponent's GY in Defense Position."
       }
     },
     {
@@ -17509,10 +17506,10 @@
       "password": [5, 4, 7, 0, 4, 2, 1, 6],
       "description": {
         "symbol": "gDescription_NightmareWheel",
-        "pages": "Target 1 monster your opponent controls: it cannot attack or change its position. When it leaves the field, destroy this card. During your Standby Phase: inflict 500 damage to your opponent."
+        "pages": "Target 1 monster your opponent controls: it cannot attack or change its position."
       },
       "effect_texts": {
-        "popup_1": "Target 1 monster your opponent controls: it cannot attack or change its position. When it leaves the field, destroy this card. During your Standby Phase: inflict 500 damage to your opponent."
+        "popup_1": "Target 1 monster your opponent controls: it cannot attack or change its position."
       }
     },
     {
@@ -17553,10 +17550,10 @@
       "password": [0, 8, 7, 9, 4, 4, 3, 5],
       "description": {
         "symbol": "gDescription_MajuGarzett",
-        "pages": "The ATK of this card becomes equal to the combined original ATK of the 2 monsters you Tributed for the Tribute Summon of this card."
+        "pages": "This card gains 1000 ATK and DEF."
       },
       "effect_texts": {
-        "popup_1": "The ATK of this card becomes equal to the combined original ATK of the 2 monsters you Tributed for the Tribute Summon of this card."
+        "popup_1": "This card gains 1000 ATK and DEF."
       }
     },
     {
@@ -22736,10 +22733,10 @@
       "password": [7, 6, 9, 2, 2, 0, 2, 9],
       "description": {
         "symbol": "gDescription_DonZaloog",
-        "pages": "When this card inflicts battle damage to your opponent: they discard 1 random card from their hand."
+        "pages": "Your opponent discards 1 random card."
       },
       "effect_texts": {
-        "popup_1": "When this card inflicts battle damage to your opponent: they discard 1 random card from their hand."
+        "popup_1": "Your opponent discards 1 random card."
       }
     },
     {
@@ -23745,10 +23742,10 @@
       "password": [6, 0, 2, 5, 8, 9, 6, 0],
       "description": {
         "symbol": "gDescription_LegendaryFlameLord",
-        "pages": "This card can only be Ritual Summoned with the Ritual Spell Card, Incandescent Ordeal. You must also Tribute monsters whose total Levels equal 7 or more from the field or your hand. Each time you or your opponent activates 1 Spell Card, put 1 Spell Counter on this card. Remove 3 Spell Counters from this card to destroy all monsters on the field except this card."
+        "pages": "You can Ritual Summon this card with Incandescent Ordeal. Destroy all other monsters."
       },
       "effect_texts": {
-        "popup_1": "Each time you or your opponent activates 1 Spell Card, put 1 Spell Counter on this card. Remove 3 Spell Counters from this card to destroy all monsters on the field except this card."
+        "popup_1": "You can Ritual Summon this card with Incandescent Ordeal. Destroy all other monsters."
       }
     },
     {
@@ -23767,10 +23764,10 @@
       "password": [8, 3, 9, 8, 6, 5, 7, 8],
       "description": {
         "symbol": "gDescription_KingTigerWanghu",
-        "pages": "When a monster with 1400 or less ATK is Normal or Special Summoned: Destroy it, if this card is face-up."
+        "pages": "Destroy 1 monster with 1400 or less ATK."
       },
       "effect_texts": {
-        "popup_1": "When a monster with 1400 or less ATK is Normal or Special Summoned: Destroy it, if this card is face-up.",
+        "popup_1": "Destroy 1 monster with 1400 or less ATK.",
         "popup_2": "Must be face-up."
       }
     },
@@ -24081,10 +24078,10 @@
       "password": [9, 5, 4, 9, 2, 0, 6, 1],
       "description": {
         "symbol": "gDescription_ManjuOfTheTenThousandHands",
-        "pages": "When this card is Summoned: add 1 Ritual Monster from your Deck to your hand."
+        "pages": "Add 1 Ritual Monster from your Deck to your hand."
       },
       "effect_texts": {
-        "popup_1": "When this card is Summoned: add 1 Ritual Monster from your Deck to your hand."
+        "popup_1": "Add 1 Ritual Monster from your Deck to your hand."
       }
     },
     {
@@ -24126,10 +24123,10 @@
       "password": [2, 0, 7, 6, 5, 9, 5, 2],
       "description": {
         "symbol": "gDescription_MaskOfDispel",
-        "pages": "Select 1 face-up Spell Card on the field. The controller of the Spell Card takes 500 points of damage during each of your Standby Phases. When the selected card is removed from the field, destroy this card."
+        "pages": "During each of your Standby Phases: Inflict 500 damage to your opponent."
       },
       "effect_texts": {
-        "popup_1": "Select 1 face-up Spell Card on the field. The controller of the Spell Card takes 500 points of damage during each of your Standby Phases. When the selected card is removed from the field, destroy this card."
+        "popup_1": "During each of your Standby Phases: Inflict 500 damage to your opponent."
       }
     },
     {
@@ -24171,10 +24168,10 @@
       "password": [5, 6, 9, 4, 8, 3, 7, 3],
       "description": {
         "symbol": "gDescription_MaskOfTheAccursed",
-        "pages": "Equip to 1 monster your opponent controls: it cannot attack. During your Standby Phase, inflict 500 damage to your opponent."
+        "pages": "Equip to 1 monster your opponent controls: it cannot attack."
       },
       "effect_texts": {
-        "popup_1": "Equip to 1 monster your opponent controls: it cannot attack. During your Standby Phase, inflict 500 damage to your opponent."
+        "popup_1": "Equip to 1 monster your opponent controls: it cannot attack."
       }
     },
     {
@@ -24325,10 +24322,10 @@
       "password": [0, 4, 7, 3, 2, 0, 1, 7],
       "description": {
         "symbol": "gDescription_MoltenZombie",
-        "pages": "When this card is Special Summoned from the Graveyard: Draw 1 card."
+        "pages": "Send this card to the GY: Draw 1 card."
       },
       "effect_texts": {
-        "popup_1": "When this card is Special Summoned from the Graveyard: Draw 1 card."
+        "popup_1": "Send this card to the GY: Draw 1 card."
       }
     },
     {
@@ -24391,10 +24388,10 @@
       "password": [9, 3, 6, 7, 1, 9, 3, 4],
       "description": {
         "symbol": "gDescription_MoraleBoost",
-        "pages": "Each time a player equips an Equip Spell Card, increase the Life Points of the controller of that Equip Spell Card by 1000 points. Each time an Equip Spell Card is removed from the field, the controller of that Equip Spell Card takes 1000 points of damage."
+        "pages": "When a player equips a card: that player gains 1000 LP."
       },
       "effect_texts": {
-        "popup_1": "Each time a player equips an Equip Spell Card, increase the Life Points of the controller of that Equip Spell Card by 1000 points. Each time an Equip Spell Card is removed from the field, the controller of that Equip Spell Card takes 1000 points of damage."
+        "popup_1": "When a player equips a card: that player gains 1000 LP."
       }
     },
     {
@@ -24683,10 +24680,10 @@
       "password": [9, 4, 5, 8, 5, 8, 5, 2],
       "description": {
         "symbol": "gDescription_Pandemonium",
-        "pages": "Neither player has to pay Life Points during the Standby Phase for Archfiend monsters. Each time a player's Archfiend monster(s) is destroyed and sent to the Graveyard, except by battle, that player can add 1 Archfiend monster from their Deck to their hand that is a lower Level than the destroyed card."
+        "pages": "No player pays LP in the Standby Phase for Archfiend monsters."
       },
       "effect_texts": {
-        "popup_1": "Neither player has to pay Life Points during the Standby Phase for Archfiend monsters.",
+        "popup_1": "No player pays LP in the Standby Phase for Archfiend monsters.",
         "popup_2": "Each time a player's Archfiend monster(s) is destroyed and sent to the Graveyard, except by battle, that player can add 1 Archfiend monster from their Deck to their hand that is a lower Level than the destroyed card."
       }
     },
@@ -25088,10 +25085,10 @@
       "password": [7, 0, 7, 9, 1, 3, 1, 3],
       "description": {
         "symbol": "gDescription_RoyalMagicalLibrary",
-        "pages": "Each time a Spell Card is activated, place 1 Spell Counter on this card (max 3). Remove 3 Spell Counters from this card: draw 1 card."
+        "pages": "Tribute this card: Draw 1 card."
       },
       "effect_texts": {
-        "popup_1": "Each time a Spell Card is activated, place 1 Spell Counter on this card (max 3). Remove 3 Spell Counters from this card: draw 1 card."
+        "popup_1": "Tribute this card: Draw 1 card."
       }
     },
     {
@@ -25222,10 +25219,10 @@
       "password": [7, 3, 7, 5, 2, 1, 3, 1],
       "description": {
         "symbol": "gDescription_SkilledDarkMagician",
-        "pages": "Each time a Spell Card is activated, place 1 Spell Counter on this card (max 3). Send this card with 3 Spell Counters to the GY: Special Summon 1 Dark Magician from your Deck."
+        "pages": "Tribute this card: Special Summon 1 Dark Magician from your Deck."
       },
       "effect_texts": {
-        "popup_1": "Each time a Spell Card is activated, place 1 Spell Counter on this card (max 3). Send this card with 3 Spell Counters to the GY: Special Summon 1 Dark Magician from your Deck."
+        "popup_1": "Tribute this card: Special Summon 1 Dark Magician from your Deck."
       }
     },
     {
@@ -25244,10 +25241,10 @@
       "password": [4, 6, 3, 6, 3, 4, 2, 2],
       "description": {
         "symbol": "gDescription_SkilledWhiteMagician",
-        "pages": "Each time a Spell Card is activated, place 1 Spell Counter on this card (max 3). Send this card with 3 Spell Counters to the GY: Special Summon 1 Buster Blader from your Deck."
+        "pages": "Tribute this card: Special Summon 1 Buster Blader from your Deck."
       },
       "effect_texts": {
-        "popup_1": "Each time a Spell Card is activated, place 1 Spell Counter on this card (max 3). Send this card with 3 Spell Counters to the GY: Special Summon 1 Buster Blader from your Deck."
+        "popup_1": "Tribute this card: Special Summon 1 Buster Blader from your Deck."
       }
     },
     {
@@ -25600,10 +25597,10 @@
       "password": [3, 8, 7, 3, 0, 2, 2, 6],
       "description": {
         "symbol": "gDescription_TheAgentOfWisdomMercury",
-        "pages": "During your Standby Phase, if you have no cards in your hand: Draw 1 card."
+        "pages": "If your hand is empty: Draw 1 card."
       },
       "effect_texts": {
-        "popup_1": "During your Standby Phase, if you have no cards in your hand: Draw 1 card."
+        "popup_1": "If your hand is empty: Draw 1 card."
       }
     },
     {
@@ -25934,10 +25931,10 @@
       "password": [1, 8, 6, 0, 5, 1, 3, 5],
       "description": {
         "symbol": "gDescription_TornadoWall",
-        "pages": "Activate only while Umi is on the field. While Umi is face-up on the field, you take no Battle Damage from attacking monsters. Destroy this card when Umi leaves the field."
+        "pages": "While Umi is on the field, you take no battle damage."
       },
       "effect_texts": {
-        "popup_1": "Activate only while Umi is on the field. While Umi is face-up on the field, you take no Battle Damage from attacking monsters. Destroy this card when Umi leaves the field."
+        "popup_1": "While Umi is on the field, you take no battle damage."
       }
     },
     {
@@ -25978,10 +25975,10 @@
       "password": [7, 1, 2, 8, 3, 1, 8, 0],
       "description": {
         "symbol": "gDescription_TornadoBird",
-        "pages": "FLIP: Return 2 Spell or Trap Cards on the field to their owners' hands."
+        "pages": "Return 2 Spells or Traps to their owners' hands."
       },
       "effect_texts": {
-        "popup_1": "FLIP: Return 2 Spell or Trap Cards on the field to their owners' hands."
+        "popup_1": "Return 2 Spells or Traps to their owners' hands."
       }
     },
     {
@@ -37068,10 +37065,10 @@
       "password": [0, 8, 0, 3, 4, 6, 9, 7],
       "description": {
         "symbol": "gDescription_MagicalMarionette",
-        "pages": "Each time a Spell Card is activated, place 1 Spell Counter on this card. You can remove 2 Spell Counters from this card, then target 1 monster on the field; destroy that target."
+        "pages": "Destroy 1 monster with 1000 or less ATK."
       },
       "effect_texts": {
-        "popup_1": "Each time a Spell Card is activated, place 1 Spell Counter on this card. You can remove 2 Spell Counters from this card, then target 1 monster on the field; destroy that target."
+        "popup_1": "Destroy 1 monster with 1000 or less ATK."
       }
     },
     {
@@ -38613,10 +38610,10 @@
       "password": [1, 0, 0, 3, 5, 7, 1, 7],
       "description": {
         "symbol": "gDescription_WeaponChange",
-        "pages": "Once during each of your Standby Phases: You can pay 700 Life Points, then target 1 Warrior or Machine-Type monster you control; switch the current ATK and DEF of that target until the end of your opponent's next turn."
+        "pages": "During each of your Standby Phases: Switch the ATK and DEF of 1 Warrior or Machine monster you control until the end of your opponent's next turn."
       },
       "effect_texts": {
-        "popup_1": "Once during each of your Standby Phases: You can pay 700 Life Points, then target 1 Warrior or Machine-Type monster you control; switch the current ATK and DEF of that target until the end of your opponent's next turn."
+        "popup_1": "During each of your Standby Phases: Switch the ATK and DEF of 1 Warrior or Machine monster you control until the end of your opponent's next turn."
       }
     },
     {
@@ -38679,10 +38676,10 @@
       "password": [2, 4, 1, 4, 0, 0, 5, 9],
       "description": {
         "symbol": "gDescription_ACatOfIllOmen",
-        "pages": "FLIP: Choose 1 Trap from your Deck and place it on top of your Deck, or, if Necrovalley is on the field, you can add that Trap to your hand instead."
+        "pages": "Add 1 Trap from your Deck to your hand."
       },
       "effect_texts": {
-        "popup_1": "FLIP: Choose 1 Trap from your Deck and place it on top of your Deck, or, if Necrovalley is on the field, you can add that Trap to your hand instead."
+        "popup_1": "Add 1 Trap from your Deck to your hand."
       }
     },
     {
@@ -39339,10 +39336,10 @@
       "password": [2, 3, 9, 2, 7, 5, 6, 7],
       "description": {
         "symbol": "gDescription_AnOwlOfLuck",
-        "pages": "FLIP: Select 1 Field Spell Card from your Deck and place it on top of your Deck. If Necrovalley is on the field, you can add the selected Field Spell Card to your hand instead."
+        "pages": "Add 1 Field Spell from your Deck to your hand."
       },
       "effect_texts": {
-        "popup_1": "FLIP: Select 1 Field Spell Card from your Deck and place it on top of your Deck. If Necrovalley is on the field, you can add the selected Field Spell Card to your hand instead."
+        "popup_1": "Add 1 Field Spell from your Deck to your hand."
       }
     },
     {
@@ -40034,10 +40031,10 @@
       "password": [6, 2, 4, 7, 3, 9, 8, 3],
       "description": {
         "symbol": "gDescription_GravekeepersChief",
-        "pages": "When this card is Summoned: Special Summon 1 \"Gravekeeper's\" monster from your Graveyard."
+        "pages": "Special Summon 1 \"Gravekeeper's\" monster from your GY."
       },
       "effect_texts": {
-        "popup_1": "When this card is Summoned: Special Summon 1 \"Gravekeeper's\" monster from your Graveyard."
+        "popup_1": "Special Summon 1 \"Gravekeeper's\" monster from your GY."
       }
     },
     {
@@ -40078,10 +40075,10 @@
       "password": [5, 0, 7, 1, 2, 7, 2, 8],
       "description": {
         "symbol": "gDescription_GravekeepersCurse",
-        "pages": "If this card is Summoned: Inflict 500 damage to your opponent."
+        "pages": "Inflict 500 damage to your opponent."
       },
       "effect_texts": {
-        "popup_1": "If this card is Summoned: Inflict 500 damage to your opponent."
+        "popup_1": "Inflict 500 damage to your opponent."
       }
     },
     {
@@ -40862,10 +40859,10 @@
       "password": [2, 6, 0, 8, 4, 2, 8, 5],
       "description": {
         "symbol": "gDescription_GravekeepersWatcher",
-        "pages": "When your opponent activates a Spell or Trap: Send this card to the GY; negate it."
+        "pages": "Send this card to the GY: Destroy 1 Spell or Trap your opponent controls."
       },
       "effect_texts": {
-        "popup_1": "When your opponent activates a Spell or Trap: Send this card to the GY; negate it."
+        "popup_1": "Send this card to the GY: Destroy 1 Spell or Trap your opponent controls."
       }
     },
     {
@@ -41643,10 +41640,10 @@
       "password": [6, 3, 0, 1, 2, 3, 3, 3],
       "description": {
         "symbol": "gDescription_SoulAbsorbingBoneTower",
-        "pages": "Each of your Standby Phases: Send the top 2 cards of your opponent's Deck to the GY."
+        "pages": "Send the top 2 cards of your opponent's Deck to the GY."
       },
       "effect_texts": {
-        "popup_1": "Each of your Standby Phases: Send the top 2 cards of your opponent's Deck to the GY.",
+        "popup_1": "Send the top 2 cards of your opponent's Deck to the GY.",
         "popup_2": "Each time a Zombie-Type monster(s) is Special Summoned: Send the top 2 cards of your opponent's Deck to the Graveyard."
       }
     },

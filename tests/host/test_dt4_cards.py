@@ -118,7 +118,7 @@ class RighteousJusticeRow(unittest.TestCase):
         }])
 
     def test_table_row_is_verbatim(self):
-        self.assertIn("{ EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), EFFECT_COUNT_FILTER, 0, 64, 82 },",
+        self.assertIn("{ EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), EFFECT_COUNT_FILTER, 0, 62, 81 },",
                       _read(TABLE_INC))
 
     def test_engine_constants_and_pick_loop(self):

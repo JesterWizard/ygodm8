@@ -188,27 +188,26 @@ static const u64 sEffectStepRuleMasks[11] __attribute__((section(".text"))) = {
 };
 
 static const char sEffectFilterName2[] __attribute__((section(".text"))) = "Lightsworn";
-static const char sEffectFilterName5[] __attribute__((section(".text"))) = "Archfiend";
-static const char sEffectFilterName10[] __attribute__((section(".text"))) = "Vision HERO";
-static const char sEffectFilterName11[] __attribute__((section(".text"))) = "Reptilianne";
+static const char sEffectFilterName8[] __attribute__((section(".text"))) = "Vision HERO";
+static const char sEffectFilterName9[] __attribute__((section(".text"))) = "Reptilianne";
+static const char sEffectFilterName11[] __attribute__((section(".text"))) = "Gravekeeper";
 static const char sEffectFilterName13[] __attribute__((section(".text"))) = "Gravekeeper";
-static const char sEffectFilterName15[] __attribute__((section(".text"))) = "Gravekeeper";
-static const char sEffectFilterName16[] __attribute__((section(".text"))) = "Gravekeeper";
-static const char sEffectFilterName26[] __attribute__((section(".text"))) = "Amazoness";
-static const char sEffectFilterName29[] __attribute__((section(".text"))) = "Amazoness";
-static const char sEffectFilterName43[] __attribute__((section(".text"))) = "Harpie Lady Sisters";
-static const char sEffectFilterName71[] __attribute__((section(".text"))) = "Lightsworn";
-static const char sEffectFilterName77[] __attribute__((section(".text"))) = "Elemental HERO";
-static const char sEffectFilterName79[] __attribute__((section(".text"))) = "Gladiator Beast";
-static const char sEffectFilterName80[] __attribute__((section(".text"))) = "Gravekeeper";
-static const char sEffectFilterName82[] __attribute__((section(".text"))) = "Elemental HERO";
-static const char sEffectFilterName84[] __attribute__((section(".text"))) = "Elemental HERO";
-static const char sEffectFilterName85[] __attribute__((section(".text"))) = "HERO";
-static const char sEffectFilterName86[] __attribute__((section(".text"))) = "Gladiator Beast's Battle";
-static const char sEffectFilterName88[] __attribute__((section(".text"))) = "The Agent";
-static const char sEffectFilterName91[] __attribute__((section(".text"))) = "Aroma";
-static const char sEffectFilterName92[] __attribute__((section(".text"))) = "Ancient Gear";
-static const char sEffectFilterName95[] __attribute__((section(".text"))) = "Destiny HERO";
+static const char sEffectFilterName14[] __attribute__((section(".text"))) = "Gravekeeper";
+static const char sEffectFilterName25[] __attribute__((section(".text"))) = "Amazoness";
+static const char sEffectFilterName28[] __attribute__((section(".text"))) = "Amazoness";
+static const char sEffectFilterName42[] __attribute__((section(".text"))) = "Harpie Lady Sisters";
+static const char sEffectFilterName69[] __attribute__((section(".text"))) = "Lightsworn";
+static const char sEffectFilterName76[] __attribute__((section(".text"))) = "Elemental HERO";
+static const char sEffectFilterName78[] __attribute__((section(".text"))) = "Gladiator Beast";
+static const char sEffectFilterName79[] __attribute__((section(".text"))) = "Gravekeeper";
+static const char sEffectFilterName81[] __attribute__((section(".text"))) = "Elemental HERO";
+static const char sEffectFilterName83[] __attribute__((section(".text"))) = "Elemental HERO";
+static const char sEffectFilterName84[] __attribute__((section(".text"))) = "HERO";
+static const char sEffectFilterName85[] __attribute__((section(".text"))) = "Gladiator Beast's Battle";
+static const char sEffectFilterName87[] __attribute__((section(".text"))) = "The Agent";
+static const char sEffectFilterName90[] __attribute__((section(".text"))) = "Aroma";
+static const char sEffectFilterName91[] __attribute__((section(".text"))) = "Ancient Gear";
+static const char sEffectFilterName94[] __attribute__((section(".text"))) = "Destiny HERO";
 static const char sEffectFilterName98[] __attribute__((section(".text"))) = "Gladiator Beast";
 static const char sEffectFilterName99[] __attribute__((section(".text"))) = "Elemental HERO";
 static const char sEffectFilterName102[] __attribute__((section(".text"))) = "Morphtronic";
@@ -239,116 +238,115 @@ static const char sEffectFilterName173[] __attribute__((section(".text"))) = "Ar
 static const char sEffectFilterName181[] __attribute__((section(".text"))) = "Evil HERO";
 static const char sEffectFilterName187[] __attribute__((section(".text"))) = "Amazoness";
 static const char sEffectFilterName202[] __attribute__((section(".text"))) = "Gravekeeper's";
-static const char sEffectFilterName208[] __attribute__((section(".text"))) = "Archfiend";
-static const char sEffectFilterName216[] __attribute__((section(".text"))) = "Gladiator Beast";
-static const char sEffectFilterName218[] __attribute__((section(".text"))) = "Gladiator Beast";
-static const char sEffectFilterName219[] __attribute__((section(".text"))) = "Neo-Spacian";
-static const char sEffectFilterName225[] __attribute__((section(".text"))) = "Elemental HERO";
-static const char sEffectFilterName232[] __attribute__((section(".text"))) = "Gravekeeper's";
-static const char sEffectFilterName240[] __attribute__((section(".text"))) = "Chrysalis";
-static const char sEffectFilterName245[] __attribute__((section(".text"))) = "Elemental HERO";
-static const char sEffectFilterName258[] __attribute__((section(".text"))) = "Gadget";
-static const char sEffectFilterName259[] __attribute__((section(".text"))) = "Morphtronic";
-static const char sEffectFilterName262[] __attribute__((section(".text"))) = "Amazoness";
+static const char sEffectFilterName215[] __attribute__((section(".text"))) = "Gladiator Beast";
+static const char sEffectFilterName217[] __attribute__((section(".text"))) = "Gladiator Beast";
+static const char sEffectFilterName218[] __attribute__((section(".text"))) = "Neo-Spacian";
+static const char sEffectFilterName224[] __attribute__((section(".text"))) = "Elemental HERO";
+static const char sEffectFilterName231[] __attribute__((section(".text"))) = "Gravekeeper's";
+static const char sEffectFilterName239[] __attribute__((section(".text"))) = "Chrysalis";
+static const char sEffectFilterName244[] __attribute__((section(".text"))) = "Elemental HERO";
+static const char sEffectFilterName257[] __attribute__((section(".text"))) = "Gadget";
+static const char sEffectFilterName258[] __attribute__((section(".text"))) = "Morphtronic";
+static const char sEffectFilterName261[] __attribute__((section(".text"))) = "Amazoness";
 
-static const struct EffectFilter sEffectFilters[265] __attribute__((section(".text"))) = {
+static const struct EffectFilter sEffectFilters[264] __attribute__((section(".text"))) = {
   { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 0 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 1 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName2 }, /* 2 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_DEFENSE_ONLY | EFFECT_FILTER_FACE_DOWN_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 3 */
-  { EFFECT_FILTER_KIND_SPELL, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, POT_OF_GREED, 0, 0, NULL }, /* 4 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName5 }, /* 5 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_PYRO, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 6 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_REPTILE, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 7 */
-  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 8 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 1500, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 9 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName10 }, /* 10 */
+  { EFFECT_FILTER_KIND_SPELL, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, POT_OF_GREED, 0, 0, NULL }, /* 3 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_PYRO, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 4 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_REPTILE, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 5 */
+  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 6 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 1500, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 7 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName8 }, /* 8 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName9 }, /* 9 */
+  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, STARDUST_DRAGON, 0, 0, NULL }, /* 10 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName11 }, /* 11 */
-  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, STARDUST_DRAGON, 0, 0, NULL }, /* 12 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName13 }, /* 13 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, GREEN_GADGET, 0, 0, NULL }, /* 14 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 1500, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName15 }, /* 15 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName16 }, /* 16 */
-  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, THE_CREATOR_INCARNATE, 0, 0, NULL }, /* 17 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, THE_CREATOR, 0, 0, NULL }, /* 18 */
-  { EFFECT_FILTER_KIND_SPELL_OR_TRAP, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 19 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_DRAGON, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 20 */
-  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, YELLOW_GADGET, 0, 0, NULL }, /* 21 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 1, 1, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 22 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_WARRIOR) | (1u << TYPE_MACHINE)), 0, NULL }, /* 23 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_FIEND, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 24 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 25 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName26 }, /* 26 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_FISH) | (1u << TYPE_SEA_SERPENT) | (1u << TYPE_AQUA)), 0, NULL }, /* 27 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 1400, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 28 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName29 }, /* 29 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 30 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_WIND, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 31 */
-  { EFFECT_FILTER_KIND_SPELL, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 32 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_COLOR, 0, 0, FUSION_CARD, 0, 5, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 33 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, DARK_MAGICIAN, 0, 0, NULL }, /* 34 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, BUSTER_BLADER, 0, 0, NULL }, /* 35 */
-  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, SILENT_SWORDSMAN_LV5, 0, 0, NULL }, /* 36 */
-  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, SILENT_SWORDSMAN_LV7, 0, 0, NULL }, /* 37 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 2, 2, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 38 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 4, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 39 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_AQUA, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 40 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, HORUS_THE_BLACK_FLAME_DRAGON_LV8, 0, 0, NULL }, /* 41 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, SILENT_MAGICIAN_LV8, 0, 0, NULL }, /* 42 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName43 }, /* 43 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_ATK_MAX_LP | EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 44 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_SPELLCASTER, 0, 0, 0, 0xFF, 0, 2000, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 45 */
-  { EFFECT_FILTER_KIND_SPELL, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 46 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_NORMAL_SUMMONABLE, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 47 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPE, TYPE_MACHINE, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 48 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_SPECIAL_SUMMONED, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 49 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_COLOR, 0, 0, RITUAL_CARD, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 50 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HIGHEST_ATK, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 51 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_BEAST) | (1u << TYPE_BEAST_WARRIOR)), 0, NULL }, /* 52 */
-  { EFFECT_FILTER_KIND_SPELL_OR_TRAP, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 53 */
-  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, HARPIE_LADY, 0, 0, NULL }, /* 54 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 55 */
-  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_DOWN_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 56 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, RED_GADGET, 0, 0, NULL }, /* 57 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_COLOR, 0, 0, NORMAL_CARD, 0, 3, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 58 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_PYRO, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 59 */
-  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, SWORDS_OF_REVEALING_LIGHT, 0, 0, NULL }, /* 60 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_COLOR, 0, 0, NORMAL_CARD, 5, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 61 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_ZOMBIE, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 62 */
-  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, DARK_MAGICIAN, 0, 0, NULL }, /* 63 */
-  { EFFECT_FILTER_KIND_SPELL_OR_TRAP, EFFECT_FILTER_EXCLUDE_SELF, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 64 */
-  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_LIGHT, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 65 */
-  { EFFECT_FILTER_KIND_TRAP, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 66 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_SHADOW, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 67 */
-  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_EXCLUDE_SELF, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 68 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 69 */
-  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, HONEST, 0, 0, NULL }, /* 70 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName71 }, /* 71 */
-  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, LYLA_LIGHTSWORN_SORCERESS, 0, 0, NULL }, /* 72 */
-  { EFFECT_FILTER_KIND_SPELL_OR_TRAP, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 73 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE | EFFECT_FILTER_HAS_ATTRIBUTE, TYPE_FAIRY, ATTRIBUTE_LIGHT, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 74 */
-  { EFFECT_FILTER_KIND_SPELL_OR_TRAP, EFFECT_FILTER_FACE_DOWN_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 75 */
-  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, TROOP_DRAGON, 0, 0, NULL }, /* 76 */
-  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName77 }, /* 77 */
-  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, POLYMERIZATION, 0, 0, NULL }, /* 78 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName79 }, /* 79 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 1500, CARD_NONE, 0, 0, sEffectFilterName80 }, /* 80 */
-  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, ANCIENT_GEAR_GOLEM, 0, 0, NULL }, /* 81 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName82 }, /* 82 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_SHADOW, 0, 4, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 83 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, GREEN_GADGET, 0, 0, NULL }, /* 12 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 1500, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName13 }, /* 13 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName14 }, /* 14 */
+  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, THE_CREATOR_INCARNATE, 0, 0, NULL }, /* 15 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, THE_CREATOR, 0, 0, NULL }, /* 16 */
+  { EFFECT_FILTER_KIND_SPELL_OR_TRAP, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 17 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_DRAGON, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 18 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, YELLOW_GADGET, 0, 0, NULL }, /* 19 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 1, 1, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 20 */
+  { EFFECT_FILTER_KIND_SPELL_OR_TRAP, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 21 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_WARRIOR) | (1u << TYPE_MACHINE)), 0, NULL }, /* 22 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_FIEND, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 23 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 24 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName25 }, /* 25 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_FISH) | (1u << TYPE_SEA_SERPENT) | (1u << TYPE_AQUA)), 0, NULL }, /* 26 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 1400, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 27 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName28 }, /* 28 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 29 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_WIND, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 30 */
+  { EFFECT_FILTER_KIND_SPELL, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 31 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_COLOR, 0, 0, FUSION_CARD, 0, 5, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 32 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, DARK_MAGICIAN, 0, 0, NULL }, /* 33 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, BUSTER_BLADER, 0, 0, NULL }, /* 34 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, SILENT_SWORDSMAN_LV5, 0, 0, NULL }, /* 35 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, SILENT_SWORDSMAN_LV7, 0, 0, NULL }, /* 36 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 2, 2, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 37 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 4, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 38 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_AQUA, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 39 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, HORUS_THE_BLACK_FLAME_DRAGON_LV8, 0, 0, NULL }, /* 40 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, SILENT_MAGICIAN_LV8, 0, 0, NULL }, /* 41 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName42 }, /* 42 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_ATK_MAX_LP | EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 43 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_SPELLCASTER, 0, 0, 0, 0xFF, 0, 2000, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 44 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_NORMAL_SUMMONABLE, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 45 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPE, TYPE_MACHINE, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 46 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_DOWN_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 47 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_SPECIAL_SUMMONED, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 48 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_COLOR, 0, 0, RITUAL_CARD, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 49 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HIGHEST_ATK, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 50 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_BEAST) | (1u << TYPE_BEAST_WARRIOR)), 0, NULL }, /* 51 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, HARPIE_LADY, 0, 0, NULL }, /* 52 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 53 */
+  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_DOWN_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 54 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, RED_GADGET, 0, 0, NULL }, /* 55 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_COLOR, 0, 0, NORMAL_CARD, 0, 3, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 56 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_PYRO, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 57 */
+  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, SWORDS_OF_REVEALING_LIGHT, 0, 0, NULL }, /* 58 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_COLOR, 0, 0, NORMAL_CARD, 5, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 59 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_ZOMBIE, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 60 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, DARK_MAGICIAN, 0, 0, NULL }, /* 61 */
+  { EFFECT_FILTER_KIND_SPELL_OR_TRAP, EFFECT_FILTER_EXCLUDE_SELF, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 62 */
+  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_LIGHT, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 63 */
+  { EFFECT_FILTER_KIND_TRAP, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 64 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_SHADOW, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 65 */
+  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_EXCLUDE_SELF, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 66 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 67 */
+  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, HONEST, 0, 0, NULL }, /* 68 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName69 }, /* 69 */
+  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, LYLA_LIGHTSWORN_SORCERESS, 0, 0, NULL }, /* 70 */
+  { EFFECT_FILTER_KIND_SPELL_OR_TRAP, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 71 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE | EFFECT_FILTER_HAS_ATTRIBUTE, TYPE_FAIRY, ATTRIBUTE_LIGHT, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 72 */
+  { EFFECT_FILTER_KIND_SPELL_OR_TRAP, EFFECT_FILTER_FACE_DOWN_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 73 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 1000, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 74 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, TROOP_DRAGON, 0, 0, NULL }, /* 75 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName76 }, /* 76 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, POLYMERIZATION, 0, 0, NULL }, /* 77 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName78 }, /* 78 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 1500, CARD_NONE, 0, 0, sEffectFilterName79 }, /* 79 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, ANCIENT_GEAR_GOLEM, 0, 0, NULL }, /* 80 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName81 }, /* 81 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_SHADOW, 0, 4, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 82 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName83 }, /* 83 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName84 }, /* 84 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName85 }, /* 85 */
-  { EFFECT_FILTER_KIND_SPELL, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName86 }, /* 86 */
-  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, HERO_KID, 0, 0, NULL }, /* 87 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName88 }, /* 88 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_DRAGON) | (1u << TYPE_MAGICIAN) | (1u << TYPE_ZOMBIE) | (1u << TYPE_WARRIOR) | (1u << TYPE_BEAST_WARRIOR) | (1u << TYPE_BEAST) | (1u << TYPE_WING_BEAST) | (1u << TYPE_FIEND) | (1u << TYPE_INSECT) | (1u << TYPE_DINOSAUR) | (1u << TYPE_REPTILE) | (1u << TYPE_FISH) | (1u << TYPE_SEA_DRAGON) | (1u << TYPE_MACHINE) | (1u << TYPE_THUNDER) | (1u << TYPE_AQUA) | (1u << TYPE_PYRO) | (1u << TYPE_ROCK) | (1u << TYPE_PLANT)), 0, NULL }, /* 89 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_FAIRY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 90 */
+  { EFFECT_FILTER_KIND_SPELL, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName85 }, /* 85 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, HERO_KID, 0, 0, NULL }, /* 86 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName87 }, /* 87 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_DRAGON) | (1u << TYPE_MAGICIAN) | (1u << TYPE_ZOMBIE) | (1u << TYPE_WARRIOR) | (1u << TYPE_BEAST_WARRIOR) | (1u << TYPE_BEAST) | (1u << TYPE_WING_BEAST) | (1u << TYPE_FIEND) | (1u << TYPE_INSECT) | (1u << TYPE_DINOSAUR) | (1u << TYPE_REPTILE) | (1u << TYPE_FISH) | (1u << TYPE_SEA_DRAGON) | (1u << TYPE_MACHINE) | (1u << TYPE_THUNDER) | (1u << TYPE_AQUA) | (1u << TYPE_PYRO) | (1u << TYPE_ROCK) | (1u << TYPE_PLANT)), 0, NULL }, /* 88 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_FAIRY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 89 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName90 }, /* 90 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName91 }, /* 91 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName92 }, /* 92 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_FISH) | (1u << TYPE_SEA_SERPENT) | (1u << TYPE_AQUA)), 0, NULL }, /* 93 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_DRAGON, 0, 0, 5, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 94 */
-  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName95 }, /* 95 */
-  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, DARK_FUSION, 0, 0, NULL }, /* 96 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_FISH) | (1u << TYPE_SEA_SERPENT) | (1u << TYPE_AQUA)), 0, NULL }, /* 92 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_DRAGON, 0, 0, 5, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 93 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName94 }, /* 94 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, DARK_FUSION, 0, 0, NULL }, /* 95 */
+  { EFFECT_FILTER_KIND_SPELL, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 96 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, DESTINY_HERO_PLASMA, 0, 0, NULL }, /* 97 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName98 }, /* 98 */
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_COLOR, 0, 0, NORMAL_CARD, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName99 }, /* 99 */
@@ -460,81 +458,80 @@ static const struct EffectFilter sEffectFilters[265] __attribute__((section(".te
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_COLOR, 0, 0, FUSION_CARD, 0, 6, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 205 */
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_SHADOW, 0, 0, 0xFF, 2000, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 206 */
   { EFFECT_FILTER_KIND_SPELL, EFFECT_FILTER_EXCLUDE_SELF, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL, EFFECT_FILTER2_FIELD_SPELL, 0, 0 }, /* 207 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName208, EFFECT_FILTER2_LEVEL_LT_LAST, 0, 0 }, /* 208 */
-  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, DARK_MAGICIAN_OF_CHAOS, 0, 0, NULL }, /* 209 */
-  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, NECROVALLEY, 0, 0, NULL }, /* 210 */
-  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, VALHALLA_HALL_OF_THE_FALLEN, 0, 0, NULL }, /* 211 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 7, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 212 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 8, 8, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 213 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE | EFFECT_FILTER_HAS_ATTRIBUTE, TYPE_AQUA, ATTRIBUTE_AQUA, 0, 0, 2, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 214 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_AQUA, 0, 0, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 215 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCEPT_SELF_NAME, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName216 }, /* 216 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL, EFFECT_FILTER2_FINAL_ATK_ZERO, 0, 0 }, /* 217 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName218, EFFECT_FILTER2_OWNED_BY_SELF, 0, 0 }, /* 218 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName219 }, /* 219 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL, EFFECT_FILTER2_NON_TUNER, 0, 0 }, /* 220 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_FAIRY, 0, 0, 1, 1, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 221 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_HAS_TYPE, TYPE_FAIRY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 222 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPE, TYPE_WARRIOR, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 223 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_WARRIOR) | (1u << TYPE_SPELLCASTER)), 0, NULL }, /* 224 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName225 }, /* 225 */
-  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, SKYSCRAPER, 0, 0, NULL }, /* 226 */
-  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, THE_SANCTUARY_IN_THE_SKY, 0, 0, NULL }, /* 227 */
-  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, HARPIES_HUNTING_GROUND, 0, 0, NULL }, /* 228 */
-  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, ANCIENT_GEAR, 0, 0, NULL }, /* 229 */
-  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_EXCEPT_SELF_NAME | EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 5, NULL }, /* 230 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_REPTILE, 0, 0, 0, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 231 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCEPT_SELF_NAME, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName232 }, /* 232 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 6, NULL }, /* 233 */
-  { EFFECT_FILTER_KIND_SPELL_OR_TRAP, EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 7, NULL }, /* 234 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, TREEBORN_FROG, 0, 0, NULL }, /* 235 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, GUARDIAN_DREADSCYTHE, 0, 0, NULL }, /* 236 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 8, NULL }, /* 237 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_PYRO, 0, 0, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 238 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL, EFFECT_FILTER2_ATK_LT_SOURCE, 0, 0 }, /* 239 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName240 }, /* 240 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 9, NULL }, /* 241 */
-  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, NEO_SPACE_CONNECTOR, 0, 0, NULL }, /* 242 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, DARK_MAGICIAN_GIRL, 0, 0, NULL }, /* 243 */
-  { EFFECT_FILTER_KIND_SPELL, EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 10, NULL }, /* 244 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName245 }, /* 245 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPE, TYPE_FAIRY, 0, 0, 0, 1, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 246 */
-  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, DESPAIR_FROM_THE_DARK, 0, 0, NULL }, /* 247 */
-  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 11, NULL }, /* 248 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, ARCANA_FORCE_XIX_THE_SUN, 0, 0, NULL }, /* 249 */
-  { EFFECT_FILTER_KIND_SPELL, EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 11, NULL }, /* 250 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_MAGIC, 0, 0, NULL }, /* 251 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 5, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 252 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOS, 0, 0, NULL }, /* 253 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, TURBO_BOOSTER, 0, 0, NULL }, /* 254 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL, EFFECT_FILTER2_BATTLED_THIS_TURN, 0, 0 }, /* 255 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_COLOR, 0, 0, SYNCHRO_CARD, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 256 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_COLOR, 0, 0, NORMAL_CARD, 0, 2, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 257 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName258 }, /* 258 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName259 }, /* 259 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_HAS_TYPE, TYPE_SPELLCASTER, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 260 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_BEAST) | (1u << TYPE_BEAST_WARRIOR) | (1u << TYPE_WINGED_BEAST)), 0, NULL }, /* 261 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName262 }, /* 262 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPE, TYPE_FAIRY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 263 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 2000, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 264 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, DARK_MAGICIAN_OF_CHAOS, 0, 0, NULL }, /* 208 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, NECROVALLEY, 0, 0, NULL }, /* 209 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, VALHALLA_HALL_OF_THE_FALLEN, 0, 0, NULL }, /* 210 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 7, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 211 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 8, 8, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 212 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE | EFFECT_FILTER_HAS_ATTRIBUTE, TYPE_AQUA, ATTRIBUTE_AQUA, 0, 0, 2, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 213 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_AQUA, 0, 0, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 214 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCEPT_SELF_NAME, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName215 }, /* 215 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL, EFFECT_FILTER2_FINAL_ATK_ZERO, 0, 0 }, /* 216 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName217, EFFECT_FILTER2_OWNED_BY_SELF, 0, 0 }, /* 217 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName218 }, /* 218 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL, EFFECT_FILTER2_NON_TUNER, 0, 0 }, /* 219 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_FAIRY, 0, 0, 1, 1, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 220 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_HAS_TYPE, TYPE_FAIRY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 221 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPE, TYPE_WARRIOR, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 222 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_WARRIOR) | (1u << TYPE_SPELLCASTER)), 0, NULL }, /* 223 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName224 }, /* 224 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, SKYSCRAPER, 0, 0, NULL }, /* 225 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, THE_SANCTUARY_IN_THE_SKY, 0, 0, NULL }, /* 226 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, HARPIES_HUNTING_GROUND, 0, 0, NULL }, /* 227 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, ANCIENT_GEAR, 0, 0, NULL }, /* 228 */
+  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_EXCEPT_SELF_NAME | EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 5, NULL }, /* 229 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_REPTILE, 0, 0, 0, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 230 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCEPT_SELF_NAME, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName231 }, /* 231 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 6, NULL }, /* 232 */
+  { EFFECT_FILTER_KIND_SPELL_OR_TRAP, EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 7, NULL }, /* 233 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, TREEBORN_FROG, 0, 0, NULL }, /* 234 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, GUARDIAN_DREADSCYTHE, 0, 0, NULL }, /* 235 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 8, NULL }, /* 236 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_PYRO, 0, 0, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 237 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL, EFFECT_FILTER2_ATK_LT_SOURCE, 0, 0 }, /* 238 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName239 }, /* 239 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 9, NULL }, /* 240 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, NEO_SPACE_CONNECTOR, 0, 0, NULL }, /* 241 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, DARK_MAGICIAN_GIRL, 0, 0, NULL }, /* 242 */
+  { EFFECT_FILTER_KIND_SPELL, EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 10, NULL }, /* 243 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName244 }, /* 244 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPE, TYPE_FAIRY, 0, 0, 0, 1, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 245 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, DESPAIR_FROM_THE_DARK, 0, 0, NULL }, /* 246 */
+  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 11, NULL }, /* 247 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, ARCANA_FORCE_XIX_THE_SUN, 0, 0, NULL }, /* 248 */
+  { EFFECT_FILTER_KIND_SPELL, EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 11, NULL }, /* 249 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_MAGIC, 0, 0, NULL }, /* 250 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 5, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 251 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOS, 0, 0, NULL }, /* 252 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, TURBO_BOOSTER, 0, 0, NULL }, /* 253 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL, EFFECT_FILTER2_BATTLED_THIS_TURN, 0, 0 }, /* 254 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_COLOR, 0, 0, SYNCHRO_CARD, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 255 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_COLOR, 0, 0, NORMAL_CARD, 0, 2, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 256 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName257 }, /* 257 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName258 }, /* 258 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_HAS_TYPE, TYPE_SPELLCASTER, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 259 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_BEAST) | (1u << TYPE_BEAST_WARRIOR) | (1u << TYPE_WINGED_BEAST)), 0, NULL }, /* 260 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName261 }, /* 261 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPE, TYPE_FAIRY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 262 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 2000, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 263 */
 };
 
 /* RULE grants: one row per grant, in manifest order. Read by EffectGrant_ZoneHasRule (effect_scripts.c). */
 static const struct EffectGrantRow sEffectGrantRows[] __attribute__((section(".text"))) = {
-  { GRAVITY_BIND, EFFECT_WHO_BOTH, 39, EFFECT_RULE_CANNOT_ATTACK, 0 },
-  { DRAGON_S_RAGE, EFFECT_WHO_SELF, 20, EFFECT_RULE_PIERCING, 0 },
-  { MAGICIANS_VALKYRIA, EFFECT_WHO_SELF, 260, EFFECT_RULE_CANNOT_BE_ATTACKED, 0 },
-  { ENRAGED_BATTLE_OX, EFFECT_WHO_SELF, 261, EFFECT_RULE_PIERCING, 0 },
-  { AMAZONESS_PET_LIGER, EFFECT_WHO_SELF, 262, EFFECT_RULE_CANNOT_BE_ATTACKED, 0 },
-  { LADY_OF_D, EFFECT_WHO_SELF, 20, EFFECT_RULE_CANNOT_BE_ATTACKED, 0 },
-  { EGYPTIAN_GOD_SLIME, EFFECT_WHO_SELF, 69, EFFECT_RULE_UNTARGETABLE_BY_SPELLS | EFFECT_RULE_CANNOT_BE_ATTACKED, 0 },
-  { AMAZONESS_QUEEN, EFFECT_WHO_SELF, 29, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE, 0 },
-  { AROMAGE_BERGAMOT, EFFECT_WHO_SELF, 108, EFFECT_RULE_PIERCING, 18 },
-  { MORPHTRONIC_BIND, EFFECT_WHO_OPP, 39, EFFECT_RULE_CANNOT_ATTACK | EFFECT_RULE_CANNOT_CHANGE_POSITION, 22 },
-  { VICTORIA, EFFECT_WHO_SELF, 263, EFFECT_RULE_CANNOT_BE_ATTACKED, 0 },
-  { SUBSTITOAD, EFFECT_WHO_SELF, 235, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE, 0 },
+  { GRAVITY_BIND, EFFECT_WHO_BOTH, 38, EFFECT_RULE_CANNOT_ATTACK, 0 },
+  { DRAGON_S_RAGE, EFFECT_WHO_SELF, 18, EFFECT_RULE_PIERCING, 0 },
+  { MAGICIANS_VALKYRIA, EFFECT_WHO_SELF, 259, EFFECT_RULE_CANNOT_BE_ATTACKED, 0 },
+  { ENRAGED_BATTLE_OX, EFFECT_WHO_SELF, 260, EFFECT_RULE_PIERCING, 0 },
+  { AMAZONESS_PET_LIGER, EFFECT_WHO_SELF, 261, EFFECT_RULE_CANNOT_BE_ATTACKED, 0 },
+  { LADY_OF_D, EFFECT_WHO_SELF, 18, EFFECT_RULE_CANNOT_BE_ATTACKED, 0 },
+  { EGYPTIAN_GOD_SLIME, EFFECT_WHO_SELF, 67, EFFECT_RULE_UNTARGETABLE_BY_SPELLS | EFFECT_RULE_CANNOT_BE_ATTACKED, 0 },
+  { AMAZONESS_QUEEN, EFFECT_WHO_SELF, 28, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE, 0 },
+  { AROMAGE_BERGAMOT, EFFECT_WHO_SELF, 108, EFFECT_RULE_PIERCING, 15 },
+  { MORPHTRONIC_BIND, EFFECT_WHO_OPP, 38, EFFECT_RULE_CANNOT_ATTACK | EFFECT_RULE_CANNOT_CHANGE_POSITION, 19 },
+  { VICTORIA, EFFECT_WHO_SELF, 262, EFFECT_RULE_CANNOT_BE_ATTACKED, 0 },
+  { SUBSTITOAD, EFFECT_WHO_SELF, 234, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE, 0 },
   { METEORAIN, EFFECT_WHO_SELF, 1, EFFECT_RULE_PIERCING, 0 },
-  { WALL_OF_REVEALING_LIGHT, EFFECT_WHO_OPP, 264, EFFECT_RULE_CANNOT_ATTACK, 0 },
+  { WALL_OF_REVEALING_LIGHT, EFFECT_WHO_OPP, 263, EFFECT_RULE_CANNOT_ATTACK, 0 },
 };
 #define EFFECT_GRANT_ROW_COUNT 14
 
@@ -894,44 +891,44 @@ static const struct EffectScriptStep sTHUNDER_CRASHSteps[] __attribute__((sectio
 
 static const struct EffectScriptStep sBLUE_EYES_ALTERNATIVE_WHITE_DRAGONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 8 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 6 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sDOOM_VIRUS_DRAGONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 9 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 7 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sVISION_HERO_INCREASESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 10 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 8 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sREPTILIANNE_GARDNASteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 11 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 9 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sSTARDUST_DRAGONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_NEGATE, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, EFFECT_ZONE_MONSTERS, 1, 0, 12 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, EFFECT_ZONE_MONSTERS, 1, 0, 10 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sGRAVEKEEPERS_CHIEFSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_SELF, 13 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_SELF, 11 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sYELLOW_GADGETSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 14 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 12 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -943,13 +940,13 @@ static const struct EffectScriptStep sGRAVEKEEPERS_GUARDSteps[] __attribute__((s
 
 static const struct EffectScriptStep sGRAVEKEEPERS_SPYSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 15 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 13 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sGRAVEKEEPERS_CANNONHOLDERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 16 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 14 },
   { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, 0, 0, -700, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -963,8 +960,8 @@ static const struct EffectScriptStep sTHE_CREATORSteps[] __attribute__((section(
 
 static const struct EffectScriptStep sTHE_CREATOR_INCARNATESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, EFFECT_ZONE_MONSTERS, 1, 0, 17 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 18 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, EFFECT_ZONE_MONSTERS, 1, 0, 15 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 16 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -976,7 +973,7 @@ static const struct EffectScriptStep sBLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNIN
 
 static const struct EffectScriptStep sEMERGENCY_PROVISIONSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 19 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 17 },
   { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, 1000, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -984,13 +981,13 @@ static const struct EffectScriptStep sEMERGENCY_PROVISIONSSteps[] __attribute__(
 
 static const struct EffectScriptStep sKING_DRAGUNSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 20 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 18 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sRED_GADGETSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 21 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 19 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1009,21 +1006,15 @@ static const struct EffectScriptStep sSILENT_SWORDSMAN_LV7Steps[] __attribute__(
 
 static const struct EffectScriptStep sTRIANGLE_POWERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_STAGE, (EFFECT_WHO_BOTH | EFFECT_STEP_FACE_DOWN), 0, EFFECT_COUNT_ALL, 4, 22 },
-  { EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE, EFFECT_WHO_BOTH, 0, 0, 0, 22 },
+  { EFFECT_SCRIPT_SK_STAGE, (EFFECT_WHO_BOTH | EFFECT_STEP_FACE_DOWN), 0, EFFECT_COUNT_ALL, 4, 20 },
+  { EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE, EFFECT_WHO_BOTH, 0, 0, 0, 20 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sBREAKER_THE_MAGICAL_WARRIORSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_ADD_COUNTER, 0, 1, 1, 1, 0 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
-static const struct EffectScriptStep sBREAKER_THE_MAGICAL_WARRIOR_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 0 },
-  { EFFECT_SCRIPT_SK_REMOVE_COUNTER, 0, 0, 1, 1, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 21 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1034,9 +1025,7 @@ static const struct EffectScriptStep sWEAPON_CHANGESteps[] __attribute__((sectio
 
 static const struct EffectScriptStep sWEAPON_CHANGE_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_LP_MIN, 0, 700, 0 },
-  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, -700, 0 },
-  { EFFECT_SCRIPT_SK_SWAP_ATK_DEF, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 0, 0, 23 },
+  { EFFECT_SCRIPT_SK_SWAP_ATK_DEF, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 0, 0, 22 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1046,14 +1035,8 @@ static const struct EffectScriptStep sNIGHTMARE_WHEELSteps[] __attribute__((sect
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
-static const struct EffectScriptStep sNIGHTMARE_WHEEL_2Steps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, 0, 0, -500, 0 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
 static const struct EffectScriptStep sBLUE_EYES_SHINING_DRAGONSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_STAGE_PER_COUNT, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 0, 1, 20 },
+  { EFFECT_SCRIPT_SK_STAGE_PER_COUNT, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 0, 1, 18 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1064,7 +1047,7 @@ static const struct EffectScriptStep sKAISER_GLIDERSteps[] __attribute__((sectio
 };
 
 static const struct EffectScriptStep sGOBLIN_KINGSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_STAGE_PER_COUNT, EFFECT_WHO_BOTH, EFFECT_ZONE_FIELD, 0, 1, 24 },
+  { EFFECT_SCRIPT_SK_STAGE_PER_COUNT, EFFECT_WHO_BOTH, EFFECT_ZONE_FIELD, 0, 1, 23 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1129,7 +1112,7 @@ static const struct EffectScriptStep sNEEDLE_WALLSteps[] __attribute__((section(
 
 static const struct EffectScriptStep sNEEDLE_WALL_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 25 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 24 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1142,14 +1125,14 @@ static const struct EffectScriptStep sROPE_OF_LIFESteps[] __attribute__((section
 
 static const struct EffectScriptStep sRITE_OF_SPIRITSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_SELF, 13 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_SELF, 11 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sDRAMATIC_RESCUESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 26 },
+  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 25 },
   { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 1 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -1157,7 +1140,7 @@ static const struct EffectScriptStep sDRAMATIC_RESCUESteps[] __attribute__((sect
 
 static const struct EffectScriptStep sFORGOTTEN_TEMPLE_OF_THE_DEEPSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 27 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 26 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -1170,7 +1153,7 @@ static const struct EffectScriptStep sCURSE_OF_DARKNESSSteps[] __attribute__((se
 
 static const struct EffectScriptStep sKING_TIGER_WANGHUSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_STEP_EVENT, 0, 1, 0, 28 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 27 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1206,23 +1189,23 @@ static const struct EffectScriptStep sREAPER_ON_THE_NIGHTMARESteps[] __attribute
 };
 
 static const struct EffectScriptStep sAMAZONESS_TIGERSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_STAGE_PER_COUNT, EFFECT_WHO_SELF, EFFECT_ZONE_MONSTERS, 0, 1, 29 },
+  { EFFECT_SCRIPT_SK_STAGE_PER_COUNT, EFFECT_WHO_SELF, EFFECT_ZONE_MONSTERS, 0, 1, 28 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sDARK_DUST_SPIRITSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 30 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 29 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sHARPIE_LADY_1Steps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_STAGE, EFFECT_WHO_BOTH, 1, EFFECT_COUNT_ALL, 1, 31 },
+  { EFFECT_SCRIPT_SK_STAGE, EFFECT_WHO_BOTH, 1, EFFECT_COUNT_ALL, 1, 30 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sNECROVALLEYSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_STAGE, EFFECT_WHO_BOTH, 1, EFFECT_COUNT_ALL, 1, 13 },
+  { EFFECT_SCRIPT_SK_STAGE, EFFECT_WHO_BOTH, 1, EFFECT_COUNT_ALL, 1, 11 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1234,7 +1217,7 @@ static const struct EffectScriptStep sHORUS_THE_BLACK_FLAME_DRAGON_LV8Steps[] __
 
 static const struct EffectScriptStep sDARK_MAGICIAN_OF_CHAOSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_ADD_FROM_GY, 0, 0, 1, 0, 32 },
+  { EFFECT_SCRIPT_SK_ADD_FROM_GY, 0, 0, 1, 0, 31 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1267,7 +1250,7 @@ static const struct EffectScriptStep sINSTANT_FUSIONSteps[] __attribute__((secti
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_LP_MIN_COST, 0, 1000, 0 },
   { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, EFFECT_LP_COST_FLAG, -1000, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_EXTRA_DECK, 1, EFFECT_WHO_SELF, 33 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_EXTRA_DECK, 1, EFFECT_WHO_SELF, 32 },
   { EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, 0, EFFECT_BIND_LAST_CARD | EFFECT_BIND_UNTIL_END_OF_TURN | EFFECT_BIND_NO_BINDER, 2, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE, EFFECT_WHO_SELF, EFFECT_DESTROY_END_LAST, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
@@ -1289,61 +1272,38 @@ static const struct EffectScriptStep sMASK_OF_THE_ACCURSEDSteps[] __attribute__(
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
-static const struct EffectScriptStep sMASK_OF_THE_ACCURSED_2Steps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, 0, 0, -500, 0 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
 static const struct EffectScriptStep sROYAL_MAGICAL_LIBRARYSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_ADD_COUNTER, 0, 3, 1, 0, 0 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
-static const struct EffectScriptStep sROYAL_MAGICAL_LIBRARY_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_REMOVE_COUNTER, 0, 0, 3, 0, 0 },
+  { EFFECT_SCRIPT_SK_SEND_SELF_TO_GY, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_SELF, 0, 1, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sSKILLED_DARK_MAGICIANSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_ADD_COUNTER, 0, 3, 1, 0, 0 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
-static const struct EffectScriptStep sSKILLED_DARK_MAGICIAN_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_REMOVE_COUNTER, 0, 0, 3, 0, 0 },
   { EFFECT_SCRIPT_SK_SEND_SELF_TO_GY, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 34 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 33 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sSKILLED_WHITE_MAGICIANSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_ADD_COUNTER, 0, 3, 1, 0, 0 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
-static const struct EffectScriptStep sSKILLED_WHITE_MAGICIAN_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_REMOVE_COUNTER, 0, 0, 3, 0, 0 },
   { EFFECT_SCRIPT_SK_SEND_SELF_TO_GY, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 35 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 34 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sSILENT_SWORDSMAN_LV3Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_SEND_SELF_TO_GY, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 36 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 35 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sSILENT_SWORDSMAN_LV5Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_SEND_SELF_TO_GY, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 37 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 36 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1357,26 +1317,26 @@ static const struct EffectScriptStep sTHEINEN_THE_GREAT_SPHINXSteps[] __attribut
 
 static const struct EffectScriptStep sTHOUSAND_ENERGYSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_STAGE, EFFECT_WHO_SELF, 4, EFFECT_COUNT_ALL, 2, 38 },
+  { EFFECT_SCRIPT_SK_STAGE, EFFECT_WHO_SELF, 4, EFFECT_COUNT_ALL, 2, 37 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sRYU_KISHIN_CLOWNSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_CHANGE_POSITION, EFFECT_WHO_BOTH, (EFFECT_POS_TOGGLE | EFFECT_STEP_PICK), 1, 0, 25 },
+  { EFFECT_SCRIPT_SK_CHANGE_POSITION, EFFECT_WHO_BOTH, (EFFECT_POS_TOGGLE | EFFECT_STEP_PICK), 1, 0, 24 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sBATTLE_MANIASteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_CHANGE_POSITION, EFFECT_WHO_OPP, EFFECT_POS_ATTACK, EFFECT_COUNT_ALL, 0, 25 },
+  { EFFECT_SCRIPT_SK_CHANGE_POSITION, EFFECT_WHO_OPP, EFFECT_POS_ATTACK, EFFECT_COUNT_ALL, 0, 24 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sLEVEL_LIMIT_AREA_BSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_CHANGE_POSITION, EFFECT_WHO_BOTH, EFFECT_POS_DEFENSE, EFFECT_COUNT_ALL, 0, 39 },
+  { EFFECT_SCRIPT_SK_CHANGE_POSITION, EFFECT_WHO_BOTH, EFFECT_POS_DEFENSE, EFFECT_COUNT_ALL, 0, 38 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1396,7 +1356,7 @@ static const struct EffectScriptStep sSTRAY_LAMBSSteps[] __attribute__((section(
 
 static const struct EffectScriptStep sLEKUNGASteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 2, EFFECT_STEP_EXACT, 40 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 2, EFFECT_STEP_EXACT, 39 },
   { EFFECT_SCRIPT_SK_TOKEN, EFFECT_WHO_SELF, EFFECT_POS_ATTACK, 1, 1736, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -1411,7 +1371,7 @@ static const struct EffectScriptStep sMAZERA_DEVILLESteps[] __attribute__((secti
 static const struct EffectScriptStep sHORUS_THE_BLACK_FLAME_DRAGON_LV6Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_SEND_SELF_TO_GY, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 41 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 40 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1424,20 +1384,20 @@ static const struct EffectScriptStep sSILENT_MAGICIAN_LV4_2Steps[] __attribute__
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_REMOVE_COUNTER, 0, 0, 5, 0, 0 },
   { EFFECT_SCRIPT_SK_SEND_SELF_TO_GY, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 42 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 41 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sTRIANGLE_ECSTASY_SPARKSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_STAGE, EFFECT_WHO_BOTH, 4, EFFECT_COUNT_ALL, 1, 43 },
+  { EFFECT_SCRIPT_SK_STAGE, EFFECT_WHO_BOTH, 4, EFFECT_COUNT_ALL, 1, 42 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sRING_OF_DESTRUCTIONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 44 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 43 },
   { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_BOTH, EFFECT_LP_LAST_CARD, EFFECT_LAST_ATK, -1, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -1467,8 +1427,8 @@ static const struct EffectScriptStep sAUTONOMOUS_ACTION_UNITSteps[] __attribute_
 
 static const struct EffectScriptStep sMAGICIANS_CIRCLESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 45 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_OPP, EFFECT_ZONE_DECK, 1, EFFECT_WHO_OPP, 45 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 44 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_OPP, EFFECT_ZONE_DECK, 1, EFFECT_WHO_OPP, 44 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -1493,7 +1453,12 @@ static const struct EffectScriptStep sCOFFIN_SELLERSteps[] __attribute__((sectio
 
 static const struct EffectScriptStep sMASK_OF_DISPELSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_MARK_TARGET, EFFECT_WHO_BOTH, EFFECT_STEP_PICK, 0, 0, 46 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sMASK_OF_DISPEL_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, 0, 0, -500, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1514,17 +1479,6 @@ static const struct EffectScriptStep sCOST_DOWNSteps[] __attribute__((section(".
 static const struct EffectScriptStep sGROUND_COLLAPSESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_LOCK_ZONES, EFFECT_WHO_BOTH, EFFECT_STEP_PICK, 2, 0, 0 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
-static const struct EffectScriptStep sMASK_OF_DISPEL_2Steps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_MARKED_CONTROLLER, 0, 0, -500, 0 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
-static const struct EffectScriptStep sMASK_OF_DISPEL_3Steps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_STEP_THIS_CARD, 0, 1, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1560,19 +1514,14 @@ static const struct EffectScriptStep sDROP_OFFSteps[] __attribute__((section(".t
 static const struct EffectScriptStep sREASONINGSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DECLARE_LEVEL, EFFECT_WHO_OPP, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_EXCAVATE_UNTIL, EFFECT_WHO_SELF, EFFECT_EXCAVATE_SUMMON_UNLESS_DECLARED, 0, 0, 47 },
+  { EFFECT_SCRIPT_SK_EXCAVATE_UNTIL, EFFECT_WHO_SELF, EFFECT_EXCAVATE_SUMMON_UNLESS_DECLARED, 0, 0, 45 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sVAMPIRE_BABYSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_NOTE_BATTLE_KILL, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
-static const struct EffectScriptStep sVAMPIRE_BABY_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, EFFECT_COUNT_REMEMBERED_KILL, EFFECT_WHO_OPP, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_OPP, 1 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1591,8 +1540,8 @@ static const struct EffectScriptStep sMIRROR_WALLSteps[] __attribute__((section(
 
 static const struct EffectScriptStep sLIMITER_REMOVALSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_ATK_SCALE, EFFECT_WHO_SELF, EFFECT_ATK_DOUBLE, EFFECT_COUNT_ALL, 0, 48 },
-  { EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE, EFFECT_WHO_SELF, 0, 0, 0, 48 },
+  { EFFECT_SCRIPT_SK_ATK_SCALE, EFFECT_WHO_SELF, EFFECT_ATK_DOUBLE, EFFECT_COUNT_ALL, 0, 46 },
+  { EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE, EFFECT_WHO_SELF, 0, 0, 0, 46 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -1611,14 +1560,14 @@ static const struct EffectScriptStep sRAREGOLD_ARMORSteps[] __attribute__((secti
 
 static const struct EffectScriptStep sSTAUNCH_DEFENDERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, EFFECT_STEP_PICK, EFFECT_BIND_UNTIL_END_OF_TURN, 4, 25 },
+  { EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, EFFECT_STEP_PICK, EFFECT_BIND_UNTIL_END_OF_TURN, 4, 24 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sPALADIN_OF_WHITE_DRAGONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_STEP_EVENT, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 47 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1644,7 +1593,7 @@ static const struct EffectScriptStep sBAZOO_THE_SOUL_EATERSteps[] __attribute__(
 
 static const struct EffectScriptStep sWHITE_HORNED_DRAGONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_OPP, EFFECT_ZONE_GRAVEYARD, 5, 0, 32 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_OPP, EFFECT_ZONE_GRAVEYARD, 5, 0, 31 },
   { EFFECT_SCRIPT_SK_STAGE, 0, 2, 0, EFFECT_STAGE_PRIOR_COUNT, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -1652,13 +1601,13 @@ static const struct EffectScriptStep sWHITE_HORNED_DRAGONSteps[] __attribute__((
 static const struct EffectScriptStep sJOWGEN_THE_SPIRITUALISTSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, 0, 1, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 49 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 48 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sMANJU_OF_THE_TEN_THOUSAND_HANDSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 50 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 49 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1669,7 +1618,7 @@ static const struct EffectScriptStep sBOTTOMLESS_SHIFTING_SANDSteps[] __attribut
 
 static const struct EffectScriptStep sBOTTOMLESS_SHIFTING_SAND_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 51 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 50 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1690,15 +1639,15 @@ static const struct EffectScriptStep sMIRAGE_OF_NIGHTMARESteps[] __attribute__((
 
 static const struct EffectScriptStep sWILD_NATURES_RELEASESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_ATK_SCALE, EFFECT_WHO_SELF, (EFFECT_ATK_ADD_DEF | EFFECT_STEP_PICK), 1, EFFECT_ATK_DESTROY_AT_END_PHASE, 52 },
+  { EFFECT_SCRIPT_SK_ATK_SCALE, EFFECT_WHO_SELF, (EFFECT_ATK_ADD_DEF | EFFECT_STEP_PICK), 1, EFFECT_ATK_DESTROY_AT_END_PHASE, 51 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sTORNADO_BIRDSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 53 },
-  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 53 },
+  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 21 },
+  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 21 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1722,7 +1671,7 @@ static const struct EffectScriptStep sSOLAR_FLARE_DRAGONSteps[] __attribute__((s
 
 static const struct EffectScriptStep sBIRDFACESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 54 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 52 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1734,9 +1683,7 @@ static const struct EffectScriptStep sROYAL_KNIGHTSteps[] __attribute__((section
 
 static const struct EffectScriptStep sABSORBING_KID_FROM_THE_SKYSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, EFFECT_LP_LAST_CARD, EFFECT_LAST_LEVEL, 100, 0 },
-  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, EFFECT_LP_LAST_CARD, EFFECT_LAST_LEVEL, 100, 0 },
-  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, EFFECT_LP_LAST_CARD, EFFECT_LAST_LEVEL, 100, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, 500, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1754,14 +1701,14 @@ static const struct EffectScriptStep sDON_ZALOOGSteps[] __attribute__((section("
 
 static const struct EffectScriptStep sFAMILIAR_KNIGHTSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 55 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_OPP, EFFECT_ZONE_HAND, 1, EFFECT_WHO_OPP, 55 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 53 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_OPP, EFFECT_ZONE_HAND, 1, EFFECT_WHO_OPP, 53 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sGUARDIAN_ANGEL_JOANSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, EFFECT_LP_LAST_CARD, EFFECT_LAST_ATK, 1, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, 1000, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1773,7 +1720,7 @@ static const struct EffectScriptStep sLESSER_FIENDSteps[] __attribute__((section
 
 static const struct EffectScriptStep sSASUKE_SAMURAISteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_STEP_EVENT, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 47 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1785,7 +1732,7 @@ static const struct EffectScriptStep sSASUKE_SAMURAI_3Steps[] __attribute__((sec
 
 static const struct EffectScriptStep sGRANMARG_THE_ROCK_MONARCHSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_FIELD | EFFECT_STEP_PICK), 1, 0, 56 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_FIELD | EFFECT_STEP_PICK), 1, 0, 54 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1797,58 +1744,58 @@ static const struct EffectScriptStep sGRAVEKEEPERS_CURSESteps[] __attribute__((s
 
 static const struct EffectScriptStep sGREEN_GADGETSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 57 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 55 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sKAIBAMANSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_SEND_SELF_TO_GY, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 20 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 18 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sMARAUDING_CAPTAINSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 55 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 53 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sSPIRIT_CALLERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_SELF, 58 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_SELF, 56 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sTHE_THING_IN_THE_CRATERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 59 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 57 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sWEATHER_REPORTSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, EFFECT_ZONE_SPELL_TRAP, EFFECT_COUNT_ALL, 0, 60 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, EFFECT_ZONE_SPELL_TRAP, EFFECT_COUNT_ALL, 0, 58 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sANCIENT_RULESSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 61 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 59 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sBLOCK_ATTACKSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_CHANGE_POSITION, EFFECT_WHO_OPP, (EFFECT_POS_DEFENSE | EFFECT_STEP_PICK), 1, 0, 25 },
+  { EFFECT_SCRIPT_SK_CHANGE_POSITION, EFFECT_WHO_OPP, (EFFECT_POS_DEFENSE | EFFECT_STEP_PICK), 1, 0, 24 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sBOOK_OF_LIFESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_SELF, 62 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_SELF, 60 },
   { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_OPP, EFFECT_ZONE_GRAVEYARD, 1, 0, 1 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -1857,14 +1804,14 @@ static const struct EffectScriptStep sBOOK_OF_LIFESteps[] __attribute__((section
 static const struct EffectScriptStep sDARK_MAGIC_CURTAINSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, EFFECT_LP_HALF, EFFECT_LP_COST_FLAG, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 63 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 61 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sMYSTICAL_SPACE_TYPHOONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 64 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 62 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -1872,7 +1819,7 @@ static const struct EffectScriptStep sMYSTICAL_SPACE_TYPHOONSteps[] __attribute_
 static const struct EffectScriptStep sSAGES_STONESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_CARD_ON_FIELD, 0, 760, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 63 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 61 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -1912,7 +1859,7 @@ static const struct EffectScriptStep sTWISTERSteps[] __attribute__((section(".te
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_LP_MIN_COST, 0, 500, 0 },
   { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, EFFECT_LP_COST_FLAG, -500, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 19 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 17 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -1931,7 +1878,7 @@ static const struct EffectScriptStep sMAGICAL_STONE_EXCAVATIONSteps[] __attribut
   { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_HAND_MIN, 0, 2, 0 },
   { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, 0, 0 },
   { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, 0, 0 },
-  { EFFECT_SCRIPT_SK_ADD_FROM_GY, 0, 0, 1, 0, 32 },
+  { EFFECT_SCRIPT_SK_ADD_FROM_GY, 0, 0, 1, 0, 31 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -1958,7 +1905,7 @@ static const struct EffectScriptStep sDES_KOALASteps[] __attribute__((section(".
 
 static const struct EffectScriptStep sNEEDLE_BURROWERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_LAST_CARD, EFFECT_LAST_LEVEL, -500, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, 0, 0, -1000, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1998,7 +1945,7 @@ static const struct EffectScriptStep sJUST_DESERTSSteps[] __attribute__((section
 
 static const struct EffectScriptStep sSOLAR_RAYSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT, EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, EFFECT_WHO_SELF, -600, 65 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT, EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, EFFECT_WHO_SELF, -600, 63 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -2013,7 +1960,7 @@ static const struct EffectScriptStep sSECRET_BARRELSteps[] __attribute__((sectio
 
 static const struct EffectScriptStep sKA_2_DES_SCISSORSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_LAST_CARD, EFFECT_LAST_LEVEL, -500, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, 0, 0, -500, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2044,7 +1991,7 @@ static const struct EffectScriptStep sTHEBAN_NIGHTMARESteps[] __attribute__((sec
 
 static const struct EffectScriptStep sMARYOKUTAISteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_NEGATE, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 31 },
   { EFFECT_SCRIPT_SK_SEND_SELF_TO_GY, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -2059,7 +2006,7 @@ static const struct EffectScriptStep sANCIENT_GEAR_CANNONSteps[] __attribute__((
 static const struct EffectScriptStep sARMED_DRAGON_LV10Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, EFFECT_STEP_EXACT, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 25 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 24 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2072,13 +2019,13 @@ static const struct EffectScriptStep sAMAZONESS_ARCHERSteps[] __attribute__((sec
 
 static const struct EffectScriptStep sDARKNESS_NEOSPHERESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_SELF, EFFECT_ZONE_SPELL_TRAP, EFFECT_COUNT_ALL, 0, 66 },
+  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_SELF, EFFECT_ZONE_SPELL_TRAP, EFFECT_COUNT_ALL, 0, 64 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sDARK_ARMED_DRAGONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_STEP_EXACT, 67 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_STEP_EXACT, 65 },
   { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_FIELD | EFFECT_STEP_PICK), 1, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -2094,13 +2041,13 @@ static const struct EffectScriptStep sDEMISE_KING_OF_ARMAGEDDONSteps[] __attribu
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_LP_MIN, 0, 2000, 0 },
   { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, -2000, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_FIELD, EFFECT_COUNT_ALL, 0, 68 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_FIELD, EFFECT_COUNT_ALL, 0, 66 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sDESTINY_HERO_DASHERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, 0, 69 },
+  { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, 0, 67 },
   { EFFECT_SCRIPT_SK_STAGE, 0, 5, 0, 2, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -2113,7 +2060,7 @@ static const struct EffectScriptStep sDESTINY_HERO_PLASMASteps[] __attribute__((
 
 static const struct EffectScriptStep sELEMENTAL_HERO_GLOW_NEOSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_FIELD | EFFECT_STEP_PICK), 1, 0, 8 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_FIELD | EFFECT_STEP_PICK), 1, 0, 6 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2125,14 +2072,14 @@ static const struct EffectScriptStep sELEMENTAL_HERO_GRAND_NEOSSteps[] __attribu
 
 static const struct EffectScriptStep sELEMENTAL_HERO_STORM_NEOSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_SPELL_TRAP, EFFECT_COUNT_ALL, 0, 53 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_SPELL_TRAP, EFFECT_COUNT_ALL, 0, 21 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sELEMENTAL_HERO_WILD_WINGMANSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 53 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 21 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2144,7 +2091,7 @@ static const struct EffectScriptStep sEVIL_HERO_LIGHTNING_GOLEMSteps[] __attribu
 
 static const struct EffectScriptStep sHONESTSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_SELF, EFFECT_ZONE_MONSTERS, 1, 0, 70 },
+  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_SELF, EFFECT_ZONE_MONSTERS, 1, 0, 68 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2152,27 +2099,27 @@ static const struct EffectScriptStep sJUDGMENT_DRAGONSteps[] __attribute__((sect
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_LP_MIN, 0, 1000, 0 },
   { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, -1000, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_FIELD, EFFECT_COUNT_ALL, 0, 68 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_FIELD, EFFECT_COUNT_ALL, 0, 66 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sLUMINA_LIGHTSWORN_SUMMONERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, 0, 1, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_SELF, 71 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_SELF, 69 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sLYLA_LIGHTSWORN_SORCERESSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_CHANGE_POSITION, EFFECT_WHO_SELF, EFFECT_POS_DEFENSE, 1, 0, 72 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 73 },
+  { EFFECT_SCRIPT_SK_CHANGE_POSITION, EFFECT_WHO_SELF, EFFECT_POS_DEFENSE, 1, 0, 70 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 71 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sMASTER_HYPERIONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_STEP_EXACT, 74 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_STEP_EXACT, 72 },
   { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_FIELD | EFFECT_STEP_PICK), 1, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -2185,7 +2132,7 @@ static const struct EffectScriptStep sNEO_SPACIAN_AIR_HUMMINGBIRDSteps[] __attri
 
 static const struct EffectScriptStep sRED_EYES_DARKNESS_METAL_DRAGONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 20 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 18 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2200,38 +2147,25 @@ static const struct EffectScriptStep sTHE_BIG_SATURNSteps[] __attribute__((secti
 
 static const struct EffectScriptStep sURIA_LORD_OF_SEARING_FLAMESSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 75 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 73 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sLEGENDARY_FLAME_LORDSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_ADD_COUNTER, 0, 0, 1, 0, 0 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
-static const struct EffectScriptStep sLEGENDARY_FLAME_LORD_2Steps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_REMOVE_COUNTER, 0, 0, 3, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 68 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 66 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sMAGICAL_MARIONETTESteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_ADD_COUNTER, 0, 0, 1, 0, 0 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
-static const struct EffectScriptStep sMAGICAL_MARIONETTE_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_REMOVE_COUNTER, 0, 0, 2, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 25 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 74 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sAMAZONESS_SAGESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 53 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 21 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2269,7 +2203,7 @@ static const struct EffectScriptStep sYUBEL_THE_ULTIMATE_NIGHTMARESteps[] __attr
 
 static const struct EffectScriptStep sEVIL_HERO_WILD_CYCLONESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, EFFECT_ZONE_SPELL_TRAP, EFFECT_COUNT_ALL, 0, 75 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, EFFECT_ZONE_SPELL_TRAP, EFFECT_COUNT_ALL, 0, 73 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2293,14 +2227,14 @@ static const struct EffectScriptStep sDESTINY_HERO_DREAD_SERVANTSteps[] __attrib
 
 static const struct EffectScriptStep sTROOP_DRAGONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 76 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 75 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sWOUGHTWEILERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_ADD_FROM_GY, 0, 0, 1, 0, 76 },
   { EFFECT_SCRIPT_SK_ADD_FROM_GY, 0, 0, 1, 0, 77 },
-  { EFFECT_SCRIPT_SK_ADD_FROM_GY, 0, 0, 1, 0, 78 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2336,7 +2270,7 @@ static const struct EffectScriptStep sGLADIATOR_BEAST_GAIODIAZSteps[] __attribut
 
 static const struct EffectScriptStep sGLADIATOR_BEAST_SAMNITESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 79 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 78 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2348,7 +2282,7 @@ static const struct EffectScriptStep sHAMON_LORD_OF_STRIKING_THUNDERSteps[] __at
 
 static const struct EffectScriptStep sGRAVEKEEPERS_RECRUITERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 80 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 79 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2360,7 +2294,7 @@ static const struct EffectScriptStep sTHE_WICKED_ERASERSteps[] __attribute__((se
 
 static const struct EffectScriptStep sULTIMATE_ANCIENT_GEAR_GOLEMSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_SELF, 81 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_SELF, 80 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2378,7 +2312,7 @@ static const struct EffectScriptStep sDESTINY_HERO_DEFENDERSteps[] __attribute__
 
 static const struct EffectScriptStep sELEMENTAL_HERO_LADY_HEATSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT, EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, EFFECT_WHO_SELF, -200, 82 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT, EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, EFFECT_WHO_SELF, -200, 81 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2396,7 +2330,7 @@ static const struct EffectScriptStep sJAIN_LIGHTSWORN_PALADINSteps[] __attribute
 
 static const struct EffectScriptStep sYUBEL_TERROR_INCARNATESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 69 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 67 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2409,19 +2343,19 @@ static const struct EffectScriptStep sRYKO_LIGHTSWORN_HUNTERSteps[] __attribute_
 
 static const struct EffectScriptStep sDARK_HORUSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_SELF, 83 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_SELF, 82 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sELEMENTAL_HERO_OCEANSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 84 },
+  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 83 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sELEMENTAL_HERO_WOODSMANSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 78 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 77 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2435,7 +2369,7 @@ static const struct EffectScriptStep sTHE_AGENT_OF_WISDOM_MERCURYSteps[] __attri
 static const struct EffectScriptStep sARCANA_FORCE_EX_THE_DARK_RULERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_COIN, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_FIELD, EFFECT_COUNT_ALL, 0, 68 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_FIELD, EFFECT_COUNT_ALL, 0, 66 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2448,13 +2382,13 @@ static const struct EffectScriptStep sARCANA_FORCE_EX_THE_LIGHT_RULERSteps[] __a
 
 static const struct EffectScriptStep sCAIUS_THE_SHADOW_MONARCHSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_BOTH, (EFFECT_ZONE_FIELD | EFFECT_STEP_PICK), 1, 0, 68 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_BOTH, (EFFECT_ZONE_FIELD | EFFECT_STEP_PICK), 1, 0, 66 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sELEMENTAL_HERO_STRATOSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 85 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 84 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2467,34 +2401,34 @@ static const struct EffectScriptStep sGLADIATOR_BEAST_GYZARUSSteps[] __attribute
 
 static const struct EffectScriptStep sGLADIATOR_BEAST_SPARTACUSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 86 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 85 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sHERO_KIDSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, EFFECT_COUNT_ALL, EFFECT_WHO_SELF, 87 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, EFFECT_COUNT_ALL, EFFECT_WHO_SELF, 86 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sTHE_AGENT_OF_CREATION_VENUSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 88 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 87 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sTHE_SPLENDID_VENUSSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_STAGE, EFFECT_WHO_BOTH, 1, EFFECT_COUNT_ALL, -1, 89 },
+  { EFFECT_SCRIPT_SK_STAGE, EFFECT_WHO_BOTH, 1, EFFECT_COUNT_ALL, -1, 88 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sVENNOMINAGA_THE_DEITY_OF_POISONOUS_SNAKESSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_STAGE_PER_COUNT, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 0, 1, 7 },
+  { EFFECT_SCRIPT_SK_STAGE_PER_COUNT, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 0, 1, 5 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sZERIELSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_STAGE, EFFECT_WHO_SELF, 1, EFFECT_COUNT_ALL, 1, 90 },
+  { EFFECT_SCRIPT_SK_STAGE, EFFECT_WHO_SELF, 1, EFFECT_COUNT_ALL, 1, 89 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2502,28 +2436,28 @@ static const struct EffectScriptStep sHUMID_WINDSSteps[] __attribute__((section(
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_LP_MIN, 0, 1001, 0 },
   { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, -1000, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 91 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 90 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sANCIENT_GEAR_WORKSHOPSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_ADD_FROM_GY, 0, 0, 1, 0, 92 },
+  { EFFECT_SCRIPT_SK_ADD_FROM_GY, 0, 0, 1, 0, 91 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sAQUA_JETSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_STAGE, EFFECT_WHO_SELF, (1 | EFFECT_STEP_PICK), 1, 2, 93 },
+  { EFFECT_SCRIPT_SK_STAGE, EFFECT_WHO_SELF, (1 | EFFECT_STEP_PICK), 1, 2, 92 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sA_WINGBEAT_OF_GIANT_DRAGONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 94 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_SPELL_TRAP, EFFECT_COUNT_ALL, 0, 53 },
+  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 93 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_SPELL_TRAP, EFFECT_COUNT_ALL, 0, 21 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -2537,20 +2471,20 @@ static const struct EffectScriptStep sCHAIN_STRIKESteps[] __attribute__((section
 
 static const struct EffectScriptStep sDARK_CITY_AT_MIDNIGHTSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 95 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 94 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sDARK_CONTACTSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 96 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 95 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sD_BURSTSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 46 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 96 },
   { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_SELF, 0, 1, 0, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -2564,7 +2498,7 @@ static const struct EffectScriptStep sD_FORCESteps[] __attribute__((section(".te
 
 static const struct EffectScriptStep sE_EMERGENCY_CALLSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 84 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 83 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -2616,8 +2550,8 @@ static const struct EffectScriptStep sNEO_SPACESteps[] __attribute__((section(".
 
 static const struct EffectScriptStep sSPELL_GEARSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 81 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 81 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 80 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 80 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -2633,7 +2567,7 @@ static const struct EffectScriptStep sMORPHTRONIC_ACCELERATORSteps[] __attribute
 
 static const struct EffectScriptStep sMORPHTRONIC_DATATRONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, 0, 69 },
+  { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, 0, 67 },
   { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, 0, 0, -600, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -2660,7 +2594,7 @@ static const struct EffectScriptStep sMORPHTRONIC_SLINGENSteps[] __attribute__((
 
 static const struct EffectScriptStep sNITRO_WARRIORSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_CHANGE_POSITION, EFFECT_WHO_OPP, (EFFECT_POS_ATTACK | EFFECT_STEP_PICK), 1, 0, 25 },
+  { EFFECT_SCRIPT_SK_CHANGE_POSITION, EFFECT_WHO_OPP, (EFFECT_POS_ATTACK | EFFECT_STEP_PICK), 1, 0, 24 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2673,7 +2607,7 @@ static const struct EffectScriptStep sAURKUS_LIGHTSWORN_DRUIDSteps[] __attribute
 static const struct EffectScriptStep sCHARGE_OF_THE_LIGHT_BRIGADESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_MILL, EFFECT_WHO_SELF, 0, 3, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 71 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 69 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -2692,13 +2626,13 @@ static const struct EffectScriptStep sSHIRE_LIGHTSWORN_SPIRITSteps[] __attribute
 
 static const struct EffectScriptStep sANCIENT_FAIRY_DRAGONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 55 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 53 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sANCIENT_GEAR_EXPLOSIVESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 92 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 91 },
   { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_LAST_CARD, EFFECT_LAST_ATK | EFFECT_LAST_DIV_2, -1, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -2714,8 +2648,8 @@ static const struct EffectScriptStep sANCIENT_SACRED_WYVERNSteps[] __attribute__
 
 static const struct EffectScriptStep sTHE_BLAZING_MARSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT, EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, EFFECT_WHO_SELF, -500, 69 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 69 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT, EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, EFFECT_WHO_SELF, -500, 67 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 67 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2727,7 +2661,7 @@ static const struct EffectScriptStep sTHE_LEGENDARY_EXODIA_INCARNATESteps[] __at
 
 static const struct EffectScriptStep sDARK_STRIKE_FIGHTERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 69 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 67 },
   { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_LAST_CARD, EFFECT_LAST_LEVEL, -200, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -2759,7 +2693,7 @@ static const struct EffectScriptStep sOSHALEONSteps[] __attribute__((section(".t
 
 static const struct EffectScriptStep sREPTILIANNE_VASKIISteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 25 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 24 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2805,7 +2739,7 @@ static const struct EffectScriptStep sGRAVEKEEPERS_DESCENDANTSteps[] __attribute
 };
 
 static const struct EffectScriptStep sELEMENTAL_HERO_ESCURIDAOSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_STAGE_PER_COUNT, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 0, 1, 84 },
+  { EFFECT_SCRIPT_SK_STAGE_PER_COUNT, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 0, 1, 83 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2818,7 +2752,7 @@ static const struct EffectScriptStep sELEMENTAL_HERO_NECROID_SHAMANSteps[] __att
 
 static const struct EffectScriptStep sELEMENTAL_HERO_BLAZEMANSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 78 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 77 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2873,14 +2807,14 @@ static const struct EffectScriptStep sAMULET_DRAGONSteps[] __attribute__((sectio
 
 static const struct EffectScriptStep sAPPRENTICE_ILLUSION_MAGICIANSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 34 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 33 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sDARK_MAGICIAN_GIRL_THE_DRAGON_KNIGHTSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_FIELD | EFFECT_STEP_PICK), 1, 0, 8 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_FIELD | EFFECT_STEP_PICK), 1, 0, 6 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2901,7 +2835,7 @@ static const struct EffectScriptStep sDARK_MAGICIAN_GIRL_THE_MAGICIAN_S_APPRENTI
 
 static const struct EffectScriptStep sETERNAL_SOULSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 63 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 61 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2913,20 +2847,20 @@ static const struct EffectScriptStep sAZURE_EYES_SILVER_DRAGONSteps[] __attribut
 
 static const struct EffectScriptStep sDRAGON_SPIRIT_OF_WHITESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_OPP, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 53 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_OPP, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 21 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sCYBER_ELTANINSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 30 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 29 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sVISION_HERO_VYONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_STEP_EXACT, 85 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 78 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_STEP_EXACT, 84 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 77 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2966,26 +2900,26 @@ static const struct EffectScriptStep sFELIS_LIGHTSWORN_ARCHERSteps[] __attribute
 static const struct EffectScriptStep sANCIENT_GEAR_FRAMESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 81 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 80 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sDRAGONS_MIRRORSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_FUSION_SUMMON, 0, (EFFECT_FUSION_FROM_FIELD | EFFECT_FUSION_FROM_GRAVEYARD), 0, EFFECT_FUSION_BANISH, 20 },
+  { EFFECT_SCRIPT_SK_FUSION_SUMMON, 0, (EFFECT_FUSION_FROM_FIELD | EFFECT_FUSION_FROM_GRAVEYARD), 0, EFFECT_FUSION_BANISH, 18 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sGLADIATOR_BEASTS_BATTLE_GLADIUSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_EQUIP, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, 0, 79 },
+  { EFFECT_SCRIPT_SK_EQUIP, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, 0, 78 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sMIRACLE_FUSIONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_FUSION_SUMMON, 0, (EFFECT_FUSION_FROM_FIELD | EFFECT_FUSION_FROM_GRAVEYARD), 0, EFFECT_FUSION_BANISH, 84 },
+  { EFFECT_SCRIPT_SK_FUSION_SUMMON, 0, (EFFECT_FUSION_FROM_FIELD | EFFECT_FUSION_FROM_GRAVEYARD), 0, EFFECT_FUSION_BANISH, 83 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -3019,7 +2953,7 @@ static const struct EffectScriptStep sBUBBLE_BLASTERSteps[] __attribute__((secti
 
 static const struct EffectScriptStep sGLADIATOR_BEASTS_BATTLE_MANICASteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_EQUIP, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 0, 5, 79 },
+  { EFFECT_SCRIPT_SK_EQUIP, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 0, 5, 78 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -3107,19 +3041,19 @@ static const struct EffectScriptStep sBLUE_EYES_ALTERNATIVE_ULTIMATE_DRAGONSteps
 
 static const struct EffectScriptStep sLEGENDARY_KNIGHT_CRITIASSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 73 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 71 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sLEGENDARY_KNIGHT_HERMOSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 73 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 71 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sLEGENDARY_KNIGHT_TIMAEUSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 73 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 71 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -3138,7 +3072,7 @@ static const struct EffectScriptStep sENLIGHTENMENT_DRAGONSteps[] __attribute__(
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_LP_MIN, 0, 2000, 0 },
   { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, -2000, 0 },
-  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_BOTH, EFFECT_ZONE_FIELD, EFFECT_COUNT_ALL, 0, 68 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_BOTH, EFFECT_ZONE_FIELD, EFFECT_COUNT_ALL, 0, 66 },
   { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_BOTH, EFFECT_ZONE_GRAVEYARD, EFFECT_COUNT_ALL, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -3152,7 +3086,7 @@ static const struct EffectScriptStep sCRIMSON_DRAGONSteps[] __attribute__((secti
 static const struct EffectScriptStep sDARK_BURNING_ATTACKSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_CARD_ON_FIELD, 0, 760, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 25 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 24 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -3169,7 +3103,7 @@ static const struct EffectScriptStep sDARK_BURNING_MAGICSteps[] __attribute__((s
 static const struct EffectScriptStep sMASTER_OF_CHAOSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, 0, 133 },
-  { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, 0, 67 },
+  { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, 0, 65 },
   { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -3194,7 +3128,7 @@ static const struct EffectScriptStep sANCIENT_GEAR_ADVANCESteps[] __attribute__(
 
 static const struct EffectScriptStep sANCIENT_GEAR_TANKERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 92 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 91 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -3212,7 +3146,7 @@ static const struct EffectScriptStep sTEST_PANTHERSteps[] __attribute__((section
 
 static const struct EffectScriptStep sAMAZONESS_AUGUSTASteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 29 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 28 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -3238,7 +3172,7 @@ static const struct EffectScriptStep sAMAZONESS_SECRET_ARTSSteps[] __attribute__
 
 static const struct EffectScriptStep sAMAZONESS_SPIRITUALISTSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 78 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 77 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -3269,27 +3203,27 @@ static const struct EffectScriptStep sGRAVEKEEPERS_ORACLESteps[] __attribute__((
 
 static const struct EffectScriptStep sGRAVEKEEPERS_SUPERNATURALISTSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 13 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 11 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sNECROVALLEY_THRONESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 13 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 11 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sMASTERFLARE_HYPERIONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_STEP_EXACT, 90 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_STEP_EXACT, 89 },
   { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_BOTH, (EFFECT_ZONE_FIELD | EFFECT_STEP_PICK), 1, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sPROTECTOR_OF_THE_AGENTS_MOONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, 0, 90 },
+  { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, 0, 89 },
   { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_FIELD | EFFECT_STEP_PICK), 1, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -3308,7 +3242,7 @@ static const struct EffectScriptStep sSILENT_SWORDSMAN_ZEROSteps[] __attribute__
 
 static const struct EffectScriptStep sSUMMONERS_ARTSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 61 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 59 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -3347,7 +3281,7 @@ static const struct EffectScriptStep sATTACK_REFLECTOR_UNITSteps[] __attribute__
 
 static const struct EffectScriptStep sTROJAN_GLADIATOR_BEASTSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_OPP, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 79 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_OPP, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 78 },
   { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_SELF, 0, 1, 0, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -3378,7 +3312,7 @@ static const struct EffectScriptStep sSURFACESteps[] __attribute__((section(".te
 
 static const struct EffectScriptStep sGLADIATOR_BEAST_AUGUSTUSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, (EFFECT_WHO_SELF | (EFFECT_SUMMON_POS_DEFENSE << EFFECT_SUMMON_POS_SHIFT)), 79 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, (EFFECT_WHO_SELF | (EFFECT_SUMMON_POS_DEFENSE << EFFECT_SUMMON_POS_SHIFT)), 78 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -3449,13 +3383,12 @@ static const struct EffectScriptStep sHORUS_THE_BLACK_FLAME_DRAGON_LV4Steps[] __
 static const struct EffectScriptStep sLEVIA_DRAGON_DAEDALUSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY, EFFECT_WHO_SELF, EFFECT_STEP_OR_FIELD, 1, FIELD_UMI, 159 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_FIELD, EFFECT_COUNT_ALL, EFFECT_STEP_MAY_BE_EMPTY, 68 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_FIELD, EFFECT_COUNT_ALL, EFFECT_STEP_MAY_BE_EMPTY, 66 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sMAJU_GARZETTSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_LASTING | EFFECT_STAT_DELTA_THIS_CARD, EFFECT_STAT_DELTA_SET_TO | EFFECT_STAT_DELTA_TRIBUTE_SUM, 1, 0 },
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_BOTH | EFFECT_STAT_DELTA_THIS_CARD, 0, 1000, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -3536,7 +3469,7 @@ static const struct EffectScriptStep sSUIT_OF_SWORD_XSteps[] __attribute__((sect
 
 static const struct EffectScriptStep sDARK_MAGIC_INHERITANCESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 2, EFFECT_STEP_EXACT, 32 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 2, EFFECT_STEP_EXACT, 31 },
   { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 166 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -3578,7 +3511,7 @@ static const struct EffectScriptStep sFORMULA_SYNCHRONSteps[] __attribute__((sec
 static const struct EffectScriptStep sHARPIE_HARPISTSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 169 },
-  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 25 },
+  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 24 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -3607,12 +3540,6 @@ static const struct EffectScriptStep sARCANA_FORCE_THE_CHAOS_RULERSteps[] __attr
   { EFFECT_SCRIPT_SK_COIN, 1, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_MULTI_FLAG | EFFECT_ZONE_MULTI_HAND | EFFECT_ZONE_MULTI_DECK), 1, EFFECT_WHO_SELF, 173 },
   { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 174 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
-static const struct EffectScriptStep sFENRIRSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE, EFFECT_WHO_OPP, 0, 1, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -3672,7 +3599,7 @@ static const struct EffectScriptStep sDARK_ROOM_OF_NIGHTMARE_2Steps[] __attribut
 static const struct EffectScriptStep sGRACEFUL_DICESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_ROLL_DIE, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_BOTH | EFFECT_STAT_DELTA_UNTIL_EOT, EFFECT_STAT_DELTA_AMOUNT_DIE, 100, 25 },
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_BOTH | EFFECT_STAT_DELTA_UNTIL_EOT, EFFECT_STAT_DELTA_AMOUNT_DIE, 100, 24 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -3690,7 +3617,7 @@ static const struct EffectScriptStep sECTOPLASMERSteps[] __attribute__((section(
 
 static const struct EffectScriptStep sECTOPLASMER_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_TURN_PLAYER, EFFECT_STEP_PICK, 1, 0, 25 },
+  { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_TURN_PLAYER, EFFECT_STEP_PICK, 1, 0, 24 },
   { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP_OF_TURN_PLAYER, EFFECT_LP_LAST_CARD, EFFECT_LAST_ATK | EFFECT_LAST_DIV_2, -1, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -3812,14 +3739,14 @@ static const struct EffectScriptStep sDARK_MAGICIAN_KNIGHTSteps[] __attribute__(
 
 static const struct EffectScriptStep sMOBIUS_THE_FROST_MONARCHSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 53 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 53 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 21 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 21 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sMILUS_RADIANTSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_BOTH, EFFECT_STAT_DELTA_ATK, 0, 500, 186 },
-  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_BOTH, EFFECT_STAT_DELTA_ATK, 0, -400, 31 },
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_BOTH, EFFECT_STAT_DELTA_ATK, 0, -400, 30 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -3830,7 +3757,8 @@ static const struct EffectScriptStep sMUKA_MUKASteps[] __attribute__((section(".
 
 static const struct EffectScriptStep sMOISTER_CREATURESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, EFFECT_ZONE_SPELL_TRAP, EFFECT_COUNT_ALL, 0, 53 },
+  { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 2, 0, 67 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, EFFECT_ZONE_SPELL_TRAP, EFFECT_COUNT_ALL, 0, 21 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -3844,7 +3772,7 @@ static const struct EffectScriptStep sCELESTIA_LIGHTSWORN_ANGELSteps[] __attribu
 
 static const struct EffectScriptStep sGHOST_KNIGHT_OF_JACKALSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, EFFECT_COUNT_EVENT_CARD, (EFFECT_WHO_OPP | (EFFECT_SUMMON_POS_DEFENSE << EFFECT_SUMMON_POS_SHIFT)), 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, (EFFECT_WHO_OPP | (EFFECT_SUMMON_POS_DEFENSE << EFFECT_SUMMON_POS_SHIFT)), 1 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -3883,7 +3811,7 @@ static const struct EffectScriptStep sDELINQUENT_DUOSteps[] __attribute__((secti
 };
 
 static const struct EffectScriptStep sBURDEN_OF_THE_MIGHTYSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_OPP, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_PER_LEVEL, 0, -100, 25 },
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_OPP, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_PER_LEVEL, 0, -100, 24 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -3911,14 +3839,14 @@ static const struct EffectScriptStep sMAGE_POWER_2Steps[] __attribute__((section
 
 static const struct EffectScriptStep sSHIELD_AND_SWORDSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_STAT_COPY, EFFECT_WHO_BOTH, EFFECT_STAT_COPY_SWAP_ORIGINAL_ATK_DEF, 0, 0, 25 },
+  { EFFECT_SCRIPT_SK_STAT_COPY, EFFECT_WHO_BOTH, EFFECT_STAT_COPY_SWAP_ORIGINAL_ATK_DEF, 0, 0, 24 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sAMAZONESS_SPELLCASTERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_STAT_COPY, EFFECT_WHO_SELF, EFFECT_STAT_COPY_SWAP_ORIGINAL_ATK_PICKED, 0, 0, 29 },
+  { EFFECT_SCRIPT_SK_STAT_COPY, EFFECT_WHO_SELF, EFFECT_STAT_COPY_SWAP_ORIGINAL_ATK_PICKED, 0, 0, 28 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -3943,7 +3871,7 @@ static const struct EffectScriptStep sPOWER_FILTERSteps[] __attribute__((section
 
 static const struct EffectScriptStep sAMAZONESS_SHAMANISMSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 26 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 25 },
   { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, EFFECT_COUNT_PRIOR, (EFFECT_WHO_SELF | (EFFECT_SUMMON_POS_DEFENSE << EFFECT_SUMMON_POS_SHIFT)), 187 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -3968,6 +3896,7 @@ static const struct EffectScriptStep sEVIL_HERO_INFERNAL_SNIPERSteps[] __attribu
 
 static const struct EffectScriptStep sMOLTEN_ZOMBIESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SEND_SELF_TO_GY, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_SELF, 0, 1, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -4042,7 +3971,7 @@ static const struct EffectScriptStep sWHITE_DRAGON_RITUALSteps[] __attribute__((
 
 static const struct EffectScriptStep sSUMMONER_OF_ILLUSIONSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, 0, 69 },
+  { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, 0, 67 },
   { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_EXTRA_DECK, 1, EFFECT_WHO_SELF, 192 },
   { EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE, EFFECT_WHO_SELF, EFFECT_DESTROY_END_LAST, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -4106,7 +4035,7 @@ static const struct EffectScriptStep sROYAL_TRIBUTESteps[] __attribute__((sectio
 static const struct EffectScriptStep sDUST_TORNADOSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 0 },
-  { EFFECT_SCRIPT_SK_SET_FROM_HAND, EFFECT_WHO_SELF, 0, 0, 0, 53 },
+  { EFFECT_SCRIPT_SK_SET_FROM_HAND, EFFECT_WHO_SELF, 0, 0, 0, 21 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -4132,15 +4061,9 @@ static const struct EffectScriptStep sD_D_WARRIORSteps[] __attribute__((section(
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
-static const struct EffectScriptStep sDES_KANGAROOSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_STEP_EVENT, 0, 1, 0, 0 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
 static const struct EffectScriptStep sHYPER_HAMMERHEADSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_STEP_EVENT, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 1 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4152,13 +4075,7 @@ static const struct EffectScriptStep sHARPIE_LADY_3Steps[] __attribute__((sectio
 
 static const struct EffectScriptStep sSTEALTH_BIRDSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_CHANGE_POSITION, EFFECT_STEP_THIS_CARD, EFFECT_POS_FACE_DOWN_DEFENSE, 1, 0, 0 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
-static const struct EffectScriptStep sSTEALTH_BIRD_2Steps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, 0, 0, -1000, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, 0, 0, -500, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4167,51 +4084,41 @@ static const struct EffectScriptStep sARSENAL_BUGSteps[] __attribute__((section(
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
-static const struct EffectScriptStep sBERSERK_GORILLASteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_STEP_THIS_CARD, 0, 1, 0, 0 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
 static const struct EffectScriptStep sYATA_GARASUSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE, EFFECT_WHO_OPP, 0, 1, 0, 0 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
-static const struct EffectScriptStep sYATA_GARASU_2Steps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_STEP_THIS_CARD, 0, 1, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sSPIRIT_OF_THE_POT_OF_GREEDSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_EVENT_CONTROLLER, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 3 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sAN_OWL_OF_LUCKSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DECK_TO_TOP, EFFECT_WHO_SELF, EFFECT_DECK_TO_TOP_HAND_IF_CARD_ON_FIELD, 0, 1303, 196 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 196 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sA_CAT_OF_ILL_OMENSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DECK_TO_TOP, EFFECT_WHO_SELF, EFFECT_DECK_TO_TOP_HAND_IF_CARD_ON_FIELD, 0, 1303, 197 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 197 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sMAGICAL_MERCHANTSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_EXCAVATE_UNTIL, EFFECT_WHO_SELF, EFFECT_EXCAVATE_HAND, 0, 0, 53 },
+  { EFFECT_SCRIPT_SK_EXCAVATE_UNTIL, EFFECT_WHO_SELF, EFFECT_EXCAVATE_HAND, 0, 0, 21 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sMONSTER_GATESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, 0, 0 },
-  { EFFECT_SCRIPT_SK_EXCAVATE_UNTIL, EFFECT_WHO_SELF, EFFECT_EXCAVATE_SUMMON, 0, 0, 47 },
+  { EFFECT_SCRIPT_SK_EXCAVATE_UNTIL, EFFECT_WHO_SELF, EFFECT_EXCAVATE_SUMMON, 0, 0, 45 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -4245,13 +4152,13 @@ static const struct EffectScriptStep sTRIBUTE_DOLLSteps[] __attribute__((section
 
 static const struct EffectScriptStep sJOWLS_OF_DARK_DEMISESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_TAKE_CONTROL, EFFECT_WHO_OPP, EFFECT_STEP_PICK, 1, EFFECT_TAKE_END_OF_TURN | EFFECT_TAKE_DIRECT_ATTACK, 0 },
+  { EFFECT_SCRIPT_SK_TAKE_CONTROL, EFFECT_WHO_OPP, EFFECT_STEP_PICK, 1, EFFECT_TAKE_END_OF_TURN, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sCARD_OF_SANCTITYSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, EFFECT_ZONE_FIELD, EFFECT_COUNT_ALL, 0, 68 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, EFFECT_ZONE_FIELD, EFFECT_COUNT_ALL, 0, 66 },
   { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, EFFECT_COUNT_ALL, 0, 0 },
   { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_SELF, 0, 0, 2, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
@@ -4281,11 +4188,6 @@ static const struct EffectScriptStep sTORNADO_WALLSteps[] __attribute__((section
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
-static const struct EffectScriptStep sTORNADO_WALL_2Steps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_STEP_THIS_CARD, 0, 1, 0, 0 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
 static const struct EffectScriptStep sMORALE_BOOSTSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -4293,11 +4195,6 @@ static const struct EffectScriptStep sMORALE_BOOSTSteps[] __attribute__((section
 
 static const struct EffectScriptStep sMORALE_BOOST_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_EVENT_CONTROLLER, 0, 0, 1000, 0 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
-static const struct EffectScriptStep sMORALE_BOOST_3Steps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_EVENT_CONTROLLER, 0, 0, -1000, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4341,11 +4238,6 @@ static const struct EffectScriptStep sWAVE_MOTION_CANNONSteps[] __attribute__((s
 };
 
 static const struct EffectScriptStep sWAVE_MOTION_CANNON_2Steps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_STAGE, 0, 2, 0, 1, 0 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
-static const struct EffectScriptStep sWAVE_MOTION_CANNON_3Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_THIS_COUNTER, 0, -1000, 0 },
   { EFFECT_SCRIPT_SK_SEND_SELF_TO_GY, 0, 0, 0, 0, 0 },
@@ -4361,12 +4253,7 @@ static const struct EffectScriptStep sCALL_OF_THE_MUMMYSteps[] __attribute__((se
 static const struct EffectScriptStep sCALL_OF_THE_MUMMY_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_NO_OWN_MONSTER, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_HAND | EFFECT_STEP_PICK), 1, EFFECT_WHO_SELF, 62 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
-static const struct EffectScriptStep sGILASAURUSSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_OPP, EFFECT_ZONE_GRAVEYARD, 1, (EFFECT_WHO_OPP | (EFFECT_SUMMON_POS_DEFENSE << EFFECT_SUMMON_POS_SHIFT)), 1 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_HAND | EFFECT_STEP_PICK), 1, EFFECT_WHO_SELF, 60 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4442,12 +4329,6 @@ static const struct EffectScriptStep sIMPERIAL_ORDERSteps[] __attribute__((secti
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
-static const struct EffectScriptStep sIMPERIAL_ORDER_2Steps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF, EFFECT_WHO_SELF, 0, 0, 700, 0 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
 static const struct EffectScriptStep sPANDEMONIUMSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_SPELL_TRAP, EFFECT_COUNT_ALL, EFFECT_STEP_MAY_BE_EMPTY, 207 },
@@ -4455,15 +4336,9 @@ static const struct EffectScriptStep sPANDEMONIUMSteps[] __attribute__((section(
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
-static const struct EffectScriptStep sPANDEMONIUM_2Steps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 208 },
-  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
-};
-
 static const struct EffectScriptStep sDOUBLE_SPELLSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, 0, 32 },
+  { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, 0, 31 },
   { EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -4471,36 +4346,36 @@ static const struct EffectScriptStep sDOUBLE_SPELLSteps[] __attribute__((section
 
 static const struct EffectScriptStep sDEDICATION_THROUGH_LIGHT_AND_DARKNESSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, 0, 1, 0, 63 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_MULTI_FLAG | EFFECT_ZONE_MULTI_HAND | EFFECT_ZONE_MULTI_DECK | EFFECT_ZONE_MULTI_GRAVEYARD), 1, EFFECT_WHO_SELF, 209 },
+  { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, 0, 1, 0, 61 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_MULTI_FLAG | EFFECT_ZONE_MULTI_HAND | EFFECT_ZONE_MULTI_DECK | EFFECT_ZONE_MULTI_GRAVEYARD), 1, EFFECT_WHO_SELF, 208 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sELEMENTAL_HERO_VOLTICSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_BANISHED, 1, EFFECT_WHO_SELF, 84 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_BANISHED, 1, EFFECT_WHO_SELF, 83 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sGRAVEKEEPERS_COMMANDANTSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DISCARD_SELF, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 210 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 209 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sHECATRICESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DISCARD_SELF, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 211 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 210 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sHERALD_OF_CREATIONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, 0, 0 },
-  { EFFECT_SCRIPT_SK_ADD_FROM_GY, 0, (0 | EFFECT_STEP_PICK), 1, 0, 212 },
+  { EFFECT_SCRIPT_SK_ADD_FROM_GY, 0, (0 | EFFECT_STEP_PICK), 1, 0, 211 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4514,7 +4389,7 @@ static const struct EffectScriptStep sSOLAR_RECHARGESteps[] __attribute__((secti
 };
 
 static const struct EffectScriptStep sSPINED_GILLMANSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK, 0, 400, 93 },
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK, 0, 400, 92 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4527,7 +4402,7 @@ static const struct EffectScriptStep sTERRAFORMINGSteps[] __attribute__((section
 
 static const struct EffectScriptStep sTRADE_INSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, EFFECT_STEP_EXACT, 213 },
+  { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, EFFECT_STEP_EXACT, 212 },
   { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_SELF, 0, 2, 0, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -4541,7 +4416,7 @@ static const struct EffectScriptStep sWETLANDSSteps[] __attribute__((section(".t
 };
 
 static const struct EffectScriptStep sWETLANDS_2Steps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_BOTH, EFFECT_STAT_DELTA_ATK, 0, 1200, 214 },
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_BOTH, EFFECT_STAT_DELTA_ATK, 0, 1200, 213 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4553,7 +4428,7 @@ static const struct EffectScriptStep sVALHALLA_HALL_OF_THE_FALLENSteps[] __attri
 static const struct EffectScriptStep sVALHALLA_HALL_OF_THE_FALLEN_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_NO_OWN_MONSTER, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_HAND | EFFECT_STEP_PICK), 1, EFFECT_WHO_SELF, 90 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_HAND | EFFECT_STEP_PICK), 1, EFFECT_WHO_SELF, 89 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4565,7 +4440,7 @@ static const struct EffectScriptStep sWATERHAZARDSteps[] __attribute__((section(
 static const struct EffectScriptStep sWATERHAZARD_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_NO_OWN_MONSTER, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_HAND | EFFECT_STEP_PICK), 1, EFFECT_WHO_SELF, 215 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_HAND | EFFECT_STEP_PICK), 1, EFFECT_WHO_SELF, 214 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4577,7 +4452,7 @@ static const struct EffectScriptStep sGLADIATOR_BEAST_LAQUARISteps[] __attribute
 static const struct EffectScriptStep sGLADIATOR_BEAST_LAQUARI_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 216 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 215 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4589,20 +4464,20 @@ static const struct EffectScriptStep sGLADIATOR_BEAST_HOPLOMUSSteps[] __attribut
 static const struct EffectScriptStep sGLADIATOR_BEAST_HOPLOMUS_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 216 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 215 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sGLADIATOR_BEAST_MURMILLOSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 8 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 6 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sGLADIATOR_BEAST_MURMILLO_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 216 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 215 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4615,7 +4490,7 @@ static const struct EffectScriptStep sGLADIATOR_BEAST_BESTIARISteps[] __attribut
 static const struct EffectScriptStep sGLADIATOR_BEAST_BESTIARI_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 216 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 215 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4628,7 +4503,7 @@ static const struct EffectScriptStep sGLADIATOR_BEAST_EQUESTESteps[] __attribute
 static const struct EffectScriptStep sGLADIATOR_BEAST_EQUESTE_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 216 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 215 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4641,7 +4516,7 @@ static const struct EffectScriptStep sGLADIATOR_BEAST_RETIARISteps[] __attribute
 static const struct EffectScriptStep sGLADIATOR_BEAST_RETIARI_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 216 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 215 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4655,35 +4530,35 @@ static const struct EffectScriptStep sGLADIATOR_BEAST_SAGITTARIISteps[] __attrib
 static const struct EffectScriptStep sGLADIATOR_BEAST_SAGITTARII_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 216 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 215 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sGLADIATOR_BEAST_DIMACARISteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 216 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 215 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sGLADIATOR_BEAST_TYGERIUSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, 0, 137 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 79 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 78 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sGLADIATOR_BEAST_SECUTORSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 2, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 216 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 2, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 215 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sGLADIATOR_BEAST_ALEXANDERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 216 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 215 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4696,7 +4571,7 @@ static const struct EffectScriptStep sGLADIATOR_BEAST_TORAXSteps[] __attribute__
 
 static const struct EffectScriptStep sFORBIDDEN_LANCESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_BOTH, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_UNTIL_EOT, EFFECT_STAT_DELTA_PICK, -800, 25 },
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_BOTH, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_UNTIL_EOT, EFFECT_STAT_DELTA_PICK, -800, 24 },
   { EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, 0, EFFECT_BIND_PICKED | EFFECT_BIND_UNTIL_END_OF_TURN, 8, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -4705,26 +4580,26 @@ static const struct EffectScriptStep sFORBIDDEN_LANCESteps[] __attribute__((sect
 static const struct EffectScriptStep sREPTILIANNE_MEDUSASteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, 0, 0 },
-  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_OPP, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_LASTING, EFFECT_STAT_DELTA_TO_ZERO | EFFECT_STAT_DELTA_PICK, 1, 25 },
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_OPP, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_LASTING, EFFECT_STAT_DELTA_TO_ZERO | EFFECT_STAT_DELTA_PICK, 1, 24 },
   { EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, 0, EFFECT_BIND_PICKED | EFFECT_BIND_UNTIL_TARGET_LEAVES, 9, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sREPTILIANNE_VIPERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_TAKE_CONTROL, EFFECT_WHO_OPP, EFFECT_STEP_PICK, 1, EFFECT_TAKE_PERMANENT, 217 },
+  { EFFECT_SCRIPT_SK_TAKE_CONTROL, EFFECT_WHO_OPP, EFFECT_STEP_PICK, 1, EFFECT_TAKE_PERMANENT, 216 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sREPTILIANNE_HYDRASteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 217 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 216 },
   { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_SELF, 0, EFFECT_COUNT_PRIOR, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sAROMAGE_CANANGASteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_OPP, EFFECT_STAT_DELTA_BOTH, 0, -500, 25 },
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_OPP, EFFECT_STAT_DELTA_BOTH, 0, -500, 24 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4743,13 +4618,13 @@ static const struct EffectScriptStep sAROMAGE_BERGAMOTSteps[] __attribute__((sec
 static const struct EffectScriptStep sTHUNDER_END_DRAGONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DETACH_MATERIAL, EFFECT_STEP_THIS_CARD, 0, 1, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, EFFECT_STEP_MAY_BE_EMPTY, 69 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, EFFECT_STEP_MAY_BE_EMPTY, 67 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sH_HEATED_HEARTSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_UNTIL_EOT, EFFECT_STAT_DELTA_PICK, 500, 25 },
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_UNTIL_EOT, EFFECT_STAT_DELTA_PICK, 500, 24 },
   { EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, 0, EFFECT_BIND_PICKED | EFFECT_BIND_UNTIL_END_OF_TURN, 10, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -4757,24 +4632,24 @@ static const struct EffectScriptStep sH_HEATED_HEARTSteps[] __attribute__((secti
 
 static const struct EffectScriptStep sTEST_TIGERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_RETURN_TO_DECK, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 218 },
+  { EFFECT_SCRIPT_SK_RETURN_TO_DECK, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 217 },
   { EFFECT_SCRIPT_SK_SEND_SELF_TO_GY, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 79 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 78 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sDARK_GREPHERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, 0, 67 },
-  { EFFECT_SCRIPT_SK_SEND_FROM_DECK, EFFECT_WHO_SELF, (EFFECT_ZONE_DECK | EFFECT_STEP_PICK), 1, EFFECT_STEP_EXACT, 67 },
+  { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, 0, 65 },
+  { EFFECT_SCRIPT_SK_SEND_FROM_DECK, EFFECT_WHO_SELF, (EFFECT_ZONE_DECK | EFFECT_STEP_PICK), 1, EFFECT_STEP_EXACT, 65 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sCONVERT_CONTACTSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_NO_OWN_MONSTER, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, 0, 219 },
-  { EFFECT_SCRIPT_SK_SEND_FROM_DECK, EFFECT_WHO_SELF, (EFFECT_ZONE_DECK | EFFECT_STEP_PICK), 1, EFFECT_STEP_EXACT, 219 },
+  { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, 0, 218 },
+  { EFFECT_SCRIPT_SK_SEND_FROM_DECK, EFFECT_WHO_SELF, (EFFECT_ZONE_DECK | EFFECT_STEP_PICK), 1, EFFECT_STEP_EXACT, 218 },
   { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_SELF, 0, 2, 0, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -4782,8 +4657,8 @@ static const struct EffectScriptStep sCONVERT_CONTACTSteps[] __attribute__((sect
 
 static const struct EffectScriptStep sVIPERS_REBIRTHSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_GY_ALL, 0, 0, 7 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_GRAVEYARD | EFFECT_STEP_PICK), 1, EFFECT_WHO_SELF, 220 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_GY_ALL, 0, 0, 5 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_GRAVEYARD | EFFECT_STEP_PICK), 1, EFFECT_WHO_SELF, 219 },
   { EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE, EFFECT_WHO_SELF, EFFECT_DESTROY_END_LAST, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -4791,24 +4666,24 @@ static const struct EffectScriptStep sVIPERS_REBIRTHSteps[] __attribute__((secti
 
 static const struct EffectScriptStep sARMAGEDDON_KNIGHTSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEND_FROM_DECK, EFFECT_WHO_SELF, (EFFECT_ZONE_DECK | EFFECT_STEP_PICK), 1, EFFECT_STEP_EXACT, 67 },
+  { EFFECT_SCRIPT_SK_SEND_FROM_DECK, EFFECT_WHO_SELF, (EFFECT_ZONE_DECK | EFFECT_STEP_PICK), 1, EFFECT_STEP_EXACT, 65 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sIOFIELSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEND_FROM_DECK, EFFECT_WHO_SELF, (EFFECT_ZONE_DECK | EFFECT_STEP_PICK), 1, EFFECT_STEP_EXACT, 221 },
+  { EFFECT_SCRIPT_SK_SEND_FROM_DECK, EFFECT_WHO_SELF, (EFFECT_ZONE_DECK | EFFECT_STEP_PICK), 1, EFFECT_STEP_EXACT, 220 },
   { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_LASTING | EFFECT_STAT_DELTA_THIS_CARD, 0, 1000, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sSERAPHIM_BLASTERSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_THIS_CARD | EFFECT_STAT_DELTA_PER, (EFFECT_WHO_BOTH | (EFFECT_ZONE_MONSTERS << EFFECT_STAT_DELTA_PER_ZONE_SHIFT)), 300, 0, 222 },
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_THIS_CARD | EFFECT_STAT_DELTA_PER, (EFFECT_WHO_BOTH | (EFFECT_ZONE_MONSTERS << EFFECT_STAT_DELTA_PER_ZONE_SHIFT)), 300, 0, 221 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sSHATIELSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_BOTH | EFFECT_STAT_DELTA_PER, (EFFECT_WHO_SELF | (EFFECT_ZONE_MONSTERS << EFFECT_STAT_DELTA_PER_ZONE_SHIFT)), 400, 90, 222 },
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_BOTH | EFFECT_STAT_DELTA_PER, (EFFECT_WHO_SELF | (EFFECT_ZONE_MONSTERS << EFFECT_STAT_DELTA_PER_ZONE_SHIFT)), 400, 89, 221 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4818,7 +4693,7 @@ static const struct EffectScriptStep sTHE_A_FORCESSteps[] __attribute__((section
 };
 
 static const struct EffectScriptStep sTHE_A_FORCES_2Steps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_PER, (EFFECT_WHO_SELF | (EFFECT_ZONE_MONSTERS << EFFECT_STAT_DELTA_PER_ZONE_SHIFT)) | EFFECT_STAT_DELTA_PER_FACE_UP, 200, 223, 224 },
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_PER, (EFFECT_WHO_SELF | (EFFECT_ZONE_MONSTERS << EFFECT_STAT_DELTA_PER_ZONE_SHIFT)) | EFFECT_STAT_DELTA_PER_FACE_UP, 200, 222, 223 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4831,7 +4706,7 @@ static const struct EffectScriptStep sPOT_OF_AVARICESteps[] __attribute__((secti
 };
 
 static const struct EffectScriptStep sELEMENTAL_HERO_HEATSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_THIS_CARD | EFFECT_STAT_DELTA_PER, (EFFECT_WHO_SELF | (EFFECT_ZONE_MONSTERS << EFFECT_STAT_DELTA_PER_ZONE_SHIFT)) | EFFECT_STAT_DELTA_PER_FACE_UP, 200, 0, 84 },
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_THIS_CARD | EFFECT_STAT_DELTA_PER, (EFFECT_WHO_SELF | (EFFECT_ZONE_MONSTERS << EFFECT_STAT_DELTA_PER_ZONE_SHIFT)) | EFFECT_STAT_DELTA_PER_FACE_UP, 200, 0, 83 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4844,7 +4719,7 @@ static const struct EffectScriptStep sA_HERO_LIVESSteps[] __attribute__((section
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_NO_OWN_FACEUP_MONSTER, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, EFFECT_LP_HALF, EFFECT_LP_COST_FLAG, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_DECK | EFFECT_STEP_PICK), 1, EFFECT_WHO_SELF, 225 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_DECK | EFFECT_STEP_PICK), 1, EFFECT_WHO_SELF, 224 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -4867,7 +4742,7 @@ static const struct EffectScriptStep sMORPHTRONIC_BINDSteps[] __attribute__((sec
 static const struct EffectScriptStep sELEMENTAL_HERO_CAPTAIN_GOLDSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DISCARD_SELF, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 226 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 225 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4879,7 +4754,7 @@ static const struct EffectScriptStep sELEMENTAL_HERO_CAPTAIN_GOLD_2Steps[] __att
 static const struct EffectScriptStep sZERADIAS_HERALD_OF_HEAVENSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DISCARD_SELF, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 227 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 226 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4891,28 +4766,28 @@ static const struct EffectScriptStep sZERADIAS_HERALD_OF_HEAVEN_2Steps[] __attri
 static const struct EffectScriptStep sHARPIE_QUEENSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DISCARD_SELF, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 228 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 227 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sANCIENT_GEARSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_OWN_MONSTER, 0, 0, 92 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 229 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_OWN_MONSTER, 0, 0, 91 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 228 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sKING_OF_THE_SWAMPSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DISCARD_SELF, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 78 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 77 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sEVIL_HERO_ADUSTED_GOLDSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DISCARD_SELF, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, (0 | EFFECT_STEP_PICK), 1, DARK_FUSION, 230 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, (0 | EFFECT_STEP_PICK), 1, DARK_FUSION, 229 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4929,27 +4804,27 @@ static const struct EffectScriptStep sBACKFIRE_2Steps[] __attribute__((section("
 
 static const struct EffectScriptStep sSNAKE_WHISTLESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_DECK | EFFECT_STEP_PICK), 1, EFFECT_WHO_SELF, 231 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_DECK | EFFECT_STEP_PICK), 1, EFFECT_WHO_SELF, 230 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sGRAVEKEEPERS_NOBLEMANSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_DECK | EFFECT_STEP_PICK), 1, (EFFECT_WHO_SELF | (EFFECT_SUMMON_POS_FACE_DOWN_DEFENSE << EFFECT_SUMMON_POS_SHIFT)), 232 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_DECK | EFFECT_STEP_PICK), 1, (EFFECT_WHO_SELF | (EFFECT_SUMMON_POS_FACE_DOWN_DEFENSE << EFFECT_SUMMON_POS_SHIFT)), 231 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sCYBERNETIC_MAGICIANSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, 0, 0 },
-  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_BOTH, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_UNTIL_EOT, EFFECT_STAT_DELTA_SET_TO | EFFECT_STAT_DELTA_PICK, 2000, 25 },
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_BOTH, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_UNTIL_EOT, EFFECT_STAT_DELTA_SET_TO | EFFECT_STAT_DELTA_PICK, 2000, 24 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sMORAY_OF_GREEDSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_RETURN_TO_DECK, EFFECT_WHO_SELF, (EFFECT_ZONE_HAND | EFFECT_STEP_PICK), 2, EFFECT_STEP_EXACT, 40 },
+  { EFFECT_SCRIPT_SK_RETURN_TO_DECK, EFFECT_WHO_SELF, (EFFECT_ZONE_HAND | EFFECT_STEP_PICK), 2, EFFECT_STEP_EXACT, 39 },
   { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_SELF, 0, 3, 0, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -4971,32 +4846,32 @@ static const struct EffectScriptStep sHELIOS_THE_PRIMORDIAL_SUNSteps[] __attribu
 };
 
 static const struct EffectScriptStep sELEMENTAL_HERO_BRAVE_NEOSSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_THIS_CARD | EFFECT_STAT_DELTA_PER, (EFFECT_WHO_SELF | (EFFECT_ZONE_GRAVEYARD << EFFECT_STAT_DELTA_PER_ZONE_SHIFT)), 100, 0, 233 },
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_THIS_CARD | EFFECT_STAT_DELTA_PER, (EFFECT_WHO_SELF | (EFFECT_ZONE_GRAVEYARD << EFFECT_STAT_DELTA_PER_ZONE_SHIFT)), 100, 0, 232 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sELEMENTAL_HERO_BRAVE_NEOS_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 234 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 233 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sVICTORIASteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_GRAVEYARD | EFFECT_STEP_PICK), 1, EFFECT_WHO_OPP, 20 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_GRAVEYARD | EFFECT_STEP_PICK), 1, EFFECT_WHO_OPP, 18 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sSUBSTITOADSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, 0, 1 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 235 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 234 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sREAPER_SCYTHE_DREADSCYTHESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_EQUIP, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 0, 0, 236 },
+  { EFFECT_SCRIPT_SK_EQUIP, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 0, 0, 235 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -5038,7 +4913,7 @@ static const struct EffectScriptStep sDESTINY_HERO_DUNKERSteps[] __attribute__((
 
 static const struct EffectScriptStep sCYBER_LASER_DRAGONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 237 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 236 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -5051,7 +4926,7 @@ static const struct EffectScriptStep sGRAVEKEEPERS_STELESteps[] __attribute__((s
 
 static const struct EffectScriptStep sOILSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_ADD_FROM_GY, 0, ((0 | EFFECT_STEP_PICK) | EFFECT_ADD_FROM_GY_DISTINCT_NAMES), 2, 0, 238 },
+  { EFFECT_SCRIPT_SK_ADD_FROM_GY, 0, ((0 | EFFECT_STEP_PICK) | EFFECT_ADD_FROM_GY_DISTINCT_NAMES), 2, 0, 237 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -5059,13 +4934,13 @@ static const struct EffectScriptStep sOILSteps[] __attribute__((section(".text")
 static const struct EffectScriptStep sELEMENTAL_HERO_THUNDER_GIANTSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, EFFECT_STEP_EXACT, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 239 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 238 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sCOCOON_PARTYSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, EFFECT_COUNT_DISTINCT_GY, EFFECT_WHO_SELF, 240, 219 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, EFFECT_COUNT_DISTINCT_GY, EFFECT_WHO_SELF, 239, 218 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -5079,14 +4954,14 @@ static const struct EffectScriptStep sRINYAN_LIGHTSWORN_ROGUESteps[] __attribute
 
 static const struct EffectScriptStep sNEO_SPACE_CONNECTORSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_MULTI_FLAG | EFFECT_ZONE_MULTI_HAND | EFFECT_ZONE_MULTI_DECK), 1, (EFFECT_WHO_SELF | (EFFECT_SUMMON_POS_DEFENSE << EFFECT_SUMMON_POS_SHIFT)), 241 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_MULTI_FLAG | EFFECT_ZONE_MULTI_HAND | EFFECT_ZONE_MULTI_DECK), 1, (EFFECT_WHO_SELF | (EFFECT_SUMMON_POS_DEFENSE << EFFECT_SUMMON_POS_SHIFT)), 240 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sNEO_SPACE_CONNECTOR_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, 0, 1, 0, 242 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_GRAVEYARD | EFFECT_STEP_PICK), 1, (EFFECT_WHO_SELF | (EFFECT_SUMMON_POS_DEFENSE << EFFECT_SUMMON_POS_SHIFT)), 241 },
+  { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, 0, 1, 0, 241 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_GRAVEYARD | EFFECT_STEP_PICK), 1, (EFFECT_WHO_SELF | (EFFECT_SUMMON_POS_DEFENSE << EFFECT_SUMMON_POS_SHIFT)), 240 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -5094,22 +4969,22 @@ static const struct EffectScriptStep sBOND_BETWEEN_TEACHER_AND_STUDENTSteps[] __
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_OWN_MONSTER, 0, 0, 152 },
   { EFFECT_SCRIPT_SK_SEND_SELF_TO_GY, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_MULTI_FLAG | EFFECT_ZONE_MULTI_HAND | EFFECT_ZONE_MULTI_DECK | EFFECT_ZONE_MULTI_GRAVEYARD), 1, EFFECT_WHO_SELF, 243 },
-  { EFFECT_SCRIPT_SK_SET_FROM_DECK, EFFECT_WHO_SELF, 0, 0, EFFECT_STEP_OPTIONAL, 244 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_MULTI_FLAG | EFFECT_ZONE_MULTI_HAND | EFFECT_ZONE_MULTI_DECK | EFFECT_ZONE_MULTI_GRAVEYARD), 1, EFFECT_WHO_SELF, 242 },
+  { EFFECT_SCRIPT_SK_SET_FROM_DECK, EFFECT_WHO_SELF, 0, 0, EFFECT_STEP_OPTIONAL, 243 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sELEMENTAL_HERO_TERRA_FIRMASteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK | EFFECT_TRIBUTE_NOTE_LAST, 1, 0, 245 },
+  { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK | EFFECT_TRIBUTE_NOTE_LAST, 1, 0, 244 },
   { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_UNTIL_EOT | EFFECT_STAT_DELTA_THIS_CARD, EFFECT_STAT_DELTA_AMOUNT_LAST_CARD, 1, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sELEMENTAL_HERO_GREAT_TORNADOSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_OPP, EFFECT_STAT_DELTA_BOTH | EFFECT_STAT_DELTA_LASTING, EFFECT_STAT_DELTA_AMOUNT_HALF_CURRENT, 1, 25 },
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_OPP, EFFECT_STAT_DELTA_BOTH | EFFECT_STAT_DELTA_LASTING, EFFECT_STAT_DELTA_AMOUNT_HALF_CURRENT, 1, 24 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -5144,8 +5019,8 @@ static const struct EffectScriptStep sCOURT_OF_JUSTICESteps[] __attribute__((sec
 
 static const struct EffectScriptStep sCOURT_OF_JUSTICE_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_OWN_MONSTER, 0, 0, 246 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_HAND | EFFECT_STEP_PICK), 1, EFFECT_WHO_SELF, 90 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_OWN_MONSTER, 0, 0, 245 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_HAND | EFFECT_STEP_PICK), 1, EFFECT_WHO_SELF, 89 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -5166,7 +5041,7 @@ static const struct EffectScriptStep sELEMENTAL_HERO_BUBBLEMAN_2Steps[] __attrib
 
 static const struct EffectScriptStep sDESPAIR_FROM_THE_DARKSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_SELF, 247 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_SELF, 246 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -5188,29 +5063,29 @@ static const struct EffectScriptStep sBLOWBACK_DRAGONSteps[] __attribute__((sect
 
 static const struct EffectScriptStep sR_RIGHTEOUS_JUSTICESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), EFFECT_COUNT_FILTER, 0, 64, 82 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), EFFECT_COUNT_FILTER, 0, 62, 81 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sARCANA_FORCE_XIX_THE_SUNSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_BOTH, EFFECT_REQ_CARD_ON_FIELD_FILTER, 0, 0, 248 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 249 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_BOTH, EFFECT_REQ_CARD_ON_FIELD_FILTER, 0, 0, 247 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 248 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sARCANA_FORCE_XIX_THE_SUN_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_COIN, 1, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SET_FROM_DECK, EFFECT_WHO_SELF, 0, 0, 0, 250 },
+  { EFFECT_SCRIPT_SK_SET_FROM_DECK, EFFECT_WHO_SELF, 0, 0, 0, 249 },
   { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_SPELL_TRAP, EFFECT_COUNT_ALL, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sREPTILIANNE_SPAWNSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, (EFFECT_ZONE_GRAVEYARD | EFFECT_STEP_PICK), 1, EFFECT_STEP_EXACT, 11 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, (EFFECT_ZONE_GRAVEYARD | EFFECT_STEP_PICK), 1, EFFECT_STEP_EXACT, 9 },
   { EFFECT_SCRIPT_SK_TOKEN, EFFECT_WHO_SELF, (EFFECT_POS_DEFENSE | EFFECT_TOKEN_ALL_OR_NOTHING), 2, 2088, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -5231,14 +5106,14 @@ static const struct EffectScriptStep sSOUL_LEVYSteps[] __attribute__((section(".
 static const struct EffectScriptStep sDARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_MAGICSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_BOTH, EFFECT_REQ_CARD_ON_FIELD_FILTER, 0, 0, 118 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 251 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 250 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sDARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_MAGIC_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_BOTH, EFFECT_REQ_CARD_ON_FIELD_FILTER, 0, EFFECT_REQ_FILTER_EXCEPT_EVENT_ZONE, 252 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_SELF, 251 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_BOTH, EFFECT_REQ_CARD_ON_FIELD_FILTER, 0, EFFECT_REQ_FILTER_EXCEPT_EVENT_ZONE, 251 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_SELF, 250 },
   { EFFECT_SCRIPT_SK_SET_FROM_DECK, EFFECT_WHO_SELF, 0, 0, EFFECT_STEP_OPTIONAL, 170 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -5246,14 +5121,14 @@ static const struct EffectScriptStep sDARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_MAGIC_
 static const struct EffectScriptStep sDARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_BOTH, EFFECT_REQ_CARD_ON_FIELD_FILTER, 0, 0, 118 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 253 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 252 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sDARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOS_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_BOTH, EFFECT_REQ_CARD_ON_FIELD_FILTER, 0, EFFECT_REQ_FILTER_EXCEPT_EVENT_ZONE, 252 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_SELF, 253 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_BOTH, EFFECT_REQ_CARD_ON_FIELD_FILTER, 0, EFFECT_REQ_FILTER_EXCEPT_EVENT_ZONE, 251 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_SELF, 252 },
   { EFFECT_SCRIPT_SK_SET_FROM_DECK, EFFECT_WHO_SELF, 0, 0, EFFECT_STEP_OPTIONAL, 170 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -5261,14 +5136,14 @@ static const struct EffectScriptStep sDARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOS_
 static const struct EffectScriptStep sTURBO_BOOSTERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_NORMAL_SUMMONED_THIS_TURN, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 254 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, EFFECT_WHO_SELF, 253 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sTURBO_BOOSTER_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_STEP_THIS_CARD, 0, 1, 0, 0 },
-  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 255 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 254 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -5281,7 +5156,7 @@ static const struct EffectScriptStep sCYBER_KIRINSteps[] __attribute__((section(
 
 static const struct EffectScriptStep sDE_SYNCHROSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK, EFFECT_WHO_BOTH, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 256 },
+  { EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK, EFFECT_WHO_BOTH, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 255 },
   { EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS, EFFECT_WHO_SELF, (EFFECT_MATERIALS_SYNCHRO_RECORD), 0, EFFECT_STEP_OPTIONAL, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -5346,14 +5221,13 @@ static const struct EffectScriptStep sFUSION_GATESteps[] __attribute__((section(
 
 static const struct EffectScriptStep sGRAVEKEEPERS_WATCHERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_NEGATE, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 21 },
   { EFFECT_SCRIPT_SK_SEND_SELF_TO_GY, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sGREAT_MAJU_GARZETTSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_STAGE, 0, 2, 0, 4, 0 },
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_BOTH | EFFECT_STAT_DELTA_THIS_CARD, 0, 2000, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -5406,7 +5280,7 @@ static const struct EffectScriptStep sSOUL_EXCHANGESteps[] __attribute__((sectio
 
 static const struct EffectScriptStep sSPIRIT_RYUSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, 0, 20 },
+  { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, 0, 18 },
   { EFFECT_SCRIPT_SK_STAGE, 0, 5, 0, 2, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -5421,14 +5295,14 @@ static const struct EffectScriptStep sTHE_AGENT_OF_JUDGMENT_SATURNSteps[] __attr
 static const struct EffectScriptStep sTHE_FLUTE_OF_SUMMONING_DRAGONSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_CARD_ON_FIELD, 0, 741, 0 },
-  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 2, EFFECT_WHO_SELF, 20 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 2, EFFECT_WHO_SELF, 18 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sTHE_LAW_OF_THE_NORMALSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_CARD_ON_FIELD_FILTER, 0, 0, 257 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_CARD_ON_FIELD_FILTER, 0, 0, 256 },
   { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, EFFECT_ZONE_FIELD, EFFECT_COUNT_ALL, 0, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
@@ -6173,7 +6047,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     GRAVEKEEPERS_CHIEF,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sGRAVEKEEPERS_CHIEFSteps),
     sGRAVEKEEPERS_CHIEFSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -6341,21 +6215,9 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     BREAKER_THE_MAGICAL_WARRIOR,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sBREAKER_THE_MAGICAL_WARRIORSteps),
     sBREAKER_THE_MAGICAL_WARRIORSteps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    0,
-    0,
-    0,
-  },
-  {
-    BREAKER_THE_MAGICAL_WARRIOR,
-    EFFECT_KIND_ACTIVATED,
-    ARRAY_COUNT(sBREAKER_THE_MAGICAL_WARRIOR_2Steps),
-    sBREAKER_THE_MAGICAL_WARRIOR_2Steps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
@@ -6392,18 +6254,6 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_SPELL,
     ARRAY_COUNT(sNIGHTMARE_WHEELSteps),
     sNIGHTMARE_WHEELSteps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    0,
-    0,
-    0,
-  },
-  {
-    NIGHTMARE_WHEEL,
-    EFFECT_KIND_SPELL,
-    ARRAY_COUNT(sNIGHTMARE_WHEEL_2Steps),
-    sNIGHTMARE_WHEEL_2Steps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
@@ -6629,7 +6479,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     KING_TIGER_WANGHU,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sKING_TIGER_WANGHUSteps),
     sKING_TIGER_WANGHUSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -6677,7 +6527,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     REAPER_ON_THE_NIGHTMARE,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sREAPER_ON_THE_NIGHTMARESteps),
     sREAPER_ON_THE_NIGHTMARESteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -6701,7 +6551,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     DARK_DUST_SPIRIT,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sDARK_DUST_SPIRITSteps),
     sDARK_DUST_SPIRITSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -6844,20 +6694,8 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     0,
   },
   {
-    MASK_OF_THE_ACCURSED,
-    EFFECT_KIND_SPELL,
-    ARRAY_COUNT(sMASK_OF_THE_ACCURSED_2Steps),
-    sMASK_OF_THE_ACCURSED_2Steps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    0,
-    0,
-    0,
-  },
-  {
     ROYAL_MAGICAL_LIBRARY,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sROYAL_MAGICAL_LIBRARYSteps),
     sROYAL_MAGICAL_LIBRARYSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -6868,20 +6706,8 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     0,
   },
   {
-    ROYAL_MAGICAL_LIBRARY,
-    EFFECT_KIND_ACTIVATED,
-    ARRAY_COUNT(sROYAL_MAGICAL_LIBRARY_2Steps),
-    sROYAL_MAGICAL_LIBRARY_2Steps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    0,
-    0,
-    0,
-  },
-  {
     SKILLED_DARK_MAGICIAN,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sSKILLED_DARK_MAGICIANSteps),
     sSKILLED_DARK_MAGICIANSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -6892,34 +6718,10 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     0,
   },
   {
-    SKILLED_DARK_MAGICIAN,
-    EFFECT_KIND_ACTIVATED,
-    ARRAY_COUNT(sSKILLED_DARK_MAGICIAN_2Steps),
-    sSKILLED_DARK_MAGICIAN_2Steps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    0,
-    0,
-    0,
-  },
-  {
     SKILLED_WHITE_MAGICIAN,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sSKILLED_WHITE_MAGICIANSteps),
     sSKILLED_WHITE_MAGICIANSteps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    0,
-    0,
-    0,
-  },
-  {
-    SKILLED_WHITE_MAGICIAN,
-    EFFECT_KIND_ACTIVATED,
-    ARRAY_COUNT(sSKILLED_WHITE_MAGICIAN_2Steps),
-    sSKILLED_WHITE_MAGICIAN_2Steps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
@@ -6977,7 +6779,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     RYU_KISHIN_CLOWN,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sRYU_KISHIN_CLOWNSteps),
     sRYU_KISHIN_CLOWNSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -7049,7 +6851,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     MAZERA_DEVILLE,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sMAZERA_DEVILLESteps),
     sMAZERA_DEVILLESteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -7216,6 +7018,18 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     0,
   },
   {
+    MASK_OF_DISPEL,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sMASK_OF_DISPEL_2Steps),
+    sMASK_OF_DISPEL_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
     KAISER_COLOSSEUM,
     EFFECT_KIND_SPELL,
     ARRAY_COUNT(sKAISER_COLOSSEUMSteps),
@@ -7249,30 +7063,6 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
-    0,
-  },
-  {
-    MASK_OF_DISPEL,
-    EFFECT_KIND_SPELL,
-    ARRAY_COUNT(sMASK_OF_DISPEL_2Steps),
-    sMASK_OF_DISPEL_2Steps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    0,
-    0,
-    0,
-  },
-  {
-    MASK_OF_DISPEL,
-    EFFECT_KIND_PERMANENT,
-    ARRAY_COUNT(sMASK_OF_DISPEL_3Steps),
-    sMASK_OF_DISPEL_3Steps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    0,
-    1,
     0,
   },
   {
@@ -7349,21 +7139,9 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     VAMPIRE_BABY,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sVAMPIRE_BABYSteps),
     sVAMPIRE_BABYSteps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    0,
-    0,
-    0,
-  },
-  {
-    VAMPIRE_BABY,
-    EFFECT_KIND_PERMANENT,
-    ARRAY_COUNT(sVAMPIRE_BABY_2Steps),
-    sVAMPIRE_BABY_2Steps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
@@ -7445,13 +7223,13 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     PALADIN_OF_WHITE_DRAGON,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sPALADIN_OF_WHITE_DRAGONSteps),
     sPALADIN_OF_WHITE_DRAGONSteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
-    3,
+    0,
     0,
     0,
   },
@@ -7517,7 +7295,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     MANJU_OF_THE_TEN_THOUSAND_HANDS,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sMANJU_OF_THE_TEN_THOUSAND_HANDSSteps),
     sMANJU_OF_THE_TEN_THOUSAND_HANDSSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -7589,7 +7367,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     TORNADO_BIRD,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sTORNADO_BIRDSteps),
     sTORNADO_BIRDSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -7601,7 +7379,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     BOWGANIAN,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sBOWGANIANSteps),
     sBOWGANIANSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -7613,7 +7391,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     CURE_MERMAID,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sCURE_MERMAIDSteps),
     sCURE_MERMAIDSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -7625,7 +7403,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     SOLAR_FLARE_DRAGON,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sSOLAR_FLARE_DRAGONSteps),
     sSOLAR_FLARE_DRAGONSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -7661,7 +7439,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     ABSORBING_KID_FROM_THE_SKY,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sABSORBING_KID_FROM_THE_SKYSteps),
     sABSORBING_KID_FROM_THE_SKYSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -7685,7 +7463,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     DON_ZALOOG,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sDON_ZALOOGSteps),
     sDON_ZALOOGSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -7709,7 +7487,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     GUARDIAN_ANGEL_JOAN,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sGUARDIAN_ANGEL_JOANSteps),
     sGUARDIAN_ANGEL_JOANSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -7721,7 +7499,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     LESSER_FIEND,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sLESSER_FIENDSteps),
     sLESSER_FIENDSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -7733,19 +7511,19 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     SASUKE_SAMURAI,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sSASUKE_SAMURAISteps),
     sSASUKE_SAMURAISteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
-    3,
+    0,
     0,
     0,
   },
   {
     SASUKE_SAMURAI_3,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sSASUKE_SAMURAI_3Steps),
     sSASUKE_SAMURAI_3Steps,
     { EFFECT_META_NONE, 0, 0 },
@@ -7769,7 +7547,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     GRAVEKEEPERS_CURSE,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sGRAVEKEEPERS_CURSESteps),
     sGRAVEKEEPERS_CURSESteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -7805,7 +7583,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     MARAUDING_CAPTAIN,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sMARAUDING_CAPTAINSteps),
     sMARAUDING_CAPTAINSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -8045,7 +7823,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     NEEDLE_BURROWER,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sNEEDLE_BURROWERSteps),
     sNEEDLE_BURROWERSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -8081,7 +7859,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     WHITE_MAGICIAN_PIKERU,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sWHITE_MAGICIAN_PIKERUSteps),
     sWHITE_MAGICIAN_PIKERUSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -8141,7 +7919,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     KA_2_DES_SCISSORS,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sKA_2_DES_SCISSORSSteps),
     sKA_2_DES_SCISSORSSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -8165,26 +7943,26 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     DANCING_FAIRY,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sDANCING_FAIRYSteps),
     sDANCING_FAIRYSteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
     0,
-    4,
+    3,
     0,
   },
   {
     SPIRIT_OF_THE_BREEZE,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sSPIRIT_OF_THE_BREEZESteps),
     sSPIRIT_OF_THE_BREEZESteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
     0,
-    6,
+    5,
     0,
   },
   {
@@ -8196,19 +7974,19 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    7,
+    6,
     0,
   },
   {
     MARYOKUTAI,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sMARYOKUTAISteps),
     sMARYOKUTAISteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
     0,
-    8,
+    0,
     0,
   },
   {
@@ -8424,7 +8202,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    6,
+    5,
     0,
   },
   {
@@ -8489,7 +8267,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     LEGENDARY_FLAME_LORD,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sLEGENDARY_FLAME_LORDSteps),
     sLEGENDARY_FLAME_LORDSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -8500,34 +8278,10 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     0,
   },
   {
-    LEGENDARY_FLAME_LORD,
-    EFFECT_KIND_ACTIVATED,
-    ARRAY_COUNT(sLEGENDARY_FLAME_LORD_2Steps),
-    sLEGENDARY_FLAME_LORD_2Steps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    0,
-    0,
-    0,
-  },
-  {
     MAGICAL_MARIONETTE,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sMAGICAL_MARIONETTESteps),
     sMAGICAL_MARIONETTESteps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    0,
-    0,
-    0,
-  },
-  {
-    MAGICAL_MARIONETTE,
-    EFFECT_KIND_ACTIVATED,
-    ARRAY_COUNT(sMAGICAL_MARIONETTE_2Steps),
-    sMAGICAL_MARIONETTE_2Steps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
@@ -8820,7 +8574,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    4,
+    3,
     0,
   },
   {
@@ -8892,7 +8646,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    8,
+    7,
     0,
   },
   {
@@ -8921,7 +8675,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     THE_AGENT_OF_WISDOM_MERCURY,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sTHE_AGENT_OF_WISDOM_MERCURYSteps),
     sTHE_AGENT_OF_WISDOM_MERCURYSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -9017,7 +8771,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     THE_AGENT_OF_CREATION_VENUS,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sTHE_AGENT_OF_CREATION_VENUSSteps),
     sTHE_AGENT_OF_CREATION_VENUSSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -9025,7 +8779,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
-    1,
+    0,
   },
   {
     THE_SPLENDID_VENUS,
@@ -9300,7 +9054,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    6,
+    5,
     0,
   },
   {
@@ -9324,7 +9078,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    6,
+    5,
     0,
   },
   {
@@ -9336,7 +9090,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    6,
+    5,
     0,
   },
   {
@@ -10740,7 +10494,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    9,
+    8,
     0,
   },
   {
@@ -10752,7 +10506,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    9,
+    8,
     0,
   },
   {
@@ -10777,7 +10531,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
-    130,
+    0,
   },
   {
     ATLANTEAN_MARKSMAN,
@@ -10925,7 +10679,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     ZABORG_THE_THUNDER_MONARCH,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sZABORG_THE_THUNDER_MONARCHSteps),
     sZABORG_THE_THUNDER_MONARCHSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -10933,7 +10687,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
-    2,
+    0,
   },
   {
     BLACK_ROSE_DRAGON,
@@ -11020,18 +10774,6 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     4,
   },
   {
-    FENRIR,
-    EFFECT_KIND_PERMANENT,
-    ARRAY_COUNT(sFENRIRSteps),
-    sFENRIRSteps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    0,
-    0,
-    0,
-  },
-  {
     TIME_SEAL,
     EFFECT_KIND_TRAP,
     ARRAY_COUNT(sTIME_SEALSteps),
@@ -11093,7 +10835,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     FIRE_PRINCESS,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sFIRE_PRINCESSSteps),
     sFIRE_PRINCESSSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -11141,7 +10883,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     DICE_JAR,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sDICE_JARSteps),
     sDICE_JARSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -11261,7 +11003,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     INVADER_OF_THE_THRONE,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sINVADER_OF_THE_THRONESteps),
     sINVADER_OF_THE_THRONESteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -11429,7 +11171,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     MOISTER_CREATURE,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sMOISTER_CREATURESteps),
     sMOISTER_CREATURESteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -11437,7 +11179,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
-    194,
+    0,
   },
   {
     CELESTIA_LIGHTSWORN_ANGEL,
@@ -11453,7 +11195,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     GHOST_KNIGHT_OF_JACKAL,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sGHOST_KNIGHT_OF_JACKALSteps),
     sGHOST_KNIGHT_OF_JACKALSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -11676,12 +11418,12 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    4,
+    3,
     0,
   },
   {
     MOLTEN_ZOMBIE,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sMOLTEN_ZOMBIESteps),
     sMOLTEN_ZOMBIESteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -11689,7 +11431,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
-    132,
+    0,
   },
   {
     DESTINY_HERO_DISK_COMMANDER,
@@ -11956,20 +11698,8 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     0,
   },
   {
-    DES_KANGAROO,
-    EFFECT_KIND_PERMANENT,
-    ARRAY_COUNT(sDES_KANGAROOSteps),
-    sDES_KANGAROOSteps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    0,
-    0,
-    11,
-  },
-  {
     HYPER_HAMMERHEAD,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sHYPER_HAMMERHEADSteps),
     sHYPER_HAMMERHEADSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -11977,7 +11707,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
-    4,
+    0,
   },
   {
     HARPIE_LADY_3,
@@ -12004,18 +11734,6 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     0,
   },
   {
-    STEALTH_BIRD,
-    EFFECT_KIND_PERMANENT,
-    ARRAY_COUNT(sSTEALTH_BIRD_2Steps),
-    sSTEALTH_BIRD_2Steps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    0,
-    0,
-    1,
-  },
-  {
     ARSENAL_BUG,
     EFFECT_KIND_PERMANENT,
     ARRAY_COUNT(sARSENAL_BUGSteps),
@@ -12024,24 +11742,12 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    10,
-    0,
-  },
-  {
-    BERSERK_GORILLA,
-    EFFECT_KIND_PERMANENT,
-    ARRAY_COUNT(sBERSERK_GORILLASteps),
-    sBERSERK_GORILLASteps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    0,
-    4,
+    9,
     0,
   },
   {
     YATA_GARASU,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sYATA_GARASUSteps),
     sYATA_GARASUSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -12052,32 +11758,20 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     0,
   },
   {
-    YATA_GARASU,
-    EFFECT_KIND_PERMANENT,
-    ARRAY_COUNT(sYATA_GARASU_2Steps),
-    sYATA_GARASU_2Steps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    0,
-    11,
-    0,
-  },
-  {
     SPIRIT_OF_THE_POT_OF_GREED,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sSPIRIT_OF_THE_POT_OF_GREEDSteps),
     sSPIRIT_OF_THE_POT_OF_GREEDSteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
-    4,
-    6,
+    0,
+    0,
     0,
   },
   {
     AN_OWL_OF_LUCK,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sAN_OWL_OF_LUCKSteps),
     sAN_OWL_OF_LUCKSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -12089,7 +11783,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     A_CAT_OF_ILL_OMEN,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sA_CAT_OF_ILL_OMENSteps),
     sA_CAT_OF_ILL_OMENSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -12101,7 +11795,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     MAGICAL_MERCHANT,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sMAGICAL_MERCHANTSteps),
     sMAGICAL_MERCHANTSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -12161,7 +11855,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     JOWLS_OF_DARK_DEMISE,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sJOWLS_OF_DARK_DEMISESteps),
     sJOWLS_OF_DARK_DEMISESteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -12216,19 +11910,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    12,
-    0,
-  },
-  {
-    TORNADO_WALL,
-    EFFECT_KIND_PERMANENT,
-    ARRAY_COUNT(sTORNADO_WALL_2Steps),
-    sTORNADO_WALL_2Steps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    0,
-    13,
+    10,
     0,
   },
   {
@@ -12256,18 +11938,6 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     0,
   },
   {
-    MORALE_BOOST,
-    EFFECT_KIND_SPELL,
-    ARRAY_COUNT(sMORALE_BOOST_3Steps),
-    sMORALE_BOOST_3Steps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    0,
-    0,
-    0,
-  },
-  {
     CHARM_OF_SHABTI,
     EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sCHARM_OF_SHABTISteps),
@@ -12287,7 +11957,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
-    4,
+    3,
     0,
     0,
   },
@@ -12340,18 +12010,6 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     0,
   },
   {
-    WAVE_MOTION_CANNON,
-    EFFECT_KIND_SPELL,
-    ARRAY_COUNT(sWAVE_MOTION_CANNON_3Steps),
-    sWAVE_MOTION_CANNON_3Steps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    0,
-    0,
-    0,
-  },
-  {
     CALL_OF_THE_MUMMY,
     EFFECT_KIND_SPELL,
     ARRAY_COUNT(sCALL_OF_THE_MUMMYSteps),
@@ -12374,18 +12032,6 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     0,
     0,
     0,
-  },
-  {
-    GILASAURUS,
-    EFFECT_KIND_PERMANENT,
-    ARRAY_COUNT(sGILASAURUSSteps),
-    sGILASAURUSSteps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    0,
-    0,
-    36,
   },
   {
     CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END,
@@ -12496,18 +12142,6 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     0,
   },
   {
-    IMPERIAL_ORDER,
-    EFFECT_KIND_TRAP,
-    ARRAY_COUNT(sIMPERIAL_ORDER_2Steps),
-    sIMPERIAL_ORDER_2Steps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    0,
-    0,
-    0,
-  },
-  {
     PANDEMONIUM,
     EFFECT_KIND_SPELL,
     ARRAY_COUNT(sPANDEMONIUMSteps),
@@ -12518,18 +12152,6 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     0,
     0,
     0,
-  },
-  {
-    PANDEMONIUM,
-    EFFECT_KIND_SPELL,
-    ARRAY_COUNT(sPANDEMONIUM_2Steps),
-    sPANDEMONIUM_2Steps,
-    { EFFECT_META_NONE, 0, 0 },
-    NULL,
-    NULL,
-    5,
-    0,
-    33,
   },
   {
     DOUBLE_SPELL,
@@ -12732,7 +12354,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    14,
+    11,
     0,
   },
   {
@@ -12744,7 +12366,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    15,
+    12,
     0,
   },
   {
@@ -12756,7 +12378,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    14,
+    11,
     0,
   },
   {
@@ -12768,7 +12390,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    15,
+    12,
     0,
   },
   {
@@ -12780,7 +12402,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    14,
+    11,
     4,
   },
   {
@@ -12792,7 +12414,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    15,
+    12,
     0,
   },
   {
@@ -12804,7 +12426,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    14,
+    11,
     4,
   },
   {
@@ -12816,7 +12438,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    15,
+    12,
     0,
   },
   {
@@ -12828,7 +12450,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    14,
+    11,
     4,
   },
   {
@@ -12840,7 +12462,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    15,
+    12,
     0,
   },
   {
@@ -12852,7 +12474,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    14,
+    11,
     4,
   },
   {
@@ -12864,7 +12486,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    15,
+    12,
     0,
   },
   {
@@ -12876,7 +12498,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    14,
+    11,
     4,
   },
   {
@@ -12888,7 +12510,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    15,
+    12,
     0,
   },
   {
@@ -12900,7 +12522,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    15,
+    12,
     0,
   },
   {
@@ -12912,7 +12534,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    14,
+    11,
     4,
   },
   {
@@ -12924,7 +12546,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    16,
+    13,
     0,
   },
   {
@@ -12936,7 +12558,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    15,
+    12,
     0,
   },
   {
@@ -12948,7 +12570,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    16,
+    13,
     0,
   },
   {
@@ -13008,7 +12630,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    18,
+    15,
     0,
   },
   {
@@ -13236,7 +12858,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    20,
+    17,
     0,
   },
   {
@@ -13248,7 +12870,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    21,
+    18,
     0,
   },
   {
@@ -13284,7 +12906,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    23,
+    20,
     0,
   },
   {
@@ -13308,7 +12930,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     0,
-    24,
+    21,
     0,
   },
   {
@@ -13379,7 +13001,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
-    6,
+    4,
     0,
     136,
   },
@@ -13391,7 +13013,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
-    7,
+    5,
     0,
     136,
   },
@@ -14105,7 +13727,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     GRAVEKEEPERS_WATCHER,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sGRAVEKEEPERS_WATCHERSteps),
     sGRAVEKEEPERS_WATCHERSteps,
     { EFFECT_META_NONE, 0, 0 },
@@ -14125,7 +13747,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
-    66,
+    0,
   },
   {
     MAGICAL_HATS,
@@ -14189,7 +13811,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
   },
   {
     SOUL_ABSORBING_BONE_TOWER,
-    EFFECT_KIND_PERMANENT,
+    EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sSOUL_ABSORBING_BONE_TOWERSteps),
     sSOUL_ABSORBING_BONE_TOWERSteps,
     { EFFECT_META_NONE, 0, 0 },

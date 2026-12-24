@@ -624,14 +624,7 @@
           "filter": { "card_id": "STARDUST_DRAGON", "face_up_only": true } }
       ]
     },
-    {
-      "cardId": "GRAVEKEEPERS_CHIEF",
-      "trigger": "ON_SUMMON", "fires_without_target": true,
-      "steps": [
-        { "op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1,
-          "filter": { "card_kind": "MONSTER", "name_contains": "Gravekeeper" } }
-      ]
-    },
+    {"cardId": "GRAVEKEEPERS_CHIEF", "trigger": "IGNITION", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Gravekeeper"}}]},
     {
       "cardId": "YELLOW_GADGET",
       "trigger": "ON_SUMMON", "fires_without_target": true,
@@ -757,26 +750,10 @@
        {"op": "SK_DESTROY_AT_END_PHASE", "who": "BOTH",
         "filter": {"card_kind": "MONSTER", "level_min": 1, "level_max": 1}}
      ]},
-    {"cardId": "BREAKER_THE_MAGICAL_WARRIOR", "trigger": "ON_SUMMON", "show_text": false,
-     "steps": [
-       {"op": "SK_ADD_COUNTER", "count": 1, "max": 1, "stages": 1}
-     ]},
-    {"cardId": "BREAKER_THE_MAGICAL_WARRIOR", "trigger": "IGNITION", "opt": false,
-     "steps": [
-       {"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true},
-       {"op": "SK_REMOVE_COUNTER", "count": 1, "stages": 1}
-     ]},
+    {"cardId": "BREAKER_THE_MAGICAL_WARRIOR", "trigger": "IGNITION", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL_OR_TRAP"}}]},
     {"cardId": "WEAPON_CHANGE", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": []},
-    {"cardId": "WEAPON_CHANGE", "kind": "SPELL", "trigger": "ON_STANDBY", "optional": true, "steps": [{"op": "SK_REQUIRE", "lp_min": 700}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -700}, {"op": "SK_SWAP_ATK_DEF", "who": "SELF", "pick": true, "filter": {"card_kind": "MONSTER", "types": ["WARRIOR", "MACHINE"]}, "until": "OPP_NEXT_TURN_END"}]},
-    {"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true,
-     "steps": [
-       {"op": "SK_BIND", "who": "OPP", "pick": true, "rules": ["CANNOT_ATTACK", "CANNOT_CHANGE_POSITION"],
-        "destroy_self_when_target_leaves": true}
-     ]},
-    {"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ON_STANDBY",
-     "steps": [
-       {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}
-     ]},
+    {"cardId": "WEAPON_CHANGE", "kind": "SPELL", "trigger": "ON_STANDBY", "optional": true, "steps": [{"op": "SK_SWAP_ATK_DEF", "who": "SELF", "pick": true, "filter": {"card_kind": "MONSTER", "types": ["WARRIOR", "MACHINE"]}, "until": "OPP_NEXT_TURN_END"}]},
+    {"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_BIND", "who": "OPP", "pick": true, "rules": ["CANNOT_ATTACK", "CANNOT_CHANGE_POSITION"], "destroy_self_when_target_leaves": true}]},
     {"cardId": "BLUE_EYES_SHINING_DRAGON", "trigger": "PERMANENT",
      "steps": [
        {"op": "SK_STAGE_PER_COUNT", "who": "SELF", "zone": "GRAVEYARD", "amount": 1,
@@ -862,11 +839,7 @@
      "steps": [
        {"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": -1000}
      ]},
-    {"cardId": "KING_TIGER_WANGHU", "trigger": "ON_OPP_SUMMON", "fires_without_target": true,
-     "steps": [
-       {"op": "SK_DESTROY", "target": "EVENT",
-        "filter": {"card_kind": "MONSTER", "atk_max": 1400, "face_up_only": true}}
-     ]},
+    {"cardId": "KING_TIGER_WANGHU", "trigger": "IGNITION", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": 1, "pick": true, "filter": {"atk_max": 1400, "face_up_only": true, "exclude_self": true, "card_kind": "MONSTER"}}]},
     {"cardId": "RAIGEKI_BREAK", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START",
      "steps": [
        {"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true},
@@ -883,20 +856,13 @@
        {"op": "SK_DISCARD", "who": "SELF", "count": 4},
        {"op": "SK_DRAW", "who": "SELF", "count": 2}
      ]},
-    {"cardId": "REAPER_ON_THE_NIGHTMARE", "trigger": "ON_BATTLE_DAMAGE", "fires_without_target": true,
-     "steps": [
-       {"op": "SK_DISCARD", "who": "OPP", "count": 1}
-     ]},
+    {"cardId": "REAPER_ON_THE_NIGHTMARE", "trigger": "IGNITION", "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": 1}]},
     {"cardId": "AMAZONESS_TIGER", "trigger": "PERMANENT",
      "steps": [
        {"op": "SK_STAGE_PER_COUNT", "who": "SELF", "zone": "MONSTERS", "amount": 1,
         "filter": {"card_kind": "MONSTER", "name_contains": "Amazoness"}}
      ]},
-    {"cardId": "DARK_DUST_SPIRIT", "trigger": "ON_SUMMON", "fires_without_target": true,
-     "steps": [
-       {"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": "ALL",
-        "filter": {"card_kind": "MONSTER", "face_up_only": true, "exclude_self": true}}
-     ]},
+    {"cardId": "DARK_DUST_SPIRIT", "trigger": "IGNITION", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": "ALL", "filter": {"card_kind": "MONSTER", "face_up_only": true, "exclude_self": true}}]},
     {"cardId": "HARPIE_LADY_1", "trigger": "PERMANENT",
      "steps": [
        {"op": "SK_STAGE", "who": "BOTH", "mode": "TEMP", "count": "ALL", "amount": 1,
@@ -915,14 +881,8 @@
      "steps": [
        {"op": "SK_ADD_FROM_GY", "count": 1, "filter": {"card_kind": "SPELL"}}
      ]},
-    {"cardId": "BURNING_LAND", "kind": "SPELL", "trigger": "ON_STANDBY",
-     "steps": [
-       {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -500}
-     ]},
-    {"cardId": "BURNING_LAND", "kind": "SPELL", "trigger": "ON_END_PHASE",
-     "steps": [
-       {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}
-     ]},
+    {"cardId": "BURNING_LAND", "kind": "SPELL", "trigger": "ON_STANDBY", "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": -500}]},
+    {"cardId": "BURNING_LAND", "kind": "SPELL", "trigger": "ON_END_PHASE", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
     {"cardId": "BIG_BANG_SHOT", "kind": "SPELL", "trigger": "ACTIVATE",
      "steps": [
        {"op": "SK_STAGE", "who": "SELF", "mode": "PERM", "count": 1, "amount": 1, "pick": true}
@@ -943,43 +903,10 @@
        {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -800, "cost": true},
        {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER"}}
      ]},
-    {"cardId": "MASK_OF_THE_ACCURSED", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true,
-     "steps": [
-       {"op": "SK_BIND", "who": "OPP", "pick": true, "rules": ["CANNOT_ATTACK"], "destroy_self_when_target_leaves": true}
-     ]},
-    {"cardId": "MASK_OF_THE_ACCURSED", "kind": "SPELL", "trigger": "ON_STANDBY",
-     "steps": [
-       {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}
-     ]},
-    {"cardId": "ROYAL_MAGICAL_LIBRARY", "trigger": "ON_ANY_SPELL", "show_text": false,
-     "steps": [
-       {"op": "SK_ADD_COUNTER", "count": 1, "max": 3}
-     ]},
-    {"cardId": "ROYAL_MAGICAL_LIBRARY", "trigger": "IGNITION", "opt": false,
-     "steps": [
-       {"op": "SK_REMOVE_COUNTER", "count": 3},
-       {"op": "SK_DRAW", "who": "SELF", "count": 1}
-     ]},
-    {"cardId": "SKILLED_DARK_MAGICIAN", "trigger": "ON_ANY_SPELL", "show_text": false,
-     "steps": [
-       {"op": "SK_ADD_COUNTER", "count": 1, "max": 3}
-     ]},
-    {"cardId": "SKILLED_DARK_MAGICIAN", "trigger": "IGNITION",
-     "steps": [
-       {"op": "SK_REMOVE_COUNTER", "count": 3},
-       {"op": "SK_SEND_SELF_TO_GY"},
-       {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "DARK_MAGICIAN"}}
-     ]},
-    {"cardId": "SKILLED_WHITE_MAGICIAN", "trigger": "ON_ANY_SPELL", "show_text": false,
-     "steps": [
-       {"op": "SK_ADD_COUNTER", "count": 1, "max": 3}
-     ]},
-    {"cardId": "SKILLED_WHITE_MAGICIAN", "trigger": "IGNITION",
-     "steps": [
-       {"op": "SK_REMOVE_COUNTER", "count": 3},
-       {"op": "SK_SEND_SELF_TO_GY"},
-       {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "BUSTER_BLADER"}}
-     ]},
+    {"cardId": "MASK_OF_THE_ACCURSED", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_BIND", "who": "OPP", "pick": true, "rules": ["CANNOT_ATTACK"], "destroy_self_when_target_leaves": true}]},
+    {"cardId": "ROYAL_MAGICAL_LIBRARY", "trigger": "IGNITION", "steps": [{"op": "SK_SEND_SELF_TO_GY"}, {"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+    {"cardId": "SKILLED_DARK_MAGICIAN", "trigger": "IGNITION", "steps": [{"op": "SK_SEND_SELF_TO_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "DARK_MAGICIAN"}}]},
+    {"cardId": "SKILLED_WHITE_MAGICIAN", "trigger": "IGNITION", "steps": [{"op": "SK_SEND_SELF_TO_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "BUSTER_BLADER"}}]},
     {"cardId": "SILENT_SWORDSMAN_LV3", "trigger": "ON_STANDBY",
      "steps": [
        {"op": "SK_SEND_SELF_TO_GY"},
@@ -1002,14 +929,7 @@
         "filter": {"card_kind": "MONSTER", "level_min": 2, "level_max": 2}}
      ]}
     ,
-    {
-      "cardId": "RYU_KISHIN_CLOWN",
-      "trigger": "ON_SUMMON",
-      "steps": [
-        {"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "TOGGLE", "pick": true,
-         "filter": {"card_kind": "MONSTER", "face_up_only": true}}
-      ]
-    },
+    {"cardId": "RYU_KISHIN_CLOWN", "trigger": "IGNITION", "steps": [{"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "TOGGLE", "pick": true, "filter": {"card_kind": "MONSTER", "face_up_only": true}}]},
     {
       "cardId": "BATTLE_MANIA",
       "trigger": "TRAP_ON_OPP_TURN_START",
@@ -1052,7 +972,7 @@
         {"op": "SK_TOKEN", "who": "SELF", "count": 1, "token": "MOON_TOKEN", "position": "ATTACK"}
       ]
     },
-    {"cardId": "MAZERA_DEVILLE", "trigger": "ON_SUMMON", "steps": [{"op": "SK_REQUIRE", "who": "SELF", "card_on_field": "PANDEMONIUM"}, {"op": "SK_DISCARD", "who": "OPP", "count": 3}]},
+    {"cardId": "MAZERA_DEVILLE", "trigger": "IGNITION", "steps": [{"op": "SK_REQUIRE", "who": "SELF", "card_on_field": "PANDEMONIUM"}, {"op": "SK_DISCARD", "who": "OPP", "count": 3}]},
     {"cardId": "HORUS_THE_BLACK_FLAME_DRAGON_LV6", "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_SEND_SELF_TO_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "HORUS_THE_BLACK_FLAME_DRAGON_LV8"}}]},
     {"cardId": "SILENT_MAGICIAN_LV4", "trigger": "ON_ANY_SPELL", "show_text": false, "steps": [{"op": "SK_ADD_COUNTER", "count": 1, "max": 5}]},
     {"cardId": "SILENT_MAGICIAN_LV4", "trigger": "ON_STANDBY", "steps": [{"op": "SK_REMOVE_COUNTER", "count": 5}, {"op": "SK_SEND_SELF_TO_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "SILENT_MAGICIAN_LV8"}}]},
@@ -1065,22 +985,20 @@
     {"cardId": "SKULL_INVITATION", "kind": "TRAP", "trigger": "TRAP_ON_CARD_SENT_TO_GY", "stays_on_field": true, "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_OWNER", "amount": -300}]},
     {"cardId": "FATAL_ABACUS", "kind": "TRAP", "trigger": "TRAP_ON_CARD_SENT_TO_GY", "stays_on_field": true, "event_filter": {"card_kind": "MONSTER"}, "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_OWNER", "amount": -500}]},
     {"cardId": "COFFIN_SELLER", "kind": "TRAP", "trigger": "TRAP_ON_CARD_SENT_TO_GY", "stays_on_field": true, "to_opp_gy": true, "event_filter": {"card_kind": "MONSTER"}, "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -300}]},
-    {"cardId": "MASK_OF_DISPEL", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_MARK_TARGET", "who": "BOTH", "pick": true, "filter": {"card_kind": "SPELL", "face_up_only": true, "exclude_self": true}}]},
+    {"cardId": "MASK_OF_DISPEL", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": []},
+    {"cardId": "MASK_OF_DISPEL", "kind": "SPELL", "trigger": "ON_STANDBY", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
     {"cardId": "KAISER_COLOSSEUM", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": []},
     {"cardId": "KAISER_COLOSSEUM", "trigger": "RULE", "rules": ["OPP_MONSTER_CAP_BY_MINE"]},
     {"cardId": "CATS_EAR_TRIBE", "trigger": "RULE", "rules": ["OPP_BATTLER_ORIGINAL_ATK_200"]},
     {"cardId": "COST_DOWN", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_REQUIRE", "who": "SELF", "hand_min": 2}, {"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true}, {"op": "SK_LEVEL_DELTA_HAND_TURN", "who": "SELF", "amount": -2}]},
     {"cardId": "GROUND_COLLAPSE", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_LOCK_ZONES", "count": 2}]},
-    {"cardId": "MASK_OF_DISPEL", "kind": "SPELL", "trigger": "ON_STANDBY", "steps": [{"op": "SK_CHANGE_LP", "who": "MARKED_CONTROLLER", "amount": -500}]},
-    {"cardId": "MASK_OF_DISPEL", "trigger": "PERMANENT", "while": {"marked_gone": true}, "steps": [{"op": "SK_DESTROY", "this_card": true}]},
     {"cardId": "SOLEMN_WISHES", "kind": "TRAP", "trigger": "ACTIVATE", "stays_on_field": true, "steps": []},
     {"cardId": "SOLEMN_WISHES", "kind": "TRAP", "trigger": "TRAP_ON_MY_DRAW", "copy": "FACE_UP", "stays_on_field": true, "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 500}]},
     {"cardId": "APPROPRIATE", "kind": "TRAP", "trigger": "TRAP_ON_OPP_DRAW", "copy": "FACE_UP", "stays_on_field": true, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}]},
     {"cardId": "APPROPRIATE", "kind": "TRAP", "trigger": "TRAP_ON_OPP_DRAW", "copy": "SET", "optional": true, "stays_on_field": true, "steps": []},
     {"cardId": "DROP_OFF", "kind": "TRAP", "trigger": "TRAP_ON_OPP_DRAW", "copy": "SET", "normal_draw": true, "steps": [{"op": "SK_DISCARD", "who": "OPP", "event_card": true}]},
     {"cardId": "REASONING", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_DECLARE_LEVEL", "who": "OPP"}, {"op": "SK_EXCAVATE_UNTIL", "filter": {"card_kind": "MONSTER", "normal_summonable": true}, "dest": "SUMMON_UNLESS_DECLARED"}]},
-    {"cardId": "VAMPIRE_BABY", "trigger": "ON_BATTLE_DESTROYS", "show_text": false, "steps": [{"op": "SK_NOTE_BATTLE_KILL"}]},
-    {"cardId": "VAMPIRE_BABY", "trigger": "ON_END_OF_BATTLE_PHASE", "optional": true, "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "remembered": true}]},
+    {"cardId": "VAMPIRE_BABY", "trigger": "IGNITION", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "from_who": "OPP", "filter": {"card_kind": "MONSTER"}}]},
     {"cardId": "LIGHTSWORN_BARRIER", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": true,
      "event_filter": {"card_kind": "MONSTER", "name_contains": "Lightsworn"},
      "steps": [{"op": "SK_MILL", "who": "SELF", "count": 2}, {"op": "SK_NEGATE_ATTACK"}]},
@@ -1105,7 +1023,7 @@
     {"cardId": "MAGICIANS_VALKYRIA", "trigger": "RULE", "rules": ["CANNOT_BE_ATTACKED"], "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER", "type": "SPELLCASTER", "exclude_self": true}}},
     {"cardId": "RAREGOLD_ARMOR", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_BIND", "who": "SELF", "pick": true, "rules": ["MUST_BE_ATTACKED"], "destroy_self_when_target_leaves": true}]},
     {"cardId": "STAUNCH_DEFENDER", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "steps": [{"op": "SK_BIND", "who": "SELF", "pick": true, "filter": {"card_kind": "MONSTER", "face_up_only": true}, "rules": ["MUST_BE_ATTACKED"], "until": "END_OF_TURN"}]},
-    {"cardId": "PALADIN_OF_WHITE_DRAGON", "trigger": "ON_ATTACK_DECLARED", "event_filter": {"card_kind": "MONSTER", "face_down_only": true, "defense_only": true}, "steps": [{"op": "SK_DESTROY", "target": "EVENT"}]},
+    {"cardId": "PALADIN_OF_WHITE_DRAGON", "trigger": "IGNITION", "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": true, "filter": {"face_down_only": true, "card_kind": "MONSTER"}}]},
     {"cardId": "MARSHMALLON", "trigger": "ON_ATTACKED", "timing": "AFTER_DAMAGE", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -1000}]},
     {"cardId": "MARSHMALLON", "trigger": "RULE", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"]},
     {"cardId": "FAIRY_BOX", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": true, "steps": [{"op": "SK_COIN"}, {"op": "SK_ATK_SCALE", "target": "ATTACKER", "factor": "ZERO"}]},
@@ -1122,9 +1040,7 @@
        {"op": "SK_DISCARD", "who": "SELF", "count": 1},
        {"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": "ALL",
         "filter": {"card_kind": "MONSTER", "special_summoned": true}}]},
-    {"cardId": "MANJU_OF_THE_TEN_THOUSAND_HANDS", "trigger": "ON_SUMMON",
-     "steps": [
-       {"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "color": "RITUAL"}}]},
+    {"cardId": "MANJU_OF_THE_TEN_THOUSAND_HANDS", "trigger": "IGNITION", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "color": "RITUAL"}}]},
     {"cardId": "BOTTOMLESS_SHIFTING_SAND", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START", "stays_on_field": true,
      "steps": []},
     {"cardId": "BOTTOMLESS_SHIFTING_SAND", "kind": "TRAP", "trigger": "TRAP_ON_MY_STANDBY", "stays_on_field": true,
@@ -1143,33 +1059,28 @@
      "steps": [
        {"op": "SK_ATK_SCALE", "who": "SELF", "count": 1, "factor": "ADD_DEF", "pick": true, "destroy_at_end_phase": true,
         "filter": {"card_kind": "MONSTER", "types": ["BEAST", "BEAST_WARRIOR"], "face_up_only": true}}]},
-    {"cardId": "TORNADO_BIRD", "trigger": "ON_FLIP",
-     "steps": [
-       {"op": "SK_RETURN_TO_HAND", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true,
-        "filter": {"card_kind": "SPELL_OR_TRAP"}},
-       {"op": "SK_RETURN_TO_HAND", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true,
-        "filter": {"card_kind": "SPELL_OR_TRAP"}}]},
-    {"cardId": "BOWGANIAN", "trigger": "ON_STANDBY", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -600}]},
-    {"cardId": "CURE_MERMAID", "trigger": "ON_STANDBY", "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 800}]},
-    {"cardId": "SOLAR_FLARE_DRAGON", "trigger": "ON_END_PHASE", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
+    {"cardId": "TORNADO_BIRD", "trigger": "IGNITION", "steps": [{"op": "SK_RETURN_TO_HAND", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL_OR_TRAP"}}, {"op": "SK_RETURN_TO_HAND", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL_OR_TRAP"}}]},
+    {"cardId": "BOWGANIAN", "trigger": "IGNITION", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -600}]},
+    {"cardId": "CURE_MERMAID", "trigger": "IGNITION", "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 800}]},
+    {"cardId": "SOLAR_FLARE_DRAGON", "trigger": "IGNITION", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
     {"cardId": "DARK_DRICERATOPS", "trigger": "RULE", "rules": ["PIERCING"]},
     {"cardId": "HAYABUSA_KNIGHT", "trigger": "RULE", "rules": ["EXTRA_ATTACK"]},
     {"cardId": "NIGHTMARE_HORSE", "trigger": "RULE", "rules": ["DIRECT_ATTACK"]},
     {"cardId": "BIRDFACE", "trigger": "ON_BATTLE_DESTROYED", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "HARPIE_LADY"}}]},
     {"cardId": "ROYAL_KNIGHT", "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": {"from": "LAST_CARD", "stat": "DEF", "sign": 1}}]},
-    {"cardId": "ABSORBING_KID_FROM_THE_SKY", "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": {"from": "LAST_CARD", "stat": "LEVEL", "sign": 1, "mul": 100}}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": {"from": "LAST_CARD", "stat": "LEVEL", "sign": 1, "mul": 100}}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": {"from": "LAST_CARD", "stat": "LEVEL", "sign": 1, "mul": 100}}]},
+    {"cardId": "ABSORBING_KID_FROM_THE_SKY", "trigger": "IGNITION", "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 500}]},
     {"cardId": "DARK_BLADE_THE_DRAGON_KNIGHT", "optional": true, "trigger": "ON_BATTLE_DAMAGE", "steps": [{"op": "SK_BANISH", "who": "OPP", "zone": "GRAVEYARD", "count": 3, "filter": {"card_kind": "MONSTER"}}]},
-    {"cardId": "DON_ZALOOG", "trigger": "ON_BATTLE_DAMAGE", "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": 1}]},
+    {"cardId": "DON_ZALOOG", "trigger": "IGNITION", "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": 1}]},
     {"cardId": "FAMILIAR_KNIGHT", "trigger": "ON_BATTLE_DESTROYED", "fires_without_target": true, "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER", "level_max": 4}}, {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "from_who": "OPP", "to_who": "OPP", "count": 1, "filter": {"card_kind": "MONSTER", "level_max": 4}}]},
-    {"cardId": "GUARDIAN_ANGEL_JOAN", "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": 1}}]},
-    {"cardId": "LESSER_FIEND", "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_BANISH", "who": "OPP", "zone": "GRAVEYARD", "count": 1}]},
-    {"cardId": "SASUKE_SAMURAI", "trigger": "ON_ATTACK_DECLARED", "event_filter": {"card_kind": "MONSTER", "face_down_only": true, "defense_only": true}, "steps": [{"op": "SK_DESTROY", "target": "EVENT"}]},
-    {"cardId": "SASUKE_SAMURAI_3", "trigger": "ON_BATTLE_DAMAGE", "steps": [{"op": "SK_DRAW", "who": "OPP", "to_hand_size": 7}]},
+    {"cardId": "GUARDIAN_ANGEL_JOAN", "trigger": "IGNITION", "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 1000}]},
+    {"cardId": "LESSER_FIEND", "trigger": "IGNITION", "steps": [{"op": "SK_BANISH", "who": "OPP", "zone": "GRAVEYARD", "count": 1}]},
+    {"cardId": "SASUKE_SAMURAI", "trigger": "IGNITION", "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": true, "filter": {"face_down_only": true, "card_kind": "MONSTER"}}]},
+    {"cardId": "SASUKE_SAMURAI_3", "trigger": "IGNITION", "steps": [{"op": "SK_DRAW", "who": "OPP", "to_hand_size": 7}]},
     {"cardId": "GRANMARG_THE_ROCK_MONARCH", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true, "filter": {"face_down_only": true}}]},
-    {"cardId": "GRAVEKEEPERS_CURSE", "trigger": "ON_SUMMON", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
+    {"cardId": "GRAVEKEEPERS_CURSE", "trigger": "IGNITION", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
     {"cardId": "GREEN_GADGET", "optional": true, "trigger": "ON_SUMMON", "fires_without_target": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "RED_GADGET"}}]},
     {"cardId": "KAIBAMAN", "trigger": "IGNITION", "steps": [{"op": "SK_SEND_SELF_TO_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER", "type": "DRAGON"}}]},
-    {"cardId": "MARAUDING_CAPTAIN", "optional": true, "trigger": "ON_SUMMON", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER", "level_max": 4}}]},
+    {"cardId": "MARAUDING_CAPTAIN", "trigger": "IGNITION", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER", "level_max": 4}}]},
     {"cardId": "SPIRIT_CALLER", "trigger": "IGNITION", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER", "color": "NORMAL", "level_max": 3}}]},
     {"cardId": "THE_THING_IN_THE_CRATER", "optional": true, "trigger": "ON_DESTROYED", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER", "type": "PYRO"}}]},
     {"cardId": "WEATHER_REPORT", "trigger": "IGNITION", "opt": false, "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "SPELL_TRAP", "count": "ALL", "filter": {"card_id": "SWORDS_OF_REVEALING_LIGHT", "face_up_only": true}}]},
@@ -1189,27 +1100,27 @@
     {"cardId": "JAR_OF_GREED", "trigger": "TRAP_ON_OPP_TURN_START", "kind": "TRAP", "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
     {"cardId": "MAGIC_JAMMER", "trigger": "TRAP_ON_OPP_SPELL", "kind": "TRAP", "steps": [{"op": "SK_NEGATE"}]},
     {"cardId": "DES_KOALA", "trigger": "ON_FLIP", "steps": [{"op": "SK_CHANGE_LP_PER_COUNT", "who": "OPP", "count_who": "OPP", "zone": "HAND", "each": -500}]},
-    {"cardId": "NEEDLE_BURROWER", "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "LAST_CARD", "stat": "LEVEL", "sign": -1, "mul": 500}}]},
+    {"cardId": "NEEDLE_BURROWER", "trigger": "IGNITION", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -1000}]},
     {"cardId": "MAGIC_CYLINDER", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "ATTACKER", "stat": "ATK", "sign": -1}}, {"op": "SK_NEGATE_ATTACK"}]},
     {"cardId": "EBON_MAGICIAN_CURRAN", "trigger": "ON_STANDBY", "steps": [{"op": "SK_CHANGE_LP_PER_COUNT", "who": "OPP", "count_who": "OPP", "zone": "MONSTERS", "each": -300}]},
-    {"cardId": "WHITE_MAGICIAN_PIKERU", "trigger": "ON_STANDBY", "steps": [{"op": "SK_CHANGE_LP_PER_COUNT", "who": "SELF", "count_who": "SELF", "zone": "MONSTERS", "each": 400}]},
+    {"cardId": "WHITE_MAGICIAN_PIKERU", "trigger": "IGNITION", "steps": [{"op": "SK_CHANGE_LP_PER_COUNT", "who": "SELF", "count_who": "SELF", "zone": "MONSTERS", "each": 400}]},
     {"cardId": "GIFT_OF_THE_MYSTICAL_ELF", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START", "steps": [{"op": "SK_CHANGE_LP_PER_COUNT", "who": "SELF", "count_who": "BOTH", "zone": "MONSTERS", "each": 300}]},
     {"cardId": "JUST_DESERTS", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START", "steps": [{"op": "SK_CHANGE_LP_PER_COUNT", "who": "OPP", "count_who": "OPP", "zone": "MONSTERS", "each": -500}]},
     {"cardId": "SOLAR_RAY", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START", "steps": [{"op": "SK_CHANGE_LP_PER_COUNT", "who": "OPP", "count_who": "SELF", "zone": "MONSTERS", "each": -600, "filter": {"attribute": "LIGHT", "face_up_only": true}}]},
     {"cardId": "SECRET_BARREL", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START", "steps": [{"op": "SK_CHANGE_LP_PER_COUNT", "who": "OPP", "count_who": "OPP", "zone": "FIELD", "each": -200}, {"op": "SK_CHANGE_LP_PER_COUNT", "who": "OPP", "count_who": "OPP", "zone": "HAND", "each": -200}]},
-    {"cardId": "KA_2_DES_SCISSORS", "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "LAST_CARD", "stat": "LEVEL", "sign": -1, "mul": 500}}]},
+    {"cardId": "KA_2_DES_SCISSORS", "trigger": "IGNITION", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
     {"cardId": "DRAINING_SHIELD", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": {"from": "ATTACKER", "stat": "ATK", "sign": 1}}, {"op": "SK_NEGATE_ATTACK"}]},
     {"cardId": "AMPHIBIOUS_BUGROTH_MK_3", "trigger": "RULE", "rules": ["DIRECT_ATTACK"], "while": {"field": "UMI"}},
     {"cardId": "BLACK_TYRANNO", "trigger": "RULE", "rules": ["DIRECT_ATTACK"], "while": {"opp_only_defense": true}},
-    {"cardId": "DANCING_FAIRY", "trigger": "ON_STANDBY", "while": {"self_position": "DEFENSE"}, "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 1000}]},
+    {"cardId": "DANCING_FAIRY", "trigger": "IGNITION", "while": {"self_position": "DEFENSE"}, "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 1000}]},
     {"cardId": "MERMAID_KNIGHT", "trigger": "RULE", "rules": ["EXTRA_ATTACK"], "while": {"field": "UMI"}},
     {"cardId": "TORPEDO_FISH", "trigger": "RULE", "rules": ["IMMUNE_TO_SPELLS"], "while": {"field": "UMI"}},
     {"cardId": "CANNONBALL_SPEAR_SHELLFISH", "trigger": "RULE", "rules": ["IMMUNE_TO_SPELLS"], "while": {"field": "UMI"}},
     {"cardId": "SILENT_MAGICIAN_LV8", "trigger": "RULE", "rules": ["IMMUNE_TO_OPP_SPELLS"]},
     {"cardId": "DRILLAGO", "trigger": "RULE", "rules": ["DIRECT_ATTACK"], "while": {"opp_only_faceup_atk_min": 1600}},
-    {"cardId": "SPIRIT_OF_THE_BREEZE", "trigger": "ON_STANDBY", "while": {"self_position": "ATTACK"}, "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 1000}]},
+    {"cardId": "SPIRIT_OF_THE_BREEZE", "trigger": "IGNITION", "while": {"self_position": "ATTACK"}, "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 1000}]},
     {"cardId": "THEBAN_NIGHTMARE", "trigger": "PERMANENT", "while": {"self_hand_and_backrow_empty": true}, "steps": [{"op": "SK_STAGE", "mode": "SELF_TEMP", "amount": 3}]},
-    {"cardId": "MARYOKUTAI", "trigger": "ON_OPP_ACTIVATE", "while": {"opp_turn": true}, "steps": [{"op": "SK_NEGATE"}, {"op": "SK_SEND_SELF_TO_GY"}]},
+    {"cardId": "MARYOKUTAI", "trigger": "IGNITION", "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL"}}, {"op": "SK_SEND_SELF_TO_GY"}]},
     {"cardId": "ANCIENT_GEAR_CANNON", "trigger": "IGNITION", "steps": [{"op": "SK_SEND_SELF_TO_GY"}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
     {"cardId": "ARMED_DRAGON_LV10", "trigger": "IGNITION", "opt": false, "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "exact": true, "pick": true}, {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": "ALL", "filter": {"card_kind": "MONSTER", "face_up_only": true}}]},
     {"cardId": "AMAZONESS_ARCHER", "trigger": "IGNITION", "opt": false, "steps": [{"op": "SK_TRIBUTE", "count": 2, "pick": true}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -1200}]},
@@ -1233,10 +1144,8 @@
     {"cardId": "RED_EYES_DARKNESS_METAL_DRAGON", "trigger": "IGNITION", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER", "type": "DRAGON"}}]},
     {"cardId": "THE_BIG_SATURN", "trigger": "IGNITION", "steps": [{"op": "SK_REQUIRE", "lp_min": 1000}, {"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000}, {"op": "SK_STAGE", "mode": "SELF_TURN", "amount": 2}]},
     {"cardId": "URIA_LORD_OF_SEARING_FLAMES", "trigger": "IGNITION", "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL_OR_TRAP", "face_down_only": true}}]},
-    {"cardId": "LEGENDARY_FLAME_LORD", "trigger": "ON_ANY_SPELL", "steps": [{"op": "SK_ADD_COUNTER", "count": 1}]},
-    {"cardId": "LEGENDARY_FLAME_LORD", "trigger": "IGNITION", "opt": false, "steps": [{"op": "SK_REMOVE_COUNTER", "count": 3}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": "ALL", "filter": {"exclude_self": true}}]},
-    {"cardId": "MAGICAL_MARIONETTE", "trigger": "ON_ANY_SPELL", "show_text": false, "steps": [{"op": "SK_ADD_COUNTER", "count": 1}]},
-    {"cardId": "MAGICAL_MARIONETTE", "trigger": "IGNITION", "opt": false, "steps": [{"op": "SK_REMOVE_COUNTER", "count": 2}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "face_up_only": true}}]},
+    {"cardId": "LEGENDARY_FLAME_LORD", "trigger": "IGNITION", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": "ALL", "filter": {"exclude_self": true}}]},
+    {"cardId": "MAGICAL_MARIONETTE", "trigger": "IGNITION", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": 1, "pick": true, "filter": {"atk_max": 1000, "face_up_only": true, "exclude_self": true, "card_kind": "MONSTER"}}]},
     {"cardId": "AMAZONESS_SAGE", "trigger": "ON_ATTACK_DECLARED", "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL_OR_TRAP"}}]},
     {"cardId": "CHAINSAW_INSECT", "trigger": "ON_ATTACK_DECLARED", "steps": [{"op": "SK_DRAW", "who": "OPP", "count": 1}]},
     {"cardId": "CHAINSAW_INSECT", "trigger": "ON_ATTACKED", "timing": "AFTER_DAMAGE", "steps": [{"op": "SK_DRAW", "who": "OPP", "count": 1}]},
@@ -1357,22 +1266,7 @@
         }
       ]
     },
-    {
-      "cardId": "THE_AGENT_OF_WISDOM_MERCURY",
-      "trigger": "ON_STANDBY",
-      "steps": [
-        {
-          "op": "SK_REQUIRE",
-          "who": "SELF",
-          "hand_max": 0
-        },
-        {
-          "op": "SK_DRAW",
-          "who": "SELF",
-          "count": 1
-        }
-      ]
-    },
+    {"cardId": "THE_AGENT_OF_WISDOM_MERCURY", "trigger": "IGNITION", "steps": [{"op": "SK_REQUIRE", "who": "SELF", "hand_max": 0}, {"op": "SK_DRAW", "who": "SELF", "count": 1}]},
     {
       "cardId": "ARCANA_FORCE_EX_THE_DARK_RULER",
       "trigger": "ON_SUMMON",
@@ -1438,7 +1332,7 @@
     {"cardId": "GLADIATOR_BEAST_GYZARUS", "optional": true, "trigger": "ON_SUMMON", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true}]},
     {"cardId": "GLADIATOR_BEAST_SPARTACUS", "trigger": "ON_SUMMON", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "SPELL", "name_contains": "Gladiator Beast's Battle"}}]},
     {"cardId": "HERO_KID", "optional": true, "trigger": "ON_SUMMON", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": "ALL", "filter": {"card_id": "HERO_KID"}}]},
-    {"cardId": "THE_AGENT_OF_CREATION_VENUS", "optional": true, "summon_mode": "NORMAL", "trigger": "ON_SUMMON", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "The Agent"}}]},
+    {"cardId": "THE_AGENT_OF_CREATION_VENUS", "trigger": "IGNITION", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "The Agent"}}]},
     {"cardId": "THE_SPLENDID_VENUS", "trigger": "PERMANENT", "steps": [{"op": "SK_STAGE", "who": "BOTH", "mode": "TEMP", "count": "ALL", "amount": -1, "filter": {"card_kind": "MONSTER", "types": ["DRAGON", "MAGICIAN", "ZOMBIE", "WARRIOR", "BEAST_WARRIOR", "BEAST", "WING_BEAST", "FIEND", "INSECT", "DINOSAUR", "REPTILE", "FISH", "SEA_DRAGON", "MACHINE", "THUNDER", "AQUA", "PYRO", "ROCK", "PLANT"]}}]},
     {"cardId": "VENNOMINAGA_THE_DEITY_OF_POISONOUS_SNAKES", "trigger": "PERMANENT", "steps": [{"op": "SK_STAGE_PER_COUNT", "who": "SELF", "zone": "GRAVEYARD", "amount": 1, "filter": {"card_kind": "MONSTER", "type": "REPTILE"}}]},
     {"cardId": "ZERIEL", "trigger": "PERMANENT", "steps": [{"op": "SK_STAGE", "who": "SELF", "mode": "TEMP", "count": "ALL", "amount": 1, "filter": {"card_kind": "MONSTER", "type": "FAIRY"}}]},
@@ -1769,9 +1663,7 @@
      "steps": [{"op": "SK_SEND_FIELD_CARD_TO_GY", "or_field": "UMI", "filter": {"card_kind": "SPELL", "card_id": "UMI"}},
                {"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": "ALL", "may_be_empty": true,
                 "filter": {"exclude_self": true}}]},
-    {"cardId": "MAJU_GARZETT", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "tributes": 2,
-     "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "mode": "LASTING", "this_card": true,
-                "set_to": {"from": "TRIBUTED_ORIGINAL_ATK_SUM"}}]},
+    {"cardId": "MAJU_GARZETT", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": 1000, "mode": "SCAN", "this_card": true}]},
     {"cardId": "ATLANTEAN_MARKSMAN", "optional": true, "trigger": "ON_BATTLE_DAMAGE", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Atlantean", "types": ["SEA_SERPENT"], "level_max": 4, "except_self_name": true}}]},
     {"cardId": "CHRYSALIS_CHICKY", "trigger": "IGNITION", "opt": false, "steps": [{"op": "SK_REQUIRE", "who": "BOTH", "card_on_field": "NEO_SPACE"}, {"op": "SK_SEND_SELF_TO_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": ["HAND", "DECK"], "count": 1, "filter": {"card_id": "NEO_SPACIAN_AIR_HUMMINGBIRD"}}]},
     {"cardId": "CHRYSALIS_DOLPHIN", "trigger": "IGNITION", "opt": false, "steps": [{"op": "SK_REQUIRE", "who": "BOTH", "card_on_field": "NEO_SPACE"}, {"op": "SK_SEND_SELF_TO_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": ["HAND", "DECK"], "count": 1, "filter": {"card_id": "NEO_SPACIAN_AQUA_DOLPHIN"}}]},
@@ -1784,7 +1676,7 @@
     {"cardId": "DARK_MAGIC_INHERITANCE", "kind": "SPELL", "trigger": "ACTIVATE", "opt": true, "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 2, "exact": true, "filter": {"card_kind": "SPELL"}}, {"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "SPELL_OR_TRAP", "mentions": "Dark Magician", "except_self_name": true}}]},
     {"cardId": "MIRROR_FORCE", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": "ALL", "filter": {"card_kind": "MONSTER", "attack_only": true}}, {"op": "SK_NEGATE_ATTACK"}]},
     {"cardId": "NEGATIVE_ENERGY", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_STAGE", "who": "SELF", "mode": "PERM", "count": 1, "amount": 2, "pick": true, "filter": {"card_kind": "MONSTER", "face_up_only": true, "any_of": [{"card_kind": "MONSTER", "attribute": "SHADOW", "level_max": 3}, {"card_kind": "MONSTER", "attribute": "FIEND", "level_max": 3}]}}]},
-    {"cardId": "ZABORG_THE_THUNDER_MONARCH", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": 1, "pick": true}]},
+    {"cardId": "ZABORG_THE_THUNDER_MONARCH", "trigger": "IGNITION", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": 1, "pick": true}]},
     {"cardId": "BLACK_ROSE_DRAGON", "optional": true, "trigger": "ON_SUMMON", "summon_mode": "SYNCHRO", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": "ALL"}]},
     {"cardId": "FORMULA_SYNCHRON", "optional": true, "trigger": "ON_SUMMON", "summon_mode": "SYNCHRO", "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
     {"cardId": "HARPIE_HARPIST", "optional": true, "trigger": "ON_SUMMON", "summon_mode": "NORMAL", "opt": true, "steps": [{"op": "SK_RETURN_TO_HAND", "who": "SELF", "zone": "MONSTERS", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "type": "WINGED_BEAST", "exclude_self": true}}, {"op": "SK_RETURN_TO_HAND", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "face_up_only": true}}]},
@@ -1792,17 +1684,16 @@
     {"cardId": "DARK_MAGICIAN_OF_DESTRUCTION", "optional": true, "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"mentions_or_named": "Dark Magician"}}]},
     {"cardId": "ARCANA_FORCE_IV_THE_EMPEROR", "trigger": "ON_SUMMON", "steps": [{"op": "SK_COIN", "heads": 1, "tails": 1}, {"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "LASTING", "who": "SELF", "filter": {"card_kind": "MONSTER", "name_contains": "Arcana Force"}}, {"op": "SK_STAT_DELTA", "stat": "ATK", "amount": -500, "mode": "LASTING", "who": "SELF", "filter": {"card_kind": "MONSTER", "name_contains": "Arcana Force"}}]},
     {"cardId": "ARCANA_FORCE_THE_CHAOS_RULER", "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "steps": [{"op": "SK_COIN", "heads": 1, "tails": 1}, {"op": "SK_SPECIAL_SUMMON", "from": ["HAND", "DECK"], "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Arcana Force", "level_min": 10, "level_max": 10}}, {"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "ANY", "coin_toss": true}}]},
-    {"cardId": "FENRIR", "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_SKIP_DRAW_PHASE", "who": "OPP", "count": 1}]},
     {"cardId": "TIME_SEAL", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START", "steps": [{"op": "SK_SKIP_DRAW_PHASE", "who": "OPP", "count": 1}]},
     {"cardId": "RECKLESS_GREED", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START", "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}, {"op": "SK_SKIP_DRAW_PHASE", "who": "SELF", "count": 2}]},
     {"cardId": "BOOK_OF_MOON", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "FACE_DOWN_DEFENSE", "pick": true}]},
     {"cardId": "BOOK_OF_TAIYOU", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "FACE_UP_ATTACK", "pick": true}]},
     {"cardId": "THE_EXECUTOR_OF_THE_UNDERWORLD_PLUTO", "trigger": "IGNITION", "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 1, "exact": true, "filter": {"card_kind": "MONSTER"}}, {"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "FACE_DOWN_DEFENSE", "pick": true, "filter": {"card_kind": "MONSTER", "color": "EFFECT", "face_up_only": true}}]},
-    {"cardId": "FIRE_PRINCESS", "trigger": "ON_LP_GAIN", "who": "SELF", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
+    {"cardId": "FIRE_PRINCESS", "trigger": "IGNITION", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
     {"cardId": "DARK_ROOM_OF_NIGHTMARE", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": []},
     {"cardId": "DARK_ROOM_OF_NIGHTMARE", "kind": "SPELL", "trigger": "ON_EFFECT_DAMAGE", "who": "OPP", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -300}]},
     {"cardId": "GRACEFUL_DICE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_ROLL_DIE"}, {"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": {"from": "DIE", "mul": 100}, "mode": "UNTIL_EOT", "who": "SELF", "filter": {"card_kind": "MONSTER", "face_up_only": true}}]},
-    {"cardId": "DICE_JAR", "trigger": "ON_FLIP", "steps": [{"op": "SK_DICE_DUEL"}]},
+    {"cardId": "DICE_JAR", "trigger": "IGNITION", "steps": [{"op": "SK_DICE_DUEL"}]},
     {"cardId": "ECTOPLASMER", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": []},
     {"cardId": "ECTOPLASMER", "kind": "SPELL", "trigger": "ON_END_PHASE", "turn": "BOTH", "steps": [{"op": "SK_TRIBUTE", "who": "TURN_PLAYER", "filter": {"card_kind": "MONSTER", "face_up_only": true}, "pick": true}, {"op": "SK_CHANGE_LP", "who": "OPP_OF_TURN_PLAYER", "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1, "div": 2}}]},
     {"cardId": "SASUKE_SAMURAI_2", "trigger": "IGNITION", "opt": true, "steps": [{"op": "SK_REQUIRE", "lp_min": 800}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -800}, {"op": "SK_TIMED_LOCK", "rules": ["NO_SPELLS", "NO_TRAPS"], "until": "END_PHASE"}]},
@@ -1812,7 +1703,7 @@
     {"cardId": "LIGHT_SERPENT", "optional": true, "trigger": "ON_SENT_TO_GY", "from": "HAND", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_id": "LIGHT_SERPENT"}}]},
     {"cardId": "WULF_LIGHTSWORN_BEAST", "trigger": "ON_SENT_TO_GY", "from": "DECK", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_id": "WULF_LIGHTSWORN_BEAST"}}]},
     {"cardId": "POSSESSED_DARK_SOUL", "trigger": "IGNITION", "opt": false, "steps": [{"op": "SK_SEND_SELF_TO_GY"}, {"op": "SK_TAKE_CONTROL", "who": "OPP", "count": "ALL", "until": "PERMANENT", "filter": {"card_kind": "MONSTER", "level_max": 3}}]},
-    {"cardId": "INVADER_OF_THE_THRONE", "trigger": "ON_FLIP", "steps": [{"op": "SK_SWAP_CONTROL", "mine": "SELF", "pick": true}]},
+    {"cardId": "INVADER_OF_THE_THRONE", "trigger": "IGNITION", "steps": [{"op": "SK_SWAP_CONTROL", "mine": "SELF", "pick": true}]},
     {"cardId": "EVIL_HERO_NEOS_LORD", "optional": true, "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "opt": true, "steps": [{"op": "SK_TAKE_CONTROL", "who": "OPP", "count": 1, "pick": true, "until": "PERMANENT"}]},
     {"cardId": "DARKLORD_MARIE", "trigger": "GY_STANDBY", "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 200}]},
     {"cardId": "DESTINY_HERO_MALICIOUS", "trigger": "GY_IGNITION", "steps": [{"op": "SK_BANISH_SELF_FROM_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_id": "DESTINY_HERO_MALICIOUS"}}]},
@@ -1826,9 +1717,9 @@
     {"cardId": "MOBIUS_THE_FROST_MONARCH", "optional": true, "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL_OR_TRAP"}}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL_OR_TRAP"}}]},
     {"cardId": "MILUS_RADIANT", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "SCAN", "who": "BOTH", "filter": {"card_kind": "MONSTER", "attribute": "EARTH"}}, {"op": "SK_STAT_DELTA", "stat": "ATK", "amount": -400, "mode": "SCAN", "who": "BOTH", "filter": {"card_kind": "MONSTER", "attribute": "WIND"}}]},
     {"cardId": "MUKA_MUKA", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": 300, "mode": "SCAN", "this_card": true, "per": {"who": "SELF", "zone": "HAND"}}]},
-    {"cardId": "MOISTER_CREATURE", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "tributes": 3, "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "SPELL_TRAP", "count": "ALL", "filter": {"card_kind": "SPELL_OR_TRAP"}}]},
+    {"cardId": "MOISTER_CREATURE", "trigger": "IGNITION", "steps": [{"op": "SK_TRIBUTE", "count": 2, "pick": true, "filter": {"card_kind": "MONSTER", "exclude_self": true}}, {"op": "SK_DESTROY", "who": "OPP", "zone": "SPELL_TRAP", "count": "ALL", "filter": {"card_kind": "SPELL_OR_TRAP"}}]},
     {"cardId": "CELESTIA_LIGHTSWORN_ANGEL", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "tributed_filter": {"card_kind": "MONSTER", "name_contains": "Lightsworn"}, "fires_without_target": true, "optional": true, "steps": [{"op": "SK_MILL", "who": "SELF", "count": 4}, {"op": "SK_DESTROY", "who": "OPP", "zone": "FIELD", "count": 1, "pick": true}, {"op": "SK_DESTROY", "who": "OPP", "zone": "FIELD", "count": 1, "pick": true}]},
-    {"cardId": "GHOST_KNIGHT_OF_JACKAL", "optional": true, "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "to_who": "SELF", "position": "DEFENSE", "event_card": true}]},
+    {"cardId": "GHOST_KNIGHT_OF_JACKAL", "trigger": "IGNITION", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "from_who": "OPP", "position": "DEFENSE", "filter": {"card_kind": "MONSTER"}}]},
     {"cardId": "GOYO_GUARDIAN", "optional": true, "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "to_who": "SELF", "position": "DEFENSE", "event_card": true}]},
     {"cardId": "CONFISCATION", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_REQUIRE", "lp_min": 1000, "cost": true, "opp_hand_min": 1}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000, "cost": true}, {"op": "SK_DISCARD", "who": "OPP", "count": 1, "pick": true, "picker": "SELF"}]},
     {"cardId": "THE_FORCEFUL_SENTRY", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_RETURN_TO_DECK", "who": "OPP", "count": 1, "pick": true, "picker": "SELF"}]},
@@ -1856,7 +1747,7 @@
     {"cardId": "COLOSSAL_FIGHTER", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 100, "mode": "SCAN", "this_card": true, "per": {"who": "BOTH", "zone": "GRAVEYARD", "filter": {"card_kind": "MONSTER", "type": "WARRIOR"}}}]},
     {"cardId": "COLOSSAL_FIGHTER", "trigger": "ON_SENT_TO_GY", "from": "FIELD", "cause": "BATTLE", "optional": true, "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "BOTH", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "type": "WARRIOR"}}]},
     {"cardId": "EVIL_HERO_INFERNAL_SNIPER", "trigger": "ON_STANDBY", "while": {"self_position": "DEFENSE"}, "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -1000}]},
-    {"cardId": "MOLTEN_ZOMBIE", "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "summon_from": "GRAVEYARD", "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+    {"cardId": "MOLTEN_ZOMBIE", "trigger": "IGNITION", "steps": [{"op": "SK_SEND_SELF_TO_GY"}, {"op": "SK_DRAW", "who": "SELF", "count": 1}]},
     {"cardId": "DESTINY_HERO_DISK_COMMANDER", "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "summon_from": "GRAVEYARD", "optional": true, "once_per_duel": true, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}]},
     {"cardId": "PRECIOUS_CARDS_FROM_BEYOND", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": []},
     {"cardId": "PRECIOUS_CARDS_FROM_BEYOND", "kind": "SPELL", "trigger": "ON_MY_SUMMON", "summon_mode": "TRIBUTE", "tributes_min": 2, "stays_on_field": true, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}]},
@@ -1879,44 +1770,37 @@
     {"cardId": "EXCHANGE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_HAND_EXCHANGE"}]},
     {"cardId": "PAINFUL_CHOICE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_DECK_SELECT_OPP_PICK", "count": 5}]},
     {"cardId": "D_D_WARRIOR", "trigger": "ON_BATTLED", "steps": [{"op": "SK_BANISH", "target": "EVENT"}, {"op": "SK_BANISH", "this_card": true}]},
-    {"cardId": "DES_KANGAROO", "trigger": "ON_BATTLED", "self_attacked": true, "self_defense": true, "opp_atk_lt_self_def": true, "steps": [{"op": "SK_DESTROY", "target": "EVENT"}]},
-    {"cardId": "HYPER_HAMMERHEAD", "trigger": "ON_BATTLED", "opp_not_destroyed": true, "steps": [{"op": "SK_RETURN_TO_HAND", "target": "EVENT"}]},
+    {"cardId": "DES_KANGAROO", "trigger": "RULE", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"], "while": {"self_position": "DEFENSE"}},
+    {"cardId": "HYPER_HAMMERHEAD", "trigger": "IGNITION", "steps": [{"op": "SK_RETURN_TO_HAND", "who": "OPP", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER"}}]},
     {"cardId": "HARPIE_LADY_3", "trigger": "ON_BATTLED", "steps": [{"op": "SK_BIND", "target": "EVENT", "rules": ["CANNOT_ATTACK"], "until": "OPP_NEXT_2_TURNS"}]},
-    {"cardId": "STEALTH_BIRD", "trigger": "IGNITION", "steps": [{"op": "SK_CHANGE_POSITION", "this_card": true, "position": "FACE_DOWN_DEFENSE"}]},
-    {"cardId": "STEALTH_BIRD", "trigger": "ON_FLIP", "flip_summon": true, "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -1000}]},
+    {"cardId": "STEALTH_BIRD", "trigger": "IGNITION", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
     {"cardId": "ARSENAL_BUG", "trigger": "PERMANENT", "while": {"no_other_own_type": "INSECT"}, "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "set_to": 1000, "mode": "SCAN", "this_card": true}]},
     {"cardId": "BERSERK_GORILLA", "trigger": "RULE", "rules": ["MUST_ATTACK"]},
-    {"cardId": "BERSERK_GORILLA", "trigger": "PERMANENT", "while": {"self_position": "DEFENSE"}, "steps": [{"op": "SK_DESTROY", "this_card": true}]},
-    {"cardId": "YATA_GARASU", "trigger": "ON_BATTLE_DAMAGE", "steps": [{"op": "SK_SKIP_DRAW_PHASE", "who": "OPP"}]},
-    {"cardId": "YATA_GARASU", "trigger": "ON_END_PHASE", "while": {"self_summoned_or_flipped_this_turn": true}, "steps": [{"op": "SK_RETURN_TO_HAND", "this_card": true}]},
-    {"cardId": "SPIRIT_OF_THE_POT_OF_GREED", "trigger": "ON_ANY_SPELL", "optional": true, "decider": "EVENT_CONTROLLER", "event_filter": {"card_kind": "SPELL", "card_id": "POT_OF_GREED"}, "while": {"self_position": "ATTACK"}, "steps": [{"op": "SK_DRAW", "who": "EVENT_CONTROLLER", "count": 1}]},
-    {"cardId": "AN_OWL_OF_LUCK", "trigger": "ON_FLIP", "steps": [{"op": "SK_DECK_TO_TOP", "filter": {"card_kind": "SPELL", "spell_kind": "FIELD"}, "or_hand_if": {"card_on_field": "NECROVALLEY"}}]},
-    {"cardId": "A_CAT_OF_ILL_OMEN", "trigger": "ON_FLIP", "steps": [{"op": "SK_DECK_TO_TOP", "filter": {"card_kind": "TRAP"}, "or_hand_if": {"card_on_field": "NECROVALLEY"}}]},
-    {"cardId": "MAGICAL_MERCHANT", "trigger": "ON_FLIP", "steps": [{"op": "SK_EXCAVATE_UNTIL", "filter": {"card_kind": "SPELL_OR_TRAP"}, "dest": "HAND"}]},
+    {"cardId": "YATA_GARASU", "trigger": "IGNITION", "steps": [{"op": "SK_SKIP_DRAW_PHASE", "who": "OPP"}, {"op": "SK_RETURN_TO_HAND", "this_card": true}]},
+    {"cardId": "SPIRIT_OF_THE_POT_OF_GREED", "trigger": "IGNITION", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "SPELL", "card_id": "POT_OF_GREED"}}]},
+    {"cardId": "AN_OWL_OF_LUCK", "trigger": "IGNITION", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "SPELL", "spell_kind": "FIELD"}}]},
+    {"cardId": "A_CAT_OF_ILL_OMEN", "trigger": "IGNITION", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "TRAP"}}]},
+    {"cardId": "MAGICAL_MERCHANT", "trigger": "IGNITION", "steps": [{"op": "SK_EXCAVATE_UNTIL", "filter": {"card_kind": "SPELL_OR_TRAP"}, "dest": "HAND"}]},
     {"cardId": "MONSTER_GATE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true}, {"op": "SK_EXCAVATE_UNTIL", "filter": {"card_kind": "MONSTER", "normal_summonable": true}, "dest": "SUMMON"}]},
     {"cardId": "INSECT_IMITATION", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "deck_level_rel": {"card_kind": "MONSTER", "type": "INSECT", "level_rel_last": 1}}}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "type": "INSECT", "level_rel_last": 1}}]},
     {"cardId": "MAGICAL_DIMENSION", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_REQUIRE", "own_monster": {"type": "SPELLCASTER"}}, {"op": "SK_TRIBUTE", "count": 1, "pick": true, "cancel_ends_row": true}, {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "type": "SPELLCASTER"}}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": 1, "pick": true, "optional_step": true}]},
     {"cardId": "TRIBUTE_DOLL", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER"}}, {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "level_min": 7, "level_max": 7, "normal_summonable": true}}, {"op": "SK_BIND", "target": "LAST_CARD", "rules": ["CANNOT_ATTACK"], "until": "END_OF_TURN"}]},
-    {"cardId": "JOWLS_OF_DARK_DEMISE", "trigger": "ON_FLIP", "steps": [{"op": "SK_TAKE_CONTROL", "pick": true, "until": "END_OF_TURN", "direct_attack": true}]},
+    {"cardId": "JOWLS_OF_DARK_DEMISE", "trigger": "IGNITION", "steps": [{"op": "SK_TAKE_CONTROL", "pick": true, "until": "END_OF_TURN"}]},
     {"cardId": "CARD_OF_SANCTITY", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "FIELD", "count": "ALL", "filter": {"exclude_self": true}}, {"op": "SK_BANISH", "who": "SELF", "zone": "HAND", "count": "ALL"}, {"op": "SK_DRAW", "who": "SELF", "to_hand_size": 2}]},
     {"cardId": "MONSTER_RECOVERY", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_REQUIRE", "hand_no_opp_owned": true}, {"op": "SK_RETURN_TO_DECK", "who": "SELF", "zone": "MONSTERS", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "owned_by_self": true}}, {"op": "SK_RETURN_TO_DECK", "who": "SELF", "zone": "HAND", "all": true}, {"op": "SK_DRAW", "who": "SELF", "count": "PRIOR"}]},
     {"cardId": "MYSTIK_WOK", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER"}, "note_last": true}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": {"from": "LAST_CARD", "stat": "CHOOSE_ATK_DEF", "sign": 1}}]},
     {"cardId": "TORNADO_WALL", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START", "copy": "SET", "stays_on_field": true, "while": {"umi_on_field": true}, "steps": []},
     {"cardId": "TORNADO_WALL", "trigger": "RULE", "rules": ["NO_BATTLE_DAMAGE_TO_CONTROLLER"], "while": {"umi_on_field": true}},
-    {"cardId": "TORNADO_WALL", "trigger": "PERMANENT", "while": {"umi_on_field": false}, "steps": [{"op": "SK_DESTROY", "this_card": true}]},
     {"cardId": "MORALE_BOOST", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": []},
     {"cardId": "MORALE_BOOST", "kind": "SPELL", "trigger": "ON_ANY_EQUIP", "stays_on_field": true, "show_text": false, "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": 1000}]},
-    {"cardId": "MORALE_BOOST", "kind": "SPELL", "trigger": "ON_ANY_EQUIP_LEAVE", "stays_on_field": true, "show_text": false, "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": -1000}]},
     {"cardId": "CHARM_OF_SHABTI", "trigger": "HAND_IGNITION", "opt": false, "canActivate": "CanActivateCHARM_OF_SHABTI", "steps": [{"op": "SK_DISCARD_SELF"}, {"op": "SK_TIMED_GRANT", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"], "who": "SELF", "until": "END_PHASE", "filter": {"card_kind": "MONSTER", "name_contains": "Gravekeeper's"}}]},
     {"cardId": "JAR_ROBBER", "kind": "TRAP", "trigger": "TRAP_ON_OPP_SPELL", "event_filter": {"card_kind": "SPELL", "card_id": "POT_OF_GREED"}, "steps": [{"op": "SK_NEGATE"}, {"op": "SK_DRAW", "who": "SELF", "count": 1}]},
     {"cardId": "SEVEN_TOOLS_OF_THE_BANDIT", "kind": "TRAP", "trigger": "TRAP_ON_TRAP", "steps": [{"op": "SK_REQUIRE", "lp_min": 1000}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000}, {"op": "SK_NEGATE"}]},
     {"cardId": "EXCHANGE_OF_THE_SPIRIT", "kind": "TRAP", "trigger": "ACTIVATE", "once_per_duel": true, "steps": [{"op": "SK_REQUIRE", "both_gy_min": 15}, {"op": "SK_REQUIRE", "lp_min": 1000}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000}, {"op": "SK_SWAP_DECK_GRAVEYARD", "who": "BOTH"}]},
     {"cardId": "WAVE_MOTION_CANNON", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": []},
-    {"cardId": "WAVE_MOTION_CANNON", "kind": "SPELL", "trigger": "ON_STANDBY", "show_text": false, "steps": [{"op": "SK_STAGE", "mode": "SELF_PERM", "amount": 1}]},
     {"cardId": "WAVE_MOTION_CANNON", "kind": "SPELL", "trigger": "SPELL_IGNITION", "stays_on_field": true, "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "THIS_COUNTER", "sign": -1, "mul": 1000}}, {"op": "SK_SEND_SELF_TO_GY"}]},
     {"cardId": "CALL_OF_THE_MUMMY", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_REQUIRE", "no_own_monster": true}]},
     {"cardId": "CALL_OF_THE_MUMMY", "kind": "SPELL", "trigger": "SPELL_IGNITION", "stays_on_field": true, "opt": true, "steps": [{"op": "SK_REQUIRE", "no_own_monster": true}, {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "type": "ZOMBIE"}}]},
-    {"cardId": "GILASAURUS", "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "summon_from": "HAND", "optional": true, "decider": "OPP", "show_text": false, "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "to_who": "OPP", "position": "DEFENSE", "count": 1, "filter": {"card_kind": "MONSTER"}}]},
     {"cardId": "CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END", "trigger": "IGNITION", "opt": true, "steps": [{"op": "SK_REQUIRE", "lp_min": 1000}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000}, {"op": "SK_SEND_ALL_TO_GY", "who": "BOTH", "zone": ["HAND", "FIELD"]}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "PRIOR_OPP", "sign": -1, "mul": 300}}, {"op": "SK_TIMED_LOCK", "who": "SELF", "rules": ["NO_ACTIVATIONS"], "until": "END_PHASE"}]},
     {"cardId": "DIMENSION_FUSION", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_REQUIRE", "lp_min": 2000, "cost": true}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -2000, "cost": true}, {"op": "SK_SPECIAL_SUMMON", "from": "BANISHED", "who": "BOTH", "count": "ALL", "filter": {"card_kind": "MONSTER"}}]},
     {"cardId": "METAMORPHOSIS", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true, "cancel_ends_row": true, "filter": {"card_kind": "MONSTER", "extra_level_rel": {"card_kind": "MONSTER", "color": "FUSION", "level_rel_last": 0}}}, {"op": "SK_SPECIAL_SUMMON", "from": "EXTRA_DECK", "count": 1, "filter": {"card_kind": "MONSTER", "color": "FUSION", "level_rel_last": 0}}]},
@@ -1927,10 +1811,8 @@
     {"cardId": "DECK_DESTRUCTION_VIRUS", "kind": "TRAP", "trigger": "ACTIVATE", "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "attribute": "SHADOW", "atk_min": 2000}}, {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": "ALL", "may_be_empty": true, "filter": {"card_kind": "MONSTER", "atk_max": 1500}}, {"op": "SK_DESTROY", "who": "OPP", "zone": "HAND", "count": "ALL", "may_be_empty": true, "filter": {"card_kind": "MONSTER", "atk_max": 1500}}, {"op": "SK_TIMED_WATCH", "who": "OPP", "turns": 3, "atk_max": 1500}]},
     {"cardId": "IMPERIAL_ORDER", "trigger": "RULE", "rules": ["NEGATE_SPELL_EFFECTS"]},
     {"cardId": "IMPERIAL_ORDER", "kind": "TRAP", "trigger": "TRAP_ON_OPP_SPELL", "stays_on_field": true, "steps": []},
-    {"cardId": "IMPERIAL_ORDER", "kind": "TRAP", "trigger": "ON_STANDBY", "steps": [{"op": "SK_PAY_OR_DESTROY_SELF", "who": "SELF", "amount": 700}]},
     {"cardId": "PANDEMONIUM", "trigger": "RULE", "rules": ["NO_ARCHFIEND_UPKEEP"]},
     {"cardId": "PANDEMONIUM", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": "ALL", "may_be_empty": true, "filter": {"card_kind": "SPELL", "spell_kind": "FIELD", "exclude_self": true}}, {"op": "SK_REVERT_FIELD"}]},
-    {"cardId": "PANDEMONIUM", "kind": "SPELL", "trigger": "ON_ANY_SENT_TO_GY", "from": "FIELD", "cause": "EFFECT", "optional": true, "decider": "EVENT_OWNER", "event_filter": {"card_kind": "MONSTER", "name_contains": "Archfiend"}, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Archfiend", "level_lt_last": true}}]},
     {"cardId": "DOUBLE_SPELL", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true, "filter": {"card_kind": "SPELL"}}, {"op": "SK_COPY_SPELL_FROM_OPP_GY"}]},
     {"cardId": "DEDICATION_THROUGH_LIGHT_AND_DARKNESS", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_TRIBUTE", "count": 1, "filter": {"card_id": "DARK_MAGICIAN"}}, {"op": "SK_SPECIAL_SUMMON", "from": ["HAND", "DECK", "GRAVEYARD"], "count": 1, "filter": {"card_id": "DARK_MAGICIAN_OF_CHAOS"}}]},
     {"cardId": "DIVINE_SANCTUARY", "trigger": "RULE", "rules": ["BATTLE_DAMAGE_ZERO_FOR_TYPE"], "param": "FAIRY"},
@@ -2146,23 +2028,8 @@
         { "op": "SK_FUSION_SUMMON", "from": ["HAND", "FIELD"], "materials": "BANISH", "filter": {"card_kind": "MONSTER"} }
       ]
     },
-    {
-      "cardId": "GRAVEKEEPERS_WATCHER",
-      "trigger": "ON_OPP_ACTIVATE",
-      "steps": [
-        { "op": "SK_NEGATE" },
-        { "op": "SK_SEND_SELF_TO_GY" }
-      ]
-    },
-    {
-      "cardId": "GREAT_MAJU_GARZETT",
-      "trigger": "ON_SUMMON",
-      "summon_mode": "TRIBUTE",
-      "tributes": 1,
-      "steps": [
-        { "op": "SK_STAGE", "mode": "SELF_PERM", "amount": 4 }
-      ]
-    },
+    {"cardId": "GRAVEKEEPERS_WATCHER", "trigger": "IGNITION", "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL_OR_TRAP"}}, {"op": "SK_SEND_SELF_TO_GY"}]},
+    {"cardId": "GREAT_MAJU_GARZETT", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": 2000, "mode": "SCAN", "this_card": true}]},
     {
       "cardId": "GREN_MAJU_DA_EIZA",
       "trigger": "RULE",
@@ -2220,13 +2087,7 @@
         { "op": "SK_SET_LP", "who": "BOTH", "amount": 0 }
       ]
     },
-    {
-      "cardId": "SOUL_ABSORBING_BONE_TOWER",
-      "trigger": "ON_STANDBY",
-      "steps": [
-        { "op": "SK_MILL", "who": "OPP", "count": 2 }
-      ]
-    },
+    {"cardId": "SOUL_ABSORBING_BONE_TOWER", "trigger": "IGNITION", "steps": [{"op": "SK_MILL", "who": "OPP", "count": 2}]},
     {
       "cardId": "SOUL_EXCHANGE",
       "kind": "SPELL",

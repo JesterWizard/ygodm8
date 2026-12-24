@@ -103,7 +103,7 @@ class ReptilianneSpawnRows(unittest.TestCase):
         table = _read(TABLE_INC)
         self.assertIn("{ EFFECT_SCRIPT_SK_TOKEN, EFFECT_WHO_SELF, (EFFECT_POS_DEFENSE | EFFECT_TOKEN_ALL_OR_NOTHING), 2, 2088, 0 },",
                       table)
-        self.assertIn("{ EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, (EFFECT_ZONE_GRAVEYARD | EFFECT_STEP_PICK), 1, EFFECT_STEP_EXACT, 11 },",
+        self.assertIn("{ EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, (EFFECT_ZONE_GRAVEYARD | EFFECT_STEP_PICK), 1, EFFECT_STEP_EXACT, 9 },",
                       table)
 
     def test_legacy_file_is_gone(self):

@@ -1944,7 +1944,7 @@ def _this_card_banish_args(step: dict, card_id: str, trigger: Optional[str]) -> 
     where = f"scripts ({card_id}) {op}"
     if step["this_card"] is not True:
         raise SystemExit(f"{where}: this_card must be true, got {step['this_card']!r}")
-    if trigger != THIS_CARD_OPS[op]:
+    if trigger != THIS_CARD_OPS[op] and not (op == "SK_RETURN_TO_HAND" and trigger == "IGNITION"):
         raise SystemExit(f"{where}: this_card needs trigger {THIS_CARD_OPS[op]}, got {trigger!r}")
     allowed = {"op", "this_card"} | ({"position"} if op == "SK_CHANGE_POSITION" else set())
     unknown = set(step) - allowed
@@ -5278,7 +5278,8 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         if s[key] is not True:
             raise SystemExit(f"{where}: {key} must be true (leave the key out to ignore it), got {s[key]!r}")
     for st in steps:
-        if "this_card" in st and st.get("op") in THIS_CARD_OPS and trigger != THIS_CARD_OPS[st["op"]]:
+        if ("this_card" in st and st.get("op") in THIS_CARD_OPS and trigger != THIS_CARD_OPS[st["op"]]
+                and not (st["op"] == "SK_RETURN_TO_HAND" and trigger == "IGNITION")):
             raise SystemExit(f"{where}: {st['op']} this_card is only for trigger {THIS_CARD_OPS[st['op']]}, not {trigger}")
     if "timing" in s:
         if trigger != "ON_ATTACKED":

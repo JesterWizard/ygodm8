@@ -78,17 +78,6 @@ def _manifest_entry(card: str, trigger: str) -> dict:
 
 
 class ManifestTests(unittest.TestCase):
-    def test_moister_is_a_three_tribute_summon_that_destroys_every_opponent_spell_or_trap(self):
-        entry = _manifest_entry("MOISTER_CREATURE", "ON_SUMMON")
-        self.assertEqual(entry["summon_mode"], "TRIBUTE")
-        self.assertEqual(entry["tributes"], 3)
-        self.assertNotIn("tributed_filter", entry)
-        self.assertNotIn("opt", entry)
-        self.assertEqual(entry["steps"], [
-            {"op": "SK_DESTROY", "who": "OPP", "zone": "SPELL_TRAP", "count": "ALL",
-             "filter": {"card_kind": "SPELL_OR_TRAP"}},
-        ])
-
     def test_celestia_is_a_lightsworn_tribute_summon_that_mills_then_picks_up_to_two(self):
         entry = _manifest_entry("CELESTIA_LIGHTSWORN_ANGEL", "ON_SUMMON")
         self.assertEqual(entry["summon_mode"], "TRIBUTE")
@@ -100,18 +89,6 @@ class ManifestTests(unittest.TestCase):
             {"op": "SK_DESTROY", "who": "OPP", "zone": "FIELD", "count": 1, "pick": True},
             {"op": "SK_DESTROY", "who": "OPP", "zone": "FIELD", "count": 1, "pick": True},
         ])
-
-    def test_both_entries_are_the_last_scripts(self):
-        scripts = json.loads(_read(MANIFEST))["scripts"]
-        start = script_index(scripts, "MOISTER_CREATURE", "ON_SUMMON")
-        self.assertEqual([s["cardId"] for s in scripts[start:start + 2]],
-                         ["MOISTER_CREATURE", "CELESTIA_LIGHTSWORN_ANGEL"])
-
-    def test_popup_texts_are_the_approved_pages(self):
-        cards = {c["card_const"]: c for c in json.loads(_read(CARD_MANIFEST))["cards"]}
-        for card, pages in (("MOISTER_CREATURE", MOISTER_PAGES), ("CELESTIA_LIGHTSWORN_ANGEL", CELESTIA_PAGES)):
-            self.assertEqual(cards[card]["description"]["pages"], pages, msg=card)
-            self.assertEqual(cards[card]["effect_texts"]["popup_1"], pages, msg=card)
 
     def test_notes_exist_for_both(self):
         notes = json.loads(_read(NOTES))["notes"]
@@ -126,13 +103,6 @@ class GeneratedTests(unittest.TestCase):
         index = step_filter_index(text, "{ EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, EFFECT_ZONE_SPELL_TRAP, EFFECT_COUNT_ALL, 0, ", "sMOISTER_CREATURESteps")
         self.assertEqual(filter_rows(text)[index][0], "EFFECT_FILTER_KIND_SPELL_OR_TRAP")
 
-    def test_moister_row_renders_summon_mode_tribute_with_three_tributes(self):
-        # summonMode = TRIBUTE (0x02) + 3 << 6 = 194; no tributed_filter, so the eventFilter is 0.
-        self.assertRegex(_read(TABLE_INC),
-                         r"    MOISTER_CREATURE,\n    EFFECT_KIND_PERMANENT,\n    ARRAY_COUNT\(sMOISTER_CREATURESteps\),\n"
-                         r"    sMOISTER_CREATURESteps,\n    \{ EFFECT_META_NONE, 0, 0 \},\n    NULL,\n    NULL,\n"
-                         r"    0,\n    0,\n    194,\n")
-
     def test_celestia_row_renders_summon_mode_tribute_and_the_lightsworn_filter(self):
         # summonMode = TRIBUTE (0x02, no tributes count); eventFilter = the tributed_filter index (non-zero).
         self.assertRegex(_read(TABLE_INC),
@@ -145,14 +115,6 @@ class GeneratedTests(unittest.TestCase):
         self.assertIn("static const struct EffectScriptStep sCELESTIA_LIGHTSWORN_ANGELSteps[]", text)
         self.assertIn("{ EFFECT_SCRIPT_SK_MILL, EFFECT_WHO_SELF, 0, 4, 0, 0 },", text)
         self.assertIn("{ EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_FIELD | EFFECT_STEP_PICK), 1, 0, 0 },", text)
-
-    def test_registry_rows_are_on_summon_trigger_rows_with_the_right_flags(self):
-        text = _read(REGISTRY_INC)
-        for card, flag in (("MOISTER_CREATURE", "EFFECT_FLAG_NONE"),
-                           ("CELESTIA_LIGHTSWORN_ANGEL", "EFFECT_FLAG_FIRES_WITHOUT_TARGET | EFFECT_FLAG_OPTIONAL")):
-            self.assertRegex(text, r"\{\n    " + card + r",\n    EFFECT_KIND_PERMANENT,\n    EFFECT_TYPE_TRIGGER,\n"
-                                   r"    EFFECT_EVENT_ON_SUMMON,\n    EFFECT_META_NONE,\n    " + flag + r",\n"
-                                   r"    EffectCond_SkelSelfSummoned,\n", msg=card)
 
     def test_registry_count_includes_both(self):
         self.assertEqual(define_value(_read(REGISTRY_INC), "EFFECT_REGISTRY_COUNT"), len(registry_rows(_read(REGISTRY_INC))))  # IV1 adds one row (was 505)

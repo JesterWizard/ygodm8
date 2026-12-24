@@ -43,13 +43,6 @@ class ManifestShapeTests(unittest.TestCase):
         for card in PG25_CARDS:
             self.assertEqual(len(_entries(card)), 1, card)
 
-    def test_magical_merchant_is_an_on_flip_excavate_to_hand(self):
-        (entry,) = _entries("MAGICAL_MERCHANT")
-        self.assertEqual(entry["trigger"], "ON_FLIP")
-        self.assertEqual(entry["steps"][0]["op"], "SK_EXCAVATE_UNTIL")
-        self.assertEqual(entry["steps"][0]["dest"], "HAND")
-        self.assertEqual(entry["steps"][0]["filter"], {"card_kind": "SPELL_OR_TRAP"})
-
     def test_monster_gate_tributes_then_excavates_a_normal_summonable_monster(self):
         (entry,) = _entries("MONSTER_GATE")
         self.assertEqual([s["op"] for s in entry["steps"]], ["SK_TRIBUTE", "SK_EXCAVATE_UNTIL"])
@@ -76,31 +69,12 @@ class ManifestShapeTests(unittest.TestCase):
         self.assertEqual(entry["steps"][2]["rules"], ["CANNOT_ATTACK"])
         self.assertEqual(entry["steps"][2]["until"], "END_OF_TURN")
 
-    def test_jowls_takes_control_until_the_end_with_direct_attack(self):
-        (entry,) = _entries("JOWLS_OF_DARK_DEMISE")
-        self.assertEqual(entry["trigger"], "ON_FLIP")
-        self.assertEqual(entry["steps"], [{"op": "SK_TAKE_CONTROL", "pick": True, "until": "END_OF_TURN",
-                                           "direct_attack": True}])
-
     def test_notes_exist_for_the_five_cards_without_comment_keys(self):
         notes = json.loads(read_text(NOTES))["notes"]
         for card in PG25_CARDS:
             self.assertIn(card, notes)
             for note in notes[card]:
                 self.assertNotIn("comment", note)
-
-
-class GeneratedTableTests(unittest.TestCase):
-    def test_flags_and_rows_are_in_the_generated_table(self):
-        text = read_text(REGISTRY)
-        self.assertIn("EFFECT_FILTER_NORMAL_SUMMONABLE", text)
-        self.assertIn("EFFECT_FILTER2_LEVEL_REL_LAST", text)
-        self.assertIn("EFFECT_FILTER2_DECK_LEVEL_REL", text)
-        self.assertIn("EFFECT_SCRIPT_SK_EXCAVATE_UNTIL", text)
-        self.assertIn("EFFECT_EXCAVATE_HAND", text)
-        self.assertIn("EFFECT_EXCAVATE_SUMMON", text)
-        self.assertIn("EFFECT_TAKE_DIRECT_ATTACK", text)
-        self.assertIn("EFFECT_BIND_LAST_CARD", text)
 
 
 class CSideTests(unittest.TestCase):

@@ -1,12 +1,6 @@
 {
   "comment": "Design notes for tools/effect_scripts_manifest.json entries, keyed by cardId (entry = trigger or code when a card has several). The generator does not read this file; tests/host/test_effect_scripts_notes.py checks each note still matches a manifest entry.",
   "notes": {
-    "ABSORBING_KID_FROM_THE_SKY": [
-      {
-        "entry": "ON_BATTLE_DESTROYS",
-        "note": "When this card destroys a monster by battle: Gain 300 LP for each Level of the destroyed monster. Three SK_CHANGE_LP steps of Level x 100 each (LAST_CARD is the battle loser; a LP step does not change it)."
-      }
-    ],
     "AIRKNIGHT_PARSHATH": [
       {
         "entry": "RULE",
@@ -266,17 +260,7 @@
         "note": "At the start of your turn: destroy the face-up monster(s) with the highest ATK on the field (every tie). The hand-size self-destruct is dropped."
       }
     ],
-    "BOWGANIAN": [
-      {
-        "entry": "ON_STANDBY",
-        "note": "During each of your Standby Phases: inflict 600 damage to your opponent."
-      }
-    ],
     "BREAKER_THE_MAGICAL_WARRIOR": [
-      {
-        "entry": "ON_SUMMON",
-        "note": "Designer decision: when Normal Summoned, place 1 Spell Counter (max 1). Each counter is +1 perm stage."
-      },
       {
         "entry": "IGNITION",
         "note": "Designer decision: destroy 1 Spell/Trap on the field, then remove 1 Spell Counter (and its stage). The player picks the target; the AI picks. A cancelled pick costs nothing. No once-per-turn limit: the counter is the limit."
@@ -344,12 +328,6 @@
         "note": "The discard is a player pick (IGNITION cancel aborts) and the destroy is a cursor pick; the AI picks automatically. The FIELD zone includes monsters first, then Spells and Traps, as the C does. Gods are skipped by SK_DESTROY."
       }
     ],
-    "CURE_MERMAID": [
-      {
-        "entry": "ON_STANDBY",
-        "note": "During each of your Standby Phases, while this card is face-up: gain 800 LP."
-      }
-    ],
     "CURSE_OF_DARKNESS": [
       {
         "entry": "TRAP_ON_ANY_SPELL",
@@ -384,12 +362,6 @@
       {
         "entry": "TRAP_ON_OPP_SPELL",
         "note": "Designer decision (B2): when your opponent activates a Spell Card, negate that activation and destroy it; each player draws 1 card. The damage-only restriction and the Monster / Trap activations are dropped."
-      }
-    ],
-    "DANCING_FAIRY": [
-      {
-        "entry": "ON_STANDBY",
-        "note": "Approved: As long as this card is face-up in Defense Position on your side: Gain 1000 LP during each of your Standby Phases. Replaces the legacy turn effect in turn_effects/dancing_fairy.c."
       }
     ],
     "DARKLORD_DESIRE": [
@@ -438,12 +410,6 @@
       {
         "entry": "RULE",
         "note": "If this card attacks a Defense Position monster, inflict piercing battle damage. (PIERCING; the piercing check runs on the Defense Position attack actions, per research.)"
-      }
-    ],
-    "DARK_DUST_SPIRIT": [
-      {
-        "entry": "ON_SUMMON",
-        "note": "B3a: every summon mode; the flip route and the End Phase return are dropped. Gods are skipped by SK_DESTROY."
       }
     ],
     "DARK_END_DRAGON": [
@@ -575,12 +541,6 @@
       {
         "entry": "ON_FLIP",
         "note": "Approved: FLIP: Inflict 500 damage to your opponent for each card in their hand."
-      }
-    ],
-    "DON_ZALOOG": [
-      {
-        "entry": "ON_BATTLE_DAMAGE",
-        "note": "When this card inflicts battle damage to your opponent: they discard 1 random card from their hand."
       }
     ],
     "DOUBLE_CYCLONE": [
@@ -873,12 +833,6 @@
         "note": "If this card is Tribute Summoned: Target 1 Set card on the field; destroy that target."
       }
     ],
-    "GRAVEKEEPERS_CURSE": [
-      {
-        "entry": "ON_SUMMON",
-        "note": "If this card is Summoned: Inflict 500 damage to your opponent."
-      }
-    ],
     "GRAVEKEEPERS_DESCENDANT": [
       {
         "entry": "IGNITION",
@@ -913,12 +867,6 @@
       {
         "entry": "ON_SUMMON",
         "note": "When this card is Normal or Special Summoned: You can add 1 Red Gadget from your Deck to your hand."
-      }
-    ],
-    "GUARDIAN_ANGEL_JOAN": [
-      {
-        "entry": "ON_BATTLE_DESTROYS",
-        "note": "When this card destroys a monster by battle and sends it to the Graveyard: Gain LP equal to that monster's original ATK."
       }
     ],
     "GUARDIAN_TREASURE": [
@@ -1010,18 +958,6 @@
         "note": "Designer decision: when destroyed and sent to the GY, return 1 monster on the field to its owner's hand (the player picks with the cursor). The equal-ATK battle protection is dropped."
       }
     ],
-    "KA_2_DES_SCISSORS": [
-      {
-        "entry": "ON_BATTLE_DESTROYS",
-        "note": "Approved: When this card destroys a monster by battle: Inflict 500 damage to your opponent for each Level of that monster."
-      }
-    ],
-    "KING_TIGER_WANGHU": [
-      {
-        "entry": "ON_OPP_SUMMON",
-        "note": "Designer decision (S2 pilot): when the opponent Normal or Special Summons a face-up monster with 1400 or less ATK, destroy it (while this card is face-up). Summon procedures: none."
-      }
-    ],
     "LADY_OF_D": [
       {
         "entry": "RULE",
@@ -1029,10 +965,6 @@
       }
     ],
     "LEGENDARY_FLAME_LORD": [
-      {
-        "entry": "ON_ANY_SPELL",
-        "note": "Designer decision: each time either player activates a Spell Card, place 1 Spell Counter on this card (no cap). Same pattern as Royal Magical Library."
-      },
       {
         "entry": "IGNITION",
         "note": "Designer decision: remove 3 Spell Counters from this card; destroy all other monsters on the field. No once-per-turn limit (the counters are the limit)."
@@ -1042,12 +974,6 @@
       {
         "entry": "IGNITION",
         "note": "Pilot S4b: banish 2 WATER monsters from your GY (all or nothing, exact); Special Summon 1 Lekunga Token in Attack Position. The token is the stand-in MOON_TOKEN, as before. No once-per-turn limit (the printed text has none)."
-      }
-    ],
-    "LESSER_FIEND": [
-      {
-        "entry": "ON_BATTLE_DESTROYS",
-        "note": "Banish any monster destroyed by battle with this card."
       }
     ],
     "LEVEL_LIMIT_AREA_A": [
@@ -1140,18 +1066,6 @@
         "note": "Designer decision: piercing battle damage when it attacks a Defense Position monster. The Tribute Summon procedure and the End Phase Graveyard send are dropped."
       }
     ],
-    "MANJU_OF_THE_TEN_THOUSAND_HANDS": [
-      {
-        "entry": "ON_SUMMON",
-        "note": "When summoned: add 1 Ritual Monster from the Deck to the hand (the first in Deck order; no prompt)."
-      }
-    ],
-    "MARAUDING_CAPTAIN": [
-      {
-        "entry": "ON_SUMMON",
-        "note": "When this card is Normal Summoned: You can Special Summon 1 Level 4 or lower monster from your hand."
-      }
-    ],
     "MARSHMALLON": [
       {
         "entry": "ON_ATTACKED",
@@ -1162,20 +1076,10 @@
         "note": "S6b: battle-indestructible (was the CanMonsterBeDestroyedByBattle id list in duel_helpers.c)."
       }
     ],
-    "MARYOKUTAI": [
-      {
-        "entry": "ON_OPP_ACTIVATE",
-        "note": "Approved: During your opponent's turn, when they activate a Spell Card: Negate it, destroy it, and destroy this card."
-      }
-    ],
     "MASK_OF_THE_ACCURSED": [
       {
         "entry": "ACTIVATE",
         "note": "B3b: Nightmare Wheel shape. Bind 1 monster your opponent controls: it cannot attack. The bind ends and this card is destroyed when the target leaves. The Standby damage is the ON_STANDBY entry."
-      },
-      {
-        "entry": "ON_STANDBY",
-        "note": "B3b: during your Standby Phase, inflict 500 damage to your opponent (per face-up copy)."
       }
     ],
     "AMAZONESS_ARCHER": [
@@ -1218,12 +1122,6 @@
       {
         "entry": "RULE",
         "note": "Designer decision: one extra attack per turn. The control-switch immunity is dropped."
-      }
-    ],
-    "MAZERA_DEVILLE": [
-      {
-        "entry": "ON_SUMMON",
-        "note": "B4: when summoned while Pandemonium is face-up on its controller's side, the opponent discards 3 random cards. The Effect-menu discard and mill are not printed and are dropped. The summon procedure stays in C."
       }
     ],
     "MEFIST_THE_INFERNAL_GENERAL": [
@@ -1340,12 +1238,6 @@
         "note": "The Normal Summon mode is dropped. Printed 'activate 1 of these effects' becomes the single search mode."
       }
     ],
-    "NEEDLE_BURROWER": [
-      {
-        "entry": "ON_BATTLE_DESTROYS",
-        "note": "Approved: When this card destroys a monster by battle: Inflict 500 damage to your opponent for each Level of that monster."
-      }
-    ],
     "NEEDLE_WALL": [
       {
         "entry": "TRAP_ON_OPP_TURN_START",
@@ -1372,10 +1264,6 @@
       {
         "entry": "ACTIVATE",
         "note": "Designer decision: target 1 monster your opponent controls; it cannot attack or change its position while this card is face-up. The binding ends (and this card is destroyed) when the target leaves the zone. Standby damage is the ON_STANDBY entry."
-      },
-      {
-        "entry": "ON_STANDBY",
-        "note": "Designer decision: during your Standby Phase, inflict 500 damage to your opponent (once per Wheel that is still face-up)."
       }
     ],
     "NITRO_WARRIOR": [
@@ -1406,12 +1294,6 @@
       {
         "entry": "ACTIVATE",
         "note": "G10: Target 1 Elemental HERO Normal Monster in your Graveyard; Special Summon that target. Deviation: automatic pick of the newest eligible GY card, with no menu. The Archlord Kristya lock is C-only: the skeleton summon is still refused by Duel_SpecialSummonMonsterId, but the card is no longer blocked from activating while Kristya is on the field."
-      }
-    ],
-    "PALADIN_OF_WHITE_DRAGON": [
-      {
-        "entry": "ON_ATTACK_DECLARED",
-        "note": "S6b: when this card attacks a face-down Defense Position monster, destroy that monster before damage calculation (the attacked monster is the EVENT; the battle is voided, see EffectEvent_EmitAttackDeclared)."
       }
     ],
     "POWER_TOOL_BRAVER_DRAGON": [
@@ -1454,12 +1336,6 @@
       {
         "entry": "ACTIVATE",
         "note": "S6b: equip (Spell stays face-up) to 1 monster you control: your opponent can only attack that monster (MUST_BE_ATTACKED, no direct attacks). The bind ends and this card is destroyed when the target leaves. The dynamic equip (src_custom/spell_effects/dynamic_equip.c) no longer handles it."
-      }
-    ],
-    "REAPER_ON_THE_NIGHTMARE": [
-      {
-        "entry": "ON_BATTLE_DAMAGE",
-        "note": "B3a: fires on any battle damage this card inflicts (the direct-attack condition is dropped)."
       }
     ],
     "REPTILIANNE_NAGA": [
@@ -1524,36 +1400,14 @@
     ],
     "ROYAL_MAGICAL_LIBRARY": [
       {
-        "entry": "ON_ANY_SPELL",
-        "note": "B3b: each time a Spell is activated (either player), place 1 Spell Counter at activation, max 3. Replaces the on-resolve counter in spell_counter_on_resolve.c."
-      },
-      {
         "entry": "IGNITION",
         "note": "B3b: remove 3 Spell Counters: draw 1 card. No once-per-turn limit (the counters are the limit)."
-      }
-    ],
-    "RYU_KISHIN_CLOWN": [
-      {
-        "entry": "ON_SUMMON",
-        "note": "Pilot S4b: when this card is Summoned, the player (or the AI) changes the battle position of 1 face-up monster on the field. TOGGLE flips it. The Effect-menu toggle is dropped (the printed text has only the summon trigger)."
       }
     ],
     "SAGES_STONE": [
       {
         "entry": "ACTIVATE",
         "note": "approved: If you control a face-up Dark Magician Girl: Special Summon 1 Dark Magician from your Deck."
-      }
-    ],
-    "SASUKE_SAMURAI": [
-      {
-        "entry": "ON_ATTACK_DECLARED",
-        "note": "Approved: If this card attacks a face-down Defense Position monster: Destroy that monster."
-      }
-    ],
-    "SASUKE_SAMURAI_3": [
-      {
-        "entry": "ON_BATTLE_DAMAGE",
-        "note": "Approved: When this card inflicts battle damage to your opponent's LP, your opponent draws until they have 7 cards in hand."
       }
     ],
     "SECRET_BARREL": [
@@ -1640,19 +1494,11 @@
     ],
     "SKILLED_DARK_MAGICIAN": [
       {
-        "entry": "ON_ANY_SPELL",
-        "note": "B3b: each time a Spell is activated (either player), place 1 Spell Counter at activation, max 3."
-      },
-      {
         "entry": "IGNITION",
         "note": "B3b: remove 3 Spell Counters, send this card to the GY, then Special Summon 1 Dark Magician from your Deck (Deck only; hand and GY dropped)."
       }
     ],
     "SKILLED_WHITE_MAGICIAN": [
-      {
-        "entry": "ON_ANY_SPELL",
-        "note": "B3b: each time a Spell is activated (either player), place 1 Spell Counter at activation, max 3."
-      },
       {
         "entry": "IGNITION",
         "note": "B3b: remove 3 Spell Counters, send this card to the GY, then Special Summon 1 Buster Blader from your Deck (Deck only; hand and GY dropped)."
@@ -1666,12 +1512,6 @@
       {
         "entry": "TRAP_ON_CARD_SENT_TO_GY",
         "note": "Fires only for a send from the field (EFFECT_EVENT_SENT_FROM_FIELD), as the printed text says: \"sent from the field to the Graveyard\". A hand discard, a summon from the hand, a Deck mill, a banish and a return do not fire it. The legacy hook fired for hand discards too; that is now refused."
-      }
-    ],
-    "SOLAR_FLARE_DRAGON": [
-      {
-        "entry": "ON_END_PHASE",
-        "note": "Approved: During each of your End Phases: Inflict 500 damage to your opponent."
       }
     ],
     "SOLAR_RAY": [
@@ -1738,12 +1578,6 @@
         "note": "Approved: Once per turn: You can Special Summon 1 Level 3 or lower Normal Monster from your Graveyard to your side of the field."
       }
     ],
-    "SPIRIT_OF_THE_BREEZE": [
-      {
-        "entry": "ON_STANDBY",
-        "note": "Approved: As long as this card is face-up in Attack Position on your side: Gain 1000 LP during each of your Standby Phases."
-      }
-    ],
     "STAUNCH_DEFENDER": [
       {
         "entry": "TRAP_ON_ATTACK",
@@ -1778,12 +1612,6 @@
       {
         "entry": "ON_SUMMON",
         "note": "S5a: when this card is summoned (the trigger fires for every Summon mode), the opponent discards 1 random card; if it was a monster, the opponent takes its Level x 100. The Tribute trigger and the Effect-menu ignition are dropped."
-      }
-    ],
-    "THE_AGENT_OF_CREATION_VENUS": [
-      {
-        "entry": "ON_SUMMON",
-        "note": "Suggested (summon_mode NORMAL, optional): When this card is Normal Summoned, add 1 The Agent monster from your Deck to your hand. Mystery - Earth exception and the Sanctuary alternative are not expressed."
       }
     ],
     "THE_BLAZING_MARS": [
@@ -1838,12 +1666,6 @@
       {
         "entry": "ACTIVATE",
         "note": "approved: When this card is activated: Pay 1000 LP."
-      }
-    ],
-    "TORNADO_BIRD": [
-      {
-        "entry": "ON_FLIP",
-        "note": "FLIP: return 2 Spell or Trap Cards on the field to their owners' hands. Two picks of one card each (a pick takes exactly one target); with fewer than two on the field the second pick finds none."
       }
     ],
     "TRAP_DUSTSHOOT": [
@@ -1928,12 +1750,6 @@
       {
         "entry": "ON_SUMMON",
         "note": "On Normal or Special Summon: banish up to 5 Spells from the opponent's GY; gain a permanent stage per card banished. Gate: no Spell in the opponent's GY means no trigger."
-      }
-    ],
-    "WHITE_MAGICIAN_PIKERU": [
-      {
-        "entry": "ON_STANDBY",
-        "note": "Approved: During your Standby Phase: Gain 400 LP for each monster you control."
       }
     ],
     "WILD_NATURES_RELEASE": [
@@ -2050,12 +1866,6 @@
         "note": "Deviation: the monsters are destroyed by SK_DESTROY (count ALL, the destroy events fire) rather than sent to the GY silently as the legacy C did with Duel_DestroyAllMonstersMatching. Gods are still skipped. Heads destroys the opponent's monsters, tails the activating player's; with only one side holding monsters, the other branch does nothing."
       }
     ],
-    "ZABORG_THE_THUNDER_MONARCH": [
-      {
-        "entry": "ON_SUMMON",
-        "note": "Tribute Summon only (summon_mode TRIBUTE). Pre-GX card with no approved text: the pages are its current text. Deviation: the legacy could not target Zaborg itself (its target check skipped the origin zone); the printed text says 1 monster on the field, so this card is a legal target here. The target is picked by the player (pick); the legacy's Exodia check after the destroy is not a summon effect and is not in the row."
-      }
-    ],
     "BLACK_ROSE_DRAGON": [
       {
         "entry": "ON_SUMMON",
@@ -2092,12 +1902,6 @@
         "note": "Special Summon only (summon_mode SPECIAL). Heads: SK_SPECIAL_SUMMON picks the first Level 10 Arcana Force monster from the hand, then the Deck (no menu; SK_SPECIAL_SUMMON has no pick). Deviation: the legacy summoned from the Deck only. Tails: searches the first card whose text has 'coin' (coin_toss); the legacy's fallback to any Arcana Force monster is not in the approved text and is gone. The Light Barrier clause (the opponent cannot activate monsters' effects) is not in the approved text and the legacy never implemented it. The Chaos Ruler's entry in the shared Arcana Force coin dispatch is removed; the other Arcana Force coins are unchanged. The Extra Deck procedure sentence stays in the pages and popup_1."
       }
     ],
-    "FENRIR": [
-      {
-        "entry": "ON_BATTLE_DESTROYS",
-        "note": "When this card destroys an opponent's monster as a result of battle, your opponent skips their next Draw Phase. The skip is SK_SKIP_DRAW_PHASE (one count). The summon procedure (cannot be Normal Summoned or Set; Special Summon by removing 2 WATER monsters from your Graveyard) stays in C (permanent_effects/fenrir.c). The legacy skip also showed a popup when the Draw Phase was skipped; that popup is dropped, and the activation popup (popup_1) shows when the effect triggers."
-      }
-    ],
     "TIME_SEAL": [
       {
         "entry": "TRAP_ON_OPP_TURN_START",
@@ -2126,12 +1930,6 @@
       {
         "entry": "IGNITION",
         "note": "Deviation: 'Effect Monster' is the card color EFFECT (as Power Tool Braver Dragon). Synchro, Fusion and XYZ monsters with effect text are not targets; the legacy accepted any monster with a monster effect. Cost: banish 1 monster from your GY (exact). Once per turn is the entry's default opt flag, so the printed 'You can only use this effect ... once per turn' sentence is not in the text. Dropped, as before: the Quick Effect condition for The Sanctuary in the Sky, the GY banish that adds a Sanctuary, and the 'always treated as a The Agent card' line (not an enforced summon clause, so not in the pages). The effect is not Quick (the legacy was not either)."
-      }
-    ],
-    "FIRE_PRINCESS": [
-      {
-        "entry": "ON_LP_GAIN",
-        "note": "Converted from src_custom/permanent_effects/fire_princess.c (deleted). Each time its controller gains LP (ON_LP_GAIN, who SELF), 500 damage to the opponent. Per copy: two face-up copies deal 500 twice (the printed text is per card; the legacy code dealt it once per gain). The legacy LP-value dedupe and deferral to the effect text are gone: the damage runs at the gain, so the popup can show over another card's text box (see the CHECK-IN). A monster copy does not fire while Skill Drain is up (the legacy code did the same)."
       }
     ],
     "DARK_ROOM_OF_NIGHTMARE": [
@@ -2177,12 +1975,6 @@
       {
         "entry": "IGNITION",
         "note": "Tribute this card (SK_SEND_SELF_TO_GY, the cost: it goes to the GY before the take, so its zone is free for the take's gate), then take control of every face-up Level 3 or lower monster the opponent controls, up to the free zones of the row. opt false: the card can only act once anyway, since it is in the GY. The legacy C took monsters into the first empty zones and cleared the source with EffectEvent_ClearZoneNoSend; the take is now Duel_TakeControlZone (keeps the battle position, unlike the old C, which set Attack Position)."
-      }
-    ],
-    "INVADER_OF_THE_THRONE": [
-      {
-        "entry": "ON_FLIP",
-        "note": "FLIP: switch control of this card with 1 monster the opponent controls (SK_SWAP_CONTROL mine SELF, pick). The owning card must stand in the controller's monster row. Gods and Lyrilusc-immune monsters are no target. The printed 'cannot be activated during the Battle Phase' clause is not enforced by the skeleton (no battle-phase while condition); the legacy C did not enforce it either. Swap is Duel_SwapControlZones, the same as Creature Swap."
       }
     ],
     "EVIL_HERO_NEOS_LORD": [
@@ -2257,12 +2049,6 @@
         "note": "SD2: This card gains 300 ATK and DEF for each card in your hand. One SCAN SK_STAT_DELTA step, stat BOTH, amount 300, this_card true, per {who SELF, zone HAND}. The per count uses the step's filter, which is none here (filter 0, any card), so it counts every card in the controller's hand, the card itself excluded (it is on the field). A SCAN change is rebuilt on every permanent scan, so a change in the hand shows after the next scan. Replaces the legacy permanent_effects/muka_muka.c (+1 stage per 2 cards) and its sPermanentEffectOverrides row."
       }
     ],
-    "MOISTER_CREATURE": [
-      {
-        "entry": "ON_SUMMON",
-        "note": "TS2: Tribute Summoned with exactly 3 tributes (summon_mode TRIBUTE, tributes 3; the count is exact, so a 2-tribute summon does not fire). Then SK_DESTROY who OPP, zone SPELL_TRAP, count ALL, filter SPELL_OR_TRAP: every Spell and Trap the opponent controls. The 3-tribute option is the vanilla player path (the Tribute monster action in src/duel/code_8043EF4.c raises the count above the 2 Moister needs; the summon records it through RecordPendingSummonTributeCount and TributeSummonRecord) and stays in C. Not optional and no OPT flag: the text has no once-per-turn clause. Replaces the legacy permanent_effects/moister_creature.c, its sPermanentEffectOverrides row and include/moister_creature.h."
-      }
-    ],
     "CELESTIA_LIGHTSWORN_ANGEL": [
       {
         "entry": "ON_SUMMON",
@@ -2303,12 +2089,6 @@
       {
         "entry": "RULE",
         "note": "PG5: global rule. While face-up, only one attack per turn (both players). The attack-used flag is gOneAttackPerTurnUsed in effect_global_rules.c; the card keeps only its activation (spell_effects/the_dark_door.c)."
-      }
-    ],
-    "GHOST_KNIGHT_OF_JACKAL": [
-      {
-        "entry": "ON_BATTLE_DESTROYS",
-        "note": "PG7: when this card destroys an opponent's monster by battle, the optional Special Summon (SK_SPECIAL_SUMMON event_card: from GRAVEYARD, from_who OPP, to_who SELF, position DEFENSE) takes the battle loser from the top of its owner's Graveyard into this card's side in face-up Defense Position. ON_BATTLE_DESTROYS is emitted after the loser's send (battle_damage_hooks.c), so the loser is the top entry; a card that did not reach the Graveyard (banished, or a Token if the engine sends it) is not on top and nothing is summoned, and an older copy lower down is never taken. Replaces the legacy battle-finish hook (battle_effects/ghost_knight_of_jackal.c, deleted, with its pending globals and the RAM entries)."
       }
     ],
     "GOYO_GUARDIAN": [
@@ -2419,12 +2199,6 @@
       {
         "entry": "RULE",
         "note": "PG12: SS_ONLY_ATTRIBUTE with param WIND (global, both players). Read in Duel_CardCannotBeSpecialSummoned and Duel_BlocksExtraDeckSpecialSummon (duel_helpers.c)."
-      }
-    ],
-    "MOLTEN_ZOMBIE": [
-      {
-        "entry": "ON_SUMMON",
-        "note": "PG13: skeleton ON_SUMMON with summon_mode SPECIAL and summon_from GRAVEYARD (the summon event's source bits, EFFECT_SUMMON_FROM_GRAVEYARD, from Monster Reborn, Duel_SpecialSummonFromGrave and SK_SPECIAL_SUMMON). The legacy drew on any placement; a hand or Normal Summon no longer draws. Known gap: the summon source is set only by Duel_SpecialSummonFromHand*, Duel_SpecialSummonFromDeck*, Duel_SpecialSummonFromGrave, Monster Reborn and SK_SPECIAL_SUMMON. About 60 legacy callers of Duel_SpecialSummonMonsterId that revive from a Graveyard (Athena, Decoy Dragon, Cocoon Rebirth, Dark Magician Girl and others) carry no source, so Molten Zombie revived by them does not draw (fail closed)."
       }
     ],
     "PRECIOUS_CARDS_FROM_BEYOND": [
@@ -2545,12 +2319,6 @@
         "note": "Approved text: roll a six-sided die; all monsters you control gain ATK/DEF equal to the result x 100 until the end of this turn. SK_ROLL_DIE then SK_STAT_DELTA (BOTH, UNTIL_EOT, face-up monsters of SELF, amount DIE x 100). The legacy ATK-only x(roll-1) on ATK <= 500 monsters is removed."
       }
     ],
-    "DICE_JAR": [
-      {
-        "entry": "ON_FLIP",
-        "note": "Approved text (FLIP). SK_DICE_DUEL: both duelists roll (ties roll again); the loser takes the winner's roll x 500, or 6000 when the winner rolled a 6. The legacy maths is unchanged; the flip is the only trigger (as before)."
-      }
-    ],
     "ECTOPLASMER": [
       {
         "entry": "ACTIVATE",
@@ -2579,18 +2347,6 @@
         "note": "PG23. Mandatory. The battled monster is the event card: SK_BANISH target EVENT banishes it from the field, or, when the battle destroyed it, from the top of its owner's Graveyard (the send the battle just made). Then SK_BANISH this_card banishes this card. The legacy cancelled the battle's destruction of both monsters; the battle now resolves normally, so a D.D. Warrior that loses the battle is destroyed and its effect does not run (it is no longer on the field)."
       }
     ],
-    "DES_KANGAROO": [
-      {
-        "entry": "ON_BATTLED",
-        "note": "PG23. Self attacked and self defense (the attacker is the attacking monster in battle), and the attacker's battle ATK below this card's battle DEF (opp_atk_lt_self_def). SK_DESTROY target EVENT destroys the attacker when it survived the battle; the damage calculation is unchanged."
-      }
-    ],
-    "HYPER_HAMMERHEAD": [
-      {
-        "entry": "ON_BATTLED",
-        "note": "PG23. Opp_not_destroyed: the other monster survived the battle (any monster battle, attacking or attacked). SK_RETURN_TO_HAND target EVENT returns it to its owner's hand (the hand-space gate of the return applies). The legacy ran only for attacks into Defense Position monsters."
-      }
-    ],
     "HARPIE_LADY_3": [
       {
         "entry": "ON_BATTLED",
@@ -2601,10 +2357,6 @@
       {
         "entry": "IGNITION",
         "note": "Once per turn: change this card to face-down Defense (SK_CHANGE_POSITION this_card, FACE_DOWN_DEFENSE; the IGNITION gate needs it face-up)."
-      },
-      {
-        "entry": "ON_FLIP",
-        "note": "When Flip Summoned: 1000 damage to the opponent. flip_summon: only the player's own Flip Summon (EFFECT_EVENT_FLIP_SUMMON from the Monster menu's Effect command on the face-down copy); an attack or trap flip does nothing."
       }
     ],
     "ARSENAL_BUG": [
@@ -2617,32 +2369,6 @@
       {
         "entry": "RULE",
         "note": "MUST_ATTACK (bit 31): the player's Turn End is refused while it can attack; the AI attacks with it before it ends its turn (EffectBattlePhase_MustAttackPending, AiForceMustAttackAction)."
-      },
-      {
-        "entry": "PERMANENT",
-        "note": "In face-up Defense Position: destroyed by the permanent scan (SK_DESTROY this_card)."
-      }
-    ],
-    "YATA_GARASU": [
-      {
-        "entry": "ON_BATTLE_DAMAGE",
-        "note": "When this card inflicts battle damage to the opponent: the opponent skips its next Draw Phase (SK_SKIP_DRAW_PHASE who OPP)."
-      },
-      {
-        "entry": "ON_END_PHASE",
-        "note": "Returns to hand at the End Phase of the turn it was face-up Summoned or flipped (while self_summoned_or_flipped_this_turn; SK_RETURN_TO_HAND this_card). The cannot-be-Special-Summoned ban is in Duel_CardCannotBeSpecialSummoned (C)."
-      }
-    ],
-    "SPIRIT_OF_THE_POT_OF_GREED": [
-      {
-        "entry": "ON_ANY_SPELL",
-        "note": "While face-up in Attack Position, when a player activates Pot of Greed: optionally, the activator draws 1 (decider EVENT_CONTROLLER: the activator is asked, not this card's controller)."
-      }
-    ],
-    "MAGICAL_MERCHANT": [
-      {
-        "entry": "ON_FLIP",
-        "note": "FLIP: excavate the top of the Deck until a Spell/Trap is found (SK_EXCAVATE_UNTIL, dest HAND): the match is added to the hand (Duel_AddDeckCardToHand), the cards above it go to the GY. With no Spell/Trap in the Deck the whole Deck goes to the GY (legacy). Mandatory, no OPT. Legacy used Duel_DrawCards (a draw), so the card is now an add from the Deck (ON_ADDED_FROM_DECK)."
       }
     ],
     "MONSTER_GATE": [
@@ -2661,12 +2387,6 @@
       {
         "entry": "ACTIVATE",
         "note": "Tribute 1 monster (pick); Special Summon 1 Level 7 monster from the hand that can be Normal Summoned or Set (pick on the hand row; the AI takes the first match). The summoned monster is the LAST CARD with its zone, and SK_BIND target LAST_CARD binds it with CANNOT_ATTACK until the End Phase (the Spell is used up, the binding is kept: until END_OF_TURN)."
-      }
-    ],
-    "JOWLS_OF_DARK_DEMISE": [
-      {
-        "entry": "ON_FLIP",
-        "note": "FLIP: take control of 1 opponent monster (pick) until the End Phase; direct_attack sets EFFECT_CONTROL_DIRECT_BIT in the return slot (not willChangeSides: the vanilla turn-end return reads that), read by EffectSkeleton_TakenMonsterAttacksDirectly at the player's and the AI's direct-attack checks. The monster goes back at the End Phase (EFFECT_TAKE_END_OF_TURN return slot)."
       }
     ],
     "CARD_OF_SANCTITY": [
@@ -2699,28 +2419,6 @@
         "note": "SK_DECLARE_LEVEL (the opponent declares 1..12: the human picker, or random for the AI) then SK_EXCAVATE_UNTIL dest SUMMON_UNLESS_DECLARED (the first normal-summonable monster: Graveyard when its Level is the declared one, else Special Summon)."
       }
     ],
-    "VAMPIRE_BABY": [
-      {
-        "entry": "ON_BATTLE_DESTROYS",
-        "note": "SK_NOTE_BATTLE_KILL: remembers the monster this card destroyed by battle (run->eventParam). Mandatory, no text."
-      },
-      {
-        "entry": "ON_END_OF_BATTLE_PHASE",
-        "note": "At the end of the turn duelist's Battle Phase (its turn main loop returned), optional: SK_SPECIAL_SUMMON remembered takes the remembered monster from the opponent's Graveyard to this side."
-      }
-    ],
-    "AN_OWL_OF_LUCK": [
-      {
-        "entry": "ON_FLIP",
-        "note": "Approved text: FLIP: Select 1 Field Spell Card from your Deck and place it on top of your Deck. If Necrovalley is on the field, you can add the selected Field Spell Card to your hand instead. SK_DECK_TO_TOP: the owner's Deck menu lists the Field Spells only (filter spell_kind FIELD); the chosen card goes to the top (the other cards keep their order), or to the hand when or_hand_if (Necrovalley face-up on either side) holds and the player answers Yes (the AI and a hidden text take the hand). Legacy card searched the turn duelist's Deck; the printed text names the card's own Deck."
-      }
-    ],
-    "A_CAT_OF_ILL_OMEN": [
-      {
-        "entry": "ON_FLIP",
-        "note": "Approved text: FLIP: Choose 1 Trap from your Deck and place it on top of your Deck, or, if Necrovalley is on the field, you can add that Trap to your hand instead. SK_DECK_TO_TOP with a TRAP filter and the same or_hand_if as An Owl of Luck."
-      }
-    ],
     "MAGICAL_DIMENSION": [
       {
         "entry": "ACTIVATE",
@@ -2741,10 +2439,6 @@
       {
         "entry": "RULE",
         "note": "Approved text: while Umi is face-up on the field you take no Battle Damage from attacking monsters. NO_BATTLE_DAMAGE_TO_CONTROLLER (EFFECT_RULE bit 32) is read for the Wall's own controller in battle_damage_hooks.c (both players; Effect_ControllerTakesNoBattleDamage). Face-up only, as the legacy FindBackrowCard(TRUE)."
-      },
-      {
-        "entry": "PERMANENT",
-        "note": "Approved text: destroy this card when Umi leaves the field. while umi_on_field false (the negation): a face-up Wall is destroyed through SK_DESTROY this_card. Legacy: TornadoWall_CheckAfterFieldChange."
       }
     ],
     "MORALE_BOOST": [
@@ -2755,10 +2449,6 @@
       {
         "entry": "ON_ANY_EQUIP",
         "note": "Approved text: each time a player equips an Equip Spell Card, its controller gains 1000 LP. The event is EFFECT_EVENT_ON_EQUIP from RegisterDynamicEquip (dynamic_equip.c), which the legacy equips and the skeleton SK_EQUIP both reach; the guard takes Spells only. Deviations from legacy: legacy paid the Morale Boost's own controller (not the Spell's), and legacy also paid for a Trap that equips (Tyrant Wing, Spark Blaster). Both follow the approved text here."
-      },
-      {
-        "entry": "ON_ANY_EQUIP_LEAVE",
-        "note": "Approved text: each time an Equip Spell leaves the field, its controller takes 1000 damage (LP loss). EFFECT_EVENT_ON_EQUIP_LEAVE from DiscardDynamicEquipLink and OnDynamicEquipZoneAboutToClear (dynamic_equip.c), as the legacy MoraleBoost_OnEquipSpellSentFromField calls. Same deviations as ON_ANY_EQUIP (the payer is the Spell's controller; Traps excluded)."
       }
     ],
     "CHARM_OF_SHABTI": [
@@ -2805,10 +2495,6 @@
         "note": "PG31. Approved text (description.pages): \"During your Main Phase: You can send this face-up card to the GY; inflict 1000 damage to your opponent for each of your Standby Phases that have passed since this card was activated.\" The placement (the first activation): the zone is made face-up and charged (isLocked, as the legacy PlaceWaveMotionCannon); this row has no steps."
       },
       {
-        "entry": "ON_STANDBY",
-        "note": "PG31. The counter: one permanent stage (the zone's permStage) per own Standby Phase, through SK_STAGE SELF_PERM on a face-up Spell (StageSelf). No text (show_text false). Counts only a charged copy (Effect_SpellIgnitionCharged), as the legacy IsCharged test."
-      },
-      {
         "entry": "SPELL_IGNITION",
         "note": "PG31. A charged, face-up copy is activated again from its backrow (the player's A press, or the AI's Main Phase through ActivateSpellEffect): SK_CHANGE_LP OPP -1000 x the counter (THIS_COUNTER, 0 is no damage), then SK_SEND_SELF_TO_GY. A zero counter is no target (the gate refuses the activation: no fire at 0 Standby Phases). The counter digits are drawn by wave_motion_cannon_ui.c from permStage."
       }
@@ -2827,10 +2513,6 @@
       {
         "entry": "ON_STANDBY",
         "note": "PG32. The Mask controller's own Standby: the controller of the marked Spell takes 500 (who MARKED_CONTROLLER, the duelist of the marked cell). Nothing when no Spell is marked."
-      },
-      {
-        "entry": "PERMANENT",
-        "note": "PG32. While the marked card is gone from its cell (while marked_gone), this Mask is destroyed (SK_DESTROY this_card). The legacy destroyed it from ClearZone (MaskOfDispel_OnTargetLeave)."
       }
     ],
     "GROUND_COLLAPSE": [
@@ -2887,22 +2569,10 @@
         "note": "PG37 (approved text, popup_1). SK_SEND_FIELD_CARD_TO_GY (SELF, face-up Umi in the monster or Spell & Trap zones; or_field UMI: with no Umi card, the Umi field itself pays, reverted to the Arena as the legacy cost did; this covers A Legendary Ocean's Umi field) then SK_DESTROY (BOTH, FIELD, ALL, exclude_self, may_be_empty so the row fires with nothing to destroy, as the legacy). Gods are skipped (as the legacy IsGodCard). Once per turn (IGNITION opt; the card data usage is now NONE)."
       }
     ],
-    "MAJU_GARZETT": [
-      {
-        "entry": "ON_SUMMON",
-        "note": "PG37 (approved text, popup_1). A Tribute Summon of exactly 2 (tributes 2): SK_STAT_DELTA this_card ATK, LASTING, set_to TRIBUTED_ORIGINAL_ATK_SUM: the ATK becomes the printed (card data) ATK sum of the two tribute cards in the tribute record, kept while face-up (LASTING delta, gEffectAtkScaleDelta). Deviation: the legacy captured the tributes' FINAL ATK (SetFinalStat); the approved text says original ATK, so this follows the text. The two agree when neither tribute has stages. The LASTING delta is applied on top of stages (the legacy stored an absolute value)."
-      }
-    ],
     "CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END": [
       {
         "entry": "IGNITION",
         "note": "PG38 (approved text, popup_1 and popup_2). The IGNITION row: SK_REQUIRE lp_min 1000 and SK_CHANGE_LP SELF -1000 (the cost; no cost flag, which is a Spell's), SK_SEND_ALL_TO_GY (who BOTH, zone HAND and FIELD: every hand card and every monster and Spell & Trap card of both sides, except this card and God cards, the legacy wipe), SK_CHANGE_LP OPP from PRIOR_OPP (300 per card of the opponent's that the wipe sent, the approved 'opponent's GY' count), SK_TIMED_LOCK who SELF NO_ACTIVATIONS until END_PHASE (no other card or effect of the controller this turn). Deviations from the legacy: the damage counts only the opponent-owned cards (the legacy counted all of them); the lock is new (the legacy had none). The summon procedure (1 LIGHT and 1 DARK banished from the GY) stays in C (activated_effects/chaos_emperor_dragon_envoy_of_the_end.c)."
-      }
-    ],
-    "GILASAURUS": [
-      {
-        "entry": "ON_SUMMON",
-        "note": "PG38 (approved text). The hand Special Summon procedure stays in C (permanent_effects/gilasaurus.c; its activation text shows before the summon, as before). The ON_SUMMON row is summon_mode SPECIAL with summon_from HAND, optional, decider OPP ('your opponent can'), show_text off: the AI opponent accepts by its rule, a human opponent is asked. SK_SPECIAL_SUMMON from the opponent's GRAVEYARD to the opponent's row in Defense Position, one monster (the first match, as the legacy top card; no GY pick menu). The AI's own Special Summon from its hand does not run the row (the legacy effect also ran only from the player's procedure)."
       }
     ],
     "DIMENSION_FUSION": [
@@ -2961,10 +2631,6 @@
       {
         "entry": "TRAP_ON_OPP_SPELL",
         "note": "PG43: the activation. A Set Imperial Order turns face-up in response to the opponent's Spell activation (ON_CARD_ACTIVATE, the Spell path, spell_effect_hooks.c). No steps; stays_on_field keeps it face-up. Approved text in popup_1."
-      },
-      {
-        "entry": "ON_STANDBY",
-        "note": "PG43: the upkeep, once per turn at the Standby Phase of the controller (the duelist whose turn starts, face-up copy in the active backrow). SK_PAY_OR_DESTROY_SELF 700: the controller pays 700 LP when it can, else the card is destroyed. Not optional, no prompt (the AI and the player alike). Legacy turn_effect_hooks.c entry removed."
       }
     ],
     "PANDEMONIUM": [
@@ -2975,10 +2641,6 @@
       {
         "entry": "ACTIVATE",
         "note": "PG44: destroys every other Field Spell on either side (face-up or Set, not itself: the legacy zone test), then SK_REVERT_FIELD (the legacy ResetActiveFieldTerrain). The text is shown first (skeleton order); the legacy showed it after the destruction."
-      },
-      {
-        "entry": "ON_ANY_SENT_TO_GY",
-        "note": "PG44: an Archfiend monster (name 'Archfiend', card_kind MONSTER) sent from the field by an effect (cause EFFECT; a battle send is not). Optional; decider EVENT_OWNER (the sent card's owner). The owner adds the first Archfiend in the Deck whose Level is below the sent card's (level_lt_last, LAST CARD = the sent card; deck order). The legacy added it without a prompt and also matched Spells with 'Archfiend' in the name (Gladiator Beast's Battle Archfiend Shield); the printed text says Archfiend monster."
       }
     ],
     "DOUBLE_SPELL": [
