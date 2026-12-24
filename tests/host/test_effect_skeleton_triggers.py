@@ -241,7 +241,7 @@ class TestSkeletonOpsMapped(unittest.TestCase):
 class TestIntegrationPoints(unittest.TestCase):
     def test_effect_menu_uses_registry_ignition_rows(self):
         text = MONSTER_HOOKS_C.read_text(encoding="utf-8")
-        self.assertIn("Effect_HasCardKind(effectCardId, EFFECT_KIND_ACTIVATED)", text)
+        self.assertIn("MonsterEffectIsOncePerTurn(effectCardId)", text)
         self.assertIn("Effect_HasCardKind(gMonEffect.id, EFFECT_KIND_ACTIVATED)", text)
 
     def test_menu_activation_marks_lock_after_handled_effect(self):

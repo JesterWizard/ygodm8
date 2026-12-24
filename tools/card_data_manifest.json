@@ -607,6 +607,7 @@
     },
     {
       "card_const": "CURSE_OF_DRAGON",
+      "effect_usage": "turn",
       "card_name": "Curse of Dragon",
       "atk": 2000,
       "def": 1500,
@@ -1167,6 +1168,7 @@
     },
     {
       "card_const": "KAIRYU_SHIN",
+      "effect_usage": "turn",
       "card_name": "Kairyu Shin",
       "atk": 1800,
       "def": 1500,
@@ -1185,6 +1187,7 @@
     },
     {
       "card_const": "GIANT_SOLDIER_OF_STONE",
+      "effect_usage": "turn",
       "card_name": "Giant Soldier of Stone",
       "atk": 1300,
       "def": 2000,
@@ -2444,6 +2447,7 @@
     },
     {
       "card_const": "FIRE_REAPER",
+      "effect_usage": "turn",
       "card_name": "Fire Reaper",
       "atk": 700,
       "def": 500,
@@ -4071,6 +4075,7 @@
     },
     {
       "card_const": "ROCKET_WARRIOR",
+      "effect_usage": "turn",
       "card_name": "Rocket Warrior",
       "atk": 1500,
       "def": 1300,
@@ -5932,6 +5937,7 @@
     },
     {
       "card_const": "FAIRYS_GIFT",
+      "effect_usage": "turn",
       "card_name": "Fairys Gift",
       "atk": 1400,
       "def": 1000,
@@ -6545,6 +6551,7 @@
     },
     {
       "card_const": "MONSTER_EYE",
+      "effect_usage": "turn",
       "card_name": "Monster Eye",
       "atk": 250,
       "def": 350,
@@ -8479,6 +8486,7 @@
     },
     {
       "card_const": "SPIRIT_OF_THE_MOUNTAIN",
+      "effect_usage": "turn",
       "card_name": "Spirit of The Mountain",
       "atk": 1300,
       "def": 1800,
@@ -9937,6 +9945,7 @@
     },
     {
       "card_const": "LADY_OF_FAITH",
+      "effect_usage": "turn",
       "card_name": "Lady of Faith",
       "atk": 1100,
       "def": 800,
@@ -10355,6 +10364,7 @@
     },
     {
       "card_const": "TRENT",
+      "effect_usage": "turn",
       "card_name": "Trent",
       "atk": 1500,
       "def": 1800,
@@ -11063,6 +11073,7 @@
     },
     {
       "card_const": "LEGENDARY_FIEND",
+      "effect_usage": "turn",
       "card_name": "Legendary Fiend",
       "atk": 1500,
       "def": 1800,
@@ -14519,6 +14530,7 @@
     },
     {
       "card_const": "YATA_GARASU",
+      "effect_usage": "flip",
       "card_name": "Yata-Garasu",
       "atk": 200,
       "def": 100,
@@ -14607,6 +14619,7 @@
     },
     {
       "card_const": "MARAUDING_CAPTAIN",
+      "effect_usage": "flip",
       "card_name": "Marauding Captain",
       "atk": 1200,
       "def": 400,
@@ -14761,6 +14774,7 @@
     },
     {
       "card_const": "MOISTER_CREATURE",
+      "effect_usage": "flip",
       "card_name": "Moister Creature",
       "atk": 2800,
       "def": 2900,
@@ -15031,6 +15045,7 @@
     },
     {
       "card_const": "VAMPIRE_BABY",
+      "effect_usage": "flip",
       "card_name": "Vampire Baby",
       "atk": 700,
       "def": 1000,
@@ -15097,6 +15112,7 @@
     },
     {
       "card_const": "SASUKE_SAMURAI",
+      "effect_usage": "flip",
       "card_name": "Sasuke Samurai",
       "atk": 500,
       "def": 800,
@@ -15431,6 +15447,7 @@
     },
     {
       "card_const": "THE_AGENT_OF_CREATION_VENUS",
+      "effect_usage": "flip",
       "card_name": "The Agent Of Creation - Venus",
       "atk": 1600,
       "def": 0,
@@ -15898,6 +15915,7 @@
     },
     {
       "card_const": "REAPER_ON_THE_NIGHTMARE",
+      "effect_usage": "flip",
       "card_name": "Reaper on the Nightmare",
       "atk": 800,
       "def": 600,
@@ -16248,6 +16266,7 @@
     },
     {
       "card_const": "HYPER_HAMMERHEAD",
+      "effect_usage": "flip",
       "card_name": "Hyper Hammerhead",
       "atk": 1500,
       "def": 1200,
@@ -16446,6 +16465,7 @@
     },
     {
       "card_const": "MAGICAL_MERCHANT",
+      "effect_usage": "flip",
       "card_name": "Magical Merchant",
       "atk": 200,
       "def": 700,
@@ -16642,7 +16662,7 @@
         "popup_1": "Once per turn, during your Main Phase, you can pay 800 Life Points. If you do this, until the End Phase, Spell and Trap Cards cannot be activated."
       },
       "lock_after_activation": false,
-      "effect_usage": "once_per_turn"
+      "effect_usage": "flip"
     },
     {
       "card_const": "SASUKE_SAMURAI_3",
@@ -16849,6 +16869,7 @@
     },
     {
       "card_const": "BREAKER_THE_MAGICAL_WARRIOR",
+      "effect_usage": "flip",
       "card_name": "Breaker the Magical Warrior",
       "atk": 1600,
       "def": 1000,
@@ -17026,6 +17047,7 @@
     },
     {
       "card_const": "JOWLS_OF_DARK_DEMISE",
+      "effect_usage": "flip",
       "card_name": "Jowls of Dark Demise",
       "atk": 200,
       "def": 100,
@@ -17180,6 +17202,7 @@
     },
     {
       "card_const": "SPIRIT_OF_THE_POT_OF_GREED",
+      "effect_usage": "flip",
       "card_name": "Spirit of the Pot of Greed",
       "atk": 100,
       "def": 100,
@@ -17202,6 +17225,7 @@
     },
     {
       "card_const": "ZABORG_THE_THUNDER_MONARCH",
+      "effect_usage": "flip",
       "card_name": "Zaborg the Thunder Monarch",
       "atk": 2400,
       "def": 1000,
@@ -17268,6 +17292,7 @@
     },
     {
       "card_const": "INVADER_OF_THE_THRONE",
+      "effect_usage": "flip",
       "card_name": "Invader of the Throne",
       "atk": 1350,
       "def": 1700,
@@ -17312,6 +17337,7 @@
     },
     {
       "card_const": "SPIRIT_CALLER",
+      "effect_usage": "flip",
       "card_name": "Spirit Caller",
       "atk": 1000,
       "def": 1000,
@@ -17426,6 +17452,7 @@
     },
     {
       "card_const": "DARK_DUST_SPIRIT",
+      "effect_usage": "flip",
       "card_name": "Dark Dust Spirit",
       "atk": 2200,
       "def": 1800,
@@ -17448,6 +17475,7 @@
     },
     {
       "card_const": "GHOST_KNIGHT_OF_JACKAL",
+      "effect_usage": "flip",
       "card_name": "Ghost Knight of Jackal",
       "atk": 1700,
       "def": 1600,
@@ -17602,6 +17630,7 @@
     },
     {
       "card_const": "LEVIA_DRAGON_DAEDALUS",
+      "effect_usage": "flip",
       "card_name": "Levia Dragon Daedalus",
       "atk": 2600,
       "def": 1500,
@@ -18254,7 +18283,7 @@
       "effect_texts": {
         "popup_1": "Target 1 card your opponent controls; toss a coin 3 times and destroy that target if at least 2 are heads."
       },
-      "effect_usage": "once_per_turn"
+      "effect_usage": "flip"
     },
     {
       "card_const": "CHAOS_COMMAND_MAGICIAN",
@@ -22719,6 +22748,7 @@
     },
     {
       "card_const": "DON_ZALOOG",
+      "effect_usage": "flip",
       "card_name": "Don Zaloog",
       "atk": 1400,
       "def": 1500,
@@ -23750,6 +23780,7 @@
     },
     {
       "card_const": "KING_TIGER_WANGHU",
+      "effect_usage": "flip",
       "card_name": "King Tiger Wanghu",
       "atk": 1700,
       "def": 1000,
@@ -23839,6 +23870,7 @@
     },
     {
       "card_const": "LEKUNGA",
+      "effect_usage": "flip",
       "card_name": "Lekunga",
       "atk": 1700,
       "def": 500,
@@ -23998,6 +24030,7 @@
     },
     {
       "card_const": "MAGICAL_SCIENTIST",
+      "effect_usage": "flip",
       "card_name": "Magical Scientist",
       "atk": 300,
       "def": 300,
@@ -24064,6 +24097,7 @@
     },
     {
       "card_const": "MANJU_OF_THE_TEN_THOUSAND_HANDS",
+      "effect_usage": "flip",
       "card_name": "Manju of the Ten Thousand Hands",
       "atk": 1400,
       "def": 1000,
@@ -25471,6 +25505,7 @@
     },
     {
       "card_const": "SUMMONER_OF_ILLUSIONS",
+      "effect_usage": "flip",
       "card_name": "Summoner of Illusions",
       "atk": 800,
       "def": 900,
@@ -25583,6 +25618,7 @@
     },
     {
       "card_const": "THE_AGENT_OF_WISDOM_MERCURY",
+      "effect_usage": "flip",
       "card_name": "The Agent of Wisdom - Mercury",
       "atk": 0,
       "def": 1700,
@@ -25961,6 +25997,7 @@
     },
     {
       "card_const": "TORNADO_BIRD",
+      "effect_usage": "flip",
       "card_name": "Tornado Bird",
       "atk": 1100,
       "def": 1000,
@@ -37051,6 +37088,7 @@
     },
     {
       "card_const": "MAGICAL_MARIONETTE",
+      "effect_usage": "flip",
       "card_name": "Magical Marionette",
       "atk": 2000,
       "def": 1000,
@@ -38662,6 +38700,7 @@
     },
     {
       "card_const": "A_CAT_OF_ILL_OMEN",
+      "effect_usage": "flip",
       "card_name": "A Cat of Ill Omen",
       "atk": 500,
       "def": 300,
@@ -39322,6 +39361,7 @@
     },
     {
       "card_const": "AN_OWL_OF_LUCK",
+      "effect_usage": "flip",
       "card_name": "An Owl of Luck",
       "atk": 300,
       "def": 500,
@@ -40017,6 +40057,7 @@
     },
     {
       "card_const": "GRAVEKEEPERS_CHIEF",
+      "effect_usage": "flip",
       "card_name": "Gravekeeper's Chief",
       "atk": 1900,
       "def": 1200,
@@ -40105,6 +40146,7 @@
     },
     {
       "card_const": "GRAVEKEEPERS_GUARD",
+      "effect_usage": "flip",
       "card_name": "Gravekeeper's Guard",
       "atk": 1000,
       "def": 1900,
@@ -40349,6 +40391,7 @@
     },
     {
       "card_const": "GRAVEKEEPERS_SPY",
+      "effect_usage": "flip",
       "card_name": "Gravekeeper's Spy",
       "atk": 1200,
       "def": 2000,

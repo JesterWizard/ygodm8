@@ -3332,6 +3332,264 @@
         "entry": "IGNITION",
         "note": "DT8a: You can Tribute this card to destroy 1 monster your opponent controls that battled one of your monsters this turn. SK_TRIBUTE this_card (EFFECT_STEP_THIS_CARD: the owning monster itself, not another copy), then SK_DESTROY OPP MONSTERS count 1 pick, filter battled_this_turn (the BATTLED cell mark, cleared at the turn start). Not once per turn: the text has no limit."
       }
+    ],
+    "ABSORBING_KID_FROM_THE_SKY": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "BOWGANIAN": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "CURE_MERMAID": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "DANCING_FAIRY": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "DARK_DUST_SPIRIT": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "DON_ZALOOG": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "GRAVEKEEPERS_CURSE": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "GUARDIAN_ANGEL_JOAN": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "KA_2_DES_SCISSORS": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "KING_TIGER_WANGHU": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "LESSER_FIEND": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "MANJU_OF_THE_TEN_THOUSAND_HANDS": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "MARAUDING_CAPTAIN": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "MARYOKUTAI": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "MAZERA_DEVILLE": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "NEEDLE_BURROWER": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "PALADIN_OF_WHITE_DRAGON": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "REAPER_ON_THE_NIGHTMARE": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "RYU_KISHIN_CLOWN": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "SASUKE_SAMURAI": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "SASUKE_SAMURAI_3": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "SOLAR_FLARE_DRAGON": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "SPIRIT_OF_THE_BREEZE": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "THE_AGENT_OF_CREATION_VENUS": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "TORNADO_BIRD": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "WHITE_MAGICIAN_PIKERU": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "ZABORG_THE_THUNDER_MONARCH": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "FIRE_PRINCESS": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "INVADER_OF_THE_THRONE": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "MOISTER_CREATURE": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "GHOST_KNIGHT_OF_JACKAL": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "MOLTEN_ZOMBIE": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "DICE_JAR": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "DES_KANGAROO": [
+      {
+        "entry": "RULE",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "HYPER_HAMMERHEAD": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "YATA_GARASU": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "SPIRIT_OF_THE_POT_OF_GREED": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "MAGICAL_MERCHANT": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "JOWLS_OF_DARK_DEMISE": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "VAMPIRE_BABY": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "AN_OWL_OF_LUCK": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "A_CAT_OF_ILL_OMEN": [
+      {
+        "entry": "IGNITION",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
+    ],
+    "MAJU_GARZETT": [
+      {
+        "entry": "PERMANENT",
+        "note": "No flip effects in this game, so this card was simplified (2026-12-24). See its card text for what the entry does."
+      }
     ]
   },
   "DESPAIR_FROM_THE_DARK": [

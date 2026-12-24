@@ -51,6 +51,8 @@ ALLOWED_EFFECT_USAGE = {
     "once_per_turn",
     "multiple_per_turn",
     "continuous",
+    "turn",
+    "flip",
 }
 ASSET_ENTRY_KEYS = {"big_art", "big_palette", "mini_art"}
 ALLOWED_ENTRY_KEYS = {"card_const", "card_name", "trunk_card"} | REQUIRED_STATS_KEYS | OPTIONAL_STATS_KEYS | ASSET_ENTRY_KEYS

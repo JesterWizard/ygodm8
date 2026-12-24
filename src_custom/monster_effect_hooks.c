@@ -1230,7 +1230,9 @@ void MonsterActionMenu__Replacement(void) {
 
       if (gTurnDuelistBattleState[ACTIVE_DUELIST]->defenseBlocked)
         zone->isDefending = 0;
-      if (!isFaceUp || zone->id == CANNON_SOLDIER || zone->id == MAN_THRO_TRO
+      if (!isFaceUp || MonsterEffectIsOncePerTurn(effectCardId)
+          || (GetCardEffectUsage(effectCardId) != EFFECT_USAGE_FLIP
+          && (zone->id == CANNON_SOLDIER || zone->id == MAN_THRO_TRO
           || zone->id == HARPIES_PET_BABY_DRAGON
           || zone->id == ELEMENTAL_HERO_RAMPART_BLASTER
           || zone->id == ELEMENTAL_HERO_TEMPEST
@@ -1314,8 +1316,7 @@ void MonsterActionMenu__Replacement(void) {
           || zone->id == ULTIMATE_CONDUCTOR_TYRANNO
           || zone->id == DIVINE_SERPENT_GEH
           || zone->id == GUARDIAN_DREADSCYTHE
-          || effectCardId != zone->id
-          || Effect_HasCardKind(effectCardId, EFFECT_KIND_ACTIVATED)) {
+          || effectCardId != zone->id))) {
         gMonEffect.id = effectCardId;
         SetCardInfo(gMonEffect.id);
         if (gMonEffect.id == NEEDLE_BALL) {

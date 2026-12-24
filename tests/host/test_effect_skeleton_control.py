@@ -143,7 +143,7 @@ class ControlCardsManifestTests(unittest.TestCase):
         cards = {c["card_const"]: c for c in json.loads(_read(CARD_MANIFEST))["cards"]}
         for card in ("POSSESSED_DARK_SOUL", "INVADER_OF_THE_THRONE", "EVIL_HERO_NEOS_LORD"):
             self.assertEqual(cards[card]["monsterEffect"], 0, card)
-            self.assertNotIn("effect_usage", cards[card], card)
+            self.assertIn(cards[card].get("effect_usage"), (None, "flip"), card)
 
     def test_neos_lord_popup_text_is_the_approved_summon_effect(self):
         card = next(c for c in json.loads(_read(CARD_MANIFEST))["cards"] if c["card_const"] == "EVIL_HERO_NEOS_LORD")

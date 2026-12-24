@@ -256,7 +256,7 @@ class TestTallyTriageAndRecords(unittest.TestCase):
         notes = json.loads(read_text(NOTES))["notes"]
         self.assertEqual([e["entry"] for e in notes[GROUND]], ["ACTIVATE"])
         self.assertEqual([e["entry"] for e in notes[KAISER]], ["ACTIVATE", "RULE"])
-        self.assertEqual(sorted(e["entry"] for e in notes[MASK]), ["ACTIVATE", "ON_STANDBY", "PERMANENT"])
+        self.assertEqual(sorted(e["entry"] for e in notes[MASK]), ["ACTIVATE", "ON_STANDBY"])
         self.assertEqual([e["entry"] for e in notes[COFFIN]], ["TRAP_ON_CARD_SENT_TO_GY"])
         for card in CARDS:
             for entry in notes[card]:

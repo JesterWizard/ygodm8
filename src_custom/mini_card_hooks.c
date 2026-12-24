@@ -11,6 +11,7 @@
 #include "effect_hand_level_delta.h"
 #include "tribute.h"
 #include "duel_helpers.h"
+#include "monster_effect_usage.h"
 
 extern unsigned char* g8E1168C[]; //attribute mini-icons
 extern unsigned char gSharedMem[];
@@ -226,6 +227,18 @@ void sub_805733C__Replacement(unsigned char* arg0, struct DuelCard* arg1) {
 
 void sub_80576B4(unsigned char* arg0, unsigned short cardId);
 
+/* 8x8 "T" badge (mini-card palette) on monsters whose effect works once per turn. Sits under the attribute icon. */
+static const u8 sOncePerTurnTile[64] APPEND_RODATA __attribute__((aligned(4))) = {
+  0x43, 0x43, 0x43, 0x43, 0x43, 0x43, 0x43, 0x92,
+  0x43, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x9b,
+  0x43, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x9b,
+  0x54, 0x54, 0x54, 0x01, 0x01, 0x9b, 0x54, 0x9b,
+  0x54, 0x54, 0x54, 0x01, 0x01, 0x9b, 0x54, 0x9b,
+  0x54, 0x54, 0x54, 0x01, 0x01, 0x9b, 0x92, 0x9b,
+  0x92, 0x92, 0x92, 0x01, 0x01, 0x9b, 0x92, 0x9b,
+  0x9b, 0x9b, 0x9b, 0x9b, 0x9b, 0x9b, 0x9b, 0x9b,
+};
+
 static int GetMiniCardTributeCount(u16 cardId)
 {
   u8 i;
@@ -267,6 +280,8 @@ void sub_80576B4__Replacement(unsigned char* arg0, unsigned short cardId) {
     return;
 
   SetCardInfo(cardId);
+  if (gCardInfo.monsterEffect && MonsterEffectIsOncePerTurn(cardId))
+    CpuCopy16(sOncePerTurnTile, arg0 + 0x4C0, 64);
   if (gRuntimeConfig.disable_element_system == TRUE || gCardInfo.attribute == ATTRIBUTE_NONE)
     return;
   arg0 += 0xC0;

@@ -25,6 +25,14 @@ class LaunchManualEffectsTest(unittest.TestCase):
             triggers = {s.get("trigger") for s in scripts if s["cardId"] == card_id}
             self.assertFalse(triggers & {"ON_FLIP", "ON_SUMMON", "ON_NORMAL_SUMMON"}, card_id)
 
+    def test_once_per_turn_and_once_per_flip_are_marked(self):
+        cards = json.loads((TOOLS / "card_data_manifest.json").read_text(encoding="utf-8"))["cards"]
+        usage = {c["card_const"]: c.get("effect_usage") for c in cards}
+        self.assertEqual(usage["FAIRYS_GIFT"], "turn")
+        self.assertIsNone(usage["MYSTIC_LAMP"])
+        self.assertIsNone(usage["DORON"])
+        self.assertEqual(usage["DARK_DUST_SPIRIT"], "flip")
+
 
 if __name__ == "__main__":
     unittest.main()

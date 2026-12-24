@@ -93,7 +93,7 @@ class TestManifestRows(unittest.TestCase):
         notes = json.loads(read_text(NOTES))["notes"]
         for card in ("DROP_OFF", "REASONING", "VAMPIRE_BABY"):
             self.assertIn(card, notes)
-        self.assertEqual({n["entry"] for n in notes["VAMPIRE_BABY"]}, {"ON_BATTLE_DESTROYS", "ON_END_OF_BATTLE_PHASE"})
+        self.assertEqual({n["entry"] for n in notes["VAMPIRE_BABY"]}, {"IGNITION"})
 
 
 class TestEncodings(unittest.TestCase):
