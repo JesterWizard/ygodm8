@@ -59,6 +59,8 @@ void LoadObjVRAM(void);
 void LoadPalettes(void);
 void LoadOam(void);
 void sub_80411EC(struct OamData *oam);
+void LoadPortraitGfxAt(u8 portraitId, u8 expression, u32 offset);
+void WaitForVBlank(void);
 void sub_805A5F0(struct MusicPlayerInfo *mplayInfo, u16 trackBits, u16 volume);
 
 extern u8 *gMyTurnStrings[];
@@ -213,12 +215,13 @@ static u8 PortraitForCurrentOpponent(void) {
   }
 }
 
-/* Portrait tileNum 256 (cbb4+0x2000) stomps only g8E116BC[0] (opp ST col 0,
- * OAM 102) in the 2D mini-card layout. All other field/hand mini-cards stay up.
+/* In duels the portrait lives in OBJ tile rows 4-11, columns 0-7 (2D mapping), which no mini-card uses. The overworld's
+ * tile 256 would share VRAM with mini-card slot 0 and the duel cursor, so card art got drawn over the face.
  * OAM 0 can also hold a leftover 64x64 portrait (overworld uses y=48) — clear it
- * or a second glitch square appears under the duel portrait at y=0.
- * ponytail: ceiling = that one backrow slot stays hidden; upgrade = evacuate its
- * tiles to free OBJ bands (0x1400+) before LoadPortraitGfx. */
+ * or a second glitch square appears under the duel portrait at y=0. */
+#define DUEL_PORTRAIT_VRAM_OFFSET 0x1000
+#define DUEL_PORTRAIT_TILE_NUM (DUEL_PORTRAIT_VRAM_OFFSET / 32)
+
 static void HideDuelCursorOam(void) {
   u8 i;
 
@@ -226,8 +229,17 @@ static void HideDuelCursorOam(void) {
     sub_80411EC(&gOamBuffer[i]);
 }
 
-static void HidePortraitVramClashMiniCard(void) {
-  sub_80411EC(&gOamBuffer[102]);
+/* Extra hand cards (more than five) are the only duel sprites that reuse those tiles. */
+static void HidePortraitVramClashSprites(void) {
+  u8 i;
+
+  for (i = 0; i < DUEL_VOICE_PORTRAIT_OAM_SLOT; i++) {
+    u32 offset = gOamBuffer[i].tileNum * 32;
+
+    if (offset >= DUEL_PORTRAIT_VRAM_OFFSET && offset < DUEL_PORTRAIT_VRAM_OFFSET + 8 * 0x400
+        && offset % 0x400 < 0x200)
+      sub_80411EC(&gOamBuffer[i]);
+  }
 }
 
 static void PlacePortraitOam(u8 hideBoardSprites) {
@@ -235,7 +247,7 @@ static void PlacePortraitOam(u8 hideBoardSprites) {
 
   (void)hideBoardSprites; /* was full mini-card hide; only OAM 102 clashes now */
   HideDuelCursorOam();
-  HidePortraitVramClashMiniCard();
+  HidePortraitVramClashSprites();
 
   oam = &gOamBuffer[DUEL_VOICE_PORTRAIT_OAM_SLOT];
   sub_80411EC(oam);
@@ -246,7 +258,7 @@ static void PlacePortraitOam(u8 hideBoardSprites) {
   oam->shape = ST_OAM_SQUARE;
   oam->size = 3; /* 64x64 */
   oam->priority = 0;
-  oam->tileNum = 256;
+  oam->tileNum = DUEL_PORTRAIT_TILE_NUM;
   oam->x = DUEL_VOICE_PORTRAIT_X;
   oam->y = DUEL_VOICE_PORTRAIT_Y;
   oam->hflip = 0;
@@ -260,11 +272,12 @@ void Duel_ShowPortraitForTextbox(u8 portraitId, u8 hideBoardSprites) {
   if (portraitId == PORTRAIT_NONE)
     return;
 
-  LoadPortraitGfx(portraitId, EXPRESSION_NEUTRAL);
-  PlacePortraitOam(hideBoardSprites);
+  LoadPortraitGfxAt(portraitId, EXPRESSION_NEUTRAL, DUEL_PORTRAIT_VRAM_OFFSET);
+  /* Tiles and palette go up before the sprite does, or it shows a frame of whatever was there. */
+  WaitForVBlank();
   LoadObjVRAM();
   LoadPalettes();
-  LoadOam();
+  PlacePortraitOam(hideBoardSprites);
 }
 
 /* Re-place OAM only — tiles/palettes must already be loaded for this portrait. */
@@ -433,7 +446,7 @@ void OpponentTurnTextAndVoice__Replacement(void) {
   if (!voiced)
     voiced = PlayVanillaTurnVoice();
 
-  if (voiced)
+  if (voiced || TRUE)
     ShowDuelVoicePortrait();
 
   text = GetCustomOpponentTurnText();

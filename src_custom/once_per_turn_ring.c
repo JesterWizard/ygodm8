@@ -1,6 +1,7 @@
 #include "global.h"
 #include "common-chax.h"
 #include "card.h"
+#include "duel.h"
 #include "monster_effect_usage.h"
 #include "once_per_turn_ring.h"
 
@@ -19,12 +20,16 @@ static u8 *RingPixel(u8 *tilePtr, int x, int y)
 }
 
 /* Call after every other stamp: recolours the outermost opaque pixels of the composed card. */
-void OncePerTurnRing_Apply(u8 *tilePtr, u16 cardId)
+void OncePerTurnRing_Apply(u8 *tilePtr, const struct DuelCard *card)
 {
   int x;
   int y;
 
-  if (cardId == CARD_NONE || GetTypeGroup(cardId) != TYPE_GROUP_MONSTER || !MonsterEffectIsOncePerTurn(cardId))
+  u16 cardId = card->id;
+
+  /* A locked card has used its effect, so the outline goes out until it unlocks. */
+  if (cardId == CARD_NONE || card->isLocked || GetTypeGroup(cardId) != TYPE_GROUP_MONSTER
+      || !MonsterEffectIsOncePerTurn(cardId))
     return;
 
   for (y = 0; y < 32; y++) {

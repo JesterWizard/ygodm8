@@ -17,6 +17,7 @@ extern unsigned short g89DC020[];
 extern unsigned short g89DC14C[];
 extern unsigned short g89DC23C[];
 extern unsigned short g89DC2DC[];
+extern unsigned char* g8F1B80C[];
 #include "generated/card_activation_text_generated.inc"
 #include "generated/card_activation_text_lookup_generated.inc"
 static void EmptyCardEffectText(void) {}
@@ -32,6 +33,15 @@ static void ShowDuelText(void);
 static void ShowCardEffectNameText(void);
 static void ShowCardEffectNameTextAlt(void);
 static void ShowDestroyWithBackrowText(void);
+
+#define LAST_RETAIL_TEXT_CARD 800
+
+/* Retail cards keep the retail ROM's own line in the table the caller would show; the manifest
+ * description only fills in where retail has none. */
+static bool8 HasRetailEffectText(unsigned char *const *table, u16 cardId)
+{
+  return cardId <= LAST_RETAIL_TEXT_CARD && table[cardId][0] != 0;
+}
 
 void ActivatePermanentEffectCardText(u16 cardId);
 
@@ -72,8 +82,25 @@ void ActivateCardEffectText__Replacement(void)
 LYN_REPLACE_CHECK(sub_801CF08);
 void sub_801CF08__Replacement(void)
 {
-  const u8 *activationText = GetCardActivationText(gCardEffectTextData.cardId);
+  u16 cardId = gCardEffectTextData.cardId;
+  const u8 *activationText = GetCardActivationText(cardId);
 
+  switch (gCardEffectTextData.unkA) {
+  case 1:
+  case 2:
+  case 3:
+    if (HasRetailEffectText(g8F1B80C, cardId))
+      activationText = NULL;
+    break;
+  case 8:
+    if (HasRetailEffectText(g8F9E35C, cardId))
+      activationText = NULL;
+    break;
+  case 9:
+    if (HasRetailEffectText(g8FA0964, cardId))
+      activationText = NULL;
+    break;
+  }
 
   /* ponytail: envoy monsters show activation text only from field-effect handlers. */
   if (activationText != NULL
@@ -123,7 +150,9 @@ void Duel_ShowCardEffectText(u16 cardId, u16 effectTextId)
 }
 
 void ActivatePermanentEffectCardText(u16 cardId) {
-  ShowCardEffectTextPayload(cardId, GetCardActivationText(cardId), TRUE);
+  /* NULL makes the payload show the retail permanent-effect line. */
+  ShowCardEffectTextPayload(cardId,
+      HasRetailEffectText(g8F9E35C, cardId) ? NULL : GetCardActivationText(cardId), TRUE);
 }
 
 static void PlayActivationEndSfx(u16 soundId) {

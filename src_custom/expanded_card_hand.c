@@ -557,7 +557,7 @@ static void ComposePlayerHandMiniCard(u8 *tilePtr, struct DuelCard *card)
     CpuCopy16(g89A7BDE, tilePtr, 64);
     tilePtr -= 0xC80;
   }
-  OncePerTurnRing_Apply(tilePtr, card->id);
+  OncePerTurnRing_Apply(tilePtr, card);
 }
 
 static void ComposeOpponentHandMiniCard(u8 *tilePtr, struct DuelCard *card)

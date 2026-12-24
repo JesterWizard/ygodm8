@@ -136,7 +136,7 @@ void RefreshFieldMonsterStatOverlays(void)
 
       /* The stat tiles cover the outline's edge. */
       if (row == OPPONENT_MONSTER_ROW || row == PLAYER_MONSTER_ROW || row == PLAYER_HAND)
-        OncePerTurnRing_Apply(tilePtr, zone->id);
+        OncePerTurnRing_Apply(tilePtr, zone);
     }
   }
   Duel_EndFaceUpBackrowCache();
@@ -325,7 +325,7 @@ static void RefreshAllFieldCardTiles(void)
     if (zone->isLocked)
       StampFieldCardLocked(tilePtr);
     if (zone->isFaceUp)
-      OncePerTurnRing_Apply(tilePtr, zone->id);
+      OncePerTurnRing_Apply(tilePtr, zone);
   }
 
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
@@ -346,7 +346,7 @@ static void RefreshAllFieldCardTiles(void)
     if (!zone->isFaceUp) {
       CpuCopy16(g89A7BDE, tilePtr + 0xC80, 64);
     }
-    OncePerTurnRing_Apply(tilePtr, zone->id);
+    OncePerTurnRing_Apply(tilePtr, zone);
   }
 
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
@@ -383,7 +383,7 @@ static void RefreshAllFieldCardTiles(void)
     if (!zone->isFaceUp) {
       CpuCopy16(g89A7BDE, tilePtr + 0xC80, 64);
     }
-    OncePerTurnRing_Apply(tilePtr, zone->id);
+    OncePerTurnRing_Apply(tilePtr, zone);
   }
 
   Duel_EndFaceUpBackrowCache();
