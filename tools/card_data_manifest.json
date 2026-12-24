@@ -251,6 +251,7 @@
     },
     {
       "card_const": "TIME_WIZARD",
+      "effect_usage": "turn",
       "card_name": "Time Wizard",
       "atk": 500,
       "def": 400,
@@ -656,6 +657,7 @@
     },
     {
       "card_const": "ILLUSIONIST_FACELESS_MAGE",
+      "effect_usage": "turn",
       "card_name": "Illusionist Faceless Mage",
       "atk": 1200,
       "def": 2200,
@@ -1345,6 +1347,7 @@
     },
     {
       "card_const": "REAPER_OF_THE_CARDS",
+      "effect_usage": "turn",
       "card_name": "Reaper of The Cards",
       "atk": 1800,
       "def": 2000,
@@ -1426,6 +1429,7 @@
     },
     {
       "card_const": "CATAPULT_TURTLE",
+      "effect_usage": "turn",
       "card_name": "Catapult Turtle",
       "atk": 1000,
       "def": 2000,
@@ -1444,6 +1448,7 @@
     },
     {
       "card_const": "GYAKUTENNO_MEGAMI",
+      "effect_usage": "turn",
       "card_name": "Gyakutenno Megami",
       "atk": 1800,
       "def": 2000,
@@ -2050,6 +2055,7 @@
     },
     {
       "card_const": "NEMURIKO",
+      "effect_usage": "turn",
       "card_name": "Nemuriko",
       "atk": 800,
       "def": 700,
@@ -2369,6 +2375,7 @@
     },
     {
       "card_const": "X_HEAD_CANNON",
+      "effect_usage": "turn",
       "card_name": "X Head Cannon",
       "atk": 1800,
       "def": 1500,
@@ -4284,6 +4291,7 @@
     },
     {
       "card_const": "PRINCESS_OF_TSURUGI",
+      "effect_usage": "turn",
       "card_name": "Princess of Tsurugi",
       "atk": 900,
       "def": 700,
@@ -6470,6 +6478,7 @@
     },
     {
       "card_const": "LEGHUL",
+      "effect_usage": "turn",
       "card_name": "Leghul",
       "atk": 300,
       "def": 350,
@@ -6503,6 +6512,7 @@
     },
     {
       "card_const": "GAMMA_THE_MAGNET_WARRIOR",
+      "effect_usage": "turn",
       "card_name": "Gamma The Magnet Warrior",
       "atk": 1500,
       "def": 1800,
@@ -7917,6 +7927,7 @@
     },
     {
       "card_const": "NEEDLE_BALL",
+      "effect_usage": "turn",
       "card_name": "Needle Ball",
       "atk": 750,
       "def": 700,
@@ -8117,6 +8128,7 @@
     },
     {
       "card_const": "PENGUIN_TORPEDO",
+      "effect_usage": "turn",
       "card_name": "Penguin Torpedo",
       "atk": 350,
       "def": 300,
@@ -8291,7 +8303,7 @@
       "effect_texts": {
         "popup_1": "Sacrifice one monster.#0Deal its ATK to opponent."
       },
-      "effect_usage": "once"
+      "effect_usage": "turn"
     },
     {
       "card_const": "GUARDIAN_OF_THE_THRONE_ROOM",
@@ -9309,6 +9321,7 @@
     },
     {
       "card_const": "Y_DRAGON_HEAD",
+      "effect_usage": "turn",
       "card_name": "Y Dragon Head",
       "atk": 1500,
       "def": 1600,
@@ -9561,6 +9574,7 @@
     },
     {
       "card_const": "Z_METAL_TANK",
+      "effect_usage": "turn",
       "card_name": "Z Metal Tank",
       "atk": 1500,
       "def": 1300,
@@ -9912,6 +9926,7 @@
     },
     {
       "card_const": "ELECTRIC_LIZARD",
+      "effect_usage": "turn",
       "card_name": "Electric Lizard",
       "atk": 850,
       "def": 800,
@@ -11055,6 +11070,7 @@
     },
     {
       "card_const": "EXARION_UNIVERSE",
+      "effect_usage": "turn",
       "card_name": "Exarion Universe",
       "atk": 1800,
       "def": 1900,
@@ -11881,6 +11897,7 @@
     },
     {
       "card_const": "RED_ARCHERY_GIRL",
+      "effect_usage": "turn",
       "card_name": "Red Archery Girl",
       "atk": 1400,
       "def": 1500,
@@ -12091,6 +12108,7 @@
     },
     {
       "card_const": "ALPHA_THE_MAGNET_WARRIOR",
+      "effect_usage": "turn",
       "card_name": "Alpha The Magnet Warrior",
       "atk": 1400,
       "def": 1700,
@@ -12124,6 +12142,7 @@
     },
     {
       "card_const": "INVITATION_TO_A_DARK_SLEEP",
+      "effect_usage": "turn",
       "card_name": "Invitation To A Dark Sleep",
       "atk": 1500,
       "def": 1800,
@@ -12399,6 +12418,7 @@
     },
     {
       "card_const": "BETA_THE_MAGNET_WARRIOR",
+      "effect_usage": "turn",
       "card_name": "Beta The Magnet Warrior",
       "atk": 1700,
       "def": 1600,
@@ -39361,7 +39381,7 @@
     },
     {
       "card_const": "AN_OWL_OF_LUCK",
-      "effect_usage": "flip",
+      "effect_usage": "turn",
       "card_name": "An Owl of Luck",
       "atk": 300,
       "def": 500,
