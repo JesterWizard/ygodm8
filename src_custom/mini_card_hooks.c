@@ -34,7 +34,7 @@ const unsigned char *GetCustomCardColorBorder(u8 color);
 typedef void (*StampStageFn)(u8 *, s8);
 
 static StampStageFn const StampFieldCardStage = (StampStageFn)0x0805763D;
-/* 8x8 "T" badge (mini-card palette) on monsters whose effect works once per turn. Sits under the attribute icon. */
+/* 8x8 "T" badge (mini-card palette) on monsters whose effect works once per turn. */
 static const u8 sOncePerTurnTile[64] APPEND_RODATA __attribute__((aligned(4))) = {
   0x43, 0x43, 0x43, 0x43, 0x43, 0x43, 0x43, 0x92,
   0x43, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x9b,
@@ -45,19 +45,6 @@ static const u8 sOncePerTurnTile[64] APPEND_RODATA __attribute__((aligned(4))) =
   0x92, 0x92, 0x92, 0x01, 0x01, 0x9b, 0x92, 0x9b,
   0x9b, 0x9b, 0x9b, 0x9b, 0x9b, 0x9b, 0x9b, 0x9b,
 };
-
-/* The stage number shares the bottom-left corner: move the badge right of "+N", or up under the attribute for "-N". */
-static void MoveBadgeBesideStage(u8 *tilePtr, struct DuelCard *zone)
-{
-  s8 stage = ComputeFinalStage(zone);
-
-  if (stage == 0 || zone->id == CARD_NONE)
-    return;
-
-  SetCardInfo(zone->id);
-  if (gCardInfo.monsterEffect && MonsterEffectIsOncePerTurn(zone->id))
-    CpuCopy16(sOncePerTurnTile, tilePtr + (stage > 0 ? 0xC40 : 0x4C0), 64);
-}
 
 static void StampFieldCardLocked(u8 *tilePtr);
 
@@ -150,10 +137,8 @@ void RefreshFieldMonsterStatOverlays(void)
 
       tilePtr = FieldCardTilePtr(row, col);
 
-      if (row == OPPONENT_MONSTER_ROW || row == PLAYER_MONSTER_ROW) {
+      if (row == OPPONENT_MONSTER_ROW || row == PLAYER_MONSTER_ROW)
         StampFieldCardStage(tilePtr, ComputeFinalStage(zone));
-        MoveBadgeBesideStage(tilePtr, zone);
-      }
 
       if (row == PLAYER_HAND && ExpandedHand_ShouldHideHandAtkDef(DUEL_PLAYER))
         continue;
@@ -295,8 +280,11 @@ void sub_80576B4__Replacement(unsigned char* arg0, unsigned short cardId) {
     return;
 
   SetCardInfo(cardId);
-  if (gCardInfo.monsterEffect && MonsterEffectIsOncePerTurn(cardId))
-    CpuCopy16(sOncePerTurnTile, arg0 + 0xC00, 64);
+  /* Top left, or one slot right of the tribute number that lives there. */
+  if (GetTypeGroup(cardId) == TYPE_GROUP_MONSTER && MonsterEffectIsOncePerTurn(cardId)) {
+    CpuCopy16(sOncePerTurnTile, arg0 + (GetMiniCardTributeCount(cardId) > 0 ? 0x40 : 0), 64);
+  }
+  SetCardInfo(cardId);
   if (gRuntimeConfig.disable_element_system == TRUE || gCardInfo.attribute == ATTRIBUTE_NONE)
     return;
   arg0 += 0xC0;
@@ -342,7 +330,6 @@ static void RefreshAllFieldCardTiles(void)
       sub_80576EC(tilePtr, zone->id);
       sub_80576B4(tilePtr, zone->id);
       StampFieldCardStage(tilePtr, ComputeFinalStage(zone));
-      MoveBadgeBesideStage(tilePtr, zone);
       StampFieldCardAtkDefForZone(tilePtr, zone);
     } else {
       CopyFaceDownCardTiles(tilePtr);
@@ -365,7 +352,6 @@ static void RefreshAllFieldCardTiles(void)
     sub_80576B4(tilePtr, zone->id);
     sub_80576EC(tilePtr, zone->id);
     StampFieldCardStage(tilePtr, ComputeFinalStage(zone));
-    MoveBadgeBesideStage(tilePtr, zone);
     StampFieldCardAtkDefForZone(tilePtr, zone);
 
     if (!zone->isFaceUp) {
