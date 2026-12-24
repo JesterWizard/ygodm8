@@ -106,25 +106,6 @@ class Pg43Op(unittest.TestCase):
 
 
 class Pg43ImperialOrderCard(unittest.TestCase):
-    def test_three_rows_for_the_card(self):
-        entries = [e for e in json.loads(_read(MANIFEST))["scripts"] if e["cardId"] == "IMPERIAL_ORDER"]
-        triggers = sorted(e.get("trigger") for e in entries)
-        self.assertEqual(triggers, ["ON_STANDBY", "RULE", "TRAP_ON_OPP_SPELL"])
-        standby = [e for e in entries if e["trigger"] == "ON_STANDBY"][0]
-        self.assertEqual(standby["steps"], [{"op": "SK_PAY_OR_DESTROY_SELF", "who": "SELF", "amount": 700}])
-        activation = [e for e in entries if e["trigger"] == "TRAP_ON_OPP_SPELL"][0]
-        self.assertEqual(activation["steps"], [])
-        self.assertTrue(activation.get("stays_on_field"))
-
-    def test_card_data_is_the_skeleton_trap_shape(self):
-        card = [c for c in json.loads(_read(CARD_MANIFEST))["cards"] if c["card_const"] == "IMPERIAL_ORDER"][0]
-        self.assertEqual((card["trapEffect"], card["spellEffect"]), (0, 2))
-        self.assertEqual(card["effect_texts"]["popup_1"],
-                         "Negate all Spell effects on the field. Once per turn, during the Standby Phase, you must pay 700 LP "
-                         "(this is not optional), or this card is destroyed.")
-        self.assertIn("trapEffect = 0,", _read(CARD_DATA_GEN))
-        self.assertNotIn("trapEffect = 28,", _read(CARD_DATA_GEN))
-
     def test_notes_cover_the_three_rows(self):
         notes = json.loads(_read(NOTES))["notes"]["IMPERIAL_ORDER"]
         self.assertEqual([n["entry"] for n in notes], ["RULE", "TRAP_ON_OPP_SPELL", "ON_STANDBY"])

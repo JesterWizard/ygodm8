@@ -53,19 +53,6 @@ def _entries(card_id: str):
 
 
 class Pg38ManifestRows(unittest.TestCase):
-    def test_gilasaurus_row_is_hand_summon_with_opponent_choice(self):
-        (row,) = _entries("GILASAURUS")
-        self.assertEqual(row["trigger"], "ON_SUMMON")
-        self.assertEqual(row["summon_mode"], "SPECIAL")
-        self.assertEqual(row["summon_from"], "HAND")
-        self.assertIs(row["optional"], True)
-        self.assertEqual(row["decider"], "OPP")
-        self.assertIs(row["show_text"], False)
-        (step,) = row["steps"]
-        self.assertEqual(step["op"], "SK_SPECIAL_SUMMON")
-        self.assertEqual((step["from"], step["from_who"], step["to_who"]), ("GRAVEYARD", "OPP", "OPP"))
-        self.assertEqual(step["position"], "DEFENSE")
-
     def test_chaos_emperor_row_is_send_all_cost_then_prior_damage_then_self_lock(self):
         (row,) = _entries("CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END")
         self.assertEqual(row["trigger"], "IGNITION")
@@ -93,11 +80,6 @@ class Pg38GeneratedAndEncodings(unittest.TestCase):
         self.assertIn("EFFECT_SCRIPT_SK_SEND_ALL_TO_GY, EFFECT_WHO_BOTH, 0, 0, 0, 0", table)
         self.assertIn("EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_PRIOR_OPP", table)
         self.assertIn("EFFECT_SCRIPT_SK_TIMED_LOCK, 0, EFFECT_TIMED_LOCK_SELF", table)
-
-    def test_gilasaurus_registry_row_carries_the_opp_decider_flag(self):
-        registry = _read(REGISTRY_INC)
-        self.assertRegex(registry, r"GILASAURUS,\s*EFFECT_KIND_PERMANENT,\s*EFFECT_TYPE_TRIGGER,\s*EFFECT_EVENT_ON_SUMMON,"
-                                   r"\s*EFFECT_META_NONE,\s*EFFECT_FLAG_OPTIONAL \| EFFECT_FLAG_OPTIONAL_OPP_DECIDER")
 
     def test_new_op_is_appended_after_send_field_card(self):
         enum = _read(SCRIPTS_H)

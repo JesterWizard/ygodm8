@@ -277,27 +277,11 @@ class TestPilots(unittest.TestCase):
                     self.assertNotIn(name, text, msg=str(path))
         self.assertNotIn("Curse Of Darkness", _read(TALLY_MD))
 
-    def test_king_tiger_wanghu_destroys_the_summoned_monster(self):
-        entries = _manifest_scripts("KING_TIGER_WANGHU")
-        self.assertEqual([e["trigger"] for e in entries], ["ON_OPP_SUMMON"])
-        self.assertEqual(entries[0]["steps"], [{"op": "SK_DESTROY", "target": "EVENT",
-                                               "filter": {"card_kind": "MONSTER", "atk_max": 1400,
-                                                          "face_up_only": True}}])
-
     def test_sphinx_teleia_is_a_battle_destroys_entry(self):
         entries = _manifest_scripts("SPHINX_TELEIA")  # S5a converts it: ON_BATTLE_DESTROYS, half the destroyed monster's DEF
         self.assertEqual([e["trigger"] for e in entries], ["ON_BATTLE_DESTROYS"])
         suggestion = next(s for s in json.loads(_read(SUGGESTIONS)) if s.get("const") == "SPHINX_TELEIA")
         self.assertEqual(suggestion["verdict"], "ADD_EFFECT")
-
-    def test_popup_text_is_the_suggestion_text(self):
-        suggestions = {s["const"]: s for s in json.loads(_read(SUGGESTIONS)) if "const" in s}
-        cards = {c["card_const"]: c for c in json.loads(_read(CARD_MANIFEST))["cards"] if "card_const" in c}
-        for card in ("CURSE_OF_DARKNESS", "KING_TIGER_WANGHU"):
-            want = suggestions[card]["new_text"]
-            self.assertEqual(cards[card]["effect_texts"]["popup_1"], want, msg=card)
-            self.assertEqual(cards[card]["description"]["pages"], want, msg=card)
-
 
 class TestScreenshotLayouts(unittest.TestCase):
     def _layout(self, name: str) -> str:

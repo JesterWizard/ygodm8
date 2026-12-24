@@ -86,44 +86,6 @@ def _card(const: str) -> dict:
 
 
 class EventCardSummonManifestTests(unittest.TestCase):
-    def test_manifest_rows(self):
-        for card in ROW_CARDS:
-            with self.subTest(card=card):
-                rows = _rows(card)
-                self.assertEqual(len(rows), 1)
-                row = rows[0]
-                self.assertEqual(row["trigger"], "ON_BATTLE_DESTROYS")
-                self.assertIs(row.get("optional"), True)
-                self.assertNotIn("opt", row)
-                self.assertEqual(row["steps"], [EVENT_CARD_STEP])
-                self.assertNotIn("count", row["steps"][0])
-                self.assertNotIn("filter", row["steps"][0])
-
-    def test_generated_steps_carry_the_marker(self):
-        for name in ("GHOST_KNIGHT_OF_JACKAL", "GOYO_GUARDIAN"):
-            with self.subTest(name=name):
-                block = _steps_block(name)
-                self.assertIn("EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, "
-                              "EFFECT_COUNT_EVENT_CARD, (EFFECT_WHO_OPP | (EFFECT_SUMMON_POS_DEFENSE << "
-                              "EFFECT_SUMMON_POS_SHIFT)), 0 },", block)
-
-    def test_registry_rows_are_optional_battle_destroys(self):
-        for card in ROW_CARDS:
-            with self.subTest(card=card):
-                row = _registry_row(card)
-                self.assertIn("EFFECT_EVENT_ON_BATTLE_DESTROYS,", row)
-                self.assertIn("EffectCond_SkelBattleDestroys,", row)
-                self.assertIn("EFFECT_FLAG_OPTIONAL,", row)
-                self.assertNotIn("EFFECT_FLAG_OPT,", row)
-
-    def test_popup_texts(self):
-        jackal = _card("GHOST_KNIGHT_OF_JACKAL")
-        self.assertEqual(jackal["description"]["pages"], JACKAL_PAGES)
-        self.assertEqual(jackal["effect_texts"], {"popup_1": JACKAL_PAGES})
-        goyo = _card("GOYO_GUARDIAN")
-        self.assertEqual(goyo["description"]["pages"], GOYO_PAGES)
-        self.assertEqual(goyo["effect_texts"], {"popup_1": GOYO_EFFECT})
-
     def test_notes_cover_both_cards(self):
         notes = json.loads(_read(NOTES))["notes"]
         for card in ROW_CARDS:

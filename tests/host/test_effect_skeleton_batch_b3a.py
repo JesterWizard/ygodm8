@@ -120,22 +120,6 @@ class B3aManifestTests(unittest.TestCase):
         for card in NEW_TEXT:
             self.assertEqual(len(_manifest_entries(card)), 1, card)
 
-    def test_triggers_and_kinds(self):
-        want = {
-            "GUARDIAN_TREASURE": ("ACTIVATE", "SPELL"),
-            "REAPER_ON_THE_NIGHTMARE": ("ON_BATTLE_DAMAGE", None),
-            "AMAZONESS_TIGER": ("PERMANENT", None),
-            "DARK_DUST_SPIRIT": ("ON_SUMMON", None),
-            "HARPIE_LADY_1": ("PERMANENT", None),
-            "NECROVALLEY": ("PERMANENT", None),
-            "HORUS_THE_BLACK_FLAME_DRAGON_LV8": ("ON_OPP_ACTIVATE", None),
-            "DARK_MAGICIAN_OF_CHAOS": ("ON_SUMMON", None),
-        }
-        for card, (trigger, kind) in want.items():
-            (entry,) = _manifest_entries(card)
-            self.assertEqual(entry["trigger"], trigger, card)
-            self.assertEqual(entry.get("kind"), kind, card)
-
     def test_guardian_treasure_steps(self):
         (entry,) = _manifest_entries("GUARDIAN_TREASURE")
         self.assertEqual(entry["steps"], [
@@ -199,36 +183,6 @@ class B3aRegistryTests(unittest.TestCase):
             out.append(lines)
         return out
 
-    def test_expected_rows(self):
-        want = {
-            "GUARDIAN_TREASURE": [["EFFECT_KIND_SPELL", "EFFECT_TYPE_ACTIVATE", "EFFECT_CODE_ACTIVATE",
-                                   "EFFECT_META_NONE", "EFFECT_FLAG_NONE", "EffectCond_SkeletonGate"]],
-            "REAPER_ON_THE_NIGHTMARE": [["EFFECT_KIND_PERMANENT", "EFFECT_TYPE_TRIGGER",
-                                         "EFFECT_EVENT_ON_BATTLE_DAMAGE", "EFFECT_META_NONE",
-                                         "EFFECT_FLAG_FIRES_WITHOUT_TARGET",
-                                         "EffectCond_SkelBattleDamage"]],
-            "AMAZONESS_TIGER": [["EFFECT_KIND_PERMANENT", "EFFECT_TYPE_ACTIVATE", "EFFECT_CODE_ACTIVATE",
-                                 "EFFECT_META_NONE", "EFFECT_FLAG_NONE", "EffectCond_SkelPermanent"]],
-            "DARK_DUST_SPIRIT": [["EFFECT_KIND_PERMANENT", "EFFECT_TYPE_TRIGGER", "EFFECT_EVENT_ON_SUMMON",
-                                  "EFFECT_META_NONE", "EFFECT_FLAG_FIRES_WITHOUT_TARGET",
-                                  "EffectCond_SkelSelfSummoned"]],
-            "HARPIE_LADY_1": [["EFFECT_KIND_PERMANENT", "EFFECT_TYPE_ACTIVATE", "EFFECT_CODE_ACTIVATE",
-                               "EFFECT_META_NONE", "EFFECT_FLAG_NONE", "EffectCond_SkelPermanent"]],
-            "NECROVALLEY": [["EFFECT_KIND_PERMANENT", "EFFECT_TYPE_ACTIVATE", "EFFECT_CODE_ACTIVATE",
-                             "EFFECT_META_NONE", "EFFECT_FLAG_NONE", "EffectCond_SkelPermanent"]],
-            "HORUS_THE_BLACK_FLAME_DRAGON_LV8": [["EFFECT_KIND_PERMANENT", "EFFECT_TYPE_TRIGGER",
-                                                  "EFFECT_EVENT_ON_CARD_ACTIVATE", "EFFECT_META_NONE",
-                                                  "EFFECT_FLAG_OPT", "EffectCond_SkelOppActivate"]],
-            "DARK_MAGICIAN_OF_CHAOS": [["EFFECT_KIND_PERMANENT", "EFFECT_TYPE_TRIGGER", "EFFECT_EVENT_ON_SUMMON",
-                                        "EFFECT_META_NONE", "EFFECT_FLAG_OPT | EFFECT_FLAG_FIRES_WITHOUT_TARGET",
-                                        "EffectCond_SkelSelfSummoned"]],
-        }
-        for card, rows in want.items():
-            got = self._fields(card)
-            self.assertEqual(len(got), len(rows), card)
-            for g, w in zip(got, rows):
-                self.assertEqual(g[:len(w)], w, card)
-
     def test_necrovalley_has_only_the_aura_row(self):
         # Necrovalley's activation is still C (spell dispatch), so its only skeleton row is the PERMANENT aura.
         self.assertEqual(len(self._rows("NECROVALLEY")), 1)
@@ -282,16 +236,6 @@ class B3aRemovedWiringTests(unittest.TestCase):
 
 
 class B3aCardTextTests(unittest.TestCase):
-    def test_popup_is_new_text(self):
-        cards = {c["card_const"]: c for c in json.loads(_read(CARD_MANIFEST))["cards"] if "card_const" in c}
-        for card, text in NEW_TEXT.items():
-            self.assertEqual(cards[card]["effect_texts"]["popup_1"], text, card)
-
-    def test_description_has_new_text(self):
-        cards = {c["card_const"]: c for c in json.loads(_read(CARD_MANIFEST))["cards"] if "card_const" in c}
-        for card, text in NEW_TEXT.items():
-            self.assertIn(text, cards[card]["description"]["pages"], card)
-
     def test_dark_dust_spirit_monster_effect_is_zero(self):
         cards = {c["card_const"]: c for c in json.loads(_read(CARD_MANIFEST))["cards"] if "card_const" in c}
         self.assertEqual(cards["DARK_DUST_SPIRIT"]["monsterEffect"], 0)

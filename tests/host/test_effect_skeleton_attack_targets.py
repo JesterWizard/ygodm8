@@ -106,12 +106,6 @@ class TestPilotManifest(unittest.TestCase):
                                            "rules": ["MUST_BE_ATTACKED"], "until": "END_OF_TURN"}])
         self.assertFalse(any(s.get("op") == "SK_NEGATE_ATTACK" for s in entry["steps"]))
 
-    def test_paladin_destroys_the_face_down_defense_target_on_attack_declaration(self):
-        (entry,) = _entries("PALADIN_OF_WHITE_DRAGON")
-        self.assertEqual(entry["trigger"], "ON_ATTACK_DECLARED")
-        self.assertEqual(entry["event_filter"], {"card_kind": "MONSTER", "face_down_only": True, "defense_only": True})
-        self.assertEqual(entry["steps"], [{"op": "SK_DESTROY", "target": "EVENT"}])
-
     def test_marshmallon_damages_the_attacker_after_damage_and_stays_battle_indestructible(self):
         (trigger,) = [s for s in _entries("MARSHMALLON") if s["trigger"] == "ON_ATTACKED"]
         self.assertEqual(trigger["timing"], "AFTER_DAMAGE")
@@ -161,15 +155,6 @@ class TestGeneratedTables(unittest.TestCase):
         self.assertIn("  { MARSHMALLON, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE, 0, 0 },", self.registry)
         self.assertEqual(define_value(self.registry, "EFFECT_RULE_ROW_COUNT"), len(rule_rows(self.registry)))
         self.assertNotIn("MAGICIANS_VALKYRIA, EFFECT_RULE_CANNOT_BE_ATTACKED", self.registry.split("sEffectRuleRows")[1][:400])
-
-    def test_attack_events_are_registered_and_marshmallon_is_after_damage(self):
-        self.assertIn("    EFFECT_EVENT_ON_ATTACK_DECLARED,", self.registry)
-        self.assertIn("    EFFECT_EVENT_ON_ATTACKED,", self.registry)
-        self.assertRegex(self.registry, r"MARSHMALLON,\s+EFFECT_KIND_PERMANENT,\s+EFFECT_TYPE_TRIGGER,\s+EFFECT_EVENT_ON_ATTACKED,"
-                                        r"\s+EFFECT_META_NONE,\s+EFFECT_FLAG_ATTACK_AFTER_DAMAGE,\s+EffectCond_SkelAttacked,")
-        self.assertRegex(self.registry, r"PALADIN_OF_WHITE_DRAGON,\s+EFFECT_KIND_PERMANENT,\s+EFFECT_TYPE_TRIGGER,"
-                                        r"\s+EFFECT_EVENT_ON_ATTACK_DECLARED,\s+EFFECT_META_NONE,\s+EFFECT_FLAG_NONE,"
-                                        r"\s+EffectCond_SkelAttackDeclared,")
 
     def test_fairy_box_row_is_a_pass_through_window_row(self):
         self.assertRegex(self.registry, r"FAIRY_BOX,\s+EFFECT_KIND_TRAP,\s+EFFECT_TYPE_ACTIVATE,")

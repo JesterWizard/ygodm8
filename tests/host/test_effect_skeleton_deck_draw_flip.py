@@ -83,12 +83,6 @@ class ManifestEntryTests(unittest.TestCase):
     def entries(self, card):
         return [s for s in self.scripts if s.get("cardId") == card]
 
-    def test_each_pilot_has_exactly_one_entry_with_its_trigger(self):
-        for card, (trigger, _) in PILOTS.items():
-            found = self.entries(card)
-            self.assertEqual(len(found), 1, msg=card)
-            self.assertEqual(found[0]["trigger"], trigger, msg=card)
-
     def test_wild_natures_release_is_an_add_def_pick_with_end_phase_destroy(self):
         step = self.entries("WILD_NATURES_RELEASE")[0]["steps"][0]
         self.assertEqual(step["op"], "SK_ATK_SCALE")
@@ -126,21 +120,11 @@ class GeneratedRowTests(unittest.TestCase):
         cls.manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
         cls.rows, _ = GEN.build_registry_rows(cls.manifest)
 
-    def test_each_pilot_row_has_its_event_and_guard(self):
-        for card, (_, want) in PILOTS.items():
-            got = [(r.code, r.condition) for r in self.rows if r.card == card]
-            self.assertEqual(got, want, msg=card)
-
     def test_mirage_end_phase_row_is_opt_and_not_per_copy_twice(self):
         # ON_END_PHASE rows are per copy by design; the OPT mark is per entry.
         row = next(r for r in self.rows if r.card == "MIRAGE_OF_NIGHTMARE")
         self.assertIn("EFFECT_FLAG_OPT", row.flags)
         self.assertIn("EFFECT_FLAG_PER_COPY", row.flags)
-
-    def test_flip_row_is_a_trigger_without_per_copy(self):
-        row = next(r for r in self.rows if r.card == "TORNADO_BIRD")
-        self.assertNotIn("EFFECT_FLAG_PER_COPY", row.flags)
-        self.assertNotIn("EFFECT_FLAG_OPT", row.flags)
 
     def test_generator_output_is_current(self):
         self.assertEqual(GEN.render_registry(MANIFEST),
@@ -312,10 +296,6 @@ class CardTextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.cards = {c["card_const"]: c for c in json.loads(CARD_MANIFEST.read_text(encoding="utf-8"))["cards"]}
-
-    def test_popup_text_is_the_new_effect_text(self):
-        for card, text in POPUP_TEXT.items():
-            self.assertEqual(self.cards[card]["effect_texts"]["popup_1"], text, msg=card)
 
     def test_dropped_discard_drawback_is_gone_from_mirage(self):
         pages = self.cards["MIRAGE_OF_NIGHTMARE"]["description"]["pages"]

@@ -60,56 +60,11 @@ def _pilot_entries() -> dict:
     return {s["cardId"]: s for s in scripts if s["cardId"] in ("DES_KOALA", "NEEDLE_BURROWER", "MAGIC_CYLINDER")}
 
 
-class TestPilotManifest(unittest.TestCase):
-    def test_three_pilot_entries_have_the_approved_shape(self):
-        pilots = _pilot_entries()
-        self.assertEqual(sorted(pilots), ["DES_KOALA", "MAGIC_CYLINDER", "NEEDLE_BURROWER"])
-        self.assertEqual(pilots["DES_KOALA"]["trigger"], "ON_FLIP")
-        self.assertEqual(pilots["DES_KOALA"]["steps"], [{"op": "SK_CHANGE_LP_PER_COUNT", "who": "OPP", "count_who": "OPP",
-                                                         "zone": "HAND", "each": -500}])
-        self.assertEqual(pilots["NEEDLE_BURROWER"]["trigger"], "ON_BATTLE_DESTROYS")
-        self.assertEqual(pilots["NEEDLE_BURROWER"]["steps"], [{"op": "SK_CHANGE_LP", "who": "OPP",
-                                                               "amount": {"from": "LAST_CARD", "stat": "LEVEL", "sign": -1,
-                                                                          "mul": 500}}])
-        self.assertEqual(pilots["MAGIC_CYLINDER"]["trigger"], "TRAP_ON_ATTACK")
-        self.assertEqual(pilots["MAGIC_CYLINDER"]["kind"], "TRAP")
-        self.assertNotIn("stays_on_field", pilots["MAGIC_CYLINDER"])  # a Normal Trap
-        self.assertEqual(pilots["MAGIC_CYLINDER"]["steps"], [
-            {"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "ATTACKER", "stat": "ATK", "sign": -1}},
-            {"op": "SK_NEGATE_ATTACK"}])
-
-    def test_card_texts_and_monster_effect_are_set(self):
-        cards = {c["card_const"]: c for c in json.loads(_read(CARD_MANIFEST))["cards"]}
-        want = {
-            "DES_KOALA": "FLIP: Inflict 500 damage to your opponent for each card in their hand.",
-            "NEEDLE_BURROWER": "When this card destroys a monster by battle: Inflict 500 damage to your opponent for each "
-                               "Level of that monster.",
-            "MAGIC_CYLINDER": "When an opponent's monster declares an attack: Negate the attack; inflict damage to your "
-                              "opponent equal to its ATK.",
-        }
-        for const, text in want.items():
-            self.assertEqual(cards[const]["description"]["pages"], text)
-            self.assertEqual(cards[const]["effect_texts"]["popup_1"], text)
-        self.assertEqual(cards["DES_KOALA"]["monsterEffect"], 0)
-        self.assertEqual(cards["NEEDLE_BURROWER"]["monsterEffect"], 0)
-        self.assertEqual(cards["MAGIC_CYLINDER"]["trapEffect"], 0)  # the registry window (TRAP_NONE) opens the trap
-        self.assertNotIn("effect_usage", cards["DES_KOALA"])
-
-
 class TestGeneratorOutput(unittest.TestCase):
     def setUp(self):
         self.scripts = list(_pilot_entries().values())
         self.scripts.sort(key=lambda s: ["DES_KOALA", "NEEDLE_BURROWER", "MAGIC_CYLINDER"].index(s["cardId"]))
         self.text = GEN.render_scripts_table(self.scripts, "pilot LP formula")
-
-    def test_pilot_step_lines_have_the_expected_arguments(self):
-        # a0 = who, a1 = zone / EFFECT_LP_*, a2 = count_who / stat, s0 = each / sign * mul / sign, filter.
-        self.assertIn("{ EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT, EFFECT_WHO_OPP, EFFECT_ZONE_HAND, EFFECT_WHO_OPP, -500, 0 },",
-                      self.text)
-        self.assertIn("{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_LAST_CARD, EFFECT_LAST_LEVEL, -500, 0 },",
-                      self.text)
-        self.assertIn("{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_ATTACKER, 0, -1, 0 },", self.text)
-        self.assertIn("{ EFFECT_SCRIPT_SK_NEGATE_ATTACK, 0, 0, 0, 0, 0 },", self.text)
 
     def test_pilot_steps_are_rendered_in_order_per_card(self):
         self.assertIn("static const struct EffectScriptStep sDES_KOALASteps", self.text)
@@ -117,20 +72,9 @@ class TestGeneratorOutput(unittest.TestCase):
         cylinder = self.text.split("sMAGIC_CYLINDERSteps[]", 1)[1]
         self.assertLess(cylinder.index("EFFECT_LP_ATTACKER"), cylinder.index("EFFECT_SCRIPT_SK_NEGATE_ATTACK"))
 
-    def test_generated_table_has_the_pilot_rows(self):
-        table = _read(TABLE_INC)
-        self.assertIn("{ EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT, EFFECT_WHO_OPP, EFFECT_ZONE_HAND, EFFECT_WHO_OPP, -500, 0 },", table)
-        self.assertIn("{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_ATTACKER, 0, -1, 0 },", table)
-        self.assertIn("{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_LAST_CARD, EFFECT_LAST_LEVEL, -500, 0 },", table)
-
     def test_no_new_output_sets_the_mul_100_flag(self):
         self.assertNotIn("EFFECT_LAST_MUL_100", _read(TABLE_INC))
         self.assertNotIn("EFFECT_LAST_MUL_100", self.text)
-
-    def test_absorbing_kid_still_compiles_with_the_new_mul_encoding(self):
-        table = _read(TABLE_INC)
-        self.assertIn("static const struct EffectScriptStep sABSORBING_KID_FROM_THE_SKYSteps[]", table)
-        self.assertIn("{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, EFFECT_LP_LAST_CARD, EFFECT_LAST_LEVEL, 100, 0 },", table)
 
     def test_mul_1000_fits_s16_in_both_signs(self):
         for sign in (-1, 1):

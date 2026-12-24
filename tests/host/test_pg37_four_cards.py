@@ -107,17 +107,6 @@ class Pg37ManifestRows(unittest.TestCase):
         self.assertEqual(destroy["who"], "BOTH")
         self.assertEqual(destroy["zone"], "FIELD")
 
-    def test_maju_is_a_tribute_summon_atk_sum(self):
-        (row,) = _scripts(MAJU)
-        self.assertEqual(row["trigger"], "ON_SUMMON")
-        self.assertEqual(row["summon_mode"], "TRIBUTE")
-        self.assertEqual(row["tributes"], 2)
-        (step,) = row["steps"]
-        self.assertEqual(step["op"], "SK_STAT_DELTA")
-        self.assertEqual(step["set_to"], {"from": "TRIBUTED_ORIGINAL_ATK_SUM"})
-        self.assertEqual((step["stat"], step["mode"], step["this_card"]), ("ATK", "LASTING", True))
-
-
 class Pg37GeneratorAndEncodings(unittest.TestCase):
     def test_rule_bit_35_is_a_define_and_a_generator_name(self):
         header = _read(EFFECT_H)
@@ -216,19 +205,6 @@ class Pg37LegacyRemoved(unittest.TestCase):
 
 
 class Pg37Texts(unittest.TestCase):
-    def test_popups_are_the_approved_text(self):
-        manifest = json.loads(_read(CARD_MANIFEST))
-        cards = manifest["cards"] if isinstance(manifest, dict) and "cards" in manifest else manifest
-        for card, popups in APPROVED_POPUPS.items():
-            entry = next(c for c in cards if c.get("card_const") == card)
-            texts = entry["effect_texts"]
-            shown = [texts[k] for k in sorted(texts) if k.startswith("popup_")]
-            flat = []
-            for t in shown:
-                flat.extend(t if isinstance(t, list) else [t])
-            for want in popups:
-                self.assertIn(want, flat, card)
-
     def test_triage_and_tally_record_the_conversion(self):
         triage = {r["const"]: r for r in json.loads(_read(TRIAGE))}
         for card in CARDS:

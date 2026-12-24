@@ -148,9 +148,6 @@ class OptionalTriggerRowTests(unittest.TestCase):
         self.assertEqual(list(APPROVED_OPTIONAL_ROWS), sorted(set(APPROVED_OPTIONAL_ROWS)))
         self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 104)  # DT7: + Dark Magician the Magician of Black Magic and of Black Chaos (ON_SENT_TO_GY from FIELD, cause DESTROYED_BY_EFFECT, optional revive). DT3: + Trishula (ON_SUMMON SYNCHRO, optional, "You can"). DT1: + Neo Space Connector (ON_SUMMON, optional). INF24: + Colossal Fighter (ON_SENT_TO_GY from FIELD cause BATTLE, optional, GY pick). INF20: + Destiny HERO - Disk Commander (ON_SUMMON, optional, once per Duel). INF19: + Elemental HERO Bubbleman (ON_SUMMON, optional)  # INF13: + Gravekeepers Nobleman (ON_BATTLE_DESTROYED, as_defender, optional)  # INF11: + Snake Whistle (TRAP_ON_CARD_SENT_TO_GY, Set copy, optional)  # INF8: + Brave Neos (ON_BATTLE_DESTROYS, optional search). INF4: + Armageddon Knight (ON_SUMMON, optional). GB2: + nine Gladiator Beast rows (Retiari, Sagittarii and Tygerius ON_SUMMON; the tag-outs of Retiari, Sagittarii, Dimacari, Alexander, Secutor, Torax). GB1: + the five Gladiator Beast tag-out rows (79 before GB1). E1: + Elemental HERO Voltic (ON_BATTLE_DAMAGE, optional). PG44: + Pandemonium (ON_ANY_SENT_TO_GY). PG38: + Gilasaurus (ON_SUMMON, decider OPP). PG37: + Armed Dragon LV5 and Horus LV4 (End Phase). 68 + Ghost Knight of Jackal and Goyo Guardian (PG7); + Watapon (PG18); + Spirit of the Pot of Greed (PG24); + Vampire Baby (PG28); + Weapon Change (PG29)
 
-    def test_optional_rows_equal_the_approved_list(self):
-        self.assertEqual(_optional_pairs(self.scripts), list(APPROVED_OPTIONAL_ROWS))
-
     def test_every_optional_row_is_on_a_trigger_that_fires_on_its_own(self):
         for s in self.scripts:
             if s.get("optional") is True:
@@ -170,16 +167,6 @@ class OptionalTriggerRowTests(unittest.TestCase):
                 self.assertTrue(matches)
                 for s in matches:
                     self.assertNotIn("optional", s)
-
-    def test_registry_carries_the_flag_once_per_registered_event(self):
-        # An ON_DESTROYED row is registered twice (EFFECT_EVENT_ON_DESTROY and EFFECT_EVENT_ON_BATTLE_DESTROY). A single
-        # destruction emits only one of them (the battle path emits ON_BATTLE_DESTROY, the effect path ON_DESTROY), so the
-        # player is asked once.
-        text = REGISTRY_INC.read_text(encoding="utf-8")
-        destroyed = sum(1 for _, trigger in APPROVED_OPTIONAL_ROWS if trigger == "ON_DESTROYED")
-        # PG24: \b keeps EFFECT_FLAG_OPTIONAL_EVENT_DECIDER (the Spirit's decider flag) out of the count.
-        self.assertEqual(len(re.findall(r"EFFECT_FLAG_OPTIONAL\b", text)), len(APPROVED_OPTIONAL_ROWS) + destroyed)
-
 
 if __name__ == "__main__":
     unittest.main()

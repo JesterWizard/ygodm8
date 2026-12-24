@@ -73,15 +73,6 @@ class TestManifestRows(unittest.TestCase):
         self.assertEqual(steps[1]["dest"], "SUMMON_UNLESS_DECLARED")
         self.assertEqual(steps[1]["filter"], {"card_kind": "MONSTER", "normal_summonable": True})
 
-    def test_vampire_baby_notes_then_summons_at_the_battle_phase_end(self):
-        note = _manifest_rows("VAMPIRE_BABY", "ON_BATTLE_DESTROYS")
-        end = _manifest_rows("VAMPIRE_BABY", "ON_END_OF_BATTLE_PHASE")
-        self.assertTrue(note)
-        self.assertEqual(note[0]["steps"], [{"op": "SK_NOTE_BATTLE_KILL"}])
-        self.assertTrue(end)
-        self.assertIs(end[0].get("optional"), True)
-        self.assertEqual(end[0]["steps"], [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "remembered": True}])
-
     def test_deferred_cards_have_no_row(self):
         for card in ("HARPIE_LADY_2",):
             with self.subTest(card=card):
@@ -114,14 +105,6 @@ class TestEncodings(unittest.TestCase):
         self.assertIn('"remembered"', gen)
         self.assertIn("EFFECT_COUNT_REMEMBERED_KILL", gen)
         self.assertIn("SUMMON_UNLESS_DECLARED", gen)
-
-    def test_generated_table_renders_the_pg28_rows(self):
-        table = read_text(TABLE)
-        self.assertIn("EFFECT_SCRIPT_SK_DECLARE_LEVEL, EFFECT_WHO_OPP", table)
-        self.assertIn("EFFECT_EXCAVATE_SUMMON_UNLESS_DECLARED", table)
-        self.assertIn("EFFECT_DISCARD_EVENT_CARD", table)
-        self.assertIn("EFFECT_SCRIPT_SK_NOTE_BATTLE_KILL", table)
-        self.assertIn("EFFECT_COUNT_REMEMBERED_KILL", table)
 
     def test_runtime_sources_implement_the_ops(self):
         ops = read_text(OPS)

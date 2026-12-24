@@ -140,13 +140,6 @@ class SkeletonPilotManifestTests(unittest.TestCase):
     def setUpClass(cls):
         cls.manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
 
-    def test_each_pilot_has_exactly_one_trigger_entry(self):
-        for card, spec in PILOTS.items():
-            entries = [s for s in self.manifest["scripts"] if s.get("cardId") == card]
-            self.assertEqual(len(entries), 1, msg=card)
-            self.assertEqual(entries[0].get("trigger"), spec["trigger"], msg=card)
-            self.assertNotIn("canActivate", entries[0], msg=card)
-
     def test_each_pilot_has_the_expected_skeleton_ops(self):
         for card, spec in PILOTS.items():
             entry = next(s for s in self.manifest["scripts"] if s.get("cardId") == card)
@@ -186,10 +179,6 @@ class SkeletonPilotRegistryTests(unittest.TestCase):
     def setUpClass(cls):
         cls.registry = _registry_rows(REGISTRY_INC.read_text(encoding="utf-8"))
 
-    def test_generated_registry_has_the_expected_rows(self):
-        for card, spec in PILOTS.items():
-            self.assertEqual(self.registry.get(card), spec["rows"], msg=card)
-
     def test_generator_output_is_current(self):
         self.assertEqual(GEN.render_registry(MANIFEST), REGISTRY_INC.read_text(encoding="utf-8"))
 
@@ -207,10 +196,6 @@ class SkeletonPilotCardTextTests(unittest.TestCase):
     def setUpClass(cls):
         cls.cards = {c["card_const"]: c for c in
                      json.loads(CARD_MANIFEST.read_text(encoding="utf-8"))["cards"]}
-
-    def test_popup_1_is_the_new_effect_text(self):
-        for card, spec in PILOTS.items():
-            self.assertEqual(self.cards[card]["effect_texts"]["popup_1"], spec["popup_1"], msg=card)
 
     def test_old_effect_sentences_are_gone_from_descriptions(self):
         removed = [

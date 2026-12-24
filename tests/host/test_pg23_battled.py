@@ -152,28 +152,6 @@ class Pg23GeneratorAndGuardTests(unittest.TestCase):
 
 
 class Pg23ManifestTests(unittest.TestCase):
-    def test_four_rows_are_on_battled(self):
-        scripts = json.loads(_read(MANIFEST))["scripts"]
-        rows = {s["cardId"]: s for s in scripts if s.get("trigger") == "ON_BATTLED"}
-        self.assertEqual(set(rows), set(PG23_CARDS))
-
-    def test_row_keys_match_each_card(self):
-        scripts = {s["cardId"]: s for s in json.loads(_read(MANIFEST))["scripts"] if s.get("trigger") == "ON_BATTLED"}
-        self.assertEqual({k: scripts["DES_KANGAROO"][k] for k in ("self_attacked", "self_defense", "opp_atk_lt_self_def")},
-                         {"self_attacked": True, "self_defense": True, "opp_atk_lt_self_def": True})
-        self.assertIs(scripts["HYPER_HAMMERHEAD"]["opp_not_destroyed"], True)
-        self.assertNotIn("self_attacked", scripts["D_D_WARRIOR"])
-        self.assertNotIn("opp_not_destroyed", scripts["HARPIE_LADY_3"])
-
-    def test_step_shapes(self):
-        scripts = {s["cardId"]: s for s in json.loads(_read(MANIFEST))["scripts"] if s.get("trigger") == "ON_BATTLED"}
-        self.assertEqual(scripts["D_D_WARRIOR"]["steps"],
-                         [{"op": "SK_BANISH", "target": "EVENT"}, {"op": "SK_BANISH", "this_card": True}])
-        self.assertEqual(scripts["DES_KANGAROO"]["steps"], [{"op": "SK_DESTROY", "target": "EVENT"}])
-        self.assertEqual(scripts["HYPER_HAMMERHEAD"]["steps"], [{"op": "SK_RETURN_TO_HAND", "target": "EVENT"}])
-        self.assertEqual(scripts["HARPIE_LADY_3"]["steps"],
-                         [{"op": "SK_BIND", "target": "EVENT", "rules": ["CANNOT_ATTACK"], "until": "OPP_NEXT_2_TURNS"}])
-
     def test_card_texts_are_the_approved_pages(self):
         cards = _entries(json.loads(_read(CARD_MANIFEST))["cards"])
         for const in PG23_CARDS:

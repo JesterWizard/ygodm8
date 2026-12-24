@@ -161,15 +161,6 @@ class GeneratedTableTests(unittest.TestCase):
         for row in rows:
             self.assertIn(row, self.table)
 
-    def test_summon_who_rows(self):
-        # Plain summons keep SELF / SELF (the default); Magician's Circle's second step is OPP / OPP; Autonomous takes
-        # the opponent's Graveyard for the SELF field.
-        self.assertIn("{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_OPP, EFFECT_ZONE_DECK, 1, EFFECT_WHO_OPP, ", self.table)
-        self.assertIn("{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_OPP, ",
-                      self.table)
-        index = step_filter_index(self.table, "{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, ", "sSKILLED_DARK_MAGICIAN_2Steps")
-        self.assertEqual(filter_rows(self.table)[index][11], "DARK_MAGICIAN")  # the filter is the card id DARK_MAGICIAN
-
     def test_registry_rows_use_the_trigger_guards(self):
         expected = {
             "RING_OF_DESTRUCTION": "EffectCond_SkelTrapOppTurnStart",

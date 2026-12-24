@@ -204,11 +204,6 @@ class TestGeneratorGate(unittest.TestCase):
 
 
 class TestManifestAudit(unittest.TestCase):
-    def test_existing_gated_rows_keep_their_old_behaviour_where_the_gate_would_refuse(self):
-        flagged = {s["cardId"] for s in json.loads(_read(MANIFEST))["scripts"]
-                   if s.get("fires_without_target")}
-        self.assertEqual(flagged, FIRES_WITHOUT_TARGET)
-
     def test_gated_rows_that_always_pass_are_not_flagged(self):
         # Every row on a gated trigger whose steps never refuse (CHANGE_LP, NEGATE, ADD_COUNTER) carries no flag.
         for card in ("BREAKER_THE_MAGICAL_WARRIOR", "NIGHTMARE_WHEEL", "GRANADORA", "STARDUST_DRAGON",

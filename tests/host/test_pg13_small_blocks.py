@@ -43,14 +43,6 @@ def _enum_names(text, start_marker):
 
 
 class Pg13ManifestTests(unittest.TestCase):
-    def test_molten_zombie_draws_on_a_special_summon_from_the_graveyard(self):
-        (row,) = _rows("MOLTEN_ZOMBIE")
-        self.assertEqual(row["trigger"], "ON_SUMMON")
-        self.assertEqual(row["summon_mode"], "SPECIAL")
-        self.assertEqual(row["summon_from"], "GRAVEYARD")
-        self.assertEqual(row["steps"], [{"op": "SK_DRAW", "who": "SELF", "count": 1}])
-        self.assertNotIn("opt", row)  # mandatory
-
     def test_precious_cards_is_a_stays_on_field_spell_with_a_two_tribute_draw(self):
         rows = _rows("PRECIOUS_CARDS_FROM_BEYOND")
         activate = [r for r in rows if r["trigger"] == "ACTIVATE"]

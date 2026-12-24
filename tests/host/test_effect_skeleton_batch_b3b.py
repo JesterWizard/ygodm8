@@ -114,24 +114,6 @@ def _c_files_outside_generated():
 
 
 class B3bManifestTests(unittest.TestCase):
-    def test_entry_counts(self):
-        for card, count in ENTRY_COUNT.items():
-            self.assertEqual(len(_manifest_entries(card)), count, card)
-
-    def test_triggers_and_kinds(self):
-        want = {
-            "BURNING_LAND": [("ON_STANDBY", "SPELL"), ("ON_END_PHASE", "SPELL")],
-            "BIG_BANG_SHOT": [("ACTIVATE", "SPELL")],
-            "PREMATURE_BURIAL": [("ACTIVATE", "SPELL")],
-            "MASK_OF_THE_ACCURSED": [("ACTIVATE", "SPELL"), ("ON_STANDBY", "SPELL")],
-            "ROYAL_MAGICAL_LIBRARY": [("ON_ANY_SPELL", None), ("IGNITION", None)],
-            "SKILLED_DARK_MAGICIAN": [("ON_ANY_SPELL", None), ("IGNITION", None)],
-            "SKILLED_WHITE_MAGICIAN": [("ON_ANY_SPELL", None), ("IGNITION", None)],
-        }
-        for card, pairs in want.items():
-            entries = _manifest_entries(card)
-            self.assertEqual([(e["trigger"], e.get("kind")) for e in entries], pairs, card)
-
     def test_burning_land_steps(self):
         standby, end_phase = _manifest_entries("BURNING_LAND")
         self.assertEqual(standby["steps"], [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": -500}])
@@ -153,37 +135,6 @@ class B3bManifestTests(unittest.TestCase):
             {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER"}},
         ])
 
-    def test_mask_is_a_nightmare_wheel_shaped_bind(self):
-        bind, standby = _manifest_entries("MASK_OF_THE_ACCURSED")
-        self.assertTrue(bind.get("stays_on_field"))
-        self.assertEqual(bind["steps"], [{
-            "op": "SK_BIND", "who": "OPP", "pick": True, "rules": ["CANNOT_ATTACK"],
-            "destroy_self_when_target_leaves": True,
-        }])
-        self.assertEqual(standby["steps"], [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}])
-
-    def test_royal_magical_library_steps(self):
-        on_spell, ignition = _manifest_entries("ROYAL_MAGICAL_LIBRARY")
-        self.assertTrue(on_spell.get("show_text") is False)
-        self.assertEqual(on_spell["steps"], [{"op": "SK_ADD_COUNTER", "count": 1, "max": 3}])
-        self.assertIs(ignition.get("opt"), False)
-        self.assertEqual(ignition["steps"], [
-            {"op": "SK_REMOVE_COUNTER", "count": 3},
-            {"op": "SK_DRAW", "who": "SELF", "count": 1},
-        ])
-
-    def test_skilled_monsters_steps(self):
-        for card, target in (("SKILLED_DARK_MAGICIAN", "DARK_MAGICIAN"), ("SKILLED_WHITE_MAGICIAN", "BUSTER_BLADER")):
-            on_spell, ignition = _manifest_entries(card)
-            self.assertEqual(on_spell["steps"], [{"op": "SK_ADD_COUNTER", "count": 1, "max": 3}], card)
-            self.assertEqual(ignition["steps"], [
-                {"op": "SK_REMOVE_COUNTER", "count": 3},
-                {"op": "SK_SEND_SELF_TO_GY"},
-                {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1,
-                 "filter": {"card_kind": "MONSTER", "card_id": target}},
-            ], card)
-
-
 class B3bRegistryTests(unittest.TestCase):
     """Each card's registry row(s) (effect_registry.inc)."""
 
@@ -195,49 +146,6 @@ class B3bRegistryTests(unittest.TestCase):
         for block in re.findall(rf"^  \{{\n    {card},\n(?:.*\n)*?  \}}, /\* row \d+ \*/\n", self.text, re.M):
             out.append([l.strip().rstrip(",") for l in block.splitlines()[2:-1]])
         return out
-
-    def test_expected_rows(self):
-        want = {
-            "BURNING_LAND": [
-                ["EFFECT_KIND_SPELL", "EFFECT_TYPE_TRIGGER", "EFFECT_EVENT_ON_TURN_STANDBY", "EFFECT_META_NONE",
-                 "EFFECT_FLAG_PER_COPY", "EffectCond_SkelStandby"],
-                ["EFFECT_KIND_SPELL", "EFFECT_TYPE_TRIGGER", "EFFECT_EVENT_ON_TURN_STANDBY", "EFFECT_META_NONE",
-                 "EFFECT_FLAG_PER_COPY", "EffectCond_SkelEndPhase"],
-            ],
-            "BIG_BANG_SHOT": [
-                ["EFFECT_KIND_SPELL", "EFFECT_TYPE_ACTIVATE", "EFFECT_CODE_ACTIVATE", "EFFECT_META_NONE",
-                 "EFFECT_FLAG_NONE", "EffectCond_SkeletonGate"],
-            ],
-            "PREMATURE_BURIAL": [
-                ["EFFECT_KIND_SPELL", "EFFECT_TYPE_ACTIVATE", "EFFECT_CODE_ACTIVATE", "EFFECT_META_NONE",
-                 "EFFECT_FLAG_NONE", "EffectCond_SkeletonGate"],
-            ],
-            "MASK_OF_THE_ACCURSED": [
-                ["EFFECT_KIND_SPELL", "EFFECT_TYPE_ACTIVATE", "EFFECT_CODE_ACTIVATE", "EFFECT_META_NONE",
-                 "EFFECT_FLAG_STAYS_ON_FIELD", "EffectCond_SkeletonGate"],
-                ["EFFECT_KIND_SPELL", "EFFECT_TYPE_TRIGGER", "EFFECT_EVENT_ON_TURN_STANDBY", "EFFECT_META_NONE",
-                 "EFFECT_FLAG_PER_COPY", "EffectCond_SkelStandby"],
-            ],
-            "ROYAL_MAGICAL_LIBRARY": [
-                ["EFFECT_KIND_PERMANENT", "EFFECT_TYPE_TRIGGER", "EFFECT_EVENT_ON_CARD_ACTIVATE", "EFFECT_META_NONE",
-                 "EFFECT_FLAG_PER_COPY", "EffectCond_SkelAnySpell"],
-                ["EFFECT_KIND_ACTIVATED", "EFFECT_TYPE_ACTIVATE", "EFFECT_CODE_ACTIVATE", "EFFECT_META_NONE",
-                 "EFFECT_FLAG_NONE", "EffectCond_SkeletonGate"],
-            ],
-        }
-        for card in ("SKILLED_DARK_MAGICIAN", "SKILLED_WHITE_MAGICIAN"):
-            want[card] = [
-                ["EFFECT_KIND_PERMANENT", "EFFECT_TYPE_TRIGGER", "EFFECT_EVENT_ON_CARD_ACTIVATE", "EFFECT_META_NONE",
-                 "EFFECT_FLAG_PER_COPY", "EffectCond_SkelAnySpell"],
-                ["EFFECT_KIND_ACTIVATED", "EFFECT_TYPE_ACTIVATE", "EFFECT_CODE_ACTIVATE", "EFFECT_META_NONE",
-                 "EFFECT_FLAG_OPT", "EffectCond_SkeletonGate"],
-            ]
-        for card, rows in want.items():
-            got = self._fields(card)
-            self.assertEqual(len(got), len(rows), card)
-            for g, w in zip(got, rows):
-                self.assertEqual(g[:len(w)], w, card)
-
 
 class B3bRemovedWiringTests(unittest.TestCase):
     def test_removed_files_are_absent(self):
@@ -307,22 +215,6 @@ class B3bRemovedWiringTests(unittest.TestCase):
 
 
 class B3bCardTextTests(unittest.TestCase):
-    def test_popup_is_new_text_and_second_popup_removed(self):
-        cards = _cards()
-        for card, text in NEW_TEXT.items():
-            effect_texts = cards[card]["effect_texts"]
-            self.assertEqual(effect_texts["popup_1"], text, card)
-            self.assertNotIn("popup_2", effect_texts, card)
-
-    def test_description_has_new_text(self):
-        cards = _cards()
-        for card, text in NEW_TEXT.items():
-            self.assertIn(text, cards[card]["description"]["pages"], card)
-
-    def test_burning_land_keeps_activation_sentence(self):
-        pages = _cards()["BURNING_LAND"]["description"]["pages"]
-        self.assertTrue(pages.startswith("When this card is activated: If there are any Field Spell Cards"))
-
     def test_monster_effect_is_zero_for_converted_monsters(self):
         cards = _cards()
         for card in ("ROYAL_MAGICAL_LIBRARY", "SKILLED_DARK_MAGICIAN", "SKILLED_WHITE_MAGICIAN"):

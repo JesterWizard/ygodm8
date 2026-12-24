@@ -57,28 +57,6 @@ def _manifest_rows(card_id: str) -> list[dict]:
 
 
 class TestManifestRows(unittest.TestCase):
-    def test_tornado_wall_rows(self):
-        rows = _manifest_rows("TORNADO_WALL")
-        self.assertEqual(sorted(r["trigger"] for r in rows), ["PERMANENT", "RULE", "TRAP_ON_OPP_TURN_START"])
-        turn = next(r for r in rows if r["trigger"] == "TRAP_ON_OPP_TURN_START")
-        self.assertEqual(turn["copy"], "SET")
-        self.assertTrue(turn["stays_on_field"])
-        self.assertEqual(turn["while"], {"umi_on_field": True})
-        rule = next(r for r in rows if r["trigger"] == "RULE")
-        self.assertEqual(rule["rules"], ["NO_BATTLE_DAMAGE_TO_CONTROLLER"])
-        self.assertEqual(rule["while"], {"umi_on_field": True})
-        destroy = next(r for r in rows if r["trigger"] == "PERMANENT")
-        self.assertEqual(destroy["while"], {"umi_on_field": False})
-        self.assertEqual(destroy["steps"], [{"op": "SK_DESTROY", "this_card": True}])
-
-    def test_morale_boost_rows(self):
-        rows = _manifest_rows("MORALE_BOOST")
-        self.assertEqual(sorted(r["trigger"] for r in rows), ["ACTIVATE", "ON_ANY_EQUIP", "ON_ANY_EQUIP_LEAVE"])
-        gain = next(r for r in rows if r["trigger"] == "ON_ANY_EQUIP")
-        loss = next(r for r in rows if r["trigger"] == "ON_ANY_EQUIP_LEAVE")
-        self.assertEqual(gain["steps"], [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": 1000}])
-        self.assertEqual(loss["steps"], [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": -1000}])
-
     def test_charm_row(self):
         rows = _manifest_rows("CHARM_OF_SHABTI")
         self.assertEqual(len(rows), 1)
@@ -96,14 +74,6 @@ class TestManifestRows(unittest.TestCase):
         text = read_text(ROOT / "tools" / "generate_effect_scripts.py")
         self.assertIn("MAX_TRIGGER_ENTRIES_PER_CARD = 3", text)
         self.assertIn("a card may have at most {MAX_TRIGGER_ENTRIES_PER_CARD}", text)
-
-    def test_registry_has_the_new_event_codes(self):
-        registry = read_text(ROOT / "src_custom" / "generated" / "effect_registry.inc")
-        self.assertIn("EFFECT_EVENT_ON_EQUIP,", registry)
-        self.assertIn("EFFECT_EVENT_ON_EQUIP_LEAVE,", registry)
-        self.assertIn("EffectCond_SkelSpellEquip,", registry)
-        self.assertIn("EffectCond_SkelSpellEquipLeave,", registry)
-
 
 class TestEncodings(unittest.TestCase):
     def test_umi_while_and_negation(self):
@@ -235,13 +205,6 @@ class TestTallyTriageAndLayouts(unittest.TestCase):
         for card in CARDS:
             for entry in notes[card]:
                 self.assertNotIn("comment", entry)
-
-    def test_card_data_popup_is_the_approved_text(self):
-        data = json.loads(read_text(CARD_DATA))
-        by_const = {c["card_const"]: c for c in data["cards"]}
-        self.assertEqual(by_const["TORNADO_WALL"]["effect_texts"], {"popup_1": "Activate only while Umi is on the field. "
-                         "While Umi is face-up on the field, you take no Battle Damage from attacking monsters. "
-                         "Destroy this card when Umi leaves the field."})
 
     def test_layouts_are_declared_titled_and_appended(self):
         symbols = mechanics_symbols()

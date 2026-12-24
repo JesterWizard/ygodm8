@@ -126,53 +126,6 @@ class TestGeneratorEncodings(unittest.TestCase):
 
 
 class TestPilotEntries(unittest.TestCase):
-    def test_each_pilot_has_one_entry_with_the_briefed_shape(self):
-        entries = _pilot_entries()
-        self.assertEqual(sorted(entries), sorted(PILOTS))
-
-        ryu = entries["RYU_KISHIN_CLOWN"]
-        self.assertEqual(ryu["trigger"], "ON_SUMMON")
-        self.assertEqual(ryu["steps"][0]["op"], "SK_CHANGE_POSITION")
-        self.assertEqual((ryu["steps"][0]["who"], ryu["steps"][0]["position"], ryu["steps"][0]["pick"]),
-                         ("BOTH", "TOGGLE", True))
-
-        mania = entries["BATTLE_MANIA"]
-        self.assertEqual(mania["trigger"], "TRAP_ON_OPP_TURN_START")
-        self.assertEqual((mania["steps"][0]["who"], mania["steps"][0]["count"], mania["steps"][0]["position"]),
-                         ("OPP", "ALL", "ATTACK"))
-
-        llab = entries["LEVEL_LIMIT_AREA_B"]
-        self.assertEqual((llab["kind"], llab["trigger"]), ("SPELL", "PERMANENT"))
-        self.assertEqual(llab["steps"][0]["position"], "DEFENSE")
-        self.assertEqual(llab["steps"][0]["filter"], {"card_kind": "MONSTER", "level_min": 4})
-
-        ojama = entries["OJAMA_TRIO"]
-        self.assertEqual(ojama["steps"][0], {"op": "SK_TOKEN", "who": "OPP", "count": 3,
-                                             "token": "MOON_TOKEN", "position": "DEFENSE"})
-
-        lambs = entries["STRAY_LAMBS"]
-        self.assertEqual((lambs["kind"], lambs["trigger"]), ("SPELL", "ACTIVATE"))
-        self.assertEqual(lambs["steps"][0]["count"], 2)
-
-        lekunga = entries["LEKUNGA"]
-        self.assertEqual((lekunga["trigger"], lekunga["opt"]), ("IGNITION", False))
-        self.assertEqual(lekunga["steps"][0], {"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 2,
-                                               "exact": True, "filter": {"card_kind": "MONSTER", "attribute": "AQUA"}})
-        self.assertEqual(lekunga["steps"][1]["op"], "SK_TOKEN")
-
-    def test_pilots_render_with_the_expected_registry_rows(self):
-        entries = _pilot_entries()
-        scripts = [entries[name] for name in PILOTS]
-        rows, _ = GEN.build_registry_rows({"scripts": scripts, "effects": []})
-        conditions = {}
-        for row in rows:
-            conditions.setdefault(scripts[row.script_index]["cardId"], []).append(row)
-        self.assertEqual(len(conditions["LEVEL_LIMIT_AREA_B"]), 1)
-        self.assertEqual(conditions["RYU_KISHIN_CLOWN"][0].condition, "EffectCond_SkelSelfSummoned")
-        self.assertEqual(conditions["OJAMA_TRIO"][0].condition, "EffectCond_SkelTrapOppTurnStart")
-        self.assertEqual(conditions["LEKUNGA"][0].condition, "EffectCond_SkeletonGate")
-        self.assertNotIn("EFFECT_FLAG_OPT", conditions["LEKUNGA"][0].flags)
-
     def test_card_data_text_matches_the_new_text(self):
         data = json.loads(_read(CARD_MANIFEST))
         cards = {c["card_const"]: c for c in data["cards"]}

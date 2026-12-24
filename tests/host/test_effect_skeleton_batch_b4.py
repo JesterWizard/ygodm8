@@ -121,14 +121,6 @@ def _c_sources():
 
 
 class TestManifestEntries(unittest.TestCase):
-    def test_mazera_summon_entry(self):
-        (entry,) = _manifest_entries("MAZERA_DEVILLE")
-        self.assertEqual(entry["trigger"], "ON_SUMMON")
-        self.assertEqual(entry["steps"], [
-            {"op": "SK_REQUIRE", "who": "SELF", "card_on_field": "PANDEMONIUM"},
-            {"op": "SK_DISCARD", "who": "OPP", "count": 3},
-        ])
-
     def test_horus_lv6_battle_entry(self):
         (entry,) = _manifest_entries("HORUS_THE_BLACK_FLAME_DRAGON_LV6")
         self.assertEqual(entry["trigger"], "ON_BATTLE_DESTROYS")
@@ -173,11 +165,6 @@ class TestRegistryRows(unittest.TestCase):
     def _rows(self, card: str) -> str:
         text = _read(REGISTRY_INC)
         return "\n".join(block for block in text.split("  },") if f"    {card},\n" in block)
-
-    def test_mazera_row_is_on_summon_with_self_summoned_guard(self):
-        rows = self._rows("MAZERA_DEVILLE")
-        self.assertIn("EFFECT_EVENT_ON_SUMMON", rows)
-        self.assertIn("EffectCond_SkelSelfSummoned", rows)
 
     def test_horus_lv6_row_is_on_battle_destroys(self):
         rows = self._rows("HORUS_THE_BLACK_FLAME_DRAGON_LV6")

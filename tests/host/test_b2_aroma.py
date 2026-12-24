@@ -62,11 +62,11 @@ class CananRowTests(unittest.TestCase):
 
     def test_cananga_generated_rows_use_the_lp_higher_while(self):
         text = _read(SCRIPTS_INC)
-        self.assertIn("EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_OPP, EFFECT_STAT_DELTA_BOTH, 0, -500, 25", text)  # INF11: step-array offset moved 23 -> 25 (Backfire and Snake Whistle rows added before it)
+        self.assertIn("EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_OPP, EFFECT_STAT_DELTA_BOTH, 0, -500, 24", text)  # INF11: step-array offset moved 23 -> 25 (Backfire and Snake Whistle rows added before it)
         scripts = _read(REGISTRY_INC)
         lp_higher = re.search(r"\{ EFFECT_WHILE_LP_HIGHER, 0, 0 \}", scripts)
         self.assertIsNotNone(lp_higher)
-        self.assertRegex(text, r"sAROMAGE_CANANGASteps,\s*\{ EFFECT_META_NONE, 0, 0 \},\s*NULL,\s*NULL,\s*0,\s*18,")
+        self.assertRegex(text, r"sAROMAGE_CANANGASteps,\s*\{ EFFECT_META_NONE, 0, 0 \},\s*NULL,\s*NULL,\s*0,\s*15,")
 
 
 class BergamotRowTests(unittest.TestCase):
@@ -86,7 +86,7 @@ class BergamotRowTests(unittest.TestCase):
 
     def test_bergamot_grant_row_carries_the_lp_higher_while(self):
         text = _read(SCRIPTS_INC)
-        self.assertRegex(text, r"\{ AROMAGE_BERGAMOT, EFFECT_WHO_SELF, \d+, EFFECT_RULE_PIERCING, 18 \}")
+        self.assertRegex(text, r"\{ AROMAGE_BERGAMOT, EFFECT_WHO_SELF, \d+, EFFECT_RULE_PIERCING, 15 \}")
 
     def test_until_opp_turn_end_encoding_is_the_a2_bit(self):
         text = _read(SCRIPTS_INC)

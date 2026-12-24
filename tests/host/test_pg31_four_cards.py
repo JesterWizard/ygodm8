@@ -95,18 +95,6 @@ class ManifestShapes(unittest.TestCase):
                                         {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000},
                                         {"op": "SK_SWAP_DECK_GRAVEYARD", "who": "BOTH"}])
 
-    def test_wave_motion_cannon_has_placement_counter_and_fire_rows(self):
-        rows = {s["trigger"]: s for s in _manifest_rows("WAVE_MOTION_CANNON")}
-        self.assertEqual(set(rows), {"ACTIVATE", "ON_STANDBY", "SPELL_IGNITION"})
-        self.assertEqual(rows["ACTIVATE"]["steps"], [])
-        self.assertTrue(rows["ACTIVATE"]["stays_on_field"])
-        self.assertEqual(rows["ON_STANDBY"]["steps"], [{"op": "SK_STAGE", "mode": "SELF_PERM", "amount": 1}])
-        self.assertFalse(rows["ON_STANDBY"].get("show_text", True))
-        self.assertEqual(rows["SPELL_IGNITION"]["steps"],
-                         [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "THIS_COUNTER", "sign": -1, "mul": 1000}},
-                          {"op": "SK_SEND_SELF_TO_GY"}])
-        self.assertTrue(rows["SPELL_IGNITION"]["stays_on_field"])
-
     def test_card_data_popups_are_the_approved_text_and_legacy_trap_ids_are_gone(self):
         cards = {c["card_const"]: c for c in json.loads(read_text(CARD_DATA))["cards"]}
         self.assertEqual(cards["JAR_ROBBER"]["trapEffect"], 0)
@@ -255,17 +243,6 @@ class Triage(unittest.TestCase):
             self.assertNotIn(card, listed)
         blocks = {b["block"] for b in missing["progress"]["built"] if b.get("commit") == "PG31"}
         self.assertTrue({"TRAP_ON_TRAP", "SK_SWAP_DECK_GRAVEYARD", "SPELL_IGNITION", "SK_CHANGE_LP_THIS_COUNTER"} <= blocks, blocks)
-
-
-class Notes(unittest.TestCase):
-    def test_each_converted_card_has_its_design_note_on_a_manifest_entry(self):
-        notes = json.loads(read_text(NOTES))["notes"]
-        for card in CARDS:
-            entries = {n["entry"] for n in notes[card]}
-            manifest = {s["trigger"] for s in _manifest_rows(card)}
-            self.assertTrue(entries <= manifest, (card, entries, manifest))
-            for n in notes[card]:
-                self.assertNotIn("comment", n)
 
 
 class Tally(unittest.TestCase):

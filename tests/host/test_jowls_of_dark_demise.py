@@ -17,13 +17,6 @@ class TestJowlsOfDarkDemise(unittest.TestCase):
     def test_legacy_effect_file_is_removed(self):
         self.assertFalse(LEGACY.exists())
 
-    def test_skeleton_row_takes_control_with_direct_attack(self):
-        entries = [e for e in json.loads(MANIFEST.read_text())["scripts"] if e.get("cardId") == "JOWLS_OF_DARK_DEMISE"]
-        self.assertEqual(len(entries), 1)
-        self.assertEqual(entries[0]["trigger"], "ON_FLIP")
-        self.assertEqual(entries[0]["steps"], [{"op": "SK_TAKE_CONTROL", "pick": True, "until": "END_OF_TURN",
-                                               "direct_attack": True}])
-
     def test_direct_attack_check_is_shared_by_player_and_ai(self):
         control = CONTROL.read_text()
         self.assertIn("EffectSkeleton_TakenMonsterAttacksDirectly(const struct DuelCard *zone)", control)

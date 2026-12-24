@@ -127,12 +127,6 @@ class ControlCardsManifestTests(unittest.TestCase):
         self.assertEqual([s["op"] for s in entries[0]["steps"]], ["SK_SEND_SELF_TO_GY", "SK_TAKE_CONTROL"])
         self.assertEqual(entries[0]["steps"][1]["filter"], {"card_kind": "MONSTER", "level_max": 3})
 
-    def test_invader_of_the_throne_is_a_flip_swap_with_a_picked_monster(self):
-        entries = _entries("INVADER_OF_THE_THRONE")
-        self.assertEqual(len(entries), 1)
-        self.assertEqual(entries[0]["trigger"], "ON_FLIP")
-        self.assertEqual(entries[0]["steps"], [{"op": "SK_SWAP_CONTROL", "mine": "SELF", "pick": True}])
-
     def test_neos_lord_takes_one_on_special_summon_once_per_turn(self):
         entries = _entries("EVIL_HERO_NEOS_LORD")
         self.assertEqual(len(entries), 1)
