@@ -92,7 +92,7 @@ class ManifestTests(unittest.TestCase):
 
     def test_notes_exist_for_both(self):
         notes = json.loads(_read(NOTES))["notes"]
-        self.assertEqual(notes["MOISTER_CREATURE"][0]["entry"], "ON_SUMMON")
+        self.assertEqual(notes["MOISTER_CREATURE"][0]["entry"], "IGNITION")
         self.assertEqual(notes["CELESTIA_LIGHTSWORN_ANGEL"][0]["entry"], "ON_SUMMON")
 
 

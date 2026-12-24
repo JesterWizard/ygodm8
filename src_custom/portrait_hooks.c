@@ -23,19 +23,25 @@ static void CopyTilesToVram(u8* dest, u8* src) {
       *dest++ = *src++;
 }
 
-void LoadPortraitGfx(u8 portraitId, u8 expression) {
+/* offset is the portrait's place in the OBJ tile shadow (gBgVram.cbb4). */
+void LoadPortraitGfxAt(u8 portraitId, u8 expression, u32 offset) {
   if (portraitId == PORTRAIT_NONE) {
-    CpuFill16(0, gBgVram.cbb4 + 0x2000, PORTRAIT_TILE_BYTES);
+    CpuFill16(0, gBgVram.cbb4 + offset, PORTRAIT_TILE_BYTES);
     CpuFill16(0, (void *)(gPaletteBuffer + 256 + 0xC0), PORTRAIT_PAL_BYTES);
   } else if (portraitId == PORTRAIT_PLAYER) {
     LZ77UnCompWram(sPlayerPortraitTiles, gSharedMem);
-    CopyTilesToVram(gBgVram.cbb4 + 0x2000, gSharedMem);
+    CopyTilesToVram(gBgVram.cbb4 + offset, gSharedMem);
     CpuCopy16(sPlayerPortraitPalette, gPaletteBuffer + 256 + 0xC0, 128);
   } else {
     LZ77UnCompWram(g8FA31C0[portraitId][expression], gSharedMem);
-    CopyTilesToVram(gBgVram.cbb4 + 0x2000, gSharedMem);
+    CopyTilesToVram(gBgVram.cbb4 + offset, gSharedMem);
     CpuCopy16(*g8FA3360[portraitId], gPaletteBuffer + 256 + 0xC0, 128);
   }
+}
+
+/* Overworld dialogue draws the portrait from OBJ tile 256. */
+void LoadPortraitGfx(u8 portraitId, u8 expression) {
+  LoadPortraitGfxAt(portraitId, expression, 0x2000);
 }
 
 /* LYN_REPLACEMENT(DisplayPortrait) */

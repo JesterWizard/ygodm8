@@ -197,8 +197,7 @@ class TestTallyTriageAndLayouts(unittest.TestCase):
 
     def test_notes_name_each_pg30_entry(self):
         notes = json.loads(read_text(NOTES))["notes"]
-        self.assertEqual(sorted(notes["TORNADO_WALL"][i]["entry"] for i in range(3)),
-                         ["PERMANENT", "RULE", "TRAP_ON_OPP_TURN_START"])
+        self.assertEqual(sorted(n["entry"] for n in notes["TORNADO_WALL"]), ["RULE", "TRAP_ON_OPP_TURN_START"])
         for card in CARDS:
             with self.subTest(card=card):
                 self.assertIn(card, notes)

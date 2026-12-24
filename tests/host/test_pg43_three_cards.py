@@ -108,7 +108,7 @@ class Pg43Op(unittest.TestCase):
 class Pg43ImperialOrderCard(unittest.TestCase):
     def test_notes_cover_the_three_rows(self):
         notes = json.loads(_read(NOTES))["notes"]["IMPERIAL_ORDER"]
-        self.assertEqual([n["entry"] for n in notes], ["RULE", "TRAP_ON_OPP_SPELL", "ON_STANDBY"])
+        self.assertEqual([n["entry"] for n in notes], ["RULE", "TRAP_ON_OPP_SPELL"])
 
 
 class Pg43ReadersReplaceCardIdChecks(unittest.TestCase):

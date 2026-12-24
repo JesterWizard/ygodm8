@@ -1,6 +1,7 @@
 #include "global.h"
 #include "common-chax.h"
 #include "timed_duel.h"
+#include "once_per_turn_ring.h"
 
 extern vu16 g2020E00;
 extern void (*g201CB20)(void);
@@ -19,4 +20,5 @@ void WaitForVBlank__Replacement(void) {
   g201CB20 = sub_800842C;
   sub_80082E8();
   TimedDuel_OnVBlank();
+  OncePerTurnRing_OnVBlank();
 }

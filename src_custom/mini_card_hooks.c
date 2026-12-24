@@ -11,6 +11,7 @@
 #include "effect_hand_level_delta.h"
 #include "tribute.h"
 #include "duel_helpers.h"
+#include "once_per_turn_ring.h"
 
 extern unsigned char* g8E1168C[]; //attribute mini-icons
 extern unsigned char gSharedMem[];
@@ -132,6 +133,10 @@ void RefreshFieldMonsterStatOverlays(void)
 
       if (row == OPPONENT_MONSTER_ROW || row == PLAYER_MONSTER_ROW || row == PLAYER_HAND)
         StampFieldCardAtkDefForZone(tilePtr, zone);
+
+      /* The stat tiles cover the outline's edge. */
+      if (row == OPPONENT_MONSTER_ROW || row == PLAYER_MONSTER_ROW || row == PLAYER_HAND)
+        OncePerTurnRing_Apply(tilePtr, zone);
     }
   }
   Duel_EndFaceUpBackrowCache();
@@ -319,6 +324,8 @@ static void RefreshAllFieldCardTiles(void)
 
     if (zone->isLocked)
       StampFieldCardLocked(tilePtr);
+    if (zone->isFaceUp)
+      OncePerTurnRing_Apply(tilePtr, zone);
   }
 
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
@@ -337,9 +344,9 @@ static void RefreshAllFieldCardTiles(void)
     StampFieldCardAtkDefForZone(tilePtr, zone);
 
     if (!zone->isFaceUp) {
-      tilePtr += 0xC80;
-      CpuCopy16(g89A7BDE, tilePtr, 64);
+      CpuCopy16(g89A7BDE, tilePtr + 0xC80, 64);
     }
+    OncePerTurnRing_Apply(tilePtr, zone);
   }
 
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
@@ -374,9 +381,9 @@ static void RefreshAllFieldCardTiles(void)
       StampFieldCardLocked(tilePtr);
 
     if (!zone->isFaceUp) {
-      tilePtr += 0xC80;
-      CpuCopy16(g89A7BDE, tilePtr, 64);
+      CpuCopy16(g89A7BDE, tilePtr + 0xC80, 64);
     }
+    OncePerTurnRing_Apply(tilePtr, zone);
   }
 
   Duel_EndFaceUpBackrowCache();

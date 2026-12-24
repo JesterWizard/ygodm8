@@ -1575,6 +1575,8 @@ def effect_usage_for_item(item: dict) -> str:
         "once_per_turn": "EFFECT_USAGE_ONCE_PER_TURN",
         "multiple_per_turn": "EFFECT_USAGE_MULTIPLE_PER_TURN",
         "continuous": "EFFECT_USAGE_CONTINUOUS",
+        "turn": "EFFECT_USAGE_TURN",
+        "flip": "EFFECT_USAGE_FLIP",
     }
     raw = item.get("effect_usage")
     if raw is not None:

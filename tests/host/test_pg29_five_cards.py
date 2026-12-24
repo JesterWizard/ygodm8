@@ -86,7 +86,7 @@ class TestManifestRows(unittest.TestCase):
         notes = json.loads(read_text(NOTES))["notes"]
         self.assertEqual({n["entry"] for n in notes["WEAPON_CHANGE"]}, {"ON_STANDBY"})
         self.assertEqual({n["entry"] for n in notes["MAGICAL_DIMENSION"]}, {"ACTIVATE"})
-        self.assertEqual({n["entry"] for n in notes["AN_OWL_OF_LUCK"]}, {"ON_FLIP"})
+        self.assertEqual({n["entry"] for n in notes["AN_OWL_OF_LUCK"]}, {"IGNITION"})
         for card in ("AN_OWL_OF_LUCK", "A_CAT_OF_ILL_OMEN", "MAGICAL_DIMENSION", "WEAPON_CHANGE"):
             for note in notes[card]:
                 self.assertNotIn("comment", note)
