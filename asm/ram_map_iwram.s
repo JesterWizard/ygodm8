@@ -154,3 +154,8 @@ _kernel_malloc gCustomMapOverridePad, 2
 _kernel_malloc gCustomMapActive, 4
 _kernel_malloc gCustomMapOverridePending, 4
 _kernel_malloc gCustomMapOverrideId, 2
+
+@ -- Once per turn outline ----------------------------------------------------
+
+@ Frame counter for the pulsing card outline (u16 keeps later allocations aligned).
+_kernel_malloc gOncePerTurnRingFrame, 2

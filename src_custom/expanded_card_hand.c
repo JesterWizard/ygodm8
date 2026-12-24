@@ -1,4 +1,5 @@
 #include "global.h"
+#include "once_per_turn_ring.h"
 #include "configs/runtime.h"
 #include "card.h"
 #include "duel.h"
@@ -554,7 +555,9 @@ static void ComposePlayerHandMiniCard(u8 *tilePtr, struct DuelCard *card)
   if (!card->isFaceUp) {
     tilePtr += 0xC80;
     CpuCopy16(g89A7BDE, tilePtr, 64);
+    tilePtr -= 0xC80;
   }
+  OncePerTurnRing_Apply(tilePtr, card->id);
 }
 
 static void ComposeOpponentHandMiniCard(u8 *tilePtr, struct DuelCard *card)
