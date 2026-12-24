@@ -150,9 +150,10 @@ void RefreshFieldMonsterStatOverlays(void)
 
       tilePtr = FieldCardTilePtr(row, col);
 
-      if (row == OPPONENT_MONSTER_ROW || row == PLAYER_MONSTER_ROW)
+      if (row == OPPONENT_MONSTER_ROW || row == PLAYER_MONSTER_ROW) {
         StampFieldCardStage(tilePtr, ComputeFinalStage(zone));
         MoveBadgeBesideStage(tilePtr, zone);
+      }
 
       if (row == PLAYER_HAND && ExpandedHand_ShouldHideHandAtkDef(DUEL_PLAYER))
         continue;
