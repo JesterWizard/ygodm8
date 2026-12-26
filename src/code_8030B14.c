@@ -5,6 +5,8 @@ u32 sub_80327B8 (void);
 void sub_803281C (void);
 void sub_8032830 (void);
 void sub_8030D84 (void);
+void sub_8030D54 (void);
+void sub_8008478 (void (*func)(void));
 void sub_8008490 (void);
 extern vu16 g2020E00;
 extern u16 g2022EA8;
@@ -261,6 +263,14 @@ __attribute__((section(".text4_8030D54")))
 void sub_8030D54 (void) {
   if (sub_80327B8() == 1)
     g3000C38.unk34 = 0xFF;
+}
+
+__attribute__((section(".text4_8030D84")))
+void sub_8030D84 (void) {
+  sub_8008478(sub_8030D54);
+  REG_IME = 0;
+  REG_IE |= 128;
+  REG_IME = 1;
 }
 /* The g/status locals and the direct g3000C38 accesses in the success
    arm are load-bearing: they give retail's three base registers (direct
