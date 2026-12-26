@@ -7,6 +7,7 @@ void sub_8032830 (void);
 void sub_8030D84 (void);
 void sub_8008490 (void);
 extern vu16 g2020E00;
+extern u16 g2022EA8;
 int sub_8030DDC (void);
 void sub_800851C (void);
 void sub_80326EC (void);
@@ -20,6 +21,7 @@ void sub_80314E8 (void);
 void sub_8031090 (void);
 void sub_8031130 (void);
 void sub_803268C (void);
+void sub_8030E5C (void);
 
 
 void sub_8030B14 (void) {
@@ -260,20 +262,43 @@ void sub_8030D54 (void) {
   if (sub_80327B8() == 1)
     g3000C38.unk34 = 0xFF;
 }
-/*
+/* The g/status locals and the direct g3000C38 accesses in the success
+   arm are load-bearing: they give retail's three base registers (direct
+   base, g, &unk34). Each arm reads unk24 back for the send so agbcc
+   cross-jumps the send stores into one shared tail. */
 void sub_8030CA8 (void) {
-  if (REG_SIOCNT & 0x40 == 1)
+  struct Unk3000C38 *g;
+  u8 *status;
+
+  if ((REG_SIOCNT & 0x40) == 1)
     g3000C38.unk34 = 0xFF;
-  if (g3000C38.unk34) {
-    g3000C38.unk34 = 5;
-    g3000C38.unk24 = 0x14FE;
-    REG_SIOMLT_SEND = 0x14FE;
+  g = &g3000C38;
+  status = &g->unk34;
+  if (*status) {
+    *status = 5;
+    g->unk24 = 0x14FE;
+    REG_SIOMLT_SEND = g->unk24;
   }
   else {
-
+    *(vu64 *)&g->unk1C = REG_SIOMLT_RECV;
+    if (g->unk4 >= g->unk0) {
+      g->unk24 = 0x14FD;
+      REG_SIOMLT_SEND = g->unk24;
+    }
+    else if ((g->unk1C & 0xFF00) != 0x2300) {
+      *status = 5;
+      g->unk24 = 0x14FE;
+      REG_SIOMLT_SEND = g->unk24;
+    }
+    else {
+      g3000C38.unk26 += *g3000C38.unk18 = g3000C38.unk1C;
+      g3000C38.unk4++;
+      g3000C38.unk18++;
+      g3000C38.unk24 = 0x14FD;
+      REG_SIOMLT_SEND = g3000C38.unk24;
+    }
   }
-
-}*/
+}
 
 __attribute__((section(".text4_8032644")))
 u16 sub_8032644 (u8 *data, u32 len) {
@@ -550,9 +575,30 @@ done:
   return result;
 }
 
+__attribute__((section(".text4_8030E10")))
+void sub_8030E10 (void) {
+  sub_8030E5C();
+  REG_TM3CNT_H = 0;
+  REG_TM3CNT_L = 0xD880;
+}
+
 __attribute__((section(".text4_8030EBC")))
 void sub_8030EBC (void) {
   REG_TM3CNT_H |= 0xC0;
+}
+
+__attribute__((section(".text4_8032714")))
+int sub_8032714 (void) {
+  g2022EA8 = REG_SIOCNT;
+  if ((g2022EA8 & 0x30) && g3000C38.unk4)
+    return 1;
+  if (((g2022EA8 & 8) == 0) || ((g2022EA8 & 0x80) == 1))
+    return 2;
+  if (g2022EA8 & 4)
+    return 1;
+  if (g3000C38.unk4)
+    return 1;
+  return 0;
 }
 
 __attribute__((section(".text4_80327A8")))
@@ -983,4 +1029,50 @@ void sub_8031664 (void) {
   } while (i != 0);
   if (ok)
     g3000C38.unk34 = 3;
+}
+
+__attribute__((section(".text4_80317D4")))
+void sub_80317D4 (void) {
+  int i;
+  struct Unk3000C38 *g;
+  u8 *status;
+  u16 expected;
+
+  g3000C38.unk33 = 0xD;
+  i = 1;
+  g = &g3000C38;
+  expected = 0x2E07;
+  do {
+    g->unk24 = 0x1F07;
+    sub_803281C();
+    if (sub_8030DDC() == 0) {
+      sub_8032830();
+      status = &g->unk34;
+      if (*status == 0) {
+        if (g->unk1C == expected) {
+          g->unk24 = 0x1F08;
+          sub_803281C();
+          if (sub_8030DDC() == 0) {
+            sub_8032830();
+            if (*status == 0) {
+              /* The `- const == 0` form is load-bearing: it stops agbcc
+                 hoisting the constant into a callee-saved register. */
+              if (g->unk1C - 0x2E08 == 0) {
+                g->unk24 = 0x1F09;
+                sub_803281C();
+                if (sub_8030DDC() == 0) {
+                  sub_8032830();
+                  if (*status == 0 && g->unk1C - 0x2E09 == 0)
+                    return;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    /* The nested do-while(0) wrappers are load-bearing: they raise i's
+       allocation priority so it takes r4 as in retail. */
+    do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+  } while (i != 0);
 }

@@ -202,11 +202,33 @@ void sub_8034AF0 (void) {
   (void)count;
 }
 
+extern u16 g80CF184[];
+
+__attribute__((section(".text5_8034C00")))
+void sub_8034C00 (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = g80CF184[i];
+    gSortableEntries[i].sortKey = 0;
+  }
+}
+
 __attribute__((section(".text5_8034CCC")))
 void sub_8034CCC (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
     gSortableEntries[i].sortKey = 800 - gCardSortContext.cards[i];
+  }
+}
+
+extern u16 g80CEB44[];
+
+__attribute__((section(".text5_8034BBC")))
+void sub_8034BBC (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = g80CEB44[i];
+    gSortableEntries[i].sortKey = 0;
   }
 }

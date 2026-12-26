@@ -164,3 +164,21 @@ void sub_8024500(void)
         }
     }
 }
+
+extern void (*gUnk_8E010A4[])(void);
+
+// Dispatches through the link-duel state table at 0x08E010A4 using the
+// state byte g2021D98. Placed in its own section so it lands at 0x08024548
+// between the still-asm helpers in asm/code3.s (see ldscript.ld).
+__attribute__((section(".text2sub8024548")))
+void sub_8024548(void)
+{
+    gUnk_8E010A4[g2021D98]();
+}
+
+__attribute__((section(".text2sub8024568")))
+void sub_8024568(void)
+{
+    void (**tbl)(void) = &gUnk_8E010A4[10];
+    tbl[g3001078[0]]();
+}
