@@ -90,3 +90,29 @@ void sub_8007AB8(void) {
     }
   }
 }
+
+__attribute__((section(".text_8007DE4")))
+void sub_8007DE4(void)
+{
+  REG_BG2CNT = 0x1F0E;
+  REG_BG3CNT = 0x1E03;
+  REG_IME = 1;
+  REG_IE = 1;
+  REG_DISPSTAT = 8;
+  REG_DISPCNT = 0x6C00;
+  gBG2HOFS = 0;
+  gBG2VOFS = 0;
+  gBG3HOFS = 0;
+  gBG3VOFS = 0;
+  LoadBgOffsets();
+  REG_WIN0H = 0x08C7;
+  REG_WIN0V = 0x084F;
+  REG_WIN1H = 0x08EF;
+  REG_WIN1V = 0x7F97;
+  *((vu8 *)REG_ADDR_WININ) = 0x2C;
+  *((vu8 *)(REG_ADDR_WININ + 1)) = 0x2C;
+  *((vu8 *)REG_ADDR_WINOUT) = 8;
+  gBLDCNT = 0xE8;
+  gBLDY = 6;
+  LoadBlendingRegs();
+}
