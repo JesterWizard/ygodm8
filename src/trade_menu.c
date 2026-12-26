@@ -2722,6 +2722,32 @@ void sub_803D8E4 (void) {
   CpuSet(g8A38C0C, gPaletteBuffer, 0x40);
 }
 
+extern u8 g8A323D4[];
+
+__attribute__((section(".text6_8039FD8")))
+void sub_8039FD8 (void) {
+  u32 i;
+  u32 off;
+  void *dst;
+  const void *src;
+  u8 *base;
+
+  CpuFill16(0, base = (void *)0x02008400, 32);
+  CopyStringTilesToVRAMBuffer(base + 0x20, (const u8 *)0x080DDB6C, 0x901);
+  base += 0x1920;
+  CopyStringTilesToVRAMBuffer(base, (const u8 *)0x080DDDD8, 0x901);
+  i = 0;
+  off = 0;
+  do {
+    src = g8A323D4;
+    src = (void *)(off + (u32)src);
+    dst = (void *)(i << 6);
+    dst = (void *)((u32)dst + 0x0200BC00);
+    CpuSet(src, dst, 0x1E);
+    off += 0x3C;
+  } while (++i <= 0x13);
+}
+
 __attribute__((section(".text6_803BE04")))
 void sub_803BE04 (void) {
   u32 i;
