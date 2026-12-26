@@ -4350,6 +4350,19 @@ void sub_803B21C (u8 arg0) {
   } while (i <= 2);
 }
 
+extern u16 g80DD942[];
+
+__attribute__((section(".text6_803B2A8")))
+void sub_803B2A8 (void) {
+  u16 *dest = (u16 *)(gBgVram.cbb1 + 0x3038);
+  *dest = (g80DD942[g2022EC0.unkFBA] & 0x3FF) | 0x5000;
+  dest++;
+  *dest = ((g80DD942[g2022EC0.unkFBA] + 1) & 0x3FF) | 0x5000;
+  dest += 31;
+  *dest = ((g80DD942[g2022EC0.unkFBA] + 2) & 0x3FF) | 0x5000;
+  dest[1] = ((g80DD942[g2022EC0.unkFBA] + 3) & 0x3FF) | 0x5000;
+}
+
 __attribute__((section(".text6_803EBD4")))
 u16 sub_803EBD4 (void) {
   UpdateFilteredInput_WithRepeat();
