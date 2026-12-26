@@ -181,6 +181,19 @@ _08030C9E:\n\
 	.align 2, 0\n\
 _08030CA4: .4byte 0x0400012A");
 }
+
+__attribute__((section(".text4_803269C")))
+void sub_803269C (void) {
+  int i = 0;
+  struct Unk3000C38 *g = &g3000C38;
+  u16 v = 0xEEEE;
+  u16 *p = (u16 *)&g->unk24;
+  while (i == 0) {
+    *p++ = v;
+    i++;
+  }
+}
+
 /*
 void sub_8030CA8 (void) {
   if (REG_SIOCNT & 0x40 == 1)
