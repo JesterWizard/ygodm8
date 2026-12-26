@@ -240,6 +240,7 @@ SECTIONS
         asm/crt0.o(.text);
 
         src/cutscene.o(.text);
+        src/cutscene.o(.text_8004260);
         asm/cutscenes.o(.text);
         src/cutscene.o(.text_8004318);
         asm/cutscenes.o(.text_after_8004318);
@@ -465,7 +466,9 @@ SECTIONS
         asm/code3.o(.text4_after_8030D84);
         src/code_8030B14.o(.text4sub8030DDC);
         src/code_8030B14.o(.text4_8030E10);
+        src/code_8030B14.o(.text4_8030E30);
         asm/code3.o(.text4_after_8030DDC);
+        src/code_8030B14.o(.text4_8030E5C);
         src/code_8030B14.o(.text4_8030E88);
         asm/code3.o(.text4_after_8030E88);
         src/code_8030B14.o(.text4_8030EBC);
@@ -519,14 +522,19 @@ SECTIONS
         src/code_8030B14.o(.text4_80327A8);
         asm/code3.o(.text4_after_80327A8);
         src/code_8030B14.o(.text4_80327B8);
-        asm/code3.o(.text4_after_80327B8);
+        src/code_8030B14.o(.text4_after_80327B8);
         src/code_8030B14.o(.text4_80327FC);
         src/code_8030B14.o(.text4_803281C);
         src/code_8030B14.o(.text4_8032830);
         asm/code3.o(.text4_after_803281C);
 
         src/card_sort.o(.text);
+        src/card_sort.o(.text5_8032E98);
         asm/code3.o(.text5);
+        src/card_sort.o(.text5_8032F50);
+        asm/code3.o(.text5_after_8032F50);
+        src/card_sort.o(.text5_8033008);
+        asm/code3.o(.text5_after_8033008);
         src/card_sort.o(.text5_8033158);
         src/card_sort.o(.text5_8033210);
         asm/code3.o(.text5_after_8033210);
@@ -670,7 +678,10 @@ SECTIONS
         asm/code3.o(.text6_after_803BE04);
         src/trade_menu.o(.text6_803BE54);
         src/trade_menu.o(.text6_803BE78);
+        src/trade_menu.o(.text6_803BE9C);
         asm/code3.o(.text6_after_803BE78);
+        src/trade_menu.o(.text6_803BEC0);
+        asm/code3.o(.text6_after_803BEC0);
         src/trade_menu.o(.text6_803BF2C);
         asm/code3.o(.text6_after_803BF2C);
         src/trade_menu.o(.text6_803BF98);
@@ -818,6 +829,8 @@ SECTIONS
         src/code_80584B4.o(.text_8059D04);
         asm/code_80584B4.o(.text_after_8059D04);
         asm/code_80584B4.o(.text_after_8059CC8);
+        src/code_80584B4.o(.text_805A01C);
+        asm/code_80584B4.o(.text_after_805A01C);
         src/code_805A0C4.o(.text_805A0C4);
         asm/code_80584B4.o(.text_after_805A0C4);
         src/code_805A734.o(.text_805A734);
@@ -972,6 +985,9 @@ SECTIONS
     g80AE800 = 0x80AE800;
     g80AEA74 = 0x80AEA74;
     g80AEA78 = 0x80AEA78;
+    g8AEA86C = 0x8AEA86C;
+    g8AEA7E8 = 0x8AEA7E8;
+    g8AEA884 = 0x8AEA884;
     g8F04040 = 0x8F04040;
     g8E0D9C4 = 0x8E0D9C4;
     gMapTilesets = 0x8E119F4; /*pointers to lz compressed overworld map tileset*/

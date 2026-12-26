@@ -7,6 +7,7 @@ void sub_8032830 (void);
 void sub_8030D84 (void);
 void sub_8030D54 (void);
 void sub_8008478 (void (*func)(void));
+void sub_8008504 (void (*func)(void));
 void sub_8008490 (void);
 extern vu16 g2020E00;
 extern u16 g2022EA8;
@@ -621,11 +622,27 @@ done:
   return result;
 }
 
+__attribute__((section(".text4_8030E5C")))
+void sub_8030E5C (void) {
+  REG_IME = 0;
+  REG_IE &= 0xFFBF;
+  REG_IME = 1;
+  sub_8008504(0);
+}
+
 __attribute__((section(".text4_8030E10")))
 void sub_8030E10 (void) {
   sub_8030E5C();
   REG_TM3CNT_H = 0;
   REG_TM3CNT_L = 0xD880;
+}
+
+__attribute__((section(".text4_8030E30")))
+void sub_8030E30 (void) {
+  sub_8008504((void (*)(void))0x08030D71);
+  REG_IME = 0;
+  REG_IE |= 64;
+  REG_IME = 1;
 }
 
 __attribute__((section(".text4_8030EBC")))
@@ -1340,4 +1357,10 @@ void sub_80320C8 (void) {
 final:
   if (mode != 0 || ok != 0)
     g3000C38.unk34 = 10;
+}
+
+__attribute__((section(".text4_after_80327B8")))
+void sub_80327C8(void) {
+  CpuSet((void *)sub_8030C14, (void *)0x03001478, 0x04000040);
+  CpuSet((void *)sub_8030CA8, (void *)0x03001578, 0x04000040);
 }
