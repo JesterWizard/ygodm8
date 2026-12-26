@@ -2615,3 +2615,58 @@ void sub_803DA98 (void) {
   gBLDALPHA = 0x10;
   gBLDY = 8;
 }
+
+void sub_803D43C (void);
+void sub_803D490 (void);
+u16 sub_803EBD4 (void);
+extern u8 (*g8E0CEC8[])(void);
+
+__attribute__((section(".text6_803E96C")))
+void sub_803E96C (void) {
+  unsigned stopProcessing;
+  sub_8038330();
+  PlayMusic(SFX_SELECT);
+  sub_803D43C();
+  stopProcessing = 0;
+  while (stopProcessing != 1) {
+    switch (sub_803EBD4()) {
+      case NEW_DPAD_UP:
+        sub_8038760();
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803D490();
+        break;
+      case NEW_DPAD_DOWN:
+        sub_803877C();
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803D490();
+        break;
+      case NEW_DPAD_LEFT:
+        sub_8038798();
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803D490();
+        break;
+      case NEW_DPAD_RIGHT:
+        sub_80387B4();
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803D490();
+        break;
+      case NEW_A_BUTTON:
+        if (g8E0CEC8[g2022EC0.unkFB0]() == 1)
+          stopProcessing = 1;
+        break;
+      case NEW_B_BUTTON:
+        stopProcessing = 1;
+        PlayMusic(SFX_CANCEL);
+        WaitForVBlank();
+        break;
+      case NEW_L_BUTTON:
+        sub_8038840();
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803D208();
+        break;
+      default:
+        WaitForVBlank();
+        break;
+    }
+  }
+}

@@ -458,6 +458,7 @@ SECTIONS
         asm/code3.o(.text6_after_803E488);
         src/trade_menu.o(.text6_803E870);
         src/trade_menu.o(.text6_803E880);
+        src/trade_menu.o(.text6_803E96C);
         asm/code3.o(.text6_after_803E880);
         src/trade_menu.o(.text6_803ED68);
         src/code_803ED78.o(.text); /*clear_gfx_ram_buffers.o */
@@ -849,6 +850,7 @@ SECTIONS
     g8E0CEA0 = 0x8E0CEA0;
     g8E0CEB0 = 0x8E0CEB0;
     g8E0CEC0 = 0x8E0CEC0;
+    g8E0CEC8 = 0x8E0CEC8;
     sMothsAbleToEvolve = 0x8E0C6B0;
     sNextMothEvolution = 0x8E0C6B8;
     sPermanentEffects = 0x8E0C6C0;
