@@ -2512,6 +2512,30 @@ void sub_803E56C (void) {
   }
 }
 
+__attribute__((section(".text6_after_803E488_803E7CC")))
+u16 sub_803E7CC (void) {
+  UpdateFilteredInput_WithRepeat();
+  if (gNewButtons & A_BUTTON)
+    return NEW_A_BUTTON;
+  if (gNewButtons & B_BUTTON)
+    return NEW_B_BUTTON;
+  if (gNewButtons & L_BUTTON)
+    return NEW_L_BUTTON;
+  if (gNewButtons & START_BUTTON)
+    return NEW_START_BUTTON;
+  if (gFilteredInput & DPAD_UP)
+    return REPEAT_DPAD_UP;
+  if (gFilteredInput & DPAD_DOWN)
+    return REPEAT_DPAD_DOWN;
+  if (gFilteredInput & DPAD_LEFT)
+    return REPEAT_DPAD_LEFT;
+  if (gFilteredInput & DPAD_RIGHT)
+    return REPEAT_DPAD_RIGHT;
+  return 0;
+}
+
+asm(".section .text6_after_803E488_803E7CC\n\t.byte 0, 0\n");
+
 __attribute__((section(".text6_after_803E488_803E62C")))
 void sub_803E62C (void) {
   u8 r6;
