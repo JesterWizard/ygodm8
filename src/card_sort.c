@@ -289,6 +289,18 @@ void sub_80341F4 (void) {
   }
 }
 
+int GetDeckCardQty (u16);
+
+__attribute__((section(".text5_80345A4")))
+void sub_80345A4 (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gSortableEntries[i].sortKey = (u64)GetDeckCardQty(gCardSortContext.cards[i]) * 0x10000;
+    gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
+  }
+}
+
 __attribute__((section(".text5_803462C")))
 void sub_803462C (void) {
   unsigned i;
