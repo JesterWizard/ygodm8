@@ -65,6 +65,7 @@ struct OamStuff {
   u16 unk0;
   u16 unk2;
   u16 unk4;
+  u16 unk6;
 };
 
 extern struct OamStuff gOam[];
@@ -608,6 +609,30 @@ void sub_80252DC(void) {
     *oam++ = 0;
     *oam++ = 0x100;
   } while (++i <= 0x1f);
+}
+
+// Placed in its own section so it lands at 0x08025340 between the
+// still-asm helpers in asm/main_menu.s (see ldscript.ld).
+__attribute__((section(".text_8025340")))
+void sub_8025340(struct GameMenuData *menuData) {
+  u8 index = g80C1D00[menuData->cursorState];
+  struct Unk8FC488C **table = g8FC488C;
+  struct Unk8FC488C **slot = &table[index];
+  // The integer-plus form is load-bearing: it gives retail's offset-first add.
+  struct Unk8FC488C *temp = (struct Unk8FC488C *)(menuData->cursorAnimationState * sizeof(struct Unk8FC488C) + (u32)*slot);
+  u32 *oam = (u32 *)(gOamBuffer + 4);
+  u32 i;
+  for (i = 0; i < temp->unk1; i++) {
+    // The do-while(0) body and redundant postinc store are load-bearing:
+    // they raise i's alloc priority and keep retail's double store.
+    do {
+      *oam = ((temp->unk4[i].unk2 << 16) | temp->unk4[i].unk0) & 0xFFFFF3FF;
+      *oam++ = *oam;
+      *oam = temp->unk4[i].unk4 & 0xFFFFF3FF;
+      *oam |= 0xC00;
+      oam++;
+    } while (0);
+  }
 }
 
 // Placed in its own section so it lands at 0x080253A4 between the

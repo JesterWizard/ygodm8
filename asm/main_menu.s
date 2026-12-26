@@ -509,57 +509,6 @@ _08024F3C: .4byte 0x00001F03
 	.section .text_after_80252B8
 
 
-	THUMB_FUNC_START sub_8025340
-sub_8025340: @ 0x08025340
-	push {r4, r5, r6, r7, lr}
-	ldr r2, _08025394
-	ldrb r1, [r0, #1]
-	adds r1, r1, r2
-	ldrb r1, [r1]
-	ldr r2, _08025398
-	lsls r1, r1, #2
-	adds r1, r1, r2
-	ldrb r0, [r0, #4]
-	lsls r0, r0, #3
-	ldr r1, [r1]
-	adds r5, r0, r1
-	ldr r3, _0802539C
-	movs r4, #0
-	ldrb r0, [r5, #1]
-	cmp r4, r0
-	bhs _0802538C
-	ldr r6, _080253A0
-	ldr r2, [r5, #4]
-	movs r7, #0xc0
-	lsls r7, r7, #4
-_0802536A:
-	ldrh r0, [r2, #2]
-	lsls r0, r0, #0x10
-	ldrh r1, [r2]
-	orrs r0, r1
-	ands r0, r6
-	str r0, [r3]
-	stm r3!, {r0}
-	ldrh r0, [r2, #4]
-	ands r0, r6
-	str r0, [r3]
-	orrs r0, r7
-	stm r3!, {r0}
-	adds r2, #8
-	adds r4, #1
-	ldrb r0, [r5, #1]
-	cmp r4, r0
-	blo _0802536A
-_0802538C:
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08025394: .4byte 0x080C1D00
-_08025398: .4byte 0x08FC488C
-_0802539C: .4byte gOamBuffer+8
-_080253A0: .4byte 0xFFFFF3FF
-
 	.section .text_after_80253A4
 
 	.section .text_after_80253E8
