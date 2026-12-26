@@ -4,6 +4,13 @@
 u32 sub_80327B8 (void);
 void sub_803281C (void);
 void sub_8032830 (void);
+void sub_8030D84 (void);
+void sub_80326EC (void);
+void sub_80326D4 (void);
+void sub_80311CC (void);
+void sub_8031208 (void);
+void sub_8032518 (void);
+void sub_8030DB0 (void);
 
 
 void sub_8030B14 (void) {
@@ -174,6 +181,29 @@ _08030C9E:\n\
 	.align 2, 0\n\
 _08030CA4: .4byte 0x0400012A");
 }
+
+__attribute__((section(".text4_803269C")))
+void sub_803269C (void) {
+  int i = 0;
+  struct Unk3000C38 *g = &g3000C38;
+  u16 v = 0xEEEE;
+  u16 *p = (u16 *)&g->unk24;
+  while (i == 0) {
+    *p++ = v;
+    i++;
+  }
+}
+
+
+__attribute__((section(".text4sub80326B8")))
+void sub_80326B8 (void) {
+  unsigned int i = 0;
+  struct Unk3000C38 *s = &g3000C38;
+  u16 v = 0xEEEE;
+  u16 *p = &s->unk1C;
+  for (; i < 4; i++)
+    *p++ = v;
+}
 /*
 void sub_8030CA8 (void) {
   if (REG_SIOCNT & 0x40 == 1)
@@ -188,3 +218,49 @@ void sub_8030CA8 (void) {
   }
 
 }*/
+
+__attribute__((section(".text4_8032644")))
+u16 sub_8032644 (u8 *data, u32 len) {
+  u8 *p = data;
+  u32 sum = 0;
+
+  while (len != 0) {
+    sum += *p;
+    p++;
+    len--;
+  }
+  return (u16)sum;
+}
+
+/* Retail pads to the next 4-byte boundary with 00 00; without this the
+   linker fills the alignment gap before the following asm function
+   with a Thumb NOP (c0 46) instead. */
+asm(".section .text4_8032644\n\t.byte 0, 0\n");
+
+__attribute__((section(".text4")))
+void sub_80324C4 (void) {
+  int i;
+
+  sub_8030D84();
+  i = 10;
+retry:
+  if (i == 0)
+    goto exhausted;
+  sub_80326EC();
+  sub_80326D4();
+  sub_80311CC();
+  if (g3000C38.unk34 == 0) {
+    sub_8031208();
+    if (g3000C38.unk34 == 0)
+      goto success;
+  }
+  i--;
+  goto retry;
+exhausted:
+  if (g3000C38.unk34 != 0)
+    goto final;
+success:
+  sub_8032518();
+final:
+  sub_8030DB0();
+}

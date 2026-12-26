@@ -63,3 +63,10 @@ void sub_8045220 (unsigned short* arg0, unsigned short arg1, unsigned short arg2
 }
 */
 
+// Placed in its own section so it lands at 0x0804513C between the
+// still-asm palette helpers in asm/code_803F02C.s (see ldscript.ld).
+__attribute__((section(".text2")))
+unsigned short sub_804513C (void) {
+  return 0;
+}
+

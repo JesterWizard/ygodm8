@@ -273,6 +273,9 @@ SECTIONS
         src/text.o(.text);
         src/duel/duel_main.o(.text);
         asm/code3.o(.text);
+        src/code_8023544.o(.text);
+        src/code_8024328.o(.text);
+        asm/code3.o(.text2);
         src/main_menu.o(.text);
         asm/main_menu.o(.text);
         src/duel/duel_status.o(.text);
@@ -304,6 +307,14 @@ SECTIONS
 
         src/code_8030B14.o(.text);
         asm/code3.o(.text4);
+        src/code_8030B14.o(.text4);
+        asm/code3.o(.text4b);
+        src/code_8030B14.o(.text4_8032644);
+        asm/code3.o(.text4_after_8032644);
+        src/code_8030B14.o(.text4_803269C);
+        asm/code3.o(.text4_after_803269C);
+        src/code_8030B14.o(.text4sub80326B8);
+        asm/code3.o(.text4_after_80326B8);
 
         src/card_sort.o(.text);
         asm/code3.o(.text5);
@@ -311,6 +322,10 @@ SECTIONS
         src/title_screen.o(.text);
         src/trade_menu.o(.text);
         asm/code3.o(.text6);
+        src/trade_menu.o(.text6);
+        src/trade_menu.o(.text6_8039BDC);
+        src/trade_menu.o(.text6_8039C68);
+        asm/code3.o(.text6_after_8039C68);
         src/code_803ED78.o(.text); /*clear_gfx_ram_buffers.o */
 
         src/duel/FINAL_effect.o(.text);
@@ -323,6 +338,8 @@ SECTIONS
 
         src/code_8044E50.o(.text);
         asm/code_803F02C.o(.text);
+        src/code_8044E50.o(.text2);
+        asm/code_803F02C.o(.text2);
 
         src/duel/code_80452A8.o(.text);
         src/tribute.o(.text);

@@ -1918,6 +1918,7 @@ u8 sub_803A264 (u8);
 u8 sub_803A2D4 (u8);
 u8 sub_803A34C (u8);
 
+void sub_803A10C (void);
 void sub_803A4B4 (void);
 void sub_803A4D8 (void);
 void sub_803A424 (void);
@@ -1974,6 +1975,56 @@ void sub_8038CE0 (void) {
   REG_DISPCNT |= DISPCNT_WIN1_ON;
 }
 
+__attribute__((section(".text6_8039BDC")))
+void sub_8039BDC (void) {
+  u8 i = 0;
+  void (**funcTable)(u8) = g8E0CE90;
+  u8 *ptr = &g2023E69;
+  do {
+    SetCardInfo((u16)sub_8036C3C(i));
+    sub_80390B8(i);
+    sub_803912C(i);
+    sub_803A1EC(i);
+    sub_803A264(i);
+    sub_803A2D4(i);
+    funcTable[*ptr](i);
+    sub_803A34C(i);
+  } while (++i <= 4);
+  sub_8039870();
+  sub_803A424();
+  sub_80396B0();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock1();
+  LoadCharblock3();
+  LoadCharblock4();
+}
+
+__attribute__((section(".text6_8039C68")))
+void sub_8039C68 (void) {
+  u8 i = 0;
+  void (**funcTable)(u8) = g8E0CE90;
+  u8* ptr = &g2023E69;
+  for (; i < 5; i++) {
+    SetCardInfo((u16)sub_8036C3C(i));
+    sub_80390B8(i);
+    sub_803A1EC(i);
+    sub_803A264(i);
+    sub_803A2D4(i);
+    funcTable[*ptr](i);
+    sub_803A34C(i);
+  }
+  sub_803A10C();
+  sub_8039870();
+  sub_803A424();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock3();
+  LoadCharblock4();
+}
+
 void sub_8038DA0 (void) {
   u16 r7;
   u32 i;
@@ -2021,3 +2072,18 @@ void sub_8038F1C (void) {
   sub_803A0AC();
 }
 */
+
+__attribute__((section(".text6")))
+void sub_8039B88 (void) {
+  u8 i = 0;
+  void (**funcTable)(u8) = g8E0CE90;
+  u8 *ptr = &g2023E69;
+  for (; i < 5; i++) {
+    SetCardInfo((u16)sub_8036C3C(i));
+    funcTable[*ptr](i);
+  }
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock3();
+}
