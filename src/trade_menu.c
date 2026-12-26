@@ -4118,6 +4118,28 @@ void sub_803ACC4 (u8 arg0) {
   }
 }
 
+__attribute__((section(".text6_803B21C")))
+void sub_803B21C (u8 arg0) {
+  u16 tile = g80DD8F8[arg0] + 0x1C;
+  u32 offset;
+  u16 *ptr;
+  u8 i;
+  const u8 *col = &g80DD920[arg0];
+  offset = (g80DD925[arg0] << 5) + 0x7C00;
+  offset += *col;
+  ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
+  i = 0;
+  do {
+    *ptr = (tile & 0x3FF) | 0x5000;
+    ptr[1] = ((tile + 1) & 0x3FF) | 0x5000;
+    ptr[32] = ((tile + 2) & 0x3FF) | 0x5000;
+    ptr[33] = ((tile + 3) & 0x3FF) | 0x5000;
+    tile += 4;
+    ptr += 2;
+    i++;
+  } while (i <= 2);
+}
+
 __attribute__((section(".text6_803EBD4")))
 u16 sub_803EBD4 (void) {
   UpdateFilteredInput_WithRepeat();
