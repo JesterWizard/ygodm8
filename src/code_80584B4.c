@@ -92,7 +92,7 @@ void sub_8059CC8 (void)
   }
 }
 
-void sub_80599C4 (void *arg);
+void sub_80599C4 (struct SoundInfo *soundInfo);
 void sub_8059880 (void *arg);
 void sub_8059D04 (struct MusicPlayerInfo *info, struct MusicPlayerTrack *tracks, u8 trackCount);
 extern u8 g3000000[];
