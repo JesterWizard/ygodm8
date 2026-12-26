@@ -308,3 +308,19 @@ void sub_8033FF0 (void) {
     gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
   }
 }
+
+extern u32 gCardCosts[];
+
+// Placed in its own section so it lands at 0x08033CB4 in the middle of the
+// still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
+__attribute__((section(".text5_8033CB4")))
+void sub_8033CB4 (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gSortableEntries[i].sortKey = (u64)gCardCosts[gCardSortContext.cards[i]] * 0x10000;
+    gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
+    if (gTrunkCardQty[gCardSortContext.cards[i]])
+      gSortableEntries[i].sortKey |= 0x1000000000000000;
+  }
+}
