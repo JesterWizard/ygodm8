@@ -3154,7 +3154,26 @@ void sub_8039B88 (void) {
   LoadCharblock3();
 }
 
-void sub_803D1A4 (void);
+void sub_803C03C (void);
+void sub_803DAD8 (void);
+
+__attribute__((section(".text6_803D1A4")))
+void sub_803D1A4 (void) {
+  sub_803C03C();
+  sub_803D934();
+  DisableDisplay();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadVRAM();
+  LoadBgOffsets();
+  LoadBlendingRegs();
+  REG_BG1CNT = 0x1F0D;
+  REG_BG2CNT = 0x0E06;
+  REG_BG3CNT = 0x0F03;
+  sub_803DAD8();
+  REG_DISPCNT = 0xFE00;
+}
 u16 sub_803EBD4 (void);
 
 __attribute__((section(".text6_803EA34")))
