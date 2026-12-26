@@ -681,6 +681,16 @@ void sub_8033B74 (void) {
   }
 }
 
+__attribute__((section(".text5_8033C28")))
+void sub_8033C28 (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gSortableEntries[i].sortKey = (u64)gCardCosts[gCardSortContext.cards[i]] * 0x10000;
+    gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
+  }
+}
+
 __attribute__((section(".text5_80344FC")))
 void sub_80344FC (void) {
   unsigned i;
