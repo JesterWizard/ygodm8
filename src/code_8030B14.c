@@ -11,6 +11,8 @@ void sub_80311CC (void);
 void sub_8031208 (void);
 void sub_8032518 (void);
 void sub_8030DB0 (void);
+void sub_800851C (void);
+extern vu16 g2020E00;
 
 
 void sub_8030B14 (void) {
@@ -263,4 +265,23 @@ success:
   sub_8032518();
 final:
   sub_8030DB0();
+}
+
+__attribute__((section(".text4_8030E88")))
+int sub_8030E88 (void) {
+  int result = 1;
+  u32 i = 0;
+
+  sub_800851C();
+  goto check;
+inc:
+  i++;
+  if (i > 0x2897F)
+    goto done;
+check:
+  if ((g2020E00 & 0x40) == 0)
+    goto inc;
+  result = 0;
+done:
+  return result;
 }
