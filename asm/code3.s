@@ -5745,37 +5745,7 @@ _0803BE00: .4byte 0x01000400
 
 	.section .text6_after_803BFD8
 
-	THUMB_FUNC_START sub_803BFF8
-sub_803BFF8: @ 0x0803BFF8
-	ldr r1, _0803C028
-	movs r0, #0xf0
-	strh r0, [r1]
-	adds r1, #4
-	movs r0, #0x18
-	strh r0, [r1]
-	subs r1, #2
-	ldr r2, _0803C02C
-	adds r0, r2, #0
-	strh r0, [r1]
-	adds r1, #4
-	ldr r2, _0803C030
-	adds r0, r2, #0
-	strh r0, [r1]
-	adds r1, #2
-	ldr r2, _0803C034
-	adds r0, r2, #0
-	strh r0, [r1]
-	adds r1, #2
-	ldr r2, _0803C038
-	adds r0, r2, #0
-	strh r0, [r1]
-	bx lr
-	.align 2, 0
-_0803C028: .4byte 0x04000040
-_0803C02C: .4byte 0x000004D4
-_0803C030: .4byte 0x0000486F
-_0803C034: .4byte 0x00001E0E
-_0803C038: .4byte 0x0000183F
+	.section .text6_after_803BFF8
 
 	THUMB_FUNC_START sub_803C03C
 sub_803C03C: @ 0x0803C03C

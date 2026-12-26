@@ -3362,6 +3362,16 @@ void sub_803BFD8 (void) {
   gBLDY = 8;
 }
 
+__attribute__((section(".text6_803BFF8")))
+void sub_803BFF8 (void) {
+  REG_WIN0H = 0xF0;
+  REG_WIN0V = 0x18;
+  REG_WIN1H = 0x04D4;
+  REG_WIN1V = 0x486F;
+  REG_WININ = 0x1E0E;
+  REG_WINOUT = 0x183F;
+}
+
 __attribute__((section(".text6_803A448")))
 void sub_803A448 (void) {
   u16 *oam = &gOamBuffer[5 * 4];
