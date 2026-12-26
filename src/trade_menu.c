@@ -2552,4 +2552,9 @@ void sub_803BFB8 (void) {
   gBLDY = 8;
 }
 
-
+__attribute__((section(".text6_803DA98")))
+void sub_803DA98 (void) {
+  gBLDCNT = 0xFA;
+  gBLDALPHA = 0x10;
+  gBLDY = 8;
+}
