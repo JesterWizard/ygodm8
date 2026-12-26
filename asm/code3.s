@@ -6317,39 +6317,6 @@ _0803D204: .4byte 0x00000E06
 
 	.section .text6_after_803D40C
 
-	THUMB_FUNC_START sub_803D43C
-sub_803D43C: @ 0x0803D43C
-	push {lr}
-	bl sub_803C1E4
-	bl sub_803D97C
-	bl sub_803D04C
-	bl sub_803D9A0
-	bl sub_803DA98
-	ldr r0, _0803D484
-	bl SetVBlankCallback
-	bl WaitForVBlank
-	bl LoadPalettes
-	bl LoadCharblock2
-	bl LoadBlendingRegs
-	ldr r1, _0803D488
-	ldr r2, _0803D48C
-	adds r0, r2, #0
-	strh r0, [r1]
-	movs r2, #0x80
-	lsls r2, r2, #0x13
-	ldrh r0, [r2]
-	movs r3, #0x80
-	lsls r3, r3, #1
-	adds r1, r3, #0
-	orrs r0, r1
-	strh r0, [r2]
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0803D484: .4byte LoadOam
-_0803D488: .4byte 0x04000008
-_0803D48C: .4byte 0x00001708
-
 	.section .text6_after_803D490
 
 	THUMB_FUNC_START sub_803D4AC
