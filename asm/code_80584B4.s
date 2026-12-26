@@ -2246,54 +2246,7 @@ _0805A0B6:
 _0805A0BC: .4byte 0x08AEA7E8
 _0805A0C0: .4byte 0x08AEA86C
 
-	THUMB_FUNC_START sub_805A0C4
-sub_805A0C4: @ 0x0805A0C4
-	lsls r0, r0, #0x18
-	lsrs r0, r0, #0x18
-	adds r1, r0, #0
-	cmp r0, #2
-	beq _0805A0EC
-	cmp r0, #2
-	bgt _0805A0D8
-	cmp r0, #1
-	beq _0805A0DE
-	b _0805A100
-_0805A0D8:
-	cmp r1, #3
-	beq _0805A0F4
-	b _0805A100
-_0805A0DE:
-	ldr r1, _0805A0E8
-	movs r0, #8
-	strb r0, [r1]
-	adds r1, #2
-	b _0805A108
-	.align 2, 0
-_0805A0E8: .4byte 0x04000063
-_0805A0EC:
-	ldr r1, _0805A0F0
-	b _0805A102
-	.align 2, 0
-_0805A0F0: .4byte 0x04000069
-_0805A0F4:
-	ldr r1, _0805A0FC
-	movs r0, #0
-	b _0805A10A
-	.align 2, 0
-_0805A0FC: .4byte 0x04000070
-_0805A100:
-	ldr r1, _0805A110
-_0805A102:
-	movs r0, #8
-	strb r0, [r1]
-	adds r1, #4
-_0805A108:
-	movs r0, #0x80
-_0805A10A:
-	strb r0, [r1]
-	bx lr
-	.align 2, 0
-_0805A110: .4byte 0x04000079
+	.section .text_after_805A0C4
 
 	THUMB_FUNC_START sub_805A114
 sub_805A114: @ 0x0805A114
