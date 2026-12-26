@@ -2185,62 +2185,6 @@ ClearSortRangeStack: @ 0x08034DE8
 	.align 2, 0
 _08034DF4: .4byte 0x08E0CC24
 
-.section .text6
-	THUMB_FUNC_START sub_80390B8
-sub_80390B8: @ 0x080390B8
-	push {r4, lr}
-	lsls r0, r0, #0x18
-	lsrs r0, r0, #0x18
-	ldr r2, _08039118
-	adds r2, r0, r2
-	ldr r1, _0803911C
-	adds r0, r0, r1
-	ldrb r4, [r0]
-	lsls r4, r4, #5
-	movs r0, #0xf8
-	lsls r0, r0, #7
-	adds r4, r4, r0
-	ldrb r2, [r2]
-	adds r4, r4, r2
-	lsls r4, r4, #1
-	ldr r0, _08039120
-	adds r4, r4, r0
-	ldr r0, _08039124
-	ldrh r0, [r0, #0x10]
-	movs r1, #1
-	bl ConvertU16ToDigitBuffer
-	ldr r2, _08039128
-	ldrb r0, [r2]
-	adds r0, #7
-	movs r3, #0xa0
-	lsls r3, r3, #7
-	adds r1, r3, #0
-	orrs r0, r1
-	strh r0, [r4]
-	adds r4, #2
-	ldrb r0, [r2, #1]
-	adds r0, #7
-	orrs r0, r1
-	strh r0, [r4]
-	adds r4, #2
-	ldrb r0, [r2, #2]
-	adds r0, #7
-	orrs r0, r1
-	strh r0, [r4]
-	ldrb r0, [r2, #3]
-	adds r0, #7
-	orrs r0, r1
-	strh r0, [r4, #2]
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08039118: .4byte 0x080DD6B4
-_0803911C: .4byte 0x080DD6B9
-_08039120: .4byte 0x02000400
-_08039124: .4byte gCardInfo
-_08039128: .4byte 0x02021BD0
-
 	.section .text6_after_803912C
 
 	THUMB_FUNC_START sub_80391F8
