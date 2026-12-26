@@ -1296,6 +1296,7 @@ extern u32 gDE7888[];
 extern u16 gDF0908[];
 extern unsigned char gC18BC[];
 extern unsigned char g80C184B[];
+extern unsigned char g80C1844[];
 
 // r5 = 0x8000
 // sl = 0xF012
@@ -2637,34 +2638,20 @@ void sub_80242A0(void)
   }
 }
 
-/*
-//sl = gFC4A8C
-//r7 = g80C184B[i]
-
-struct OamTemp {
-  unsigned long unk0, unk4;
-} gOamBufferr[128];
-void sub_8023544 (void) {
-  unsigned i, j;
-  for (i = 0; i < 7; i++) {
-    if (i == gLinkDuelMenuData.unkA) {
-      for (j = 0; j < gFC4A8C[g80C184B[i]][0].unk1; j++) {
-
-      }
-
-    }
-    else {
-
-    }
-  }
-}
-
-void sub_8023EF8 (unsigned char arg0) {
-  unsigned i;
-  for (i = 0; i < gFC4A8C[arg0].unk1; i++) {
-    gOamBuffer[2 * 2 + 
-  }
-}
+/* BLOCKED (retry, ~46 variants): best forms are (a) named tbl=gFC4A8C local,
+   idx kept live to a common `oam += tbl[idx]->unk1 * 2` tail, duplicate
+   `*dst = v; *dst = v;` first store in the else branch (str+stm, as in
+   sub_8023720): 248B, oam/i+1 correct in r9/r8 but the shared 0xC00 const
+   pseudo takes sl and gFC4A8C is rematerialised at all three uses; and
+   (b) same with the tail wrapped in do{}while(0): 236B, gFC base wins sl
+   only at the tail (branches still rematerialise it) and the else-branch
+   0xC00 rematerialises in-loop instead of hoisting to ip. Retail needs
+   per-branch 0xC00 pseudos (equal rematerialised, else in ip) plus one
+   shared gFC base in sl used by both branch temp loads and the tail.
+   Direct-symbol tail (no tbl) is 252B with oam/i+1 flipped to sl/r9.
+   old_agbcc gives 240B but a wholly different allocation. Next idea:
+   a source form whose branch tbl[idx] loads CSE/PRE-share the preheader
+   gFC pseudo that the tail uses, without a shared 0xC00 pseudo.
 */
 
 __attribute__((section(".textsub8023F90")))
