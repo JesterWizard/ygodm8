@@ -3205,6 +3205,16 @@ void sub_803E880 (void) {
   }
 }
 
+__attribute__((section(".text6_803D888")))
+void sub_803D888 (void) {
+  u8 *base;
+
+  CpuFill16(0, base = (void *)0x02004400, 32);
+  CopyStringTilesToVRAMBuffer(base + 0x20, (const u8 *)0x080DEA9C, 0x901);
+  CpuFill16(0x5000, base + 0x3000, 0x800);
+  sub_803CD38();
+}
+
 __attribute__((section(".text6_803D8E4")))
 void sub_803D8E4 (void) {
   u32 i;
