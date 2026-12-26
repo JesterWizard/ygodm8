@@ -493,9 +493,9 @@ SECTIONS
         asm/code3.o(.text5_after_8033FF0);
         src/card_sort.o(.text5_80341F4);
         asm/code3.o(.text5_after_80341F4);
-        src/card_sort.o(.text5_80343CC);
         src/card_sort.o(.text5_8034324);
         asm/code3.o(.text5_after_8034324);
+        src/card_sort.o(.text5_80343CC);
         src/card_sort.o(.text5_8034474);
         src/card_sort.o(.text5_80344FC);
         asm/code3.o(.text5_after_8034474);
@@ -524,6 +524,8 @@ SECTIONS
         asm/code3.o(.text6_after_8039C68);
         src/trade_menu.o(.text6c);
         asm/code3.o(.text6_after_8039CE8);
+        src/trade_menu.o(.text6_8039F40);
+        asm/code3.o(.text6_after_8039F40);
         src/trade_menu.o(.text6a);
         asm/code3.o(.text6_after_803A0AC);
         src/trade_menu.o(.text6_803A3D4);

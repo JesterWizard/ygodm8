@@ -7198,20 +7198,7 @@ _08039F34: .4byte 0x04000008
 _08039F38: .4byte 0x00001708
 _08039F3C: .4byte 0x0000BFFF
 
-	THUMB_FUNC_START sub_8039F40
-sub_8039F40: @ 0x08039F40
-	push {lr}
-	bl sub_80396B0
-	bl sub_8039A74
-	bl sub_803A4FC
-	ldr r0, _08039F60
-	bl SetVBlankCallback
-	bl WaitForVBlank
-	bl LoadCharblock1
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08039F60: .4byte LoadOam
+.section .text6_after_8039F40
 
 	THUMB_FUNC_START sub_8039F64
 sub_8039F64: @ 0x08039F64
