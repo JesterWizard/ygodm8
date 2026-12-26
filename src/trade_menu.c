@@ -1971,6 +1971,9 @@ void sub_803CFA0 (void);
 void sub_803CD38 (void);
 void sub_803D0F8 (void);
 void sub_803DA0C (void);
+void sub_803D5B8 (void);
+void sub_803D97C (void);
+void sub_803D958 (void);
 void sub_803C4A4 (u8);
 void sub_803C540 (u8);
 void sub_803D768 (u8);
@@ -2678,6 +2681,24 @@ void sub_803D40C (void) {
   LoadCharblock1();
   LoadCharblock3();
   LoadCharblock4();
+}
+
+__attribute__((section(".text6_803D528")))
+void sub_803D528 (void) {
+  sub_803D5B8();
+  sub_803D97C();
+  sub_803D958();
+  sub_803D0F8();
+  sub_803DA0C();
+  gBLDY = 8;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock2();
+  LoadBlendingRegs();
+  REG_BG0CNT = 0x1708;
+  REG_DISPCNT &= ~DISPCNT_WIN1_ON;
+  REG_DISPCNT |= DISPCNT_BG0_ON;
 }
 
 __attribute__((section(".text6_803D594")))
