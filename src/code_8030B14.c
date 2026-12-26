@@ -11,6 +11,11 @@ void sub_80311CC (void);
 void sub_8031208 (void);
 void sub_8032518 (void);
 void sub_8030DB0 (void);
+void sub_8031424 (void);
+void sub_80314E8 (void);
+void sub_8031090 (void);
+void sub_8031130 (void);
+void sub_803268C (void);
 
 
 void sub_8030B14 (void) {
@@ -264,3 +269,162 @@ success:
 final:
   sub_8030DB0();
 }
+
+__attribute__((section(".text4")))
+void sub_8032518 (void) {
+  int i;
+  for (i = 1; i != 0; i--) {
+    switch (g3000C38.unk31) {
+      case 0:
+        sub_8031424();
+        break;
+      case 1:
+        sub_80314E8();
+        break;
+      default:
+        g3000C38.unk34 = 2;
+        break;
+    }
+    if (g3000C38.unk34 == 0)
+      break;
+  }
+}
+__attribute__((section(".text4_8030EF0")))
+void sub_8030EF0 (void) {
+  int outer;
+  u8 *p;
+  int i;
+  u8 *q;
+  u8 *q2;
+
+  sub_8030D84();
+  outer = 6;
+  p = &g3000C6C;
+  while (1) {
+    for (i = 10; i != 0; i--) {
+      sub_80326EC();
+      sub_80326D4();
+      sub_80311CC();
+      if (*p == 0) {
+        sub_8031208();
+        if (*p == 0)
+          break;
+      }
+    }
+    if (*p == 0) {
+      for (i = 2; i != 0; i--) {
+        q = &g3000C6C;
+        sub_80326D4();
+        sub_803268C();
+        sub_8031090();
+        if (*q == 0)
+          break;
+      }
+      if (*p == 0) {
+        for (i = 2; i != 0; i--) {
+          q2 = &g3000C6C;
+          sub_80326D4();
+          sub_803268C();
+          sub_8031130();
+          if (*q2 == 0)
+            break;
+        }
+        if (*p == 0)
+          break;
+      }
+    }
+    /* The nested loops are load-bearing: they raise outer's allocation
+       priority so it takes r6 ahead of p (r7), as in retail. */
+    do { do { do { do { outer--; } while (0); } while (0); } while (0); } while (0);
+    if (outer == 0)
+      break;
+  }
+  sub_8030DB0();
+}
+
+/* Retail pads to the next 4-byte boundary with 00 00; without this the
+   linker fills the alignment gap before the following asm function
+   with a Thumb NOP (c0 46) instead. */
+asm(".section .text4_8030EF0\n\t.byte 0, 0\n");
+
+__attribute__((section(".text4_8030F90")))
+void sub_8030F90 (void) {
+  int outer;
+  int j;
+  int k;
+
+  sub_8030D84();
+  for (outer = 6; outer != 0; outer--) {
+    for (j = 10; j != 0; j--) {
+      sub_80326EC();
+      sub_80326D4();
+      sub_80311CC();
+      if (g3000C6C == 0) {
+        sub_8031208();
+        if (g3000C6C == 0)
+          break;
+      }
+    }
+    {
+      struct Unk3000C38 *g = &g3000C38;
+
+      if (g3000C6C == 0) {
+        /* The do-while(0) wrappers around each retry loop are load-bearing:
+           without them agbcc cross-jumps the identical loop bodies together. */
+        if (g->unk31 == 0) {
+          if (g->unk32 == 0) {
+            do {
+              for (k = 2; k != 0; k--) {
+                sub_80326D4();
+                sub_803268C();
+                sub_8031090();
+                if (g->unk34 == 0)
+                  break;
+              }
+            } while (0);
+          } else {
+            do {
+              for (k = 2; k != 0; k--) {
+                sub_80326D4();
+                sub_803268C();
+                sub_8031130();
+                if (g->unk34 == 0)
+                  break;
+              }
+            } while (0);
+          }
+        } else {
+          if (g->unk32 == 0) {
+            do {
+              for (k = 2; k != 0; k--) {
+                sub_80326D4();
+                sub_803268C();
+                sub_8031130();
+                if (g->unk34 == 0)
+                  break;
+              }
+            } while (0);
+          } else {
+            do {
+              for (k = 2; k != 0; k--) {
+                sub_80326D4();
+                sub_803268C();
+                sub_8031090();
+                if (g->unk34 == 0)
+                  break;
+              }
+            } while (0);
+          }
+        }
+      }
+    }
+    if (g3000C6C == 0)
+      break;
+  }
+  sub_8030DB0();
+}
+
+/* Retail pads to the next 4-byte boundary with 00 00; without this the
+   linker fills the alignment gap before the following asm function
+   with a Thumb NOP (c0 46) instead. */
+asm(".section .text4_8030F90\n\t.byte 0, 0\n");

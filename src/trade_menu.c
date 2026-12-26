@@ -1922,9 +1922,36 @@ void sub_803A10C (void);
 void sub_803A4B4 (void);
 void sub_803A4D8 (void);
 void sub_803A424 (void);
+void sub_803A17C (void);
 void sub_80396B0 (void);
 extern u8 g2023E69;
 extern void (*g8E0CE90[])(u8);
+extern u8 g2023E79;
+extern void (*g8E0CEA0[])(u8);
+void sub_803AA14 (u8);
+void sub_803AAB0 (u8);
+void sub_803BC88 (u8);
+void sub_803AC2C (u8);
+void sub_803BD18 (u8);
+void sub_803BEE4 (void);
+void sub_803BF08 (void);
+void sub_803B468 (void);
+void sub_803BE54 (void);
+void sub_803B510 (void);
+void sub_803B2A8 (void);
+extern u8 g2023E71;
+extern void (*g8E0CEB0[])(u8);
+void sub_803D9C4 (void);
+void sub_803D9E8 (void);
+void sub_803CEF8 (void);
+void sub_803D934 (void);
+void sub_803CFA0 (void);
+void sub_803CD38 (void);
+void sub_803C4A4 (u8);
+void sub_803C540 (u8);
+void sub_803D768 (u8);
+void sub_803C6BC (u8);
+void sub_803D7F8 (u8);
 void CopyStarTile(void*);
 void CopySwordTile(void*);
 void CopyShieldTile(void*);
@@ -2025,6 +2052,86 @@ void sub_8039C68 (void) {
   LoadCharblock4();
 }
 
+__attribute__((section(".text6_803A6F8")))
+void sub_803A6F8 (void) {
+  u32 i = 0;
+  void (**funcTable)(u8) = g8E0CEA0;
+  u8 *ptr = &g2023E79;
+  for (; i < 5; i++) {
+    SetCardInfo((u16)((u16 (*)(u32))sub_8037798)(i));
+    sub_803AA14(i);
+    sub_803AAB0(i);
+    sub_803BC88(i);
+    sub_803AC2C(i);
+    funcTable[*ptr](i);
+    sub_803BD18(i);
+  }
+  sub_803BEE4();
+  sub_803BF08();
+  sub_803B468();
+  sub_803BE54();
+  sub_803B510();
+  sub_803B2A8();
+  gBLDY = 4;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock3();
+  LoadCharblock4();
+  LoadCharblock1();
+  LoadBlendingRegs();
+  REG_DISPCNT &= ~DISPCNT_BG0_ON;
+  REG_DISPCNT |= DISPCNT_WIN1_ON;
+}
+
+__attribute__((section(".text6_803BB4C")))
+void sub_803BB4C (void) {
+  u8 i = 0;
+  void (**funcTable)(u8) = g8E0CEA0;
+  u8* ptr = &g2023E79;
+  for (; i < 5; i++) {
+    SetCardInfo((u16)sub_8037798(i));
+    sub_803AA14(i);
+    sub_803AAB0(i);
+    sub_803BC88(i);
+    sub_803AC2C(i);
+    funcTable[*ptr](i);
+    sub_803BD18(i);
+  }
+}
+
+__attribute__((section(".text6_803C128")))
+void sub_803C128 (void) {
+  u32 i = 0;
+  void (**funcTable)(u8) = g8E0CEB0;
+  u8 *ptr = &g2023E71;
+  for (; i < 5; i++) {
+    SetCardInfo((u16)((u16 (*)(u32))sub_80383E4)(i));
+    sub_803C4A4(i);
+    sub_803C540(i);
+    sub_803D768(i);
+    sub_803C6BC(i);
+    funcTable[*ptr](i);
+    sub_803D7F8(i);
+  }
+  sub_803D9C4();
+  sub_803D9E8();
+  sub_803CEF8();
+  sub_803D934();
+  sub_803CFA0();
+  sub_803CD38();
+  gBLDY = 4;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock3();
+  LoadCharblock4();
+  LoadCharblock1();
+  LoadBlendingRegs();
+  REG_DISPCNT &= ~DISPCNT_BG0_ON;
+  REG_DISPCNT |= DISPCNT_WIN1_ON;
+}
+
 void sub_8038DA0 (void) {
   u16 r7;
   u32 i;
@@ -2050,6 +2157,47 @@ void sub_8038DA0 (void) {
     sub_800800C(i + 16, 8, 0xB800, (g8DF811C[i] + 111) | r7);
   }
 }
+
+// In .text6c so this lands at 0x08039CE8 between asm/code3.o(.text6) and (.text6b);
+// trade_menu.o(.text) itself is linked before .text6 (see ldscript.ld).
+__attribute__((section(".text6c"))) void sub_8039CE8 (void) {
+  u8 i = 0;
+  void (**funcTable)(u8) = g8E0CE90;
+  u8* ptr = &g2023E69;
+  do {
+    SetCardInfo((u16)sub_8036C3C(i));
+    sub_80390B8(i);
+    sub_803A1EC(i);
+    sub_803A264(i);
+    sub_803A2D4(i);
+    funcTable[*ptr](i);
+    sub_803A34C(i);
+    i++;
+  } while (i <= 4);
+  sub_803A17C();
+  sub_8039870();
+  sub_803A424();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock3();
+  LoadCharblock4();
+}
+__attribute__((section(".text6a"))) void sub_803A0AC (void) {
+  u8 i = 0;
+  void (**funcTable)(u8) = g8E0CE90;
+  u8 *ptr = &g2023E69;
+  for (; i < 5; i++) {
+    SetCardInfo((u16)sub_8036C3C(i));
+    sub_80390B8(i);
+    sub_803912C(i);
+    sub_803A1EC(i);
+    sub_803A264(i);
+    sub_803A2D4(i);
+    funcTable[*ptr](i);
+    sub_803A34C(i);
+  }
+}
 /*
 void sub_8038F1C (void) {
   u8 i, j;
@@ -2072,6 +2220,22 @@ void sub_8038F1C (void) {
   sub_803A0AC();
 }
 */
+
+__attribute__((section(".text6_803D62C")))
+void sub_803D62C (void) {
+  u8 i = 0;
+  void (**funcTable)(u8) = g8E0CEB0;
+  u8 *ptr = &g2023E71;
+  do {
+    SetCardInfo((u16)sub_80383E4(i));
+    sub_803C4A4(i);
+    sub_803C540(i);
+    sub_803D768(i);
+    sub_803C6BC(i);
+    funcTable[*ptr](i);
+    sub_803D7F8(i);
+  } while (++i <= 4);
+}
 
 __attribute__((section(".text6")))
 void sub_8039B88 (void) {

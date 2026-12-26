@@ -1483,13 +1483,4 @@ _08004E48: .4byte gOamBuffer
 _08004E4C: .4byte gUnk_8FA3770
 _08004E50: .4byte 0x000003FF
 
-	THUMB_FUNC_START sub_8004E54
-sub_8004E54: @ 0x08004E54
-	push {lr}
-	bl sub_8004260
-	pop {r0}
-	bx r0
-	.byte 0x00, 0x00
-
-
 .align 2, 0

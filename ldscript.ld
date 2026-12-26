@@ -147,6 +147,8 @@ SECTIONS
     g20231E1 = 0x20231E1;
     g2023E68 = 0x2023E68;
     g2023E69 = 0x2023E69;
+    g2023E79 = 0x2023E79;
+    g2023E71 = 0x2023E71;
     g2023E7B = 0x2023E7B;
 
 
@@ -232,6 +234,7 @@ SECTIONS
 
         src/cutscene.o(.text);
         asm/cutscenes.o(.text);
+        src/cutscene.o(.text2);
         src/world_map.o(.text);
         asm/world_map.o(.text);
         src/start_menu.o(.text);
@@ -307,6 +310,10 @@ SECTIONS
 
         src/code_8030B14.o(.text);
         asm/code3.o(.text4);
+        src/code_8030B14.o(.text4_8030EF0);
+        asm/code3.o(.text4_after_8030EF0);
+        src/code_8030B14.o(.text4_8030F90);
+        asm/code3.o(.text4_after_8030F90);
         src/code_8030B14.o(.text4);
         asm/code3.o(.text4b);
         src/code_8030B14.o(.text4_8032644);
@@ -326,6 +333,18 @@ SECTIONS
         src/trade_menu.o(.text6_8039BDC);
         src/trade_menu.o(.text6_8039C68);
         asm/code3.o(.text6_after_8039C68);
+        src/trade_menu.o(.text6c);
+        asm/code3.o(.text6_after_8039CE8);
+        src/trade_menu.o(.text6a);
+        asm/code3.o(.text6_after_803A0AC);
+        src/trade_menu.o(.text6_803A6F8);
+        asm/code3.o(.text6_after_803A6F8);
+        src/trade_menu.o(.text6_803BB4C);
+        asm/code3.o(.text6_after_803BB4C);
+        src/trade_menu.o(.text6_803C128);
+        asm/code3.o(.text6_after_803C128);
+        src/trade_menu.o(.text6_803D62C);
+        asm/code3.o(.text6_after_803D62C);
         src/code_803ED78.o(.text); /*clear_gfx_ram_buffers.o */
 
         src/duel/FINAL_effect.o(.text);
@@ -706,6 +725,8 @@ SECTIONS
     g80DD674 = 0x80DD674;
     g80DD678 = 0x80DD678;
     g8E0CE90 = 0x8E0CE90;
+    g8E0CEA0 = 0x8E0CEA0;
+    g8E0CEB0 = 0x8E0CEB0;
     sMothsAbleToEvolve = 0x8E0C6B0;
     sNextMothEvolution = 0x8E0C6B8;
     sPermanentEffects = 0x8E0C6C0;
