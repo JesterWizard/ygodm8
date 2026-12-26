@@ -2530,3 +2530,10 @@ void sub_803A5A8 (void) {
   gBLDALPHA = 0x10;
   gBLDY = 8;
 }
+
+__attribute__((section(".text6_803A568")))
+void sub_803A568 (void) {
+  gBLDCNT = 0xF2;
+  gBLDALPHA = 0x10;
+  gBLDY = 4;
+}
