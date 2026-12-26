@@ -1982,6 +1982,55 @@ void sub_803A378 (void) {
   sub_80396B0();
 }
 
+void sub_803C308 (void);
+void sub_803D888 (void);
+void sub_803D8E4 (void);
+void sub_803CDAC (void);
+void sub_803CFA0 (void);
+void sub_803CEF8 (void);
+void sub_803DA78 (void);
+
+// Placed here (not next to its twin sub_8038BF4) so agbcc allocates the BG
+// address registers in retail order; next to the twin it swaps gBG0VOFS/gBG0HOFS.
+__attribute__((section(".text6_803C03C")))
+void sub_803C03C(void) {
+  u32 i;
+  u16* oamBuff = gOamBuffer;
+  for (i = 0; i < 32; i++) {
+    *oamBuff++ = 0x200;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0x100;
+    *oamBuff++ = 0x200;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0x200;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0x200;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0x100;
+  }
+  gBG0VOFS = 0;
+  gBG0HOFS = 0;
+  gBG1VOFS = 0;
+  gBG1HOFS = 0;
+  gBG2VOFS = 0x1FD;
+  gBG2HOFS = 4;
+  gBG3VOFS = 0;
+  gBG3HOFS = 0;
+  sub_803C308();
+  sub_803D888();
+  sub_803D8E4();
+  sub_803CDAC();
+  sub_803CFA0();
+  sub_803CEF8();
+  sub_803DA78();
+}
+
 extern u16 g80DD96A[];
 __attribute__((section(".text6_803BD18")))
 void sub_803BD18 (u8 arg0) {
@@ -4676,6 +4725,86 @@ void sub_803ACC4 (u8 arg0) {
   }
 }
 
+extern unsigned short *gTypeIconPalettes[];
+extern unsigned short *gAttributeIconPalettes[];
+
+__attribute__((section(".text6_803AE50")))
+void sub_803AE50 (u8 arg0) {
+  u16 *dest;
+  const u8 *qx;
+  u32 off;
+  struct CardInfo *card;
+  u8 palIndex;
+  u16 tile;
+  u16 attrTile;
+  qx = g80DD920 + arg0;
+  off = (g80DD925[arg0] << 5) + 0x7C00;
+  dest = (u16 *)(gBgVram.cbb0 + ((off + *qx) << 1));
+  if (g2022EC0.unk642[gCardInfo.id] != 0) {
+    card = &gCardInfo;
+    if ((u8)(card->type - 0x15) <= 2) {
+      tile = (card->type << 3) - 0x13;
+      palIndex = arg0 + 6;
+      dest[0] = 0x5000;
+      dest[1] = 0x5000;
+      dest[2] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[3] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[4] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[5] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[32] = 0x5000;
+      dest[33] = 0x5000;
+      dest[34] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[35] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[36] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[37] = (palIndex << 12) | (tile & 0x3FF);
+      CpuSet(gTypeIconPalettes[card->type], gPaletteBuffer + palIndex * 16, 0x10);
+    } else {
+      u8 pal2Index;
+      tile = (card->type << 2) + 0x41;
+      palIndex = arg0 + 6;
+      attrTile = (card->attribute << 2) + 0x11;
+      pal2Index = arg0 + 11;
+      dest[0] = 0x5000;
+      dest[1] = 0x5000;
+      dest[2] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[3] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[4] = (pal2Index << 12) | ((attrTile++) & 0x3FF);
+      dest[5] = (pal2Index << 12) | ((attrTile++) & 0x3FF);
+      dest[32] = 0x5000;
+      dest[33] = 0x5000;
+      dest[34] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[35] = (palIndex << 12) | (tile & 0x3FF);
+      dest[36] = (pal2Index << 12) | ((attrTile++) & 0x3FF);
+      dest[37] = (pal2Index << 12) | (attrTile & 0x3FF);
+      CpuSet(gTypeIconPalettes[card->type], gPaletteBuffer + palIndex * 16, 0x10);
+      CpuSet(gAttributeIconPalettes[card->attribute], gPaletteBuffer + pal2Index * 16, 0x10);
+    }
+  } else {
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest += 27;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest[1] = 0x5000;
+  }
+}
+
 __attribute__((section(".text6_803B21C")))
 void sub_803B21C (u8 arg0) {
   u16 tile = g80DD8F8[arg0] + 0x1C;
@@ -4865,6 +4994,60 @@ void sub_803A60C (void) {
 
 extern u8 g80DD6F0[];
 extern u8 g80DD6F5[];
+extern unsigned short *gTypeIconPalettes[];
+extern unsigned short *gAttributeIconPalettes[];
+
+__attribute__((section(".text6_8039308")))
+void sub_8039308 (u8 arg0) {
+  u16 *dest;
+  const u8 *qx;
+  u32 off;
+  struct CardInfo *card;
+  u8 palIndex;
+  u16 tile;
+  u16 attrTile;
+  qx = g80DD6F0 + arg0;
+  off = (g80DD6F5[arg0] << 5) + 0x7C00;
+  dest = (u16 *)(gBgVram.cbb0 + ((off + *qx) << 1));
+  card = &gCardInfo;
+  if ((u8)(card->type - 0x15) <= 2) {
+    tile = (card->type << 3) - 0x13;
+    palIndex = arg0 + 6;
+    dest[0] = 0x5000;
+    dest[1] = 0x5000;
+    dest[2] = (palIndex << 12) | ((tile++) & 0x3FF);
+    dest[3] = (palIndex << 12) | ((tile++) & 0x3FF);
+    dest[4] = (palIndex << 12) | ((tile++) & 0x3FF);
+    dest[5] = (palIndex << 12) | ((tile++) & 0x3FF);
+    dest[32] = 0x5000;
+    dest[33] = 0x5000;
+    dest[34] = (palIndex << 12) | ((tile++) & 0x3FF);
+    dest[35] = (palIndex << 12) | ((tile++) & 0x3FF);
+    dest[36] = (palIndex << 12) | ((tile++) & 0x3FF);
+    dest[37] = (palIndex << 12) | (tile & 0x3FF);
+    CpuSet(gTypeIconPalettes[card->type], gPaletteBuffer + palIndex * 16, 0x10);
+  } else {
+    u8 pal2Index;
+    tile = (card->type << 2) + 0x41;
+    palIndex = arg0 + 6;
+    attrTile = (card->attribute << 2) + 0x11;
+    pal2Index = arg0 + 11;
+    dest[0] = 0x5000;
+    dest[1] = 0x5000;
+    dest[2] = (palIndex << 12) | ((tile++) & 0x3FF);
+    dest[3] = (palIndex << 12) | ((tile++) & 0x3FF);
+    dest[4] = (pal2Index << 12) | ((attrTile++) & 0x3FF);
+    dest[5] = (pal2Index << 12) | ((attrTile++) & 0x3FF);
+    dest[32] = 0x5000;
+    dest[33] = 0x5000;
+    dest[34] = (palIndex << 12) | ((tile++) & 0x3FF);
+    dest[35] = (palIndex << 12) | (tile & 0x3FF);
+    dest[36] = (pal2Index << 12) | ((attrTile++) & 0x3FF);
+    dest[37] = (pal2Index << 12) | (attrTile & 0x3FF);
+    CpuSet(gTypeIconPalettes[card->type], gPaletteBuffer + palIndex * 16, 0x10);
+    CpuSet(gAttributeIconPalettes[card->attribute], gPaletteBuffer + pal2Index * 16, 0x10);
+  }
+}
 
 __attribute__((section(".text6_8039624")))
 void sub_8039624 (u8 arg0) {
@@ -5024,6 +5207,74 @@ u8 sub_803EC58 (void) {
 
 extern unsigned short *gTypeIconPalettes[];
 extern unsigned short *gAttributeIconPalettes[];
+
+__attribute__((section(".text6_803C754")))
+void sub_803C754 (u8 arg0) {
+  u16 *ptr;
+  CopySwordTile(gBgVram.cbb0 + 0xC040);
+  CopyShieldTile(gBgVram.cbb0 + 0xC060);
+  if (g2022EC0.unk321[gCardInfo.id]) {
+    u32 offset;
+    u8 col;
+    u8 row;
+    ConvertU16ToDigitBuffer(gCardInfo.atk, 0);
+    col = g80DD808[arg0];
+    row = g80DD80D[arg0];
+    offset = (row << 5) + 0x7C00;
+    ptr = &((u16 *)gBgVram.cbb0)[col + offset];
+    *ptr = 0x5002;
+    ptr++;
+    *ptr = gDigitBufferU16[0] + 7 | 0x2000;
+    ptr++;
+    *ptr = gDigitBufferU16[1] + 7 | 0x2000;
+    ptr++;
+    *ptr = gDigitBufferU16[2] + 7 | 0x2000;
+    ptr++;
+    *ptr = gDigitBufferU16[3] + 7 | 0x2000;
+    ptr[1] = gDigitBufferU16[4] + 7 | 0x2000;
+    ConvertU16ToDigitBuffer(gCardInfo.def, 0);
+    ptr = &((u16 *)gBgVram.cbb0)[col + 0x7C00 + ((row + 1) << 5)];
+    *ptr = 0x5003;
+    ptr++;
+    *ptr = gDigitBufferU16[0] + 7 | 0x1000;
+    ptr++;
+    *ptr = gDigitBufferU16[1] + 7 | 0x1000;
+    ptr++;
+    *ptr = gDigitBufferU16[2] + 7 | 0x1000;
+    ptr++;
+    *ptr = gDigitBufferU16[3] + 7 | 0x1000;
+    ptr[1] = gDigitBufferU16[4] + 7 | 0x1000;
+  } else {
+    u32 offset;
+    u8 col;
+    u8 row;
+    col = g80DD808[arg0];
+    row = g80DD80D[arg0];
+    offset = (row << 5) + 0x7C00;
+    ptr = &((u16 *)gBgVram.cbb0)[col + offset];
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr[1] = 0x5000;
+    ptr = &((u16 *)gBgVram.cbb0)[col + 0x7C00 + ((row + 1) << 5)];
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr[1] = 0x5000;
+  }
+}
 
 __attribute__((section(".text6_803C8E0")))
 void sub_803C8E0 (u8 arg0) {

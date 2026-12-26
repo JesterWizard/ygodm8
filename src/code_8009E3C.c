@@ -89,6 +89,33 @@ unsigned GetNthCardOnScreen (unsigned char);
 void CopyAttributeIconPal (unsigned char, void *);
 void CopyTypeIconPal (unsigned char, void *);
 
+__attribute__((section(".text_8009F58")))
+void sub_8009F58 (void) {
+  unsigned char i, j;
+  unsigned char rel;
+  unsigned int relPlus4;
+  unsigned int relPlus3;
+  for (i = 0; i < 5; i++) {
+    SetCardInfo(GetNthCardOnScreen(i));
+    rel = 0;
+    if (i > 1) {
+      rel = 2;
+      if (i == 2)
+        rel = 1;
+    }
+    gVr[(i * 3 + (relPlus3 = rel + 3)) * 32 + 0x7C10] = 0x5002;
+    ConvertU16ToDigitBuffer(gCardInfo.atk, 0);
+    for (j = 0; j < 5; j++) {
+      gVr[(0x7C11 + j) + (i * 3 + relPlus3) * 32] = gDigitBufferU16[j] + 0x2009;
+    }
+    gVr[(i * 3 + (relPlus4 = rel + 4)) * 32 + 0x7C10] = 0x5003;
+    ConvertU16ToDigitBuffer(gCardInfo.def, 0);
+    for (j = 0; j < 5; j++) {
+      gVr[(0x7C11 + j) + (i * 3 + relPlus4) * 32] = gDigitBufferU16[j] + 0x1009;
+    }
+  }
+}
+
 __attribute__((section(".text_800A054")))
 void sub_800A054 (void) {
   unsigned char i;
