@@ -5412,47 +5412,7 @@ _080324B8: .4byte 0x04000208
 _080324BC: .4byte 0x000014FD
 _080324C0: .4byte 0x08030D55
 
-	THUMB_FUNC_START sub_80324C4
-sub_80324C4: @ 0x080324C4
-	push {r4, r5, lr}
-	bl sub_8030D84
-	movs r5, #0xa
-_080324CC:
-	cmp r5, #0
-	beq _080324FC
-	bl sub_80326EC
-	bl sub_80326D4
-	bl sub_80311CC
-	ldr r0, _080324F8
-	adds r4, r0, #0
-	adds r4, #0x34
-	ldrb r0, [r4]
-	cmp r0, #0
-	bne _080324F2
-	bl sub_8031208
-	ldrb r0, [r4]
-	cmp r0, #0
-	beq _08032506
-_080324F2:
-	subs r5, #1
-	b _080324CC
-	.align 2, 0
-_080324F8: .4byte 0x03000C38
-_080324FC:
-	ldr r0, _08032514
-	adds r0, #0x34
-	ldrb r0, [r0]
-	cmp r0, #0
-	bne _0803250A
-_08032506:
-	bl sub_8032518
-_0803250A:
-	bl sub_8030DB0
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08032514: .4byte 0x03000C38
+.section .text4b
 
 	THUMB_FUNC_START sub_8032518
 sub_8032518: @ 0x08032518

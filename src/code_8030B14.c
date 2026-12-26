@@ -4,6 +4,13 @@
 u32 sub_80327B8 (void);
 void sub_803281C (void);
 void sub_8032830 (void);
+void sub_8030D84 (void);
+void sub_80326EC (void);
+void sub_80326D4 (void);
+void sub_80311CC (void);
+void sub_8031208 (void);
+void sub_8032518 (void);
+void sub_8030DB0 (void);
 
 
 void sub_8030B14 (void) {
@@ -206,3 +213,31 @@ u16 sub_8032644 (u8 *data, u32 len) {
    linker fills the alignment gap before the following asm function
    with a Thumb NOP (c0 46) instead. */
 asm(".section .text4_8032644\n\t.byte 0, 0\n");
+
+__attribute__((section(".text4")))
+void sub_80324C4 (void) {
+  int i;
+
+  sub_8030D84();
+  i = 10;
+retry:
+  if (i == 0)
+    goto exhausted;
+  sub_80326EC();
+  sub_80326D4();
+  sub_80311CC();
+  if (g3000C38.unk34 == 0) {
+    sub_8031208();
+    if (g3000C38.unk34 == 0)
+      goto success;
+  }
+  i--;
+  goto retry;
+exhausted:
+  if (g3000C38.unk34 != 0)
+    goto final;
+success:
+  sub_8032518();
+final:
+  sub_8030DB0();
+}
