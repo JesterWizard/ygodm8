@@ -186,3 +186,11 @@ void sub_8032E98 (void) {
 }
 */
 
+__attribute__((section(".text5_8034CCC")))
+void sub_8034CCC (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gSortableEntries[i].sortKey = 800 - gCardSortContext.cards[i];
+  }
+}
