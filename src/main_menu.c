@@ -677,3 +677,14 @@ void sub_8025000 (struct GameMenuData *menuData) {
   LoadBlendingRegs();
   REG_DISPCNT |= DISPCNT_BG2_ON;
 }
+
+__attribute__((section(".text_8024FB8")))
+void sub_8024FB8 (struct GameMenuData *menuData) {
+  sub_8024D40(menuData);
+  sub_8025460(menuData);
+  REG_BG2CNT = 0x1D0A;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT |= DISPCNT_BG2_ON;
+}
