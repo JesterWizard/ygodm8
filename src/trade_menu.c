@@ -2261,6 +2261,20 @@ void sub_803B780 (void) {
   LoadCharblock3();
 }
 
+__attribute__((section(".text6_803B7EC")))
+void sub_803B7EC (void) {
+  sub_803BB4C();
+  sub_803B468();
+  sub_803BE54();
+  sub_803B2A8();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock1();
+  LoadCharblock3();
+  LoadCharblock4();
+}
+
 __attribute__((section(".text6_803B924")))
 void sub_803B924 (void) {
   sub_803BEE4();
