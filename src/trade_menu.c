@@ -1941,6 +1941,12 @@ void sub_803B510 (void);
 void sub_803B2A8 (void);
 extern u8 g2023E71;
 extern void (*g8E0CEB0[])(u8);
+void sub_803D9C4 (void);
+void sub_803D9E8 (void);
+void sub_803CEF8 (void);
+void sub_803D934 (void);
+void sub_803CFA0 (void);
+void sub_803CD38 (void);
 void sub_803C4A4 (u8);
 void sub_803C540 (u8);
 void sub_803D768 (u8);
@@ -2092,6 +2098,38 @@ void sub_803BB4C (void) {
     funcTable[*ptr](i);
     sub_803BD18(i);
   }
+}
+
+__attribute__((section(".text6_803C128")))
+void sub_803C128 (void) {
+  u32 i = 0;
+  void (**funcTable)(u8) = g8E0CEB0;
+  u8 *ptr = &g2023E71;
+  for (; i < 5; i++) {
+    SetCardInfo((u16)((u16 (*)(u32))sub_80383E4)(i));
+    sub_803C4A4(i);
+    sub_803C540(i);
+    sub_803D768(i);
+    sub_803C6BC(i);
+    funcTable[*ptr](i);
+    sub_803D7F8(i);
+  }
+  sub_803D9C4();
+  sub_803D9E8();
+  sub_803CEF8();
+  sub_803D934();
+  sub_803CFA0();
+  sub_803CD38();
+  gBLDY = 4;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock3();
+  LoadCharblock4();
+  LoadCharblock1();
+  LoadBlendingRegs();
+  REG_DISPCNT &= ~DISPCNT_BG0_ON;
+  REG_DISPCNT |= DISPCNT_WIN1_ON;
 }
 
 void sub_8038DA0 (void) {

@@ -336,6 +336,8 @@ SECTIONS
         asm/code3.o(.text6_after_803A6F8);
         src/trade_menu.o(.text6_803BB4C);
         asm/code3.o(.text6_after_803BB4C);
+        src/trade_menu.o(.text6_803C128);
+        asm/code3.o(.text6_after_803C128);
         src/trade_menu.o(.text6_803D62C);
         asm/code3.o(.text6_after_803D62C);
         src/code_803ED78.o(.text); /*clear_gfx_ram_buffers.o */

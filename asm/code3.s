@@ -15217,77 +15217,7 @@ _0803C11C: .4byte gBG1VOFS
 _0803C120: .4byte 0x000001FD
 _0803C124: .4byte gBG3HOFS
 
-	THUMB_FUNC_START sub_803C128
-sub_803C128: @ 0x0803C128
-	push {r4, r5, r6, r7, lr}
-	movs r5, #0
-	ldr r7, _0803C1D0
-	ldr r6, _0803C1D4
-_0803C130:
-	adds r0, r5, #0
-	bl sub_80383E4
-	lsls r0, r0, #0x10
-	lsrs r0, r0, #0x10
-	bl SetCardInfo
-	lsls r4, r5, #0x18
-	lsrs r4, r4, #0x18
-	adds r0, r4, #0
-	bl sub_803C4A4
-	adds r0, r4, #0
-	bl sub_803C540
-	adds r0, r4, #0
-	bl sub_803D768
-	adds r0, r4, #0
-	bl sub_803C6BC
-	ldrb r0, [r6]
-	lsls r0, r0, #2
-	adds r0, r0, r7
-	ldr r1, [r0]
-	adds r0, r4, #0
-	bl _call_via_r1
-	adds r0, r4, #0
-	bl sub_803D7F8
-	adds r5, #1
-	cmp r5, #4
-	bls _0803C130
-	bl sub_803D9C4
-	bl sub_803D9E8
-	bl sub_803CEF8
-	bl sub_803D934
-	bl sub_803CFA0
-	bl sub_803CD38
-	ldr r1, _0803C1D8
-	movs r0, #4
-	strh r0, [r1]
-	ldr r0, _0803C1DC
-	bl SetVBlankCallback
-	bl WaitForVBlank
-	bl LoadPalettes
-	bl LoadCharblock3
-	bl LoadCharblock4
-	bl LoadCharblock1
-	bl LoadBlendingRegs
-	movs r2, #0x80
-	lsls r2, r2, #0x13
-	ldrh r1, [r2]
-	ldr r0, _0803C1E0
-	ands r0, r1
-	strh r0, [r2]
-	ldrh r0, [r2]
-	movs r3, #0x80
-	lsls r3, r3, #7
-	adds r1, r3, #0
-	orrs r0, r1
-	strh r0, [r2]
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0803C1D0: .4byte 0x08E0CEB0
-_0803C1D4: .4byte 0x02023E71
-_0803C1D8: .4byte gBLDY
-_0803C1DC: .4byte LoadOam
-_0803C1E0: .4byte 0x0000FEFF
+	.section .text6_after_803C128
 
 	THUMB_FUNC_START sub_803C1E4
 sub_803C1E4: @ 0x0803C1E4
