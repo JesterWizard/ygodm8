@@ -506,7 +506,7 @@ extern u8 g8DE1B3C[];
 // Placed in its own section so it lands at 0x08025170 between the
 // still-asm helpers in asm/main_menu.s (see ldscript.ld).
 __attribute__((section(".text_8025170")))
-void sub_8025170(void) {
+void sub_8025170(struct GameMenuData *menuData) {
   unsigned i;
   int offset;
   u8 *dst1;
@@ -537,7 +537,7 @@ void sub_8025170(void) {
 // temp forms are load-bearing: they keep agbcc from strength-reducing
 // the dst into a pointer giv and reversing the loop.
 __attribute__((section(".text_80251D8")))
-void sub_80251D8 (void) {
+void sub_80251D8 (struct GameMenuData *menuData) {
   unsigned i;
   int offset;
   u8 *p;
@@ -561,7 +561,7 @@ extern u8 *gUnk_8E010F4;
 // Placed in its own section so it lands at 0x08025228 between the
 // still-asm helpers in asm/main_menu.s (see ldscript.ld).
 __attribute__((section(".text_8025228")))
-void sub_8025228(void) {
+void sub_8025228(struct GameMenuData *menuData) {
   LZ77UnCompWram((void *)0x08DE200C, gUnk_8E010F4);
   sub_803EEFC(0, gUnk_8E010F4, 0x100);
   CpuSet((void *)0x08DE2B98, (void *)0x02000200, 0x50);
@@ -588,7 +588,7 @@ extern u16 gOamBuffer[];
 // Placed in its own section so it lands at 0x080252DC between the
 // still-asm helpers in asm/main_menu.s (see ldscript.ld).
 __attribute__((section(".text_80252DC")))
-void sub_80252DC(void) {
+void sub_80252DC(struct GameMenuData *menuData) {
   u16 *oam = gOamBuffer;
   unsigned i = 0;
   do {
@@ -638,7 +638,7 @@ void sub_8025340(struct GameMenuData *menuData) {
 // Placed in its own section so it lands at 0x080253A4 between the
 // still-asm helpers in asm/main_menu.s (see ldscript.ld).
 __attribute__((section(".text_80253A4")))
-void sub_80253A4(void) {
+void sub_80253A4(struct GameMenuData *menuData) {
   gBG0VOFS = 0;
   gBG0HOFS = 0;
   gBG1VOFS = 0;
@@ -753,4 +753,27 @@ void sub_8025048 (struct GameMenuData *menuData) {
   WaitForVBlank();
   LoadBlendingRegs();
   REG_DISPCNT &= 0xFBFF;
+}
+
+// Placed in its own section so it lands at 0x08024ECC between the
+// still-asm helpers in asm/main_menu.s (see ldscript.ld).
+__attribute__((section(".text_8024ECC")))
+void sub_8024ECC (struct GameMenuData *menuData) {
+  sub_8025170(menuData);
+  sub_80251D8(menuData);
+  sub_8025228(menuData);
+  sub_80252DC(menuData);
+  sub_8024B94(menuData);
+  sub_8025340(menuData);
+  sub_80253A4(menuData);
+  sub_80253E8(menuData);
+  DisableDisplay();
+  LoadPalettes();
+  LoadVRAM();
+  LoadBgOffsets();
+  LoadBlendingRegs();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  REG_BG3CNT = 0x1F03;
+  REG_DISPCNT = 0x1800;
 }
