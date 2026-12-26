@@ -37,7 +37,7 @@ __attribute__((section(".text_804505C")))
 unsigned short sub_804505C (unsigned char arg0, unsigned char arg1, unsigned char arg2) {
   return (unsigned)(arg0 * 77 + arg1 * 151 + arg2 * 28) / 256;
 }
-/*
+__attribute__((section(".text_8045080")))
 unsigned short sub_8045080 (unsigned char arg0, unsigned char arg1, unsigned char arg2) {
   unsigned short a = (unsigned)(arg0 * 77 + arg1 * 151 + arg2 * 28) / 256;
   return a |
@@ -45,6 +45,7 @@ unsigned short sub_8045080 (unsigned char arg0, unsigned char arg1, unsigned cha
          a << 10;
 }
 
+/*
 unsigned short sub_80451D8 (unsigned char arg0, unsigned char arg1, unsigned char arg2) {
   unsigned short a = (unsigned)(arg0 * 77 + arg1 * 151 + arg2 * 28) / 256;
   return (a * 15 >> 4) | (a * 200 >> 8) << 5 | (a * 145 >> 8) << 10;

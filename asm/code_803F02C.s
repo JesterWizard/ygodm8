@@ -205,33 +205,8 @@ _0804504C:
 
 	.section .text_after_804505C
 
-	thumb_func_start sub_8045080
-sub_8045080: @ 0x08045080
-	lsls r0, r0, #0x18
-	lsrs r0, r0, #0x18
-	lsls r1, r1, #0x18
-	lsrs r1, r1, #0x18
-	lsls r2, r2, #0x18
-	lsrs r2, r2, #0x18
-	movs r3, #0x4d
-	muls r3, r0, r3
-	movs r0, #0x97
-	muls r0, r1, r0
-	adds r3, r3, r0
-	lsls r0, r2, #3
-	subs r0, r0, r2
-	lsls r0, r0, #2
-	adds r3, r3, r0
-	lsls r3, r3, #8
-	lsrs r3, r3, #0x10
-	lsls r0, r3, #5
-	orrs r0, r3
-	lsls r3, r3, #0xa
-	orrs r0, r3
-	lsls r0, r0, #0x10
-	lsrs r0, r0, #0x10
-	bx lr
-  
+	.section .text_after_8045080
+
   thumb_func_start sub_80450B0
 sub_80450B0: @ 0x080450B0
 	push {r4, r5, r6, lr}

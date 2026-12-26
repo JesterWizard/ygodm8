@@ -1940,6 +1940,24 @@ void sub_803A34C (u8 arg0) {
   sub_80573D0(gBgVram.cbb4 + g80DD73A[arg0] * 32, gCardInfo.id);
 }
 
+extern u16 g80DD96A[];
+__attribute__((section(".text6_803BD18")))
+void sub_803BD18 (u8 arg0) {
+  u8 *dest = gBgVram.cbb4 + g80DD96A[arg0] * 32;
+  u8 val = g2022EC0.unk642[gCardInfo.id];
+  if (val != 0) {
+    sub_80573D0(dest, gCardInfo.id);
+  } else {
+    CpuFill16(val, dest, 0x100);
+    dest += 0x400;
+    CpuFill16(val, dest, 0x100);
+    dest += 0x400;
+    CpuFill16(val, dest, 0x100);
+    dest += 0x400;
+    CpuFill16(val, dest, 0x100);
+  }
+}
+
 void sub_803A10C (void);
 void sub_803A4B4 (void);
 void sub_803A4D8 (void);
@@ -2360,6 +2378,31 @@ void sub_803C128 (void) {
   LoadBlendingRegs();
   REG_DISPCNT &= ~DISPCNT_BG0_ON;
   REG_DISPCNT |= DISPCNT_WIN1_ON;
+}
+
+extern u16 g8A3581C[][30];
+
+__attribute__((section(".text6_803C1E4")))
+void sub_803C1E4 (void) {
+  u32 i;
+  u8 *base;
+  u16 r7;
+
+  CpuFill16(0, base = (void *)0x02008400, 32);
+  CopyStringTilesToVRAMBuffer(base + 0x20, (const u8 *)0x080DE594, 0x901);
+  for (i = 0; i < 20; i++)
+    CpuCopy16(g8A3581C[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
+  r7 = sub_08007FEC(4, 3, 0xB800) & 0xFF00;
+  for (i = 0; i < 10; i++) {
+    sub_800800C(i + 4, 5, 0xB800, (g8DF811C[i] + 21) | r7);
+    sub_800800C(i + 4, 6, 0xB800, (g8DF811C[i] + 23) | r7);
+    sub_800800C(i + 4, 15, 0xB800, (g8DF811C[i] + 61) | r7);
+    sub_800800C(i + 4, 16, 0xB800, (g8DF811C[i] + 63) | r7);
+  }
+  for (i = 0; i < 14; i++) {
+    sub_800800C(i + 16, 5, 0xB800, (g8DF811C[i] + 81) | r7);
+    sub_800800C(i + 16, 6, 0xB800, (g8DF811C[i] + 83) | r7);
+  }
 }
 
 extern u8 *gTypeIconTiles[][NUM_LANGUAGES];
@@ -2817,6 +2860,20 @@ void sub_803D688 (void) {
   sub_803C540(0);
 }
 
+__attribute__((section(".text6_803D274")))
+void sub_803D274 (void) {
+  sub_803D62C();
+  sub_803CEF8();
+  sub_803D934();
+  sub_803CD38();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock1();
+  LoadCharblock3();
+  LoadCharblock4();
+}
+
 __attribute__((section(".text6_803D3CC")))
 void sub_803D3CC (void) {
   sub_803D9C4();
@@ -2886,7 +2943,6 @@ void sub_8039B88 (void) {
 }
 
 void sub_803D1A4 (void);
-void sub_803D274 (void);
 u16 sub_803EBD4 (void);
 
 __attribute__((section(".text6_803EA34")))
@@ -3247,6 +3303,16 @@ void sub_803DA98 (void) {
   gBLDY = 8;
 }
 
+__attribute__((section(".text6_803DAD8")))
+void sub_803DAD8 (void) {
+  REG_WIN0H = 0xF0;
+  REG_WIN0V = 0x18;
+  REG_WIN1H = 0x4D4;
+  REG_WIN1V = 0x486F;
+  REG_WININ = 0x1E0E;
+  REG_WINOUT = 0x183F;
+}
+
 struct Unk8FA3558OamData {
   u16 unk0;
   u16 unk2;
@@ -3360,6 +3426,16 @@ void sub_803BFD8 (void) {
   gBLDCNT = 0xFA;
   gBLDALPHA = 0x10;
   gBLDY = 8;
+}
+
+__attribute__((section(".text6_803BFF8")))
+void sub_803BFF8 (void) {
+  REG_WIN0H = 0xF0;
+  REG_WIN0V = 0x18;
+  REG_WIN1H = 0x04D4;
+  REG_WIN1V = 0x486F;
+  REG_WININ = 0x1E0E;
+  REG_WINOUT = 0x183F;
 }
 
 __attribute__((section(".text6_803A448")))
@@ -3886,6 +3962,23 @@ extern u16 g80DD83E[];
 extern u16 g80DD848[];
 extern u16 g80DD852[];
 
+__attribute__((section(".text6_803D7F8")))
+void sub_803D7F8 (u8 arg0) {
+  u8 *dest = gBgVram.cbb0 + 0x10000 + g80DD852[arg0] * 32;
+  u8 flag = g2022EC0.unk321[gCardInfo.id];
+  if (flag) {
+    sub_80573D0(dest, gCardInfo.id);
+  } else {
+    CpuFill16(flag, dest, 0x100);
+    dest += 0x400;
+    CpuFill16(flag, dest, 0x100);
+    dest += 0x400;
+    CpuFill16(flag, dest, 0x100);
+    dest += 0x400;
+    CpuFill16(flag, dest, 0x100);
+  }
+}
+
 __attribute__((section(".text6_803CDAC")))
 void sub_803CDAC (void) {
   u8 *src;
@@ -4092,4 +4185,53 @@ void sub_803A1EC (u8 arg0) {
     *ptr-- = 0x5001;
   for (; i < 12; i++)
     *ptr-- = 0x5000;
+}
+
+void sub_803BDA8 (void);
+
+__attribute__((section(".text6_803A60C")))
+void sub_803A60C (void) {
+  u16* oamBuff = gOamBuffer;
+  u32 i = 0;
+  u16* bg0v = &gBG0VOFS;
+  u16* bg0h = &gBG0HOFS;
+  u16* bg1v = &gBG1VOFS;
+  u16* bg1h = &gBG1HOFS;
+  u16* bg2v = &gBG2VOFS;
+  u16* bg2h = &gBG2HOFS;
+  u16* bg3v = &gBG3VOFS;
+  u16* bg3h = &gBG3HOFS;
+  for (; i < 32; i++) {
+    *oamBuff++ = 0x200;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0x100;
+    *oamBuff++ = 0x200;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0x200;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0x200;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0x100;
+  }
+  *bg0v = 0;
+  *bg0h = 0;
+  *bg1v = 0;
+  *bg1h = 0;
+  *bg2v = 0x1FD;
+  *bg2h = 4;
+  *bg3v = 0;
+  *bg3h = 0;
+  sub_803A878();
+  sub_803BDA8();
+  sub_803BE04();
+  sub_803B31C();
+  sub_803B510();
+  sub_803B468();
+  sub_803BF98();
 }
