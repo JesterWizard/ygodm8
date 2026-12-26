@@ -17,50 +17,41 @@ int sub_800ADA4 (void);
 void sub_800B0C8 (u16);
 int sub_800B034 (void);
 
-u8 sub_800AC64 (void);
-/*
 u8 sub_800AC64 (void) {
   u8 temp;
-  int r4 = 0xFF;
+  int code = 0xFF;
+  int ret;
   if (!sub_800B194())
     return 0;
   temp = sub_800B088();
   if (temp < 3) {
-    r4 = (temp << 2) & 0xC;
-    r4 |= (sub_800B0E4() << 1) & 2;
-    r4 |= sub_800B10C() & 1;
-
+    code = (temp << 2) & 0xC;
+    code |= (sub_800B0E4() << 1) & 2;
+    code |= sub_800B10C() & 1;
   }
-  switch (r4) {
-    case 0:
-      return 0;
-    case 1:
-      return 3;
+  // The case group order determines the switch block layout (matching).
+  switch (code) {
     case 2:
-      return 2;
-    case 3:
-      return 1;
-    case 4:
-      return 0;
+    case 10:
+    case 11:
+      ret = 2; break;
+    case 1:
     case 5:
-      return 3;
-    case 6:
-      return 0;
     case 7:
-      return 3;
+      ret = 3; break;
+    case 0:
+    case 4:
+    case 6:
     case 8:
     case 9:
-      return 0;
     case 255:
-      break;
-    case 10:
-      return 2;
-    case 11:
-      return 2;
-
+      ret = 0; break;
+    case 3:
+      ret = 1; break;
+    default: ret = 0; break;
   }
-  return 0;
-}*/
+  return ret;
+}
 
 void sub_800ACE8 (u8 arg0) {
   switch (arg0) {

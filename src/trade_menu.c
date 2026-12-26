@@ -1965,6 +1965,12 @@ void CopyShieldTile(void*);
 
 
 extern u16 g8A31F24[][30];
+extern u8 g8A32D34[];
+extern u8 g8A3617C[];
+extern u16 g8A3875C[][30];
+extern u16 g8A38C0C[];
+extern u16 g8A351EC[][30];
+extern u16 g8A3569C[];
 extern const u8 g80DD9DC[];
 extern const u8 g80DDF34[];
 u16 sub_08007FEC (u8, u8, u16);
@@ -2059,6 +2065,15 @@ void sub_8039C68 (void) {
   LoadCharblock4();
 }
 
+__attribute__((section(".text6_803A3D4")))
+void sub_803A3D4 (void) {
+  u32 i;
+  LZ77UnCompWram(g8A32D34, gBgVram.cbb0);
+  for (i = 0; i < 20; i++)
+    CpuCopy16(g8A351EC[i], gBgVram.cbb0 + 0x7800 + i * 64, 60);
+  CpuCopy16(g8A3569C, gPaletteBuffer, 128);
+}
+
 __attribute__((section(".text6_803A6F8")))
 void sub_803A6F8 (void) {
   u32 i = 0;
@@ -2089,6 +2104,29 @@ void sub_803A6F8 (void) {
   LoadBlendingRegs();
   REG_DISPCNT &= ~DISPCNT_BG0_ON;
   REG_DISPCNT |= DISPCNT_WIN1_ON;
+}
+
+__attribute__((section(".text6_803B780")))
+void sub_803B780 (void) {
+  u8 i = 0;
+  struct Unk2022EC0 *g = &g2022EC0;
+  void (**funcTable)(u8) = g8E0CEA0;
+  u8 *ptr = &g->unkFB9;
+  u16 temp;
+  do {
+    u8 *unk642;
+    temp = sub_8037798(i);
+    unk642 = g->unk642;
+    if (*(u8 *)((u32)temp + (u32)unk642)) {
+      SetCardInfo(temp);
+      funcTable[*ptr](i);
+    }
+    i++;
+  } while (i <= 4);
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock3();
 }
 
 __attribute__((section(".text6_803BB4C")))
@@ -2299,6 +2337,27 @@ void sub_8038F1C (void) {
 }
 */
 
+__attribute__((section(".text6_803D208")))
+void sub_803D208 (void) {
+  u8 i = 0;
+  struct Unk2022EC0 *data = &g2022EC0;
+  void (**funcTable)(u8) = g8E0CEB0;
+  u8 *ptr = &data->unkFB1;
+  do {
+    u16 idx = sub_80383E4(i);
+    u8 *tbl = data->unk321;
+    // Form the address as idx + tbl: retail adds the index first.
+    if (*(u8 *)(idx + (u32)tbl)) {
+      SetCardInfo(idx);
+      funcTable[*ptr](i);
+    }
+  } while (++i <= 4);
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock3();
+}
+
 __attribute__((section(".text6_803D62C")))
 void sub_803D62C (void) {
   u8 i = 0;
@@ -2331,7 +2390,6 @@ void sub_8039B88 (void) {
 }
 
 void sub_803D1A4 (void);
-void sub_803D208 (void);
 void sub_803D274 (void);
 void sub_803D3CC (void);
 void sub_803EA34 (void);
@@ -2405,4 +2463,13 @@ void sub_803E880 (void) {
         break;
     }
   }
+}
+
+__attribute__((section(".text6_803D8E4")))
+void sub_803D8E4 (void) {
+  u32 i;
+  LZ77UnCompWram(g8A3617C, gBgVram.cbb0);
+  for (i = 0; i < 20; i++)
+    CpuCopy16(g8A3875C[i], gBgVram.cbb0 + 0x7800 + i * 64, 60);
+  CpuSet(g8A38C0C, gPaletteBuffer, 0x40);
 }
