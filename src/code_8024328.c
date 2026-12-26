@@ -145,3 +145,22 @@ void sub_802445C(void)
     sub_8043EF4();
     sub_8044160(gUnk2023EA0.unk18);
 }
+
+extern struct Unk080C19D8Entry g80C1C60[];
+
+__attribute__((section(".text2sub8024500")))
+void sub_8024500(void)
+{
+    u8 *src = g3001078;
+    s32 i;
+    u8 *dst;
+    u32 len;
+    for (i = 0; g80C1C60[i].ptr != 0; i++) {
+        dst = g80C1C60[i].ptr;
+        len = g80C1C60[i].len;
+        while (len != 0) {
+            *dst++ = *src++;
+            len--;
+        }
+    }
+}
