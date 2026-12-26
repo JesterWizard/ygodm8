@@ -312,6 +312,16 @@ void sub_800DD08 (void) {
   oam[3] = 0;
 }
 
+// Placed in its own section so it lands at 0x0800DD1C (see ldscript.ld).
+__attribute__((section(".text_800DD1C")))
+void sub_800DD1C (void) {
+  LoadOam();
+  REG_DISPCNT = DISPCNT_BG_ALL_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_OBJWIN_ON;
+  REG_BLDALPHA = 6;
+  REG_BLDY = 10;
+  REG_BLDCNT |= 8;
+}
+
 __attribute__((section(".text_800D580")))
 void sub_800D580 (void) {
   unsigned char i;
