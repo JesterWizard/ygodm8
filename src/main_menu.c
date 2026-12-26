@@ -754,3 +754,35 @@ void sub_8025048 (struct GameMenuData *menuData) {
   LoadBlendingRegs();
   REG_DISPCNT &= 0xFBFF;
 }
+
+// Placed in its own section so it lands at 0x08024D40 between the
+// still-asm helpers in asm/main_menu.s (see ldscript.ld).
+__attribute__((section(".text_8024D40")))
+void sub_8024D40(struct GameMenuData *menuData) {
+  u8 index = g80C1D06[menuData->cursorState];
+  u32 *oam = (u32 *)(gOamBuffer + 8);
+  struct Unk8FC488C *temp = g8FC488C[index];
+  u32 *oam2 = oam - 4;
+  u32 i;
+  for (i = 0; i < temp->unk1; i++) {
+    do {
+      *oam = ((temp->unk4[i].unk2 << 16) | temp->unk4[i].unk0) & 0xFFFFF3FF;
+      *oam++ = *oam;
+      *oam = temp->unk4[i].unk4 & 0xFFFFF3FF;
+      *oam |= 0x800;
+      oam++;
+    } while (0);
+  }
+  do { temp = g8FC488C[index]; } while (0);
+  do { do { oam = oam2; } while (0); } while (0);
+  for (i = 0; i < temp->unk1; i++) {
+    do {
+      *oam = ((temp->unk4[i].unk2 << 16) | temp->unk4[i].unk0) & 0xFFFFF3FF;
+      *oam |= 0x400;
+      oam++;
+    } while (0);
+    *oam = temp->unk4[i].unk4 & 0xFFFFF3FF;
+    *oam |= 0x800;
+    oam++;
+  }
+}
