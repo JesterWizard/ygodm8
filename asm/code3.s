@@ -947,35 +947,7 @@ _08023DD4: .4byte 0x00000301
 
 	.section .text_after_8023FD4
 
-	THUMB_FUNC_START sub_8024018
-sub_8024018: @ 0x08024018
-	ldr r1, _08024040
-	ldr r2, _08024044
-	adds r0, r2, #0
-	strh r0, [r1]
-	ldr r3, _08024048
-	ldr r2, _0802404C
-	ldr r1, _08024050
-	ldr r0, _08024054
-	ldrb r0, [r0, #0xb]
-	adds r0, r0, r1
-	ldrb r0, [r0]
-	lsls r0, r0, #1
-	adds r0, r0, r2
-	ldrh r0, [r0]
-	strh r0, [r3]
-	ldr r1, _08024058
-	movs r0, #4
-	strh r0, [r1]
-	bx lr
-	.align 2, 0
-_08024040: .4byte gBLDCNT
-_08024044: .4byte 0x00000EDC
-_08024048: .4byte gBLDALPHA
-_0802404C: .4byte 0x080C1882
-_08024050: .4byte 0x080C187A
-_08024054: .4byte gLinkDuelMenuData
-_08024058: .4byte gBLDY
+.section .text_after_8024018
 
 	THUMB_FUNC_START sub_802405C
 sub_802405C: @ 0x0802405C

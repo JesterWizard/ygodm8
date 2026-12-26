@@ -342,6 +342,8 @@ SECTIONS
         asm/code3.o(.text_after_8023EDC);
         src/duel/duel_main.o(.textsub8023FD4);
         asm/code3.o(.text_after_8023FD4);
+        src/duel/duel_main.o(.textsub8024018);
+        asm/code3.o(.text_after_8024018);
         src/duel/duel_main.o(.textsub80240BC);
         src/duel/duel_main.o(.textsub80240CC);
         asm/code3.o(.text_after_80240BC);
@@ -794,6 +796,8 @@ SECTIONS
     g80C185F = 0x80C185F;
     g80C1868 = 0x80C1868;
     g80C1872 = 0x80C1872;
+    g80C187A = 0x80C187A;
+    g80C1882 = 0x80C1882;
     g80C18D8 = 0x080C18D8;
     g80C1910 = 0x080C1910;
     g80C1948 = 0x080C1948;

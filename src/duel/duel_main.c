@@ -2567,3 +2567,13 @@ void sub_8023F90 (void) {
   gBLDALPHA = g80C1868[g80C185F[gLinkDuelMenuData.unkB]];
   gBLDY = 0;
 }
+
+extern u8 g80C187A[];
+extern u16 g80C1882[];
+
+__attribute__((section(".textsub8024018")))
+void sub_8024018(void) {
+  gBLDCNT = 0xEDC;
+  gBLDALPHA = g80C1882[g80C187A[gLinkDuelMenuData.unkB]];
+  gBLDY = 4;
+}
