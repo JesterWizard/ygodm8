@@ -812,21 +812,7 @@ _0800B1D4:
 	.align 2, 0
 _0800B1E0: .4byte 0x080D2CF0
 
-	THUMB_FUNC_START sub_800B1E4
-sub_800B1E4: @ 0x0800B1E4
-	push {lr}
-	sub sp, #4
-	movs r1, #3
-	mov r0, sp
-	strb r1, [r0]
-	movs r1, #0xe0
-	lsls r1, r1, #0x14
-	movs r2, #1
-	bl sub_80588C4
-	add sp, #4
-	pop {r1}
-	bx r1
-	.byte 0x00, 0x00
+
 
 
 

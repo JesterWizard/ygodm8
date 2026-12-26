@@ -165,7 +165,7 @@ void sub_800AEC4 (void) {
 }
 
 void InitNewGame (void);
-void sub_800B1E4 (void);
+int sub_800B1E4 (void);
 int sub_800B17C (void);
 
 void sub_800AED0 (void) {
@@ -295,3 +295,18 @@ u16 sub_800B158 (void) {
   g20245AC(temp2, (u8 *)&temp, 2);
   return temp;
 }
+
+int sub_800B1E4 (void);
+
+__attribute__((section(".text_800B1E4")))
+int sub_800B1E4 (void) {
+  u8 fill = 3;
+  int temp = 0xE000000;
+  return sub_80588C4(&fill, temp, 1);
+}
+
+
+/* Retail pads to the next 4-byte boundary with 00 00; without this the
+   linker fills the alignment gap before the following object
+   with a Thumb NOP (c0 46) instead. */
+asm(".section .text_800B1E4\n\t.byte 0, 0\n");
