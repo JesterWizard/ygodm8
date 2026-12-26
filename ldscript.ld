@@ -436,6 +436,8 @@ SECTIONS
         src/card_sort.o(.text_8034AB8);
         src/card_sort.o(.text5_8034AF0);
         asm/code3.o(.text5_after_8034AB8);
+        src/card_sort.o(.text5_8034BBC);
+        asm/code3.o(.text5_after_8034BBC);
         src/card_sort.o(.text5_8034C00);
         asm/code3.o(.text5_after_8034C00);
         src/card_sort.o(.text5_8034CCC);
@@ -1049,6 +1051,7 @@ SECTIONS
     g80CD830 = 0x80CD830;
     g80CDEC4 = 0x80CDEC4;
     g80CF184 = 0x80CF184;
+    g80CEB44 = 0x80CEB44;
 
     gText_NumTributesRequired = 0x8E0D41C;
     gText_Spaces = 0x8E0D15D;
