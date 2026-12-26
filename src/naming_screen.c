@@ -1366,9 +1366,11 @@ void sub_8006958 (void) {
       }
     }
     for (j = 0; j < gUnk_8DF7FD4[7]->unk1; j++, ip++) {
-      ((u16 (*)[4])gOamBuffer)[ip][0] = gUnk_8DF7FD4[7]->unk4[j].unk0;
-      ((u16 (*)[4])gOamBuffer)[ip][1] = gUnk_8DF7FD4[7]->unk4[j].unk2;
-      ((u16 (*)[4])gOamBuffer)[ip][2] = gUnk_8DF7FD4[7]->unk4[j].unk4 | 0x400;
+      u16 *d0 = &((u16 (*)[4])gOamBuffer)[ip][0];
+      struct Unk8DF7FD4Data *p = &gUnk_8DF7FD4[7]->unk4[j];
+      *d0 = p->unk0;
+      ((u16 (*)[4])gOamBuffer)[ip][1] = p->unk2;
+      ((u16 (*)[4])gOamBuffer)[ip][2] = p->unk4 | 0x400;
     }
   }
 }
