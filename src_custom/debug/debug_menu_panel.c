@@ -1,0 +1,854 @@
+/* Debug menu glass panel root (port of gx-duel-academy src/ram_display.c
+ * menu). Replaces the old sidebar root list: a translucent panel with its
+ * own proportional-font strip renderer over the live overworld.
+ *
+ * Presentation: BG0 is entirely ours while the panel is open (charbase 1,
+ * screenbase 19, as in the legacy viewers), BG1 is the solid-black
+ * backdrop, and BG2/BG3/OBJ keep their overworld enables. The list area
+ * sits in WIN0 (alpha blend, BG0 over the layers behind it) and the whole
+ * panel in WIN1 (BG0 only), so header/footer stay opaque — the same
+ * window trick gx uses.
+ *
+ * Opening a viewer tears the panel down to the legacy sidebar graphics
+ * (DebugMenuLoadGraphics), runs the existing viewer loop, then reloads
+ * the panel. Viewer backends are unchanged.
+ *
+ * State, canvas, cellmap and dedup representatives live in EWRAM
+ * (gDebugPanelState/Canvas/Cellmap/Reps in asm/ram_map_ewram.s).
+ */
+#include "global.h"
+#include "configs/runtime.h"
+#include "constants/music_ids.h"
+#include "debug_menu.h"
+#include "debug_menu_internal.h"
+#include "debug_save_anywhere.h"
+
+extern u16 gOamBuffer[];
+extern const u16 gOverworldEntityPalettes[];
+
+/* ---- EWRAM panel buffers (asm/ram_map_ewram.s) ---- */
+#define PANEL_COLS 28
+#define PANEL_ROWS 18
+#define PANEL_TILES (PANEL_COLS * PANEL_ROWS)
+#define PANEL_W (PANEL_COLS * 8)
+#define PANEL_H (PANEL_ROWS * 8)
+#define PANEL_TX0 1
+#define PANEL_TY0 1
+
+extern u32 gDebugPanelCanvas[PANEL_TILES * 8];
+extern u8 gDebugPanelCellmap[PANEL_TILES];
+extern u16 gDebugPanelReps[PANEL_TILES];
+
+/* ---- Font (tools/gen_debug_menu_font.py -> generated header) ---- */
+typedef struct {
+  u32 rows[9]; /* 4bpp nibble masks, pixel 0 in the low nibble */
+  u8 width;
+} DebugGlyph;
+
+#include "../generated/debug_menu_font.h"
+
+/* ---- Palette (borrowed BG palette bank 15, as in gx) ---- */
+#define DBG_RGB(r, g, b) ((u16)((r) | ((g) << 5) | ((b) << 10)))
+#define C_CLEAR 0
+#define C_TEXT 1
+#define C_SHADOW 2
+#define C_DIM 3
+#define C_ACCENT 4
+#define C_ON 5
+#define C_OFF 6
+#define C_BORDER 7
+#define C_RULE 8
+#define C_HEAD_TOP 9
+#define C_HEAD_BOT 10
+#define C_SEL_TOP 11
+#define C_SEL_BOT 12
+#define C_GLOW 13
+#define C_DISABLED 14
+#define C_BODY 15
+
+static const u16 sPanelPalette[16] APPEND_RODATA = {
+    DBG_RGB(0, 0, 0),    /* CLEAR */
+    DBG_RGB(31, 31, 31), /* TEXT */
+    DBG_RGB(0, 1, 4),    /* SHADOW */
+    DBG_RGB(17, 20, 25), /* DIM */
+    DBG_RGB(10, 26, 31), /* ACCENT */
+    DBG_RGB(11, 27, 29), /* ON */
+    DBG_RGB(7, 9, 13),   /* OFF */
+    DBG_RGB(12, 20, 30), /* BORDER */
+    DBG_RGB(5, 9, 17),   /* RULE */
+    DBG_RGB(13, 21, 31), /* HEAD_TOP */
+    DBG_RGB(4, 8, 18),   /* HEAD_BOT */
+    DBG_RGB(9, 17, 29),  /* SEL_TOP */
+    DBG_RGB(5, 11, 22),  /* SEL_BOT */
+    DBG_RGB(17, 27, 31), /* GLOW */
+    DBG_RGB(10, 12, 16), /* DISABLED */
+    DBG_RGB(1, 2, 7),    /* BODY */
+};
+
+/* Icon codes in sDebugFont (see tools/gen_debug_menu_font.py). */
+#define ICON_DISC 0x01
+#define ICON_A 0x02
+#define ICON_B 0x03
+#define ICON_CHEVRON 0x04
+#define ICON_CURSOR 0x05
+#define ICON_L 0x09
+#define ICON_R 0x0A
+
+#define PANEL_PAL_BANK 15
+#define PANEL_BLDCNT 0x3E41
+#define PANEL_BLDALPHA 0x040C /* EVA 12 | EVB 4 << 8 (final glass blend) */
+#define LIST_Y 24
+#define ROW_H 11
+#define LIST_ROWS 8
+#define LIST_END (LIST_Y + LIST_ROWS * ROW_H)
+#define SEP_Y 113
+#define DESC_Y 116
+#define HINT_Y 128
+#define BAR_RIGHT 216
+
+#define SCR_ROOT 0
+#define SCR_VIEWERS 1
+#define SCR_WORLD 2
+#define SCR_DUEL 3
+#define SCR_SYSTEM 4
+#define SCR_COUNT 5
+
+#define ROW_OPEN 0
+#define ROW_ACTION 1
+
+typedef struct {
+  const char *label;
+  const char *desc;
+  u8 type;
+  u8 arg; /* OPEN: target screen; ACTION: legacy root item index */
+} MenuRow;
+
+/* Legacy root item indices (dispatch order of the old DebugMenuRoot). */
+enum {
+  ITEM_MUSIC = 0,
+  ITEM_PORTRAIT,
+  ITEM_SPRITE,
+  ITEM_REACTION,
+  ITEM_GRAPHIC,
+  ITEM_VOICE,
+  ITEM_MATCH_SETTER,
+  ITEM_MAP,
+  ITEM_SCENE,
+  ITEM_AI_MODE,
+  ITEM_RULESET,
+  ITEM_DECK_PRESET,
+  ITEM_RUNTIME_CONFIG,
+  ITEM_TIMED_DUEL,
+  ITEM_MECHANICS,
+  ITEM_CURSOR,
+  ITEM_SAVE_ANYWHERE,
+  ITEM_COUNT
+};
+
+static const char sStr_Viewers[] APPEND_RODATA = "Viewers";
+static const char sStr_Games_assets_and_previews[] APPEND_RODATA = "Games assets and previews";
+static const char sStr_World[] APPEND_RODATA = "World";
+static const char sStr_Spawns_warps_and_scenes[] APPEND_RODATA = "Spawns, warps and scenes";
+static const char sStr_Duel[] APPEND_RODATA = "Duel";
+static const char sStr_AI_rulesets_and_deck_tests[] APPEND_RODATA = "AI, rulesets and deck tests";
+static const char sStr_System[] APPEND_RODATA = "System";
+static const char sStr_Runtime_config_and_save[] APPEND_RODATA = "Runtime config and save";
+static const char sStr_Music[] APPEND_RODATA = "Music";
+static const char sStr_Preview_soundtrack_tracks[] APPEND_RODATA = "Preview soundtrack tracks";
+static const char sStr_Portrait[] APPEND_RODATA = "Portrait";
+static const char sStr_Dialogue_portrait_preview[] APPEND_RODATA = "Dialogue portrait preview";
+static const char sStr_Sprite[] APPEND_RODATA = "Sprite";
+static const char sStr_Overworld_sprite_preview[] APPEND_RODATA = "Overworld sprite preview";
+static const char sStr_Reaction[] APPEND_RODATA = "Reaction";
+static const char sStr_Reaction_bubble_preview[] APPEND_RODATA = "Reaction bubble preview";
+static const char sStr_Graphic[] APPEND_RODATA = "Graphic";
+static const char sStr_Overworld_graphics_preview[] APPEND_RODATA = "Overworld graphics preview";
+static const char sStr_Voice[] APPEND_RODATA = "Voice";
+static const char sStr_Preview_voice_clips[] APPEND_RODATA = "Preview voice clips";
+static const char sStr_Cursor[] APPEND_RODATA = "Cursor";
+static const char sStr_Cursor_icon_preview[] APPEND_RODATA = "Cursor icon preview";
+static const char sStr_Match_Setter[] APPEND_RODATA = "Match Setter";
+static const char sStr_Spawn_a_test_duelist[] APPEND_RODATA = "Spawn a test duelist";
+static const char sStr_Map_Teleport[] APPEND_RODATA = "Map Teleport";
+static const char sStr_Warp_to_a_preset_map[] APPEND_RODATA = "Warp to a preset map";
+static const char sStr_Scene_Viewer[] APPEND_RODATA = "Scene Viewer";
+static const char sStr_Run_a_map_entry_script[] APPEND_RODATA = "Run a map entry script";
+static const char sStr_AI_Mode[] APPEND_RODATA = "AI Mode";
+static const char sStr_AI_both_sides_toggle[] APPEND_RODATA = "AI both sides toggle";
+static const char sStr_Ruleset[] APPEND_RODATA = "Ruleset";
+static const char sStr_Duel_ruleset_presets[] APPEND_RODATA = "Duel ruleset presets";
+static const char sStr_Deck_Presets[] APPEND_RODATA = "Deck Presets";
+static const char sStr_Test_deck_loadouts[] APPEND_RODATA = "Test deck loadouts";
+static const char sStr_Timed_Duels[] APPEND_RODATA = "Timed Duels";
+static const char sStr_Timed_duel_puzzles[] APPEND_RODATA = "Timed duel puzzles";
+static const char sStr_Mechanics[] APPEND_RODATA = "Mechanics";
+static const char sStr_Mechanics_tutorial_scenes[] APPEND_RODATA = "Mechanics tutorial scenes";
+static const char sStr_Runtime_Config[] APPEND_RODATA = "Runtime Config";
+static const char sStr_Runtime_feature_toggles[] APPEND_RODATA = "Runtime feature toggles";
+static const char sStr_Save_Anywhere[] APPEND_RODATA = "Save Anywhere";
+static const char sStr_Save_from_any_tile[] APPEND_RODATA = "Save from any tile";
+static const char sStr_Debug_Menu[] APPEND_RODATA = "Debug Menu";
+static const char sStr_Debug_Viewers[] APPEND_RODATA = "Debug > Viewers";
+static const char sStr_Debug_World[] APPEND_RODATA = "Debug > World";
+static const char sStr_Debug_Duel[] APPEND_RODATA = "Debug > Duel";
+static const char sStr_Debug_System[] APPEND_RODATA = "Debug > System";
+static const char sStr_Open[] APPEND_RODATA = "Open";
+static const char sStr_Close[] APPEND_RODATA = "Close";
+static const char sStr_Back[] APPEND_RODATA = "Back";
+static const char sStr_Page[] APPEND_RODATA = "Page";
+static const char sStr_Empty[] APPEND_RODATA = "";
+
+static const MenuRow sRowsRoot[4] APPEND_RODATA = {
+    {sStr_Viewers, sStr_Games_assets_and_previews, ROW_OPEN, SCR_VIEWERS},
+    {sStr_World, sStr_Spawns_warps_and_scenes, ROW_OPEN, SCR_WORLD},
+    {sStr_Duel, sStr_AI_rulesets_and_deck_tests, ROW_OPEN, SCR_DUEL},
+    {sStr_System, sStr_Runtime_config_and_save, ROW_OPEN, SCR_SYSTEM},
+};
+static const MenuRow sRowsViewers[7] APPEND_RODATA = {
+    {sStr_Music, sStr_Preview_soundtrack_tracks, ROW_ACTION, ITEM_MUSIC},
+    {sStr_Portrait, sStr_Dialogue_portrait_preview, ROW_ACTION, ITEM_PORTRAIT},
+    {sStr_Sprite, sStr_Overworld_sprite_preview, ROW_ACTION, ITEM_SPRITE},
+    {sStr_Reaction, sStr_Reaction_bubble_preview, ROW_ACTION, ITEM_REACTION},
+    {sStr_Graphic, sStr_Overworld_graphics_preview, ROW_ACTION, ITEM_GRAPHIC},
+    {sStr_Voice, sStr_Preview_voice_clips, ROW_ACTION, ITEM_VOICE},
+    {sStr_Cursor, sStr_Cursor_icon_preview, ROW_ACTION, ITEM_CURSOR},
+};
+static const MenuRow sRowsWorld[3] APPEND_RODATA = {
+    {sStr_Match_Setter, sStr_Spawn_a_test_duelist, ROW_ACTION, ITEM_MATCH_SETTER},
+    {sStr_Map_Teleport, sStr_Warp_to_a_preset_map, ROW_ACTION, ITEM_MAP},
+    {sStr_Scene_Viewer, sStr_Run_a_map_entry_script, ROW_ACTION, ITEM_SCENE},
+};
+static const MenuRow sRowsDuel[5] APPEND_RODATA = {
+    {sStr_AI_Mode, sStr_AI_both_sides_toggle, ROW_ACTION, ITEM_AI_MODE},
+    {sStr_Ruleset, sStr_Duel_ruleset_presets, ROW_ACTION, ITEM_RULESET},
+    {sStr_Deck_Presets, sStr_Test_deck_loadouts, ROW_ACTION, ITEM_DECK_PRESET},
+    {sStr_Timed_Duels, sStr_Timed_duel_puzzles, ROW_ACTION, ITEM_TIMED_DUEL},
+    {sStr_Mechanics, sStr_Mechanics_tutorial_scenes, ROW_ACTION, ITEM_MECHANICS},
+};
+static const MenuRow sRowsSystem[2] APPEND_RODATA = {
+    {sStr_Runtime_Config, sStr_Runtime_feature_toggles, ROW_ACTION, ITEM_RUNTIME_CONFIG},
+    {sStr_Save_Anywhere, sStr_Save_from_any_tile, ROW_ACTION, ITEM_SAVE_ANYWHERE},
+};
+
+static const MenuRow *const sScreenRows[SCR_COUNT] APPEND_RODATA = {
+    sRowsRoot, sRowsViewers, sRowsWorld, sRowsDuel, sRowsSystem,
+};
+static const u8 sScreenCounts[SCR_COUNT] APPEND_RODATA = {4, 7, 3, 5, 2};
+static const char *const sScreenTitles[SCR_COUNT] APPEND_RODATA = {
+    sStr_Debug_Menu, sStr_Debug_Viewers, sStr_Debug_World, sStr_Debug_Duel, sStr_Debug_System,
+};
+
+struct PanelState {
+  u8 screen;
+  u8 cursor[SCR_COUNT];
+  u8 dirty;
+  u32 appliedMask; /* bit n: legacy item n opened this boot */
+  u16 savedDispcnt;
+  u16 savedPal[16];
+};
+
+extern u8 gDebugPanelState[0x100];
+
+static struct PanelState *PanelSt(void) {
+  return (struct PanelState *)gDebugPanelState;
+}
+
+/* ---- Strip renderer (gx port) ---- */
+typedef struct {
+  u32 *px;
+  s16 sy;
+} PanelStrip;
+
+typedef struct {
+  u8 screen;
+  u8 count;
+  u8 cursor;
+  const char *title;
+  char ctx[24];
+  char desc[64];
+  const char *hintA;
+  const char *hintB;
+  const char *hintLR;
+  s16 barRight;
+  s16 valueRight;
+  u32 applied;
+} PanelView;
+
+static s32 Strip_Hits(const PanelStrip *s, s32 y0, s32 y1) {
+  return y1 >= s->sy && y0 < s->sy + 8;
+}
+
+static void Strip_Span(const PanelStrip *s, s32 y, s32 x0, s32 x1, u8 color) {
+  u32 fill;
+  u32 m0;
+  u32 m1;
+  u32 *row;
+  s32 n;
+
+  if (y < s->sy || y >= s->sy + 8)
+    return;
+  if (x0 < 0)
+    x0 = 0;
+  if (x1 > PANEL_W - 1)
+    x1 = PANEL_W - 1;
+  if (x0 > x1)
+    return;
+  fill = (u32)color * 0x11111111;
+  row = s->px + (x0 >> 3) * 8 + (y - s->sy);
+  m0 = 0xFFFFFFFFu << ((x0 & 7) * 4);
+  m1 = 0xFFFFFFFFu >> ((7 - (x1 & 7)) * 4);
+  n = (x1 >> 3) - (x0 >> 3);
+  if (n == 0) {
+    m0 &= m1;
+    *row = (*row & ~m0) | (fill & m0);
+    return;
+  }
+  *row = (*row & ~m0) | (fill & m0);
+  row += 8;
+  while (--n != 0) {
+    *row = fill;
+    row += 8;
+  }
+  *row = (*row & ~m1) | (fill & m1);
+}
+
+static void Strip_Rect(const PanelStrip *s, s32 x0, s32 y0, s32 x1, s32 y1, u8 color) {
+  s32 y;
+
+  if (!Strip_Hits(s, y0, y1))
+    return;
+  for (y = y0; y <= y1; y++)
+    Strip_Span(s, y, x0, x1, color);
+}
+
+static s32 Strip_TextPass(const PanelStrip *s, s32 x, s32 y, const char *str, u8 color) {
+  s32 r0 = s->sy - y;
+  s32 r1 = s->sy + 8 - y;
+  u32 fill = (u32)color * 0x11111111;
+  u32 *base;
+
+  if (r0 < 0)
+    r0 = 0;
+  if (r1 > 9)
+    r1 = 9;
+  base = s->px + (y + r0 - s->sy);
+  for (; *str != '\0'; str++) {
+    const DebugGlyph *g = &sDebugFont[(u8)*str & 0x7F];
+    s32 t = x >> 3;
+    s32 sh = (x & 7) * 4;
+
+    if (r0 < r1 && x >= 0 && t < PANEL_COLS) {
+      const u32 *m = g->rows + r0;
+      u32 *row = base + t * 8;
+      s32 n = r1 - r0;
+
+      if (sh == 0 || t + 1 >= PANEL_COLS) {
+        do {
+          u32 k = *m++ << sh;
+
+          if (k != 0)
+            *row = (*row & ~k) | (fill & k);
+          row++;
+        } while (--n != 0);
+      } else {
+        s32 rsh = 32 - sh;
+
+        do {
+          u32 k = *m++;
+          if (k != 0) {
+            u32 lo = k << sh;
+            u32 hi = k >> rsh;
+
+            row[0] = (row[0] & ~lo) | (fill & lo);
+            if (hi != 0)
+              row[8] = (row[8] & ~hi) | (fill & hi);
+          }
+          row++;
+        } while (--n != 0);
+      }
+    }
+    x += g->width + 1;
+  }
+  return x;
+}
+
+static s32 PanelTextWidth(const char *str) {
+  s32 w = 0;
+
+  while (*str != '\0') {
+    w += sDebugFont[(u8)*str & 0x7F].width + 1;
+    str++;
+  }
+  return w != 0 ? w - 1 : 0;
+}
+
+static s32 Strip_Text(const PanelStrip *s, s32 x, s32 y, const char *str, u8 color, u8 shadow) {
+  if (!Strip_Hits(s, y, y + 9))
+    return x + PanelTextWidth(str) + 1;
+  if (shadow != C_CLEAR)
+    Strip_TextPass(s, x + 1, y + 1, str, shadow);
+  return Strip_TextPass(s, x, y, str, color);
+}
+
+static void Strip_TextRight(const PanelStrip *s, s32 right, s32 y, const char *str, u8 color, u8 shadow) {
+  Strip_Text(s, right - PanelTextWidth(str) + 1, y, str, color, shadow);
+}
+
+static s32 Strip_Glyph(const PanelStrip *s, s32 x, s32 y, u8 code, u8 color) {
+  char str[2];
+
+  str[0] = (char)code;
+  str[1] = '\0';
+  return Strip_TextPass(s, x, y, str, color) - x;
+}
+
+static s32 Strip_ButtonHint(const PanelStrip *s, s32 x, s32 y, u8 letter, const char *label) {
+  Strip_Glyph(s, x, y, ICON_DISC, C_ACCENT);
+  Strip_Glyph(s, x + 2, y + 1, letter, C_BODY);
+  x += 10;
+  x = Strip_Text(s, x, y, label, C_DIM, C_CLEAR);
+  return x + 9;
+}
+
+/* Check mark (7x6, two pixels thick) whose left edge is x, top y. */
+static void Strip_Tick(const PanelStrip *s, s32 x, s32 y, u8 color) {
+  s32 i;
+
+  if (!Strip_Hits(s, y, y + 6))
+    return;
+  for (i = 0; i < 3; i++) {
+    Strip_Span(s, y + 2 + i, x + i, x + i, color);
+    Strip_Span(s, y + 3 + i, x + i, x + i, color);
+  }
+  for (i = 0; i < 4; i++) {
+    Strip_Span(s, y + 3 - i, x + 3 + i, x + 3 + i, color);
+    Strip_Span(s, y + 4 - i, x + 3 + i, x + 3 + i, color);
+  }
+}
+
+static const MenuRow *RowAt(u8 screen, u8 idx) {
+  return &sScreenRows[screen][idx];
+}
+
+static void RenderStrip(const PanelView *v, const PanelStrip *s) {
+  u32 i;
+  s32 vi;
+
+  for (i = 0; i < PANEL_COLS * 8; i++)
+    s->px[i] = (u32)C_BODY * 0x11111111;
+  Strip_Span(s, 0, 0, PANEL_W - 1, C_BORDER);
+  Strip_Span(s, PANEL_H - 1, 0, PANEL_W - 1, C_BORDER);
+  Strip_Rect(s, 0, 0, 0, PANEL_H - 1, C_BORDER);
+  Strip_Rect(s, PANEL_W - 1, 0, PANEL_W - 1, PANEL_H - 1, C_BORDER);
+  Strip_Rect(s, 1, 1, PANEL_W - 2, 2, C_HEAD_TOP);
+  Strip_Rect(s, 1, 3, PANEL_W - 2, 19, C_HEAD_BOT);
+  Strip_Span(s, 20, 1, PANEL_W - 2, C_BORDER);
+  if (Strip_Hits(s, 7, 15)) {
+    Strip_Text(s, 8, 7, v->title, C_TEXT, C_CLEAR);
+    Strip_TextRight(s, PANEL_W - 8, 7, v->ctx, C_DIM, C_CLEAR);
+  }
+  for (vi = 0; vi < LIST_ROWS; vi++) {
+    u8 idx = (u8)vi;
+    const MenuRow *row;
+    s32 y;
+    s32 selected;
+
+    if (idx >= v->count)
+      break;
+    row = RowAt(v->screen, idx);
+    y = LIST_Y + vi * ROW_H;
+    selected = idx == v->cursor;
+    if (selected) {
+      Strip_Rect(s, 3, y, v->barRight, y, C_SEL_TOP);
+      Strip_Rect(s, 3, y + 1, v->barRight, y + 9, C_SEL_BOT);
+      Strip_Glyph(s, 5, y + 1, ICON_CURSOR, C_TEXT);
+    }
+    Strip_Text(s, 14, y + 1, row->label, selected ? C_TEXT : C_DIM, C_SHADOW);
+    Strip_Glyph(s, v->valueRight - 3, y + 1, ICON_CHEVRON, selected ? C_TEXT : C_DIM);
+    if (row->type == ROW_ACTION && (v->applied & (1u << row->arg)))
+      Strip_Tick(s, v->valueRight - 14, y + 2, C_ON);
+  }
+  Strip_Span(s, SEP_Y, 1, PANEL_W - 2, C_RULE);
+  if (Strip_Hits(s, DESC_Y, DESC_Y + 9))
+    Strip_Text(s, 8, DESC_Y, v->desc, C_DIM, C_CLEAR);
+  if (Strip_Hits(s, HINT_Y, HINT_Y + 9)) {
+    s32 x;
+
+    x = Strip_ButtonHint(s, 8, HINT_Y, ICON_A, v->hintA);
+    x = Strip_ButtonHint(s, x, HINT_Y, ICON_B, v->hintB);
+    x = Strip_ButtonHint(s, x, HINT_Y, ICON_L, sStr_Empty);
+    Strip_ButtonHint(s, x, HINT_Y, ICON_R, v->hintLR);
+  }
+}
+
+static void BuildViewText(struct PanelState *st, PanelView *v) {
+  const MenuRow *row;
+  s32 len;
+  s32 i;
+
+  row = RowAt(v->screen, v->cursor);
+  /* Header context: "c / n" position readout. */
+  len = 0;
+  if (v->cursor + 1 >= 10)
+    v->ctx[len++] = '1';
+  v->ctx[len++] = (char)('0' + (v->cursor + 1) % 10);
+  v->ctx[len++] = ' ';
+  v->ctx[len++] = '/';
+  v->ctx[len++] = ' ';
+  if (v->count >= 10)
+    v->ctx[len++] = '1';
+  v->ctx[len++] = (char)('0' + v->count % 10);
+  v->ctx[len] = '\0';
+
+  for (i = 0; row->desc[i] != '\0' && i < 63; i++)
+    v->desc[i] = row->desc[i];
+  v->desc[i] = '\0';
+
+  v->hintA = sStr_Open;
+  v->hintB = v->screen == SCR_ROOT ? sStr_Close : sStr_Back;
+  v->hintLR = sStr_Page;
+  (void)st;
+}
+
+/* ---- Render + dedup (gx port, fixed tile base) ---- */
+static s32 TileEq(const u32 *a, const u32 *b) {
+  s32 i;
+
+  for (i = 0; i < 8; i++)
+    if (a[i] != b[i])
+      return 0;
+  return 1;
+}
+
+static u32 PanelRender(void) {
+  struct PanelState *st = PanelSt();
+  PanelView v;
+  PanelStrip s;
+  u16 *reps = gDebugPanelReps;
+  u8 *cellmap = gDebugPanelCellmap;
+  u32 *canvas = gDebugPanelCanvas;
+  u32 uniq;
+  s32 cell;
+  s32 strip;
+  s16 table[512];
+
+  v.screen = st->screen;
+  v.count = sScreenCounts[st->screen];
+  v.cursor = st->cursor[st->screen];
+  if (v.cursor >= v.count)
+    v.cursor = (u8)(v.count - 1);
+  v.title = sScreenTitles[st->screen];
+  v.applied = st->appliedMask;
+  v.barRight = BAR_RIGHT;
+  v.valueRight = v.barRight - 4;
+  BuildViewText(st, &v);
+
+  for (strip = 0; strip < PANEL_ROWS; strip++) {
+    s.px = canvas + strip * PANEL_COLS * 8;
+    s.sy = (s16)(strip * 8);
+    RenderStrip(&v, &s);
+  }
+  uniq = 0;
+  for (cell = 0; cell < 512; cell++)
+    table[cell] = -1;
+  for (cell = 0; cell < PANEL_TILES; cell++) {
+    const u32 *tile = canvas + cell * 8;
+    s32 found = -1;
+    u32 h = (tile[0] * 31u + tile[1]) * 31u + tile[2];
+    u32 slot;
+
+    h = (h * 31u + tile[3]) * 31u + tile[4];
+    h = (h * 31u + tile[5]) * 31u + tile[6];
+    h = (h * 31u + tile[7]);
+    slot = (h ^ (h >> 11)) & 511;
+    while (table[slot] >= 0) {
+      if (TileEq(tile, canvas + reps[table[slot]] * 8)) {
+        found = table[slot];
+        break;
+      }
+      slot = (slot + 1) & 511;
+    }
+    if (found < 0) {
+      reps[uniq] = (u16)cell;
+      found = (s32)uniq;
+      table[slot] = (s16)uniq;
+      uniq++;
+    }
+    cellmap[cell] = (u8)found;
+  }
+  return uniq;
+}
+
+static void PanelWaitVBlankSpin(void) {
+  u32 timeout = 100000;
+
+  while ((REG_VCOUNT < 160 || REG_VCOUNT > 175) && timeout != 0)
+    timeout--;
+}
+
+/* Publish the rendered panel: palette bank, unique tiles (cbb1 tiles
+ * 1..uniq, tile 0 stays the blank), and sbb19 cells, in staging and
+ * VRAM. Tile base is fixed — BG0 is ours while the panel is open. */
+static void PanelBurst(u32 uniq) {
+  u32 id;
+  s32 row;
+  s32 col;
+  const u8 *cm = gDebugPanelCellmap;
+  vu16 *pal = (vu16 *)(((u8 *)0x05000000) + PANEL_PAL_BANK * 32);
+  u16 palMask = (u16)PANEL_PAL_BANK << 12;
+
+  PanelWaitVBlankSpin();
+  for (id = 0; id < 16; id++)
+    pal[id] = sPanelPalette[id];
+  for (id = 0; id < uniq; id++) {
+    u32 *src = gDebugPanelCanvas + gDebugPanelReps[id] * 8;
+    u32 *dst = (u32 *)((u8 *)(0x06004000) + (id + 1) * 32);
+
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
+    dst[4] = src[4];
+    dst[5] = src[5];
+    dst[6] = src[6];
+    dst[7] = src[7];
+  }
+  for (row = 0; row < PANEL_ROWS; row++) {
+    for (col = 0; col < PANEL_COLS; col++) {
+      u16 entry = (u16)(palMask | (1 + *cm++));
+      gBgVram.sbb19[PANEL_TY0 + row][PANEL_TX0 + col] = entry;
+      ((u16 *)0x06009800)[(PANEL_TY0 + row) * 32 + (PANEL_TX0 + col)] = entry;
+    }
+  }
+}
+
+/* ---- VBlank: vanilla overworld first, then panel registers ---- */
+static void DebugMenuPanelVBlank(void) {
+  ((void (*)(void))(THUMB_VBLANK_OVERWORLD | 1))();
+  /* Vanilla VBlank just set the overworld DISPCNT: keep its BG2/BG3
+   * enables (captured before overwriting), force ours. */
+  REG_DISPCNT = (REG_DISPCNT & (DISPCNT_BG2_ON | DISPCNT_BG3_ON)) |
+                DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_OBJ_ON |
+                DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
+  REG_BG0CNT = BGCNT_PRIORITY(0) | BGCNT_16COLOR | BGCNT_CHARBASE(1) | BGCNT_SCREENBASE(DEBUG_BG0_SBB);
+  REG_BG0HOFS = 0;
+  REG_BG0VOFS = 0;
+  REG_BG1CNT = BGCNT_PRIORITY(2) | BGCNT_16COLOR | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(0);
+  REG_BLDCNT = PANEL_BLDCNT;
+  REG_BLDALPHA = PANEL_BLDALPHA;
+  REG_WIN0H = WIN_RANGE(8, 232);
+  REG_WIN0V = WIN_RANGE(29, 121);
+  REG_WIN1H = WIN_RANGE(8, 232);
+  REG_WIN1V = WIN_RANGE(8, 152);
+  REG_WININ = 0x012F; /* WIN0: BG0-BG3+OBJ (glass); WIN1: BG0 only (opaque bands) */
+  REG_WINOUT = 0x003F;
+}
+
+static void PanelHideOam(void) {
+  u8 i;
+
+  for (i = 0; i < 128; i++) {
+    u32 *oam = (u32 *)&gOamBuffer[i * 4];
+    oam[0] = 160;
+    oam[1] = 0;
+  }
+}
+
+static void PanelLoadGraphics(void) {
+  struct PanelState *st = PanelSt();
+  u8 i;
+
+  st->savedDispcnt = REG_DISPCNT;
+  for (i = 0; i < 16; i++)
+    st->savedPal[i] = gPaletteBuffer[PANEL_PAL_BANK * 16 + i];
+
+  DebugMenuLoadCursorObjTiles();
+  CpuFill16(0, gBgVram.cbb0, 32);
+  CpuFill16(0, gBgVram.cbb0, 0x800);
+  CpuFill16(0, gBgVram.cbb1, 32);
+  CpuFill16(DEBUG_BG1_TEXT_PAL_BANK << 12, gBgVram.sbb19, sizeof(gBgVram.sbb19));
+
+  for (i = 0; i < 16; i++)
+    gPaletteBuffer[PANEL_PAL_BANK * 16 + i] = sPanelPalette[i];
+  LoadPalettes();
+
+  CpuCopy32(gBgVram.cbb1, (void *)0x06004000, 32);
+  CpuCopy32(gBgVram.sbb19, (void *)0x06009800, 0x800);
+  CpuCopy32(gBgVram.cbb0, (void *)0x06000000, 0x800);
+
+  SetVBlankCallback(DebugMenuPanelVBlank);
+  PanelHideOam();
+  LoadOam();
+  st->dirty = 1;
+}
+
+static void PanelRestorePalette(void) {
+  struct PanelState *st = PanelSt();
+  u8 i;
+
+  for (i = 0; i < 16; i++)
+    gPaletteBuffer[PANEL_PAL_BANK * 16 + i] = st->savedPal[i];
+  LoadPalettes();
+}
+
+/* ---- Viewer dispatch (legacy root order) ---- */
+static void PanelRunViewer(u8 item) {
+  switch (item) {
+  case ITEM_MUSIC:
+    DebugMusicViewer();
+    break;
+  case ITEM_PORTRAIT:
+    DebugPortraitViewer();
+    break;
+  case ITEM_SPRITE:
+    DebugSpriteViewer();
+    break;
+  case ITEM_REACTION:
+    DebugReactionViewer();
+    break;
+  case ITEM_GRAPHIC:
+    DebugGraphicViewer();
+    break;
+  case ITEM_VOICE:
+    DebugVoiceViewer();
+    break;
+  case ITEM_MATCH_SETTER:
+    DebugMatchSetterViewer();
+    break;
+  case ITEM_MAP:
+    DebugMapViewer();
+    break;
+  case ITEM_SCENE:
+    DebugSceneViewer();
+    break;
+  case ITEM_AI_MODE:
+    DebugAiModeViewer();
+    break;
+  case ITEM_RULESET:
+    DebugRulesetViewer();
+    break;
+  case ITEM_DECK_PRESET:
+    DebugDeckPresetViewer();
+    break;
+  case ITEM_RUNTIME_CONFIG:
+    DebugRuntimeConfigViewer();
+    break;
+  case ITEM_TIMED_DUEL:
+    DebugTimedDuelViewer();
+    break;
+  case ITEM_MECHANICS:
+    DebugMechanicsViewer();
+    break;
+  case ITEM_CURSOR:
+    DebugCursorViewer();
+    break;
+  default:
+    break;
+  }
+}
+
+static void PanelMove(struct PanelState *st, s32 delta) {
+  u8 count = sScreenCounts[st->screen];
+  u8 *cursor = &st->cursor[st->screen];
+
+  if (delta > 0)
+    *cursor = (u8)((*cursor + 1) % count);
+  else
+    *cursor = (u8)((*cursor + count - 1) % count);
+  st->dirty = 1;
+}
+
+static void PanelPage(struct PanelState *st, s32 delta) {
+  u8 count = sScreenCounts[st->screen];
+  u8 *cursor = &st->cursor[st->screen];
+  s32 next;
+
+  if (delta > 0) {
+    next = *cursor + LIST_ROWS;
+    if (next >= count)
+      next = count - 1;
+  } else {
+    next = *cursor >= LIST_ROWS ? *cursor - LIST_ROWS : 0;
+  }
+  if (next != *cursor) {
+    *cursor = (u8)next;
+    st->dirty = 1;
+  }
+}
+
+/* Root loop replacing DebugMenuRoot. Returns when the menu closes
+ * (B on the root screen) or when Save Anywhere is chosen
+ * (gDebugMenuPendingSaveAnywhere set, as the old root did). */
+void DebugMenuPanelMain(void) {
+  struct PanelState *st = PanelSt();
+  u8 i;
+
+  st->screen = SCR_ROOT;
+  for (i = 0; i < SCR_COUNT; i++)
+    st->cursor[i] = 0;
+  st->appliedMask = 0;
+
+  PanelLoadGraphics();
+  DebugMenuLatchButtons();
+  while (1) {
+    u16 buttons = DebugMenuButtons();
+    const MenuRow *row;
+
+    if (buttons & DPAD_UP) {
+      PlayMusic(SFX_MOVE_CURSOR);
+      PanelMove(st, -1);
+    }
+    if (buttons & DPAD_DOWN) {
+      PlayMusic(SFX_MOVE_CURSOR);
+      PanelMove(st, 1);
+    }
+    if (buttons & L_BUTTON) {
+      PlayMusic(SFX_MOVE_CURSOR);
+      PanelPage(st, -1);
+    }
+    if (buttons & R_BUTTON) {
+      PlayMusic(SFX_MOVE_CURSOR);
+      PanelPage(st, 1);
+    }
+
+    row = RowAt(st->screen, st->cursor[st->screen]);
+    if (buttons & A_BUTTON) {
+      PlayMusic(SFX_SELECT);
+      DebugMenuWaitRelease(A_BUTTON);
+      DebugMenuLatchButtons();
+      if (row->type == ROW_OPEN) {
+        st->screen = row->arg;
+        st->dirty = 1;
+      } else if (row->arg == ITEM_SAVE_ANYWHERE) {
+        gDebugMenuPendingSaveAnywhere = TRUE;
+        break;
+      } else {
+        /* Tear down to the legacy sidebar viewers, then reload the panel. */
+        st->appliedMask |= (1u << row->arg);
+        DebugMenuLoadGraphics();
+        PanelRunViewer(row->arg);
+        PanelLoadGraphics();
+        st->dirty = 1;
+        DebugMenuLatchButtons();
+      }
+    }
+    if (buttons & B_BUTTON) {
+      if (st->screen != SCR_ROOT) {
+        PlayMusic(SFX_CANCEL);
+        st->screen = SCR_ROOT;
+        st->dirty = 1;
+      } else {
+        break;
+      }
+    }
+
+    if (st->dirty) {
+      u32 uniq = PanelRender();
+
+      PanelBurst(uniq);
+      st->dirty = 0;
+    }
+    WaitForVBlank();
+  }
+  PanelRestorePalette();
+}

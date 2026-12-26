@@ -171,7 +171,7 @@ No C changes are required for a new row when IDs and table order stay aligned.
 | OBJ palette load | `DebugMenuLoadReactionObjPalettes` in `src_custom/debug/debug_menu.c` | Entity palettes + cursor on slot 15 |
 | Cursor OAM | `DebugMenuUpdateCursorSlot` in `debug_menu.c` | Optional `paletteNum` (15 in reaction viewer) |
 | Player preview | `DebugMenuLoadSpriteFrameIfChanged`, `DebugMenuApplySpriteOam` in `debug_menu_sprite.c` | Shared with sprite viewer |
-| Root wiring | `DebugMenuRoot`, `DebugMenuRedraw` in `debug_menu.c` | `DEBUG_VIEW_REACTION`, fourth root row |
+| Root wiring | `DebugMenuPanelMain` dispatch in `debug_menu_panel.c`, `DebugMenuRedraw` in `debug_menu.c` | Viewers group row **Reaction** opens `DebugReactionViewer` (`DEBUG_VIEW_REACTION`) |
 | Reaction IDs | `enum OverworldReactions` in `include/overworld.h` | Source of truth for `REACTION_*` |
 | Vanilla script | `sub_8053B40` in `src/overworld/script_commands1.c` | Field `REACTION()` implementation |
 | Vanilla gfx | `sub_804EFE8` in `src/overworld/overworld.c` | Field bubble tile upload |

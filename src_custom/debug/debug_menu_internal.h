@@ -153,6 +153,7 @@ struct DebugMenuSceneEntry {
 
 /* ========== Function declarations ========== */
 
+void DebugMenuPanelMain(void);
 void DebugMenuRedraw(u16 scrollTop, u16 marker, u8 view);
 void DebugMenuLoadGraphics(void);
 void DebugMenuLoadCursorObjTiles(void);

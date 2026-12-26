@@ -1138,3 +1138,12 @@ _kernel_malloc_ewram_array gEffectTurnSerial, 0x2
 @ removed with the Forbidden Lance legacy, which the B1 Forbidden Lance row replaces). Before B1, 0x5D0 = 1488 bytes (GB1: gEffectCellGbMarks (0xA bytes) is added at the end). Before GB1, 0x5C6 = 1478 bytes (PG44: the Pandemonium search level (0x2 bytes) is removed with the Pandemonium legacy; the Field Spell search reads LAST CARD). Before PG44, 0x5C8 = 1480 bytes (PG42: gEffectDrawWatch (0x12 bytes) is added at the end). Before PG42, 0x5B6 = 1462 bytes (PG40: gEffectEndPhaseReturnIds (0x14 bytes) is added at the end). Before PG40, 0x5A2 = 1442 bytes (PG38: gEffectTimedSelfLocks (0x10 bytes) is added at the end). Before PG38, 0x592 = 1426 bytes (PG37: the battle-kill cells (0xA bytes) are added; the Horus LV4 and Armed Dragon LV5 pending bytes (2) are removed). Before PG37, 0x58A = 1418 bytes (PG32: the Coffin Seller leave mask (2 bytes) is removed with its legacy trap; the Mask of Dispel marks (0x1E bytes) and the Ground Collapse locks (0x14 bytes) are added; PG33: the Cost Down reductions (2 bytes) replace the two legacy Cost Down bytes, which were not backed up, and add 2 backed bytes); the module asserts each size against these constants (tests/host).
 .set AI_SIM_EFFECT_BACKUP_BYTES, 0x6C5
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES
+
+@ -- Debug menu glass panel (src_custom/debug/debug_menu_panel.c) ----------
+@ Back buffer canvas (504 panel tiles x 32 bytes), dedup cellmap/representatives,
+@ and the panel state struct. Scratch only while the debug menu is open;
+@ not backed up and not persistent.
+_kernel_malloc_ewram_array gDebugPanelCanvas, 0x3F00
+_kernel_malloc_ewram_array gDebugPanelCellmap, 0x1F8
+_kernel_malloc_ewram_array gDebugPanelReps, 0x3F0
+_kernel_malloc_ewram_array gDebugPanelState, 0x100

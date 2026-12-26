@@ -117,6 +117,8 @@ NARROW_FONT_PNG := src_custom/assets/fonts/latin_small_narrow.png
 NARROW_FONT_PERCENT_PNG := src_custom/assets/fonts/latin_narrow.png
 NARROW_FONT_GENERATED := src_custom/generated/narrow_font_data.inc
 NARROW_FONT_GENERATOR := tools/build_narrow_font.py
+DEBUG_MENU_FONT_GENERATED := src_custom/generated/debug_menu_font.h
+DEBUG_MENU_FONT_GENERATOR := tools/gen_debug_menu_font.py
 CARD_DATA_MANIFEST := tools/card_data_manifest.json
 CARD_ART_GENERATOR := tools/add_card_art.py
 DUELIST_REWARD_MANIFEST := tools/duelist_reward_manifest.json
@@ -399,6 +401,10 @@ $(NARROW_FONT_GENERATED): $(NARROW_FONT_PNG) $(NARROW_FONT_PERCENT_PNG) $(NARROW
 	@echo "FONT    narrow description"
 	python3 $(NARROW_FONT_GENERATOR) --png $(NARROW_FONT_PNG) --percent-png $(NARROW_FONT_PERCENT_PNG) --out $@
 
+$(DEBUG_MENU_FONT_GENERATED): $(DEBUG_MENU_FONT_GENERATOR)
+	@echo "FONT    debug menu panel"
+	python3 $(DEBUG_MENU_FONT_GENERATOR) $@
+
 # The generator scans every spell_effects/*.c and the trap_effects files it reads
 # (TRAP_SPELL_DISPATCH_STEMS). The input list file records the scanned set, so deleting
 # a source reruns the stamp too (a plain wildcard prerequisite would not notice).
@@ -555,6 +561,7 @@ $(eval $(call custom_object_dep,card_color_hooks,$(CARD_FRAME_PALETTES) $(CARD_F
 $(eval $(call custom_object_dep,card_hooks,$(CARD_ART_GENERATED) $(FIELD_SPELL_GFX_STAMP)))
 $(eval $(call custom_object_dep,code_801EF30_hooks,$(DUELIST_REWARDS_GENERATED) $(CARD_TRUNK_GENERATED)))
 $(eval $(call custom_object_dep,narrow_font,$(NARROW_FONT_GENERATED)))
+$(eval $(call custom_object_dep,debug/debug_menu_panel,$(DEBUG_MENU_FONT_GENERATED)))
 $(eval $(call custom_object_dep,trunk_hooks,$(CARD_TRUNK_GENERATED)))
 $(eval $(call custom_object_dep,card_shop_hooks,$(CARD_TRUNK_GENERATED) $(CARD_PACK_GENERATED)))
 $(eval $(call custom_object_dep,duel_util_hooks,$(DUELIST_DECKS_GENERATED)))
