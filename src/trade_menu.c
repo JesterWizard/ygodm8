@@ -1952,6 +1952,8 @@ void sub_803B924 (void);
 void sub_803B780 (void);
 void sub_803B7EC (void);
 void sub_803E62C (void);
+void sub_803BA50 (void);
+void sub_803BAB4 (void);
 void sub_803D9C4 (void);
 void sub_803D9E8 (void);
 void sub_803CEF8 (void);
@@ -2305,6 +2307,93 @@ void sub_803E56C (void) {
         sub_8037BBC();
         PlayMusic(SFX_MOVE_CURSOR);
         sub_803B780();
+        break;
+      default:
+        WaitForVBlank();
+        break;
+    }
+  }
+}
+
+__attribute__((section(".text6_after_803E488_803E62C")))
+void sub_803E62C (void) {
+  u8 r6;
+  unsigned stopProcessing;
+  g2022EC0.unkFB8 = g2022EC0.unkFBA;
+  r6 = g2022EC0.unkFBA;
+  PlayMusic(SFX_SELECT);
+  sub_803BA50();
+  stopProcessing = 0;
+  while (stopProcessing != 1) {
+    switch ((u16)sub_803E7CC()) {
+      case REPEAT_DPAD_UP:
+        sub_8037B3C();
+        switch (g2022EC0.unkFB8) {
+          case 10:
+            g2022EC0.unkFBA = r6;
+            break;
+          default:
+            g2022EC0.unkFBA = g2022EC0.unkFB8;
+        }
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803BAB4();
+        break;
+      case REPEAT_DPAD_DOWN:
+        sub_8037B5C();
+        switch (g2022EC0.unkFB8) {
+          case 10:
+            g2022EC0.unkFBA = r6;
+            break;
+          default:
+            g2022EC0.unkFBA = g2022EC0.unkFB8;
+        }
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803BAB4();
+        break;
+      case REPEAT_DPAD_LEFT:
+        sub_8037B7C();
+        switch (g2022EC0.unkFB8) {
+          case 10:
+            g2022EC0.unkFBA = r6;
+            break;
+          default:
+            g2022EC0.unkFBA = g2022EC0.unkFB8;
+        }
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803BAB4();
+        break;
+      case REPEAT_DPAD_RIGHT:
+        sub_8037B9C();
+        switch (g2022EC0.unkFB8) {
+          case 10:
+            g2022EC0.unkFBA = r6;
+            break;
+          default:
+            g2022EC0.unkFBA = g2022EC0.unkFB8;
+        }
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803BAB4();
+        break;
+      case NEW_A_BUTTON:
+        switch (g2022EC0.unkFB8) {
+          case 10:
+            g2022EC0.unkFBA = r6;
+            break;
+          default:
+            g2022EC0.unkFBA = g2022EC0.unkFB8;
+        }
+        sub_80379D8();
+        sub_8037814();
+        PlayMusic(SFX_SELECT);
+        WaitForVBlank();
+        stopProcessing = 1;
+        break;
+      case NEW_B_BUTTON:
+      case NEW_START_BUTTON:
+        g2022EC0.unkFBA = r6;
+        PlayMusic(SFX_CANCEL);
+        WaitForVBlank();
+        stopProcessing = 1;
         break;
       default:
         WaitForVBlank();
