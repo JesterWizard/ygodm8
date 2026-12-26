@@ -139,7 +139,6 @@ void UpdateFilteredInput_NoRepeat (void);
 void UpdateFilteredInput_WithRepeat (void);
 void sub_8039E60 (void);
 void sub_80399C4 (void);
-void sub_803A5C8 (void);
 void sub_8034E1C (void);
 void sub_8034A8C (void);
 u16 sub_8037798 (u8);
@@ -1917,8 +1916,8 @@ void sub_8038BF4 (void) {
 }
 
 u8 sub_80390B8 (u8);
-u8 sub_803912C (u8);
-u8 sub_803A1EC (u8);
+void sub_803912C (u8);
+void sub_803A1EC (u8);
 extern u8 g80DD6DC[];
 extern u8 g80DD6E1[];
 __attribute__((section(".text6_803A264")))
@@ -2259,6 +2258,20 @@ void sub_803B780 (void) {
   WaitForVBlank();
   LoadPalettes();
   LoadCharblock3();
+}
+
+__attribute__((section(".text6_803B7EC")))
+void sub_803B7EC (void) {
+  sub_803BB4C();
+  sub_803B468();
+  sub_803BE54();
+  sub_803B2A8();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock1();
+  LoadCharblock3();
+  LoadCharblock4();
 }
 
 __attribute__((section(".text6_803B924")))
@@ -3210,6 +3223,16 @@ void sub_803A568 (void) {
   gBLDY = 4;
 }
 
+__attribute__((section(".text6_803A5C8")))
+void sub_803A5C8 (void) {
+  REG_WIN0H = 0xF0;
+  REG_WIN0V = 0x18;
+  REG_WIN1H = 0x4D4;
+  REG_WIN1V = 0x486F;
+  REG_WININ = 0x1E0E;
+  REG_WINOUT = 0x183F;
+}
+
 __attribute__((section(".text6_803BFB8")))
 void sub_803BFB8 (void) {
   gBLDCNT = 0xFA;
@@ -3573,6 +3596,32 @@ void sub_803CEF8 (void) {
   oam->affineParam = 0;
 }
 
+__attribute__((section(".text6_8039870")))
+void sub_8039870 (void) {
+  struct OamData *oam;
+  u16 temp;
+  if (g2022EC0.unkFA6 != 0)
+    temp = (u16)(g2022EC0.unkFA6 * 118 / (g2022EC0.unkFA4 - 1) + 0x18);
+  else
+    temp = 0x18;
+  oam = (struct OamData *)(gOamBuffer + 40);
+  oam->y = temp;
+  oam->affineMode = 0;
+  oam->objMode = 0;
+  oam->mosaic = 0;
+  oam->bpp = 0;
+  oam->shape = 2;
+  oam->x = 0x1FE;
+  oam->pad = 0;
+  oam->hflip = 0;
+  oam->vflip = 0;
+  oam->size = 0;
+  oam->tileNum = 0x88;
+  oam->priority = 0;
+  oam->paletteNum = 10;
+  oam->affineParam = 0;
+}
+
 extern u16 g80DD688[];
 void sub_803DD68 (void);
 
@@ -3637,6 +3686,16 @@ void sub_8039E60 (void) {
   REG_BG3CNT = 0x0F03;
   sub_803A5C8();
   REG_DISPCNT = 0xFF00;
+}
+
+__attribute__((section(".text6_8039D68")))
+void sub_8039D68 (void) {
+  SetCardInfo((u16)sub_8036C3C(2));
+  sub_803A264(2);
+  sub_803A2D4(2);
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadCharblock3();
 }
 
 __attribute__((section(".text6_8039D9C")))
@@ -3981,4 +4040,56 @@ void sub_803BEE4 (void) {
   *oam++ = 0;
   *oam++ = 0;
   *oam = 0x100;
+}
+
+__attribute__((section(".text6_803912C")))
+void sub_803912C (u8 arg0) {
+  u8 buffer[44];
+  u8 i = 0;
+  u8 j = 0;
+  const u8 *name = GetCurrentLanguageString(gCardInfo.name);
+
+  if (*name && *name != '$') {
+    for (;;) {
+      if ((s8)name[i] < 0) {
+        buffer[i] = name[i];
+        i++;
+      }
+      buffer[i] = name[i];
+      i++;
+      j++;
+      if (j > 0x13)
+        goto end;
+      if (name[i] && name[i] != '$')
+        continue;
+      break;
+    }
+  }
+  while (j <= 0x13) {
+    buffer[i] = ' ';
+    i++;
+    j++;
+  }
+end:
+  buffer[i] = 0;
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC000 + (g80DD6C8[arg0] << 5), buffer, 0x901);
+}
+
+extern u8 g80DD6D2[];
+extern u8 g80DD6D7[];
+
+__attribute__((section(".text6_803A1EC")))
+void sub_803A1EC (u8 arg0) {
+  u32 offset;
+  u16 *ptr;
+  u8 i;
+  const u8 *col = &g80DD6D2[arg0];
+  offset = (g80DD6D7[arg0] << 5) + 0x7C00;
+  offset += *col;
+  ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
+  i = 0;
+  for (; i <= 11 && i < gCardInfo.level; i++)
+    *ptr-- = 0x5001;
+  for (; i < 12; i++)
+    *ptr-- = 0x5000;
 }

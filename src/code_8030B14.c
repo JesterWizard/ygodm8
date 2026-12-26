@@ -395,6 +395,52 @@ u32 sub_8032660 (void) {
 }
 
 __attribute__((section(".text4")))
+void sub_803242C (void) {
+  void (*handler)(void);
+  struct Unk3000C38 *g;
+  struct Unk3000C38 *g2;
+  int ok;
+  int cont;
+  u8 *status;
+  u8 st;
+  u32 k;
+
+  handler = (void (*)(void))0x03001579;
+  g2 = &g3000C38;
+  g2->unk33 = 5;
+  REG_IME = 0;
+  g2->unk24 = 0x14FD;
+  sub_803281C();
+  sub_8008478(handler);
+  REG_IME = 1;
+  ok = 1;
+  cont = 1;
+  /* Separate g/g2 pointers and the st/k reads before re-enabling IME
+     give retail's r1 base reload and load order. */
+  do {
+    if (sub_8030DDC() != 0)
+      cont = 0;
+    REG_IME = 0;
+    g = &g3000C38;
+    status = &g->unk34;
+    st = *status;
+    k = g->unk4;
+    REG_IME = 1;
+    if (st != 0)
+      cont = 0;
+    if (k >= g->unk0) {
+      ok = 0;
+      cont = 0;
+    }
+  } while (cont == 1);
+  REG_IME = 0;
+  sub_8008478(sub_8030D54);
+  REG_IME = 1;
+  if (ok != 0)
+    *status = 5;
+}
+
+__attribute__((section(".text4")))
 void sub_80324C4 (void) {
   int i;
 
@@ -671,6 +717,16 @@ int sub_8032714 (void) {
   if (g3000C38.unk4)
     return 1;
   return 0;
+}
+
+__attribute__((section(".text4_after_8032714")))
+void sub_803276C (void) {
+  sub_8030DB0();
+  REG_RCNT = 0;
+  REG_SIOCNT = 0x80 << 5;
+  REG_RCNT = 0;
+  REG_SIOCNT = 0x80 << 6;
+  REG_SIOCNT |= 0x4003;
 }
 
 __attribute__((section(".text4_80311CC")))
