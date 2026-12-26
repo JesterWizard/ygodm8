@@ -467,7 +467,7 @@ SECTIONS
         src/duel/permanent_effect.o(.text3_802ACC0);
         src/duel/turn_effect.o(.text3_802ADA4);
         src/duel/permanent_effect.o(.text3_802ADCC);
-        asm/code3.o(.text3_after_802ADA4);
+        src/duel/turn_effect.o(.text3_802ADF4);
         src/duel/turn_effect.o(.text3_802AE44);
         src/duel/turn_effect.o(.text);
 
