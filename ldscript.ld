@@ -822,6 +822,8 @@ SECTIONS
         src/code_80584B4.o(.text_8059D04);
         asm/code_80584B4.o(.text_after_8059D04);
         asm/code_80584B4.o(.text_after_8059CC8);
+        src/code_80584B4.o(.text_805A01C);
+        asm/code_80584B4.o(.text_after_805A01C);
         src/code_805A0C4.o(.text_805A0C4);
         asm/code_80584B4.o(.text_after_805A0C4);
         src/code_805A734.o(.text_805A734);
@@ -976,6 +978,9 @@ SECTIONS
     g80AE800 = 0x80AE800;
     g80AEA74 = 0x80AEA74;
     g80AEA78 = 0x80AEA78;
+    g8AEA86C = 0x8AEA86C;
+    g8AEA7E8 = 0x8AEA7E8;
+    g8AEA884 = 0x8AEA884;
     g8F04040 = 0x8F04040;
     g8E0D9C4 = 0x8E0D9C4;
     gMapTilesets = 0x8E119F4; /*pointers to lz compressed overworld map tileset*/

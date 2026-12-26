@@ -208,3 +208,41 @@ void sub_80599B0 (struct MusicPlayerInfo *info)
 {
   (*(MPlayMainFunc *)0x020255FC)(info);
 }
+
+extern u8 g8AEA7E8[];
+extern s16 g8AEA86C[];
+extern u8 g8AEA884[];
+
+__attribute__((section(".text_805A01C")))
+s32 sub_805A01C (u8 mode, u8 note, u8 frac)
+{
+  s32 v;
+  s32 d;
+  s32 b1;
+
+  if (mode == 4) {
+    if (note <= 0x14) {
+      note = 0;
+    } else {
+      note = note - 0x15;
+      if (note > 0x3B)
+        note = 0x3B;
+    }
+    return g8AEA884[note];
+  }
+  if (note <= 0x23) {
+    frac = 0;
+    note = 0;
+  } else {
+    note = note - 0x24;
+    if (note > 0x82) {
+      note = 0x82;
+      frac = 0xFF;
+    }
+  }
+  v = g8AEA7E8[note];
+  v = g8AEA86C[v & 0xF] >> (v >> 4);
+  b1 = g8AEA7E8[note + 1];
+  d = frac * ((g8AEA86C[b1 & 0xF] >> (b1 >> 4)) - v);
+  return v + (d >> 8) + 0x800;
+}
