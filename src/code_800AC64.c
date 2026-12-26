@@ -291,6 +291,17 @@ int sub_800B0C8 (u16 arg0) {
   return sub_80588C4((u8 *)&fill, temp, 2);
 }
 
+__attribute__((section(".text_800B10C")))
+int sub_800B10C (void) {
+  int result = 0;
+  u16 temp;
+  sub_800ADF0();
+  temp = sub_8035170();
+  if (temp == sub_800B158())
+    result = 1;
+  return result;
+}
+
 __attribute__((section(".text_800B134")))
 u16 sub_800B134 (void) {
   u16 temp;
