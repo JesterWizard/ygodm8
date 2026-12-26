@@ -578,6 +578,7 @@ SECTIONS
         src/card_sort.o(.text5_8034C00);
         src/card_sort.o(.text5_8034C44);
         asm/code3.o(.text5_after_8034C00);
+        src/card_sort.o(.text5_8034C88);
         src/card_sort.o(.text5_8034CCC);
         src/card_sort.o(.text5_8034D18);
         asm/code3.o(.text5_after_8034CCC);
@@ -1339,6 +1340,7 @@ SECTIONS
     g80CD830 = 0x80CD830;
     g80CDEC4 = 0x80CDEC4;
     g80CF184 = 0x80CF184;
+    g80CFE04 = 0x80CFE04;
     g80CEB44 = 0x80CEB44;
     g80CF7C4 = 0x80CF7C4;
 
