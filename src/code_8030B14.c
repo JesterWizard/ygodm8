@@ -620,6 +620,52 @@ void sub_8031354 (void) {
     g3000C38.unk34 = 11;
 }
 
+__attribute__((section(".text4_80317D4")))
+void sub_80317D4 (void) {
+  int i;
+  struct Unk3000C38 *g;
+  u8 *status;
+  u16 expected;
+
+  g3000C38.unk33 = 0xD;
+  i = 1;
+  g = &g3000C38;
+  expected = 0x2E07;
+  do {
+    g->unk24 = 0x1F07;
+    sub_803281C();
+    if (sub_8030DDC() == 0) {
+      sub_8032830();
+      status = &g->unk34;
+      if (*status == 0) {
+        if (g->unk1C == expected) {
+          g->unk24 = 0x1F08;
+          sub_803281C();
+          if (sub_8030DDC() == 0) {
+            sub_8032830();
+            if (*status == 0) {
+              /* The `- const == 0` form is load-bearing: it stops agbcc
+                 hoisting the constant into a callee-saved register. */
+              if (g->unk1C - 0x2E08 == 0) {
+                g->unk24 = 0x1F09;
+                sub_803281C();
+                if (sub_8030DDC() == 0) {
+                  sub_8032830();
+                  if (*status == 0 && g->unk1C - 0x2E09 == 0)
+                    return;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    /* The nested do-while(0) wrappers are load-bearing: they raise i's
+       allocation priority so it takes r4 as in retail. */
+    do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+  } while (i != 0);
+}
+
 __attribute__((section(".text4_8031278")))
 void sub_8031278 (void) {
   int i = 0x1E;
