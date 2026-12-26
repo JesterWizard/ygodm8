@@ -1630,3 +1630,57 @@ void sub_80327C8(void) {
   CpuSet((void *)sub_8030C14, (void *)0x03001478, 0x04000040);
   CpuSet((void *)sub_8030CA8, (void *)0x03001578, 0x04000040);
 }
+
+void sub_8031880 (void);
+void sub_8031A44 (void);
+
+__attribute__((section(".text4_8031090")))
+void sub_8031090 (void) {
+  struct Unk3000C38 *g = &g3000C38;
+
+  if (g->unk31 == 0) {
+    sub_8031424();
+    if (g->unk34 != 0)
+      return;
+    sub_8031880();
+    if (g->unk34 != 0)
+      return;
+    sub_8030E10();
+    sub_8030E30();
+    sub_80321CC();
+    sub_8030E5C();
+    if (g->unk34 != 0)
+      return;
+    WaitForVBlank();
+    sub_803171C();
+    if (g->unk34 != 0)
+      return;
+    sub_8031FC4();
+    if (g->unk34 != 0)
+      return;
+    sub_80315A0();
+  } else if (g->unk31 == 1) {
+    sub_80314E8();
+    if (g->unk34 != 0)
+      return;
+    sub_8031A44();
+    if (g->unk34 != 0)
+      return;
+    sub_803242C();
+    if (g->unk34 != 0)
+      return;
+    sub_80317D4();
+    if (g->unk34 != 0)
+      return;
+    sub_803204C();
+    if (g->unk34 != 0)
+      return;
+    sub_8031664();
+  }
+}
+
+
+/* Retail pads to the next 4-byte boundary with 00 00; without this the
+   linker fills the alignment gap before the following asm function
+   with a Thumb NOP (c0 46) instead. */
+asm(".section .text4_8031090\n\t.byte 0, 0\n");
