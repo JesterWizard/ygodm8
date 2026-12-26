@@ -394,3 +394,15 @@ void sub_80336E0 (void) {
       gSortableEntries[i].sortKey |= 0x1000000000000000;
   }
 }
+
+__attribute__((section(".text5_8033634")))
+void sub_8033634 (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gSortableEntries[i].sortKey = (u64)(255 - gCardTypes[gCardSortContext.cards[i]]) * 0x10000;
+    gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
+    if (gShopTempCardQty[gCardSortContext.cards[i]])
+      gSortableEntries[i].sortKey |= 0x1000000000000000;
+  }
+}
