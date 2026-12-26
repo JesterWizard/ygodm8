@@ -2494,3 +2494,11 @@ void sub_803BE04 (void) {
   } while (++i <= 0x13);
   CpuSet((void *)0x08A3C184, (void *)gPaletteBuffer, 0x40);
 }
+
+__attribute__((section(".text6_803ED68")))
+u32 sub_803ED68 (void) {
+  PlayMusic(SFX_CANCEL);
+  return 1;
+}
+
+asm(".section .text6_803ED68\n\t.byte 0, 0\n");
