@@ -3381,3 +3381,27 @@ void sub_803AA14 (u8 arg0) {
     p[1] = 0x5000;
   }
 }
+
+__attribute__((section(".text6_803E094")))
+void sub_803E094 (void) {
+  u32 *oam = (u32 *)gOamBuffer;
+  u16 *src = *(u16 **)((u8 *)g8FA3558[14] + 4);
+  u32 *p;
+  *oam = ((src[1] << 16) | src[0]) & 0xFFFFF3FF;
+  *oam |= 0x400;
+  oam++;
+  *oam = src[2] & 0xFFFFF3FF;
+  *oam |= 0x800;
+  oam++;
+  p = (u32 *)((u8 *)oam + (g2022EC0.unkFBB << 4));
+  *p &= 0xFFFFF3FF;
+  p += 2;
+  *p |= 0xC00;
+  gBLDCNT |= 0x400;
+  gBLDY = 4;
+  REG_BG2CNT = 0x1B0A;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT |= DISPCNT_BG2_ON;
+}
