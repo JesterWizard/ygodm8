@@ -1319,16 +1319,7 @@ _080240AE:
 	.align 2, 0
 _080240B8: .4byte gDuelTextStrings
 
-	THUMB_FUNC_START sub_80240BC
-sub_80240BC: @ 0x080240BC
-	movs r1, #0
-	strh r1, [r0]
-	strh r1, [r0, #2]
-	strh r1, [r0, #4]
-	strh r1, [r0, #6]
-	movs r1, #0xff
-	strb r1, [r0, #8]
-	bx lr
+.section .text_after_80240BC
 
 	THUMB_FUNC_START sub_80240CC
 sub_80240CC: @ 0x080240CC

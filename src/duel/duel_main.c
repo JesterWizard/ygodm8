@@ -2385,6 +2385,15 @@ void sub_8023EDC (void) {
   }
 }
 
+__attribute__((section(".textsub80240BC")))
+void sub_80240BC (struct DuelText* arg0) {
+  arg0->unk0 = 0;
+  arg0->unk2 = 0;
+  arg0->rewardAmount = 0;
+  arg0->unk6 = 0;
+  arg0->textId = 0xFF;
+}
+
 /*
 //sl = gFC4A8C
 //r7 = g80C184B[i]
