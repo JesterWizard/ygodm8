@@ -597,6 +597,23 @@ void sub_803427C (void) {
   }
 }
 
+void sub_800BDA0(void);
+
+__attribute__((section(".text5_8034120")))
+void sub_8034120 (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gShopSelectedCard.cardId = gCardSortContext.cards[i];
+    gShopSelectedCard.shopQty = gShopTempCardQty[gCardSortContext.cards[i]];
+    sub_800BDA0();
+    gSortableEntries[i].sortKey = (u64)gShopSelectedCard.sellPrice * 0x10000;
+    gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
+    if (gPlayerTempCardQty[gCardSortContext.cards[i]])
+      gSortableEntries[i].sortKey |= 0x1000000000000000;
+  }
+}
+
 __attribute__((section(".text5_8033F44")))
 void sub_8033F44 (void) {
   unsigned i;
