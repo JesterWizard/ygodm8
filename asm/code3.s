@@ -461,37 +461,6 @@ _08023A10: .4byte 0x00001F03
 
 .section .text_after_8023A44
 
-	THUMB_FUNC_START sub_8023A98
-sub_8023A98: @ 0x08023A98
-	push {lr}
-	bl sub_8023634
-	bl sub_802382C
-	movs r0, #0x16
-	bl sub_8023EF8
-	bl sub_8024018
-	ldr r1, _08023AD8
-	ldr r2, _08023ADC
-	adds r0, r2, #0
-	strh r0, [r1]
-	ldr r0, _08023AE0
-	bl SetVBlankCallback
-	bl WaitForVBlank
-	bl LoadBlendingRegs
-	movs r2, #0x80
-	lsls r2, r2, #0x13
-	ldrh r0, [r2]
-	movs r3, #0x80
-	lsls r3, r3, #2
-	adds r1, r3, #0
-	orrs r0, r1
-	strh r0, [r2]
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08023AD8: .4byte 0x0400000A
-_08023ADC: .4byte 0x00001A09
-_08023AE0: .4byte LoadOam
-
 	THUMB_FUNC_START sub_8023AE4
 sub_8023AE4: @ 0x08023AE4
 	push {lr}
