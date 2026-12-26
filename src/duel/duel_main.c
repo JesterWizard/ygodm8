@@ -2432,6 +2432,31 @@ void sub_8023EDC (void) {
   }
 }
 
+__attribute__((section(".textsub8023720")))
+void sub_8023720 (void) {
+  unsigned char temp = g80C1852[gLinkDuelMenuData.unkA];
+  struct Unk8f **gptr = gFC4A8C;
+  struct Unk8f **tbl = &gptr[temp];
+  /* The entry address is formed as a byte offset added to *tbl (rather
+     than &gFC4A8C[temp][unkD]) so the scaled index is the first operand
+     of the final add, as in retail. */
+  struct Unk8f *unk = (struct Unk8f *)((gLinkDuelMenuData.unkD << 3) + (unsigned)(u8 *)*tbl);
+  u32 *oam = gOamBuffer + 2;
+  unsigned i;
+  u32 v;
+  for (i = 0; i < unk->unk1; i++) {
+    v = ((unk->unk4[i].unk2 << 16) | unk->unk4[i].unk0) & 0xFFFFF3FF;
+    *oam = v;
+    /* The duplicate store is load-bearing for byte-matching: it keeps
+       retail's str + stmia pair for this slot. */
+    *oam = v;
+    oam++;
+    *oam = unk->unk4[i].unk4 & 0xFFFFF3FF;
+    *oam |= 0xC00;
+    oam++;
+  }
+}
+
 __attribute__((section(".textsub8023EF8")))
 void sub_8023EF8 (unsigned char arg0) {
   struct Unk8f *temp = gFC4A8C[arg0];

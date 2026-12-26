@@ -246,58 +246,7 @@ _080236F8:
 _08023718: .4byte 0x080C1844
 _0802371C: .4byte 0xFFFFF3FF
 
-	THUMB_FUNC_START sub_8023720
-sub_8023720: @ 0x08023720
-	push {r4, r5, r6, r7, lr}
-	ldr r1, _08023774
-	ldr r2, _08023778
-	ldrb r0, [r2, #0xa]
-	adds r0, r0, r1
-	ldrb r1, [r0]
-	ldr r0, _0802377C
-	lsls r1, r1, #2
-	adds r1, r1, r0
-	ldrb r0, [r2, #0xd]
-	lsls r0, r0, #3
-	ldr r1, [r1]
-	adds r5, r0, r1
-	ldr r3, _08023780
-	movs r4, #0
-	ldrb r0, [r5, #1]
-	cmp r4, r0
-	bhs _0802376E
-	ldr r6, _08023784
-	ldr r2, [r5, #4]
-	movs r7, #0xc0
-	lsls r7, r7, #4
-_0802374C:
-	ldrh r0, [r2, #2]
-	lsls r0, r0, #0x10
-	ldrh r1, [r2]
-	orrs r0, r1
-	ands r0, r6
-	str r0, [r3]
-	stm r3!, {r0}
-	ldrh r0, [r2, #4]
-	ands r0, r6
-	str r0, [r3]
-	orrs r0, r7
-	stm r3!, {r0}
-	adds r2, #8
-	adds r4, #1
-	ldrb r0, [r5, #1]
-	cmp r4, r0
-	blo _0802374C
-_0802376E:
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08023774: .4byte 0x080C1852
-_08023778: .4byte gLinkDuelMenuData
-_0802377C: .4byte gFC4A8C
-_08023780: .4byte gOamBuffer+8
-_08023784: .4byte 0xFFFFF3FF
+.section .text_after_8023720
 
 	THUMB_FUNC_START sub_8023788
 sub_8023788: @ 0x08023788
