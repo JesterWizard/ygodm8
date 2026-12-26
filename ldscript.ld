@@ -223,6 +223,7 @@ SECTIONS
     g2025840 = 0x2025840;
 
     /* IntrMain IWRAM copy (0x800 bytes). Vanilla address; HQ mixer runs from MixerBuffer instead. */
+    g3000000 = 0x03000000;
     g3000400 = 0x03000400;
     g3000C00 = 0x3000C00;
     g3000C38 = 0x03000C38;
@@ -249,6 +250,8 @@ SECTIONS
         src/cutscene.o(.text_8004C30);
         src/cutscene.o(.text_8004CFC);
         asm/cutscenes.o(.text_after_8004C30);
+        src/cutscene.o(.text_8004D34);
+        asm/cutscenes.o(.text_after_8004D34);
         src/cutscene.o(.text2);
         src/world_map.o(.text);
         asm/world_map.o(.text);
@@ -267,6 +270,8 @@ SECTIONS
         asm/naming_screen.o(.text);
         src/naming_screen.o(.text_8006B40);
         asm/naming_screen.o(.text_after_8006B40);
+        src/naming_screen.o(.text_80072A8);
+        asm/naming_screen.o(.text_after_80072A8);
         src/naming_screen.o(.text_80074CC);
         asm/naming_screen.o(.text_after_80074CC);
         asm/status_menu.o(.text);
@@ -333,6 +338,8 @@ SECTIONS
         asm/code3.o(.text);
         src/duel/duel_main.o(.textsub80238C4);
         asm/code3.o(.text_after_80238C4);
+        src/duel/duel_main.o(.textsub8023C14);
+        asm/code3.o(.text_after_8023C14);
         src/duel/duel_main.o(.textsub8023DD8);
         src/duel/duel_main.o(.textsub8023E28);
         asm/code3.o(.text_after_8023DD8);
@@ -553,8 +560,12 @@ SECTIONS
         asm/code3.o(.text6_after_8039C68);
         src/trade_menu.o(.text6c);
         asm/code3.o(.text6_after_8039CE8);
+        src/trade_menu.o(.text6_8039D9C);
+        asm/code3.o(.text6_after_8039D9C);
         src/trade_menu.o(.text6_8039F40);
         asm/code3.o(.text6_after_8039F40);
+        src/trade_menu.o(.text6_8039FD8);
+        asm/code3.o(.text6_after_8039FD8);
         src/trade_menu.o(.text6a);
         asm/code3.o(.text6_after_803A0AC);
         src/trade_menu.o(.text6_803A34C);
@@ -588,8 +599,12 @@ SECTIONS
         asm/code3.o(.text6_after_803B468);
         src/trade_menu.o(.text6_803B780);
         asm/code3.o(.text6_after_803B780);
+        src/trade_menu.o(.text6_803B924);
+        asm/code3.o(.text6_after_803B924);
         src/trade_menu.o(.text6_803BAB4);
         asm/code3.o(.text6_after_803BAB4);
+        src/trade_menu.o(.text6_803BAD8);
+        asm/code3.o(.text6_after_803BAD8);
         src/trade_menu.o(.text6_803BB4C);
         asm/code3.o(.text6_after_803BB4C);
         src/trade_menu.o(.text6_803BE04);
@@ -611,9 +626,11 @@ SECTIONS
         asm/code3.o(.text6_after_803CEF8);
         src/trade_menu.o(.text6_803D208);
         asm/code3.o(.text6_after_803D208);
+        src/trade_menu.o(.text6_803D3CC);
         src/trade_menu.o(.text6_803D40C);
         asm/code3.o(.text6_after_803D40C);
         src/trade_menu.o(.text6_803D594);
+        src/trade_menu.o(.text6_803D5B8);
         asm/code3.o(.text6_after_803D594);
         src/trade_menu.o(.text6_803D62C);
         asm/code3.o(.text6_after_803D62C);
@@ -702,6 +719,8 @@ SECTIONS
         asm/code_80584B4.o(.text_after_80587A0);
         src/code_80584B4.o(.text);
         asm/code_80584B4.o(.text2);
+        src/code_80584B4.o(.text_80595C4);
+        asm/code_80584B4.o(.text_after_80595C4);
         src/code_80584B4.o(.text_8059CC8);
         asm/code_80584B4.o(.text_after_8059CC8);
         /* libgcc members in retail order (template lesson: archive extraction
@@ -1263,7 +1282,13 @@ SECTIONS
     g8A38C0C = 0x08A38C0C;
     g8A38D8C = 0x08A38D8C;
     g80DE004 = 0x080DE004;
+    g80DE194 = 0x080DE194;
+    g80DE400 = 0x080DE400;
+    g80DE724 = 0x080DE724;
+    g80DE990 = 0x080DE990;
+    g8A323D4 = 0x08A323D4;
     g8A3BCD4 = 0x8A3BCD4;
+    g8A323D4 = 0x08A323D4;
     g80DD9DC = 0x80DD9DC;
     g8E116BC = 0x8E116BC;
     g8E0D814 = 0x8E0D814;

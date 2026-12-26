@@ -2583,3 +2583,18 @@ void sub_802405C (struct DuelText* arg0) {
   if (arg0->textId != 0xFF)
     sub_8041C94(gDuelTextStrings[arg0->textId], arg0->unk0, arg0->unk2, arg0->rewardAmount, 0);
 }
+
+void sub_8023634(void);
+void sub_802382C(void);
+
+__attribute__((section(".textsub8023C14")))
+void sub_8023C14(void) {
+  sub_8023634();
+  sub_802382C();
+  sub_8024018();
+  REG_BG1CNT = 0x1809;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT |= DISPCNT_BG1_ON;
+}

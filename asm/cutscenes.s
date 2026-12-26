@@ -708,36 +708,7 @@ _08004890: .4byte 0x02000000
 
 	.section .text_after_8004C30
 
-	THUMB_FUNC_START sub_8004D34
-sub_8004D34: @ 0x08004D34
-	push {r4, lr}
-	ldr r1, _08004D68
-	movs r4, #0x80
-	lsls r4, r4, #1
-	movs r0, #0
-	adds r2, r4, #0
-	bl sub_803EEFC
-	ldr r1, _08004D6C
-	movs r0, #1
-	adds r2, r4, #0
-	bl sub_803EEFC
-	ldr r1, _08004D70
-	movs r0, #2
-	adds r2, r4, #0
-	bl sub_803EEFC
-	ldr r0, _08004D74
-	ldr r1, _08004D78
-	adds r2, r4, #0
-	bl CpuSet
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08004D68: .4byte gUnk_8A9A358
-_08004D6C: .4byte gUnk_8A9C358
-_08004D70: .4byte gUnk_8A9E358
-_08004D74: .4byte gUnk_8AA6758
-_08004D78: .4byte 0x02000200
+	.section .text_after_8004D34
 
 	THUMB_FUNC_START sub_8004D7C
 sub_8004D7C: @ 0x08004D7C

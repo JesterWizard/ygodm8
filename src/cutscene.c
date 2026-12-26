@@ -118,6 +118,9 @@ extern const u32 gUnk_8A950D4[];
 extern const unsigned char gUnk_8A96358[];
 extern const unsigned char gUnk_8A98358[];
 extern const unsigned char gUnk_8AA4358[];
+extern const unsigned char gUnk_8A9A358[];
+extern const unsigned char gUnk_8A9C358[];
+extern const unsigned char gUnk_8A9E358[];
 
 extern const u16 gUnk_8AA6758[];
 extern const u16 gUnk_8AA6958[][30];
@@ -3567,6 +3570,16 @@ void sub_8004CFC (void) {
   for (i = 0; i < 0x4314; i++)
     gSharedMem[i] = 0;
   g8DF7594->unk0 = temp;
+}
+
+// Placed in its own section so it lands at 0x08004D34 between the
+// still-asm helpers in asm/cutscenes.s (see ldscript.ld).
+__attribute__((section(".text_8004D34")))
+void sub_8004D34 (void) {
+  sub_803EEFC(0, gUnk_8A9A358, 0x100);
+  sub_803EEFC(1, gUnk_8A9C358, 0x100);
+  sub_803EEFC(2, gUnk_8A9E358, 0x100);
+  CpuSet(gUnk_8AA6758, (void *)0x02000200, 0x100);
 }
 
 // Placed in its own section so it lands at 0x08004E54, after the

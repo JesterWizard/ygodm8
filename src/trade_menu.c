@@ -1993,6 +1993,9 @@ extern const u8 g80DD9DC[];
 extern const u8 g80DDF34[];
 extern u16 g8A38D8C[][30];
 extern const u8 g80DE004[];
+extern const u8 g80DE194[];
+extern const u8 g80DE400[];
+extern u16 g8A323D4[][30];
 u16 sub_08007FEC (u8, u8, u16);
 void sub_800800C(u8, u8, u16, u16);
 void sub_8008BF8 (void * dest);
@@ -2181,6 +2184,18 @@ void sub_803B780 (void) {
   LoadCharblock3();
 }
 
+__attribute__((section(".text6_803B924")))
+void sub_803B924 (void) {
+  sub_803BEE4();
+  sub_803BF08();
+  sub_803BE54();
+  gBLDY = 4;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT &= ~DISPCNT_BG0_ON;
+}
+
 __attribute__((section(".text6_803BAB4")))
 void sub_803BAB4 (void) {
   sub_803B2A8();
@@ -2189,6 +2204,16 @@ void sub_803BAB4 (void) {
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
   LoadCharblock1();
+}
+
+__attribute__((section(".text6_803BAD8")))
+void sub_803BAD8 (void) {
+  u32 i;
+  CpuFill16(0, gBgVram.cbb0 + 0x8000, 32);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x8020, g80DE194, 0x901);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x9920, g80DE400, 0x901);
+  for (i = 0; i < 20; i++)
+    CpuCopy16(g8A323D4[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
 }
 
 __attribute__((section(".text6_803BB4C")))
@@ -2576,6 +2601,18 @@ void sub_803D62C (void) {
   } while (++i <= 4);
 }
 
+__attribute__((section(".text6_803D3CC")))
+void sub_803D3CC (void) {
+  sub_803D9C4();
+  sub_803D9E8();
+  sub_803D934();
+  gBLDY = 4;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT &= ~DISPCNT_BG0_ON;
+}
+
 __attribute__((section(".text6_803D40C")))
 void sub_803D40C (void) {
   sub_803D62C();
@@ -2616,7 +2653,6 @@ void sub_8039B88 (void) {
 
 void sub_803D1A4 (void);
 void sub_803D274 (void);
-void sub_803D3CC (void);
 void sub_803EA34 (void);
 void sub_803E96C (void);
 void sub_803C128 (void);
@@ -2697,6 +2733,31 @@ void sub_803D8E4 (void) {
   for (i = 0; i < 20; i++)
     CpuCopy16(g8A3875C[i], gBgVram.cbb0 + 0x7800 + i * 64, 60);
   CpuSet(g8A38C0C, gPaletteBuffer, 0x40);
+}
+
+
+__attribute__((section(".text6_8039FD8")))
+void sub_8039FD8 (void) {
+  u32 i;
+  u32 off;
+  void *dst;
+  const void *src;
+  u8 *base;
+
+  CpuFill16(0, base = (void *)0x02008400, 32);
+  CopyStringTilesToVRAMBuffer(base + 0x20, (const u8 *)0x080DDB6C, 0x901);
+  base += 0x1920;
+  CopyStringTilesToVRAMBuffer(base, (const u8 *)0x080DDDD8, 0x901);
+  i = 0;
+  off = 0;
+  do {
+    src = g8A323D4;
+    src = (void *)(off + (u32)src);
+    dst = (void *)(i << 6);
+    dst = (void *)((u32)dst + 0x0200BC00);
+    CpuSet(src, dst, 0x1E);
+    off += 0x3C;
+  } while (++i <= 0x13);
 }
 
 __attribute__((section(".text6_803BE04")))
@@ -3051,4 +3112,31 @@ void sub_803E214 (void) {
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
   LoadBlendingRegs();
+}
+
+__attribute__((section(".text6_8039D9C")))
+void sub_8039D9C (void) {
+  sub_803A4B4();
+  sub_803A4D8();
+  sub_803A424();
+  gBLDY = 4;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT &= 0xFEFF;
+}
+
+extern const u8 g80DE724[];
+extern const u8 g80DE990[];
+
+__attribute__((section(".text6_803D5B8")))
+void sub_803D5B8 (void) {
+  u32 i;
+  u8 *ptr;
+  CpuFill16(0, gBgVram.cbb0 + 0x8000, 32);
+  ptr = gBgVram.cbb0 + 0x8000;
+  CopyStringTilesToVRAMBuffer(ptr + 0x20, g80DE724, 0x901);
+  CopyStringTilesToVRAMBuffer(ptr + 0x1920, g80DE990, 0x901);
+  for (i = 0; i < 20; i++)
+    CpuCopy16(g8A323D4[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
 }
