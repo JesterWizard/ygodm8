@@ -2660,6 +2660,14 @@ void sub_803BE04 (void) {
   CpuSet((void *)0x08A3C184, (void *)gPaletteBuffer, 0x40);
 }
 
+__attribute__((section(".text6_803BE54")))
+void sub_803BE54 (void) {
+  struct OamData *oam = (struct OamData *)gOamBuffer + 10;
+  struct OamData *dst = oam + 1;
+  dst[0] = oam[0];
+  dst->objMode = ST_OAM_OBJ_WINDOW;
+}
+
 __attribute__((section(".text6_803BF98")))
 void sub_803BF98 (void) {
   gBLDCNT = 0xF2;
