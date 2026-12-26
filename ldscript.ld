@@ -373,6 +373,8 @@ SECTIONS
         asm/main_menu.o(.text_after_8025170);
         src/main_menu.o(.text_80251D8);
         asm/main_menu.o(.text_after_80251D8);
+        src/main_menu.o(.text_8025228);
+        asm/main_menu.o(.text_after_8025228);
         src/main_menu.o(.text_80252B8);
         src/main_menu.o(.text_80252DC);
         asm/main_menu.o(.text_after_80252B8);

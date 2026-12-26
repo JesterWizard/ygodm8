@@ -551,6 +551,17 @@ void sub_80251D8 (void) {
   CpuSet((void *)0x08DE0780, gPaletteBuffer, 0x40);
 }
 
+extern u8 *gUnk_8E010F4;
+
+// Placed in its own section so it lands at 0x08025228 between the
+// still-asm helpers in asm/main_menu.s (see ldscript.ld).
+__attribute__((section(".text_8025228")))
+void sub_8025228(void) {
+  LZ77UnCompWram((void *)0x08DE200C, gUnk_8E010F4);
+  sub_803EEFC(0, gUnk_8E010F4, 0x100);
+  CpuSet((void *)0x08DE2B98, (void *)0x02000200, 0x50);
+}
+
 // Placed in its own section so it lands at 0x080252B8 between the
 // still-asm helpers in asm/main_menu.s (see ldscript.ld).
 __attribute__((section(".text_80252B8")))
