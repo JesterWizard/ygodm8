@@ -194,6 +194,16 @@ void sub_803269C (void) {
   }
 }
 
+
+__attribute__((section(".text4sub80326B8")))
+void sub_80326B8 (void) {
+  unsigned int i = 0;
+  struct Unk3000C38 *s = &g3000C38;
+  u16 v = 0xEEEE;
+  u16 *p = &s->unk1C;
+  for (; i < 4; i++)
+    *p++ = v;
+}
 /*
 void sub_8030CA8 (void) {
   if (REG_SIOCNT & 0x40 == 1)
