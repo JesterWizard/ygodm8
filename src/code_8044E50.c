@@ -70,3 +70,20 @@ unsigned short sub_804513C (void) {
   return 0;
 }
 
+// Zeroes palette entries arg1..arg2 (inclusive) of arg0. Placed in its
+// own section so it lands at 0x08045284 after the still-asm palette
+// helpers in asm/code_803F02C.s (.text2), before src/duel/code_80452A8.o
+// (see ldscript.ld).
+__attribute__((section(".text2_8045284")))
+void sub_8045284 (unsigned short* arg0, unsigned short arg1, unsigned short arg2) {
+  unsigned short b = arg2;
+  unsigned short c = arg1;
+  arg0 += c;
+  while (c <= b) {
+    *arg0 = 0;
+    arg0++;
+    c++;
+    if (c > b) break; // redundant with loop test; keeps the 0 in-loop
+  }
+}
+
