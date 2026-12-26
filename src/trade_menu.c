@@ -2963,6 +2963,42 @@ void sub_803DA98 (void) {
   gBLDY = 8;
 }
 
+struct Unk8FA3558OamData {
+  u16 unk0;
+  u16 unk2;
+  u16 unk4;
+};
+
+struct Unk8FA3558Frame {
+  u8 unk0;
+  u8 filler1[3];
+  struct Unk8FA3558OamData *unk4;
+};
+
+__attribute__((section(".text6_803DFE8")))
+void sub_803DFE8 (void) {
+  u32 *oam = (u32 *)gOamBuffer;
+  struct Unk8FA3558OamData *temp = ((struct Unk8FA3558Frame *)g8FA3558[15])->unk4;
+  u32 *ptr;
+  *oam = ((temp->unk2 << 16) | temp->unk0) & 0xFFFFF3FF;
+  *oam |= 0x400;
+  oam++;
+  *oam = temp->unk4 & 0xFFFFF3FF;
+  *oam |= 0x800;
+  oam++;
+  ptr = oam + g2022EC0.unkFBB * 4;
+  *ptr &= 0xFFFFF3FF;
+  ptr += 2;
+  *ptr |= 0xC00;
+  gBLDCNT |= 0x400;
+  gBLDY = 4;
+  REG_BG2CNT = 0x1A0A;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT |= DISPCNT_BG2_ON;
+}
+
 __attribute__((section(".text6_803E254")))
 void sub_803E254 (void) {
   gBLDALPHA = g80DD698[g2022EC0.unkFBC];
