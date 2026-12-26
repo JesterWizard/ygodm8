@@ -2783,4 +2783,13 @@ void sub_803BFD8 (void) {
   gBLDY = 8;
 }
 
+__attribute__((section(".text6_803A448")))
+void sub_803A448 (void) {
+  u16 *oam = &gOamBuffer[5 * 4];
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
+
 
