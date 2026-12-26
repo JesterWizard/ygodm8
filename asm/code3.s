@@ -1426,49 +1426,6 @@ sub_802ADF4: @ 0x0802ADF4
 _0802AE3C: .4byte 0x02018710
 _0802AE40: .4byte LoadOam
 
-	THUMB_FUNC_START sub_802AE44
-sub_802AE44: @ 0x0802AE44
-	push {lr}
-	ldr r0, _0802AE90
-	movs r1, #0x80
-	lsls r1, r1, #2
-	adds r2, r1, #0
-	strh r2, [r0]
-	adds r0, #2
-	movs r1, #0
-	strh r1, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	adds r0, #4
-	strh r2, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	adds r0, #4
-	strh r2, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	adds r0, #4
-	strh r2, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	bl sub_804078C
-	ldr r0, _0802AE94
-	bl SetVBlankCallback
-	bl WaitForVBlank
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0802AE90: .4byte 0x02018710
-_0802AE94: .4byte LoadOam
-
-
-
 .section .text4
 
 // LinkDuel
