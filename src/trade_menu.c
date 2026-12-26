@@ -3599,3 +3599,74 @@ void sub_803CDAC (void) {
     oam->affineParam = 0;
   } while (++i <= 4);
 }
+
+extern u8 g80DD920[];
+extern u8 g80DD925[];
+
+__attribute__((section(".text6_803ACC4")))
+void sub_803ACC4 (u8 arg0) {
+  u16 *ptr;
+  CopySwordTile(gBgVram.cbb0 + 0xC040);
+  CopyShieldTile(gBgVram.cbb0 + 0xC060);
+  if (g2022EC0.unk642[gCardInfo.id]) {
+    u32 offset;
+    u8 col;
+    u8 row;
+    ConvertU16ToDigitBuffer(gCardInfo.atk, 0);
+    col = g80DD920[arg0];
+    row = g80DD925[arg0];
+    offset = (row << 5) + 0x7C00;
+    ptr = &((u16 *)gBgVram.cbb0)[col + offset];
+    *ptr = 0x5002;
+    ptr++;
+    *ptr = gDigitBufferU16[0] + 7 | 0x2000;
+    ptr++;
+    *ptr = gDigitBufferU16[1] + 7 | 0x2000;
+    ptr++;
+    *ptr = gDigitBufferU16[2] + 7 | 0x2000;
+    ptr++;
+    *ptr = gDigitBufferU16[3] + 7 | 0x2000;
+    ptr[1] = gDigitBufferU16[4] + 7 | 0x2000;
+    ConvertU16ToDigitBuffer(gCardInfo.def, 0);
+    ptr = &((u16 *)gBgVram.cbb0)[col + 0x7C00 + ((row + 1) << 5)];
+    *ptr = 0x5003;
+    ptr++;
+    *ptr = gDigitBufferU16[0] + 7 | 0x1000;
+    ptr++;
+    *ptr = gDigitBufferU16[1] + 7 | 0x1000;
+    ptr++;
+    *ptr = gDigitBufferU16[2] + 7 | 0x1000;
+    ptr++;
+    *ptr = gDigitBufferU16[3] + 7 | 0x1000;
+    ptr[1] = gDigitBufferU16[4] + 7 | 0x1000;
+  } else {
+    u32 offset;
+    u8 col;
+    u8 row;
+    col = g80DD920[arg0];
+    row = g80DD925[arg0];
+    offset = (row << 5) + 0x7C00;
+    ptr = &((u16 *)gBgVram.cbb0)[col + offset];
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr[1] = 0x5000;
+    ptr = &((u16 *)gBgVram.cbb0)[col + 0x7C00 + ((row + 1) << 5)];
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr[1] = 0x5000;
+  }
+}
