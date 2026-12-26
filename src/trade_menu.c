@@ -2071,6 +2071,22 @@ void sub_803A6F8 (void) {
   REG_DISPCNT |= DISPCNT_WIN1_ON;
 }
 
+__attribute__((section(".text6_803BB4C")))
+void sub_803BB4C (void) {
+  u8 i = 0;
+  void (**funcTable)(u8) = g8E0CEA0;
+  u8* ptr = &g2023E79;
+  for (; i < 5; i++) {
+    SetCardInfo((u16)sub_8037798(i));
+    sub_803AA14(i);
+    sub_803AAB0(i);
+    sub_803BC88(i);
+    sub_803AC2C(i);
+    funcTable[*ptr](i);
+    sub_803BD18(i);
+  }
+}
+
 void sub_8038DA0 (void) {
   u16 r7;
   u32 i;
