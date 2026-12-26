@@ -248,6 +248,7 @@ SECTIONS
         src/world_map.o(.text_80056AC);
         src/world_map.o(.text_80056CC);
         asm/world_map.o(.text_after_80056CC);
+        src/world_map.o(.text_80056F8);
         src/start_menu.o(.text);
         src/naming_screen.o(.text);
         asm/naming_screen.o(.text);
