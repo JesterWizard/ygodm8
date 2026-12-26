@@ -132,6 +132,17 @@ $(C_BUILDDIR)/code_805A114.o: $(C_SUBDIR)/code_805A114.c include/constants/card_
 	@echo "AS      $@"
 	$(AS) $(ASFLAGS) $(C_BUILDDIR)/code_805A114.s -o $@
 
+# sub_8059D7C (MP2K sound driver, MPlayStart) matches only under
+# old_agbcc -O2; split into its own TU for that reason. old_agbcc
+# rejects -fprologue-bugfix.
+$(C_BUILDDIR)/code_8059D7C.o: $(C_SUBDIR)/code_8059D7C.c include/constants/card_ids.h | tools/preproc/preproc
+	@echo "CC      $<"
+	@mkdir -p $(dir $@)
+	$(CPP) $(CPPFLAGS) -MMD -MP -MT $@ -MF $(C_BUILDDIR)/code_8059D7C.d $< -o $(C_BUILDDIR)/code_8059D7C.i
+	@$(PREPROC) $(C_BUILDDIR)/code_8059D7C.i charmap.txt | tools/agbcc/bin/old_agbcc$(EXE) -mthumb-interwork -Wimplicit -Werror -O2 -fhex-asm -fshort-enums -o $(C_BUILDDIR)/code_8059D7C.s
+	@echo "AS      $@"
+	$(AS) $(ASFLAGS) $(C_BUILDDIR)/code_8059D7C.s -o $@
+
 # sub_8059EA0 (MP2K sound driver, FadeOutBody) matches only under
 # old_agbcc -O2; its (u16)/(s16) fadeOV casts reuse a shared 0xFFFF
 # literal where agbcc -O1 folds them to shift pairs. Split into its
