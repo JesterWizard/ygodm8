@@ -1968,6 +1968,8 @@ void sub_803CEF8 (void);
 void sub_803D934 (void);
 void sub_803CFA0 (void);
 void sub_803CD38 (void);
+void sub_803D0F8 (void);
+void sub_803DA0C (void);
 void sub_803C4A4 (u8);
 void sub_803C540 (u8);
 void sub_803D768 (u8);
@@ -2556,6 +2558,16 @@ void sub_803D62C (void) {
   } while (++i <= 4);
 }
 
+__attribute__((section(".text6_803D594")))
+void sub_803D594 (void) {
+  sub_803CD38();
+  sub_803D0F8();
+  sub_803DA0C();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadCharblock1();
+}
+
 __attribute__((section(".text6")))
 void sub_8039B88 (void) {
   u8 i = 0;
@@ -2690,6 +2702,15 @@ void sub_803BF98 (void) {
   gBLDCNT = 0xF2;
   gBLDALPHA = 0x10;
   gBLDY = 4;
+}
+
+__attribute__((section(".text6_803D97C")))
+void sub_803D97C (void) {
+  u16 *oam = gOamBuffer + 44;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
 }
 
 __attribute__((section(".text6_803DA78")))
@@ -2843,6 +2864,73 @@ void sub_803A4B4 (void) {
 
 __attribute__((section(".text6_803A490")))
 void sub_803A490 (void) {
+  struct OamData *src = (struct OamData *)(gOamBuffer + 48);
+  struct OamData *dst = src + 1;
+  *dst = *src;
+  dst->objMode = 2;
+}
+
+__attribute__((section(".text6_803A4D8")))
+void sub_803A4D8 (void) {
+  u16 *oamBuff = gOamBuffer + 52;
+  *oamBuff++ = 0x200;
+  *oamBuff++ = 0;
+  *oamBuff++ = 0;
+  *oamBuff++ = 0x100;
+}
+
+__attribute__((section(".text6_803A4FC")))
+void sub_803A4FC (void) {
+  struct OamData *src = (struct OamData *)gOamBuffer + 12;
+  struct OamData *dst = src + 1;
+  *dst = *src;
+  dst->objMode = 2;
+}
+
+__attribute__((section(".text6_803BE54")))
+void sub_803BE54 (void) {
+  struct OamData *oam = (struct OamData *)gOamBuffer + 10;
+  struct OamData *dst = oam + 1;
+  dst[0] = oam[0];
+  dst->objMode = ST_OAM_OBJ_WINDOW;
+}
+
+__attribute__((section(".text6_803D9A0")))
+void sub_803D9A0 (void) {
+  struct OamData *src = (struct OamData *)(gOamBuffer + 48);
+  struct OamData *dst = src + 1;
+  *dst = *src;
+  dst->objMode = 2;
+}
+
+__attribute__((section(".text6_803D934")))
+void sub_803D934 (void) {
+  struct OamData *src = (struct OamData *)(gOamBuffer + 40);
+  struct OamData *dst = src + 1;
+  *dst = *src;
+  dst->objMode = 2;
+}
+
+__attribute__((section(".text6_803D958")))
+void sub_803D958 (void) {
+  u16 *oam = &gOamBuffer[5 * 4];
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
+
+__attribute__((section(".text6_803D9C4")))
+void sub_803D9C4 (void) {
+  u16 *oam = gOamBuffer + 48;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
+
+__attribute__((section(".text6_803BF2C")))
+void sub_803BF2C (void) {
   struct OamData *src = (struct OamData *)(gOamBuffer + 48);
   struct OamData *dst = src + 1;
   *dst = *src;
