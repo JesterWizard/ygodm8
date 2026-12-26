@@ -2809,3 +2809,13 @@ void sub_803A46C (void) {
   *oam++ = 0;
   *oam = 0x100;
 }
+
+
+__attribute__((section(".text6_803A4B4")))
+void sub_803A4B4 (void) {
+  u16 *oam = gOamBuffer + 0x30;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
