@@ -203,26 +203,7 @@ _0804504C:
 	pop {r0}
 	bx r0
 
-  thumb_func_start sub_804505C
-sub_804505C: @ 0x0804505C
-	lsls r0, r0, #0x18
-	lsrs r0, r0, #0x18
-	lsls r1, r1, #0x18
-	lsrs r1, r1, #0x18
-	lsls r2, r2, #0x18
-	lsrs r2, r2, #0x18
-	movs r3, #0x4d
-	muls r0, r3, r0
-	movs r3, #0x97
-	muls r1, r3, r1
-	adds r0, r0, r1
-	lsls r1, r2, #3
-	subs r1, r1, r2
-	lsls r1, r1, #2
-	adds r0, r0, r1
-	lsls r0, r0, #8
-	lsrs r0, r0, #0x10
-	bx lr
+	.section .text_after_804505C
 
 	thumb_func_start sub_8045080
 sub_8045080: @ 0x08045080

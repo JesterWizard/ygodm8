@@ -32,11 +32,12 @@ void sub_8044EC8 (unsigned short* arg0, unsigned short arg1, unsigned short arg2
   }
 }
 
-/*
+*/
+__attribute__((section(".text_804505C")))
 unsigned short sub_804505C (unsigned char arg0, unsigned char arg1, unsigned char arg2) {
   return (unsigned)(arg0 * 77 + arg1 * 151 + arg2 * 28) / 256;
 }
-
+/*
 unsigned short sub_8045080 (unsigned char arg0, unsigned char arg1, unsigned char arg2) {
   unsigned short a = (unsigned)(arg0 * 77 + arg1 * 151 + arg2 * 28) / 256;
   return a |
