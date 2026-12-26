@@ -232,6 +232,7 @@ SECTIONS
     g3001078 = 0x03001078;
     g80C1A68 = 0x080C1A68;
     g80C1BC8 = 0x080C1BC8;
+    gXcmdTable = 0x08AEA904;
 
     . = 0x08000000;
     .text :
@@ -813,6 +814,8 @@ SECTIONS
         asm/code_80584B4.o(.text_after_805A0C4);
         src/code_805A734.o(.text_805A734);
         asm/code_80584B4.o(.text_after_805A734);
+        src/code_805A994.o(.text_805A994);
+        asm/code_80584B4.o(.text_after_805A994);
         /* libgcc members in retail order (template lesson: archive extraction
          * order != retail order; sizes are identical, only placement differed). */
         *libgcc.a:_call_via_rX.o(.text);
