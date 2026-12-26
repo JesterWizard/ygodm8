@@ -281,6 +281,7 @@ SECTIONS
         asm/naming_screen.o(.text_after_80072A8);
         src/naming_screen.o(.text_80074CC);
         asm/naming_screen.o(.text_after_80074CC);
+        src/naming_screen.o(.text_80075B0);
         asm/status_menu.o(.text);
         src/status_menu.o(.text_80079C4);
         asm/status_menu.o(.text_after_80079C4);

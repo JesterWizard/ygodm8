@@ -1457,3 +1457,23 @@ void sub_8007350 (void) {
     oam[28] = h;
   }
 }
+
+// Placed in its own section so it lands at 0x080075B0 after the
+// still-asm helpers in asm/naming_screen.s (see ldscript.ld).
+__attribute__((section(".text_80075B0")))
+void sub_80075B0 (void) {
+  sub_8006958();
+  sub_8006B40();
+  sub_8006C60();
+  sub_8006E84();
+  sub_8007068();
+  sub_8007350();
+  LoadOam();
+  LoadVRAM();
+  LoadPalettes();
+}
+
+/* Retail pads this function to the next 4-byte boundary with 0x0000
+   rather than the assembler's default Thumb nop padding. */
+__attribute__((section(".text_80075B0")))
+const u16 sub_80075B0_padding = 0;
