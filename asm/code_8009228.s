@@ -853,26 +853,7 @@ _0800A37C: .4byte 0x00005009
 .section .text2
 //split?
 
-.section .text3
-
-
-@SaveGame split?
-
-	THUMB_FUNC_START sub_800B0AC
-sub_800B0AC: @ 0x0800B0AC
-	push {lr}
-	sub sp, #4
-	mov r1, sp
-	strh r0, [r1]
-	ldr r1, _0800B0C4
-	mov r0, sp
-	movs r2, #2
-	bl sub_80588C4
-	add sp, #4
-	pop {r1}
-	bx r1
-	.align 2, 0
-_0800B0C4: .4byte 0x0E00401E
+.section .text_after_800B0AC
 
 	THUMB_FUNC_START sub_800B0C8
 sub_800B0C8: @ 0x0800B0C8
