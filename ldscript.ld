@@ -332,6 +332,7 @@ SECTIONS
         asm/code1.o(.text2);
         src/duel_trunk_menu.o(.text_800DCAC);
         src/duel_trunk_menu.o(.text_800DD08);
+        src/duel_trunk_menu.o(.text_800DD1C);
         asm/code1.o(.text_after_800DD08);
 
         src/digit.o(.text);
