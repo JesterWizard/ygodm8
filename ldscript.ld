@@ -456,16 +456,18 @@ SECTIONS
 
         src/card_sort.o(.text);
         asm/code3.o(.text5);
+        src/card_sort.o(.text5_8033158);
         src/card_sort.o(.text5_8033210);
         asm/code3.o(.text5_after_8033210);
+        src/card_sort.o(.text5_80332C8);
         src/card_sort.o(.text5_8033380);
         asm/code3.o(.text5_after_8033380);
         src/card_sort.o(.text5_80334D0);
         asm/code3.o(.text5_after_80334D0);
         src/card_sort.o(.text5_8033588);
         asm/code3.o(.text5_after_8033588);
-        src/card_sort.o(.text5_8033158);
         asm/code3.o(.text5_after_8033158);
+        asm/code3.o(.text5_after_80332C8);
         src/card_sort.o(.text5_8033AE0);
         asm/code3.o(.text5_after_8033AE0);
         src/card_sort.o(.text5_8033FF0);
