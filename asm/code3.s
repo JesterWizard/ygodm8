@@ -4252,55 +4252,6 @@ _0803BC0C: .4byte 0x080DD8F8
 _0803BC10: .4byte 0x0200C400
 _0803BC14: .4byte 0xFFFFFB00
 
-	THUMB_FUNC_START sub_803BC18
-sub_803BC18: @ 0x0803BC18
-	push {r4, r5, r6, lr}
-	ldr r0, _0803BC7C
-	ldrh r4, [r0, #2]
-	lsls r4, r4, #5
-	ldr r0, _0803BC80
-	adds r4, r4, r0
-	ldr r0, _0803BC84
-	adds r1, r4, r0
-	movs r6, #0xa0
-	lsls r6, r6, #2
-	adds r0, r4, #0
-	adds r2, r6, #0
-	bl CpuSet
-	movs r5, #0xa0
-	lsls r5, r5, #3
-	adds r4, r4, r5
-	ldr r0, _0803BC84
-	adds r1, r4, r0
-	adds r0, r4, #0
-	adds r2, r6, #0
-	bl CpuSet
-	adds r4, r4, r5
-	ldr r0, _0803BC84
-	adds r1, r4, r0
-	adds r0, r4, #0
-	adds r2, r6, #0
-	bl CpuSet
-	adds r4, r4, r5
-	ldr r0, _0803BC84
-	adds r1, r4, r0
-	adds r0, r4, #0
-	adds r2, r6, #0
-	bl CpuSet
-	movs r0, #4
-	bl sub_8037798
-	lsls r0, r0, #0x10
-	lsrs r0, r0, #0x10
-	bl SetCardInfo
-	movs r0, #4
-	bl sub_803AAB0
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0803BC7C: .4byte 0x080DD8F8
-_0803BC80: .4byte 0x0200C400
-_0803BC84: .4byte 0xFFFFFB00
 
 	.section .text6_after_803BD18
 
