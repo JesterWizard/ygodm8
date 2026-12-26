@@ -1096,21 +1096,3 @@ ClearPlayerName: @ 0x0800759C
 	bx r0
 	.align 2, 0
 _080075AC: .4byte gPlayerName
-
-	THUMB_FUNC_START sub_80075B0
-sub_80075B0: @ 0x080075B0
-	push {lr}
-	bl sub_8006958
-	bl sub_8006B40
-	bl sub_8006C60
-	bl sub_8006E84
-	bl sub_8007068
-	bl sub_8007350
-	bl LoadOam
-	bl LoadVRAM
-	bl LoadPalettes
-	pop {r0}
-	bx r0
-	.byte 0x00, 0x00
-
-.align 2, 0

@@ -1537,65 +1537,6 @@ _08059BF4: .4byte 0x04000089
 	.byte 0x27, 0x70, 0x01, 0x35, 0x40, 0x34, 0x04, 0x2D, 0xF5, 0xDD, 0x03, 0x48, 0x30, 0x60, 0xF0, 0xBC
 	.byte 0x01, 0xBC, 0x00, 0x47, 0xF0, 0x7F, 0x00, 0x03, 0x53, 0x6D, 0x73, 0x68
 
-	THUMB_FUNC_START sub_8059C4C
-sub_8059C4C: @ 0x08059C4C
-	push {lr}
-	sub sp, #4
-	ldr r0, _08059CAC
-	ldr r2, [r0]
-	ldr r1, [r2]
-	ldr r3, _08059CB0
-	adds r0, r1, r3
-	cmp r0, #1
-	bhi _08059CA4
-	adds r0, r1, #0
-	adds r0, #0xa
-	str r0, [r2]
-	ldr r1, _08059CB4
-	ldr r0, [r1]
-	movs r3, #0x80
-	lsls r3, r3, #0x12
-	ands r0, r3
-	cmp r0, #0
-	beq _08059C76
-	ldr r0, _08059CB8
-	str r0, [r1]
-_08059C76:
-	ldr r1, _08059CBC
-	ldr r0, [r1]
-	ands r0, r3
-	cmp r0, #0
-	beq _08059C84
-	ldr r0, _08059CB8
-	str r0, [r1]
-_08059C84:
-	ldr r0, _08059CC0
-	movs r3, #0x80
-	lsls r3, r3, #3
-	adds r1, r3, #0
-	strh r1, [r0]
-	adds r0, #0xc
-	strh r1, [r0]
-	movs r0, #0
-	str r0, [sp]
-	movs r0, #0xd4
-	lsls r0, r0, #2
-	adds r1, r2, r0
-	ldr r2, _08059CC4
-	mov r0, sp
-	bl CpuSet
-_08059CA4:
-	add sp, #4
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08059CAC: .4byte 0x03007FF0
-_08059CB0: .4byte 0x978C92AD
-_08059CB4: .4byte 0x040000C4
-_08059CB8: .4byte 0x84400004
-_08059CBC: .4byte 0x040000D0
-_08059CC0: .4byte 0x040000C6
-_08059CC4: .4byte 0x05000318
 
 	.section .text_after_8059D04
 
@@ -1974,65 +1915,6 @@ _0805A010:
 
 	.section .text_after_805A0C4
 
-	THUMB_FUNC_START sub_805A114
-sub_805A114: @ 0x0805A114
-	push {r4, lr}
-	adds r1, r0, #0
-	ldrb r0, [r1, #2]
-	lsls r2, r0, #0x18
-	lsrs r4, r2, #0x18
-	ldrb r3, [r1, #3]
-	lsls r0, r3, #0x18
-	lsrs r3, r0, #0x18
-	cmp r4, r3
-	blo _0805A134
-	lsrs r0, r2, #0x19
-	cmp r0, r3
-	blo _0805A140
-	movs r0, #0xf
-	strb r0, [r1, #0x1b]
-	b _0805A14E
-_0805A134:
-	lsrs r0, r0, #0x19
-	cmp r0, r4
-	blo _0805A140
-	movs r0, #0xf0
-	strb r0, [r1, #0x1b]
-	b _0805A14E
-_0805A140:
-	movs r0, #0xff
-	strb r0, [r1, #0x1b]
-	ldrb r2, [r1, #3]
-	ldrb r3, [r1, #2]
-	adds r0, r2, r3
-	lsrs r0, r0, #4
-	b _0805A15E
-_0805A14E:
-	ldrb r2, [r1, #3]
-	ldrb r3, [r1, #2]
-	adds r0, r2, r3
-	lsrs r0, r0, #4
-	strb r0, [r1, #0xa]
-	cmp r0, #0xf
-	bls _0805A160
-	movs r0, #0xf
-_0805A15E:
-	strb r0, [r1, #0xa]
-_0805A160:
-	ldrb r2, [r1, #6]
-	ldrb r3, [r1, #0xa]
-	adds r0, r2, #0
-	muls r0, r3, r0
-	adds r0, #0xf
-	asrs r0, r0, #4
-	strb r0, [r1, #0x19]
-	ldrb r0, [r1, #0x1c]
-	ldrb r2, [r1, #0x1b]
-	ands r0, r2
-	strb r0, [r1, #0x1b]
-	pop {r4}
-	pop {r0}
-	bx r0
 
 	THUMB_FUNC_START sub_805A17C
 sub_805A17C: @ 0x0805A17C

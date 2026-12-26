@@ -3096,6 +3096,29 @@ void sub_8039FD8 (void) {
   } while (++i <= 0x13);
 }
 
+extern u16 g8A32884[][30];
+__attribute__((section(".text6_803A04C")))
+void sub_803A04C (void) {
+  u32 i;
+  u32 off;
+  void *dst;
+  const void *src;
+  u8 *base;
+
+  CpuFill16(0, base = (void *)0x02008400, 32);
+  CopyStringTilesToVRAMBuffer(base + 0x20, (const u8 *)0x080DDE9C, 0x901);
+  i = 0;
+  off = 0;
+  do {
+    src = g8A32884;
+    src = (void *)(off + (u32)src);
+    dst = (void *)(i << 6);
+    dst = (void *)((u32)dst + 0x0200BC00);
+    CpuSet(src, dst, 0x1E);
+    off += 0x3C;
+  } while (++i <= 0x13);
+}
+
 __attribute__((section(".text6_803BE04")))
 void sub_803BE04 (void) {
   u32 i;

@@ -598,30 +598,3 @@ _0800D480: .4byte 0x00005114
 .section .text2
 
 	.section .text_after_800DD08
-
-	THUMB_FUNC_START sub_800DD1C
-sub_800DD1C: @ 0x0800DD1C
-	push {lr}
-	bl LoadOam
-	movs r1, #0x80
-	lsls r1, r1, #0x13
-	movs r2, #0xbf
-	lsls r2, r2, #8
-	adds r0, r2, #0
-	strh r0, [r1]
-	adds r1, #0x52
-	movs r0, #6
-	strh r0, [r1]
-	adds r1, #2
-	movs r0, #0xa
-	strh r0, [r1]
-	ldr r2, _0800DD48
-	ldrh r0, [r2]
-	movs r1, #8
-	orrs r0, r1
-	strh r0, [r2]
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0800DD48: .4byte 0x04000050
-
