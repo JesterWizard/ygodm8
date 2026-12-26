@@ -3496,3 +3496,15 @@ void sub_8004260 (void) {
     gUnk_8FA3A44->unk4
   }
 }*/
+
+// Placed in its own section so it lands at 0x08004E54, after the
+// still-asm helpers in asm/cutscenes.s (see ldscript.ld).
+__attribute__((section(".text2")))
+void sub_8004E54 (void) {
+  sub_8004260();
+}
+
+/* Retail pads to the next 4-byte boundary with 00 00; without this the
+   linker fills the alignment gap before the following object
+   with a Thumb NOP (c0 46) instead. */
+asm(".section .text2\n\t.byte 0, 0\n");
