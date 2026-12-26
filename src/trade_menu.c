@@ -2338,6 +2338,56 @@ void sub_803C128 (void) {
   REG_DISPCNT |= DISPCNT_WIN1_ON;
 }
 
+extern u8 *gTypeIconTiles[][NUM_LANGUAGES];
+extern u8 g80DD7D6[];
+extern u8 g80DD7DB[];
+extern u16 g80DD7E0[];
+void sub_803D62C (void);
+
+__attribute__((section(".text6_803C308")))
+void sub_803C308 (void) {
+  u8 i;
+  u8 *ptr;
+  CpuFill16(0, gBgVram.cbb0 + 0xC000, 32);
+  ptr = gBgVram.cbb0 + 0xC000;
+  CopyStarTile(ptr + 0x20);
+  CopySwordTile(ptr + 0x40);
+  CopyShieldTile(ptr + 0x60);
+  CopyStringTilesToVRAMBuffer(ptr + 0xE0, (const u8 *)0x080DEA54, 0x1801);
+  i = 0;
+  do {
+    CpuCopy16(gAttributeIconTiles[i][gLanguage], gBgVram.cbb0 + 0xC220 + i * 128, 128);
+  } while (++i <= 11);
+  i = 0;
+  do {
+    CpuCopy16(gTypeIconTiles[i][gLanguage], gBgVram.cbb0 + 0xC820 + i * 128, 128);
+  } while (++i <= 20);
+  i = 0;
+  do {
+    CpuCopy16(gTypeIconTiles[i + 21][gLanguage], gBgVram.cbb0 + 0xD2A0 + i * 256, 256);
+  } while (++i <= 2);
+  sub_8008BF8((void *)0x020000A0);
+  CpuFill16(0x5000, gBgVram.cbb0 + 0xF800, 0x800);
+  {
+    u8 j;
+    for (i = 0; i < 5; i++) {
+      u16 tile = g80DD7E0[i];
+      u16 col = g80DD7D6[i];
+      u32 rowOff = (g80DD7DB[i] << 5) + 0x7C00;
+      u16 *dest = (u16 *)(gBgVram.cbb0 + ((rowOff + col) << 1));
+      for (j = 0; j < 7; j++) {
+        dest[0] = (tile & 0x3FF) | 0x5000;
+        dest[1] = ((tile + 1) & 0x3FF) | 0x5000;
+        dest[32] = ((tile + 2) & 0x3FF) | 0x5000;
+        dest[33] = ((tile + 3) & 0x3FF) | 0x5000;
+        tile += 4;
+        dest += 2;
+      }
+    }
+  }
+  sub_803D62C();
+}
+
 __attribute__((section(".text6_after_8039C68_803E488")))
 void sub_803E488 (void) {
   unsigned stopProcessing;
