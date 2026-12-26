@@ -7,6 +7,7 @@ void sub_8032830 (void);
 void sub_8030D84 (void);
 void sub_8008490 (void);
 extern vu16 g2020E00;
+void sub_800851C (void);
 void sub_80326EC (void);
 void sub_80326D4 (void);
 void sub_80311CC (void);
@@ -451,6 +452,25 @@ increment:
 checkFlag:
   if (!(g2020E00 & 0x80))
     goto increment;
+  result = 0;
+done:
+  return result;
+}
+
+__attribute__((section(".text4_8030E88")))
+int sub_8030E88 (void) {
+  int result = 1;
+  u32 i = 0;
+
+  sub_800851C();
+  goto check;
+inc:
+  i++;
+  if (i > 0x2897F)
+    goto done;
+check:
+  if ((g2020E00 & 0x40) == 0)
+    goto inc;
   result = 0;
 done:
   return result;
