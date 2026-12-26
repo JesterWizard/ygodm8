@@ -4125,67 +4125,7 @@ _0803A1E0: .4byte 0x080DD6C8
 _0803A1E4: .4byte 0x0200C400
 _0803A1E8: .4byte 0xFFFFFB00
 
-	THUMB_FUNC_START sub_803A1EC
-sub_803A1EC: @ 0x0803A1EC
-	push {r4, lr}
-	lsls r0, r0, #0x18
-	lsrs r0, r0, #0x18
-	ldr r2, _0803A250
-	adds r2, r0, r2
-	ldr r1, _0803A254
-	adds r0, r0, r1
-	ldrb r0, [r0]
-	lsls r0, r0, #5
-	movs r1, #0xf8
-	lsls r1, r1, #7
-	adds r0, r0, r1
-	ldrb r2, [r2]
-	adds r0, r0, r2
-	lsls r0, r0, #1
-	ldr r1, _0803A258
-	adds r1, r0, r1
-	movs r0, #0
-	ldr r2, _0803A25C
-	ldrb r3, [r2, #0x18]
-	cmp r0, r3
-	bhs _0803A230
-	ldr r4, _0803A260
-	adds r3, r4, #0
-_0803A21C:
-	strh r3, [r1]
-	subs r1, #2
-	adds r0, #1
-	lsls r0, r0, #0x18
-	lsrs r0, r0, #0x18
-	cmp r0, #0xb
-	bhi _0803A248
-	ldrb r4, [r2, #0x18]
-	cmp r0, r4
-	blo _0803A21C
-_0803A230:
-	cmp r0, #0xb
-	bhi _0803A248
-	movs r3, #0xa0
-	lsls r3, r3, #7
-	adds r2, r3, #0
-_0803A23A:
-	strh r2, [r1]
-	subs r1, #2
-	adds r0, #1
-	lsls r0, r0, #0x18
-	lsrs r0, r0, #0x18
-	cmp r0, #0xb
-	bls _0803A23A
-_0803A248:
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0803A250: .4byte 0x080DD6D2
-_0803A254: .4byte 0x080DD6D7
-_0803A258: .4byte 0x02000400
-_0803A25C: .4byte gCardInfo
-_0803A260: .4byte 0x00005001
+	.section .text6_after_803A1EC
 
 	.section .text6_after_803A264
 

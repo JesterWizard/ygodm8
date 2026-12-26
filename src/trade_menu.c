@@ -1918,7 +1918,7 @@ void sub_8038BF4 (void) {
 
 u8 sub_80390B8 (u8);
 void sub_803912C (u8);
-u8 sub_803A1EC (u8);
+void sub_803A1EC (u8);
 extern u8 g80DD6DC[];
 extern u8 g80DD6E1[];
 __attribute__((section(".text6_803A264")))
@@ -4064,4 +4064,23 @@ void sub_803912C (u8 arg0) {
 end:
   buffer[i] = 0;
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC000 + (g80DD6C8[arg0] << 5), buffer, 0x901);
+}
+
+extern u8 g80DD6D2[];
+extern u8 g80DD6D7[];
+
+__attribute__((section(".text6_803A1EC")))
+void sub_803A1EC (u8 arg0) {
+  u32 offset;
+  u16 *ptr;
+  u8 i;
+  const u8 *col = &g80DD6D2[arg0];
+  offset = (g80DD6D7[arg0] << 5) + 0x7C00;
+  offset += *col;
+  ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
+  i = 0;
+  for (; i <= 11 && i < gCardInfo.level; i++)
+    *ptr-- = 0x5001;
+  for (; i < 12; i++)
+    *ptr-- = 0x5000;
 }
