@@ -2919,3 +2919,12 @@ void sub_803D958 (void) {
   *oam++ = 0;
   *oam = 0x100;
 }
+
+__attribute__((section(".text6_803D9C4")))
+void sub_803D9C4 (void) {
+  u16 *oam = gOamBuffer + 48;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
