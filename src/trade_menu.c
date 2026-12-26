@@ -3989,6 +3989,24 @@ void sub_8039D9C (void) {
   REG_DISPCNT &= 0xFEFF;
 }
 
+__attribute__((section(".text6_8039DDC")))
+void sub_8039DDC (void) {
+  sub_8038DA0();
+  sub_8039918();
+  sub_803A46C();
+  sub_80399C4();
+  sub_803A490();
+  sub_803A588();
+  REG_DISPCNT &= 0xFEFF;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock2();
+  LoadBlendingRegs();
+  REG_BG0CNT = 0x1708;
+  REG_DISPCNT |= DISPCNT_BG0_ON | DISPCNT_WIN1_ON;
+}
+
 extern const u8 g80DE724[];
 extern const u8 g80DE990[];
 
