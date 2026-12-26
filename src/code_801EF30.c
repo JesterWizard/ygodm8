@@ -8,8 +8,8 @@ void sub_801F060 (void);
 u8 GetDeckMenuDisplayMode (void);
 void sub_801E9EC (void);
 void sub_801EB4C (void);
-void sub_801ED58 (void);
 void sub_801E928 (void);
+u16 GetSelectedCardWithOffset (u8);
 void sub_801F390 (void);
 int ProcessInputDeckSubmenus (void);
 u8 sub_801F0F0 (u16, u16*);
@@ -62,6 +62,44 @@ extern u8 g201CB59; //sNumPages
 extern u16 g201CB60[2][2240]; //2 -> NUM_DESCRIPTION_PAGES?
 extern u16 gNewButtons;
 extern unsigned short gVr[];
+
+static inline int RowPlus3 (int r) { return r + 3; }
+static inline int RowPlus4 (int r) { return r + 4; }
+
+void sub_801ED58 (void) {
+  u8 i;
+  u8 j;
+  u8 r;
+  int a;
+  int b;
+  for (i = 0; i < 5; i++) {
+    r = 0;
+    if (i > 1) {
+      r = 2;
+      if (i == 2)
+        r = 1;
+    }
+    SetCardInfo(GetSelectedCardWithOffset(i));
+    if (gCardInfo.id) {
+      gVr[(i * 3 + (a = r + 3)) * 32 + 0x7C14] = 0x5000;
+      gVr[(i * 3 + a) * 32 + 0x7C15] = 0x5004;
+      gVr[(i * 3 + a) * 32 + 0x7C16] = 0x5005;
+      gVr[(i * 3 + a) * 32 + 0x7C17] = 0x5006;
+      gVr[(i * 3 + a) * 32 + 0x7C18] = 0x5007;
+      gVr[(i * 3 + a) * 32 + 0x7C19] = 0x5008;
+      gVr[(i * 3 + (b = r + 4)) * 32 + 0x7C14] = 0x5000;
+      ConvertU16ToDigitBuffer(gCardInfo.cost, DIGIT_FLAG_NONE);
+      for (j = 0; j < 5; j++) {
+        gVr[(0x7C15 + j) + (i * 3 + b) * 32] = gDigitBufferU16[j] + 0x5009;
+      }
+    } else {
+      for (j = 0; j < 6; j++)
+        gVr[(0x7C14 + j) + (i * 3 + RowPlus3(r)) * 32] = 0x5000;
+      for (j = 0; j < 6; j++)
+        gVr[(0x7C14 + j) + (i * 3 + RowPlus4(r)) * 32] = 0x5000;
+    }
+  }
+}
 
 void sub_801EED8 (u8 arg0) {
   gVr[0xB838 / 2] = 0x5002 + arg0 * 4;

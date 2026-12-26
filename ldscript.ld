@@ -318,6 +318,7 @@ SECTIONS
         asm/code1.o(.text_after_800D484);
         src/duel_trunk_menu.o(.text_800D580);
         asm/code1.o(.text_after_800D580);
+        src/duel_trunk_menu.o(.text_800D78C);
         src/duel_trunk_menu.o(.text);
         asm/code1.o(.text2);
         src/duel_trunk_menu.o(.text_800DCAC);
@@ -548,7 +549,9 @@ SECTIONS
         asm/code3.o(.text5_after_8033E0C);
         src/card_sort.o(.text5_8033F44);
         src/card_sort.o(.text5_8033FF0);
+        src/card_sort.o(.text5_8034078);
         asm/code3.o(.text5_after_8033FF0);
+        src/card_sort.o(.text5_8034120);
         src/card_sort.o(.text5_80341F4);
         asm/code3.o(.text5_after_80341F4);
         src/card_sort.o(.text5_803427C);
@@ -559,6 +562,7 @@ SECTIONS
         src/card_sort.o(.text5_8034474);
         src/card_sort.o(.text5_80344FC);
         asm/code3.o(.text5_after_8034474);
+        src/card_sort.o(.text5_80345A4);
         src/card_sort.o(.text5_803462C);
         asm/code3.o(.text5_after_803462C);
         src/card_sort.o(.text5_80348D0);
@@ -575,6 +579,7 @@ SECTIONS
         src/card_sort.o(.text5_8034CCC);
         src/card_sort.o(.text5_8034D18);
         asm/code3.o(.text5_after_8034CCC);
+        src/card_sort.o(.text_8034DF8);
         src/card_sort.o(.text_8034E1C);
         src/code_8034E30.o(.text);
         src/title_screen.o(.text);
@@ -713,10 +718,16 @@ SECTIONS
         src/trade_menu.o(.text6_after_803E488_803E56C);
         src/trade_menu.o(.text6_after_803E488_803E62C);
         asm/code3.o(.text6_after_803E488);
+        src/trade_menu.o(.text6_after_803E488_803E7CC);
+        asm/code3.o(.text6_after_803E7CC);
         src/trade_menu.o(.text6_803E870);
         src/trade_menu.o(.text6_803E880);
         src/trade_menu.o(.text6_803E96C);
         asm/code3.o(.text6_after_803E880);
+        src/trade_menu.o(.text6_803EB00);
+        asm/code3.o(.text6_after_803EB00);
+        src/trade_menu.o(.text6_803EBD4);
+        asm/code3.o(.text6_after_803EBD4);
         src/trade_menu.o(.text6_803ED68);
         src/code_803ED78.o(.text); /*clear_gfx_ram_buffers.o */
 
@@ -781,6 +792,8 @@ SECTIONS
         asm/code_80584B4.o(.text_after_80599B0);
         src/code_80584B4.o(.text_8059CC8);
         asm/code_80584B4.o(.text_after_8059CC8);
+        src/code_805A734.o(.text_805A734);
+        asm/code_80584B4.o(.text_after_805A734);
         /* libgcc members in retail order (template lesson: archive extraction
          * order != retail order; sizes are identical, only placement differed). */
         *libgcc.a:_call_via_rX.o(.text);

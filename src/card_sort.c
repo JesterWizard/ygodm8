@@ -172,6 +172,16 @@ void sub_8034AB8 (void) {
   }
 }
 
+extern u8 gSharedMem[];
+
+// Placed in its own section so it lands at 0x08034DF8 at the end of the
+// still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
+// Zeroes gSharedMem.
+__attribute__((section(".text_8034DF8")))
+void sub_8034DF8 (void) {
+  CpuFill16(0, gSharedMem, 0x4314);
+}
+
 // Placed in its own section so it lands at 0x08034E1C at the end of the
 // still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
 // Zeroes the whole card-sort context.
@@ -289,6 +299,18 @@ void sub_80341F4 (void) {
   }
 }
 
+int GetDeckCardQty (u16);
+
+__attribute__((section(".text5_80345A4")))
+void sub_80345A4 (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gSortableEntries[i].sortKey = (u64)GetDeckCardQty(gCardSortContext.cards[i]) * 0x10000;
+    gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
+  }
+}
+
 __attribute__((section(".text5_803462C")))
 void sub_803462C (void) {
   unsigned i;
@@ -346,6 +368,21 @@ void sub_8033FF0 (void) {
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
     gSortableEntries[i].sortKey = (u64)gTrunkCardQty[gCardSortContext.cards[i]] * 0x10000;
+    gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
+  }
+}
+
+void sub_800BD44 (void);
+
+__attribute__((section(".text5_8034078")))
+void sub_8034078 (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gShopSelectedCard.cardId = gCardSortContext.cards[i];
+    gShopSelectedCard.shopQty = gShopTempCardQty[gCardSortContext.cards[i]];
+    sub_800BD44();
+    gSortableEntries[i].sortKey = gShopSelectedCard.buyPrice * 0x10000;
     gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
   }
 }
@@ -578,6 +615,23 @@ void sub_803427C (void) {
     gSortableEntries[i].sortKey = (u64)gCardLevels[gCardSortContext.cards[i]] * 0x10000;
     gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
     if (gTrunkCardQty[gCardSortContext.cards[i]])
+      gSortableEntries[i].sortKey |= 0x1000000000000000;
+  }
+}
+
+void sub_800BDA0(void);
+
+__attribute__((section(".text5_8034120")))
+void sub_8034120 (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gShopSelectedCard.cardId = gCardSortContext.cards[i];
+    gShopSelectedCard.shopQty = gShopTempCardQty[gCardSortContext.cards[i]];
+    sub_800BDA0();
+    gSortableEntries[i].sortKey = (u64)gShopSelectedCard.sellPrice * 0x10000;
+    gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
+    if (gPlayerTempCardQty[gCardSortContext.cards[i]])
       gSortableEntries[i].sortKey |= 0x1000000000000000;
   }
 }

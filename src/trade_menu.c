@@ -2512,6 +2512,30 @@ void sub_803E56C (void) {
   }
 }
 
+__attribute__((section(".text6_after_803E488_803E7CC")))
+u16 sub_803E7CC (void) {
+  UpdateFilteredInput_WithRepeat();
+  if (gNewButtons & A_BUTTON)
+    return NEW_A_BUTTON;
+  if (gNewButtons & B_BUTTON)
+    return NEW_B_BUTTON;
+  if (gNewButtons & L_BUTTON)
+    return NEW_L_BUTTON;
+  if (gNewButtons & START_BUTTON)
+    return NEW_START_BUTTON;
+  if (gFilteredInput & DPAD_UP)
+    return REPEAT_DPAD_UP;
+  if (gFilteredInput & DPAD_DOWN)
+    return REPEAT_DPAD_DOWN;
+  if (gFilteredInput & DPAD_LEFT)
+    return REPEAT_DPAD_LEFT;
+  if (gFilteredInput & DPAD_RIGHT)
+    return REPEAT_DPAD_RIGHT;
+  return 0;
+}
+
+asm(".section .text6_after_803E488_803E7CC\n\t.byte 0, 0\n");
+
 __attribute__((section(".text6_after_803E488_803E62C")))
 void sub_803E62C (void) {
   u8 r6;
@@ -2814,7 +2838,34 @@ void sub_803D274 (void);
 void sub_803EA34 (void);
 void sub_803E96C (void);
 void sub_803C128 (void);
-u16 sub_803EB00 (void);
+
+__attribute__((section(".text6_803EB00")))
+u16 sub_803EB00 (void) {
+  UpdateFilteredInput_NoRepeat();
+  if (gNewButtons & A_BUTTON)
+    return NEW_A_BUTTON;
+  if (gNewButtons & B_BUTTON)
+    return NEW_B_BUTTON;
+  if (gNewButtons & L_BUTTON)
+    return NEW_L_BUTTON;
+  if (gNewButtons & START_BUTTON)
+    return NEW_START_BUTTON;
+  if (gNewButtons & SELECT_BUTTON)
+    return NEW_SELECT_BUTTON;
+  if (gFilteredInput & DPAD_UP && gPressedButtons & R_BUTTON)
+    return NEW_DPAD_UP | R_BUTTON;
+  if (gFilteredInput & DPAD_DOWN && gPressedButtons & R_BUTTON)
+    return NEW_DPAD_DOWN | R_BUTTON;
+  if (gFilteredInput & DPAD_UP)
+    return NEW_DPAD_UP;
+  if (gFilteredInput & DPAD_DOWN)
+    return NEW_DPAD_DOWN;
+  if (gFilteredInput & DPAD_LEFT)
+    return NEW_DPAD_LEFT;
+  if (gFilteredInput & DPAD_RIGHT)
+    return NEW_DPAD_RIGHT;
+  return 0;
+}
 
 __attribute__((section(".text6_803E880")))
 void sub_803E880 (void) {
@@ -3678,3 +3729,28 @@ void sub_803ACC4 (u8 arg0) {
     ptr[1] = 0x5000;
   }
 }
+
+__attribute__((section(".text6_803EBD4")))
+u16 sub_803EBD4 (void) {
+  UpdateFilteredInput_WithRepeat();
+  if (gNewButtons & A_BUTTON)
+    return NEW_A_BUTTON;
+  if (gNewButtons & B_BUTTON)
+    return NEW_B_BUTTON;
+  if (gNewButtons & L_BUTTON)
+    return NEW_L_BUTTON;
+  if (gNewButtons & START_BUTTON)
+    return NEW_START_BUTTON;
+  if (gFilteredInput & DPAD_UP)
+    return NEW_DPAD_UP;
+  if (gFilteredInput & DPAD_DOWN)
+    return NEW_DPAD_DOWN;
+  if (gFilteredInput & DPAD_LEFT)
+    return NEW_DPAD_LEFT;
+  if (gFilteredInput & DPAD_RIGHT)
+    return NEW_DPAD_RIGHT;
+  return 0;
+}
+
+
+asm(".section .text6_803EBD4\n\t.byte 0, 0\n");
