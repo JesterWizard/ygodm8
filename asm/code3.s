@@ -1643,55 +1643,7 @@ _08024380: .4byte 0x03001078
 
 .section .text2_after_8024414
 
-	THUMB_FUNC_START sub_802445C
-sub_802445C: @ 0x0802445C
-	push {r4, r5, r6, r7, lr}
-	ldr r4, _080244AC
-	movs r3, #0
-	ldr r5, _080244B0
-	ldr r0, [r5]
-	cmp r0, #0
-	beq _08024496
-	adds r7, r5, #0
-	adds r6, r5, #4
-_0802446E:
-	lsls r1, r3, #3
-	adds r0, r1, r7
-	ldr r2, [r0]
-	adds r1, r1, r6
-	ldr r1, [r1]
-	adds r3, #1
-	cmp r1, #0
-	beq _0802448C
-_0802447E:
-	ldrb r0, [r4]
-	strb r0, [r2]
-	adds r4, #1
-	adds r2, #1
-	subs r1, #1
-	cmp r1, #0
-	bne _0802447E
-_0802448C:
-	lsls r0, r3, #3
-	adds r0, r0, r5
-	ldr r0, [r0]
-	cmp r0, #0
-	bne _0802446E
-_08024496:
-	bl sub_803FD48
-	bl sub_8043EF4
-	ldr r0, _080244B4
-	ldrb r0, [r0, #0x18]
-	bl sub_8044160
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_080244AC: .4byte 0x03001078
-_080244B0: .4byte 0x080C1B18
-_080244B4: .4byte 0x02023EA0
-
-.section .text2_after_80244B8
+	.section .text2_after_80244B8
 
 	THUMB_FUNC_START sub_8024500
 sub_8024500: @ 0x08024500

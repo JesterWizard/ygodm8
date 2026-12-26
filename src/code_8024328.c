@@ -115,3 +115,33 @@ void sub_8024384(void)
         }
     }
 }
+
+struct Unk080C1B18Entry {
+    u8 *ptr;
+    u32 len;
+};
+
+extern struct Unk080C1B18Entry g80C1B18[];
+void sub_803FD48(void);
+void sub_8043EF4(void);
+void sub_8044160(u8 arg);
+
+__attribute__((section(".text2_802445C")))
+void sub_802445C(void)
+{
+    u8 *src = g3001078;
+    s32 i;
+    u8 *dst;
+    u32 len;
+    for (i = 0; g80C1B18[i].ptr != 0; i++) {
+        dst = g80C1B18[i].ptr;
+        len = g80C1B18[i].len;
+        while (len != 0) {
+            *dst++ = *src++;
+            len--;
+        }
+    }
+    sub_803FD48();
+    sub_8043EF4();
+    sub_8044160(gUnk2023EA0.unk18);
+}
