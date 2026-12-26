@@ -56,6 +56,7 @@ extern struct Unk8DF8114 {
   u16 unk16A;
   u16 unk16C;
   u16 unk16E;
+  u16 unk170;
 } * gUnk_8DF8114;
 
 
@@ -1428,3 +1429,31 @@ void sub_80072A8 (void) {
    rather than the assembler's default Thumb nop padding. */
 __attribute__((section(".text_80072A8")))
 const u16 sub_80072A8_padding = 0;
+
+extern const s16 sin_cos_table[];
+s16 fix_mul (s16, s16);
+s16 fix_inverse (s16);
+
+__attribute__((section(".text_8007350")))
+void sub_8007350 (void) {
+  u16 *oam;
+  u16 a = fix_mul(sin_cos_table[gUnk_8DF8114->unk170 + 64], fix_inverse((s16)gUnk_8DF8114->unk16C));
+  u16 b = fix_mul(sin_cos_table[gUnk_8DF8114->unk170], fix_inverse((s16)gUnk_8DF8114->unk16C));
+  u16 c = fix_mul(-sin_cos_table[gUnk_8DF8114->unk170], fix_inverse((s16)gUnk_8DF8114->unk16E));
+  u16 d = fix_mul(sin_cos_table[gUnk_8DF8114->unk170 + 64], fix_inverse((s16)gUnk_8DF8114->unk16E));
+  oam = (u16 *)((u8 *)gOamBuffer + 6);
+  oam[0] = a;
+  oam[4] = b;
+  oam[8] = c;
+  oam[12] = d;
+  {
+    u16 e = fix_mul(sin_cos_table[64], fix_inverse(320));
+    u16 f = fix_mul(sin_cos_table[0], fix_inverse(320));
+    u16 g = fix_mul(-sin_cos_table[0], fix_inverse(320));
+    u16 h = fix_mul(sin_cos_table[64], fix_inverse(320));
+    oam[16] = e;
+    oam[20] = f;
+    oam[24] = g;
+    oam[28] = h;
+  }
+}
