@@ -4486,3 +4486,16 @@ u8 sub_803EC58 (void) {
   sub_803D4AC();
   return 0;
 }
+
+extern u16 g80DD712[];
+
+__attribute__((section(".text6_80396B0")))
+void sub_80396B0 (void) {
+  u16 *ptr = (u16 *)(gBgVram.cbb1 + 0x3038);
+  *ptr = (g80DD712[g2022EC0.unkFAA] & 0x3FF) | 0x5000;
+  ptr++;
+  *ptr = ((g80DD712[g2022EC0.unkFAA] + 1) & 0x3FF) | 0x5000;
+  ptr += 31;
+  *ptr = ((g80DD712[g2022EC0.unkFAA] + 2) & 0x3FF) | 0x5000;
+  ptr[1] = ((g80DD712[g2022EC0.unkFAA] + 3) & 0x3FF) | 0x5000;
+}
