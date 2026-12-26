@@ -144,3 +144,9 @@ void sub_805977C (void)
     } while (--i != 0);
   }
 }
+
+__attribute__((section(".text_805999C")))
+void sub_805999C (struct MusicPlayerTrack *track)
+{
+  ((void (*)(struct MusicPlayerTrack *))*(u32 *)0x020255F8)(track);
+}
