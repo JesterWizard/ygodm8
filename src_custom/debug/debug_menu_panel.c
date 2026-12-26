@@ -242,7 +242,9 @@ struct PanelState {
   u8 cursor[SCR_COUNT];
   u8 dirty;
   u8 published; /* first burst done: windows/blend may be enabled */
-  u8 palBank;   /* borrowed BG palette bank (picked free at load) */
+  u8 palBank;   /* borrowed BG palette bank (picked free at load; 0 = not picked) */
+  u16 saveTileBase; /* first borrowed cbb1 tile index */
+  u16 saveTileCap;  /* borrowed tile run length */
   u32 appliedMask; /* bit n: legacy item n opened this boot */
   u16 savedDispcnt;
   u16 savedPal[16];
@@ -570,10 +572,14 @@ static u32 PanelRender(void) {
       slot = (slot + 1) & 511;
     }
     if (found < 0) {
-      reps[uniq] = (u16)cell;
-      found = (s32)uniq;
-      table[slot] = (s16)uniq;
-      uniq++;
+      if (uniq < st->saveTileCap) {
+        reps[uniq] = (u16)cell;
+        found = (s32)uniq;
+        table[slot] = (s16)uniq;
+        uniq++;
+      } else {
+        found = 0; /* borrowed run exhausted: reuse first unique tile */
+      }
     }
     cellmap[cell] = (u8)found;
   }
@@ -587,9 +593,11 @@ static void PanelWaitVBlankSpin(void) {
     timeout--;
 }
 
-/* Publish the rendered panel: palette bank, unique tiles (cbb1 tiles
- * 1..uniq, tile 0 stays the blank), and sbb19 cells, in staging and
- * VRAM. Tile base is fixed — BG0 is ours while the panel is open. */
+static void DebugMenuPanelVBlank(void);
+
+/* Publish the rendered panel: palette bank, unique tiles (borrowed
+ * cbb1 run saveTileBase..+uniq, tile 0 stays the blank), and sbb19
+ * cells, in staging and VRAM. */
 static void PanelBurst(u32 uniq) {
   struct PanelState *st = PanelSt();
   u32 id;
@@ -604,7 +612,8 @@ static void PanelBurst(u32 uniq) {
     pal[id] = sPanelPalette[id];
   for (id = 0; id < uniq; id++) {
     u32 *src = gDebugPanelCanvas + gDebugPanelReps[id] * 8;
-    u32 *dst = (u32 *)((u8 *)(0x06004000) + (id + 1) * 32);
+    u32 *dst = (u32 *)((u8 *)(0x06004000) + (st->saveTileBase + id) * 32);
+    u32 *stage = (u32 *)(gBgVram.cbb1 + (st->saveTileBase + id) * 32);
 
     dst[0] = src[0];
     dst[1] = src[1];
@@ -614,20 +623,33 @@ static void PanelBurst(u32 uniq) {
     dst[5] = src[5];
     dst[6] = src[6];
     dst[7] = src[7];
+    /* Mirror into staging too: vanilla VBlank uploads re-copy BG
+     * staging to VRAM, and after a viewer visit the staging range
+     * holds legacy glyph tiles — without the mirror they bleed back
+     * over the panel tiles on the next upload. */
+    stage[0] = src[0];
+    stage[1] = src[1];
+    stage[2] = src[2];
+    stage[3] = src[3];
+    stage[4] = src[4];
+    stage[5] = src[5];
+    stage[6] = src[6];
+    stage[7] = src[7];
   }
   /* All staging fills + VRAM copies live here, inside VBlank, so the
    * overworld frame being displayed at open is never recoloured or
    * blanked mid-frame, and vanilla VBlank cannot re-upload blanked
-   * staging before publish. */
-  CpuFill16(0, gBgVram.cbb0, 0x800);
+   * staging before publish. BG1 is disabled in DISPCNT (see the
+   * register section), so charblock 0 is never touched: blanking
+   * its first 2KB for a screenbase-0 backdrop map blanked the
+   * 8bpp BG2 layer's tiles 0-31. */
   CpuFill16(0, gBgVram.cbb1, 32);
   CpuFill16(DEBUG_BG1_TEXT_PAL_BANK << 12, gBgVram.sbb19, sizeof(gBgVram.sbb19));
-  CpuCopy32(gBgVram.cbb0, (void *)0x06000000, 0x800);
   CpuCopy32(gBgVram.cbb1, (void *)0x06004000, 32);
   CpuCopy32(gBgVram.sbb19, (void *)0x06009800, 0x800);
   for (row = 0; row < PANEL_ROWS; row++) {
     for (col = 0; col < PANEL_COLS; col++) {
-      u16 entry = (u16)(palMask | (1 + *cm++));
+      u16 entry = (u16)(palMask | (st->saveTileBase + *cm++));
       gBgVram.sbb19[PANEL_TY0 + row][PANEL_TX0 + col] = entry;
       ((u16 *)0x06009800)[(PANEL_TY0 + row) * 32 + (PANEL_TX0 + col)] = entry;
     }
@@ -635,18 +657,37 @@ static void PanelBurst(u32 uniq) {
   /* Windows/blend go live only now that the first frame is published
    * (still inside the VBlank spin window), matching gx: enabling them
    * in the VBlank callback before the first burst showed an empty
-   * blended rectangle for a frame or two at open. */
+   * blended rectangle for a frame or two at open. The burst also sets
+   * the BG CNTs/scroll itself: the registered VBlank callback does
+   * not run while the main loop is blocked in the menu (verified by
+   * counter dump), so nothing else reapplies them after the legacy
+   * interludes (WaitRelease/viewer loads) that leave legacy values. */
+  REG_BG0CNT = BGCNT_PRIORITY(0) | BGCNT_16COLOR | BGCNT_CHARBASE(1) | BGCNT_SCREENBASE(DEBUG_BG0_SBB);
+  REG_BG0HOFS = 0;
+  REG_BG0VOFS = 0;
+  /* BG1 mirrors the panel map (same charbase/screenbase, priority 2):
+   * its pixels match BG0's, so it adds nothing visible and needs no
+   * backdrop screenblock of its own. */
   REG_BLDCNT = PANEL_BLDCNT;
   REG_BLDALPHA = PANEL_BLDALPHA;
   REG_WIN0H = WIN_RANGE(8, 232);
   REG_WIN0V = WIN_RANGE(29, 121);
   REG_WIN1H = WIN_RANGE(8, 232);
   REG_WIN1V = WIN_RANGE(8, 152);
-  REG_WININ = 0x012F; /* WIN0: BG0-BG3+OBJ (glass); WIN1: BG0 only (opaque bands) */
+  REG_WININ = 0x013F; /* WIN0: BG0-BG3+OBJ (glass, sprites visible); WIN1: BG0 only (opaque bands) */
   REG_WINOUT = 0x003F;
-  REG_DISPCNT = (REG_DISPCNT & (DISPCNT_BG2_ON | DISPCNT_BG3_ON)) |
-                DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_OBJ_ON |
+  /* BG2/BG3 enables come from the saved overworld DISPCNT, not the
+   * current register: legacy interludes (WaitRelease/viewer loads)
+   * clear them, and preserving from current value lost the layers
+   * behind the glass after the first transition. */
+  REG_DISPCNT = (st->savedDispcnt & (DISPCNT_BG2_ON | DISPCNT_BG3_ON)) |
+                DISPCNT_BG0_ON | DISPCNT_OBJ_ON |
                 DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
+  /* Re-register our callback: input helpers (DebugMenuWaitRelease on
+   * the A-press path) switch it to the legacy DebugMenuVBlank, which
+   * would otherwise override these registers every frame after the
+   * first burst (panel shifted, windows/blend lost). */
+  SetVBlankCallback(DebugMenuPanelVBlank);
   st->published = 1;
 }
 
@@ -662,15 +703,14 @@ static void DebugMenuPanelVBlank(void) {
      * frames between open and publish. */
     return;
   }
-  /* Vanilla VBlank just set the overworld DISPCNT: keep its BG2/BG3
-   * enables (captured before overwriting), force ours. */
+  /* BG2/BG3 enables come from the saved overworld DISPCNT (see
+   * PanelBurst), not the current register. */
   REG_BG0CNT = BGCNT_PRIORITY(0) | BGCNT_16COLOR | BGCNT_CHARBASE(1) | BGCNT_SCREENBASE(DEBUG_BG0_SBB);
   REG_BG0HOFS = 0;
   REG_BG0VOFS = 0;
-  REG_BG1CNT = BGCNT_PRIORITY(2) | BGCNT_16COLOR | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(0);
   if (st->published) {
-    REG_DISPCNT = (REG_DISPCNT & (DISPCNT_BG2_ON | DISPCNT_BG3_ON)) |
-                  DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_OBJ_ON |
+    REG_DISPCNT = (st->savedDispcnt & (DISPCNT_BG2_ON | DISPCNT_BG3_ON)) |
+                  DISPCNT_BG0_ON | DISPCNT_OBJ_ON |
                   DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
     REG_BLDCNT = PANEL_BLDCNT;
     REG_BLDALPHA = PANEL_BLDALPHA;
@@ -678,14 +718,14 @@ static void DebugMenuPanelVBlank(void) {
     REG_WIN0V = WIN_RANGE(29, 121);
     REG_WIN1H = WIN_RANGE(8, 232);
     REG_WIN1V = WIN_RANGE(8, 152);
-    REG_WININ = 0x012F; /* WIN0: BG0-BG3+OBJ (glass); WIN1: BG0 only (opaque bands) */
+    REG_WININ = 0x013F; /* WIN0: BG0-BG3+OBJ (glass, sprites visible); WIN1: BG0 only (opaque bands) */
     REG_WINOUT = 0x003F;
   } else {
     /* No burst published yet (just opened/reloaded): keep windows and
      * blending off so the empty panel area cannot flash a blended
      * rectangle before the first burst. */
     REG_DISPCNT = (REG_DISPCNT & (DISPCNT_BG2_ON | DISPCNT_BG3_ON)) |
-                  DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_OBJ_ON;
+                  DISPCNT_BG0_ON | DISPCNT_OBJ_ON;
     REG_BLDCNT = 0;
     REG_BLDALPHA = 0;
     REG_WININ = 0x3F3F;
@@ -693,61 +733,189 @@ static void DebugMenuPanelVBlank(void) {
   }
 }
 
-/* Pick a BG palette bank that no visible layer behind the panel uses.
- * BG0/BG1 are ours while the panel is open; BG2/BG3 keep the overworld
- * maps, so scan their VRAM tilemaps for referenced palette banks and
- * take the highest free one (gx PickPanelResources does the same).
- * Borrowing a bank the roof/UI layers use recoloured everything
- * behind the menu. Fallback: bank 15. */
+/* Pick, before anything is touched, a free tile run in charblock 1
+ * and a free BG palette bank for the panel (gx PickPanelResources,
+ * adapted): scan the live VRAM tilemaps of BG1-BG3 (the layers still
+ * visible behind/around the panel; BG0 and BG1's backdrop are ours
+ * while open) and borrow the longest unmarked run of cbb1 slots and
+ * the highest palette bank none of them references.
+ *
+ * Writing panel tiles at cbb1 tile 1 clobbered tiles the overworld
+ * layers sharing charblock 1 use — visible as speckled tiles and a
+ * black bar behind the glass. Fallback if no run of 128+ exists:
+ * tile 256, the range the legacy viewer's text tiles occupied.
+ * Palette: DM8 overworld screens reference every bank, so borrow
+ * the least-referenced one (non-blank tiles only). */
 static const u8 sPanelSbCount[4] APPEND_RODATA = {1, 2, 2, 4};
 
-static u8 PanelPickPalBank(void) {
-  u16 used = 0;
+static void PanelMarkSlots(u32 *slots, s32 first, s32 count) {
+  s32 k;
+
+  for (k = first; k < first + count; k++) {
+    if (k >= 0 && k < 2048)
+      slots[k >> 5] |= 1u << (k & 31);
+  }
+}
+
+static void PanelPickResources(struct PanelState *st) {
+  u32 slots[64];
+  u16 palCount[16];
   s32 bg;
   s32 i;
+  s32 runStart = 513; /* slot 512 (tile 0) stays the reserved blank */
+  s32 runLen = 0;
+  s32 bestStart = -1;
+  s32 bestLen = 0;
 
-  used |= 1u << 0; /* bank 0: blank/backdrop cells outside the panel */
-  for (bg = 2; bg <= 3; bg++) {
+  for (i = 0; i < 64; i++)
+    slots[i] = 0;
+  for (i = 0; i < 16; i++)
+    palCount[i] = 0;
+  palCount[0] = 0xFFFF; /* bank 0: blank/backdrop cells outside the panel */
+  for (bg = 1; bg <= 3; bg++) {
     u16 cnt;
     u16 *map;
+    s32 cb;
+    s32 sb;
     s32 n;
+    s32 j;
 
-    if (!(REG_DISPCNT & (DISPCNT_BG2_ON << (bg - 2))))
+    if (!(REG_DISPCNT & (DISPCNT_BG0_ON << bg)))
       continue;
     cnt = *(vu16 *)(0x04000008 + bg * 2);
-    map = (u16 *)(0x06000000 + ((cnt >> 8) & 0x1F) * 0x800);
+    cb = (cnt >> 2) & 3;
+    sb = (cnt >> 8) & 0x1F;
+    map = (u16 *)(0x06000000 + sb * 0x800);
+    if (bg >= 2 && ((REG_DISPCNT & 7) == 0)) {
+      /* Visible behind the panel: count real (non-blank) tile
+       * references per palette bank, but only for entries inside the
+       * screen rect the panel covers (scroll-adjusted). Blank
+       * entries do not render their bank, and banks referenced only
+       * outside the panel rect cannot speckle the background behind
+       * the glass — on DM8 screens every bank is referenced
+       * somewhere, so borrow the least-visible one. */
+      s32 size = (cnt >> 14) & 3;
+      s32 mapW = (size >= 2) ? 64 : 32;
+      s32 mapH = (size == 1 || size == 3) ? 64 : 32;
+      s32 stx = (*(vu16 *)(0x04000010 + (bg - 2) * 4)) >> 3;
+      s32 sty = (*(vu16 *)(0x04000012 + (bg - 2) * 4)) >> 3;
+      s32 blk;
+
+      for (blk = 0; blk < sPanelSbCount[size]; blk++) {
+        s32 ox = (size == 2)  ? blk * 32
+                 : (size == 3) ? (blk & 1) * 32
+                               : 0;
+        s32 oy = (size == 1)  ? blk * 32
+                 : (size == 3) ? (blk >> 1) * 32
+                               : 0;
+        u16 *blkMap = map + blk * 1024;
+
+        for (j = 0; j < 1024; j++) {
+          s32 col = ox + (j & 31);
+          s32 row = oy + (j >> 5);
+          s32 dx = (col - stx) % mapW;
+          s32 dy = (row - sty) % mapH;
+
+          if (dx < 0)
+            dx += mapW;
+          if (dy < 0)
+            dy += mapH;
+          if (dx < 30 && dy < 20 && (blkMap[j] & 0x3FF) != 0) {
+            if ((cnt >> 7) & 1) {
+              /* 8bpp layer (BG2): the palette is the full 256 colors;
+               * a bank is a 16-color slice of it. Count actual pixel
+               * usage in that slice across this tile's pixels. */
+              const u8 *tile = (const u8 *)(0x06000000 + cb * 0x4000 +
+                                            (blkMap[j] & 0x3FF) * 64);
+              s32 px;
+
+              for (px = 0; px < 64; px++) {
+                u8 bank = (u8)(tile[px] >> 4);
+
+                if (bank != 0)
+                  palCount[bank]++;
+              }
+            } else {
+              palCount[blkMap[j] >> 12] += 32;
+            }
+          }
+        }
+      }
+    }
     n = sPanelSbCount[(cnt >> 14) & 3] * 1024;
-    for (i = 0; i < n; i++)
-      used |= (u16)(1u << (map[i] >> 12));
+    PanelMarkSlots(slots, sb * 64, sPanelSbCount[(cnt >> 14) & 3] * 64);
+    for (j = 0; j < n; j++) {
+      s32 t = map[j] & 0x3FF;
+
+      if ((cnt >> 7) & 1)
+        PanelMarkSlots(slots, cb * 512 + t * 2, 2);
+      else
+        PanelMarkSlots(slots, cb * 512 + t, 1);
+    }
   }
-  for (i = 15; i >= 1; i--) {
-    if (!(used & (1u << i)))
-      return (u8)i;
+  /* Longest free run of slots inside charblock 1 (slots 512..1023);
+   * panel tile index B (4bpp) occupies slot 512+B. */
+  for (i = 513; i <= 1024; i++) {
+    s32 usedSlot = (i == 1024) || (slots[i >> 5] & (1u << (i & 31)));
+
+    if (usedSlot) {
+      if (runLen > bestLen) {
+        bestLen = runLen;
+        bestStart = runStart;
+      }
+      runStart = i + 1;
+      runLen = 0;
+    } else {
+      runLen++;
+    }
   }
-  return 15;
+  if (bestLen >= 128) {
+    st->saveTileBase = (u16)(bestStart - 512);
+    st->saveTileCap = (u16)bestLen;
+  } else {
+    st->saveTileBase = 256;
+    st->saveTileCap = 254;
+  }
+  /* Least-used bank (highest on ties); bank 0 excluded above. */
+  {
+    s32 bestCount = 0xFFFF;
+
+    st->palBank = 15;
+    for (i = 15; i >= 1; i--) {
+      if (palCount[i] < bestCount) {
+        bestCount = palCount[i];
+        st->palBank = (u8)i;
+      }
+    }
+  }
 }
 
-static void PanelHideOam(void) {
-  u8 i;
-
-  for (i = 0; i < 128; i++) {
-    u32 *oam = (u32 *)&gOamBuffer[i * 4];
-    oam[0] = 160;
-    oam[1] = 0;
-  }
-}
+/* Save the overworld OBJ tile subset exactly as the legacy load does
+ * (DebugMenuLoadCursorObjTiles in debug_menu.c), but without
+ * zeroing/clobbering it: the panel shows no OBJ cursor, and sprites
+ * stay intact behind the glass. The exit path in DebugMenuMain
+ * restores from this save buffer, so it must hold the overworld
+ * tiles from panel-open time. */
+#define PANEL_OBJ_SAVE_SIZE 0x2000
+#define PANEL_OBJ_SAVE_ADDR ((void *)0x06010000)
+#define PANEL_OBJ_SAVE_BUF (gBgVram.cbb5)
 
 static void PanelLoadGraphics(void) {
   struct PanelState *st = PanelSt();
   u8 i;
 
-  st->savedDispcnt = REG_DISPCNT;
-  st->palBank = PanelPickPalBank();
+  if (st->palBank == 0) {
+    /* First load of the session: REG_DISPCNT is the overworld's.
+     * Later reloads (after a viewer) see the legacy menu's DISPCNT
+     * with BG2/BG3 already dropped, so only capture here. */
+    st->savedDispcnt = REG_DISPCNT;
+    PanelPickResources(st);
+  }
   st->published = 0;
   for (i = 0; i < 16; i++)
     st->savedPal[i] = gPaletteBuffer[st->palBank * 16 + i];
 
-  DebugMenuLoadCursorObjTiles();
+  CpuFastCopy(PANEL_OBJ_SAVE_ADDR, PANEL_OBJ_SAVE_BUF, PANEL_OBJ_SAVE_SIZE);
   /* Nothing here touches VRAM or BG staging: the fills, copies,
    * palette write and register switch all happen in PanelBurst
    * inside VBlank. Writing them here, mid-frame, recoloured/
@@ -759,7 +927,12 @@ static void PanelLoadGraphics(void) {
    * shadow) restores the borrowed bank. */
 
   SetVBlankCallback(DebugMenuPanelVBlank);
-  PanelHideOam(); /* shadow only; vanilla VBlank uploads it */
+  /* OAM is left alone (sprites stay visible behind the glass: OBJ is
+   * enabled in WIN0), except slot 0: after a viewer visit it holds
+   * the legacy cursor eye at the corner. Hide just that slot in the
+   * shadow; the overworld rebuilds OAM after the menu closes. */
+  ((u32 *)&gOamBuffer[0])[0] = 160;
+  ((u32 *)&gOamBuffer[0])[1] = 0;
   st->dirty = 1;
 }
 
@@ -868,6 +1041,7 @@ void DebugMenuPanelMain(void) {
   for (i = 0; i < SCR_COUNT; i++)
     st->cursor[i] = 0;
   st->appliedMask = 0;
+  st->palBank = 0; /* force a fresh resource pick for this session */
 
   PanelLoadGraphics();
   DebugMenuLatchButtons();
@@ -904,10 +1078,16 @@ void DebugMenuPanelMain(void) {
         gDebugMenuPendingSaveAnywhere = TRUE;
         break;
       } else {
-        /* Tear down to the legacy sidebar viewers, then reload the panel. */
+        /* Tear down to the legacy sidebar viewers, then reload the panel.
+         * The legacy viewers write text glyph tiles into VRAM/staging
+         * cbb1 tiles 200+, which the overworld BG2 layer shares: after
+         * returning, reload the overworld BG graphics from ROM (the
+         * same restore the menu-close path uses) before republishing,
+         * or those tiles show glyph fragments behind the glass. */
         st->appliedMask |= (1u << row->arg);
         DebugMenuLoadGraphics();
         PanelRunViewer(row->arg);
+        OverworldRestoreAfterDebugMenu();
         PanelLoadGraphics();
         st->dirty = 1;
         DebugMenuLatchButtons();
@@ -929,6 +1109,14 @@ void DebugMenuPanelMain(void) {
       PanelBurst(uniq);
       st->dirty = 0;
     }
+    /* Re-register every iteration, like the legacy viewers'
+     * DebugMenuWaitVBlank: the registered callback is one-shot
+     * (vanilla VBlank work resets the pointer to the default after
+     * running it), and the A-press path's DebugMenuWaitRelease
+     * leaves the legacy callback registered. Without this the
+     * legacy regs (HOFS -8, windows/blend off) take over after the
+     * first group/viewer transition. */
+    SetVBlankCallback(DebugMenuPanelVBlank);
     WaitForVBlank();
   }
   PanelRestorePalette();
