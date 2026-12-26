@@ -16603,22 +16603,7 @@ _0803DA2C: .4byte gOamBuffer+0x60
 	.byte 0x00, 0x21, 0x01, 0x80, 0x02, 0x30, 0x01, 0x80, 0x80, 0x22, 0x52, 0x00, 0x11, 0x1C, 0x41, 0x80
 	.byte 0x70, 0x47, 0x00, 0x00, 0x68, 0x84, 0x01, 0x02
 
-	THUMB_FUNC_START sub_803DA78
-sub_803DA78: @ 0x0803DA78
-	ldr r1, _0803DA8C
-	movs r0, #0xf2
-	strh r0, [r1]
-	ldr r1, _0803DA90
-	movs r0, #0x10
-	strh r0, [r1]
-	ldr r1, _0803DA94
-	movs r0, #4
-	strh r0, [r1]
-	bx lr
-	.align 2, 0
-_0803DA8C: .4byte gBLDCNT
-_0803DA90: .4byte gBLDALPHA
-_0803DA94: .4byte gBLDY
+	.section .text6_after_803DA78
 
 	THUMB_FUNC_START sub_803DA98
 sub_803DA98: @ 0x0803DA98

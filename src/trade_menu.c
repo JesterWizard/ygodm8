@@ -2509,6 +2509,13 @@ void sub_803BF98 (void) {
   gBLDY = 4;
 }
 
+__attribute__((section(".text6_803DA78")))
+void sub_803DA78 (void) {
+  gBLDCNT = 0xF2;
+  gBLDALPHA = 0x10;
+  gBLDY = 4;
+}
+
 __attribute__((section(".text6_803E870")))
 void sub_803E870 (void) {
   PlayMusic(SFX_SELECT);
