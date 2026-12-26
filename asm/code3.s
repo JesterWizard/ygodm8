@@ -6960,26 +6960,6 @@ _0803BE00: .4byte 0x01000400
 
 	.section .text6_after_803BE78
 
-	THUMB_FUNC_START sub_803BE9C
-sub_803BE9C: @ 0x0803BE9C
-	ldr r0, _0803BEBC
-	movs r2, #0x80
-	lsls r2, r2, #2
-	adds r1, r2, #0
-	strh r1, [r0]
-	adds r0, #2
-	movs r1, #0
-	strh r1, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	movs r2, #0x80
-	lsls r2, r2, #1
-	adds r1, r2, #0
-	strh r1, [r0, #2]
-	bx lr
-	.align 2, 0
-_0803BEBC: .4byte gOamBuffer+0x58
-
 	THUMB_FUNC_START sub_803BEC0
 sub_803BEC0: @ 0x0803BEC0
 	ldr r2, _0803BEE0
