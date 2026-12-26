@@ -1922,6 +1922,7 @@ void sub_803A10C (void);
 void sub_803A4B4 (void);
 void sub_803A4D8 (void);
 void sub_803A424 (void);
+void sub_803A17C (void);
 void sub_80396B0 (void);
 extern u8 g2023E69;
 extern void (*g8E0CE90[])(u8);
@@ -2049,6 +2050,32 @@ void sub_8038DA0 (void) {
     sub_800800C(i + 16, 7, 0xB800, (g8DF811C[i] + 109) | r7);
     sub_800800C(i + 16, 8, 0xB800, (g8DF811C[i] + 111) | r7);
   }
+}
+
+// In .text6c so this lands at 0x08039CE8 between asm/code3.o(.text6) and (.text6b);
+// trade_menu.o(.text) itself is linked before .text6 (see ldscript.ld).
+__attribute__((section(".text6c"))) void sub_8039CE8 (void) {
+  u8 i = 0;
+  void (**funcTable)(u8) = g8E0CE90;
+  u8* ptr = &g2023E69;
+  do {
+    SetCardInfo((u16)sub_8036C3C(i));
+    sub_80390B8(i);
+    sub_803A1EC(i);
+    sub_803A264(i);
+    sub_803A2D4(i);
+    funcTable[*ptr](i);
+    sub_803A34C(i);
+    i++;
+  } while (i <= 4);
+  sub_803A17C();
+  sub_8039870();
+  sub_803A424();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock3();
+  LoadCharblock4();
 }
 /*
 void sub_8038F1C (void) {
