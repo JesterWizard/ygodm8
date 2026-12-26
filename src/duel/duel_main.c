@@ -2623,6 +2623,21 @@ void sub_802382C(void);
 
 void sub_8023544(void);
 void sub_8023788(void);
+void sub_8023720(void);
+void sub_8023C58(void);
+
+__attribute__((section(".textsub8023A14")))
+void sub_8023A14(void) {
+  sub_8023C58();
+  sub_8023720();
+  sub_8023544();
+  sub_8023788();
+  sub_8023FD4();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadCharblock3();
+  LoadBlendingRegs();
+}
 
 __attribute__((section(".textsub8023A44")))
 void sub_8023A44(void) {
