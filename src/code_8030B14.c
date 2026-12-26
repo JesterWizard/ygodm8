@@ -673,6 +673,16 @@ int sub_8032714 (void) {
   return 0;
 }
 
+__attribute__((section(".text4_after_8032714")))
+void sub_803276C (void) {
+  sub_8030DB0();
+  REG_RCNT = 0;
+  REG_SIOCNT = 0x80 << 5;
+  REG_RCNT = 0;
+  REG_SIOCNT = 0x80 << 6;
+  REG_SIOCNT |= 0x4003;
+}
+
 __attribute__((section(".text4_80311CC")))
 void sub_80311CC (void) {
   struct Unk3000C38 *g = &g3000C38;
