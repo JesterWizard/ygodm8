@@ -64,3 +64,28 @@ void sub_8024414(void)
     }
   }
 }
+
+struct UnkChunk
+{
+    u8 *data;
+    u32 len;
+};
+
+extern struct UnkChunk g80C1948[];
+
+__attribute__((section(".text2sub8024384")))
+void sub_8024384(void)
+{
+    u8 *dst = g3000C78;
+    s32 i;
+
+    for (i = 0; g80C1948[i].data != NULL; i++) {
+        u8 *src = g80C1948[i].data;
+        u32 len = g80C1948[i].len;
+
+        while (len != 0) {
+            *dst++ = *src++;
+            len--;
+        }
+    }
+}

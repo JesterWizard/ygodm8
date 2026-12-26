@@ -546,6 +546,7 @@ void sub_8024548 (void);
 extern u8 g2021D98;
 void sub_802432C(void);
 void sub_8024354(void);
+void sub_8024384(void);
 extern u8 g3000C6C;
 
 void sub_803EEFC (u8, const unsigned char*, u16);
