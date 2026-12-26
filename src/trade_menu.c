@@ -2072,3 +2072,18 @@ void sub_8038F1C (void) {
   sub_803A0AC();
 }
 */
+
+__attribute__((section(".text6")))
+void sub_8039B88 (void) {
+  u8 i = 0;
+  void (**funcTable)(u8) = g8E0CE90;
+  u8 *ptr = &g2023E69;
+  for (; i < 5; i++) {
+    SetCardInfo((u16)sub_8036C3C(i));
+    funcTable[*ptr](i);
+  }
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock3();
+}
