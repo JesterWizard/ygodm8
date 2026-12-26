@@ -4607,6 +4607,7 @@ void sub_803CDAC (void) {
 
 extern u8 g80DD920[];
 extern u8 g80DD925[];
+extern const u8 g80DE4DC[];
 
 __attribute__((section(".text6_803ACC4")))
 void sub_803ACC4 (u8 arg0) {
@@ -4663,6 +4664,81 @@ void sub_803ACC4 (u8 arg0) {
     *ptr = 0x5000;
     ptr[1] = 0x5000;
     ptr = &((u16 *)gBgVram.cbb0)[col + 0x7C00 + ((row + 1) << 5)];
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr[1] = 0x5000;
+  }
+}
+
+__attribute__((section(".text6_803B0E4")))
+void sub_803B0E4 (u8 arg0) {
+  struct CardInfo *card;
+  u8 *buf;
+  u8 *base;
+  u8 x;
+  u8 y;
+  u32 offset;
+  u16 *ptr;
+  buf = gBgVram.cbb0 + 0xC040;
+  CopyStringTilesToVRAMBuffer(buf, g80DE4DC, 0x801);
+  x = g80DD920[arg0];
+  y = g80DD925[arg0];
+  offset = y << 5;
+  offset += 0x7C00;
+  offset += x;
+  base = buf - 0xC040;
+  ptr = (u16 *)(buf - 0xC040);
+  ptr = (u16 *)((u8 *)ptr + (offset << 1));
+  card = &gCardInfo;
+  if (g2022EC0.unk642[card->id]) {
+    u16 tile = 0x5000;
+    *ptr = tile;
+    ptr++;
+    *ptr = tile | 2;
+    ptr++;
+    *ptr = tile | 3;
+    ptr++;
+    *ptr = tile | 4;
+    ptr++;
+    *ptr = tile | 5;
+    ptr++;
+    *ptr = tile | 6;
+    ptr[1] = tile;
+    ConvertU16ToDigitBuffer(card->cost, 0);
+    offset = y << 5;
+    offset += 0x7C20;
+    offset += x;
+    ptr = (u16 *)(base + (offset << 1));
+    *ptr = tile;
+    ptr++;
+    *ptr = gDigitBufferU16[0] + 7 | tile;
+    ptr++;
+    *ptr = gDigitBufferU16[1] + 7 | tile;
+    ptr++;
+    *ptr = gDigitBufferU16[2] + 7 | tile;
+    ptr++;
+    *ptr = gDigitBufferU16[3] + 7 | tile;
+    ptr[1] = gDigitBufferU16[4] + 7 | tile;
+  } else {
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr += 27;
     *ptr = 0x5000;
     ptr++;
     *ptr = 0x5000;
