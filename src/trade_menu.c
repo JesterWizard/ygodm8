@@ -1941,6 +1941,13 @@ void sub_803B510 (void);
 void sub_803B2A8 (void);
 extern u8 g2023E71;
 extern void (*g8E0CEB0[])(u8);
+u16 sub_803E6F8 (void);
+void sub_803B71C (void);
+void sub_803E56C (void);
+void sub_803B924 (void);
+void sub_803B780 (void);
+void sub_803B7EC (void);
+void sub_803E62C (void);
 void sub_803D9C4 (void);
 void sub_803D9E8 (void);
 void sub_803CEF8 (void);
@@ -2132,6 +2139,77 @@ void sub_803C128 (void) {
   REG_DISPCNT |= DISPCNT_WIN1_ON;
 }
 
+__attribute__((section(".text6_after_8039C68_803E488")))
+void sub_803E488 (void) {
+  unsigned stopProcessing;
+  u8 *unk642;
+  sub_803B71C();
+  stopProcessing = 0;
+  unk642 = g2022EC0.unk642;
+  while (stopProcessing != 1) {
+    switch ((u16)sub_803E6F8()) {
+      case 0x40:
+        sub_80377D4(1);
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803B7EC();
+        break;
+      case 0x80:
+        sub_8036FEC(1);
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803B7EC();
+        break;
+      case 0x140:
+        sub_80377D4(0x32);
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803B7EC();
+        break;
+      case 0x180:
+        sub_8036FEC(0x32);
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803B7EC();
+        break;
+      case 1:
+        /* Cast to a u32-returning call: retail adds the return value
+           to the base with no u16 zero-extension. */
+        if (*(u8 *)(((u32 (*)(u8))sub_8037798)(2) + (u32)unk642)) {
+          sub_803E56C();
+          sub_803B924();
+        }
+        else {
+          PlayMusic(SFX_FORBIDDEN);
+          WaitForVBlank();
+        }
+        break;
+      case 2:
+        stopProcessing = 1;
+        PlayMusic(SFX_CANCEL);
+        WaitForVBlank();
+        break;
+      case 0x200:
+        sub_8037BBC();
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803B780();
+        break;
+      case 8:
+        sub_803E62C();
+        sub_803A6F8();
+        break;
+      case 4:
+        sub_8037998();
+        sub_80379D8();
+        sub_8037814();
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803B7EC();
+        break;
+      default:
+        WaitForVBlank();
+        break;
+    }
+  }
+}
+
+asm(".section .text6_after_8039C68_803E488\n\t.byte 0, 0\n");
+
 void sub_8038DA0 (void) {
   u16 r7;
   u32 i;
@@ -2250,4 +2328,81 @@ void sub_8039B88 (void) {
   WaitForVBlank();
   LoadPalettes();
   LoadCharblock3();
+}
+
+void sub_803D1A4 (void);
+void sub_803D208 (void);
+void sub_803D274 (void);
+void sub_803D3CC (void);
+void sub_803EA34 (void);
+void sub_803E96C (void);
+void sub_803C128 (void);
+u16 sub_803EB00 (void);
+
+__attribute__((section(".text6_803E880")))
+void sub_803E880 (void) {
+  unsigned stopProcessing;
+  sub_803D1A4();
+  stopProcessing = 0;
+  while (stopProcessing != 1) {
+    switch (sub_803EB00()) {
+      case NEW_DPAD_UP:
+        sub_8038424(1);
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803D274();
+        break;
+      case NEW_DPAD_DOWN:
+        sub_8037BDC(1);
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803D274();
+        break;
+      case NEW_DPAD_UP | REPEAT_R_BUTTON:
+        sub_8038424(0x32);
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803D274();
+        break;
+      case NEW_DPAD_DOWN | REPEAT_R_BUTTON:
+        sub_8037BDC(0x32);
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803D274();
+        break;
+      case NEW_A_BUTTON:
+        if (g2022EC0.unk321[((u32 (*)(u8))sub_80383E4)(2)]) {
+          sub_803E96C();
+          sub_803D3CC();
+          if (!sub_80383A0())
+            break;
+          stopProcessing = 1;
+        }
+        else {
+          PlayMusic(SFX_FORBIDDEN);
+          WaitForVBlank();
+        }
+        break;
+      case NEW_B_BUTTON:
+        stopProcessing = 1;
+        PlayMusic(SFX_CANCEL);
+        WaitForVBlank();
+        break;
+      case NEW_L_BUTTON:
+        sub_8038840();
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803D208();
+        break;
+      case NEW_START_BUTTON:
+        sub_803EA34();
+        sub_803C128();
+        break;
+      case NEW_SELECT_BUTTON:
+        sub_803863C();
+        sub_803867C();
+        sub_8038464();
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803D274();
+        break;
+      default:
+        WaitForVBlank();
+        break;
+    }
+  }
 }

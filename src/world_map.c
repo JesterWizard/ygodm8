@@ -329,3 +329,16 @@ void sub_800521C (unsigned char arg0) {
            0x80000800;
   oam[3] = gUnk_8DF76F8[arg0][gUnk_8DF7A28->unk24].unk4->c | 0x208;
 }*/
+
+// Placed in its own section so it lands at 0x080056CC between the
+// still-asm helpers in asm/world_map.s (see ldscript.ld).
+__attribute__((section(".text_80056CC")))
+unsigned char sub_80056CC (unsigned char arg0) {
+  unsigned char key = arg0;
+  unsigned char i;
+  for (i = 0; i <= 12; i++) {
+    if (gUnk_8DF7A18[i] == key)
+      return i;
+  }
+  // No return on this path: retail falls through with arg0 still in r0.
+}

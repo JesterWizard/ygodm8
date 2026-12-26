@@ -2361,6 +2361,16 @@ void sub_80234C8 (void) {
   gPaletteBuffer[0xF2] = 0;
 }
 
+__attribute__((section(".textsub8023EDC")))
+void sub_8023EDC (void) {
+  unsigned i;
+  unsigned long* ptr = (unsigned long*)gOamBuffer;
+  for (i = 0; i < 128; i++) {
+    *ptr++ = 0x200;
+    *ptr++ = 0x1000000;
+  }
+}
+
 /*
 //sl = gFC4A8C
 //r7 = g80C184B[i]
@@ -2388,15 +2398,6 @@ void sub_8023EB8 (struct Unk8f* arg0, unsigned long* arg1) {
   for (i = 0; i < arg0->unk1; i++) {
     *arg1++ = 0x200;
     *arg1++ = 0x1000000;
-  }
-}
-
-void sub_8023EDC (void) {
-  unsigned i;
-  unsigned long* ptr = (unsigned long*)gOamBuffer;
-  for (i = 0; i < 128; i++) {
-    *ptr++ = 0x200;
-    *ptr++ = 0x1000000;
   }
 }
 

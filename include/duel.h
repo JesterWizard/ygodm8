@@ -574,7 +574,10 @@ struct Unk3000C38 {
   u16 unk24;
   u16 unk26;
   u16 unk28;
-  u8 filler2A[7];
+  u16 unk2A;
+  u16 unk2C;
+  u16 unk2E;
+  u8 unk30;
   u8 unk31;
   u8 unk32;
   u8 unk33;

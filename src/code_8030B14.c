@@ -5,6 +5,9 @@ u32 sub_80327B8 (void);
 void sub_803281C (void);
 void sub_8032830 (void);
 void sub_8030D84 (void);
+void sub_8008490 (void);
+extern vu16 g2020E00;
+void sub_800851C (void);
 void sub_80326EC (void);
 void sub_80326D4 (void);
 void sub_80311CC (void);
@@ -242,6 +245,26 @@ u16 sub_8032644 (u8 *data, u32 len) {
    with a Thumb NOP (c0 46) instead. */
 asm(".section .text4_8032644\n\t.byte 0, 0\n");
 
+__attribute__((section(".text4_8032660")))
+u32 sub_8032660 (void) {
+  int ret = 0;
+  unsigned int i = 0;
+  struct Unk3000C38 *g = &g3000C38;
+  u16 *p = &g->unk2A;
+
+  while (1) {
+    p++;
+    i++;
+    if (i > 2)
+      break;
+    if (g->unk2A != *p) {
+      ret = 1;
+      break;
+    }
+  }
+  return ret;
+}
+
 __attribute__((section(".text4")))
 void sub_80324C4 (void) {
   int i;
@@ -428,3 +451,62 @@ void sub_8030F90 (void) {
    linker fills the alignment gap before the following asm function
    with a Thumb NOP (c0 46) instead. */
 asm(".section .text4_8030F90\n\t.byte 0, 0\n");
+
+/* Polls the serial-interrupt flag (bit 0x80 of g2020E00, cleared by
+   sub_8008490) up to 0x752F times. Returns 0 when the flag is set,
+   1 on timeout. The label-structured loop is load-bearing: agbcc's
+   loop transformations on a while/do-while spelling hoist the flag
+   address, mask and limit out of the loop and duplicate the flag
+   test, neither of which retail does. */
+__attribute__((section(".text4sub8030DDC")))
+int sub_8030DDC (void) {
+  int result = 1;
+  u32 counter = 0;
+
+  sub_8008490();
+  goto checkFlag;
+increment:
+  counter++;
+  if (counter > 0x752F)
+    goto done;
+checkFlag:
+  if (!(g2020E00 & 0x80))
+    goto increment;
+  result = 0;
+done:
+  return result;
+}
+
+__attribute__((section(".text4_8030E88")))
+int sub_8030E88 (void) {
+  int result = 1;
+  u32 i = 0;
+
+  sub_800851C();
+  goto check;
+inc:
+  i++;
+  if (i > 0x2897F)
+    goto done;
+check:
+  if ((g2020E00 & 0x40) == 0)
+    goto inc;
+  result = 0;
+done:
+  return result;
+}
+
+__attribute__((section(".text4_8030EBC")))
+void sub_8030EBC (void) {
+  REG_TM3CNT_H |= 0xC0;
+}
+
+__attribute__((section(".text4_80327A8")))
+u32 sub_80327A8 (void) {
+  return (REG_SIOCNT & 0x30) >> 4;
+}
+
+__attribute__((section(".text4_8030ECC")))
+void sub_8030ECC (void) {
+  REG_TM3CNT_H &= 0xFF3F;
+}
