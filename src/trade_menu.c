@@ -1991,6 +1991,8 @@ extern u16 g8A351EC[][30];
 extern u16 g8A3569C[];
 extern const u8 g80DD9DC[];
 extern const u8 g80DDF34[];
+extern u16 g8A38D8C[][30];
+extern const u8 g80DE004[];
 u16 sub_08007FEC (u8, u8, u16);
 void sub_800800C(u8, u8, u16, u16);
 void sub_8008BF8 (void * dest);
@@ -2139,6 +2141,21 @@ void sub_803A6F8 (void) {
   LoadBlendingRegs();
   REG_DISPCNT &= ~DISPCNT_BG0_ON;
   REG_DISPCNT |= DISPCNT_WIN1_ON;
+}
+
+__attribute__((section(".text6_803A7B4")))
+void sub_803A7B4 (void) {
+  u32 i;
+  u16 r7;
+  CpuFill16(0, gBgVram.cbb0 + 0x8000, 32);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x8020, g80DE004, 0x901);
+  for (i = 0; i < 20; i++)
+    CpuCopy16(g8A38D8C[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
+  r7 = sub_08007FEC(4, 3, 0xB800) & 0xFF00;
+  for (i = 0; i < 10; i++) {
+    sub_800800C(i + 4, 15, 0xB800, (g8DF811C[i] + 61) | r7);
+    sub_800800C(i + 4, 16, 0xB800, (g8DF811C[i] + 63) | r7);
+  }
 }
 
 __attribute__((section(".text6_803B780")))
