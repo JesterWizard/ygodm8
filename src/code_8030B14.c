@@ -1191,3 +1191,36 @@ void sub_80317D4 (void) {
     do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
   } while (i != 0);
 }
+
+__attribute__((section(".text4_803204C")))
+void sub_803204C (void) {
+  int i;
+  int failed;
+  int unequal;
+  u16 expected;
+
+  g3000C38.unk33 = 0xC;
+  if (g3000C38.unk26 == g3000C38.unk2A) {
+    g3000C38.unk24 = 0x1B15;
+    unequal = 0;
+  } else {
+    g3000C38.unk24 = 0x1B18;
+    unequal = 1;
+  }
+  failed = 1;
+  i = 1;
+  expected = 0xA8 << 6;
+  do {
+    sub_803281C();
+    if (sub_8030DDC() == 0) {
+      sub_8032830();
+      if (g3000C38.unk34 == 0 && g3000C38.unk1C == expected) {
+        failed = 0;
+        break;
+      }
+    }
+    i--;
+  } while (i != 0);
+  if (unequal != 0 || failed != 0)
+    g3000C38.unk34 = 0xA;
+}
