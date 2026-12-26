@@ -1675,9 +1675,7 @@ _0802431A:
 	.align 2, 0
 _08024320: .4byte 0x020245A8
 
-	thumb_func_start sub_8024324
-sub_8024324: @ 0x08024324
-	bx lr
+.section .text2
 
 	thumb_func_start sub_8024328
 sub_8024328: @ 0x08024324
