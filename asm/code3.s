@@ -687,58 +687,6 @@ _08023C10: .4byte LoadOam
 
 .section .text_after_8023C14
 
-	THUMB_FUNC_START sub_8023C58
-sub_8023C58: @ 0x08023C58
-	push {lr}
-	ldr r1, _08023C6C
-	ldrb r0, [r1, #8]
-	cmp r0, #0x28
-	bne _08023C70
-	movs r1, #0xe
-	bl sub_8023CC0
-	b _08023C78
-	.align 2, 0
-_08023C6C: .4byte gLinkDuelMenuData
-_08023C70:
-	ldrb r0, [r1, #8]
-	movs r1, #0xf
-	bl sub_8023CC0
-_08023C78:
-	ldr r0, _08023C8C
-	ldr r1, [r0]
-	ldr r0, [r0, #4]
-	cmp r1, r0
-	blo _08023C90
-	adds r0, r1, #0
-	movs r1, #0xe
-	bl sub_8023D7C
-	b _08023C98
-	.align 2, 0
-_08023C8C: .4byte gLinkDuelMenuData
-_08023C90:
-	adds r0, r1, #0
-	movs r1, #0xf
-	bl sub_8023D7C
-_08023C98:
-	bl GetDeckCapacity
-	ldr r1, _08023CB0
-	ldr r1, [r1, #4]
-	cmp r0, r1
-	blo _08023CB4
-	adds r0, r1, #0
-	movs r1, #0xe
-	bl sub_8023D20
-	b _08023CBC
-	.align 2, 0
-_08023CB0: .4byte gLinkDuelMenuData
-_08023CB4:
-	adds r0, r1, #0
-	movs r1, #0xf
-	bl sub_8023D20
-_08023CBC:
-	pop {r0}
-	bx r0
-
 	THUMB_FUNC_START sub_8023CC0
 sub_8023CC0: @ 0x08023CC0
 	push {r4, r5, lr}

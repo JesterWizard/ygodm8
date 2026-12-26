@@ -2644,6 +2644,30 @@ void sub_8023C14(void) {
   REG_DISPCNT |= DISPCNT_BG1_ON;
 }
 
+void sub_8023CC0(unsigned char arg0, unsigned char arg1);
+void sub_8023D20(u32 arg0, u8 arg1);
+void sub_8023D7C(int arg0, u8 arg1);
+unsigned GetDeckCapacity(void);
+
+__attribute__((section(".textsub8023C58")))
+void sub_8023C58(void) {
+  if (gLinkDuelMenuData.unk8 == 0x28) {
+    sub_8023CC0(gLinkDuelMenuData.unk8, 0xE);
+  } else {
+    sub_8023CC0(gLinkDuelMenuData.unk8, 0xF);
+  }
+  if (gLinkDuelMenuData.deckCapacity >= gLinkDuelMenuData.unk4) {
+    sub_8023D7C(gLinkDuelMenuData.deckCapacity, 0xE);
+  } else {
+    sub_8023D7C(gLinkDuelMenuData.deckCapacity, 0xF);
+  }
+  if (GetDeckCapacity() >= gLinkDuelMenuData.unk4) {
+    sub_8023D20(gLinkDuelMenuData.unk4, 0xE);
+  } else {
+    sub_8023D20(gLinkDuelMenuData.unk4, 0xF);
+  }
+}
+
 __attribute__((section(".textsub8023D20")))
 void sub_8023D20(u32 arg0, u8 arg1) {
   u16 *dst;
