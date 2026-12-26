@@ -2764,17 +2764,7 @@ sub_8030EBC: @ 0x08030EBC
 	.align 2, 0
 _08030EC8: .4byte 0x0400010E
 
-	THUMB_FUNC_START sub_8030ECC
-sub_8030ECC: @ 0x08030ECC
-	ldr r2, _08030ED8
-	ldrh r1, [r2]
-	ldr r0, _08030EDC
-	ands r0, r1
-	strh r0, [r2]
-	bx lr
-	.align 2, 0
-_08030ED8: .4byte 0x0400010E
-_08030EDC: .4byte 0x0000FF3F
+.section .text4_after_8030ECC
 
 	THUMB_FUNC_START sub_8030EE0
 sub_8030EE0: @ 0x08030EE0
