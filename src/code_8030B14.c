@@ -664,6 +664,22 @@ int sub_8032714 (void) {
   return 0;
 }
 
+__attribute__((section(".text4_80311CC")))
+void sub_80311CC (void) {
+  struct Unk3000C38 *g = &g3000C38;
+  u8 v;
+
+  g->unk33 = 7;
+  v = sub_8032714();
+  if (v <= 1) {
+    g->unk31 = v;
+    g->unk34 = 0;
+  } else {
+    g->unk31 = 4;
+    g->unk34 = 1;
+  }
+}
+
 __attribute__((section(".text4_80327A8")))
 u32 sub_80327A8 (void) {
   return (REG_SIOCNT & 0x30) >> 4;
