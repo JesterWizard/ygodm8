@@ -234,14 +234,22 @@ SECTIONS
 
         src/cutscene.o(.text);
         asm/cutscenes.o(.text);
+        src/cutscene.o(.text_8004894);
+        asm/cutscenes.o(.text_after_8004894);
+        src/cutscene.o(.text_8004C30);
+        asm/cutscenes.o(.text_after_8004C30);
         src/cutscene.o(.text2);
         src/world_map.o(.text);
         asm/world_map.o(.text);
+        src/world_map.o(.text_80055D8);
+        asm/world_map.o(.text_after_80055D8);
         src/world_map.o(.text_80056CC);
         asm/world_map.o(.text_after_80056CC);
         src/start_menu.o(.text);
         src/naming_screen.o(.text);
         asm/naming_screen.o(.text);
+        src/naming_screen.o(.text_80074CC);
+        asm/naming_screen.o(.text_after_80074CC);
         asm/status_menu.o(.text);
 
         /* SDK\src\samples\functional_sample\share.c */
@@ -250,17 +258,23 @@ SECTIONS
 
         src/trunk.o(.text);
         asm/code_8009228.o(.text);
+        src/code_8009E3C.o(.text_800A054);
+        asm/code_8009228.o(.text_after_8009F58);
         src/code_8009E3C.o(.text);
         asm/code_8009228.o(.text2);
         src/code_800AC64.o(.text);
 
         asm/code_8009228.o(.text3);
+        src/code_800AC64.o(.text_800B17C);
+        asm/code_8009228.o(.text_after_800B17C);
 
         src/card.o(.text); /*second part is duel_trunk_menu?*/
 
         asm/code1.o(.text);
         src/duel_trunk_menu.o(.text);
         asm/code1.o(.text2);
+        src/duel_trunk_menu.o(.text_800DD08);
+        asm/code1.o(.text_after_800DD08);
 
         src/digit.o(.text);
         src/compression.o(.text);
@@ -287,6 +301,8 @@ SECTIONS
         asm/code3.o(.text2);
         src/main_menu.o(.text);
         asm/main_menu.o(.text);
+        src/main_menu.o(.text_80251D8);
+        asm/main_menu.o(.text_after_80251D8);
         src/duel/duel_status.o(.text);
         src/ante.o(.text);
         src/password_terminal.o(.text);
@@ -334,6 +350,8 @@ SECTIONS
         asm/code3.o(.text4_after_8030EF0);
         src/code_8030B14.o(.text4_8030F90);
         asm/code3.o(.text4_after_8030F90);
+        src/code_8030B14.o(.text4_8031278);
+        asm/code3.o(.text4_after_8031278);
         src/code_8030B14.o(.text4_8031354);
         asm/code3.o(.text4_after_8031354);
         src/code_8030B14.o(.text4);
@@ -374,6 +392,8 @@ SECTIONS
         asm/code3.o(.text6_after_803B780);
         src/trade_menu.o(.text6_803BB4C);
         asm/code3.o(.text6_after_803BB4C);
+        src/trade_menu.o(.text6_803BE04);
+        asm/code3.o(.text6_after_803BE04);
         src/trade_menu.o(.text6_803C128);
         asm/code3.o(.text6_after_803C128);
         src/trade_menu.o(.text6_803D208);
@@ -558,6 +578,7 @@ SECTIONS
     g80AE370 = 0x80AE370;
     g8DFF4AC = 0x8DFF4AC;
     g8DFF4AE = 0x8DFF4AE;
+    g8DE02D0 = 0x8DE02D0;
     g80AE544 = 0x80AE544;
     g8DFAB54 = 0x8DFAB54;
     g8DFAFF4 = 0x8DFAFF4;
@@ -964,6 +985,7 @@ SECTIONS
     g8A3617C = 0x08A3617C;
     g8A3875C = 0x08A3875C;
     g8A38C0C = 0x08A38C0C;
+    g8A3BCD4 = 0x8A3BCD4;
     g80DD9DC = 0x80DD9DC;
     g8E116BC = 0x8E116BC;
     g8E0D814 = 0x8E0D814;

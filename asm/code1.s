@@ -1146,17 +1146,7 @@ _0800DCFC: .4byte g8DFF4EB
 _0800DD00: .4byte 0x0000C120
 _0800DD04: .4byte 0x40000800
 
-	THUMB_FUNC_START sub_800DD08
-sub_800DD08: @ 0x0800DD08
-	ldr r1, _0800DD18
-	movs r0, #0
-	str r0, [r1]
-	str r0, [r1, #4]
-	str r0, [r1, #8]
-	str r0, [r1, #0xc]
-	bx lr
-	.align 2, 0
-_0800DD18: .4byte gOamBuffer+0x30
+	.section .text_after_800DD08
 
 	THUMB_FUNC_START sub_800DD1C
 sub_800DD1C: @ 0x0800DD1C

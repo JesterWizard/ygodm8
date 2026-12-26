@@ -3497,6 +3497,34 @@ void sub_8004260 (void) {
   }
 }*/
 
+// Placed in its own section so it lands at 0x08004C30 between the
+// still-asm helpers in asm/cutscenes.s (see ldscript.ld).
+__attribute__((section(".text_8004C30")))
+void sub_8004C30 (void) {
+  u16 i;
+  for (i = 0; i < 128; i++) {
+    gOamBuffer[i * 4] = 0xA0;
+    gOamBuffer[i * 4 + 1] = 0xF0;
+    gOamBuffer[i * 4 + 2] = 0xC00;
+    gOamBuffer[i * 4 + 3] = 0;
+  }
+  REG_IME = 1;
+  REG_IE = 1;
+  REG_DISPSTAT = 8;
+  REG_BG3CNT = 0xF83;
+  REG_DISPCNT = DISPCNT_BG3_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON;
+  REG_WIN0H = 0xF0;
+  REG_WIN0V = 0x1078;
+  *((vu8*)REG_ADDR_WININ) = 0x3F;
+  *((vu8*)REG_ADDR_WINOUT) = 1;
+  gBG3HOFS = 0;
+  gBG3VOFS = 0xA0;
+  LoadBgOffsets();
+  gBLDCNT = 0x3FD8;
+  gBLDY = 0x10;
+  LoadBlendingRegs();
+}
+
 // Placed in its own section so it lands at 0x08004E54, after the
 // still-asm helpers in asm/cutscenes.s (see ldscript.ld).
 __attribute__((section(".text2")))
@@ -3508,3 +3536,22 @@ void sub_8004E54 (void) {
    linker fills the alignment gap before the following object
    with a Thumb NOP (c0 46) instead. */
 asm(".section .text2\n\t.byte 0, 0\n");
+
+// Placed in its own section so it lands at 0x08004894 between the
+// still-asm helpers in asm/cutscenes.s (see ldscript.ld).
+__attribute__((section(".text_8004894")))
+void sub_8004894 (void) {
+  u8 i;
+  u16 a;
+  // The do-while(0) wrapper is load-bearing: its loop-depth ref
+  // weighting gives the 367 constant priority over gPaletteBuffer's
+  // base for r5/r6, matching retail.
+  for (i = 0; i < 15; i++) do {
+    gPaletteBuffer[367 - i] = gPaletteBuffer[366 - i];
+  } while (0);
+  a = g8DF7594->unkA;
+  if ((a & 0x1F) <= 15)
+    gPaletteBuffer[352] = g8DF7594->unk16[0xF & ~a];
+  else
+    gPaletteBuffer[352] = g8DF7594->unk16[0];
+}

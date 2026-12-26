@@ -725,40 +725,7 @@ _080251CC: .4byte 0x08DE1B3C
 _080251D0: .4byte 0x08DE1FEC
 _080251D4: .4byte 0x020000A0
 
-	THUMB_FUNC_START sub_80251D8
-sub_80251D8: @ 0x080251D8
-	push {r4, r5, lr}
-	ldr r0, _08025210
-	ldr r1, _08025214
-	bl LZ77UnCompWram
-	movs r4, #0
-	movs r5, #0
-_080251E6:
-	ldr r0, _08025218
-	adds r0, r5, r0
-	lsls r1, r4, #6
-	ldr r2, _0802521C
-	adds r1, r1, r2
-	movs r2, #0x1e
-	bl CpuSet
-	adds r5, #0x3c
-	adds r4, #1
-	cmp r4, #0x13
-	bls _080251E6
-	ldr r0, _08025220
-	ldr r1, _08025224
-	movs r2, #0x40
-	bl CpuSet
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08025210: .4byte 0x08DDB898
-_08025214: .4byte 0x02000400
-_08025218: .4byte 0x08DE02D0
-_0802521C: .4byte 0x0200FC00
-_08025220: .4byte 0x08DE0780
-_08025224: .4byte 0x02000000
+	.section .text_after_80251D8
 
 	THUMB_FUNC_START sub_8025228
 sub_8025228: @ 0x08025228

@@ -7,6 +7,7 @@ void sub_8032830 (void);
 void sub_8030D84 (void);
 void sub_8008490 (void);
 extern vu16 g2020E00;
+void sub_80327FC (void);
 int sub_8030DDC (void);
 void sub_800851C (void);
 void sub_80326EC (void);
@@ -577,4 +578,122 @@ void sub_8031354 (void) {
   } while (i != 0);
   if (ok)
     g3000C38.unk34 = 11;
+}
+
+__attribute__((section(".text4_8031278")))
+void sub_8031278 (void) {
+  int i = 0x1E;
+  struct Unk3000C38 *g = &g3000C38;
+  u32 saved1;
+  u32 saved2;
+  u8 *status;
+  int failed = 1;
+  int expected;
+  u32 recv;
+
+  do {
+    g->unk24 = 0x2D01;
+    WaitForVBlank();
+    sub_80327FC();
+    if (sub_8030DDC() == 0) {
+      sub_8032830();
+      status = &g->unk34;
+      if (*status == 0) {
+        recv = *(u32 *)&g->unk1C;
+        expected = -1;
+        if (recv == 0x1D012D01) {
+          /* The do-while(0) wrapper is load-bearing: it raises saved1's
+             allocation priority so it takes r6 ahead of saved2 (r7) and
+             status (r8), as in retail. */
+          do {
+            saved1 = *(u32 *)((u8 *)g + 0x20);
+            if (saved1 == expected) {
+              g->unk24 = 0x2D02;
+              WaitForVBlank();
+              sub_80327FC();
+              if (sub_8030DDC() == 0) {
+                sub_8032830();
+                if (*status == 0) {
+                  if (*(u32 *)&g->unk1C == 0x1D022D02) {
+                    saved2 = *(u32 *)((u8 *)g + 0x20);
+                    if (saved2 == saved1) {
+                      g->unk24 = 0x2D03;
+                      WaitForVBlank();
+                      sub_80327FC();
+                      if (sub_8030DDC() == 0) {
+                        sub_8032830();
+                        if (*status == 0) {
+                          if (*(u32 *)&g->unk1C == 0x1D032D03) {
+                            if (*(u32 *)((u8 *)g + 0x20) == saved2) {
+                              failed = 0;
+                              goto out;
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          } while (0);
+        }
+      }
+    }
+    /* The nested do-while(0) wrappers are load-bearing: they raise i's
+       allocation priority so it takes r4 as in retail. */
+    do {
+      do {
+        do {
+          do {
+            do {
+              do {
+                do {
+                  do {
+                    do {
+                      do {
+                        do {
+                          do {
+                            do {
+                              do {
+                                do {
+                                  do {
+                                    do {
+                                      do {
+                                        do {
+                                          do {
+                                            do {
+                                              do {
+                                                do {
+                                                  do {
+                                                    i--;
+                                                  } while (0);
+                                                } while (0);
+                                              } while (0);
+                                            } while (0);
+                                          } while (0);
+                                        } while (0);
+                                      } while (0);
+                                    } while (0);
+                                  } while (0);
+                                } while (0);
+                              } while (0);
+                            } while (0);
+                          } while (0);
+                        } while (0);
+                      } while (0);
+                    } while (0);
+                  } while (0);
+                } while (0);
+              } while (0);
+            } while (0);
+          } while (0);
+        } while (0);
+      } while (0);
+    } while (0);
+  } while (i != 0);
+  if (failed)
+    g3000C38.unk34 = 11;
+out:
+  ;
 }

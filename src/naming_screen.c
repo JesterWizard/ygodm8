@@ -1303,7 +1303,7 @@ struct {
   }* unk4;
 } extern * gUnk_8DF7FD4[];
 
-extern u16 gOamBuffer[][4];
+extern u16 gOamBuffer[];
 /*
 void sub_8006958 (void) {
   u16 ip = 0;
@@ -1339,3 +1339,30 @@ void sub_8006958 (void) {
   }
 }
 */
+
+// Placed in its own section so it lands at 0x080074CC between the
+// still-asm helpers in asm/naming_screen.s (see ldscript.ld).
+__attribute__((section(".text_80074CC")))
+void sub_80074CC (void) {
+  u16 i;
+  for (i = 0; i < 128; i++) {
+    gOamBuffer[i * 4] = 0xA0;
+    gOamBuffer[i * 4 + 1] = 0xF0;
+    gOamBuffer[i * 4 + 2] = 0xC00;
+    gOamBuffer[i * 4 + 3] = 0;
+  }
+  REG_BG1CNT = 0x1F09;
+  REG_BG2CNT = 0x1E02;
+  REG_IME = 1;
+  REG_IE = 1;
+  REG_DISPSTAT = 8;
+  REG_DISPCNT = 0x1600;
+  gBLDCNT = 0x610;
+  gBLDALPHA = 0xC0A;
+  LoadBlendingRegs();
+  gBG1HOFS = 0;
+  gBG1VOFS = 0;
+  gBG2HOFS = 0;
+  gBG2VOFS = 0;
+  LoadBgOffsets();
+}

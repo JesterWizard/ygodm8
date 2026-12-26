@@ -14,7 +14,7 @@ extern struct Unk8DF76F8 {
   struct {u16 a, b, c;}* unk4; // (cursor sprites)
 } * gUnk_8DF76F8[];
 
-extern struct OamData gOamBuffer[];
+extern u16 gOamBuffer[];
 void sub_80055D8 (void);
 
 
@@ -329,6 +329,35 @@ void sub_800521C (unsigned char arg0) {
            0x80000800;
   oam[3] = gUnk_8DF76F8[arg0][gUnk_8DF7A28->unk24].unk4->c | 0x208;
 }*/
+
+// Placed in its own section so it lands at 0x080055D8 between the
+// still-asm helpers in asm/world_map.s (see ldscript.ld). This is the
+// world-map VBlank callback (registered by LoadWorldMapGfx): it hides
+// every OAM entry, then sets up the BG2/BG3 display and blending regs.
+__attribute__((section(".text_80055D8")))
+void sub_80055D8 (void) {
+  u16 i;
+  for (i = 0; i < 128; i++) {
+    gOamBuffer[i * 4] = 0xA0;
+    gOamBuffer[i * 4 + 1] = 0xF0;
+    gOamBuffer[i * 4 + 2] = 0xC00;
+    gOamBuffer[i * 4 + 3] = 0;
+  }
+  REG_BG3CNT = 0x1383;
+  REG_BG2CNT = 0x140E;
+  REG_IME = 1;
+  REG_IE = 1;
+  REG_DISPSTAT = 8;
+  REG_DISPCNT = 0x1C00;
+  gBLDCNT = 0xC10;
+  gBLDALPHA = 0x1010;
+  LoadBlendingRegs();
+  gBG3HOFS = 0;
+  gBG3VOFS = 0;
+  gBG2HOFS = 0;
+  gBG2VOFS = 0xFF70;
+  LoadBgOffsets();
+}
 
 // Placed in its own section so it lands at 0x080056CC between the
 // still-asm helpers in asm/world_map.s (see ldscript.ld).
