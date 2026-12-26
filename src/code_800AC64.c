@@ -287,3 +287,11 @@ u16 sub_800B134 (void) {
   g20245AC(a, (u8 *)&temp, 2);
   return temp;
 }
+
+__attribute__((section(".text_800B158")))
+u16 sub_800B158 (void) {
+  u16 temp;
+  int temp2 = 0x0E007FFE;
+  g20245AC(temp2, (u8 *)&temp, 2);
+  return temp;
+}

@@ -901,25 +901,6 @@ _0800B12C:
 
 	.section .text_after_800B134
 
-	THUMB_FUNC_START sub_800B158
-sub_800B158: @ 0x0800B158
-	push {lr}
-	sub sp, #4
-	ldr r0, _0800B174
-	ldr r1, _0800B178
-	ldr r3, [r1]
-	mov r1, sp
-	movs r2, #2
-	bl _call_via_r3
-	mov r0, sp
-	ldrh r0, [r0]
-	add sp, #4
-	pop {r1}
-	bx r1
-	.align 2, 0
-_0800B174: .4byte 0x0E007FFE
-_0800B178: .4byte 0x020245AC
-
 	.section .text_after_800B17C
 
 	THUMB_FUNC_START sub_800B194
