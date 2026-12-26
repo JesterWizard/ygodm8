@@ -39,7 +39,6 @@ void sub_800CCAC (void);
 void sub_800CD88 (void);
 void sub_800CFD0 (void);
 void sub_800D368 (void);
-void sub_800D484 (void);
 void sub_800D580 (void);
 void sub_800D78C (void);
 void sub_800DA10 (void);
@@ -56,6 +55,43 @@ void sub_800DC8C (void);
 void sub_800ABA8 (void);
 void sub_800DD08 (void);
 
+
+unsigned short GetNthCardOnScreen (unsigned char);
+
+// Draws ATK/DEF digits for the 5 visible trunk cards (display mode 1).
+// Placed in its own section so it lands at 0x0800D484 between the
+// still-asm helpers in asm/code1.s (see ldscript.ld).
+__attribute__((section(".text_800D484")))
+void sub_800D484 (void) {
+  unsigned char i, j;
+  unsigned char rel;
+  unsigned int relPlus4;
+  unsigned int iTimes2;
+  unsigned int relPlus3;
+  for (i = 0; i < 5; i++) {
+    SetCardInfo((unsigned short)GetNthCardOnScreen(i));
+    rel = 0;
+    if (i > 1) {
+      rel = 2;
+      if (i == 2)
+        rel = 1;
+    }
+    // The inline assignment pins the rel+3 temp r0 materialises (matching).
+    gVr[(i * 3 + (relPlus3 = rel + 3)) * 32 + 0x7C10] = 0x5002;
+    ConvertU16ToDigitBuffer(gCardInfo.atk, DIGIT_FLAG_NONE);
+    j = 0;
+    iTimes2 = i * 2;
+    relPlus4 = rel + 4;
+    while (j < 5) {
+      gVr[(0x7C11 + j) + (i * 3 + relPlus3) * 32] = gDigitBufferU16[j] + 0x2009;
+      j++;
+    }
+    gVr[(iTimes2 + i + relPlus4) * 32 + 0x7C10] = 0x5003;
+    ConvertU16ToDigitBuffer(gCardInfo.def, DIGIT_FLAG_NONE);
+    for (j = 0; j < 5; j++)
+      gVr[(0x7C11 + j) + (iTimes2 + i + relPlus4) * 32] = gDigitBufferU16[j] + 0x1009;
+  }
+}
 
 void sub_800D8AC (unsigned char arg0) {
   gVr[0x5C1C] = arg0 * 4 + 0x5002;

@@ -271,6 +271,8 @@ SECTIONS
         src/card.o(.text); /*second part is duel_trunk_menu?*/
 
         asm/code1.o(.text);
+        src/duel_trunk_menu.o(.text_800D484);
+        asm/code1.o(.text_after_800D484);
         src/duel_trunk_menu.o(.text);
         asm/code1.o(.text2);
         src/duel_trunk_menu.o(.text_800DD08);
