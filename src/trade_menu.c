@@ -2008,7 +2008,8 @@ extern void (*g8E0CEC0[])(void);
 u16 sub_803E6F8 (void);
 void sub_803B71C (void);
 void sub_803E56C (void);
-void sub_803B964 (void);
+void sub_803BE9C (void);
+void sub_803BFB8 (void);
 void sub_803B5BC (void);
 void sub_803BEC0 (void);
 void sub_803B9B8 (void);
@@ -2323,6 +2324,22 @@ void sub_803B924 (void) {
   WaitForVBlank();
   LoadBlendingRegs();
   REG_DISPCNT &= ~DISPCNT_BG0_ON;
+}
+
+__attribute__((section(".text6_803B964")))
+void sub_803B964 (void) {
+  sub_803A7B4();
+  sub_803BE9C();
+  sub_803B5BC();
+  sub_803BEC0();
+  sub_803BFB8();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock2();
+  LoadBlendingRegs();
+  REG_BG0CNT = 0x1708;
+  REG_DISPCNT |= DISPCNT_BG0_ON;
 }
 
 __attribute__((section(".text6_803B9B8")))
