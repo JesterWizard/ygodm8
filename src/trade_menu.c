@@ -2594,6 +2594,19 @@ void sub_803CCAC (u8 arg0) {
   } while (++i <= 2);
 }
 
+extern u16 g80DD82A[];
+
+__attribute__((section(".text6_after_803CCAC")))
+void sub_803CD38 (void) {
+  u16 *dest = (u16 *)0x02007438;
+  *dest = (g80DD82A[g2022EC0.unkFB2] & 0x3FF) | 0x5000;
+  dest++;
+  *dest = ((g80DD82A[g2022EC0.unkFB2] + 1) & 0x3FF) | 0x5000;
+  dest += 31;
+  *dest = ((g80DD82A[g2022EC0.unkFB2] + 2) & 0x3FF) | 0x5000;
+  dest[1] = ((g80DD82A[g2022EC0.unkFB2] + 3) & 0x3FF) | 0x5000;
+}
+
 __attribute__((section(".text6_after_8039C68_803E488")))
 void sub_803E488 (void) {
   unsigned stopProcessing;
