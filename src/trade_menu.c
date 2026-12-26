@@ -3194,3 +3194,19 @@ void sub_803D5B8 (void) {
   for (i = 0; i < 20; i++)
     CpuCopy16(g8A323D4[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
 }
+
+extern u16 g80DD7E0[];
+
+__attribute__((section(".text6_803D6F8")))
+void sub_803D6F8 (void) {
+  u8 *ptr = gBgVram.cbb0 + 0xC000 + (g80DD7E0[1] << 5);
+  CpuSet(ptr, ptr - 0x500, 0x280);
+  ptr += 0x500;
+  CpuSet(ptr, ptr - 0x500, 0x280);
+  ptr += 0x500;
+  CpuSet(ptr, ptr - 0x500, 0x280);
+  ptr += 0x500;
+  CpuSet(ptr, ptr - 0x500, 0x280);
+  SetCardInfo((u16)sub_80383E4(4));
+  sub_803C540(4);
+}
