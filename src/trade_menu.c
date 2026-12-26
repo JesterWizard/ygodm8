@@ -4235,3 +4235,29 @@ void sub_803A60C (void) {
   sub_803B468();
   sub_803BF98();
 }
+
+extern u8 g80DD6F0[];
+extern u8 g80DD6F5[];
+
+__attribute__((section(".text6_8039624")))
+void sub_8039624 (u8 arg0) {
+  u32 offset;
+  u16 *ptr;
+  u8 i;
+  u16 tile;
+  const u8 *col;
+  tile = g80DD6C8[arg0] + 0x1C;
+  col = &g80DD6F0[arg0];
+  offset = (g80DD6F5[arg0] << 5) + 0x7C00;
+  offset += *col;
+  ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
+  i = 0;
+  do {
+    ptr[0] = (tile & 0x3FF) | 0x5000;
+    ptr[1] = ((tile + 1) & 0x3FF) | 0x5000;
+    ptr[32] = ((tile + 2) & 0x3FF) | 0x5000;
+    ptr[33] = ((tile + 3) & 0x3FF) | 0x5000;
+    tile += 4;
+    ptr += 2;
+  } while (++i <= 2);
+}
