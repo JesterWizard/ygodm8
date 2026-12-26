@@ -11387,58 +11387,7 @@ _08039BD0: .4byte 0x08E0CE90
 _08039BD4: .4byte 0x02023E69
 _08039BD8: .4byte LoadOam
 
-	THUMB_FUNC_START sub_8039BDC
-sub_8039BDC: @ 0x08039BDC
-	push {r4, r5, r6, lr}
-	movs r4, #0
-	ldr r6, _08039C5C
-	ldr r5, _08039C60
-_08039BE4:
-	adds r0, r4, #0
-	bl sub_8036C3C
-	lsls r0, r0, #0x10
-	lsrs r0, r0, #0x10
-	bl SetCardInfo
-	adds r0, r4, #0
-	bl sub_80390B8
-	adds r0, r4, #0
-	bl sub_803912C
-	adds r0, r4, #0
-	bl sub_803A1EC
-	adds r0, r4, #0
-	bl sub_803A264
-	adds r0, r4, #0
-	bl sub_803A2D4
-	ldrb r0, [r5]
-	lsls r0, r0, #2
-	adds r0, r0, r6
-	ldr r1, [r0]
-	adds r0, r4, #0
-	bl _call_via_r1
-	adds r0, r4, #0
-	bl sub_803A34C
-	adds r0, r4, #1
-	lsls r0, r0, #0x18
-	lsrs r4, r0, #0x18
-	cmp r4, #4
-	bls _08039BE4
-	bl sub_8039870
-	bl sub_803A424
-	bl sub_80396B0
-	ldr r0, _08039C64
-	bl SetVBlankCallback
-	bl WaitForVBlank
-	bl LoadPalettes
-	bl LoadCharblock1
-	bl LoadCharblock3
-	bl LoadCharblock4
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08039C5C: .4byte 0x08E0CE90
-_08039C60: .4byte 0x02023E69
-_08039C64: .4byte LoadOam
+	.section .text6b
 
 .section .text6_after_8039C68
 
