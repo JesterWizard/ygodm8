@@ -1169,35 +1169,6 @@ _08004C2C: .4byte gBLDALPHA
 
 	.section .text_after_8004C30
 
-	THUMB_FUNC_START sub_8004CFC
-sub_8004CFC: @ 0x08004CFC
-	push {r4, r5, r6, lr}
-	ldr r1, _08004D28
-	ldr r0, [r1]
-	ldr r5, [r0]
-	movs r2, #0
-	adds r6, r1, #0
-	ldr r4, _08004D2C
-	movs r1, #0
-	ldr r3, _08004D30
-_08004D0E:
-	adds r0, r2, r4
-	strb r1, [r0]
-	adds r0, r2, #1
-	lsls r0, r0, #0x10
-	lsrs r2, r0, #0x10
-	cmp r2, r3
-	bls _08004D0E
-	ldr r0, [r6]
-	str r5, [r0]
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08004D28: .4byte g8DF7594
-_08004D2C: .4byte 0x02018800
-_08004D30: .4byte 0x00004313
-
 	THUMB_FUNC_START sub_8004D34
 sub_8004D34: @ 0x08004D34
 	push {r4, lr}

@@ -59,6 +59,7 @@ void sub_80048F8 (void);
 void sub_8004A18 (void);
 void sub_8004B44 (void);
 void sub_8004C30 (void);
+void sub_8004CFC (void);
 void sub_8004D34 (void);
 void sub_8004D7C (void);
 void sub_8004DE0 (void);
@@ -3523,6 +3524,19 @@ void sub_8004C30 (void) {
   gBLDCNT = 0x3FD8;
   gBLDY = 0x10;
   LoadBlendingRegs();
+}
+
+// Placed in its own section so it lands at 0x08004CFC between the
+// still-asm helpers in asm/cutscenes.s (see ldscript.ld).
+__attribute__((section(".text_8004CFC")))
+void sub_8004CFC (void) {
+  u16 i;
+  u32 temp;
+
+  temp = g8DF7594->unk0;
+  for (i = 0; i < 0x4314; i++)
+    gSharedMem[i] = 0;
+  g8DF7594->unk0 = temp;
 }
 
 // Placed in its own section so it lands at 0x08004E54, after the
