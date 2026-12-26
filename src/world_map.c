@@ -26,7 +26,8 @@ extern unsigned char gUnk_8DF7A18[];
 
 extern struct Unk_8DF7A28 {
   u16 unk0;
-  unsigned char filler2[0x21];
+  unsigned char unk2;
+  unsigned char filler3[0x20];
   unsigned char unk23;
   unsigned char unk24;
 } * gUnk_8DF7A28;
@@ -63,7 +64,6 @@ void sub_80056AC (void);
 void sub_80052E4 (unsigned char);
 void sub_800521C (unsigned char);
 void sub_80056F8 (void);
-void sub_8005590 (void);
 void ClearGraphicsBuffers (void);
 
 
@@ -344,6 +344,22 @@ void sub_80054C4 (unsigned char arg0) {
     DmaCopy16(3, gUnk_8073BA0[i + arg0 * 2], gVramBuffer + 0xA014 + i * 64, 60);
   CpuSet(gVramBuffer + 0xA000, (void *)0x0600A000, 0x40);
   CpuSet(gVramBuffer + 0x10000, (void *)0x06010000, 0xC00);
+}
+
+// Placed in its own section so it lands at 0x08005590 between the
+// still-asm helpers in asm/world_map.s (see ldscript.ld).
+__attribute__((section(".text_8005590")))
+void sub_8005590 (void) {
+  if (gNewButtons & ANY_BUTTON) {
+    gUnk_8DF7A28->unk0 = gNewButtons;
+    gUnk_8DF7A28->unk2 = 10;
+  } else if (gUnk_8DF7A28->unk2) {
+    gUnk_8DF7A28->unk0 = gNewButtons & ANY_BUTTON;
+    gUnk_8DF7A28->unk2--;
+  } else {
+    gUnk_8DF7A28->unk0 = gPressedButtons;
+    gUnk_8DF7A28->unk2 = 5;
+  }
 }
 
 // Placed in its own section so it lands at 0x080055D8 between the
