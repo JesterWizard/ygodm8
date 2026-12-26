@@ -2408,6 +2408,59 @@ void sub_80240BC (struct DuelText* arg0) {
   arg0->textId = 0xFF;
 }
 
+extern u8 g3000C78[];
+extern u8 g3001078[];
+void sub_80325D4(void);
+u16 sub_8032644(u8*, u32);
+void sub_8030EF0(void);
+
+struct Unk80C18D8Entry {
+  u8 *data;
+  u32 size;
+};
+extern struct Unk80C18D8Entry g80C18D8[];
+
+struct Unk80C1910Entry {
+  u8 *ptr;
+  u32 len;
+};
+extern struct Unk80C1910Entry g80C1910[];
+
+__attribute__((section(".textsub80240CC")))
+void sub_80240CC(void)
+{
+  u8 *dst;
+  u8 *src;
+  u32 len;
+  s32 i;
+  sub_80325D4();
+  dst = g3000C78;
+  for (i = 0; g80C18D8[i].data != 0; i++) {
+    src = g80C18D8[i].data;
+    len = g80C18D8[i].size;
+    while (len != 0) {
+      *dst++ = *src++;
+      len--;
+    }
+  }
+  g3000C38.unkC = g3000C78;
+  g3000C38.unk10 = g3001078;
+  g3000C38.unk0 = 0x67;
+  g3000C38.unk28 = sub_8032644(g3000C78, 0x67);
+  sub_8030EF0();
+  if (g3000C38.unk34 == 0) {
+    src = g3001078;
+    for (i = 0; g80C1910[i].ptr != 0; i++) {
+      dst = g80C1910[i].ptr;
+      len = g80C1910[i].len;
+      while (len != 0) {
+        *dst++ = *src++;
+        len--;
+      }
+    }
+  }
+}
+
 /*
 //sl = gFC4A8C
 //r7 = g80C184B[i]
