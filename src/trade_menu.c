@@ -1982,6 +1982,55 @@ void sub_803A378 (void) {
   sub_80396B0();
 }
 
+void sub_803C308 (void);
+void sub_803D888 (void);
+void sub_803D8E4 (void);
+void sub_803CDAC (void);
+void sub_803CFA0 (void);
+void sub_803CEF8 (void);
+void sub_803DA78 (void);
+
+// Placed here (not next to its twin sub_8038BF4) so agbcc allocates the BG
+// address registers in retail order; next to the twin it swaps gBG0VOFS/gBG0HOFS.
+__attribute__((section(".text6_803C03C")))
+void sub_803C03C(void) {
+  u32 i;
+  u16* oamBuff = gOamBuffer;
+  for (i = 0; i < 32; i++) {
+    *oamBuff++ = 0x200;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0x100;
+    *oamBuff++ = 0x200;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0x200;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0x200;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0x100;
+  }
+  gBG0VOFS = 0;
+  gBG0HOFS = 0;
+  gBG1VOFS = 0;
+  gBG1HOFS = 0;
+  gBG2VOFS = 0x1FD;
+  gBG2HOFS = 4;
+  gBG3VOFS = 0;
+  gBG3HOFS = 0;
+  sub_803C308();
+  sub_803D888();
+  sub_803D8E4();
+  sub_803CDAC();
+  sub_803CFA0();
+  sub_803CEF8();
+  sub_803DA78();
+}
+
 extern u16 g80DD96A[];
 __attribute__((section(".text6_803BD18")))
 void sub_803BD18 (u8 arg0) {
