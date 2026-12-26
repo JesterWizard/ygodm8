@@ -755,6 +755,7 @@ SECTIONS
         asm/code_803F02C.o(.text_after_804505C);
         src/code_8044E50.o(.text2);
         asm/code_803F02C.o(.text2);
+        src/code_8044E50.o(.text2_8045220);
         src/code_8044E50.o(.text2_8045284);
 
         src/duel/code_80452A8.o(.text);
