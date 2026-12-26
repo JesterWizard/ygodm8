@@ -4268,7 +4268,15 @@ void sub_803A1EC (u8 arg0) {
     *ptr-- = 0x5000;
 }
 
-void sub_803BDA8 (void);
+extern const u8 g80DE50C[];
+
+__attribute__((section(".text6_803BDA8")))
+void sub_803BDA8 (void) {
+  CpuFill16(0, gBgVram.cbb1, 0x20);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb1 + 0x20, g80DE50C, 0x901);
+  CpuFill16(0x5000, gBgVram.cbb1 + 0x3000, 0x800);
+  sub_803B2A8();
+}
 
 __attribute__((section(".text6_803A60C")))
 void sub_803A60C (void) {
