@@ -172,6 +172,16 @@ void sub_8034AB8 (void) {
   }
 }
 
+extern u8 gSharedMem[];
+
+// Placed in its own section so it lands at 0x08034DF8 at the end of the
+// still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
+// Zeroes gSharedMem.
+__attribute__((section(".text_8034DF8")))
+void sub_8034DF8 (void) {
+  CpuFill16(0, gSharedMem, 0x4314);
+}
+
 // Placed in its own section so it lands at 0x08034E1C at the end of the
 // still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
 // Zeroes the whole card-sort context.

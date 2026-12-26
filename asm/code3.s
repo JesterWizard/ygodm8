@@ -4066,30 +4066,7 @@ ClearSortRangeStack: @ 0x08034DE8
 	.align 2, 0
 _08034DF4: .4byte 0x08E0CC24
 
-	THUMB_FUNC_START sub_8034DF8
-sub_8034DF8: @ 0x08034DF8
-	push {lr}
-	sub sp, #4
-	mov r1, sp
-	movs r0, #0
-	strh r0, [r1]
-	ldr r1, _08034E14
-	ldr r2, _08034E18
-	mov r0, sp
-	bl CpuSet
-	add sp, #4
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08034E14: .4byte 0x02018800
-_08034E18: .4byte 0x0100218A
-
-//trunk_sort funcs end??
-
 .section .text6
-
-// TradeMenu
-
 	THUMB_FUNC_START sub_80390B8
 sub_80390B8: @ 0x080390B8
 	push {r4, lr}
