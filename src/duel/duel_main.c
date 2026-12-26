@@ -2706,6 +2706,31 @@ void sub_8023788(void);
 void sub_8023720(void);
 void sub_8023C58(void);
 
+__attribute__((section(".textsub8023998")))
+void sub_8023998(void) {
+  sub_8022C54();
+  sub_80234C8();
+  sub_8023DD8();
+  sub_8023E28();
+  sub_8023EDC();
+  sub_8023F4C();
+  sub_8023F90();
+  sub_8023C58();
+  sub_8023720();
+  sub_8023544();
+  sub_8023788();
+  DisableDisplay();
+  LoadPalettes();
+  LoadVRAM();
+  LoadBgOffsets();
+  LoadBlendingRegs();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  REG_BG2CNT = 0x1902;
+  REG_BG3CNT = 0x1F03;
+  REG_DISPCNT = 0x1C00;
+}
+
 __attribute__((section(".textsub8023A14")))
 void sub_8023A14(void) {
   sub_8023C58();
