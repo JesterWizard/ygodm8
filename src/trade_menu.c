@@ -1966,6 +1966,9 @@ void CopyShieldTile(void*);
 
 extern u16 g8A31F24[][30];
 extern u8 g8A32D34[];
+extern u8 g8A3617C[];
+extern u16 g8A3875C[][30];
+extern u16 g8A38C0C[];
 extern u16 g8A351EC[][30];
 extern u16 g8A3569C[];
 extern const u8 g80DD9DC[];
@@ -2460,4 +2463,13 @@ void sub_803E880 (void) {
         break;
     }
   }
+}
+
+__attribute__((section(".text6_803D8E4")))
+void sub_803D8E4 (void) {
+  u32 i;
+  LZ77UnCompWram(g8A3617C, gBgVram.cbb0);
+  for (i = 0; i < 20; i++)
+    CpuCopy16(g8A3875C[i], gBgVram.cbb0 + 0x7800 + i * 64, 60);
+  CpuSet(g8A38C0C, gPaletteBuffer, 0x40);
 }
