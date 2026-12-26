@@ -1292,3 +1292,44 @@ err:
 done:
   ;
 }
+
+__attribute__((section(".text4_80320C8")))
+void sub_80320C8 (void) {
+  int i;
+  struct Unk3000C38 *g;
+  int ok;
+  int mode;
+  u16 expected;
+
+  g = &g3000C38;
+  g->unk33 = 0xC;
+  if (g->unk26 == g->unk2A) {
+    g->unk24 = 0x2B15;
+    mode = 0;
+  } else {
+    g->unk24 = 0x2B18;
+    mode = 1;
+  }
+  ok = 1;
+  i = 1;
+  expected = 0xD0 << 5;
+  do {
+    WaitForVBlank();
+    sub_80327FC();
+    if (sub_8030DDC() == 0) {
+      sub_8032830();
+      if (g3000C38.unk34 == 0) {
+        if (g3000C38.unk1E == expected) {
+          ok = 0;
+          goto final;
+        }
+      }
+    }
+    /* The nested do-while(0) wrappers around i-- are load-bearing: they raise
+       i's allocation priority so it takes r4 as in retail. */
+    do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+  } while (i != 0);
+final:
+  if (mode != 0 || ok != 0)
+    g3000C38.unk34 = 10;
+}
