@@ -1341,3 +1341,9 @@ final:
   if (mode != 0 || ok != 0)
     g3000C38.unk34 = 10;
 }
+
+__attribute__((section(".text4_after_80327B8")))
+void sub_80327C8(void) {
+  CpuSet((void *)sub_8030C14, (void *)0x03001478, 0x04000040);
+  CpuSet((void *)sub_8030CA8, (void *)0x03001578, 0x04000040);
+}

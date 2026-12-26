@@ -2617,28 +2617,6 @@ _080327A4: .4byte 0x00004003
 
 	.section .text4_after_80327B8
 
-	THUMB_FUNC_START sub_80327C8
-sub_80327C8: @ 0x080327C8
-	push {r4, lr}
-	ldr r0, _080327E8
-	ldr r1, _080327EC
-	ldr r4, _080327F0
-	adds r2, r4, #0
-	bl CpuSet
-	ldr r0, _080327F4
-	ldr r1, _080327F8
-	adds r2, r4, #0
-	bl CpuSet
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_080327E8: .4byte sub_8030C14
-_080327EC: .4byte 0x03001478
-_080327F0: .4byte 0x04000040
-_080327F4: .4byte sub_8030CA8
-_080327F8: .4byte 0x03001578
-
 	.section .text4_after_803281C
 
 .section .text5
