@@ -22,6 +22,7 @@
 #include "debug_menu.h"
 #include "debug_menu_internal.h"
 #include "debug_save_anywhere.h"
+#include "gfx_reg_buffers.h"
 
 extern u16 gOamBuffer[];
 extern const u16 gOverworldEntityPalettes[];
@@ -243,6 +244,7 @@ struct PanelState {
   u8 dirty;
   u8 published; /* first burst done: windows/blend may be enabled */
   u8 palBank;   /* borrowed BG palette bank (picked free at load; 0 = not picked) */
+  u8 panelCb;   /* charblock the panel tiles live in (picked free at load) */
   u16 saveTileBase; /* first borrowed cbb1 tile index */
   u16 saveTileCap;  /* borrowed tile run length */
   u32 appliedMask; /* bit n: legacy item n opened this boot */
@@ -578,7 +580,7 @@ static u32 PanelRender(void) {
       slot = (slot + 1) & 511;
     }
     if (found < 0) {
-      if (uniq < st->saveTileCap) {
+      if (uniq + 2 < st->saveTileCap) { /* last 2 run slots stay blank+solid */
         reps[uniq] = (u16)cell;
         found = (s32)uniq;
         table[slot] = (s16)uniq;
@@ -597,6 +599,36 @@ static void PanelWaitVBlankSpin(void) {
 
   while ((REG_VCOUNT < 160 || REG_VCOUNT > 175) && timeout != 0)
     timeout--;
+}
+
+/* Apply the full panel register set. BG1 is left completely alone
+ * (its CNT/scroll/enable stay the overworld's — it is a real visible
+ * layer outdoors, and disabling it garbled the background behind
+ * the glass); BG1-3 enables in DISPCNT come from the saved overworld
+ * DISPCNT, not the current register (legacy interludes clear them).
+ * Called from the burst (publish) and after every WaitForVBlank in
+ * the panel loop, because the vanilla VBlank scroll applier
+ * rewrites BG0 scroll every VBlank on scrolling maps and the
+ * registered callback does not run while blocked in the menu. */
+static void PanelApplyRegs(void) {
+  struct PanelState *st = PanelSt();
+
+  if (!st->published)
+    return;
+  REG_BG0CNT = BGCNT_PRIORITY(0) | BGCNT_16COLOR | BGCNT_CHARBASE(st->panelCb) | BGCNT_SCREENBASE(DEBUG_BG0_SBB);
+  REG_BG0HOFS = 0;
+  REG_BG0VOFS = 0;
+  REG_BLDCNT = PANEL_BLDCNT;
+  REG_BLDALPHA = PANEL_BLDALPHA;
+  REG_WIN0H = WIN_RANGE(8, 232);
+  REG_WIN0V = WIN_RANGE(29, 121);
+  REG_WIN1H = WIN_RANGE(8, 232);
+  REG_WIN1V = WIN_RANGE(8, 152);
+  REG_WININ = 0x013F; /* WIN0: BG0-BG3+OBJ (glass, sprites visible); WIN1: BG0 only (opaque bands) */
+  REG_WINOUT = 0x003F;
+  REG_DISPCNT = (st->savedDispcnt & (DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON)) |
+                DISPCNT_BG0_ON | DISPCNT_OBJ_ON |
+                DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
 }
 
 static void DebugMenuPanelVBlank(void);
@@ -618,8 +650,14 @@ static void PanelBurst(u32 uniq) {
     pal[id] = sPanelPalette[id];
   for (id = 0; id < uniq; id++) {
     u32 *src = gDebugPanelCanvas + gDebugPanelReps[id] * 8;
-    u32 *dst = (u32 *)((u8 *)(0x06004000) + (st->saveTileBase + id) * 32);
-    u32 *stage = (u32 *)(gBgVram.cbb1 + (st->saveTileBase + id) * 32);
+    u32 *dst = (u32 *)((u8 *)(0x06000000 + st->panelCb * 0x4000) +
+                       (st->saveTileBase + id) * 32);
+    /* Staging mirror only exists for charblocks 0-2 in gBgVram (the
+     * struct's charblock-3 range holds the sbb18+ map staging). */
+    u32 *stage = (st->panelCb <= 2)
+                     ? (u32 *)((u8 *)&gBgVram + st->panelCb * 0x4000 +
+                               (st->saveTileBase + id) * 32)
+                     : NULL;
 
     dst[0] = src[0];
     dst[1] = src[1];
@@ -633,14 +671,16 @@ static void PanelBurst(u32 uniq) {
      * staging to VRAM, and after a viewer visit the staging range
      * holds legacy glyph tiles — without the mirror they bleed back
      * over the panel tiles on the next upload. */
-    stage[0] = src[0];
-    stage[1] = src[1];
-    stage[2] = src[2];
-    stage[3] = src[3];
-    stage[4] = src[4];
-    stage[5] = src[5];
-    stage[6] = src[6];
-    stage[7] = src[7];
+    if (stage != NULL) {
+      stage[0] = src[0];
+      stage[1] = src[1];
+      stage[2] = src[2];
+      stage[3] = src[3];
+      stage[4] = src[4];
+      stage[5] = src[5];
+      stage[6] = src[6];
+      stage[7] = src[7];
+    }
   }
   /* All staging fills + VRAM copies live here, inside VBlank, so the
    * overworld frame being displayed at open is never recoloured or
@@ -649,9 +689,48 @@ static void PanelBurst(u32 uniq) {
    * register section), so charblock 0 is never touched: blanking
    * its first 2KB for a screenbase-0 backdrop map blanked the
    * 8bpp BG2 layer's tiles 0-31. */
-  CpuFill16(0, gBgVram.cbb1, 32);
-  CpuFill16(DEBUG_BG1_TEXT_PAL_BANK << 12, gBgVram.sbb19, sizeof(gBgVram.sbb19));
-  CpuCopy32(gBgVram.cbb1, (void *)0x06004000, 32);
+  {
+    /* Reserved tiles at the end of the borrowed run: a blank tile
+     * (bank 0, for the staging fill below the panel) and a solid
+     * C_BODY tile (borrowed bank, index 15) for the border frame.
+     * No charblock tile 0 is ever written (it may be a live 8bpp
+     * tile of another layer). Border cells (left/right columns and
+     * rows below the panel) get the solid tile so background
+     * elements there - whose pixels may fall in the borrowed
+     * palette slice - are covered by a clean dark frame instead of
+     * showing recoloured speckles/stripes unblended. */
+    u32 *blankDst = (u32 *)((u8 *)(0x06000000 + st->panelCb * 0x4000) +
+                            (st->saveTileBase + st->saveTileCap - 1) * 32);
+    u32 *solidDst = (u32 *)((u8 *)(0x06000000 + st->panelCb * 0x4000) +
+                            (st->saveTileBase + st->saveTileCap - 2) * 32);
+    s32 zi;
+
+    for (zi = 0; zi < 8; zi++) {
+      blankDst[zi] = 0;
+      solidDst[zi] = 0xFFFFFFFFu;
+    }
+    CpuFill16((DEBUG_BG1_TEXT_PAL_BANK << 12) | (st->saveTileBase + st->saveTileCap - 1),
+              gBgVram.sbb19, sizeof(gBgVram.sbb19));
+    for (zi = 0; zi < 32; zi++) {
+      u16 solid = (u16)(palMask | (st->saveTileBase + st->saveTileCap - 2));
+      s32 rr;
+
+      gBgVram.sbb19[zi][0] = solid;
+      ((u16 *)0x06009800)[zi * 32 + 0] = solid;
+      if (zi >= 29) {
+        gBgVram.sbb19[zi][29] = solid;
+        gBgVram.sbb19[zi][30] = solid;
+        gBgVram.sbb19[zi][31] = solid;
+        ((u16 *)0x06009800)[zi * 32 + 29] = solid;
+        ((u16 *)0x06009800)[zi * 32 + 30] = solid;
+        ((u16 *)0x06009800)[zi * 32 + 31] = solid;
+      }
+      for (rr = 19; rr < 32; rr++) {
+        gBgVram.sbb19[rr][zi] = solid;
+        ((u16 *)0x06009800)[rr * 32 + zi] = solid;
+      }
+    }
+  }
   CpuCopy32(gBgVram.sbb19, (void *)0x06009800, 0x800);
   for (row = 0; row < PANEL_ROWS; row++) {
     for (col = 0; col < PANEL_COLS; col++) {
@@ -663,38 +742,18 @@ static void PanelBurst(u32 uniq) {
   /* Windows/blend go live only now that the first frame is published
    * (still inside the VBlank spin window), matching gx: enabling them
    * in the VBlank callback before the first burst showed an empty
-   * blended rectangle for a frame or two at open. The burst also sets
-   * the BG CNTs/scroll itself: the registered VBlank callback does
-   * not run while the main loop is blocked in the menu (verified by
-   * counter dump), so nothing else reapplies them after the legacy
-   * interludes (WaitRelease/viewer loads) that leave legacy values. */
-  REG_BG0CNT = BGCNT_PRIORITY(0) | BGCNT_16COLOR | BGCNT_CHARBASE(1) | BGCNT_SCREENBASE(DEBUG_BG0_SBB);
-  REG_BG0HOFS = 0;
-  REG_BG0VOFS = 0;
-  /* BG1 mirrors the panel map (same charbase/screenbase, priority 2):
-   * its pixels match BG0's, so it adds nothing visible and needs no
-   * backdrop screenblock of its own. */
-  REG_BLDCNT = PANEL_BLDCNT;
-  REG_BLDALPHA = PANEL_BLDALPHA;
-  REG_WIN0H = WIN_RANGE(8, 232);
-  REG_WIN0V = WIN_RANGE(29, 121);
-  REG_WIN1H = WIN_RANGE(8, 232);
-  REG_WIN1V = WIN_RANGE(8, 152);
-  REG_WININ = 0x013F; /* WIN0: BG0-BG3+OBJ (glass, sprites visible); WIN1: BG0 only (opaque bands) */
-  REG_WINOUT = 0x003F;
-  /* BG2/BG3 enables come from the saved overworld DISPCNT, not the
-   * current register: legacy interludes (WaitRelease/viewer loads)
-   * clear them, and preserving from current value lost the layers
-   * behind the glass after the first transition. */
-  REG_DISPCNT = (st->savedDispcnt & (DISPCNT_BG2_ON | DISPCNT_BG3_ON)) |
-                DISPCNT_BG0_ON | DISPCNT_OBJ_ON |
-                DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
-  /* Re-register our callback: input helpers (DebugMenuWaitRelease on
-   * the A-press path) switch it to the legacy DebugMenuVBlank, which
-   * would otherwise override these registers every frame after the
-   * first burst (panel shifted, windows/blend lost). */
-  SetVBlankCallback(DebugMenuPanelVBlank);
+   * blended rectangle for a frame or two at open. */
   st->published = 1;
+  PanelApplyRegs();
+  /* Re-register our callback: input helpers (DebugMenuWaitRelease on
+   * the A-press path) switch it to the legacy DebugMenuVBlank. The
+   * loop also reapplies PanelApplyRegs after every WaitForVBlank,
+   * since the registered callback does not run while the main loop
+   * is blocked in the menu (verified by counter dump) and the
+   * vanilla VBlank scroll applier rewrites BG0 scroll every VBlank
+   * on scrolling maps (fractional outdoors, zero in the bedroom) —
+   * that shift is what moved the panel after selecting a setting. */
+  SetVBlankCallback(DebugMenuPanelVBlank);
 }
 
 /* ---- VBlank: vanilla overworld first, then panel registers ---- */
@@ -709,34 +768,7 @@ static void DebugMenuPanelVBlank(void) {
      * frames between open and publish. */
     return;
   }
-  /* BG2/BG3 enables come from the saved overworld DISPCNT (see
-   * PanelBurst), not the current register. */
-  REG_BG0CNT = BGCNT_PRIORITY(0) | BGCNT_16COLOR | BGCNT_CHARBASE(1) | BGCNT_SCREENBASE(DEBUG_BG0_SBB);
-  REG_BG0HOFS = 0;
-  REG_BG0VOFS = 0;
-  if (st->published) {
-    REG_DISPCNT = (st->savedDispcnt & (DISPCNT_BG2_ON | DISPCNT_BG3_ON)) |
-                  DISPCNT_BG0_ON | DISPCNT_OBJ_ON |
-                  DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
-    REG_BLDCNT = PANEL_BLDCNT;
-    REG_BLDALPHA = PANEL_BLDALPHA;
-    REG_WIN0H = WIN_RANGE(8, 232);
-    REG_WIN0V = WIN_RANGE(29, 121);
-    REG_WIN1H = WIN_RANGE(8, 232);
-    REG_WIN1V = WIN_RANGE(8, 152);
-    REG_WININ = 0x013F; /* WIN0: BG0-BG3+OBJ (glass, sprites visible); WIN1: BG0 only (opaque bands) */
-    REG_WINOUT = 0x003F;
-  } else {
-    /* No burst published yet (just opened/reloaded): keep windows and
-     * blending off so the empty panel area cannot flash a blended
-     * rectangle before the first burst. */
-    REG_DISPCNT = (REG_DISPCNT & (DISPCNT_BG2_ON | DISPCNT_BG3_ON)) |
-                  DISPCNT_BG0_ON | DISPCNT_OBJ_ON;
-    REG_BLDCNT = 0;
-    REG_BLDALPHA = 0;
-    REG_WININ = 0x3F3F;
-    REG_WINOUT = 0x3F3F;
-  }
+  PanelApplyRegs();
 }
 
 /* Pick, before anything is touched, a free tile run in charblock 1
@@ -765,7 +797,8 @@ static void PanelMarkSlots(u32 *slots, s32 first, s32 count) {
 
 static void PanelPickResources(struct PanelState *st) {
   u32 slots[64];
-  u32 palScore[16];
+  u32 palIn[16];
+  u32 palOut[16];
   s32 bg;
   s32 i;
   s32 runStart = 513; /* slot 512 (tile 0) stays the reserved blank */
@@ -775,8 +808,10 @@ static void PanelPickResources(struct PanelState *st) {
 
   for (i = 0; i < 64; i++)
     slots[i] = 0;
-  for (i = 0; i < 16; i++)
-    palScore[i] = 0;
+  for (i = 0; i < 16; i++) {
+    palIn[i] = 0;
+    palOut[i] = 0;
+  }
   for (bg = 1; bg <= 3; bg++) {
     u16 cnt;
     u16 *map;
@@ -791,64 +826,63 @@ static void PanelPickResources(struct PanelState *st) {
     cb = (cnt >> 2) & 3;
     sb = (cnt >> 8) & 0x1F;
     map = (u16 *)(0x06000000 + sb * 0x800);
-    if (bg >= 2 && ((REG_DISPCNT & 7) == 0)) {
-      /* Visible behind the panel: count real (non-blank) tile
-       * references per palette bank, but only for entries inside the
-       * screen rect the panel covers (scroll-adjusted). Blank
-       * entries do not render their bank, and banks referenced only
-       * outside the panel rect cannot speckle the background behind
-       * the glass — on DM8 screens every bank is referenced
-       * somewhere, so borrow the least-visible one. */
+    if ((REG_DISPCNT & 7) == 0) {
+      /* Palette scoring over the panel rect only, using the scroll
+       * shadow variables (the HOFS/VOFS hardware registers are
+       * write-only and read back garbage). Outside-rect references
+       * (the 1-tile border) render unblended, so weight them x256.
+       * 8bpp layers (BG1/BG2): count actual pixel usage per
+       * 16-color slice. 4bpp (BG3): count entries per bank. */
       s32 size = (cnt >> 14) & 3;
       s32 mapW = (size >= 2) ? 64 : 32;
       s32 mapH = (size == 1 || size == 3) ? 64 : 32;
-      s32 stx = (*(vu16 *)(0x04000010 + (bg - 2) * 4)) >> 3;
-      s32 sty = (*(vu16 *)(0x04000012 + (bg - 2) * 4)) >> 3;
+      s32 stx = (bg == 1 ? gBG1HOFS : bg == 2 ? gBG2HOFS : gBG3HOFS) >> 3;
+      s32 sty = (bg == 1 ? gBG1VOFS : bg == 2 ? gBG2VOFS : gBG3VOFS) >> 3;
       s32 blk;
 
       for (blk = 0; blk < sPanelSbCount[size]; blk++) {
-        s32 ox = (size == 2)  ? blk * 32
-                 : (size == 3) ? (blk & 1) * 32
-                               : 0;
-        s32 oy = (size == 1)  ? blk * 32
-                 : (size == 3) ? (blk >> 1) * 32
-                               : 0;
+        s32 ox = (size == 2) ? blk * 32 : (size == 3) ? (blk & 1) * 32 : 0;
+        s32 oy = (size == 1) ? blk * 32 : (size == 3) ? (blk >> 1) * 32 : 0;
         u16 *blkMap = map + blk * 1024;
+        s32 j;
 
         for (j = 0; j < 1024; j++) {
+          u16 entry = blkMap[j];
+          s32 tile = entry & 0x3FF;
           s32 col = ox + (j & 31);
           s32 row = oy + (j >> 5);
           s32 dx = (col - stx) % mapW;
           s32 dy = (row - sty) % mapH;
+          u32 weight;
 
+          if (tile == 0)
+            continue;
           if (dx < 0)
             dx += mapW;
           if (dy < 0)
             dy += mapH;
-          if (dx < 30 && dy < 20 && (blkMap[j] & 0x3FF) != 0) {
-            /* References outside the panel rect (the 1-tile border)
-             * render unblended at full brightness, so weight them
-             * x256 against references behind the glass: prefer a
-             * bank with no outside references at all. */
-            u32 weight = (dx == 0 || dx >= 29 || dy == 0 || dy >= 19) ? 256 : 1;
+          if (dx >= 30 || dy >= 20)
+            continue;
+          weight = (dx == 0 || dx >= 29 || dy == 0 || dy >= 19) ? 256 : 1;
+          if ((cnt >> 7) & 1) {
+            const u8 *tileData = (const u8 *)(0x06000000 + cb * 0x4000 + tile * 64);
+            s32 px;
 
-            if ((cnt >> 7) & 1) {
-              /* 8bpp layer (BG2): the palette is the full 256 colors;
-               * a bank is a 16-color slice of it. Count actual pixel
-               * usage in that slice across this tile's pixels. */
-              const u8 *tile = (const u8 *)(0x06000000 + cb * 0x4000 +
-                                            (blkMap[j] & 0x3FF) * 64);
-              s32 px;
+            for (px = 0; px < 64; px++) {
+              u8 bank = (u8)(tileData[px] >> 4);
 
-              for (px = 0; px < 64; px++) {
-                u8 bank = (u8)(tile[px] >> 4);
-
-                if (bank != 0)
-                  palScore[bank] += weight;
+              if (bank != 0) {
+                if (weight != 1)
+                  palOut[bank]++;
+                else
+                  palIn[bank]++;
               }
-            } else {
-              palScore[blkMap[j] >> 12] += 32 * weight;
             }
+          } else {
+            if (weight != 1)
+              palOut[entry >> 12] += 32;
+            else
+              palIn[entry >> 12] += 32;
           }
         }
       }
@@ -864,38 +898,62 @@ static void PanelPickResources(struct PanelState *st) {
         PanelMarkSlots(slots, cb * 512 + t, 1);
     }
   }
-  /* Longest free run of slots inside charblock 1 (slots 512..1023);
-   * panel tile index B (4bpp) occupies slot 512+B. */
-  for (i = 513; i <= 1024; i++) {
-    s32 usedSlot = (i == 1024) || (slots[i >> 5] & (1u << (i & 31)));
+  /* Longest free run of slots across all four charblocks; the panel
+   * BG0CNT charbase follows the winner. (Outdoors charblock 1 has no
+   * free run at all - the BG1/BG2 8bpp tilesets fill it - while
+   * charblock 3 has a 200+ run; the bedroom run is in charblock 1.) */
+  {
+    s32 cb;
+    s32 bestCb = 1;
+    s32 bestStart = 256;
+    s32 bestLen = 0;
 
-    if (usedSlot) {
-      if (runLen > bestLen) {
-        bestLen = runLen;
-        bestStart = runStart;
+    for (cb = 0; cb < 4; cb++) {
+      s32 lo = cb * 512;
+      s32 runStartCb = lo;
+      s32 runLenCb = 0;
+      s32 i2;
+
+      for (i2 = lo; i2 <= lo + 512; i2++) {
+        s32 usedSlot = (i2 == lo + 512) || (slots[i2 >> 5] & (1u << (i2 & 31)));
+
+        if (usedSlot) {
+          if (runLenCb > bestLen) {
+            bestLen = runLenCb;
+            bestCb = cb;
+            bestStart = runStartCb;
+          }
+          runStartCb = i2 + 1;
+          runLenCb = 0;
+        } else {
+          runLenCb++;
+        }
       }
-      runStart = i + 1;
-      runLen = 0;
+    }
+    if (bestLen >= 2) {
+      st->panelCb = (u8)bestCb;
+      st->saveTileBase = (u16)(bestStart - bestCb * 512);
+      st->saveTileCap = (u16)bestLen;
     } else {
-      runLen++;
+      /* No free slot anywhere (cannot happen on DM8 overworld
+       * screens): legacy fallback range in charblock 1. */
+      st->panelCb = 1;
+      st->saveTileBase = 256;
+      st->saveTileCap = 254;
     }
   }
-  if (bestLen >= 128) {
-    st->saveTileBase = (u16)(bestStart - 512);
-    st->saveTileCap = (u16)bestLen;
-  } else {
-    st->saveTileBase = 256;
-    st->saveTileCap = 254;
-  }
-  /* Least-used bank by weighted visible references (highest on
-   * ties); bank 0 excluded. */
+  /* Least-used bank: fewest references outside the panel rect
+   * (unblended, full brightness), then fewest behind the glass;
+   * highest bank on ties. Bank 0 excluded. */
   {
-    u32 bestScore = 0xFFFFFFFFu;
+    u32 bestOut = 0xFFFFFFFFu;
+    u32 bestIn = 0xFFFFFFFFu;
 
     st->palBank = 15;
     for (i = 15; i >= 1; i--) {
-      if (palScore[i] < bestScore) {
-        bestScore = palScore[i];
+      if (palOut[i] < bestOut || (palOut[i] == bestOut && palIn[i] < bestIn)) {
+        bestOut = palOut[i];
+        bestIn = palIn[i];
         st->palBank = (u8)i;
       }
     }
@@ -1167,6 +1225,11 @@ void DebugMenuPanelMain(void) {
      * first group/viewer transition. */
     SetVBlankCallback(DebugMenuPanelVBlank);
     WaitForVBlank();
+    /* Reapply right after waking: the vanilla VBlank scroll applier
+     * rewrites BG0 scroll every VBlank (fractional on scrolling
+     * outdoor maps), which otherwise shifts the panel after any
+     * selection. */
+    PanelApplyRegs();
   }
   PanelCloseBurst();
   PanelRestorePalette();
