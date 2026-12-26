@@ -4168,6 +4168,39 @@ end:
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC000 + (g80DD6C8[arg0] << 5), buffer, 0x901);
 }
 
+__attribute__((section(".text6_803C540")))
+void sub_803C540 (u8 arg0) {
+  u8 buffer[44];
+  u8 i = 0;
+  u8 j = 0;
+  const u8 *name = GetCurrentLanguageString(gCardInfo.name);
+
+  if (g2022EC0.unk321[gCardInfo.id] && *name && *name != '$') {
+    for (;;) {
+      if ((s8)name[i] < 0) {
+        buffer[i] = name[i];
+        i++;
+      }
+      buffer[i] = name[i];
+      i++;
+      j++;
+      if (j > 0x13)
+        goto end;
+      if (name[i] && name[i] != '$')
+        continue;
+      break;
+    }
+  }
+  while (j <= 0x13) {
+    buffer[i] = ' ';
+    i++;
+    j++;
+  }
+end:
+  buffer[i] = 0;
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC000 + (g80DD7E0[arg0] << 5), buffer, 0x901);
+}
+
 extern u8 g80DD6D2[];
 extern u8 g80DD6D7[];
 
