@@ -510,24 +510,6 @@ _08023A08: .4byte 0x0400000C
 _08023A0C: .4byte 0x00001902
 _08023A10: .4byte 0x00001F03
 
-	THUMB_FUNC_START sub_8023A14
-sub_8023A14: @ 0x08023A14
-	push {lr}
-	bl sub_8023C58
-	bl sub_8023720
-	bl sub_8023544
-	bl sub_8023788
-	bl sub_8023FD4
-	ldr r0, _08023A40
-	bl SetVBlankCallback
-	bl WaitForVBlank
-	bl LoadCharblock3
-	bl LoadBlendingRegs
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08023A40: .4byte LoadOam
-
 .section .text_after_8023A44
 
 	THUMB_FUNC_START sub_8023A98
