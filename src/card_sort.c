@@ -192,19 +192,17 @@ void sub_8034E1C (void) {
   gCardSortContext.cardCount = 0;
   gCardSortContext.sortMode = 0;
 }
-/*
+__attribute__((section(".text5_8032E98")))
 void sub_8032E98 (void) {
   unsigned i;
-  for (i = 0; i < gCardSortContext.unk8; i++) {
-    int temp;
-    gSortableEntries[i].unk0 = gCardSortContext.unk0[i];
-    temp = (gCardAtks[gSortableEntries[i].unk0] + 1 & 0xFFFF) * 800 + 800;
-    gSortableEntries[i].unk4 = temp - gSortableEntries[i].unk0;
-    if (gTrunkCardQty[gSortableEntries[i].unk0])
-      gSortableEntries[i].unk4 |= 0x1000000000000000;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gSortableEntries[i].sortKey = (u64)(gCardAtks[gCardSortContext.cards[i]] + 1 & 0xFFFF) * 0x10000;
+    gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
+    if (gTrunkCardQty[gCardSortContext.cards[i]])
+      gSortableEntries[i].sortKey |= 0x1000000000000000;
   }
 }
-*/
 
 extern u16 g80CDEC4[];
 
