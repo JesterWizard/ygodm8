@@ -1477,3 +1477,44 @@ void sub_80075B0 (void) {
    rather than the assembler's default Thumb nop padding. */
 __attribute__((section(".text_80075B0")))
 const u16 sub_80075B0_padding = 0;
+
+void sub_8006958 (void) {
+  u16 ip;
+  u16 i;
+  u16 j;
+  ip = 0;
+  if (gUnk_8DF8114->unk32 == 5) {
+    for (i = 0; i < 5; i++) {
+      for (j = 0; j < gUnk_8DF7FD4[i]->unk1; j++, ip++) {
+        ((u16 (*)[4])gOamBuffer)[ip][0] = gUnk_8DF7FD4[i]->unk4[j].unk0;
+        ((u16 (*)[4])gOamBuffer)[ip][1] = gUnk_8DF7FD4[i]->unk4[j].unk2;
+        ((u16 (*)[4])gOamBuffer)[ip][2] = gUnk_8DF7FD4[i]->unk4[j].unk4 | 0x400;
+      }
+    }
+  } else if (gUnk_8DF8114->unk32 < 5) {
+    for (i = 0; i < 5; i++) {
+      for (j = 0; j < gUnk_8DF7FD4[i]->unk1; j++, ip++) {
+        ((u16 (*)[4])gOamBuffer)[ip][0] = gUnk_8DF7FD4[i]->unk4[j].unk0;
+        ((u16 (*)[4])gOamBuffer)[ip][1] = gUnk_8DF7FD4[i]->unk4[j].unk2;
+        ((u16 (*)[4])gOamBuffer)[ip][2] = gUnk_8DF7FD4[i]->unk4[j].unk4 | 0x400;
+      }
+    }
+  } else {
+    for (i = 0; i < 5; i++) {
+      if (i != 2) {
+        for (j = 0; j < gUnk_8DF7FD4[i]->unk1; j++, ip++) {
+          ((u16 (*)[4])gOamBuffer)[ip][0] = gUnk_8DF7FD4[i]->unk4[j].unk0;
+          ((u16 (*)[4])gOamBuffer)[ip][1] = gUnk_8DF7FD4[i]->unk4[j].unk2;
+          ((u16 (*)[4])gOamBuffer)[ip][2] = gUnk_8DF7FD4[i]->unk4[j].unk4 | 0x400;
+        }
+      }
+    }
+    for (j = 0; j < gUnk_8DF7FD4[7]->unk1; j++, ip++) {
+      u16 *d0 = &((u16 (*)[4])gOamBuffer)[ip][0];
+      struct Unk8DF7FD4Data *p = (struct Unk8DF7FD4Data *)((u32)(j * sizeof(struct Unk8DF7FD4Data)) + (u32)gUnk_8DF7FD4[7]->unk4);
+      *d0 = p->unk0;
+      ((u16 (*)[4])gOamBuffer)[ip][1] = p->unk2;
+      ((u16 (*)[4])gOamBuffer)[ip][2] = p->unk4 | 0x400;
+    }
+  }
+}
