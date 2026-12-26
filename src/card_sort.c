@@ -202,6 +202,15 @@ void sub_8034AF0 (void) {
   (void)count;
 }
 
+__attribute__((section(".text5_8034B44")))
+void sub_8034B44 (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gSortableEntries[i].sortKey = 800 - g80D0444[gLanguage][gCardSortContext.cards[i]];
+  }
+}
+
 extern u16 g80CF184[];
 
 __attribute__((section(".text5_8034C00")))
