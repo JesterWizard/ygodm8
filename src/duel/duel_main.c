@@ -2610,6 +2610,14 @@ void sub_802405C (struct DuelText* arg0) {
     sub_8041C94(gDuelTextStrings[arg0->textId], arg0->unk0, arg0->unk2, arg0->rewardAmount, 0);
 }
 
+void sub_80419EC(u8*, u16, u16, u16, u16);
+
+__attribute__((section(".textsub802408C")))
+void sub_802408C (struct DuelText* arg0) {
+  if (arg0->textId != 0xFF)
+    sub_80419EC(gDuelTextStrings[arg0->textId], arg0->unk0, arg0->unk2, arg0->rewardAmount, 0);
+}
+
 void sub_8023634(void);
 void sub_802382C(void);
 

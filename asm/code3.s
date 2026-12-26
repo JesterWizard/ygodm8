@@ -752,32 +752,6 @@ _08023D1C: .4byte 0x0000E305
 
 .section .text_after_802405C
 
-	THUMB_FUNC_START sub_802408C
-sub_802408C: @ 0x0802408C
-	push {r4, lr}
-	sub sp, #4
-	adds r3, r0, #0
-	ldrb r0, [r3, #8]
-	cmp r0, #0xff
-	beq _080240AE
-	ldr r1, _080240B8
-	lsls r0, r0, #2
-	adds r0, r0, r1
-	ldr r0, [r0]
-	ldrh r1, [r3]
-	ldrh r2, [r3, #2]
-	ldrh r3, [r3, #4]
-	movs r4, #0
-	str r4, [sp]
-	bl sub_80419EC
-_080240AE:
-	add sp, #4
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_080240B8: .4byte gDuelTextStrings
-
 .section .text_after_80240BC
 
 
