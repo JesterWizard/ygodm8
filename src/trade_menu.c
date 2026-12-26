@@ -2141,6 +2141,29 @@ void sub_8039BDC (void) {
   LoadCharblock4();
 }
 
+void sub_8039FD8 (void);
+void sub_803A46C (void);
+void sub_803A448 (void);
+void sub_803A5A8 (void);
+
+__attribute__((section(".text6_8039EDC")))
+void sub_8039EDC (void) {
+  sub_8039FD8();
+  sub_803A46C();
+  sub_803A448();
+  sub_8039A74();
+  sub_803A4FC();
+  sub_803A5A8();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock2();
+  LoadBlendingRegs();
+  REG_BG0CNT = 0x1708;
+  REG_DISPCNT &= ~DISPCNT_WIN1_ON;
+  REG_DISPCNT |= DISPCNT_BG0_ON;
+}
+
 __attribute__((section(".text6_8039F40")))
 void sub_8039F40 (void) {
   sub_80396B0();
