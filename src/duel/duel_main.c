@@ -2577,3 +2577,9 @@ void sub_8024018(void) {
   gBLDALPHA = g80C1882[g80C187A[gLinkDuelMenuData.unkB]];
   gBLDY = 4;
 }
+
+__attribute__((section(".textsub802405C")))
+void sub_802405C (struct DuelText* arg0) {
+  if (arg0->textId != 0xFF)
+    sub_8041C94(gDuelTextStrings[arg0->textId], arg0->unk0, arg0->unk2, arg0->rewardAmount, 0);
+}

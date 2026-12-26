@@ -344,6 +344,8 @@ SECTIONS
         asm/code3.o(.text_after_8023FD4);
         src/duel/duel_main.o(.textsub8024018);
         asm/code3.o(.text_after_8024018);
+        src/duel/duel_main.o(.textsub802405C);
+        asm/code3.o(.text_after_802405C);
         src/duel/duel_main.o(.textsub80240BC);
         src/duel/duel_main.o(.textsub80240CC);
         asm/code3.o(.text_after_80240BC);
