@@ -2091,6 +2091,29 @@ void sub_803A6F8 (void) {
   REG_DISPCNT |= DISPCNT_WIN1_ON;
 }
 
+__attribute__((section(".text6_803B780")))
+void sub_803B780 (void) {
+  u8 i = 0;
+  struct Unk2022EC0 *g = &g2022EC0;
+  void (**funcTable)(u8) = g8E0CEA0;
+  u8 *ptr = &g->unkFB9;
+  u16 temp;
+  do {
+    u8 *unk642;
+    temp = sub_8037798(i);
+    unk642 = g->unk642;
+    if (*(u8 *)((u32)temp + (u32)unk642)) {
+      SetCardInfo(temp);
+      funcTable[*ptr](i);
+    }
+    i++;
+  } while (i <= 4);
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock3();
+}
+
 __attribute__((section(".text6_803BB4C")))
 void sub_803BB4C (void) {
   u8 i = 0;
