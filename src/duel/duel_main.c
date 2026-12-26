@@ -2399,6 +2399,15 @@ void sub_8023DD8 (void) {
   CpuCopy16(gDE7808, gPaletteBuffer, 128);
 }
 
+extern u8 *gUnk_8E010A0;
+
+__attribute__((section(".textsub8023E28")))
+void sub_8023E28(void) {
+  LZ77UnCompWram((void *)0x08DF0928, gUnk_8E010A0);
+  sub_803EEFC(0, gUnk_8E010A0, 0x100);
+  CpuSet((void *)0x08DF1430, (void *)0x02000200, 0x50);
+}
+
 __attribute__((section(".textsub8023EB8")))
 void sub_8023EB8 (struct Unk8f* arg0, unsigned long* arg1) {
   unsigned i;
