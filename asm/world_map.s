@@ -590,33 +590,7 @@ _080056C0: .4byte gOamBuffer
 _080056C4: .4byte 0xC0002070
 _080056C8: .4byte 0xC0402070
 
-	THUMB_FUNC_START sub_80056CC
-sub_80056CC: @ 0x080056CC
-	push {r4, lr}
-	adds r1, r0, #0
-	lsls r1, r1, #0x18
-	lsrs r3, r1, #0x18
-	movs r2, #0
-	ldr r4, _080056E4
-_080056D8:
-	adds r1, r2, r4
-	ldrb r1, [r1]
-	cmp r1, r3
-	bne _080056E8
-	adds r0, r2, #0
-	b _080056F2
-	.align 2, 0
-_080056E4: .4byte gUnk_8DF7A18
-_080056E8:
-	adds r1, r2, #1
-	lsls r1, r1, #0x18
-	lsrs r2, r1, #0x18
-	cmp r2, #0xc
-	bls _080056D8
-_080056F2:
-	pop {r4}
-	pop {r1}
-	bx r1
+	.section .text_after_80056CC
 
 	THUMB_FUNC_START sub_80056F8
 sub_80056F8: @ 0x080056F8
