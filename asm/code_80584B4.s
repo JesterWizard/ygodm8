@@ -1443,16 +1443,7 @@ _08059990: .4byte 0x00000000
 _08059994: .4byte 0x05000040
 	.byte 0x2A, 0xDF, 0x70, 0x47
 
-	THUMB_FUNC_START sub_805999C
-sub_805999C: @ 0x0805999C
-	push {lr}
-	ldr r1, _080599AC
-	ldr r1, [r1]
-	bl _call_via_r1
-	pop {r0}
-	bx r0
-	.align 2, 0
-_080599AC: .4byte 0x020255F8
+	.section .text_after_805999C
 
 	THUMB_FUNC_START sub_80599B0
 sub_80599B0: @ 0x080599B0

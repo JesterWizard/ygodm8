@@ -77,6 +77,12 @@ void sub_8059CC8 (void)
   }
 }
 
+__attribute__((section(".text_805999C")))
+void sub_805999C (struct MusicPlayerTrack *track)
+{
+  ((void (*)(struct MusicPlayerTrack *))*(u32 *)0x020255F8)(track);
+}
+
 void sub_80599C4 (void *arg);
 void sub_8059880 (void *arg);
 void sub_8059D04 (struct MusicPlayerInfo *info, struct MusicPlayerTrack *tracks, u8 trackCount);
