@@ -230,6 +230,15 @@ void sub_80326D4 (void) {
   g->unk18 = g->unk10;
 }
 
+__attribute__((section(".text4_80326EC")))
+void sub_80326EC (void) {
+  g3000C38.unk30 = 4;
+  g3000C38.unk31 = 4;
+  g3000C38.unk33 = 0;
+  g3000C38.unk34 = 0xFF;
+  g3000C38.unk35 = 0;
+}
+
 __attribute__((section(".text4_803268C")))
 void sub_803268C (void) {
   sub_803269C();

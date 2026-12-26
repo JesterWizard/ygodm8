@@ -2508,29 +2508,6 @@ _080324C0: .4byte 0x08030D55
 
 	.section .text4_after_80326B8
 
-	THUMB_FUNC_START sub_80326EC
-sub_80326EC: @ 0x080326EC
-	ldr r3, _08032710
-	adds r1, r3, #0
-	adds r1, #0x30
-	movs r2, #0
-	movs r0, #4
-	strb r0, [r1]
-	adds r1, #1
-	strb r0, [r1]
-	adds r0, r3, #0
-	adds r0, #0x33
-	strb r2, [r0]
-	adds r1, #3
-	movs r0, #0xff
-	strb r0, [r1]
-	adds r0, r3, #0
-	adds r0, #0x35
-	strb r2, [r0]
-	bx lr
-	.align 2, 0
-_08032710: .4byte 0x03000C38
-
 	.section .text4_after_8032714
 
 	THUMB_FUNC_START sub_803276C
