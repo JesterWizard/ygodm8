@@ -492,5 +492,30 @@ void sub_8024B94 (struct GameMenuData* menuData) {
   }
 } */
 
+extern u8 g8DE02D0[];
+
+// Placed in its own section so it lands at 0x080251D8 between the
+// still-asm helpers in asm/main_menu.s (see ldscript.ld). The p/d
+// temp forms are load-bearing: they keep agbcc from strength-reducing
+// the dst into a pointer giv and reversing the loop.
+__attribute__((section(".text_80251D8")))
+void sub_80251D8 (void) {
+  unsigned i;
+  int offset;
+  u8 *p;
+  u32 d;
+  LZ77UnCompWram((void *)0x08DDB898, gBgVram.cbb0);
+  i = 0;
+  offset = 0;
+  do {
+    p = g8DE02D0;
+    p += offset;
+    d = i << 6;
+    d += 0x0200FC00;
+    CpuSet(p, (void *)d, 0x1e);
+    offset += 0x3c;
+  } while (++i <= 0x13);
+  CpuSet((void *)0x08DE0780, gPaletteBuffer, 0x40);
+}
 
 
