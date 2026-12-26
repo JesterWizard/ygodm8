@@ -1,6 +1,6 @@
 #include "global.h"
 
-void sub_8058760 (void);
+void sub_8058760 (u8 *src, u8 *dst, int size);
 void sub_80587A0 (u8 *src, u8 *dst, int len);
 u8 *sub_80587E0 (u8 *, u8 *, u32);
 void sub_805882C (void);
@@ -53,4 +53,12 @@ void sub_80587A0 (u8 *src, u8 *dst, int len)
   *(u16 *)0x04000204 = (*(u16 *)0x04000204 & 0xFFFC) | 3;
   while (len--)
     *dst++ = *src++;
+}
+
+__attribute__((section(".text_8058760")))
+void sub_8058760 (u8 *src, u8 *dst, int size) {
+  REG_WAITCNT = (REG_WAITCNT & 0xFFFC) | 3;
+  while (size-- != 0) {
+    *dst++ = *src++;
+  }
 }
