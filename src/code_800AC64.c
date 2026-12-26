@@ -14,7 +14,7 @@ int sub_800AD84 (void);
 int sub_800B0AC (u16);
 int sub_800B06C (void);
 int sub_800ADA4 (void);
-void sub_800B0C8 (u16);
+int sub_800B0C8 (u16);
 int sub_800B034 (void);
 
 u8 sub_800AC64 (void) {
@@ -260,6 +260,15 @@ u8 sub_800B088 (void) {
 __attribute__((section(".text_800B17C")))
 int sub_800B17C (void) {
   return sub_80588C4((u8 *)0x080D2CF0, 0x0E000001, 0xF);
+}
+
+// Placed in its own section so it lands at 0x0800B0C8 between the
+// still-asm helpers in asm/code_8009228.s (see ldscript.ld).
+__attribute__((section(".text_800B0C8")))
+int sub_800B0C8 (u16 arg0) {
+  u16 fill = arg0;
+  u32 temp = 0x0E007FFE;
+  return sub_80588C4((u8 *)&fill, temp, 2);
 }
 /*
 int sub_800B0AC (u16 arg0) {
