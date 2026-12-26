@@ -2898,3 +2898,12 @@ void sub_803D934 (void) {
   *dst = *src;
   dst->objMode = 2;
 }
+
+__attribute__((section(".text6_803D958")))
+void sub_803D958 (void) {
+  u16 *oam = &gOamBuffer[5 * 4];
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
