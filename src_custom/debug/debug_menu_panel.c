@@ -615,6 +615,16 @@ static void PanelBurst(u32 uniq) {
     dst[6] = src[6];
     dst[7] = src[7];
   }
+  /* All staging fills + VRAM copies live here, inside VBlank, so the
+   * overworld frame being displayed at open is never recoloured or
+   * blanked mid-frame, and vanilla VBlank cannot re-upload blanked
+   * staging before publish. */
+  CpuFill16(0, gBgVram.cbb0, 0x800);
+  CpuFill16(0, gBgVram.cbb1, 32);
+  CpuFill16(DEBUG_BG1_TEXT_PAL_BANK << 12, gBgVram.sbb19, sizeof(gBgVram.sbb19));
+  CpuCopy32(gBgVram.cbb0, (void *)0x06000000, 0x800);
+  CpuCopy32(gBgVram.cbb1, (void *)0x06004000, 32);
+  CpuCopy32(gBgVram.sbb19, (void *)0x06009800, 0x800);
   for (row = 0; row < PANEL_ROWS; row++) {
     for (col = 0; col < PANEL_COLS; col++) {
       u16 entry = (u16)(palMask | (1 + *cm++));
@@ -645,6 +655,13 @@ static void DebugMenuPanelVBlank(void) {
   struct PanelState *st = PanelSt();
 
   ((void (*)(void))(THUMB_VBLANK_OVERWORLD | 1))();
+  if (!st->published) {
+    /* Nothing published yet: leave the overworld display exactly as
+     * vanilla set it. The first burst switches everything at once;
+     * touching BG regs here blanked/recoloured the background for the
+     * frames between open and publish. */
+    return;
+  }
   /* Vanilla VBlank just set the overworld DISPCNT: keep its BG2/BG3
    * enables (captured before overwriting), force ours. */
   REG_BG0CNT = BGCNT_PRIORITY(0) | BGCNT_16COLOR | BGCNT_CHARBASE(1) | BGCNT_SCREENBASE(DEBUG_BG0_SBB);
@@ -731,22 +748,18 @@ static void PanelLoadGraphics(void) {
     st->savedPal[i] = gPaletteBuffer[st->palBank * 16 + i];
 
   DebugMenuLoadCursorObjTiles();
-  CpuFill16(0, gBgVram.cbb0, 32);
-  CpuFill16(0, gBgVram.cbb0, 0x800);
-  CpuFill16(0, gBgVram.cbb1, 32);
-  CpuFill16(DEBUG_BG1_TEXT_PAL_BANK << 12, gBgVram.sbb19, sizeof(gBgVram.sbb19));
-
-  for (i = 0; i < 16; i++)
-    gPaletteBuffer[st->palBank * 16 + i] = sPanelPalette[i];
-  LoadPalettes();
-
-  CpuCopy32(gBgVram.cbb1, (void *)0x06004000, 32);
-  CpuCopy32(gBgVram.sbb19, (void *)0x06009800, 0x800);
-  CpuCopy32(gBgVram.cbb0, (void *)0x06000000, 0x800);
+  /* Nothing here touches VRAM or BG staging: the fills, copies,
+   * palette write and register switch all happen in PanelBurst
+   * inside VBlank. Writing them here, mid-frame, recoloured/
+   * corrupted the overworld background (and vanilla VBlank would
+   * have re-uploaded the blanked staging) for the frames between
+   * open and first publish. The palette shadow is left untouched
+   * too, so the burst's direct VRAM palette write is the only
+   * change, and a viewer opening next (LoadPalettes from the
+   * shadow) restores the borrowed bank. */
 
   SetVBlankCallback(DebugMenuPanelVBlank);
-  PanelHideOam();
-  LoadOam();
+  PanelHideOam(); /* shadow only; vanilla VBlank uploads it */
   st->dirty = 1;
 }
 
