@@ -3783,3 +3783,23 @@ void sub_8004730 (void) {
     | (temp3 - temp3 * g8DF7594->unk158 / 128) << 10;
   }
 }
+
+struct Oam123_8 {
+  u16 unk0;
+  u16 unk2;
+  u16 unk4;
+  u16 unk6;
+};
+
+__attribute__((section(".text_8004260")))
+void sub_8004260 (void) {
+  u8 i;
+  struct Oam123_8* src;
+  i = 0;
+  src = (struct Oam123_8*)gUnk_8FA3A44->unk4;
+  for (; i < 10; i++) {
+    gOamBuffer[i * 4] = src[i].unk0 & 0xFF00 | (src[i].unk0 + g8DF7594->unk18A) & 0xFF | 0x600;
+    *(u16*)((u8*)gOamBuffer + 2 + i * 8) = src[i].unk2 & 0xFF00 | (src[i].unk2 + g8DF7594->unk15A[0]) & 0x1FF;
+    *(u16*)((u8*)gOamBuffer + 4 + i * 8) = src[i].unk4 & 0xFC00 | (src[i].unk4 + 0x200) & 0x3FF;
+  }
+}

@@ -240,6 +240,7 @@ SECTIONS
         asm/crt0.o(.text);
 
         src/cutscene.o(.text);
+        src/cutscene.o(.text_8004260);
         asm/cutscenes.o(.text);
         src/cutscene.o(.text_8004318);
         asm/cutscenes.o(.text_after_8004318);
