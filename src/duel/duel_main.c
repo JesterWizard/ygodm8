@@ -2399,6 +2399,15 @@ void sub_8023DD8 (void) {
   CpuCopy16(gDE7808, gPaletteBuffer, 128);
 }
 
+extern u8 *gUnk_8E010A0;
+
+__attribute__((section(".textsub8023E28")))
+void sub_8023E28(void) {
+  LZ77UnCompWram((void *)0x08DF0928, gUnk_8E010A0);
+  sub_803EEFC(0, gUnk_8E010A0, 0x100);
+  CpuSet((void *)0x08DF1430, (void *)0x02000200, 0x50);
+}
+
 __attribute__((section(".textsub8023EB8")))
 void sub_8023EB8 (struct Unk8f* arg0, unsigned long* arg1) {
   unsigned i;
@@ -2448,6 +2457,16 @@ void sub_8023F4C(void) {
   gBG2HOFS = 0;
   gBG3VOFS = 0;
   gBG3HOFS = 0;
+}
+
+extern u8 g80C185F[];
+extern u16 g80C1868[];
+
+__attribute__((section(".textsub8023FD4")))
+void sub_8023FD4 (void) {
+  gBLDCNT = 0xCD8;
+  gBLDALPHA = g80C1868[g80C185F[gLinkDuelMenuData.unkB]];
+  gBLDY = 0;
 }
 
 __attribute__((section(".textsub80240BC")))
@@ -2541,3 +2560,26 @@ void sub_8023EF8 (unsigned char arg0) {
   }
 }
 */
+
+__attribute__((section(".textsub8023F90")))
+void sub_8023F90 (void) {
+  gBLDCNT = 0xCD8;
+  gBLDALPHA = g80C1868[g80C185F[gLinkDuelMenuData.unkB]];
+  gBLDY = 0;
+}
+
+extern u8 g80C187A[];
+extern u16 g80C1882[];
+
+__attribute__((section(".textsub8024018")))
+void sub_8024018(void) {
+  gBLDCNT = 0xEDC;
+  gBLDALPHA = g80C1882[g80C187A[gLinkDuelMenuData.unkB]];
+  gBLDY = 4;
+}
+
+__attribute__((section(".textsub802405C")))
+void sub_802405C (struct DuelText* arg0) {
+  if (arg0->textId != 0xFF)
+    sub_8041C94(gDuelTextStrings[arg0->textId], arg0->unk0, arg0->unk2, arg0->rewardAmount, 0);
+}

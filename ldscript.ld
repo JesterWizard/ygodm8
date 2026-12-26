@@ -242,7 +242,9 @@ SECTIONS
         src/cutscene.o(.text_80045D4);
         asm/cutscenes.o(.text_after_80045D4);
         src/cutscene.o(.text_8004894);
+        src/cutscene.o(.text_80048F8);
         asm/cutscenes.o(.text_after_8004894);
+        src/cutscene.o(.text_8004A18);
         src/cutscene.o(.text_8004B44);
         src/cutscene.o(.text_8004C30);
         src/cutscene.o(.text_8004CFC);
@@ -330,12 +332,20 @@ SECTIONS
         src/duel/duel_main.o(.textsub80238C4);
         asm/code3.o(.text_after_80238C4);
         src/duel/duel_main.o(.textsub8023DD8);
+        src/duel/duel_main.o(.textsub8023E28);
         asm/code3.o(.text_after_8023DD8);
         src/duel/duel_main.o(.textsub8023EB8);
         src/duel/duel_main.o(.textsub8023EDC);
         src/duel/duel_main.o(.textsub8023EF8);
         src/duel/duel_main.o(.textsub8023F4C);
+        src/duel/duel_main.o(.textsub8023F90);
         asm/code3.o(.text_after_8023EDC);
+        src/duel/duel_main.o(.textsub8023FD4);
+        asm/code3.o(.text_after_8023FD4);
+        src/duel/duel_main.o(.textsub8024018);
+        asm/code3.o(.text_after_8024018);
+        src/duel/duel_main.o(.textsub802405C);
+        asm/code3.o(.text_after_802405C);
         src/duel/duel_main.o(.textsub80240BC);
         src/duel/duel_main.o(.textsub80240CC);
         asm/code3.o(.text_after_80240BC);
@@ -357,6 +367,8 @@ SECTIONS
         src/code_8024328.o(.text2sub8024568);
         src/main_menu.o(.text);
         asm/main_menu.o(.text);
+        src/main_menu.o(.text_8024F40);
+        asm/main_menu.o(.text_after_8024F40);
         src/main_menu.o(.text_8025170);
         asm/main_menu.o(.text_after_8025170);
         src/main_menu.o(.text_80251D8);
@@ -511,6 +523,8 @@ SECTIONS
         asm/code3.o(.text5_after_8034474);
         src/card_sort.o(.text5_803462C);
         asm/code3.o(.text5_after_803462C);
+        src/card_sort.o(.text5_80348D0);
+        asm/code3.o(.text5_after_80348D0);
         src/card_sort.o(.text5_8034A8C);
         src/card_sort.o(.text_8034AB8);
         src/card_sort.o(.text5_8034AF0);
@@ -631,6 +645,8 @@ SECTIONS
 
         src/code_8044E50.o(.text);
         asm/code_803F02C.o(.text);
+        src/code_8044E50.o(.text_804505C);
+        asm/code_803F02C.o(.text_after_804505C);
         src/code_8044E50.o(.text2);
         asm/code_803F02C.o(.text2);
         src/code_8044E50.o(.text2_8045284);
@@ -781,7 +797,11 @@ SECTIONS
     g8105114 = 0x8105114;
     g80C1891 = 0x80C1891;
     g80C1857 = 0x80C1857;
+    g80C185F = 0x80C185F;
+    g80C1868 = 0x80C1868;
     g80C1872 = 0x80C1872;
+    g80C187A = 0x80C187A;
+    g80C1882 = 0x80C1882;
     g80C18D8 = 0x080C18D8;
     g80C1910 = 0x080C1910;
     g80C1948 = 0x080C1948;
