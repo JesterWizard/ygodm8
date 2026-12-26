@@ -3319,3 +3319,29 @@ void sub_803D6F8 (void) {
   SetCardInfo((u16)sub_80383E4(4));
   sub_803C540(4);
 }
+
+extern u8 g80DD8E4[];
+extern u8 g80DD8E9[];
+
+__attribute__((section(".text6_803AA14")))
+void sub_803AA14 (u8 arg0) {
+  u16 *p;
+  const u8 *qx;
+  u32 off;
+  /* Forming qx before off is load-bearing: it materialises the x-table address first, as in retail. */
+  qx = g80DD8E4 + arg0;
+  off = (g80DD8E9[arg0] << 5) + 0x7C00;
+  p = (u16 *)(gBgVram.cbb0 + ((off + *qx) << 1));
+  if (g2022EC0.unk642[gCardInfo.id]) {
+    ConvertU16ToDigitBuffer(gCardInfo.id, DIGIT_FLAG_ALIGN_LEFT);
+    *p++ = (gDigitBufferU16[0] + 7) | 0x5000;
+    *p++ = (gDigitBufferU16[1] + 7) | 0x5000;
+    p[0] = (gDigitBufferU16[2] + 7) | 0x5000;
+    p[1] = (gDigitBufferU16[3] + 7) | 0x5000;
+  } else {
+    *p++ = 0x5000;
+    *p++ = 0x5000;
+    p[0] = 0x5000;
+    p[1] = 0x5000;
+  }
+}
