@@ -121,6 +121,17 @@ $(C_BUILDDIR)/duel/trap_effects.o: $(C_SUBDIR)/duel/trap_effects.c include/const
 # sub_805882C's TU was built at -O1 (see CFLAGS_O1 above).
 $(C_BUILDDIR)/code_80584B4.o: CFLAGS := $(CFLAGS_O1)
 
+# sub_805A114 (MP2K sound driver) matches only under old_agbcc -O2;
+# split into its own TU for that reason.
+$(C_BUILDDIR)/code_805A114.o: $(C_SUBDIR)/code_805A114.c include/constants/card_ids.h | tools/preproc/preproc
+	@echo "CC      $<"
+	@mkdir -p $(dir $@)
+	$(CPP) $(CPPFLAGS) -MMD -MP -MT $@ -MF $(C_BUILDDIR)/code_805A114.d $< -o $(C_BUILDDIR)/code_805A114.i
+	@$(PREPROC) $(C_BUILDDIR)/code_805A114.i charmap.txt | tools/agbcc/bin/old_agbcc$(EXE) -mthumb-interwork -Wimplicit -Werror -O2 -fhex-asm -fshort-enums -o $(C_BUILDDIR)/code_805A114.s
+	@sed -i 's/align[[:space:]]*2, 0/align\t1, 0/' $(C_BUILDDIR)/code_805A114.s
+	@echo "AS      $@"
+	$(AS) $(ASFLAGS) $(C_BUILDDIR)/code_805A114.s -o $@
+
 # sub_805A734 (MP2K sound driver) matches only under old_agbcc -O2;
 # agbcc at any -O level merges its two flag branches. Split into its
 # own TU for that reason. old_agbcc rejects -fprologue-bugfix. Also
