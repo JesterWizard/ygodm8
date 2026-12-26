@@ -92,6 +92,23 @@ void sub_8059CC8 (void)
   }
 }
 
+__attribute__((section(".text_8058E20")))
+void sub_8058E20 (struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track)
+{
+  register u32 level asm("r2");
+  register u8 **stack asm("r3");
+  register u8 *ptr asm("r2");
+
+  level = track->patternLevel;
+  if (level != 0) {
+    level--;
+    track->patternLevel = level;
+    stack = (u8 **)((u8 *)track + (level << 2));
+    ptr = *(stack + 17);
+    track->cmdPtr = ptr;
+  }
+}
+
 void sub_80599C4 (void *arg);
 void sub_8059880 (void *arg);
 void sub_8059D04 (struct MusicPlayerInfo *info, struct MusicPlayerTrack *tracks, u8 trackCount);
@@ -149,6 +166,41 @@ __attribute__((section(".text_805999C")))
 void sub_805999C (struct MusicPlayerTrack *track)
 {
   ((void (*)(struct MusicPlayerTrack *))*(u32 *)0x020255F8)(track);
+}
+
+void sub_80599B0 (struct MusicPlayerInfo *info);
+
+__attribute__((section(".text_8059D04")))
+void sub_8059D04 (struct MusicPlayerInfo *info, struct MusicPlayerTrack *tracks, u8 trackCount)
+{
+  struct SoundInfo *soundInfo;
+
+  if (trackCount == 0)
+    return;
+  if (trackCount > MAX_MUSICPLAYER_TRACKS)
+    trackCount = MAX_MUSICPLAYER_TRACKS;
+  soundInfo = SOUND_INFO_PTR;
+  if (soundInfo->ident != ID_NUMBER)
+    return;
+  soundInfo->ident++;
+  sub_80599B0(info);
+  info->tracks = tracks;
+  info->trackCount = trackCount;
+  info->status = MUSICPLAYER_STATUS_PAUSE;
+  while (trackCount != 0) {
+    tracks->flags = 0;
+    trackCount--;
+    tracks++;
+  }
+  if (soundInfo->MPlayMainHead != NULL) {
+    info->MPlayMainNext = soundInfo->MPlayMainHead;
+    info->musicPlayerNext = soundInfo->musicPlayerHead;
+    soundInfo->MPlayMainHead = NULL;
+  }
+  soundInfo->musicPlayerHead = info;
+  soundInfo->MPlayMainHead = (MPlayMainFunc)0x08058FB5;
+  soundInfo->ident = ID_NUMBER;
+  info->ident = ID_NUMBER;
 }
 
 __attribute__((section(".text_80599B0")))

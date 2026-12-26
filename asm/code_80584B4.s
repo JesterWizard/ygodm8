@@ -307,19 +307,7 @@ _08058E1C:
 	b sub_8058D74
 	.byte 0x00, 0x00
 
-	THUMB_FUNC_START sub_8058E20
-sub_8058E20: @ 0x08058E20
-	ldrb r2, [r1, #2]
-	cmp r2, #0
-	beq _08058E32
-	subs r2, #1
-	strb r2, [r1, #2]
-	lsls r2, r2, #2
-	adds r3, r1, r2
-	ldr r2, [r3, #0x44]
-	str r2, [r1, #0x40]
-_08058E32:
-	bx lr
+	.section .text_after_8058E20
 
 	THUMB_FUNC_START sub_8058E34
 sub_8058E34: @ 0x08058E34
@@ -1718,71 +1706,7 @@ _08059CBC: .4byte 0x040000D0
 _08059CC0: .4byte 0x040000C6
 _08059CC4: .4byte 0x05000318
 
-	.section .text_after_8059CC8
-
-	THUMB_FUNC_START sub_8059D04
-sub_8059D04: @ 0x08059D04
-	push {r4, r5, r6, r7, lr}
-	adds r7, r0, #0
-	adds r6, r1, #0
-	lsls r2, r2, #0x18
-	lsrs r4, r2, #0x18
-	cmp r4, #0
-	beq _08059D68
-	cmp r4, #0x10
-	bls _08059D18
-	movs r4, #0x10
-_08059D18:
-	ldr r0, _08059D70
-	ldr r5, [r0]
-	ldr r1, [r5]
-	ldr r0, _08059D74
-	cmp r1, r0
-	bne _08059D68
-	adds r0, r1, #1
-	str r0, [r5]
-	adds r0, r7, #0
-	bl sub_80599B0
-	str r6, [r7, #0x2c]
-	strb r4, [r7, #8]
-	movs r0, #0x80
-	lsls r0, r0, #0x18
-	str r0, [r7, #4]
-	cmp r4, #0
-	beq _08059D4C
-	movs r1, #0
-_08059D3E:
-	strb r1, [r6]
-	subs r0, r4, #1
-	lsls r0, r0, #0x18
-	lsrs r4, r0, #0x18
-	adds r6, #0x50
-	cmp r4, #0
-	bne _08059D3E
-_08059D4C:
-	ldr r0, [r5, #0x20]
-	cmp r0, #0
-	beq _08059D5C
-	str r0, [r7, #0x38]
-	ldr r0, [r5, #0x24]
-	str r0, [r7, #0x3c]
-	movs r0, #0
-	str r0, [r5, #0x20]
-_08059D5C:
-	str r7, [r5, #0x24]
-	ldr r0, _08059D78
-	str r0, [r5, #0x20]
-	ldr r0, _08059D74
-	str r0, [r5]
-	str r0, [r7, #0x34]
-_08059D68:
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08059D70: .4byte 0x03007FF0
-_08059D74: .4byte 0x68736D53
-_08059D78: .4byte 0x08058FB5
+	.section .text_after_8059D04
 
 	THUMB_FUNC_START sub_8059D7C
 sub_8059D7C: @ 0x08059D7C
@@ -2246,54 +2170,7 @@ _0805A0B6:
 _0805A0BC: .4byte 0x08AEA7E8
 _0805A0C0: .4byte 0x08AEA86C
 
-	THUMB_FUNC_START sub_805A0C4
-sub_805A0C4: @ 0x0805A0C4
-	lsls r0, r0, #0x18
-	lsrs r0, r0, #0x18
-	adds r1, r0, #0
-	cmp r0, #2
-	beq _0805A0EC
-	cmp r0, #2
-	bgt _0805A0D8
-	cmp r0, #1
-	beq _0805A0DE
-	b _0805A100
-_0805A0D8:
-	cmp r1, #3
-	beq _0805A0F4
-	b _0805A100
-_0805A0DE:
-	ldr r1, _0805A0E8
-	movs r0, #8
-	strb r0, [r1]
-	adds r1, #2
-	b _0805A108
-	.align 2, 0
-_0805A0E8: .4byte 0x04000063
-_0805A0EC:
-	ldr r1, _0805A0F0
-	b _0805A102
-	.align 2, 0
-_0805A0F0: .4byte 0x04000069
-_0805A0F4:
-	ldr r1, _0805A0FC
-	movs r0, #0
-	b _0805A10A
-	.align 2, 0
-_0805A0FC: .4byte 0x04000070
-_0805A100:
-	ldr r1, _0805A110
-_0805A102:
-	movs r0, #8
-	strb r0, [r1]
-	adds r1, #4
-_0805A108:
-	movs r0, #0x80
-_0805A10A:
-	strb r0, [r1]
-	bx lr
-	.align 2, 0
-_0805A110: .4byte 0x04000079
+	.section .text_after_805A0C4
 
 	THUMB_FUNC_START sub_805A114
 sub_805A114: @ 0x0805A114
