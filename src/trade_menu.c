@@ -1924,6 +1924,8 @@ void sub_803A4D8 (void);
 void sub_803A424 (void);
 void sub_803A17C (void);
 void sub_80396B0 (void);
+void sub_8039A74 (void);
+void sub_803A4FC (void);
 extern u8 g2023E69;
 extern void (*g8E0CE90[])(u8);
 extern u8 g2023E79;
@@ -2046,6 +2048,16 @@ void sub_8039BDC (void) {
   LoadCharblock1();
   LoadCharblock3();
   LoadCharblock4();
+}
+
+__attribute__((section(".text6_8039F40")))
+void sub_8039F40 (void) {
+  sub_80396B0();
+  sub_8039A74();
+  sub_803A4FC();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadCharblock1();
 }
 
 __attribute__((section(".text6_8039C68")))
