@@ -2203,23 +2203,6 @@ _08030DD8: .4byte 0x0000FF7F
 
 .section .text4_after_8030DDC
 
-	THUMB_FUNC_START sub_8030E10
-sub_8030E10: @ 0x08030E10
-	push {lr}
-	bl sub_8030E5C
-	ldr r1, _08030E28
-	movs r0, #0
-	strh r0, [r1]
-	subs r1, #2
-	ldr r2, _08030E2C
-	adds r0, r2, #0
-	strh r0, [r1]
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08030E28: .4byte 0x0400010E
-_08030E2C: .4byte 0x0000D880
-
 	THUMB_FUNC_START sub_8030E30
 sub_8030E30: @ 0x08030E30
 	push {lr}
