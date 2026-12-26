@@ -186,6 +186,8 @@ extern u8 g80DD812[];
 extern u8 g80DD670[];
 extern u8 g80DD674[];
 extern u8 g80DD678[];
+extern u16 g80DD688[];
+void sub_803DD68 (void);
 
 void TradeMenuMain (void) {
   unsigned stopProcessing;
@@ -2952,4 +2954,13 @@ void sub_803D9E8 (void) {
   *oam++ = 0;
   *oam++ = 0;
   *oam = 0x100;
+}
+
+__attribute__((section(".text6_803E214")))
+void sub_803E214 (void) {
+  gBLDALPHA = g80DD688[g2022EC0.unkFBC];
+  sub_803DD68();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
 }

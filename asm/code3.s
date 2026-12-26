@@ -13300,32 +13300,7 @@ _0803E1E6:
 	.align 2, 0
 _0803E210: .4byte LoadPalettes
 
-	THUMB_FUNC_START sub_803E214
-sub_803E214: @ 0x0803E214
-	push {lr}
-	ldr r2, _0803E240
-	ldr r1, _0803E244
-	ldr r0, _0803E248
-	ldr r3, _0803E24C
-	adds r0, r0, r3
-	ldrb r0, [r0]
-	lsls r0, r0, #1
-	adds r0, r0, r1
-	ldrh r0, [r0]
-	strh r0, [r2]
-	bl sub_803DD68
-	ldr r0, _0803E250
-	bl SetVBlankCallback
-	bl WaitForVBlank
-	bl LoadBlendingRegs
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0803E240: .4byte gBLDALPHA
-_0803E244: .4byte 0x080DD688
-_0803E248: .4byte 0x02022EC0
-_0803E24C: .4byte 0x00000FBC
-_0803E250: .4byte LoadOam
+	.section .text6_after_803E214
 
 	THUMB_FUNC_START sub_803E254
 sub_803E254: @ 0x0803E254
