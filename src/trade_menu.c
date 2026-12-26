@@ -1916,7 +1916,22 @@ void sub_8038BF4 (void) {
 u8 sub_80390B8 (u8);
 u8 sub_803912C (u8);
 u8 sub_803A1EC (u8);
-u8 sub_803A264 (u8);
+extern u8 g80DD6DC[];
+extern u8 g80DD6E1[];
+__attribute__((section(".text6_803A264")))
+void sub_803A264 (u8 arg0) {
+  u32 offset;
+  u16 *ptr;
+  const u8 *col = &g80DD6DC[arg0];
+  offset = (g80DD6E1[arg0] << 5) + 0x7C00;
+  offset += *col;
+  ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
+  ConvertU16ToDigitBuffer(g2022EC0.unk0[sub_8036C3C(arg0)], 1);
+  *ptr = gDigitBufferU16[0] + 7 | 0x5000;
+  ptr++;
+  *ptr = gDigitBufferU16[1] + 7 | 0x5000;
+  ptr[1] = gDigitBufferU16[2] + 7 | 0x5000;
+}
 u8 sub_803A2D4 (u8);
 __attribute__((section(".text6_803A34C")))
 void sub_803A34C (u8 arg0) {
