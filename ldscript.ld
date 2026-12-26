@@ -326,6 +326,8 @@ SECTIONS
         src/trade_menu.o(.text6_8039BDC);
         src/trade_menu.o(.text6_8039C68);
         asm/code3.o(.text6_after_8039C68);
+        src/trade_menu.o(.text6_803E880);
+        asm/code3.o(.text6_after_803E880);
         src/code_803ED78.o(.text); /*clear_gfx_ram_buffers.o */
 
         src/duel/FINAL_effect.o(.text);

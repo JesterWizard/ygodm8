@@ -2087,3 +2087,80 @@ void sub_8039B88 (void) {
   LoadPalettes();
   LoadCharblock3();
 }
+
+void sub_803D1A4 (void);
+void sub_803D208 (void);
+void sub_803D274 (void);
+void sub_803D3CC (void);
+void sub_803EA34 (void);
+void sub_803E96C (void);
+void sub_803C128 (void);
+u16 sub_803EB00 (void);
+
+__attribute__((section(".text6_803E880")))
+void sub_803E880 (void) {
+  unsigned stopProcessing;
+  sub_803D1A4();
+  stopProcessing = 0;
+  while (stopProcessing != 1) {
+    switch (sub_803EB00()) {
+      case NEW_DPAD_UP:
+        sub_8038424(1);
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803D274();
+        break;
+      case NEW_DPAD_DOWN:
+        sub_8037BDC(1);
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803D274();
+        break;
+      case NEW_DPAD_UP | REPEAT_R_BUTTON:
+        sub_8038424(0x32);
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803D274();
+        break;
+      case NEW_DPAD_DOWN | REPEAT_R_BUTTON:
+        sub_8037BDC(0x32);
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803D274();
+        break;
+      case NEW_A_BUTTON:
+        if (g2022EC0.unk321[((u32 (*)(u8))sub_80383E4)(2)]) {
+          sub_803E96C();
+          sub_803D3CC();
+          if (!sub_80383A0())
+            break;
+          stopProcessing = 1;
+        }
+        else {
+          PlayMusic(SFX_FORBIDDEN);
+          WaitForVBlank();
+        }
+        break;
+      case NEW_B_BUTTON:
+        stopProcessing = 1;
+        PlayMusic(SFX_CANCEL);
+        WaitForVBlank();
+        break;
+      case NEW_L_BUTTON:
+        sub_8038840();
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803D208();
+        break;
+      case NEW_START_BUTTON:
+        sub_803EA34();
+        sub_803C128();
+        break;
+      case NEW_SELECT_BUTTON:
+        sub_803863C();
+        sub_803867C();
+        sub_8038464();
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803D274();
+        break;
+      default:
+        WaitForVBlank();
+        break;
+    }
+  }
+}
