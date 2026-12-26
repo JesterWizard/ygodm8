@@ -58,7 +58,7 @@ ygodm8.gba  ← LynJump patches applied post-link
 | `tools/` | Python generators/validators, `card_data_manifest.json`, native `gbagfx`/`preproc`. |
 | `tests/` | Host unit tests (`tests/host/`), goldens, fixtures. |
 | `configs/` | `runtime.c` — compile-time feature toggles and test-hand setup. |
-| `documentation/` | Per-feature implementation docs (see `.agents/skills/documentation-style-docs/templates/DocumentationStyleTemplate.md`). |
+| `documentation/` | Per-feature implementation docs (template inline in `.agents/skills/documentation-style-docs/SKILL.md`). |
 | `events/` | Custom overworld event scripts. |
 | `.agents/skills/` | Repeatable agent workflows (add card, LynJump, RAM map, etc.). |
 | `build/` | Object files and intermediate art (generated, not hand-edited). |
