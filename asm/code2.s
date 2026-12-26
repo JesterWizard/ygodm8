@@ -444,44 +444,4 @@ _0801EEC0:
 _0801EED0: .4byte 0x02000400
 _0801EED4: .4byte 0x00007C14
 
-	THUMB_FUNC_START sub_801EED8
-sub_801EED8: @ 0x0801EED8
-	push {r4, lr}
-	lsls r0, r0, #0x18
-	ldr r3, _0801EF14
-	lsrs r0, r0, #0x16
-	ldr r2, _0801EF18
-	adds r1, r2, #0
-	adds r1, r0, r1
-	ldr r4, _0801EF1C
-	adds r2, r3, r4
-	strh r1, [r2]
-	ldr r2, _0801EF20
-	adds r1, r2, #0
-	adds r1, r0, r1
-	adds r4, #2
-	adds r2, r3, r4
-	strh r1, [r2]
-	ldr r1, _0801EF24
-	adds r2, r0, r1
-	adds r4, #0x3e
-	adds r1, r3, r4
-	strh r2, [r1]
-	ldr r1, _0801EF28
-	adds r0, r0, r1
-	ldr r2, _0801EF2C
-	adds r3, r3, r2
-	strh r0, [r3]
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0801EF14: .4byte 0x02000400
-_0801EF18: .4byte 0x00005002
-_0801EF1C: .4byte 0x0000B838
-_0801EF20: .4byte 0x00005003
-_0801EF24: .4byte 0x00005004
-_0801EF28: .4byte 0x00005005
-_0801EF2C: .4byte 0x0000B87A
-
 .align 2, 0

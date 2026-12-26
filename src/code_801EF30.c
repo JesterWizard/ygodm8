@@ -5,7 +5,6 @@ void sub_800A5F0 (u8);
 void sub_801E27C (void);
 void sub_801E66C (void);
 void sub_801F060 (void);
-void sub_801EED8 (u8);
 u8 GetDeckMenuDisplayMode (void);
 void sub_801E9EC (void);
 void sub_801EB4C (void);
@@ -62,6 +61,14 @@ extern u8 g201CB58; //current page index?
 extern u8 g201CB59; //sNumPages
 extern u16 g201CB60[2][2240]; //2 -> NUM_DESCRIPTION_PAGES?
 extern u16 gNewButtons;
+extern unsigned short gVr[];
+
+void sub_801EED8 (u8 arg0) {
+  gVr[0xB838 / 2] = 0x5002 + arg0 * 4;
+  gVr[0xB83A / 2] = 0x5003 + arg0 * 4;
+  gVr[0xB878 / 2] = 0x5004 + arg0 * 4;
+  gVr[0xB87A / 2] = 0x5005 + arg0 * 4;
+}
 
 void sub_801EF30 (u8 arg0) {
   switch (arg0) {
