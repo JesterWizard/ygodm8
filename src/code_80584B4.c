@@ -150,3 +150,9 @@ void sub_805999C (struct MusicPlayerTrack *track)
 {
   ((void (*)(struct MusicPlayerTrack *))*(u32 *)0x020255F8)(track);
 }
+
+__attribute__((section(".text_80599B0")))
+void sub_80599B0 (struct MusicPlayerInfo *info)
+{
+  (*(MPlayMainFunc *)0x020255FC)(info);
+}

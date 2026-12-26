@@ -771,6 +771,8 @@ SECTIONS
         asm/code_80584B4.o(.text_after_805977C);
         src/code_80584B4.o(.text_805999C);
         asm/code_80584B4.o(.text_after_805999C);
+        src/code_80584B4.o(.text_80599B0);
+        asm/code_80584B4.o(.text_after_80599B0);
         src/code_80584B4.o(.text_8059CC8);
         asm/code_80584B4.o(.text_after_8059CC8);
         /* libgcc members in retail order (template lesson: archive extraction
