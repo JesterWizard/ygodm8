@@ -186,6 +186,22 @@ void sub_8032E98 (void) {
 }
 */
 
+extern u16 g80CDEC4[];
+
+__attribute__((section(".text5_8034AF0")))
+void sub_8034AF0 (void) {
+  unsigned i;
+  // Reading cardCount into a local before the loop is load-bearing for
+  // matching: it makes the compiler load gCardSortContext before
+  // initializing i, as in retail.
+  u16 count = gCardSortContext.cardCount;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = g80CDEC4[i];
+    gSortableEntries[i].sortKey = 800 - gCardSortContext.cards[i];
+  }
+  (void)count;
+}
+
 __attribute__((section(".text5_8034CCC")))
 void sub_8034CCC (void) {
   unsigned i;
