@@ -8726,37 +8726,7 @@ _08034AAC:
 _08034AB0: .4byte gCardSortContext
 _08034AB4: .4byte 0x08E0CC24
 
-	THUMB_FUNC_START sub_8034AB8
-sub_8034AB8: @ 0x08034AB8
-	push {r4, r5, r6, lr}
-	movs r3, #0
-	ldr r0, _08034AE8
-	ldrh r1, [r0, #8]
-	cmp r3, r1
-	bhs _08034AE2
-	ldr r6, _08034AEC
-	adds r5, r0, #0
-	movs r4, #0
-_08034ACA:
-	ldr r2, [r6]
-	lsls r1, r3, #1
-	adds r2, r4, r2
-	ldr r0, [r5]
-	adds r1, r1, r0
-	ldrh r0, [r1]
-	strh r0, [r2]
-	adds r4, #0xc
-	adds r3, #1
-	ldrh r0, [r5, #8]
-	cmp r3, r0
-	blo _08034ACA
-_08034AE2:
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08034AE8: .4byte gCardSortContext
-_08034AEC: .4byte 0x08E0CC20
+.section .text5_after_8034AB8
 
 	THUMB_FUNC_START sub_8034AF0
 sub_8034AF0: @ 0x08034AF0
