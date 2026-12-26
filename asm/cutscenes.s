@@ -794,58 +794,7 @@ _0800482C:
 	.align 2, 0
 _08004890: .4byte 0x02000000
 
-	THUMB_FUNC_START sub_8004894
-sub_8004894: @ 0x08004894
-	push {r4, r5, r6, r7, lr}
-	movs r2, #0
-	ldr r6, _080048DC
-	ldr r7, _080048E0
-	adds r3, r6, #0
-	ldr r5, _080048E4
-	movs r4, #0xb7
-	lsls r4, r4, #1
-_080048A4:
-	subs r1, r5, r2
-	lsls r1, r1, #1
-	adds r1, r1, r3
-	subs r0, r4, r2
-	lsls r0, r0, #1
-	adds r0, r0, r3
-	ldrh r0, [r0]
-	strh r0, [r1]
-	adds r0, r2, #1
-	lsls r0, r0, #0x18
-	lsrs r2, r0, #0x18
-	cmp r2, #0xe
-	bls _080048A4
-	ldr r2, [r7]
-	ldrh r3, [r2, #0xa]
-	movs r0, #0x1f
-	ands r0, r3
-	cmp r0, #0xf
-	bhi _080048E8
-	movs r1, #0xf
-	bics r1, r3
-	lsls r1, r1, #1
-	adds r0, r2, #0
-	adds r0, #0x16
-	adds r0, r0, r1
-	ldrh r1, [r0]
-	b _080048EA
-	.align 2, 0
-_080048DC: .4byte 0x02000000
-_080048E0: .4byte g8DF7594
-_080048E4: .4byte 0x0000016F
-_080048E8:
-	ldrh r1, [r2, #0x16]
-_080048EA:
-	movs r2, #0xb0
-	lsls r2, r2, #2
-	adds r0, r6, r2
-	strh r1, [r0]
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
+	.section .text_after_8004894
 
 	THUMB_FUNC_START sub_80048F8
 sub_80048F8: @ 0x080048F8

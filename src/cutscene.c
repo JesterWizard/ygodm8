@@ -3536,3 +3536,22 @@ void sub_8004E54 (void) {
    linker fills the alignment gap before the following object
    with a Thumb NOP (c0 46) instead. */
 asm(".section .text2\n\t.byte 0, 0\n");
+
+// Placed in its own section so it lands at 0x08004894 between the
+// still-asm helpers in asm/cutscenes.s (see ldscript.ld).
+__attribute__((section(".text_8004894")))
+void sub_8004894 (void) {
+  u8 i;
+  u16 a;
+  // The do-while(0) wrapper is load-bearing: its loop-depth ref
+  // weighting gives the 367 constant priority over gPaletteBuffer's
+  // base for r5/r6, matching retail.
+  for (i = 0; i < 15; i++) do {
+    gPaletteBuffer[367 - i] = gPaletteBuffer[366 - i];
+  } while (0);
+  a = g8DF7594->unkA;
+  if ((a & 0x1F) <= 15)
+    gPaletteBuffer[352] = g8DF7594->unk16[0xF & ~a];
+  else
+    gPaletteBuffer[352] = g8DF7594->unk16[0];
+}
