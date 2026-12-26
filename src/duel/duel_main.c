@@ -2450,6 +2450,16 @@ void sub_8023F4C(void) {
   gBG3HOFS = 0;
 }
 
+extern u8 g80C185F[];
+extern u16 g80C1868[];
+
+__attribute__((section(".textsub8023FD4")))
+void sub_8023FD4 (void) {
+  gBLDCNT = 0xCD8;
+  gBLDALPHA = g80C1868[g80C185F[gLinkDuelMenuData.unkB]];
+  gBLDY = 0;
+}
+
 __attribute__((section(".textsub80240BC")))
 void sub_80240BC (struct DuelText* arg0) {
   arg0->unk0 = 0;
