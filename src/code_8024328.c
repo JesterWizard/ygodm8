@@ -89,3 +89,25 @@ void sub_8024384(void)
         }
     }
 }
+
+extern struct Unk080C19D8Entry g80C1C60[];
+
+// Copies bytes from the sequential IWRAM buffer at g3001078 out through
+// each destination pointer in the NULL-terminated segment table at
+// 0x080C1C60, advancing through the buffer by each segment's length.
+__attribute__((section(".text2sub8024500")))
+void sub_8024500(void)
+{
+    u8 *src = g3001078;
+    s32 i;
+    u8 *dst;
+    u32 len;
+    for (i = 0; g80C1C60[i].ptr != 0; i++) {
+        dst = g80C1C60[i].ptr;
+        len = g80C1C60[i].len;
+        while (len != 0) {
+            *dst++ = *src++;
+            len--;
+        }
+    }
+}
