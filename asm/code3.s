@@ -956,68 +956,7 @@ _08024210:
 _08024218: .4byte gWhoseTurn
 
 
-		thumb_func_start sub_802421C
-sub_802421C: @ 0x0802421C
-	push {r4, lr}
-	bl sub_80325D4
-	movs r0, #0
-	movs r1, #1
-	bl RandRangeU8
-	adds r1, r0, #0
-	ldr r0, _0802427C @ =0x03000C78
-	strb r1, [r0]
-	ldr r2, _08024280 @ =0x08E01098
-	ldrb r1, [r2]
-	strb r1, [r0, #1]
-	ldrb r1, [r2, #1]
-	strb r1, [r0, #2]
-	ldrb r1, [r2, #2]
-	strb r1, [r0, #3]
-	ldrb r1, [r2, #3]
-	strb r1, [r0, #4]
-	ldrb r1, [r2, #4]
-	strb r1, [r0, #5]
-	ldrb r1, [r2, #5]
-	strb r1, [r0, #6]
-	ldr r4, _08024284 @ =0x03000C38
-	str r0, [r4, #0xc]
-	ldr r1, _08024288 @ =0x03001078
-	str r1, [r4, #0x10]
-	movs r1, #7
-	str r1, [r4]
-	bl sub_8032644
-	strh r0, [r4, #0x28]
-	bl sub_8030EF0
-	adds r0, r4, #0
-	adds r0, #0x34
-	ldrb r0, [r0]
-	cmp r0, #0
-	bne _08024296
-	adds r0, r4, #0
-	adds r0, #0x31
-	ldrb r0, [r0]
-	cmp r0, #0
-	bne _08024290
-	ldr r1, _0802428C @ =0x020245A8
-	movs r0, #0
-	b _08024294
-	.align 2, 0
-_0802427C: .4byte 0x03000C78
-_08024280: .4byte 0x08E01098
-_08024284: .4byte 0x03000C38
-_08024288: .4byte 0x03001078
-_0802428C: .4byte 0x020245A8
-_08024290:
-	ldr r1, _0802429C @ =0x020245A8
-	movs r0, #1
-_08024294:
-	strb r0, [r1]
-_08024296:
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0802429C: .4byte 0x020245A8
+.section .text_after_802421C
 
 	thumb_func_start sub_80242A0
 sub_80242A0: @ 0x080242A0
