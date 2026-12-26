@@ -2617,3 +2617,16 @@ void sub_8023C14(void) {
   LoadBlendingRegs();
   REG_DISPCNT |= DISPCNT_BG1_ON;
 }
+
+__attribute__((section(".textsub8023D20")))
+void sub_8023D20(u32 arg0, u8 arg1) {
+  u16 *dst;
+
+  ConvertU16ToDigitBuffer((u16)arg0, 0);
+  dst = (u16 *)0x0200CF70;
+  *dst++ = (arg1 << 12) | gDigitBufferU16[0] + 0x301;
+  *dst++ = (arg1 << 12) | gDigitBufferU16[1] + 0x301;
+  *dst++ = (arg1 << 12) | gDigitBufferU16[2] + 0x301;
+  *dst++ = (arg1 << 12) | gDigitBufferU16[3] + 0x301;
+  *dst++ = (arg1 << 12) | gDigitBufferU16[4] + 0x301;
+}
