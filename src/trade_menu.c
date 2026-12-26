@@ -3194,3 +3194,38 @@ void sub_803D5B8 (void) {
   for (i = 0; i < 20; i++)
     CpuCopy16(g8A323D4[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
 }
+
+__attribute__((section(".text6_8038F1C")))
+void sub_8038F1C (void) {
+  u8 i;
+  u8 j;
+  u16 tile;
+  u16 *dest;
+  u32 idx;
+  CpuFill16(0, gBgVram.cbb0 + 0xC000, 32);
+  CopyStarTile(gBgVram.cbb0 + 0xC020);
+  CopySwordTile(gBgVram.cbb0 + 0xC040);
+  CopyShieldTile(gBgVram.cbb0 + 0xC060);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC0E0, g80DDF34, 0x1801);
+  for (i = 0; i < 12; i++)
+    CpuCopy16(gAttributeIconTiles[i][gLanguage], gBgVram.cbb0 + 0xC220 + i * 128, 128);
+  for (i = 0; i < 21; i++)
+    CpuCopy16(gTypeIconTiles[i][gLanguage], gBgVram.cbb0 + 0xC820 + i * 128, 128);
+  for (i = 0; i < 3; i++)
+    CpuCopy16(gTypeIconTiles[i + 21][gLanguage], gBgVram.cbb0 + 0xD2A0 + i * 256, 256);
+  sub_8008BF8((u8 *)gPaletteBuffer + 0xA0);
+  CpuFill16(0x5000, gBgVram.cbb0 + 0xF800, 0x800);
+  for (i = 0; i < 5; i++) {
+    tile = g80DD6C8[i];
+    dest = &((u16 *)&gBgVram)[g80DD6BE[i] + (idx = (g80DD6C3[i] << 5) + 0x7C00)];
+    for (j = 0; j < 7; j++) {
+      dest[0] = (tile & 0x3FF) | 0x5000;
+      dest[1] = ((tile + 1) & 0x3FF) | 0x5000;
+      dest[32] = ((tile + 2) & 0x3FF) | 0x5000;
+      dest[33] = ((tile + 3) & 0x3FF) | 0x5000;
+      tile += 4;
+      dest += 2;
+    }
+  }
+  sub_803A0AC();
+}
