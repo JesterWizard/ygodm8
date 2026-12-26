@@ -149,6 +149,17 @@ void sub_8032DE8 (void) {
       gSortableEntries[i].sortKey += 800;
   }
 }
+
+// Placed in its own section so it lands at 0x08034E1C at the end of the
+// still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
+// Zeroes the whole card-sort context.
+__attribute__((section(".text_8034E1C")))
+void sub_8034E1C (void) {
+  gCardSortContext.cards = NULL;
+  gCardSortContext.unk4 = 0;
+  gCardSortContext.cardCount = 0;
+  gCardSortContext.sortMode = 0;
+}
 /*
 void sub_8032E98 (void) {
   unsigned i;

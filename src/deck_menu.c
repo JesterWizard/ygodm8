@@ -1620,33 +1620,51 @@ union {
   unsigned char a[0x4000];
   unsigned short b[0x2000]; //3d array?
 } extern gVr;
-/*
 void sub_801E928 (void) {
-  unsigned char i, j;
-  for (i = 0; i < 5; i++) {
-    //switch ()?
-    unsigned char r2 = 0;
-    if (i > 1) {
-      r2 = 2;
-      if (i == 2)
-        r2 = 1;
-    }
-
-    for (j = 0; j < 3; j++) {
-      //ip = i * 3 + (r2 + 3) * 32
-      //sp = i * 3 + (r2 + 3) * 32 + 0x7C15
-      //sp8 = i * 48
-      //sb = 7c14
-      //r6 = (i * 3 + (r2 + 4)) * 32
-      //r8 = (i * 3 + (r2 + 4)) * 32 + 0x7C15
-      //sl = i * 48 + 0x50F4
-      gVr.b[0x7C14+(i * 3 + (r2 + 3)) * 32 + j * 2] = j * 4+(i * 48 + 0x50F4);
-      gVr.b[0x7C15+(i * 3 + (r2 + 3)) * 32 + j * 2] = j * 4+(i * 48 + 0x50F4) + 1;
-      gVr.b[0x7C14+(i * 3 + (r2 + 4)) * 32 + j * 2] = j * 4+(i * 48 + 0x50F4) + 2;
-      gVr.b[0x7C15+(i * 3 + (r2 + 4)) * 32 + j * 2] = j * 4+(i * 48 + 0x50F4) + 3;
+  unsigned char i;
+  unsigned char j;
+  int col;
+  int idx1;
+  int idx1b;
+  int baseOff;
+  int tilePos;
+  int tile;
+  int idx2;
+  int idx2b;
+  unsigned short * vram;
+  int i3;
+  int col3;
+  int inext;
+  int c15;
+  for (i = 0; i < 5; i = inext) {
+    col = 0;
+    if (i > 1) { col = 2; if (i == 2) col = 1; }
+    j = 0;
+    i3 = i * 2;
+    // Load-bearing do-while wrapper: keeps col in its retail register.
+    do { col3 = col + 3; col += 4; } while (0);
+    inext = i + 1;
+    vram = gVr.b;
+    i3 += i;
+    idx1 = (i3 + col3) * 32;
+    baseOff = 0x7C14;
+    // Load-bearing: the xor pair keeps this constant from being
+    // hoisted out of the loop by loop.c (it would spill/rematerialize).
+    c15 = (0x7C15 ^ i3) ^ i3;
+    idx1b = idx1;
+    idx1b += c15;
+    tilePos = i3 << 4;
+    tile = tilePos + 0x50F4;
+    idx2 = (i3 + col) * 32;
+    idx2b = idx2 + c15;
+    for (; j < 3; j++) {
+      vram[idx1 + baseOff + j * 2] = j * 4 + 0x50F4 + tilePos;
+      vram[idx1b + j * 2] = j * 4 + tile + 1;
+      vram[idx2 + baseOff + j * 2] = j * 4 + tile + 2;
+      vram[idx2b + j * 2] = j * 4 + tile + 3;
     }
   }
-}*/
+}
 
 /*
 //sl = gVr

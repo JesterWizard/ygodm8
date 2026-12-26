@@ -39,7 +39,6 @@ void sub_800CCAC (void);
 void sub_800CD88 (void);
 void sub_800CFD0 (void);
 void sub_800D368 (void);
-void sub_800D484 (void);
 void sub_800D580 (void);
 void sub_800D78C (void);
 void sub_800DA10 (void);
@@ -56,6 +55,45 @@ void sub_800DC8C (void);
 void sub_800ABA8 (void);
 void sub_800DD08 (void);
 
+
+unsigned short GetNthCardOnScreen (unsigned char);
+void CopyAttributeIconPal (unsigned char, void *);
+void CopyTypeIconPal (unsigned char, void *);
+
+// Draws ATK/DEF digits for the 5 visible trunk cards (display mode 1).
+// Placed in its own section so it lands at 0x0800D484 between the
+// still-asm helpers in asm/code1.s (see ldscript.ld).
+__attribute__((section(".text_800D484")))
+void sub_800D484 (void) {
+  unsigned char i, j;
+  unsigned char rel;
+  unsigned int relPlus4;
+  unsigned int iTimes2;
+  unsigned int relPlus3;
+  for (i = 0; i < 5; i++) {
+    SetCardInfo((unsigned short)GetNthCardOnScreen(i));
+    rel = 0;
+    if (i > 1) {
+      rel = 2;
+      if (i == 2)
+        rel = 1;
+    }
+    // The inline assignment pins the rel+3 temp r0 materialises (matching).
+    gVr[(i * 3 + (relPlus3 = rel + 3)) * 32 + 0x7C10] = 0x5002;
+    ConvertU16ToDigitBuffer(gCardInfo.atk, DIGIT_FLAG_NONE);
+    j = 0;
+    iTimes2 = i * 2;
+    relPlus4 = rel + 4;
+    while (j < 5) {
+      gVr[(0x7C11 + j) + (i * 3 + relPlus3) * 32] = gDigitBufferU16[j] + 0x2009;
+      j++;
+    }
+    gVr[(iTimes2 + i + relPlus4) * 32 + 0x7C10] = 0x5003;
+    ConvertU16ToDigitBuffer(gCardInfo.def, DIGIT_FLAG_NONE);
+    for (j = 0; j < 5; j++)
+      gVr[(0x7C11 + j) + (iTimes2 + i + relPlus4) * 32] = gDigitBufferU16[j] + 0x1009;
+  }
+}
 
 void sub_800D8AC (unsigned char arg0) {
   gVr[0x5C1C] = arg0 * 4 + 0x5002;
@@ -261,4 +299,50 @@ void sub_800DD08 (void) {
   oam[1] = 0;
   oam[2] = 0;
   oam[3] = 0;
+}
+
+__attribute__((section(".text_800D580")))
+void sub_800D580 (void) {
+  unsigned char i;
+  unsigned char offset;
+  int offsetTop;
+  int offsetBottom;
+  for (i = 0; i < 5; i++) {
+    SetCardInfo((unsigned short)GetNthCardOnScreen(i));
+    offset = 0;
+    if (i > 1) {
+      offset = 2;
+      if (i == 2)
+        offset = 1;
+    }
+    gVr[0x7C10 + (i * 3 + (offsetTop = offset + 3)) * 32] = 0x5000;
+    gVr[0x7C15 + (i * 3 + offsetTop) * 32] = 0x5000;
+    gVr[0x7C10 + (i * 3 + (offsetBottom = offset + 4)) * 32] = 0x5000;
+    gVr[0x7C15 + (i * 3 + offsetBottom) * 32] = 0x5000;
+    CopyAttributeIconPal(gCardInfo.attribute, gPaletteBuffer + (i + 11) * 16);
+    gVr[0x7C13 + (i * 3 + offsetTop) * 32] = ((i + 11) << 12) | (gCardInfo.attribute * 4 + 0x13);
+    gVr[0x7C14 + (i * 3 + offsetTop) * 32] = ((i + 11) << 12) | (gCardInfo.attribute * 4 + 0x14);
+    gVr[0x7C13 + (i * 3 + offsetBottom) * 32] = ((i + 11) << 12) | (gCardInfo.attribute * 4 + 0x15);
+    gVr[0x7C14 + (i * 3 + offsetBottom) * 32] = ((i + 11) << 12) | (gCardInfo.attribute * 4 + 0x16);
+    CopyTypeIconPal(gCardInfo.type, gPaletteBuffer + (i + 6) * 16);
+    // The bottom-row spell tiles are written from (type - 1); combine
+    // folds them to type * 8 - 13..10, and the extra RTL insns in this
+    // branch lengthen the gCardInfo address live range just enough
+    // that the rowTop giv wins r5 over it in global allocation.
+    if ((unsigned char)(gCardInfo.type - 21) <= 2) {
+      gVr[0x7C11 + (i * 3 + offsetTop) * 32] = ((i + 6) << 12) | (gCardInfo.type * 8 - 0x11);
+      gVr[0x7C12 + (i * 3 + offsetTop) * 32] = ((i + 6) << 12) | (gCardInfo.type * 8 - 0x10);
+      gVr[0x7C13 + (i * 3 + offsetTop) * 32] = ((i + 6) << 12) | (gCardInfo.type * 8 - 0xF);
+      gVr[0x7C14 + (i * 3 + offsetTop) * 32] = ((i + 6) << 12) | (gCardInfo.type * 8 - 0xE);
+      gVr[0x7C11 + (i * 3 + offsetBottom) * 32] = ((i + 6) << 12) | ((gCardInfo.type - 1) * 8 - 0x5);
+      gVr[0x7C12 + (i * 3 + offsetBottom) * 32] = ((i + 6) << 12) | ((gCardInfo.type - 1) * 8 - 0x4);
+      gVr[0x7C13 + (i * 3 + offsetBottom) * 32] = ((i + 6) << 12) | ((gCardInfo.type - 1) * 8 - 0x3);
+      gVr[0x7C14 + (i * 3 + offsetBottom) * 32] = ((i + 6) << 12) | ((gCardInfo.type - 1) * 8 - 0x2);
+    } else {
+      gVr[0x7C11 + (i * 3 + offsetTop) * 32] = ((i + 6) << 12) | (gCardInfo.type * 4 + 0x43);
+      gVr[0x7C12 + (i * 3 + offsetTop) * 32] = ((i + 6) << 12) | (gCardInfo.type * 4 + 0x44);
+      gVr[0x7C11 + (i * 3 + offsetBottom) * 32] = ((i + 6) << 12) | (gCardInfo.type * 4 + 0x45);
+      gVr[0x7C12 + (i * 3 + offsetBottom) * 32] = ((i + 6) << 12) | (gCardInfo.type * 4 + 0x46);
+    }
+  }
 }

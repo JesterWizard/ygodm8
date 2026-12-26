@@ -1319,16 +1319,7 @@ _080240AE:
 	.align 2, 0
 _080240B8: .4byte gDuelTextStrings
 
-	THUMB_FUNC_START sub_80240BC
-sub_80240BC: @ 0x080240BC
-	movs r1, #0
-	strh r1, [r0]
-	strh r1, [r0, #2]
-	strh r1, [r0, #4]
-	strh r1, [r0, #6]
-	movs r1, #0xff
-	strb r1, [r0, #8]
-	bx lr
+.section .text_after_80240BC
 
 	THUMB_FUNC_START sub_80240CC
 sub_80240CC: @ 0x080240CC
@@ -4957,15 +4948,6 @@ _08032640: .4byte 0x03001078
 
 .section .text4_after_8032644
 
-	THUMB_FUNC_START sub_803268C
-sub_803268C: @ 0x0803268C
-	push {lr}
-	bl sub_803269C
-	bl sub_80326B8
-	pop {r0}
-	bx r0
-	.byte 0x00, 0x00
-
 	.section .text4_after_803269C
 
 	.section .text4_after_80326B8
@@ -5131,19 +5113,6 @@ _08032814: .4byte 0x03000C5C
 _08032818: .4byte 0x04000128
 
 	.section .text4_after_803281C
-
-	THUMB_FUNC_START sub_8032830
-sub_8032830: @ 0x08032830
-	ldr r2, _08032840
-	ldr r0, _08032844
-	ldr r1, [r0, #4]
-	ldr r0, [r0]
-	str r0, [r2]
-	str r1, [r2, #4]
-	bx lr
-	.align 2, 0
-_08032840: .4byte 0x03000C54
-_08032844: .4byte 0x04000120
 
 .section .text5
 //trunk_sort funcs start?
@@ -9221,19 +9190,6 @@ sub_8034DF8: @ 0x08034DF8
 	.align 2, 0
 _08034E14: .4byte 0x02018800
 _08034E18: .4byte 0x0100218A
-
-	THUMB_FUNC_START sub_8034E1C
-sub_8034E1C: @ 0x08034E1C
-	ldr r0, _08034E2C
-	movs r1, #0
-	str r1, [r0]
-	str r1, [r0, #4]
-	movs r2, #0
-	strh r1, [r0, #8]
-	strb r2, [r0, #0xa]
-	bx lr
-	.align 2, 0
-_08034E2C: .4byte gCardSortContext
 
 //trunk_sort funcs end??
 
@@ -18593,15 +18549,6 @@ sub_803E850: @ 0x0803E850
 	bx r0
 	.byte 0x00, 0x00
 
-	THUMB_FUNC_START sub_803E870
-sub_803E870: @ 0x0803E870
-	push {lr}
-	movs r0, #0x37
-	bl PlayMusic
-	bl WaitForVBlank
-	pop {r0}
-	bx r0
-
 .section .text6_803E880
 
 .section .text6_after_803E880
@@ -19109,16 +19056,6 @@ _0803ED4E:
 	.align 2, 0
 _0803ED60: .4byte 0x02022EC0
 _0803ED64: .4byte 0x00000321
-
-	THUMB_FUNC_START sub_803ED68
-sub_803ED68: @ 0x0803ED68
-	push {lr}
-	movs r0, #0x38
-	bl PlayMusic
-	movs r0, #1
-	pop {r1}
-	bx r1
-	.byte 0x00, 0x00
 
 //TradeMenu end
 
