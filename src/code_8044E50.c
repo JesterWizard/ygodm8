@@ -2,8 +2,10 @@
 
 //palette effects (palette_util.c)?
 //see sub_80020D8
-s16 fix_mul (s16, s16);
-s16 fix_div (s16, s16);
+// Retail callers here pass/return full-width values: there is no s16
+// narrowing around the fix_mul/fix_div calls in this TU.
+int fix_mul (int, int);
+int fix_div (int, int);
 
 
 void sub_8044E50 (unsigned short* arg0, unsigned short arg1, unsigned short arg2) {
@@ -85,6 +87,17 @@ const unsigned short sub_8045220_padding = 0;
 __attribute__((section(".text2")))
 unsigned short sub_804513C (void) {
   return 0;
+}
+
+// Blends each 5-bit component toward 31 by arg3/16 (full white at
+// arg3 == 16). Placed after sub_804513C in .text2 (see ldscript.ld).
+__attribute__((section(".text2")))
+unsigned short sub_8045140 (unsigned char arg0, unsigned char arg1, unsigned char arg2, unsigned char arg3) {
+  if (arg3 == 16)
+    return 0x7FFF;
+  return (unsigned char)(arg0 + fix_mul(31 - arg0, fix_div(arg3, 16))) |
+         (unsigned char)(arg1 + fix_mul(31 - arg1, fix_div(arg3, 16))) << 5 |
+         (unsigned char)(arg2 + fix_mul(31 - arg2, fix_div(arg3, 16))) << 10;
 }
 
 // Zeroes palette entries arg1..arg2 (inclusive) of arg0. Placed in its
