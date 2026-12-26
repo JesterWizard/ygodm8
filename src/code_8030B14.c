@@ -1242,6 +1242,38 @@ void sub_80317D4 (void) {
   } while (i != 0);
 }
 
+__attribute__((section(".text4_8031FC4")))
+void sub_8031FC4 (void) {
+  int i;
+  int failed;
+  int unequal;
+
+  g3000C38.unk33 = 0xC;
+  g3000C38.unk24 = 0xA8 << 6;
+  unequal = 1;
+  failed = 1;
+  for (i = 1; i != 0; i--) {
+    WaitForVBlank();
+    sub_80327FC();
+    if (sub_8030DDC() == 0) {
+      sub_8032830();
+      if (g3000C38.unk34 == 0) {
+        if (g3000C38.unk1E == 0x1B15) {
+          unequal = 0;
+          failed = 0;
+          break;
+        } else if (g3000C38.unk1E == 0x1B18) {
+          unequal = 1;
+          failed = 0;
+          break;
+        }
+      }
+    }
+  }
+  if (unequal != 0 || failed != 0)
+    g3000C38.unk34 = 0xA;
+}
+
 __attribute__((section(".text4_803204C")))
 void sub_803204C (void) {
   int i;
