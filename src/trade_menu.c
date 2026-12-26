@@ -2035,7 +2035,30 @@ void sub_803BC88 (u8 arg0) {
     *ptr-- = 0x5000;
 }
 
-void sub_803AC2C (u8);
+extern u8 g80DD916[];
+extern u8 g80DD91B[];
+__attribute__((section(".text6_803AC2C")))
+void sub_803AC2C (u8 arg0) {
+  u32 offset;
+  u16 *ptr;
+  const u8 *col = &g80DD916[arg0];
+  offset = (g80DD91B[arg0] << 5) + 0x7C00;
+  offset += *col;
+  ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
+  if (g2022EC0.unk642[gCardInfo.id]) {
+    ConvertU16ToDigitBuffer(g2022EC0.unk642[((u32 (*)(u8))sub_8037798)(arg0)], 0);
+    *ptr = gDigitBufferU16[2] + 7 | 0x5000;
+    ptr++;
+    *ptr = gDigitBufferU16[3] + 7 | 0x5000;
+    ptr[1] = gDigitBufferU16[4] + 7 | 0x5000;
+  } else {
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr[1] = 0x5000;
+  }
+}
+
 void sub_803BD18 (u8);
 void sub_803BEE4 (void);
 void sub_803BF08 (void);
