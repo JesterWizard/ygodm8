@@ -968,36 +968,6 @@ _08023E5C: .4byte 0x02000200
 
 .section .text_after_8023EDC
 
-	THUMB_FUNC_START sub_8023F4C
-sub_8023F4C: @ 0x08023F4C
-	ldr r0, _08023F70
-	movs r1, #0
-	strh r1, [r0]
-	ldr r0, _08023F74
-	strh r1, [r0]
-	ldr r0, _08023F78
-	strh r1, [r0]
-	ldr r0, _08023F7C
-	strh r1, [r0]
-	ldr r0, _08023F80
-	strh r1, [r0]
-	ldr r0, _08023F84
-	strh r1, [r0]
-	ldr r0, _08023F88
-	strh r1, [r0]
-	ldr r0, _08023F8C
-	strh r1, [r0]
-	bx lr
-	.align 2, 0
-_08023F70: .4byte gBG0VOFS
-_08023F74: .4byte gBG0HOFS
-_08023F78: .4byte gBG1VOFS
-_08023F7C: .4byte gBG1HOFS
-_08023F80: .4byte gBG2VOFS
-_08023F84: .4byte gBG2HOFS
-_08023F88: .4byte gBG3VOFS
-_08023F8C: .4byte gBG3HOFS
-
 	THUMB_FUNC_START sub_8023F90
 sub_8023F90: @ 0x08023F90
 	ldr r1, _08023FB8
