@@ -360,6 +360,7 @@ SECTIONS
         src/duel/duel_main.o(.textsub8023A14);
         src/duel/duel_main.o(.textsub8023A44);
         asm/code3.o(.text_after_8023A44);
+        src/duel/duel_main.o(.textsub8023A98);
         src/duel/duel_main.o(.textsub8023AE4);
         asm/code3.o(.text_after_8023AE4);
         src/duel/duel_main.o(.textsub8023C14);
