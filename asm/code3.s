@@ -11805,23 +11805,7 @@ _0803D400: .4byte gBLDY
 _0803D404: .4byte LoadOam
 _0803D408: .4byte 0x0000FEFF
 
-	THUMB_FUNC_START sub_803D40C
-sub_803D40C: @ 0x0803D40C
-	push {lr}
-	bl sub_803D62C
-	bl sub_803CEF8
-	bl sub_803CD38
-	ldr r0, _0803D438
-	bl SetVBlankCallback
-	bl WaitForVBlank
-	bl LoadPalettes
-	bl LoadCharblock1
-	bl LoadCharblock3
-	bl LoadCharblock4
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0803D438: .4byte LoadOam
+	.section .text6_after_803D40C
 
 	THUMB_FUNC_START sub_803D43C
 sub_803D43C: @ 0x0803D43C
