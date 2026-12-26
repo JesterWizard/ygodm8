@@ -370,6 +370,7 @@ SECTIONS
         src/duel/duel_main.o(.textsub8023BC8);
         src/duel/duel_main.o(.textsub8023C14);
         src/duel/duel_main.o(.textsub8023C58);
+        src/duel/duel_main.o(.textsub8023CC0);
         asm/code3.o(.text_after_8023C14);
         src/duel/duel_main.o(.textsub8023D20);
         asm/code3.o(.text_after_8023D7C);

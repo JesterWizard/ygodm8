@@ -2731,7 +2731,18 @@ void sub_8023C14(void) {
   REG_DISPCNT |= DISPCNT_BG1_ON;
 }
 
-void sub_8023CC0(unsigned char arg0, unsigned char arg1);
+__attribute__((section(".textsub8023CC0")))
+void sub_8023CC0(unsigned char arg0, unsigned char arg1) {
+  u16 *dst;
+
+  ConvertU16ToDigitBuffer(arg0, 0);
+  dst = (u16 *)0x0200CE30;
+  *dst++ = (arg1 << 12) | gDigitBufferU16[3] + 0x301;
+  *dst++ = (arg1 << 12) | gDigitBufferU16[4] + 0x301;
+  *dst++ = 0xE30C;
+  *dst++ = 0xE305;
+  *dst = 0xE301;
+}
 void sub_8023D20(u32 arg0, u8 arg1);
 void sub_8023D7C(int arg0, u8 arg1);
 unsigned GetDeckCapacity(void);
