@@ -9401,21 +9401,7 @@ _0803E484: .4byte LoadOam
 
 	.section .text6_after_803E7CC
 
-	THUMB_FUNC_START sub_803E850
-sub_803E850: @ 0x0803E850
-	push {lr}
-	movs r0, #0x37
-	bl PlayMusic
-	movs r0, #2
-	bl sub_8037798
-	bl SetCardInfo
-	bl ShowCardDetailView
-	bl sub_803B9D4
-	pop {r0}
-	bx r0
-	.byte 0x00, 0x00
-
-.section .text6_803E880
+	.section .text6_803E880
 
 .section .text6_after_803E880
 
