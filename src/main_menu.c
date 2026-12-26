@@ -534,4 +534,32 @@ void sub_80252B8 (struct Unk8FC488C *entry, u32 *dest) {
    with a Thumb NOP (c0 46) instead. */
 asm(".section .text_80252B8\n\t.byte 0, 0\n");
 
+extern u16 gOamBuffer[];
+
+// Placed in its own section so it lands at 0x080252DC between the
+// still-asm helpers in asm/main_menu.s (see ldscript.ld).
+__attribute__((section(".text_80252DC")))
+void sub_80252DC(void) {
+  u16 *oam = gOamBuffer;
+  unsigned i = 0;
+  do {
+    *oam++ = 0x200;
+    *oam++ = 0;
+    *oam++ = 0;
+    *oam++ = 0x100;
+    *oam++ = 0x200;
+    *oam++ = 0;
+    *oam++ = 0;
+    *oam++ = 0;
+    *oam++ = 0x200;
+    *oam++ = 0;
+    *oam++ = 0;
+    *oam++ = 0;
+    *oam++ = 0x200;
+    *oam++ = 0;
+    *oam++ = 0;
+    *oam++ = 0x100;
+  } while (++i <= 0x1f);
+}
+
 
