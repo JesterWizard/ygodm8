@@ -65,6 +65,32 @@ void sub_8024414(void)
   }
 }
 
+struct Unk80C1BC8Entry {
+  u8 *data;
+  u32 size;
+};
+
+extern struct Unk80C1BC8Entry g80C1BC8[];
+
+// Copies each entry's bytes from the ROM table at 0x080C1BC8 into the
+// IWRAM buffer at 0x03000C78, stopping at the first entry with a NULL
+// data pointer. Placed in its own section so it lands at 0x080244B8
+// between the still-asm helpers in asm/code3.s (see ldscript.ld).
+__attribute__((section(".text2_80244B8")))
+void sub_80244B8(void)
+{
+  u8 *dst = g3000C78;
+  s32 i;
+  for (i = 0; g80C1BC8[i].data != 0; i++) {
+    u8 *src = g80C1BC8[i].data;
+    u32 len = g80C1BC8[i].size;
+    while (len != 0) {
+      *dst++ = *src++;
+      len--;
+    }
+  }
+}
+
 struct UnkChunk
 {
     u8 *data;
@@ -83,6 +109,55 @@ void sub_8024384(void)
         u8 *src = g80C1948[i].data;
         u32 len = g80C1948[i].len;
 
+        while (len != 0) {
+            *dst++ = *src++;
+            len--;
+        }
+    }
+}
+
+struct Unk080C1B18Entry {
+    u8 *ptr;
+    u32 len;
+};
+
+extern struct Unk080C1B18Entry g80C1B18[];
+void sub_803FD48(void);
+void sub_8043EF4(void);
+void sub_8044160(u8 arg);
+
+__attribute__((section(".text2_802445C")))
+void sub_802445C(void)
+{
+    u8 *src = g3001078;
+    s32 i;
+    u8 *dst;
+    u32 len;
+    for (i = 0; g80C1B18[i].ptr != 0; i++) {
+        dst = g80C1B18[i].ptr;
+        len = g80C1B18[i].len;
+        while (len != 0) {
+            *dst++ = *src++;
+            len--;
+        }
+    }
+    sub_803FD48();
+    sub_8043EF4();
+    sub_8044160(gUnk2023EA0.unk18);
+}
+
+extern struct Unk080C19D8Entry g80C1C60[];
+
+__attribute__((section(".text2sub8024500")))
+void sub_8024500(void)
+{
+    u8 *src = g3001078;
+    s32 i;
+    u8 *dst;
+    u32 len;
+    for (i = 0; g80C1C60[i].ptr != 0; i++) {
+        dst = g80C1C60[i].ptr;
+        len = g80C1C60[i].len;
         while (len != 0) {
             *dst++ = *src++;
             len--;

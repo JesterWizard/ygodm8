@@ -1643,137 +1643,9 @@ _08024380: .4byte 0x03001078
 
 .section .text2_after_8024414
 
-	THUMB_FUNC_START sub_802445C
-sub_802445C: @ 0x0802445C
-	push {r4, r5, r6, r7, lr}
-	ldr r4, _080244AC
-	movs r3, #0
-	ldr r5, _080244B0
-	ldr r0, [r5]
-	cmp r0, #0
-	beq _08024496
-	adds r7, r5, #0
-	adds r6, r5, #4
-_0802446E:
-	lsls r1, r3, #3
-	adds r0, r1, r7
-	ldr r2, [r0]
-	adds r1, r1, r6
-	ldr r1, [r1]
-	adds r3, #1
-	cmp r1, #0
-	beq _0802448C
-_0802447E:
-	ldrb r0, [r4]
-	strb r0, [r2]
-	adds r4, #1
-	adds r2, #1
-	subs r1, #1
-	cmp r1, #0
-	bne _0802447E
-_0802448C:
-	lsls r0, r3, #3
-	adds r0, r0, r5
-	ldr r0, [r0]
-	cmp r0, #0
-	bne _0802446E
-_08024496:
-	bl sub_803FD48
-	bl sub_8043EF4
-	ldr r0, _080244B4
-	ldrb r0, [r0, #0x18]
-	bl sub_8044160
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_080244AC: .4byte 0x03001078
-_080244B0: .4byte 0x080C1B18
-_080244B4: .4byte 0x02023EA0
+	.section .text2_after_80244B8
 
-	THUMB_FUNC_START sub_80244B8
-sub_80244B8: @ 0x080244B8
-	push {r4, r5, r6, r7, lr}
-	ldr r4, _080244F8
-	movs r3, #0
-	ldr r5, _080244FC
-	ldr r0, [r5]
-	cmp r0, #0
-	beq _080244F2
-	adds r7, r5, #0
-	adds r6, r5, #4
-_080244CA:
-	lsls r1, r3, #3
-	adds r0, r1, r7
-	ldr r2, [r0]
-	adds r1, r1, r6
-	ldr r1, [r1]
-	adds r3, #1
-	cmp r1, #0
-	beq _080244E8
-_080244DA:
-	ldrb r0, [r2]
-	strb r0, [r4]
-	adds r2, #1
-	adds r4, #1
-	subs r1, #1
-	cmp r1, #0
-	bne _080244DA
-_080244E8:
-	lsls r0, r3, #3
-	adds r0, r0, r5
-	ldr r0, [r0]
-	cmp r0, #0
-	bne _080244CA
-_080244F2:
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_080244F8: .4byte 0x03000C78
-_080244FC: .4byte 0x080C1BC8
-
-	THUMB_FUNC_START sub_8024500
-sub_8024500: @ 0x08024500
-	push {r4, r5, r6, r7, lr}
-	ldr r4, _08024540
-	movs r3, #0
-	ldr r5, _08024544
-	ldr r0, [r5]
-	cmp r0, #0
-	beq _0802453A
-	adds r7, r5, #0
-	adds r6, r5, #4
-_08024512:
-	lsls r1, r3, #3
-	adds r0, r1, r7
-	ldr r2, [r0]
-	adds r1, r1, r6
-	ldr r1, [r1]
-	adds r3, #1
-	cmp r1, #0
-	beq _08024530
-_08024522:
-	ldrb r0, [r4]
-	strb r0, [r2]
-	adds r4, #1
-	adds r2, #1
-	subs r1, #1
-	cmp r1, #0
-	bne _08024522
-_08024530:
-	lsls r0, r3, #3
-	adds r0, r0, r5
-	ldr r0, [r0]
-	cmp r0, #0
-	bne _08024512
-_0802453A:
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08024540: .4byte 0x03001078
-_08024544: .4byte 0x080C1C60
+.section .text2_after_8024500
 
 	THUMB_FUNC_START sub_8024548
 sub_8024548: @ 0x08024548
@@ -4796,21 +4668,6 @@ _08032640: .4byte 0x03001078
 
 	.section .text4_after_80326B8
 
-	THUMB_FUNC_START sub_80326D4
-sub_80326D4: @ 0x080326D4
-	ldr r0, _080326E8
-	movs r1, #0
-	strh r1, [r0, #0x26]
-	str r1, [r0, #4]
-	str r1, [r0, #8]
-	ldr r1, [r0, #0xc]
-	str r1, [r0, #0x14]
-	ldr r1, [r0, #0x10]
-	str r1, [r0, #0x18]
-	bx lr
-	.align 2, 0
-_080326E8: .4byte 0x03000C38
-
 	THUMB_FUNC_START sub_80326EC
 sub_80326EC: @ 0x080326EC
 	ldr r3, _08032710
@@ -4938,23 +4795,6 @@ _080327EC: .4byte 0x03001478
 _080327F0: .4byte 0x04000040
 _080327F4: .4byte sub_8030CA8
 _080327F8: .4byte 0x03001578
-
-	THUMB_FUNC_START sub_80327FC
-sub_80327FC: @ 0x080327FC
-	ldr r1, _08032810
-	ldr r0, _08032814
-	ldrh r0, [r0]
-	strh r0, [r1]
-	ldr r2, _08032818
-	ldrh r0, [r2]
-	movs r1, #0x80
-	orrs r0, r1
-	strh r0, [r2]
-	bx lr
-	.align 2, 0
-_08032810: .4byte 0x0400012A
-_08032814: .4byte 0x03000C5C
-_08032818: .4byte 0x04000128
 
 	.section .text4_after_803281C
 
@@ -11317,39 +11157,9 @@ _0803A57C: .4byte gBLDCNT
 _0803A580: .4byte gBLDALPHA
 _0803A584: .4byte gBLDY
 
-	THUMB_FUNC_START sub_803A588
-sub_803A588: @ 0x0803A588
-	ldr r1, _0803A59C
-	movs r0, #0xfa
-	strh r0, [r1]
-	ldr r1, _0803A5A0
-	movs r0, #0x10
-	strh r0, [r1]
-	ldr r1, _0803A5A4
-	movs r0, #8
-	strh r0, [r1]
-	bx lr
-	.align 2, 0
-_0803A59C: .4byte gBLDCNT
-_0803A5A0: .4byte gBLDALPHA
-_0803A5A4: .4byte gBLDY
+	.section .text6_after_803A588
 
-	THUMB_FUNC_START sub_803A5A8
-sub_803A5A8: @ 0x0803A5A8
-	ldr r1, _0803A5BC
-	movs r0, #0xfa
-	strh r0, [r1]
-	ldr r1, _0803A5C0
-	movs r0, #0x10
-	strh r0, [r1]
-	ldr r1, _0803A5C4
-	movs r0, #8
-	strh r0, [r1]
-	bx lr
-	.align 2, 0
-_0803A5BC: .4byte gBLDCNT
-_0803A5C0: .4byte gBLDALPHA
-_0803A5C4: .4byte gBLDY
+	.section .text6_after_803A5A8
 
 	THUMB_FUNC_START sub_803A5C8
 sub_803A5C8: @ 0x0803A5C8
@@ -14035,22 +13845,7 @@ _0803BF4C: .4byte gOamBuffer+0x60
 	.byte 0x00, 0x21, 0x01, 0x80, 0x02, 0x30, 0x01, 0x80, 0x80, 0x22, 0x52, 0x00, 0x11, 0x1C, 0x41, 0x80
 	.byte 0x70, 0x47, 0x00, 0x00, 0x68, 0x84, 0x01, 0x02
 
-	THUMB_FUNC_START sub_803BF98
-sub_803BF98: @ 0x0803BF98
-	ldr r1, _0803BFAC
-	movs r0, #0xf2
-	strh r0, [r1]
-	ldr r1, _0803BFB0
-	movs r0, #0x10
-	strh r0, [r1]
-	ldr r1, _0803BFB4
-	movs r0, #4
-	strh r0, [r1]
-	bx lr
-	.align 2, 0
-_0803BFAC: .4byte gBLDCNT
-_0803BFB0: .4byte gBLDALPHA
-_0803BFB4: .4byte gBLDY
+	.section .text6_after_803BF98
 
 	THUMB_FUNC_START sub_803BFB8
 sub_803BFB8: @ 0x0803BFB8

@@ -760,59 +760,6 @@ _0802525C: .4byte 0x02000200
 
 	.section .text_after_80252B8
 
-	THUMB_FUNC_START sub_80252DC
-sub_80252DC: @ 0x080252DC
-	push {r4, r5, lr}
-	ldr r0, _0802533C
-	movs r3, #0
-	movs r1, #0x80
-	lsls r1, r1, #2
-	adds r2, r1, #0
-	movs r1, #0
-	movs r5, #0x80
-	lsls r5, r5, #1
-	adds r4, r5, #0
-_080252F0:
-	strh r2, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	adds r0, #2
-	strh r4, [r0]
-	adds r0, #2
-	strh r2, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	adds r0, #2
-	strh r2, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	adds r0, #2
-	strh r2, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	adds r0, #2
-	strh r4, [r0]
-	adds r0, #2
-	adds r3, #1
-	cmp r3, #0x1f
-	bls _080252F0
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0802533C: .4byte gOamBuffer
 
 	THUMB_FUNC_START sub_8025340
 sub_8025340: @ 0x08025340

@@ -2075,6 +2075,13 @@ void sub_803A3D4 (void) {
   CpuCopy16(g8A3569C, gPaletteBuffer, 128);
 }
 
+__attribute__((section(".text6_803A588")))
+void sub_803A588 (void) {
+  gBLDCNT = 0xFA;
+  gBLDALPHA = 0x10;
+  gBLDY = 8;
+}
+
 __attribute__((section(".text6_803A6F8")))
 void sub_803A6F8 (void) {
   u32 i = 0;
@@ -2495,6 +2502,13 @@ void sub_803BE04 (void) {
   CpuSet((void *)0x08A3C184, (void *)gPaletteBuffer, 0x40);
 }
 
+__attribute__((section(".text6_803BF98")))
+void sub_803BF98 (void) {
+  gBLDCNT = 0xF2;
+  gBLDALPHA = 0x10;
+  gBLDY = 4;
+}
+
 __attribute__((section(".text6_803E870")))
 void sub_803E870 (void) {
   PlayMusic(SFX_SELECT);
@@ -2509,3 +2523,10 @@ u32 sub_803ED68 (void) {
 
 
 asm(".section .text6_803ED68\n\t.byte 0, 0\n");
+
+__attribute__((section(".text6_803A5A8")))
+void sub_803A5A8 (void) {
+  gBLDCNT = 0xFA;
+  gBLDALPHA = 0x10;
+  gBLDY = 8;
+}
