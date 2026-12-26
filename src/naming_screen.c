@@ -1334,41 +1334,44 @@ void sub_8006B40 (void) {
     }
   }
 }
-/*
 void sub_8006958 (void) {
-  u16 ip = 0;
+  u16 ip;
+  u16 i;
+  u16 j;
+  ip = 0;
   if (gUnk_8DF8114->unk32 == 5) {
-    u16 i, j;
     for (i = 0; i < 5; i++) {
       for (j = 0; j < gUnk_8DF7FD4[i]->unk1; j++, ip++) {
-        gOamBuffer[ip][0] = gUnk_8DF7FD4[i]->unk4[j].unk0;
-        gOamBuffer[ip][1] = gUnk_8DF7FD4[i]->unk4[j].unk2;
-        gOamBuffer[ip][2] = gUnk_8DF7FD4[i]->unk4[j].unk4 | 0x400;
+        ((u16 (*)[4])gOamBuffer)[ip][0] = gUnk_8DF7FD4[i]->unk4[j].unk0;
+        ((u16 (*)[4])gOamBuffer)[ip][1] = gUnk_8DF7FD4[i]->unk4[j].unk2;
+        ((u16 (*)[4])gOamBuffer)[ip][2] = gUnk_8DF7FD4[i]->unk4[j].unk4 | 0x400;
       }
     }
-  }
-  else if (gUnk_8DF8114->unk32 < 5) {
-    u16 i, j;
+  } else if (gUnk_8DF8114->unk32 < 5) {
     for (i = 0; i < 5; i++) {
       for (j = 0; j < gUnk_8DF7FD4[i]->unk1; j++, ip++) {
-        gOamBuffer[ip][0] = gUnk_8DF7FD4[i]->unk4[j].unk0;
-        gOamBuffer[ip][1] = gUnk_8DF7FD4[i]->unk4[j].unk2;
-        gOamBuffer[ip][2] = gUnk_8DF7FD4[i]->unk4[j].unk4 | 0x400;
+        ((u16 (*)[4])gOamBuffer)[ip][0] = gUnk_8DF7FD4[i]->unk4[j].unk0;
+        ((u16 (*)[4])gOamBuffer)[ip][1] = gUnk_8DF7FD4[i]->unk4[j].unk2;
+        ((u16 (*)[4])gOamBuffer)[ip][2] = gUnk_8DF7FD4[i]->unk4[j].unk4 | 0x400;
       }
     }
-  }
-  else {
-    u16 i, j;
+  } else {
     for (i = 0; i < 5; i++) {
-      for (j = 0; j < gUnk_8DF7FD4[i]->unk1; j++, ip++) {
-        gOamBuffer[ip][0] = gUnk_8DF7FD4[i]->unk4[j].unk0;
-        gOamBuffer[ip][1] = gUnk_8DF7FD4[i]->unk4[j].unk2;
-        gOamBuffer[ip][2] = gUnk_8DF7FD4[i]->unk4[j].unk4 | 0x400;
+      if (i != 2) {
+        for (j = 0; j < gUnk_8DF7FD4[i]->unk1; j++, ip++) {
+          ((u16 (*)[4])gOamBuffer)[ip][0] = gUnk_8DF7FD4[i]->unk4[j].unk0;
+          ((u16 (*)[4])gOamBuffer)[ip][1] = gUnk_8DF7FD4[i]->unk4[j].unk2;
+          ((u16 (*)[4])gOamBuffer)[ip][2] = gUnk_8DF7FD4[i]->unk4[j].unk4 | 0x400;
+        }
       }
+    }
+    for (j = 0; j < gUnk_8DF7FD4[7]->unk1; j++, ip++) {
+      ((u16 (*)[4])gOamBuffer)[ip][0] = gUnk_8DF7FD4[7]->unk4[j].unk0;
+      ((u16 (*)[4])gOamBuffer)[ip][1] = gUnk_8DF7FD4[7]->unk4[j].unk2;
+      ((u16 (*)[4])gOamBuffer)[ip][2] = gUnk_8DF7FD4[7]->unk4[j].unk4 | 0x400;
     }
   }
 }
-*/
 
 // Placed in its own section so it lands at 0x080074CC between the
 // still-asm helpers in asm/naming_screen.s (see ldscript.ld).
