@@ -1967,27 +1967,7 @@ _0802AE94: .4byte LoadOam
 	.byte 0x02, 0x4A, 0x11, 0x88, 0x02, 0x48, 0x08, 0x40, 0x10, 0x80, 0x70, 0x47, 0x0E, 0x01, 0x00, 0x04
 	.byte 0x3F, 0xFF, 0x00, 0x00
 
-	THUMB_FUNC_START sub_8030D84
-sub_8030D84: @ 0x08030D84
-	push {lr}
-	ldr r0, _08030DA4
-	bl sub_8008478
-	ldr r3, _08030DA8
-	movs r0, #0
-	strh r0, [r3]
-	ldr r2, _08030DAC
-	ldrh r0, [r2]
-	movs r1, #0x80
-	orrs r0, r1
-	strh r0, [r2]
-	movs r0, #1
-	strh r0, [r3]
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08030DA4: .4byte 0x08030D55
-_08030DA8: .4byte 0x04000208
-_08030DAC: .4byte 0x04000200
+	.section .text4_after_8030D84
 
 	THUMB_FUNC_START sub_8030DB0
 sub_8030DB0: @ 0x08030DB0
