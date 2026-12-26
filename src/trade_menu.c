@@ -2676,6 +2676,15 @@ void sub_803BE04 (void) {
   CpuSet((void *)0x08A3C184, (void *)gPaletteBuffer, 0x40);
 }
 
+__attribute__((section(".text6_803BE78")))
+void sub_803BE78 (void) {
+  u16 *oam = gOamBuffer + 20;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
+
 __attribute__((section(".text6_803BF98")))
 void sub_803BF98 (void) {
   gBLDCNT = 0xF2;
