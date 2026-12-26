@@ -1,9 +1,20 @@
 #include "global.h"
 
 void sub_8058760 (void);
-void sub_80587A0 (void);
 void sub_80587E0 (void);
 void sub_805882C (void);
+
+// Copies len bytes from src to dst after setting the WAITCNT
+// SRAM access bits (bits 0-1) to 3. Placed in its own section so
+// it lands at 0x080587A0 between the still-asm helpers in
+// asm/code_80584B4.s (see ldscript.ld).
+__attribute__((section(".text_80587A0")))
+void sub_80587A0 (u8 *src, u8 *dst, int len)
+{
+  *(u16 *)0x04000204 = (*(u16 *)0x04000204 & 0xFFFC) | 3;
+  while (len--)
+    *dst++ = *src++;
+}
 
 // Copies the two small RAM-resident sound helpers (sub_8058760 and
 // sub_80587E0) into EWRAM and installs their Thumb pointers at
