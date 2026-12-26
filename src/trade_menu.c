@@ -1940,6 +1940,24 @@ void sub_803A34C (u8 arg0) {
   sub_80573D0(gBgVram.cbb4 + g80DD73A[arg0] * 32, gCardInfo.id);
 }
 
+extern u16 g80DD96A[];
+__attribute__((section(".text6_803BD18")))
+void sub_803BD18 (u8 arg0) {
+  u8 *dest = gBgVram.cbb4 + g80DD96A[arg0] * 32;
+  u8 val = g2022EC0.unk642[gCardInfo.id];
+  if (val != 0) {
+    sub_80573D0(dest, gCardInfo.id);
+  } else {
+    CpuFill16(val, dest, 0x100);
+    dest += 0x400;
+    CpuFill16(val, dest, 0x100);
+    dest += 0x400;
+    CpuFill16(val, dest, 0x100);
+    dest += 0x400;
+    CpuFill16(val, dest, 0x100);
+  }
+}
+
 void sub_803A10C (void);
 void sub_803A4B4 (void);
 void sub_803A4D8 (void);

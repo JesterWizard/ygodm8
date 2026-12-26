@@ -5614,72 +5614,7 @@ _0803BD0C: .4byte gCardInfo
 _0803BD10: .4byte 0x00000642
 _0803BD14: .4byte 0x00005001
 
-	THUMB_FUNC_START sub_803BD18
-sub_803BD18: @ 0x0803BD18
-	push {r4, r5, r6, r7, lr}
-	sub sp, #8
-	lsls r0, r0, #0x18
-	ldr r1, _0803BD48
-	lsrs r0, r0, #0x17
-	adds r0, r0, r1
-	ldrh r0, [r0]
-	lsls r0, r0, #5
-	ldr r1, _0803BD4C
-	adds r6, r0, r1
-	ldr r0, _0803BD50
-	ldr r1, _0803BD54
-	ldrh r1, [r1, #0x10]
-	ldr r2, _0803BD58
-	adds r0, r0, r2
-	adds r0, r1, r0
-	ldrb r7, [r0]
-	cmp r7, #0
-	beq _0803BD5C
-	adds r0, r6, #0
-	bl sub_80573D0
-	b _0803BD9C
-	.align 2, 0
-_0803BD48: .4byte 0x080DD96A
-_0803BD4C: .4byte 0x02010400
-_0803BD50: .4byte 0x02022EC0
-_0803BD54: .4byte gCardInfo
-_0803BD58: .4byte 0x00000642
-_0803BD5C:
-	mov r0, sp
-	strh r7, [r0]
-	ldr r5, _0803BDA4
-	adds r1, r6, #0
-	adds r2, r5, #0
-	bl CpuSet
-	movs r4, #0x80
-	lsls r4, r4, #3
-	adds r6, r6, r4
-	mov r0, sp
-	adds r0, #2
-	strh r7, [r0]
-	adds r1, r6, #0
-	adds r2, r5, #0
-	bl CpuSet
-	adds r6, r6, r4
-	add r0, sp, #4
-	strh r7, [r0]
-	adds r1, r6, #0
-	adds r2, r5, #0
-	bl CpuSet
-	adds r6, r6, r4
-	mov r0, sp
-	adds r0, #6
-	strh r7, [r0]
-	adds r1, r6, #0
-	adds r2, r5, #0
-	bl CpuSet
-_0803BD9C:
-	add sp, #8
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0803BDA4: .4byte 0x01000080
+	.section .text6_after_803BD18
 
 	THUMB_FUNC_START sub_803BDA8
 sub_803BDA8: @ 0x0803BDA8
