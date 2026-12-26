@@ -2819,3 +2819,11 @@ void sub_803A4B4 (void) {
   *oam++ = 0;
   *oam = 0x100;
 }
+
+__attribute__((section(".text6_803A490")))
+void sub_803A490 (void) {
+  struct OamData *src = (struct OamData *)(gOamBuffer + 48);
+  struct OamData *dst = src + 1;
+  *dst = *src;
+  dst->objMode = 2;
+}
