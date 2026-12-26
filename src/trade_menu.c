@@ -3876,6 +3876,39 @@ void sub_803AA14 (u8 arg0) {
   }
 }
 
+__attribute__((section(".text6_803AAB0")))
+void sub_803AAB0 (u8 arg0) {
+  u8 buffer[44];
+  u8 i = 0;
+  u8 j = 0;
+  const u8 *name = GetCurrentLanguageString(gCardInfo.name);
+
+  if (g2022EC0.unk642[gCardInfo.id] && *name && *name != '$') {
+    for (;;) {
+      if ((s8)name[i] < 0) {
+        buffer[i] = name[i];
+        i++;
+      }
+      buffer[i] = name[i];
+      i++;
+      j++;
+      if (j > 0x13)
+        goto end;
+      if (name[i] && name[i] != '$')
+        continue;
+      break;
+    }
+  }
+  while (j <= 0x13) {
+    buffer[i] = ' ';
+    i++;
+    j++;
+  }
+end:
+  buffer[i] = 0;
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC000 + (g80DD8F8[arg0] << 5), buffer, 0x901);
+}
+
 __attribute__((section(".text6_803E094")))
 void sub_803E094 (void) {
   u32 *oam = (u32 *)gOamBuffer;
