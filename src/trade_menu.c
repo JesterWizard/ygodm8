@@ -2338,6 +2338,56 @@ void sub_803C128 (void) {
   REG_DISPCNT |= DISPCNT_WIN1_ON;
 }
 
+extern u8 *gTypeIconTiles[][NUM_LANGUAGES];
+extern u8 g80DD7D6[];
+extern u8 g80DD7DB[];
+extern u16 g80DD7E0[];
+void sub_803D62C (void);
+
+__attribute__((section(".text6_803C308")))
+void sub_803C308 (void) {
+  u8 i;
+  u8 *ptr;
+  CpuFill16(0, gBgVram.cbb0 + 0xC000, 32);
+  ptr = gBgVram.cbb0 + 0xC000;
+  CopyStarTile(ptr + 0x20);
+  CopySwordTile(ptr + 0x40);
+  CopyShieldTile(ptr + 0x60);
+  CopyStringTilesToVRAMBuffer(ptr + 0xE0, (const u8 *)0x080DEA54, 0x1801);
+  i = 0;
+  do {
+    CpuCopy16(gAttributeIconTiles[i][gLanguage], gBgVram.cbb0 + 0xC220 + i * 128, 128);
+  } while (++i <= 11);
+  i = 0;
+  do {
+    CpuCopy16(gTypeIconTiles[i][gLanguage], gBgVram.cbb0 + 0xC820 + i * 128, 128);
+  } while (++i <= 20);
+  i = 0;
+  do {
+    CpuCopy16(gTypeIconTiles[i + 21][gLanguage], gBgVram.cbb0 + 0xD2A0 + i * 256, 256);
+  } while (++i <= 2);
+  sub_8008BF8((void *)0x020000A0);
+  CpuFill16(0x5000, gBgVram.cbb0 + 0xF800, 0x800);
+  {
+    u8 j;
+    for (i = 0; i < 5; i++) {
+      u16 tile = g80DD7E0[i];
+      u16 col = g80DD7D6[i];
+      u32 rowOff = (g80DD7DB[i] << 5) + 0x7C00;
+      u16 *dest = (u16 *)(gBgVram.cbb0 + ((rowOff + col) << 1));
+      for (j = 0; j < 7; j++) {
+        dest[0] = (tile & 0x3FF) | 0x5000;
+        dest[1] = ((tile + 1) & 0x3FF) | 0x5000;
+        dest[32] = ((tile + 2) & 0x3FF) | 0x5000;
+        dest[33] = ((tile + 3) & 0x3FF) | 0x5000;
+        tile += 4;
+        dest += 2;
+      }
+    }
+  }
+  sub_803D62C();
+}
+
 __attribute__((section(".text6_after_8039C68_803E488")))
 void sub_803E488 (void) {
   unsigned stopProcessing;
@@ -2963,6 +3013,42 @@ void sub_803DA98 (void) {
   gBLDY = 8;
 }
 
+struct Unk8FA3558OamData {
+  u16 unk0;
+  u16 unk2;
+  u16 unk4;
+};
+
+struct Unk8FA3558Frame {
+  u8 unk0;
+  u8 filler1[3];
+  struct Unk8FA3558OamData *unk4;
+};
+
+__attribute__((section(".text6_803DFE8")))
+void sub_803DFE8 (void) {
+  u32 *oam = (u32 *)gOamBuffer;
+  struct Unk8FA3558OamData *temp = ((struct Unk8FA3558Frame *)g8FA3558[15])->unk4;
+  u32 *ptr;
+  *oam = ((temp->unk2 << 16) | temp->unk0) & 0xFFFFF3FF;
+  *oam |= 0x400;
+  oam++;
+  *oam = temp->unk4 & 0xFFFFF3FF;
+  *oam |= 0x800;
+  oam++;
+  ptr = oam + g2022EC0.unkFBB * 4;
+  *ptr &= 0xFFFFF3FF;
+  ptr += 2;
+  *ptr |= 0xC00;
+  gBLDCNT |= 0x400;
+  gBLDY = 4;
+  REG_BG2CNT = 0x1A0A;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT |= DISPCNT_BG2_ON;
+}
+
 __attribute__((section(".text6_803E254")))
 void sub_803E254 (void) {
   gBLDALPHA = g80DD698[g2022EC0.unkFBC];
@@ -3162,6 +3248,46 @@ void sub_803D9E8 (void) {
   *oam = 0x100;
 }
 
+extern u16 g80DD956[];
+extern u16 g80DD960[];
+extern u16 g80DD96A[];
+
+__attribute__((section(".text6_803B31C")))
+void sub_803B31C (void) {
+  u32 i;
+  void *src = (void *)0x08A3C204;
+  void *dst = (void *)0x02011500;
+  void *pal;
+  void *src2;
+  struct OamData *oam;
+  CpuSet(src, dst, 0x10);
+  CpuSet((u8 *)src + 0x20, (u8 *)dst + 0x400, 0x10);
+  CpuSet((void *)0x08A3C244, pal = (void *)0x02000340, 0x10);
+  src2 = (void *)0x08A3C264;
+  CpuSet(src2, (u8 *)dst + 0x20, 0x20);
+  CpuSet((u8 *)src2 + 0x40, (u8 *)dst + 0x420, 0x20);
+  CpuSet((void *)0x08A3C2E4, (u8 *)pal + 0x20, 0x10);
+  CopyMiniCardPalette((u16 *)((u8 *)pal - 0x140));
+  for (i = 0; i <= 4; i++) {
+    oam = (struct OamData *)gOamBuffer + i;
+    oam->y = g80DD956[i];
+    oam->affineMode = 0;
+    oam->objMode = 0;
+    oam->mosaic = 0;
+    oam->bpp = 1;
+    oam->shape = 0;
+    oam->x = g80DD960[i];
+    oam->pad = 0;
+    oam->hflip = 0;
+    oam->vflip = 0;
+    oam->size = 2;
+    oam->tileNum = g80DD96A[i];
+    oam->priority = 3;
+    oam->paletteNum = 0;
+    oam->affineParam = 0;
+  }
+}
+
 __attribute__((section(".text6_803B468")))
 void sub_803B468 (void) {
   struct OamData *oam;
@@ -3304,4 +3430,172 @@ void sub_8038F1C (void) {
     }
   }
   sub_803A0AC();
+}
+
+__attribute__((section(".text6_803D6F8")))
+void sub_803D6F8 (void) {
+  u8 *ptr = gBgVram.cbb0 + 0xC000 + (g80DD7E0[1] << 5);
+  CpuSet(ptr, ptr - 0x500, 0x280);
+  ptr += 0x500;
+  CpuSet(ptr, ptr - 0x500, 0x280);
+  ptr += 0x500;
+  CpuSet(ptr, ptr - 0x500, 0x280);
+  ptr += 0x500;
+  CpuSet(ptr, ptr - 0x500, 0x280);
+  SetCardInfo((u16)sub_80383E4(4));
+  sub_803C540(4);
+}
+
+extern u8 g80DD8E4[];
+extern u8 g80DD8E9[];
+
+__attribute__((section(".text6_803AA14")))
+void sub_803AA14 (u8 arg0) {
+  u16 *p;
+  const u8 *qx;
+  u32 off;
+  /* Forming qx before off is load-bearing: it materialises the x-table address first, as in retail. */
+  qx = g80DD8E4 + arg0;
+  off = (g80DD8E9[arg0] << 5) + 0x7C00;
+  p = (u16 *)(gBgVram.cbb0 + ((off + *qx) << 1));
+  if (g2022EC0.unk642[gCardInfo.id]) {
+    ConvertU16ToDigitBuffer(gCardInfo.id, DIGIT_FLAG_ALIGN_LEFT);
+    *p++ = (gDigitBufferU16[0] + 7) | 0x5000;
+    *p++ = (gDigitBufferU16[1] + 7) | 0x5000;
+    p[0] = (gDigitBufferU16[2] + 7) | 0x5000;
+    p[1] = (gDigitBufferU16[3] + 7) | 0x5000;
+  } else {
+    *p++ = 0x5000;
+    *p++ = 0x5000;
+    p[0] = 0x5000;
+    p[1] = 0x5000;
+  }
+}
+
+__attribute__((section(".text6_803E094")))
+void sub_803E094 (void) {
+  u32 *oam = (u32 *)gOamBuffer;
+  u16 *src = *(u16 **)((u8 *)g8FA3558[14] + 4);
+  u32 *p;
+  *oam = ((src[1] << 16) | src[0]) & 0xFFFFF3FF;
+  *oam |= 0x400;
+  oam++;
+  *oam = src[2] & 0xFFFFF3FF;
+  *oam |= 0x800;
+  oam++;
+  p = (u32 *)((u8 *)oam + (g2022EC0.unkFBB << 4));
+  *p &= 0xFFFFF3FF;
+  p += 2;
+  *p |= 0xC00;
+  gBLDCNT |= 0x400;
+  gBLDY = 4;
+  REG_BG2CNT = 0x1B0A;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT |= DISPCNT_BG2_ON;
+}
+
+struct Unk8FA3558Entry {
+  u8 unk0;
+  u8 unk1;
+  u8 filler2[2];
+  u16 *unk4;
+};
+
+__attribute__((section(".text6_803DE90")))
+void sub_803DE90 (void) {
+  struct Unk8FA3558Entry *entry;
+  u16 *src;
+  u32 *oam = (u32 *)gOamBuffer;
+  u32 *temp;
+  entry = (struct Unk8FA3558Entry *)g8FA3558[12];
+  src = entry->unk4;
+  *oam = ((src[1] << 16) | src[0]) & 0xFFFFF3FF;
+  *oam |= 0x400;
+  oam++;
+  *oam = src[2] & 0xFFFFF3FF;
+  *oam |= 0x800;
+  oam++;
+  temp = oam + g2022EC0.unkFBB * 4;
+  *temp &= 0xFFFFF3FF;
+  temp += 2;
+  *temp |= 0xC00;
+  gBLDCNT |= 0x400;
+  gBLDY = 4;
+  REG_BG2CNT = 0x1D0A;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT |= DISPCNT_BG2_ON;
+}
+
+__attribute__((section(".text6_803DF3C")))
+void sub_803DF3C (void) {
+  u32 *oam = (u32 *)gOamBuffer;
+  struct Unk8FA3558OamData *src = (struct Unk8FA3558OamData *)((struct Unk8FA3558Entry *)g8FA3558[13])->unk4;
+  u32 *ptr;
+  *oam = ((src->unk2 << 16) | src->unk0) & 0xFFFFF3FF;
+  *oam |= 0x400;
+  oam++;
+  *oam = src->unk4 & 0xFFFFF3FF;
+  *oam |= 0x800;
+  oam++;
+  ptr = (u32 *)((u8 *)oam + (g2022EC0.unkFBB << 4));
+  *ptr &= 0xFFFFF3FF;
+  ptr += 2;
+  *ptr |= 0xC00;
+  gBLDCNT |= 0x400;
+  gBLDY = 4;
+  REG_BG2CNT = 0x1C0A;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT |= DISPCNT_BG2_ON;
+}
+
+extern u16 g80DD83E[];
+extern u16 g80DD848[];
+extern u16 g80DD852[];
+
+__attribute__((section(".text6_803CDAC")))
+void sub_803CDAC (void) {
+  u8 *src;
+  u8 *dst;
+  u8 *src3;
+  u8 *dst2;
+  u8 *src2;
+  u32 i;
+  struct OamData *oam;
+  src = (void *)0x08A38C8C;
+  dst = (void *)0x02011500;
+  CpuSet(src, dst, 0x10);
+  CpuSet(src + 0x20, dst + 0x400, 0x10);
+  src3 = (void *)0x08A38CCC;
+  dst2 = (void *)0x02000340;
+  CpuSet(src3, dst2, 0x10);
+  src2 = (void *)0x08A38CEC;
+  CpuSet(src2, dst + 0x20, 0x20);
+  CpuSet(src2 + 0x40, dst + 0x420, 0x20);
+  CpuSet((void *)0x08A38D6C, dst2 + 0x20, 0x10);
+  CopyMiniCardPalette((void *)(dst2 - 0x140));
+  i = 0;
+  do {
+    oam = &((struct OamData *)gOamBuffer)[i];
+    oam->y = g80DD83E[i];
+    oam->affineMode = 0;
+    oam->objMode = 0;
+    oam->mosaic = 0;
+    oam->bpp = 1;
+    oam->shape = 0;
+    oam->x = g80DD848[i];
+    oam->pad = 0;
+    oam->hflip = 0;
+    oam->vflip = 0;
+    oam->size = 2;
+    oam->tileNum = g80DD852[i];
+    oam->priority = 3;
+    oam->paletteNum = 0;
+    oam->affineParam = 0;
+  } while (++i <= 4);
 }
