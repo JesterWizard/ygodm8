@@ -2380,6 +2380,31 @@ void sub_803C128 (void) {
   REG_DISPCNT |= DISPCNT_WIN1_ON;
 }
 
+extern u16 g8A3581C[][30];
+
+__attribute__((section(".text6_803C1E4")))
+void sub_803C1E4 (void) {
+  u32 i;
+  u8 *base;
+  u16 r7;
+
+  CpuFill16(0, base = (void *)0x02008400, 32);
+  CopyStringTilesToVRAMBuffer(base + 0x20, (const u8 *)0x080DE594, 0x901);
+  for (i = 0; i < 20; i++)
+    CpuCopy16(g8A3581C[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
+  r7 = sub_08007FEC(4, 3, 0xB800) & 0xFF00;
+  for (i = 0; i < 10; i++) {
+    sub_800800C(i + 4, 5, 0xB800, (g8DF811C[i] + 21) | r7);
+    sub_800800C(i + 4, 6, 0xB800, (g8DF811C[i] + 23) | r7);
+    sub_800800C(i + 4, 15, 0xB800, (g8DF811C[i] + 61) | r7);
+    sub_800800C(i + 4, 16, 0xB800, (g8DF811C[i] + 63) | r7);
+  }
+  for (i = 0; i < 14; i++) {
+    sub_800800C(i + 16, 5, 0xB800, (g8DF811C[i] + 81) | r7);
+    sub_800800C(i + 16, 6, 0xB800, (g8DF811C[i] + 83) | r7);
+  }
+}
+
 extern u8 *gTypeIconTiles[][NUM_LANGUAGES];
 extern u8 g80DD7D6[];
 extern u8 g80DD7DB[];
