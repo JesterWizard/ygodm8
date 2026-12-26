@@ -2792,4 +2792,10 @@ void sub_803A448 (void) {
   *oam = 0x100;
 }
 
-
+__attribute__((section(".text6_803A424")))
+void sub_803A424 (void) {
+  struct OamData *src = (struct OamData *)(gOamBuffer + 40);
+  struct OamData *dst = src + 1;
+  *dst = *src;
+  dst->objMode = 2;
+}
