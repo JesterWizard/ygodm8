@@ -366,6 +366,8 @@ SECTIONS
         asm/main_menu.o(.text_after_80252B8);
         src/main_menu.o(.text_80253A4);
         asm/main_menu.o(.text_after_80253A4);
+        src/main_menu.o(.text_80253E8);
+        asm/main_menu.o(.text_after_80253E8);
         src/duel/duel_status.o(.text);
         src/ante.o(.text);
         src/password_terminal.o(.text);
@@ -871,6 +873,8 @@ SECTIONS
     g8E0E53C = 0x8E0E53C;
     g80C1D00 = 0x80C1D00;
     g80C1D09 = 0x80C1D09;
+    g80C1D11 = 0x80C1D11;
+    g80C1D1A = 0x80C1D1A;
     g80C1D24 = 0x80C1D24;
     g80C1D3E = 0x80C1D3E;
     g80C1D42 = 0x80C1D42;

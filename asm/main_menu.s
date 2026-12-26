@@ -769,33 +769,7 @@ _080253A0: .4byte 0xFFFFF3FF
 
 	.section .text_after_80253A4
 
-	THUMB_FUNC_START sub_80253E8
-sub_80253E8: @ 0x080253E8
-	ldr r2, _0802540C
-	ldr r3, _08025410
-	adds r1, r3, #0
-	strh r1, [r2]
-	ldr r3, _08025414
-	ldr r2, _08025418
-	ldr r1, _0802541C
-	ldrb r0, [r0, #2]
-	adds r0, r0, r1
-	ldrb r0, [r0]
-	lsls r0, r0, #1
-	adds r0, r0, r2
-	ldrh r0, [r0]
-	strh r0, [r3]
-	ldr r1, _08025420
-	movs r0, #0
-	strh r0, [r1]
-	bx lr
-	.align 2, 0
-_0802540C: .4byte gBLDCNT
-_08025410: .4byte 0x000008D8
-_08025414: .4byte gBLDALPHA
-_08025418: .4byte 0x080C1D1A
-_0802541C: .4byte 0x080C1D11
-_08025420: .4byte gBLDY
+	.section .text_after_80253E8
 
 	THUMB_FUNC_START sub_8025424
 sub_8025424: @ 0x08025424
