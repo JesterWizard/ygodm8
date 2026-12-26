@@ -1133,23 +1133,7 @@ _08023ED4:
 	bx r0
 	.byte 0x00, 0x00
 
-	THUMB_FUNC_START sub_8023EDC
-sub_8023EDC: @ 0x08023EDC
-	ldr r1, _08023EF4
-	movs r0, #0
-	movs r3, #0x80
-	lsls r3, r3, #2
-	movs r2, #0x80
-	lsls r2, r2, #0x11
-_08023EE8:
-	stm r1!, {r3}
-	stm r1!, {r2}
-	adds r0, #1
-	cmp r0, #0x7f
-	bls _08023EE8
-	bx lr
-	.align 2, 0
-_08023EF4: .4byte gOamBuffer
+.section .text_after_8023EDC
 
 	THUMB_FUNC_START sub_8023EF8
 sub_8023EF8: @ 0x08023EF8
