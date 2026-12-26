@@ -11540,32 +11540,6 @@ _0803D2A4: .4byte LoadOam
 	.byte 0x02, 0x20, 0xFF, 0xF7, 0x83, 0xF9, 0x04, 0x48, 0xCA, 0xF7, 0x10, 0xFF, 0xCA, 0xF7, 0x30, 0xFF
 	.byte 0x08, 0xF0, 0x66, 0xF9, 0x01, 0xBC, 0x00, 0x47, 0xC9, 0x54, 0x04, 0x08
 
-	THUMB_FUNC_START sub_803D3CC
-sub_803D3CC: @ 0x0803D3CC
-	push {lr}
-	bl sub_803D9C4
-	bl sub_803D9E8
-	bl sub_803D934
-	ldr r1, _0803D400
-	movs r0, #4
-	strh r0, [r1]
-	ldr r0, _0803D404
-	bl SetVBlankCallback
-	bl WaitForVBlank
-	bl LoadBlendingRegs
-	movs r2, #0x80
-	lsls r2, r2, #0x13
-	ldrh r1, [r2]
-	ldr r0, _0803D408
-	ands r0, r1
-	strh r0, [r2]
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0803D400: .4byte gBLDY
-_0803D404: .4byte LoadOam
-_0803D408: .4byte 0x0000FEFF
-
 	.section .text6_after_803D40C
 
 	THUMB_FUNC_START sub_803D43C

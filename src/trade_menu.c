@@ -2588,6 +2588,18 @@ void sub_803D62C (void) {
   } while (++i <= 4);
 }
 
+__attribute__((section(".text6_803D3CC")))
+void sub_803D3CC (void) {
+  sub_803D9C4();
+  sub_803D9E8();
+  sub_803D934();
+  gBLDY = 4;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT &= ~DISPCNT_BG0_ON;
+}
+
 __attribute__((section(".text6_803D40C")))
 void sub_803D40C (void) {
   sub_803D62C();
@@ -2628,7 +2640,6 @@ void sub_8039B88 (void) {
 
 void sub_803D1A4 (void);
 void sub_803D274 (void);
-void sub_803D3CC (void);
 void sub_803EA34 (void);
 void sub_803E96C (void);
 void sub_803C128 (void);
