@@ -2696,63 +2696,7 @@ _08039618: .4byte 0xFFFF3FC0
 _0803961C: .4byte gCardInfo
 _08039620: .4byte 0x02021BD0
 
-	.section .text6_after_8039624
-
-	THUMB_FUNC_START sub_80396B0
-sub_80396B0: @ 0x080396B0
-	push {r4, r5, r6, lr}
-	ldr r1, _08039710
-	ldr r5, _08039714
-	ldr r3, _08039718
-	ldr r0, _0803971C
-	adds r3, r3, r0
-	ldrb r0, [r3]
-	lsls r0, r0, #1
-	adds r0, r0, r5
-	ldrh r2, [r0]
-	ldr r4, _08039720
-	adds r0, r4, #0
-	ands r0, r2
-	movs r6, #0xa0
-	lsls r6, r6, #7
-	adds r2, r6, #0
-	orrs r0, r2
-	strh r0, [r1]
-	adds r1, #2
-	ldrb r0, [r3]
-	lsls r0, r0, #1
-	adds r0, r0, r5
-	ldrh r0, [r0]
-	adds r0, #1
-	ands r0, r4
-	orrs r0, r2
-	strh r0, [r1]
-	adds r1, #0x3e
-	ldrb r0, [r3]
-	lsls r0, r0, #1
-	adds r0, r0, r5
-	ldrh r0, [r0]
-	adds r0, #2
-	ands r0, r4
-	orrs r0, r2
-	strh r0, [r1]
-	ldrb r0, [r3]
-	lsls r0, r0, #1
-	adds r0, r0, r5
-	ldrh r0, [r0]
-	adds r0, #3
-	ands r0, r4
-	orrs r0, r2
-	strh r0, [r1, #2]
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08039710: .4byte 0x02007438
-_08039714: .4byte 0x080DD712
-_08039718: .4byte 0x02022EC0
-_0803971C: .4byte 0x00000FAA
-_08039720: .4byte 0x000003FF
+	.section .text6_after_80396B0
 
 	THUMB_FUNC_START sub_8039724
 sub_8039724: @ 0x08039724
