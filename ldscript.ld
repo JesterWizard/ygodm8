@@ -295,6 +295,8 @@ SECTIONS
 
         src/deck_menu.o(.text);
         asm/code2.o(.text);
+        src/deck_menu.o(.text_801E9EC);
+        asm/code2.o(.text_after_801E9EC);
         src/code_801EF30.o(.text);
         src/code_22.o(.text);
 

@@ -1666,12 +1666,17 @@ void sub_801E928 (void) {
   }
 }
 
-/*
-//sl = gVr
+// Inline helpers are load-bearing: they keep (r7+3)/(r7+4) from being
+// reassociated into (i*3+3)+r7 by fold, matching retail's temps.
+static inline int RowPlus3 (int r) { return r + 3; }
+static inline int RowPlus4 (int r) { return r + 4; }
+
+__attribute__((section(".text_801E9EC")))
 void sub_801E9EC (void) {
   unsigned char i, j;
+  unsigned char r7;
+  int a, b;
   for (i = 0; i < 5; i++) {
-    unsigned char r7;
     SetCardInfo(GetSelectedCardWithOffset(i));
     r7 = 0;
     if (i > 1) {
@@ -1680,25 +1685,23 @@ void sub_801E9EC (void) {
         r7 = 1;
     }
     if (gCardInfo.id != CARD_NONE) {
-      //r5 = i * 2
-      //r4 = (i * 3 + (r7 + 3)) * 32
-      gVr.b[(i * 3 + (r7 + 3)) * 32 + 0x7C14] = 0x5002;
+      gVr.b[(i * 3 + (a = r7 + 3)) * 32 + 0x7C14] = 0x5002;
       ConvertU16ToDigitBuffer(gCardInfo.atk, DIGIT_FLAG_NONE);
       for (j = 0; j < 5; j++)
-        gVr.b[(i * 3 + (r7 + 3)) * 32 + 0x7C15 + j] = gDigitBufferU16[j] + 0x2009;
-      gVr.b[(i * 3 + (r7 + 4)) * 32 + 0x7C14] = 0x5003;
+        gVr.b[(0x7C15 + j) + (i * 3 + a) * 32] = gDigitBufferU16[j] + 0x2009;
+      gVr.b[(i * 3 + (b = r7 + 4)) * 32 + 0x7C14] = 0x5003;
       ConvertU16ToDigitBuffer(gCardInfo.def, DIGIT_FLAG_NONE);
       for (j = 0; j < 5; j++)
-        gVr.b[(i * 3 + (r7 + 4)) * 32 + 0x7C15 + j] = gDigitBufferU16[j] + 0x1009;
+        gVr.b[(0x7C15 + j) + (i * 3 + b) * 32] = gDigitBufferU16[j] + 0x1009;
     }
     else {
       for (j = 0; j < 6; j++)
-        gVr.b[(i * 3 + (r7 + 3)) * 32 + 0x7C14 + j] = 0x5000;
+        gVr.b[(0x7C14 + j) + (i * 3 + RowPlus3(r7)) * 32] = 0x5000;
       for (j = 0; j < 6; j++)
-        gVr.b[(i * 3 + (r7 + 4)) * 32 + 0x7C14 + j] = 0x5000;
+        gVr.b[(0x7C14 + j) + (i * 3 + RowPlus4(r7)) * 32] = 0x5000;
     }
   }
-}*/
+}
 
 
 
