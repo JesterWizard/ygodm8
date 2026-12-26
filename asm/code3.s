@@ -786,51 +786,6 @@ _08023D1C: .4byte 0x0000E305
 
 .section .text_after_8023D7C
 
-	THUMB_FUNC_START sub_8023D7C
-sub_8023D7C: @ 0x08023D7C
-	push {r4, r5, lr}
-	lsls r4, r1, #0x18
-	lsrs r4, r4, #0x18
-	lsls r0, r0, #0x10
-	lsrs r0, r0, #0x10
-	movs r1, #0
-	bl ConvertU16ToDigitBuffer
-	ldr r1, _08023DCC
-	lsls r4, r4, #0xc
-	ldr r3, _08023DD0
-	ldr r0, _08023DD4
-	adds r2, r0, #0
-	ldrb r5, [r3]
-	adds r0, r2, r5
-	orrs r0, r4
-	strh r0, [r1]
-	adds r1, #2
-	ldrb r5, [r3, #1]
-	adds r0, r2, r5
-	orrs r0, r4
-	strh r0, [r1]
-	adds r1, #2
-	ldrb r5, [r3, #2]
-	adds r0, r2, r5
-	orrs r0, r4
-	strh r0, [r1]
-	adds r1, #2
-	ldrb r5, [r3, #3]
-	adds r0, r2, r5
-	orrs r0, r4
-	strh r0, [r1]
-	ldrb r3, [r3, #4]
-	adds r2, r2, r3
-	orrs r4, r2
-	strh r4, [r1, #2]
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08023DCC: .4byte 0x0200CEF0
-_08023DD0: .4byte 0x02021BD0
-_08023DD4: .4byte 0x00000301
-
 .section .text_after_8023DD8
 
 	.byte 0xF0, 0xB5, 0x07, 0x1C, 0x0C, 0x1C, 0x12, 0x06, 0x12, 0x0E, 0x1B, 0x06, 0x1B, 0x0E, 0x00, 0x26

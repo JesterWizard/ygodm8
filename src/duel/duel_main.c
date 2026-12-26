@@ -2656,3 +2656,17 @@ void sub_8023D20(u32 arg0, u8 arg1) {
   *dst++ = (arg1 << 12) | gDigitBufferU16[3] + 0x301;
   *dst++ = (arg1 << 12) | gDigitBufferU16[4] + 0x301;
 }
+
+__attribute__((section(".textsub8023D7C")))
+void sub_8023D7C (int arg0, u8 arg1) {
+  u16 *p;
+  int pal;
+  ConvertU16ToDigitBuffer(arg0, 0);
+  p = (u16 *)0x0200CEF0;
+  pal = arg1 << 12;
+  *p++ = gDigitBufferU16[0] + 0x301 | pal;
+  *p++ = gDigitBufferU16[1] + 0x301 | pal;
+  *p++ = gDigitBufferU16[2] + 0x301 | pal;
+  *p++ = gDigitBufferU16[3] + 0x301 | pal;
+  *p = pal | (gDigitBufferU16[4] + 0x301);
+}
