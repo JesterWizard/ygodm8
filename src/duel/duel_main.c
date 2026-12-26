@@ -2365,6 +2365,30 @@ extern u8 gDE2F08[];
 extern u16 gDE7358[][30];
 extern u16 gDE7808[];
 
+__attribute__((section(".textsub80238C4")))
+void sub_80238C4 (void) {
+  unsigned short i, j;
+  for (i = 0; i < 16; i++) {
+    for (j = 0; j < 512; j++) {
+      struct PlttData *pltt = (struct PlttData*)&gPaletteBuffer[j];
+      if (pltt->r > 1)
+        pltt->r -= 2;
+      else
+        pltt->r = 0;
+      if (pltt->g > 1)
+        pltt->g -= 2;
+      else
+        pltt->g = 0;
+      if (pltt->b > 1)
+        pltt->b -= 2;
+      else
+        pltt->b = 0;
+    }
+    SetVBlankCallback(LoadPalettes);
+    WaitForVBlank();
+  }
+}
+
 __attribute__((section(".textsub8023DD8")))
 void sub_8023DD8 (void) {
   u32 i;
