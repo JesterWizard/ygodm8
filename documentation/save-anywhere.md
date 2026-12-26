@@ -52,7 +52,7 @@ High-level stages:
 
 | Stage | Trigger | Result |
 |--------|---------|--------|
-| Menu selection | **A** on **Save Anywhere** in `DebugMenuRoot` | Sets `gDebugMenuPendingSaveAnywhere` and exits the menu |
+| Menu selection | **A** on **Save Anywhere** in `DebugMenuPanelMain` (`debug_menu_panel.c`) | Sets `gDebugMenuPendingSaveAnywhere` and exits the menu |
 | Field restore | `OverworldRestoreAfterDebugMenu()` in `ProcessInput__Replacement` | Reloads map OBJ/BG state after debug GFX teardown |
 | Deferred open | `sub_804EF10__Replacement` (two-frame deferral) | One skipped end frame, one full end frame, then opens dialogue |
 | Dialogue | `DebugSaveAnywhere_OpenDialogNow()` | Vanilla `OverworldLoadGraphics`, entity palettes, `InitiateScript` with house prompt |
@@ -139,7 +139,7 @@ Normal saves call `DebugSaveAnywhere_ClearSavedPosition()` so a subsequent **Con
 |--------|----------|-------------|
 | Public API | `include/debug_save_anywhere.h` | Struct, magic, flags, function declarations |
 | Core logic | `DebugSaveAnywhere_*` in `src_custom/debug_save_anywhere.c` | Capture, apply, flash sync, dialogue open |
-| Root menu row | `DebugMenuRoot` in `src_custom/debug/debug_menu.c` | Row 12 label **Save Anywhere**; **A** sets pending flag and breaks out |
+| Root menu row | `DebugMenuPanelMain` in `src_custom/debug/debug_menu_panel.c` | System group row **Save Anywhere**; **A** sets pending flag and breaks out |
 | Menu handoff | `DebugMenu_ApplyPendingSaveAnywhere` in `src_custom/debug_save_anywhere.c` | Converts menu pending → open-dialog pending |
 | Overworld input | `ProcessInput__Replacement` in `src_custom/overworld_hooks.c` | Restore after menu, defer dialogue open |
 | End-frame deferral | `sub_804EF10__Replacement` in `src_custom/overworld_hooks.c` | Skip frame + two-phase dialog ready |

@@ -450,7 +450,7 @@ u16 DebugMenuButtons(void) {
 }
 
 /* ------------------------------------------------------------------ */
-/*  OAM helpers — must precede DebugMenuRoot                           */
+/*  OAM helpers — must precede the panel root (debug_menu_panel.c)     */
 /* ------------------------------------------------------------------ */
 
 static void DebugMenuClearCursorOam(void) {
@@ -553,64 +553,7 @@ static void DebugMenuDrawSectionTitle(u8 view) {
         palMask | (tileBase + i);
 }
 
-/* ------------------------------------------------------------------ */
-/*  Root menu loop                                                    */
-/* ------------------------------------------------------------------ */
-
-static void DebugMenuRoot(void) {
-  u8 cursor = 0, scrollTop = 0;
-  DebugMenuLatchButtons();
-  DebugMenuRedraw(0, 0, DEBUG_VIEW_ROOT);
-  DebugMenuClearAuxOam();
-  while (1) {
-    u16 buttons = DebugMenuButtons();
-    if (buttons & R_BUTTON)
-      REG_DISPCNT ^= DISPCNT_BG0_ON;
-    if (buttons & B_BUTTON)
-      break;
-    if (buttons & DPAD_UP && cursor != 0) {
-      PlayMusic(SFX_MOVE_CURSOR);
-      if (--cursor < scrollTop) scrollTop = cursor;
-      DebugMenuRedraw(scrollTop, cursor, DEBUG_VIEW_ROOT);
-    }
-    if (buttons & DPAD_DOWN && cursor < DEBUG_ROOT_ITEMS - 1) {
-      PlayMusic(SFX_MOVE_CURSOR);
-      if (++cursor >= scrollTop + DEBUG_ROWS)
-        scrollTop = cursor - (DEBUG_ROWS - 1);
-      DebugMenuRedraw(scrollTop, cursor, DEBUG_VIEW_ROOT);
-    }
-    if (buttons & A_BUTTON) {
-      PlayMusic(SFX_SELECT);
-      DebugMenuWaitRelease(A_BUTTON);
-      DebugMenuLatchButtons();
-      if (cursor == 0) DebugMusicViewer();
-      else if (cursor == 1) DebugPortraitViewer();
-      else if (cursor == 2) DebugSpriteViewer();
-      else if (cursor == 3) DebugReactionViewer();
-      else if (cursor == 4) DebugGraphicViewer();
-      else if (cursor == 5) DebugVoiceViewer();
-      else if (cursor == 6) DebugMatchSetterViewer();
-      else if (cursor == 7) DebugMapViewer();
-      else if (cursor == 8) DebugSceneViewer();
-      else if (cursor == 9) DebugAiModeViewer();
-      else if (cursor == 10) DebugRulesetViewer();
-      else if (cursor == 11) DebugDeckPresetViewer();
-      else if (cursor == 12) DebugRuntimeConfigViewer();
-      else if (cursor == 13) DebugTimedDuelViewer();
-      else if (cursor == 14) DebugMechanicsViewer();
-      else if (cursor == 15) DebugCursorViewer();
-      else { gDebugMenuPendingSaveAnywhere = TRUE; break; }
-      DebugMenuLatchButtons();
-      scrollTop = 0;
-      if (cursor >= DEBUG_ROWS) scrollTop = cursor - (DEBUG_ROWS - 1);
-      DebugMenuRedraw(scrollTop, cursor, DEBUG_VIEW_ROOT);
-      DebugMenuClearAuxOam();
-    }
-    DebugMenuUpdateCursor(cursor - scrollTop);
-    LoadOam();
-    DebugMenuWaitVBlank();
-  }
-}
+/* Root menu loop lives in debug_menu_panel.c (gx-style glass panel). */
 
 /* ------------------------------------------------------------------ */
 /*  Entry / exit                                                      */
@@ -637,9 +580,9 @@ void DebugMenuMain(void) {
   gDebugMenuPendingSceneActive = 0xFF;
   gDebugMenuPendingSaveAnywhere = FALSE;
   TimedDuel_ResetRuntime();
-  DebugMenuLoadGraphics();
-  DebugMenuLatchButtons();
-  DebugMenuRoot();
+  /* gx-style glass panel root; viewers load the legacy sidebar
+   * graphics on demand (see debug_menu_panel.c). */
+  DebugMenuPanelMain();
   DebugMenuWaitRelease(B_BUTTON);
   DebugMenuClearPortraitObjStash();
   DebugMenuClearSpriteObjStash();

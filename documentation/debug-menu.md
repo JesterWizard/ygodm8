@@ -10,7 +10,9 @@
 - [Related: Save Anywhere](#related-save-anywhere)
 - [Source Layout](#source-layout)
 - [Access](#access)
-- [Root Menu](#root-menu)
+- [Menu Structure](#menu-structure)
+- [Controls](#controls)
+- [Presentation](#presentation)
 - [Music Viewer](#music-viewer)
 - [Adding Tracks](#adding-tracks)
 - [Portrait Viewer](#portrait-viewer)
@@ -19,16 +21,16 @@
 - [Adding Sprites](#adding-sprites)
 - [Reaction Viewer](#reaction-viewer)
 - [AI Mode](#ai-mode)
-- [Text Layout](#text-layout)
+- [Viewer Text Layout](#viewer-text-layout)
 - [Code Locations](#code-locations)
 - [TODO](#todo)
 - [Limitations & Bugs](#limitations--bugs)
 
 ## Introduction
 
-The debug menu is a developer-facing overlay for testing game systems outside normal story flow. It renders as an **80px-wide sidebar on BG1** over the right edge of the overworld (screen columns 20-29), keeping the overworld map visible behind it. The sidebar art comes from `src_custom/assets/menus/debug_menu.png`. Text and cursor render on top of the sidebar. A hardware window (`WIN0`) clips BG1 to the sidebar region so the overworld BG layers show through on the left.
+The debug menu is a developer-facing overlay for testing game systems outside normal story flow. Its root shell is a **translucent glass panel** (224×144 px, 28×18 tiles) centered on the overworld, ported from gx-duel-academy’s debug menu (`src/ram_display.c` there): it has its own proportional-font strip renderer, grouped screens, wrap/paging navigation, header/footer chrome, and a VBlank-burst publish step. See [Presentation](#presentation).
 
-Viewers and tools implemented today:
+The panel is only the root shell. Opening a row tears the panel down to the legacy sidebar graphics and runs the existing viewer loop; on return the panel reloads. Viewer backends are unchanged:
 
 - **Music Viewer** — scrollable OST list; preview a track with **A**.
 - **Portrait Viewer** — scrollable dialogue-portrait list; the highlighted entry is drawn live on the right with neutral expression.
@@ -36,13 +38,17 @@ Viewers and tools implemented today:
 - **Reaction Viewer** — scrollable overworld reactions; the highlighted entry animates on **SPRITE_PLAYER** with vanilla bubble sequences. See [reaction-viewer.md](reaction-viewer.md).
 - **Graphic Viewer** — scrollable overworld animation graphics (Blue-Eyes, Slifer, etc.); play the full effect with **A**.
 - **Voice Viewer** — preview duel voice clips (vanilla and custom).
+- **Cursor Viewer** — preview menu cursor icons.
 - **Match Setter** — spawn test duelists on the overworld field.
 - **Map Teleport** — warp to preset maps.
 - **Scene Viewer** — run preset map entry scripts.
 - **AI Mode** — toggle **AI Both Sides** for fully automated duels. See [ai-both-sides-duel-mode.md](ai-both-sides-duel-mode.md).
 - **Ruleset** — duel ruleset presets.
 - **Deck Presets** — swap test deck loadouts.
-- **Save Anywhere** — open the house save prompt from any overworld tile; **Continue** restores map and coordinates. See [save-anywhere.md](save-anywhere.md).
+- **Timed Duels** — timed-duel puzzle loader.
+- **Mechanics** — mechanics tutorial scenes.
+- **Runtime Config** — runtime feature toggles.
+- **Save Anywhere** — exits the menu and opens the house save prompt from any overworld tile; **Continue** restores map and coordinates. See [save-anywhere.md](save-anywhere.md).
 
 ## Related: Ante Card Viewer
 
@@ -52,21 +58,22 @@ Full behavior, controls, data sources, and colored row text are documented in [a
 
 ## Related: Duelist Deck Viewer
 
-The **duelist deck viewer** (`src_custom/duelist_deck_viewer.c`) is a separate player-facing feature gated by `enable_duelist_deck_viewer`. On the overworld, **START** while facing a duelist opens a read-only copy of the status-menu deck list (sort and card details only; no trunk edits). It reuses deck menu code in `src_custom/deck_menu_hooks.c`, not the debug menu root.
+The **duelist deck viewer** (`src_custom/duelist_deck_viewer.c`) is a separate player-facing feature gated by `enable_duelist_deck_viewer`. On the overworld, **START** while facing a duelist opens a read-only copy of the status-menu deck list (sort and card details only; no trunk edits). It uses deck menu code in `src_custom/deck_menu_hooks.c`, not the debug menu root.
 
 Full behavior, controls, and deck resolution are documented in [duelist-deck-viewer.md](duelist-deck-viewer.md).
 
 ## Related: Save Anywhere
 
-**Save Anywhere** is the last root-menu row. It is documented in [save-anywhere.md](save-anywhere.md) (save prompt flow, flash-backed position data, Continue restore, and transition hooks).
+**Save Anywhere** is the last row of the System group. Choosing it exits the menu and opens the house save prompt; it is documented in [save-anywhere.md](save-anywhere.md) (save prompt flow, flash-backed position data, Continue restore, and transition hooks).
 
 ## Source Layout
 
-All debug-menu sources and data tables live in `src_custom/debug/`:
+Debug-menu sources and data tables live in `src_custom/debug/`:
 
 | File | Role |
 |------|------|
-| `debug_menu.c` | Entry point (`DebugMenuMain`), root menu, shared graphics/text/input |
+| `debug_menu_panel.c` | Glass-panel root shell (`DebugMenuPanelMain`): screens, strip renderer, dedup burst, viewer dispatch/teardown |
+| `debug_menu.c` | Entry/exit (`DebugMenuMain`, register save/restore), legacy sidebar graphics + text used by viewers, duel teardown/reinit |
 | `debug_menu_internal.h` | Shared constants, structs, and cross-file declarations |
 | `debug_menu_music.c` | Music viewer loop and `debug_menu_music_table.inc` |
 | `debug_menu_portrait.c` | Portrait viewer, preview load/OAM, `debug_menu_portrait_table.inc` |
@@ -75,16 +82,17 @@ All debug-menu sources and data tables live in `src_custom/debug/`:
 | `debug_menu_graphic.c` | Graphic viewer, plays `sub_80512E0` effects, `debug_menu_graphic_table.inc` |
 | `debug_menu_*_table.inc` | Data-only entry lists (no C logic) |
 | `overworld_debug_overlay_hooks.c` | Field coordinate overlay (separate from the menu UI) |
-| `ante_card_viewer.c` | Overworld ante reward list (opened with **SELECT**, not from root menu) |
+| `ante_card_viewer.c` | Overworld ante reward list (opened with **SELECT**, not from the panel) |
 | `debug_menu_ai_mode.c` | AI Mode submenu (Off / AI Both Sides) |
+| `tools/gen_debug_menu_font.py` → `src_custom/generated/debug_menu_font.h` | Panel proportional font (glyph nibble masks + button icons), generated at build time |
 
 Public API remains in `include/debug_menu.h` (`DebugMenuMain`, `DebugMenuClearPortraitObjStash`).
 
-To add a new root-menu feature:
+To add a new root entry:
 
-1. Add a `DEBUG_VIEW_*` id and root row label in `debug_menu.c`.
-2. Implement `DebugYourFeatureViewer()` in a new `debug_menu_yourfeature.c` (or extend an existing feature file).
-3. Declare draw/viewer helpers in `debug_menu_internal.h` and wire `DebugMenuRedraw()` / `DebugMenuRoot()`.
+1. Add a legacy item id and a row (`label`, `desc`, `ROW_ACTION`, item id) to the matching group table in `debug_menu_panel.c`.
+2. Implement `DebugYourFeatureViewer()` in a new `debug_menu_yourfeature.c` (or extend an existing feature file) using the legacy viewer helpers (`DebugMenuRedraw`, `DebugMenuCopyLine`), and declare it in `debug_menu_internal.h`.
+3. Wire it into `PanelRunViewer`’s dispatch switch.
 
 ## Access
 
@@ -96,39 +104,43 @@ To add a new root-menu feature:
 
 After the menu closes, overworld state is restored via `OverworldRestoreAfterDebugMenu()` and field music resumes with `PlayOverworldMusic()`.
 
-## Root Menu
+## Menu Structure
 
-The root screen shows five visible rows at a time (`DEBUG_ROWS`) and uses the same OAM cursor as the vanilla start menu. Thirteen items scroll when the cursor moves past the bottom row (`DEBUG_ROOT_ITEMS`).
+The root screen lists four groups; each group is a submenu screen:
 
-| Row | Label | **A** behavior |
-|-----|-------|----------------|
-| 0 | Music Viewer | Opens the music list |
-| 1 | Portrait Viewer | Opens the portrait list |
-| 2 | Sprite Viewer | Opens the overworld sprite list |
-| 3 | Reaction Viewer | Opens the reaction bubble list (see [reaction-viewer.md](reaction-viewer.md)) |
-| 4 | Graphic Viewer | Opens the overworld animation graphic list |
-| 5 | Voice Viewer | Opens the voice clip list |
-| 6 | Match Setter | Opens overworld duelist spawn presets |
-| 7 | Map Teleport | Opens map warp presets |
-| 8 | Scene Viewer | Runs a selected map entry script |
-| 9 | AI Mode | Opens Off / AI Both Sides toggle (see [ai-both-sides-duel-mode.md](ai-both-sides-duel-mode.md)) |
-| 10 | Ruleset | Opens duel ruleset presets |
-| 11 | Deck Presets | Opens deck swap presets |
-| 12 | Save Anywhere | Exits menu and opens the house save prompt (see [save-anywhere.md](save-anywhere.md)) |
+| Screen | Header | Rows |
+|--------|--------|------|
+| Root | `Debug Menu` | Viewers, World, Duel, System |
+| Viewers | `Debug > Viewers` | Music, Portrait, Sprite, Reaction, Graphic, Voice, Cursor |
+| World | `Debug > World` | Match Setter, Map Teleport, Scene Viewer |
+| Duel | `Debug > Duel` | AI Mode, Ruleset, Deck Presets, Timed Duels, Mechanics |
+| System | `Debug > System` | Runtime Config, Save Anywhere |
 
-| Input | Action |
-|-------|--------|
-| **Up** / **Down** | Move cursor between rows |
-| **A** | Activate highlighted row |
-| **B** | Exit debug menu |
+Header right side shows a `c / n` position readout. The footer shows the highlighted row’s one-line description and button hints (A `Open`, B `Close`/`Back`, L/R `Page`). Action rows show a `>` chevron; a row whose viewer has been opened this boot shows a green tick (`appliedMask` in the panel state, until the game is reset). Save Anywhere is the only row that exits the menu instead of opening a viewer.
 
-Background music while the root menu is open is `MUSIC_DECK_ADJUSTMENT_MENU`.
+## Controls
 
-## AI Mode
+| Input | Behavior |
+|-------|----------|
+| **Up** / **Down** | Move cursor with wrap-around; holding repeats through the vanilla input repeat (`DebugMenuButtons`) |
+| **A** | Open the highlighted group, or open the highlighted viewer |
+| **B** | Back to the root screen, or close the menu on the root screen |
+| **L** / **R** | Page by a screenful (8 rows; all groups fit on one page today, so this clamps to the last/first row) |
 
-Opens a two-row submenu: **Off** and **AI Both Sides**. Choosing **A** on a row applies that mode and writes it to save flash (primary and backup) immediately.
+Cursor-move and select play the vanilla menu sounds (`SFX_MOVE_CURSOR`, `SFX_SELECT`, `SFX_CANCEL`), as the old root did.
 
-Full duel behavior, persistence, auto-advance text, and bug-fix history are documented in [ai-both-sides-duel-mode.md](ai-both-sides-duel-mode.md).
+Opening a viewer: the panel saves nothing extra — `DebugMenuLoadGraphics()` reloads the legacy sidebar graphics (including saving the overworld OBJ tile subset), the viewer loop runs, and `PanelLoadGraphics()` then reloads the panel graphics and bursts the panel again. Save Anywhere sets `gDebugMenuPendingSaveAnywhere` and breaks the loop so the existing close path in `DebugMenuMain` runs.
+
+## Presentation
+
+The panel occupies BG0 tiles (1,1)–(28,18) of screenblock 19 over charbase 1 — layers the legacy menu already owned while open — so no tile/palette picking is needed:
+
+- Header and footer are opaque; the list area is translucent. WIN0 covers only the list area (alpha blend, BG0 as 1st target over BG1–BG3/OBJ behind it); WIN1 covers the whole panel with BG0 as its only enabled layer, so header/footer render opaque while the game shows through the list. Outside both windows every layer stays enabled (`WINOUT` all-on).
+- BG1 is the solid-black backdrop (priority 2, as in the legacy menu); BG2/BG3 enables are preserved from the overworld DISPCNT the vanilla VBlank just set. BG0 scroll is forced to (0,0) while the panel is open (the legacy viewers use −8 px for their text column).
+- Rendering: a proprietary proportional font (up to 8 px wide, 9 rows; `tools/gen_debug_menu_font.py` → `src_custom/generated/debug_menu_font.h`, adapted from gx-duel-academy’s generator) is drawn strip-by-strip (8 px rows) into the EWRAM back buffer `gDebugPanelCanvas`. Tiles are de-duplicated (open-addressing hash) into cbb1 tiles 1..N (tile 0 stays the blank) with the map in `gDebugPanelCellmap`/`gDebugPanelReps`. Publishing — BG palette bank 15, unique tiles, sbb19 cells in staging and VRAM, blend/window registers via the panel VBlank callback — happens in one burst started inside VBlank (`REG_VCOUNT` 160–175 spin), so a repaint never shows half-published.
+- Palette bank 15 (BG) is borrowed while the panel is open: its colors are saved on load and restored on close.
+- State (`struct PanelState`: screen, per-screen cursors, applied ticks, saved DISPCNT/palette) and the canvas/cellmap/reps live in EWRAM allocations `gDebugPanelState`, `gDebugPanelCanvas`, `gDebugPanelCellmap`, `gDebugPanelReps` in `asm/ram_map_ewram.s`. Scratch only — nothing persists.
+- The panel VBlank callback (`DebugMenuPanelVBlank`) runs the vanilla overworld VBlank first, then reapplies the panel BG/window/blend registers every frame, so screen rebuilds underneath cannot stale the panel. While a viewer is open the callback reverts to the legacy `DebugMenuVBlank`.
 
 ## Music Viewer
 
@@ -310,7 +322,13 @@ The reaction viewer lists every `REACTION_*` entry in `debug_menu_reaction_table
 
 Palette handling, animation tables, OBJ slot layout, and how to add rows are documented in [reaction-viewer.md](reaction-viewer.md).
 
-## Text Layout
+## AI Mode
+
+Opens a two-row submenu: **Off** and **AI Both Sides**. Choosing **A** on a row applies that mode and writes it to save flash (primary and backup) immediately.
+
+Full duel behavior, persistence, auto-advance text, and bug-fix history are documented in [ai-both-sides-duel-mode.md](ai-both-sides-duel-mode.md).
+
+## Viewer Text Layout
 
 Menu text is **not** drawn with `CopyStringTilesToVRAMBuffer` for the full string. That API lays out `0x901` glyphs in the vanilla start-menu pattern (about 10 characters before wrapping in VRAM). The debug menu instead calls `sub_8020968()` once per character into fixed tile slots.
 
@@ -330,11 +348,17 @@ If you increase `DEBUG_CHARS`, `DEBUG_TEXT_STRIDE` must stay derived from `DEBUG
 
 | Feature | Location | Description |
 |--------|----------|-------------|
-| Entry point | `DebugMenuMain` in `src_custom/debug/debug_menu.c` | Loads graphics, runs root loop, tears down on exit |
-| Shared internals | `src_custom/debug/debug_menu_internal.h` | Constants, structs, cross-file API |
+| Panel root loop | `DebugMenuPanelMain`, `PanelMove`, `PanelPage` in `src_custom/debug/debug_menu_panel.c` | Grouped screens, wrap/paging input, viewer dispatch and Save Anywhere exit |
+| Panel screens/rows | `sRowsRoot`/`sRowsViewers`/`sRowsWorld`/`sRowsDuel`/`sRowsSystem`, `sScreenTitles` in `debug_menu_panel.c` | Group tables; `arg` is the legacy root item index |
+| Strip renderer | `Strip_Span`, `Strip_Rect`, `Strip_TextPass`, `Strip_Text`, `Strip_Glyph`, `Strip_Tick`, `RenderStrip`, `BuildViewText` in `debug_menu_panel.c` | gx-style proportional text, selection bar, chevrons, button hints |
+| Panel render/burst | `PanelRender`, `PanelBurst`, `PanelWaitVBlankSpin` in `debug_menu_panel.c` | Back-buffer render, hash dedup into cbb1 tiles 1..N, VBlank burst publish |
+| Panel graphics/VBlank | `PanelLoadGraphics`, `DebugMenuPanelVBlank`, `PanelRestorePalette` in `debug_menu_panel.c` | BG0/BG1/window/blend setup per frame, BG palette bank 15 save/restore, OBJ hide |
+| Panel font | `tools/gen_debug_menu_font.py` → `src_custom/generated/debug_menu_font.h` | Glyph nibble masks + button icons (`sDebugFont`), generated by the `DEBUG_MENU_FONT_GENERATED` Makefile rule |
+| Panel buffers | `gDebugPanelCanvas`, `gDebugPanelCellmap`, `gDebugPanelReps`, `gDebugPanelState` in `asm/ram_map_ewram.s` | EWRAM back buffer, dedup tables, panel state (declared in `debug_menu_panel.c`) |
+| Entry/exit | `DebugMenuMain` in `src_custom/debug/debug_menu.c` | Register save/restore around `DebugMenuPanelMain`, OBJ tile/palette restore on close |
+| Legacy viewer graphics | `DebugMenuLoadGraphics`, `DebugMenuVBlank`, `DebugMenuRedraw` in `debug_menu.c` | Sidebar-era graphics/text the viewers still run on; loaded on viewer open, unloaded by panel reload |
 | Overworld hook | `ProcessInput__Replacement` in `src_custom/overworld_hooks.c` | Opens menu on **R** when `enable_debug_menu` is set |
 | Runtime toggle | `enable_debug_menu` in `configs/runtime.h`, `configs/runtime.c` | Gates overworld access |
-| Root menu | `DebugMenuRoot` in `src_custom/debug/debug_menu.c` | Eight-item scrollable list; opens viewers, match setter, or AI mode |
 | AI mode | `DebugAiModeViewer` in `src_custom/debug/debug_menu_ai_mode.c` | Off / AI Both Sides; see [ai-both-sides-duel-mode.md](ai-both-sides-duel-mode.md) |
 | Music viewer | `DebugMusicViewer` in `src_custom/debug/debug_menu_music.c` | Scrollable list, preview on **A** |
 | Portrait viewer | `DebugPortraitViewer` in `src_custom/debug/debug_menu_portrait.c` | Scrollable list, live preview on cursor |
@@ -344,14 +368,9 @@ If you increase `DEBUG_CHARS`, `DEBUG_TEXT_STRIDE` must stay derived from `DEBUG
 | Graphic table | `src_custom/debug/debug_menu_graphic_table.inc` | `DEBUG_MENU_GRAPHIC_ENTRY` rows (`enum OverworldGraphics`) |
 | Reaction table | `src_custom/debug/debug_menu_reaction_table.inc` | `DEBUG_MENU_REACTION_ENTRY` rows |
 | Reaction OBJ palettes | `DebugMenuLoadReactionObjPalettes` in `debug_menu.c` | Entity OBJ 0–11 + cursor palette slot 15 |
-| Reaction struct | `struct DebugMenuReactionEntry` in `debug_menu_internal.h` | `reactionId` + `title[24]` |
-| Reaction IDs | `enum OverworldReactions` in `include/overworld.h` | Source of truth for `REACTION_*` |
 | Track table | `src_custom/debug/debug_menu_music_table.inc` | `DEBUG_MENU_MUSIC_ENTRY` rows included into `sTracks[]` |
 | Portrait table | `src_custom/debug/debug_menu_portrait_table.inc` | `DEBUG_MENU_PORTRAIT_ENTRY` rows included into `sPortraits[]` |
 | Sprite table | `src_custom/debug/debug_menu_sprite_table.inc` | `DEBUG_MENU_SPRITE_ENTRY` rows included into `sSprites[]` |
-| Track struct | `struct DebugMenuMusicEntry` in `debug_menu_internal.h` | `musicId` + `title[24]` |
-| Portrait struct | `struct DebugMenuPortraitEntry` in `debug_menu_internal.h` | `portraitId` + `title[24]` |
-| Sprite struct | `struct DebugMenuSpriteEntry` in `debug_menu_internal.h` | `spriteId` + `title[24]` |
 | Sprite load | `DebugMenuLoadSpriteIfChanged`, `DebugMenuApplySpriteOam` in `debug_menu_sprite.c` | `sub_804F054` + OAM each frame |
 | Sprite cleanup | `DebugMenuClearSpriteObjStash` in `debug_menu_sprite.c` | Clears OBJ tile/palette stash on exit |
 | Sprite IDs | `enum OverworldEntitySprite` in `include/overworld.h` | Source of truth for `SPRITE_*` constants |
@@ -359,18 +378,17 @@ If you increase `DEBUG_CHARS`, `DEBUG_TEXT_STRIDE` must stay derived from `DEBUG
 | Portrait cleanup | `DebugMenuClearPortraitObjStash` in `debug_menu_portrait.c` | Clears OBJ tile/palette stash on exit |
 | Portrait IDs | `enum Portrait` in `include/overworld.h` | Source of truth for `PORTRAIT_*` constants |
 | Portrait loader | `LoadPortraitGfx` in `src_custom/portrait_hooks.c` | Shared with dialogue `PORTRAIT()` |
-| Text draw | `DebugMenuCopyLine` in `debug_menu.c` | Per-glyph layout into BG1 charblock (cbb1) |
-| Row palette | `DebugMenuSetLinePalette` in `debug_menu.c` | Per-row BG palette bank on `sbb18` (used by ante card viewer) |
-| Tilemap setup | `DebugMenuSetupTextRows` in `debug_menu.c` | Maps 2×2 blocks on `sbb18` (sidebar columns 20-29) |
-| Graphics load | `DebugMenuLoadGraphics` in `debug_menu.c` | Sidebar art (`debug_menu.png`) into cbb1, text rows, cursor tiles |
-| Sidebar asset | `src_custom/assets/menus/debug_menu.png` | 80x160 indexed PNG - sidebar panel art |
+| Text draw | `DebugMenuCopyLine` in `debug_menu.c` | Per-glyph layout into BG0 charblock (cbb1), used by viewers |
+| Row palette | `DebugMenuSetLinePalette` in `debug_menu.c` | Per-row BG palette bank on `sbb19` (used by ante card viewer) |
+| Tilemap setup | `DebugMenuSetupTextRows` in `debug_menu.c` | Maps 2×2 blocks on `sbb19` (viewer text columns) |
+| Graphics load | `DebugMenuLoadGraphics` in `debug_menu.c` | Legacy viewer graphics into cbb1, text rows, cursor tiles |
 | Field overlay | `overworld_debug_overlay_hooks.c` in `src_custom/debug/` | Player tile/pixel coordinate HUD |
 | Public API | `include/debug_menu.h` | Declares `DebugMenuMain`, `DebugMenuClearPortraitObjStash` |
 | Music IDs | `include/constants/music_ids.h` | Source of truth for `MUSIC_*` constants |
 
 ## TODO
 
-- Add more root-menu entries (flags, maps, duel shortcuts) without hard-coding `DEBUG_ROOT_ITEMS` in multiple places.
+- Port the longest viewer lists (music/portraits) onto the panel strip renderer so viewers share the panel presentation instead of reloading legacy sidebar graphics.
 - Optional search or category grouping when the track or portrait lists grow further.
 - Document or automate sync between `music_ids.h` comments and `debug_menu_music_table.inc`.
 - Portrait viewer: expression toggle or cycle (today locked to `EXPRESSION_NEUTRAL`).
@@ -379,6 +397,10 @@ If you increase `DEBUG_CHARS`, `DEBUG_TEXT_STRIDE` must stay derived from `DEBUG
 
 ## Limitations & Bugs
 
+- The panel is centered and covers most of the screen (tiles 1–28 × 1–18); the overworld behind the list area is only visible through the glass blend.
+- BG palette bank 15 is borrowed while the panel is open (saved on load, restored on close); BG0 scroll is forced to (0,0) for the panel, so the legacy −8 px text shift does not apply to the root shell.
+- Opening a viewer reloads the legacy sidebar graphics and returning reloads the panel; there may be a brief transition frame where the viewer’s exit redraw of the old root list is replaced by the panel burst.
+- Viewer loops still use the legacy sidebar presentation and input (cursor OAM, yellow highlight, vanilla glyph text) — only the root shell is the glass panel.
 - Track and portrait titles truncate to 15 visible characters after the row prefix marker.
 - The music viewer does not stop the previous track explicitly before starting a new one; behavior depends on vanilla `PlayMusic` handling.
 - Exiting the music viewer restores root menu BGM (`MUSIC_DECK_ADJUSTMENT_MENU`), not the track that was previewed.
@@ -387,6 +409,4 @@ If you increase `DEBUG_CHARS`, `DEBUG_TEXT_STRIDE` must stay derived from `DEBUG
 - Portrait preview shares OBJ tile/palette scratch with dialogue portraits (`cbb4 + 0x2000`, palette `0xC0..0xFF`); leaving the menu clears this stash.
 - Sprite preview uses a separate OBJ stash (`cbb4 + 0x3400`, palette slot 13); leaving the menu clears this stash.
 - Reaction preview uses OBJ stash `cbb4 + 0x4200` and shares entity OBJ palettes 0–11; the eye cursor must use OBJ palette slot 15 in the reaction viewer (see [reaction-viewer.md](reaction-viewer.md)).
-- Menu renders as a BG1 sidebar overlay on the overworld (columns 20-29, 80px wide). Overworld BG0/BG2/BG3 layers remain active behind the sidebar.
-- Overworld OBJ sprites (player, NPCs) may show incorrect colors while the debug menu is open because the cursor palette overwrites OBJ palette slot 0.
 - Debug menu is only reachable from the overworld field input hook today, not from main menu or duel.
