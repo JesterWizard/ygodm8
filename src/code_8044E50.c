@@ -49,7 +49,14 @@ unsigned short sub_80451D8 (unsigned char arg0, unsigned char arg1, unsigned cha
   unsigned short a = (unsigned)(arg0 * 77 + arg1 * 151 + arg2 * 28) / 256;
   return (a * 15 >> 4) | (a * 200 >> 8) << 5 | (a * 145 >> 8) << 10;
 }
+*/
 
+// Replaces each palette entry in arg1..arg2 (inclusive) with the
+// grayscale colour computed from its own RGB components. Placed in
+// its own section so it lands at 0x08045220 after the still-asm
+// palette helpers in asm/code_803F02C.s (.text2), before
+// sub_8045284 (see ldscript.ld).
+__attribute__((section(".text2_8045220")))
 void sub_8045220 (unsigned short* arg0, unsigned short arg1, unsigned short arg2) {
   unsigned short b = arg2;
   unsigned short c = arg1;
@@ -62,7 +69,11 @@ void sub_8045220 (unsigned short* arg0, unsigned short arg1, unsigned short arg2
     *arg0 = a | (a << 5) | (a << 10);
   }
 }
-*/
+
+/* Retail pads this function to the next 4-byte boundary with 0x0000
+   rather than the assembler's default Thumb nop padding. */
+__attribute__((section(".text2_8045220")))
+const unsigned short sub_8045220_padding = 0;
 
 // Placed in its own section so it lands at 0x0804513C between the
 // still-asm palette helpers in asm/code_803F02C.s (see ldscript.ld).
