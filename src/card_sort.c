@@ -150,6 +150,16 @@ void sub_8032DE8 (void) {
   }
 }
 
+__attribute__((section(".text5_8034A8C")))
+void sub_8034A8C (void) {
+  if (gCardSortContext.cardCount != 0) {
+    if (gCardSortContext.cardCount <= 800) {
+      gSortRangeStack->size = 0;
+      SortCardsDescending();
+    }
+  }
+}
+
 // Placed in its own section so it lands at 0x08034AB8 in the middle of the
 // still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
 // Copies the sorted card ids back into the card list referenced by
