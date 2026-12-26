@@ -2953,3 +2953,25 @@ void sub_803D9E8 (void) {
   *oam++ = 0;
   *oam = 0x100;
 }
+
+__attribute__((section(".text6_803B468")))
+void sub_803B468 (void) {
+  struct OamData *oam;
+  u16 val = g2022EC0.unkFB6 ? (u16)(g2022EC0.unkFB6 * 0x76 / (g2022EC0.unkFB4 - 1) + 0x18) : 0x18;
+  oam = (struct OamData *)gOamBuffer + 10;
+  oam->y = val;
+  oam->affineMode = 0;
+  oam->objMode = 0;
+  oam->mosaic = 0;
+  oam->bpp = 0;
+  oam->shape = 2;
+  oam->x = 510;
+  oam->pad = 0;
+  oam->hflip = 0;
+  oam->vflip = 0;
+  oam->size = 0;
+  oam->tileNum = 0x88;
+  oam->priority = 0;
+  oam->paletteNum = 0xA;
+  oam->affineParam = 0;
+}
