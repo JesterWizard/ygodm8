@@ -2,8 +2,17 @@
 
 void sub_8058760 (void);
 void sub_80587A0 (void);
-void sub_80587E0 (void);
+u8 *sub_80587E0 (u8 *, u8 *, u32);
 void sub_805882C (void);
+
+u8 *sub_80587E0 (u8 *src, u8 *dst, u32 len)
+{
+  *(u16 *)0x04000204 = (*(u16 *)0x04000204 & 0xFFFC) | 3;
+  while (len-- != 0) {
+    if (*dst++ != *src++) return dst - 1;
+  }
+  return NULL;
+}
 
 // Copies the two small RAM-resident sound helpers (sub_8058760 and
 // sub_80587E0) into EWRAM and installs their Thumb pointers at
