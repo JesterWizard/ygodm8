@@ -1677,10 +1677,6 @@ _08024320: .4byte 0x020245A8
 
 .section .text2
 
-	thumb_func_start sub_8024328
-sub_8024328: @ 0x08024324
-	bx lr
-
 	THUMB_FUNC_START sub_802432C
 sub_802432C: @ 0x0802432C
 	push {lr}
