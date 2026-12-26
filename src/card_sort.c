@@ -202,6 +202,15 @@ void sub_8034AF0 (void) {
   (void)count;
 }
 
+__attribute__((section(".text5_8034B44")))
+void sub_8034B44 (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gSortableEntries[i].sortKey = 800 - g80D0444[gLanguage][gCardSortContext.cards[i]];
+  }
+}
+
 extern u16 g80CF184[];
 
 __attribute__((section(".text5_8034C00")))
@@ -219,6 +228,15 @@ void sub_8034CCC (void) {
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
     gSortableEntries[i].sortKey = 800 - gCardSortContext.cards[i];
+  }
+}
+
+__attribute__((section(".text5_8034D18")))
+void sub_8034D18 (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gSortableEntries[i].sortKey = 800 - g80D0444[gLanguage][gCardSortContext.cards[i]];
   }
 }
 
@@ -243,6 +261,50 @@ void sub_8033AE0 (void) {
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
     gSortableEntries[i].sortKey = (u64)(256 - gCardAttributes[gCardSortContext.cards[i]] & 0xFF) * 0x10000;
+    gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
+  }
+}
+
+extern u8 gCardLevels[];
+
+// Placed in its own section so it lands at 0x080341F4 in the middle of the
+// still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
+__attribute__((section(".text5_80341F4")))
+void sub_80341F4 (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gSortableEntries[i].sortKey = (u64)gCardLevels[gCardSortContext.cards[i]] * 0x10000;
+    gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
+  }
+}
+
+__attribute__((section(".text5_803462C")))
+void sub_803462C (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gSortableEntries[i].sortKey = (u64)gTotalCardQty[gCardSortContext.cards[i]] * 0x10000;
+    gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
+  }
+}
+
+__attribute__((section(".text5_8034474")))
+void sub_8034474 (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gSortableEntries[i].sortKey = (u64)gCardLevels[gCardSortContext.cards[i]] * 0x10000;
+    gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
+  }
+}
+
+__attribute__((section(".text5_8033FF0")))
+void sub_8033FF0 (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gSortableEntries[i].sortKey = (u64)gTrunkCardQty[gCardSortContext.cards[i]] * 0x10000;
     gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
   }
 }

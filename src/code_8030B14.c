@@ -1031,6 +1031,83 @@ void sub_8031664 (void) {
     g3000C38.unk34 = 3;
 }
 
+__attribute__((section(".text4_803229C")))
+void sub_803229C (void) {
+  struct Unk3000C38 *g;
+  struct Unk3000C38 *g2;
+  int failed;
+  int counter;
+  u16 expected;
+  u16 recv;
+
+  g3000C38.unk33 = 5;
+  failed = 0;
+  if (g3000C38.unk4 < g3000C38.unk0) {
+    g2 = &g3000C38;
+outer:
+    counter = 12;
+    WaitForVBlank();
+    if (failed == 0 && g2->unk4 < g2->unk0) {
+      g = &g3000C38;
+      expected = 0x98 << 5;
+      /* The do-while(0) wrapper and the label-structured loops are
+         load-bearing: they give retail's register allocation (counter
+         ahead of the outer base, recv in r2, sb saved) and its
+         bottom-only loop tests, which a compound-condition do-while
+         spelling rotates into duplicated top tests. */
+      do {
+inner:
+        g->unk24 = 0x24FD;
+        sub_8030EE0(0xD880);
+        sub_8030EBC();
+        if (sub_8030E88() != 0) {
+          sub_8030ECC();
+          failed = 1;
+        }
+        else {
+          sub_80327FC();
+          if (sub_8030DDC() != 0)
+            failed = 1;
+          else if (g->unk34 != 0)
+            failed = 1;
+          else {
+            sub_8032830();
+            recv = g->unk1E;
+            if ((recv & 0xFF00) != expected)
+              failed = 1;
+            else {
+              *g->unk18 = recv;
+              g->unk26 += (u8)recv;
+              g->unk4++;
+              g->unk18++;
+              do { counter--; } while (0);
+            }
+          }
+        }
+innerTest:
+        if (counter == 0)
+          goto post;
+        if (failed != 0)
+          goto post;
+        if (g->unk4 < g->unk0)
+          goto inner;
+      } while (0);
+    }
+post:
+    sub_8030ECC();
+    if (failed != 0)
+      goto err;
+    if (g2->unk4 < g2->unk0)
+      goto outer;
+  }
+  if (failed == 0)
+    goto done;
+err:
+  g3000C38.unk34 = 7;
+done:
+  ;
+}
+
 __attribute__((section(".text4_80317D4")))
 void sub_80317D4 (void) {
   int i;
