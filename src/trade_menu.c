@@ -2003,6 +2003,8 @@ extern const u8 g80DE4C4[];
 extern u8 g8DF811C[];
 extern u8 *gAttributeIconTiles[][NUM_LANGUAGES];
 void sub_803BB4C (void);
+extern u8 g80DD8E4[];
+extern u8 g80DD8E9[];
 extern u16 g80DD8F8[];
 extern u8 g80DD8EE[];
 extern u8 g80DD8F3[];
@@ -2213,6 +2215,29 @@ void sub_803A878 (void) {
     } while (++j <= 6);
   } while (++i <= 4);
   sub_803BB4C();
+}
+
+__attribute__((section(".text6_803AA14")))
+void sub_803AA14 (u8 arg0) {
+  u16 *p;
+  const u8 *qx;
+  u32 off;
+  /* Forming qx before off is load-bearing: it materialises the x-table address first, as in retail. */
+  qx = g80DD8E4 + arg0;
+  off = (g80DD8E9[arg0] << 5) + 0x7C00;
+  p = (u16 *)(gBgVram.cbb0 + ((off + *qx) << 1));
+  if (g2022EC0.unk642[gCardInfo.id]) {
+    ConvertU16ToDigitBuffer(gCardInfo.id, DIGIT_FLAG_ALIGN_LEFT);
+    *p++ = (gDigitBufferU16[0] + 7) | 0x5000;
+    *p++ = (gDigitBufferU16[1] + 7) | 0x5000;
+    p[0] = (gDigitBufferU16[2] + 7) | 0x5000;
+    p[1] = (gDigitBufferU16[3] + 7) | 0x5000;
+  } else {
+    *p++ = 0x5000;
+    *p++ = 0x5000;
+    p[0] = 0x5000;
+    p[1] = 0x5000;
+  }
 }
 
 __attribute__((section(".text6_803B780")))
