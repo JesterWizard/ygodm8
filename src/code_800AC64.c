@@ -279,3 +279,11 @@ int sub_800B0C8 (u16 arg0) {
   u32 temp = 0x0E007FFE;
   return sub_80588C4((u8 *)&fill, temp, 2);
 }
+
+__attribute__((section(".text_800B134")))
+u16 sub_800B134 (void) {
+  u16 temp;
+  u32 a = 0x0E00401E;
+  g20245AC(a, (u8 *)&temp, 2);
+  return temp;
+}
