@@ -2138,6 +2138,21 @@ __attribute__((section(".text6c"))) void sub_8039CE8 (void) {
   LoadCharblock3();
   LoadCharblock4();
 }
+__attribute__((section(".text6a"))) void sub_803A0AC (void) {
+  u8 i = 0;
+  void (**funcTable)(u8) = g8E0CE90;
+  u8 *ptr = &g2023E69;
+  for (; i < 5; i++) {
+    SetCardInfo((u16)sub_8036C3C(i));
+    sub_80390B8(i);
+    sub_803912C(i);
+    sub_803A1EC(i);
+    sub_803A264(i);
+    sub_803A2D4(i);
+    funcTable[*ptr](i);
+    sub_803A34C(i);
+  }
+}
 /*
 void sub_8038F1C (void) {
   u8 i, j;

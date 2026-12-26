@@ -11701,47 +11701,7 @@ _0803A0A0: .4byte 0x00000901
 _0803A0A4: .4byte 0x08A32884
 _0803A0A8: .4byte 0x0200BC00
 
-	THUMB_FUNC_START sub_803A0AC
-sub_803A0AC: @ 0x0803A0AC
-	push {r4, r5, r6, lr}
-	movs r4, #0
-	ldr r6, _0803A104
-	ldr r5, _0803A108
-_0803A0B4:
-	adds r0, r4, #0
-	bl sub_8036C3C
-	lsls r0, r0, #0x10
-	lsrs r0, r0, #0x10
-	bl SetCardInfo
-	adds r0, r4, #0
-	bl sub_80390B8
-	adds r0, r4, #0
-	bl sub_803912C
-	adds r0, r4, #0
-	bl sub_803A1EC
-	adds r0, r4, #0
-	bl sub_803A264
-	adds r0, r4, #0
-	bl sub_803A2D4
-	ldrb r0, [r5]
-	lsls r0, r0, #2
-	adds r0, r0, r6
-	ldr r1, [r0]
-	adds r0, r4, #0
-	bl _call_via_r1
-	adds r0, r4, #0
-	bl sub_803A34C
-	adds r0, r4, #1
-	lsls r0, r0, #0x18
-	lsrs r4, r0, #0x18
-	cmp r4, #4
-	bls _0803A0B4
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0803A104: .4byte 0x08E0CE90
-_0803A108: .4byte 0x02023E69
+.section .text6_after_803A0AC
 
 	THUMB_FUNC_START sub_803A10C
 sub_803A10C: @ 0x0803A10C
