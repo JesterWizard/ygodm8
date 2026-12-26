@@ -5258,16 +5258,7 @@ _08032810: .4byte 0x0400012A
 _08032814: .4byte 0x03000C5C
 _08032818: .4byte 0x04000128
 
-	THUMB_FUNC_START sub_803281C
-sub_803281C: @ 0x0803281C
-	ldr r0, _08032828
-	ldr r1, _0803282C
-	ldrh r1, [r1]
-	strh r1, [r0]
-	bx lr
-	.align 2, 0
-_08032828: .4byte 0x0400012A
-_0803282C: .4byte 0x03000C5C
+	.section .text4_after_803281C
 
 	THUMB_FUNC_START sub_8032830
 sub_8032830: @ 0x08032830

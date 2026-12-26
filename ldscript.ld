@@ -347,6 +347,8 @@ SECTIONS
         asm/code3.o(.text4_after_80327A8);
         src/code_8030B14.o(.text4_80327B8);
         asm/code3.o(.text4_after_80327B8);
+        src/code_8030B14.o(.text4_803281C);
+        asm/code3.o(.text4_after_803281C);
 
         src/card_sort.o(.text);
         asm/code3.o(.text5);
