@@ -2502,6 +2502,13 @@ void sub_803BE04 (void) {
   CpuSet((void *)0x08A3C184, (void *)gPaletteBuffer, 0x40);
 }
 
+__attribute__((section(".text6_803BF98")))
+void sub_803BF98 (void) {
+  gBLDCNT = 0xF2;
+  gBLDALPHA = 0x10;
+  gBLDY = 4;
+}
+
 __attribute__((section(".text6_803E870")))
 void sub_803E870 (void) {
   PlayMusic(SFX_SELECT);
