@@ -13832,22 +13832,7 @@ _0803BF4C: .4byte gOamBuffer+0x60
 
 	.section .text6_after_803BF98
 
-	THUMB_FUNC_START sub_803BFB8
-sub_803BFB8: @ 0x0803BFB8
-	ldr r1, _0803BFCC
-	movs r0, #0xfa
-	strh r0, [r1]
-	ldr r1, _0803BFD0
-	movs r0, #0x10
-	strh r0, [r1]
-	ldr r1, _0803BFD4
-	movs r0, #8
-	strh r0, [r1]
-	bx lr
-	.align 2, 0
-_0803BFCC: .4byte gBLDCNT
-_0803BFD0: .4byte gBLDALPHA
-_0803BFD4: .4byte gBLDY
+	.section .text6_after_803BFB8
 
 	THUMB_FUNC_START sub_803BFD8
 sub_803BFD8: @ 0x0803BFD8
