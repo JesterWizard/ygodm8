@@ -352,6 +352,8 @@ SECTIONS
         src/code_8024328.o(.text2sub8024568);
         src/main_menu.o(.text);
         asm/main_menu.o(.text);
+        src/main_menu.o(.text_8025170);
+        asm/main_menu.o(.text_after_8025170);
         src/main_menu.o(.text_80251D8);
         asm/main_menu.o(.text_after_80251D8);
         src/main_menu.o(.text_80252B8);
@@ -690,6 +692,8 @@ SECTIONS
     g8DFF4AC = 0x8DFF4AC;
     g8DFF4AE = 0x8DFF4AE;
     g8DE02D0 = 0x8DE02D0;
+    g8DE168C = 0x8DE168C;
+    g8DE1B3C = 0x8DE1B3C;
     g80AE544 = 0x80AE544;
     g8DFAB54 = 0x8DFAB54;
     g8DFAFF4 = 0x8DFAFF4;

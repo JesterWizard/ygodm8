@@ -678,52 +678,7 @@ _08025160: .4byte LoadOam
 _08025164: .4byte 0x0000FBFF
 	.byte 0x70, 0x47, 0x00, 0x00, 0x70, 0x47, 0x00, 0x00
 
-	THUMB_FUNC_START sub_8025170
-sub_8025170: @ 0x08025170
-	push {r4, r5, r6, r7, lr}
-	ldr r0, _080251C0
-	ldr r4, _080251C4
-	adds r1, r4, #0
-	bl LZ77UnCompWram
-	movs r7, #0
-	movs r0, #0xd0
-	lsls r0, r0, #7
-	adds r5, r4, r0
-	movs r0, #0xe0
-	lsls r0, r0, #7
-	adds r6, r4, r0
-	movs r4, #0
-_0802518C:
-	ldr r0, _080251C8
-	adds r0, r4, r0
-	adds r1, r6, #0
-	movs r2, #0x1e
-	bl CpuSet
-	ldr r0, _080251CC
-	adds r0, r4, r0
-	adds r1, r5, #0
-	movs r2, #0x1e
-	bl CpuSet
-	adds r5, #0x40
-	adds r6, #0x40
-	adds r4, #0x3c
-	adds r7, #1
-	cmp r7, #0x13
-	bls _0802518C
-	ldr r0, _080251D0
-	ldr r1, _080251D4
-	movs r2, #0x10
-	bl CpuSet
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_080251C0: .4byte 0x08DE0800
-_080251C4: .4byte 0x02008400
-_080251C8: .4byte 0x08DE168C
-_080251CC: .4byte 0x08DE1B3C
-_080251D0: .4byte 0x08DE1FEC
-_080251D4: .4byte 0x020000A0
+	.section .text_after_8025170
 
 	.section .text_after_80251D8
 
