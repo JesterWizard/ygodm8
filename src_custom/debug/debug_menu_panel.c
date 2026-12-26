@@ -94,7 +94,6 @@ static const u16 sPanelPalette[16] APPEND_RODATA = {
 #define ICON_L 0x09
 #define ICON_R 0x0A
 
-#define PANEL_PAL_BANK 15
 #define PANEL_BLDCNT 0x3E41
 #define PANEL_BLDALPHA 0x040C /* EVA 12 | EVB 4 << 8 (final glass blend) */
 #define LIST_Y 24
@@ -242,6 +241,8 @@ struct PanelState {
   u8 screen;
   u8 cursor[SCR_COUNT];
   u8 dirty;
+  u8 published; /* first burst done: windows/blend may be enabled */
+  u8 palBank;   /* borrowed BG palette bank (picked free at load) */
   u32 appliedMask; /* bit n: legacy item n opened this boot */
   u16 savedDispcnt;
   u16 savedPal[16];
@@ -590,12 +591,13 @@ static void PanelWaitVBlankSpin(void) {
  * 1..uniq, tile 0 stays the blank), and sbb19 cells, in staging and
  * VRAM. Tile base is fixed — BG0 is ours while the panel is open. */
 static void PanelBurst(u32 uniq) {
+  struct PanelState *st = PanelSt();
   u32 id;
   s32 row;
   s32 col;
   const u8 *cm = gDebugPanelCellmap;
-  vu16 *pal = (vu16 *)(((u8 *)0x05000000) + PANEL_PAL_BANK * 32);
-  u16 palMask = (u16)PANEL_PAL_BANK << 12;
+  vu16 *pal = (vu16 *)(((u8 *)0x05000000) + st->palBank * 32);
+  u16 palMask = (u16)st->palBank << 12;
 
   PanelWaitVBlankSpin();
   for (id = 0; id < 16; id++)
@@ -620,20 +622,10 @@ static void PanelBurst(u32 uniq) {
       ((u16 *)0x06009800)[(PANEL_TY0 + row) * 32 + (PANEL_TX0 + col)] = entry;
     }
   }
-}
-
-/* ---- VBlank: vanilla overworld first, then panel registers ---- */
-static void DebugMenuPanelVBlank(void) {
-  ((void (*)(void))(THUMB_VBLANK_OVERWORLD | 1))();
-  /* Vanilla VBlank just set the overworld DISPCNT: keep its BG2/BG3
-   * enables (captured before overwriting), force ours. */
-  REG_DISPCNT = (REG_DISPCNT & (DISPCNT_BG2_ON | DISPCNT_BG3_ON)) |
-                DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_OBJ_ON |
-                DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
-  REG_BG0CNT = BGCNT_PRIORITY(0) | BGCNT_16COLOR | BGCNT_CHARBASE(1) | BGCNT_SCREENBASE(DEBUG_BG0_SBB);
-  REG_BG0HOFS = 0;
-  REG_BG0VOFS = 0;
-  REG_BG1CNT = BGCNT_PRIORITY(2) | BGCNT_16COLOR | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(0);
+  /* Windows/blend go live only now that the first frame is published
+   * (still inside the VBlank spin window), matching gx: enabling them
+   * in the VBlank callback before the first burst showed an empty
+   * blended rectangle for a frame or two at open. */
   REG_BLDCNT = PANEL_BLDCNT;
   REG_BLDALPHA = PANEL_BLDALPHA;
   REG_WIN0H = WIN_RANGE(8, 232);
@@ -642,6 +634,80 @@ static void DebugMenuPanelVBlank(void) {
   REG_WIN1V = WIN_RANGE(8, 152);
   REG_WININ = 0x012F; /* WIN0: BG0-BG3+OBJ (glass); WIN1: BG0 only (opaque bands) */
   REG_WINOUT = 0x003F;
+  REG_DISPCNT = (REG_DISPCNT & (DISPCNT_BG2_ON | DISPCNT_BG3_ON)) |
+                DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_OBJ_ON |
+                DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
+  st->published = 1;
+}
+
+/* ---- VBlank: vanilla overworld first, then panel registers ---- */
+static void DebugMenuPanelVBlank(void) {
+  struct PanelState *st = PanelSt();
+
+  ((void (*)(void))(THUMB_VBLANK_OVERWORLD | 1))();
+  /* Vanilla VBlank just set the overworld DISPCNT: keep its BG2/BG3
+   * enables (captured before overwriting), force ours. */
+  REG_BG0CNT = BGCNT_PRIORITY(0) | BGCNT_16COLOR | BGCNT_CHARBASE(1) | BGCNT_SCREENBASE(DEBUG_BG0_SBB);
+  REG_BG0HOFS = 0;
+  REG_BG0VOFS = 0;
+  REG_BG1CNT = BGCNT_PRIORITY(2) | BGCNT_16COLOR | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(0);
+  if (st->published) {
+    REG_DISPCNT = (REG_DISPCNT & (DISPCNT_BG2_ON | DISPCNT_BG3_ON)) |
+                  DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_OBJ_ON |
+                  DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
+    REG_BLDCNT = PANEL_BLDCNT;
+    REG_BLDALPHA = PANEL_BLDALPHA;
+    REG_WIN0H = WIN_RANGE(8, 232);
+    REG_WIN0V = WIN_RANGE(29, 121);
+    REG_WIN1H = WIN_RANGE(8, 232);
+    REG_WIN1V = WIN_RANGE(8, 152);
+    REG_WININ = 0x012F; /* WIN0: BG0-BG3+OBJ (glass); WIN1: BG0 only (opaque bands) */
+    REG_WINOUT = 0x003F;
+  } else {
+    /* No burst published yet (just opened/reloaded): keep windows and
+     * blending off so the empty panel area cannot flash a blended
+     * rectangle before the first burst. */
+    REG_DISPCNT = (REG_DISPCNT & (DISPCNT_BG2_ON | DISPCNT_BG3_ON)) |
+                  DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_OBJ_ON;
+    REG_BLDCNT = 0;
+    REG_BLDALPHA = 0;
+    REG_WININ = 0x3F3F;
+    REG_WINOUT = 0x3F3F;
+  }
+}
+
+/* Pick a BG palette bank that no visible layer behind the panel uses.
+ * BG0/BG1 are ours while the panel is open; BG2/BG3 keep the overworld
+ * maps, so scan their VRAM tilemaps for referenced palette banks and
+ * take the highest free one (gx PickPanelResources does the same).
+ * Borrowing a bank the roof/UI layers use recoloured everything
+ * behind the menu. Fallback: bank 15. */
+static const u8 sPanelSbCount[4] APPEND_RODATA = {1, 2, 2, 4};
+
+static u8 PanelPickPalBank(void) {
+  u16 used = 0;
+  s32 bg;
+  s32 i;
+
+  used |= 1u << 0; /* bank 0: blank/backdrop cells outside the panel */
+  for (bg = 2; bg <= 3; bg++) {
+    u16 cnt;
+    u16 *map;
+    s32 n;
+
+    if (!(REG_DISPCNT & (DISPCNT_BG2_ON << (bg - 2))))
+      continue;
+    cnt = *(vu16 *)(0x04000008 + bg * 2);
+    map = (u16 *)(0x06000000 + ((cnt >> 8) & 0x1F) * 0x800);
+    n = sPanelSbCount[(cnt >> 14) & 3] * 1024;
+    for (i = 0; i < n; i++)
+      used |= (u16)(1u << (map[i] >> 12));
+  }
+  for (i = 15; i >= 1; i--) {
+    if (!(used & (1u << i)))
+      return (u8)i;
+  }
+  return 15;
 }
 
 static void PanelHideOam(void) {
@@ -659,8 +725,10 @@ static void PanelLoadGraphics(void) {
   u8 i;
 
   st->savedDispcnt = REG_DISPCNT;
+  st->palBank = PanelPickPalBank();
+  st->published = 0;
   for (i = 0; i < 16; i++)
-    st->savedPal[i] = gPaletteBuffer[PANEL_PAL_BANK * 16 + i];
+    st->savedPal[i] = gPaletteBuffer[st->palBank * 16 + i];
 
   DebugMenuLoadCursorObjTiles();
   CpuFill16(0, gBgVram.cbb0, 32);
@@ -669,7 +737,7 @@ static void PanelLoadGraphics(void) {
   CpuFill16(DEBUG_BG1_TEXT_PAL_BANK << 12, gBgVram.sbb19, sizeof(gBgVram.sbb19));
 
   for (i = 0; i < 16; i++)
-    gPaletteBuffer[PANEL_PAL_BANK * 16 + i] = sPanelPalette[i];
+    gPaletteBuffer[st->palBank * 16 + i] = sPanelPalette[i];
   LoadPalettes();
 
   CpuCopy32(gBgVram.cbb1, (void *)0x06004000, 32);
@@ -687,7 +755,7 @@ static void PanelRestorePalette(void) {
   u8 i;
 
   for (i = 0; i < 16; i++)
-    gPaletteBuffer[PANEL_PAL_BANK * 16 + i] = st->savedPal[i];
+    gPaletteBuffer[st->palBank * 16 + i] = st->savedPal[i];
   LoadPalettes();
 }
 

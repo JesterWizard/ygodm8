@@ -138,7 +138,7 @@ The panel occupies BG0 tiles (1,1)–(28,18) of screenblock 19 over charbase 1 �
 - Header and footer are opaque; the list area is translucent. WIN0 covers only the list area (alpha blend, BG0 as 1st target over BG1–BG3/OBJ behind it); WIN1 covers the whole panel with BG0 as its only enabled layer, so header/footer render opaque while the game shows through the list. Outside both windows every layer stays enabled (`WINOUT` all-on).
 - BG1 is the solid-black backdrop (priority 2, as in the legacy menu); BG2/BG3 enables are preserved from the overworld DISPCNT the vanilla VBlank just set. BG0 scroll is forced to (0,0) while the panel is open (the legacy viewers use −8 px for their text column).
 - Rendering: a proprietary proportional font (up to 8 px wide, 9 rows; `tools/gen_debug_menu_font.py` → `src_custom/generated/debug_menu_font.h`, adapted from gx-duel-academy’s generator) is drawn strip-by-strip (8 px rows) into the EWRAM back buffer `gDebugPanelCanvas`. Tiles are de-duplicated (open-addressing hash) into cbb1 tiles 1..N (tile 0 stays the blank) with the map in `gDebugPanelCellmap`/`gDebugPanelReps`. Publishing — BG palette bank 15, unique tiles, sbb19 cells in staging and VRAM, blend/window registers via the panel VBlank callback — happens in one burst started inside VBlank (`REG_VCOUNT` 160–175 spin), so a repaint never shows half-published.
-- Palette bank 15 (BG) is borrowed while the panel is open: its colors are saved on load and restored on close.
+- A BG palette bank unused by BG2/BG3 is borrowed while the panel is open (picked by scanning their VRAM tilemaps, highest free bank first): its colors are saved on load and restored on close. Windows/blend are enabled only by the first burst publish, so no empty blended rectangle flashes at open.
 - State (`struct PanelState`: screen, per-screen cursors, applied ticks, saved DISPCNT/palette) and the canvas/cellmap/reps live in EWRAM allocations `gDebugPanelState`, `gDebugPanelCanvas`, `gDebugPanelCellmap`, `gDebugPanelReps` in `asm/ram_map_ewram.s`. Scratch only — nothing persists.
 - The panel VBlank callback (`DebugMenuPanelVBlank`) runs the vanilla overworld VBlank first, then reapplies the panel BG/window/blend registers every frame, so screen rebuilds underneath cannot stale the panel. While a viewer is open the callback reverts to the legacy `DebugMenuVBlank`.
 
@@ -398,7 +398,7 @@ If you increase `DEBUG_CHARS`, `DEBUG_TEXT_STRIDE` must stay derived from `DEBUG
 ## Limitations & Bugs
 
 - The panel is centered and covers most of the screen (tiles 1–28 × 1–18); the overworld behind the list area is only visible through the glass blend.
-- BG palette bank 15 is borrowed while the panel is open (saved on load, restored on close); BG0 scroll is forced to (0,0) for the panel, so the legacy −8 px text shift does not apply to the root shell.
+- A borrowed BG palette bank (picked free of BG2/BG3 use at load, saved/restored on close) holds the panel palette; BG0 scroll is forced to (0,0) for the panel, so the legacy −8 px text shift does not apply to the root shell.
 - Opening a viewer reloads the legacy sidebar graphics and returning reloads the panel; there may be a brief transition frame where the viewer’s exit redraw of the old root list is replaced by the panel burst.
 - Viewer loops still use the legacy sidebar presentation and input (cursor OAM, yellow highlight, vanilla glyph text) — only the root shell is the glass panel.
 - Track and portrait titles truncate to 15 visible characters after the row prefix marker.
