@@ -2181,6 +2181,18 @@ void sub_803B780 (void) {
   LoadCharblock3();
 }
 
+__attribute__((section(".text6_803B924")))
+void sub_803B924 (void) {
+  sub_803BEE4();
+  sub_803BF08();
+  sub_803BE54();
+  gBLDY = 4;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT &= ~DISPCNT_BG0_ON;
+}
+
 __attribute__((section(".text6_803BAB4")))
 void sub_803BAB4 (void) {
   sub_803B2A8();
