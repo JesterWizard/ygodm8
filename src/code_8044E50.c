@@ -117,3 +117,14 @@ void sub_8045284 (unsigned short* arg0, unsigned short arg1, unsigned short arg2
   }
 }
 
+__attribute__((section(".text_80450B0")))
+unsigned short sub_80450B0 (unsigned char arg0, unsigned char arg1, unsigned char arg2, unsigned char arg3) {
+  return (unsigned char)(arg0 - fix_mul(arg0, fix_div(arg3, 16))) |
+         (unsigned char)(arg1 - fix_mul(arg1, fix_div(arg3, 16))) << 5 |
+         (unsigned char)(arg2 - fix_mul(arg2, fix_div(arg3, 16))) << 10;
+}
+
+/* Retail pads this function to the next 4-byte boundary with 0x0000
+   rather than the assembler's default Thumb nop padding. */
+__attribute__((section(".text_80450B0")))
+const unsigned short sub_80450B0_padding = 0;

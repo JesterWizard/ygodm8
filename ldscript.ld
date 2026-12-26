@@ -888,6 +888,8 @@ SECTIONS
         asm/code_803F02C.o(.text_after_804505C);
         src/code_8044E50.o(.text_8045080);
         asm/code_803F02C.o(.text_after_8045080);
+        src/code_8044E50.o(.text_80450B0);
+        asm/code_803F02C.o(.text_after_80450B0);
         src/code_8044E50.o(.text2);
         asm/code_803F02C.o(.text2);
         src/code_8044E50.o(.text2_80451D8);
