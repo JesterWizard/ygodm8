@@ -13,6 +13,9 @@ void sub_8032518 (void);
 void sub_8030DB0 (void);
 void sub_8031424 (void);
 void sub_80314E8 (void);
+void sub_8031090 (void);
+void sub_8031130 (void);
+void sub_803268C (void);
 
 
 void sub_8030B14 (void) {
@@ -286,3 +289,60 @@ void sub_8032518 (void) {
       break;
   }
 }
+__attribute__((section(".text4_8030EF0")))
+void sub_8030EF0 (void) {
+  int outer;
+  u8 *p;
+  int i;
+  u8 *q;
+  u8 *q2;
+
+  sub_8030D84();
+  outer = 6;
+  p = &g3000C6C;
+  while (1) {
+    for (i = 10; i != 0; i--) {
+      sub_80326EC();
+      sub_80326D4();
+      sub_80311CC();
+      if (*p == 0) {
+        sub_8031208();
+        if (*p == 0)
+          break;
+      }
+    }
+    if (*p == 0) {
+      for (i = 2; i != 0; i--) {
+        q = &g3000C6C;
+        sub_80326D4();
+        sub_803268C();
+        sub_8031090();
+        if (*q == 0)
+          break;
+      }
+      if (*p == 0) {
+        for (i = 2; i != 0; i--) {
+          q2 = &g3000C6C;
+          sub_80326D4();
+          sub_803268C();
+          sub_8031130();
+          if (*q2 == 0)
+            break;
+        }
+        if (*p == 0)
+          break;
+      }
+    }
+    /* The nested loops are load-bearing: they raise outer's allocation
+       priority so it takes r6 ahead of p (r7), as in retail. */
+    do { do { do { do { outer--; } while (0); } while (0); } while (0); } while (0);
+    if (outer == 0)
+      break;
+  }
+  sub_8030DB0();
+}
+
+/* Retail pads to the next 4-byte boundary with 00 00; without this the
+   linker fills the alignment gap before the following asm function
+   with a Thumb NOP (c0 46) instead. */
+asm(".section .text4_8030EF0\n\t.byte 0, 0\n");
