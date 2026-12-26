@@ -737,3 +737,47 @@ void sub_8031278 (void) {
 out:
   ;
 }
+
+__attribute__((section(".text4_80314E8")))
+void sub_80314E8 (void) {
+  int i;
+  int ok = 1;
+
+  g3000C38.unk33 = 2;
+  i = 1;
+  do {
+    g3000C38.unk24 = 0x1204;
+    sub_803281C();
+    if (sub_8030DDC() == 0) {
+      sub_8032830();
+      if (g3000C38.unk34 == 0) {
+        if (g3000C38.unk1C == 0x2104) {
+          g3000C38.unk24 = 0x1205;
+          sub_803281C();
+          if (sub_8030DDC() == 0) {
+            sub_8032830();
+            if (g3000C38.unk34 == 0) {
+              if (g3000C38.unk1C == 0x2105) {
+                g3000C38.unk24 = 0x1206;
+                sub_803281C();
+                if (sub_8030DDC() == 0) {
+                  sub_8032830();
+                  if (g3000C38.unk34 == 0) {
+                    if (g3000C38.unk1C == 0x2106)
+                      return;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    /* The do-while(0) nesting around i-- is load-bearing: it raises i's
+       allocation priority so it takes r4 ahead of the link-state base
+       and status pseudos (r5/r6), as in retail. */
+    do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+  } while (i != 0);
+  if (ok)
+    g3000C38.unk34 = 2;
+}
