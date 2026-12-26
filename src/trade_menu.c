@@ -139,7 +139,6 @@ void UpdateFilteredInput_NoRepeat (void);
 void UpdateFilteredInput_WithRepeat (void);
 void sub_8039E60 (void);
 void sub_80399C4 (void);
-void sub_803A5C8 (void);
 void sub_8034E1C (void);
 void sub_8034A8C (void);
 u16 sub_8037798 (u8);
@@ -3222,6 +3221,16 @@ void sub_803A568 (void) {
   gBLDCNT = 0xF2;
   gBLDALPHA = 0x10;
   gBLDY = 4;
+}
+
+__attribute__((section(".text6_803A5C8")))
+void sub_803A5C8 (void) {
+  REG_WIN0H = 0xF0;
+  REG_WIN0V = 0x18;
+  REG_WIN1H = 0x4D4;
+  REG_WIN1V = 0x486F;
+  REG_WININ = 0x1E0E;
+  REG_WINOUT = 0x183F;
 }
 
 __attribute__((section(".text6_803BFB8")))
