@@ -3454,6 +3454,30 @@ void sub_803CEF8 (void) {
 extern u16 g80DD688[];
 void sub_803DD68 (void);
 
+__attribute__((section(".text6_after_803E094")))
+void sub_803E140 (void) {
+  unsigned short i, j;
+  for (i = 0; i < 16; i++) {
+    for (j = 0; j < 512; j++) {
+      struct PlttData *pltt = (struct PlttData*)&gPaletteBuffer[j];
+      if (pltt->r > 1)
+        pltt->r -= 2;
+      else
+        pltt->r = 0;
+      if (pltt->g > 1)
+        pltt->g -= 2;
+      else
+        pltt->g = 0;
+      if (pltt->b > 1)
+        pltt->b -= 2;
+      else
+        pltt->b = 0;
+    }
+    SetVBlankCallback(LoadPalettes);
+    WaitForVBlank();
+  }
+}
+
 __attribute__((section(".text6_803E214")))
 void sub_803E214 (void) {
   gBLDALPHA = g80DD688[g2022EC0.unkFBC];
