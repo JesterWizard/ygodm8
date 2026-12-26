@@ -165,6 +165,10 @@ struct UnkFA3630 {
     u16 unk4;
   }* unk4;
 } extern * g8FA3630;
+extern struct {
+  u32 unk0;
+  u16 (*unk4)[4];
+} *gUnk_8FA3A44;
 extern u16 (*gCreditsTilemaps[])[30];
 extern const u8 g8063FA0[][2];
 extern u8 gSharedMem[];
@@ -3704,6 +3708,22 @@ void sub_80048F8 (void) {
   gBLDCNT = 0x3F48;
   gBLDALPHA = 0;
   LoadBlendingRegs();
+}
+
+// Placed in its own section so it lands at 0x08004318 between the
+// still-asm helpers in asm/cutscenes.s (see ldscript.ld).
+__attribute__((section(".text_8004318")))
+void sub_8004318 (void) {
+  u8 i;
+  u16 (*src)[4];
+  struct Unk8DF7594 *p;
+  i = 0;
+  src = gUnk_8FA3A44->unk4;
+  for (; i < 10; i++) {
+    *(u16 *)((u8 *)gOamBuffer + i * 8) = src[i][0] & 0xFF00 | (src[i][0] + (p = g8DF7594)->unk18A) & 0xFF | 0x400;
+    *(u16 *)((u8 *)gOamBuffer + i * 8 + 2) = src[i][1] & 0xFF00 | (src[i][1] + p->unk15A[0]) & 0x1FF;
+    *(u16 *)((u8 *)gOamBuffer + i * 8 + 4) = src[i][2] & 0xFC00 | (src[i][2] + 0x200) & 0x3FF;
+  }
 }
 
 // Placed in its own section so it lands at 0x08004678 between the
