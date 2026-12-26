@@ -569,7 +569,7 @@ void sub_8025228(void) {
 // Placed in its own section so it lands at 0x080252B8 between the
 // still-asm helpers in asm/main_menu.s (see ldscript.ld).
 __attribute__((section(".text_80252B8")))
-void sub_80252B8 (struct Unk8FC488C *entry, u32 *dest) {
+void sub_80252B8 (struct Unk8FC488C *entry, u32 *dest, struct GameMenuData *menuData) {
   u32 i;
   for (i = 0; i < entry->unk1; i++) {
     *dest++ = 0x200;
@@ -699,6 +699,23 @@ void sub_8025108(struct GameMenuData *menuData) {
   ((void (*)(struct Unk8FC488C *, u32 *, struct GameMenuData *))sub_80252B8)(*entry, dest, menuData);
   dest -= 4;
   ((void (*)(struct Unk8FC488C *, u32 *, struct GameMenuData *))sub_80252B8)(*entry, dest, menuData);
+  sub_8025424(menuData);
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT &= 0xFBFF;
+}
+
+extern u8 g80C1D04[];
+
+__attribute__((section(".text_8025048")))
+void sub_8025048 (struct GameMenuData *menuData) {
+  u32 *dest = (u32 *)(gOamBuffer + 8);
+  struct Unk8FC488C **table = g8FC488C;
+  u8 temp = g80C1D04[0];
+  sub_80252B8(table[temp], dest, menuData);
+  dest -= 4;
+  sub_80252B8(table[temp], dest, menuData);
   sub_8025424(menuData);
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
