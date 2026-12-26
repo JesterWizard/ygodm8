@@ -102,6 +102,7 @@ void sub_8038290 (void);
 u32 sub_80383A0 (void);
 void sub_803E094 (void);
 void sub_803E880 (void);
+void sub_803B9D4 (void);
 void sub_803E35C (void);
 void sub_8038860 (void);
 void sub_803276C (void);
@@ -3058,6 +3059,16 @@ void sub_803DA78 (void) {
   gBLDALPHA = 0x10;
   gBLDY = 4;
 }
+
+__attribute__((section(".text6_after_803E7CC")))
+void sub_803E850 (void) {
+  PlayMusic(SFX_SELECT);
+  SetCardInfo(((u32 (*)(u8))sub_8037798)(2));
+  ShowCardDetailView();
+  sub_803B9D4();
+}
+
+asm(".section .text6_after_803E7CC\n\t.byte 0, 0\n");
 
 __attribute__((section(".text6_803E870")))
 void sub_803E870 (void) {
