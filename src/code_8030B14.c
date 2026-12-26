@@ -242,6 +242,26 @@ u16 sub_8032644 (u8 *data, u32 len) {
    with a Thumb NOP (c0 46) instead. */
 asm(".section .text4_8032644\n\t.byte 0, 0\n");
 
+__attribute__((section(".text4_8032660")))
+u32 sub_8032660 (void) {
+  int ret = 0;
+  unsigned int i = 0;
+  struct Unk3000C38 *g = &g3000C38;
+  u16 *p = &g->unk2A;
+
+  while (1) {
+    p++;
+    i++;
+    if (i > 2)
+      break;
+    if (g->unk2A != *p) {
+      ret = 1;
+      break;
+    }
+  }
+  return ret;
+}
+
 __attribute__((section(".text4")))
 void sub_80324C4 (void) {
   int i;
