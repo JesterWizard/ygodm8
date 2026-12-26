@@ -1941,9 +1941,13 @@ void sub_803B510 (void);
 void sub_803B2A8 (void);
 extern u8 g2023E71;
 extern void (*g8E0CEB0[])(u8);
+extern void (*g8E0CEC0[])(void);
 u16 sub_803E6F8 (void);
 void sub_803B71C (void);
 void sub_803E56C (void);
+void sub_803B964 (void);
+void sub_803B9B8 (void);
+u16 sub_803E7CC (void);
 void sub_803B924 (void);
 void sub_803B780 (void);
 void sub_803B7EC (void);
@@ -2255,6 +2259,59 @@ void sub_803E488 (void) {
 }
 
 asm(".section .text6_after_8039C68_803E488\n\t.byte 0, 0\n");
+
+__attribute__((section(".text6_after_803E488_803E56C")))
+void sub_803E56C (void) {
+  unsigned stopProcessing;
+  u8 *ptr;
+  sub_8037740();
+  PlayMusic(SFX_SELECT);
+  sub_803B964();
+  stopProcessing = 0;
+  ptr = &g2022EC0.unkFB8;
+  while (stopProcessing != 1) {
+    switch ((u16)sub_803E7CC()) {
+      case 0x40:
+        sub_8037ABC();
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803B9B8();
+        break;
+      case 0x80:
+        sub_8037ADC();
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803B9B8();
+        break;
+      case 0x20:
+        sub_8037AFC();
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803B9B8();
+        break;
+      case 0x10:
+        sub_8037B1C();
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803B9B8();
+        break;
+      case 1:
+        g8E0CEC0[*ptr]();
+        if (*ptr == 1)
+          stopProcessing = 1;
+        break;
+      case 2:
+        stopProcessing = 1;
+        PlayMusic(SFX_CANCEL);
+        WaitForVBlank();
+        break;
+      case 0x200:
+        sub_8037BBC();
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803B780();
+        break;
+      default:
+        WaitForVBlank();
+        break;
+    }
+  }
+}
 
 void sub_8038DA0 (void) {
   u16 r7;

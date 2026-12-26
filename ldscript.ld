@@ -454,6 +454,7 @@ SECTIONS
         src/trade_menu.o(.text6_803DA98);
         asm/code3.o(.text6_after_803DA98);
         src/trade_menu.o(.text6_after_8039C68_803E488);
+        src/trade_menu.o(.text6_after_803E488_803E56C);
         asm/code3.o(.text6_after_803E488);
         src/trade_menu.o(.text6_803E870);
         src/trade_menu.o(.text6_803E880);
@@ -847,6 +848,7 @@ SECTIONS
     g8E0CE90 = 0x8E0CE90;
     g8E0CEA0 = 0x8E0CEA0;
     g8E0CEB0 = 0x8E0CEB0;
+    g8E0CEC0 = 0x8E0CEC0;
     sMothsAbleToEvolve = 0x8E0C6B0;
     sNextMothEvolution = 0x8E0C6B8;
     sPermanentEffects = 0x8E0C6C0;
