@@ -3040,3 +3040,15 @@ void sub_803CEF8 (void) {
   oam->paletteNum = 10;
   oam->affineParam = 0;
 }
+
+extern u16 g80DD688[];
+void sub_803DD68 (void);
+
+__attribute__((section(".text6_803E214")))
+void sub_803E214 (void) {
+  gBLDALPHA = g80DD688[g2022EC0.unkFBC];
+  sub_803DD68();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+}
