@@ -688,3 +688,20 @@ void sub_8024FB8 (struct GameMenuData *menuData) {
   LoadBlendingRegs();
   REG_DISPCNT |= DISPCNT_BG2_ON;
 }
+
+extern u8 g80C1D06[];
+
+__attribute__((section(".text_8025108")))
+void sub_8025108(struct GameMenuData *menuData) {
+  u32 *dest = (u32 *)(gOamBuffer + 8);
+  struct Unk8FC488C **tbl = g8FC488C;
+  struct Unk8FC488C **entry = &tbl[g80C1D06[0]];
+  ((void (*)(struct Unk8FC488C *, u32 *, struct GameMenuData *))sub_80252B8)(*entry, dest, menuData);
+  dest -= 4;
+  ((void (*)(struct Unk8FC488C *, u32 *, struct GameMenuData *))sub_80252B8)(*entry, dest, menuData);
+  sub_8025424(menuData);
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT &= 0xFBFF;
+}

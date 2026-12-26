@@ -528,46 +528,8 @@ _080250A4: .4byte 0x0000FBFF
 	.byte 0x01, 0xBC, 0x00, 0x47, 0x10, 0x84, 0x01, 0x02, 0x8C, 0x48, 0xFC, 0x08, 0x06, 0x1D, 0x0C, 0x08
 	.byte 0xC9, 0x54, 0x04, 0x08, 0xFF, 0xFB, 0x00, 0x00
 
-	THUMB_FUNC_START sub_8025108
-sub_8025108: @ 0x08025108
-	push {r4, r5, r6, lr}
-	adds r6, r0, #0
-	ldr r5, _08025154
-	ldr r1, _08025158
-	ldr r0, _0802515C
-	ldrb r4, [r0]
-	lsls r4, r4, #2
-	adds r4, r4, r1
-	ldr r0, [r4]
-	adds r1, r5, #0
-	adds r2, r6, #0
-	bl sub_80252B8
-	subs r5, #0x10
-	ldr r0, [r4]
-	adds r1, r5, #0
-	adds r2, r6, #0
-	bl sub_80252B8
-	adds r0, r6, #0
-	bl sub_8025424
-	ldr r0, _08025160
-	bl SetVBlankCallback
-	bl WaitForVBlank
-	bl LoadBlendingRegs
-	movs r2, #0x80
-	lsls r2, r2, #0x13
-	ldrh r1, [r2]
-	ldr r0, _08025164
-	ands r0, r1
-	strh r0, [r2]
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08025154: .4byte gOamBuffer+0x10
-_08025158: .4byte 0x08FC488C
-_0802515C: .4byte 0x080C1D06
-_08025160: .4byte LoadOam
-_08025164: .4byte 0x0000FBFF
+	.section .text_after_8025108
+
 	.byte 0x70, 0x47, 0x00, 0x00, 0x70, 0x47, 0x00, 0x00
 
 	.section .text_after_8025170
