@@ -2075,6 +2075,13 @@ void sub_803A3D4 (void) {
   CpuCopy16(g8A3569C, gPaletteBuffer, 128);
 }
 
+__attribute__((section(".text6_803A588")))
+void sub_803A588 (void) {
+  gBLDCNT = 0xFA;
+  gBLDALPHA = 0x10;
+  gBLDY = 8;
+}
+
 __attribute__((section(".text6_803A6F8")))
 void sub_803A6F8 (void) {
   u32 i = 0;

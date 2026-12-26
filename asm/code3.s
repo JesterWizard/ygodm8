@@ -11157,22 +11157,7 @@ _0803A57C: .4byte gBLDCNT
 _0803A580: .4byte gBLDALPHA
 _0803A584: .4byte gBLDY
 
-	THUMB_FUNC_START sub_803A588
-sub_803A588: @ 0x0803A588
-	ldr r1, _0803A59C
-	movs r0, #0xfa
-	strh r0, [r1]
-	ldr r1, _0803A5A0
-	movs r0, #0x10
-	strh r0, [r1]
-	ldr r1, _0803A5A4
-	movs r0, #8
-	strh r0, [r1]
-	bx lr
-	.align 2, 0
-_0803A59C: .4byte gBLDCNT
-_0803A5A0: .4byte gBLDALPHA
-_0803A5A4: .4byte gBLDY
+	.section .text6_after_803A588
 
 	THUMB_FUNC_START sub_803A5A8
 sub_803A5A8: @ 0x0803A5A8
