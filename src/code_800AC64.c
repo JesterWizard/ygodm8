@@ -166,7 +166,7 @@ void sub_800AEC4 (void) {
 
 void InitNewGame (void);
 void sub_800B1E4 (void);
-void sub_800B17C (void);
+int sub_800B17C (void);
 
 void sub_800AED0 (void) {
   u8 *ptr = g8E0CD10;
@@ -251,6 +251,15 @@ u8 sub_800B088 (void) {
   u32 a = 0xE000000;
   g20245AC(a, &temp, 1);
   return temp;
+}
+
+// Placed in its own section so it lands at 0x0800B17C between the
+// still-asm helpers in asm/code_8009228.s (see ldscript.ld).
+// Writes the 15-byte save magic at 0x080D2CF0 ("021024_DM8_KCEJ")
+// to SRAM offset 1.
+__attribute__((section(".text_800B17C")))
+int sub_800B17C (void) {
+  return sub_80588C4((u8 *)0x080D2CF0, 0x0E000001, 0xF);
 }
 /*
 int sub_800B0AC (u16 arg0) {

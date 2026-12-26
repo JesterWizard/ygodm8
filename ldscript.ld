@@ -263,6 +263,8 @@ SECTIONS
         src/code_800AC64.o(.text);
 
         asm/code_8009228.o(.text3);
+        src/code_800AC64.o(.text_800B17C);
+        asm/code_8009228.o(.text_after_800B17C);
 
         src/card.o(.text); /*second part is duel_trunk_menu?*/
 

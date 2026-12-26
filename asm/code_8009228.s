@@ -1224,18 +1224,7 @@ sub_800B158: @ 0x0800B158
 _0800B174: .4byte 0x0E007FFE
 _0800B178: .4byte 0x020245AC
 
-	THUMB_FUNC_START sub_800B17C
-sub_800B17C: @ 0x0800B17C
-	push {lr}
-	ldr r0, _0800B18C
-	ldr r1, _0800B190
-	movs r2, #0xf
-	bl sub_80588C4
-	pop {r1}
-	bx r1
-	.align 2, 0
-_0800B18C: .4byte 0x080D2CF0
-_0800B190: .4byte 0x0E000001
+	.section .text_after_800B17C
 
 	THUMB_FUNC_START sub_800B194
 sub_800B194: @ 0x0800B194
