@@ -593,4 +593,18 @@ void sub_80252DC(void) {
   } while (++i <= 0x1f);
 }
 
+// Placed in its own section so it lands at 0x080253A4 between the
+// still-asm helpers in asm/main_menu.s (see ldscript.ld).
+__attribute__((section(".text_80253A4")))
+void sub_80253A4(void) {
+  gBG0VOFS = 0;
+  gBG0HOFS = 0;
+  gBG1VOFS = 0;
+  gBG1HOFS = 0;
+  gBG2VOFS = 0;
+  gBG2HOFS = 0;
+  gBG3VOFS = 0;
+  gBG3HOFS = 0;
+}
+
 
