@@ -92,6 +92,23 @@ void sub_8059CC8 (void)
   }
 }
 
+__attribute__((section(".text_8058E20")))
+void sub_8058E20 (struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track)
+{
+  register u32 level asm("r2");
+  register u8 **stack asm("r3");
+  register u8 *ptr asm("r2");
+
+  level = track->patternLevel;
+  if (level != 0) {
+    level--;
+    track->patternLevel = level;
+    stack = (u8 **)((u8 *)track + (level << 2));
+    ptr = *(stack + 17);
+    track->cmdPtr = ptr;
+  }
+}
+
 void sub_80599C4 (void *arg);
 void sub_8059880 (void *arg);
 void sub_8059D04 (struct MusicPlayerInfo *info, struct MusicPlayerTrack *tracks, u8 trackCount);
