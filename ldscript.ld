@@ -223,6 +223,7 @@ SECTIONS
     g2025840 = 0x2025840;
 
     /* IntrMain IWRAM copy (0x800 bytes). Vanilla address; HQ mixer runs from MixerBuffer instead. */
+    g3000000 = 0x03000000;
     g3000400 = 0x03000400;
     g3000C00 = 0x3000C00;
     g3000C38 = 0x03000C38;
@@ -686,6 +687,8 @@ SECTIONS
         asm/code_80584B4.o(.text_after_80587A0);
         src/code_80584B4.o(.text);
         asm/code_80584B4.o(.text2);
+        src/code_80584B4.o(.text_80595C4);
+        asm/code_80584B4.o(.text_after_80595C4);
         /* libgcc members in retail order (template lesson: archive extraction
          * order != retail order; sizes are identical, only placement differed). */
         *libgcc.a:_call_via_rX.o(.text);

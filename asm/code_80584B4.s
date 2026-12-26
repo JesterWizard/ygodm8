@@ -147,6 +147,8 @@ _08058988: .4byte 0x03000001
 _0805898C: .4byte 0x04000006
 _08058990: .4byte 0x00000350
 _08058994: .4byte 0x00000630
+	THUMB_FUNC_START SoundMainRAM
+SoundMainRAM: @ 0x08058998 (RAM-copy blob, copied to IWRAM at init)
 	.byte 0x43, 0x79, 0x00, 0x2B, 0x2C, 0xD0, 0x01, 0xA1
 	.byte 0x08, 0x47, 0x00, 0x00, 0x02, 0x00, 0x54, 0xE3, 0x35, 0x7E, 0x80, 0x02, 0x08, 0x70, 0x85, 0x10
 	.byte 0x08, 0x40, 0xA0, 0xE1, 0xD6, 0x00, 0x95, 0xE1, 0xD0, 0x10, 0xD5, 0xE1, 0x01, 0x00, 0x80, 0xE0
@@ -1158,57 +1160,7 @@ _080595BC:
 	.align 2, 0
 _080595C0: .4byte 0x68736D53
 
-	THUMB_FUNC_START sub_80595C4
-sub_80595C4: @ 0x080595C4
-	push {r4, r5, r6, lr}
-	ldr r0, _08059618
-	movs r1, #2
-	rsbs r1, r1, #0
-	ands r0, r1
-	ldr r1, _0805961C
-	ldr r2, _08059620
-	bl CpuSet
-	ldr r0, _08059624
-	bl sub_80599C4
-	ldr r0, _08059628
-	bl sub_8059880
-	ldr r0, _0805962C
-	bl m4aSoundMode
-	ldr r0, _08059630
-	lsls r0, r0, #0x10
-	lsrs r0, r0, #0x10
-	cmp r0, #0
-	beq _08059612
-	ldr r5, _08059634
-	adds r6, r0, #0
-_080595F6:
-	ldr r4, [r5]
-	ldr r1, [r5, #4]
-	ldrb r2, [r5, #8]
-	adds r0, r4, #0
-	bl sub_8059D04
-	ldrh r0, [r5, #0xa]
-	strb r0, [r4, #0xb]
-	ldr r0, _08059638
-	str r0, [r4, #0x18]
-	adds r5, #0xc
-	subs r6, #1
-	cmp r6, #0
-	bne _080595F6
-_08059612:
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08059618: .4byte 0x08058999
-_0805961C: .4byte 0x03000000
-_08059620: .4byte 0x04000100
-_08059624: .4byte 0x020245C0
-_08059628: .4byte 0x02025600
-_0805962C: .4byte 0x0097FC00
-_08059630: .4byte 0x00000012
-_08059634: .4byte 0x08AFBD0C
-_08059638: .4byte 0x02025AC0
+	.section .text_after_80595C4
 
 	THUMB_FUNC_START m4aSoundMain
 m4aSoundMain: @ 0x0805963C

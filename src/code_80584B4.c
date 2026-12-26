@@ -62,3 +62,41 @@ void sub_8058760 (u8 *src, u8 *dst, int size) {
     *dst++ = *src++;
   }
 }
+
+void sub_80599C4 (void *arg);
+void sub_8059880 (void *arg);
+void sub_8059D04 (struct MusicPlayerInfo *info, struct MusicPlayerTrack *tracks, u8 trackCount);
+extern u8 g3000000[];
+
+// MP2K sound init: copies the RAM SoundMain blob to IWRAM (src & -2
+// clears its Thumb bit), inits the sound driver and each music
+// player slot in the table at 0x08AFBD0C.
+__attribute__((section(".text_80595C4")))
+void sub_80595C4 (void)
+{
+  struct MusicPlayer *mplay;
+  struct MusicPlayerInfo *info;
+  u16 numPlayers;
+  u32 i;
+  u32 src;
+  s32 mask;
+
+  src = (u32)SoundMainRAM;
+  mask = -2;
+  CpuSet((const void *)(src & mask), (void *)g3000000, 0x04000100);
+  sub_80599C4((void *)0x020245C0);
+  sub_8059880((void *)0x02025600);
+  m4aSoundMode(0x0097FC00);
+  numPlayers = (u16)UNK12;
+  if (numPlayers != 0) {
+    mplay = (struct MusicPlayer *)0x08AFBD0C;
+    i = numPlayers;
+    do {
+      info = mplay->info;
+      sub_8059D04(info, mplay->track, mplay->numTracks);
+      info->unk_B = mplay->unk_A;
+      info->memAccArea = (u8 *)0x02025AC0;
+      mplay++;
+    } while (--i != 0);
+  }
+}
