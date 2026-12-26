@@ -218,6 +218,7 @@ SECTIONS
     gTrapEffectData = 0x020245A0;
     gWhoseTurn = 0x020245A8;
     g20245AC = 0x20245AC;
+    g8D2CF0 = 0x080D2CF0;
     gDigitBufferU16 = 0x2021BD0;
     g2025840 = 0x2025840;
 
@@ -291,6 +292,7 @@ SECTIONS
         asm/code_8009228.o(.text_after_800B134);
         src/code_800AC64.o(.text_800B158);
         src/code_800AC64.o(.text_800B17C);
+        src/code_800AC64.o(.text_800B194);
         asm/code_8009228.o(.text_after_800B17C);
         src/code_800AC64.o(.text_800B1E4);
 

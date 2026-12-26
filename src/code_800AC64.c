@@ -310,3 +310,21 @@ int sub_800B1E4 (void) {
    linker fills the alignment gap before the following object
    with a Thumb NOP (c0 46) instead. */
 asm(".section .text_800B1E4\n\t.byte 0, 0\n");
+
+extern u8 g8D2CF0[15];
+
+__attribute__((section(".text_800B194")))
+u8 sub_800B194 (void) {
+  u8 buf[15];
+  u32 i;
+  u8 result = 1;
+  int temp = 0x0E000001;
+  g20245AC(temp, buf, 0xF);
+  for (i = 0; i < 15; i++) {
+    if (buf[i] != g8D2CF0[i]) {
+      result = 0;
+      break;
+    }
+  }
+  return result;
+}
