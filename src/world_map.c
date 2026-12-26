@@ -359,6 +359,18 @@ void sub_80055D8 (void) {
   LoadBgOffsets();
 }
 
+// Placed in its own section so it lands at 0x080056AC between the
+// still-asm helpers in asm/world_map.s (see ldscript.ld). Writes the
+// first four words (two OAM entries) of gOamBuffer.
+__attribute__((section(".text_80056AC")))
+void sub_80056AC (void) {
+  u32 *oam = (u32 *)gOamBuffer;
+  oam[0] = 0xC0002070;
+  oam[1] = 0;
+  oam[2] = 0xC0402070;
+  oam[3] = 0x10;
+}
+
 // Placed in its own section so it lands at 0x080056CC between the
 // still-asm helpers in asm/world_map.s (see ldscript.ld).
 __attribute__((section(".text_80056CC")))
