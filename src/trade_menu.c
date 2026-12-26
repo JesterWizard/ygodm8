@@ -2093,6 +2093,14 @@ void sub_803A3D4 (void) {
   CpuCopy16(g8A3569C, gPaletteBuffer, 128);
 }
 
+__attribute__((section(".text6_803A4FC")))
+void sub_803A4FC (void) {
+  struct OamData *src = (struct OamData *)gOamBuffer + 12;
+  struct OamData *dst = src + 1;
+  *dst = *src;
+  dst->objMode = 2;
+}
+
 __attribute__((section(".text6_803A588")))
 void sub_803A588 (void) {
   gBLDCNT = 0xFA;
