@@ -7344,66 +7344,6 @@ _08034CC8: .4byte 0x080CFE04
 
 .section .text5_after_8034CCC
 
-	THUMB_FUNC_START sub_8034D18
-sub_8034D18: @ 0x08034D18
-	push {r4, r5, r6, r7, lr}
-	mov r7, r8
-	push {r7}
-	movs r4, #0
-	ldr r0, _08034D7C
-	ldrh r1, [r0, #8]
-	cmp r4, r1
-	bhs _08034D70
-	adds r6, r0, #0
-	ldr r0, _08034D80
-	mov r8, r0
-	ldr r1, _08034D84
-	mov ip, r1
-	ldr r7, _08034D88
-	movs r5, #0
-_08034D36:
-	mov r0, ip
-	ldr r3, [r0]
-	lsls r1, r4, #1
-	adds r3, r5, r3
-	ldr r0, [r6]
-	adds r0, r1, r0
-	ldrh r0, [r0]
-	strh r0, [r3]
-	ldr r0, [r6]
-	adds r1, r1, r0
-	ldrh r0, [r1]
-	lsls r0, r0, #1
-	ldrb r2, [r7]
-	ldr r1, _08034D8C
-	muls r1, r2, r1
-	adds r0, r0, r1
-	add r0, r8
-	ldrh r2, [r0]
-	movs r0, #0xc8
-	lsls r0, r0, #2
-	subs r0, r0, r2
-	asrs r1, r0, #0x1f
-	str r0, [r3, #4]
-	str r1, [r3, #8]
-	adds r5, #0xc
-	adds r4, #1
-	ldrh r1, [r6, #8]
-	cmp r4, r1
-	blo _08034D36
-_08034D70:
-	pop {r3}
-	mov r8, r3
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08034D7C: .4byte gCardSortContext
-_08034D80: .4byte 0x080D0444
-_08034D84: .4byte 0x08E0CC20
-_08034D88: .4byte gLanguage
-_08034D8C: .4byte 0x00000642
-
 	THUMB_FUNC_START PushSortRange
 PushSortRange: @ 0x08034D90
 	push {r4, lr}
