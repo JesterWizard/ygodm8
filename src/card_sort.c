@@ -232,3 +232,17 @@ void sub_8034BBC (void) {
     gSortableEntries[i].sortKey = 0;
   }
 }
+
+extern u8 gCardAttributes[];
+
+// Placed in its own section so it lands at 0x08033AE0 in the middle of the
+// still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
+__attribute__((section(".text5_8033AE0")))
+void sub_8033AE0 (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gSortableEntries[i].sortKey = (u64)(256 - gCardAttributes[gCardSortContext.cards[i]] & 0xFF) * 0x10000;
+    gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
+  }
+}
