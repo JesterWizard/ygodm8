@@ -2882,3 +2882,11 @@ void sub_803BE54 (void) {
   dst[0] = oam[0];
   dst->objMode = ST_OAM_OBJ_WINDOW;
 }
+
+__attribute__((section(".text6_803D9A0")))
+void sub_803D9A0 (void) {
+  struct OamData *src = (struct OamData *)(gOamBuffer + 48);
+  struct OamData *dst = src + 1;
+  *dst = *src;
+  dst->objMode = 2;
+}
