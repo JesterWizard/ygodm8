@@ -4988,3 +4988,23 @@ void sub_803A17C (void) {
   SetCardInfo((u16)sub_8036C3C(4));
   sub_803912C(4);
 }
+
+__attribute__((section(".text6_803E3FC")))
+void sub_803E3FC (void) {
+  u16 *oam = gOamBuffer;
+  u32 *ptr;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam++ = 0x100;
+  ptr = (u32 *)oam + g2022EC0.unkFBB * 4;
+  *ptr |= 0xC00;
+  ptr += 2;
+  *ptr |= 0xC00;
+  gBLDCNT &= 0xFBFF;
+  gBLDY = 0;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  REG_DISPCNT &= 0xFBFF;
+  LoadBlendingRegs();
+}
