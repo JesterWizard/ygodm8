@@ -4676,6 +4676,86 @@ void sub_803ACC4 (u8 arg0) {
   }
 }
 
+extern unsigned short *gTypeIconPalettes[];
+extern unsigned short *gAttributeIconPalettes[];
+
+__attribute__((section(".text6_803AE50")))
+void sub_803AE50 (u8 arg0) {
+  u16 *dest;
+  const u8 *qx;
+  u32 off;
+  struct CardInfo *card;
+  u8 palIndex;
+  u16 tile;
+  u16 attrTile;
+  qx = g80DD920 + arg0;
+  off = (g80DD925[arg0] << 5) + 0x7C00;
+  dest = (u16 *)(gBgVram.cbb0 + ((off + *qx) << 1));
+  if (g2022EC0.unk642[gCardInfo.id] != 0) {
+    card = &gCardInfo;
+    if ((u8)(card->type - 0x15) <= 2) {
+      tile = (card->type << 3) - 0x13;
+      palIndex = arg0 + 6;
+      dest[0] = 0x5000;
+      dest[1] = 0x5000;
+      dest[2] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[3] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[4] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[5] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[32] = 0x5000;
+      dest[33] = 0x5000;
+      dest[34] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[35] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[36] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[37] = (palIndex << 12) | (tile & 0x3FF);
+      CpuSet(gTypeIconPalettes[card->type], gPaletteBuffer + palIndex * 16, 0x10);
+    } else {
+      u8 pal2Index;
+      tile = (card->type << 2) + 0x41;
+      palIndex = arg0 + 6;
+      attrTile = (card->attribute << 2) + 0x11;
+      pal2Index = arg0 + 11;
+      dest[0] = 0x5000;
+      dest[1] = 0x5000;
+      dest[2] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[3] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[4] = (pal2Index << 12) | ((attrTile++) & 0x3FF);
+      dest[5] = (pal2Index << 12) | ((attrTile++) & 0x3FF);
+      dest[32] = 0x5000;
+      dest[33] = 0x5000;
+      dest[34] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[35] = (palIndex << 12) | (tile & 0x3FF);
+      dest[36] = (pal2Index << 12) | ((attrTile++) & 0x3FF);
+      dest[37] = (pal2Index << 12) | (attrTile & 0x3FF);
+      CpuSet(gTypeIconPalettes[card->type], gPaletteBuffer + palIndex * 16, 0x10);
+      CpuSet(gAttributeIconPalettes[card->attribute], gPaletteBuffer + pal2Index * 16, 0x10);
+    }
+  } else {
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest += 27;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest[1] = 0x5000;
+  }
+}
+
 __attribute__((section(".text6_803B21C")))
 void sub_803B21C (u8 arg0) {
   u16 tile = g80DD8F8[arg0] + 0x1C;
