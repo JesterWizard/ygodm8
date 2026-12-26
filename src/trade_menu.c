@@ -3665,6 +3665,16 @@ void sub_8039E60 (void) {
   REG_DISPCNT = 0xFF00;
 }
 
+__attribute__((section(".text6_8039D68")))
+void sub_8039D68 (void) {
+  SetCardInfo((u16)sub_8036C3C(2));
+  sub_803A264(2);
+  sub_803A2D4(2);
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadCharblock3();
+}
+
 __attribute__((section(".text6_8039D9C")))
 void sub_8039D9C (void) {
   sub_803A4B4();

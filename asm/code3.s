@@ -3994,27 +3994,6 @@ _08039B84: .4byte 0x00000E06
 
 .section .text6_after_8039CE8
 
-	THUMB_FUNC_START sub_8039D68
-sub_8039D68: @ 0x08039D68
-	push {lr}
-	movs r0, #2
-	bl sub_8036C3C
-	lsls r0, r0, #0x10
-	lsrs r0, r0, #0x10
-	bl SetCardInfo
-	movs r0, #2
-	bl sub_803A264
-	movs r0, #2
-	bl sub_803A2D4
-	ldr r0, _08039D98
-	bl SetVBlankCallback
-	bl WaitForVBlank
-	bl LoadCharblock3
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08039D98: .4byte LoadOam
-
 	.section .text6_after_8039D9C
 
 	THUMB_FUNC_START sub_8039DDC
