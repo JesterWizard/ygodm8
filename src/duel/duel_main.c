@@ -2768,3 +2768,16 @@ void sub_8023D7C (int arg0, u8 arg1) {
   *p++ = gDigitBufferU16[3] + 0x301 | pal;
   *p = pal | (gDigitBufferU16[4] + 0x301);
 }
+
+__attribute__((section(".textsub8023BC8")))
+void sub_8023BC8(void) {
+  sub_8023634();
+  sub_802382C();
+  sub_8023EF8(0x12);
+  sub_8024018();
+  REG_BG1CNT = 0x1E09;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT |= DISPCNT_BG1_ON;
+}
