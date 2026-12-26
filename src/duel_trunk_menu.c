@@ -290,6 +290,17 @@ void sub_800DC8C (void) {
 
 extern unsigned short gOamBuffer[];
 
+// Placed in its own section so it lands at 0x0800DCAC between the
+// still-asm helpers in asm/code1.s (see ldscript.ld).
+__attribute__((section(".text_800DCAC")))
+void sub_800DCAC (void) {
+  u32 *oam = (u32 *)&gOamBuffer[6 * 4];
+  oam[0] = g8DFF4E0[gTrunkMenu.cursorState] | g8DFF4EB[gTrunkMenu.cursorState] << 16 | 0x40000000;
+  oam[1] = 0xC120;
+  oam[2] = g8DFF4E0[gTrunkMenu.cursorState] | g8DFF4EB[gTrunkMenu.cursorState] << 16 | 0x40000800;
+  oam[3] = 0x120;
+}
+
 // Placed in its own section so it lands at 0x0800DD08 between the
 // still-asm helpers in asm/code1.s (see ldscript.ld).
 __attribute__((section(".text_800DD08")))

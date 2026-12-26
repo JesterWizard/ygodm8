@@ -2587,6 +2587,25 @@ void sub_802405C (struct DuelText* arg0) {
 void sub_8023634(void);
 void sub_802382C(void);
 
+void sub_8023544(void);
+void sub_8023788(void);
+
+__attribute__((section(".textsub8023A44")))
+void sub_8023A44(void) {
+  unsigned long *oam;
+  sub_8023544();
+  sub_8023788();
+  oam = (unsigned long *)(gOamBuffer + 4);
+  sub_8023EB8(gFC4A8C[18], oam);
+  oam -= 4;
+  sub_8023EB8(gFC4A8C[18], oam);
+  sub_8023FD4();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT &= 0xFDFF;
+}
+
 __attribute__((section(".textsub8023C14")))
 void sub_8023C14(void) {
   sub_8023634();

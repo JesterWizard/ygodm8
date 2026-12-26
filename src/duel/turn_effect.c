@@ -5,6 +5,7 @@ void sub_802AEB4 (void* arg);
 void sub_802ADF4 (void);
 void ResetTempStagesForAllCards (void);
 void sub_80408BC (void);
+void sub_804078C (void);
 
 
 
@@ -18,6 +19,32 @@ extern struct OamData gOamBuffer[];
 
 void sub_8040880 (unsigned char* dest, unsigned char* src);
 void sub_8040868 (void);
+
+__attribute__((section(".text3_802AE44")))
+void sub_802AE44 (void) {
+  u16* oam = (u16*)(gOamBuffer + 98);
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  oam++;
+
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  oam++;
+
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  oam++;
+
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  sub_804078C();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+}
 
 void sub_802AE98 (void) {
   sub_8040880(gBgVram.cbb4 + 0x3080, g80C7DDC);

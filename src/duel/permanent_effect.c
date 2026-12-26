@@ -27,13 +27,73 @@ CONST_DATA unsigned short sNextMothEvolution[NUM_MOTH_EVO] = {
 extern void (*sPermanentEffects[]) (void);
 extern unsigned char (*g8E0C800[]) (void);
 extern unsigned char g2021DD8;
-void sub_802ACC0 (void);
+void sub_802ADCC (u8 *arg);
 void sub_802ADF4 (void);
 void sub_80408BC (void);
 void sub_802ADA4 (void);
 void ResetTempStagesForAllCards (void);
 void sub_802AE44 (void);
 void UpdateDuelGfxExceptField (void);
+
+__attribute__((section(".text3_802ACC0")))
+void sub_802ACC0 (void) {
+  struct Unk2021DE0 *p = &gActiveEffect;
+  union Local {
+    struct Cursor { u8 x; u8 y; u8 unk2; u8 unk3; } c;
+    u32 w;
+  } local;
+  if (p->turn == 0) {
+    switch ((s32)p->turnRow) {
+    case 0:
+    case 1: {
+      u8 v = (u8)(4 - gActiveEffect.col);
+      u32 rv;
+      local.w = (local.w & 0xFFFFFF00) | v;
+      rv = ((volatile u8 *)p)[2] << 8;
+      local.w = (local.w & 0xFFFF00FF) | rv;
+      sub_802ADCC((u8 *)&local);
+      return;
+    }
+    case 2:
+    case 3:
+    case 4:
+      local.c.x = gActiveEffect.col;
+      local.c.y = gActiveEffect.turnRow;
+      sub_802ADCC((u8 *)&local);
+      return;
+    }
+  } else if (p->turn == 1) {
+    switch (p->turnRow) {
+    case 0:
+      local.c.x = gActiveEffect.col;
+      local.c.y = 3;
+      sub_802ADCC((u8 *)&local);
+      break;
+    case 1:
+      local.c.x = gActiveEffect.col;
+      local.c.y = 2;
+      sub_802ADCC((u8 *)&local);
+      break;
+    case 2:
+      local.c.x = 4 - gActiveEffect.col;
+      local.c.y = 1;
+      sub_802ADCC((u8 *)&local);
+      break;
+    case 3:
+      local.c.x = 4 - gActiveEffect.col;
+      local.c.y = 0;
+      sub_802ADCC((u8 *)&local);
+      break;
+    case 4:
+      break;
+    case 5:
+      local.c.x = gActiveEffect.col;
+      local.c.y = 4;
+      sub_802ADCC((u8 *)&local);
+      break;
+    }
+  }
+}
 
 
 void TryEvolveMothCards (void) {

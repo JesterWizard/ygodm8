@@ -728,51 +728,6 @@ _0800D8A8: .4byte 0x00005009
 
 .section .text2
 
-
-	THUMB_FUNC_START sub_800DCAC
-sub_800DCAC: @ 0x0800DCAC
-	push {r4, r5, lr}
-	ldr r3, _0800DCF0
-	ldr r2, _0800DCF4
-	ldr r5, _0800DCF8
-	ldrb r0, [r5, #4]
-	adds r1, r0, r2
-	ldrb r1, [r1]
-	ldr r4, _0800DCFC
-	adds r0, r0, r4
-	ldrb r0, [r0]
-	lsls r0, r0, #0x10
-	orrs r1, r0
-	movs r0, #0x80
-	lsls r0, r0, #0x17
-	orrs r1, r0
-	str r1, [r3]
-	ldr r0, _0800DD00
-	str r0, [r3, #4]
-	ldrb r0, [r5, #4]
-	adds r2, r0, r2
-	ldrb r1, [r2]
-	adds r0, r0, r4
-	ldrb r0, [r0]
-	lsls r0, r0, #0x10
-	orrs r1, r0
-	ldr r0, _0800DD04
-	orrs r1, r0
-	str r1, [r3, #8]
-	movs r0, #0x90
-	lsls r0, r0, #1
-	str r0, [r3, #0xc]
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0800DCF0: .4byte gOamBuffer+0x30
-_0800DCF4: .4byte g8DFF4E0
-_0800DCF8: .4byte gTrunkMenu
-_0800DCFC: .4byte g8DFF4EB
-_0800DD00: .4byte 0x0000C120
-_0800DD04: .4byte 0x40000800
-
 	.section .text_after_800DD08
 
 	THUMB_FUNC_START sub_800DD1C

@@ -1999,8 +1999,13 @@ extern u16 g8A323D4[][30];
 u16 sub_08007FEC (u8, u8, u16);
 void sub_800800C(u8, u8, u16, u16);
 void sub_8008BF8 (void * dest);
+extern const u8 g80DE4C4[];
 extern u8 g8DF811C[];
 extern u8 *gAttributeIconTiles[][NUM_LANGUAGES];
+void sub_803BB4C (void);
+extern u16 g80DD8F8[];
+extern u8 g80DD8EE[];
+extern u8 g80DD8F3[];
 void sub_803A0AC (void);
 extern u16 g80DD6C8[];
 extern u8 g80DD6BE[];
@@ -2159,6 +2164,55 @@ void sub_803A7B4 (void) {
     sub_800800C(i + 4, 15, 0xB800, (g8DF811C[i] + 61) | r7);
     sub_800800C(i + 4, 16, 0xB800, (g8DF811C[i] + 63) | r7);
   }
+}
+
+extern u8 *gTypeIconTiles[][NUM_LANGUAGES];
+
+__attribute__((section(".text6_803A878")))
+void sub_803A878 (void) {
+  u8 i;
+  u8 j;
+  u16 tile;
+  u16 *p;
+  const u8 *qx;
+  u32 off;
+  CpuFill16(0, gBgVram.cbb0 + 0xC000, 32);
+  CopyStarTile(gBgVram.cbb0 + 0xC020);
+  CopySwordTile(gBgVram.cbb0 + 0xC040);
+  CopyShieldTile(gBgVram.cbb0 + 0xC060);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC0E0, g80DE4C4, 0x1801);
+  i = 0;
+  do {
+    CpuCopy16(gAttributeIconTiles[i][gLanguage], gBgVram.cbb0 + 0xC220 + i * 128, 128);
+  } while (++i <= 11);
+  i = 0;
+  do {
+    CpuCopy16(gTypeIconTiles[i][gLanguage], gBgVram.cbb0 + 0xC820 + i * 128, 128);
+  } while (++i <= 20);
+  i = 0;
+  do {
+    CpuCopy16(gTypeIconTiles[i + 21][gLanguage], gBgVram.cbb0 + 0xD2A0 + i * 256, 256);
+  } while (++i <= 2);
+  sub_8008BF8(gPaletteBuffer + 0x50);
+  CpuFill16(0x5000, gBgVram.cbb0 + 0xF800, 0x800);
+  i = 0;
+  do {
+    tile = g80DD8F8[i];
+    /* Forming qx before off is load-bearing: it materialises the x-table address first, as in retail. */
+    qx = g80DD8EE + i;
+    off = (g80DD8F3[i] << 5) + 0x7C00;
+    p = (u16 *)(gBgVram.cbb0 + ((off + *qx) << 1));
+    j = 0;
+    do {
+      p[0] = (tile & 0x3FF) | 0x5000;
+      p[1] = ((tile + 1) & 0x3FF) | 0x5000;
+      p[32] = ((tile + 2) & 0x3FF) | 0x5000;
+      p[33] = ((tile + 3) & 0x3FF) | 0x5000;
+      tile += 4;
+      p += 2;
+    } while (++j <= 6);
+  } while (++i <= 4);
+  sub_803BB4C();
 }
 
 __attribute__((section(".text6_803B780")))

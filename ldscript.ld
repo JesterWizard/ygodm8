@@ -315,6 +315,7 @@ SECTIONS
         asm/code1.o(.text_after_800D580);
         src/duel_trunk_menu.o(.text);
         asm/code1.o(.text2);
+        src/duel_trunk_menu.o(.text_800DCAC);
         src/duel_trunk_menu.o(.text_800DD08);
         asm/code1.o(.text_after_800DD08);
 
@@ -338,6 +339,8 @@ SECTIONS
         asm/code3.o(.text);
         src/duel/duel_main.o(.textsub80238C4);
         asm/code3.o(.text_after_80238C4);
+        src/duel/duel_main.o(.textsub8023A44);
+        asm/code3.o(.text_after_8023A44);
         src/duel/duel_main.o(.textsub8023C14);
         asm/code3.o(.text_after_8023C14);
         src/duel/duel_main.o(.textsub8023DD8);
@@ -377,7 +380,12 @@ SECTIONS
         src/main_menu.o(.text);
         asm/main_menu.o(.text);
         src/main_menu.o(.text_8024F40);
+        src/main_menu.o(.text_8024F6C);
         asm/main_menu.o(.text_after_8024F40);
+        src/main_menu.o(.text_8024FB8);
+        asm/main_menu.o(.text_after_8024FB8);
+        src/main_menu.o(.text_8025000);
+        asm/main_menu.o(.text_after_8025000);
         src/main_menu.o(.text_8025170);
         asm/main_menu.o(.text_after_8025170);
         src/main_menu.o(.text_80251D8);
@@ -414,8 +422,10 @@ SECTIONS
         /*combine these 3 files?*/
         src/duel/permanent_effect.o(.text);
         asm/code3.o(.text3);
+        src/duel/permanent_effect.o(.text3_802ACC0);
         src/duel/turn_effect.o(.text3_802ADA4);
         asm/code3.o(.text3_after_802ADA4);
+        src/duel/turn_effect.o(.text3_802AE44);
         src/duel/turn_effect.o(.text);
 
 
@@ -594,6 +604,7 @@ SECTIONS
         asm/code3.o(.text6_after_803A5A8);
         src/trade_menu.o(.text6_803A6F8);
         src/trade_menu.o(.text6_803A7B4);
+        src/trade_menu.o(.text6_803A878);
         asm/code3.o(.text6_after_803A6F8);
         src/trade_menu.o(.text6_803B468);
         asm/code3.o(.text6_after_803B468);
@@ -1068,6 +1079,9 @@ SECTIONS
     g80DD8A2 = 0x80DD8A2;
     g80DD8AD = 0x80DD8AD;
     g80DD812 = 0x80DD812;
+    g80DD8EE = 0x080DD8EE;
+    g80DD8F3 = 0x080DD8F3;
+    g80DD8F8 = 0x080DD8F8;
     g80DD668 = 0x80DD668;
     g80DD6B0 = 0x80DD6B0;
     g8FA3558 = 0x8FA3558;
@@ -1284,6 +1298,7 @@ SECTIONS
     g80DE004 = 0x080DE004;
     g80DE194 = 0x080DE194;
     g80DE400 = 0x080DE400;
+    g80DE4C4 = 0x080DE4C4;
     g80DE724 = 0x080DE724;
     g80DE990 = 0x080DE990;
     g8A323D4 = 0x08A323D4;
