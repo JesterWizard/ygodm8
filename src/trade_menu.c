@@ -151,6 +151,7 @@ extern u32 gCardCosts[];
 extern u16 g80D0444[][801];
 extern u8 g80DD6FE[];
 extern u8 g80DD708[];
+extern u16 g80DD73A[];
 extern u8 g80DD744[];
 extern u8 g80DD74A[];
 extern u8 g80DD750[];
@@ -1916,7 +1917,10 @@ u8 sub_803912C (u8);
 u8 sub_803A1EC (u8);
 u8 sub_803A264 (u8);
 u8 sub_803A2D4 (u8);
-u8 sub_803A34C (u8);
+__attribute__((section(".text6_803A34C")))
+void sub_803A34C (u8 arg0) {
+  sub_80573D0(gBgVram.cbb4 + g80DD73A[arg0] * 32, gCardInfo.id);
+}
 
 void sub_803A10C (void);
 void sub_803A4B4 (void);

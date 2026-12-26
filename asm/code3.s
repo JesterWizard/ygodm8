@@ -7436,26 +7436,7 @@ _0803A340: .4byte 0x02022EC0
 _0803A344: .4byte 0x00000321
 _0803A348: .4byte 0x02021BD0
 
-	THUMB_FUNC_START sub_803A34C
-sub_803A34C: @ 0x0803A34C
-	push {lr}
-	lsls r0, r0, #0x18
-	ldr r1, _0803A36C
-	lsrs r0, r0, #0x17
-	adds r0, r0, r1
-	ldrh r0, [r0]
-	lsls r0, r0, #5
-	ldr r1, _0803A370
-	adds r0, r0, r1
-	ldr r1, _0803A374
-	ldrh r1, [r1, #0x10]
-	bl sub_80573D0
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0803A36C: .4byte 0x080DD73A
-_0803A370: .4byte 0x02010400
-_0803A374: .4byte gCardInfo
+	.section .text6_after_803A34C
 
 	THUMB_FUNC_START sub_803A378
 sub_803A378: @ 0x0803A378
