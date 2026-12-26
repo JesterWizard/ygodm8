@@ -384,6 +384,8 @@ SECTIONS
         /*combine these 3 files?*/
         src/duel/permanent_effect.o(.text);
         asm/code3.o(.text3);
+        src/duel/turn_effect.o(.text3_802ADA4);
+        asm/code3.o(.text3_after_802ADA4);
         src/duel/turn_effect.o(.text);
 
 

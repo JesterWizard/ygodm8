@@ -1726,25 +1726,7 @@ _0802AD9E:
 	pop {r0}
 	bx r0
 
-	THUMB_FUNC_START sub_802ADA4 @decomped
-sub_802ADA4: @ 0x0802ADA4
-	push {lr}
-	sub sp, #4
-	ldr r0, _0802ADC4
-	ldr r1, [sp]
-	ands r1, r0
-	ldr r0, _0802ADC8
-	ands r1, r0
-	str r1, [sp]
-	bl sub_802AE98
-	mov r0, sp
-	bl sub_802AEB4
-	add sp, #4
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0802ADC4: .4byte 0xFFFFFF00
-_0802ADC8: .4byte 0xFFFF00FF
+.section .text3_after_802ADA4
 
 	THUMB_FUNC_START sub_802ADCC
 sub_802ADCC: @ 0x0802ADCC

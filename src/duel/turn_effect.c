@@ -1,6 +1,7 @@
 #include "global.h"
 
-void sub_802ADA4 (void);
+void sub_802AE98 (void);
+void sub_802AEB4 (void* arg);
 void sub_802ADF4 (void);
 void ResetTempStagesForAllCards (void);
 void sub_80408BC (void);
@@ -23,7 +24,16 @@ void sub_802AE98 (void) {
   sub_8040868(); //copy palette
 }
 
-void sub_802AEB4 (void) {
+__attribute__((section(".text3_802ADA4")))
+void sub_802ADA4 (void) {
+  struct Cursor { u8 x; u8 y; u8 unk2; u8 unk3; } cursor;
+  cursor.x = 0;
+  cursor.y = 0;
+  sub_802AE98();
+  sub_802AEB4(&cursor);
+}
+
+void sub_802AEB4 (void* arg) {
   u16* oam = (u16*)(gOamBuffer + 98);
   *oam++ = 0x200;
   *oam++ = 0;
