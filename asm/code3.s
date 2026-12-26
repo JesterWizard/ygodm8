@@ -5185,32 +5185,6 @@ _08032640: .4byte 0x03001078
 
 .section .text4_after_8032644
 
-	THUMB_FUNC_START sub_8032660
-sub_8032660: @ 0x08032660
-	push {r4, r5, lr}
-	movs r4, #0
-	movs r2, #0
-	ldr r3, _08032688
-	adds r1, r3, #0
-	adds r1, #0x2a
-_0803266C:
-	adds r1, #2
-	adds r2, #1
-	cmp r2, #2
-	bhi _0803267E
-	ldrh r0, [r3, #0x2a]
-	ldrh r5, [r1]
-	cmp r0, r5
-	beq _0803266C
-	movs r4, #1
-_0803267E:
-	adds r0, r4, #0
-	pop {r4, r5}
-	pop {r1}
-	bx r1
-	.align 2, 0
-_08032688: .4byte 0x03000C38
-
 	THUMB_FUNC_START sub_803268C
 sub_803268C: @ 0x0803268C
 	push {lr}
