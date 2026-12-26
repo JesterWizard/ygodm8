@@ -411,6 +411,7 @@ SECTIONS
         asm/code3.o(.text6_after_803D8E4);
         src/trade_menu.o(.text6_after_8039C68_803E488);
         asm/code3.o(.text6_after_803E488);
+        src/trade_menu.o(.text6_803E870);
         src/trade_menu.o(.text6_803E880);
         asm/code3.o(.text6_after_803E880);
         src/code_803ED78.o(.text); /*clear_gfx_ram_buffers.o */

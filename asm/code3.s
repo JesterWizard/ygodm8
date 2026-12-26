@@ -18549,15 +18549,6 @@ sub_803E850: @ 0x0803E850
 	bx r0
 	.byte 0x00, 0x00
 
-	THUMB_FUNC_START sub_803E870
-sub_803E870: @ 0x0803E870
-	push {lr}
-	movs r0, #0x37
-	bl PlayMusic
-	bl WaitForVBlank
-	pop {r0}
-	bx r0
-
 .section .text6_803E880
 
 .section .text6_after_803E880

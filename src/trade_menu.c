@@ -2494,3 +2494,9 @@ void sub_803BE04 (void) {
   } while (++i <= 0x13);
   CpuSet((void *)0x08A3C184, (void *)gPaletteBuffer, 0x40);
 }
+
+__attribute__((section(".text6_803E870")))
+void sub_803E870 (void) {
+  PlayMusic(SFX_SELECT);
+  WaitForVBlank();
+}
