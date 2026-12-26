@@ -1972,7 +1972,6 @@ void sub_803A10C (void);
 void sub_803A4B4 (void);
 void sub_803A4D8 (void);
 void sub_803A424 (void);
-void sub_803A17C (void);
 void sub_80396B0 (void);
 void sub_8039A74 (void);
 void sub_803A4FC (void);
@@ -2084,6 +2083,20 @@ void sub_803A0AC (void);
 extern u16 g80DD6C8[];
 extern u8 g80DD6BE[];
 extern u8 g80DD6C3[];
+
+__attribute__((section(".text6_803A17C")))
+void sub_803A17C (void) {
+  u8 *ptr = gBgVram.cbb0 + 0xC000 + (g80DD6C8[1] << 5);
+  CpuSet(ptr, ptr - 0x500, 0x280);
+  ptr += 0x500;
+  CpuSet(ptr, ptr - 0x500, 0x280);
+  ptr += 0x500;
+  CpuSet(ptr, ptr - 0x500, 0x280);
+  ptr += 0x500;
+  CpuSet(ptr, ptr - 0x500, 0x280);
+  SetCardInfo((u16)sub_8036C3C(4));
+  sub_803912C(4);
+}
 
 void sub_8038CE0 (void) {
   u32 i = 0;
