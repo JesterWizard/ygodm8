@@ -175,3 +175,10 @@ void sub_8024548(void)
 {
     gUnk_8E010A4[g2021D98]();
 }
+
+__attribute__((section(".text2sub8024568")))
+void sub_8024568(void)
+{
+    void (**tbl)(void) = &gUnk_8E010A4[10];
+    tbl[g3001078[0]]();
+}

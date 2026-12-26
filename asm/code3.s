@@ -1556,30 +1556,7 @@ _08024380: .4byte 0x03001078
 
 .section .text2_after_8024500
 
-	THUMB_FUNC_START sub_8024568
-sub_8024568: @ 0x08024568
-	push {lr}
-	ldr r1, _08024580
-	ldr r0, _08024584
-	ldrb r0, [r0]
-	lsls r0, r0, #2
-	adds r0, r0, r1
-	ldr r0, [r0]
-	bl _call_via_r0
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08024580: .4byte 0x08E010CC
-_08024584: .4byte 0x03001078
-//^^^
-//link_duel_util ??
-
-
-
-
-// between permanent_effect and turn_effect (maybe these 2 files are combined?)
 .section .text3
-
 	THUMB_FUNC_START sub_802AAF0
 sub_802AAF0: @ 0x0802AAF0
 	push {r4, r5, r6, r7, lr}
