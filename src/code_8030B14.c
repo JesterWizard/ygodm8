@@ -7,6 +7,7 @@ void sub_8032830 (void);
 void sub_8030D84 (void);
 void sub_8008490 (void);
 extern vu16 g2020E00;
+extern u16 g2022EA8;
 int sub_8030DDC (void);
 void sub_800851C (void);
 void sub_80326EC (void);
@@ -584,6 +585,20 @@ void sub_8030E10 (void) {
 __attribute__((section(".text4_8030EBC")))
 void sub_8030EBC (void) {
   REG_TM3CNT_H |= 0xC0;
+}
+
+__attribute__((section(".text4_8032714")))
+int sub_8032714 (void) {
+  g2022EA8 = REG_SIOCNT;
+  if ((g2022EA8 & 0x30) && g3000C38.unk4)
+    return 1;
+  if (((g2022EA8 & 8) == 0) || ((g2022EA8 & 0x80) == 1))
+    return 2;
+  if (g2022EA8 & 4)
+    return 1;
+  if (g3000C38.unk4)
+    return 1;
+  return 0;
 }
 
 __attribute__((section(".text4_80327A8")))

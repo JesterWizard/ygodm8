@@ -139,6 +139,8 @@ SECTIONS
     gPlayerTempCardQty = 0x2022B80;
 
 
+    g2022EA8 = 0x02022EA8;
+
     /*card_sort*/
     gCardSortContext = 0x02022EB0;
 
@@ -422,6 +424,8 @@ SECTIONS
         src/code_8030B14.o(.text4sub80326B8);
         src/code_8030B14.o(.text4_80326D4);
         asm/code3.o(.text4_after_80326B8);
+        src/code_8030B14.o(.text4_8032714);
+        asm/code3.o(.text4_after_8032714);
         src/code_8030B14.o(.text4_80327A8);
         asm/code3.o(.text4_after_80327A8);
         src/code_8030B14.o(.text4_80327B8);
