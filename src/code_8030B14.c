@@ -485,3 +485,8 @@ __attribute__((section(".text4_80327A8")))
 u32 sub_80327A8 (void) {
   return (REG_SIOCNT & 0x30) >> 4;
 }
+
+__attribute__((section(".text4_8030ECC")))
+void sub_8030ECC (void) {
+  REG_TM3CNT_H &= 0xFF3F;
+}
