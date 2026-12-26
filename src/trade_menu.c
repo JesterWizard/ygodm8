@@ -3109,7 +3109,16 @@ void sub_803E254 (void) {
 }
 
 void sub_803D43C (void);
-void sub_803D490 (void);
+void sub_803D04C (void);
+void sub_803D9A0 (void);
+
+__attribute__((section(".text6_803D490")))
+void sub_803D490 (void) {
+  sub_803D04C();
+  sub_803D9A0();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+}
 u16 sub_803EBD4 (void);
 extern u8 (*g8E0CEC8[])(void);
 
