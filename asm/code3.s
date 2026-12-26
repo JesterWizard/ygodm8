@@ -4948,15 +4948,6 @@ _08032640: .4byte 0x03001078
 
 .section .text4_after_8032644
 
-	THUMB_FUNC_START sub_803268C
-sub_803268C: @ 0x0803268C
-	push {lr}
-	bl sub_803269C
-	bl sub_80326B8
-	pop {r0}
-	bx r0
-	.byte 0x00, 0x00
-
 	.section .text4_after_803269C
 
 	.section .text4_after_80326B8

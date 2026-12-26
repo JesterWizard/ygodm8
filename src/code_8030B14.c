@@ -215,6 +215,17 @@ void sub_80326B8 (void) {
     *p++ = v;
 }
 
+__attribute__((section(".text4_803268C")))
+void sub_803268C (void) {
+  sub_803269C();
+  sub_80326B8();
+}
+
+/* Retail pads to the next 4-byte boundary with 00 00; without this the
+   linker fills the alignment gap before the following function
+   with a Thumb NOP (c0 46) instead. */
+asm(".section .text4_803268C\n\t.byte 0, 0\n");
+
 __attribute__((section(".text4_803281C")))
 void sub_803281C (void) {
   /* Address-of form: retail folds &g3000C38.unk24 (0x03000C5C) into one literal. */
