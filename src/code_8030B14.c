@@ -1359,6 +1359,56 @@ final:
     g3000C38.unk34 = 10;
 }
 
+__attribute__((section(".text4_8032148")))
+void sub_8032148 (void) {
+  int i;
+  struct Unk3000C38 *g;
+  int ok;
+  int mode;
+  u16 expected;
+  u16 expected2;
+
+  g = &g3000C38;
+  g->unk33 = 0xC;
+  g->unk24 = 0xD0 << 5;
+  mode = 0;
+  ok = 1;
+  i = 1;
+  expected = 0x2B15;
+  expected2 = 0x2B18;
+  goto loop_top;
+second:
+  if (g3000C38.unk1C == expected2) {
+    mode = 1;
+    goto okc;
+  }
+dec:
+  /* The nested do-while(0) wrappers around i-- are load-bearing: they raise
+     i's allocation priority so it takes r4 as in retail. */
+  do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+  if (i == 0)
+    goto final;
+loop_top:
+  sub_803281C();
+  if (sub_8030DDC() != 0)
+    goto dec;
+  sub_8032830();
+  if (g3000C38.unk34 != 0)
+    goto dec;
+  if (g3000C38.unk1C == expected) {
+    mode = 0;
+    goto okc;
+  }
+  goto second;
+okc:
+  /* The do-while(0) wrappers around ok = 0 are load-bearing: they raise
+     ok's allocation priority so it takes r5 ahead of mode (r6), as in retail. */
+  do { do { ok = 0; } while (0); } while (0);
+final:
+  if (mode != 0 || ok != 0)
+    g3000C38.unk34 = 10;
+}
+
 __attribute__((section(".text4_after_80327B8")))
 void sub_80327C8(void) {
   CpuSet((void *)sub_8030C14, (void *)0x03001478, 0x04000040);
