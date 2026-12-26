@@ -9729,20 +9729,7 @@ _0803BAA8: .4byte 0x04000008
 _0803BAAC: .4byte 0x00001708
 _0803BAB0: .4byte 0x0000BFFF
 
-	THUMB_FUNC_START sub_803BAB4
-sub_803BAB4: @ 0x0803BAB4
-	push {lr}
-	bl sub_803B2A8
-	bl sub_803B66C
-	bl sub_803BF2C
-	ldr r0, _0803BAD4
-	bl SetVBlankCallback
-	bl WaitForVBlank
-	bl LoadCharblock1
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0803BAD4: .4byte LoadOam
+.section .text6_after_803BAB4
 
 	THUMB_FUNC_START sub_803BAD8
 sub_803BAD8: @ 0x0803BAD8
