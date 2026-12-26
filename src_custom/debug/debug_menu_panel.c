@@ -247,6 +247,12 @@ struct PanelState {
   u16 saveTileCap;  /* borrowed tile run length */
   u32 appliedMask; /* bit n: legacy item n opened this boot */
   u16 savedDispcnt;
+  u16 savedBg0Cnt;
+  u16 savedBldCnt;
+  u16 savedBldAlpha;
+  u16 savedBldY;
+  u16 savedWinIn;
+  u16 savedWinOut;
   u16 savedPal[16];
 };
 
@@ -759,7 +765,7 @@ static void PanelMarkSlots(u32 *slots, s32 first, s32 count) {
 
 static void PanelPickResources(struct PanelState *st) {
   u32 slots[64];
-  u16 palCount[16];
+  u32 palScore[16];
   s32 bg;
   s32 i;
   s32 runStart = 513; /* slot 512 (tile 0) stays the reserved blank */
@@ -770,8 +776,7 @@ static void PanelPickResources(struct PanelState *st) {
   for (i = 0; i < 64; i++)
     slots[i] = 0;
   for (i = 0; i < 16; i++)
-    palCount[i] = 0;
-  palCount[0] = 0xFFFF; /* bank 0: blank/backdrop cells outside the panel */
+    palScore[i] = 0;
   for (bg = 1; bg <= 3; bg++) {
     u16 cnt;
     u16 *map;
@@ -821,6 +826,12 @@ static void PanelPickResources(struct PanelState *st) {
           if (dy < 0)
             dy += mapH;
           if (dx < 30 && dy < 20 && (blkMap[j] & 0x3FF) != 0) {
+            /* References outside the panel rect (the 1-tile border)
+             * render unblended at full brightness, so weight them
+             * x256 against references behind the glass: prefer a
+             * bank with no outside references at all. */
+            u32 weight = (dx == 0 || dx >= 29 || dy == 0 || dy >= 19) ? 256 : 1;
+
             if ((cnt >> 7) & 1) {
               /* 8bpp layer (BG2): the palette is the full 256 colors;
                * a bank is a 16-color slice of it. Count actual pixel
@@ -833,10 +844,10 @@ static void PanelPickResources(struct PanelState *st) {
                 u8 bank = (u8)(tile[px] >> 4);
 
                 if (bank != 0)
-                  palCount[bank]++;
+                  palScore[bank] += weight;
               }
             } else {
-              palCount[blkMap[j] >> 12] += 32;
+              palScore[blkMap[j] >> 12] += 32 * weight;
             }
           }
         }
@@ -876,14 +887,15 @@ static void PanelPickResources(struct PanelState *st) {
     st->saveTileBase = 256;
     st->saveTileCap = 254;
   }
-  /* Least-used bank (highest on ties); bank 0 excluded above. */
+  /* Least-used bank by weighted visible references (highest on
+   * ties); bank 0 excluded. */
   {
-    s32 bestCount = 0xFFFF;
+    u32 bestScore = 0xFFFFFFFFu;
 
     st->palBank = 15;
     for (i = 15; i >= 1; i--) {
-      if (palCount[i] < bestCount) {
-        bestCount = palCount[i];
+      if (palScore[i] < bestScore) {
+        bestScore = palScore[i];
         st->palBank = (u8)i;
       }
     }
@@ -905,10 +917,17 @@ static void PanelLoadGraphics(void) {
   u8 i;
 
   if (st->palBank == 0) {
-    /* First load of the session: REG_DISPCNT is the overworld's.
-     * Later reloads (after a viewer) see the legacy menu's DISPCNT
-     * with BG2/BG3 already dropped, so only capture here. */
+    /* First load of the session: the display regs are the
+     * overworld's. Later reloads (after a viewer) see the legacy
+     * menu's regs with BG2/BG3 already dropped, so only capture
+     * here. PanelCloseBurst restores exactly these in VBlank. */
     st->savedDispcnt = REG_DISPCNT;
+    st->savedBg0Cnt = REG_BG0CNT;
+    st->savedBldCnt = REG_BLDCNT;
+    st->savedBldAlpha = REG_BLDALPHA;
+    st->savedBldY = REG_BLDY;
+    st->savedWinIn = REG_WININ;
+    st->savedWinOut = REG_WINOUT;
     PanelPickResources(st);
   }
   st->published = 0;
@@ -942,7 +961,37 @@ static void PanelRestorePalette(void) {
 
   for (i = 0; i < 16; i++)
     gPaletteBuffer[st->palBank * 16 + i] = st->savedPal[i];
-  LoadPalettes();
+  /* No LoadPalettes here: PanelCloseBurst already wrote the restored
+   * colors to VRAM palette RAM inside VBlank together with the
+   * register restore. The menu-exit teardown that follows uploads
+   * this same shadow again — identical values, no visible flash. */
+}
+
+/* Atomic close: restore the borrowed palette bank (VRAM directly)
+ * and every captured overworld register inside one VBlank window,
+ * so the next displayed frame is the clean overworld. Restoring
+ * the palette mid-frame (the old PanelRestorePalette LoadPalettes)
+ * flashed the panel tiles in overworld colors for a frame — the
+ * orange flash — because the panel map was still on screen. */
+static void PanelCloseBurst(void) {
+  struct PanelState *st = PanelSt();
+  vu16 *pal;
+  u8 i;
+
+  if (st->palBank == 0)
+    return;
+  PanelWaitVBlankSpin();
+  pal = (vu16 *)(((u8 *)0x05000000) + st->palBank * 32);
+  for (i = 0; i < 16; i++)
+    pal[i] = st->savedPal[i];
+  REG_BG0CNT = st->savedBg0Cnt;
+  REG_BLDCNT = st->savedBldCnt;
+  REG_BLDALPHA = st->savedBldAlpha;
+  REG_BLDY = st->savedBldY;
+  REG_WININ = st->savedWinIn;
+  REG_WINOUT = st->savedWinOut;
+  REG_DISPCNT = st->savedDispcnt;
+  SetVBlankCallback(DebugMenuVBlankNoWin);
 }
 
 /* ---- Viewer dispatch (legacy root order) ---- */
@@ -1119,5 +1168,6 @@ void DebugMenuPanelMain(void) {
     SetVBlankCallback(DebugMenuPanelVBlank);
     WaitForVBlank();
   }
+  PanelCloseBurst();
   PanelRestorePalette();
 }
