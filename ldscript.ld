@@ -368,6 +368,8 @@ SECTIONS
         asm/main_menu.o(.text_after_80253A4);
         src/main_menu.o(.text_80253E8);
         asm/main_menu.o(.text_after_80253E8);
+        src/main_menu.o(.text_8025424);
+        asm/main_menu.o(.text_after_8025424);
         src/duel/duel_status.o(.text);
         src/ante.o(.text);
         src/password_terminal.o(.text);

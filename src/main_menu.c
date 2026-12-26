@@ -616,3 +616,10 @@ void sub_80253E8 (struct GameMenuData *menuData) {
   gBLDALPHA = g80C1D1A[g80C1D11[menuData->textAnimationState]];
   gBLDY = 0;
 }
+
+__attribute__((section(".text_8025424")))
+void sub_8025424 (struct GameMenuData *menuData) {
+  gBLDCNT = 0x8D8;
+  gBLDALPHA = g80C1D1A[g80C1D11[menuData->textAnimationState]];
+  gBLDY = 0;
+}
