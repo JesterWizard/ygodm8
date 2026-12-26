@@ -357,3 +357,31 @@ void sub_800D580 (void) {
     }
   }
 }
+
+// Draws cost digits for the 5 visible trunk cards (display mode 3).
+__attribute__((section(".text_800D78C")))
+void sub_800D78C (void) {
+  unsigned char i, j;
+  unsigned char rel;
+  unsigned int relPlus3;
+  unsigned int relPlus4;
+  for (i = 0; i < 5; i++) {
+    rel = 0;
+    if (i > 1) {
+      rel = 2;
+      if (i == 2)
+        rel = 1;
+    }
+    gVr[(i * 3 + (relPlus3 = rel + 3)) * 32 + 0x7C10] = 0x5000;
+    gVr[(i * 3 + relPlus3) * 32 + 0x7C11] = 0x5004;
+    gVr[(i * 3 + relPlus3) * 32 + 0x7C12] = 0x5005;
+    gVr[(i * 3 + relPlus3) * 32 + 0x7C13] = 0x5006;
+    gVr[(i * 3 + relPlus3) * 32 + 0x7C14] = 0x5007;
+    gVr[(i * 3 + relPlus3) * 32 + 0x7C15] = 0x5008;
+    gVr[(i * 3 + (relPlus4 = rel + 4)) * 32 + 0x7C10] = 0x5000;
+    SetCardInfo((unsigned short)GetNthCardOnScreen(i));
+    ConvertU16ToDigitBuffer((unsigned short)gCardInfo.cost, DIGIT_FLAG_NONE);
+    for (j = 0; j < 5; j++)
+      gVr[(0x7C11 + j) + (i * 3 + relPlus4) * 32] = gDigitBufferU16[j] + 0x5009;
+  }
+}
