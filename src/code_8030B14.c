@@ -622,6 +622,14 @@ done:
   return result;
 }
 
+__attribute__((section(".text4_8030E5C")))
+void sub_8030E5C (void) {
+  REG_IME = 0;
+  REG_IE &= 0xFFBF;
+  REG_IME = 1;
+  sub_8008504(0);
+}
+
 __attribute__((section(".text4_8030E10")))
 void sub_8030E10 (void) {
   sub_8030E5C();

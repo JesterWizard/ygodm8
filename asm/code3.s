@@ -1012,40 +1012,12 @@ _0802AE40: .4byte LoadOam
 
 .section .text4_after_8030DDC
 
-	THUMB_FUNC_START sub_8030E5C
-sub_8030E5C: @ 0x08030E5C
-	push {lr}
-	ldr r3, _08030E7C
-	movs r0, #0
-	strh r0, [r3]
-	ldr r2, _08030E80
-	ldrh r1, [r2]
-	ldr r0, _08030E84
-	ands r0, r1
-	strh r0, [r2]
-	movs r0, #1
-	strh r0, [r3]
-	movs r0, #0
-	bl sub_8008504
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08030E7C: .4byte 0x04000208
-_08030E80: .4byte 0x04000200
-_08030E84: .4byte 0x0000FFBF
-
 .section .text4_after_8030E88
-
 .section .text4_after_8030EBC
-
 .section .text4_after_8030ECC
-
 .section .text4_after_8030EE0
-
 .section .text4_after_8030EF0
-
 	.section .text4_after_8030F90
-
 	THUMB_FUNC_START sub_8031090
 sub_8031090: @ 0x08031090
 	push {r4, lr}
