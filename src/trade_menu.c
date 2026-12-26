@@ -4475,3 +4475,14 @@ u32 sub_803ECA0 (void) {
   sub_803D40C();
   return ret;
 }
+
+void sub_803D4AC (void);
+
+__attribute__((section(".text6_803EC58")))
+u8 sub_803EC58 (void) {
+  PlayMusic(SFX_SELECT);
+  SetCardInfo(((u32 (*)(u8))sub_80383E4)(2));
+  ShowCardDetailView();
+  sub_803D4AC();
+  return 0;
+}
