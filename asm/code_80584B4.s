@@ -29,45 +29,6 @@ LZ77UnCompWram: @ 0x0805875C
 
 .section .text2
 
-	THUMB_FUNC_START sub_80588C4
-sub_80588C4: @ 0x080588C4
-	push {r4, r5, r6, r7, lr}
-	adds r6, r0, #0
-	adds r5, r1, #0
-	adds r4, r2, #0
-	movs r7, #0
-	b _080588D6
-_080588D0:
-	adds r0, r7, #1
-	lsls r0, r0, #0x18
-	lsrs r7, r0, #0x18
-_080588D6:
-	cmp r7, #2
-	bhi _080588F8
-	adds r0, r6, #0
-	adds r1, r5, #0
-	adds r2, r4, #0
-	bl sub_80587A0
-	ldr r0, _08058900
-	ldr r3, [r0]
-	adds r0, r6, #0
-	adds r1, r5, #0
-	adds r2, r4, #0
-	bl _call_via_r3
-	adds r3, r0, #0
-	cmp r3, #0
-	bne _080588D0
-_080588F8:
-	adds r0, r3, #0
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.align 2, 0
-_08058900: .4byte 0x020245B0
-
-
-
-
 
 // m4a_1.s
 
