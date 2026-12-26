@@ -1955,6 +1955,8 @@ void sub_803B780 (void);
 void sub_803B7EC (void);
 void sub_803E62C (void);
 void sub_803BA50 (void);
+void sub_803B66C (void);
+void sub_803BF2C (void);
 void sub_803BAB4 (void);
 void sub_803D9C4 (void);
 void sub_803D9E8 (void);
@@ -2153,6 +2155,16 @@ void sub_803B780 (void) {
   WaitForVBlank();
   LoadPalettes();
   LoadCharblock3();
+}
+
+__attribute__((section(".text6_803BAB4")))
+void sub_803BAB4 (void) {
+  sub_803B2A8();
+  sub_803B66C();
+  sub_803BF2C();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadCharblock1();
 }
 
 __attribute__((section(".text6_803BB4C")))
