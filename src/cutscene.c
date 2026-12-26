@@ -3722,3 +3722,44 @@ void sub_8004678 (void) {
     | g8DF7594->unkF6[i + 0x20] - g8DF7594->unkF6[i + 0x20] * g8DF7594->unk157 / 128 << 10;
   }
 }
+
+// Placed in its own section so it lands at 0x08004730 between the
+// still-asm helpers in asm/cutscenes.s (see ldscript.ld).
+__attribute__((section(".text_8004730")))
+void sub_8004730 (void) {
+  u8 i;
+  int temp;
+  int temp2;
+  int temp3;
+  if (g8DF7594->unk158 > 191)
+    g8DF7594->unk158 = 0;
+  else if (g8DF7594->unk158 > 128)
+    g8DF7594->unk158 = 128;
+  for (i = 0; i < 32; i++) {
+    temp = gPaletteBuffer[i] & 0x1F;
+    temp2 = (gPaletteBuffer[i] & (0x1F << 5)) >> 5;
+    temp3 = (gPaletteBuffer[i] & (0x1F << 10)) >> 10;
+    gPaletteBuffer[i] =
+      temp - temp * g8DF7594->unk158 / 128
+    | (temp2 - temp2 * g8DF7594->unk158 / 128) << 5
+    | (temp3 - temp3 * g8DF7594->unk158 / 128) << 10;
+  }
+  for (i = 0; i < 16; i++) {
+    temp = gPaletteBuffer[0x90 + i] & 0x1F;
+    temp2 = (gPaletteBuffer[0x90 + i] & (0x1F << 5)) >> 5;
+    temp3 = (gPaletteBuffer[0x90 + i] & (0x1F << 10)) >> 10;
+    gPaletteBuffer[0x90 + i] =
+      temp - temp * g8DF7594->unk158 / 128
+    | (temp2 - temp2 * g8DF7594->unk158 / 128) << 5
+    | (temp3 - temp3 * g8DF7594->unk158 / 128) << 10;
+  }
+  for (i = 0; i < 16; i++) {
+    temp = gPaletteBuffer[256 + i] & 0x1F;
+    temp2 = (gPaletteBuffer[256 + i] & (0x1F << 5)) >> 5;
+    temp3 = (gPaletteBuffer[256 + i] & (0x1F << 10)) >> 10;
+    gPaletteBuffer[256 + i] =
+      temp - temp * g8DF7594->unk158 / 128
+    | (temp2 - temp2 * g8DF7594->unk158 / 128) << 5
+    | (temp3 - temp3 * g8DF7594->unk158 / 128) << 10;
+  }
+}
