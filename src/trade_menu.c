@@ -3330,6 +3330,14 @@ void sub_803D9C4 (void) {
   *oam = 0x100;
 }
 
+__attribute__((section(".text6_803BEC0")))
+void sub_803BEC0 (void) {
+  struct OamData *src = (struct OamData *)(gOamBuffer + 48);
+  struct OamData *dst = src + 1;
+  *dst = *src;
+  dst->objMode = 2;
+}
+
 __attribute__((section(".text6_803BF2C")))
 void sub_803BF2C (void) {
   struct OamData *src = (struct OamData *)(gOamBuffer + 48);
