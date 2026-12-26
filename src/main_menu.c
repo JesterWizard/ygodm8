@@ -493,6 +493,37 @@ void sub_8024B94 (struct GameMenuData* menuData) {
 } */
 
 extern u8 g8DE02D0[];
+extern u8 g8DE168C[];
+extern u8 g8DE1B3C[];
+
+// Placed in its own section so it lands at 0x08025170 between the
+// still-asm helpers in asm/main_menu.s (see ldscript.ld).
+__attribute__((section(".text_8025170")))
+void sub_8025170(void) {
+  unsigned i;
+  int offset;
+  u8 *dst1;
+  u8 *dst2;
+  u8 *base;
+  u8 *src;
+  LZ77UnCompWram((void *)0x08DE0800, base = (void *)0x02008400);
+  i = 0;
+  do { dst1 = base + 0x6800; } while (0); // load-bearing: raises dst1's alloc priority so it takes r5, dst2 r6, as retail
+  dst2 = base + 0x7000;
+  offset = 0;
+  do {
+    src = g8DE168C;
+    src += offset;
+    CpuSet(src, dst2, 0x1e);
+    src = g8DE1B3C;
+    src += offset;
+    CpuSet(src, dst1, 0x1e);
+    dst1 += 0x40;
+    dst2 += 0x40;
+    offset += 0x3c;
+  } while (++i <= 0x13);
+  CpuSet((void *)0x08DE1FEC, (void *)0x020000A0, 0x10);
+}
 
 // Placed in its own section so it lands at 0x080251D8 between the
 // still-asm helpers in asm/main_menu.s (see ldscript.ld). The p/d

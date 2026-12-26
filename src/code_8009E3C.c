@@ -136,6 +136,34 @@ void sub_800A054 (void) {
   }
 }
 
+__attribute__((section(".text_800A260")))
+void sub_800A260 (void) {
+  unsigned char i, j;
+  unsigned char rel;
+  unsigned int relPlus4;
+  unsigned int relPlus3;
+  for (i = 0; i < 5; i++) {
+    rel = 0;
+    if (i > 1) {
+      rel = 2;
+      if (i == 2)
+        rel = 1;
+    }
+    gVr[(i * 3 + (relPlus3 = rel + 3)) * 32 + 0x7C10] = 0x5000;
+    gVr[(i * 3 + relPlus3) * 32 + 0x7C11] = 0x5004;
+    gVr[(i * 3 + relPlus3) * 32 + 0x7C12] = 0x5005;
+    gVr[(i * 3 + relPlus3) * 32 + 0x7C13] = 0x5006;
+    gVr[(i * 3 + relPlus3) * 32 + 0x7C14] = 0x5007;
+    gVr[(i * 3 + relPlus3) * 32 + 0x7C15] = 0x5008;
+    gVr[(i * 3 + (relPlus4 = rel + 4)) * 32 + 0x7C10] = 0x5000;
+    SetCardInfo(GetNthCardOnScreen(i));
+    ConvertU16ToDigitBuffer(gCardInfo.cost, 0);
+    for (j = 0; j < 5; j++) {
+      gVr[(0x7C11 + j) + (i * 3 + relPlus4) * 32] = gDigitBufferU16[j] + 0x5009;
+    }
+  }
+}
+
 void sub_800A380 (unsigned char arg0) {
   gVr[0xB838 / 2] = 0x5002 + arg0 * 4;
   gVr[0xB83A / 2] = 0x5003 + arg0 * 4;

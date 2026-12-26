@@ -165,7 +165,7 @@ void sub_800AEC4 (void) {
 }
 
 void InitNewGame (void);
-void sub_800B1E4 (void);
+int sub_800B1E4 (void);
 int sub_800B17C (void);
 
 void sub_800AED0 (void) {
@@ -278,4 +278,53 @@ int sub_800B0C8 (u16 arg0) {
   u16 fill = arg0;
   u32 temp = 0x0E007FFE;
   return sub_80588C4((u8 *)&fill, temp, 2);
+}
+
+__attribute__((section(".text_800B134")))
+u16 sub_800B134 (void) {
+  u16 temp;
+  u32 a = 0x0E00401E;
+  g20245AC(a, (u8 *)&temp, 2);
+  return temp;
+}
+
+__attribute__((section(".text_800B158")))
+u16 sub_800B158 (void) {
+  u16 temp;
+  int temp2 = 0x0E007FFE;
+  g20245AC(temp2, (u8 *)&temp, 2);
+  return temp;
+}
+
+int sub_800B1E4 (void);
+
+__attribute__((section(".text_800B1E4")))
+int sub_800B1E4 (void) {
+  u8 fill = 3;
+  int temp = 0xE000000;
+  return sub_80588C4(&fill, temp, 1);
+}
+
+
+/* Retail pads to the next 4-byte boundary with 00 00; without this the
+   linker fills the alignment gap before the following object
+   with a Thumb NOP (c0 46) instead. */
+asm(".section .text_800B1E4\n\t.byte 0, 0\n");
+
+extern u8 g8D2CF0[15];
+
+__attribute__((section(".text_800B194")))
+u8 sub_800B194 (void) {
+  u8 buf[15];
+  u32 i;
+  u8 result = 1;
+  int temp = 0x0E000001;
+  g20245AC(temp, buf, 0xF);
+  for (i = 0; i < 15; i++) {
+    if (buf[i] != g8D2CF0[i]) {
+      result = 0;
+      break;
+    }
+  }
+  return result;
 }
