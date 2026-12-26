@@ -1917,7 +1917,7 @@ void sub_8038BF4 (void) {
 }
 
 u8 sub_80390B8 (u8);
-u8 sub_803912C (u8);
+void sub_803912C (u8);
 u8 sub_803A1EC (u8);
 extern u8 g80DD6DC[];
 extern u8 g80DD6E1[];
@@ -4007,4 +4007,37 @@ void sub_803BEE4 (void) {
   *oam++ = 0;
   *oam++ = 0;
   *oam = 0x100;
+}
+
+__attribute__((section(".text6_803912C")))
+void sub_803912C (u8 arg0) {
+  u8 buffer[44];
+  u8 i = 0;
+  u8 j = 0;
+  const u8 *name = GetCurrentLanguageString(gCardInfo.name);
+
+  if (*name && *name != '$') {
+    for (;;) {
+      if ((s8)name[i] < 0) {
+        buffer[i] = name[i];
+        i++;
+      }
+      buffer[i] = name[i];
+      i++;
+      j++;
+      if (j > 0x13)
+        goto end;
+      if (name[i] && name[i] != '$')
+        continue;
+      break;
+    }
+  }
+  while (j <= 0x13) {
+    buffer[i] = ' ';
+    i++;
+    j++;
+  }
+end:
+  buffer[i] = 0;
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC000 + (g80DD6C8[arg0] << 5), buffer, 0x901);
 }
