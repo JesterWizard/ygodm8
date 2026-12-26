@@ -4268,54 +4268,7 @@ sub_80326EC: @ 0x080326EC
 	.align 2, 0
 _08032710: .4byte 0x03000C38
 
-	THUMB_FUNC_START sub_8032714
-sub_8032714: @ 0x08032714
-	ldr r2, _08032744
-	ldr r0, _08032748
-	ldrh r1, [r0]
-	strh r1, [r2]
-	movs r0, #0x30
-	ands r0, r1
-	cmp r0, #0
-	beq _0803272C
-	ldr r0, _0803274C
-	ldr r0, [r0, #4]
-	cmp r0, #0
-	bne _08032768
-_0803272C:
-	ldrh r2, [r2]
-	movs r0, #8
-	ands r0, r2
-	cmp r0, #0
-	beq _0803273E
-	movs r0, #0x80
-	ands r0, r2
-	cmp r0, #1
-	bne _08032750
-_0803273E:
-	movs r0, #2
-	b _0803276A
-	.align 2, 0
-_08032744: .4byte 0x02022EA8
-_08032748: .4byte 0x04000128
-_0803274C: .4byte 0x03000C38
-_08032750:
-	movs r0, #4
-	ands r0, r2
-	cmp r0, #0
-	bne _08032768
-	ldr r0, _08032764
-	ldr r0, [r0, #4]
-	cmp r0, #0
-	bne _08032768
-	movs r0, #0
-	b _0803276A
-	.align 2, 0
-_08032764: .4byte 0x03000C38
-_08032768:
-	movs r0, #1
-_0803276A:
-	bx lr
+	.section .text4_after_8032714
 
 	THUMB_FUNC_START sub_803276C
 sub_803276C: @ 0x0803276C
