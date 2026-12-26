@@ -1505,25 +1505,6 @@ _08024320: .4byte 0x020245A8
 
 .section .text2
 
-	THUMB_FUNC_START sub_802432C
-sub_802432C: @ 0x0802432C
-	push {lr}
-	bl sub_80325D4
-	ldr r1, _08024348
-	ldr r0, _0802434C
-	str r0, [r1, #0xc]
-	ldr r0, _08024350
-	str r0, [r1, #0x10]
-	movs r0, #0
-	str r0, [r1]
-	bl sub_80324C4
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08024348: .4byte 0x03000C38
-_0802434C: .4byte 0x03000C78
-_08024350: .4byte 0x03001078
-
 	THUMB_FUNC_START sub_8024354
 sub_8024354: @ 0x08024354
 	push {r4, lr}

@@ -39,6 +39,20 @@ void sub_80243CC(void)
 }
 extern u8 g3000C78[];
 
+void sub_80325D4(void);
+void sub_80324C4(void);
+
+// Placed in .text right after sub_8024328, landing at 0x0802432C between
+// sub_8024328 and the still-asm sub_8024354 in asm/code3.s .text2.
+void sub_802432C(void)
+{
+    sub_80325D4();
+    g3000C38.unkC = g3000C78;
+    g3000C38.unk10 = g3001078;
+    g3000C38.unk0 = 0;
+    sub_80324C4();
+}
+
 struct Unk80C1A68Entry {
   u8 *data;
   u32 size;
