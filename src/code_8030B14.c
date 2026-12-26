@@ -1684,3 +1684,112 @@ void sub_8031090 (void) {
    linker fills the alignment gap before the following asm function
    with a Thumb NOP (c0 46) instead. */
 asm(".section .text4_8031090\n\t.byte 0, 0\n");
+
+/* BLOCKED after 40 variants: register allocation matches retail exactly
+   (hi r4, sendHi r5, i r6, g r7, status r8, sendLo2 r9, base sl, saved/lo
+   spilled to [sp]/[sp+4]) and sendHi |z survives via a zero local, but
+   remaining diffs are: prologue lo store/load forwarding (retail reloads
+   [sp+4] for the |= const; ours keeps it in a register), sendLo2 |= z
+   folded in the entry block, reload-scratch rotation (r0 vs r1 for the
+   &FF const and sl copies), and a stray movs r5,#0 at stage 6.
+   Asm/ldscript untouched. */
+
+__attribute__((section(".text4_8031E20")))
+void sub_8031E20 (void) {
+  int i;
+  struct Unk3000C38 * g;
+  u8 * status;
+  int ok = 1;
+  u16 sendLo2;
+  u32 saved;
+  u32 sendLo;
+  u16 sendHi;
+  u32 hi;
+  u32 base;
+  u32 z;
+
+  g3000C38.unk33 = 10;
+  saved = g3000C38.unk28;
+  i = 3;
+  g = &g3000C38;
+  sendLo = saved & 0xFF;
+  sendLo |= 0x1700;
+  z = 0;
+  sendLo2 = sendLo;
+  sendLo2 |= z;
+  do {
+    g->unk24 = sendLo2;
+    sub_803281C();
+    if (sub_8030DDC() == 0) {
+      sub_8032830();
+      status = &g->unk34;
+      if (*status == 0) {
+        if (g->unk1C == 0x290D) {
+          hi = (*(volatile u32 *)&saved) >> 8;
+          sendHi = hi & 0xFF;
+          base = 0xC0 << 5;
+          sendHi |= base;
+          sendHi |= z;
+          g->unk24 = sendHi;
+          sub_803281C();
+          if (sub_8030DDC() == 0) {
+            sub_8032830();
+            if (*status == 0) {
+              if (g->unk1C == 0x2910) {
+                do { do { do { do { do { do { do { do { do { do { do { do { g->unk24 = sendLo2; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+                sub_803281C();
+                if (sub_8030DDC() == 0) {
+                  sub_8032830();
+                  if (*status == 0) {
+                    if (g->unk1C == 0x290E) {
+                      g->unk24 = sendHi;
+                      sub_803281C();
+                      if (sub_8030DDC() == 0) {
+                        sub_8032830();
+                        if (*status == 0) {
+                          if (g->unk1C == 0x2911) {
+                            g->unk24 = sendLo;
+                            sub_803281C();
+                            if (sub_8030DDC() == 0) {
+                              sub_8032830();
+                              if (*status == 0) {
+                                if (g->unk1C == 0x290F) {
+                                  do { do { do { do { do { do { do { do { do { do { hi = (hi & 0xFF) | base; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+                                  g->unk24 = hi;
+                                  sub_803281C();
+                                  if (sub_8030DDC() == 0) {
+                                    sub_8032830();
+                                    if (*status == 0) {
+                                      if (g->unk1C == 0x2912) {
+                                        g->unk24 = 0x1913;
+                                        sub_803281C();
+                                        if (sub_8030DDC() == 0) {
+                                          sub_8032830();
+                                          if (*status == 0) {
+                                            if (g->unk1C == 0x2913)
+                                              return;
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+  } while (i != 0);
+  if (ok)
+    g3000C38.unk34 = 8;
+}
