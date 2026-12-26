@@ -1089,7 +1089,7 @@ struct Unk8f {
   unsigned char unk0;
   unsigned char unk1;
   unsigned char filler2[2];
-  struct {u16 unk0, unk2, unk4;} * unk4;
+  struct {u16 unk0, unk2, unk4, filler6;} * unk4;
 };
 
 extern unsigned char g80C1852[];
@@ -2396,6 +2396,21 @@ void sub_8023EDC (void) {
   for (i = 0; i < 128; i++) {
     *ptr++ = 0x200;
     *ptr++ = 0x1000000;
+  }
+}
+
+__attribute__((section(".textsub8023EF8")))
+void sub_8023EF8 (unsigned char arg0) {
+  struct Unk8f *temp = gFC4A8C[arg0];
+  u32 *oam = gOamBuffer + 4;
+  unsigned i;
+  for (i = 0; i < temp->unk1; i++) {
+    *oam = ((temp->unk4[i].unk2 << 16) | temp->unk4[i].unk0) & 0xFFFFF3FF;
+    *oam |= 0x400;
+    oam++;
+    *oam = temp->unk4[i].unk4 & 0xFFFFF3FF;
+    *oam |= 0x400;
+    oam++;
   }
 }
 
