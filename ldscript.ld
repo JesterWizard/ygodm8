@@ -578,6 +578,8 @@ SECTIONS
         asm/code3.o(.text6_after_8039FD8);
         src/trade_menu.o(.text6a);
         asm/code3.o(.text6_after_803A0AC);
+        src/trade_menu.o(.text6_803A264);
+        asm/code3.o(.text6_after_803A264);
         src/trade_menu.o(.text6_803A34C);
         asm/code3.o(.text6_after_803A34C);
         src/trade_menu.o(.text6_803A3D4);
@@ -1043,6 +1045,8 @@ SECTIONS
     gSortableEntries = 0x8E0CC20; /* ROM word holding pointer to 0x02018800 work buffer */
     g80D0444 = 0x80D0444;
     g8E0CE18 = 0x8E0CE18;
+    g80DD6DC = 0x80DD6DC;
+    g80DD6E1 = 0x80DD6E1;
     g80DD6FE = 0x80DD6FE;
     g80DD708 = 0x80DD708;
     g80DD73A = 0x80DD73A;

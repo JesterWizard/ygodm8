@@ -6705,57 +6705,7 @@ _0803A258: .4byte 0x02000400
 _0803A25C: .4byte gCardInfo
 _0803A260: .4byte 0x00005001
 
-	THUMB_FUNC_START sub_803A264
-sub_803A264: @ 0x0803A264
-	push {r4, r5, lr}
-	lsls r0, r0, #0x18
-	lsrs r0, r0, #0x18
-	ldr r2, _0803A2C0
-	adds r2, r0, r2
-	ldr r1, _0803A2C4
-	adds r1, r0, r1
-	ldrb r4, [r1]
-	lsls r4, r4, #5
-	movs r1, #0xf8
-	lsls r1, r1, #7
-	adds r4, r4, r1
-	ldrb r2, [r2]
-	adds r4, r4, r2
-	lsls r4, r4, #1
-	ldr r1, _0803A2C8
-	adds r4, r4, r1
-	ldr r5, _0803A2CC
-	bl sub_8036C3C
-	adds r0, r0, r5
-	ldrb r0, [r0]
-	movs r1, #1
-	bl ConvertU16ToDigitBuffer
-	ldr r2, _0803A2D0
-	ldrb r0, [r2]
-	adds r0, #7
-	movs r3, #0xa0
-	lsls r3, r3, #7
-	adds r1, r3, #0
-	orrs r0, r1
-	strh r0, [r4]
-	adds r4, #2
-	ldrb r0, [r2, #1]
-	adds r0, #7
-	orrs r0, r1
-	strh r0, [r4]
-	ldrb r0, [r2, #2]
-	adds r0, #7
-	orrs r0, r1
-	strh r0, [r4, #2]
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0803A2C0: .4byte 0x080DD6DC
-_0803A2C4: .4byte 0x080DD6E1
-_0803A2C8: .4byte 0x02000400
-_0803A2CC: .4byte 0x02022EC0
-_0803A2D0: .4byte 0x02021BD0
+	.section .text6_after_803A264
 
 	THUMB_FUNC_START sub_803A2D4
 sub_803A2D4: @ 0x0803A2D4
