@@ -3569,3 +3569,20 @@ void sub_8004894 (void) {
   else
     gPaletteBuffer[352] = g8DF7594->unk16[0];
 }
+
+// Placed in its own section so it lands at 0x080045D4 between the
+// still-asm helpers in asm/cutscenes.s (see ldscript.ld).
+__attribute__((section(".text_80045D4")))
+void sub_80045D4 (void) {
+  u8 i;
+  if (g8DF7594->unk156 > 191)
+    g8DF7594->unk156 = 0;
+  else if (g8DF7594->unk156 > 128)
+    g8DF7594->unk156 = 128;
+  for (i = 0; i < 32; i++) {
+    gPaletteBuffer[256 + i] =
+      g8DF7594->unk36[i] - g8DF7594->unk36[i] * g8DF7594->unk156 / 128
+    | g8DF7594->unk96[i] - g8DF7594->unk96[i] * g8DF7594->unk156 / 128 << 5
+    | g8DF7594->unkF6[i] - g8DF7594->unkF6[i] * g8DF7594->unk156 / 128 << 10;
+  }
+}
