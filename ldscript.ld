@@ -290,6 +290,7 @@ SECTIONS
         src/status_menu.o(.text_8007BB0);
         asm/status_menu.o(.text_after_8007BB0);
         src/status_menu.o(.text_8007DE4);
+        src/status_menu.o(.text_8007EA8);
         asm/status_menu.o(.text_after_8007DE4);
 
         /* SDK\src\samples\functional_sample\share.c */
