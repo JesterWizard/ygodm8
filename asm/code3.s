@@ -5414,42 +5414,6 @@ _080324C0: .4byte 0x08030D55
 
 .section .text4b
 
-	THUMB_FUNC_START sub_8032518
-sub_8032518: @ 0x08032518
-	push {r4, r5, r6, lr}
-	movs r5, #1
-	ldr r4, _08032538
-	adds r6, r4, #0
-	adds r6, #0x34
-_08032522:
-	adds r0, r4, #0
-	adds r0, #0x31
-	ldrb r0, [r0]
-	cmp r0, #0
-	beq _0803253C
-	cmp r0, #1
-	beq _08032542
-	movs r0, #2
-	strb r0, [r6]
-	b _08032546
-	.align 2, 0
-_08032538: .4byte 0x03000C38
-_0803253C:
-	bl sub_8031424
-	b _08032546
-_08032542:
-	bl sub_80314E8
-_08032546:
-	ldrb r0, [r6]
-	cmp r0, #0
-	beq _08032552
-	subs r5, #1
-	cmp r5, #0
-	bne _08032522
-_08032552:
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
 	.byte 0x70, 0xB5, 0x01, 0x25, 0x06, 0x4C, 0x26, 0x1C
 	.byte 0x34, 0x36, 0x20, 0x1C, 0x31, 0x30, 0x00, 0x78, 0x00, 0x28, 0x07, 0xD0, 0x01, 0x28, 0x08, 0xD0
 	.byte 0x0F, 0x20, 0x30, 0x70, 0x07, 0xE0, 0x00, 0x00, 0x38, 0x0C, 0x00, 0x03, 0xFF, 0xF7, 0xCE, 0xF8

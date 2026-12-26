@@ -11,6 +11,8 @@ void sub_80311CC (void);
 void sub_8031208 (void);
 void sub_8032518 (void);
 void sub_8030DB0 (void);
+void sub_8031424 (void);
+void sub_80314E8 (void);
 
 
 void sub_8030B14 (void) {
@@ -263,4 +265,24 @@ success:
   sub_8032518();
 final:
   sub_8030DB0();
+}
+
+__attribute__((section(".text4")))
+void sub_8032518 (void) {
+  int i;
+  for (i = 1; i != 0; i--) {
+    switch (g3000C38.unk31) {
+      case 0:
+        sub_8031424();
+        break;
+      case 1:
+        sub_80314E8();
+        break;
+      default:
+        g3000C38.unk34 = 2;
+        break;
+    }
+    if (g3000C38.unk34 == 0)
+      break;
+  }
 }
