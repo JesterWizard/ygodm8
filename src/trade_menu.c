@@ -5183,3 +5183,26 @@ void sub_8039A74 (void) {
   oam->paletteNum = 0xB;
   oam->affineParam = 0;
 }
+
+extern u16 g80DD97C[];
+extern u16 g80DD980[];
+
+__attribute__((section(".text6_803B5BC")))
+void sub_803B5BC (void) {
+  struct OamData *oam = (struct OamData *)gOamBuffer + 12;
+  oam->y = g80DD97C[g2022EC0.unkFB8];
+  oam->affineMode = 0;
+  oam->objMode = 0;
+  oam->mosaic = 0;
+  oam->bpp = 0;
+  oam->shape = 0;
+  oam->x = g80DD980[g2022EC0.unkFB8];
+  oam->pad = 0;
+  oam->hflip = 0;
+  oam->vflip = 0;
+  oam->size = 1;
+  oam->tileNum = 0x89;
+  oam->priority = 0;
+  oam->paletteNum = 0xB;
+  oam->affineParam = 0;
+}
