@@ -1224,3 +1224,71 @@ void sub_803204C (void) {
   if (unequal != 0 || failed != 0)
     g3000C38.unk34 = 0xA;
 }
+
+__attribute__((section(".text4_80321CC")))
+void sub_80321CC (void) {
+  struct Unk3000C38 *g;
+  struct Unk3000C38 *g2;
+  int failed;
+  int counter;
+  u16 expected;
+
+  g3000C38.unk33 = 3;
+  failed = 0;
+  if (g3000C38.unk4 < g3000C38.unk0) {
+    g2 = &g3000C38;
+outer:
+    counter = 12;
+    WaitForVBlank();
+    if (failed == 0 && g2->unk4 < g2->unk0) {
+      g = &g3000C38;
+      expected = 0x14FD;
+      do {
+inner:
+        g->unk24 = *g->unk14 | (0x8C << 6);
+        sub_8030EE0(0xD880);
+        sub_8030EBC();
+        if (sub_8030E88() != 0) {
+          sub_8030ECC();
+          failed = 1;
+        }
+        else {
+          sub_80327FC();
+          if (sub_8030DDC() != 0)
+            failed = 1;
+          else if (g->unk34 != 0)
+            failed = 1;
+          else {
+            sub_8032830();
+            if (g->unk1E != expected)
+              failed = 1;
+            else {
+              g->unk4++;
+              g->unk14++;
+              do { counter--; } while (0);
+            }
+          }
+        }
+innerTest:
+        if (counter == 0)
+          goto post;
+        if (failed != 0)
+          goto post;
+        if (g->unk4 < g->unk0)
+          goto inner;
+      } while (0);
+    }
+post:
+    sub_8030ECC();
+    if (failed != 0)
+      goto err;
+    if (g2->unk4 < g2->unk0)
+      goto outer;
+  }
+  if (failed == 0)
+    goto done;
+err:
+  g3000C38.unk34 = 4;
+done:
+  ;
+}
