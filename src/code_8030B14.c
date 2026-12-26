@@ -20,6 +20,7 @@ void sub_80314E8 (void);
 void sub_8031090 (void);
 void sub_8031130 (void);
 void sub_803268C (void);
+void sub_8030E5C (void);
 
 
 void sub_8030B14 (void) {
@@ -548,6 +549,13 @@ check:
   result = 0;
 done:
   return result;
+}
+
+__attribute__((section(".text4_8030E10")))
+void sub_8030E10 (void) {
+  sub_8030E5C();
+  REG_TM3CNT_H = 0;
+  REG_TM3CNT_L = 0xD880;
 }
 
 __attribute__((section(".text4_8030EBC")))
