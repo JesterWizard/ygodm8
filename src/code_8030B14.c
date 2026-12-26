@@ -428,3 +428,8 @@ void sub_8030F90 (void) {
    linker fills the alignment gap before the following asm function
    with a Thumb NOP (c0 46) instead. */
 asm(".section .text4_8030F90\n\t.byte 0, 0\n");
+
+__attribute__((section(".text4_80327B8")))
+u32 sub_80327B8 (void) {
+  return (REG_SIOCNT >> 6) & 1;
+}
