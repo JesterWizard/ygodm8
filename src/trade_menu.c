@@ -4806,3 +4806,17 @@ void sub_80396B0 (void) {
   *ptr = ((g80DD712[g2022EC0.unkFAA] + 2) & 0x3FF) | 0x5000;
   ptr[1] = ((g80DD712[g2022EC0.unkFAA] + 3) & 0x3FF) | 0x5000;
 }
+
+__attribute__((section(".text6_803A17C")))
+void sub_803A17C (void) {
+  u8 *ptr = gBgVram.cbb0 + 0xC000 + (g80DD6C8[1] << 5);
+  CpuSet(ptr, ptr - 0x500, 0x280);
+  ptr += 0x500;
+  CpuSet(ptr, ptr - 0x500, 0x280);
+  ptr += 0x500;
+  CpuSet(ptr, ptr - 0x500, 0x280);
+  ptr += 0x500;
+  CpuSet(ptr, ptr - 0x500, 0x280);
+  SetCardInfo((u16)sub_8036C3C(4));
+  sub_803912C(4);
+}
