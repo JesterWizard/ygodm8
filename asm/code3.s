@@ -1112,39 +1112,7 @@ _080311C4:
 	bx r0
 	.byte 0x00, 0x00
 
-	THUMB_FUNC_START sub_80311CC
-sub_80311CC: @ 0x080311CC
-	push {r4, lr}
-	ldr r4, _080311F0
-	adds r1, r4, #0
-	adds r1, #0x33
-	movs r0, #7
-	strb r0, [r1]
-	bl sub_8032714
-	lsls r0, r0, #0x18
-	lsrs r0, r0, #0x18
-	cmp r0, #1
-	bhi _080311F4
-	adds r1, r4, #0
-	adds r1, #0x31
-	strb r0, [r1]
-	adds r1, #3
-	movs r0, #0
-	b _08031200
-	.align 2, 0
-_080311F0: .4byte 0x03000C38
-_080311F4:
-	adds r1, r4, #0
-	adds r1, #0x31
-	movs r0, #4
-	strb r0, [r1]
-	adds r1, #3
-	movs r0, #1
-_08031200:
-	strb r0, [r1]
-	pop {r4}
-	pop {r0}
-	bx r0
+	.section .text4_after_80311CC
 
 	THUMB_FUNC_START sub_8031208
 sub_8031208: @ 0x08031208
