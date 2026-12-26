@@ -8,7 +8,9 @@
 // recomputed into r1 for the second test instead of being kept in r3).
 void sub_8058DA4 (MPlayFunc *);
 void sub_8059ABC (u32);
+void sub_8059CC8 (void);
 void sub_8059290 (u32, struct MusicPlayerInfo *, struct MusicPlayerTrack *);
+extern u16 g8AEA7D0[];
 
 __attribute__((section(".text_80599C4")))
 void sub_80599C4 (struct SoundInfo *soundInfo)
@@ -40,6 +42,25 @@ void sub_80599C4 (struct SoundInfo *soundInfo)
   soundInfo->MPlayJumpTable = (MPlayFunc *)0x02025570;
   sub_8059ABC(0x40000);
   soundInfo->ident = ID_NUMBER;
+}
+
+__attribute__((section(".text_8059ABC")))
+void sub_8059ABC (u32 freq)
+{
+  struct SoundInfo *soundInfo = SOUND_INFO_PTR;
+
+  freq = (freq & SOUND_MODE_FREQ) >> SOUND_MODE_FREQ_SHIFT;
+  soundInfo->freq = freq;
+  soundInfo->pcmSamplesPerVBlank = g8AEA7D0[freq - 1];
+  soundInfo->pcmDmaPeriod = PCM_DMA_BUF_SIZE / soundInfo->pcmSamplesPerVBlank;
+  soundInfo->pcmFreq = (soundInfo->pcmSamplesPerVBlank * 597275 + 5000) / 10000;
+  soundInfo->divFreq = (16777216 / soundInfo->pcmFreq + 1) >> 1;
+  REG_TM0CNT_H = 0;
+  REG_TM0CNT_L = -(280896 / soundInfo->pcmSamplesPerVBlank);
+  sub_8059CC8();
+  while ((*(volatile u8 *)0x04000006) == 0x9F) {}
+  while ((*(volatile u8 *)0x04000006) != 0x9F) {}
+  REG_TM0CNT_H = 0x80;
 }
 
 __attribute__((section(".text_8059C4C")))

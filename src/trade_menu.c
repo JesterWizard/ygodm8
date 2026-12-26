@@ -2448,6 +2448,28 @@ void sub_803B9B8 (void) {
   WaitForVBlank();
 }
 
+__attribute__((section(".text6_803B9D4")))
+void sub_803B9D4 (void) {
+  sub_803A60C();
+  sub_803A7B4();
+  sub_803B5BC();
+  sub_803BEC0();
+  sub_803BFB8();
+  DisableDisplay();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadVRAM();
+  LoadBgOffsets();
+  LoadBlendingRegs();
+  REG_BG0CNT = 0x1708;
+  REG_BG1CNT = 0x1F0D;
+  REG_BG2CNT = 0x0E06;
+  REG_BG3CNT = 0x0F03;
+  sub_803BFF8();
+  REG_DISPCNT = 0xFF00;
+}
+
 void sub_803BAD8 (void);
 void sub_803BE78 (void);
 void sub_803BFD8 (void);
@@ -2665,6 +2687,19 @@ void sub_803CCAC (u8 arg0) {
     tile += 4;
     dest += 2;
   } while (++i <= 2);
+}
+
+extern u16 g80DD82A[];
+
+__attribute__((section(".text6_after_803CCAC")))
+void sub_803CD38 (void) {
+  u16 *dest = (u16 *)0x02007438;
+  *dest = (g80DD82A[g2022EC0.unkFB2] & 0x3FF) | 0x5000;
+  dest++;
+  *dest = ((g80DD82A[g2022EC0.unkFB2] + 1) & 0x3FF) | 0x5000;
+  dest += 31;
+  *dest = ((g80DD82A[g2022EC0.unkFB2] + 2) & 0x3FF) | 0x5000;
+  dest[1] = ((g80DD82A[g2022EC0.unkFB2] + 3) & 0x3FF) | 0x5000;
 }
 
 __attribute__((section(".text6_after_8039C68_803E488")))
@@ -3154,7 +3189,26 @@ void sub_8039B88 (void) {
   LoadCharblock3();
 }
 
-void sub_803D1A4 (void);
+void sub_803C03C (void);
+void sub_803DAD8 (void);
+
+__attribute__((section(".text6_803D1A4")))
+void sub_803D1A4 (void) {
+  sub_803C03C();
+  sub_803D934();
+  DisableDisplay();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadVRAM();
+  LoadBgOffsets();
+  LoadBlendingRegs();
+  REG_BG1CNT = 0x1F0D;
+  REG_BG2CNT = 0x0E06;
+  REG_BG3CNT = 0x0F03;
+  sub_803DAD8();
+  REG_DISPCNT = 0xFE00;
+}
 u16 sub_803EBD4 (void);
 
 __attribute__((section(".text6_803EA34")))
@@ -4441,6 +4495,19 @@ void sub_803B21C (u8 arg0) {
   } while (i <= 2);
 }
 
+extern u16 g80DD942[];
+
+__attribute__((section(".text6_803B2A8")))
+void sub_803B2A8 (void) {
+  u16 *dest = (u16 *)(gBgVram.cbb1 + 0x3038);
+  *dest = (g80DD942[g2022EC0.unkFBA] & 0x3FF) | 0x5000;
+  dest++;
+  *dest = ((g80DD942[g2022EC0.unkFBA] + 1) & 0x3FF) | 0x5000;
+  dest += 31;
+  *dest = ((g80DD942[g2022EC0.unkFBA] + 2) & 0x3FF) | 0x5000;
+  dest[1] = ((g80DD942[g2022EC0.unkFBA] + 3) & 0x3FF) | 0x5000;
+}
+
 __attribute__((section(".text6_803EBD4")))
 u16 sub_803EBD4 (void) {
   UpdateFilteredInput_WithRepeat();
@@ -4619,6 +4686,30 @@ void sub_8039624 (u8 arg0) {
   } while (++i <= 2);
 }
 
+extern u8 g80DD7CC[];
+extern u8 g80DD7D1[];
+__attribute__((section(".text6_803C4A4")))
+void sub_803C4A4 (u8 arg0) {
+  u32 offset;
+  u16 *ptr;
+  const u8 *col = &g80DD7CC[arg0];
+  offset = (g80DD7D1[arg0] << 5) + 0x7C00;
+  offset += *col;
+  ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
+  if (g2022EC0.unk321[gCardInfo.id]) {
+    ConvertU16ToDigitBuffer(gCardInfo.id, 1);
+    *ptr++ = gDigitBufferU16[0] + 7 | 0x5000;
+    *ptr++ = gDigitBufferU16[1] + 7 | 0x5000;
+    ptr[0] = gDigitBufferU16[2] + 7 | 0x5000;
+    ptr[1] = gDigitBufferU16[3] + 7 | 0x5000;
+  } else {
+    *ptr++ = 0x5000;
+    *ptr++ = 0x5000;
+    *ptr = 0x5000;
+    ptr[1] = 0x5000;
+  }
+}
+
 __attribute__((section(".text6_803C540")))
 void sub_803C540 (u8 arg0) {
   u8 buffer[44];
@@ -4671,7 +4762,29 @@ u32 sub_803ECA0 (void) {
   return ret;
 }
 
-void sub_803D4AC (void);
+void sub_803C03C (void);
+
+__attribute__((section(".text6_803D4AC")))
+void sub_803D4AC (void) {
+  sub_803C03C();
+  sub_803C1E4();
+  sub_803D04C();
+  sub_803D9A0();
+  sub_803DA98();
+  DisableDisplay();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadVRAM();
+  LoadBgOffsets();
+  LoadBlendingRegs();
+  REG_BG0CNT = 0x1708;
+  REG_BG1CNT = 0x1F0D;
+  REG_BG2CNT = 0x0E06;
+  REG_BG3CNT = 0x0F03;
+  sub_803DAD8();
+  REG_DISPCNT = 0xFF00;
+}
 
 __attribute__((section(".text6_803EC58")))
 u8 sub_803EC58 (void) {
@@ -4792,4 +4905,18 @@ void sub_80396B0 (void) {
   ptr += 31;
   *ptr = ((g80DD712[g2022EC0.unkFAA] + 2) & 0x3FF) | 0x5000;
   ptr[1] = ((g80DD712[g2022EC0.unkFAA] + 3) & 0x3FF) | 0x5000;
+}
+
+__attribute__((section(".text6_803A17C")))
+void sub_803A17C (void) {
+  u8 *ptr = gBgVram.cbb0 + 0xC000 + (g80DD6C8[1] << 5);
+  CpuSet(ptr, ptr - 0x500, 0x280);
+  ptr += 0x500;
+  CpuSet(ptr, ptr - 0x500, 0x280);
+  ptr += 0x500;
+  CpuSet(ptr, ptr - 0x500, 0x280);
+  ptr += 0x500;
+  CpuSet(ptr, ptr - 0x500, 0x280);
+  SetCardInfo((u16)sub_8036C3C(4));
+  sub_803912C(4);
 }
