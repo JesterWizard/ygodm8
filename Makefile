@@ -132,6 +132,20 @@ $(C_BUILDDIR)/code_805A114.o: $(C_SUBDIR)/code_805A114.c include/constants/card_
 	@echo "AS      $@"
 	$(AS) $(ASFLAGS) $(C_BUILDDIR)/code_805A114.s -o $@
 
+# sub_8059EA0 (MP2K sound driver, FadeOutBody) matches only under
+# old_agbcc -O2; its (u16)/(s16) fadeOV casts reuse a shared 0xFFFF
+# literal where agbcc -O1 folds them to shift pairs. Split into its
+# own TU for that reason. old_agbcc rejects -fprologue-bugfix. No
+# align relaxation: the in-function literal pool sits at a 4-byte
+# boundary in retail.
+$(C_BUILDDIR)/code_8059EA0.o: $(C_SUBDIR)/code_8059EA0.c include/constants/card_ids.h | tools/preproc/preproc
+	@echo "CC      $<"
+	@mkdir -p $(dir $@)
+	$(CPP) $(CPPFLAGS) -MMD -MP -MT $@ -MF $(C_BUILDDIR)/code_8059EA0.d $< -o $(C_BUILDDIR)/code_8059EA0.i
+	@$(PREPROC) $(C_BUILDDIR)/code_8059EA0.i charmap.txt | tools/agbcc/bin/old_agbcc$(EXE) -mthumb-interwork -Wimplicit -Werror -O2 -fhex-asm -fshort-enums -o $(C_BUILDDIR)/code_8059EA0.s
+	@echo "AS      $@"
+	$(AS) $(ASFLAGS) $(C_BUILDDIR)/code_8059EA0.s -o $@
+
 # sub_805A734 (MP2K sound driver) matches only under old_agbcc -O2;
 # agbcc at any -O level merges its two flag branches. Split into its
 # own TU for that reason. old_agbcc rejects -fprologue-bugfix. Also
