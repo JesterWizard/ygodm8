@@ -4002,6 +4002,26 @@ void sub_803B468 (void) {
   oam->affineParam = 0;
 }
 
+__attribute__((section(".text6_803B510")))
+void sub_803B510 (void) {
+  struct OamData *oam = (struct OamData *)gOamBuffer + 5;
+  oam->y = g80DD956[2];
+  oam->affineMode = 0;
+  oam->objMode = 2;
+  oam->mosaic = 0;
+  oam->bpp = 1;
+  oam->shape = 0;
+  oam->x = g80DD960[2];
+  oam->pad = 0;
+  oam->hflip = 0;
+  oam->vflip = 0;
+  oam->size = 2;
+  oam->tileNum = g80DD96A[2];
+  oam->priority = 0;
+  oam->paletteNum = 0;
+  oam->affineParam = 0;
+}
+
 __attribute__((section(".text6_803CEF8")))
 void sub_803CEF8 (void) {
   struct OamData *oam;
