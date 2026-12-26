@@ -226,6 +226,7 @@ SECTIONS
     g3000C6C = 0x03000C6C;
     g3000C78 = 0x03000C78;
     g3001078 = 0x03001078;
+    g80C1A68 = 0x080C1A68;
 
     . = 0x08000000;
     .text :
@@ -299,6 +300,8 @@ SECTIONS
         src/code_8023544.o(.text);
         src/code_8024328.o(.text);
         asm/code3.o(.text2);
+        src/code_8024328.o(.text2_8024414);
+        asm/code3.o(.text2_after_8024414);
         src/main_menu.o(.text);
         asm/main_menu.o(.text);
         src/main_menu.o(.text_80251D8);
