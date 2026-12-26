@@ -395,6 +395,48 @@ u32 sub_8032660 (void) {
 }
 
 __attribute__((section(".text4")))
+void sub_8032384 (void) {
+  void (*handler)(void);
+  struct Unk3000C38 *g;
+  struct Unk3000C38 *g2;
+  int ok;
+  int cont;
+  u8 *status;
+
+  handler = (void (*)(void))0x03001479;
+  g2 = &g3000C38;
+  g2->unk33 = 3;
+  REG_IME = 0;
+  g2->unk24 = *g2->unk14 | 0x1300;
+  sub_803281C();
+  sub_8008478(handler);
+  REG_IME = 1;
+  ok = 1;
+  cont = 1;
+  status = &g2->unk34;
+  /* Retail keeps &unk34 across the loop, reloads the base after
+     disabling IME, then re-enables IME before the status/count reads. */
+  do {
+    if (sub_8030DDC() != 0)
+      cont = 0;
+    REG_IME = 0;
+    g = &g3000C38;
+    REG_IME = 1;
+    if (*status != 0)
+      cont = 0;
+    if (g->unk4 >= g->unk0) {
+      ok = 0;
+      cont = 0;
+    }
+  } while (cont == 1);
+  REG_IME = 0;
+  sub_8008478(sub_8030D54);
+  REG_IME = 1;
+  if (ok != 0)
+    g->unk34 = 6;
+}
+
+__attribute__((section(".text4")))
 void sub_803242C (void) {
   void (*handler)(void);
   struct Unk3000C38 *g;

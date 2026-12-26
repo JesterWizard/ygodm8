@@ -2680,6 +2680,45 @@ void sub_8023A44(void) {
   REG_DISPCNT &= 0xFDFF;
 }
 
+__attribute__((section(".textsub8023AE4")))
+void sub_8023AE4(void) {
+  sub_8023634();
+  sub_802382C();
+  sub_8023EF8(0x14);
+  sub_8024018();
+  REG_BG1CNT = 0x1C09;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT |= DISPCNT_BG1_ON;
+}
+
+__attribute__((section(".textsub8023A98")))
+void sub_8023A98(void) {
+  sub_8023634();
+  sub_802382C();
+  sub_8023EF8(0x16);
+  sub_8024018();
+  REG_BG1CNT = 0x1A09;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT |= DISPCNT_BG1_ON;
+}
+
+__attribute__((section(".textsub8023B30")))
+void sub_8023B30(void) {
+  sub_8023634();
+  sub_802382C();
+  sub_8023EF8(0x13);
+  sub_8024018();
+  REG_BG1CNT = 0x1D09;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT |= DISPCNT_BG1_ON;
+}
+
 __attribute__((section(".textsub8023C14")))
 void sub_8023C14(void) {
   sub_8023634();
@@ -2741,4 +2780,30 @@ void sub_8023D7C (int arg0, u8 arg1) {
   *p++ = gDigitBufferU16[2] + 0x301 | pal;
   *p++ = gDigitBufferU16[3] + 0x301 | pal;
   *p = pal | (gDigitBufferU16[4] + 0x301);
+}
+
+__attribute__((section(".textsub8023BC8")))
+void sub_8023BC8(void) {
+  sub_8023634();
+  sub_802382C();
+  sub_8023EF8(0x12);
+  sub_8024018();
+  REG_BG1CNT = 0x1E09;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT |= DISPCNT_BG1_ON;
+}
+
+__attribute__((section(".textsub8023B7C")))
+void sub_8023B7C(void) {
+  sub_8023634();
+  sub_802382C();
+  sub_8023EF8(0x15);
+  sub_8024018();
+  REG_BG1CNT = 0x1B09;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT |= DISPCNT_BG1_ON;
 }

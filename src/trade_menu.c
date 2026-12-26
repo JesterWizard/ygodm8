@@ -2455,6 +2455,32 @@ void sub_803C308 (void) {
   sub_803D62C();
 }
 
+extern u8 g80DD808[];
+extern u8 g80DD80D[];
+
+__attribute__((section(".text6_803CCAC")))
+void sub_803CCAC (u8 arg0) {
+  u16 tile;
+  u16 *dest;
+  const u8 *qx;
+  u32 off;
+  u8 i;
+  tile = g80DD7E0[arg0] + 0x1C;
+  /* Forming qx before off is load-bearing: it materialises the x-table address first, as in retail. */
+  qx = g80DD808 + arg0;
+  off = (g80DD80D[arg0] << 5) + 0x7C00;
+  dest = (u16 *)(gBgVram.cbb0 + ((off + *qx) << 1));
+  i = 0;
+  do {
+    dest[0] = (tile & 0x3FF) | 0x5000;
+    dest[1] = ((tile + 1) & 0x3FF) | 0x5000;
+    dest[32] = ((tile + 2) & 0x3FF) | 0x5000;
+    dest[33] = ((tile + 3) & 0x3FF) | 0x5000;
+    tile += 4;
+    dest += 2;
+  } while (++i <= 2);
+}
+
 __attribute__((section(".text6_after_8039C68_803E488")))
 void sub_803E488 (void) {
   unsigned stopProcessing;
@@ -3876,6 +3902,39 @@ void sub_803AA14 (u8 arg0) {
   }
 }
 
+__attribute__((section(".text6_803AAB0")))
+void sub_803AAB0 (u8 arg0) {
+  u8 buffer[44];
+  u8 i = 0;
+  u8 j = 0;
+  const u8 *name = GetCurrentLanguageString(gCardInfo.name);
+
+  if (g2022EC0.unk642[gCardInfo.id] && *name && *name != '$') {
+    for (;;) {
+      if ((s8)name[i] < 0) {
+        buffer[i] = name[i];
+        i++;
+      }
+      buffer[i] = name[i];
+      i++;
+      j++;
+      if (j > 0x13)
+        goto end;
+      if (name[i] && name[i] != '$')
+        continue;
+      break;
+    }
+  }
+  while (j <= 0x13) {
+    buffer[i] = ' ';
+    i++;
+    j++;
+  }
+end:
+  buffer[i] = 0;
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC000 + (g80DD8F8[arg0] << 5), buffer, 0x901);
+}
+
 __attribute__((section(".text6_803E094")))
 void sub_803E094 (void) {
   u32 *oam = (u32 *)gOamBuffer;
@@ -4092,6 +4151,28 @@ void sub_803ACC4 (u8 arg0) {
   }
 }
 
+__attribute__((section(".text6_803B21C")))
+void sub_803B21C (u8 arg0) {
+  u16 tile = g80DD8F8[arg0] + 0x1C;
+  u32 offset;
+  u16 *ptr;
+  u8 i;
+  const u8 *col = &g80DD920[arg0];
+  offset = (g80DD925[arg0] << 5) + 0x7C00;
+  offset += *col;
+  ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
+  i = 0;
+  do {
+    *ptr = (tile & 0x3FF) | 0x5000;
+    ptr[1] = ((tile + 1) & 0x3FF) | 0x5000;
+    ptr[32] = ((tile + 2) & 0x3FF) | 0x5000;
+    ptr[33] = ((tile + 3) & 0x3FF) | 0x5000;
+    tile += 4;
+    ptr += 2;
+    i++;
+  } while (i <= 2);
+}
+
 __attribute__((section(".text6_803EBD4")))
 u16 sub_803EBD4 (void) {
   UpdateFilteredInput_WithRepeat();
@@ -4234,4 +4315,30 @@ void sub_803A60C (void) {
   sub_803B510();
   sub_803B468();
   sub_803BF98();
+}
+
+extern u8 g80DD6F0[];
+extern u8 g80DD6F5[];
+
+__attribute__((section(".text6_8039624")))
+void sub_8039624 (u8 arg0) {
+  u32 offset;
+  u16 *ptr;
+  u8 i;
+  u16 tile;
+  const u8 *col;
+  tile = g80DD6C8[arg0] + 0x1C;
+  col = &g80DD6F0[arg0];
+  offset = (g80DD6F5[arg0] << 5) + 0x7C00;
+  offset += *col;
+  ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
+  i = 0;
+  do {
+    ptr[0] = (tile & 0x3FF) | 0x5000;
+    ptr[1] = ((tile + 1) & 0x3FF) | 0x5000;
+    ptr[32] = ((tile + 2) & 0x3FF) | 0x5000;
+    ptr[33] = ((tile + 3) & 0x3FF) | 0x5000;
+    tile += 4;
+    ptr += 2;
+  } while (++i <= 2);
 }
