@@ -244,6 +244,8 @@ SECTIONS
         src/cutscene.o(.text2);
         src/world_map.o(.text);
         asm/world_map.o(.text);
+        src/world_map.o(.text_80054C4);
+        asm/world_map.o(.text_after_80054C4);
         src/world_map.o(.text_80055D8);
         asm/world_map.o(.text_after_80055D8);
         src/world_map.o(.text_80056AC);
@@ -256,6 +258,8 @@ SECTIONS
         src/naming_screen.o(.text_80074CC);
         asm/naming_screen.o(.text_after_80074CC);
         asm/status_menu.o(.text);
+        src/status_menu.o(.text_80079C4);
+        asm/status_menu.o(.text_after_80079C4);
 
         /* SDK\src\samples\functional_sample\share.c */
         src/code_8008030.o(.text);
@@ -293,6 +297,8 @@ SECTIONS
 
         src/deck_menu.o(.text);
         asm/code2.o(.text);
+        src/deck_menu.o(.text_801E9EC);
+        asm/code2.o(.text_after_801E9EC);
         src/code_801EF30.o(.text);
         src/code_22.o(.text);
 
@@ -423,6 +429,8 @@ SECTIONS
         asm/code3.o(.text6_after_803A0AC);
         src/trade_menu.o(.text6_803A3D4);
         asm/code3.o(.text6_after_803A3D4);
+        src/trade_menu.o(.text6_803A568);
+        asm/code3.o(.text6_after_803A568);
         src/trade_menu.o(.text6_803A588);
         asm/code3.o(.text6_after_803A588);
         src/trade_menu.o(.text6_803A5A8);
@@ -437,6 +445,10 @@ SECTIONS
         asm/code3.o(.text6_after_803BE04);
         src/trade_menu.o(.text6_803BF98);
         asm/code3.o(.text6_after_803BF98);
+        src/trade_menu.o(.text6_803BFB8);
+        asm/code3.o(.text6_after_803BFB8);
+        src/trade_menu.o(.text6_803BFD8);
+        asm/code3.o(.text6_after_803BFD8);
         src/trade_menu.o(.text6_803C128);
         asm/code3.o(.text6_after_803C128);
         src/trade_menu.o(.text6_803D208);
@@ -445,10 +457,16 @@ SECTIONS
         asm/code3.o(.text6_after_803D62C);
         src/trade_menu.o(.text6_803D8E4);
         asm/code3.o(.text6_after_803D8E4);
+        src/trade_menu.o(.text6_803DA78);
+        asm/code3.o(.text6_after_803DA78);
+        src/trade_menu.o(.text6_803DA98);
+        asm/code3.o(.text6_after_803DA98);
         src/trade_menu.o(.text6_after_8039C68_803E488);
+        src/trade_menu.o(.text6_after_803E488_803E56C);
         asm/code3.o(.text6_after_803E488);
         src/trade_menu.o(.text6_803E870);
         src/trade_menu.o(.text6_803E880);
+        src/trade_menu.o(.text6_803E96C);
         asm/code3.o(.text6_after_803E880);
         src/trade_menu.o(.text6_803ED68);
         src/code_803ED78.o(.text); /*clear_gfx_ram_buffers.o */
@@ -839,6 +857,8 @@ SECTIONS
     g8E0CE90 = 0x8E0CE90;
     g8E0CEA0 = 0x8E0CEA0;
     g8E0CEB0 = 0x8E0CEB0;
+    g8E0CEC0 = 0x8E0CEC0;
+    g8E0CEC8 = 0x8E0CEC8;
     sMothsAbleToEvolve = 0x8E0C6B0;
     sNextMothEvolution = 0x8E0C6B8;
     sPermanentEffects = 0x8E0C6C0;

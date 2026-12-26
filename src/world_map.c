@@ -50,6 +50,8 @@ extern unsigned char sText_Dungeon[];
 extern unsigned char sText_PegasusCastle[];
 extern unsigned char sText_HallOfEternity[];
 
+extern unsigned char *gUnk_8DF79B8[];
+extern unsigned char *gUnk_8DF7978[];
 extern u16 gUnk_80741B8[];
 extern u16 gUnk_8072EA0[];
 extern u16 gUnk_80741D8[];
@@ -329,6 +331,20 @@ void sub_800521C (unsigned char arg0) {
            0x80000800;
   oam[3] = gUnk_8DF76F8[arg0][gUnk_8DF7A28->unk24].unk4->c | 0x208;
 }*/
+
+// Placed in its own section so it lands at 0x080054C4 between the
+// still-asm helpers in asm/world_map.s (see ldscript.ld).
+__attribute__((section(".text_80054C4")))
+void sub_80054C4 (unsigned char arg0) {
+  unsigned char i;
+  for (i = 0; i <= 5; i++)
+    CpuSet(gUnk_8DF79B8[arg0] + i * 640, gVramBuffer + 0x10000 + i * 0x400, 0x140);
+  CpuSet(gUnk_8DF7978[arg0], (void *)0x02000200, 0x80);
+  for (i = 0; i <= 1; i++)
+    DmaCopy16(3, gUnk_8073BA0[i + arg0 * 2], gVramBuffer + 0xA014 + i * 64, 60);
+  CpuSet(gVramBuffer + 0xA000, (void *)0x0600A000, 0x40);
+  CpuSet(gVramBuffer + 0x10000, (void *)0x06010000, 0xC00);
+}
 
 // Placed in its own section so it lands at 0x080055D8 between the
 // still-asm helpers in asm/world_map.s (see ldscript.ld). This is the

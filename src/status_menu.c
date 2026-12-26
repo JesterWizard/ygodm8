@@ -2,6 +2,38 @@
 
 extern u16 gUnk_8088778[][30];
 extern u8 g8DF811C[];
+extern u16 gUnk_8088E5A[];
+extern u16 *gUnk_8E0CD14[];
+
+union {
+  u8 tileSet[0x8000];
+  u16 tileMap[0x4000];
+} extern gVr;
+
+__attribute__((section(".text_80079C4")))
+void sub_80079C4(void)
+{
+    u16 divisors[4];
+    u8 i;
+    u8 started = 0;
+
+    memcpy(divisors, gUnk_8088E5A, 8);
+    for (i = 0; i < 4; i++) {
+        u8 digit = (u8)((u16)(*gUnk_8E0CD14[1] / divisors[i]) % 10);
+
+        if (digit != 0) {
+            gVr.tileMap[0x7D00 + (u8)(i + 3)] |= g8DF811C[digit] + 1;
+            gVr.tileMap[0x7D20 + (u8)(i + 3)] |= g8DF811C[digit] + 3;
+            started = 1;
+        } else if (started == 1) {
+            gVr.tileMap[0x7D00 + (u8)(i + 3)] |= g8DF811C[0] + 1;
+            gVr.tileMap[0x7D20 + (u8)(i + 3)] |= g8DF811C[0] + 3;
+        } else {
+            gVr.tileMap[0x7D00 + (u8)(i + 3)] |= g8DF811C[10] + 1;
+            gVr.tileMap[0x7D20 + (u8)(i + 3)] |= g8DF811C[10] + 3;
+        }
+    }
+}
 /*
 void StatusMenu (void) {
   u8 i;
