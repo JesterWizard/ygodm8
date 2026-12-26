@@ -246,6 +246,8 @@ SECTIONS
         src/start_menu.o(.text);
         src/naming_screen.o(.text);
         asm/naming_screen.o(.text);
+        src/naming_screen.o(.text_80074CC);
+        asm/naming_screen.o(.text_after_80074CC);
         asm/status_menu.o(.text);
 
         /* SDK\src\samples\functional_sample\share.c */
