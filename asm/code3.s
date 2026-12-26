@@ -3614,93 +3614,8 @@ _0803CCA0:
 	.section .text6_after_803CEF8
 
 
-	THUMB_FUNC_START sub_803D04C
-sub_803D04C: @ 0x0803D04C
-	push {r4, r5, r6, lr}
-	mov r6, sb
-	mov r5, r8
-	push {r5, r6}
-	ldr r3, _0803D0DC
-	ldr r2, _0803D0E0
-	ldr r1, _0803D0E4
-	movs r0, #0xfb
-	lsls r0, r0, #4
-	adds r1, r1, r0
-	ldrb r0, [r1]
-	lsls r0, r0, #1
-	adds r0, r0, r2
-	ldrh r0, [r0]
-	movs r2, #0
-	mov sb, r2
-	strb r0, [r3]
-	movs r4, #0xd
-	rsbs r4, r4, #0
-	movs r5, #0x11
-	rsbs r5, r5, #0
-	movs r6, #0x21
-	rsbs r6, r6, #0
-	movs r0, #0x3f
-	mov r8, r0
-	movs r0, #0
-	strb r0, [r3, #1]
-	ldr r2, _0803D0E8
-	ldrb r0, [r1]
-	lsls r0, r0, #1
-	adds r0, r0, r2
-	ldrh r1, [r0]
-	ldr r2, _0803D0EC
-	adds r0, r2, #0
-	ands r1, r0
-	ldrh r2, [r3, #2]
-	ldr r0, _0803D0F0
-	ands r0, r2
-	orrs r0, r1
-	strh r0, [r3, #2]
-	ldrb r1, [r3, #3]
-	movs r0, #0xf
-	rsbs r0, r0, #0
-	ands r0, r1
-	ands r0, r5
-	ands r0, r6
-	mov r1, r8
-	ands r0, r1
-	movs r1, #0x40
-	orrs r0, r1
-	strb r0, [r3, #3]
-	ldrh r1, [r3, #4]
-	ldr r0, _0803D0F4
-	ands r0, r1
-	movs r1, #0x89
-	orrs r0, r1
-	strh r0, [r3, #4]
-	ldrb r0, [r3, #5]
-	ands r4, r0
-	movs r0, #0xf
-	ands r4, r0
-	movs r0, #0xb0
-	orrs r4, r0
-	strb r4, [r3, #5]
-	mov r2, sb
-	strh r2, [r3, #6]
-	pop {r3, r4}
-	mov r8, r3
-	mov sb, r4
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0803D0DC: .4byte gOamBuffer+0x60
-_0803D0E0: .4byte 0x080DD874
-_0803D0E4: .4byte 0x02022EC0
-_0803D0E8: .4byte 0x080DD880
-_0803D0EC: .4byte 0x000001FF
-_0803D0F0: .4byte 0xFFFFFE00
-_0803D0F4: .4byte 0xFFFFFC00
-
 	.section .text6_after_803D208
-
 	.section .text6_after_803D274
-
 	.byte 0x70, 0xB5, 0x00, 0x24, 0x1A, 0x4E, 0x1B, 0x4D
 	.byte 0x20, 0x1C, 0xFB, 0xF7, 0x97, 0xF8, 0x00, 0x04, 0x00, 0x0C, 0xCE, 0xF7, 0x93, 0xF8, 0x20, 0x1C
 	.byte 0xFF, 0xF7, 0xF0, 0xF8, 0x20, 0x1C, 0x00, 0xF0, 0x4F, 0xFA, 0x20, 0x1C, 0xFF, 0xF7, 0xF6, 0xF9
@@ -3720,18 +3635,11 @@ _0803D0F4: .4byte 0xFFFFFC00
 	.byte 0x00, 0xB5, 0x02, 0x20, 0xFB, 0xF7, 0x1E, 0xF8, 0x00, 0x04, 0x00, 0x0C, 0xCE, 0xF7, 0x1A, 0xF8
 	.byte 0x02, 0x20, 0xFF, 0xF7, 0x83, 0xF9, 0x04, 0x48, 0xCA, 0xF7, 0x10, 0xFF, 0xCA, 0xF7, 0x30, 0xFF
 	.byte 0x08, 0xF0, 0x66, 0xF9, 0x01, 0xBC, 0x00, 0x47, 0xC9, 0x54, 0x04, 0x08
-
 	.section .text6_after_803D40C
-
 	.section .text6_after_803D490
-
 	.section .text6_after_803D594
-
 .section .text6_after_803D62C
-
-
 .section .text6_after_803D6F8
-
 	THUMB_FUNC_START sub_803D768
 sub_803D768: @ 0x0803D768
 	push {r4, lr}
