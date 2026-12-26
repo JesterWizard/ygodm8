@@ -3726,6 +3726,42 @@ void sub_8004318 (void) {
   }
 }
 
+// Placed in its own section so it lands at 0x080043D0 between the
+// still-asm helpers in asm/cutscenes.s (see ldscript.ld).
+__attribute__((section(".text_80043D0")))
+void sub_80043D0 (void) {
+  u16 *oam;
+  u16 a = fix_mul(sin_cos_table[64], fix_inverse((s16)g8DF7594->unk1EA[0]));
+  u16 b = fix_mul(sin_cos_table[0], fix_inverse((s16)g8DF7594->unk1EA[0]));
+  u16 c = fix_mul(-sin_cos_table[0], fix_inverse((s16)g8DF7594->unk1F2[0]));
+  u16 d = fix_mul(sin_cos_table[64], fix_inverse((s16)g8DF7594->unk1F2[0]));
+  oam = (u16 *)((u8 *)gOamBuffer + 6);
+  oam[0] = a;
+  oam[4] = b;
+  oam[8] = c;
+  oam[12] = d;
+  {
+    u16 e = fix_mul(sin_cos_table[64], fix_inverse((s16)g8DF7594->unk1EA[1]));
+    u16 f = fix_mul(sin_cos_table[0], fix_inverse((s16)g8DF7594->unk1EA[1]));
+    u16 g = fix_mul(-sin_cos_table[0], fix_inverse((s16)g8DF7594->unk1F2[1]));
+    u16 h = fix_mul(sin_cos_table[64], fix_inverse((s16)g8DF7594->unk1F2[1]));
+    oam[48] = e;
+    oam[52] = f;
+    oam[56] = g;
+    oam[60] = h;
+  }
+  {
+    u16 i = fix_mul(sin_cos_table[64], fix_inverse((s16)g8DF7594->unk1EA[2]));
+    u16 j = fix_mul(sin_cos_table[0], fix_inverse((s16)g8DF7594->unk1EA[2]));
+    u16 k = fix_mul(-sin_cos_table[0], fix_inverse((s16)g8DF7594->unk1F2[2]));
+    u16 l = fix_mul(sin_cos_table[64], fix_inverse((s16)g8DF7594->unk1F2[2]));
+    oam[96] = i;
+    oam[100] = j;
+    oam[104] = k;
+    oam[108] = l;
+  }
+}
+
 // Placed in its own section so it lands at 0x08004678 between the
 // still-asm helpers in asm/cutscenes.s (see ldscript.ld).
 __attribute__((section(".text_8004678")))

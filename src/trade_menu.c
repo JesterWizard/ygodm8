@@ -3701,6 +3701,29 @@ void sub_803E35C (void) {
 void sub_803D04C (void);
 void sub_803D9A0 (void);
 
+extern u16 g80DD874[];
+extern u16 g80DD880[];
+
+__attribute__((section(".text6_803D04C")))
+void sub_803D04C (void) {
+  struct OamData *oam = (struct OamData *)(gOamBuffer + 48);
+  oam->y = g80DD874[g2022EC0.unkFB0];
+  oam->affineMode = 0;
+  oam->objMode = 0;
+  oam->mosaic = 0;
+  oam->bpp = 0;
+  oam->shape = 0;
+  oam->x = g80DD880[g2022EC0.unkFB0];
+  oam->pad = 0;
+  oam->hflip = 0;
+  oam->vflip = 0;
+  oam->size = 1;
+  oam->tileNum = 0x89;
+  oam->priority = 0;
+  oam->paletteNum = 11;
+  oam->affineParam = 0;
+}
+
 __attribute__((section(".text6_803D43C")))
 void sub_803D43C (void) {
   sub_803C1E4();
@@ -3792,6 +3815,29 @@ void sub_803BFF8 (void) {
   REG_WIN1V = 0x486F;
   REG_WININ = 0x1E0E;
   REG_WINOUT = 0x183F;
+}
+
+extern u16 g80DD75C[];
+extern u16 g80DD768[];
+
+__attribute__((section(".text6_80399C4")))
+void sub_80399C4 (void) {
+  struct OamData *oam = (struct OamData *)gOamBuffer + 12;
+  oam->y = g80DD75C[g2022EC0.unkFA8];
+  oam->affineMode = 0;
+  oam->objMode = 0;
+  oam->mosaic = 0;
+  oam->bpp = 0;
+  oam->shape = 0;
+  oam->x = g80DD768[g2022EC0.unkFA8];
+  oam->pad = 0;
+  oam->hflip = 0;
+  oam->vflip = 0;
+  oam->size = 1;
+  oam->tileNum = 0x89;
+  oam->priority = 0;
+  oam->paletteNum = 0xB;
+  oam->affineParam = 0;
 }
 
 __attribute__((section(".text6_803A448")))
@@ -4022,6 +4068,29 @@ void sub_803B510 (void) {
   oam->affineParam = 0;
 }
 
+extern u16 g80DD9B0[];
+extern u16 g80DD9C6[];
+
+__attribute__((section(".text6_803B66C")))
+void sub_803B66C (void) {
+  struct OamData *oam = (struct OamData *)gOamBuffer + 12;
+  oam->y = g80DD9B0[g2022EC0.unkFB8];
+  oam->affineMode = 0;
+  oam->objMode = 0;
+  oam->mosaic = 0;
+  oam->bpp = 0;
+  oam->shape = 0;
+  oam->x = g80DD9C6[g2022EC0.unkFB8];
+  oam->pad = 0;
+  oam->hflip = 0;
+  oam->vflip = 0;
+  oam->size = 1;
+  oam->tileNum = 0x89;
+  oam->priority = 0;
+  oam->paletteNum = 0xB;
+  oam->affineParam = 0;
+}
+
 __attribute__((section(".text6_803CEF8")))
 void sub_803CEF8 (void) {
   struct OamData *oam;
@@ -4045,6 +4114,29 @@ void sub_803CEF8 (void) {
   oam->tileNum = 0x88;
   oam->priority = 0;
   oam->paletteNum = 10;
+  oam->affineParam = 0;
+}
+
+extern u16 g80DD8B8[];
+extern u16 g80DD8CE[];
+
+__attribute__((section(".text6_803D0F8")))
+void sub_803D0F8 (void) {
+  struct OamData *oam = (struct OamData *)(gOamBuffer + 48);
+  oam->y = g80DD8B8[g2022EC0.unkFB0];
+  oam->affineMode = 0;
+  oam->objMode = 0;
+  oam->mosaic = 0;
+  oam->bpp = 0;
+  oam->shape = 0;
+  oam->x = g80DD8CE[g2022EC0.unkFB0];
+  oam->pad = 0;
+  oam->hflip = 0;
+  oam->vflip = 0;
+  oam->size = 1;
+  oam->tileNum = 0x89;
+  oam->priority = 0;
+  oam->paletteNum = 11;
   oam->affineParam = 0;
 }
 
@@ -5113,4 +5205,50 @@ void sub_8039724 (void) {
     oam->paletteNum = 0;
     oam->affineParam = 0;
   }
+}
+
+extern u16 g80DD7A0[];
+extern u16 g80DD7B6[];
+
+__attribute__((section(".text6_8039A74")))
+void sub_8039A74 (void) {
+  struct OamData *oam = (struct OamData *)(gOamBuffer + 0x30);
+  oam->y = g80DD7A0[g2022EC0.unkFA8];
+  oam->affineMode = 0;
+  oam->objMode = 0;
+  oam->mosaic = 0;
+  oam->bpp = 0;
+  oam->shape = 0;
+  oam->x = g80DD7B6[g2022EC0.unkFA8];
+  oam->pad = 0;
+  oam->hflip = 0;
+  oam->vflip = 0;
+  oam->size = 1;
+  oam->tileNum = 0x89;
+  oam->priority = 0;
+  oam->paletteNum = 0xB;
+  oam->affineParam = 0;
+}
+
+extern u16 g80DD97C[];
+extern u16 g80DD980[];
+
+__attribute__((section(".text6_803B5BC")))
+void sub_803B5BC (void) {
+  struct OamData *oam = (struct OamData *)gOamBuffer + 12;
+  oam->y = g80DD97C[g2022EC0.unkFB8];
+  oam->affineMode = 0;
+  oam->objMode = 0;
+  oam->mosaic = 0;
+  oam->bpp = 0;
+  oam->shape = 0;
+  oam->x = g80DD980[g2022EC0.unkFB8];
+  oam->pad = 0;
+  oam->hflip = 0;
+  oam->vflip = 0;
+  oam->size = 1;
+  oam->tileNum = 0x89;
+  oam->priority = 0;
+  oam->paletteNum = 0xB;
+  oam->affineParam = 0;
 }
