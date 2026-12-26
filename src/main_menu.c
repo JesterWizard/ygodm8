@@ -518,4 +518,20 @@ void sub_80251D8 (void) {
   CpuSet((void *)0x08DE0780, gPaletteBuffer, 0x40);
 }
 
+// Placed in its own section so it lands at 0x080252B8 between the
+// still-asm helpers in asm/main_menu.s (see ldscript.ld).
+__attribute__((section(".text_80252B8")))
+void sub_80252B8 (struct Unk8FC488C *entry, u32 *dest) {
+  u32 i;
+  for (i = 0; i < entry->unk1; i++) {
+    *dest++ = 0x200;
+    *dest++ = 0x01000000;
+  }
+}
+
+/* Retail pads to the next 4-byte boundary with 00 00; without this the
+   linker fills the alignment gap before the following asm function
+   with a Thumb NOP (c0 46) instead. */
+asm(".section .text_80252B8\n\t.byte 0, 0\n");
+
 

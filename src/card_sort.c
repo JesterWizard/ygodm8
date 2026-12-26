@@ -150,6 +150,18 @@ void sub_8032DE8 (void) {
   }
 }
 
+// Placed in its own section so it lands at 0x08034AB8 in the middle of the
+// still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
+// Copies the sorted card ids back into the card list referenced by
+// gCardSortContext.
+__attribute__((section(".text_8034AB8")))
+void sub_8034AB8 (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+  }
+}
+
 // Placed in its own section so it lands at 0x08034E1C at the end of the
 // still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
 // Zeroes the whole card-sort context.
@@ -174,3 +186,11 @@ void sub_8032E98 (void) {
 }
 */
 
+__attribute__((section(".text5_8034CCC")))
+void sub_8034CCC (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gSortableEntries[i].sortKey = 800 - gCardSortContext.cards[i];
+  }
+}
