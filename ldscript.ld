@@ -265,6 +265,8 @@ SECTIONS
         src/start_menu.o(.text);
         src/naming_screen.o(.text);
         asm/naming_screen.o(.text);
+        src/naming_screen.o(.text_80072A8);
+        asm/naming_screen.o(.text_after_80072A8);
         src/naming_screen.o(.text_80074CC);
         asm/naming_screen.o(.text_after_80074CC);
         asm/status_menu.o(.text);

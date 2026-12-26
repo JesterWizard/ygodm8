@@ -1222,86 +1222,8 @@ _08007294:
 	.align 2, 0
 _080072A4: .4byte gOamBuffer
 
-	THUMB_FUNC_START sub_80072A8
-sub_80072A8: @ 0x080072A8
-	push {r4, r5, r6, r7, lr}
-	mov r7, r8
-	push {r7}
-	movs r5, #6
-	mov r8, r5
-	ldr r1, _08007314
-	ldr r2, _08007318
-	adds r0, r2, #0
-	strh r0, [r1]
-	ldr r1, _0800731C
-	ldr r2, _08007320
-	adds r0, r2, #0
-	strh r0, [r1]
-	ldr r1, _08007324
-	movs r0, #0
-	strh r0, [r1]
-	ldr r0, _08007328
-	ldr r1, [r0]
-	movs r0, #8
-	strb r0, [r1, #2]
-	bl sub_8006E84
-	bl LoadOam
-	movs r4, #0
-_080072DA:
-	bl WaitForVBlank
-	adds r0, r4, #1
-	lsls r0, r0, #0x10
-	lsrs r4, r0, #0x10
-	cmp r4, #0x1d
-	bls _080072DA
-	movs r0, #8
-	bl FadeOutMusic
-	movs r4, #0
-	mov r1, r8
-	lsls r0, r1, #1
-	add r0, r8
-	lsls r0, r0, #3
-	add r0, r8
-	cmp r4, r0
-	bge _08007344
-	ldr r6, _08007324
-	adds r7, r0, #0
-_08007302:
-	ldrh r0, [r6]
-	cmp r0, #0xf
-	bhi _08007336
-	cmp r5, #0
-	beq _0800732C
-	subs r0, r5, #1
-	lsls r0, r0, #0x10
-	lsrs r5, r0, #0x10
-	b _08007336
-	.align 2, 0
-_08007314: .4byte gBLDCNT
-_08007318: .4byte 0x000006D6
-_0800731C: .4byte gBLDALPHA
-_08007320: .4byte 0x00000C0A
-_08007324: .4byte gBLDY
-_08007328: .4byte gUnk_8DF8114
-_0800732C:
-	adds r0, #1
-	strh r0, [r6]
-	bl LoadBlendingRegs
-	mov r5, r8
-_08007336:
-	bl WaitForVBlank
-	adds r0, r4, #1
-	lsls r0, r0, #0x10
-	lsrs r4, r0, #0x10
-	cmp r4, r7
-	blt _08007302
-_08007344:
-	pop {r3}
-	mov r8, r3
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.byte 0x00, 0x00
+	.section .text_after_80072A8
+
 
 	THUMB_FUNC_START sub_8007350
 sub_8007350: @ 0x08007350

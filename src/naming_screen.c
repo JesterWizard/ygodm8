@@ -1340,6 +1340,39 @@ void sub_8006958 (void) {
 }
 */
 
+__attribute__((section(".text_80072A8")))
+void sub_80072A8 (void) {
+  u16 i;
+  u16 timer = 6;
+  u16 step = timer;
+  gBLDCNT = 0x6D6;
+  gBLDALPHA = 0xC0A;
+  gBLDY = 0;
+  gUnk_8DF8114->unk2 = 8;
+  sub_8006E84();
+  LoadOam();
+  for (i = 0; i <= 0x1D; i++)
+    WaitForVBlank();
+  FadeOutMusic(8);
+  for (i = 0; i < step * 25; i++) {
+    if (gBLDY <= 0xF) {
+      if (timer != 0)
+        timer--;
+      else {
+        gBLDY++;
+        LoadBlendingRegs();
+        timer = step;
+      }
+    }
+    WaitForVBlank();
+  }
+}
+
+/* Retail pads this function to the next 4-byte boundary with 0x0000
+   rather than the assembler's default Thumb nop padding. */
+__attribute__((section(".text_80072A8")))
+const u16 sub_80072A8_padding = 0;
+
 // Placed in its own section so it lands at 0x080074CC between the
 // still-asm helpers in asm/naming_screen.s (see ldscript.ld).
 __attribute__((section(".text_80074CC")))
