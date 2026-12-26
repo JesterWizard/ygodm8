@@ -2334,6 +2334,27 @@ void sub_8038F1C (void) {
 }
 */
 
+__attribute__((section(".text6_803D208")))
+void sub_803D208 (void) {
+  u8 i = 0;
+  struct Unk2022EC0 *data = &g2022EC0;
+  void (**funcTable)(u8) = g8E0CEB0;
+  u8 *ptr = &data->unkFB1;
+  do {
+    u16 idx = sub_80383E4(i);
+    u8 *tbl = data->unk321;
+    // Form the address as idx + tbl: retail adds the index first.
+    if (*(u8 *)(idx + (u32)tbl)) {
+      SetCardInfo(idx);
+      funcTable[*ptr](i);
+    }
+  } while (++i <= 4);
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock3();
+}
+
 __attribute__((section(".text6_803D62C")))
 void sub_803D62C (void) {
   u8 i = 0;
@@ -2366,7 +2387,6 @@ void sub_8039B88 (void) {
 }
 
 void sub_803D1A4 (void);
-void sub_803D208 (void);
 void sub_803D274 (void);
 void sub_803D3CC (void);
 void sub_803EA34 (void);
