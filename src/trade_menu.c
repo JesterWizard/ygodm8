@@ -3346,6 +3346,27 @@ u32 sub_803ED68 (void) {
   return 1;
 }
 
+__attribute__((section(".text6_803ED04")))
+u8 sub_803ED04 (void) {
+  u8 result = 0;
+  u16 idx = sub_80383E4(2);
+  u8 temp = g2022EC0.unk321[idx];
+  if (!sub_80384BC(idx, temp)) {
+    sub_8038574(idx, temp);
+    sub_8036D5C(idx, temp);
+    if (!g2022EC0.unk321[idx]) {
+      sub_8038344();
+      sub_8038618(1);
+      sub_8037C1C();
+      result = 1;
+    }
+  }
+  PlayMusic(SFX_SELECT);
+  sub_803D274();
+  return result;
+}
+
+
 
 asm(".section .text6_803ED68\n\t.byte 0, 0\n");
 
@@ -4486,3 +4507,4 @@ u8 sub_803EC58 (void) {
   sub_803D4AC();
   return 0;
 }
+

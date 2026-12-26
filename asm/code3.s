@@ -6956,50 +6956,6 @@ _0803E484: .4byte LoadOam
 
 .section .text6_after_803ECA0
 
-	THUMB_FUNC_START sub_803ED04
-sub_803ED04: @ 0x0803ED04
-	push {r4, r5, r6, r7, lr}
-	movs r7, #0
-	movs r0, #2
-	bl sub_80383E4
-	lsls r0, r0, #0x10
-	lsrs r5, r0, #0x10
-	ldr r0, _0803ED60
-	ldr r1, _0803ED64
-	adds r0, r0, r1
-	adds r6, r5, r0
-	ldrb r4, [r6]
-	adds r0, r5, #0
-	adds r1, r4, #0
-	bl sub_80384BC
-	cmp r0, #0
-	bne _0803ED4E
-	adds r0, r5, #0
-	adds r1, r4, #0
-	bl sub_8038574
-	adds r0, r5, #0
-	adds r1, r4, #0
-	bl sub_8036D5C
-	ldrb r0, [r6]
-	cmp r0, #0
-	bne _0803ED4E
-	bl sub_8038344
-	movs r0, #1
-	bl sub_8038618
-	bl sub_8037C1C
-	movs r7, #1
-_0803ED4E:
-	movs r0, #0x37
-	bl PlayMusic
-	bl sub_803D274
-	adds r0, r7, #0
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.align 2, 0
-_0803ED60: .4byte 0x02022EC0
-_0803ED64: .4byte 0x00000321
-
 //TradeMenu end
 
 
