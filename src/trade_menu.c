@@ -4671,7 +4671,29 @@ u32 sub_803ECA0 (void) {
   return ret;
 }
 
-void sub_803D4AC (void);
+void sub_803C03C (void);
+
+__attribute__((section(".text6_803D4AC")))
+void sub_803D4AC (void) {
+  sub_803C03C();
+  sub_803C1E4();
+  sub_803D04C();
+  sub_803D9A0();
+  sub_803DA98();
+  DisableDisplay();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadVRAM();
+  LoadBgOffsets();
+  LoadBlendingRegs();
+  REG_BG0CNT = 0x1708;
+  REG_BG1CNT = 0x1F0D;
+  REG_BG2CNT = 0x0E06;
+  REG_BG3CNT = 0x0F03;
+  sub_803DAD8();
+  REG_DISPCNT = 0xFF00;
+}
 
 __attribute__((section(".text6_803EC58")))
 u8 sub_803EC58 (void) {
