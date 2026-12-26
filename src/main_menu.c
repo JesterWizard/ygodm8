@@ -43,6 +43,8 @@ void FadeToBlack (void);
 
 void UpdateFilteredInput_WithRepeat (void);
 void sub_8024F40 (struct GameMenuData* menuData);
+void sub_8024B94 (struct GameMenuData* menuData);
+void sub_8025340 (struct GameMenuData* menuData);
 void sub_8024F6C (struct GameMenuData* menuData);
 void sub_8024FB8 (struct GameMenuData* menuData);
 void sub_8025000 (struct GameMenuData* menuData);
@@ -622,4 +624,14 @@ void sub_8025424 (struct GameMenuData *menuData) {
   gBLDCNT = 0x8D8;
   gBLDALPHA = g80C1D1A[g80C1D11[menuData->textAnimationState]];
   gBLDY = 0;
+}
+
+__attribute__((section(".text_8024F40")))
+void sub_8024F40 (struct GameMenuData *menuData) {
+  sub_8024B94(menuData);
+  sub_8025340(menuData);
+  sub_8025424(menuData);
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
 }

@@ -367,6 +367,8 @@ SECTIONS
         src/code_8024328.o(.text2sub8024568);
         src/main_menu.o(.text);
         asm/main_menu.o(.text);
+        src/main_menu.o(.text_8024F40);
+        asm/main_menu.o(.text_after_8024F40);
         src/main_menu.o(.text_8025170);
         asm/main_menu.o(.text_after_8025170);
         src/main_menu.o(.text_80251D8);
