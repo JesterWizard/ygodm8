@@ -261,20 +261,43 @@ void sub_8030D54 (void) {
   if (sub_80327B8() == 1)
     g3000C38.unk34 = 0xFF;
 }
-/*
+/* The g/status locals and the direct g3000C38 accesses in the success
+   arm are load-bearing: they give retail's three base registers (direct
+   base, g, &unk34). Each arm reads unk24 back for the send so agbcc
+   cross-jumps the send stores into one shared tail. */
 void sub_8030CA8 (void) {
-  if (REG_SIOCNT & 0x40 == 1)
+  struct Unk3000C38 *g;
+  u8 *status;
+
+  if ((REG_SIOCNT & 0x40) == 1)
     g3000C38.unk34 = 0xFF;
-  if (g3000C38.unk34) {
-    g3000C38.unk34 = 5;
-    g3000C38.unk24 = 0x14FE;
-    REG_SIOMLT_SEND = 0x14FE;
+  g = &g3000C38;
+  status = &g->unk34;
+  if (*status) {
+    *status = 5;
+    g->unk24 = 0x14FE;
+    REG_SIOMLT_SEND = g->unk24;
   }
   else {
-
+    *(vu64 *)&g->unk1C = REG_SIOMLT_RECV;
+    if (g->unk4 >= g->unk0) {
+      g->unk24 = 0x14FD;
+      REG_SIOMLT_SEND = g->unk24;
+    }
+    else if ((g->unk1C & 0xFF00) != 0x2300) {
+      *status = 5;
+      g->unk24 = 0x14FE;
+      REG_SIOMLT_SEND = g->unk24;
+    }
+    else {
+      g3000C38.unk26 += *g3000C38.unk18 = g3000C38.unk1C;
+      g3000C38.unk4++;
+      g3000C38.unk18++;
+      g3000C38.unk24 = 0x14FD;
+      REG_SIOMLT_SEND = g3000C38.unk24;
+    }
   }
-
-}*/
+}
 
 __attribute__((section(".text4_8032644")))
 u16 sub_8032644 (u8 *data, u32 len) {
