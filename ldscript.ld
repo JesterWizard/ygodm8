@@ -517,6 +517,8 @@ SECTIONS
         /*lib code*/
 
         asm/code_80584B4.o(.text);
+        src/code_80584B4.o(.text);
+        asm/code_80584B4.o(.text2);
         /* libgcc members in retail order (template lesson: archive extraction
          * order != retail order; sizes are identical, only placement differed). */
         *libgcc.a:_call_via_rX.o(.text);

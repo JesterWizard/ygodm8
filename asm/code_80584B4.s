@@ -135,77 +135,7 @@ _08058824:
 	bx r1
 	.byte 0x00, 0x00
 
-	THUMB_FUNC_START sub_805882C
-sub_805882C: @ 0x0805882C
-	ldr r2, _08058840          //copy a function to RAM?
-	movs r0, #1
-	eors r2, r0
-	ldr r3, _08058844
-	ldr r0, _08058848
-	ldr r1, _08058840
-	subs r0, r0, r1
-	lsls r0, r0, #0xf
-	b _08058858
-	.align 2, 0
-_08058840: .4byte sub_8058760
-_08058844: .4byte 0x0201F0D0
-_08058848: .4byte sub_80587A0
-_0805884C:
-	ldrh r0, [r2]
-	strh r0, [r3]
-	adds r2, #2
-	adds r3, #2
-	subs r0, r1, #1
-	lsls r0, r0, #0x10
-_08058858:
-	lsrs r1, r0, #0x10
-	cmp r1, #0
-	bne _0805884C
-	ldr r1, _08058878
-	ldr r0, _0805887C
-	str r0, [r1]
-	ldr r2, _08058880
-	movs r0, #1
-	eors r2, r0
-	ldr r3, _08058884
-	ldr r0, _08058888
-	ldr r1, _08058880
-	subs r0, r0, r1
-	lsls r0, r0, #0xf
-	b _08058898
-	.align 2, 0
-_08058878: .4byte 0x020245AC
-_0805887C: .4byte 0x0201F0D1
-_08058880: .4byte sub_80587E0
-_08058884: .4byte 0x0201F030
-_08058888: .4byte 0x0805882D
-_0805888C:
-	ldrh r0, [r2]
-	strh r0, [r3]
-	adds r2, #2
-	adds r3, #2
-	subs r0, r1, #1
-	lsls r0, r0, #0x10
-_08058898:
-	lsrs r1, r0, #0x10
-	cmp r1, #0
-	bne _0805888C
-	ldr r1, _080588B4
-	ldr r0, _080588B8
-	str r0, [r1]
-	ldr r2, _080588BC
-	ldrh r0, [r2]
-	ldr r1, _080588C0
-	ands r0, r1
-	movs r1, #3
-	orrs r0, r1
-	strh r0, [r2]
-	bx lr
-	.align 2, 0
-_080588B4: .4byte 0x020245B0
-_080588B8: .4byte 0x0201F031
-_080588BC: .4byte 0x04000204
-_080588C0: .4byte 0x0000FFFC
+.section .text2
 
 	THUMB_FUNC_START sub_80588C4
 sub_80588C4: @ 0x080588C4
