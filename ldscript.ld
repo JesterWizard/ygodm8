@@ -249,6 +249,8 @@ SECTIONS
         src/cutscene.o(.text_8004C30);
         src/cutscene.o(.text_8004CFC);
         asm/cutscenes.o(.text_after_8004C30);
+        src/cutscene.o(.text_8004D34);
+        asm/cutscenes.o(.text_after_8004D34);
         src/cutscene.o(.text2);
         src/world_map.o(.text);
         asm/world_map.o(.text);
