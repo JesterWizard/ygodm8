@@ -670,6 +670,7 @@ SECTIONS
         src/trade_menu.o(.text6_803A1EC);
         asm/code3.o(.text6_after_803A1EC);
         src/trade_menu.o(.text6_803A264);
+        src/trade_menu.o(.text6_803A2D4);
         asm/code3.o(.text6_after_803A264);
         src/trade_menu.o(.text6_803A34C);
         src/trade_menu.o(.text6_803A378);
@@ -1248,6 +1249,8 @@ SECTIONS
     g80DD6D7 = 0x80DD6D7;
     g80DD6DC = 0x80DD6DC;
     g80DD6E1 = 0x80DD6E1;
+    g80DD6E6 = 0x80DD6E6;
+    g80DD6EB = 0x80DD6EB;
     g80DD6FE = 0x80DD6FE;
     g80DD708 = 0x80DD708;
     g80DD73A = 0x80DD73A;
