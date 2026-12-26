@@ -2448,6 +2448,28 @@ void sub_803B9B8 (void) {
   WaitForVBlank();
 }
 
+__attribute__((section(".text6_803B9D4")))
+void sub_803B9D4 (void) {
+  sub_803A60C();
+  sub_803A7B4();
+  sub_803B5BC();
+  sub_803BEC0();
+  sub_803BFB8();
+  DisableDisplay();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadVRAM();
+  LoadBgOffsets();
+  LoadBlendingRegs();
+  REG_BG0CNT = 0x1708;
+  REG_BG1CNT = 0x1F0D;
+  REG_BG2CNT = 0x0E06;
+  REG_BG3CNT = 0x0F03;
+  sub_803BFF8();
+  REG_DISPCNT = 0xFF00;
+}
+
 void sub_803BAD8 (void);
 void sub_803BE78 (void);
 void sub_803BFD8 (void);
