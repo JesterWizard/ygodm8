@@ -872,6 +872,8 @@ SECTIONS
         src/code_805A0C4.o(.text_805A0C4);
         src/code_805A114.o(.text_805A114);
         asm/code_80584B4.o(.text_after_805A0C4);
+        src/code_805A5F0.o(.text_805A5F0);
+        asm/code_80584B4.o(.text_after_805A5F0);
         src/code_805A734.o(.text_805A734);
         asm/code_80584B4.o(.text_after_805A734);
         src/code_805A994.o(.text_805A994);
