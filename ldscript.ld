@@ -273,6 +273,8 @@ SECTIONS
         src/text.o(.text);
         src/duel/duel_main.o(.text);
         asm/code3.o(.text);
+        src/code_8023544.o(.text);
+        asm/code3.o(.text2);
         src/main_menu.o(.text);
         asm/main_menu.o(.text);
         src/duel/duel_status.o(.text);
