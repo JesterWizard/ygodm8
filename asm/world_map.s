@@ -349,44 +349,7 @@ _080054C0: .4byte gOamBuffer
 
 	.section .text_after_80054C4
 
-	THUMB_FUNC_START sub_8005590
-sub_8005590: @ 0x08005590
-	ldr r0, _080055A8
-	ldrh r3, [r0]
-	ldr r2, _080055AC
-	ands r2, r3
-	cmp r2, #0
-	beq _080055B4
-	ldr r0, _080055B0
-	ldr r1, [r0]
-	strh r3, [r1]
-	movs r0, #0xa
-	b _080055D0
-	.align 2, 0
-_080055A8: .4byte gNewButtons
-_080055AC: .4byte 0x000003FF
-_080055B0: .4byte gUnk_8DF7A28
-_080055B4:
-	ldr r0, _080055C4
-	ldr r1, [r0]
-	ldrb r0, [r1, #2]
-	cmp r0, #0
-	beq _080055C8
-	strh r2, [r1]
-	subs r0, #1
-	b _080055D0
-	.align 2, 0
-_080055C4: .4byte gUnk_8DF7A28
-_080055C8:
-	ldr r0, _080055D4
-	ldrh r0, [r0]
-	strh r0, [r1]
-	movs r0, #5
-_080055D0:
-	strb r0, [r1, #2]
-	bx lr
-	.align 2, 0
-_080055D4: .4byte gPressedButtons
+	.section .text_after_8005590
 
     .section .text_after_80055D8
 
