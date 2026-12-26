@@ -1993,6 +1993,9 @@ extern const u8 g80DD9DC[];
 extern const u8 g80DDF34[];
 extern u16 g8A38D8C[][30];
 extern const u8 g80DE004[];
+extern const u8 g80DE194[];
+extern const u8 g80DE400[];
+extern u16 g8A323D4[][30];
 u16 sub_08007FEC (u8, u8, u16);
 void sub_800800C(u8, u8, u16, u16);
 void sub_8008BF8 (void * dest);
@@ -2201,6 +2204,16 @@ void sub_803BAB4 (void) {
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
   LoadCharblock1();
+}
+
+__attribute__((section(".text6_803BAD8")))
+void sub_803BAD8 (void) {
+  u32 i;
+  CpuFill16(0, gBgVram.cbb0 + 0x8000, 32);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x8020, g80DE194, 0x901);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x9920, g80DE400, 0x901);
+  for (i = 0; i < 20; i++)
+    CpuCopy16(g8A323D4[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
 }
 
 __attribute__((section(".text6_803BB4C")))
@@ -2722,7 +2735,6 @@ void sub_803D8E4 (void) {
   CpuSet(g8A38C0C, gPaletteBuffer, 0x40);
 }
 
-extern u8 g8A323D4[];
 
 __attribute__((section(".text6_8039FD8")))
 void sub_8039FD8 (void) {

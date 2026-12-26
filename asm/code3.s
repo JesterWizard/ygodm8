@@ -9065,57 +9065,7 @@ _0803BAB0: .4byte 0x0000BFFF
 
 .section .text6_after_803BAB4
 
-	THUMB_FUNC_START sub_803BAD8
-sub_803BAD8: @ 0x0803BAD8
-	push {r4, r5, lr}
-	sub sp, #4
-	mov r1, sp
-	movs r0, #0
-	strh r0, [r1]
-	ldr r4, _0803BB30
-	ldr r2, _0803BB34
-	mov r0, sp
-	adds r1, r4, #0
-	bl CpuSet
-	adds r0, r4, #0
-	adds r0, #0x20
-	ldr r1, _0803BB38
-	ldr r5, _0803BB3C
-	adds r2, r5, #0
-	bl CopyStringTilesToVRAMBuffer
-	movs r0, #0xc9
-	lsls r0, r0, #5
-	adds r4, r4, r0
-	ldr r1, _0803BB40
-	adds r0, r4, #0
-	adds r2, r5, #0
-	bl CopyStringTilesToVRAMBuffer
-	movs r4, #0
-	movs r5, #0
-_0803BB10:
-	ldr r0, _0803BB44
-	adds r0, r5, r0
-	lsls r1, r4, #6
-	ldr r2, _0803BB48
-	adds r1, r1, r2
-	movs r2, #0x1e
-	bl CpuSet
-	adds r5, #0x3c
-	adds r4, #1
-	cmp r4, #0x13
-	bls _0803BB10
-	add sp, #4
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0803BB30: .4byte 0x02008400
-_0803BB34: .4byte 0x01000010
-_0803BB38: .4byte 0x080DE194
-_0803BB3C: .4byte 0x00000901
-_0803BB40: .4byte 0x080DE400
-_0803BB44: .4byte 0x08A323D4
-_0803BB48: .4byte 0x0200BC00
+.section .text6_after_803BAD8
 
 .section .text6_after_803BB4C
 
