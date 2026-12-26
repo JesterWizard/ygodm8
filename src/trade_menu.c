@@ -1940,6 +1940,16 @@ void sub_803A34C (u8 arg0) {
   sub_80573D0(gBgVram.cbb4 + g80DD73A[arg0] * 32, gCardInfo.id);
 }
 
+void sub_80396B0 (void);
+__attribute__((section(".text6_803A378")))
+void sub_803A378 (void) {
+  u8 *base;
+  CpuFill16(0, base = (void *)0x02004400, 32);
+  CopyStringTilesToVRAMBuffer(base + 0x20, (const u8 *)0x080DDF7C, 0x901);
+  CpuFill16(0x5000, base + 0x3000, 0x800);
+  sub_80396B0();
+}
+
 extern u16 g80DD96A[];
 __attribute__((section(".text6_803BD18")))
 void sub_803BD18 (u8 arg0) {
@@ -1972,7 +1982,28 @@ extern u8 g2023E79;
 extern void (*g8E0CEA0[])(u8);
 void sub_803AA14 (u8);
 void sub_803AAB0 (u8);
-void sub_803BC88 (u8);
+
+extern u8 g80DD902[];
+extern u8 g80DD907[];
+
+__attribute__((section(".text6_803BC88")))
+void sub_803BC88 (u8 arg0) {
+  u32 offset;
+  u16 *ptr;
+  u8 i;
+  const u8 *col = &g80DD902[arg0];
+  offset = (g80DD907[arg0] << 5) + 0x7C00;
+  offset += *col;
+  ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
+  i = 0;
+  if (g2022EC0.unk642[gCardInfo.id]) {
+    for (; i <= 11 && i < gCardInfo.level; i++)
+      *ptr-- = 0x5001;
+  }
+  for (; i <= 11; i++)
+    *ptr-- = 0x5000;
+}
+
 void sub_803AC2C (u8);
 void sub_803BD18 (u8);
 void sub_803BEE4 (void);
@@ -1987,7 +2018,8 @@ extern void (*g8E0CEC0[])(void);
 u16 sub_803E6F8 (void);
 void sub_803B71C (void);
 void sub_803E56C (void);
-void sub_803B964 (void);
+void sub_803BE9C (void);
+void sub_803BFB8 (void);
 void sub_803B5BC (void);
 void sub_803BEC0 (void);
 void sub_803B9B8 (void);
@@ -2302,6 +2334,22 @@ void sub_803B924 (void) {
   WaitForVBlank();
   LoadBlendingRegs();
   REG_DISPCNT &= ~DISPCNT_BG0_ON;
+}
+
+__attribute__((section(".text6_803B964")))
+void sub_803B964 (void) {
+  sub_803A7B4();
+  sub_803BE9C();
+  sub_803B5BC();
+  sub_803BEC0();
+  sub_803BFB8();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock2();
+  LoadBlendingRegs();
+  REG_BG0CNT = 0x1708;
+  REG_DISPCNT |= DISPCNT_BG0_ON;
 }
 
 __attribute__((section(".text6_803B9B8")))
@@ -3157,6 +3205,16 @@ void sub_803E880 (void) {
   }
 }
 
+__attribute__((section(".text6_803D888")))
+void sub_803D888 (void) {
+  u8 *base;
+
+  CpuFill16(0, base = (void *)0x02004400, 32);
+  CopyStringTilesToVRAMBuffer(base + 0x20, (const u8 *)0x080DEA9C, 0x901);
+  CpuFill16(0x5000, base + 0x3000, 0x800);
+  sub_803CD38();
+}
+
 __attribute__((section(".text6_803D8E4")))
 void sub_803D8E4 (void) {
   u32 i;
@@ -3383,9 +3441,24 @@ void sub_803E254 (void) {
   LoadBlendingRegs();
 }
 
-void sub_803D43C (void);
 void sub_803D04C (void);
 void sub_803D9A0 (void);
+
+__attribute__((section(".text6_803D43C")))
+void sub_803D43C (void) {
+  sub_803C1E4();
+  sub_803D97C();
+  sub_803D04C();
+  sub_803D9A0();
+  sub_803DA98();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock2();
+  LoadBlendingRegs();
+  REG_BG0CNT = 0x1708;
+  REG_DISPCNT |= DISPCNT_BG0_ON;
+}
 
 __attribute__((section(".text6_803D490")))
 void sub_803D490 (void) {
@@ -4268,7 +4341,15 @@ void sub_803A1EC (u8 arg0) {
     *ptr-- = 0x5000;
 }
 
-void sub_803BDA8 (void);
+extern const u8 g80DE50C[];
+
+__attribute__((section(".text6_803BDA8")))
+void sub_803BDA8 (void) {
+  CpuFill16(0, gBgVram.cbb1, 0x20);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb1 + 0x20, g80DE50C, 0x901);
+  CpuFill16(0x5000, gBgVram.cbb1 + 0x3000, 0x800);
+  sub_803B2A8();
+}
 
 __attribute__((section(".text6_803A60C")))
 void sub_803A60C (void) {
@@ -4341,4 +4422,67 @@ void sub_8039624 (u8 arg0) {
     tile += 4;
     ptr += 2;
   } while (++i <= 2);
+}
+
+__attribute__((section(".text6_803C540")))
+void sub_803C540 (u8 arg0) {
+  u8 buffer[44];
+  u8 i = 0;
+  u8 j = 0;
+  const u8 *name = GetCurrentLanguageString(gCardInfo.name);
+
+  if (g2022EC0.unk321[gCardInfo.id] && *name && *name != '$') {
+    for (;;) {
+      if ((s8)name[i] < 0) {
+        buffer[i] = name[i];
+        i++;
+      }
+      buffer[i] = name[i];
+      i++;
+      j++;
+      if (j > 0x13)
+        goto end;
+      if (name[i] && name[i] != '$')
+        continue;
+      break;
+    }
+  }
+  while (j <= 0x13) {
+    buffer[i] = ' ';
+    i++;
+    j++;
+  }
+end:
+  buffer[i] = 0;
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC000 + (g80DD7E0[arg0] << 5), buffer, 0x901);
+}
+
+__attribute__((section(".text6_803ECA0")))
+u32 sub_803ECA0 (void) {
+  u32 ret = 0;
+  u16 temp = sub_80383E4(2);
+  if (!sub_80384BC(temp, 1)) {
+    sub_8038574(temp, 1);
+    sub_8036D5C(temp, 1);
+    if (!g2022EC0.unk321[temp]) {
+      sub_8038344();
+      sub_8038618(1);
+      sub_8037C1C();
+      ret = 1;
+    }
+  }
+  PlayMusic(SFX_SELECT);
+  sub_803D40C();
+  return ret;
+}
+
+void sub_803D4AC (void);
+
+__attribute__((section(".text6_803EC58")))
+u8 sub_803EC58 (void) {
+  PlayMusic(SFX_SELECT);
+  SetCardInfo(((u32 (*)(u8))sub_80383E4)(2));
+  ShowCardDetailView();
+  sub_803D4AC();
+  return 0;
 }

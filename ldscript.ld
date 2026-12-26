@@ -467,7 +467,7 @@ SECTIONS
         src/duel/permanent_effect.o(.text3_802ACC0);
         src/duel/turn_effect.o(.text3_802ADA4);
         src/duel/permanent_effect.o(.text3_802ADCC);
-        asm/code3.o(.text3_after_802ADA4);
+        src/duel/turn_effect.o(.text3_802ADF4);
         src/duel/turn_effect.o(.text3_802AE44);
         src/duel/turn_effect.o(.text);
 
@@ -668,6 +668,7 @@ SECTIONS
         src/trade_menu.o(.text6_803A264);
         asm/code3.o(.text6_after_803A264);
         src/trade_menu.o(.text6_803A34C);
+        src/trade_menu.o(.text6_803A378);
         asm/code3.o(.text6_after_803A34C);
         src/trade_menu.o(.text6_803A3D4);
         src/trade_menu.o(.text6_803A424);
@@ -711,6 +712,7 @@ SECTIONS
         src/trade_menu.o(.text6_803B7EC);
         asm/code3.o(.text6_after_803B7EC);
         src/trade_menu.o(.text6_803B924);
+        src/trade_menu.o(.text6_803B964);
         asm/code3.o(.text6_after_803B924);
         src/trade_menu.o(.text6_803B9B8);
         asm/code3.o(.text6_after_803B9B8);
@@ -720,7 +722,9 @@ SECTIONS
         asm/code3.o(.text6_after_803BAD8);
         src/trade_menu.o(.text6_803BB4C);
         asm/code3.o(.text6_after_803BB4C);
+        src/trade_menu.o(.text6_803BC88);
         src/trade_menu.o(.text6_803BD18);
+        src/trade_menu.o(.text6_803BDA8);
         asm/code3.o(.text6_after_803BD18);
         src/trade_menu.o(.text6_803BE04);
         asm/code3.o(.text6_after_803BE04);
@@ -749,6 +753,8 @@ SECTIONS
         src/trade_menu.o(.text6_803C1E4);
         src/trade_menu.o(.text6_803C308);
         asm/code3.o(.text6_after_803C308);
+        src/trade_menu.o(.text6_803C540);
+        asm/code3.o(.text6_after_803C540);
         src/trade_menu.o(.text6_803CCAC);
         asm/code3.o(.text6_after_803CCAC);
         src/trade_menu.o(.text6_803CDAC);
@@ -760,7 +766,7 @@ SECTIONS
         asm/code3.o(.text6_after_803D274);
         src/trade_menu.o(.text6_803D3CC);
         src/trade_menu.o(.text6_803D40C);
-        asm/code3.o(.text6_after_803D40C);
+        src/trade_menu.o(.text6_803D43C);
         src/trade_menu.o(.text6_803D490);
         asm/code3.o(.text6_after_803D490);
         src/trade_menu.o(.text6_803D528);
@@ -774,6 +780,7 @@ SECTIONS
         asm/code3.o(.text6_after_803D6F8);
         src/trade_menu.o(.text6_803D7F8);
         asm/code3.o(.text6_after_803D7F8);
+        src/trade_menu.o(.text6_803D888);
         src/trade_menu.o(.text6_803D8E4);
         src/trade_menu.o(.text6_803D934);
         asm/code3.o(.text6_after_803D8E4);
@@ -824,6 +831,10 @@ SECTIONS
         asm/code3.o(.text6_after_803EB00);
         src/trade_menu.o(.text6_803EBD4);
         asm/code3.o(.text6_after_803EBD4);
+        src/trade_menu.o(.text6_803EC58);
+        asm/code3.o(.text6_after_803EC58);
+        src/trade_menu.o(.text6_803ECA0);
+        asm/code3.o(.text6_after_803ECA0);
         src/trade_menu.o(.text6_803ED68);
         src/code_803ED78.o(.text); /*clear_gfx_ram_buffers.o */
 
@@ -1275,6 +1286,8 @@ SECTIONS
     g80DD8EE = 0x080DD8EE;
     g80DD8F3 = 0x080DD8F3;
     g80DD8F8 = 0x080DD8F8;
+    g80DD902 = 0x080DD902;
+    g80DD907 = 0x080DD907;
     g80DD668 = 0x80DD668;
     g80DD6B0 = 0x80DD6B0;
     g80DD6BE = 0x80DD6BE;
@@ -1506,6 +1519,7 @@ SECTIONS
     g80DE194 = 0x080DE194;
     g80DE400 = 0x080DE400;
     g80DE4C4 = 0x080DE4C4;
+    g80DE50C = 0x080DE50C;
     g80DE724 = 0x080DE724;
     g80DE990 = 0x080DE990;
     g80DD7D6 = 0x080DD7D6;
