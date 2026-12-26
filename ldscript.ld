@@ -304,6 +304,7 @@ SECTIONS
         asm/code_8009228.o(.text3);
         src/code_800AC64.o(.text_800B0C8);
         asm/code_8009228.o(.text_after_800B0C8);
+        src/code_800AC64.o(.text_800B10C);
         src/code_800AC64.o(.text_800B134);
         asm/code_8009228.o(.text_after_800B134);
         src/code_800AC64.o(.text_800B158);

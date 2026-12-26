@@ -745,27 +745,6 @@ _0800B104:
 	pop {r1}
 	bx r1
 
-	THUMB_FUNC_START sub_800B10C
-sub_800B10C: @ 0x0800B10C
-	push {r4, r5, lr}
-	movs r5, #0
-	bl sub_800ADF0
-	bl sub_8035170
-	adds r4, r0, #0
-	lsls r4, r4, #0x10
-	lsrs r4, r4, #0x10
-	bl sub_800B158
-	lsls r0, r0, #0x10
-	lsrs r0, r0, #0x10
-	cmp r4, r0
-	bne _0800B12C
-	movs r5, #1
-_0800B12C:
-	adds r0, r5, #0
-	pop {r4, r5}
-	pop {r1}
-	bx r1
-
 	.section .text_after_800B134
 
 	.section .text_after_800B17C
