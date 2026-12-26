@@ -3706,3 +3706,19 @@ void sub_80048F8 (void) {
   LoadBlendingRegs();
 }
 
+// Placed in its own section so it lands at 0x08004678 between the
+// still-asm helpers in asm/cutscenes.s (see ldscript.ld).
+__attribute__((section(".text_8004678")))
+void sub_8004678 (void) {
+  u8 i;
+  if (g8DF7594->unk157 > 191)
+    g8DF7594->unk157 = 0;
+  else if (g8DF7594->unk157 > 128)
+    g8DF7594->unk157 = 128;
+  for (i = 0; i < 16; i++) {
+    gPaletteBuffer[i + 0x90] =
+      g8DF7594->unk36[i + 0x20] - g8DF7594->unk36[i + 0x20] * g8DF7594->unk157 / 128
+    | g8DF7594->unk96[i + 0x20] - g8DF7594->unk96[i + 0x20] * g8DF7594->unk157 / 128 << 5
+    | g8DF7594->unkF6[i + 0x20] - g8DF7594->unkF6[i + 0x20] * g8DF7594->unk157 / 128 << 10;
+  }
+}
