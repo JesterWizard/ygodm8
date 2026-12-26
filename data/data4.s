@@ -7548,7 +7548,19 @@ gUnk_8AAE070:
 
     .global gUnk_8AAE088
 gUnk_8AAE088:
-    .incbin "baserom.gba", 0xAAE088, 0x339800
+    .incbin "baserom.gba", 0xAAE088, 0x334E80
+
+    .global gDE2F08
+gDE2F08:
+    .incbin "baserom.gba", 0xDE2F08, 0x4450
+
+    .global gDE7358
+gDE7358:
+    .incbin "baserom.gba", 0xDE7358, 0x4B0
+
+    .global gDE7808
+gDE7808:
+    .incbin "baserom.gba", 0xDE7808, 0x80
 
     .global gDE7888
 gDE7888:

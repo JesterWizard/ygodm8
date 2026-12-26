@@ -1044,40 +1044,7 @@ _08023DCC: .4byte 0x0200CEF0
 _08023DD0: .4byte 0x02021BD0
 _08023DD4: .4byte 0x00000301
 
-	THUMB_FUNC_START sub_8023DD8
-sub_8023DD8: @ 0x08023DD8
-	push {r4, r5, lr}
-	ldr r0, _08023E10
-	ldr r1, _08023E14
-	bl LZ77UnCompWram
-	movs r4, #0
-	movs r5, #0
-_08023DE6:
-	ldr r0, _08023E18
-	adds r0, r5, r0
-	lsls r1, r4, #6
-	ldr r2, _08023E1C
-	adds r1, r1, r2
-	movs r2, #0x1e
-	bl CpuSet
-	adds r5, #0x3c
-	adds r4, #1
-	cmp r4, #0x13
-	bls _08023DE6
-	ldr r0, _08023E20
-	ldr r1, _08023E24
-	movs r2, #0x40
-	bl CpuSet
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08023E10: .4byte 0x08DE2F08
-_08023E14: .4byte 0x02000400
-_08023E18: .4byte 0x08DE7358
-_08023E1C: .4byte 0x0200FC00
-_08023E20: .4byte 0x08DE7808
-_08023E24: .4byte 0x02000000
+.section .text_after_8023DD8
 
 	THUMB_FUNC_START sub_8023E28
 sub_8023E28: @ 0x08023E28

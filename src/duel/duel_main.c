@@ -2361,6 +2361,20 @@ void sub_80234C8 (void) {
   gPaletteBuffer[0xF2] = 0;
 }
 
+extern u8 gDE2F08[];
+extern u16 gDE7358[][30];
+extern u16 gDE7808[];
+
+__attribute__((section(".textsub8023DD8")))
+void sub_8023DD8 (void) {
+  u32 i;
+  LZ77UnCompWram(gDE2F08, gBgVram.cbb0);
+  for (i = 0; i < 20; i++) {
+    CpuCopy16(gDE7358[i], gBgVram.sbb1F[i], 60);
+  }
+  CpuCopy16(gDE7808, gPaletteBuffer, 128);
+}
+
 __attribute__((section(".textsub8023EDC")))
 void sub_8023EDC (void) {
   unsigned i;
