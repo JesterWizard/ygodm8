@@ -737,3 +737,250 @@ void sub_8031278 (void) {
 out:
   ;
 }
+
+__attribute__((section(".text4_8031424")))
+void sub_8031424 (void) {
+  int i;
+  struct Unk3000C38 *g;
+  u8 *status;
+  int ok = 1;
+  int expected;
+  u16 recv;
+
+  g3000C38.unk33 = 2;
+  i = 1;
+  g = &g3000C38;
+  expected = 0x1204;
+  do {
+    g->unk24 = 0x2104;
+    WaitForVBlank();
+    sub_80327FC();
+    if (sub_8030DDC() == 0) {
+      sub_8032830();
+      status = &g->unk34;
+      if (*status == 0) {
+        if (g->unk1E == expected) {
+          g->unk24 = 0x2105;
+          WaitForVBlank();
+          sub_80327FC();
+          if (sub_8030DDC() == 0) {
+            sub_8032830();
+            if (*status == 0) {
+              recv = g->unk1E;
+              if (recv == 0x1205) {
+                g->unk24 = 0x2106;
+                WaitForVBlank();
+                sub_80327FC();
+                if (sub_8030DDC() == 0) {
+                  sub_8032830();
+                  if (*status == 0) {
+                    recv = g->unk1E;
+                    if (recv == 0x1206)
+                      return;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    /* The nested do-while(0) wrappers around i-- are load-bearing: they raise
+       i's allocation priority so it takes r4 as in retail. */
+    do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+  } while (i != 0);
+  if (ok)
+    g3000C38.unk34 = 2;
+}
+
+__attribute__((section(".text4_80314E8")))
+void sub_80314E8 (void) {
+  int i;
+  int ok = 1;
+
+  g3000C38.unk33 = 2;
+  i = 1;
+  do {
+    g3000C38.unk24 = 0x1204;
+    sub_803281C();
+    if (sub_8030DDC() == 0) {
+      sub_8032830();
+      if (g3000C38.unk34 == 0) {
+        if (g3000C38.unk1C == 0x2104) {
+          g3000C38.unk24 = 0x1205;
+          sub_803281C();
+          if (sub_8030DDC() == 0) {
+            sub_8032830();
+            if (g3000C38.unk34 == 0) {
+              if (g3000C38.unk1C == 0x2105) {
+                g3000C38.unk24 = 0x1206;
+                sub_803281C();
+                if (sub_8030DDC() == 0) {
+                  sub_8032830();
+                  if (g3000C38.unk34 == 0) {
+                    if (g3000C38.unk1C == 0x2106)
+                      return;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    /* The do-while(0) nesting around i-- is load-bearing: it raises i's
+       allocation priority so it takes r4 ahead of the link-state base
+       and status pseudos (r5/r6), as in retail. */
+    do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+  } while (i != 0);
+  if (ok)
+    g3000C38.unk34 = 2;
+}
+
+__attribute__((section(".text4_80315A0")))
+void sub_80315A0 (void) {
+  int i;
+  struct Unk3000C38 *g;
+  u8 *status;
+  int ok = 1;
+  u32 expected;
+  g3000C38.unk33 = 9;
+  i = 1;
+  g = &g3000C38;
+  expected = 0x160A;
+  do {
+    g->unk24 = 0x250A;
+    WaitForVBlank();
+    sub_80327FC();
+    if (sub_8030DDC() == 0) {
+      sub_8032830();
+      status = &g->unk34;
+      if (*status == 0) {
+        if (g->unk1E == expected) {
+          g->unk24 = 0x250B;
+          WaitForVBlank();
+          sub_80327FC();
+          if (sub_8030DDC() == 0) {
+            sub_8032830();
+            if (*status == 0) {
+              /* Subtraction form: the == form lets loop.c hoist the
+                 compare constant out of the loop into a callee-saved
+                 register, which retail does not. */
+              if (g->unk1E - 0x160B == 0) {
+                g->unk24 = 0x250C;
+                WaitForVBlank();
+                sub_80327FC();
+                if (sub_8030DDC() == 0) {
+                  sub_8032830();
+                  if (*status == 0) {
+                    if (g->unk1E - 0x160C == 0)
+                      goto out;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    /* The nested do-while(0) wrappers are load-bearing: they raise i's
+       allocation priority so it takes r4 as in retail. */
+    do {
+      do {
+        do {
+          do {
+            do {
+              do {
+                do {
+                  do {
+                    do {
+                      do {
+                        do {
+                          do {
+                            do {
+                              do {
+                                do {
+                                  do {
+                                    do {
+                                      do {
+                                        do {
+                                          do {
+                                            i--;
+                                          } while (0);
+                                        } while (0);
+                                      } while (0);
+                                    } while (0);
+                                  } while (0);
+                                } while (0);
+                              } while (0);
+                            } while (0);
+                          } while (0);
+                        } while (0);
+                      } while (0);
+                    } while (0);
+                  } while (0);
+                } while (0);
+              } while (0);
+            } while (0);
+          } while (0);
+        } while (0);
+      } while (0);
+    } while (0);
+  } while (i != 0);
+  if (ok)
+    g3000C38.unk34 = 3;
+out:
+  ;
+}
+
+__attribute__((section(".text4_8031664")))
+void sub_8031664 (void) {
+  int i;
+  struct Unk3000C38 *g;
+  u8 *status;
+  int ok = 1;
+  int expected;
+  u16 recv;
+
+  g3000C38.unk33 = 9;
+  i = 1;
+  g = &g3000C38;
+  expected = 0x250A;
+  do {
+    g->unk24 = 0x160A;
+    sub_803281C();
+    if (sub_8030DDC() == 0) {
+      sub_8032830();
+      status = &g->unk34;
+      if (*status == 0) {
+        if (g->unk1C == expected) {
+          g->unk24 = 0x160B;
+          sub_803281C();
+          if (sub_8030DDC() == 0) {
+            sub_8032830();
+            if (*status == 0) {
+              recv = g->unk1C;
+              if (recv == 0x250B) {
+                g->unk24 = 0x160C;
+                sub_803281C();
+                if (sub_8030DDC() == 0) {
+                  sub_8032830();
+                  if (*status == 0) {
+                    recv = g->unk1C;
+                    if (recv == 0x250C)
+                      return;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    /* The nested do-while(0) wrappers around i-- are load-bearing: they raise
+       i's allocation priority so it takes r4 as in retail. */
+    do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+  } while (i != 0);
+  if (ok)
+    g3000C38.unk34 = 3;
+}

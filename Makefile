@@ -41,6 +41,10 @@ PREPROC  := tools/preproc/preproc$(EXE)
 
 CPPFLAGS := -I tools/agbcc/include -I tools/agbcc -iquote . -iquote include -Wno-trigraphs
 CFLAGS   := -mthumb-interwork -Wimplicit -Werror -O2 -fhex-asm -fshort-enums -fprologue-bugfix
+# The MP2K sound-driver TU containing sub_805882C was built at -O1;
+# -O2 hoists the second copy's literal loads into r4/r5 across the
+# first loop and does not match.
+CFLAGS_O1 := -mthumb-interwork -Wimplicit -Werror -O1 -fhex-asm -fshort-enums -fprologue-bugfix
 ASFLAGS  := -mcpu=arm7tdmi -I asm
 
 C_SUBDIR = src
@@ -113,6 +117,9 @@ $(C_BUILDDIR)/duel/trap_effects.o: $(C_SUBDIR)/duel/trap_effects.c include/const
 	@echo "AS      $@"
 	$(AS) $(ASFLAGS) $(C_BUILDDIR)/duel/trap_effects.s -o $@
 	$(OBJCOPY) --globalize-symbols=tools/trap_effects_exports.sym $@
+
+# sub_805882C's TU was built at -O1 (see CFLAGS_O1 above).
+$(C_BUILDDIR)/code_80584B4.o: CFLAGS := $(CFLAGS_O1)
 
 $(ASM_BUILDDIR)/%.o: $(ASM_SUBDIR)/%.s
 	@echo "AS      $<"
