@@ -2403,6 +2403,28 @@ void sub_803B9B8 (void) {
   WaitForVBlank();
 }
 
+void sub_803BAD8 (void);
+void sub_803BE78 (void);
+void sub_803BFD8 (void);
+
+__attribute__((section(".text6_803BA50")))
+void sub_803BA50 (void) {
+  sub_803BAD8();
+  sub_803BE9C();
+  sub_803BE78();
+  sub_803B66C();
+  sub_803BF2C();
+  sub_803BFD8();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock2();
+  LoadBlendingRegs();
+  REG_BG0CNT = 0x1708;
+  REG_DISPCNT &= ~DISPCNT_WIN1_ON;
+  REG_DISPCNT |= DISPCNT_BG0_ON;
+}
+
 __attribute__((section(".text6_803BAB4")))
 void sub_803BAB4 (void) {
   sub_803B2A8();
