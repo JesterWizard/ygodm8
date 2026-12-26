@@ -3616,3 +3616,39 @@ void sub_80045D4 (void) {
     | g8DF7594->unkF6[i] - g8DF7594->unkF6[i] * g8DF7594->unk156 / 128 << 10;
   }
 }
+
+// Placed in its own section so it lands at 0x080048F8 between the
+// still-asm helpers in asm/cutscenes.s (see ldscript.ld).
+__attribute__((section(".text_80048F8")))
+void sub_80048F8 (void) {
+  u16 i;
+  for (i = 0; i < 128; i++) {
+    gOamBuffer[i * 4] = 0xA0;
+    gOamBuffer[i * 4 + 1] = 0xF0;
+    gOamBuffer[i * 4 + 2] = 0xC00;
+    gOamBuffer[i * 4 + 3] = 0;
+  }
+  REG_IME = 1;
+  REG_IE = 1;
+  REG_DISPSTAT = 8;
+  REG_BG2CNT = 0x702;
+  REG_BG3CNT = 0x170B;
+  REG_DISPCNT = DISPCNT_BG3_ON | DISPCNT_WIN0_ON;
+  REG_WIN0H = 0xF0;
+  REG_WIN0V = 0x1078;
+  *((vu8*)REG_ADDR_WININ) = 0x3F;
+  *((vu8*)REG_ADDR_WINOUT) = 1;
+  gBG0HOFS = 0;
+  gBG0VOFS = 0;
+  gBG1HOFS = 0;
+  gBG1VOFS = 0;
+  gBG2HOFS = 0;
+  gBG2VOFS = 0;
+  gBG3HOFS = 0;
+  gBG3VOFS = 0;
+  LoadBgOffsets();
+  gBLDCNT = 0x3F48;
+  gBLDALPHA = 0;
+  LoadBlendingRegs();
+}
+
