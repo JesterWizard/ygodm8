@@ -3818,3 +3818,12 @@ u16 sub_803EBD4 (void) {
 
 
 asm(".section .text6_803EBD4\n\t.byte 0, 0\n");
+
+__attribute__((section(".text6_803BF08")))
+void sub_803BF08 (void) {
+  u16 *oam = gOamBuffer + 52;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
