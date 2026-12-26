@@ -280,6 +280,8 @@ SECTIONS
         asm/status_menu.o(.text_after_80079C4);
         src/status_menu.o(.text_8007AB8);
         asm/status_menu.o(.text_after_8007AB8);
+        src/status_menu.o(.text_8007BB0);
+        asm/status_menu.o(.text_after_8007BB0);
         src/status_menu.o(.text_8007DE4);
         asm/status_menu.o(.text_after_8007DE4);
 
