@@ -10851,81 +10851,8 @@ _0803EAF6:
 
 	.section .text6_after_803EB00
 
-	THUMB_FUNC_START sub_803EBD4
-sub_803EBD4: @ 0x0803EBD4
-	push {lr}
-	bl UpdateFilteredInput_WithRepeat
-	ldr r0, _0803EBEC
-	ldrh r1, [r0]
-	movs r0, #1
-	ands r0, r1
-	cmp r0, #0
-	beq _0803EBF0
-	movs r0, #1
-	b _0803EC52
-	.align 2, 0
-_0803EBEC: .4byte gNewButtons
-_0803EBF0:
-	movs r0, #2
-	ands r0, r1
-	cmp r0, #0
-	beq _0803EBFC
-	movs r0, #2
-	b _0803EC52
-_0803EBFC:
-	movs r2, #0x80
-	lsls r2, r2, #2
-	adds r0, r2, #0
-	ands r0, r1
-	cmp r0, #0
-	beq _0803EC0C
-	adds r0, r2, #0
-	b _0803EC52
-_0803EC0C:
-	movs r0, #8
-	ands r0, r1
-	cmp r0, #0
-	beq _0803EC18
-	movs r0, #8
-	b _0803EC52
-_0803EC18:
-	ldr r0, _0803EC28
-	ldrh r1, [r0]
-	movs r0, #0x40
-	ands r0, r1
-	cmp r0, #0
-	beq _0803EC2C
-	movs r0, #0x40
-	b _0803EC52
-	.align 2, 0
-_0803EC28: .4byte gFilteredInput
-_0803EC2C:
-	movs r0, #0x80
-	ands r0, r1
-	cmp r0, #0
-	beq _0803EC38
-	movs r0, #0x80
-	b _0803EC52
-_0803EC38:
-	movs r0, #0x20
-	ands r0, r1
-	cmp r0, #0
-	beq _0803EC44
-	movs r0, #0x20
-	b _0803EC52
-_0803EC44:
-	movs r0, #0x10
-	ands r0, r1
-	cmp r0, #0
-	bne _0803EC50
-	movs r0, #0
-	b _0803EC52
-_0803EC50:
-	movs r0, #0x10
-_0803EC52:
-	pop {r1}
-	bx r1
-	.byte 0x00, 0x00
+.section .text6_after_803EBD4
+
 
 	THUMB_FUNC_START sub_803EC58
 sub_803EC58: @ 0x0803EC58

@@ -3729,3 +3729,28 @@ void sub_803ACC4 (u8 arg0) {
     ptr[1] = 0x5000;
   }
 }
+
+__attribute__((section(".text6_803EBD4")))
+u16 sub_803EBD4 (void) {
+  UpdateFilteredInput_WithRepeat();
+  if (gNewButtons & A_BUTTON)
+    return NEW_A_BUTTON;
+  if (gNewButtons & B_BUTTON)
+    return NEW_B_BUTTON;
+  if (gNewButtons & L_BUTTON)
+    return NEW_L_BUTTON;
+  if (gNewButtons & START_BUTTON)
+    return NEW_START_BUTTON;
+  if (gFilteredInput & DPAD_UP)
+    return NEW_DPAD_UP;
+  if (gFilteredInput & DPAD_DOWN)
+    return NEW_DPAD_DOWN;
+  if (gFilteredInput & DPAD_LEFT)
+    return NEW_DPAD_LEFT;
+  if (gFilteredInput & DPAD_RIGHT)
+    return NEW_DPAD_RIGHT;
+  return 0;
+}
+
+
+asm(".section .text6_803EBD4\n\t.byte 0, 0\n");
