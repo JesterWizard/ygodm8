@@ -5554,24 +5554,7 @@ _08032638: .4byte 0x000003FF
 _0803263C: .4byte 0x03000C78
 _08032640: .4byte 0x03001078
 
-	THUMB_FUNC_START sub_8032644
-sub_8032644: @ 0x08032644
-	adds r2, r0, #0
-	movs r3, #0
-	cmp r1, #0
-	beq _08032658
-_0803264C:
-	ldrb r0, [r2]
-	adds r3, r3, r0
-	adds r2, #1
-	subs r1, #1
-	cmp r1, #0
-	bne _0803264C
-_08032658:
-	lsls r0, r3, #0x10
-	lsrs r0, r0, #0x10
-	bx lr
-	.byte 0x00, 0x00
+.section .text4_after_8032644
 
 	THUMB_FUNC_START sub_8032660
 sub_8032660: @ 0x08032660

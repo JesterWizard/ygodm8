@@ -188,3 +188,21 @@ void sub_8030CA8 (void) {
   }
 
 }*/
+
+__attribute__((section(".text4_8032644")))
+u16 sub_8032644 (u8 *data, u32 len) {
+  u8 *p = data;
+  u32 sum = 0;
+
+  while (len != 0) {
+    sum += *p;
+    p++;
+    len--;
+  }
+  return (u16)sum;
+}
+
+/* Retail pads to the next 4-byte boundary with 00 00; without this the
+   linker fills the alignment gap before the following asm function
+   with a Thumb NOP (c0 46) instead. */
+asm(".section .text4_8032644\n\t.byte 0, 0\n");
