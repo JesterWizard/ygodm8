@@ -11159,22 +11159,7 @@ _0803A584: .4byte gBLDY
 
 	.section .text6_after_803A588
 
-	THUMB_FUNC_START sub_803A5A8
-sub_803A5A8: @ 0x0803A5A8
-	ldr r1, _0803A5BC
-	movs r0, #0xfa
-	strh r0, [r1]
-	ldr r1, _0803A5C0
-	movs r0, #0x10
-	strh r0, [r1]
-	ldr r1, _0803A5C4
-	movs r0, #8
-	strh r0, [r1]
-	bx lr
-	.align 2, 0
-_0803A5BC: .4byte gBLDCNT
-_0803A5C0: .4byte gBLDALPHA
-_0803A5C4: .4byte gBLDY
+	.section .text6_after_803A5A8
 
 	THUMB_FUNC_START sub_803A5C8
 sub_803A5C8: @ 0x0803A5C8

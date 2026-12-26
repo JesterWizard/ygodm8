@@ -2516,3 +2516,10 @@ u32 sub_803ED68 (void) {
 
 
 asm(".section .text6_803ED68\n\t.byte 0, 0\n");
+
+__attribute__((section(".text6_803A5A8")))
+void sub_803A5A8 (void) {
+  gBLDCNT = 0xFA;
+  gBLDALPHA = 0x10;
+  gBLDY = 8;
+}
