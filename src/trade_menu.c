@@ -4048,6 +4048,30 @@ void sub_803CEF8 (void) {
   oam->affineParam = 0;
 }
 
+extern u16 g80DD83E[];
+extern u16 g80DD848[];
+extern u16 g80DD852[];
+
+__attribute__((section(".text6_803CFA0")))
+void sub_803CFA0 (void) {
+  struct OamData *oam = (struct OamData *)(gOamBuffer + 20);
+  oam->y = g80DD83E[2];
+  oam->affineMode = 0;
+  oam->objMode = 2;
+  oam->mosaic = 0;
+  oam->bpp = 1;
+  oam->shape = 0;
+  oam->x = g80DD848[2];
+  oam->pad = 0;
+  oam->hflip = 0;
+  oam->vflip = 0;
+  oam->size = 2;
+  oam->tileNum = g80DD852[2];
+  oam->priority = 0;
+  oam->paletteNum = 0;
+  oam->affineParam = 0;
+}
+
 __attribute__((section(".text6_8039870")))
 void sub_8039870 (void) {
   struct OamData *oam;
