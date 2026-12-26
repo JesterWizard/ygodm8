@@ -265,6 +265,20 @@ void sub_8033AE0 (void) {
   }
 }
 
+// Placed in its own section so it lands at 0x08033A2C in the middle of the
+// still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
+__attribute__((section(".text5_8033A2C")))
+void sub_8033A2C (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gSortableEntries[i].sortKey = (u64)(256 - gCardAttributes[gCardSortContext.cards[i]] & 0xFF) * 0x10000;
+    gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
+    if (gPlayerTempCardQty[gCardSortContext.cards[i]])
+      gSortableEntries[i].sortKey |= 0x1000000000000000ULL;
+  }
+}
+
 extern u8 gCardLevels[];
 
 // Placed in its own section so it lands at 0x080341F4 in the middle of the
