@@ -318,10 +318,7 @@ sub_80450B0: @ 0x080450B0
 	bx r1
 	.align 2, 0
 
-	thumb_func_start sub_804513C
-sub_804513C: @ 0x0804513C
-	movs r0, #0
-	bx lr
+	.section .text2
 
 	thumb_func_start sub_8045140
 sub_8045140: @ 0x08045140
