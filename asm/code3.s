@@ -4753,97 +4753,10 @@ _080341EC: .4byte 0x00000000
 _080341F0: .4byte 0x10000000
 
 .section .text5_after_80341F4
-
-	THUMB_FUNC_START sub_803427C
-sub_803427C: @ 0x0803427C
-	push {r4, r5, r6, r7, lr}
-	mov r7, sl
-	mov r6, sb
-	mov r5, r8
-	push {r5, r6, r7}
-	movs r0, #0
-	mov ip, r0
-	ldr r0, _08034314
-	ldrh r1, [r0, #8]
-	cmp ip, r1
-	bhs _08034306
-	mov sb, r0
-	ldr r0, _08034318
-	mov sl, r0
-	movs r1, #0
-	mov r8, r1
-_0803429C:
-	ldr r1, _0803431C
-	ldr r0, [r1]
-	mov r1, ip
-	lsls r6, r1, #1
-	mov r1, r8
-	adds r7, r1, r0
-	mov r1, sb
-	ldr r0, [r1]
-	adds r0, r6, r0
-	ldrh r0, [r0]
-	strh r0, [r7]
-	ldr r0, [r1]
-	adds r6, r6, r0
-	ldrh r2, [r6]
-	ldr r0, _08034320
-	adds r2, r2, r0
-	ldrb r0, [r2]
-	movs r1, #0
-	lsrs r5, r0, #0x10
-	lsls r4, r1, #0x10
-	adds r3, r5, #0
-	orrs r3, r4
-	lsls r2, r0, #0x10
-	ldrh r4, [r6]
-	movs r0, #0xc8
-	lsls r0, r0, #2
-	subs r0, r0, r4
-	asrs r1, r0, #0x1f
-	adds r4, r2, #0
-	orrs r4, r0
-	adds r5, r3, #0
-	orrs r5, r1
-	str r4, [r7, #4]
-	str r5, [r7, #8]
-	ldrh r0, [r6]
-	add r0, sl
-	ldrb r0, [r0]
-	cmp r0, #0
-	beq _080342F6
-	adds r0, r4, #0
-	movs r1, #0x80
-	lsls r1, r1, #0x15
-	orrs r1, r5
-	str r0, [r7, #4]
-	str r1, [r7, #8]
-_080342F6:
-	movs r1, #0xc
-	add r8, r1
-	movs r0, #1
-	add ip, r0
-	mov r1, sb
-	ldrh r1, [r1, #8]
-	cmp ip, r1
-	blo _0803429C
-_08034306:
-	pop {r3, r4, r5}
-	mov r8, r3
-	mov sb, r4
-	mov sl, r5
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08034314: .4byte gCardSortContext
-_08034318: .4byte gTrunkCardQty
-_0803431C: .4byte 0x08E0CC20
-_08034320: .4byte gCardLevels
-
+	.section .text5_after_803427C
 .section .text5_after_8034324
-
 .section .text5_after_8034474
+
 
 	THUMB_FUNC_START sub_80345A4
 sub_80345A4: @ 0x080345A4

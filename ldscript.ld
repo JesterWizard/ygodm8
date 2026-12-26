@@ -493,6 +493,8 @@ SECTIONS
         asm/code3.o(.text5_after_8033FF0);
         src/card_sort.o(.text5_80341F4);
         asm/code3.o(.text5_after_80341F4);
+        src/card_sort.o(.text5_803427C);
+        asm/code3.o(.text5_after_803427C);
         src/card_sort.o(.text5_8034324);
         asm/code3.o(.text5_after_8034324);
         src/card_sort.o(.text5_80343CC);
