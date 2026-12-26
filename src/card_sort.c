@@ -374,6 +374,22 @@ void sub_8034778 (void) {
 
 // Placed in its own section so it lands at 0x080348D0 in the middle of the
 // still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
+// Placed in its own section so it lands at 0x0803480C in the middle of the
+// still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
+__attribute__((section(".text5_803480C")))
+void sub_803480C (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    u16 cardId = gCardSortContext.cards[i];
+    gSortableEntries[i].cardId = cardId;
+    gSortableEntries[i].sortKey = 800 - cardId;
+    if (gCardMonsterEffects[cardId] || gUnk8094CC3[cardId])
+      gSortableEntries[i].sortKey += 0x320;
+    if (gPlayerTempCardQty[cardId])
+      gSortableEntries[i].sortKey += 0x640;
+  }
+}
+
 __attribute__((section(".text5_80348D0")))
 void sub_80348D0 (void) {
   unsigned i;

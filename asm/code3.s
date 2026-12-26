@@ -2754,105 +2754,7 @@ _08033F40: .4byte gCardCosts
 .section .text5_after_8034474
 .section .text5_after_803462C
 .section .text5_after_8034778
-	THUMB_FUNC_START sub_803480C
-sub_803480C: @ 0x0803480C
-	push {r4, r5, r6, r7, lr}
-	mov r7, sl
-	mov r6, sb
-	mov r5, r8
-	push {r5, r6, r7}
-	movs r7, #0
-	ldr r0, _080348AC
-	ldrh r1, [r0, #8]
-	cmp r7, r1
-	bhs _0803489C
-	ldr r1, _080348B0
-	mov r8, r1
-	ldr r1, _080348B4
-	mov sl, r1
-	ldr r1, _080348B8
-	mov sb, r1
-	movs r6, #0
-	mov ip, r6
-_08034830:
-	ldr r0, [r0]
-	add r0, ip
-	ldrh r4, [r0]
-	mov r1, r8
-	ldr r0, [r1]
-	adds r5, r6, r0
-	strh r4, [r5]
-	movs r0, #0xc8
-	lsls r0, r0, #2
-	subs r0, r0, r4
-	adds r2, r0, #0
-	asrs r3, r0, #0x1f
-	str r2, [r5, #4]
-	str r3, [r5, #8]
-	ldr r1, _080348BC
-	adds r0, r4, r1
-	ldrb r0, [r0]
-	cmp r0, #0
-	bne _08034860
-	mov r1, sl
-	adds r0, r4, r1
-	ldrb r0, [r0]
-	cmp r0, #0
-	beq _0803486C
-_08034860:
-	ldr r0, _080348C0
-	ldr r1, _080348C4
-	adds r2, r2, r0
-	adcs r3, r1
-	str r2, [r5, #4]
-	str r3, [r5, #8]
-_0803486C:
-	mov r1, sb
-	adds r0, r4, r1
-	ldrb r0, [r0]
-	cmp r0, #0
-	beq _0803488C
-	mov r1, r8
-	ldr r0, [r1]
-	adds r0, r6, r0
-	ldr r1, [r0, #4]
-	ldr r2, [r0, #8]
-	ldr r3, _080348C8
-	ldr r4, _080348CC
-	adds r1, r1, r3
-	adcs r2, r4
-	str r1, [r0, #4]
-	str r2, [r0, #8]
-_0803488C:
-	adds r6, #0xc
-	movs r0, #2
-	add ip, r0
-	adds r7, #1
-	ldr r0, _080348AC
-	ldrh r1, [r0, #8]
-	cmp r7, r1
-	blo _08034830
-_0803489C:
-	pop {r3, r4, r5}
-	mov r8, r3
-	mov sb, r4
-	mov sl, r5
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_080348AC: .4byte gCardSortContext
-_080348B0: .4byte 0x08E0CC20
-_080348B4: .4byte gUnk8094CC3
-_080348B8: .4byte 0x02022B80
-_080348BC: .4byte gCardMonsterEffects
-_080348C0: .4byte 0x00000320
-_080348C4: .4byte 0x00000000
-_080348C8: .4byte 0x00000640
-_080348CC: .4byte 0x00000000
-
 .section .text5_after_80348D0
-
 	.byte 0xF0, 0xB5, 0x57, 0x46, 0x4E, 0x46, 0x45, 0x46, 0xE0, 0xB4, 0x83, 0xB0
 	.byte 0x00, 0x21, 0x23, 0x48, 0x80, 0x46, 0x00, 0x26, 0x00, 0x25, 0x42, 0x46, 0x10, 0x89, 0x01, 0x31
 	.byte 0x40, 0x1A, 0x8A, 0x46, 0x86, 0x42, 0x2D, 0xDA, 0x1E, 0x4B, 0x9C, 0x46, 0x64, 0x46, 0x21, 0x68
@@ -2864,7 +2766,6 @@ _080348CC: .4byte 0x00000000
 	.byte 0x85, 0x42, 0xD3, 0xDB, 0x53, 0x46, 0x18, 0x04, 0x01, 0x0C, 0x01, 0x2E, 0xC3, 0xD0, 0x03, 0xB0
 	.byte 0x38, 0xBC, 0x98, 0x46, 0xA1, 0x46, 0xAA, 0x46, 0xF0, 0xBC, 0x01, 0xBC, 0x00, 0x47, 0x00, 0x00
 	.byte 0xB0, 0x2E, 0x02, 0x02, 0x20, 0xCC, 0xE0, 0x08
-
 	THUMB_FUNC_START SortCardsAccordingToContext
 SortCardsAccordingToContext: @ 0x08034A38
 	push {r4, r5, lr}
