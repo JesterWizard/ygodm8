@@ -2680,6 +2680,19 @@ void sub_8023A44(void) {
   REG_DISPCNT &= 0xFDFF;
 }
 
+__attribute__((section(".textsub8023BC8")))
+void sub_8023BC8(void) {
+  sub_8023634();
+  sub_802382C();
+  sub_8023EF8(0x12);
+  sub_8024018();
+  REG_BG1CNT = 0x1E09;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT |= DISPCNT_BG1_ON;
+}
+
 __attribute__((section(".textsub8023C14")))
 void sub_8023C14(void) {
   sub_8023634();
