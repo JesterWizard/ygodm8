@@ -7,6 +7,7 @@ void sub_8032830 (void);
 void sub_8030D84 (void);
 void sub_8008490 (void);
 extern vu16 g2020E00;
+int sub_8030DDC (void);
 void sub_800851C (void);
 void sub_80326EC (void);
 void sub_80326D4 (void);
@@ -520,4 +521,54 @@ void sub_8030ECC (void) {
 __attribute__((section(".text4_80327B8")))
 u32 sub_80327B8 (void) {
   return (REG_SIOCNT >> 6) & 1;
+}
+
+__attribute__((section(".text4_8031354")))
+void sub_8031354 (void) {
+  int i = 5;
+  int ok = 1;
+  u32 prev;
+  u32 prev2;
+  u32 recv0;
+  int minusOne;
+
+  do {
+    g3000C38.unk24 = 0x1D01;
+    sub_803281C();
+    if (sub_8030DDC() == 0) {
+      sub_8032830();
+      if (g3000C38.unk34 == 0) {
+        recv0 = *(u32 *)&g3000C38.unk1C;
+        minusOne = -1;
+        if (recv0 == 0x1D012D01) {
+          prev = g3000C38.unk20;
+          if (prev == minusOne) {
+            g3000C38.unk24 = 0x1D02;
+            sub_803281C();
+            if (sub_8030DDC() == 0) {
+              sub_8032830();
+              if (g3000C38.unk34 == 0 && *(u32 *)&g3000C38.unk1C == 0x1D022D02) {
+                prev2 = g3000C38.unk20;
+                if (prev2 == prev) {
+                  g3000C38.unk24 = 0x1D03;
+                  sub_803281C();
+                  if (sub_8030DDC() == 0) {
+                    sub_8032830();
+                    if (g3000C38.unk34 == 0 && *(u32 *)&g3000C38.unk1C == 0x1D032D03 && g3000C38.unk20 == prev2)
+                      return;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    /* The do-while(0) nesting around i-- is load-bearing: it raises i's
+       allocation priority so it takes r4 ahead of the link-state base
+       pseudo (r5), as in retail. */
+    do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+  } while (i != 0);
+  if (ok)
+    g3000C38.unk34 = 11;
 }
