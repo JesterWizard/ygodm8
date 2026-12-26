@@ -3405,3 +3405,30 @@ void sub_803E094 (void) {
   LoadBlendingRegs();
   REG_DISPCNT |= DISPCNT_BG2_ON;
 }
+
+__attribute__((section(".text6_803DE90")))
+void sub_803DE90 (void) {
+  struct Unk8FA3558Entry *entry;
+  u16 *src;
+  u32 *oam = (u32 *)gOamBuffer;
+  u32 *temp;
+  entry = (struct Unk8FA3558Entry *)g8FA3558[12];
+  src = entry->unk4;
+  *oam = ((src[1] << 16) | src[0]) & 0xFFFFF3FF;
+  *oam |= 0x400;
+  oam++;
+  *oam = src[2] & 0xFFFFF3FF;
+  *oam |= 0x800;
+  oam++;
+  temp = oam + g2022EC0.unkFBB * 4;
+  *temp &= 0xFFFFF3FF;
+  temp += 2;
+  *temp |= 0xC00;
+  gBLDCNT |= 0x400;
+  gBLDY = 4;
+  REG_BG2CNT = 0x1D0A;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT |= DISPCNT_BG2_ON;
+}
