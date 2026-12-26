@@ -264,3 +264,8 @@ success:
 final:
   sub_8030DB0();
 }
+
+__attribute__((section(".text4_8030EBC")))
+void sub_8030EBC (void) {
+  REG_TM3CNT_H |= 0xC0;
+}
