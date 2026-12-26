@@ -5059,77 +5059,7 @@ _0803DE8C: .4byte 0xFFFFF3FF
 	.byte 0x01, 0x80, 0x02, 0x30, 0x00, 0x21, 0x01, 0x80, 0x02, 0x30, 0x01, 0x80, 0x80, 0x22, 0x52, 0x00
 	.byte 0x11, 0x1C, 0x41, 0x80, 0x70, 0x47, 0x00, 0x00, 0x00, 0x84, 0x01, 0x02
 
-	THUMB_FUNC_START sub_803E35C
-sub_803E35C: @ 0x0803E35C
-	push {r4, lr}
-	ldr r1, _0803E3D8
-	movs r2, #0x80
-	lsls r2, r2, #2
-	adds r0, r2, #0
-	strh r0, [r1]
-	adds r1, #2
-	movs r0, #0
-	strh r0, [r1]
-	adds r1, #2
-	strh r0, [r1]
-	adds r1, #2
-	movs r2, #0x80
-	lsls r2, r2, #1
-	adds r0, r2, #0
-	strh r0, [r1]
-	adds r1, #2
-	ldr r0, _0803E3DC
-	ldr r2, _0803E3E0
-	adds r0, r0, r2
-	ldrb r0, [r0]
-	lsls r0, r0, #4
-	adds r0, r0, r1
-	ldr r1, [r0]
-	ldr r2, _0803E3E4
-	ands r1, r2
-	str r1, [r0]
-	adds r0, #8
-	ldr r1, [r0]
-	movs r2, #0xc0
-	lsls r2, r2, #4
-	orrs r1, r2
-	str r1, [r0]
-	ldr r1, _0803E3E8
-	ldrh r0, [r1]
-	movs r2, #0x80
-	lsls r2, r2, #3
-	adds r4, r2, #0
-	orrs r0, r4
-	strh r0, [r1]
-	ldr r1, _0803E3EC
-	movs r0, #4
-	strh r0, [r1]
-	ldr r1, _0803E3F0
-	ldr r2, _0803E3F4
-	adds r0, r2, #0
-	strh r0, [r1]
-	ldr r0, _0803E3F8
-	bl SetVBlankCallback
-	bl WaitForVBlank
-	bl LoadBlendingRegs
-	movs r1, #0x80
-	lsls r1, r1, #0x13
-	ldrh r0, [r1]
-	orrs r0, r4
-	strh r0, [r1]
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0803E3D8: .4byte gOamBuffer
-_0803E3DC: .4byte 0x02022EC0
-_0803E3E0: .4byte 0x00000FBB
-_0803E3E4: .4byte 0xFFFFF3FF
-_0803E3E8: .4byte gBLDCNT
-_0803E3EC: .4byte gBLDY
-_0803E3F0: .4byte 0x0400000C
-_0803E3F4: .4byte 0x00001E0A
-_0803E3F8: .4byte LoadOam
+	.section .text6_after_803E35C
 
 	THUMB_FUNC_START sub_803E3FC
 sub_803E3FC: @ 0x0803E3FC

@@ -3677,6 +3677,27 @@ void sub_803E254 (void) {
   LoadBlendingRegs();
 }
 
+__attribute__((section(".text6_803E35C")))
+void sub_803E35C (void) {
+  u16 *oam = gOamBuffer;
+  u32 *ptr;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam++ = 0x100;
+  ptr = (u32 *)((u8 *)oam + (g2022EC0.unkFBB << 4));
+  *ptr &= 0xFFFFF3FF;
+  ptr += 2;
+  *ptr |= 0xC00;
+  gBLDCNT |= 0x400;
+  gBLDY = 4;
+  REG_BG2CNT = 0x1E0A;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT |= DISPCNT_BG2_ON;
+}
+
 void sub_803D04C (void);
 void sub_803D9A0 (void);
 
