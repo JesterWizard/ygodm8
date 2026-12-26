@@ -6886,76 +6886,7 @@ _08034616:
 _08034624: .4byte gCardSortContext
 _08034628: .4byte 0x08E0CC20
 
-	THUMB_FUNC_START sub_803462C
-sub_803462C: @ 0x0803462C
-	push {r4, r5, r6, r7, lr}
-	mov r7, sl
-	mov r6, sb
-	mov r5, r8
-	push {r5, r6, r7}
-	movs r7, #0
-	ldr r0, _080346A8
-	ldrh r1, [r0, #8]
-	cmp r7, r1
-	bhs _0803469A
-	mov sb, r0
-	ldr r2, _080346AC
-	mov sl, r2
-	movs r0, #0
-	mov ip, r0
-_0803464A:
-	mov r1, sl
-	ldr r1, [r1]
-	mov r8, r1
-	lsls r6, r7, #1
-	add r8, ip
-	mov r2, sb
-	ldr r0, [r2]
-	adds r0, r6, r0
-	ldrh r0, [r0]
-	mov r1, r8
-	strh r0, [r1]
-	ldr r0, [r2]
-	adds r6, r6, r0
-	ldrh r2, [r6]
-	ldr r0, _080346B0
-	adds r2, r2, r0
-	ldrb r0, [r2]
-	movs r1, #0
-	lsrs r5, r0, #0x10
-	lsls r4, r1, #0x10
-	adds r3, r5, #0
-	orrs r3, r4
-	lsls r2, r0, #0x10
-	ldrh r4, [r6]
-	movs r0, #0xc8
-	lsls r0, r0, #2
-	subs r0, r0, r4
-	asrs r1, r0, #0x1f
-	orrs r0, r2
-	orrs r1, r3
-	mov r2, r8
-	str r0, [r2, #4]
-	str r1, [r2, #8]
-	movs r0, #0xc
-	add ip, r0
-	adds r7, #1
-	mov r1, sb
-	ldrh r1, [r1, #8]
-	cmp r7, r1
-	blo _0803464A
-_0803469A:
-	pop {r3, r4, r5}
-	mov r8, r3
-	mov sb, r4
-	mov sl, r5
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_080346A8: .4byte gCardSortContext
-_080346AC: .4byte 0x08E0CC20
-_080346B0: .4byte gTotalCardQty
+.section .text5_after_803462C
 
 	THUMB_FUNC_START sub_80346B4
 sub_80346B4: @ 0x080346B4
