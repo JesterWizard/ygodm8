@@ -126,3 +126,21 @@ void sub_80595C4 (void)
     } while (--i != 0);
   }
 }
+
+__attribute__((section(".text_805977C")))
+void sub_805977C (void)
+{
+  struct MusicPlayer *mplay;
+  u16 numPlayers;
+  u32 i;
+
+  numPlayers = (u16)UNK12;
+  if (numPlayers != 0) {
+    mplay = (struct MusicPlayer *)0x08AFBD0C;
+    i = numPlayers;
+    do {
+      m4aMPlayStop(mplay->info);
+      mplay++;
+    } while (--i != 0);
+  }
+}
