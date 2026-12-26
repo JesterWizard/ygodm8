@@ -5317,16 +5317,7 @@ _080327A4: .4byte 0x00004003
 
 	.section .text4_after_80327A8
 
-	THUMB_FUNC_START sub_80327B8
-sub_80327B8: @ 0x080327B8
-	ldr r0, _080327C4
-	ldrh r0, [r0]
-	lsrs r0, r0, #6
-	movs r1, #1
-	ands r0, r1
-	bx lr
-	.align 2, 0
-_080327C4: .4byte 0x04000128
+	.section .text4_after_80327B8
 
 	THUMB_FUNC_START sub_80327C8
 sub_80327C8: @ 0x080327C8

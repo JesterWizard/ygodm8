@@ -510,3 +510,8 @@ __attribute__((section(".text4_8030ECC")))
 void sub_8030ECC (void) {
   REG_TM3CNT_H &= 0xFF3F;
 }
+
+__attribute__((section(".text4_80327B8")))
+u32 sub_80327B8 (void) {
+  return (REG_SIOCNT >> 6) & 1;
+}
