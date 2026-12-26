@@ -237,6 +237,12 @@ void sub_8032830 (void) {
   /* Address-of form: retail folds &g3000C38.unk1C (0x03000C54) into one literal. */
   *(vu64 *)&g3000C38.unk1C = REG_SIOMLT_RECV;
 }
+
+__attribute__((section(".text4_8030D54")))
+void sub_8030D54 (void) {
+  if (sub_80327B8() == 1)
+    g3000C38.unk34 = 0xFF;
+}
 /*
 void sub_8030CA8 (void) {
   if (REG_SIOCNT & 0x40 == 1)

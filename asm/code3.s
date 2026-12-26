@@ -2371,21 +2371,8 @@ _08030D42:
 _08030D4C: .4byte 0x000014FD
 _08030D50: .4byte 0x0400012A
 
-	THUMB_FUNC_START sub_8030D54
-sub_8030D54: @ 0x08030D54
-	push {lr}
-	bl sub_80327B8
-	cmp r0, #1
-	bne _08030D66
-	ldr r0, _08030D6C
-	adds r0, #0x34
-	movs r1, #0xff
-	strb r1, [r0]
-_08030D66:
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08030D6C: .4byte 0x03000C38
+	.section .text4_after_8030D54
+
 	.byte 0x02, 0x4A, 0x11, 0x88, 0x02, 0x48, 0x08, 0x40, 0x10, 0x80, 0x70, 0x47, 0x0E, 0x01, 0x00, 0x04
 	.byte 0x3F, 0xFF, 0x00, 0x00
 
