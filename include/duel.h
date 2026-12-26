@@ -584,6 +584,7 @@ struct Unk3000C38 {
   u8 unk32;
   u8 unk33;
   u8 unk34;
+  u8 unk35;
 };
 
 extern struct Unk3000C38 g3000C38;

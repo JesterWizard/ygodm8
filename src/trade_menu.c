@@ -102,6 +102,7 @@ void sub_8038290 (void);
 u32 sub_80383A0 (void);
 void sub_803E094 (void);
 void sub_803E880 (void);
+void sub_803B9D4 (void);
 void sub_803E35C (void);
 void sub_8038860 (void);
 void sub_803276C (void);
@@ -2873,7 +2874,95 @@ void sub_8039B88 (void) {
 
 void sub_803D1A4 (void);
 void sub_803D274 (void);
-void sub_803EA34 (void);
+u16 sub_803EBD4 (void);
+
+__attribute__((section(".text6_803EA34")))
+void sub_803EA34 (void) {
+  u8 r6;
+  unsigned stopProcessing;
+  g2022EC0.unkFB0 = g2022EC0.unkFB2;
+  r6 = g2022EC0.unkFB2;
+  PlayMusic(SFX_SELECT);
+  sub_803D528();
+  stopProcessing = 0;
+  while (stopProcessing != 1) {
+    switch (sub_803EBD4()) {
+      case NEW_DPAD_UP:
+        sub_80387D0();
+        switch (g2022EC0.unkFB0) {
+          case 10:
+            g2022EC0.unkFB2 = r6;
+            break;
+          default:
+            g2022EC0.unkFB2 = g2022EC0.unkFB0;
+        }
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803D594();
+        break;
+      case NEW_DPAD_DOWN:
+        sub_80387EC();
+        switch (g2022EC0.unkFB0) {
+          case 10:
+            g2022EC0.unkFB2 = r6;
+            break;
+          default:
+            g2022EC0.unkFB2 = g2022EC0.unkFB0;
+        }
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803D594();
+        break;
+      case NEW_DPAD_LEFT:
+        sub_8038808();
+        switch (g2022EC0.unkFB0) {
+          case 10:
+            g2022EC0.unkFB2 = r6;
+            break;
+          default:
+            g2022EC0.unkFB2 = g2022EC0.unkFB0;
+        }
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803D594();
+        break;
+      case NEW_DPAD_RIGHT:
+        sub_8038824();
+        switch (g2022EC0.unkFB0) {
+          case 10:
+            g2022EC0.unkFB2 = r6;
+            break;
+          default:
+            g2022EC0.unkFB2 = g2022EC0.unkFB0;
+        }
+        PlayMusic(SFX_MOVE_CURSOR);
+        sub_803D594();
+        break;
+      case NEW_A_BUTTON:
+        switch (g2022EC0.unkFB0) {
+          case 10:
+            g2022EC0.unkFB2 = r6;
+            break;
+          default:
+            g2022EC0.unkFB2 = g2022EC0.unkFB0;
+        }
+        sub_803867C();
+        sub_8038464();
+        PlayMusic(SFX_SELECT);
+        WaitForVBlank();
+        stopProcessing = 1;
+        break;
+      case NEW_B_BUTTON:
+      case NEW_START_BUTTON:
+        g2022EC0.unkFB2 = r6;
+        PlayMusic(SFX_CANCEL);
+        WaitForVBlank();
+        stopProcessing = 1;
+        break;
+      default:
+        WaitForVBlank();
+        break;
+    }
+  }
+}
+
 void sub_803E96C (void);
 void sub_803C128 (void);
 
@@ -3058,6 +3147,16 @@ void sub_803DA78 (void) {
   gBLDALPHA = 0x10;
   gBLDY = 4;
 }
+
+__attribute__((section(".text6_after_803E7CC")))
+void sub_803E850 (void) {
+  PlayMusic(SFX_SELECT);
+  SetCardInfo(((u32 (*)(u8))sub_8037798)(2));
+  ShowCardDetailView();
+  sub_803B9D4();
+}
+
+asm(".section .text6_after_803E7CC\n\t.byte 0, 0\n");
 
 __attribute__((section(".text6_803E870")))
 void sub_803E870 (void) {
@@ -3454,6 +3553,30 @@ void sub_803CEF8 (void) {
 extern u16 g80DD688[];
 void sub_803DD68 (void);
 
+__attribute__((section(".text6_after_803E094")))
+void sub_803E140 (void) {
+  unsigned short i, j;
+  for (i = 0; i < 16; i++) {
+    for (j = 0; j < 512; j++) {
+      struct PlttData *pltt = (struct PlttData*)&gPaletteBuffer[j];
+      if (pltt->r > 1)
+        pltt->r -= 2;
+      else
+        pltt->r = 0;
+      if (pltt->g > 1)
+        pltt->g -= 2;
+      else
+        pltt->g = 0;
+      if (pltt->b > 1)
+        pltt->b -= 2;
+      else
+        pltt->b = 0;
+    }
+    SetVBlankCallback(LoadPalettes);
+    WaitForVBlank();
+  }
+}
+
 __attribute__((section(".text6_803E214")))
 void sub_803E214 (void) {
   gBLDALPHA = g80DD688[g2022EC0.unkFBC];
@@ -3818,3 +3941,21 @@ u16 sub_803EBD4 (void) {
 
 
 asm(".section .text6_803EBD4\n\t.byte 0, 0\n");
+
+__attribute__((section(".text6_803BF08")))
+void sub_803BF08 (void) {
+  u16 *oam = gOamBuffer + 52;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
+
+__attribute__((section(".text6_803BEE4")))
+void sub_803BEE4 (void) {
+  u16 *oam = gOamBuffer + 48;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}

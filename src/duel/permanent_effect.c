@@ -167,6 +167,15 @@ void sub_802ACC0 (void) {
 }
 
 
+__attribute__((section(".text3_802ADCC")))
+void sub_802ADCC (u8 *arg) {
+  sub_80408BC();
+  sub_802AAF0(arg);
+  SetVBlankCallback(LoadOam);
+  LoadCharblock4();
+  WaitForVBlank();
+}
+
 void TryEvolveMothCards (void) {
   unsigned char unused[12];
   unsigned char i;

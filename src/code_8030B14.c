@@ -230,6 +230,15 @@ void sub_80326D4 (void) {
   g->unk18 = g->unk10;
 }
 
+__attribute__((section(".text4_80326EC")))
+void sub_80326EC (void) {
+  g3000C38.unk30 = 4;
+  g3000C38.unk31 = 4;
+  g3000C38.unk33 = 0;
+  g3000C38.unk34 = 0xFF;
+  g3000C38.unk35 = 0;
+}
+
 __attribute__((section(".text4_803268C")))
 void sub_803268C (void) {
   sub_803269C();
@@ -662,6 +671,22 @@ int sub_8032714 (void) {
   if (g3000C38.unk4)
     return 1;
   return 0;
+}
+
+__attribute__((section(".text4_80311CC")))
+void sub_80311CC (void) {
+  struct Unk3000C38 *g = &g3000C38;
+  u8 v;
+
+  g->unk33 = 7;
+  v = sub_8032714();
+  if (v <= 1) {
+    g->unk31 = v;
+    g->unk34 = 0;
+  } else {
+    g->unk31 = 4;
+    g->unk34 = 1;
+  }
 }
 
 __attribute__((section(".text4_80327A8")))
