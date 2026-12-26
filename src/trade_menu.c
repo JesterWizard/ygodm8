@@ -2779,4 +2779,12 @@ void sub_803BFD8 (void) {
   gBLDY = 8;
 }
 
+__attribute__((section(".text6_803A490")))
+void sub_803A490 (void) {
+  struct OamData *src = (struct OamData *)(gOamBuffer + 48);
+  struct OamData *dst = src + 1;
+  *dst = *src;
+  dst->objMode = 2;
+}
+
 
