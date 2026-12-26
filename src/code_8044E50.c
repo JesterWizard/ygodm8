@@ -20,21 +20,30 @@ void sub_8044E50 (unsigned short* arg0, unsigned short arg1, unsigned short arg2
     *arg0 = (a * 15 >> 4) | (a * 200 >> 8) << 5 | (a * 145 >> 8) << 10;
   }
 }
-/*
-void sub_8044EC8 (unsigned short* arg0, unsigned short arg1, unsigned short arg2, unsigned char arg3) {
+// Darkens each palette entry in arg1..arg2 (inclusive) by arg3/16
+// per component. Declaration order is load-bearing: it puts the
+// spilled copies at [sp] (b) and [sp, #4] (fade) as in retail.
+// Placed in its own section so it lands at 0x08044EC8 after
+// sub_8044E50's .text and before the still-asm helpers in
+// asm/code_803F02C.s (see ldscript.ld).
+__attribute__((section(".text_8044EC8")))
+void sub_8044EC8 (unsigned short* arg0, unsigned short arg1, unsigned short arg2, int arg3) {
   unsigned short b = arg2;
+  unsigned char fade = arg3;
   unsigned short c = arg1;
   arg0 += c;
   for (; c <= b; arg0++, c++) {
     unsigned char r5 = *arg0 & 31;
     unsigned char r6 = (*arg0 & 0x3E0) >> 5;
     unsigned char r4 = (*arg0 & 0x7C00) >> 10;
-    fix_mul(r5, fix_div(arg3, 16));
-    *arg0 = ;
+    *arg0 = (unsigned char)(r5 - fix_mul(r5, fix_div(fade, 16))) | (unsigned char)(r6 - fix_mul(r6, fix_div(fade, 16))) << 5 | (unsigned char)(r4 - fix_mul(r4, fix_div(fade, 16))) << 10;
   }
 }
 
-*/
+/* Retail pads this function to the next 4-byte boundary with 0x0000
+   rather than the assembler's default Thumb nop padding. */
+__attribute__((section(".text_8044EC8")))
+const unsigned short sub_8044EC8_padding = 0;
 __attribute__((section(".text_804505C")))
 unsigned short sub_804505C (unsigned char arg0, unsigned char arg1, unsigned char arg2) {
   return (unsigned)(arg0 * 77 + arg1 * 151 + arg2 * 28) / 256;
