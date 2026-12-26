@@ -244,6 +244,7 @@ SECTIONS
         src/cutscene.o(.text_8004894);
         src/cutscene.o(.text_80048F8);
         asm/cutscenes.o(.text_after_8004894);
+        src/cutscene.o(.text_8004A18);
         src/cutscene.o(.text_8004B44);
         src/cutscene.o(.text_8004C30);
         src/cutscene.o(.text_8004CFC);
