@@ -4724,54 +4724,6 @@ _0803D1A0: .4byte 0xFFFFFC00
 
 	.section .text6_after_803D490
 
-	THUMB_FUNC_START sub_803D4AC
-sub_803D4AC: @ 0x0803D4AC
-	push {lr}
-	bl sub_803C03C
-	bl sub_803C1E4
-	bl sub_803D04C
-	bl sub_803D9A0
-	bl sub_803DA98
-	bl DisableDisplay
-	ldr r0, _0803D514
-	bl SetVBlankCallback
-	bl WaitForVBlank
-	bl LoadPalettes
-	bl LoadVRAM
-	bl LoadBgOffsets
-	bl LoadBlendingRegs
-	ldr r1, _0803D518
-	ldr r2, _0803D51C
-	adds r0, r2, #0
-	strh r0, [r1]
-	adds r1, #2
-	ldr r2, _0803D520
-	adds r0, r2, #0
-	strh r0, [r1]
-	adds r1, #2
-	ldr r2, _0803D524
-	adds r0, r2, #0
-	strh r0, [r1]
-	adds r1, #2
-	adds r2, #0xfd
-	adds r0, r2, #0
-	strh r0, [r1]
-	bl sub_803DAD8
-	movs r1, #0x80
-	lsls r1, r1, #0x13
-	movs r2, #0xff
-	lsls r2, r2, #8
-	adds r0, r2, #0
-	strh r0, [r1]
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0803D514: .4byte LoadOam
-_0803D518: .4byte 0x04000008
-_0803D51C: .4byte 0x00001708
-_0803D520: .4byte 0x00001F0D
-_0803D524: .4byte 0x00000E06
-
 	.section .text6_after_803D594
 
 .section .text6_after_803D62C
