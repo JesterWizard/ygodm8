@@ -2857,3 +2857,11 @@ void sub_803A4D8 (void) {
   *oamBuff++ = 0;
   *oamBuff++ = 0x100;
 }
+
+__attribute__((section(".text6_803A4FC")))
+void sub_803A4FC (void) {
+  struct OamData *src = (struct OamData *)gOamBuffer + 12;
+  struct OamData *dst = src + 1;
+  *dst = *src;
+  dst->objMode = 2;
+}
