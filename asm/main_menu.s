@@ -758,28 +758,7 @@ _0802525C: .4byte 0x02000200
 	.byte 0x18, 0x43, 0x01, 0xC4, 0x08, 0x32, 0x01, 0x36, 0x66, 0x45, 0xEE, 0xD3, 0xF0, 0xBC, 0x01, 0xBC
 	.byte 0x00, 0x47, 0x00, 0x00, 0xFF, 0xF3, 0xFF, 0xFF
 
-	THUMB_FUNC_START sub_80252B8
-sub_80252B8: @ 0x080252B8
-	push {r4, lr}
-	movs r2, #0
-	ldrb r0, [r0, #1]
-	cmp r2, r0
-	bhs _080252D4
-	movs r4, #0x80
-	lsls r4, r4, #2
-	movs r3, #0x80
-	lsls r3, r3, #0x11
-_080252CA:
-	stm r1!, {r4}
-	stm r1!, {r3}
-	adds r2, #1
-	cmp r2, r0
-	blo _080252CA
-_080252D4:
-	pop {r4}
-	pop {r0}
-	bx r0
-	.byte 0x00, 0x00
+	.section .text_after_80252B8
 
 	THUMB_FUNC_START sub_80252DC
 sub_80252DC: @ 0x080252DC
