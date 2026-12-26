@@ -359,6 +359,35 @@ void sub_80055D8 (void) {
   LoadBgOffsets();
 }
 
+// Placed in its own section so it lands at 0x080056F8 after
+// sub_80056CC in asm/world_map.s (see ldscript.ld). Called when a
+// world-map destination is confirmed: enable brightness blending,
+// fade the music out, darken the screen by stepping gBLDY to 0xF,
+// then wait before the caller clears the graphics buffers.
+__attribute__((section(".text_80056F8")))
+void sub_80056F8 (void) {
+  u16 i;
+  u16 delay = 1;
+  u16 interval = 1;
+  gBLDCNT = 0xFC;
+  gBLDY = 0;
+  for (i = 0; i < 15; i++)
+    WaitForVBlank();
+  FadeOutMusic(4);
+  while (gBLDY <= 0xF) {
+    if (delay != 0) {
+      delay--;
+    } else {
+      gBLDY++;
+      LoadBlendingRegs();
+      delay = interval;
+    }
+    WaitForVBlank();
+  }
+  for (i = 0; i < 15; i++)
+    WaitForVBlank();
+}
+
 // Placed in its own section so it lands at 0x080056CC between the
 // still-asm helpers in asm/world_map.s (see ldscript.ld).
 __attribute__((section(".text_80056CC")))
