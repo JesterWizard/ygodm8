@@ -2500,3 +2500,12 @@ void sub_803E870 (void) {
   PlayMusic(SFX_SELECT);
   WaitForVBlank();
 }
+
+__attribute__((section(".text6_803ED68")))
+u32 sub_803ED68 (void) {
+  PlayMusic(SFX_CANCEL);
+  return 1;
+}
+
+
+asm(".section .text6_803ED68\n\t.byte 0, 0\n");

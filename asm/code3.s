@@ -19057,16 +19057,6 @@ _0803ED4E:
 _0803ED60: .4byte 0x02022EC0
 _0803ED64: .4byte 0x00000321
 
-	THUMB_FUNC_START sub_803ED68
-sub_803ED68: @ 0x0803ED68
-	push {lr}
-	movs r0, #0x38
-	bl PlayMusic
-	movs r0, #1
-	pop {r1}
-	bx r1
-	.byte 0x00, 0x00
-
 //TradeMenu end
 
 
