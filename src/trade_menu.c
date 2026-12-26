@@ -2703,6 +2703,15 @@ void sub_803A568 (void) {
   gBLDY = 4;
 }
 
+__attribute__((section(".text6_803A4D8")))
+void sub_803A4D8 (void) {
+  u16 *oamBuff = gOamBuffer + 52;
+  *oamBuff++ = 0x200;
+  *oamBuff++ = 0;
+  *oamBuff++ = 0;
+  *oamBuff++ = 0x100;
+}
+
 __attribute__((section(".text6_803BFB8")))
 void sub_803BFB8 (void) {
   gBLDCNT = 0xFA;

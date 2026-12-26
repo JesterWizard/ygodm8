@@ -7775,25 +7775,7 @@ sub_803A4B4: @ 0x0803A4B4
 	.align 2, 0
 _0803A4D4: .4byte gOamBuffer+0x60
 
-	THUMB_FUNC_START sub_803A4D8
-sub_803A4D8: @ 0x0803A4D8
-	ldr r0, _0803A4F8
-	movs r2, #0x80
-	lsls r2, r2, #2
-	adds r1, r2, #0
-	strh r1, [r0]
-	adds r0, #2
-	movs r1, #0
-	strh r1, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	movs r2, #0x80
-	lsls r2, r2, #1
-	adds r1, r2, #0
-	strh r1, [r0, #2]
-	bx lr
-	.align 2, 0
-_0803A4F8: .4byte gOamBuffer+0x68
+	.section .text6_after_803A4D8
 
 	THUMB_FUNC_START sub_803A4FC
 sub_803A4FC: @ 0x0803A4FC
