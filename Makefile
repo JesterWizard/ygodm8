@@ -146,6 +146,17 @@ $(C_BUILDDIR)/code_8059EA0.o: $(C_SUBDIR)/code_8059EA0.c include/constants/card_
 	@echo "AS      $@"
 	$(AS) $(ASFLAGS) $(C_BUILDDIR)/code_8059EA0.s -o $@
 
+# sub_8059F68 (MP2K sound driver) matches only under old_agbcc -O2;
+# split into its own TU for that reason. old_agbcc rejects
+# -fprologue-bugfix.
+$(C_BUILDDIR)/code_8059F68.o: $(C_SUBDIR)/code_8059F68.c include/constants/card_ids.h | tools/preproc/preproc
+	@echo "CC      $<"
+	@mkdir -p $(dir $@)
+	$(CPP) $(CPPFLAGS) -MMD -MP -MT $@ -MF $(C_BUILDDIR)/code_8059F68.d $< -o $(C_BUILDDIR)/code_8059F68.i
+	@$(PREPROC) $(C_BUILDDIR)/code_8059F68.i charmap.txt | tools/agbcc/bin/old_agbcc$(EXE) -mthumb-interwork -Wimplicit -Werror -O2 -fhex-asm -fshort-enums -o $(C_BUILDDIR)/code_8059F68.s
+	@echo "AS      $@"
+	$(AS) $(ASFLAGS) $(C_BUILDDIR)/code_8059F68.s -o $@
+
 # sub_805A734 (MP2K sound driver) matches only under old_agbcc -O2;
 # agbcc at any -O level merges its two flag branches. Split into its
 # own TU for that reason. old_agbcc rejects -fprologue-bugfix. Also
