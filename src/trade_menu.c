@@ -4652,6 +4652,30 @@ end:
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC000 + (g80DD7E0[arg0] << 5), buffer, 0x901);
 }
 
+extern u8 g80DD7FE[];
+extern u8 g80DD803[];
+__attribute__((section(".text6_803C6BC")))
+void sub_803C6BC (u8 arg0) {
+  u32 offset;
+  u16 *ptr;
+  const u8 *col = &g80DD7FE[arg0];
+  offset = (g80DD803[arg0] << 5) + 0x7C00;
+  offset += *col;
+  ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
+  if (g2022EC0.unk321[gCardInfo.id]) {
+    ConvertU16ToDigitBuffer(g2022EC0.unk321[((u32 (*)(u8))sub_80383E4)(arg0)], 0);
+    *ptr = gDigitBufferU16[2] + 7 | 0x5000;
+    ptr++;
+    *ptr = gDigitBufferU16[3] + 7 | 0x5000;
+    ptr[1] = gDigitBufferU16[4] + 7 | 0x5000;
+  } else {
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr[1] = 0x5000;
+  }
+}
+
 __attribute__((section(".text6_803ECA0")))
 u32 sub_803ECA0 (void) {
   u32 ret = 0;

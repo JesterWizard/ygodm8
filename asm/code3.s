@@ -4345,77 +4345,7 @@ _0803C538:
 	.byte 0x21, 0x03, 0x00, 0x00, 0xD0, 0x1B, 0x02, 0x02, 0xA0, 0x21, 0xC9, 0x01, 0x08, 0x1C, 0x20, 0x80
 	.byte 0x02, 0x34, 0x20, 0x80, 0x60, 0x80, 0x30, 0xBC, 0x01, 0xBC, 0x00, 0x47
 
-	THUMB_FUNC_START sub_803C6BC
-sub_803C6BC: @ 0x0803C6BC
-	push {r4, r5, lr}
-	lsls r0, r0, #0x18
-	lsrs r2, r0, #0x18
-	ldr r1, _0803C724
-	adds r1, r2, r1
-	ldr r0, _0803C728
-	adds r0, r2, r0
-	ldrb r0, [r0]
-	lsls r0, r0, #5
-	movs r3, #0xf8
-	lsls r3, r3, #7
-	adds r0, r0, r3
-	ldrb r1, [r1]
-	adds r0, r0, r1
-	lsls r0, r0, #1
-	ldr r1, _0803C72C
-	adds r4, r0, r1
-	ldr r1, _0803C730
-	ldr r0, _0803C734
-	ldrh r0, [r0, #0x10]
-	ldr r3, _0803C738
-	adds r5, r1, r3
-	adds r0, r0, r5
-	ldrb r0, [r0]
-	cmp r0, #0
-	beq _0803C740
-	adds r0, r2, #0
-	bl sub_80383E4
-	adds r0, r0, r5
-	ldrb r0, [r0]
-	movs r1, #0
-	bl ConvertU16ToDigitBuffer
-	ldr r2, _0803C73C
-	ldrb r0, [r2, #2]
-	adds r0, #7
-	movs r3, #0xa0
-	lsls r3, r3, #7
-	adds r1, r3, #0
-	orrs r0, r1
-	strh r0, [r4]
-	adds r4, #2
-	ldrb r0, [r2, #3]
-	adds r0, #7
-	orrs r0, r1
-	strh r0, [r4]
-	ldrb r0, [r2, #4]
-	adds r0, #7
-	orrs r0, r1
-	b _0803C74C
-	.align 2, 0
-_0803C724: .4byte 0x080DD7FE
-_0803C728: .4byte 0x080DD803
-_0803C72C: .4byte 0x02000400
-_0803C730: .4byte 0x02022EC0
-_0803C734: .4byte gCardInfo
-_0803C738: .4byte 0x00000321
-_0803C73C: .4byte 0x02021BD0
-_0803C740:
-	movs r1, #0xa0
-	lsls r1, r1, #7
-	adds r0, r1, #0
-	strh r0, [r4]
-	adds r4, #2
-	strh r0, [r4]
-_0803C74C:
-	strh r0, [r4, #2]
-	pop {r4, r5}
-	pop {r0}
-	bx r0
+	.section .text6_after_803C6BC
 
 	THUMB_FUNC_START sub_803C754
 sub_803C754: @ 0x0803C754
