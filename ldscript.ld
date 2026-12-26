@@ -658,6 +658,8 @@ SECTIONS
         /*lib code*/
 
         asm/code_80584B4.o(.text);
+        src/code_80584B4.o(.text_80587A0);
+        asm/code_80584B4.o(.text_after_80587A0);
         src/code_80584B4.o(.text);
         asm/code_80584B4.o(.text2);
         /* libgcc members in retail order (template lesson: archive extraction
