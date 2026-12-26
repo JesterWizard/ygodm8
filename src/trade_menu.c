@@ -2673,6 +2673,22 @@ void sub_803D62C (void) {
   } while (++i <= 4);
 }
 
+extern u16 g80DD7E0[];
+
+__attribute__((section(".text6_803D688")))
+void sub_803D688 (void) {
+  u8 *ptr = gBgVram.cbb0 + 0xC000 + g80DD7E0[3] * 32;
+  CpuSet(ptr, ptr + 0x500, 0x280);
+  ptr -= 0x500;
+  CpuSet(ptr, ptr + 0x500, 0x280);
+  ptr -= 0x500;
+  CpuSet(ptr, ptr + 0x500, 0x280);
+  ptr -= 0x500;
+  CpuSet(ptr, ptr + 0x500, 0x280);
+  SetCardInfo((u16)sub_80383E4(0));
+  sub_803C540(0);
+}
+
 __attribute__((section(".text6_803D3CC")))
 void sub_803D3CC (void) {
   sub_803D9C4();
