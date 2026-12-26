@@ -4619,6 +4619,30 @@ void sub_8039624 (u8 arg0) {
   } while (++i <= 2);
 }
 
+extern u8 g80DD7CC[];
+extern u8 g80DD7D1[];
+__attribute__((section(".text6_803C4A4")))
+void sub_803C4A4 (u8 arg0) {
+  u32 offset;
+  u16 *ptr;
+  const u8 *col = &g80DD7CC[arg0];
+  offset = (g80DD7D1[arg0] << 5) + 0x7C00;
+  offset += *col;
+  ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
+  if (g2022EC0.unk321[gCardInfo.id]) {
+    ConvertU16ToDigitBuffer(gCardInfo.id, 1);
+    *ptr++ = gDigitBufferU16[0] + 7 | 0x5000;
+    *ptr++ = gDigitBufferU16[1] + 7 | 0x5000;
+    ptr[0] = gDigitBufferU16[2] + 7 | 0x5000;
+    ptr[1] = gDigitBufferU16[3] + 7 | 0x5000;
+  } else {
+    *ptr++ = 0x5000;
+    *ptr++ = 0x5000;
+    *ptr = 0x5000;
+    ptr[1] = 0x5000;
+  }
+}
+
 __attribute__((section(".text6_803C540")))
 void sub_803C540 (u8 arg0) {
   u8 buffer[44];
