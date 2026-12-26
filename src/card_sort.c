@@ -481,6 +481,18 @@ void sub_8033158 (void) {
   }
 }
 
+__attribute__((section(".text5_8032F50")))
+void sub_8032F50 (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gSortableEntries[i].sortKey = (u64)(gCardAtks[gCardSortContext.cards[i]] + 1 & 0xFFFF) * 0x10000;
+    gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
+    if (gShopTempCardQty[gCardSortContext.cards[i]])
+      gSortableEntries[i].sortKey |= 0x1000000000000000;
+  }
+}
+
 __attribute__((section(".text5_80332C8")))
 void sub_80332C8 (void) {
   unsigned i;
