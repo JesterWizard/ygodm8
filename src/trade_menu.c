@@ -3962,6 +3962,23 @@ extern u16 g80DD83E[];
 extern u16 g80DD848[];
 extern u16 g80DD852[];
 
+__attribute__((section(".text6_803D7F8")))
+void sub_803D7F8 (u8 arg0) {
+  u8 *dest = gBgVram.cbb0 + 0x10000 + g80DD852[arg0] * 32;
+  u8 flag = g2022EC0.unk321[gCardInfo.id];
+  if (flag) {
+    sub_80573D0(dest, gCardInfo.id);
+  } else {
+    CpuFill16(flag, dest, 0x100);
+    dest += 0x400;
+    CpuFill16(flag, dest, 0x100);
+    dest += 0x400;
+    CpuFill16(flag, dest, 0x100);
+    dest += 0x400;
+    CpuFill16(flag, dest, 0x100);
+  }
+}
+
 __attribute__((section(".text6_803CDAC")))
 void sub_803CDAC (void) {
   u8 *src;
