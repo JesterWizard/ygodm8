@@ -91,6 +91,31 @@ void sub_8007AB8(void) {
   }
 }
 
+__attribute__((section(".text_8007BB0")))
+void sub_8007BB0(void) {
+  u16 divisors[5];
+  u8 i;
+  u8 started = 0;
+  memcpy(divisors, gUnk_8088E62, 10);
+  for (i = 0; i <= 4; i++) {
+    u8 digit = (u8)(gLifePointsOutsideDuel / divisors[i] % 10);
+    if (digit != 0) {
+      u8 col = i + 14;
+      gVr.tileMap[0x7D00 + col] |= g8DF811C[digit] + 1;
+      gVr.tileMap[0x7D20 + col] |= g8DF811C[digit] + 3;
+      started = 1;
+    } else if (started == 1) {
+      u8 col = i + 14;
+      gVr.tileMap[0x7D00 + col] |= g8DF811C[0] + 1;
+      gVr.tileMap[0x7D20 + col] |= g8DF811C[0] + 3;
+    } else {
+      u8 col = i + 14;
+      gVr.tileMap[0x7D00 + col] |= g8DF811C[10] + 1;
+      gVr.tileMap[0x7D20 + col] |= g8DF811C[10] + 3;
+    }
+  }
+}
+
 __attribute__((section(".text_8007DE4")))
 void sub_8007DE4(void)
 {

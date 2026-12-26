@@ -47,6 +47,21 @@ void sub_805882C (void) {
   *(u16 *)0x04000204 = (*(u16 *)0x04000204 & 0xFFFC) | 3;
 }
 
+// Copies src to dst, then verifies via the RAM-resident compare helper
+// installed at 0x020245B0, retrying up to three times on mismatch.
+u8 *sub_80588C4 (u8 *src, u8 *dst, int len)
+{
+  u8 i;
+  u8 *ret;
+
+  for (i = 0; i < 3; i++) {
+    sub_80587A0(src, dst, len);
+    ret = ((u8 *(*)(u8 *, u8 *, int))*(u32 *)0x020245B0)(src, dst, len);
+    if (ret == NULL) break;
+  }
+  return ret;
+}
+
 __attribute__((section(".text_80587A0")))
 void sub_80587A0 (u8 *src, u8 *dst, int len)
 {
@@ -110,4 +125,34 @@ void sub_80595C4 (void)
       mplay++;
     } while (--i != 0);
   }
+}
+
+__attribute__((section(".text_805977C")))
+void sub_805977C (void)
+{
+  struct MusicPlayer *mplay;
+  u16 numPlayers;
+  u32 i;
+
+  numPlayers = (u16)UNK12;
+  if (numPlayers != 0) {
+    mplay = (struct MusicPlayer *)0x08AFBD0C;
+    i = numPlayers;
+    do {
+      m4aMPlayStop(mplay->info);
+      mplay++;
+    } while (--i != 0);
+  }
+}
+
+__attribute__((section(".text_805999C")))
+void sub_805999C (struct MusicPlayerTrack *track)
+{
+  ((void (*)(struct MusicPlayerTrack *))*(u32 *)0x020255F8)(track);
+}
+
+__attribute__((section(".text_80599B0")))
+void sub_80599B0 (struct MusicPlayerInfo *info)
+{
+  (*(MPlayMainFunc *)0x020255FC)(info);
 }

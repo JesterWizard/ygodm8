@@ -29,45 +29,6 @@ LZ77UnCompWram: @ 0x0805875C
 
 .section .text2
 
-	THUMB_FUNC_START sub_80588C4
-sub_80588C4: @ 0x080588C4
-	push {r4, r5, r6, r7, lr}
-	adds r6, r0, #0
-	adds r5, r1, #0
-	adds r4, r2, #0
-	movs r7, #0
-	b _080588D6
-_080588D0:
-	adds r0, r7, #1
-	lsls r0, r0, #0x18
-	lsrs r7, r0, #0x18
-_080588D6:
-	cmp r7, #2
-	bhi _080588F8
-	adds r0, r6, #0
-	adds r1, r5, #0
-	adds r2, r4, #0
-	bl sub_80587A0
-	ldr r0, _08058900
-	ldr r3, [r0]
-	adds r0, r6, #0
-	adds r1, r5, #0
-	adds r2, r4, #0
-	bl _call_via_r3
-	adds r3, r0, #0
-	cmp r3, #0
-	bne _080588D0
-_080588F8:
-	adds r0, r3, #0
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.align 2, 0
-_08058900: .4byte 0x020245B0
-
-
-
-
 
 // m4a_1.s
 
@@ -1270,30 +1231,8 @@ _08059744: .4byte 0x08AFBDE4
 	.byte 0x11, 0x68, 0x00, 0x68, 0x81, 0x42, 0x02, 0xD1, 0x10, 0x1C, 0xFF, 0xF7, 0x0D, 0xFF, 0x01, 0xBC
 	.byte 0x00, 0x47, 0x00, 0x00, 0x0C, 0xBD, 0xAF, 0x08, 0xE4, 0xBD, 0xAF, 0x08
 
-	THUMB_FUNC_START sub_805977C
-sub_805977C: @ 0x0805977C
-	push {r4, r5, lr}
-	ldr r0, _080597A0
-	lsls r0, r0, #0x10
-	lsrs r0, r0, #0x10
-	cmp r0, #0
-	beq _0805979A
-	ldr r5, _080597A4
-	adds r4, r0, #0
-_0805978C:
-	ldr r0, [r5]
-	bl m4aMPlayStop
-	adds r5, #0xc
-	subs r4, #1
-	cmp r4, #0
-	bne _0805978C
-_0805979A:
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_080597A0: .4byte 0x00000012
-_080597A4: .4byte 0x08AFBD0C
+	.section .text_after_805977C
+
 	.byte 0x00, 0xB5, 0xFF, 0xF7, 0xED, 0xFE, 0x01, 0xBC
 	.byte 0x00, 0x47, 0x00, 0x00, 0x30, 0xB5, 0x08, 0x48, 0x00, 0x04, 0x00, 0x0C, 0x00, 0x28, 0x08, 0xD0
 	.byte 0x06, 0x4D, 0x04, 0x1C, 0x28, 0x68, 0xFF, 0xF7, 0xDF, 0xFE, 0x0C, 0x35, 0x01, 0x3C, 0x00, 0x2C
@@ -1443,27 +1382,9 @@ _08059990: .4byte 0x00000000
 _08059994: .4byte 0x05000040
 	.byte 0x2A, 0xDF, 0x70, 0x47
 
-	THUMB_FUNC_START sub_805999C
-sub_805999C: @ 0x0805999C
-	push {lr}
-	ldr r1, _080599AC
-	ldr r1, [r1]
-	bl _call_via_r1
-	pop {r0}
-	bx r0
-	.align 2, 0
-_080599AC: .4byte 0x020255F8
+	.section .text_after_805999C
 
-	THUMB_FUNC_START sub_80599B0
-sub_80599B0: @ 0x080599B0
-	push {lr}
-	ldr r1, _080599C0
-	ldr r1, [r1]
-	bl _call_via_r1
-	pop {r0}
-	bx r0
-	.align 2, 0
-_080599C0: .4byte 0x020255FC
+	.section .text_after_80599B0
 
 	THUMB_FUNC_START sub_80599C4
 sub_80599C4: @ 0x080599C4
