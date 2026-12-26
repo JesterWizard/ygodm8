@@ -63,3 +63,30 @@ void StatusMenu (void) {
     *(u16*)ptr = temp2;
   }
 }*/
+
+extern u16 gUnk_8088E62[];
+
+__attribute__((section(".text_8007AB8")))
+void sub_8007AB8(void) {
+  u16 divisors[5];
+  u8 i;
+  u8 started = 0;
+  memcpy(divisors, gUnk_8088E62, 10);
+  for (i = 0; i <= 4; i++) {
+    u8 digit = (u8)((u16)(*(u16 *)gUnk_8E0CD14[2] / divisors[i]) % 10);
+    if (digit != 0) {
+      u8 col = i + 14;
+      gVr.tileMap[0x7C60 + col] |= g8DF811C[digit] + 1;
+      gVr.tileMap[0x7C80 + col] |= g8DF811C[digit] + 3;
+      started = 1;
+    } else if (started == 1) {
+      u8 col = i + 14;
+      gVr.tileMap[0x7C60 + col] |= g8DF811C[0] + 1;
+      gVr.tileMap[0x7C80 + col] |= g8DF811C[0] + 3;
+    } else {
+      u8 col = i + 14;
+      gVr.tileMap[0x7C60 + col] |= g8DF811C[10] + 1;
+      gVr.tileMap[0x7C80 + col] |= g8DF811C[10] + 3;
+    }
+  }
+}
