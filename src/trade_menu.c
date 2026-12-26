@@ -1940,6 +1940,16 @@ void sub_803A34C (u8 arg0) {
   sub_80573D0(gBgVram.cbb4 + g80DD73A[arg0] * 32, gCardInfo.id);
 }
 
+void sub_80396B0 (void);
+__attribute__((section(".text6_803A378")))
+void sub_803A378 (void) {
+  u8 *base;
+  CpuFill16(0, base = (void *)0x02004400, 32);
+  CopyStringTilesToVRAMBuffer(base + 0x20, (const u8 *)0x080DDF7C, 0x901);
+  CpuFill16(0x5000, base + 0x3000, 0x800);
+  sub_80396B0();
+}
+
 extern u16 g80DD96A[];
 __attribute__((section(".text6_803BD18")))
 void sub_803BD18 (u8 arg0) {

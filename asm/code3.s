@@ -3835,47 +3835,6 @@ _0803A348: .4byte 0x02021BD0
 
 	.section .text6_after_803A34C
 
-	THUMB_FUNC_START sub_803A378
-sub_803A378: @ 0x0803A378
-	push {r4, lr}
-	sub sp, #4
-	mov r1, sp
-	movs r0, #0
-	strh r0, [r1]
-	ldr r4, _0803A3C0
-	ldr r2, _0803A3C4
-	mov r0, sp
-	adds r1, r4, #0
-	bl CpuSet
-	adds r0, r4, #0
-	adds r0, #0x20
-	ldr r1, _0803A3C8
-	ldr r2, _0803A3CC
-	bl CopyStringTilesToVRAMBuffer
-	mov r0, sp
-	adds r0, #2
-	movs r2, #0xa0
-	lsls r2, r2, #7
-	adds r1, r2, #0
-	strh r1, [r0]
-	movs r1, #0xc0
-	lsls r1, r1, #6
-	adds r4, r4, r1
-	ldr r2, _0803A3D0
-	adds r1, r4, #0
-	bl CpuSet
-	bl sub_80396B0
-	add sp, #4
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0803A3C0: .4byte 0x02004400
-_0803A3C4: .4byte 0x01000010
-_0803A3C8: .4byte 0x080DDF7C
-_0803A3CC: .4byte 0x00000901
-_0803A3D0: .4byte 0x01000400
-
 	.section .text6_after_803A3D4
 
 	.section .text6_after_803A424
