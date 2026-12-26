@@ -7,6 +7,7 @@ void sub_8032830 (void);
 void sub_8030D84 (void);
 void sub_8030D54 (void);
 void sub_8008478 (void (*func)(void));
+void sub_8008504 (void (*func)(void));
 void sub_8008490 (void);
 extern vu16 g2020E00;
 extern u16 g2022EA8;
@@ -626,6 +627,14 @@ void sub_8030E10 (void) {
   sub_8030E5C();
   REG_TM3CNT_H = 0;
   REG_TM3CNT_L = 0xD880;
+}
+
+__attribute__((section(".text4_8030E30")))
+void sub_8030E30 (void) {
+  sub_8008504((void (*)(void))0x08030D71);
+  REG_IME = 0;
+  REG_IE |= 64;
+  REG_IME = 1;
 }
 
 __attribute__((section(".text4_8030EBC")))
