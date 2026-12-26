@@ -261,9 +261,12 @@ __attribute__((section(".text_800B17C")))
 int sub_800B17C (void) {
   return sub_80588C4((u8 *)0x080D2CF0, 0x0E000001, 0xF);
 }
-/*
+// Placed in its own section so it lands at 0x0800B0AC between the
+// still-asm helpers in asm/code_8009228.s (see ldscript.ld).
+// Writes the u16 arg to SRAM at 0x0E00401E via sub_80588C4.
+__attribute__((section(".text_800B0AC")))
 int sub_800B0AC (u16 arg0) {
   u16 fill = arg0;
-  u32 temp = 0x0E00401E;
-  return sub_80588C4(&fill, temp, 2);
-}*/
+  int temp = 0x0E00401E;
+  return sub_80588C4((u8 *)&fill, temp, 2);
+}
