@@ -304,10 +304,8 @@ static void LoadWorldMapGfx (unsigned char arg0, unsigned char arg1) {
   WaitForVBlank();
 }
 
-/*
 //cursor sprites
 void sub_800521C (unsigned char arg0) {
-  u32* oam;
   if (gUnk_8DF7A28->unk23 == gUnk_8DF76F8[arg0][gUnk_8DF7A28->unk24].unk0) {
     gUnk_8DF7A28->unk23 = 0;
     gUnk_8DF7A28->unk24++;
@@ -317,20 +315,15 @@ void sub_800521C (unsigned char arg0) {
   else
     gUnk_8DF7A28->unk23++;
 
-  //TODO: macro?
-  //visible sprite
-  oam = (u32*)(gOamBuffer + 2);
-  oam[0] = ((gUnk_8DF76F8[arg0][gUnk_8DF7A28->unk24].unk4->b & 0x1FF) << 16) |
+  ((u32*)(gOamBuffer + 8))[0] = ((gUnk_8DF76F8[arg0][gUnk_8DF7A28->unk24].unk4->b & 0x1FF) << 16) |
            (gUnk_8DF76F8[arg0][gUnk_8DF7A28->unk24].unk4->a & 0xFF) |
            0x80000000;
-  oam[1] = gUnk_8DF76F8[arg0][gUnk_8DF7A28->unk24].unk4->c | 0x208;
-
-  //window sprite
-  oam[2] = ((gUnk_8DF76F8[arg0][gUnk_8DF7A28->unk24].unk4->b & 0x1FF) << 16) |
+  ((u32*)(gOamBuffer + 8))[1] = gUnk_8DF76F8[arg0][gUnk_8DF7A28->unk24].unk4->c | 0x8200;
+  ((u32*)(gOamBuffer + 8))[2] = ((gUnk_8DF76F8[arg0][gUnk_8DF7A28->unk24].unk4->b & 0x1FF) << 16) |
            (gUnk_8DF76F8[arg0][gUnk_8DF7A28->unk24].unk4->a & 0xFF) |
            0x80000800;
-  oam[3] = gUnk_8DF76F8[arg0][gUnk_8DF7A28->unk24].unk4->c | 0x208;
-}*/
+  ((u32*)(gOamBuffer + 8))[3] = gUnk_8DF76F8[arg0][gUnk_8DF7A28->unk24].unk4->c | 0x8200;
+}
 
 // Placed in its own section so it lands at 0x080054C4 between the
 // still-asm helpers in asm/world_map.s (see ldscript.ld).
