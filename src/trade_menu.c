@@ -1939,6 +1939,13 @@ void sub_803B468 (void);
 void sub_803BE54 (void);
 void sub_803B510 (void);
 void sub_803B2A8 (void);
+extern u8 g2023E71;
+extern void (*g8E0CEB0[])(u8);
+void sub_803C4A4 (u8);
+void sub_803C540 (u8);
+void sub_803D768 (u8);
+void sub_803C6BC (u8);
+void sub_803D7F8 (u8);
 void CopyStarTile(void*);
 void CopySwordTile(void*);
 void CopyShieldTile(void*);
@@ -2175,6 +2182,22 @@ void sub_8038F1C (void) {
   sub_803A0AC();
 }
 */
+
+__attribute__((section(".text6_803D62C")))
+void sub_803D62C (void) {
+  u8 i = 0;
+  void (**funcTable)(u8) = g8E0CEB0;
+  u8 *ptr = &g2023E71;
+  do {
+    SetCardInfo((u16)sub_80383E4(i));
+    sub_803C4A4(i);
+    sub_803C540(i);
+    sub_803D768(i);
+    sub_803C6BC(i);
+    funcTable[*ptr](i);
+    sub_803D7F8(i);
+  } while (++i <= 4);
+}
 
 __attribute__((section(".text6")))
 void sub_8039B88 (void) {
