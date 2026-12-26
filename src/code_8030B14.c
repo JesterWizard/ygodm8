@@ -23,6 +23,15 @@ void sub_8031424 (void);
 void sub_80314E8 (void);
 void sub_8031090 (void);
 void sub_8031130 (void);
+void sub_8031C24 (void);
+void sub_8031E20 (void);
+void sub_803171C (void);
+void sub_803229C (void);
+void sub_80315A0 (void);
+void sub_8031664 (void);
+void sub_80317D4 (void);
+void sub_80320C8 (void);
+void sub_8032148 (void);
 void sub_803268C (void);
 void sub_8030E5C (void);
 
@@ -770,6 +779,58 @@ void sub_803276C (void) {
   REG_SIOCNT = 0x80 << 6;
   REG_SIOCNT |= 0x4003;
 }
+
+__attribute__((section(".text4_8031130")))
+void sub_8031130 (void) {
+  struct Unk3000C38 *g = &g3000C38;
+  u8 *status;
+
+  if (g->unk31 == 0) {
+    sub_8031424();
+    status = &g->unk34;
+    if (*status != 0)
+      return;
+    sub_8031C24();
+    if (*status != 0)
+      return;
+    sub_8030E10();
+    sub_8030E30();
+    sub_803229C();
+    sub_8030E5C();
+    if (*status != 0)
+      return;
+    sub_803171C();
+    if (*status != 0)
+      return;
+    sub_80320C8();
+    if (*status != 0)
+      return;
+    sub_80315A0();
+  } else if (g->unk31 == 1) {
+    sub_80314E8();
+    status = &g->unk34;
+    if (*status != 0)
+      return;
+    sub_8031E20();
+    if (*status != 0)
+      return;
+    sub_8032384();
+    if (*status != 0)
+      return;
+    sub_80317D4();
+    if (*status != 0)
+      return;
+    sub_8032148();
+    if (*status != 0)
+      return;
+    sub_8031664();
+  }
+}
+
+/* Retail pads to the next 4-byte boundary with 00 00; without this the
+   linker fills the alignment gap before the following function
+   with a Thumb NOP (c0 46) instead. */
+asm(".section .text4_8031130\n\t.byte 0, 0\n");
 
 __attribute__((section(".text4_80311CC")))
 void sub_80311CC (void) {

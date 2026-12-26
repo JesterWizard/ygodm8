@@ -2017,6 +2017,8 @@ extern void (*g8E0CEB0[])(u8);
 extern void (*g8E0CEC0[])(void);
 u16 sub_803E6F8 (void);
 void sub_803B71C (void);
+void sub_803A60C (void);
+void sub_803BFF8 (void);
 void sub_803E56C (void);
 void sub_803BE9C (void);
 void sub_803BFB8 (void);
@@ -2139,6 +2141,29 @@ void sub_8039BDC (void) {
   LoadCharblock1();
   LoadCharblock3();
   LoadCharblock4();
+}
+
+void sub_8039FD8 (void);
+void sub_803A46C (void);
+void sub_803A448 (void);
+void sub_803A5A8 (void);
+
+__attribute__((section(".text6_8039EDC")))
+void sub_8039EDC (void) {
+  sub_8039FD8();
+  sub_803A46C();
+  sub_803A448();
+  sub_8039A74();
+  sub_803A4FC();
+  sub_803A5A8();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock2();
+  LoadBlendingRegs();
+  REG_BG0CNT = 0x1708;
+  REG_DISPCNT &= ~DISPCNT_WIN1_ON;
+  REG_DISPCNT |= DISPCNT_BG0_ON;
 }
 
 __attribute__((section(".text6_8039F40")))
@@ -2287,6 +2312,24 @@ void sub_803A878 (void) {
   sub_803BB4C();
 }
 
+__attribute__((section(".text6_803B71C")))
+void sub_803B71C (void) {
+  sub_803A60C();
+  sub_803BE54();
+  DisableDisplay();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadVRAM();
+  LoadBgOffsets();
+  LoadBlendingRegs();
+  REG_BG1CNT = 0x1F0D;
+  REG_BG2CNT = 0x0E06;
+  REG_BG3CNT = 0x0F03;
+  sub_803BFF8();
+  REG_DISPCNT = 0xFE00;
+}
+
 __attribute__((section(".text6_803B780")))
 void sub_803B780 (void) {
   u8 i = 0;
@@ -2358,6 +2401,28 @@ void sub_803B9B8 (void) {
   sub_803BEC0();
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
+}
+
+void sub_803BAD8 (void);
+void sub_803BE78 (void);
+void sub_803BFD8 (void);
+
+__attribute__((section(".text6_803BA50")))
+void sub_803BA50 (void) {
+  sub_803BAD8();
+  sub_803BE9C();
+  sub_803BE78();
+  sub_803B66C();
+  sub_803BF2C();
+  sub_803BFD8();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock2();
+  LoadBlendingRegs();
+  REG_BG0CNT = 0x1708;
+  REG_DISPCNT &= ~DISPCNT_WIN1_ON;
+  REG_DISPCNT |= DISPCNT_BG0_ON;
 }
 
 __attribute__((section(".text6_803BAB4")))
@@ -3346,6 +3411,27 @@ u32 sub_803ED68 (void) {
   return 1;
 }
 
+__attribute__((section(".text6_803ED04")))
+u8 sub_803ED04 (void) {
+  u8 result = 0;
+  u16 idx = sub_80383E4(2);
+  u8 temp = g2022EC0.unk321[idx];
+  if (!sub_80384BC(idx, temp)) {
+    sub_8038574(idx, temp);
+    sub_8036D5C(idx, temp);
+    if (!g2022EC0.unk321[idx]) {
+      sub_8038344();
+      sub_8038618(1);
+      sub_8037C1C();
+      result = 1;
+    }
+  }
+  PlayMusic(SFX_SELECT);
+  sub_803D274();
+  return result;
+}
+
+
 
 asm(".section .text6_803ED68\n\t.byte 0, 0\n");
 
@@ -3861,6 +3947,24 @@ void sub_8039E60 (void) {
   REG_BG3CNT = 0x0F03;
   sub_803A5C8();
   REG_DISPCNT = 0xFF00;
+}
+
+__attribute__((section(".text6_8039B24")))
+void sub_8039B24 (void) {
+  sub_8038BF4();
+  sub_803A424();
+  DisableDisplay();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadVRAM();
+  LoadBgOffsets();
+  LoadBlendingRegs();
+  REG_BG1CNT = 0x1F0D;
+  REG_BG2CNT = 0x0E06;
+  REG_BG3CNT = 0x0F03;
+  sub_803A5C8();
+  REG_DISPCNT = 0xFE00;
 }
 
 __attribute__((section(".text6_8039D68")))
@@ -4485,4 +4589,84 @@ u8 sub_803EC58 (void) {
   ShowCardDetailView();
   sub_803D4AC();
   return 0;
+}
+
+extern unsigned short *gTypeIconPalettes[];
+extern unsigned short *gAttributeIconPalettes[];
+
+__attribute__((section(".text6_803C8E0")))
+void sub_803C8E0 (u8 arg0) {
+  u16 *dest;
+  const u8 *qx;
+  u32 off;
+  struct CardInfo *card;
+  u8 palIndex;
+  u16 tile;
+  u16 attrTile;
+  qx = g80DD808 + arg0;
+  off = (g80DD80D[arg0] << 5) + 0x7C00;
+  dest = (u16 *)(gBgVram.cbb0 + ((off + *qx) << 1));
+  if (g2022EC0.unk321[gCardInfo.id] != 0) {
+    card = &gCardInfo;
+    if ((u8)(card->type - 0x15) <= 2) {
+      tile = (card->type << 3) - 0x13;
+      palIndex = arg0 + 6;
+      dest[0] = 0x5000;
+      dest[1] = 0x5000;
+      dest[2] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[3] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[4] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[5] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[32] = 0x5000;
+      dest[33] = 0x5000;
+      dest[34] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[35] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[36] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[37] = (palIndex << 12) | (tile & 0x3FF);
+      CpuSet(gTypeIconPalettes[card->type], gPaletteBuffer + palIndex * 16, 0x10);
+    } else {
+      u8 pal2Index;
+      tile = (card->type << 2) + 0x41;
+      palIndex = arg0 + 6;
+      attrTile = (card->attribute << 2) + 0x11;
+      pal2Index = arg0 + 11;
+      dest[0] = 0x5000;
+      dest[1] = 0x5000;
+      dest[2] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[3] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[4] = (pal2Index << 12) | ((attrTile++) & 0x3FF);
+      dest[5] = (pal2Index << 12) | ((attrTile++) & 0x3FF);
+      dest[32] = 0x5000;
+      dest[33] = 0x5000;
+      dest[34] = (palIndex << 12) | ((tile++) & 0x3FF);
+      dest[35] = (palIndex << 12) | (tile & 0x3FF);
+      dest[36] = (pal2Index << 12) | ((attrTile++) & 0x3FF);
+      dest[37] = (pal2Index << 12) | (attrTile & 0x3FF);
+      CpuSet(gTypeIconPalettes[card->type], gPaletteBuffer + palIndex * 16, 0x10);
+      CpuSet(gAttributeIconPalettes[card->attribute], gPaletteBuffer + pal2Index * 16, 0x10);
+    }
+  } else {
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest += 27;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest++;
+    *dest = 0x5000;
+    dest[1] = 0x5000;
+  }
 }

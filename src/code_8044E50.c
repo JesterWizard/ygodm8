@@ -45,12 +45,16 @@ unsigned short sub_8045080 (unsigned char arg0, unsigned char arg1, unsigned cha
          a << 10;
 }
 
-/*
+__attribute__((section(".text2_80451D8")))
 unsigned short sub_80451D8 (unsigned char arg0, unsigned char arg1, unsigned char arg2) {
   unsigned short a = (unsigned)(arg0 * 77 + arg1 * 151 + arg2 * 28) / 256;
   return (a * 15 >> 4) | (a * 200 >> 8) << 5 | (a * 145 >> 8) << 10;
 }
-*/
+
+/* Retail pads this function to the next 4-byte boundary with 0x0000
+   rather than the assembler's default Thumb nop padding. */
+__attribute__((section(".text2_80451D8")))
+const unsigned short sub_80451D8_padding = 0;
 
 // Replaces each palette entry in arg1..arg2 (inclusive) with the
 // grayscale colour computed from its own RGB components. Placed in
