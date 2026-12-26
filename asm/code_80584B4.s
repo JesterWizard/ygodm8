@@ -307,19 +307,7 @@ _08058E1C:
 	b sub_8058D74
 	.byte 0x00, 0x00
 
-	THUMB_FUNC_START sub_8058E20
-sub_8058E20: @ 0x08058E20
-	ldrb r2, [r1, #2]
-	cmp r2, #0
-	beq _08058E32
-	subs r2, #1
-	strb r2, [r1, #2]
-	lsls r2, r2, #2
-	adds r3, r1, r2
-	ldr r2, [r3, #0x44]
-	str r2, [r1, #0x40]
-_08058E32:
-	bx lr
+	.section .text_after_8058E20
 
 	THUMB_FUNC_START sub_8058E34
 sub_8058E34: @ 0x08058E34
