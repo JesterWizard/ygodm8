@@ -27,6 +27,8 @@ CONST_DATA unsigned short sNextMothEvolution[NUM_MOTH_EVO] = {
 extern void (*sPermanentEffects[]) (void);
 extern unsigned char (*g8E0C800[]) (void);
 extern unsigned char g2021DD8;
+extern u16 g80C7FDC[];
+extern u16 g80C800E[];
 void sub_802ADCC (u8 *arg);
 void sub_802ADF4 (void);
 void sub_80408BC (void);
@@ -34,6 +36,75 @@ void sub_802ADA4 (void);
 void ResetTempStagesForAllCards (void);
 void sub_802AE44 (void);
 void UpdateDuelGfxExceptField (void);
+
+__attribute__((section(".text3_802AAF0")))
+void sub_802AAF0 (u8 *arg) {
+  struct OamData *oam;
+  u8 x;
+  u8 y;
+  x = g80C7FDC[arg[1] * 5 + arg[0]];
+  y = g80C800E[arg[1]] - (u8)gBG2VOFS;
+  oam = (struct OamData *)0x02018710;
+  oam->y = y + 0xF3;
+  oam->affineMode = 0;
+  oam->objMode = 0;
+  oam->mosaic = 0;
+  oam->bpp = 0;
+  oam->shape = 0;
+  oam->x = x - 16;
+  oam->pad = 0;
+  oam->hflip = 0;
+  oam->vflip = 0;
+  oam->size = 2;
+  oam->tileNum = 0x184;
+  oam->priority = 2;
+  oam->paletteNum = 10;
+  oam++;
+  oam->y = y + 0xF3;
+  oam->affineMode = 0;
+  oam->objMode = 0;
+  oam->mosaic = 0;
+  oam->bpp = 0;
+  oam->shape = 0;
+  oam->x = x + 17;
+  oam->pad = 0;
+  oam->hflip = 1;
+  oam->vflip = 0;
+  oam->size = 2;
+  oam->tileNum = 0x184;
+  oam->priority = 2;
+  oam->paletteNum = 10;
+  oam++;
+  oam->y = y + 14;
+  oam->affineMode = 0;
+  oam->objMode = 0;
+  oam->mosaic = 0;
+  oam->bpp = 0;
+  oam->shape = 0;
+  oam->x = x - 16;
+  oam->pad = 0;
+  oam->hflip = 0;
+  oam->vflip = 1;
+  oam->size = 2;
+  oam->tileNum = 0x184;
+  oam->priority = 2;
+  oam->paletteNum = 10;
+  oam++;
+  oam->y = y + 14;
+  oam->affineMode = 0;
+  oam->objMode = 0;
+  oam->mosaic = 0;
+  oam->bpp = 0;
+  oam->shape = 0;
+  oam->x = x + 17;
+  oam->pad = 0;
+  oam->hflip = 1;
+  oam->vflip = 1;
+  oam->size = 2;
+  oam->tileNum = 0x184;
+  oam->priority = 2;
+  oam->paletteNum = 10;
+}
 
 __attribute__((section(".text3_802ACC0")))
 void sub_802ACC0 (void) {

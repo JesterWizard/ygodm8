@@ -433,6 +433,7 @@ SECTIONS
 
         /*combine these 3 files?*/
         src/duel/permanent_effect.o(.text);
+        src/duel/permanent_effect.o(.text3_802AAF0);
         asm/code3.o(.text3);
         src/duel/permanent_effect.o(.text3_802ACC0);
         src/duel/turn_effect.o(.text3_802ADA4);
@@ -1256,6 +1257,8 @@ SECTIONS
     gCardAttributeStrings = 0x8E0CBC0;
     g8E0CBF0 = 0x8E0CBF0;
     g80C7DDC = 0x80C7DDC;
+    g80C7FDC = 0x80C7FDC;
+    g80C800E = 0x80C800E;
     g80C9D84 = 0x80C9D84;
     gStartingShopCards = 0x80C9D90;
     g80CA0D7 = 0x80CA0D7;
