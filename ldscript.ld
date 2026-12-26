@@ -663,6 +663,7 @@ SECTIONS
         asm/code3.o(.text6_after_8039E60);
         src/trade_menu.o(.text6_8039F40);
         asm/code3.o(.text6_after_8039F40);
+        src/trade_menu.o(.text6_8039F64);
         src/trade_menu.o(.text6_8039FD8);
         asm/code3.o(.text6_after_8039FD8);
         src/trade_menu.o(.text6_803A04C);

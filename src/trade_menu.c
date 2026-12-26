@@ -4688,3 +4688,22 @@ void sub_803C8E0 (u8 arg0) {
     dest[1] = 0x5000;
   }
 }
+
+__attribute__((section(".text6_8039F64")))
+void sub_8039F64 (void) {
+  sub_803A04C();
+  sub_803A46C();
+  sub_803A448();
+  sub_803A4B4();
+  sub_803A4D8();
+  sub_803A5A8();
+  REG_DISPCNT &= 0xFEFF;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock2();
+  LoadBlendingRegs();
+  REG_BG0CNT = 0x1708;
+  REG_DISPCNT &= ~DISPCNT_WIN1_ON;
+  REG_DISPCNT |= DISPCNT_BG0_ON;
+}
