@@ -7594,37 +7594,7 @@ _0803D8E0: .4byte 0x01000400
 	.byte 0x10, 0x20, 0x08, 0x80, 0x03, 0x49, 0x08, 0x20, 0x08, 0x80, 0x70, 0x47, 0x28, 0x42, 0x02, 0x02
 	.byte 0x38, 0x42, 0x02, 0x02, 0x30, 0x42, 0x02, 0x02
 
-	THUMB_FUNC_START sub_803DAD8
-sub_803DAD8: @ 0x0803DAD8
-	ldr r1, _0803DB08
-	movs r0, #0xf0
-	strh r0, [r1]
-	adds r1, #4
-	movs r0, #0x18
-	strh r0, [r1]
-	subs r1, #2
-	ldr r2, _0803DB0C
-	adds r0, r2, #0
-	strh r0, [r1]
-	adds r1, #4
-	ldr r2, _0803DB10
-	adds r0, r2, #0
-	strh r0, [r1]
-	adds r1, #2
-	ldr r2, _0803DB14
-	adds r0, r2, #0
-	strh r0, [r1]
-	adds r1, #2
-	ldr r2, _0803DB18
-	adds r0, r2, #0
-	strh r0, [r1]
-	bx lr
-	.align 2, 0
-_0803DB08: .4byte 0x04000040
-_0803DB0C: .4byte 0x000004D4
-_0803DB10: .4byte 0x0000486F
-_0803DB14: .4byte 0x00001E0E
-_0803DB18: .4byte 0x0000183F
+	.section .text6_after_803DAD8
 
 	THUMB_FUNC_START sub_803DB1C
 sub_803DB1C: @ 0x0803DB1C

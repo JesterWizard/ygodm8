@@ -3278,6 +3278,16 @@ void sub_803DA98 (void) {
   gBLDY = 8;
 }
 
+__attribute__((section(".text6_803DAD8")))
+void sub_803DAD8 (void) {
+  REG_WIN0H = 0xF0;
+  REG_WIN0V = 0x18;
+  REG_WIN1H = 0x4D4;
+  REG_WIN1V = 0x486F;
+  REG_WININ = 0x1E0E;
+  REG_WINOUT = 0x183F;
+}
+
 struct Unk8FA3558OamData {
   u16 unk0;
   u16 unk2;
