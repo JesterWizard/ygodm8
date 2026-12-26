@@ -1968,6 +1968,8 @@ void sub_803CEF8 (void);
 void sub_803D934 (void);
 void sub_803CFA0 (void);
 void sub_803CD38 (void);
+void sub_803D0F8 (void);
+void sub_803DA0C (void);
 void sub_803C4A4 (u8);
 void sub_803C540 (u8);
 void sub_803D768 (u8);
@@ -2554,6 +2556,16 @@ void sub_803D62C (void) {
     funcTable[*ptr](i);
     sub_803D7F8(i);
   } while (++i <= 4);
+}
+
+__attribute__((section(".text6_803D594")))
+void sub_803D594 (void) {
+  sub_803CD38();
+  sub_803D0F8();
+  sub_803DA0C();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadCharblock1();
 }
 
 __attribute__((section(".text6")))
