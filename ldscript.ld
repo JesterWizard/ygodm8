@@ -334,6 +334,7 @@ SECTIONS
         src/duel/duel_main.o(.textsub8023EB8);
         src/duel/duel_main.o(.textsub8023EDC);
         src/duel/duel_main.o(.textsub8023EF8);
+        src/duel/duel_main.o(.textsub8023F4C);
         asm/code3.o(.text_after_8023EDC);
         src/duel/duel_main.o(.textsub80240BC);
         src/duel/duel_main.o(.textsub80240CC);
@@ -363,6 +364,12 @@ SECTIONS
         src/main_menu.o(.text_80252B8);
         src/main_menu.o(.text_80252DC);
         asm/main_menu.o(.text_after_80252B8);
+        src/main_menu.o(.text_80253A4);
+        asm/main_menu.o(.text_after_80253A4);
+        src/main_menu.o(.text_80253E8);
+        asm/main_menu.o(.text_after_80253E8);
+        src/main_menu.o(.text_8025424);
+        asm/main_menu.o(.text_after_8025424);
         src/duel/duel_status.o(.text);
         src/ante.o(.text);
         src/password_terminal.o(.text);
@@ -595,6 +602,10 @@ SECTIONS
         asm/code3.o(.text6_after_803D9A0);
         src/trade_menu.o(.text6_803D9C4);
         asm/code3.o(.text6_after_803D9C4);
+        src/trade_menu.o(.text6_803D9E8);
+        asm/code3.o(.text6_after_803D9E8);
+        src/trade_menu.o(.text6_803DA0C);
+        asm/code3.o(.text6_after_803DA0C);
         src/trade_menu.o(.text6_803DA78);
         asm/code3.o(.text6_after_803DA78);
         src/trade_menu.o(.text6_803DA98);
@@ -653,6 +664,10 @@ SECTIONS
         /*lib code*/
 
         asm/code_80584B4.o(.text);
+        src/code_80584B4.o(.text_8058760);
+        asm/code_80584B4.o(.text_after_8058760);
+        src/code_80584B4.o(.text_80587A0);
+        asm/code_80584B4.o(.text_after_80587A0);
         src/code_80584B4.o(.text);
         asm/code_80584B4.o(.text2);
         /* libgcc members in retail order (template lesson: archive extraction
@@ -860,6 +875,8 @@ SECTIONS
     g8E0E53C = 0x8E0E53C;
     g80C1D00 = 0x80C1D00;
     g80C1D09 = 0x80C1D09;
+    g80C1D11 = 0x80C1D11;
+    g80C1D1A = 0x80C1D1A;
     g80C1D24 = 0x80C1D24;
     g80C1D3E = 0x80C1D3E;
     g80C1D42 = 0x80C1D42;

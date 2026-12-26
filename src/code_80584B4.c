@@ -1,9 +1,18 @@
 #include "global.h"
 
-void sub_8058760 (void);
-void sub_80587A0 (void);
-void sub_80587E0 (void);
+void sub_8058760 (u8 *src, u8 *dst, int size);
+void sub_80587A0 (u8 *src, u8 *dst, int len);
+u8 *sub_80587E0 (u8 *, u8 *, u32);
 void sub_805882C (void);
+
+u8 *sub_80587E0 (u8 *src, u8 *dst, u32 len)
+{
+  *(u16 *)0x04000204 = (*(u16 *)0x04000204 & 0xFFFC) | 3;
+  while (len-- != 0) {
+    if (*dst++ != *src++) return dst - 1;
+  }
+  return NULL;
+}
 
 // Copies the two small RAM-resident sound helpers (sub_8058760 and
 // sub_80587E0) into EWRAM and installs their Thumb pointers at
@@ -36,4 +45,20 @@ void sub_805882C (void) {
   *(u32 *)0x020245B0 = 0x0201F031;
 
   *(u16 *)0x04000204 = (*(u16 *)0x04000204 & 0xFFFC) | 3;
+}
+
+__attribute__((section(".text_80587A0")))
+void sub_80587A0 (u8 *src, u8 *dst, int len)
+{
+  *(u16 *)0x04000204 = (*(u16 *)0x04000204 & 0xFFFC) | 3;
+  while (len--)
+    *dst++ = *src++;
+}
+
+__attribute__((section(".text_8058760")))
+void sub_8058760 (u8 *src, u8 *dst, int size) {
+  REG_WAITCNT = (REG_WAITCNT & 0xFFFC) | 3;
+  while (size-- != 0) {
+    *dst++ = *src++;
+  }
 }

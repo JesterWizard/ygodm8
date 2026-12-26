@@ -41,9 +41,11 @@ extern u8 g3000C78[];
 
 void sub_80325D4(void);
 void sub_80324C4(void);
+u16 sub_8032644(u8 *data, u32 len);
+void sub_8030F90(void);
 
 // Placed in .text right after sub_8024328, landing at 0x0802432C between
-// sub_8024328 and the still-asm sub_8024354 in asm/code3.s .text2.
+// sub_8024328 and sub_8024354.
 void sub_802432C(void)
 {
     sub_80325D4();
@@ -51,6 +53,18 @@ void sub_802432C(void)
     g3000C38.unk10 = g3001078;
     g3000C38.unk0 = 0;
     sub_80324C4();
+}
+
+// Sets up the checksum state at g3000C38 over the 0x200-byte buffer at
+// g3000C78, stores its checksum, then runs sub_8030F90. Placed in .text
+// right after sub_802432C, landing at 0x08024354.
+void sub_8024354(void)
+{
+    g3000C38.unkC = g3000C78;
+    g3000C38.unk10 = g3001078;
+    g3000C38.unk0 = 0x200;
+    g3000C38.unk28 = sub_8032644(g3000C78, 0x200);
+    sub_8030F90();
 }
 
 struct Unk80C1A68Entry {

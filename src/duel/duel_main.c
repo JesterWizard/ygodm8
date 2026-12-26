@@ -2438,6 +2438,18 @@ void sub_8023EF8 (unsigned char arg0) {
   }
 }
 
+__attribute__((section(".textsub8023F4C")))
+void sub_8023F4C(void) {
+  gBG0VOFS = 0;
+  gBG0HOFS = 0;
+  gBG1VOFS = 0;
+  gBG1HOFS = 0;
+  gBG2VOFS = 0;
+  gBG2HOFS = 0;
+  gBG3VOFS = 0;
+  gBG3HOFS = 0;
+}
+
 __attribute__((section(".textsub80240BC")))
 void sub_80240BC (struct DuelText* arg0) {
   arg0->unk0 = 0;

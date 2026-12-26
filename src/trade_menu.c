@@ -2936,3 +2936,20 @@ void sub_803BF2C (void) {
   *dst = *src;
   dst->objMode = 2;
 }
+
+__attribute__((section(".text6_803DA0C")))
+void sub_803DA0C (void) {
+  struct OamData *src = (struct OamData *)(gOamBuffer + 48);
+  struct OamData *dst = src + 1;
+  *dst = *src;
+  dst->objMode = 2;
+}
+
+__attribute__((section(".text6_803D9E8")))
+void sub_803D9E8 (void) {
+  u16 *oam = gOamBuffer + 52;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
