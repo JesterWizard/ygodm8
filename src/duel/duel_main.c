@@ -2375,6 +2375,20 @@ void sub_8023DD8 (void) {
   CpuCopy16(gDE7808, gPaletteBuffer, 128);
 }
 
+__attribute__((section(".textsub8023EB8")))
+void sub_8023EB8 (struct Unk8f* arg0, unsigned long* arg1) {
+  unsigned i;
+  for (i = 0; i < arg0->unk1; i++) {
+    *arg1++ = 0x200;
+    *arg1++ = 0x1000000;
+  }
+}
+
+/* Retail pads this 34-byte function to the next 4-byte boundary with
+   0x0000 rather than the assembler's default Thumb nop padding. */
+__attribute__((section(".textsub8023EB8")))
+const u16 sub_8023EB8_padding = 0;
+
 __attribute__((section(".textsub8023EDC")))
 void sub_8023EDC (void) {
   unsigned i;
@@ -2413,14 +2427,6 @@ void sub_8023544 (void) {
     else {
 
     }
-  }
-}
-
-void sub_8023EB8 (struct Unk8f* arg0, unsigned long* arg1) {
-  unsigned i;
-  for (i = 0; i < arg0->unk1; i++) {
-    *arg1++ = 0x200;
-    *arg1++ = 0x1000000;
   }
 }
 
