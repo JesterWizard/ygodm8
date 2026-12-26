@@ -279,3 +279,13 @@ void sub_803462C (void) {
     gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
   }
 }
+
+__attribute__((section(".text5_8034474")))
+void sub_8034474 (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gSortableEntries[i].sortKey = (u64)gCardLevels[gCardSortContext.cards[i]] * 0x10000;
+    gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
+  }
+}
