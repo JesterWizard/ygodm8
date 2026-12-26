@@ -62,3 +62,17 @@ void sub_8058760 (u8 *src, u8 *dst, int size) {
     *dst++ = *src++;
   }
 }
+
+__attribute__((section(".text_8059CC8")))
+void sub_8059CC8 (void)
+{
+  struct SoundInfo *soundInfo = SOUND_INFO_PTR;
+  u32 ident = soundInfo->ident;
+
+  if (ident != ID_NUMBER) {
+    REG_DMA1CNT_H = 0xB600;
+    REG_DMA2CNT_H = 0xB600;
+    soundInfo->pcmDmaCounter = 0;
+    soundInfo->ident = ident - 10;
+  }
+}
