@@ -1702,47 +1702,7 @@ _080243BE:
 _080243C4: .4byte 0x03000C78
 _080243C8: .4byte 0x080C1948
 
-	THUMB_FUNC_START sub_80243CC
-sub_80243CC: @ 0x080243CC
-	push {r4, r5, r6, r7, lr}
-	ldr r4, _0802440C
-	movs r3, #0
-	ldr r5, _08024410
-	ldr r0, [r5]
-	cmp r0, #0
-	beq _08024406
-	adds r7, r5, #0
-	adds r6, r5, #4
-_080243DE:
-	lsls r1, r3, #3
-	adds r0, r1, r7
-	ldr r2, [r0]
-	adds r1, r1, r6
-	ldr r1, [r1]
-	adds r3, #1
-	cmp r1, #0
-	beq _080243FC
-_080243EE:
-	ldrb r0, [r4]
-	strb r0, [r2]
-	adds r4, #1
-	adds r2, #1
-	subs r1, #1
-	cmp r1, #0
-	bne _080243EE
-_080243FC:
-	lsls r0, r3, #3
-	adds r0, r0, r5
-	ldr r0, [r0]
-	cmp r0, #0
-	bne _080243DE
-_08024406:
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0802440C: .4byte 0x03001078
-_08024410: .4byte 0x080C19D8
+.section .text2_after_80243CC
 
 	THUMB_FUNC_START sub_8024414
 sub_8024414: @ 0x08024414

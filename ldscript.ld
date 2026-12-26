@@ -306,6 +306,8 @@ SECTIONS
         src/code_8023544.o(.text);
         src/code_8024328.o(.text);
         asm/code3.o(.text2);
+        src/code_8024328.o(.text_80243CC);
+        asm/code3.o(.text2_after_80243CC);
         src/main_menu.o(.text);
         asm/main_menu.o(.text);
         src/main_menu.o(.text_80251D8);
@@ -569,6 +571,7 @@ SECTIONS
     g80C1824 = 0x80C1824;
     g80C1852 = 0x80C1852;
     g80C188C = 0x80C188C;
+    g80C19D8 = 0x80C19D8;
     g8105114 = 0x8105114;
     g80C1891 = 0x80C1891;
     g80C1857 = 0x80C1857;
