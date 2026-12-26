@@ -3210,6 +3210,52 @@ void sub_803CEF8 (void) {
   oam->affineParam = 0;
 }
 
+extern u16 g80DD83E[];
+extern u16 g80DD848[];
+extern u16 g80DD852[];
+
+__attribute__((section(".text6_803CDAC")))
+void sub_803CDAC (void) {
+  u8 *src;
+  u8 *dst;
+  u8 *src3;
+  u8 *dst2;
+  u8 *src2;
+  u32 i;
+  struct OamData *oam;
+  src = (void *)0x08A38C8C;
+  dst = (void *)0x02011500;
+  CpuSet(src, dst, 0x10);
+  CpuSet(src + 0x20, dst + 0x400, 0x10);
+  src3 = (void *)0x08A38CCC;
+  dst2 = (void *)0x02000340;
+  CpuSet(src3, dst2, 0x10);
+  src2 = (void *)0x08A38CEC;
+  CpuSet(src2, dst + 0x20, 0x20);
+  CpuSet(src2 + 0x40, dst + 0x420, 0x20);
+  CpuSet((void *)0x08A38D6C, dst2 + 0x20, 0x10);
+  CopyMiniCardPalette((void *)(dst2 - 0x140));
+  i = 0;
+  do {
+    oam = &((struct OamData *)gOamBuffer)[i];
+    oam->y = g80DD83E[i];
+    oam->affineMode = 0;
+    oam->objMode = 0;
+    oam->mosaic = 0;
+    oam->bpp = 1;
+    oam->shape = 0;
+    oam->x = g80DD848[i];
+    oam->pad = 0;
+    oam->hflip = 0;
+    oam->vflip = 0;
+    oam->size = 2;
+    oam->tileNum = g80DD852[i];
+    oam->priority = 3;
+    oam->paletteNum = 0;
+    oam->affineParam = 0;
+  } while (++i <= 4);
+}
+
 extern u16 g80DD688[];
 void sub_803DD68 (void);
 
