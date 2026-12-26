@@ -5025,6 +5025,74 @@ u8 sub_803EC58 (void) {
 extern unsigned short *gTypeIconPalettes[];
 extern unsigned short *gAttributeIconPalettes[];
 
+__attribute__((section(".text6_803C754")))
+void sub_803C754 (u8 arg0) {
+  u16 *ptr;
+  CopySwordTile(gBgVram.cbb0 + 0xC040);
+  CopyShieldTile(gBgVram.cbb0 + 0xC060);
+  if (g2022EC0.unk321[gCardInfo.id]) {
+    u32 offset;
+    u8 col;
+    u8 row;
+    ConvertU16ToDigitBuffer(gCardInfo.atk, 0);
+    col = g80DD808[arg0];
+    row = g80DD80D[arg0];
+    offset = (row << 5) + 0x7C00;
+    ptr = &((u16 *)gBgVram.cbb0)[col + offset];
+    *ptr = 0x5002;
+    ptr++;
+    *ptr = gDigitBufferU16[0] + 7 | 0x2000;
+    ptr++;
+    *ptr = gDigitBufferU16[1] + 7 | 0x2000;
+    ptr++;
+    *ptr = gDigitBufferU16[2] + 7 | 0x2000;
+    ptr++;
+    *ptr = gDigitBufferU16[3] + 7 | 0x2000;
+    ptr[1] = gDigitBufferU16[4] + 7 | 0x2000;
+    ConvertU16ToDigitBuffer(gCardInfo.def, 0);
+    ptr = &((u16 *)gBgVram.cbb0)[col + 0x7C00 + ((row + 1) << 5)];
+    *ptr = 0x5003;
+    ptr++;
+    *ptr = gDigitBufferU16[0] + 7 | 0x1000;
+    ptr++;
+    *ptr = gDigitBufferU16[1] + 7 | 0x1000;
+    ptr++;
+    *ptr = gDigitBufferU16[2] + 7 | 0x1000;
+    ptr++;
+    *ptr = gDigitBufferU16[3] + 7 | 0x1000;
+    ptr[1] = gDigitBufferU16[4] + 7 | 0x1000;
+  } else {
+    u32 offset;
+    u8 col;
+    u8 row;
+    col = g80DD808[arg0];
+    row = g80DD80D[arg0];
+    offset = (row << 5) + 0x7C00;
+    ptr = &((u16 *)gBgVram.cbb0)[col + offset];
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr[1] = 0x5000;
+    ptr = &((u16 *)gBgVram.cbb0)[col + 0x7C00 + ((row + 1) << 5)];
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr[1] = 0x5000;
+  }
+}
+
 __attribute__((section(".text6_803C8E0")))
 void sub_803C8E0 (u8 arg0) {
   u16 *dest;
