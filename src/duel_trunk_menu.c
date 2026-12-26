@@ -249,3 +249,16 @@ void sub_800DC8C (void) {
     ApplyNewSortMode(gTrunkMenu.sortMode);
   }
 }
+
+extern unsigned short gOamBuffer[];
+
+// Placed in its own section so it lands at 0x0800DD08 between the
+// still-asm helpers in asm/code1.s (see ldscript.ld).
+__attribute__((section(".text_800DD08")))
+void sub_800DD08 (void) {
+  unsigned *oam = (unsigned *)&gOamBuffer[6 * 4];
+  oam[0] = 0;
+  oam[1] = 0;
+  oam[2] = 0;
+  oam[3] = 0;
+}
