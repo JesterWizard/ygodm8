@@ -4456,3 +4456,22 @@ end:
   buffer[i] = 0;
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC000 + (g80DD7E0[arg0] << 5), buffer, 0x901);
 }
+
+__attribute__((section(".text6_803ECA0")))
+u32 sub_803ECA0 (void) {
+  u32 ret = 0;
+  u16 temp = sub_80383E4(2);
+  if (!sub_80384BC(temp, 1)) {
+    sub_8038574(temp, 1);
+    sub_8036D5C(temp, 1);
+    if (!g2022EC0.unk321[temp]) {
+      sub_8038344();
+      sub_8038618(1);
+      sub_8037C1C();
+      ret = 1;
+    }
+  }
+  PlayMusic(SFX_SELECT);
+  sub_803D40C();
+  return ret;
+}

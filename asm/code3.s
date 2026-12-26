@@ -7010,48 +7010,7 @@ sub_803EC58: @ 0x0803EC58
 	.byte 0xC9, 0xF7, 0xCE, 0xFA, 0x00, 0x20, 0x02, 0xBC, 0x08, 0x47, 0x00, 0x00, 0x00, 0xB5, 0x39, 0x20
 	.byte 0xF6, 0xF7, 0x66, 0xF9, 0xC9, 0xF7, 0xC4, 0xFA, 0x00, 0x20, 0x02, 0xBC, 0x08, 0x47, 0x00, 0x00
 
-	THUMB_FUNC_START sub_803ECA0
-sub_803ECA0: @ 0x0803ECA0
-	push {r4, r5, lr}
-	movs r5, #0
-	movs r0, #2
-	bl sub_80383E4
-	lsls r0, r0, #0x10
-	lsrs r4, r0, #0x10
-	adds r0, r4, #0
-	movs r1, #1
-	bl sub_80384BC
-	cmp r0, #0
-	bne _0803ECE8
-	adds r0, r4, #0
-	movs r1, #1
-	bl sub_8038574
-	adds r0, r4, #0
-	movs r1, #1
-	bl sub_8036D5C
-	ldr r0, _0803ECFC
-	ldr r1, _0803ED00
-	adds r0, r0, r1
-	adds r0, r4, r0
-	ldrb r0, [r0]
-	cmp r0, #0
-	bne _0803ECE8
-	bl sub_8038344
-	movs r0, #1
-	bl sub_8038618
-	bl sub_8037C1C
-	movs r5, #1
-_0803ECE8:
-	movs r0, #0x37
-	bl PlayMusic
-	bl sub_803D40C
-	adds r0, r5, #0
-	pop {r4, r5}
-	pop {r1}
-	bx r1
-	.align 2, 0
-_0803ECFC: .4byte 0x02022EC0
-_0803ED00: .4byte 0x00000321
+.section .text6_after_803ECA0
 
 	THUMB_FUNC_START sub_803ED04
 sub_803ED04: @ 0x0803ED04
