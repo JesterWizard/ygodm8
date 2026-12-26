@@ -1556,22 +1556,6 @@ _08024380: .4byte 0x03001078
 
 .section .text2_after_8024500
 
-	THUMB_FUNC_START sub_8024548
-sub_8024548: @ 0x08024548
-	push {lr}
-	ldr r1, _08024560
-	ldr r0, _08024564
-	ldrb r0, [r0]
-	lsls r0, r0, #2
-	adds r0, r0, r1
-	ldr r0, [r0]
-	bl _call_via_r0
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08024560: .4byte gUnk_8E010A4
-_08024564: .4byte g2021D98
-
 	THUMB_FUNC_START sub_8024568
 sub_8024568: @ 0x08024568
 	push {lr}
