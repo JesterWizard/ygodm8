@@ -215,6 +215,17 @@ void sub_80326B8 (void) {
     *p++ = v;
 }
 
+__attribute__((section(".text4_80326D4")))
+void sub_80326D4 (void) {
+  struct Unk3000C38 *g = &g3000C38;
+
+  g->unk26 = 0;
+  g->unk4 = 0;
+  *(u32 *)g->unk8 = 0;
+  g->unk14 = g->unkC;
+  g->unk18 = g->unk10;
+}
+
 __attribute__((section(".text4_803268C")))
 void sub_803268C (void) {
   sub_803269C();
