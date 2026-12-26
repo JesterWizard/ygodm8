@@ -4774,6 +4774,39 @@ void sub_803A60C (void) {
 extern u8 g80DD6F0[];
 extern u8 g80DD6F5[];
 
+__attribute__((section(".text6_8039534")))
+void sub_8039534 (u8 arg0) {
+  u32 offset;
+  u16 *ptr;
+  u16 tile;
+  u8 col;
+  u8 row;
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC040, (const u8 *)0x080DDF4C, 0x801);
+  /* do-while nesting is load-bearing: it weights col's pseudo so global alloc gives it r6 (retail order) */
+  do { do { col = g80DD6F0[arg0]; } while (0); } while (0);
+  row = g80DD6F5[arg0];
+  offset = (row << 5) + 0x7C00;
+  offset += col;
+  ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
+  tile = 0x5000;
+  *ptr++ = tile;
+  *ptr++ = tile | 2;
+  *ptr++ = tile | 3;
+  *ptr++ = tile | 4;
+  *ptr++ = tile | 5;
+  *ptr = tile | 6;
+  ptr[1] = tile;
+  ConvertU16ToDigitBuffer(gCardInfo.cost, 0);
+  offset = ((row + 1) << 5) + 0x7C00 + col;
+  ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
+  *ptr++ = tile;
+  *ptr++ = gDigitBufferU16[0] + 7 | tile;
+  *ptr++ = gDigitBufferU16[1] + 7 | tile;
+  *ptr++ = gDigitBufferU16[2] + 7 | tile;
+  *ptr = gDigitBufferU16[3] + 7 | tile;
+  ptr[1] = gDigitBufferU16[4] + 7 | tile;
+}
+
 __attribute__((section(".text6_8039624")))
 void sub_8039624 (u8 arg0) {
   u32 offset;
