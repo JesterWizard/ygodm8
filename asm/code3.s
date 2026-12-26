@@ -9029,31 +9029,7 @@ _0803B81C: .4byte LoadOam
 	.byte 0x70, 0xBC, 0x01, 0xBC, 0x00, 0x47, 0x00, 0x00, 0xA0, 0xCE, 0xE0, 0x08, 0x79, 0x3E, 0x02, 0x02
 	.byte 0xC9, 0x54, 0x04, 0x08
 
-	THUMB_FUNC_START sub_803B924
-sub_803B924: @ 0x0803B924
-	push {lr}
-	bl sub_803BEE4
-	bl sub_803BF08
-	bl sub_803BE54
-	ldr r1, _0803B958
-	movs r0, #4
-	strh r0, [r1]
-	ldr r0, _0803B95C
-	bl SetVBlankCallback
-	bl WaitForVBlank
-	bl LoadBlendingRegs
-	movs r2, #0x80
-	lsls r2, r2, #0x13
-	ldrh r1, [r2]
-	ldr r0, _0803B960
-	ands r0, r1
-	strh r0, [r2]
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0803B958: .4byte gBLDY
-_0803B95C: .4byte LoadOam
-_0803B960: .4byte 0x0000FEFF
+.section .text6_after_803B924
 
 	THUMB_FUNC_START sub_803B964
 sub_803B964: @ 0x0803B964
