@@ -2670,3 +2670,12 @@ void sub_803E96C (void) {
     }
   }
 }
+
+__attribute__((section(".text6_803BFD8")))
+void sub_803BFD8 (void) {
+  gBLDCNT = 0xFA;
+  gBLDALPHA = 0x10;
+  gBLDY = 8;
+}
+
+
