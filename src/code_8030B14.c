@@ -312,6 +312,12 @@ void sub_8032518 (void) {
       break;
   }
 }
+__attribute__((section(".text4_8030EE0")))
+void sub_8030EE0 (u32 value) {
+  u16 v = value;
+  REG_TM3CNT_L = v;
+}
+
 __attribute__((section(".text4_8030EF0")))
 void sub_8030EF0 (void) {
   int outer;

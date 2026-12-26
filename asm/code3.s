@@ -2687,15 +2687,7 @@ _08030E84: .4byte 0x0000FFBF
 
 .section .text4_after_8030ECC
 
-	THUMB_FUNC_START sub_8030EE0
-sub_8030EE0: @ 0x08030EE0
-	lsls r0, r0, #0x10
-	lsrs r0, r0, #0x10
-	ldr r1, _08030EEC
-	strh r0, [r1]
-	bx lr
-	.align 2, 0
-_08030EEC: .4byte 0x0400010C
+.section .text4_after_8030EE0
 
 .section .text4_after_8030EF0
 
