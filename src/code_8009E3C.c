@@ -85,6 +85,57 @@ void sub_8009E3C (void) {
   }
 }*/
 
+unsigned GetNthCardOnScreen (unsigned char);
+void CopyAttributeIconPal (unsigned char, void *);
+void CopyTypeIconPal (unsigned char, void *);
+
+__attribute__((section(".text_800A054")))
+void sub_800A054 (void) {
+  unsigned char i;
+  unsigned char r;
+  unsigned int off1;
+  unsigned int off2;
+  unsigned int tmp;
+  for (i = 0; i < 5; i++) {
+    SetCardInfo(GetNthCardOnScreen(i));
+    r = 0;
+    if (i > 1) {
+      r = 2;
+      if (i == 2)
+        r = 1;
+    }
+    /* The inline assignments to off1/off2/tmp pin the offset association for matching. */
+    gVr[0x7C10 + (off1 = (i * 3 + (tmp = r + 3)) * 32)] = 0x5000;
+    gVr[0x7C15 + off1] = 0x5000;
+    gVr[0x7C10 + (off2 = (i * 3 + (tmp = r + 4)) * 32)] = 0x5000;
+    gVr[0x7C15 + off2] = 0x5000;
+    CopyAttributeIconPal(gCardInfo.attribute, gPaletteBuffer + (i + 11) * 16);
+    gVr[0x7C13 + off1] = ((i + 11) << 12) | ((gCardInfo.attribute << 2) + 0x13);
+    gVr[0x7C14 + off1] = ((i + 11) << 12) | ((gCardInfo.attribute << 2) + 0x14);
+    gVr[0x7C13 + off2] = ((i + 11) << 12) | ((gCardInfo.attribute << 2) + 0x15);
+    gVr[0x7C14 + off2] = ((i + 11) << 12) | ((gCardInfo.attribute << 2) + 0x16);
+    CopyTypeIconPal(gCardInfo.type, gPaletteBuffer + (i + 6) * 16);
+    if ((unsigned char)(gCardInfo.type - 0x15) <= 2) {
+      gVr[0x7C11 + off1] = ((i + 6) << 12) | ((gCardInfo.type << 3) - 0x11);
+      gVr[0x7C12 + off1] = ((i + 6) << 12) | ((gCardInfo.type << 3) - 0x10);
+      gVr[0x7C13 + off1] = ((i + 6) << 12) | ((gCardInfo.type << 3) - 0x0F);
+      gVr[0x7C14 + off1] = ((i + 6) << 12) | ((gCardInfo.type << 3) - 0x0E);
+      gVr[0x7C11 + off2] = ((i + 6) << 12) | ((gCardInfo.type << 3) - 0x0D);
+      gVr[0x7C12 + off2] = ((i + 6) << 12) | ((gCardInfo.type << 3) - 0x0C);
+      gVr[0x7C13 + off2] = ((i + 6) << 12) | ((gCardInfo.type << 3) - 0x0B);
+      gVr[0x7C14 + off2] = ((i + 6) << 12) | ((gCardInfo.type << 3) - 0x0A);
+    } else {
+      /* The nested do-while wrappers are load-bearing for register allocation (matching). */
+      do { do {
+        gVr[0x7C11 + off1] = ((i + 6) << 12) | ((gCardInfo.type << 2) + 0x43);
+        gVr[0x7C12 + off1] = ((i + 6) << 12) | ((gCardInfo.type << 2) + 0x44);
+        gVr[0x7C11 + off2] = ((i + 6) << 12) | ((gCardInfo.type << 2) + 0x45);
+        gVr[0x7C12 + off2] = ((i + 6) << 12) | ((gCardInfo.type << 2) + 0x46);
+      } while (0); } while (0);
+    }
+  }
+}
+
 void sub_800A380 (unsigned char arg0) {
   gVr[0xB838 / 2] = 0x5002 + arg0 * 4;
   gVr[0xB83A / 2] = 0x5003 + arg0 * 4;
