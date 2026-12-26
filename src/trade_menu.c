@@ -137,6 +137,8 @@ void sub_8039EDC (void);
 void UpdateFilteredInput_NoRepeat (void);
 void UpdateFilteredInput_WithRepeat (void);
 void sub_8039E60 (void);
+void sub_80399C4 (void);
+void sub_803A5C8 (void);
 void sub_8034E1C (void);
 void sub_8034A8C (void);
 u16 sub_8037798 (u8);
@@ -3166,6 +3168,28 @@ void sub_803E214 (void) {
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
   LoadBlendingRegs();
+}
+
+__attribute__((section(".text6_8039E60")))
+void sub_8039E60 (void) {
+  sub_8038BF4();
+  sub_8038DA0();
+  sub_80399C4();
+  sub_803A490();
+  sub_803A588();
+  DisableDisplay();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadVRAM();
+  LoadBgOffsets();
+  LoadBlendingRegs();
+  REG_BG0CNT = 0x1708;
+  REG_BG1CNT = 0x1F0D;
+  REG_BG2CNT = 0x0E06;
+  REG_BG3CNT = 0x0F03;
+  sub_803A5C8();
+  REG_DISPCNT = 0xFF00;
 }
 
 __attribute__((section(".text6_8039D9C")))
