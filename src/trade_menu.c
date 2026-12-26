@@ -2455,6 +2455,32 @@ void sub_803C308 (void) {
   sub_803D62C();
 }
 
+extern u8 g80DD808[];
+extern u8 g80DD80D[];
+
+__attribute__((section(".text6_803CCAC")))
+void sub_803CCAC (u8 arg0) {
+  u16 tile;
+  u16 *dest;
+  const u8 *qx;
+  u32 off;
+  u8 i;
+  tile = g80DD7E0[arg0] + 0x1C;
+  /* Forming qx before off is load-bearing: it materialises the x-table address first, as in retail. */
+  qx = g80DD808 + arg0;
+  off = (g80DD80D[arg0] << 5) + 0x7C00;
+  dest = (u16 *)(gBgVram.cbb0 + ((off + *qx) << 1));
+  i = 0;
+  do {
+    dest[0] = (tile & 0x3FF) | 0x5000;
+    dest[1] = ((tile + 1) & 0x3FF) | 0x5000;
+    dest[32] = ((tile + 2) & 0x3FF) | 0x5000;
+    dest[33] = ((tile + 3) & 0x3FF) | 0x5000;
+    tile += 4;
+    dest += 2;
+  } while (++i <= 2);
+}
+
 __attribute__((section(".text6_after_8039C68_803E488")))
 void sub_803E488 (void) {
   unsigned stopProcessing;
