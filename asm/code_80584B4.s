@@ -1718,71 +1718,7 @@ _08059CBC: .4byte 0x040000D0
 _08059CC0: .4byte 0x040000C6
 _08059CC4: .4byte 0x05000318
 
-	.section .text_after_8059CC8
-
-	THUMB_FUNC_START sub_8059D04
-sub_8059D04: @ 0x08059D04
-	push {r4, r5, r6, r7, lr}
-	adds r7, r0, #0
-	adds r6, r1, #0
-	lsls r2, r2, #0x18
-	lsrs r4, r2, #0x18
-	cmp r4, #0
-	beq _08059D68
-	cmp r4, #0x10
-	bls _08059D18
-	movs r4, #0x10
-_08059D18:
-	ldr r0, _08059D70
-	ldr r5, [r0]
-	ldr r1, [r5]
-	ldr r0, _08059D74
-	cmp r1, r0
-	bne _08059D68
-	adds r0, r1, #1
-	str r0, [r5]
-	adds r0, r7, #0
-	bl sub_80599B0
-	str r6, [r7, #0x2c]
-	strb r4, [r7, #8]
-	movs r0, #0x80
-	lsls r0, r0, #0x18
-	str r0, [r7, #4]
-	cmp r4, #0
-	beq _08059D4C
-	movs r1, #0
-_08059D3E:
-	strb r1, [r6]
-	subs r0, r4, #1
-	lsls r0, r0, #0x18
-	lsrs r4, r0, #0x18
-	adds r6, #0x50
-	cmp r4, #0
-	bne _08059D3E
-_08059D4C:
-	ldr r0, [r5, #0x20]
-	cmp r0, #0
-	beq _08059D5C
-	str r0, [r7, #0x38]
-	ldr r0, [r5, #0x24]
-	str r0, [r7, #0x3c]
-	movs r0, #0
-	str r0, [r5, #0x20]
-_08059D5C:
-	str r7, [r5, #0x24]
-	ldr r0, _08059D78
-	str r0, [r5, #0x20]
-	ldr r0, _08059D74
-	str r0, [r5]
-	str r0, [r7, #0x34]
-_08059D68:
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08059D70: .4byte 0x03007FF0
-_08059D74: .4byte 0x68736D53
-_08059D78: .4byte 0x08058FB5
+	.section .text_after_8059D04
 
 	THUMB_FUNC_START sub_8059D7C
 sub_8059D7C: @ 0x08059D7C
