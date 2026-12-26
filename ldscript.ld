@@ -378,6 +378,7 @@ SECTIONS
 
         src/card_sort.o(.text);
         asm/code3.o(.text5);
+        src/card_sort.o(.text_8034E1C);
         src/code_8034E30.o(.text);
         src/title_screen.o(.text);
         src/trade_menu.o(.text);

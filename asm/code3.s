@@ -9191,19 +9191,6 @@ sub_8034DF8: @ 0x08034DF8
 _08034E14: .4byte 0x02018800
 _08034E18: .4byte 0x0100218A
 
-	THUMB_FUNC_START sub_8034E1C
-sub_8034E1C: @ 0x08034E1C
-	ldr r0, _08034E2C
-	movs r1, #0
-	str r1, [r0]
-	str r1, [r0, #4]
-	movs r2, #0
-	strh r1, [r0, #8]
-	strb r2, [r0, #0xa]
-	bx lr
-	.align 2, 0
-_08034E2C: .4byte gCardSortContext
-
 //trunk_sort funcs end??
 
 .section .text6
