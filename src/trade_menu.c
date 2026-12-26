@@ -1970,6 +1970,8 @@ u16 sub_803E6F8 (void);
 void sub_803B71C (void);
 void sub_803E56C (void);
 void sub_803B964 (void);
+void sub_803B5BC (void);
+void sub_803BEC0 (void);
 void sub_803B9B8 (void);
 u16 sub_803E7CC (void);
 void sub_803B924 (void);
@@ -2268,6 +2270,14 @@ void sub_803B924 (void) {
   WaitForVBlank();
   LoadBlendingRegs();
   REG_DISPCNT &= ~DISPCNT_BG0_ON;
+}
+
+__attribute__((section(".text6_803B9B8")))
+void sub_803B9B8 (void) {
+  sub_803B5BC();
+  sub_803BEC0();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
 }
 
 __attribute__((section(".text6_803BAB4")))
