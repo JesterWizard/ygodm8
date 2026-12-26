@@ -2024,27 +2024,23 @@ void OverworldLoadGraphics (void) {
 }
 
 void SetBg3Regs (void) {
-  // ponytail: textbox (sbb1D, cbb1, priority 0) — was BG1
-  REG_BG3CNT = 0x1D0C;
+  REG_BG3CNT = 0x1783;
   gBG3VOFS = 0;
   gBG3HOFS = 8;
 }
 
 void SetBg2Regs (void) {
-  // ponytail: ground layer (sbb1F, cbb0, priority 2) — was BG3
   REG_BG2CNT = 0x1F82;
   gBG2VOFS = 0;
   gBG2HOFS = 8;
 }
 
 void SetBg1Regs (void) {
-  // ponytail: roof/high layer (sbb1E, cbb0, priority 1) — was BG2
   REG_BG1CNT = 0x1E81;
   gBG1VOFS = 0;
   gBG1HOFS = 8;
 }
 
-// ponytail: BG0 is free for the debug menu. Keep reg writes for ROM address stability.
 void SetBg0Data (void) {
   REG_BG0CNT = 0x1D0C;
   gBG0VOFS = 0;

@@ -36,8 +36,8 @@
 #define TYPE_FAIRY 9
 #define TYPE_INSECT 10
 #define TYPE_DINOSAUR 11
-#define TYPE_FISH 12
-#define TYPE_REPTILE 13
+#define TYPE_REPTILE 12
+#define TYPE_FISH 13
 #define TYPE_SEA_SERPENT 14
 #define TYPE_MACHINE 15
 #define TYPE_THUNDER 16

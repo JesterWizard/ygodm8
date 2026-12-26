@@ -75,7 +75,7 @@ SECTIONS
     gTrunkMenu = 0x02020E10;
     gTotalCardQty = 0x02021460;
     gTrunkCardQty = 0x02021790;
-    gUnk2021AB4 = 0x02021AB8;
+    gUnk2021AB4 = 0x02021AB4;
 
 
     gStatMod = 0x02021AC0;
@@ -353,7 +353,23 @@ SECTIONS
         /*lib code*/
 
         asm/code_80584B4.o(.text);
-        *libgcc.a:*.o(.text);
+        /* libgcc members in retail order (template lesson: archive extraction
+         * order != retail order; sizes are identical, only placement differed). */
+        *libgcc.a:_call_via_rX.o(.text);
+        *libgcc.a:_divdi3.o(.text);
+        *libgcc.a:_divsi3.o(.text);
+        *libgcc.a:_dvmd_tls.o(.text);
+        *libgcc.a:_fixunsdfsi.o(.text);
+        *libgcc.a:_modsi3.o(.text);
+        *libgcc.a:_muldi3.o(.text);
+        *libgcc.a:_udivdi3.o(.text);
+        *libgcc.a:_udivsi3.o(.text);
+        *libgcc.a:_umoddi3.o(.text);
+        *libgcc.a:_umodsi3.o(.text);
+        *libgcc.a:dp-bit.o(.text);
+        *libgcc.a:fp-bit.o(.text);
+        *libgcc.a:_lshrdi3.o(.text);
+        *libgcc.a:_negdi2.o(.text);
         *libc.a:bzero.o(.text);
         *libc.a:memcpy.o(.text);
         *libc.a:strcpy.o(.text);
@@ -628,7 +644,7 @@ SECTIONS
     g80B92D8 = 0x80B92D8;
     g8E0CDF0 = 0x8E0CDF0;
     g8E0CE00 = 0x8E0CE00;
-    /* gSortableEntries: writable pointer defined in card_sort_hooks.c → gExpandedSortableEntries */
+    gSortableEntries = 0x8E0CC20; /* ROM word holding pointer to 0x02018800 work buffer */
     g80D0444 = 0x80D0444;
     g8E0CE18 = 0x8E0CE18;
     g80DD6FE = 0x80DD6FE;
@@ -977,62 +993,9 @@ SECTIONS
     g84E24B8 = 0x84E24B8;
     g84E3634 = 0x84E3634;
 
-    . = 0x08FE3400;
-    .voice_pcm_rom :
-    {
-        *(.music_pcm_rom)
-        *(.voice_pcm_rom)
-    }
-
-    /* Append follows voice PCM; grows with manifest without a fixed PCM cap. */
-    __append_start = .;
-
-    .runtime_text :
-    {
-        src_custom/*.o(.text);
-    }
-
-    .runtime_config :
-    {
-        configs/runtime.o(.runtime_config);
-    }
-
-    .append_text :
-    {
-        asm/m4a_hq_mixer.o(.text);
-        *(.append_text);
-    }
-
-    .append_rodata :
-    {
-        *(.append_rodata);
-    }
-
-    .append_assets :
-    {
-        *(.append_assets);
-    }
-
-    .meteo_stubs :
-    {
-        *(.meteo_stubs);
-    }
-
-    /* Meteo COMET player blob at 0x10000 alignment for internal pointer sanity. */
-    . = ALIGN(0x10000);
-    __meteo_video_start = .;
-    .meteo_video : AT(__meteo_video_start)
-    {
-        *(.meteo_video);
-    }
-    __meteo_video_end = .;
-
-    .append_data :
-    {
-        *(.append_data);
-    }
-
-    . = ALIGN(4);
+    /* Vanilla image ends here in the retail ROM layout: the following
+     * bytes (voice/music PCM at 0x08FE3400+) are owned by data/data6.o
+     * (.data section above, incbin from baserom), not by append regions. */
     __append_end = .;
 
     /* Discard everything not specifically mentioned above. */

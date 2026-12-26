@@ -1,9 +1,0 @@
-#ifndef GUARD_BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING_H
-#define GUARD_BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING_H
-
-#include "gba/types.h"
-
-u8 CanSpecialSummonBlackLusterSoldierEnvoyOfTheBeginningFromHand(u8 handZone);
-u8 TrySpecialSummonBlackLusterSoldierEnvoyOfTheBeginningFromHand(u8 handZone);
-
-#endif // GUARD_BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING_H

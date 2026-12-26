@@ -1,96 +1,561 @@
-# ygodm8
+# ygodm8 — matching decompilation (finish-the-decomp branch)
 
-`ygodm8` is a GBA decompilation-style codebase that builds with the legacy `agbcc` toolchain.
+**Branch:** `decomp/finish-matching` · **Baseline:** `master` (the ROM-hack trunk)
 
-It is intended for inspecting, modifying, and rebuilding the game from a C and assembly decompiled source. That makes it useful for reverse engineering, bug fixes, feature work, and ROM hacking.
+This branch was forked from the ROM-hack tree and **stripped of all custom
+functionality** (`src_custom/`, `configs/`, LynJump patching, manifest-driven
+generators, custom docs/tests) so the remaining decompilation can be finished
+against a clean baseline. Workflow and lessons are incorporated from
+[JesterWizard/gba-decomp-template](https://github.com/JesterWizard/gba-decomp-template)
+— see [docs/decomp-pipeline.md](docs/decomp-pipeline.md) for what was adopted
+and how it maps onto this repo's layout. Adapted agent rules: [CLAUDE.md](CLAUDE.md).
 
-## Setup
+> Do not merge this branch back into `master` wholesale — it deletes the custom
+> game. Cherry-pick matching fixes (they apply cleanly: the fixes below were
+> made in vanilla files the custom build also compiles).
 
-See [SETUP.md](SETUP.md) for toolchain requirements, platform setup (Linux, WSL, or Windows via devkitPro), building, testing, and troubleshooting.
+## Status
 
-## Custom features
+| Metric | Value |
+|---|---|
+| `make compare` | **OK** — byte-identical to retail (`dad3aa7dd470c9b475236fed2ea867b04ab1b089`) |
+| Matching C in `src/` | ~3,480 functions (77 files) |
+| Still asm | **482 functions, 22,576 bytes** (table below) |
+| Matching C but unnamed (`sub_XXXXXXXX`) | ~2,213 functions — naming backlog, separate axis (`python3 tools/decomp/remaining_functions.py --c-subs`) |
+| ROM data | Placed byte-identically via `data/*.s` `.incbin` blobs (~87% of ROM bytes); structuring as C data is future work |
 
-This build extends vanilla Yu-Gi-Oh! Forbidden Memories with manifest-driven content, LynJump hooks, and runtime toggles in `configs/runtime.c`. Most features can be turned on or off at compile time.
+### Fixes made while establishing this baseline
 
-### Cards and effects
+Stripping custom code exposed that the vanilla-only build had never linked
+cleanly, and that several "vanilla" files carried custom edits. Fixes (all
+required for the green compare): restored retail `gSortableEntries` ROM
+pointer (ldscript 0x08E0CC20), `gUnk2021AB4` address, `SetBg3Regs` BG3CNT
+(0x1783), `TYPE_FISH`/`TYPE_REPTILE` values, `StartMenuMain` trunk-exit call,
+`ActivateTrapEffect()` K&R call sites in `ai.c`, digit fall-through in
+`RenderNextTextToken`, and **libgcc member ordering** in `ldscript.ld`
+(retail order; worth ~8.4 KB of branch-displacement diffs).
 
-- **Custom cards** — New cards past ID 800 via `tools/card_data_manifest.json`, with 512×512 art pipeline, auto mini-art, and expanded save/trunk memory ([adding-custom-cards.md](documentation/adding-custom-cards.md), [custom-card-memory.md](documentation/custom-card-memory.md)).
-- **280+ card effect hooks** — Spell, trap, activated, permanent, battle, turn, and passive effects for existing cards (`src_custom/card_effect_tally.md`).
-- **Custom field spells** — New terrain graphics and field-spell behavior ([custom-field-spells.md](documentation/custom-field-spells.md)).
-- **Card descriptions** — Generated description text for custom cards ([card-descriptions.md](documentation/card-descriptions.md)).
-- **Activated effect text** — Improved in-duel effect messaging ([activated-effect-text.md](documentation/activated-effect-text.md)).
-- **Big card art palette extension** — Up to 112 colors on the card detail view (experimental; off by default) ([big-card-art-palette-extension.md](documentation/big-card-art-palette-extension.md)).
-- **Duel helpers API** — Reusable draw, destroy, LP change, summon, and stat-overlay helpers for effect authors (`include/duel_helpers.h`).
+## Build
 
-### Duel gameplay
+See [SETUP.md](SETUP.md). Short version: place `baserom.gba` in the root, then
 
-- **Expanded graveyard** — 40-card graveyard stacks with in-duel B-menu viewer ([expanded-graveyard.md](documentation/expanded-graveyard.md)).
-- **Duel board life points** — Player and opponent LP counters on the field ([duel-board-life-points.md](documentation/duel-board-life-points.md)).
-- **Turn counter on board** — Yellow turn count between the LP displays.
-- **Duel retry after defeat** — Immediate restart prompt after losing ([duel-retry-after-defeat.md](documentation/duel-retry-after-defeat.md)).
-- **Surrender in B menu** — Fourth B-menu option to forfeit ([duel-b-menu-surrender.md](documentation/duel-b-menu-surrender.md)).
-- **Opponent hand field scroll** — Scroll past the opponent back row to peek at their hand.
-- **Low-LP BGM tempo** — Speed up duel music when LP drops below a threshold ([duel-low-lp-bgm-tempo.md](documentation/duel-low-lp-bgm-tempo.md)).
-- **Duel shop card drops** — Post-win popup listing cards added to the shop ([duel-shop-card-drops.md](documentation/duel-shop-card-drops.md)).
-- **Smarter AI** — Vary among top-rated AI lines instead of one fixed play ([smarter-ai.md](documentation/smarter-ai.md)).
-- **Fast AI** — Cap speculative sim work per decision to keep turns responsive.
-- **AI both sides** — Fully automated duels from the debug menu ([ai-both-sides-duel-mode.md](documentation/ai-both-sides-duel-mode.md)).
-- **Timed duels** — Puzzle layouts with EWRAM completion tracking ([timed-duels.md](documentation/timed-duels.md)).
-- **Ban list disabled** — Freedoms for testing and custom rulesets.
-- **Configurable duel start field** — Force a terrain or use each duelist’s default.
-- **Element system toggle** — Optional disable of the vanilla element wheel.
+```bash
+make            # build ygodm8.gba
+make compare    # clean rebuild + sha1 check (must print OK)
+```
 
-### Progression and economy
+## Remaining work — asm functions, largest first
 
-- **Multiple player decks** — Switch between saved deck loadouts ([multiple-decks.md](documentation/multiple-decks.md)).
-- **Custom deck definitions** — Author decks under `src_custom/custom_decks/`.
-- **Deck capacity rewards** — Configurable trunk-size rewards for story and repeat wins.
-- **Alternate win reward multiplier** — Boost non-story duel payouts.
-- **Duelist level shop discounts** — Buy-price reduction scaled by duelist level ([duelist-level-shop-discounts.md](documentation/duelist-level-shop-discounts.md)).
-- **Dynamic card shop costs** — Shop prices from card cost × 40.
-- **Dynamic trunk and shop sorting** — Manifest-driven sort order.
-- **Hide unowned trunk cards** — Optional trunk list that only shows owned cards.
-- **Ante and sell with one copy** — Loosen vanilla copy restrictions for QoL.
-- **Add deck cards to trunk** — Deck builder cards sync into the trunk.
-- **Persistent card cost randomizer** — Seeded shop price shuffle at new game ([card-cost-randomizer.md](documentation/card-cost-randomizer.md)).
-- **Start with full trunk** — Optional new-game grants (one or three copies of every card).
-- **Duelist reward manifest** — Data-driven normal and low ante drop tables ([duelist-reward-manifest.md](documentation/duelist-reward-manifest.md)).
-- **Password terminal feedback** — Result popups and pay-only-on-success for card passwords ([password-terminal-feedback.md](documentation/password-terminal-feedback.md)).
+Every function still present only as assembly, sorted by size descending.
+Decompile from the top (or bottom, for warm-ups); keep `make compare` green
+after each one and regenerate this table with
+`python3 tools/decomp/remaining_functions.py`.
 
-### Overworld and UI
+<!-- GENERATED by tools/decomp/remaining_functions.py - do not edit by hand -->
+Remaining asm functions: **482** (22576 bytes). Sorted by size, largest first.
 
-- **Custom opening screens** — Replace boot copyright splashes ([opening-screens.md](documentation/opening-screens.md)).
-- **Custom title screen** — Replace title background art ([title-screen.md](documentation/title-screen.md)).
-- **Title screen intro video** — Optional idle-triggered FMV on the title screen ([intro-videos.md](documentation/intro-videos.md)).
-- **Skip opening sequence** — Jump straight to gameplay for faster iteration.
-- **Custom dialogue portraits** — PNG portraits wired into event scripts ([custom-portraits.md](documentation/custom-portraits.md)).
-- **Thought bubbles** — Event-flag-driven overworld bubble art ([thought-bubbles.md](documentation/thought-bubbles.md)).
-- **Shiny zones** — Interactable overworld card pickups from a manifest ([shiny-zones.md](documentation/shiny-zones.md)).
-- **Custom event scripts** — Overworld script replacements under `events/`.
-- **Event CG framework** — Full-screen event illustrations ([event-cg.md](documentation/event-cg.md)).
-- **Status menu layout** — Custom millennium-item icons and label/value layout ([status-menu-layout.md](documentation/status-menu-layout.md)).
-- **Faster walking speed** — Configurable overworld move rate.
-- **Ante card viewer** — **SELECT** facing a duelist to preview their ante pools ([ante-card-viewer.md](documentation/ante-card-viewer.md)).
-- **Duelist deck viewer** — **START** facing a duelist for a read-only deck list ([duelist-deck-viewer.md](documentation/duelist-deck-viewer.md)).
+| # | Size (bytes) | Address | Function | File | Status |
+|---|---|---|---|---|---|
+| 1 | 504 | 0x080043d0 | `sub_80043D0` | `cutscenes.s` | asm |
+| 2 | 436 | 0x0802aaf0 | `sub_802AAF0` | `code3.s` | asm |
+| 3 | 368 | 0x08007350 | `sub_8007350` | `naming_screen.s` | asm |
+| 4 | 264 | 0x08039308 | `sub_8039308` | `code3.s` | asm |
+| 5 | 240 | 0x0803c754 | `sub_803C754` | `code3.s` | asm |
+| 6 | 240 | 0x0803acc4 | `sub_803ACC4` | `code3.s` | asm |
+| 7 | 240 | 0x080391f8 | `sub_80391F8` | `code3.s` | asm |
+| 8 | 208 | 0x0803cb74 | `sub_803CB74` | `code3.s` | asm |
+| 9 | 208 | 0x0803b0e4 | `sub_803B0E4` | `code3.s` | asm |
+| 10 | 208 | 0x08039534 | `sub_8039534` | `code3.s` | asm |
+| 11 | 192 | 0x08059880 | `sub_8059880` | `code_80584B4.s` | asm |
+| 12 | 144 | 0x0803d0f8 | `sub_803D0F8` | `code3.s` | asm |
+| 13 | 144 | 0x0803d04c | `sub_803D04C` | `code3.s` | asm |
+| 14 | 144 | 0x0803b66c | `sub_803B66C` | `code3.s` | asm |
+| 15 | 144 | 0x0803b5bc | `sub_803B5BC` | `code3.s` | asm |
+| 16 | 144 | 0x08039a74 | `sub_8039A74` | `code3.s` | asm |
+| 17 | 144 | 0x080399c4 | `sub_80399C4` | `code3.s` | asm |
+| 18 | 140 | 0x080450b0 | `sub_80450B0` | `code_803F02C.s` | asm |
+| 19 | 140 | 0x0803cfa0 | `sub_803CFA0` | `code3.s` | asm |
+| 20 | 140 | 0x0803b510 | `sub_803B510` | `code3.s` | asm |
+| 21 | 140 | 0x08039918 | `sub_8039918` | `code3.s` | asm |
+| 22 | 136 | 0x08007ea8 | `sub_8007EA8` | `status_menu.s` | asm |
+| 23 | 136 | 0x08007de4 | `sub_8007DE4` | `status_menu.s` | asm |
+| 24 | 132 | 0x0803e094 | `sub_803E094` | `code3.s` | asm |
+| 25 | 132 | 0x0803dfe8 | `sub_803DFE8` | `code3.s` | asm |
+| 26 | 132 | 0x0803df3c | `sub_803DF3C` | `code3.s` | asm |
+| 27 | 132 | 0x0803de90 | `sub_803DE90` | `code3.s` | asm |
+| 28 | 132 | 0x0803cdac | `sub_803CDAC` | `code3.s` | asm |
+| 29 | 132 | 0x0803b31c | `sub_803B31C` | `code3.s` | asm |
+| 30 | 132 | 0x08039724 | `sub_8039724` | `code3.s` | asm |
+| 31 | 130 | 0x08045140 | `sub_8045140` | `code_803F02C.s` | asm |
+| 32 | 124 | 0x0803e35c | `sub_803E35C` | `code3.s` | asm |
+| 33 | 112 | 0x0803e3fc | `sub_803E3FC` | `code3.s` | asm |
+| 34 | 108 | 0x08023998 | `sub_8023998` | `code3.s` | asm |
+| 35 | 104 | 0x0803d4ac | `sub_803D4AC` | `code3.s` | asm |
+| 36 | 104 | 0x0803c6bc | `sub_803C6BC` | `code3.s` | asm |
+| 37 | 104 | 0x0803c4a4 | `sub_803C4A4` | `code3.s` | asm |
+| 38 | 104 | 0x0803b9d4 | `sub_803B9D4` | `code3.s` | asm |
+| 39 | 104 | 0x0803ac2c | `sub_803AC2C` | `code3.s` | asm |
+| 40 | 104 | 0x0803aa14 | `sub_803AA14` | `code3.s` | asm |
+| 41 | 104 | 0x08039e60 | `sub_8039E60` | `code3.s` | asm |
+| 42 | 104 | 0x08024ecc | `sub_8024ECC` | `main_menu.s` | asm |
+| 43 | 104 | 0x0802417c | `sub_802417C` | `code3.s` | asm |
+| 44 | 100 | 0x08059abc | `sub_8059ABC` | `code_80584B4.s` | asm |
+| 45 | 100 | 0x0803d6f8 | `sub_803D6F8` | `code3.s` | asm |
+| 46 | 100 | 0x0803d688 | `sub_803D688` | `code3.s` | asm |
+| 47 | 100 | 0x0803bc18 | `sub_803BC18` | `code3.s` | asm |
+| 48 | 100 | 0x0803bba8 | `sub_803BBA8` | `code3.s` | asm |
+| 49 | 100 | 0x0803a17c | `sub_803A17C` | `code3.s` | asm |
+| 50 | 100 | 0x0803a10c | `sub_803A10C` | `code3.s` | asm |
+| 51 | 96 | 0x0803cd38 | `sub_803CD38` | `code3.s` | asm |
+| 52 | 96 | 0x0803b2a8 | `sub_803B2A8` | `code3.s` | asm |
+| 53 | 96 | 0x0803a2d4 | `sub_803A2D4` | `code3.s` | asm |
+| 54 | 96 | 0x08039f64 | `sub_8039F64` | `code3.s` | asm |
+| 55 | 96 | 0x080396b0 | `sub_80396B0` | `code3.s` | asm |
+| 56 | 96 | 0x080390b8 | `sub_80390B8` | `code3.s` | asm |
+| 57 | 96 | 0x080242a0 | `sub_80242A0` | `code3.s` | asm |
+| 58 | 96 | 0x0802421c | `sub_802421C` | `code3.s` | asm |
+| 59 | 92 | 0x0803a264 | `sub_803A264` | `code3.s` | asm |
+| 60 | 88 | 0x0803d528 | `sub_803D528` | `code3.s` | asm |
+| 61 | 88 | 0x08039ddc | `sub_8039DDC` | `code3.s` | asm |
+| 62 | 88 | 0x08031090 | `sub_8031090` | `code3.s` | asm |
+| 63 | 84 | 0x0803d1a4 | `sub_803D1A4` | `code3.s` | asm |
+| 64 | 84 | 0x0803ba50 | `sub_803BA50` | `code3.s` | asm |
+| 65 | 84 | 0x0803b71c | `sub_803B71C` | `code3.s` | asm |
+| 66 | 84 | 0x08039edc | `sub_8039EDC` | `code3.s` | asm |
+| 67 | 84 | 0x08039b24 | `sub_8039B24` | `code3.s` | asm |
+| 68 | 84 | 0x08031130 | `sub_8031130` | `code3.s` | asm |
+| 69 | 80 | 0x08023d7c | `sub_8023D7C` | `code3.s` | asm |
+| 70 | 80 | 0x08023d20 | `sub_8023D20` | `code3.s` | asm |
+| 71 | 76 | 0x0802ae44 | `sub_802AE44` | `code3.s` | asm |
+| 72 | 76 | 0x08025108 | `sub_8025108` | `main_menu.s` | asm |
+| 73 | 76 | 0x08025048 | `sub_8025048` | `main_menu.s` | asm |
+| 74 | 76 | 0x08023cc0 | `sub_8023CC0` | `code3.s` | asm |
+| 75 | 74 | 0x0803ed04 | `sub_803ED04` | `code3.s` | asm |
+| 76 | 72 | 0x080451d8 | `sub_80451D8` | `code_803F02C.s` | asm |
+| 77 | 72 | 0x0803eca0 | `sub_803ECA0` | `code3.s` | asm |
+| 78 | 72 | 0x0803ec58 | `sub_803EC58` | `code3.s` | asm |
+| 79 | 72 | 0x0803d888 | `sub_803D888` | `code3.s` | asm |
+| 80 | 72 | 0x0803d43c | `sub_803D43C` | `code3.s` | asm |
+| 81 | 72 | 0x0803bda8 | `sub_803BDA8` | `code3.s` | asm |
+| 82 | 72 | 0x0803b964 | `sub_803B964` | `code3.s` | asm |
+| 83 | 72 | 0x0803a378 | `sub_803A378` | `code3.s` | asm |
+| 84 | 72 | 0x0802adf4 | `sub_802ADF4` | `code3.s` | asm |
+| 85 | 70 | 0x0803c8e0 | `sub_803C8E0` | `code3.s` | asm |
+| 86 | 70 | 0x0803ae50 | `sub_803AE50` | `code3.s` | asm |
+| 87 | 68 | 0x08059290 | `sub_8059290` | `code_80584B4.s` | asm |
+| 88 | 68 | 0x08023a44 | `sub_8023A44` | `code3.s` | asm |
+| 89 | 68 | 0x0800dcac | `sub_800DCAC` | `code1.s` | asm |
+| 90 | 68 | 0x0800521c | `sub_800521C` | `world_map.s` | asm |
+| 91 | 66 | 0x0803c308 | `sub_803C308` | `code3.s` | asm |
+| 92 | 66 | 0x0803a878 | `sub_803A878` | `code3.s` | asm |
+| 93 | 66 | 0x08038f1c | `sub_8038F1C` | `code3.s` | asm |
+| 94 | 64 | 0x08059ea0 | `sub_8059EA0` | `code_80584B4.s` | asm |
+| 95 | 64 | 0x0803d768 | `sub_803D768` | `code3.s` | asm |
+| 96 | 64 | 0x0803c540 | `sub_803C540` | `code3.s` | asm |
+| 97 | 64 | 0x0803bc88 | `sub_803BC88` | `code3.s` | asm |
+| 98 | 64 | 0x0803aab0 | `sub_803AAB0` | `code3.s` | asm |
+| 99 | 64 | 0x08032384 | `sub_8032384` | `code3.s` | asm |
+| 100 | 64 | 0x08023bc8 | `sub_8023BC8` | `code3.s` | asm |
+| 101 | 64 | 0x08023b7c | `sub_8023B7C` | `code3.s` | asm |
+| 102 | 64 | 0x08023b30 | `sub_8023B30` | `code3.s` | asm |
+| 103 | 64 | 0x08023ae4 | `sub_8023AE4` | `code3.s` | asm |
+| 104 | 64 | 0x08023a98 | `sub_8023A98` | `code3.s` | asm |
+| 105 | 60 | 0x08025000 | `sub_8025000` | `main_menu.s` | asm |
+| 106 | 60 | 0x08024fb8 | `sub_8024FB8` | `main_menu.s` | asm |
+| 107 | 60 | 0x08024f6c | `sub_8024F6C` | `main_menu.s` | asm |
+| 108 | 60 | 0x0801eed8 | `sub_801EED8` | `code2.s` | asm |
+| 109 | 58 | 0x0803ccac | `sub_803CCAC` | `code3.s` | asm |
+| 110 | 58 | 0x0803b21c | `sub_803B21C` | `code3.s` | asm |
+| 111 | 58 | 0x08039624 | `sub_8039624` | `code3.s` | asm |
+| 112 | 58 | 0x08031e20 | `sub_8031E20` | `code3.s` | asm |
+| 113 | 58 | 0x08031880 | `sub_8031880` | `code3.s` | asm |
+| 114 | 56 | 0x0803d5b8 | `sub_803D5B8` | `code3.s` | asm |
+| 115 | 56 | 0x0803bad8 | `sub_803BAD8` | `code3.s` | asm |
+| 116 | 56 | 0x08039fd8 | `sub_8039FD8` | `code3.s` | asm |
+| 117 | 56 | 0x0802acc0 | `sub_802ACC0` | `code3.s` | asm |
+| 118 | 56 | 0x08024d40 | `sub_8024D40` | `main_menu.s` | asm |
+| 119 | 56 | 0x08024c88 | `sub_8024C88` | `main_menu.s` | asm |
+| 120 | 56 | 0x08023c14 | `sub_8023C14` | `code3.s` | asm |
+| 121 | 56 | 0x08006c60 | `sub_8006C60` | `naming_screen.s` | asm |
+| 122 | 52 | 0x0803d3cc | `sub_803D3CC` | `code3.s` | asm |
+| 123 | 52 | 0x0803b924 | `sub_803B924` | `code3.s` | asm |
+| 124 | 52 | 0x08039d9c | `sub_8039D9C` | `code3.s` | asm |
+| 125 | 52 | 0x08004d34 | `sub_8004D34` | `cutscenes.s` | asm |
+| 126 | 50 | 0x080595c4 | `sub_80595C4` | `code_80584B4.s` | asm |
+| 127 | 50 | 0x080072a8 | `sub_80072A8` | `naming_screen.s` | asm |
+| 128 | 48 | 0x0805a5f0 | `sub_805A5F0` | `code_80584B4.s` | asm |
+| 129 | 48 | 0x08058e98 | `sub_8058E98` | `code_80584B4.s` | asm |
+| 130 | 48 | 0x08045080 | `sub_8045080` | `code_803F02C.s` | asm |
+| 131 | 48 | 0x0803db1c | `sub_803DB1C` | `code3.s` | asm |
+| 132 | 48 | 0x0803dad8 | `sub_803DAD8` | `code3.s` | asm |
+| 133 | 48 | 0x0803d7f8 | `sub_803D7F8` | `code3.s` | asm |
+| 134 | 48 | 0x0803d274 | `sub_803D274` | `code3.s` | asm |
+| 135 | 48 | 0x0803c03c | `sub_803C03C` | `code3.s` | asm |
+| 136 | 48 | 0x0803bff8 | `sub_803BFF8` | `code3.s` | asm |
+| 137 | 48 | 0x0803bd18 | `sub_803BD18` | `code3.s` | asm |
+| 138 | 48 | 0x0803b7ec | `sub_803B7EC` | `code3.s` | asm |
+| 139 | 48 | 0x0803a60c | `sub_803A60C` | `code3.s` | asm |
+| 140 | 48 | 0x0803a5c8 | `sub_803A5C8` | `code3.s` | asm |
+| 141 | 48 | 0x0803a1ec | `sub_803A1EC` | `code3.s` | asm |
+| 142 | 48 | 0x08039d68 | `sub_8039D68` | `code3.s` | asm |
+| 143 | 48 | 0x0803276c | `sub_803276C` | `code3.s` | asm |
+| 144 | 48 | 0x0803242c | `sub_803242C` | `code3.s` | asm |
+| 145 | 46 | 0x0803912c | `sub_803912C` | `code3.s` | asm |
+| 146 | 46 | 0x08006e84 | `sub_8006E84` | `naming_screen.s` | asm |
+| 147 | 44 | 0x08059d7c | `sub_8059D7C` | `code_80584B4.s` | asm |
+| 148 | 44 | 0x0803e214 | `sub_803E214` | `code3.s` | asm |
+| 149 | 44 | 0x0803d40c | `sub_803D40C` | `code3.s` | asm |
+| 150 | 44 | 0x0803cef8 | `sub_803CEF8` | `code3.s` | asm |
+| 151 | 44 | 0x0803c1e4 | `sub_803C1E4` | `code3.s` | asm |
+| 152 | 44 | 0x0803b468 | `sub_803B468` | `code3.s` | asm |
+| 153 | 44 | 0x0803a7b4 | `sub_803A7B4` | `code3.s` | asm |
+| 154 | 44 | 0x08039870 | `sub_8039870` | `code3.s` | asm |
+| 155 | 44 | 0x08023a14 | `sub_8023A14` | `code3.s` | asm |
+| 156 | 44 | 0x08023720 | `sub_8023720` | `code3.s` | asm |
+| 157 | 44 | 0x0800dd1c | `sub_800DD1C` | `code1.s` | asm |
+| 158 | 44 | 0x080075b0 | `sub_80075B0` | `naming_screen.s` | asm |
+| 159 | 42 | 0x08059c4c | `sub_8059C4C` | `code_80584B4.s` | asm |
+| 160 | 42 | 0x0803dd68 | `sub_803DD68` | `code3.s` | asm |
+| 161 | 42 | 0x08025340 | `sub_8025340` | `main_menu.s` | asm |
+| 162 | 42 | 0x08006b40 | `sub_8006B40` | `naming_screen.s` | asm |
+| 163 | 40 | 0x08059f68 | `sub_8059F68` | `code_80584B4.s` | asm |
+| 164 | 40 | 0x08059cc8 | `sub_8059CC8` | `code_80584B4.s` | asm |
+| 165 | 40 | 0x08044f80 | `sub_8044F80` | `code_803F02C.s` | asm |
+| 166 | 40 | 0x08044ec8 | `sub_8044EC8` | `code_803F02C.s` | asm |
+| 167 | 40 | 0x0803e254 | `sub_803E254` | `code3.s` | asm |
+| 168 | 40 | 0x080325d4 | `sub_80325D4` | `code3.s` | asm |
+| 169 | 40 | 0x08025228 | `sub_8025228` | `main_menu.s` | asm |
+| 170 | 40 | 0x08024f40 | `sub_8024F40` | `main_menu.s` | asm |
+| 171 | 40 | 0x08024018 | `sub_8024018` | `code3.s` | asm |
+| 172 | 40 | 0x08023fd4 | `sub_8023FD4` | `code3.s` | asm |
+| 173 | 40 | 0x08023f90 | `sub_8023F90` | `code3.s` | asm |
+| 174 | 40 | 0x08023e28 | `sub_8023E28` | `code3.s` | asm |
+| 175 | 40 | 0x08007068 | `sub_8007068` | `naming_screen.s` | asm |
+| 176 | 38 | 0x0803a04c | `sub_803A04C` | `code3.s` | asm |
+| 177 | 38 | 0x080346b4 | `sub_80346B4` | `code3.s` | asm |
+| 178 | 38 | 0x0802382c | `sub_802382C` | `code3.s` | asm |
+| 179 | 38 | 0x08023788 | `sub_8023788` | `code3.s` | asm |
+| 180 | 38 | 0x08007ca0 | `sub_8007CA0` | `status_menu.s` | asm |
+| 181 | 38 | 0x08004de0 | `sub_8004DE0` | `cutscenes.s` | asm |
+| 182 | 36 | 0x0804505c | `sub_804505C` | `code_803F02C.s` | asm |
+| 183 | 36 | 0x080348d0 | `sub_80348D0` | `code3.s` | asm |
+| 184 | 36 | 0x0803480c | `sub_803480C` | `code3.s` | asm |
+| 185 | 36 | 0x08034778 | `sub_8034778` | `code3.s` | asm |
+| 186 | 36 | 0x080326ec | `sub_80326EC` | `code3.s` | asm |
+| 187 | 36 | 0x08032148 | `sub_8032148` | `code3.s` | asm |
+| 188 | 36 | 0x08031fc4 | `sub_8031FC4` | `code3.s` | asm |
+| 189 | 36 | 0x080311cc | `sub_80311CC` | `code3.s` | asm |
+| 190 | 36 | 0x0802adcc | `sub_802ADCC` | `code3.s` | asm |
+| 191 | 36 | 0x08025460 | `sub_8025460` | `main_menu.s` | asm |
+| 192 | 36 | 0x08025424 | `sub_8025424` | `main_menu.s` | asm |
+| 193 | 36 | 0x080253e8 | `sub_80253E8` | `main_menu.s` | asm |
+| 194 | 36 | 0x080253a4 | `sub_80253A4` | `main_menu.s` | asm |
+| 195 | 36 | 0x08024354 | `sub_8024354` | `code3.s` | asm |
+| 196 | 36 | 0x08023f4c | `sub_8023F4C` | `code3.s` | asm |
+| 197 | 36 | 0x08004a18 | `sub_8004A18` | `cutscenes.s` | asm |
+| 198 | 36 | 0x080048f8 | `sub_80048F8` | `cutscenes.s` | asm |
+| 199 | 34 | 0x080587e0 | `sub_80587E0` | `code_80584B4.s` | asm |
+| 200 | 34 | 0x080587a0 | `sub_80587A0` | `code_80584B4.s` | asm |
+| 201 | 34 | 0x08058760 | `sub_8058760` | `code_80584B4.s` | asm |
+| 202 | 34 | 0x0802408c | `sub_802408C` | `code3.s` | asm |
+| 203 | 34 | 0x0802405c | `sub_802405C` | `code3.s` | asm |
+| 204 | 32 | 0x0805a17c | `sub_805A17C` | `code_80584B4.s` | asm |
+| 205 | 32 | 0x0805a114 | `sub_805A114` | `code_80584B4.s` | asm |
+| 206 | 32 | 0x0803ea34 | `sub_803EA34` | `code3.s` | asm |
+| 207 | 32 | 0x0803e850 | `sub_803E850` | `code3.s` | asm |
+| 208 | 32 | 0x0803e140 | `sub_803E140` | `code3.s` | asm |
+| 209 | 32 | 0x0803da0c | `sub_803DA0C` | `code3.s` | asm |
+| 210 | 32 | 0x0803d9e8 | `sub_803D9E8` | `code3.s` | asm |
+| 211 | 32 | 0x0803d9c4 | `sub_803D9C4` | `code3.s` | asm |
+| 212 | 32 | 0x0803d9a0 | `sub_803D9A0` | `code3.s` | asm |
+| 213 | 32 | 0x0803d97c | `sub_803D97C` | `code3.s` | asm |
+| 214 | 32 | 0x0803d958 | `sub_803D958` | `code3.s` | asm |
+| 215 | 32 | 0x0803d934 | `sub_803D934` | `code3.s` | asm |
+| 216 | 32 | 0x0803d594 | `sub_803D594` | `code3.s` | asm |
+| 217 | 32 | 0x0803bf2c | `sub_803BF2C` | `code3.s` | asm |
+| 218 | 32 | 0x0803bf08 | `sub_803BF08` | `code3.s` | asm |
+| 219 | 32 | 0x0803bee4 | `sub_803BEE4` | `code3.s` | asm |
+| 220 | 32 | 0x0803bec0 | `sub_803BEC0` | `code3.s` | asm |
+| 221 | 32 | 0x0803be9c | `sub_803BE9C` | `code3.s` | asm |
+| 222 | 32 | 0x0803be78 | `sub_803BE78` | `code3.s` | asm |
+| 223 | 32 | 0x0803be54 | `sub_803BE54` | `code3.s` | asm |
+| 224 | 32 | 0x0803bab4 | `sub_803BAB4` | `code3.s` | asm |
+| 225 | 32 | 0x0803a4fc | `sub_803A4FC` | `code3.s` | asm |
+| 226 | 32 | 0x0803a4d8 | `sub_803A4D8` | `code3.s` | asm |
+| 227 | 32 | 0x0803a4b4 | `sub_803A4B4` | `code3.s` | asm |
+| 228 | 32 | 0x0803a490 | `sub_803A490` | `code3.s` | asm |
+| 229 | 32 | 0x0803a46c | `sub_803A46C` | `code3.s` | asm |
+| 230 | 32 | 0x0803a448 | `sub_803A448` | `code3.s` | asm |
+| 231 | 32 | 0x0803a424 | `sub_803A424` | `code3.s` | asm |
+| 232 | 32 | 0x0803a34c | `sub_803A34C` | `code3.s` | asm |
+| 233 | 32 | 0x08039f40 | `sub_8039F40` | `code3.s` | asm |
+| 234 | 32 | 0x08034a8c | `sub_8034A8C` | `code3.s` | asm |
+| 235 | 32 | 0x080344fc | `sub_80344FC` | `code3.s` | asm |
+| 236 | 32 | 0x080343cc | `sub_80343CC` | `code3.s` | asm |
+| 237 | 32 | 0x08034324 | `sub_8034324` | `code3.s` | asm |
+| 238 | 32 | 0x0803427c | `sub_803427C` | `code3.s` | asm |
+| 239 | 32 | 0x08033f44 | `sub_8033F44` | `code3.s` | asm |
+| 240 | 32 | 0x08033e0c | `sub_8033E0C` | `code3.s` | asm |
+| 241 | 32 | 0x08033d60 | `sub_8033D60` | `code3.s` | asm |
+| 242 | 32 | 0x08033cb4 | `sub_8033CB4` | `code3.s` | asm |
+| 243 | 32 | 0x08033b74 | `sub_8033B74` | `code3.s` | asm |
+| 244 | 32 | 0x08033a2c | `sub_8033A2C` | `code3.s` | asm |
+| 245 | 32 | 0x08033978 | `sub_8033978` | `code3.s` | asm |
+| 246 | 32 | 0x080338c4 | `sub_80338C4` | `code3.s` | asm |
+| 247 | 32 | 0x08033818 | `sub_8033818` | `code3.s` | asm |
+| 248 | 32 | 0x080336e0 | `sub_80336E0` | `code3.s` | asm |
+| 249 | 32 | 0x08033634 | `sub_8033634` | `code3.s` | asm |
+| 250 | 32 | 0x08033588 | `sub_8033588` | `code3.s` | asm |
+| 251 | 32 | 0x080334d0 | `sub_80334D0` | `code3.s` | asm |
+| 252 | 32 | 0x08033380 | `sub_8033380` | `code3.s` | asm |
+| 253 | 32 | 0x080332c8 | `sub_80332C8` | `code3.s` | asm |
+| 254 | 32 | 0x08033210 | `sub_8033210` | `code3.s` | asm |
+| 255 | 32 | 0x08033158 | `sub_8033158` | `code3.s` | asm |
+| 256 | 32 | 0x08033008 | `sub_8033008` | `code3.s` | asm |
+| 257 | 32 | 0x08032f50 | `sub_8032F50` | `code3.s` | asm |
+| 258 | 32 | 0x08032e98 | `sub_8032E98` | `code3.s` | asm |
+| 259 | 32 | 0x080327c8 | `sub_80327C8` | `code3.s` | asm |
+| 260 | 32 | 0x08031208 | `sub_8031208` | `code3.s` | asm |
+| 261 | 32 | 0x08030e5c | `sub_8030E5C` | `code3.s` | asm |
+| 262 | 32 | 0x08030e30 | `sub_8030E30` | `code3.s` | asm |
+| 263 | 32 | 0x08030db0 | `sub_8030DB0` | `code3.s` | asm |
+| 264 | 32 | 0x08030d84 | `sub_8030D84` | `code3.s` | asm |
+| 265 | 32 | 0x0802ada4 | `sub_802ADA4` | `code3.s` | asm |
+| 266 | 32 | 0x080238c4 | `sub_80238C4` | `code3.s` | asm |
+| 267 | 32 | 0x0800b10c | `sub_800B10C` | `code_8009228.s` | asm |
+| 268 | 32 | 0x0800b0e4 | `sub_800B0E4` | `code_8009228.s` | asm |
+| 269 | 32 | 0x08004d7c | `sub_8004D7C` | `cutscenes.s` | asm |
+| 270 | 32 | 0x08004730 | `sub_8004730` | `cutscenes.s` | asm |
+| 271 | 32 | 0x08004318 | `sub_8004318` | `cutscenes.s` | asm |
+| 272 | 32 | 0x08004260 | `sub_8004260` | `cutscenes.s` | asm |
+| 273 | 30 | 0x08045220 | `sub_8045220` | `code_803F02C.s` | asm |
+| 274 | 30 | 0x0803e62c | `sub_803E62C` | `code3.s` | asm |
+| 275 | 30 | 0x08034d18 | `sub_8034D18` | `code3.s` | asm |
+| 276 | 30 | 0x08034b44 | `sub_8034B44` | `code3.s` | asm |
+| 277 | 30 | 0x0803462c | `sub_803462C` | `code3.s` | asm |
+| 278 | 30 | 0x08034474 | `sub_8034474` | `code3.s` | asm |
+| 279 | 30 | 0x080341f4 | `sub_80341F4` | `code3.s` | asm |
+| 280 | 30 | 0x08033ff0 | `sub_8033FF0` | `code3.s` | asm |
+| 281 | 30 | 0x08033eb8 | `sub_8033EB8` | `code3.s` | asm |
+| 282 | 30 | 0x08033c28 | `sub_8033C28` | `code3.s` | asm |
+| 283 | 30 | 0x08033ae0 | `sub_8033AE0` | `code3.s` | asm |
+| 284 | 30 | 0x0803378c | `sub_803378C` | `code3.s` | asm |
+| 285 | 30 | 0x08033438 | `sub_8033438` | `code3.s` | asm |
+| 286 | 30 | 0x080330c0 | `sub_80330C0` | `code3.s` | asm |
+| 287 | 30 | 0x0803229c | `sub_803229C` | `code3.s` | asm |
+| 288 | 30 | 0x08023ef8 | `sub_8023EF8` | `code3.s` | asm |
+| 289 | 30 | 0x08004b44 | `sub_8004B44` | `cutscenes.s` | asm |
+| 290 | 28 | 0x0805a994 | `sub_805A994` | `code_80584B4.s` | asm |
+| 291 | 28 | 0x0805a01c | `sub_805A01C` | `code_80584B4.s` | asm |
+| 292 | 28 | 0x080599c4 | `sub_80599C4` | `code_80584B4.s` | asm |
+| 293 | 28 | 0x08034df8 | `sub_8034DF8` | `code3.s` | asm |
+| 294 | 28 | 0x080345a4 | `sub_80345A4` | `code3.s` | asm |
+| 295 | 28 | 0x08034120 | `sub_8034120` | `code3.s` | asm |
+| 296 | 28 | 0x080321cc | `sub_80321CC` | `code3.s` | asm |
+| 297 | 28 | 0x080320c8 | `sub_80320C8` | `code3.s` | asm |
+| 298 | 28 | 0x0803204c | `sub_803204C` | `code3.s` | asm |
+| 299 | 28 | 0x08025170 | `sub_8025170` | `main_menu.s` | asm |
+| 300 | 28 | 0x0802432c | `sub_802432C` | `code3.s` | asm |
+| 301 | 28 | 0x0800cfd0 | `sub_800CFD0` | `code1.s` | asm |
+| 302 | 28 | 0x0800b1e4 | `sub_800B1E4` | `code_8009228.s` | asm |
+| 303 | 28 | 0x0800b194 | `sub_800B194` | `code_8009228.s` | asm |
+| 304 | 28 | 0x0800b158 | `sub_800B158` | `code_8009228.s` | asm |
+| 305 | 28 | 0x0800b134 | `sub_800B134` | `code_8009228.s` | asm |
+| 306 | 28 | 0x08009a94 | `sub_8009A94` | `code_8009228.s` | asm |
+| 307 | 28 | 0x08004678 | `sub_8004678` | `cutscenes.s` | asm |
+| 308 | 26 | 0x08034078 | `sub_8034078` | `code3.s` | asm |
+| 309 | 26 | 0x0801ed58 | `sub_801ED58` | `code2.s` | asm |
+| 310 | 26 | 0x0800d78c | `sub_800D78C` | `code1.s` | asm |
+| 311 | 26 | 0x0800a260 | `sub_800A260` | `code_8009228.s` | asm |
+| 312 | 26 | 0x08006958 | `sub_8006958` | `naming_screen.s` | asm |
+| 313 | 26 | 0x080052e4 | `sub_80052E4` | `world_map.s` | asm |
+| 314 | 24 | 0x08059260 | `sub_8059260` | `code_80584B4.s` | asm |
+| 315 | 24 | 0x08058e04 | `sub_8058E04` | `code_80584B4.s` | asm |
+| 316 | 24 | 0x0803ebd4 | `sub_803EBD4` | `code3.s` | asm |
+| 317 | 24 | 0x0803eb00 | `sub_803EB00` | `code3.s` | asm |
+| 318 | 24 | 0x0803e7cc | `sub_803E7CC` | `code3.s` | asm |
+| 319 | 24 | 0x0803e6f8 | `sub_803E6F8` | `code3.s` | asm |
+| 320 | 24 | 0x0803d490 | `sub_803D490` | `code3.s` | asm |
+| 321 | 24 | 0x0803b9b8 | `sub_803B9B8` | `code3.s` | asm |
+| 322 | 24 | 0x08039e44 | `sub_8039E44` | `code3.s` | asm |
+| 323 | 24 | 0x08034c88 | `sub_8034C88` | `code3.s` | asm |
+| 324 | 24 | 0x08034c44 | `sub_8034C44` | `code3.s` | asm |
+| 325 | 24 | 0x08034c00 | `sub_8034C00` | `code3.s` | asm |
+| 326 | 24 | 0x08034bbc | `sub_8034BBC` | `code3.s` | asm |
+| 327 | 24 | 0x08032714 | `sub_8032714` | `code3.s` | asm |
+| 328 | 24 | 0x08031c24 | `sub_8031C24` | `code3.s` | asm |
+| 329 | 24 | 0x08031a44 | `sub_8031A44` | `code3.s` | asm |
+| 330 | 24 | 0x08030e10 | `sub_8030E10` | `code3.s` | asm |
+| 331 | 24 | 0x08030ca8 | `sub_8030CA8` | `code3.s` | asm |
+| 332 | 24 | 0x08024b94 | `sub_8024B94` | `main_menu.s` | asm |
+| 333 | 24 | 0x08024568 | `sub_8024568` | `code3.s` | asm |
+| 334 | 24 | 0x08024548 | `sub_8024548` | `code3.s` | asm |
+| 335 | 24 | 0x0800b0c8 | `sub_800B0C8` | `code_8009228.s` | asm |
+| 336 | 24 | 0x0800b0ac | `sub_800B0AC` | `code_8009228.s` | asm |
+| 337 | 24 | 0x08005590 | `sub_8005590` | `world_map.s` | asm |
+| 338 | 24 | 0x080045d4 | `sub_80045D4` | `cutscenes.s` | asm |
+| 339 | 22 | 0x08058f24 | `sub_8058F24` | `code_80584B4.s` | asm |
+| 340 | 22 | 0x08034af0 | `sub_8034AF0` | `code3.s` | asm |
+| 341 | 22 | 0x080317d4 | `sub_80317D4` | `code3.s` | asm |
+| 342 | 22 | 0x0803171c | `sub_803171C` | `code3.s` | asm |
+| 343 | 22 | 0x08031664 | `sub_8031664` | `code3.s` | asm |
+| 344 | 22 | 0x080315a0 | `sub_80315A0` | `code3.s` | asm |
+| 345 | 22 | 0x080314e8 | `sub_80314E8` | `code3.s` | asm |
+| 346 | 22 | 0x08031424 | `sub_8031424` | `code3.s` | asm |
+| 347 | 22 | 0x080240cc | `sub_80240CC` | `code3.s` | asm |
+| 348 | 22 | 0x08007bb0 | `sub_8007BB0` | `status_menu.s` | asm |
+| 349 | 22 | 0x08007ab8 | `sub_8007AB8` | `status_menu.s` | asm |
+| 350 | 22 | 0x080079c4 | `sub_80079C4` | `status_menu.s` | asm |
+| 351 | 22 | 0x080054c4 | `sub_80054C4` | `world_map.s` | asm |
+| 352 | 20 | 0x0805a734 | `sub_805A734` | `code_80584B4.s` | asm |
+| 353 | 20 | 0x0805a0c4 | `sub_805A0C4` | `code_80584B4.s` | asm |
+| 354 | 20 | 0x08059d04 | `sub_8059D04` | `code_80584B4.s` | asm |
+| 355 | 20 | 0x08059520 | `sub_8059520` | `code_80584B4.s` | asm |
+| 356 | 20 | 0x0805921c | `sub_805921C` | `code_80584B4.s` | asm |
+| 357 | 20 | 0x08058f3c | `sub_8058F3C` | `code_80584B4.s` | asm |
+| 358 | 20 | 0x08058f04 | `sub_8058F04` | `code_80584B4.s` | asm |
+| 359 | 20 | 0x08058ef0 | `sub_8058EF0` | `code_80584B4.s` | asm |
+| 360 | 20 | 0x08058edc | `sub_8058EDC` | `code_80584B4.s` | asm |
+| 361 | 20 | 0x08058ec8 | `sub_8058EC8` | `code_80584B4.s` | asm |
+| 362 | 20 | 0x08058e84 | `sub_8058E84` | `code_80584B4.s` | asm |
+| 363 | 20 | 0x08058e70 | `sub_8058E70` | `code_80584B4.s` | asm |
+| 364 | 20 | 0x0805882c | `sub_805882C` | `code_80584B4.s` | asm |
+| 365 | 20 | 0x0803e96c | `sub_803E96C` | `code3.s` | asm |
+| 366 | 20 | 0x0803e56c | `sub_803E56C` | `code3.s` | asm |
+| 367 | 20 | 0x0803da98 | `sub_803DA98` | `code3.s` | asm |
+| 368 | 20 | 0x0803da78 | `sub_803DA78` | `code3.s` | asm |
+| 369 | 20 | 0x0803bfd8 | `sub_803BFD8` | `code3.s` | asm |
+| 370 | 20 | 0x0803bfb8 | `sub_803BFB8` | `code3.s` | asm |
+| 371 | 20 | 0x0803bf98 | `sub_803BF98` | `code3.s` | asm |
+| 372 | 20 | 0x0803a5a8 | `sub_803A5A8` | `code3.s` | asm |
+| 373 | 20 | 0x0803a588 | `sub_803A588` | `code3.s` | asm |
+| 374 | 20 | 0x0803a568 | `sub_803A568` | `code3.s` | asm |
+| 375 | 20 | 0x080327fc | `sub_80327FC` | `code3.s` | asm |
+| 376 | 20 | 0x080326d4 | `sub_80326D4` | `code3.s` | asm |
+| 377 | 20 | 0x080252dc | `sub_80252DC` | `main_menu.s` | asm |
+| 378 | 20 | 0x08023c58 | `sub_8023C58` | `code3.s` | asm |
+| 379 | 20 | 0x08023634 | `sub_8023634` | `code3.s` | asm |
+| 380 | 20 | 0x08023544 | `sub_8023544` | `code3.s` | asm |
+| 381 | 20 | 0x0800d368 | `sub_800D368` | `code1.s` | asm |
+| 382 | 20 | 0x08009e3c | `sub_8009E3C` | `code_8009228.s` | asm |
+| 383 | 20 | 0x080056f8 | `sub_80056F8` | `world_map.s` | asm |
+| 384 | 20 | 0x080056ac | `sub_80056AC` | `world_map.s` | asm |
+| 385 | 18 | 0x08059588 | `sub_8059588` | `code_80584B4.s` | asm |
+| 386 | 18 | 0x08059490 | `sub_8059490` | `code_80584B4.s` | asm |
+| 387 | 18 | 0x08058e20 | `sub_8058E20` | `code_80584B4.s` | asm |
+| 388 | 18 | 0x08058d54 | `sub_8058D54` | `code_80584B4.s` | asm |
+| 389 | 18 | 0x08045284 | `sub_8045284` | `code_803F02C.s` | asm |
+| 390 | 18 | 0x08034ccc | `sub_8034CCC` | `code3.s` | asm |
+| 391 | 18 | 0x08034ab8 | `sub_8034AB8` | `code3.s` | asm |
+| 392 | 18 | 0x08030d54 | `sub_8030D54` | `code3.s` | asm |
+| 393 | 18 | 0x080252b8 | `sub_80252B8` | `main_menu.s` | asm |
+| 394 | 18 | 0x08024500 | `sub_8024500` | `code3.s` | asm |
+| 395 | 18 | 0x080244b8 | `sub_80244B8` | `code3.s` | asm |
+| 396 | 18 | 0x0802445c | `sub_802445C` | `code3.s` | asm |
+| 397 | 18 | 0x08024414 | `sub_8024414` | `code3.s` | asm |
+| 398 | 18 | 0x080243cc | `sub_80243CC` | `code3.s` | asm |
+| 399 | 18 | 0x08024384 | `sub_8024384` | `code3.s` | asm |
+| 400 | 18 | 0x08023eb8 | `sub_8023EB8` | `code3.s` | asm |
+| 401 | 18 | 0x08004cfc | `sub_8004CFC` | `cutscenes.s` | asm |
+| 402 | 16 | 0x080599b0 | `sub_80599B0` | `code_80584B4.s` | asm |
+| 403 | 16 | 0x0805999c | `sub_805999C` | `code_80584B4.s` | asm |
+| 404 | 16 | 0x0805977c | `sub_805977C` | `code_80584B4.s` | asm |
+| 405 | 16 | 0x0805950c | `sub_805950C` | `code_80584B4.s` | asm |
+| 406 | 16 | 0x080594f8 | `sub_80594F8` | `code_80584B4.s` | asm |
+| 407 | 16 | 0x080594d0 | `sub_80594D0` | `code_80584B4.s` | asm |
+| 408 | 16 | 0x08058e34 | `sub_8058E34` | `code_80584B4.s` | asm |
+| 409 | 16 | 0x08058dbe | `sub_8058DBE` | `code_80584B4.s` | asm |
+| 410 | 16 | 0x0803ed68 | `sub_803ED68` | `code3.s` | asm |
+| 411 | 16 | 0x0803e870 | `sub_803E870` | `code3.s` | asm |
+| 412 | 16 | 0x08034e1c | `sub_8034E1C` | `code3.s` | asm |
+| 413 | 16 | 0x08032830 | `sub_8032830` | `code3.s` | asm |
+| 414 | 16 | 0x0803268c | `sub_803268C` | `code3.s` | asm |
+| 415 | 16 | 0x080240bc | `sub_80240BC` | `code3.s` | asm |
+| 416 | 16 | 0x0801eb4c | `sub_801EB4C` | `code2.s` | asm |
+| 417 | 16 | 0x0801e9ec | `sub_801E9EC` | `code2.s` | asm |
+| 418 | 16 | 0x0800dd08 | `sub_800DD08` | `code1.s` | asm |
+| 419 | 16 | 0x0800d580 | `sub_800D580` | `code1.s` | asm |
+| 420 | 16 | 0x0800d484 | `sub_800D484` | `code1.s` | asm |
+| 421 | 16 | 0x0800b17c | `sub_800B17C` | `code_8009228.s` | asm |
+| 422 | 16 | 0x0800a054 | `sub_800A054` | `code_8009228.s` | asm |
+| 423 | 16 | 0x08009f58 | `sub_8009F58` | `code_8009228.s` | asm |
+| 424 | 16 | 0x080074cc | `sub_80074CC` | `naming_screen.s` | asm |
+| 425 | 16 | 0x080055d8 | `sub_80055D8` | `world_map.s` | asm |
+| 426 | 16 | 0x08004c30 | `sub_8004C30` | `cutscenes.s` | asm |
+| 427 | 16 | 0x08004894 | `sub_8004894` | `cutscenes.s` | asm |
+| 428 | 14 | 0x0803d8e4 | `sub_803D8E4` | `code3.s` | asm |
+| 429 | 14 | 0x0803be04 | `sub_803BE04` | `code3.s` | asm |
+| 430 | 14 | 0x0803a3d4 | `sub_803A3D4` | `code3.s` | asm |
+| 431 | 14 | 0x080251d8 | `sub_80251D8` | `main_menu.s` | asm |
+| 432 | 14 | 0x08023dd8 | `sub_8023DD8` | `code3.s` | asm |
+| 433 | 14 | 0x0801e928 | `sub_801E928` | `code2.s` | asm |
+| 434 | 14 | 0x0800ac64 | `sub_800AC64` | `code_8009228.s` | asm |
+| 435 | 12 | 0x080594ec | `sub_80594EC` | `code_80584B4.s` | asm |
+| 436 | 12 | 0x08058f18 | `sub_8058F18` | `code_80584B4.s` | asm |
+| 437 | 12 | 0x08058e64 | `sub_8058E64` | `code_80584B4.s` | asm |
+| 438 | 12 | 0x080588c4 | `sub_80588C4` | `code_80584B4.s` | asm |
+| 439 | 12 | 0x0803d208 | `sub_803D208` | `code3.s` | asm |
+| 440 | 12 | 0x0803b780 | `sub_803B780` | `code3.s` | asm |
+| 441 | 12 | 0x0803281c | `sub_803281C` | `code3.s` | asm |
+| 442 | 12 | 0x080327b8 | `sub_80327B8` | `code3.s` | asm |
+| 443 | 12 | 0x080327a8 | `sub_80327A8` | `code3.s` | asm |
+| 444 | 12 | 0x08032660 | `sub_8032660` | `code3.s` | asm |
+| 445 | 12 | 0x08031354 | `sub_8031354` | `code3.s` | asm |
+| 446 | 12 | 0x08031278 | `sub_8031278` | `code3.s` | asm |
+| 447 | 12 | 0x08030ee0 | `sub_8030EE0` | `code3.s` | asm |
+| 448 | 12 | 0x08030ecc | `sub_8030ECC` | `code3.s` | asm |
+| 449 | 12 | 0x08030ebc | `sub_8030EBC` | `code3.s` | asm |
+| 450 | 12 | 0x08030e88 | `sub_8030E88` | `code3.s` | asm |
+| 451 | 12 | 0x08030ddc | `sub_8030DDC` | `code3.s` | asm |
+| 452 | 12 | 0x08023edc | `sub_8023EDC` | `code3.s` | asm |
+| 453 | 12 | 0x080056cc | `sub_80056CC` | `world_map.s` | asm |
+| 454 | 12 | 0x08004e54 | `sub_8004E54` | `cutscenes.s` | asm |
+| 455 | 10 | 0x08058d74 | `sub_8058D74` | `code_80584B4.s` | asm |
+| 456 | 10 | 0x0803e880 | `sub_803E880` | `code3.s` | asm |
+| 457 | 10 | 0x0803e488 | `sub_803E488` | `code3.s` | asm |
+| 458 | 10 | 0x08032518 | `sub_8032518` | `code3.s` | asm |
+| 459 | 10 | 0x08030f90 | `sub_8030F90` | `code3.s` | asm |
+| 460 | 10 | 0x08030ef0 | `sub_8030EF0` | `code3.s` | asm |
+| 461 | 10 | 0x08058dda | `sub_08058DDA` | `code_80584B4.s` | asm |
+| 462 | 8 | 0x0805920c | `sub_805920C` | `code_80584B4.s` | asm |
+| 463 | 8 | 0x0803d62c | `sub_803D62C` | `code3.s` | asm |
+| 464 | 8 | 0x0803c128 | `sub_803C128` | `code3.s` | asm |
+| 465 | 8 | 0x0803bb4c | `sub_803BB4C` | `code3.s` | asm |
+| 466 | 8 | 0x0803a6f8 | `sub_803A6F8` | `code3.s` | asm |
+| 467 | 8 | 0x0803a0ac | `sub_803A0AC` | `code3.s` | asm |
+| 468 | 8 | 0x08039ce8 | `sub_8039CE8` | `code3.s` | asm |
+| 469 | 8 | 0x08039c68 | `sub_8039C68` | `code3.s` | asm |
+| 470 | 8 | 0x08039bdc | `sub_8039BDC` | `code3.s` | asm |
+| 471 | 8 | 0x08039b88 | `sub_8039B88` | `code3.s` | asm |
+| 472 | 8 | 0x080326b8 | `sub_80326B8` | `code3.s` | asm |
+| 473 | 8 | 0x0803269c | `sub_803269C` | `code3.s` | asm |
+| 474 | 8 | 0x08032644 | `sub_8032644` | `code3.s` | asm |
+| 475 | 8 | 0x080324c4 | `sub_80324C4` | `code3.s` | asm |
+| 476 | 6 | 0x08058da4 | `sub_8058DA4` | `code_80584B4.s` | asm |
+| 477 | 4 | 0x0804513c | `sub_804513C` | `code_803F02C.s` | asm |
+| 478 | 4 | 0x08024328 | `sub_8024328` | `code3.s` | asm |
+| 479 | 4 | 0x08024324 | `sub_8024324` | `code3.s` | asm |
+| 480 | 2 | 0x08058de4 | `sub_8058DE4` | `code_80584B4.s` | asm |
+| 481 | 2 | 0x08058dd8 | `sub_8058DD8` | `code_80584B4.s` | asm |
+| 482 | 2 | 0x08058dbc | `sub_8058DBC` | `code_80584B4.s` | asm |
 
-### Audio and visuals
 
-- **Custom background music** — DPCM music manifest and in-ROM track slots ([custom-music.md](documentation/custom-music.md)).
-- **Custom duelist voices** — Per-duelist voice clip overrides ([custom-voices.md](documentation/custom-voices.md)).
-- **m4a HQ mixer** — Higher-quality music playback path ([m4a-hq-mixer.md](documentation/m4a-hq-mixer.md)).
+## Layout
 
-### Developer tools
+| Path | Contents |
+|---|---|
+| `src/` | Matched C, grouped by subsystem |
+| `asm/` | Not-yet-decompiled functions (queue above), interleaved at retail addresses by `ldscript.ld` |
+| `data/` | Retail data blobs (`.incbin` from `baserom.gba`) |
+| `include/` | Vanilla headers (`gba/` hardware headers are complete) |
+| `ldscript.ld` | Object order + absolute RAM/ROM symbols (~670) |
+| `asm/ram_map*.s` | Free-space markers for new globals ([docs/ram-map.md](docs/ram-map.md)) |
+| `docs/lessons/` | Template lessons: agbcc matching tricks + workflow |
+| `tools/decomp/` | `remaining_functions.py` queue generator |
+| `events/vanilla/` | Retail event-script extraction (`tools/vanilla_events.py`) |
+| `graphics/` | Retail card art PNGs converted by gbagfx |
 
-- **Debug menu** — Overworld **R** sidebar with music, portrait, sprite, reaction, voice, graphic, match-setter, map teleport, scene, ruleset, and deck-preset tools ([debug-menu.md](documentation/debug-menu.md)).
-- **Save anywhere** — House save prompt from any overworld tile via the debug menu ([save-anywhere.md](documentation/save-anywhere.md)).
-- **Reaction viewer** — Preview overworld reaction animations ([reaction-viewer.md](documentation/reaction-viewer.md)).
-- **Runtime test hand and skip-to-duel** — Opening hand, mono-deck, and direct-to-duel shortcuts in `configs/runtime.c`.
-- **Test-driven development harness** — Host unit tests, golden output, and ROM validators (`make test`, `make test-host`) ([tdd-framework.md](documentation/tdd-framework.md)).
+## License
 
-### Infrastructure
-
-- **LynJump replacements** — Patch vanilla functions post-link without editing `src/` ([lynjump-replacements.md](documentation/lynjump-replacements.md)).
-- **RAM map allocation** — Documented IWRAM/EWRAM/Flash layout for custom globals and save growth ([ram-map.md](documentation/ram-map.md)).
-- **Toggle custom layers** — `CUSTOM_CODE=0`, `CUSTOM_EVENTS=0`, and `CUSTOM_CARD_MANIFEST=0` Makefile switches for vanilla comparisons.
-
-See [CUSTOM_CONTENT.md](CUSTOM_CONTENT.md) for the custom folder index and [ARCHITECTURE.md](ARCHITECTURE.md) for how the pieces fit together.
+Same as the trunk repository. Template-derived docs under `docs/lessons/` are
+MIT (see the template repo). ROM data is never part of this repository.

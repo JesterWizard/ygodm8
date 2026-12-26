@@ -1,7 +1,0 @@
-#ifndef GUARD_SILENT_MAGICIAN_LV8_H
-#define GUARD_SILENT_MAGICIAN_LV8_H
-
-#include "global.h"
-
-
-#endif /* GUARD_SILENT_MAGICIAN_LV8_H */

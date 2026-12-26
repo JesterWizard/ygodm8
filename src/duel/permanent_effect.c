@@ -1,5 +1,4 @@
 #include "global.h"
-#include "configs/runtime.h"
 
 static unsigned char CheckForMothEvolution (u16);
 

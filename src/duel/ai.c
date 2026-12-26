@@ -5641,7 +5641,7 @@ static void sub_800E734(void)
     gTrapEffectData.originCol = col2;
     gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
     IsTrapTriggered();
-    ActivateTrapEffect(0);
+    ActivateTrapEffect();
 }
 
 static void sub_800E794(void)
@@ -5656,7 +5656,7 @@ static void sub_800E794(void)
     gTrapEffectData.originCol = col2;
     gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
     IsTrapTriggered();
-    ActivateTrapEffect(0);
+    ActivateTrapEffect();
 }
 
 static void sub_800E7F4(void)
@@ -5671,7 +5671,7 @@ static void sub_800E7F4(void)
     gTrapEffectData.originCol = col2;
     gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
     IsTrapTriggered();
-    ActivateTrapEffect(0);
+    ActivateTrapEffect();
 }
 
 static void sub_800E854(void)
@@ -5686,7 +5686,7 @@ static void sub_800E854(void)
     gTrapEffectData.originCol = col2;
     gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
     IsTrapTriggered();
-    ActivateTrapEffect(0);
+    ActivateTrapEffect();
 }
 
 static void sub_800E8B4(void)

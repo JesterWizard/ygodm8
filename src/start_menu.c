@@ -80,9 +80,7 @@ static void StartMenuMain (void) {
         if (gNewButtons & A_BUTTON) {
           PlayMusic(SFX_SELECT);
           TrunkMenuMain();
-          // The trunk detail view mutates shared menu state beyond the base tilemap.
-          // Reinitialize the start-menu context so status re-entry is always clean.
-          InitStartMenuData();
+          LoadStartMenuGraphics();
         }
         break;
       case 2:
