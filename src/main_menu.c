@@ -49,6 +49,8 @@ void sub_8024C88 (struct GameMenuData* menuData);
 void sub_8025460 (struct GameMenuData* menuData);
 void sub_8024F6C (struct GameMenuData* menuData);
 void sub_8024FB8 (struct GameMenuData* menuData);
+void sub_8024D40 (struct GameMenuData* menuData);
+void sub_8025460 (struct GameMenuData* menuData);
 void sub_8025000 (struct GameMenuData* menuData);
 void WaitForVBlank (void);
 void sub_801FB50 (u8 *, u8);
@@ -661,4 +663,17 @@ void sub_8024F40 (struct GameMenuData *menuData) {
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
   LoadBlendingRegs();
+}
+
+// Placed in its own section so it lands at 0x08025000 between the
+// still-asm helpers in asm/main_menu.s (see ldscript.ld).
+__attribute__((section(".text_8025000")))
+void sub_8025000 (struct GameMenuData *menuData) {
+  sub_8024D40(menuData);
+  sub_8025460(menuData);
+  REG_BG2CNT = 0x1D0A;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT |= DISPCNT_BG2_ON;
 }
