@@ -151,6 +151,7 @@ extern u32 gCardCosts[];
 extern u16 g80D0444[][801];
 extern u8 g80DD6FE[];
 extern u8 g80DD708[];
+extern u16 g80DD73A[];
 extern u8 g80DD744[];
 extern u8 g80DD74A[];
 extern u8 g80DD750[];
@@ -1916,7 +1917,10 @@ u8 sub_803912C (u8);
 u8 sub_803A1EC (u8);
 u8 sub_803A264 (u8);
 u8 sub_803A2D4 (u8);
-u8 sub_803A34C (u8);
+__attribute__((section(".text6_803A34C")))
+void sub_803A34C (u8 arg0) {
+  sub_80573D0(gBgVram.cbb4 + g80DD73A[arg0] * 32, gCardInfo.id);
+}
 
 void sub_803A10C (void);
 void sub_803A4B4 (void);
@@ -1955,6 +1959,8 @@ void sub_803B780 (void);
 void sub_803B7EC (void);
 void sub_803E62C (void);
 void sub_803BA50 (void);
+void sub_803B66C (void);
+void sub_803BF2C (void);
 void sub_803BAB4 (void);
 void sub_803D9C4 (void);
 void sub_803D9E8 (void);
@@ -2153,6 +2159,16 @@ void sub_803B780 (void) {
   WaitForVBlank();
   LoadPalettes();
   LoadCharblock3();
+}
+
+__attribute__((section(".text6_803BAB4")))
+void sub_803BAB4 (void) {
+  sub_803B2A8();
+  sub_803B66C();
+  sub_803BF2C();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadCharblock1();
 }
 
 __attribute__((section(".text6_803BB4C")))
@@ -2660,6 +2676,15 @@ void sub_803BE04 (void) {
   CpuSet((void *)0x08A3C184, (void *)gPaletteBuffer, 0x40);
 }
 
+__attribute__((section(".text6_803BE78")))
+void sub_803BE78 (void) {
+  u16 *oam = gOamBuffer + 20;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
+
 __attribute__((section(".text6_803BF98")))
 void sub_803BF98 (void) {
   gBLDCNT = 0xF2;
@@ -2779,4 +2804,47 @@ void sub_803BFD8 (void) {
   gBLDY = 8;
 }
 
+__attribute__((section(".text6_803A448")))
+void sub_803A448 (void) {
+  u16 *oam = &gOamBuffer[5 * 4];
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
 
+__attribute__((section(".text6_803A424")))
+void sub_803A424 (void) {
+  struct OamData *src = (struct OamData *)(gOamBuffer + 40);
+  struct OamData *dst = src + 1;
+  *dst = *src;
+  dst->objMode = 2;
+}
+
+
+__attribute__((section(".text6_803A46C")))
+void sub_803A46C (void) {
+  u16 *oam = &gOamBuffer[11 * 4];
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
+
+
+__attribute__((section(".text6_803A4B4")))
+void sub_803A4B4 (void) {
+  u16 *oam = gOamBuffer + 0x30;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
+
+__attribute__((section(".text6_803A490")))
+void sub_803A490 (void) {
+  struct OamData *src = (struct OamData *)(gOamBuffer + 48);
+  struct OamData *dst = src + 1;
+  *dst = *src;
+  dst->objMode = 2;
+}

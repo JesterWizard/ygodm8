@@ -4474,94 +4474,6 @@ _08033F38: .4byte gCardSortContext
 _08033F3C: .4byte 0x08E0CC20
 _08033F40: .4byte gCardCosts
 
-	THUMB_FUNC_START sub_8033F44
-sub_8033F44: @ 0x08033F44
-	push {r4, r5, r6, r7, lr}
-	mov r7, sl
-	mov r6, sb
-	mov r5, r8
-	push {r5, r6, r7}
-	movs r0, #0
-	mov ip, r0
-	ldr r0, _08033FE0
-	ldrh r1, [r0, #8]
-	cmp ip, r1
-	bhs _08033FD0
-	mov sb, r0
-	ldr r0, _08033FE4
-	mov sl, r0
-	movs r1, #0
-	mov r8, r1
-_08033F64:
-	ldr r1, _08033FE8
-	ldr r0, [r1]
-	mov r1, ip
-	lsls r6, r1, #1
-	mov r1, r8
-	adds r7, r1, r0
-	mov r1, sb
-	ldr r0, [r1]
-	adds r0, r6, r0
-	ldrh r0, [r0]
-	strh r0, [r7]
-	ldr r0, [r1]
-	adds r6, r6, r0
-	ldrh r2, [r6]
-	lsls r2, r2, #2
-	ldr r0, _08033FEC
-	adds r2, r2, r0
-	ldr r0, [r2]
-	movs r1, #0
-	lsrs r5, r0, #0x10
-	lsls r4, r1, #0x10
-	adds r3, r5, #0
-	orrs r3, r4
-	lsls r2, r0, #0x10
-	ldrh r4, [r6]
-	movs r0, #0xc8
-	lsls r0, r0, #2
-	subs r0, r0, r4
-	asrs r1, r0, #0x1f
-	adds r4, r2, #0
-	orrs r4, r0
-	adds r5, r3, #0
-	orrs r5, r1
-	str r4, [r7, #4]
-	str r5, [r7, #8]
-	ldrh r0, [r6]
-	add r0, sl
-	ldrb r0, [r0]
-	cmp r0, #0
-	beq _08033FC0
-	adds r0, r4, #0
-	movs r1, #0x80
-	lsls r1, r1, #0x15
-	orrs r1, r5
-	str r0, [r7, #4]
-	str r1, [r7, #8]
-_08033FC0:
-	movs r1, #0xc
-	add r8, r1
-	movs r0, #1
-	add ip, r0
-	mov r1, sb
-	ldrh r1, [r1, #8]
-	cmp ip, r1
-	blo _08033F64
-_08033FD0:
-	pop {r3, r4, r5}
-	mov r8, r3
-	mov sb, r4
-	mov sl, r5
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08033FE0: .4byte gCardSortContext
-_08033FE4: .4byte gTotalCardQty
-_08033FE8: .4byte 0x08E0CC20
-_08033FEC: .4byte gCardCosts
-
 .section .text5_after_8033FF0
 
 	THUMB_FUNC_START sub_8034078
@@ -4753,97 +4665,10 @@ _080341EC: .4byte 0x00000000
 _080341F0: .4byte 0x10000000
 
 .section .text5_after_80341F4
-
-	THUMB_FUNC_START sub_803427C
-sub_803427C: @ 0x0803427C
-	push {r4, r5, r6, r7, lr}
-	mov r7, sl
-	mov r6, sb
-	mov r5, r8
-	push {r5, r6, r7}
-	movs r0, #0
-	mov ip, r0
-	ldr r0, _08034314
-	ldrh r1, [r0, #8]
-	cmp ip, r1
-	bhs _08034306
-	mov sb, r0
-	ldr r0, _08034318
-	mov sl, r0
-	movs r1, #0
-	mov r8, r1
-_0803429C:
-	ldr r1, _0803431C
-	ldr r0, [r1]
-	mov r1, ip
-	lsls r6, r1, #1
-	mov r1, r8
-	adds r7, r1, r0
-	mov r1, sb
-	ldr r0, [r1]
-	adds r0, r6, r0
-	ldrh r0, [r0]
-	strh r0, [r7]
-	ldr r0, [r1]
-	adds r6, r6, r0
-	ldrh r2, [r6]
-	ldr r0, _08034320
-	adds r2, r2, r0
-	ldrb r0, [r2]
-	movs r1, #0
-	lsrs r5, r0, #0x10
-	lsls r4, r1, #0x10
-	adds r3, r5, #0
-	orrs r3, r4
-	lsls r2, r0, #0x10
-	ldrh r4, [r6]
-	movs r0, #0xc8
-	lsls r0, r0, #2
-	subs r0, r0, r4
-	asrs r1, r0, #0x1f
-	adds r4, r2, #0
-	orrs r4, r0
-	adds r5, r3, #0
-	orrs r5, r1
-	str r4, [r7, #4]
-	str r5, [r7, #8]
-	ldrh r0, [r6]
-	add r0, sl
-	ldrb r0, [r0]
-	cmp r0, #0
-	beq _080342F6
-	adds r0, r4, #0
-	movs r1, #0x80
-	lsls r1, r1, #0x15
-	orrs r1, r5
-	str r0, [r7, #4]
-	str r1, [r7, #8]
-_080342F6:
-	movs r1, #0xc
-	add r8, r1
-	movs r0, #1
-	add ip, r0
-	mov r1, sb
-	ldrh r1, [r1, #8]
-	cmp ip, r1
-	blo _0803429C
-_08034306:
-	pop {r3, r4, r5}
-	mov r8, r3
-	mov sb, r4
-	mov sl, r5
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08034314: .4byte gCardSortContext
-_08034318: .4byte gTrunkCardQty
-_0803431C: .4byte 0x08E0CC20
-_08034320: .4byte gCardLevels
-
+	.section .text5_after_803427C
 .section .text5_after_8034324
-
 .section .text5_after_8034474
+
 
 	THUMB_FUNC_START sub_80345A4
 sub_80345A4: @ 0x080345A4
@@ -7611,26 +7436,7 @@ _0803A340: .4byte 0x02022EC0
 _0803A344: .4byte 0x00000321
 _0803A348: .4byte 0x02021BD0
 
-	THUMB_FUNC_START sub_803A34C
-sub_803A34C: @ 0x0803A34C
-	push {lr}
-	lsls r0, r0, #0x18
-	ldr r1, _0803A36C
-	lsrs r0, r0, #0x17
-	adds r0, r0, r1
-	ldrh r0, [r0]
-	lsls r0, r0, #5
-	ldr r1, _0803A370
-	adds r0, r0, r1
-	ldr r1, _0803A374
-	ldrh r1, [r1, #0x10]
-	bl sub_80573D0
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0803A36C: .4byte 0x080DD73A
-_0803A370: .4byte 0x02010400
-_0803A374: .4byte gCardInfo
+	.section .text6_after_803A34C
 
 	THUMB_FUNC_START sub_803A378
 sub_803A378: @ 0x0803A378
@@ -7675,105 +7481,14 @@ _0803A3D0: .4byte 0x01000400
 
 	.section .text6_after_803A3D4
 
-	THUMB_FUNC_START sub_803A424
-sub_803A424: @ 0x0803A424
-	ldr r2, _0803A444
-	adds r3, r2, #0
-	adds r3, #8
-	ldr r0, [r2]
-	ldr r1, [r2, #4]
-	str r0, [r2, #8]
-	str r1, [r2, #0xc]
-	ldrb r1, [r3, #1]
-	movs r0, #0xd
-	rsbs r0, r0, #0
-	ands r0, r1
-	movs r1, #8
-	orrs r0, r1
-	strb r0, [r3, #1]
-	bx lr
-	.align 2, 0
-_0803A444: .4byte gOamBuffer+0x50
+	.section .text6_after_803A424
+	.section .text6_after_803A448
 
-	THUMB_FUNC_START sub_803A448
-sub_803A448: @ 0x0803A448
-	ldr r0, _0803A468
-	movs r2, #0x80
-	lsls r2, r2, #2
-	adds r1, r2, #0
-	strh r1, [r0]
-	adds r0, #2
-	movs r1, #0
-	strh r1, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	movs r2, #0x80
-	lsls r2, r2, #1
-	adds r1, r2, #0
-	strh r1, [r0, #2]
-	bx lr
-	.align 2, 0
-_0803A468: .4byte gOamBuffer+0x28
+	.section .text6_after_803A46C
 
-	THUMB_FUNC_START sub_803A46C
-sub_803A46C: @ 0x0803A46C
-	ldr r0, _0803A48C
-	movs r2, #0x80
-	lsls r2, r2, #2
-	adds r1, r2, #0
-	strh r1, [r0]
-	adds r0, #2
-	movs r1, #0
-	strh r1, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	movs r2, #0x80
-	lsls r2, r2, #1
-	adds r1, r2, #0
-	strh r1, [r0, #2]
-	bx lr
-	.align 2, 0
-_0803A48C: .4byte gOamBuffer+0x58
+	.section .text6_after_803A490
 
-	THUMB_FUNC_START sub_803A490
-sub_803A490: @ 0x0803A490
-	ldr r2, _0803A4B0
-	adds r3, r2, #0
-	adds r3, #8
-	ldr r0, [r2]
-	ldr r1, [r2, #4]
-	str r0, [r2, #8]
-	str r1, [r2, #0xc]
-	ldrb r1, [r3, #1]
-	movs r0, #0xd
-	rsbs r0, r0, #0
-	ands r0, r1
-	movs r1, #8
-	orrs r0, r1
-	strb r0, [r3, #1]
-	bx lr
-	.align 2, 0
-_0803A4B0: .4byte gOamBuffer+0x60
-
-	THUMB_FUNC_START sub_803A4B4
-sub_803A4B4: @ 0x0803A4B4
-	ldr r0, _0803A4D4
-	movs r2, #0x80
-	lsls r2, r2, #2
-	adds r1, r2, #0
-	strh r1, [r0]
-	adds r0, #2
-	movs r1, #0
-	strh r1, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	movs r2, #0x80
-	lsls r2, r2, #1
-	adds r1, r2, #0
-	strh r1, [r0, #2]
-	bx lr
-	.align 2, 0
-_0803A4D4: .4byte gOamBuffer+0x60
+	.section .text6_after_803A4B4
 
 	THUMB_FUNC_START sub_803A4D8
 sub_803A4D8: @ 0x0803A4D8
@@ -10014,20 +9729,7 @@ _0803BAA8: .4byte 0x04000008
 _0803BAAC: .4byte 0x00001708
 _0803BAB0: .4byte 0x0000BFFF
 
-	THUMB_FUNC_START sub_803BAB4
-sub_803BAB4: @ 0x0803BAB4
-	push {lr}
-	bl sub_803B2A8
-	bl sub_803B66C
-	bl sub_803BF2C
-	ldr r0, _0803BAD4
-	bl SetVBlankCallback
-	bl WaitForVBlank
-	bl LoadCharblock1
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0803BAD4: .4byte LoadOam
+.section .text6_after_803BAB4
 
 	THUMB_FUNC_START sub_803BAD8
 sub_803BAD8: @ 0x0803BAD8
@@ -10385,25 +10087,7 @@ sub_803BE54: @ 0x0803BE54
 	.align 2, 0
 _0803BE74: .4byte gOamBuffer+0x50
 
-	THUMB_FUNC_START sub_803BE78
-sub_803BE78: @ 0x0803BE78
-	ldr r0, _0803BE98
-	movs r2, #0x80
-	lsls r2, r2, #2
-	adds r1, r2, #0
-	strh r1, [r0]
-	adds r0, #2
-	movs r1, #0
-	strh r1, [r0]
-	adds r0, #2
-	strh r1, [r0]
-	movs r2, #0x80
-	lsls r2, r2, #1
-	adds r1, r2, #0
-	strh r1, [r0, #2]
-	bx lr
-	.align 2, 0
-_0803BE98: .4byte gOamBuffer+0x28
+	.section .text6_after_803BE78
 
 	THUMB_FUNC_START sub_803BE9C
 sub_803BE9C: @ 0x0803BE9C
