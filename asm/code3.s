@@ -3405,46 +3405,6 @@ _08039B18: .4byte 0x000001FF
 _08039B1C: .4byte 0xFFFFFE00
 _08039B20: .4byte 0xFFFFFC00
 
-	THUMB_FUNC_START sub_8039B24
-sub_8039B24: @ 0x08039B24
-	push {lr}
-	bl sub_8038BF4
-	bl sub_803A424
-	bl DisableDisplay
-	ldr r0, _08039B78
-	bl SetVBlankCallback
-	bl WaitForVBlank
-	bl LoadPalettes
-	bl LoadVRAM
-	bl LoadBgOffsets
-	bl LoadBlendingRegs
-	ldr r1, _08039B7C
-	ldr r2, _08039B80
-	adds r0, r2, #0
-	strh r0, [r1]
-	adds r1, #2
-	ldr r2, _08039B84
-	adds r0, r2, #0
-	strh r0, [r1]
-	adds r1, #2
-	adds r2, #0xfd
-	adds r0, r2, #0
-	strh r0, [r1]
-	bl sub_803A5C8
-	movs r1, #0x80
-	lsls r1, r1, #0x13
-	movs r2, #0xfe
-	lsls r2, r2, #8
-	adds r0, r2, #0
-	strh r0, [r1]
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08039B78: .4byte LoadOam
-_08039B7C: .4byte 0x0400000A
-_08039B80: .4byte 0x00001F0D
-_08039B84: .4byte 0x00000E06
-
 .section .text6b
 
 	.section .text6b

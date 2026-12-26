@@ -3927,6 +3927,24 @@ void sub_8039E60 (void) {
   REG_DISPCNT = 0xFF00;
 }
 
+__attribute__((section(".text6_8039B24")))
+void sub_8039B24 (void) {
+  sub_8038BF4();
+  sub_803A424();
+  DisableDisplay();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadVRAM();
+  LoadBgOffsets();
+  LoadBlendingRegs();
+  REG_BG1CNT = 0x1F0D;
+  REG_BG2CNT = 0x0E06;
+  REG_BG3CNT = 0x0F03;
+  sub_803A5C8();
+  REG_DISPCNT = 0xFE00;
+}
+
 __attribute__((section(".text6_8039D68")))
 void sub_8039D68 (void) {
   SetCardInfo((u16)sub_8036C3C(2));
