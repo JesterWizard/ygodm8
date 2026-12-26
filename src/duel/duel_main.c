@@ -2560,3 +2560,10 @@ void sub_8023EF8 (unsigned char arg0) {
   }
 }
 */
+
+__attribute__((section(".textsub8023F90")))
+void sub_8023F90 (void) {
+  gBLDCNT = 0xCD8;
+  gBLDALPHA = g80C1868[g80C185F[gLinkDuelMenuData.unkB]];
+  gBLDY = 0;
+}
