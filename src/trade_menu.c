@@ -1972,7 +1972,28 @@ extern u8 g2023E79;
 extern void (*g8E0CEA0[])(u8);
 void sub_803AA14 (u8);
 void sub_803AAB0 (u8);
-void sub_803BC88 (u8);
+
+extern u8 g80DD902[];
+extern u8 g80DD907[];
+
+__attribute__((section(".text6_803BC88")))
+void sub_803BC88 (u8 arg0) {
+  u32 offset;
+  u16 *ptr;
+  u8 i;
+  const u8 *col = &g80DD902[arg0];
+  offset = (g80DD907[arg0] << 5) + 0x7C00;
+  offset += *col;
+  ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
+  i = 0;
+  if (g2022EC0.unk642[gCardInfo.id]) {
+    for (; i <= 11 && i < gCardInfo.level; i++)
+      *ptr-- = 0x5001;
+  }
+  for (; i <= 11; i++)
+    *ptr-- = 0x5000;
+}
+
 void sub_803AC2C (u8);
 void sub_803BD18 (u8);
 void sub_803BEE4 (void);
