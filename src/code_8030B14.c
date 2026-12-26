@@ -310,6 +310,34 @@ void sub_8030CA8 (void) {
   }
 }
 
+extern u8 g3000C78[];
+extern u8 g3001078[];
+
+__attribute__((section(".text4_80325D4")))
+void sub_80325D4 (void) {
+  u32 i;
+  u16 *p;
+
+  sub_803269C();
+  sub_80326B8();
+  sub_80326EC();
+  sub_80326D4();
+  g3000C38.unk0 = 0;
+  g3000C38.unkC = 0;
+  g3000C38.unk10 = 0;
+  g3000C38.unk14 = 0;
+  g3000C38.unk18 = 0;
+  g3000C38.unk28 = 0x1111;
+  i = 0;
+  p = &g3000C38.unk2A;
+  for (; i <= 2; i++)
+    *p++ = i;
+  for (i = 0; i <= 0x3FF; i++)
+    g3000C78[i] = 0;
+  for (i = 0; i <= 0x3FF; i++)
+    g3001078[i] = 0;
+}
+
 __attribute__((section(".text4_8032644")))
 u16 sub_8032644 (u8 *data, u32 len) {
   u8 *p = data;

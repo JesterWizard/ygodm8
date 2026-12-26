@@ -26,6 +26,7 @@ void sub_8006C60 (void);
 void sub_8006E84 (void);
 void sub_8007068 (void);
 void sub_8007350 (void);
+void sub_80072A8 (void);
 extern u16 gRepeatedOrNewButtons;
 extern u16 gNewButtons;
 extern u16 gUnk_8081640[][30];
@@ -1292,11 +1293,11 @@ static void sub_80068C4 (void) {
   LoadCharblock2();
 }
 
-struct {
+struct Unk8DF7FD4 {
   u8 unk0;
   u8 unk1;
   u8 filler2[2];
-  struct {
+  struct Unk8DF7FD4Data {
     u16 unk0;
     u16 unk2;
     u16 unk4;
@@ -1304,6 +1305,34 @@ struct {
 } extern * gUnk_8DF7FD4[];
 
 extern u16 gOamBuffer[];
+
+__attribute__((section(".text_8006B40")))
+void sub_8006B40 (void) {
+  u16 ip;
+  u16 j;
+  u16 i;
+
+  ip = 10;
+  if (gUnk_8DF8114->unk9 == 1) {
+    for (j = 0; j < gUnk_8DF7FD4[11]->unk1; j++, ip++) {
+      ((u16 (*)[4])gOamBuffer)[ip][0] = gUnk_8DF7FD4[11]->unk4[j].unk0;
+      ((u16 (*)[4])gOamBuffer)[ip][1] = gUnk_8DF7FD4[11]->unk4[j].unk2;
+      ((u16 (*)[4])gOamBuffer)[ip][2] = gUnk_8DF7FD4[11]->unk4[j].unk4 | 0x400;
+    }
+    LoadOam();
+    gUnk_8DF8114->unkE[8] = 0;
+    for (i = 7; gUnk_8DF8114->unkE[i] == 0x4081 || gUnk_8DF8114->unkE[i] == 0; i--)
+      gUnk_8DF8114->unkE[i] = 0;
+    strncpy((char *)gPlayerName, (char *)gUnk_8DF8114->unkE, 19);
+    sub_80072A8();
+  } else {
+    for (j = 0; j < gUnk_8DF7FD4[10]->unk1; j++, ip++) {
+      ((u16 (*)[4])gOamBuffer)[ip][0] = gUnk_8DF7FD4[10]->unk4[j].unk0;
+      ((u16 (*)[4])gOamBuffer)[ip][1] = gUnk_8DF7FD4[10]->unk4[j].unk2;
+      ((u16 (*)[4])gOamBuffer)[ip][2] = gUnk_8DF7FD4[10]->unk4[j].unk4 | 0x400;
+    }
+  }
+}
 /*
 void sub_8006958 (void) {
   u16 ip = 0;
