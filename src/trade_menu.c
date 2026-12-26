@@ -4093,3 +4093,52 @@ void sub_803A1EC (u8 arg0) {
   for (; i < 12; i++)
     *ptr-- = 0x5000;
 }
+
+void sub_803BDA8 (void);
+
+__attribute__((section(".text6_803A60C")))
+void sub_803A60C (void) {
+  u16* oamBuff = gOamBuffer;
+  u32 i = 0;
+  u16* bg0v = &gBG0VOFS;
+  u16* bg0h = &gBG0HOFS;
+  u16* bg1v = &gBG1VOFS;
+  u16* bg1h = &gBG1HOFS;
+  u16* bg2v = &gBG2VOFS;
+  u16* bg2h = &gBG2HOFS;
+  u16* bg3v = &gBG3VOFS;
+  u16* bg3h = &gBG3HOFS;
+  for (; i < 32; i++) {
+    *oamBuff++ = 0x200;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0x100;
+    *oamBuff++ = 0x200;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0x200;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0x200;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0x100;
+  }
+  *bg0v = 0;
+  *bg0h = 0;
+  *bg1v = 0;
+  *bg1h = 0;
+  *bg2v = 0x1FD;
+  *bg2h = 4;
+  *bg3v = 0;
+  *bg3h = 0;
+  sub_803A878();
+  sub_803BDA8();
+  sub_803BE04();
+  sub_803B31C();
+  sub_803B510();
+  sub_803B468();
+  sub_803BF98();
+}
