@@ -5735,19 +5735,6 @@ _08039E38: .4byte LoadOam
 _08039E3C: .4byte 0x04000008
 _08039E40: .4byte 0x00001708
 
-	THUMB_FUNC_START sub_8039E44
-sub_8039E44: @ 0x08039E44
-	push {lr}
-	bl sub_80399C4
-	bl sub_803A490
-	ldr r0, _08039E5C
-	bl SetVBlankCallback
-	bl WaitForVBlank
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08039E5C: .4byte LoadOam
-
 	.section .text6_after_8039E60
 
 	THUMB_FUNC_START sub_8039EDC

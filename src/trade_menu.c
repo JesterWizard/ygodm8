@@ -3348,6 +3348,14 @@ void sub_803E214 (void) {
   LoadBlendingRegs();
 }
 
+__attribute__((section(".text6_8039E44")))
+void sub_8039E44 (void) {
+  sub_80399C4();
+  sub_803A490();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+}
+
 __attribute__((section(".text6_8039E60")))
 void sub_8039E60 (void) {
   sub_8038BF4();
