@@ -150,6 +150,18 @@ void sub_8032DE8 (void) {
   }
 }
 
+// Placed in its own section so it lands at 0x08034CCC inside the
+// still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
+// Sort by card number, with no owned-quantity bonus.
+__attribute__((section(".text5_8034CCC")))
+void sub_8034CCC (void) {
+  unsigned i;
+  for (i = 0; i < gCardSortContext.cardCount; i++) {
+    gSortableEntries[i].cardId = gCardSortContext.cards[i];
+    gSortableEntries[i].sortKey = 800 - gCardSortContext.cards[i];
+  }
+}
+
 // Placed in its own section so it lands at 0x08034E1C at the end of the
 // still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
 // Zeroes the whole card-sort context.
