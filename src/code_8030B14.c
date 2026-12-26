@@ -7,7 +7,6 @@ void sub_8032830 (void);
 void sub_8030D84 (void);
 void sub_8008490 (void);
 extern vu16 g2020E00;
-void sub_80327FC (void);
 int sub_8030DDC (void);
 void sub_800851C (void);
 void sub_80326EC (void);
@@ -236,6 +235,13 @@ void sub_803268C (void) {
    linker fills the alignment gap before the following function
    with a Thumb NOP (c0 46) instead. */
 asm(".section .text4_803268C\n\t.byte 0, 0\n");
+
+__attribute__((section(".text4_80327FC")))
+void sub_80327FC (void) {
+  /* Address-of form: retail folds &g3000C38.unk24 (0x03000C5C) into one literal. */
+  REG_SIOMLT_SEND = *(u16 *)&g3000C38.unk24;
+  REG_SIOCNT |= 0x80;
+}
 
 __attribute__((section(".text4_803281C")))
 void sub_803281C (void) {
