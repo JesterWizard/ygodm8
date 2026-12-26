@@ -3827,3 +3827,12 @@ void sub_803BF08 (void) {
   *oam++ = 0;
   *oam = 0x100;
 }
+
+__attribute__((section(".text6_803BEE4")))
+void sub_803BEE4 (void) {
+  u16 *oam = gOamBuffer + 48;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
