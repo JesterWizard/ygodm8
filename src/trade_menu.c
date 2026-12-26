@@ -2953,3 +2953,15 @@ void sub_803D9E8 (void) {
   *oam++ = 0;
   *oam = 0x100;
 }
+
+__attribute__((section(".text6_8039D9C")))
+void sub_8039D9C (void) {
+  sub_803A4B4();
+  sub_803A4D8();
+  sub_803A424();
+  gBLDY = 4;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT &= 0xFEFF;
+}
