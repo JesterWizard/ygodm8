@@ -2558,6 +2558,19 @@ void sub_803D62C (void) {
   } while (++i <= 4);
 }
 
+__attribute__((section(".text6_803D40C")))
+void sub_803D40C (void) {
+  sub_803D62C();
+  sub_803CEF8();
+  sub_803CD38();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock1();
+  LoadCharblock3();
+  LoadCharblock4();
+}
+
 __attribute__((section(".text6_803D594")))
 void sub_803D594 (void) {
   sub_803CD38();
