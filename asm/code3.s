@@ -5114,19 +5114,6 @@ _08032818: .4byte 0x04000128
 
 	.section .text4_after_803281C
 
-	THUMB_FUNC_START sub_8032830
-sub_8032830: @ 0x08032830
-	ldr r2, _08032840
-	ldr r0, _08032844
-	ldr r1, [r0, #4]
-	ldr r0, [r0]
-	str r0, [r2]
-	str r1, [r2, #4]
-	bx lr
-	.align 2, 0
-_08032840: .4byte 0x03000C54
-_08032844: .4byte 0x04000120
-
 .section .text5
 //trunk_sort funcs start?
 
