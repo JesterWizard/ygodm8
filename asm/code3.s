@@ -941,23 +941,6 @@ _08024320: .4byte 0x020245A8
 
 .section .text3_after_802ADA4
 
-	THUMB_FUNC_START sub_802ADCC
-sub_802ADCC: @ 0x0802ADCC
-	push {r4, lr}
-	adds r4, r0, #0
-	bl sub_80408BC
-	adds r0, r4, #0
-	bl sub_802AAF0
-	ldr r0, _0802ADF0
-	bl SetVBlankCallback
-	bl LoadCharblock4
-	bl WaitForVBlank
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0802ADF0: .4byte LoadOam
-
 	THUMB_FUNC_START sub_802ADF4
 sub_802ADF4: @ 0x0802ADF4
 	push {lr}
