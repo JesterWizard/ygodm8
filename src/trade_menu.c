@@ -3125,3 +3125,18 @@ void sub_8039D9C (void) {
   LoadBlendingRegs();
   REG_DISPCNT &= 0xFEFF;
 }
+
+extern const u8 g80DE724[];
+extern const u8 g80DE990[];
+
+__attribute__((section(".text6_803D5B8")))
+void sub_803D5B8 (void) {
+  u32 i;
+  u8 *ptr;
+  CpuFill16(0, gBgVram.cbb0 + 0x8000, 32);
+  ptr = gBgVram.cbb0 + 0x8000;
+  CopyStringTilesToVRAMBuffer(ptr + 0x20, g80DE724, 0x901);
+  CopyStringTilesToVRAMBuffer(ptr + 0x1920, g80DE990, 0x901);
+  for (i = 0; i < 20; i++)
+    CpuCopy16(g8A323D4[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
+}
