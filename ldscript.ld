@@ -913,7 +913,8 @@ SECTIONS
         src/code_80584B4.o(.text_80599B0);
         asm/code_80584B4.o(.text_after_80599B0);
         src/code_80599C4.o(.text_80599C4);
-        asm/code_80584B4.o(.text_after_80599C4);
+        src/code_80599C4.o(.text_8059ABC);
+        asm/code_80584B4.o(.text_after_8059ABC);
         src/code_80599C4.o(.text_8059C4C);
         src/code_80584B4.o(.text_8059CC8);
         src/code_80584B4.o(.text_8059D04);
@@ -1079,6 +1080,7 @@ SECTIONS
     g80AEA74 = 0x80AEA74;
     g80AEA78 = 0x80AEA78;
     g8AEA86C = 0x8AEA86C;
+    g8AEA7D0 = 0x8AEA7D0;
     g8AEA7E8 = 0x8AEA7E8;
     g8AEA884 = 0x8AEA884;
     g8F04040 = 0x8F04040;
