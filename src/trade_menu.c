@@ -1926,6 +1926,19 @@ void sub_803A17C (void);
 void sub_80396B0 (void);
 extern u8 g2023E69;
 extern void (*g8E0CE90[])(u8);
+extern u8 g2023E79;
+extern void (*g8E0CEA0[])(u8);
+void sub_803AA14 (u8);
+void sub_803AAB0 (u8);
+void sub_803BC88 (u8);
+void sub_803AC2C (u8);
+void sub_803BD18 (u8);
+void sub_803BEE4 (void);
+void sub_803BF08 (void);
+void sub_803B468 (void);
+void sub_803BE54 (void);
+void sub_803B510 (void);
+void sub_803B2A8 (void);
 void CopyStarTile(void*);
 void CopySwordTile(void*);
 void CopyShieldTile(void*);
@@ -2024,6 +2037,38 @@ void sub_8039C68 (void) {
   LoadPalettes();
   LoadCharblock3();
   LoadCharblock4();
+}
+
+__attribute__((section(".text6_803A6F8")))
+void sub_803A6F8 (void) {
+  u32 i = 0;
+  void (**funcTable)(u8) = g8E0CEA0;
+  u8 *ptr = &g2023E79;
+  for (; i < 5; i++) {
+    SetCardInfo((u16)((u16 (*)(u32))sub_8037798)(i));
+    sub_803AA14(i);
+    sub_803AAB0(i);
+    sub_803BC88(i);
+    sub_803AC2C(i);
+    funcTable[*ptr](i);
+    sub_803BD18(i);
+  }
+  sub_803BEE4();
+  sub_803BF08();
+  sub_803B468();
+  sub_803BE54();
+  sub_803B510();
+  sub_803B2A8();
+  gBLDY = 4;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock3();
+  LoadCharblock4();
+  LoadCharblock1();
+  LoadBlendingRegs();
+  REG_DISPCNT &= ~DISPCNT_BG0_ON;
+  REG_DISPCNT |= DISPCNT_WIN1_ON;
 }
 
 void sub_8038DA0 (void) {
