@@ -272,6 +272,14 @@ void sub_8030D84 (void) {
   REG_IE |= 128;
   REG_IME = 1;
 }
+
+__attribute__((section(".text4_8030DB0")))
+void sub_8030DB0 (void) {
+  REG_IME = 0;
+  REG_IE &= 0xFF7F;
+  REG_IME = 1;
+  sub_8008478(0);
+}
 /* The g/status locals and the direct g3000C38 accesses in the success
    arm are load-bearing: they give retail's three base registers (direct
    base, g, &unk34). Each arm reads unk24 back for the send so agbcc
