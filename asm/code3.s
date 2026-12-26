@@ -2634,34 +2634,7 @@ _08030DD0: .4byte 0x04000208
 _08030DD4: .4byte 0x04000200
 _08030DD8: .4byte 0x0000FF7F
 
-	THUMB_FUNC_START sub_8030DDC
-sub_8030DDC: @ 0x08030DDC
-	push {r4, r5, lr}
-	movs r5, #1
-	movs r4, #0
-	bl sub_8008490
-	b _08030DF0
-_08030DE8:
-	adds r4, #1
-	ldr r0, _08030E08
-	cmp r4, r0
-	bhi _08030DFE
-_08030DF0:
-	ldr r0, _08030E0C
-	ldrh r1, [r0]
-	movs r0, #0x80
-	ands r0, r1
-	cmp r0, #0
-	beq _08030DE8
-	movs r5, #0
-_08030DFE:
-	adds r0, r5, #0
-	pop {r4, r5}
-	pop {r1}
-	bx r1
-	.align 2, 0
-_08030E08: .4byte 0x0000752F
-_08030E0C: .4byte 0x02020E00
+.section .text4_after_8030DDC
 
 	THUMB_FUNC_START sub_8030E10
 sub_8030E10: @ 0x08030E10

@@ -11,6 +11,8 @@ void sub_80311CC (void);
 void sub_8031208 (void);
 void sub_8032518 (void);
 void sub_8030DB0 (void);
+void sub_8008490 (void);
+extern vu16 g2020E00;
 
 
 void sub_8030B14 (void) {
@@ -263,4 +265,29 @@ success:
   sub_8032518();
 final:
   sub_8030DB0();
+}
+
+/* Polls the serial-interrupt flag (bit 0x80 of g2020E00, cleared by
+   sub_8008490) up to 0x752F times. Returns 0 when the flag is set,
+   1 on timeout. The label-structured loop is load-bearing: agbcc's
+   loop transformations on a while/do-while spelling hoist the flag
+   address, mask and limit out of the loop and duplicate the flag
+   test, neither of which retail does. */
+__attribute__((section(".text4sub8030DDC")))
+int sub_8030DDC (void) {
+  int result = 1;
+  u32 counter = 0;
+
+  sub_8008490();
+  goto checkFlag;
+increment:
+  counter++;
+  if (counter > 0x752F)
+    goto done;
+checkFlag:
+  if (!(g2020E00 & 0x80))
+    goto increment;
+  result = 0;
+done:
+  return result;
 }
