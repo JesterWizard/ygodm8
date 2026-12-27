@@ -1090,190 +1090,24 @@ void sub_804DF5C (int objectId) {
 }
 
 
-NAKED
-static void sub_804E050 (u8 arg0) {
-  asm_unified("push {r4, lr}\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	ldr r1, _0804E0C4\n\
-	lsls r0, r4, #5\n\
-	adds r0, r0, r1\n\
-	movs r2, #0x10\n\
-	ldrsh r1, [r0, r2]\n\
-	cmp r1, #0x19\n\
-	bne _0804E0DC\n\
-	ldrb r3, [r0, #0x12]\n\
-	lsls r2, r3, #1\n\
-	ldr r1, _0804E0C8\n\
-	ldrb r0, [r0, #0x1e]\n\
-	adds r0, r0, r1\n\
-	adds r2, r2, r3\n\
-	ldrb r0, [r0]\n\
-	adds r2, r2, r0\n\
-	lsls r2, r2, #0x18\n\
-	ldr r1, _0804E0CC\n\
-	lsls r0, r4, #1\n\
-	adds r0, r0, r1\n\
-	ldrh r0, [r0]\n\
-	lsls r0, r0, #5\n\
-	ldr r1, _0804E0D0\n\
-	adds r3, r0, r1\n\
-	ldr r1, _0804E0D4\n\
-	movs r0, #0xb2\n\
-	lsls r0, r0, #1\n\
-	adds r1, r1, r0\n\
-	ldr r0, _0804E0D8\n\
-	lsrs r2, r2, #0x17\n\
-	adds r2, r2, r0\n\
-	ldrh r0, [r2]\n\
-	lsls r0, r0, #5\n\
-	ldr r1, [r1]\n\
-	adds r1, r1, r0\n\
-	movs r0, #0\n\
-_0804E09C:\n\
-	movs r2, #0\n\
-	adds r4, r0, #1\n\
-_0804E0A0:\n\
-	ldrb r0, [r1]\n\
-	strb r0, [r3]\n\
-	adds r1, #1\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	cmp r2, #0x7f\n\
-	bls _0804E0A0\n\
-	movs r2, #0xe0\n\
-	lsls r2, r2, #2\n\
-	adds r3, r3, r2\n\
-	movs r0, #0xc0\n\
-	lsls r0, r0, #1\n\
-	adds r1, r1, r0\n\
-	adds r0, r4, #0\n\
-	cmp r0, #3\n\
-	bls _0804E09C\n\
-	b _0804E1AE\n\
-	.align 2, 0\n\
-_0804E0C4: .4byte gOverworld\n\
-_0804E0C8: .4byte 0x08E0DA26\n\
-_0804E0CC: .4byte 0x08103264\n\
-_0804E0D0: .4byte 0x02010400\n\
-_0804E0D4: .4byte gOverworldEntitySprites\n\
-_0804E0D8: .4byte 0x081032D2\n\
-_0804E0DC:\n\
-	cmp r1, #1\n\
-	bne _0804E154\n\
-	ldrb r3, [r0, #0x12]\n\
-	lsls r2, r3, #1\n\
-	ldr r1, _0804E140\n\
-	ldrb r0, [r0, #0x1e]\n\
-	adds r0, r0, r1\n\
-	adds r2, r2, r3\n\
-	ldrb r0, [r0]\n\
-	adds r2, r2, r0\n\
-	lsls r2, r2, #0x18\n\
-	ldr r1, _0804E144\n\
-	lsls r0, r4, #1\n\
-	adds r0, r0, r1\n\
-	ldrh r0, [r0]\n\
-	lsls r0, r0, #5\n\
-	ldr r1, _0804E148\n\
-	adds r3, r0, r1\n\
-	ldr r1, _0804E14C\n\
-	movs r0, #0xb4\n\
-	lsls r0, r0, #1\n\
-	adds r1, r1, r0\n\
-	ldr r0, _0804E150\n\
-	lsrs r2, r2, #0x17\n\
-	adds r2, r2, r0\n\
-	ldrh r0, [r2]\n\
-	lsls r0, r0, #5\n\
-	ldr r1, [r1]\n\
-	adds r1, r1, r0\n\
-	movs r0, #0\n\
-_0804E118:\n\
-	movs r2, #0\n\
-	adds r4, r0, #1\n\
-_0804E11C:\n\
-	ldrb r0, [r1]\n\
-	strb r0, [r3]\n\
-	adds r1, #1\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	cmp r2, #0x7f\n\
-	bls _0804E11C\n\
-	movs r2, #0xe0\n\
-	lsls r2, r2, #2\n\
-	adds r3, r3, r2\n\
-	movs r0, #0xc0\n\
-	lsls r0, r0, #1\n\
-	adds r1, r1, r0\n\
-	adds r0, r4, #0\n\
-	cmp r0, #3\n\
-	bls _0804E118\n\
-	b _0804E1AE\n\
-	.align 2, 0\n\
-_0804E140: .4byte 0x08E0DA26\n\
-_0804E144: .4byte 0x08103264\n\
-_0804E148: .4byte 0x02010400\n\
-_0804E14C: .4byte gOverworldEntitySprites\n\
-_0804E150: .4byte 0x081032D2\n\
-_0804E154:\n\
-	cmp r1, #4\n\
-	bne _0804E1AE\n\
-	ldrb r3, [r0, #0x12]\n\
-	lsls r1, r3, #1\n\
-	ldr r2, _0804E1B4\n\
-	ldrb r0, [r0, #0x1e]\n\
-	adds r0, r0, r2\n\
-	adds r1, r1, r3\n\
-	ldrb r0, [r0]\n\
-	adds r1, r1, r0\n\
-	lsls r1, r1, #0x18\n\
-	ldr r2, _0804E1B8\n\
-	lsls r0, r4, #1\n\
-	adds r0, r0, r2\n\
-	ldrh r0, [r0]\n\
-	lsls r0, r0, #5\n\
-	ldr r2, _0804E1BC\n\
-	adds r3, r0, r2\n\
-	ldr r2, _0804E1C0\n\
-	ldr r0, _0804E1C4\n\
-	lsrs r1, r1, #0x17\n\
-	adds r1, r1, r0\n\
-	ldrh r0, [r1]\n\
-	lsls r0, r0, #5\n\
-	ldr r1, [r2, #0x24]\n\
-	adds r1, r1, r0\n\
-	movs r0, #0\n\
-_0804E18A:\n\
-	movs r2, #0\n\
-	adds r4, r0, #1\n\
-_0804E18E:\n\
-	ldrb r0, [r1]\n\
-	strb r0, [r3]\n\
-	adds r1, #1\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	cmp r2, #0x7f\n\
-	bls _0804E18E\n\
-	movs r2, #0xe0\n\
-	lsls r2, r2, #2\n\
-	adds r3, r3, r2\n\
-	movs r0, #0xc0\n\
-	lsls r0, r0, #1\n\
-	adds r1, r1, r0\n\
-	adds r0, r4, #0\n\
-	cmp r0, #3\n\
-	bls _0804E18A\n\
-_0804E1AE:\n\
-	pop {r4}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0804E1B4: .4byte 0x08E0DA26\n\
-_0804E1B8: .4byte 0x08103264\n\
-_0804E1BC: .4byte 0x02010400\n\
-_0804E1C0: .4byte gOverworldEntitySprites\n\
-_0804E1C4: .4byte 0x081032D2");
+static void sub_804E050 (u8 objectId) {
+    u8 temp;
+    u8 *dest;
+    if (gOverworld.objects[objectId].spriteId == 25) {
+        temp = gOverworld.objects[objectId].direction * 3 + g8E0DA26[gOverworld.objects[objectId].unkE];
+        dest = &gBgVram.cbb4[gUnk08103264[objectId] * 32];
+        sub_804F054_inline(89, temp, dest);
+    }
+    else if (gOverworld.objects[objectId].spriteId == 1) {
+        temp = gOverworld.objects[objectId].direction * 3 + g8E0DA26[gOverworld.objects[objectId].unkE];
+        dest = &gBgVram.cbb4[gUnk08103264[objectId] * 32];
+        sub_804F054_inline(90, temp, dest);
+    }
+    else if (gOverworld.objects[objectId].spriteId == 4) {
+        temp = gOverworld.objects[objectId].direction * 3 + g8E0DA26[gOverworld.objects[objectId].unkE];
+        dest = &gBgVram.cbb4[gUnk08103264[objectId] * 32];
+        sub_804F054_inline(9, temp, dest);
+    }
 }
 
 static u8 ProcessInput (void) {
