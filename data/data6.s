@@ -5861,7 +5861,14 @@ gDataPtr_08E5F9B4:
     .4byte gDataPtr_08E5F819
     .4byte gDataPtr_08F0404C
     .4byte gNullScript
-    .incbin "baserom.gba", 0xE5F9C0, 0x3C
+    .global gDataPtr_08E5F9C0
+gDataPtr_08E5F9C0:
+    .incbin "baserom.gba", 0xE5F9C0, 0x30
+    .global gDataPtr_08E5F9F0
+gDataPtr_08E5F9F0:
+    .4byte gDataPtr_08E5F9C0
+    .4byte gNullScript
+    .4byte gNullScript
     .global gDataPtr_08E5F9FC
 gDataPtr_08E5F9FC:
     .incbin "baserom.gba", 0xE5F9FC, 0xE
@@ -6789,10 +6796,28 @@ gDataPtr_08E71E75:
     .incbin "baserom.gba", 0xE71E75, 0x35E
     .global gDataPtr_08E721D3
 gDataPtr_08E721D3:
-    .incbin "baserom.gba", 0xE721D3, 0x585
+    .incbin "baserom.gba", 0xE721D3, 0x153
+    .global gDataPtr_08E72326
+gDataPtr_08E72326:
+    .incbin "baserom.gba", 0xE72326, 0xBA
+    .global gDataPtr_08E723E0
+gDataPtr_08E723E0:
+    .incbin "baserom.gba", 0xE723E0, 0xA0
+    .global gDataPtr_08E72480
+gDataPtr_08E72480:
+    .incbin "baserom.gba", 0xE72480, 0x2D8
     .global gDataPtr_08E72758
 gDataPtr_08E72758:
-    .incbin "baserom.gba", 0xE72758, 0x4C5
+    .incbin "baserom.gba", 0xE72758, 0x206
+    .global gDataPtr_08E7295E
+gDataPtr_08E7295E:
+    .incbin "baserom.gba", 0xE7295E, 0x2A7
+    .global gDataPtr_08E72C05
+gDataPtr_08E72C05:
+    .incbin "baserom.gba", 0xE72C05, 0x4
+    .global gDataPtr_08E72C09
+gDataPtr_08E72C09:
+    .incbin "baserom.gba", 0xE72C09, 0x14
     .global gDataPtr_08E72C1D
 gDataPtr_08E72C1D:
     .incbin "baserom.gba", 0xE72C1D, 0x159
@@ -6950,13 +6975,41 @@ gDataPtr_08E773B4:
     .4byte gDataPtr_08E721D3
     .4byte gNullScript
     .4byte gNullScript
-    .incbin "baserom.gba", 0xE773C0, 0x24
+    .global gDataPtr_08E773C0
+gDataPtr_08E773C0:
+    .4byte gDataPtr_08E72326
+    .4byte gDataPtr_08E773D8
+    .4byte gDataPtr_08E773F0
+    .global gDataPtr_08E773CC
+gDataPtr_08E773CC:
+    .4byte gDataPtr_08E723E0
+    .4byte gNullScript
+    .4byte gNullScript
+    .global gDataPtr_08E773D8
+gDataPtr_08E773D8:
+    .4byte gDataPtr_08E72480
+    .4byte gDataPtr_08E773FC
+    .4byte gNullScript
     .global gDataPtr_08E773E4
 gDataPtr_08E773E4:
     .4byte gDataPtr_08E72758
     .4byte gNullScript
     .4byte gNullScript
-    .incbin "baserom.gba", 0xE773F0, 0x24
+    .global gDataPtr_08E773F0
+gDataPtr_08E773F0:
+    .4byte gDataPtr_08E7295E
+    .4byte gNullScript
+    .4byte gNullScript
+    .global gDataPtr_08E773FC
+gDataPtr_08E773FC:
+    .4byte gDataPtr_08E72C05
+    .4byte gDataPtr_08E77408
+    .4byte gNullScript
+    .global gDataPtr_08E77408
+gDataPtr_08E77408:
+    .4byte gDataPtr_08E72C09
+    .4byte gNullScript
+    .4byte gNullScript
     .global gDataPtr_08E77414
 gDataPtr_08E77414:
     .4byte gDataPtr_08E72C1D
@@ -7670,7 +7723,10 @@ gDataPtr_08E7D6F2:
     .incbin "baserom.gba", 0xE7D6F2, 0x16E
     .global gDataPtr_08E7D860
 gDataPtr_08E7D860:
-    .incbin "baserom.gba", 0xE7D860, 0x44C
+    .incbin "baserom.gba", 0xE7D860, 0x194
+    .global gDataPtr_08E7D9F4
+gDataPtr_08E7D9F4:
+    .incbin "baserom.gba", 0xE7D9F4, 0x2B8
     .global gDataPtr_08E7DCAC
 gDataPtr_08E7DCAC:
     .incbin "baserom.gba", 0xE7DCAC, 0x4
@@ -8040,7 +8096,14 @@ gDataPtr_08E7E008:
     .4byte gDataPtr_08E7D860
     .4byte gNullScript
     .4byte gNullScript
-    .incbin "baserom.gba", 0xE7E014, 0x18
+    .global gDataPtr_08E7E014
+gDataPtr_08E7E014:
+    .4byte gDataPtr_08E7D9F4
+    .4byte gNullScript
+    .4byte gNullScript
+    .global gDataPtr_08E7E020
+gDataPtr_08E7E020:
+    .incbin "baserom.gba", 0xE7E020, 0xC
     .global gDataPtr_08E7E02C
 gDataPtr_08E7E02C:
     .4byte gDataPtr_08E7DCAC
@@ -8425,6 +8488,8 @@ gDataPtr_08E80B5C:
     .4byte gDataPtr_08E80935
     .4byte gNullScript
     .4byte gNullScript
+    .global gDataPtr_08E80B68
+gDataPtr_08E80B68:
     .incbin "baserom.gba", 0xE80B68, 0x41
     .global gDataPtr_08E80BA9
 gDataPtr_08E80BA9:
@@ -8476,7 +8541,12 @@ gDataPtr_08E833F8:
     .incbin "baserom.gba", 0xE833F8, 0x2B1
     .global gDataPtr_08E836A9
 gDataPtr_08E836A9:
-    .incbin "baserom.gba", 0xE836A9, 0x3DB
+    .incbin "baserom.gba", 0xE836A9, 0x3CF
+    .global gDataPtr_08E83A78
+gDataPtr_08E83A78:
+    .4byte gDataPtr_08E80B68
+    .4byte gNullScript
+    .4byte gNullScript
     .global gDataPtr_08E83A84
 gDataPtr_08E83A84:
     .4byte gDataPtr_08E80BA9
@@ -9138,7 +9208,10 @@ gDataPtr_08E9092A:
     .incbin "baserom.gba", 0xE9092A, 0x1C8
     .global gDataPtr_08E90AF2
 gDataPtr_08E90AF2:
-    .incbin "baserom.gba", 0xE90AF2, 0x482
+    .incbin "baserom.gba", 0xE90AF2, 0x2CB
+    .global gDataPtr_08E90DBD
+gDataPtr_08E90DBD:
+    .incbin "baserom.gba", 0xE90DBD, 0x1B7
     .global gDataPtr_08E90F74
 gDataPtr_08E90F74:
     .incbin "baserom.gba", 0xE90F74, 0x2B0
@@ -9306,7 +9379,11 @@ gDataPtr_08E9536C:
     .4byte gDataPtr_08E90AF2
     .4byte gDataPtr_08E95384
     .4byte gNullScript
-    .incbin "baserom.gba", 0xE95378, 0xC
+    .global gDataPtr_08E95378
+gDataPtr_08E95378:
+    .4byte gDataPtr_08E90DBD
+    .4byte gDataPtr_08E95384
+    .4byte gDataPtr_08E95378
     .global gDataPtr_08E95384
 gDataPtr_08E95384:
     .4byte gDataPtr_08E90F74
@@ -10953,7 +11030,61 @@ gDataPtr_08EB45B7:
     .incbin "baserom.gba", 0xEB45B7, 0x4
     .global gDataPtr_08EB45BB
 gDataPtr_08EB45BB:
-    .incbin "baserom.gba", 0xEB45BB, 0x35CD
+    .incbin "baserom.gba", 0xEB45BB, 0xBA
+    .global gDataPtr_08EB4675
+gDataPtr_08EB4675:
+    .incbin "baserom.gba", 0xEB4675, 0x3E9
+    .global gDataPtr_08EB4A5E
+gDataPtr_08EB4A5E:
+    .incbin "baserom.gba", 0xEB4A5E, 0x899
+    .global gDataPtr_08EB52F7
+gDataPtr_08EB52F7:
+    .incbin "baserom.gba", 0xEB52F7, 0x815
+    .global gDataPtr_08EB5B0C
+gDataPtr_08EB5B0C:
+    .incbin "baserom.gba", 0xEB5B0C, 0x2B
+    .global gDataPtr_08EB5B37
+gDataPtr_08EB5B37:
+    .incbin "baserom.gba", 0xEB5B37, 0x27
+    .global gDataPtr_08EB5B5E
+gDataPtr_08EB5B5E:
+    .incbin "baserom.gba", 0xEB5B5E, 0x82
+    .global gDataPtr_08EB5BE0
+gDataPtr_08EB5BE0:
+    .incbin "baserom.gba", 0xEB5BE0, 0x3E7
+    .global gDataPtr_08EB5FC7
+gDataPtr_08EB5FC7:
+    .incbin "baserom.gba", 0xEB5FC7, 0x13
+    .global gDataPtr_08EB5FDA
+gDataPtr_08EB5FDA:
+    .incbin "baserom.gba", 0xEB5FDA, 0x699
+    .global gDataPtr_08EB6673
+gDataPtr_08EB6673:
+    .incbin "baserom.gba", 0xEB6673, 0x82
+    .global gDataPtr_08EB66F5
+gDataPtr_08EB66F5:
+    .incbin "baserom.gba", 0xEB66F5, 0x3E7
+    .global gDataPtr_08EB6ADC
+gDataPtr_08EB6ADC:
+    .incbin "baserom.gba", 0xEB6ADC, 0x13
+    .global gDataPtr_08EB6AEF
+gDataPtr_08EB6AEF:
+    .incbin "baserom.gba", 0xEB6AEF, 0x699
+    .global gDataPtr_08EB7188
+gDataPtr_08EB7188:
+    .incbin "baserom.gba", 0xEB7188, 0x13
+    .global gDataPtr_08EB719B
+gDataPtr_08EB719B:
+    .incbin "baserom.gba", 0xEB719B, 0x371
+    .global gDataPtr_08EB750C
+gDataPtr_08EB750C:
+    .incbin "baserom.gba", 0xEB750C, 0x32E
+    .global gDataPtr_08EB783A
+gDataPtr_08EB783A:
+    .incbin "baserom.gba", 0xEB783A, 0x341
+    .global gDataPtr_08EB7B7B
+gDataPtr_08EB7B7B:
+    .incbin "baserom.gba", 0xEB7B7B, 0xD
     .global gDataPtr_08EB7B88
 gDataPtr_08EB7B88:
     .incbin "baserom.gba", 0xEB7B88, 0x113
@@ -11018,7 +11149,96 @@ gDataPtr_08EB8FF4:
     .4byte gDataPtr_08EB45BB
     .4byte gNullScript
     .4byte gNullScript
-    .incbin "baserom.gba", 0xEB9000, 0xD8
+    .global gDataPtr_08EB9000
+gDataPtr_08EB9000:
+    .4byte gDataPtr_08EB4675
+    .4byte gDataPtr_08EB900C
+    .4byte gDataPtr_08F0404C
+    .global gDataPtr_08EB900C
+gDataPtr_08EB900C:
+    .4byte gDataPtr_08EB4A5E
+    .4byte gDataPtr_08EB9018
+    .4byte gNullScript
+    .global gDataPtr_08EB9018
+gDataPtr_08EB9018:
+    .4byte gDataPtr_08EB52F7
+    .4byte gDataPtr_08EB9024
+    .4byte gDataPtr_08EB9030
+    .global gDataPtr_08EB9024
+gDataPtr_08EB9024:
+    .4byte gDataPtr_08EB5B0C
+    .4byte gDataPtr_08EB903C
+    .4byte gDataPtr_08F0404C
+    .global gDataPtr_08EB9030
+gDataPtr_08EB9030:
+    .4byte gDataPtr_08EB5B37
+    .4byte gDataPtr_08EB906C
+    .4byte gDataPtr_08F0404C
+    .global gDataPtr_08EB903C
+gDataPtr_08EB903C:
+    .4byte gDataPtr_08EB5B5E
+    .4byte gDataPtr_08EB9048
+    .4byte gNullScript
+    .global gDataPtr_08EB9048
+gDataPtr_08EB9048:
+    .4byte gDataPtr_08EB5BE0
+    .4byte gDataPtr_08EB9054
+    .4byte gNullScript
+    .global gDataPtr_08EB9054
+gDataPtr_08EB9054:
+    .4byte gDataPtr_08EB5FC7
+    .4byte gDataPtr_08EB9060
+    .4byte gNullScript
+    .global gDataPtr_08EB9060
+gDataPtr_08EB9060:
+    .4byte gDataPtr_08EB5FDA
+    .4byte gDataPtr_08EB909C
+    .4byte gNullScript
+    .global gDataPtr_08EB906C
+gDataPtr_08EB906C:
+    .4byte gDataPtr_08EB6673
+    .4byte gDataPtr_08EB9078
+    .4byte gNullScript
+    .global gDataPtr_08EB9078
+gDataPtr_08EB9078:
+    .4byte gDataPtr_08EB66F5
+    .4byte gDataPtr_08EB9084
+    .4byte gNullScript
+    .global gDataPtr_08EB9084
+gDataPtr_08EB9084:
+    .4byte gDataPtr_08EB6ADC
+    .4byte gDataPtr_08EB9090
+    .4byte gNullScript
+    .global gDataPtr_08EB9090
+gDataPtr_08EB9090:
+    .4byte gDataPtr_08EB6AEF
+    .4byte gDataPtr_08EB909C
+    .4byte gNullScript
+    .global gDataPtr_08EB909C
+gDataPtr_08EB909C:
+    .4byte gDataPtr_08EB7188
+    .4byte gDataPtr_08EB90A8
+    .4byte gNullScript
+    .global gDataPtr_08EB90A8
+gDataPtr_08EB90A8:
+    .4byte gDataPtr_08EB719B
+    .4byte gDataPtr_08EB90B4
+    .4byte gDataPtr_08EB90C0
+    .global gDataPtr_08EB90B4
+gDataPtr_08EB90B4:
+    .4byte gDataPtr_08EB750C
+    .4byte gDataPtr_08EB90CC
+    .4byte gNullScript
+    .global gDataPtr_08EB90C0
+gDataPtr_08EB90C0:
+    .4byte gDataPtr_08EB783A
+    .4byte gDataPtr_08EB90CC
+    .4byte gNullScript
+    .global gDataPtr_08EB90CC
+gDataPtr_08EB90CC:
+    .4byte gDataPtr_08EB7B7B
+    .4byte gNullScript
+    .4byte gNullScript
     .global gDataPtr_08EB90D8
 gDataPtr_08EB90D8:
     .4byte gDataPtr_08EB7B88
@@ -13268,7 +13488,12 @@ gDataPtr_08EDEBF0:
     .4byte gDataPtr_08EDEBD3
     .4byte gNullScript
     .4byte gNullScript
-    .incbin "baserom.gba", 0xEDEBFC, 0x58C
+    .global gDataPtr_08EDEBFC
+gDataPtr_08EDEBFC:
+    .incbin "baserom.gba", 0xEDEBFC, 0x416
+    .global gDataPtr_08EDF012
+gDataPtr_08EDF012:
+    .incbin "baserom.gba", 0xEDF012, 0x176
     .global gDataPtr_08EDF188
 gDataPtr_08EDF188:
     .incbin "baserom.gba", 0xEDF188, 0xCAA
@@ -13301,7 +13526,17 @@ gDataPtr_08EE0182:
     .incbin "baserom.gba", 0xEE0182, 0x2EE
     .global gDataPtr_08EE0470
 gDataPtr_08EE0470:
-    .incbin "baserom.gba", 0xEE0470, 0x48
+    .incbin "baserom.gba", 0xEE0470, 0x30
+    .global gDataPtr_08EE04A0
+gDataPtr_08EE04A0:
+    .4byte gDataPtr_08EDEBFC
+    .4byte gDataPtr_08EE04AC
+    .4byte gDataPtr_08F0404C
+    .global gDataPtr_08EE04AC
+gDataPtr_08EE04AC:
+    .4byte gDataPtr_08EDF012
+    .4byte gNullScript
+    .4byte gNullScript
     .global gDataPtr_08EE04B8
 gDataPtr_08EE04B8:
     .4byte gDataPtr_08EDF188
@@ -13357,7 +13592,10 @@ gDataPtr_08EE0530:
     .4byte gDataPtr_08EE0470
     .4byte gNullScript
     .4byte gNullScript
-    .incbin "baserom.gba", 0xEE053C, 0x2FA
+    .incbin "baserom.gba", 0xEE053C, 0x23C
+    .global gDataPtr_08EE0778
+gDataPtr_08EE0778:
+    .incbin "baserom.gba", 0xEE0778, 0xBE
     .global gDataPtr_08EE0836
 gDataPtr_08EE0836:
     .incbin "baserom.gba", 0xEE0836, 0x4
@@ -13597,7 +13835,15 @@ gDataPtr_08EE3C87:
     .incbin "baserom.gba", 0xEE3C87, 0x1
     .global gDataPtr_08EE3C88
 gDataPtr_08EE3C88:
-    .incbin "baserom.gba", 0xEE3C88, 0x28
+    .incbin "baserom.gba", 0xEE3C88, 0x10
+    .global gDataPtr_08EE3C98
+gDataPtr_08EE3C98:
+    .incbin "baserom.gba", 0xEE3C98, 0xC
+    .global gDataPtr_08EE3CA4
+gDataPtr_08EE3CA4:
+    .4byte gDataPtr_08EE0778
+    .4byte gNullScript
+    .4byte gNullScript
     .global gDataPtr_08EE3CB0
 gDataPtr_08EE3CB0:
     .4byte gDataPtr_08EE0836
@@ -14542,7 +14788,10 @@ gDataPtr_08EFB450:
     .4byte gDataPtr_08EFB112
     .4byte gNullScript
     .4byte gNullScript
-    .incbin "baserom.gba", 0xEFB45C, 0x3C
+    .incbin "baserom.gba", 0xEFB45C, 0x30
+    .global gDataPtr_08EFB48C
+gDataPtr_08EFB48C:
+    .incbin "baserom.gba", 0xEFB48C, 0xC
     .global gDataPtr_08EFB498
 gDataPtr_08EFB498:
     .incbin "baserom.gba", 0xEFB498, 0xB35
@@ -14853,7 +15102,13 @@ gDataPtr_08F03AEC:
     .incbin "baserom.gba", 0xF03AEC, 0xB
     .global gDataPtr_08F03AF7
 gDataPtr_08F03AF7:
-    .incbin "baserom.gba", 0xF03AF7, 0xF
+    .incbin "baserom.gba", 0xF03AF7, 0x4
+    .global gDataPtr_08F03AFB
+gDataPtr_08F03AFB:
+    .incbin "baserom.gba", 0xF03AFB, 0x4
+    .global gDataPtr_08F03AFF
+gDataPtr_08F03AFF:
+    .incbin "baserom.gba", 0xF03AFF, 0x7
     .global gDataPtr_08F03B06
 gDataPtr_08F03B06:
     .incbin "baserom.gba", 0xF03B06, 0x4F
@@ -14925,7 +15180,46 @@ gDataPtr_08F03F5F:
     .incbin "baserom.gba", 0xF03F5F, 0x57
     .global gDataPtr_08F03FB6
 gDataPtr_08F03FB6:
-    .incbin "baserom.gba", 0xF03FB6, 0x6C
+    .incbin "baserom.gba", 0xF03FB6, 0x10
+    .global gDataPtr_08F03FC6
+gDataPtr_08F03FC6:
+    .incbin "baserom.gba", 0xF03FC6, 0x5
+    .global gDataPtr_08F03FCB
+gDataPtr_08F03FCB:
+    .incbin "baserom.gba", 0xF03FCB, 0x5
+    .global gDataPtr_08F03FD0
+gDataPtr_08F03FD0:
+    .incbin "baserom.gba", 0xF03FD0, 0x5
+    .global gDataPtr_08F03FD5
+gDataPtr_08F03FD5:
+    .incbin "baserom.gba", 0xF03FD5, 0x5
+    .global gDataPtr_08F03FDA
+gDataPtr_08F03FDA:
+    .incbin "baserom.gba", 0xF03FDA, 0x4
+    .global gDataPtr_08F03FDE
+gDataPtr_08F03FDE:
+    .incbin "baserom.gba", 0xF03FDE, 0x4
+    .global gDataPtr_08F03FE2
+gDataPtr_08F03FE2:
+    .incbin "baserom.gba", 0xF03FE2, 0x4
+    .global gDataPtr_08F03FE6
+gDataPtr_08F03FE6:
+    .incbin "baserom.gba", 0xF03FE6, 0x4
+    .global gDataPtr_08F03FEA
+gDataPtr_08F03FEA:
+    .incbin "baserom.gba", 0xF03FEA, 0xD
+    .global gDataPtr_08F03FF7
+gDataPtr_08F03FF7:
+    .incbin "baserom.gba", 0xF03FF7, 0xD
+    .global gDataPtr_08F04004
+gDataPtr_08F04004:
+    .incbin "baserom.gba", 0xF04004, 0xD
+    .global gDataPtr_08F04011
+gDataPtr_08F04011:
+    .incbin "baserom.gba", 0xF04011, 0xD
+    .global gDataPtr_08F0401E
+gDataPtr_08F0401E:
+    .incbin "baserom.gba", 0xF0401E, 0x4
     .global gDataPtr_08F04022
 gDataPtr_08F04022:
     .incbin "baserom.gba", 0xF04022, 0x7
@@ -14956,7 +15250,16 @@ gDataPtr_08F04064:
     .4byte gDataPtr_08F03AF7
     .4byte gDataPtr_08F04244
     .4byte gNullScript
-    .incbin "baserom.gba", 0xF04070, 0x18
+    .global gDataPtr_08F04070
+gDataPtr_08F04070:
+    .4byte gDataPtr_08F03AFB
+    .4byte gDataPtr_08F0407C
+    .4byte gNullScript
+    .global gDataPtr_08F0407C
+gDataPtr_08F0407C:
+    .4byte gDataPtr_08F03AFF
+    .4byte gNullScript
+    .4byte gNullScript
     .global gDataPtr_08F04088
 gDataPtr_08F04088:
     .4byte gDataPtr_08F03B06
@@ -15077,7 +15380,71 @@ gDataPtr_08F0419C:
     .4byte gDataPtr_08F03FB6
     .4byte gNullScript
     .4byte gNullScript
-    .incbin "baserom.gba", 0xF041A8, 0x9C
+    .global gDataPtr_08F041A8
+gDataPtr_08F041A8:
+    .4byte gDataPtr_08F03FC6
+    .4byte gNullScript
+    .4byte gNullScript
+    .global gDataPtr_08F041B4
+gDataPtr_08F041B4:
+    .4byte gDataPtr_08F03FCB
+    .4byte gNullScript
+    .4byte gNullScript
+    .global gDataPtr_08F041C0
+gDataPtr_08F041C0:
+    .4byte gDataPtr_08F03FD0
+    .4byte gNullScript
+    .4byte gNullScript
+    .global gDataPtr_08F041CC
+gDataPtr_08F041CC:
+    .4byte gDataPtr_08F03FD5
+    .4byte gNullScript
+    .4byte gNullScript
+    .global gDataPtr_08F041D8
+gDataPtr_08F041D8:
+    .4byte gDataPtr_08F03FDA
+    .4byte gDataPtr_08F04208
+    .4byte gDataPtr_08F041E4
+    .global gDataPtr_08F041E4
+gDataPtr_08F041E4:
+    .4byte gDataPtr_08F03FDE
+    .4byte gDataPtr_08F04214
+    .4byte gDataPtr_08F041F0
+    .global gDataPtr_08F041F0
+gDataPtr_08F041F0:
+    .4byte gDataPtr_08F03FE2
+    .4byte gDataPtr_08F04220
+    .4byte gDataPtr_08F041FC
+    .global gDataPtr_08F041FC
+gDataPtr_08F041FC:
+    .4byte gDataPtr_08F03FE6
+    .4byte gDataPtr_08F0422C
+    .4byte gNullScript
+    .global gDataPtr_08F04208
+gDataPtr_08F04208:
+    .4byte gDataPtr_08F03FEA
+    .4byte gNullScript
+    .4byte gNullScript
+    .global gDataPtr_08F04214
+gDataPtr_08F04214:
+    .4byte gDataPtr_08F03FF7
+    .4byte gNullScript
+    .4byte gNullScript
+    .global gDataPtr_08F04220
+gDataPtr_08F04220:
+    .4byte gDataPtr_08F04004
+    .4byte gNullScript
+    .4byte gNullScript
+    .global gDataPtr_08F0422C
+gDataPtr_08F0422C:
+    .4byte gDataPtr_08F04011
+    .4byte gNullScript
+    .4byte gNullScript
+    .global gDataPtr_08F04238
+gDataPtr_08F04238:
+    .4byte gDataPtr_08F0401E
+    .4byte gNullScript
+    .4byte gNullScript
     .global gDataPtr_08F04244
 gDataPtr_08F04244:
     .4byte gDataPtr_08F04022
@@ -15088,7 +15455,1636 @@ gDataPtr_08F04250:
     .4byte gDataPtr_08F04029
     .4byte gNullScript
     .4byte gNullScript
-    .incbin "baserom.gba", 0xF0425C, 0x175B0
+    .4byte gDataPtr_08E349DC
+    .4byte gDataPtr_08E349E8
+    .4byte gDataPtr_08E349F4
+    .4byte gDataPtr_08E34A00
+    .4byte gDataPtr_08E34A0C
+    .4byte gDataPtr_08E34A18
+    .4byte gDataPtr_08E34A24
+    .4byte gDataPtr_08E34A30
+    .4byte gDataPtr_08E34A3C
+    .4byte gDataPtr_08E34A48
+    .4byte gDataPtr_08E34A54
+    .4byte gDataPtr_08E34A60
+    .4byte gDataPtr_08E34A6C
+    .4byte gDataPtr_08E34A78
+    .4byte gDataPtr_08E34A84
+    .4byte gDataPtr_08E34A90
+    .4byte gDataPtr_08E34A9C
+    .4byte gDataPtr_08E34AA8
+    .4byte gDataPtr_08E34AB4
+    .4byte gDataPtr_08E34AC0
+    .4byte gDataPtr_08E34ACC
+    .4byte gDataPtr_08E34AD8
+    .4byte gDataPtr_08E34AE4
+    .4byte gDataPtr_08E34AF0
+    .4byte gDataPtr_08E34AFC
+    .4byte gDataPtr_08E34B08
+    .4byte gDataPtr_08E34B14
+    .4byte gDataPtr_08E34B20
+    .4byte gDataPtr_08E34B2C
+    .4byte gDataPtr_08E34B38
+    .4byte gDataPtr_08E34B44
+    .4byte gDataPtr_08E34B50
+    .4byte gDataPtr_08E34B5C
+    .4byte gDataPtr_08E34B68
+    .4byte gDataPtr_08E34B74
+    .4byte gDataPtr_08E34B80
+    .4byte gDataPtr_08E34B8C
+    .4byte gDataPtr_08E34B98
+    .4byte gDataPtr_08E34BA4
+    .4byte gDataPtr_08E34BB0
+    .4byte gDataPtr_08E34BBC
+    .4byte gDataPtr_08E34BC8
+    .4byte gDataPtr_08E34BD4
+    .4byte gDataPtr_08E34BE0
+    .4byte gDataPtr_08E34BEC
+    .4byte gDataPtr_08E34BF8
+    .4byte gDataPtr_08E34C04
+    .4byte gDataPtr_08E34C10
+    .4byte gDataPtr_08E34C1C
+    .4byte gDataPtr_08E34C28
+    .4byte gDataPtr_08E34C34
+    .4byte gDataPtr_08E34C40
+    .4byte gDataPtr_08E34C4C
+    .4byte gDataPtr_08E34C58
+    .4byte gDataPtr_08E34C64
+    .4byte gDataPtr_08E34C70
+    .4byte gDataPtr_08E34C7C
+    .4byte gDataPtr_08E34C88
+    .4byte gDataPtr_08E34C94
+    .4byte gDataPtr_08E34CA0
+    .4byte gDataPtr_08E34CAC
+    .4byte gDataPtr_08E34CB8
+    .4byte gDataPtr_08E34CC4
+    .4byte gDataPtr_08E34CD0
+    .4byte gDataPtr_08E34CDC
+    .4byte gDataPtr_08E34CE8
+    .4byte gDataPtr_08E34CF4
+    .4byte gDataPtr_08E34D00
+    .4byte gDataPtr_08E34D0C
+    .4byte gDataPtr_08E34D18
+    .4byte gDataPtr_08E34D24
+    .4byte gDataPtr_08E34D30
+    .4byte gDataPtr_08E34D3C
+    .4byte gDataPtr_08E34D48
+    .4byte gDataPtr_08E34D54
+    .4byte gDataPtr_08E34D60
+    .4byte gDataPtr_08E34D6C
+    .4byte gDataPtr_08E34D78
+    .4byte gDataPtr_08E34D84
+    .4byte gDataPtr_08E34D90
+    .4byte gDataPtr_08E34D9C
+    .4byte gDataPtr_08E34DA8
+    .4byte gDataPtr_08E34DB4
+    .4byte gDataPtr_08E34DC0
+    .4byte gDataPtr_08E34DCC
+    .4byte gDataPtr_08E34DD8
+    .4byte gDataPtr_08E34DE4
+    .4byte gDataPtr_08E34DF0
+    .4byte gDataPtr_08E34DFC
+    .4byte gDataPtr_08E34E08
+    .4byte gDataPtr_08E34E14
+    .4byte gDataPtr_08E34E20
+    .4byte gDataPtr_08E34E2C
+    .4byte gDataPtr_08E34E38
+    .4byte gDataPtr_08E34E44
+    .4byte gDataPtr_08E34E50
+    .4byte gDataPtr_08E34E5C
+    .4byte gDataPtr_08E34E68
+    .4byte gDataPtr_08E34E74
+    .4byte gDataPtr_08E34E80
+    .4byte gDataPtr_08E34E8C
+    .4byte gDataPtr_08E34E98
+    .4byte gDataPtr_08E34EA4
+    .4byte gDataPtr_08E34EB0
+    .4byte gDataPtr_08E34EBC
+    .4byte gDataPtr_08E34EC8
+    .4byte gDataPtr_08E34ED4
+    .4byte gDataPtr_08E34EE0
+    .4byte gDataPtr_08E34EEC
+    .4byte gDataPtr_08E34EF8
+    .4byte gDataPtr_08E34F04
+    .4byte gDataPtr_08E34F10
+    .4byte gDataPtr_08E34F1C
+    .4byte gDataPtr_08E34F28
+    .4byte gDataPtr_08E42670
+    .4byte gDataPtr_08E4267C
+    .4byte gDataPtr_08E42688
+    .4byte gDataPtr_08E42694
+    .4byte gDataPtr_08E426A0
+    .4byte gDataPtr_08E426AC
+    .4byte gDataPtr_08E426B8
+    .4byte gDataPtr_08E426C4
+    .4byte gDataPtr_08E426D0
+    .4byte gDataPtr_08E426DC
+    .4byte gDataPtr_08E426E8
+    .4byte gDataPtr_08E426F4
+    .4byte gDataPtr_08E42700
+    .4byte gDataPtr_08E4270C
+    .4byte gDataPtr_08E42718
+    .4byte gDataPtr_08E42724
+    .4byte gDataPtr_08E42730
+    .4byte gDataPtr_08E4273C
+    .4byte gDataPtr_08E42748
+    .4byte gDataPtr_08E42754
+    .4byte gDataPtr_08E42760
+    .4byte gDataPtr_08E4276C
+    .4byte gDataPtr_08E42778
+    .4byte gDataPtr_08E42784
+    .4byte gDataPtr_08E42790
+    .4byte gDataPtr_08E4279C
+    .4byte gDataPtr_08E427A8
+    .4byte gDataPtr_08E427B4
+    .4byte gDataPtr_08E427C0
+    .4byte gDataPtr_08E427CC
+    .4byte gDataPtr_08E427D8
+    .4byte gDataPtr_08E427E4
+    .4byte gDataPtr_08E427F0
+    .4byte gDataPtr_08E427FC
+    .4byte gDataPtr_08E42808
+    .4byte gDataPtr_08E42814
+    .4byte gDataPtr_08E42820
+    .4byte gDataPtr_08E4282C
+    .4byte gDataPtr_08E42838
+    .4byte gDataPtr_08E42844
+    .4byte gDataPtr_08E42850
+    .4byte gDataPtr_08E4285C
+    .4byte gDataPtr_08E42868
+    .4byte gDataPtr_08E42874
+    .4byte gDataPtr_08E42880
+    .4byte gDataPtr_08E4288C
+    .4byte gDataPtr_08E42898
+    .4byte gDataPtr_08E428A4
+    .4byte gDataPtr_08E428B0
+    .4byte gDataPtr_08E428BC
+    .4byte gDataPtr_08E428C8
+    .4byte gDataPtr_08E428D4
+    .4byte gDataPtr_08E428E0
+    .4byte gDataPtr_08E428EC
+    .4byte gDataPtr_08E428F8
+    .4byte gDataPtr_08E42904
+    .4byte gDataPtr_08E42910
+    .4byte gDataPtr_08E4291C
+    .4byte gDataPtr_08E42928
+    .4byte gDataPtr_08E42934
+    .4byte gDataPtr_08E42940
+    .4byte gDataPtr_08E477DC
+    .4byte gDataPtr_08E477E8
+    .4byte gDataPtr_08E477F4
+    .4byte gDataPtr_08E47800
+    .4byte gDataPtr_08E4780C
+    .4byte gDataPtr_08E47818
+    .4byte gDataPtr_08E47824
+    .4byte gDataPtr_08E47830
+    .4byte gDataPtr_08E4783C
+    .4byte gDataPtr_08E47848
+    .4byte gDataPtr_08E47854
+    .4byte gDataPtr_08E47860
+    .4byte gDataPtr_08E4786C
+    .4byte gDataPtr_08E47878
+    .4byte gDataPtr_08E47884
+    .4byte gDataPtr_08E47890
+    .4byte gDataPtr_08E4789C
+    .4byte gDataPtr_08E478A8
+    .4byte gDataPtr_08E478B4
+    .4byte gDataPtr_08E478C0
+    .4byte gDataPtr_08E478CC
+    .4byte gDataPtr_08E478D8
+    .4byte gDataPtr_08E478E4
+    .4byte gDataPtr_08E478F0
+    .4byte gDataPtr_08E478FC
+    .4byte gDataPtr_08E47908
+    .4byte gDataPtr_08E47914
+    .4byte gDataPtr_08E47920
+    .4byte gDataPtr_08E4792C
+    .4byte gDataPtr_08E47938
+    .4byte gDataPtr_08E47944
+    .4byte gDataPtr_08E47950
+    .4byte gDataPtr_08E4795C
+    .4byte gDataPtr_08E47968
+    .4byte gDataPtr_08E47974
+    .4byte gDataPtr_08E47980
+    .4byte gDataPtr_08E4798C
+    .4byte gDataPtr_08E47998
+    .4byte gDataPtr_08E479A4
+    .4byte gDataPtr_08E479B0
+    .4byte gDataPtr_08E479BC
+    .4byte gDataPtr_08E479C8
+    .4byte gDataPtr_08E4A8A4
+    .4byte gDataPtr_08E4A8B0
+    .4byte gDataPtr_08E4A8BC
+    .4byte gDataPtr_08E4A8C8
+    .4byte gDataPtr_08E4A8D4
+    .4byte gDataPtr_08E4A8E0
+    .4byte gDataPtr_08E4A8EC
+    .4byte gDataPtr_08E4A8F8
+    .4byte gDataPtr_08E4A904
+    .4byte gDataPtr_08E4A910
+    .4byte gDataPtr_08E4A91C
+    .4byte gDataPtr_08E4A928
+    .4byte gDataPtr_08E4A934
+    .4byte gDataPtr_08E4A940
+    .4byte gDataPtr_08E4A94C
+    .4byte gDataPtr_08E4A958
+    .4byte gDataPtr_08E4A964
+    .4byte gDataPtr_08E4A970
+    .4byte gDataPtr_08E4A97C
+    .4byte gDataPtr_08E4A988
+    .4byte gDataPtr_08E4A994
+    .4byte gDataPtr_08E4A9A0
+    .4byte gDataPtr_08E4A9AC
+    .4byte gDataPtr_08E4A9B8
+    .4byte gDataPtr_08E4A9C4
+    .4byte gDataPtr_08E4A9D0
+    .4byte gDataPtr_08E4A9DC
+    .4byte gDataPtr_08E4A9E8
+    .4byte gDataPtr_08E4A9F4
+    .4byte gDataPtr_08E4AA00
+    .4byte gDataPtr_08E4AA0C
+    .4byte gDataPtr_08E4AA18
+    .4byte gDataPtr_08E4AA24
+    .4byte gDataPtr_08E4AA30
+    .4byte gDataPtr_08E4AA3C
+    .4byte gDataPtr_08E4AA48
+    .4byte gDataPtr_08E4AA54
+    .4byte gDataPtr_08E4AA60
+    .4byte gDataPtr_08E4AA6C
+    .4byte gDataPtr_08E4AA78
+    .4byte gDataPtr_08E4AA84
+    .4byte gDataPtr_08E4AA90
+    .4byte gDataPtr_08E4AA9C
+    .4byte gDataPtr_08E4AAA8
+    .4byte gDataPtr_08E4AAB4
+    .4byte gDataPtr_08E4AAC0
+    .4byte gDataPtr_08E4AACC
+    .4byte gDataPtr_08E4AAD8
+    .4byte gDataPtr_08E4AAE4
+    .4byte gDataPtr_08E4D03C
+    .4byte gDataPtr_08E4D048
+    .4byte gDataPtr_08E4D054
+    .4byte gDataPtr_08E4D060
+    .4byte gDataPtr_08E4D06C
+    .4byte gDataPtr_08E4D078
+    .4byte gDataPtr_08E4D084
+    .4byte gDataPtr_08E4D090
+    .4byte gDataPtr_08E4D09C
+    .4byte gDataPtr_08E4D0A8
+    .4byte gDataPtr_08E4D0B4
+    .4byte gDataPtr_08E4D0C0
+    .4byte gDataPtr_08E4D0CC
+    .4byte gDataPtr_08E4D0D8
+    .4byte gDataPtr_08E4D0E4
+    .4byte gDataPtr_08E4D0F0
+    .4byte gDataPtr_08E4D0FC
+    .4byte gDataPtr_08E4D108
+    .4byte gDataPtr_08E4D114
+    .4byte gDataPtr_08E4D120
+    .4byte gDataPtr_08E4D12C
+    .4byte gDataPtr_08E4D138
+    .4byte gDataPtr_08E4D144
+    .4byte gDataPtr_08E4D150
+    .4byte gDataPtr_08E4D15C
+    .4byte gDataPtr_08E4D168
+    .4byte gDataPtr_08E4D174
+    .4byte gDataPtr_08E4D180
+    .4byte gDataPtr_08E4D18C
+    .4byte gDataPtr_08E4D198
+    .4byte gDataPtr_08E4D1A4
+    .4byte gDataPtr_08E4D1B0
+    .4byte gDataPtr_08E4D1BC
+    .4byte gDataPtr_08E4D1C8
+    .4byte gDataPtr_08E4D1D4
+    .4byte gDataPtr_08E50EA8
+    .4byte gDataPtr_08E50EB4
+    .4byte gDataPtr_08E50EC0
+    .4byte gDataPtr_08E50ECC
+    .4byte gDataPtr_08E50ED8
+    .4byte gDataPtr_08E50EE4
+    .4byte gDataPtr_08E50EF0
+    .4byte gDataPtr_08E50EFC
+    .4byte gDataPtr_08E50F08
+    .4byte gDataPtr_08E50F14
+    .4byte gDataPtr_08E50F20
+    .4byte gDataPtr_08E50F2C
+    .4byte gDataPtr_08E50F38
+    .4byte gDataPtr_08E50F44
+    .4byte gDataPtr_08E50F50
+    .4byte gDataPtr_08E50F5C
+    .4byte gDataPtr_08E50F68
+    .4byte gDataPtr_08E50F74
+    .4byte gDataPtr_08E50F80
+    .4byte gDataPtr_08E50F8C
+    .4byte gDataPtr_08E50F98
+    .4byte gDataPtr_08E50FA4
+    .4byte gDataPtr_08E50FB0
+    .4byte gDataPtr_08E50FBC
+    .4byte gDataPtr_08E50FC8
+    .4byte gDataPtr_08E50FD4
+    .4byte gDataPtr_08E50FE0
+    .4byte gDataPtr_08E50FEC
+    .4byte gDataPtr_08E50FF8
+    .4byte gDataPtr_08E51004
+    .4byte gDataPtr_08E51010
+    .4byte gDataPtr_08E5101C
+    .4byte gDataPtr_08E51028
+    .4byte gDataPtr_08E51034
+    .4byte gDataPtr_08E51040
+    .4byte gDataPtr_08E5104C
+    .4byte gDataPtr_08E51058
+    .4byte gDataPtr_08E51064
+    .4byte gDataPtr_08E51070
+    .4byte gDataPtr_08E5107C
+    .4byte gDataPtr_08E51088
+    .4byte gDataPtr_08E51094
+    .4byte gDataPtr_08E5CBB8
+    .4byte gDataPtr_08E5CBC4
+    .4byte gDataPtr_08E5CBD0
+    .4byte gDataPtr_08E5CBDC
+    .4byte gDataPtr_08E5CBE8
+    .4byte gDataPtr_08E5CBF4
+    .4byte gDataPtr_08E5CC00
+    .4byte gDataPtr_08E5CC0C
+    .4byte gDataPtr_08E5CC18
+    .4byte gDataPtr_08E5CC24
+    .4byte gDataPtr_08E5CC30
+    .4byte gDataPtr_08E5CC3C
+    .4byte gDataPtr_08E5CC48
+    .4byte gDataPtr_08E5CC54
+    .4byte gDataPtr_08E5CC60
+    .4byte gDataPtr_08E5CC6C
+    .4byte gDataPtr_08E5CC78
+    .4byte gDataPtr_08E5CC84
+    .4byte gDataPtr_08E5CC90
+    .4byte gDataPtr_08E5CC9C
+    .4byte gDataPtr_08E5CCA8
+    .4byte gDataPtr_08E5CCB4
+    .4byte gDataPtr_08E5CCC0
+    .4byte gDataPtr_08E5CCCC
+    .4byte gDataPtr_08E5CCD8
+    .4byte gDataPtr_08E5CCE4
+    .4byte gDataPtr_08E5CCF0
+    .4byte gDataPtr_08E5CCFC
+    .4byte gDataPtr_08E5CD08
+    .4byte gDataPtr_08E5CD14
+    .4byte gDataPtr_08E5CD20
+    .4byte gDataPtr_08E5CD2C
+    .4byte gDataPtr_08E5CD38
+    .4byte gDataPtr_08E5CD44
+    .4byte gDataPtr_08E5CD50
+    .4byte gDataPtr_08E5CD5C
+    .4byte gDataPtr_08E5CD68
+    .4byte gDataPtr_08E5CD74
+    .4byte gDataPtr_08E5CD80
+    .4byte gDataPtr_08E5CD8C
+    .4byte gDataPtr_08E5CD98
+    .4byte gDataPtr_08E5CDA4
+    .4byte gDataPtr_08E5CDB0
+    .4byte gDataPtr_08E5CDBC
+    .4byte gDataPtr_08E5CDC8
+    .4byte gDataPtr_08E5CDD4
+    .4byte gDataPtr_08E5CDE0
+    .4byte gDataPtr_08E5CDEC
+    .4byte gDataPtr_08E5CDF8
+    .4byte gDataPtr_08E5CE04
+    .4byte gDataPtr_08E5CE10
+    .4byte gDataPtr_08E5F828
+    .4byte gDataPtr_08E5F834
+    .4byte gDataPtr_08E5F840
+    .4byte gDataPtr_08E5F84C
+    .4byte gDataPtr_08E5F858
+    .4byte gDataPtr_08E5F864
+    .4byte gDataPtr_08E5F870
+    .4byte gDataPtr_08E5F87C
+    .4byte gDataPtr_08E5F888
+    .4byte gDataPtr_08E5F894
+    .4byte gDataPtr_08E5F8A0
+    .4byte gDataPtr_08E5F8AC
+    .4byte gDataPtr_08E5F8B8
+    .4byte gDataPtr_08E5F8C4
+    .4byte gDataPtr_08E5F8D0
+    .4byte gDataPtr_08E5F8DC
+    .4byte gDataPtr_08E5F8E8
+    .4byte gDataPtr_08E5F8F4
+    .4byte gDataPtr_08E5F900
+    .4byte gDataPtr_08E5F90C
+    .4byte gDataPtr_08E5F918
+    .4byte gDataPtr_08E5F924
+    .4byte gDataPtr_08E5F930
+    .4byte gDataPtr_08E5F93C
+    .4byte gDataPtr_08E5F948
+    .4byte gDataPtr_08E5F954
+    .4byte gDataPtr_08E5F960
+    .4byte gDataPtr_08E5F96C
+    .4byte gDataPtr_08E5F978
+    .4byte gDataPtr_08E5F984
+    .4byte gDataPtr_08E5F990
+    .4byte gDataPtr_08E5F99C
+    .4byte gDataPtr_08E5F9A8
+    .4byte gDataPtr_08E5F9B4
+    .4byte gDataPtr_08E5F9F0
+    .4byte gDataPtr_08E62154
+    .4byte gDataPtr_08E62160
+    .4byte gDataPtr_08E6216C
+    .4byte gDataPtr_08E62178
+    .4byte gDataPtr_08E62184
+    .4byte gDataPtr_08E62190
+    .4byte gDataPtr_08E6219C
+    .4byte gDataPtr_08E621A8
+    .4byte gDataPtr_08E621B4
+    .4byte gDataPtr_08E621C0
+    .4byte gDataPtr_08E621CC
+    .4byte gDataPtr_08E621D8
+    .4byte gDataPtr_08E621E4
+    .4byte gDataPtr_08E621F0
+    .4byte gDataPtr_08E63218
+    .4byte gDataPtr_08E63224
+    .4byte gDataPtr_08E63230
+    .4byte gDataPtr_08E6323C
+    .4byte gDataPtr_08E63248
+    .4byte gDataPtr_08E63254
+    .4byte gDataPtr_08E63260
+    .4byte gDataPtr_08E6326C
+    .4byte gDataPtr_08E63278
+    .4byte gDataPtr_08E63284
+    .4byte gDataPtr_08E63290
+    .4byte gDataPtr_08E6329C
+    .4byte gDataPtr_08E632A8
+    .4byte gDataPtr_08E642EC
+    .4byte gDataPtr_08E642F8
+    .4byte gDataPtr_08E64304
+    .4byte gDataPtr_08E64310
+    .4byte gDataPtr_08E6431C
+    .4byte gDataPtr_08E64328
+    .4byte gDataPtr_08E64334
+    .4byte gDataPtr_08E64340
+    .4byte gDataPtr_08E6434C
+    .4byte gDataPtr_08E64358
+    .4byte gDataPtr_08E64364
+    .4byte gDataPtr_08E64370
+    .4byte gDataPtr_08E6437C
+    .4byte gDataPtr_08E64388
+    .4byte gDataPtr_08E6EF64
+    .4byte gDataPtr_08E6EF70
+    .4byte gDataPtr_08E6EF7C
+    .4byte gDataPtr_08E6EF88
+    .4byte gDataPtr_08E6EF94
+    .4byte gDataPtr_08E6EFA0
+    .4byte gDataPtr_08E6EFAC
+    .4byte gDataPtr_08E6EFB8
+    .4byte gDataPtr_08E6EFC4
+    .4byte gDataPtr_08E6EFD0
+    .4byte gDataPtr_08E6EFDC
+    .4byte gDataPtr_08E6EFE8
+    .4byte gDataPtr_08E6EFF4
+    .4byte gDataPtr_08E6F000
+    .4byte gDataPtr_08E6F00C
+    .4byte gDataPtr_08E6F018
+    .4byte gDataPtr_08E6F024
+    .4byte gDataPtr_08E6F030
+    .4byte gDataPtr_08E6F03C
+    .4byte gDataPtr_08E6F048
+    .4byte gDataPtr_08E6F054
+    .4byte gDataPtr_08E6F060
+    .4byte gDataPtr_08E6F06C
+    .4byte gDataPtr_08E6F078
+    .4byte gDataPtr_08E6F084
+    .4byte gDataPtr_08E6F090
+    .4byte gDataPtr_08E6F09C
+    .4byte gDataPtr_08E6F0A8
+    .4byte gDataPtr_08E6F0B4
+    .4byte gDataPtr_08E6F0C0
+    .4byte gDataPtr_08E6F0CC
+    .4byte gDataPtr_08E6F0D8
+    .4byte gDataPtr_08E6F0E4
+    .4byte gDataPtr_08E6F0F0
+    .4byte gDataPtr_08E6F0FC
+    .4byte gDataPtr_08E6F108
+    .4byte gDataPtr_08E6F114
+    .4byte gDataPtr_08E6F120
+    .4byte gDataPtr_08E6F12C
+    .4byte gDataPtr_08E6F138
+    .4byte gDataPtr_08E6F144
+    .4byte gDataPtr_08E6F150
+    .4byte gDataPtr_08E6F15C
+    .4byte gDataPtr_08E6F168
+    .4byte gDataPtr_08E6F174
+    .4byte gDataPtr_08E6F180
+    .4byte gDataPtr_08E6F18C
+    .4byte gDataPtr_08E6F198
+    .4byte gDataPtr_08E6F1A4
+    .4byte gDataPtr_08E6F1B0
+    .4byte gDataPtr_08E6F1BC
+    .4byte gDataPtr_08E6F1C8
+    .4byte gDataPtr_08E716A0
+    .4byte gDataPtr_08E716AC
+    .4byte gDataPtr_08E716B8
+    .4byte gDataPtr_08E716C4
+    .4byte gDataPtr_08E716D0
+    .4byte gDataPtr_08E716DC
+    .4byte gDataPtr_08E716E8
+    .4byte gDataPtr_08E716F4
+    .4byte gDataPtr_08E71700
+    .4byte gDataPtr_08E7170C
+    .4byte gDataPtr_08E71718
+    .4byte gDataPtr_08E71724
+    .4byte gDataPtr_08E71730
+    .4byte gDataPtr_08E7173C
+    .4byte gDataPtr_08E71748
+    .4byte gDataPtr_08E71754
+    .4byte gDataPtr_08E71760
+    .4byte gDataPtr_08E7176C
+    .4byte gDataPtr_08E71778
+    .4byte gDataPtr_08E71784
+    .4byte gDataPtr_08E77360
+    .4byte gDataPtr_08E7736C
+    .4byte gDataPtr_08E77378
+    .4byte gDataPtr_08E77384
+    .4byte gDataPtr_08E77390
+    .4byte gDataPtr_08E7739C
+    .4byte gDataPtr_08E773A8
+    .4byte gDataPtr_08E773B4
+    .4byte gDataPtr_08E773C0
+    .4byte gDataPtr_08E773CC
+    .4byte gDataPtr_08E773D8
+    .4byte gDataPtr_08E773E4
+    .4byte gDataPtr_08E773F0
+    .4byte gDataPtr_08E773FC
+    .4byte gDataPtr_08E77408
+    .4byte gDataPtr_08E77414
+    .4byte gDataPtr_08E77420
+    .4byte gDataPtr_08E7742C
+    .4byte gDataPtr_08E77438
+    .4byte gDataPtr_08E77444
+    .4byte gDataPtr_08E77450
+    .4byte gDataPtr_08E7745C
+    .4byte gDataPtr_08E77468
+    .4byte gDataPtr_08E77474
+    .4byte gDataPtr_08E77480
+    .4byte gDataPtr_08E7748C
+    .4byte gDataPtr_08E77498
+    .4byte gDataPtr_08E774A4
+    .4byte gDataPtr_08E774B0
+    .4byte gDataPtr_08E774BC
+    .4byte gDataPtr_08E774C8
+    .4byte gDataPtr_08E774D4
+    .4byte gDataPtr_08E774E0
+    .4byte gDataPtr_08E774EC
+    .4byte gDataPtr_08E774F8
+    .4byte gDataPtr_08E77504
+    .4byte gDataPtr_08E77510
+    .4byte gDataPtr_08E7751C
+    .4byte gDataPtr_08E77528
+    .4byte gDataPtr_08E77534
+    .4byte gDataPtr_08E77540
+    .4byte gDataPtr_08E7754C
+    .4byte gDataPtr_08E77558
+    .4byte gDataPtr_08E77564
+    .4byte gDataPtr_08E77570
+    .4byte gDataPtr_08E7757C
+    .4byte gDataPtr_08E77588
+    .4byte gDataPtr_08E77594
+    .4byte gDataPtr_08E775A0
+    .4byte gDataPtr_08E775AC
+    .4byte gDataPtr_08E775B8
+    .4byte gDataPtr_08E775C4
+    .4byte gDataPtr_08E775D0
+    .4byte gDataPtr_08E775DC
+    .4byte gDataPtr_08E7A458
+    .4byte gDataPtr_08E7A464
+    .4byte gDataPtr_08E7A470
+    .4byte gDataPtr_08E7A47C
+    .4byte gDataPtr_08E7A488
+    .4byte gDataPtr_08E7A494
+    .4byte gDataPtr_08E7A4A0
+    .4byte gDataPtr_08E7A4AC
+    .4byte gDataPtr_08E7A4B8
+    .4byte gDataPtr_08E7A4C4
+    .4byte gDataPtr_08E7A4D0
+    .4byte gDataPtr_08E7A4DC
+    .4byte gDataPtr_08E7A4E8
+    .4byte gDataPtr_08E7A4F4
+    .4byte gDataPtr_08E7A500
+    .4byte gDataPtr_08E7A50C
+    .4byte gDataPtr_08E7A518
+    .4byte gDataPtr_08E7A524
+    .4byte gDataPtr_08E7A530
+    .4byte gDataPtr_08E7A53C
+    .4byte gDataPtr_08E7A548
+    .4byte gDataPtr_08E7A554
+    .4byte gDataPtr_08E7A560
+    .4byte gDataPtr_08E7A56C
+    .4byte gDataPtr_08E7A578
+    .4byte gDataPtr_08E7A584
+    .4byte gDataPtr_08E7A590
+    .4byte gDataPtr_08E7A59C
+    .4byte gDataPtr_08E7A5A8
+    .4byte gDataPtr_08E7A5B4
+    .4byte gDataPtr_08E7A5C0
+    .4byte gDataPtr_08E7A5CC
+    .4byte gDataPtr_08E7A5D8
+    .4byte gDataPtr_08E7A5E4
+    .4byte gDataPtr_08E7A5F0
+    .4byte gDataPtr_08E7A5FC
+    .4byte gDataPtr_08E7A608
+    .4byte gDataPtr_08E7A614
+    .4byte gDataPtr_08E7A620
+    .4byte gDataPtr_08E7DCD8
+    .4byte gDataPtr_08E7DCE4
+    .4byte gDataPtr_08E7DCF0
+    .4byte gDataPtr_08E7DCFC
+    .4byte gDataPtr_08E7DD08
+    .4byte gDataPtr_08E7DD14
+    .4byte gDataPtr_08E7DD20
+    .4byte gDataPtr_08E7DD2C
+    .4byte gDataPtr_08E7DD38
+    .4byte gDataPtr_08E7DD44
+    .4byte gDataPtr_08E7DD50
+    .4byte gDataPtr_08E7DD5C
+    .4byte gDataPtr_08E7DD68
+    .4byte gDataPtr_08E7DD74
+    .4byte gDataPtr_08E7DD80
+    .4byte gDataPtr_08E7DD8C
+    .4byte gDataPtr_08E7DD98
+    .4byte gDataPtr_08E7DDA4
+    .4byte gDataPtr_08E7DDB0
+    .4byte gDataPtr_08E7DDBC
+    .4byte gDataPtr_08E7DDC8
+    .4byte gDataPtr_08E7DDD4
+    .4byte gDataPtr_08E7DDE0
+    .4byte gDataPtr_08E7DDEC
+    .4byte gDataPtr_08E7DDF8
+    .4byte gDataPtr_08E7DE04
+    .4byte gDataPtr_08E7DE10
+    .4byte gDataPtr_08E7DE1C
+    .4byte gDataPtr_08E7DE28
+    .4byte gDataPtr_08E7DE34
+    .4byte gDataPtr_08E7DE40
+    .4byte gDataPtr_08E7DE4C
+    .4byte gDataPtr_08E7DE58
+    .4byte gDataPtr_08E7DE64
+    .4byte gDataPtr_08E7DE70
+    .4byte gDataPtr_08E7DE7C
+    .4byte gDataPtr_08E7DE88
+    .4byte gDataPtr_08E7DE94
+    .4byte gDataPtr_08E7DEA0
+    .4byte gDataPtr_08E7DEAC
+    .4byte gDataPtr_08E7DEB8
+    .4byte gDataPtr_08E7DEC4
+    .4byte gDataPtr_08E7DED0
+    .4byte gDataPtr_08E7DEDC
+    .4byte gDataPtr_08E7DEE8
+    .4byte gDataPtr_08E7DEF4
+    .4byte gDataPtr_08E7DF00
+    .4byte gDataPtr_08E7DF0C
+    .4byte gDataPtr_08E7DF18
+    .4byte gDataPtr_08E7DF24
+    .4byte gDataPtr_08E7DF30
+    .4byte gDataPtr_08E7DF3C
+    .4byte gDataPtr_08E7DF48
+    .4byte gDataPtr_08E7DF54
+    .4byte gDataPtr_08E7DF60
+    .4byte gDataPtr_08E7DF6C
+    .4byte gDataPtr_08E7DF78
+    .4byte gDataPtr_08E7DF84
+    .4byte gDataPtr_08E7DF90
+    .4byte gDataPtr_08E7DF9C
+    .4byte gDataPtr_08E7DFA8
+    .4byte gDataPtr_08E7DFB4
+    .4byte gDataPtr_08E7DFC0
+    .4byte gDataPtr_08E7DFCC
+    .4byte gDataPtr_08E7DFD8
+    .4byte gDataPtr_08E7DFE4
+    .4byte gDataPtr_08E7DFF0
+    .4byte gDataPtr_08E7DFFC
+    .4byte gDataPtr_08E7E008
+    .4byte gDataPtr_08E7E014
+    .4byte gDataPtr_08E7E020
+    .4byte gDataPtr_08E7E02C
+    .4byte gDataPtr_08E7E038
+    .4byte gDataPtr_08E7E044
+    .4byte gDataPtr_08E7E050
+    .4byte gDataPtr_08E7E05C
+    .4byte gDataPtr_08E7E068
+    .4byte gDataPtr_08E7E074
+    .4byte gDataPtr_08E7E080
+    .4byte gDataPtr_08E7F10C
+    .4byte gDataPtr_08E7F118
+    .4byte gDataPtr_08E7F124
+    .4byte gDataPtr_08E7F130
+    .4byte gDataPtr_08E7F13C
+    .4byte gDataPtr_08E7F148
+    .4byte gDataPtr_08E7F154
+    .4byte gDataPtr_08E7F160
+    .4byte gDataPtr_08E7F16C
+    .4byte gDataPtr_08E7F178
+    .4byte gDataPtr_08E7F184
+    .4byte gDataPtr_08E7F190
+    .4byte gDataPtr_08E7F19C
+    .4byte gDataPtr_08E7F1A8
+    .4byte gDataPtr_08E7F1B4
+    .4byte gDataPtr_08E80A18
+    .4byte gDataPtr_08E80A24
+    .4byte gDataPtr_08E80A30
+    .4byte gDataPtr_08E80A3C
+    .4byte gDataPtr_08E80A48
+    .4byte gDataPtr_08E80A54
+    .4byte gDataPtr_08E80A60
+    .4byte gDataPtr_08E80A6C
+    .4byte gDataPtr_08E80A78
+    .4byte gDataPtr_08E80A84
+    .4byte gDataPtr_08E80A90
+    .4byte gDataPtr_08E80A9C
+    .4byte gDataPtr_08E80AA8
+    .4byte gDataPtr_08E80AB4
+    .4byte gDataPtr_08E80AC0
+    .4byte gDataPtr_08E80ACC
+    .4byte gDataPtr_08E80AD8
+    .4byte gDataPtr_08E80AE4
+    .4byte gDataPtr_08E80AF0
+    .4byte gDataPtr_08E80AFC
+    .4byte gDataPtr_08E80B08
+    .4byte gDataPtr_08E80B14
+    .4byte gDataPtr_08E80B20
+    .4byte gDataPtr_08E80B2C
+    .4byte gDataPtr_08E80B38
+    .4byte gDataPtr_08E80B44
+    .4byte gDataPtr_08E80B50
+    .4byte gDataPtr_08E80B5C
+    .4byte gDataPtr_08E83A78
+    .4byte gDataPtr_08E83A84
+    .4byte gDataPtr_08E83A90
+    .4byte gDataPtr_08E83A9C
+    .4byte gDataPtr_08E83AA8
+    .4byte gDataPtr_08E83AB4
+    .4byte gDataPtr_08E83AC0
+    .4byte gDataPtr_08E83ACC
+    .4byte gDataPtr_08E83AD8
+    .4byte gDataPtr_08E83AE4
+    .4byte gDataPtr_08E83AF0
+    .4byte gDataPtr_08E83AFC
+    .4byte gDataPtr_08E83B08
+    .4byte gDataPtr_08E83B14
+    .4byte gDataPtr_08E83B20
+    .4byte gDataPtr_08E83B2C
+    .4byte gDataPtr_08E83B38
+    .4byte gDataPtr_08E83B44
+    .4byte gDataPtr_08E84F30
+    .4byte gDataPtr_08E84F3C
+    .4byte gDataPtr_08E84F48
+    .4byte gDataPtr_08E84F54
+    .4byte gDataPtr_08E84F60
+    .4byte gDataPtr_08E84F6C
+    .4byte gDataPtr_08E84F78
+    .4byte gDataPtr_08E84F84
+    .4byte gDataPtr_08E84F90
+    .4byte gDataPtr_08E84F9C
+    .4byte gDataPtr_08E84FA8
+    .4byte gDataPtr_08E84FB4
+    .4byte gDataPtr_08E84FC0
+    .4byte gDataPtr_08E84FCC
+    .4byte gDataPtr_08E84FD8
+    .4byte gDataPtr_08E84FE4
+    .4byte gDataPtr_08E84FF0
+    .4byte gDataPtr_08E86324
+    .4byte gDataPtr_08E86330
+    .4byte gDataPtr_08E8633C
+    .4byte gDataPtr_08E86348
+    .4byte gDataPtr_08E86354
+    .4byte gDataPtr_08E86360
+    .4byte gDataPtr_08E8636C
+    .4byte gDataPtr_08E86378
+    .4byte gDataPtr_08E86384
+    .4byte gDataPtr_08E86390
+    .4byte gDataPtr_08E8639C
+    .4byte gDataPtr_08E863A8
+    .4byte gDataPtr_08E863B4
+    .4byte gDataPtr_08E863C0
+    .4byte gDataPtr_08E863CC
+    .4byte gDataPtr_08E863D8
+    .4byte gDataPtr_08E863E4
+    .4byte gDataPtr_08E863F0
+    .4byte gDataPtr_08E863FC
+    .4byte gDataPtr_08E8CAB0
+    .4byte gDataPtr_08E8CABC
+    .4byte gDataPtr_08E8CAC8
+    .4byte gDataPtr_08E8CAD4
+    .4byte gDataPtr_08E8CAE0
+    .4byte gDataPtr_08E8CAEC
+    .4byte gDataPtr_08E8CAF8
+    .4byte gDataPtr_08E8CB04
+    .4byte gDataPtr_08E8CB10
+    .4byte gDataPtr_08E8CB1C
+    .4byte gDataPtr_08E8CB28
+    .4byte gDataPtr_08E8CB34
+    .4byte gDataPtr_08E8CB40
+    .4byte gDataPtr_08E8CB4C
+    .4byte gDataPtr_08E8CB58
+    .4byte gDataPtr_08E8CB64
+    .4byte gDataPtr_08E8CB70
+    .4byte gDataPtr_08E8CB7C
+    .4byte gDataPtr_08E8CB88
+    .4byte gDataPtr_08E8CB94
+    .4byte gDataPtr_08E8CBA0
+    .4byte gDataPtr_08E8CBAC
+    .4byte gDataPtr_08E8CBB8
+    .4byte gDataPtr_08E8CBC4
+    .4byte gDataPtr_08E8CBD0
+    .4byte gDataPtr_08E8CBDC
+    .4byte gDataPtr_08E8CBE8
+    .4byte gDataPtr_08E8CBF4
+    .4byte gDataPtr_08E8CC00
+    .4byte gDataPtr_08E95294
+    .4byte gDataPtr_08E952A0
+    .4byte gDataPtr_08E952AC
+    .4byte gDataPtr_08E952B8
+    .4byte gDataPtr_08E952C4
+    .4byte gDataPtr_08E952D0
+    .4byte gDataPtr_08E952DC
+    .4byte gDataPtr_08E952E8
+    .4byte gDataPtr_08E952F4
+    .4byte gDataPtr_08E95300
+    .4byte gDataPtr_08E9530C
+    .4byte gDataPtr_08E95318
+    .4byte gDataPtr_08E95324
+    .4byte gDataPtr_08E95330
+    .4byte gDataPtr_08E9533C
+    .4byte gDataPtr_08E95348
+    .4byte gDataPtr_08E95354
+    .4byte gDataPtr_08E95360
+    .4byte gDataPtr_08E9536C
+    .4byte gDataPtr_08E95378
+    .4byte gDataPtr_08E95384
+    .4byte gDataPtr_08E95390
+    .4byte gDataPtr_08E9539C
+    .4byte gDataPtr_08E953A8
+    .4byte gDataPtr_08E953B4
+    .4byte gDataPtr_08E953C0
+    .4byte gDataPtr_08E953CC
+    .4byte gDataPtr_08E953D8
+    .4byte gDataPtr_08E953E4
+    .4byte gDataPtr_08E953F0
+    .4byte gDataPtr_08E953FC
+    .4byte gDataPtr_08E95408
+    .4byte gDataPtr_08E95414
+    .4byte gDataPtr_08E95420
+    .4byte gDataPtr_08E9542C
+    .4byte gDataPtr_08E95438
+    .4byte gDataPtr_08E95444
+    .4byte gDataPtr_08E95450
+    .4byte gDataPtr_08E9545C
+    .4byte gDataPtr_08E95468
+    .4byte gDataPtr_08E95474
+    .4byte gDataPtr_08E95480
+    .4byte gDataPtr_08E9548C
+    .4byte gDataPtr_08E95498
+    .4byte gDataPtr_08E98144
+    .4byte gDataPtr_08E98150
+    .4byte gDataPtr_08E9815C
+    .4byte gDataPtr_08E98168
+    .4byte gDataPtr_08E98174
+    .4byte gDataPtr_08E98180
+    .4byte gDataPtr_08E9818C
+    .4byte gDataPtr_08E98198
+    .4byte gDataPtr_08E981A4
+    .4byte gDataPtr_08E981B0
+    .4byte gDataPtr_08E981BC
+    .4byte gDataPtr_08E981C8
+    .4byte gDataPtr_08E981D4
+    .4byte gDataPtr_08E981E0
+    .4byte gDataPtr_08E981EC
+    .4byte gDataPtr_08E981F8
+    .4byte gDataPtr_08E98204
+    .4byte gDataPtr_08E98210
+    .4byte gDataPtr_08E9821C
+    .4byte gDataPtr_08E98228
+    .4byte gDataPtr_08E98234
+    .4byte gDataPtr_08E98240
+    .4byte gDataPtr_08E99588
+    .4byte gDataPtr_08E99594
+    .4byte gDataPtr_08E995A0
+    .4byte gDataPtr_08E995AC
+    .4byte gDataPtr_08E995B8
+    .4byte gDataPtr_08E995C4
+    .4byte gDataPtr_08E995D0
+    .4byte gDataPtr_08E995DC
+    .4byte gDataPtr_08E995E8
+    .4byte gDataPtr_08E995F4
+    .4byte gDataPtr_08E99600
+    .4byte gDataPtr_08E9960C
+    .4byte gDataPtr_08E99618
+    .4byte gDataPtr_08EA3B78
+    .4byte gDataPtr_08EA3B84
+    .4byte gDataPtr_08EA3B90
+    .4byte gDataPtr_08EA3B9C
+    .4byte gDataPtr_08EA3BA8
+    .4byte gDataPtr_08EA3BB4
+    .4byte gDataPtr_08EA3BC0
+    .4byte gDataPtr_08EA3BCC
+    .4byte gDataPtr_08EA3BD8
+    .4byte gDataPtr_08EA3BE4
+    .4byte gDataPtr_08EA3BF0
+    .4byte gDataPtr_08EA3BFC
+    .4byte gDataPtr_08EA3C08
+    .4byte gDataPtr_08EA3C14
+    .4byte gDataPtr_08EA3C20
+    .4byte gDataPtr_08EA3C2C
+    .4byte gDataPtr_08EA3C38
+    .4byte gDataPtr_08EA3C44
+    .4byte gDataPtr_08EA3C50
+    .4byte gDataPtr_08EA3C5C
+    .4byte gDataPtr_08EA3C68
+    .4byte gDataPtr_08EA3C74
+    .4byte gDataPtr_08EA3C80
+    .4byte gDataPtr_08EA3C8C
+    .4byte gDataPtr_08EA3C98
+    .4byte gDataPtr_08EA3CA4
+    .4byte gDataPtr_08EA3CB0
+    .4byte gDataPtr_08EA3CBC
+    .4byte gDataPtr_08EA3CC8
+    .4byte gDataPtr_08EA3CD4
+    .4byte gDataPtr_08EA3CE0
+    .4byte gDataPtr_08EA3CEC
+    .4byte gDataPtr_08EA3CF8
+    .4byte gDataPtr_08EA3D04
+    .4byte gDataPtr_08EA3D10
+    .4byte gDataPtr_08EA3D1C
+    .4byte gDataPtr_08EA3D28
+    .4byte gDataPtr_08EA3D34
+    .4byte gDataPtr_08EA3D40
+    .4byte gDataPtr_08EA3D4C
+    .4byte gDataPtr_08EA3D58
+    .4byte gDataPtr_08EA3D64
+    .4byte gDataPtr_08EA3D70
+    .4byte gDataPtr_08EA3D7C
+    .4byte gDataPtr_08EA3D88
+    .4byte gDataPtr_08EA3D94
+    .4byte gDataPtr_08EA3DA0
+    .4byte gDataPtr_08EA3DAC
+    .4byte gDataPtr_08EA3DB8
+    .4byte gDataPtr_08EA3DC4
+    .4byte gDataPtr_08EA3DD0
+    .4byte gDataPtr_08EA3DDC
+    .4byte gDataPtr_08EA3DE8
+    .4byte gDataPtr_08EA3DF4
+    .4byte gDataPtr_08EA3E00
+    .4byte gDataPtr_08EA3E0C
+    .4byte gDataPtr_08EA3E18
+    .4byte gDataPtr_08EA3E24
+    .4byte gDataPtr_08EA3E30
+    .4byte gDataPtr_08EA3E3C
+    .4byte gDataPtr_08EA3E48
+    .4byte gDataPtr_08EA3E54
+    .4byte gDataPtr_08EA3E60
+    .4byte gDataPtr_08EA3E6C
+    .4byte gDataPtr_08EA4F1C
+    .4byte gDataPtr_08EA4F28
+    .4byte gDataPtr_08EA4F34
+    .4byte gDataPtr_08EA4F40
+    .4byte gDataPtr_08EA4F4C
+    .4byte gDataPtr_08EA4F58
+    .4byte gDataPtr_08EA4F64
+    .4byte gDataPtr_08EA4F70
+    .4byte gDataPtr_08EA4F7C
+    .4byte gDataPtr_08EA69A4
+    .4byte gDataPtr_08EA69B0
+    .4byte gDataPtr_08EA69BC
+    .4byte gDataPtr_08EA69C8
+    .4byte gDataPtr_08EA69D4
+    .4byte gDataPtr_08EA69E0
+    .4byte gDataPtr_08EA69EC
+    .4byte gDataPtr_08EA69F8
+    .4byte gDataPtr_08EAC864
+    .4byte gDataPtr_08EAC870
+    .4byte gDataPtr_08EAC87C
+    .4byte gDataPtr_08EAC888
+    .4byte gDataPtr_08EAC894
+    .4byte gDataPtr_08EAC8A0
+    .4byte gDataPtr_08EAC8AC
+    .4byte gDataPtr_08EAC8B8
+    .4byte gDataPtr_08EAC8C4
+    .4byte gDataPtr_08EAC8D0
+    .4byte gDataPtr_08EAC8DC
+    .4byte gDataPtr_08EAC8E8
+    .4byte gDataPtr_08EAC8F4
+    .4byte gDataPtr_08EAC900
+    .4byte gDataPtr_08EAC90C
+    .4byte gDataPtr_08EAC918
+    .4byte gDataPtr_08EAC924
+    .4byte gDataPtr_08EAC930
+    .4byte gDataPtr_08EAC93C
+    .4byte gDataPtr_08EAC948
+    .4byte gDataPtr_08EAC954
+    .4byte gDataPtr_08EAC960
+    .4byte gDataPtr_08EAC96C
+    .4byte gDataPtr_08EAC978
+    .4byte gDataPtr_08EAC984
+    .4byte gDataPtr_08EAC990
+    .4byte gDataPtr_08EAC99C
+    .4byte gDataPtr_08EAC9A8
+    .4byte gDataPtr_08EAC9B4
+    .4byte gDataPtr_08EAC9C0
+    .4byte gDataPtr_08EAC9CC
+    .4byte gDataPtr_08EAC9D8
+    .4byte gDataPtr_08EAD9EC
+    .4byte gDataPtr_08EAD9F8
+    .4byte gDataPtr_08EADA04
+    .4byte gDataPtr_08EADA10
+    .4byte gDataPtr_08EADA1C
+    .4byte gDataPtr_08EADA28
+    .4byte gDataPtr_08EADA34
+    .4byte gDataPtr_08EADA40
+    .4byte gDataPtr_08EB4258
+    .4byte gDataPtr_08EB4264
+    .4byte gDataPtr_08EB4270
+    .4byte gDataPtr_08EB427C
+    .4byte gDataPtr_08EB4288
+    .4byte gDataPtr_08EB4294
+    .4byte gDataPtr_08EB42A0
+    .4byte gDataPtr_08EB42AC
+    .4byte gDataPtr_08EB42B8
+    .4byte gDataPtr_08EB42C4
+    .4byte gDataPtr_08EB42D0
+    .4byte gDataPtr_08EB42DC
+    .4byte gDataPtr_08EB42E8
+    .4byte gDataPtr_08EB42F4
+    .4byte gDataPtr_08EB4300
+    .4byte gDataPtr_08EB430C
+    .4byte gDataPtr_08EB4318
+    .4byte gDataPtr_08EB4324
+    .4byte gDataPtr_08EB4330
+    .4byte gDataPtr_08EB433C
+    .4byte gDataPtr_08EB4348
+    .4byte gDataPtr_08EB4354
+    .4byte gDataPtr_08EB4360
+    .4byte gDataPtr_08EB436C
+    .4byte gDataPtr_08EB4378
+    .4byte gDataPtr_08EB4384
+    .4byte gDataPtr_08EB4390
+    .4byte gDataPtr_08EB439C
+    .4byte gDataPtr_08EB43A8
+    .4byte gDataPtr_08EB43B4
+    .4byte gDataPtr_08EB43C0
+    .4byte gDataPtr_08EB43CC
+    .4byte gDataPtr_08EB43D8
+    .4byte gDataPtr_08EB8FC4
+    .4byte gDataPtr_08EB8FD0
+    .4byte gDataPtr_08EB8FDC
+    .4byte gDataPtr_08EB8FE8
+    .4byte gDataPtr_08EB8FF4
+    .4byte gDataPtr_08EB9000
+    .4byte gDataPtr_08EB900C
+    .4byte gDataPtr_08EB9018
+    .4byte gDataPtr_08EB9024
+    .4byte gDataPtr_08EB9030
+    .4byte gDataPtr_08EB903C
+    .4byte gDataPtr_08EB9048
+    .4byte gDataPtr_08EB9054
+    .4byte gDataPtr_08EB9060
+    .4byte gDataPtr_08EB906C
+    .4byte gDataPtr_08EB9078
+    .4byte gDataPtr_08EB9084
+    .4byte gDataPtr_08EB9090
+    .4byte gDataPtr_08EB909C
+    .4byte gDataPtr_08EB90A8
+    .4byte gDataPtr_08EB90B4
+    .4byte gDataPtr_08EB90C0
+    .4byte gDataPtr_08EB90CC
+    .4byte gDataPtr_08EB90D8
+    .4byte gDataPtr_08EB90E4
+    .4byte gDataPtr_08EB90F0
+    .4byte gDataPtr_08EB90FC
+    .4byte gDataPtr_08EB9108
+    .4byte gDataPtr_08EB9114
+    .4byte gDataPtr_08EB9120
+    .4byte gDataPtr_08EB912C
+    .4byte gDataPtr_08EB9138
+    .4byte gDataPtr_08EB9144
+    .4byte gDataPtr_08EB9150
+    .4byte gDataPtr_08EB915C
+    .4byte gDataPtr_08EB9168
+    .4byte gDataPtr_08EBEACC
+    .4byte gDataPtr_08EBEAD8
+    .4byte gDataPtr_08EBEAE4
+    .4byte gDataPtr_08EBEAF0
+    .4byte gDataPtr_08EBEAFC
+    .4byte gDataPtr_08EBEB08
+    .4byte gDataPtr_08EBEB14
+    .4byte gDataPtr_08EBEB20
+    .4byte gDataPtr_08EBEB2C
+    .4byte gDataPtr_08EBEB38
+    .4byte gDataPtr_08EBEB44
+    .4byte gDataPtr_08EBEB50
+    .4byte gDataPtr_08EBEB5C
+    .4byte gDataPtr_08EBEB68
+    .4byte gDataPtr_08EBEB74
+    .4byte gDataPtr_08EBEB80
+    .4byte gDataPtr_08EBEB8C
+    .4byte gDataPtr_08EBEB98
+    .4byte gDataPtr_08EBEBA4
+    .4byte gDataPtr_08EBEBB0
+    .4byte gDataPtr_08EBEBBC
+    .4byte gDataPtr_08EBEBC8
+    .4byte gDataPtr_08EBEBD4
+    .4byte gDataPtr_08EBEBE0
+    .4byte gDataPtr_08EBEBEC
+    .4byte gDataPtr_08EBEBF8
+    .4byte gDataPtr_08EBEC04
+    .4byte gDataPtr_08EBEC10
+    .4byte gDataPtr_08EBEC1C
+    .4byte gDataPtr_08EBEC28
+    .4byte gDataPtr_08EBEC34
+    .4byte gDataPtr_08EBEC40
+    .4byte gDataPtr_08EBEC4C
+    .4byte gDataPtr_08EBEC58
+    .4byte gDataPtr_08EC2524
+    .4byte gDataPtr_08EC2530
+    .4byte gDataPtr_08EC253C
+    .4byte gDataPtr_08EC2548
+    .4byte gDataPtr_08EC2554
+    .4byte gDataPtr_08EC2560
+    .4byte gDataPtr_08EC256C
+    .4byte gDataPtr_08EC2578
+    .4byte gDataPtr_08EC2584
+    .4byte gDataPtr_08EC2590
+    .4byte gDataPtr_08EC259C
+    .4byte gDataPtr_08EC25A8
+    .4byte gDataPtr_08EC25B4
+    .4byte gDataPtr_08EC25C0
+    .4byte gDataPtr_08EC25CC
+    .4byte gDataPtr_08EC25D8
+    .4byte gDataPtr_08EC25E4
+    .4byte gDataPtr_08EC25F0
+    .4byte gDataPtr_08EC25FC
+    .4byte gDataPtr_08EC2608
+    .4byte gDataPtr_08EC2614
+    .4byte gDataPtr_08EC2620
+    .4byte gDataPtr_08EC262C
+    .4byte gDataPtr_08EC2638
+    .4byte gDataPtr_08EC2644
+    .4byte gDataPtr_08EC2650
+    .4byte gDataPtr_08EC265C
+    .4byte gDataPtr_08EC2668
+    .4byte gDataPtr_08EC2674
+    .4byte gDataPtr_08EC2680
+    .4byte gDataPtr_08EC268C
+    .4byte gDataPtr_08EC2698
+    .4byte gDataPtr_08EC26A4
+    .4byte gDataPtr_08EC26B0
+    .4byte gDataPtr_08EC26BC
+    .4byte gDataPtr_08EC26C8
+    .4byte gDataPtr_08EC62A8
+    .4byte gDataPtr_08EC62B4
+    .4byte gDataPtr_08EC62C0
+    .4byte gDataPtr_08EC62CC
+    .4byte gDataPtr_08EC62D8
+    .4byte gDataPtr_08EC62E4
+    .4byte gDataPtr_08EC62F0
+    .4byte gDataPtr_08EC62FC
+    .4byte gDataPtr_08EC6308
+    .4byte gDataPtr_08EC6314
+    .4byte gDataPtr_08EC6320
+    .4byte gDataPtr_08EC632C
+    .4byte gDataPtr_08EC6338
+    .4byte gDataPtr_08EC6344
+    .4byte gDataPtr_08EC6350
+    .4byte gDataPtr_08EC635C
+    .4byte gDataPtr_08EC6368
+    .4byte gDataPtr_08EC6374
+    .4byte gDataPtr_08EC6380
+    .4byte gDataPtr_08EC638C
+    .4byte gDataPtr_08EC6398
+    .4byte gDataPtr_08EC63A4
+    .4byte gDataPtr_08EC63B0
+    .4byte gDataPtr_08EC63BC
+    .4byte gDataPtr_08EC63C8
+    .4byte gDataPtr_08EC63D4
+    .4byte gDataPtr_08EC63E0
+    .4byte gDataPtr_08EC63EC
+    .4byte gDataPtr_08EC9C0C
+    .4byte gDataPtr_08EC9C18
+    .4byte gDataPtr_08EC9C24
+    .4byte gDataPtr_08EC9C30
+    .4byte gDataPtr_08EC9C3C
+    .4byte gDataPtr_08EC9C48
+    .4byte gDataPtr_08EC9C54
+    .4byte gDataPtr_08EC9C60
+    .4byte gDataPtr_08EC9C6C
+    .4byte gDataPtr_08EC9C78
+    .4byte gDataPtr_08EC9C84
+    .4byte gDataPtr_08EC9C90
+    .4byte gDataPtr_08EC9C9C
+    .4byte gDataPtr_08EC9CA8
+    .4byte gDataPtr_08EC9CB4
+    .4byte gDataPtr_08ECD7D8
+    .4byte gDataPtr_08ECD7E4
+    .4byte gDataPtr_08ECD7F0
+    .4byte gDataPtr_08ECD7FC
+    .4byte gDataPtr_08ECD808
+    .4byte gDataPtr_08ECD814
+    .4byte gDataPtr_08ECD820
+    .4byte gDataPtr_08ECD82C
+    .4byte gDataPtr_08ECD838
+    .4byte gDataPtr_08ECD844
+    .4byte gDataPtr_08ECD850
+    .4byte gDataPtr_08ECD85C
+    .4byte gDataPtr_08ECD868
+    .4byte gDataPtr_08ECD874
+    .4byte gDataPtr_08ECD880
+    .4byte gDataPtr_08ECD88C
+    .4byte gDataPtr_08ECD898
+    .4byte gDataPtr_08ECD8A4
+    .4byte gDataPtr_08ECD8B0
+    .4byte gDataPtr_08ECD8BC
+    .4byte gDataPtr_08ECD8C8
+    .4byte gDataPtr_08ED1640
+    .4byte gDataPtr_08ED164C
+    .4byte gDataPtr_08ED1658
+    .4byte gDataPtr_08ED1664
+    .4byte gDataPtr_08ED1670
+    .4byte gDataPtr_08ED167C
+    .4byte gDataPtr_08ED1688
+    .4byte gDataPtr_08ED1694
+    .4byte gDataPtr_08ED16A0
+    .4byte gDataPtr_08ED16AC
+    .4byte gDataPtr_08ED16B8
+    .4byte gDataPtr_08ED16C4
+    .4byte gDataPtr_08ED16D0
+    .4byte gDataPtr_08ED16DC
+    .4byte gDataPtr_08ED16E8
+    .4byte gDataPtr_08ED16F4
+    .4byte gDataPtr_08ED1700
+    .4byte gDataPtr_08ED170C
+    .4byte gDataPtr_08ED1718
+    .4byte gDataPtr_08ED1724
+    .4byte gDataPtr_08ED1730
+    .4byte gDataPtr_08ED173C
+    .4byte gDataPtr_08ED1748
+    .4byte gDataPtr_08ED1754
+    .4byte gDataPtr_08ED1760
+    .4byte gDataPtr_08ED176C
+    .4byte gDataPtr_08ED1778
+    .4byte gDataPtr_08ED1784
+    .4byte gDataPtr_08ED1790
+    .4byte gDataPtr_08ED4A80
+    .4byte gDataPtr_08ED4A8C
+    .4byte gDataPtr_08ED4A98
+    .4byte gDataPtr_08ED4AA4
+    .4byte gDataPtr_08ED4AB0
+    .4byte gDataPtr_08ED4ABC
+    .4byte gDataPtr_08ED4AC8
+    .4byte gDataPtr_08ED4AD4
+    .4byte gDataPtr_08ED4AE0
+    .4byte gDataPtr_08ED4AEC
+    .4byte gDataPtr_08ED4AF8
+    .4byte gDataPtr_08ED4B04
+    .4byte gDataPtr_08ED4B10
+    .4byte gDataPtr_08ED4B1C
+    .4byte gDataPtr_08ED4B28
+    .4byte gDataPtr_08ED4B34
+    .4byte gDataPtr_08ED4B40
+    .4byte gDataPtr_08ED4B4C
+    .4byte gDataPtr_08ED55F0
+    .4byte gDataPtr_08ED55FC
+    .4byte gDataPtr_08ED5608
+    .4byte gDataPtr_08ED7BDC
+    .4byte gDataPtr_08ED7BE8
+    .4byte gDataPtr_08ED7BF4
+    .4byte gDataPtr_08ED7C00
+    .4byte gDataPtr_08ED7C0C
+    .4byte gDataPtr_08ED7C18
+    .4byte gDataPtr_08ED7C24
+    .4byte gDataPtr_08ED7C30
+    .4byte gDataPtr_08ED7C3C
+    .4byte gDataPtr_08ED7C48
+    .4byte gDataPtr_08ED7C54
+    .4byte gDataPtr_08ED7C60
+    .4byte gDataPtr_08ED7C6C
+    .4byte gDataPtr_08ED7C78
+    .4byte gDataPtr_08ED7C84
+    .4byte gDataPtr_08ED7C90
+    .4byte gDataPtr_08ED7C9C
+    .4byte gDataPtr_08ED7CA8
+    .4byte gDataPtr_08ED7CB4
+    .4byte gDataPtr_08ED7CC0
+    .4byte gDataPtr_08ED7CCC
+    .4byte gDataPtr_08ED7CD8
+    .4byte gDataPtr_08ED7CE4
+    .4byte gDataPtr_08ED7CF0
+    .4byte gDataPtr_08ED9D70
+    .4byte gDataPtr_08ED9D7C
+    .4byte gDataPtr_08ED9D88
+    .4byte gDataPtr_08ED9D94
+    .4byte gDataPtr_08ED9DA0
+    .4byte gDataPtr_08ED9DAC
+    .4byte gDataPtr_08ED9DB8
+    .4byte gDataPtr_08ED9DC4
+    .4byte gDataPtr_08ED9DD0
+    .4byte gDataPtr_08ED9DDC
+    .4byte gDataPtr_08ED9DE8
+    .4byte gDataPtr_08ED9DF4
+    .4byte gDataPtr_08ED9E00
+    .4byte gDataPtr_08ED9E0C
+    .4byte gDataPtr_08ED9E18
+    .4byte gDataPtr_08ED9E24
+    .4byte gDataPtr_08ED9E30
+    .4byte gDataPtr_08ED9E3C
+    .4byte gDataPtr_08ED9E48
+    .4byte gDataPtr_08ED9E54
+    .4byte gDataPtr_08ED9E60
+    .4byte gDataPtr_08EDA638
+    .4byte gDataPtr_08EDA644
+    .4byte gDataPtr_08EDA650
+    .4byte gDataPtr_08EDA65C
+    .4byte gDataPtr_08EDA668
+    .4byte gDataPtr_08EDA674
+    .4byte gDataPtr_08EDA8AC
+    .4byte gDataPtr_08EDA8B8
+    .4byte gDataPtr_08EDAAF0
+    .4byte gDataPtr_08EDAAFC
+    .4byte gDataPtr_08EDAD34
+    .4byte gDataPtr_08EDAD40
+    .4byte gDataPtr_08EDB06C
+    .4byte gDataPtr_08EDB078
+    .4byte gDataPtr_08EDB084
+    .4byte gDataPtr_08EDB090
+    .4byte gDataPtr_08EDE89C
+    .4byte gDataPtr_08EDE8A8
+    .4byte gDataPtr_08EDE8B4
+    .4byte gDataPtr_08EDE8C0
+    .4byte gDataPtr_08EDE8CC
+    .4byte gDataPtr_08EDE8D8
+    .4byte gDataPtr_08EDE8E4
+    .4byte gDataPtr_08EDE8F0
+    .4byte gDataPtr_08EDE8FC
+    .4byte gDataPtr_08EDE908
+    .4byte gDataPtr_08EDE914
+    .4byte gDataPtr_08EDE920
+    .4byte gDataPtr_08EDE92C
+    .4byte gDataPtr_08EDE938
+    .4byte gDataPtr_08EDE944
+    .4byte gDataPtr_08EDE950
+    .4byte gDataPtr_08EDE95C
+    .4byte gDataPtr_08EDE968
+    .4byte gDataPtr_08EDE974
+    .4byte gDataPtr_08EDE980
+    .4byte gDataPtr_08EDE98C
+    .4byte gDataPtr_08EDE998
+    .4byte gDataPtr_08EDE9A4
+    .4byte gDataPtr_08EDE9B0
+    .4byte gDataPtr_08EDE9BC
+    .4byte gDataPtr_08EDEBD8
+    .4byte gDataPtr_08EDEBE4
+    .4byte gDataPtr_08EDEBF0
+    .4byte gDataPtr_08EE04A0
+    .4byte gDataPtr_08EE04AC
+    .4byte gDataPtr_08EE04B8
+    .4byte gDataPtr_08EE04C4
+    .4byte gDataPtr_08EE04D0
+    .4byte gDataPtr_08EE04DC
+    .4byte gDataPtr_08EE04E8
+    .4byte gDataPtr_08EE04F4
+    .4byte gDataPtr_08EE0500
+    .4byte gDataPtr_08EE050C
+    .4byte gDataPtr_08EE0518
+    .4byte gDataPtr_08EE0524
+    .4byte gDataPtr_08EE0530
+    .4byte gDataPtr_08EE3C98
+    .4byte gDataPtr_08EE3CA4
+    .4byte gDataPtr_08EE3CB0
+    .4byte gDataPtr_08EE3CBC
+    .4byte gDataPtr_08EE3CC8
+    .4byte gDataPtr_08EE3CD4
+    .4byte gDataPtr_08EE3CE0
+    .4byte gDataPtr_08EE3CEC
+    .4byte gDataPtr_08EE3CF8
+    .4byte gDataPtr_08EE3D04
+    .4byte gDataPtr_08EE3D10
+    .4byte gDataPtr_08EE3D1C
+    .4byte gDataPtr_08EE3D28
+    .4byte gDataPtr_08EE3D34
+    .4byte gDataPtr_08EE3D40
+    .4byte gDataPtr_08EE3D4C
+    .4byte gDataPtr_08EE3D58
+    .4byte gDataPtr_08EE3D64
+    .4byte gDataPtr_08EE3D70
+    .4byte gDataPtr_08EE3D7C
+    .4byte gDataPtr_08EE3D88
+    .4byte gDataPtr_08EE3D94
+    .4byte gDataPtr_08EE3DA0
+    .4byte gDataPtr_08EE3DAC
+    .4byte gDataPtr_08EE3DB8
+    .4byte gDataPtr_08EE3DC4
+    .4byte gDataPtr_08EE3DD0
+    .4byte gDataPtr_08EE3DDC
+    .4byte gDataPtr_08EE3DE8
+    .4byte gDataPtr_08EE3DF4
+    .4byte gDataPtr_08EE3E00
+    .4byte gDataPtr_08EE3E0C
+    .4byte gDataPtr_08EE3E18
+    .4byte gDataPtr_08EE3E24
+    .4byte gDataPtr_08EE3E30
+    .4byte gDataPtr_08EE3E3C
+    .4byte gDataPtr_08EE3E48
+    .4byte gDataPtr_08EE3E54
+    .4byte gDataPtr_08EE3E60
+    .4byte gDataPtr_08EE3E6C
+    .4byte gDataPtr_08EE3E78
+    .4byte gDataPtr_08EE3E84
+    .4byte gDataPtr_08EE3E90
+    .4byte gDataPtr_08EE3E9C
+    .4byte gDataPtr_08EE3EA8
+    .4byte gDataPtr_08EE3EB4
+    .4byte gDataPtr_08EE3EC0
+    .4byte gDataPtr_08EE3ECC
+    .4byte gDataPtr_08EE3ED8
+    .4byte gDataPtr_08EE3EE4
+    .4byte gDataPtr_08EE3EF0
+    .4byte gDataPtr_08EE3EFC
+    .4byte gDataPtr_08EE3F08
+    .4byte gDataPtr_08EE3F14
+    .4byte gDataPtr_08EE3F20
+    .4byte gDataPtr_08EE3F2C
+    .4byte gDataPtr_08EE3F38
+    .4byte gDataPtr_08EE3F44
+    .4byte gDataPtr_08EE3F50
+    .4byte gDataPtr_08EE3F5C
+    .4byte gDataPtr_08EE3F68
+    .4byte gDataPtr_08EE3F74
+    .4byte gDataPtr_08EE3F80
+    .4byte gDataPtr_08EE3F8C
+    .4byte gDataPtr_08EE3F98
+    .4byte gDataPtr_08EE3FA4
+    .4byte gDataPtr_08EE3FB0
+    .4byte gDataPtr_08EE3FBC
+    .4byte gDataPtr_08EE3FC8
+    .4byte gDataPtr_08EE3FD4
+    .4byte gDataPtr_08EE3FE0
+    .4byte gDataPtr_08EE3FEC
+    .4byte gDataPtr_08EE3FF8
+    .4byte gDataPtr_08EE4004
+    .4byte gDataPtr_08EE4010
+    .4byte gDataPtr_08EE401C
+    .4byte gDataPtr_08EE4028
+    .4byte gDataPtr_08EE4034
+    .4byte gDataPtr_08EE4040
+    .4byte gDataPtr_08EE404C
+    .4byte gDataPtr_08EE4058
+    .4byte gDataPtr_08EE4064
+    .4byte gDataPtr_08EE62A0
+    .4byte gDataPtr_08EE62AC
+    .4byte gDataPtr_08EE62B8
+    .4byte gDataPtr_08EE62C4
+    .4byte gDataPtr_08EE62D0
+    .4byte gDataPtr_08EE62E8
+    .4byte gDataPtr_08EE9C24
+    .4byte gDataPtr_08EE9C30
+    .4byte gDataPtr_08EE9C3C
+    .4byte gDataPtr_08EE9C48
+    .4byte gDataPtr_08EE9C54
+    .4byte gDataPtr_08EE9C60
+    .4byte gDataPtr_08EE9C6C
+    .4byte gDataPtr_08EE9C78
+    .4byte gDataPtr_08EE9C84
+    .4byte gDataPtr_08EE9C90
+    .4byte gDataPtr_08EF04D4
+    .4byte gDataPtr_08EF04E0
+    .4byte gDataPtr_08EF04EC
+    .4byte gDataPtr_08EF04F8
+    .4byte gDataPtr_08EF0504
+    .4byte gDataPtr_08EF0510
+    .4byte gDataPtr_08EF051C
+    .4byte gDataPtr_08EF0528
+    .4byte gDataPtr_08EF0534
+    .4byte gDataPtr_08EF0540
+    .4byte gDataPtr_08EF054C
+    .4byte gDataPtr_08EF0558
+    .4byte gDataPtr_08EF0564
+    .4byte gDataPtr_08EF0570
+    .4byte gDataPtr_08EF057C
+    .4byte gDataPtr_08EF0588
+    .4byte gDataPtr_08EF2F84
+    .4byte gDataPtr_08EF2F90
+    .4byte gDataPtr_08EF2F9C
+    .4byte gDataPtr_08EF2FA8
+    .4byte gDataPtr_08EF2FB4
+    .4byte gDataPtr_08EF2FC0
+    .4byte gDataPtr_08EF2FCC
+    .4byte gDataPtr_08EF2FD8
+    .4byte gDataPtr_08EF2FE4
+    .4byte gDataPtr_08EF2FF0
+    .4byte gDataPtr_08EF2FFC
+    .4byte gDataPtr_08EF3008
+    .4byte gDataPtr_08EF3014
+    .4byte gDataPtr_08EF3020
+    .4byte gDataPtr_08EF302C
+    .4byte gDataPtr_08EF3038
+    .4byte gDataPtr_08EF3044
+    .4byte gDataPtr_08EF3050
+    .4byte gDataPtr_08EF305C
+    .4byte gDataPtr_08EF3068
+    .4byte gDataPtr_08EF3074
+    .4byte gDataPtr_08EF3080
+    .4byte gDataPtr_08EF308C
+    .4byte gDataPtr_08EF3098
+    .4byte gDataPtr_08EF30A4
+    .4byte gDataPtr_08EF30B0
+    .4byte gDataPtr_08EF30BC
+    .4byte gDataPtr_08EFB3F0
+    .4byte gDataPtr_08EFB3FC
+    .4byte gDataPtr_08EFB408
+    .4byte gDataPtr_08EFB414
+    .4byte gDataPtr_08EFB420
+    .4byte gDataPtr_08EFB42C
+    .4byte gDataPtr_08EFB438
+    .4byte gDataPtr_08EFB444
+    .4byte gDataPtr_08EFB450
+    .4byte gDataPtr_08EFB48C
+    .4byte gDataPtr_08EFDA58
+    .4byte gDataPtr_08EFDA64
+    .4byte gDataPtr_08EFDA70
+    .4byte gDataPtr_08EFDA7C
+    .4byte gDataPtr_08EFDA88
+    .4byte gDataPtr_08EFDA94
+    .4byte gDataPtr_08EFDAA0
+    .4byte gDataPtr_08EFDAAC
+    .4byte gDataPtr_08EFDAB8
+    .4byte gDataPtr_08EFDAC4
+    .4byte gDataPtr_08EFDAD0
+    .4byte gDataPtr_08EFDADC
+    .4byte gDataPtr_08EFDAE8
+    .4byte gDataPtr_08EFDAF4
+    .4byte gDataPtr_08F039CC
+    .4byte gDataPtr_08F039D8
+    .4byte gDataPtr_08F039E4
+    .4byte gDataPtr_08F039F0
+    .4byte gDataPtr_08F039FC
+    .4byte gDataPtr_08F03A08
+    .4byte gDataPtr_08F03A14
+    .4byte gDataPtr_08F03A20
+    .4byte gDataPtr_08F03A2C
+    .4byte gDataPtr_08F03A38
+    .4byte gDataPtr_08F03A44
+    .4byte gDataPtr_08F03A50
+    .4byte gDataPtr_08F03A5C
+    .4byte gDataPtr_08F03A68
+    .4byte gDataPtr_08F03A74
+    .4byte gDataPtr_08F03A80
+    .4byte gDataPtr_08F03A8C
+    .4byte gDataPtr_08F03A98
+    .4byte gDataPtr_08F03AA4
+    .4byte gDataPtr_08F03AB0
+    .4byte gDataPtr_08F03ABC
+    .4byte gDataPtr_08F03AC8
+    .4byte gDataPtr_08F03AD4
+    .4byte gDataPtr_08F04034
+    .4byte gNullScript
+    .4byte gDataPtr_08F0404C
+    .4byte gDataPtr_08F04058
+    .4byte gDataPtr_08F04064
+    .4byte gDataPtr_08F04070
+    .4byte gDataPtr_08F0407C
+    .4byte gDataPtr_08F04088
+    .4byte gDataPtr_08F04094
+    .4byte gDataPtr_08F040A0
+    .4byte gDataPtr_08F040AC
+    .4byte gDataPtr_08F040B8
+    .4byte gDataPtr_08F040C4
+    .4byte gDataPtr_08F040D0
+    .4byte gDataPtr_08F040DC
+    .4byte gDataPtr_08F040E8
+    .4byte gDataPtr_08F040F4
+    .4byte gDataPtr_08F04100
+    .4byte gDataPtr_08F0410C
+    .4byte gDataPtr_08F04118
+    .4byte gDataPtr_08F04124
+    .4byte gDataPtr_08F04130
+    .4byte gDataPtr_08F0413C
+    .4byte gDataPtr_08F04148
+    .4byte gDataPtr_08F04154
+    .4byte gDataPtr_08F04160
+    .4byte gDataPtr_08F0416C
+    .4byte gDataPtr_08F04178
+    .4byte gDataPtr_08F04184
+    .4byte gDataPtr_08F04190
+    .4byte gDataPtr_08F0419C
+    .4byte gDataPtr_08F041A8
+    .4byte gDataPtr_08F041B4
+    .4byte gDataPtr_08F041C0
+    .4byte gDataPtr_08F041CC
+    .4byte gDataPtr_08F041D8
+    .4byte gDataPtr_08F041E4
+    .4byte gDataPtr_08F041F0
+    .4byte gDataPtr_08F041FC
+    .4byte gDataPtr_08F04208
+    .4byte gDataPtr_08F04214
+    .4byte gDataPtr_08F04220
+    .4byte gDataPtr_08F0422C
+    .4byte gDataPtr_08F04238
+    .4byte gDataPtr_08F04244
+    .4byte gDataPtr_08F04250
+    .incbin "baserom.gba", 0xF05BD0, 0x15C3C
     .global gCardTextPtrTable
 gCardTextPtrTable:
     .incbin "baserom.gba", 0xF1B80C, 0x7CDD4
