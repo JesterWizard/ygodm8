@@ -295,7 +295,7 @@ SECTIONS
         src/status_menu.o(.text_8007AB8);
         asm/status_menu.o(.text_after_8007AB8);
         src/status_menu.o(.text_8007BB0);
-        asm/status_menu.o(.text_after_8007BB0);
+        src/code_8007CA0.o(.text_8007CA0);
         src/status_menu.o(.text_8007DE4);
         src/status_menu.o(.text_8007EA8);
         asm/status_menu.o(.text_after_8007DE4);
