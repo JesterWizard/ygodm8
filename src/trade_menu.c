@@ -5735,3 +5735,12 @@ void sub_8039534 (u8 arg0) {
   *ptr = gDigitBufferU16[3] + 7 | 0x5000;
   ptr[1] = gDigitBufferU16[4] + 7 | 0x5000;
 }
+
+__attribute__((section(".text_803A520")))
+void sub_803A520 (void) {
+  u16 *oam = (u16 *)0x2018460;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
