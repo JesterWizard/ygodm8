@@ -791,3 +791,17 @@ void ClearSortRangeStack (void) {
   gSortRangeStack->size = 0;
 }
 asm(".align 2, 0");
+
+extern void (*g8E0CC28[])(void);
+__attribute__((section(".text_8034A38")))
+void SortCardsAccordingToContext (void) {
+  u32 i;
+  if (gCardSortContext.sortMode > 57)
+    return;
+  sub_8034DF8();
+  g8E0CC28[gCardSortContext.sortMode]();
+  SortCardsDescending();
+  for (i = 0; i < gCardSortContext.cardCount; i++)
+    gCardSortContext.cards[i] = gSortableEntries[i].cardId;
+}
+asm(".align 2, 0");
