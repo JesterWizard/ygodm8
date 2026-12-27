@@ -62,9 +62,9 @@ SECTIONS
 
     g2020C00 = 0x2020C00;
 
-    g2020DC8 = 0x02020DC8;
-    g2020DCC = 0x02020DCC;
-    g2020DD0 = 0x02020DD0;
+    gWorldMapPrevLocation = 0x02020DC8;
+    gWorldMapDestLocation = 0x02020DCC;
+    gWorldMapUnlockStage = 0x02020DD0;
 
     gPlayerName = 0x02020DE0;
 

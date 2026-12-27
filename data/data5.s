@@ -41,8 +41,8 @@ g8DF7594:
 gUnk_8DF7598:
     .incbin "baserom.gba", 0xDF7598, 0x160
 
-    .global gUnk_8DF76F8
-gUnk_8DF76F8:
+    .global gWorldMapCursorSpriteTables
+gWorldMapCursorSpriteTables:
     .4byte gUnk_80741F8
     .4byte gUnk_8074220
     .4byte gUnk_8074248
@@ -60,8 +60,8 @@ gUnk_8DF76F8:
     .incbin "baserom.gba", 0xDF7730, 0x210
 
 
-    .global gUnk_8DF7940
-gUnk_8DF7940:
+    .global gWorldMapLocationSpriteTables
+gWorldMapLocationSpriteTables:
     .4byte gUnk_8074420
     .4byte gUnk_8074458
     .4byte gUnk_8074490
@@ -77,8 +77,8 @@ gUnk_8DF7940:
     .4byte gUnk_80746C0
     .4byte 0
 
-    .global gUnk_8DF7978
-gUnk_8DF7978:
+    .global gWorldMapLocationPalettes
+gWorldMapLocationPalettes:
     .4byte gUnk_8072EA0
     .4byte gUnk_8072FA0
     .4byte gUnk_80730A0
@@ -96,8 +96,8 @@ gUnk_8DF7978:
     .4byte gUnk_8072EA0
     .4byte gUnk_8072EA0
 
-    .global gUnk_8DF79B8
-gUnk_8DF79B8:
+    .global gWorldMapLocationTileSets
+gWorldMapLocationTileSets:
     .4byte gUnk_8066BA0
     .4byte gUnk_8067AA0
     .4byte gUnk_80689A0
@@ -115,16 +115,16 @@ gUnk_8DF79B8:
     .4byte gUnk_8066BA0
     .4byte gUnk_8066BA0
 
-    .global gUnk_8DF79F8
-gUnk_8DF79F8:
+    .global gWorldMapLocationUnlocks
+gWorldMapLocationUnlocks:
     .incbin "baserom.gba", 0xDF79F8, 0x20
 
-    .global gUnk_8DF7A18
-gUnk_8DF7A18:
+    .global gWorldMapLocationOrder
+gWorldMapLocationOrder:
     .incbin "baserom.gba", 0xDF7A18, 0x10
 
-    .global gUnk_8DF7A28
-gUnk_8DF7A28:
+    .global gWorldMapState
+gWorldMapState:
     .4byte gSharedMem
 
 

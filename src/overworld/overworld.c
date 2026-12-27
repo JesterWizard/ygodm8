@@ -325,35 +325,35 @@ static void InitOverworld (void)
 
 static void TryInitiatingWorldMap (void) {
   if (gOverworld.flags & OVERWORLD_FLAG_WORLD_MAP_TRANSITION) {
-    g2020DD0 = 0;
+    gWorldMapUnlockStage = 0;
     if (CheckFlag(0xEE))
-      g2020DD0 = 1;
+      gWorldMapUnlockStage = 1;
     if (CheckFlag(0xFF))
-      g2020DD0 = 2;
+      gWorldMapUnlockStage = 2;
     if (CheckFlag(0xFE))
-      g2020DD0 = 3;
+      gWorldMapUnlockStage = 3;
     if (CheckFlag(0xFD))
-      g2020DD0 = 4;
+      gWorldMapUnlockStage = 4;
     if (CheckFlag(0xFC))
-      g2020DD0 = 5;
+      gWorldMapUnlockStage = 5;
     if (CheckFlag(0xFB))
-      g2020DD0 = 6;
+      gWorldMapUnlockStage = 6;
     if (CheckFlag(0xE4))
-      g2020DD0 = 11;
+      gWorldMapUnlockStage = 11;
     if (CheckFlag(0xFA))
-      g2020DD0 = 7;
+      gWorldMapUnlockStage = 7;
     if (CheckFlag(0xF9))
-      g2020DD0 = 8;
+      gWorldMapUnlockStage = 8;
     if (CheckFlag(0xF8))
-      g2020DD0 = 9;
+      gWorldMapUnlockStage = 9;
     if (CheckFlag(0xED))
-      g2020DD0 = 10;
+      gWorldMapUnlockStage = 10;
 
-    g2020DC8 = gOverworld.map.unk8;
+    gWorldMapPrevLocation = gOverworld.map.unk8;
     gOverworld.flags &= ~OVERWORLD_FLAG_WORLD_MAP_TRANSITION;
     sub_804F750(4);
     WorldMapMain();
-    sub_80523EC(g8E0D9C4[g2020DCC][0], g8E0D9C4[g2020DCC][1], g8E0D9C4[g2020DCC][2]);
+    sub_80523EC(g8E0D9C4[gWorldMapDestLocation][0], g8E0D9C4[gWorldMapDestLocation][1], g8E0D9C4[gWorldMapDestLocation][2]);
   }
   else
     sub_0804F76C();
