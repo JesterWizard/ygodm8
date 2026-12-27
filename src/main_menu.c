@@ -741,3 +741,7 @@ void sub_8024ECC (struct GameMenuData *menuData) {
   REG_BG3CNT = 0x1F03;
   REG_DISPCNT = 0x1800;
 }
+
+__attribute__((section(".text_8025168")))
+void sub_8025168(void) {}
+asm(".align 2, 0");
