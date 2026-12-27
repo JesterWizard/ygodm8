@@ -1050,33 +1050,16 @@ static void ApplySpecialPasswordFlag1 (u16 arg0) {
   g202458C[arg0 >> 3] |= sub_803F04C(arg0 & 7);
 }
 
-NAKED
 u32 sub_8056014 (u16 arg0) {
-  asm_unified("push {r4, lr}\n\
-	lsls r4, r0, #0x10\n\
-	lsrs r1, r4, #0x10\n\
-	cmp r1, #9\n\
-	bls _08056022\n\
-	movs r0, #0\n\
-	b _0805603A\n\
-_08056022:\n\
-	movs r0, #7\n\
-	ands r0, r1\n\
-	bl sub_803F04C\n\
-	ldr r2, _08056040\n\
-	lsrs r1, r4, #0x13\n\
-	adds r1, r1, r2\n\
-	ldrb r1, [r1]\n\
-	ands r1, r0\n\
-	rsbs r0, r1, #0\n\
-	orrs r0, r1\n\
-	lsrs r0, r0, #0x1f\n\
-_0805603A:\n\
-	pop {r4}\n\
-	pop {r1}\n\
-	bx r1\n\
-	.align 2, 0\n\
-_08056040: .4byte 0x0202458C");
+  u32 bit;
+  u8 mask;
+
+  if (arg0 <= 9) {
+    bit = arg0 & 7;
+    mask = sub_803F04C(bit);
+    return (g202458C[arg0 >> 3] & mask) != 0;
+  }
+  return 0;
 }
 /*
 u32 sub_8056014 (u16 arg0) {
@@ -1099,33 +1082,16 @@ u32 sub_8056070 (u16 arg0) {
 }
 */
 
-NAKED
 u32 sub_8056070 (u16 arg0) {
-  asm_unified("push {r4, lr}\n\
-	lsls r4, r0, #0x10\n\
-	lsrs r1, r4, #0x10\n\
-	cmp r1, #7\n\
-	bls _0805607E\n\
-	movs r0, #0\n\
-	b _08056096\n\
-_0805607E:\n\
-	movs r0, #7\n\
-	ands r0, r1\n\
-	bl sub_803F04C\n\
-	ldr r2, _0805609C\n\
-	lsrs r1, r4, #0x13\n\
-	adds r1, r1, r2\n\
-	ldrb r1, [r1]\n\
-	ands r1, r0\n\
-	rsbs r0, r1, #0\n\
-	orrs r0, r1\n\
-	lsrs r0, r0, #0x1f\n\
-_08056096:\n\
-	pop {r4}\n\
-	pop {r1}\n\
-	bx r1\n\
-	.align 2, 0\n\
-_0805609C: .4byte 0x02024588");
+  u32 bit;
+  u8 mask;
+
+  if (arg0 <= 7) {
+    bit = arg0 & 7;
+    mask = sub_803F04C(bit);
+    return (g2024588[arg0 >> 3] & mask) != 0;
+  }
+  return 0;
 }
 
 // all functions below unused?

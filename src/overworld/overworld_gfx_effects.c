@@ -459,144 +459,27 @@ void sub_804F850 (struct GfxEffect* arg0, u32 arg1, u32 arg2);
 extern unsigned char gSharedMem[];
 extern struct OamData gOamBuffer[];
 
-/*
 void sub_804F78C (u16 arg0) {
   unsigned char i, j;
+
   for (i = 23; i < 26; i++) {
     int temp = g8E0E08C[i - 23] + 29;
-    unsigned char r4 = temp - arg0 % 29;
-    if (r4 >= 29)
-      r4 -= 29;
+    unsigned char offset = temp - arg0 % 29;
+
+    if (offset >= 29)
+      offset -= 29;
     for (j = 0; j < 16; j++)
       gPaletteBuffer[i * 16 + j] = 0;
     if (arg0 <= g8E0E08C[i - 23])
       continue;
     for (j = 1; j < 16; j++) {
-      if (r4 + j > 14)
-        if (r4 + j < 31) {
-          *(gPaletteBuffer - 14 + i * 16 + r4 + j) = gSharedMem[i * 16 + j];
+      if (offset + j > 14)
+        if (offset + j < 31) {
+          *(gPaletteBuffer - 14 + (i * 16 + offset + j)) = ((u16 *)gSharedMem)[i * 16 + j];
         }
     }
   }
-}*/
-
-NAKED
-void sub_804F78C (u16 arg0) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, sl\n\
-	mov r6, sb\n\
-	mov r5, r8\n\
-	push {r5, r6, r7}\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-	mov r8, r0\n\
-	movs r5, #0x17\n\
-	ldr r0, _0804F840\n\
-	mov sb, r0\n\
-	mov r0, r8\n\
-	movs r1, #0x1d\n\
-	bl __umodsi3\n\
-	mov sl, r0\n\
-_0804F7AC:\n\
-	adds r1, r5, #0\n\
-	subs r1, #0x17\n\
-	mov r2, sb\n\
-	adds r0, r1, r2\n\
-	ldrb r0, [r0]\n\
-	adds r0, #0x1d\n\
-	mov r2, sl\n\
-	subs r0, r0, r2\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	adds r7, r1, #0\n\
-	cmp r4, #0x1c\n\
-	bls _0804F7CE\n\
-	adds r0, r4, #0\n\
-	subs r0, #0x1d\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-_0804F7CE:\n\
-	movs r2, #0\n\
-	lsls r1, r5, #4\n\
-	adds r5, #1\n\
-	mov ip, r5\n\
-	ldr r6, _0804F844\n\
-	adds r3, r1, #0\n\
-	movs r5, #0\n\
-_0804F7DC:\n\
-	adds r0, r3, r2\n\
-	lsls r0, r0, #1\n\
-	adds r0, r0, r6\n\
-	strh r5, [r0]\n\
-	adds r0, r2, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r2, r0, #0x18\n\
-	cmp r2, #0xf\n\
-	bls _0804F7DC\n\
-	mov r2, sb\n\
-	adds r0, r7, r2\n\
-	ldrb r0, [r0]\n\
-	cmp r8, r0\n\
-	bls _0804F826\n\
-	movs r2, #1\n\
-	adds r3, r1, #0\n\
-	adds r5, r3, r4\n\
-	ldr r7, _0804F848\n\
-	ldr r6, _0804F84C\n\
-_0804F802:\n\
-	adds r0, r4, r2\n\
-	cmp r0, #0xe\n\
-	ble _0804F81C\n\
-	cmp r0, #0x1e\n\
-	bgt _0804F81C\n\
-	adds r0, r5, r2\n\
-	lsls r0, r0, #1\n\
-	adds r0, r0, r7\n\
-	adds r1, r3, r2\n\
-	lsls r1, r1, #1\n\
-	adds r1, r1, r6\n\
-	ldrh r1, [r1]\n\
-	strh r1, [r0]\n\
-_0804F81C:\n\
-	adds r0, r2, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r2, r0, #0x18\n\
-	cmp r2, #0xf\n\
-	bls _0804F802\n\
-_0804F826:\n\
-	mov r1, ip\n\
-	lsls r0, r1, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	cmp r5, #0x19\n\
-	bls _0804F7AC\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0804F840: .4byte 0x08E0E08C\n\
-_0804F844: .4byte 0x02000000\n\
-_0804F848: .4byte 0x01FFFFE4\n\
-_0804F84C: .4byte 0x02018800");
 }
-
-/*
-inline u32 sub_8051520_inline (struct GfxEffect* arg0, u16 arg1) {
-  u32 ret = 448;
-  int temp = arg1 + arg0->unk2;
-  if (temp >= 448) {
-    ret += 63;
-    ret = temp & ret;
-  }
-  if (temp <= 240) {
-    ret += 511;
-    ret = temp & ret;
-  }
-  return ret;
-}*/
 
 inline u16 sub_8051554_inline (struct GfxEffect* arg0, s16 arg1) {
   u16 ret = 192;
@@ -982,87 +865,26 @@ inline void sub_8051814 (struct GfxEffect* arg0) {
   }
 }
 
-NAKED
-inline void sub_80518E4 (void) {
-  asm_unified("push {r4, r5, lr}\n\
-	ldr r2, _0805191C @ =0x02018400\n\
-	ldrb r1, [r2, #1]\n\
-	movs r3, #0xd\n\
-	rsbs r3, r3, #0\n\
-	adds r0, r3, #0\n\
-	ands r0, r1\n\
-	movs r1, #4\n\
-	orrs r0, r1\n\
-	strb r0, [r2, #1]\n\
-	movs r4, #0x70\n\
-	adds r5, r3, #0\n\
-	movs r3, #4\n\
-	ldr r0, _08051920 @ =0x00000E01\n\
-	adds r2, r2, r0\n\
-_08051902:\n\
-	ldrb r1, [r2]\n\
-	adds r0, r5, #0\n\
-	ands r0, r1\n\
-	orrs r0, r3\n\
-	strb r0, [r2]\n\
-	adds r2, #0x20\n\
-	adds r4, #1\n\
-	cmp r4, #0x7f\n\
-	ble _08051902\n\
-	pop {r4, r5}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0805191C: .4byte 0x02018400\n\
-_08051920: .4byte 0x00000E01");
-}
-
-/*
 inline void sub_80518E4 (void) {
   int i;
+
   gOamBuffer[0].objMode = 1;
   // UB and BUG: array access out of bounds
-  for (i = 112; i < 128; i++)
+  for (i = 112; i < 128; i++) {
+    if (i > 127) break;
     gOamBuffer[i * 4].objMode = 1;
+  }
 }
 
 inline void sub_8051924 (void) {
   int i;
+
   gOamBuffer[0].objMode = 0;
   // UB and BUG: array access out of bounds
-  for (i = 112; i < 128; i++)
+  for (i = 112; i < 128; i++) {
+    if (i > 127) break;
     gOamBuffer[i * 4].objMode = 0;
-}*/
-
-NAKED
-inline void sub_8051924 (void) {
-  asm_unified("\n\
-	push {r4, lr}\n\
-	ldr r1, _08051950 @ =0x02018400\n\
-	ldrb r2, [r1, #1]\n\
-	movs r3, #0xd\n\
-	rsbs r3, r3, #0\n\
-	adds r0, r3, #0\n\
-	ands r0, r2\n\
-	strb r0, [r1, #1]\n\
-	movs r4, #0x70\n\
-	ldr r0, _08051954 @ =0x00000E01\n\
-	adds r2, r1, r0\n\
-_0805193A:\n\
-	ldrb r1, [r2]\n\
-	adds r0, r3, #0\n\
-	ands r0, r1\n\
-	strb r0, [r2]\n\
-	adds r2, #0x20\n\
-	adds r4, #1\n\
-	cmp r4, #0x7f\n\
-	ble _0805193A\n\
-	pop {r4}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_08051950: .4byte 0x02018400\n\
-_08051954: .4byte 0x00000E01");
+  }
 }
 
 // obtaining god card (glowing orb animation)
@@ -1639,33 +1461,13 @@ void sub_80512E0 (struct ScriptCtx* scriptCtx, unsigned char effect) {
   }
 }
 
-NAKED
 u32 sub_8051520_inline (struct GfxEffect* arg0, u16 arg1) {
-  asm_unified("\n\
-  lsls r1, r1, #0x10\n\
-	movs r2, #0xe0\n\
-	lsls r2, r2, #1\n\
-	lsrs r1, r1, #0x10\n\
-	ldrh r0, [r0, #2]\n\
-	adds r1, r1, r0\n\
-	ldr r0, _0805154C @ =0x000001BF\n\
-	cmp r1, r0\n\
-	ble _0805153A\n\
-	adds r2, #0x3f\n\
-	adds r0, r2, #0\n\
-	adds r2, r1, #0\n\
-	ands r2, r0\n\
-_0805153A:\n\
-	cmp r1, #0xf0\n\
-	bgt _08051546\n\
-	ldr r2, _08051550 @ =0x000001FF\n\
-	adds r0, r2, #0\n\
-	adds r2, r0, #0\n\
-	ands r2, r1\n\
-_08051546:\n\
-	adds r0, r2, #0\n\
-	bx lr\n\
-	.align 2, 0\n\
-_0805154C: .4byte 0x000001BF\n\
-_08051550: .4byte 0x000001FF");
+  u16 ret = 448;
+  int temp = arg1 + arg0->unk2;
+
+  if (temp >= 448)
+    ret = temp & 511;
+  if (temp <= 240)
+    ret = temp & 511;
+  return ret;
 }

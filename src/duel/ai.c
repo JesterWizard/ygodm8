@@ -6005,150 +6005,31 @@ static void sub_800EF7C(u8 sb)
     gUnk_8DFF6A4->unk22A0[sb][1].c = r2.c;
 }
 //unused?
-/*
 static void sub_800F014(void)
 {
-    u16 i, r7, r4;
+    u16 i;
+    u32 j;
+    u32 k;
 
     for (i = 0; i < gUnk_8DFF6A4->unk2294; i++)
     {
-        for (r7 = 0; r7 < 2; r7++)
+        for (j = 0; j < 3; j++)
         {
-            for (r4 = 2; r4 > r7; r4--)
+            if (gUnk_8DFF6A4->unk504[i].c > gUnk_8DFF6A4->unk22A0[j][0].c)
             {
-                gUnk_8DFF6A4->unk22A0[r4][0].a = gUnk_8DFF6A4->unk22A0[]
-                if (gUnk_8DFF6A4->unk504[i].c > r2.c)
+                for (k = 2; k > j; k--)
+                {
+                    gUnk_8DFF6A4->unk22A0[k][0].a = gUnk_8DFF6A4->unk22A0[k - 1][0].a;
+                    gUnk_8DFF6A4->unk22A0[k][0].c = gUnk_8DFF6A4->unk22A0[k - 1][0].c;
+                }
+                gUnk_8DFF6A4->unk22A0[j][0].a = gUnk_8DFF6A4->unk504[i].a;
+                gUnk_8DFF6A4->unk22A0[j][0].c = gUnk_8DFF6A4->unk504[i].c;
+                break;
             }
+            if (gUnk_8DFF6A4->unk504[i].c == gUnk_8DFF6A4->unk22A0[j][0].c)
+                break;
         }
     }
-}*/
-
-NAKED
-static void sub_800F014(void)
-{
-    asm_unified("\n\
-    push {r4, r5, r6, r7, lr}\n\
-	mov r7, sl\n\
-	mov r6, sb\n\
-	mov r5, r8\n\
-	push {r5, r6, r7}\n\
-	sub sp, #4\n\
-	movs r2, #0\n\
-	ldr r1, _0800F0B8\n\
-	ldr r0, [r1]\n\
-	ldr r3, _0800F0BC\n\
-	adds r0, r0, r3\n\
-	ldrh r0, [r0]\n\
-	cmp r2, r0\n\
-	bhs _0800F0EE\n\
-	ldr r0, _0800F0C0\n\
-	mov sl, r0\n\
-_0800F034:\n\
-	movs r7, #0\n\
-	adds r1, r2, #1\n\
-	str r1, [sp]\n\
-	lsls r2, r2, #3\n\
-	mov r8, r2\n\
-	movs r2, #0\n\
-	mov ip, r2\n\
-_0800F042:\n\
-	ldr r3, _0800F0B8\n\
-	ldr r0, [r3]\n\
-	movs r2, #0xa1\n\
-	lsls r2, r2, #3\n\
-	adds r1, r0, r2\n\
-	add r1, r8\n\
-	add r0, sl\n\
-	add r0, ip\n\
-	ldr r1, [r1]\n\
-	ldr r0, [r0]\n\
-	cmp r1, r0\n\
-	bls _0800F0CC\n\
-	movs r4, #2\n\
-	cmp r4, r7\n\
-	bls _0800F08A\n\
-	mov sb, r3\n\
-	ldr r6, _0800F0C4\n\
-	movs r5, #0x10\n\
-_0800F066:\n\
-	mov r0, sb\n\
-	ldr r1, [r0]\n\
-	lsls r3, r4, #4\n\
-	adds r2, r1, r3\n\
-	adds r0, r1, r5\n\
-	adds r0, r0, r6\n\
-	ldrh r0, [r0]\n\
-	adds r2, r2, r6\n\
-	strh r0, [r2]\n\
-	add r1, sl\n\
-	adds r3, r1, r3\n\
-	adds r1, r1, r5\n\
-	ldr r0, [r1]\n\
-	str r0, [r3]\n\
-	subs r5, #0x10\n\
-	subs r4, #1\n\
-	cmp r4, r7\n\
-	bhi _0800F066\n\
-_0800F08A:\n\
-	ldr r2, _0800F0B8\n\
-	ldr r1, [r2]\n\
-	mov r3, ip\n\
-	adds r2, r1, r3\n\
-	mov r3, r8\n\
-	adds r0, r1, r3\n\
-	ldr r3, _0800F0C8\n\
-	adds r0, r0, r3\n\
-	ldrh r0, [r0]\n\
-	ldr r3, _0800F0C4\n\
-	adds r2, r2, r3\n\
-	strh r0, [r2]\n\
-	mov r0, sl\n\
-	adds r2, r1, r0\n\
-	add r2, ip\n\
-	movs r3, #0xa1\n\
-	lsls r3, r3, #3\n\
-	adds r1, r1, r3\n\
-	add r1, r8\n\
-	ldr r0, [r1]\n\
-	str r0, [r2]\n\
-	b _0800F0DA\n\
-	.align 2, 0\n\
-_0800F0B8: .4byte gUnk_8DFF6A4\n\
-_0800F0BC: .4byte 0x00002294\n\
-_0800F0C0: .4byte 0x000022A4\n\
-_0800F0C4: .4byte 0x000022A0\n\
-_0800F0C8: .4byte 0x00000504\n\
-_0800F0CC:\n\
-	cmp r1, r0\n\
-	beq _0800F0DA\n\
-	movs r0, #0x10\n\
-	add ip, r0\n\
-	adds r7, #1\n\
-	cmp r7, #2\n\
-	bls _0800F042\n\
-_0800F0DA:\n\
-	ldr r1, [sp]\n\
-	lsls r0, r1, #0x10\n\
-	lsrs r2, r0, #0x10\n\
-	ldr r3, _0800F100\n\
-	ldr r0, [r3]\n\
-	ldr r1, _0800F104\n\
-	adds r0, r0, r1\n\
-	ldrh r0, [r0]\n\
-	cmp r2, r0\n\
-	blo _0800F034\n\
-_0800F0EE:\n\
-	add sp, #4\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0800F100: .4byte gUnk_8DFF6A4\n\
-_0800F104: .4byte 0x00002294");
 }
 
 static void sub_800F108(void)
@@ -6162,103 +6043,37 @@ static void sub_800F108(void)
         gUnk_8DFF6A4->unk504[i].c = 0;
     }
 }
-/*
 static void sub_800F158(void)
 {
-    u32 i, j;
+    u32 i;
+    u32 j;
 
     for (i = 0; i < 3; i++)
     {
         for (j = 0; j < 2; j++)
         {
-
+            gUnk_8DFF6A4->unk22A0[i][j].a = 0;
+            gUnk_8DFF6A4->unk22A0[i][j].c = 0;
         }
     }
-}*/
-
-
-NAKED
-static void sub_800F158(void)
-{
-    asm_unified("\n\
-    push {r4, r5, r6, r7, lr}\n\
-	movs r0, #0\n\
-	ldr r1, _0800F190\n\
-	mov ip, r1\n\
-	ldr r7, _0800F194\n\
-	movs r5, #0\n\
-	ldr r6, _0800F198\n\
-_0800F166:\n\
-	movs r3, #0\n\
-	adds r4, r0, #1\n\
-	lsls r2, r0, #4\n\
-_0800F16C:\n\
-	mov r0, ip\n\
-	ldr r1, [r0]\n\
-	adds r0, r1, r2\n\
-	adds r0, r0, r7\n\
-	strh r5, [r0]\n\
-	adds r1, r1, r6\n\
-	adds r1, r1, r2\n\
-	str r5, [r1]\n\
-	adds r2, #8\n\
-	adds r3, #1\n\
-	cmp r3, #1\n\
-	bls _0800F16C\n\
-	adds r0, r4, #0\n\
-	cmp r0, #2\n\
-	bls _0800F166\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0800F190: .4byte gUnk_8DFF6A4\n\
-_0800F194: .4byte 0x000022A0\n\
-_0800F198: .4byte 0x000022A4");
 }
 
-NAKED
-static void sub_800F19C(void)
+static u16 sub_800F19C(void)
 {
-    asm_unified("\n\
-    push {r4, r5, r6, r7, lr}\n\
-	ldr r1, _0800F1DC\n\
-	ands r2, r1\n\
-	movs r3, #0\n\
-	movs r6, #0\n\
-	ldr r0, _0800F1E0\n\
-	mov ip, r1\n\
-	ldr r4, [r0]\n\
-	ldr r0, _0800F1E4\n\
-	adds r5, r4, r0\n\
-	ldr r7, _0800F1E8\n\
-_0800F1B2:\n\
-	ldr r0, [r5]\n\
-	cmp r0, r3\n\
-	bls _0800F1C6\n\
-	adds r3, r0, #0\n\
-	adds r0, r4, r7\n\
-	ldrh r1, [r0]\n\
-	mov r0, ip\n\
-	ands r0, r2\n\
-	adds r2, r0, #0\n\
-	orrs r2, r1\n\
-_0800F1C6:\n\
-	adds r4, #0x10\n\
-	adds r5, #0x10\n\
-	adds r6, #1\n\
-	cmp r6, #2\n\
-	bls _0800F1B2\n\
-	lsls r0, r2, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r1}\n\
-	bx r1\n\
-	.align 2, 0\n\
-_0800F1DC: .4byte 0xFFFF0000\n\
-_0800F1E0: .4byte gUnk_8DFF6A4\n\
-_0800F1E4: .4byte 0x000022AC\n\
-_0800F1E8: .4byte 0x000022A0");
+    u32 i;
+    struct Bruhh r2;
+
+    r2.a = 0;
+    r2.c = 0;
+    for (i = 0; i < 3; i++)
+    {
+        if (gUnk_8DFF6A4->unk22A0[i][1].c > r2.c)
+        {
+            r2.c = gUnk_8DFF6A4->unk22A0[i][1].c;
+            r2.a = gUnk_8DFF6A4->unk22A0[i][0].a;
+        }
+    }
+    return r2.a;
 }
 
 static void sub_800F1EC(void)
@@ -11824,48 +11639,11 @@ static void sub_8018B9C (void) {
 
 static void sub_8018C14 (void) {}
 
-/*
 static void sub_8018C18 (void) {
-  // NumEmptyZonesInRow should only take one arg
-  if (NumEmptyZonesInRow(gTurnZones[2], 1) < 2)
+  if (((s32 (*)(struct DuelCard **, s32))NumEmptyZonesInRow)(gTurnZones[2], 0) < 2)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
   else
     gUnk_8DFF6A4->unk2298 = 0x7EEB5B49;
-}*/
-
-NAKED
-static void sub_8018C18 (void) {
-  asm_unified("push {lr}\n\
-	ldr r0, _08018C34 @ =gTurnZones+0x28\n\
-	movs r1, #0\n\
-	bl NumEmptyZonesInRow\n\
-	cmp r0, #1\n\
-	bgt _08018C44\n\
-	ldr r0, _08018C38 @ =0x08DFF6A4\n\
-	ldr r0, [r0]\n\
-	ldr r1, _08018C3C @ =0x00002298\n\
-	adds r0, r0, r1\n\
-	ldr r1, _08018C40 @ =AI_PRIORITY_DISABLE\n\
-	b _08018C4E\n\
-	.align 2, 0\n\
-_08018C34: .4byte gTurnZones+0x28\n\
-_08018C38: .4byte 0x08DFF6A4\n\
-_08018C3C: .4byte 0x00002298\n\
-_08018C40: .4byte 0x7EDE89F9\n\
-_08018C44:\n\
-	ldr r0, _08018C54 @ =0x08DFF6A4\n\
-	ldr r0, [r0]\n\
-	ldr r1, _08018C58 @ =0x00002298\n\
-	adds r0, r0, r1\n\
-	ldr r1, _08018C5C @ =0x7EEB5B49\n\
-_08018C4E:\n\
-	str r1, [r0]\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_08018C54: .4byte 0x08DFF6A4\n\
-_08018C58: .4byte 0x00002298\n\
-_08018C5C: .4byte 0x7EEB5B49");
 }
 
 static void sub_8018C60 (void) {}
@@ -12905,7 +12683,6 @@ static u8 sub_801A974 (void) {
   return 0;
 }
 
-/*
 //targeted face down attack (trap not triggered)
 static u8 sub_801AA44 (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
@@ -12916,210 +12693,30 @@ static u8 sub_801AA44 (void) {
   if (!gCardInfo.unk1E && GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     gTrapEffectData.originRow = row2;
     gTrapEffectData.originCol = col2;
-    gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
+    do { gTrapEffectData.originCardId = gTurnZones[row2][col2]->id; } while (0); // load-bearing do-while: raises alloc priority, see docs/lessons/agbcc-matching-tricks.md
     if (IsTrapTriggered() != 1 && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE &&
-        gTurnZones[row3][col3]->id != CARD_NONE && GetTypeGroup(gTurnZones[row3][col3]->id) == 1 &&
+        gTurnZones[row3][col3]->id != CARD_NONE && GetTypeGroup(gTurnZones[row3][col3]->id) == TYPE_GROUP_MONSTER &&
         !gTurnZones[row3][col3]->isFaceUp)
       return 1;
   }
   return 0;
 }
-*/
-
-NAKED
-static u8 sub_801AA44 (void) {
-  asm_unified("  push {r4, r5, r6, r7, lr}\n\
-	mov r7, sb\n\
-	mov r6, r8\n\
-	push {r6, r7}\n\
-	ldr r2, _0801AAF0\n\
-	ldrb r0, [r2, #2]\n\
-	lsrs r6, r0, #4\n\
-	movs r1, #0xf\n\
-	adds r5, r1, #0\n\
-	ands r5, r0\n\
-	ldrb r0, [r2, #3]\n\
-	lsrs r2, r0, #4\n\
-	mov r8, r2\n\
-	adds r7, r1, #0\n\
-	ands r7, r0\n\
-	ldr r0, _0801AAF4\n\
-	mov sb, r0\n\
-	lsls r0, r6, #2\n\
-	adds r0, r0, r6\n\
-	adds r0, r0, r5\n\
-	lsls r0, r0, #2\n\
-	mov r1, sb\n\
-	adds r4, r0, r1\n\
-	ldr r0, [r4]\n\
-	ldrh r0, [r0]\n\
-	bl SetCardInfo\n\
-	ldr r0, _0801AAF8\n\
-	ldrb r0, [r0, #0x1e]\n\
-	cmp r0, #0\n\
-	bne _0801AB04\n\
-	bl WhoseTurn\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	bl GetDuelistStatus\n\
-	lsls r0, r0, #0x18\n\
-	cmp r0, #0\n\
-	beq _0801AB04\n\
-	ldr r0, _0801AAFC\n\
-	ldr r0, [r0]\n\
-	ldrb r1, [r0, #2]\n\
-	movs r0, #3\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	bne _0801AB04\n\
-	ldr r1, _0801AB00\n\
-	strb r6, [r1, #2]\n\
-	strb r5, [r1, #3]\n\
-	ldr r0, [r4]\n\
-	ldrh r0, [r0]\n\
-	strh r0, [r1]\n\
-	bl IsTrapTriggered\n\
-	cmp r0, #1\n\
-	beq _0801AB04\n\
-	ldr r0, [r4]\n\
-	bl ZoneHasUnlockedMonsterCard\n\
-	cmp r0, #1\n\
-	bne _0801AB04\n\
-	mov r2, r8\n\
-	lsls r0, r2, #2\n\
-	add r0, r8\n\
-	adds r0, r0, r7\n\
-	lsls r0, r0, #2\n\
-	mov r1, sb\n\
-	adds r4, r0, r1\n\
-	ldr r1, [r4]\n\
-	ldrh r0, [r1]\n\
-	cmp r0, #0\n\
-	beq _0801AB04\n\
-	bl GetTypeGroup\n\
-	cmp r0, #1\n\
-	bne _0801AB04\n\
-	ldr r0, [r4]\n\
-	ldrb r1, [r0, #5]\n\
-	movs r0, #0x10\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	bne _0801AB04\n\
-	movs r0, #1\n\
-	b _0801AB06\n\
-	.align 2, 0\n\
-_0801AAF0: .4byte 0x02021C00\n\
-_0801AAF4: .4byte gTurnZones\n\
-_0801AAF8: .4byte gCardInfo\n\
-_0801AAFC: .4byte gTurnDuelistBattleState\n\
-_0801AB00: .4byte gTrapEffectData\n\
-_0801AB04:\n\
-	movs r0, #0\n\
-_0801AB06:\n\
-	pop {r3, r4}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r1}\n\
-	bx r1");
-}
-
-NAKED
 static u8 sub_801AB14 (void) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, sb\n\
-	mov r6, r8\n\
-	push {r6, r7}\n\
-	ldr r2, _0801ABC0 @ =0x02021C00\n\
-	ldrb r0, [r2, #2]\n\
-	lsrs r6, r0, #4\n\
-	movs r1, #0xf\n\
-	adds r5, r1, #0\n\
-	ands r5, r0\n\
-	ldrb r0, [r2, #3]\n\
-	lsrs r2, r0, #4\n\
-	mov r8, r2\n\
-	adds r7, r1, #0\n\
-	ands r7, r0\n\
-	ldr r0, _0801ABC4 @ =0x02023FD0\n\
-	mov sb, r0\n\
-	lsls r0, r6, #2\n\
-	adds r0, r0, r6\n\
-	adds r0, r0, r5\n\
-	lsls r0, r0, #2\n\
-	mov r1, sb\n\
-	adds r4, r0, r1\n\
-	ldr r0, [r4]\n\
-	ldrh r0, [r0]\n\
-	bl SetCardInfo\n\
-	ldr r0, _0801ABC8 @ =0x02021AD0\n\
-	ldrb r0, [r0, #0x1e]\n\
-	cmp r0, #0\n\
-	beq _0801ABD4\n\
-	bl WhoseTurn\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	bl GetDuelistStatus\n\
-	lsls r0, r0, #0x18\n\
-	cmp r0, #0\n\
-	beq _0801ABD4\n\
-	ldr r0, _0801ABCC @ =0x02023FC0\n\
-	ldr r0, [r0]\n\
-	ldrb r1, [r0, #2]\n\
-	movs r0, #3\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	bne _0801ABD4\n\
-	ldr r1, _0801ABD0 @ =0x020245A0\n\
-	strb r6, [r1, #2]\n\
-	strb r5, [r1, #3]\n\
-	ldr r0, [r4]\n\
-	ldrh r0, [r0]\n\
-	strh r0, [r1]\n\
-	bl IsTrapTriggered\n\
-	cmp r0, #1\n\
-	beq _0801ABD4\n\
-	ldr r0, [r4]\n\
-	bl ZoneHasUnlockedMonsterCard\n\
-	cmp r0, #1\n\
-	bne _0801ABD4\n\
-	mov r2, r8\n\
-	lsls r0, r2, #2\n\
-	add r0, r8\n\
-	adds r0, r0, r7\n\
-	lsls r0, r0, #2\n\
-	mov r1, sb\n\
-	adds r4, r0, r1\n\
-	ldr r1, [r4]\n\
-	ldrh r0, [r1]\n\
-	cmp r0, #0\n\
-	beq _0801ABD4\n\
-	bl GetTypeGroup\n\
-	cmp r0, #1\n\
-	bne _0801ABD4\n\
-	ldr r0, [r4]\n\
-	ldrb r1, [r0, #5]\n\
-	movs r0, #0x10\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	bne _0801ABD4\n\
-	movs r0, #1\n\
-	b _0801ABD6\n\
-	.align 2, 0\n\
-_0801ABC0: .4byte 0x02021C00\n\
-_0801ABC4: .4byte 0x02023FD0\n\
-_0801ABC8: .4byte 0x02021AD0\n\
-_0801ABCC: .4byte 0x02023FC0\n\
-_0801ABD0: .4byte 0x020245A0\n\
-_0801ABD4:\n\
-	movs r0, #0\n\
-_0801ABD6:\n\
-	pop {r3, r4}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r1}\n\
-	bx r1");
+  u8 row2 = sAI_Command.zone1Position >> 4;
+  u8 col2 = sAI_Command.zone1Position & 0xF;
+  u8 row3 = sAI_Command.zone2Position >> 4;
+  u8 col3 = sAI_Command.zone2Position & 0xF;
+  SetCardInfo(gTurnZones[row2][col2]->id);
+  if (gCardInfo.unk1E && GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
+    gTrapEffectData.originRow = row2;
+    gTrapEffectData.originCol = col2;
+    do { gTrapEffectData.originCardId = gTurnZones[row2][col2]->id; } while (0); // load-bearing do-while: raises alloc priority, see docs/lessons/agbcc-matching-tricks.md
+    if (IsTrapTriggered() != 1 && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE &&
+        gTurnZones[row3][col3]->id != CARD_NONE && GetTypeGroup(gTurnZones[row3][col3]->id) == TYPE_GROUP_MONSTER &&
+        !gTurnZones[row3][col3]->isFaceUp)
+      return 1;
+  }
+  return 0;
 }
 
 //direct attack (trap triggered)
@@ -13197,219 +12794,40 @@ static u8 sub_801ADD4 (void) {
   return 0;
 }
 //targeted face down attack (trap triggered)
-/*
 static u8 sub_801AEA4 (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E && GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[TURN_PLAYER]->sorlTurns) {
-    gTrapEffectData.unk2 = row2;
-    gTrapEffectData.unk3 = col2;
-    gTrapEffectData.id = gTurnZones[row2][col2]->id;
+  if (!gCardInfo.unk1E && GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
+    gTrapEffectData.originRow = row2;
+    gTrapEffectData.originCol = col2;
+    do { gTrapEffectData.originCardId = gTurnZones[row2][col2]->id; } while (0); // load-bearing do-while: raises alloc priority, see docs/lessons/agbcc-matching-tricks.md
     if (IsTrapTriggered() == 1 && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE &&
-        gTurnZones[row3][col3]->id != CARD_NONE && GetTypeGroup(gTurnZones[row3][col3]->id) == 1 &&
+        gTurnZones[row3][col3]->id != CARD_NONE && GetTypeGroup(gTurnZones[row3][col3]->id) == TYPE_GROUP_MONSTER &&
         !gTurnZones[row3][col3]->isFaceUp)
       return 1;
   }
   return 0;
-}*/
-
-NAKED
-static u8 sub_801AEA4 (void) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, sb\n\
-	mov r6, r8\n\
-	push {r6, r7}\n\
-	ldr r2, _0801AF50\n\
-	ldrb r0, [r2, #2]\n\
-	lsrs r6, r0, #4\n\
-	movs r1, #0xf\n\
-	adds r5, r1, #0\n\
-	ands r5, r0\n\
-	ldrb r0, [r2, #3]\n\
-	lsrs r2, r0, #4\n\
-	mov r8, r2\n\
-	adds r7, r1, #0\n\
-	ands r7, r0\n\
-	ldr r0, _0801AF54\n\
-	mov sb, r0\n\
-	lsls r0, r6, #2\n\
-	adds r0, r0, r6\n\
-	adds r0, r0, r5\n\
-	lsls r0, r0, #2\n\
-	mov r1, sb\n\
-	adds r4, r0, r1\n\
-	ldr r0, [r4]\n\
-	ldrh r0, [r0]\n\
-	bl SetCardInfo\n\
-	ldr r0, _0801AF58\n\
-	ldrb r0, [r0, #0x1e]\n\
-	cmp r0, #0\n\
-	bne _0801AF64\n\
-	bl WhoseTurn\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	bl GetDuelistStatus\n\
-	lsls r0, r0, #0x18\n\
-	cmp r0, #0\n\
-	beq _0801AF64\n\
-	ldr r0, _0801AF5C\n\
-	ldr r0, [r0]\n\
-	ldrb r1, [r0, #2]\n\
-	movs r0, #3\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	bne _0801AF64\n\
-	ldr r1, _0801AF60\n\
-	strb r6, [r1, #2]\n\
-	strb r5, [r1, #3]\n\
-	ldr r0, [r4]\n\
-	ldrh r0, [r0]\n\
-	strh r0, [r1]\n\
-	bl IsTrapTriggered\n\
-	cmp r0, #1\n\
-	bne _0801AF64\n\
-	ldr r0, [r4]\n\
-	bl ZoneHasUnlockedMonsterCard\n\
-	cmp r0, #1\n\
-	bne _0801AF64\n\
-	mov r2, r8\n\
-	lsls r0, r2, #2\n\
-	add r0, r8\n\
-	adds r0, r0, r7\n\
-	lsls r0, r0, #2\n\
-	mov r1, sb\n\
-	adds r4, r0, r1\n\
-	ldr r1, [r4]\n\
-	ldrh r0, [r1]\n\
-	cmp r0, #0\n\
-	beq _0801AF64\n\
-	bl GetTypeGroup\n\
-	cmp r0, #1\n\
-	bne _0801AF64\n\
-	ldr r0, [r4]\n\
-	ldrb r1, [r0, #5]\n\
-	movs r0, #0x10\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	bne _0801AF64\n\
-	movs r0, #1\n\
-	b _0801AF66\n\
-	.align 2, 0\n\
-_0801AF50: .4byte 0x02021C00\n\
-_0801AF54: .4byte gTurnZones\n\
-_0801AF58: .4byte gCardInfo\n\
-_0801AF5C: .4byte gTurnDuelistBattleState\n\
-_0801AF60: .4byte gTrapEffectData\n\
-_0801AF64:\n\
-	movs r0, #0\n\
-_0801AF66:\n\
-	pop {r3, r4}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r1}\n\
-	bx r1");
 }
 
-NAKED
 static u8 sub_801AF74 (void) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, sb\n\
-	mov r6, r8\n\
-	push {r6, r7}\n\
-	ldr r2, _0801B020 @ =0x02021C00\n\
-	ldrb r0, [r2, #2]\n\
-	lsrs r6, r0, #4\n\
-	movs r1, #0xf\n\
-	adds r5, r1, #0\n\
-	ands r5, r0\n\
-	ldrb r0, [r2, #3]\n\
-	lsrs r2, r0, #4\n\
-	mov r8, r2\n\
-	adds r7, r1, #0\n\
-	ands r7, r0\n\
-	ldr r0, _0801B024 @ =0x02023FD0\n\
-	mov sb, r0\n\
-	lsls r0, r6, #2\n\
-	adds r0, r0, r6\n\
-	adds r0, r0, r5\n\
-	lsls r0, r0, #2\n\
-	mov r1, sb\n\
-	adds r4, r0, r1\n\
-	ldr r0, [r4]\n\
-	ldrh r0, [r0]\n\
-	bl SetCardInfo\n\
-	ldr r0, _0801B028 @ =0x02021AD0\n\
-	ldrb r0, [r0, #0x1e]\n\
-	cmp r0, #0\n\
-	beq _0801B034\n\
-	bl WhoseTurn\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	bl GetDuelistStatus\n\
-	lsls r0, r0, #0x18\n\
-	cmp r0, #0\n\
-	beq _0801B034\n\
-	ldr r0, _0801B02C @ =0x02023FC0\n\
-	ldr r0, [r0]\n\
-	ldrb r1, [r0, #2]\n\
-	movs r0, #3\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	bne _0801B034\n\
-	ldr r1, _0801B030 @ =0x020245A0\n\
-	strb r6, [r1, #2]\n\
-	strb r5, [r1, #3]\n\
-	ldr r0, [r4]\n\
-	ldrh r0, [r0]\n\
-	strh r0, [r1]\n\
-	bl IsTrapTriggered\n\
-	cmp r0, #1\n\
-	bne _0801B034\n\
-	ldr r0, [r4]\n\
-	bl ZoneHasUnlockedMonsterCard\n\
-	cmp r0, #1\n\
-	bne _0801B034\n\
-	mov r2, r8\n\
-	lsls r0, r2, #2\n\
-	add r0, r8\n\
-	adds r0, r0, r7\n\
-	lsls r0, r0, #2\n\
-	mov r1, sb\n\
-	adds r4, r0, r1\n\
-	ldr r1, [r4]\n\
-	ldrh r0, [r1]\n\
-	cmp r0, #0\n\
-	beq _0801B034\n\
-	bl GetTypeGroup\n\
-	cmp r0, #1\n\
-	bne _0801B034\n\
-	ldr r0, [r4]\n\
-	ldrb r1, [r0, #5]\n\
-	movs r0, #0x10\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	bne _0801B034\n\
-	movs r0, #1\n\
-	b _0801B036\n\
-	.align 2, 0\n\
-_0801B020: .4byte 0x02021C00\n\
-_0801B024: .4byte 0x02023FD0\n\
-_0801B028: .4byte 0x02021AD0\n\
-_0801B02C: .4byte 0x02023FC0\n\
-_0801B030: .4byte 0x020245A0\n\
-_0801B034:\n\
-	movs r0, #0\n\
-_0801B036:\n\
-	pop {r3, r4}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r1}\n\
-	bx r1");
+  u8 row2 = sAI_Command.zone1Position >> 4;
+  u8 col2 = sAI_Command.zone1Position & 0xF;
+  u8 row3 = sAI_Command.zone2Position >> 4;
+  u8 col3 = sAI_Command.zone2Position & 0xF;
+  SetCardInfo(gTurnZones[row2][col2]->id);
+  if (gCardInfo.unk1E && GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
+    gTrapEffectData.originRow = row2;
+    gTrapEffectData.originCol = col2;
+    do { gTrapEffectData.originCardId = gTurnZones[row2][col2]->id; } while (0); // load-bearing do-while: raises alloc priority, see docs/lessons/agbcc-matching-tricks.md
+    if (IsTrapTriggered() == 1 && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE &&
+        gTurnZones[row3][col3]->id != CARD_NONE && GetTypeGroup(gTurnZones[row3][col3]->id) == TYPE_GROUP_MONSTER &&
+        !gTurnZones[row3][col3]->isFaceUp)
+      return 1;
+  }
+  return 0;
 }
 
 static u8 sub_801B044 (void) {
