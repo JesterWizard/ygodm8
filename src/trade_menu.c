@@ -5803,3 +5803,11 @@ void sub_803DA54 (void) {
   *oam = 0x100;
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_803DAB8")))
+void sub_803DAB8 (void) {
+  gBLDCNT = 0xFA;
+  gBLDALPHA = 0x10;
+  gBLDY = 8;
+}
+asm(".align 2, 0");
