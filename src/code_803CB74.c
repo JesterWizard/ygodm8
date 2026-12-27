@@ -1,11 +1,11 @@
 #include "global.h"
 
-struct Unk2022EC0_803CB74 {
+struct TradeState {
   u8 filler0[0x321];
   u8 unk321[801];
 };
 
-extern struct Unk2022EC0_803CB74 g2022EC0;
+extern struct TradeState g2022EC0;
 extern u8 g80DD808[];
 extern u8 g80DD80D[];
 extern const u8 g80DEA6C[];
