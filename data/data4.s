@@ -645,7 +645,10 @@ gCbb3TileIds:
     .incbin "baserom.gba", 0xCD778, 0xB8
     .global gCardShopTextTilesH
 gCardShopTextTilesH:
-    .incbin "baserom.gba", 0xCD830, 0x3F8
+    .incbin "baserom.gba", 0xCD830, 0x230
+    .global gRomPtr_01
+gRomPtr_01:
+    .incbin "baserom.gba", 0xCDA60, 0x1C8
     .global gCardShopTextTilesF
 gCardShopTextTilesF:
     .incbin "baserom.gba", 0xCDC28, 0x28
@@ -1032,10 +1035,19 @@ gTradeQtyOamXTable:
     .incbin "baserom.gba", 0xDD9C6, 0x16
     .global gTradeTextTilesJ
 gTradeTextTilesJ:
-    .incbin "baserom.gba", 0xDD9DC, 0x558
+    .incbin "baserom.gba", 0xDD9DC, 0x190
+    .incbin "baserom.gba", 0xDDB6C, 0x26C
+    .incbin "baserom.gba", 0xDDDD8, 0xC4
+    .global gRomPtr_35
+gRomPtr_35:
+    .incbin "baserom.gba", 0xDDE9C, 0x98
     .global gStringTilesGfx
 gStringTilesGfx:
-    .incbin "baserom.gba", 0xDDF34, 0xD0
+    .incbin "baserom.gba", 0xDDF34, 0x18
+    .global gRomPtr_36
+gRomPtr_36:
+    .incbin "baserom.gba", 0xDDF4C, 0x30
+    .incbin "baserom.gba", 0xDDF7C, 0x88
     .global gTradeTextTilesI
 gTradeTextTilesI:
     .incbin "baserom.gba", 0xDE004, 0x190
@@ -1053,16 +1065,25 @@ gTradeTextTilesE:
     .incbin "baserom.gba", 0xDE4DC, 0x30
     .global gTradeTextTilesD
 gTradeTextTilesD:
-    .incbin "baserom.gba", 0xDE50C, 0x218
+    .incbin "baserom.gba", 0xDE50C, 0x88
+    .global gRomPtr_38
+gRomPtr_38:
+    .incbin "baserom.gba", 0xDE594, 0x190
     .global gTradeTextTilesC
 gTradeTextTilesC:
     .incbin "baserom.gba", 0xDE724, 0x26C
     .global gTradeTextTilesB
 gTradeTextTilesB:
-    .incbin "baserom.gba", 0xDE990, 0xDC
+    .incbin "baserom.gba", 0xDE990, 0xC4
+    .global gRomPtr_39
+gRomPtr_39:
+    .incbin "baserom.gba", 0xDEA54, 0x18
     .global gTradeTextTilesA
 gTradeTextTilesA:
-    .incbin "baserom.gba", 0xDEA6C, 0xD24
+    .incbin "baserom.gba", 0xDEA6C, 0x30
+    .global gRomPtr_40
+gRomPtr_40:
+    .incbin "baserom.gba", 0xDEA9C, 0xCF4
     .global gLinkResultCodeTable
 gLinkResultCodeTable:
     .incbin "baserom.gba", 0xDF790, 0x414
@@ -8061,7 +8082,19 @@ gTitleBgRowsJ:
     .incbin "baserom.gba", 0xA351EC, 0x4B0
     .global gTitlePaletteF
 gTitlePaletteF:
-    .incbin "baserom.gba", 0xA3569C, 0x180
+    .incbin "baserom.gba", 0xA3569C, 0x80
+    .global gRomPtr_41
+gRomPtr_41:
+    .incbin "baserom.gba", 0xA3571C, 0x40
+    .global gRomPtr_42
+gRomPtr_42:
+    .incbin "baserom.gba", 0xA3575C, 0x20
+    .global gRomPtr_43
+gRomPtr_43:
+    .incbin "baserom.gba", 0xA3577C, 0x80
+    .global gRomPtr_44
+gRomPtr_44:
+    .incbin "baserom.gba", 0xA357FC, 0x20
     .global gTitleBgRowsI
 gTitleBgRowsI:
     .incbin "baserom.gba", 0xA3581C, 0x960
@@ -8073,13 +8106,39 @@ gTitleBgRowsH:
     .incbin "baserom.gba", 0xA3875C, 0x4B0
     .global gTitlePaletteE
 gTitlePaletteE:
-    .incbin "baserom.gba", 0xA38C0C, 0x180
+    .incbin "baserom.gba", 0xA38C0C, 0x80
+    .global gRomPtr_45
+gRomPtr_45:
+    .incbin "baserom.gba", 0xA38C8C, 0x40
+    .global gRomPtr_46
+gRomPtr_46:
+    .incbin "baserom.gba", 0xA38CCC, 0x20
+    .global gRomPtr_47
+gRomPtr_47:
+    .incbin "baserom.gba", 0xA38CEC, 0x80
+    .global gRomPtr_48
+gRomPtr_48:
+    .incbin "baserom.gba", 0xA38D6C, 0x20
     .global gTitleBgRowsG
 gTitleBgRowsG:
-    .incbin "baserom.gba", 0xA38D8C, 0x2F48
+    .incbin "baserom.gba", 0xA38D8C, 0x960
+    .incbin "baserom.gba", 0xA396EC, 0x25E8
     .global gTitleBlobA
 gTitleBlobA:
-    .incbin "baserom.gba", 0xA3BCD4, 0x630
+    .incbin "baserom.gba", 0xA3BCD4, 0x4B0
+    .incbin "baserom.gba", 0xA3C184, 0x80
+    .global gRomPtr_51
+gRomPtr_51:
+    .incbin "baserom.gba", 0xA3C204, 0x40
+    .global gRomPtr_52
+gRomPtr_52:
+    .incbin "baserom.gba", 0xA3C244, 0x20
+    .global gRomPtr_53
+gRomPtr_53:
+    .incbin "baserom.gba", 0xA3C264, 0x80
+    .global gRomPtr_54
+gRomPtr_54:
+    .incbin "baserom.gba", 0xA3C2E4, 0x20
     .global gTitleTilesetB
 gTitleTilesetB:
     .incbin "baserom.gba", 0xA3C304, 0x412C
@@ -8648,7 +8707,10 @@ gDataBlock_1934:
 
     .global gDataBlock_1935
 gDataBlock_1935:
-    .incbin "baserom.gba", 0xAAE088, 0x3C664
+    .incbin "baserom.gba", 0xAAE088, 0x3C5D4
+    .global gRomPtr_57
+gRomPtr_57:
+    .incbin "baserom.gba", 0xAEA65C, 0x90
     .global gScaleTable
 gScaleTable:
     .incbin "baserom.gba", 0xAEA6EC, 0xB4
@@ -8669,7 +8731,10 @@ gSoundNoteTableB:
     .incbin "baserom.gba", 0xAEA884, 0x3C
     .global gCgb3Vol
 gCgb3Vol:
-    .incbin "baserom.gba", 0xAEA8C0, 0x44
+    .incbin "baserom.gba", 0xAEA8C0, 0x10
+    .global gRomPtr_58
+gRomPtr_58:
+    .incbin "baserom.gba", 0xAEA8D0, 0x34
     .global gXcmdTable
 gXcmdTable:
     .incbin "baserom.gba", 0xAEA904, 0x11408
@@ -8678,16 +8743,34 @@ gMusicPlayerInfoTable:
     .incbin "baserom.gba", 0xAFBD0C, 0xD8
     .global gSongInfoTable
 gSongInfoTable:
-    .incbin "baserom.gba", 0xAFBDE4, 0x2E44EC
+    .incbin "baserom.gba", 0xAFBDE4, 0x2DFAB4
+    .global gRomPtr_24
+gRomPtr_24:
+    .incbin "baserom.gba", 0xDDB898, 0x4A38
     .global gDataBlockC
 gDataBlockC:
-    .incbin "baserom.gba", 0xDE02D0, 0x13BC
+    .incbin "baserom.gba", 0xDE02D0, 0x4B0
+    .global gRomPtr_25
+gRomPtr_25:
+    .incbin "baserom.gba", 0xDE0780, 0x80
+    .global gRomPtr_26
+gRomPtr_26:
+    .incbin "baserom.gba", 0xDE0800, 0xE8C
     .global gDataBlockB
 gDataBlockB:
     .incbin "baserom.gba", 0xDE168C, 0x4B0
     .global gDataBlockA
 gDataBlockA:
-    .incbin "baserom.gba", 0xDE1B3C, 0x13CC
+    .incbin "baserom.gba", 0xDE1B3C, 0x4B0
+    .global gRomPtr_27
+gRomPtr_27:
+    .incbin "baserom.gba", 0xDE1FEC, 0x20
+    .global gRomPtr_28
+gRomPtr_28:
+    .incbin "baserom.gba", 0xDE200C, 0xB8C
+    .global gRomPtr_29
+gRomPtr_29:
+    .incbin "baserom.gba", 0xDE2B98, 0x370
 
     .global gCbb0TilesF
 gCbb0TilesF:
@@ -8843,7 +8926,13 @@ gSbb18Rows8A:
 
     .global gPaletteRowFixed80
 gPaletteRowFixed80:
-    .incbin "baserom.gba", 0xDF0908, 0xD28
+    .incbin "baserom.gba", 0xDF0908, 0x20
+    .global gRomPtr_55
+gRomPtr_55:
+    .incbin "baserom.gba", 0xDF0928, 0xB08
+    .global gRomPtr_56
+gRomPtr_56:
+    .incbin "baserom.gba", 0xDF1430, 0x200
 
     .global gSpriteAnimFrame01
 gSpriteAnimFrame01:

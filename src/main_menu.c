@@ -1,5 +1,12 @@
 #include "global.h"
 
+extern const unsigned char gRomPtr_24[];
+extern const unsigned char gRomPtr_25[];
+extern const unsigned char gRomPtr_26[];
+extern const unsigned char gRomPtr_27[];
+extern const unsigned char gRomPtr_28[];
+extern const unsigned char gRomPtr_29[];
+
 //TODO: rename file to game_menu.c?
 
 struct GameMenuData {
@@ -477,7 +484,7 @@ void LoadGameMenuIwramStripTilesAndPalette(struct GameMenuData *menuData) {
   u8 *dst2;
   u8 *base;
   u8 *src;
-  LZ77UnCompWram((void *)0x08DE0800, base = (void *)0x02008400);
+  LZ77UnCompWram((void *)gRomPtr_26, base = (void *)0x02008400);
   i = 0;
   do { dst1 = base + 0x6800; } while (0); // load-bearing: raises dst1's alloc priority so it takes r5, dst2 r6, as retail
   dst2 = base + 0x7000;
@@ -493,7 +500,7 @@ void LoadGameMenuIwramStripTilesAndPalette(struct GameMenuData *menuData) {
     dst2 += 0x40;
     offset += 0x3c;
   } while (++i <= 0x13);
-  CpuSet((void *)0x08DE1FEC, (void *)0x020000A0, 0x10);
+  CpuSet((void *)gRomPtr_27, (void *)0x020000A0, 0x10);
 }
 
 // Placed in its own section so it lands at 0x080251D8 between the
@@ -506,7 +513,7 @@ void LoadGameMenuBgStripTilesAndPalette (struct GameMenuData *menuData) {
   int offset;
   u8 *p;
   u32 d;
-  LZ77UnCompWram((void *)0x08DDB898, gBgVram.cbb0);
+  LZ77UnCompWram((void *)gRomPtr_24, gBgVram.cbb0);
   i = 0;
   offset = 0;
   do {
@@ -517,7 +524,7 @@ void LoadGameMenuBgStripTilesAndPalette (struct GameMenuData *menuData) {
     CpuSet(p, (void *)d, 0x1e);
     offset += 0x3c;
   } while (++i <= 0x13);
-  CpuSet((void *)0x08DE0780, gPaletteBuffer, 0x40);
+  CpuSet((void *)gRomPtr_25, gPaletteBuffer, 0x40);
 }
 
 extern u8 *gTitleDataPtrA;
@@ -526,9 +533,9 @@ extern u8 *gTitleDataPtrA;
 // still-asm helpers in asm/main_menu.s (see ldscript.ld).
 __attribute__((section(".text_8025228")))
 void LoadGameMenuSecondaryBgTiles(struct GameMenuData *menuData) {
-  LZ77UnCompWram((void *)0x08DE200C, gTitleDataPtrA);
+  LZ77UnCompWram((void *)gRomPtr_28, gTitleDataPtrA);
   CopySpriteTilesToObjCharBuffer(0, gTitleDataPtrA, 0x100);
-  CpuSet((void *)0x08DE2B98, (void *)0x02000200, 0x50);
+  CpuSet((void *)gRomPtr_29, (void *)0x02000200, 0x50);
 }
 
 // Placed in its own section so it lands at 0x08025260 between the

@@ -1,5 +1,7 @@
 #include "global.h"
 
+extern const unsigned char gRomPtr_01[];
+
 #define SHOP_BOARD_NUM_ROWS 5 
 #define SHOP_BOARD_NUM_COLS 7
 #define SHOP_MAX_CARD_QTY 250
@@ -1700,7 +1702,7 @@ void ShowOneOfAKindCardCannotBeSoldMessage (void) {
   gOamBuffer[21] = 240;
   gOamBuffer[22] = 0xC00;
   gOamBuffer[23] = 0;
-  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x1000, (const u8 *)0x080CDA60, 0x901);
+  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x1000, (const u8 *)gRomPtr_01, 0x901);
   for (i = 0; i < 20; i++)
     CpuSet(gCardShopSbbRows[i], ((struct Cbb*)&gBgVram)->cbb2 + 0x3000 + (i << 6), 30);
   REG_DISPCNT &= ~DISPCNT_BG0_ON;

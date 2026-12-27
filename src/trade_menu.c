@@ -1,5 +1,23 @@
 #include "global.h"
 
+extern const unsigned char gRomPtr_35[];
+extern const unsigned char gRomPtr_36[];
+extern const unsigned char gRomPtr_38[];
+extern const unsigned char gRomPtr_39[];
+extern const unsigned char gRomPtr_40[];
+extern const unsigned char gRomPtr_41[];
+extern const unsigned char gRomPtr_42[];
+extern const unsigned char gRomPtr_43[];
+extern const unsigned char gRomPtr_44[];
+extern const unsigned char gRomPtr_45[];
+extern const unsigned char gRomPtr_46[];
+extern const unsigned char gRomPtr_47[];
+extern const unsigned char gRomPtr_48[];
+extern const unsigned char gRomPtr_51[];
+extern const unsigned char gRomPtr_52[];
+extern const unsigned char gRomPtr_53[];
+extern const unsigned char gRomPtr_54[];
+
 unsigned char gTradeCursorState; //cursor state: select, confirm, start, exit
 
 static unsigned short ProcessInput (void); //TODO: there's 3 different ProcessInput funcs in this file
@@ -2692,7 +2710,7 @@ void LoadTradeOfferSubmenuLabels (void) {
   u16 r7;
 
   CpuFill16(0, base = (void *)0x02008400, 32);
-  CopyStringTilesToVRAMBuffer(base + 0x20, (const u8 *)0x080DE594, 0x901);
+  CopyStringTilesToVRAMBuffer(base + 0x20, (const u8 *)gRomPtr_38, 0x901);
   for (i = 0; i < 20; i++)
     CpuCopy16(gTitleBgRowsI[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
   r7 = GetTileFromTileMapBuffer(4, 3, 0xB800) & 0xFF00;
@@ -2723,7 +2741,7 @@ void LoadTradeOfferCardIcons (void) {
   CopyStarTile(ptr + 0x20);
   CopySwordTile(ptr + 0x40);
   CopyShieldTile(ptr + 0x60);
-  CopyStringTilesToVRAMBuffer(ptr + 0xE0, (const u8 *)0x080DEA54, 0x1801);
+  CopyStringTilesToVRAMBuffer(ptr + 0xE0, (const u8 *)gRomPtr_39, 0x1801);
   i = 0;
   do {
     CpuCopy16(gAttributeIconTiles[i][gLanguage], gBgVram.cbb0 + 0xC220 + i * 128, 128);
@@ -3497,7 +3515,7 @@ void LoadTradeOfferHeaderText (void) {
   u8 *base;
 
   CpuFill16(0, base = (void *)0x02004400, 32);
-  CopyStringTilesToVRAMBuffer(base + 0x20, (const u8 *)0x080DEA9C, 0x901);
+  CopyStringTilesToVRAMBuffer(base + 0x20, (const u8 *)gRomPtr_40, 0x901);
   CpuFill16(0x5000, base + 0x3000, 0x800);
   DrawTradeOfferSortModeLabel();
 }
@@ -3546,7 +3564,7 @@ void LoadTradeOneOfKindMessageText (void) {
   u8 *base;
 
   CpuFill16(0, base = (void *)0x02008400, 32);
-  CopyStringTilesToVRAMBuffer(base + 0x20, (const u8 *)0x080DDE9C, 0x901);
+  CopyStringTilesToVRAMBuffer(base + 0x20, (const u8 *)gRomPtr_35, 0x901);
   i = 0;
   off = 0;
   do {
@@ -4169,18 +4187,18 @@ extern u16 gTradeTileIdsD[];
 __attribute__((section(".text6_803B31C")))
 void SetupTradeReceivedMiniCardOam (void) {
   u32 i;
-  void *src = (void *)0x08A3C204;
+  void *src = (void *)gRomPtr_51;
   void *dst = (void *)0x02011500;
   void *pal;
   void *src2;
   struct OamData *oam;
   CpuSet(src, dst, 0x10);
   CpuSet((u8 *)src + 0x20, (u8 *)dst + 0x400, 0x10);
-  CpuSet((void *)0x08A3C244, pal = (void *)0x02000340, 0x10);
-  src2 = (void *)0x08A3C264;
+  CpuSet((void *)gRomPtr_52, pal = (void *)0x02000340, 0x10);
+  src2 = (void *)gRomPtr_53;
   CpuSet(src2, (u8 *)dst + 0x20, 0x20);
   CpuSet((u8 *)src2 + 0x40, (u8 *)dst + 0x420, 0x20);
-  CpuSet((void *)0x08A3C2E4, (u8 *)pal + 0x20, 0x10);
+  CpuSet((void *)gRomPtr_54, (u8 *)pal + 0x20, 0x10);
   CopyMiniCardPalette((u16 *)((u8 *)pal - 0x140));
   for (i = 0; i <= 4; i++) {
     oam = (struct OamData *)gOamBuffer + i;
@@ -4803,17 +4821,17 @@ void SetupTradeOfferMiniCardOam (void) {
   u8 *src2;
   u32 i;
   struct OamData *oam;
-  src = (void *)0x08A38C8C;
+  src = (void *)gRomPtr_45;
   dst = (void *)0x02011500;
   CpuSet(src, dst, 0x10);
   CpuSet(src + 0x20, dst + 0x400, 0x10);
-  src3 = (void *)0x08A38CCC;
+  src3 = (void *)gRomPtr_46;
   dst2 = (void *)0x02000340;
   CpuSet(src3, dst2, 0x10);
-  src2 = (void *)0x08A38CEC;
+  src2 = (void *)gRomPtr_47;
   CpuSet(src2, dst + 0x20, 0x20);
   CpuSet(src2 + 0x40, dst + 0x420, 0x20);
-  CpuSet((void *)0x08A38D6C, dst2 + 0x20, 0x10);
+  CpuSet((void *)gRomPtr_48, dst2 + 0x20, 0x10);
   CopyMiniCardPalette((void *)(dst2 - 0x140));
   i = 0;
   do {
@@ -5728,18 +5746,18 @@ extern u16 gTradeOamXTableB[];
 __attribute__((section(".text6_8039724")))
 void SetupTradeTrunkMiniCardOam (void) {
   u32 i;
-  void *src = (void *)0x08A3571C;
+  void *src = (void *)gRomPtr_41;
   void *dst = (void *)0x02011500;
   void *pal;
   void *src2;
   struct OamData *oam;
   CpuSet(src, dst, 0x10);
   CpuSet((u8 *)src + 0x20, (u8 *)dst + 0x400, 0x10);
-  CpuSet((void *)0x08A3575C, pal = (void *)0x02000340, 0x10);
-  src2 = (void *)0x08A3577C;
+  CpuSet((void *)gRomPtr_42, pal = (void *)0x02000340, 0x10);
+  src2 = (void *)gRomPtr_43;
   CpuSet(src2, (u8 *)dst + 0x20, 0x20);
   CpuSet((u8 *)src2 + 0x40, (u8 *)dst + 0x420, 0x20);
-  CpuSet((void *)0x08A357FC, (u8 *)pal + 0x20, 0x10);
+  CpuSet((void *)gRomPtr_44, (u8 *)pal + 0x20, 0x10);
   CopyMiniCardPalette((u16 *)((u8 *)pal - 0x140));
   for (i = 0; i <= 4; i++) {
     oam = (struct OamData *)gOamBuffer + i;
@@ -5814,7 +5832,7 @@ void DrawTradeTrunkCardCost (u8 arg0) {
   u16 *ptr;
   u8 col;
   u8 row;
-  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC040, (const u8 *)0x080DDF4C, 0x801);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC040, (const u8 *)gRomPtr_36, 0x801);
   col = gTradeXTable[arg0];
   row = gTradeYTable[arg0];
   offset = (row << 5) + 0x7C00;

@@ -1,5 +1,8 @@
 #include "global.h"
 
+extern const unsigned char gRomPtr_55[];
+extern const unsigned char gRomPtr_56[];
+
 struct TurnVoice {
   u16 duelistId;
   u16 soundId;
@@ -1430,9 +1433,9 @@ extern u8 *gTitleDataPtrB;
 
 __attribute__((section(".textsub8023E28")))
 void LoadLinkDuelMenuSpriteTilesAndPalette(void) {
-  LZ77UnCompWram((void *)0x08DF0928, gTitleDataPtrB);
+  LZ77UnCompWram((void *)gRomPtr_55, gTitleDataPtrB);
   CopySpriteTilesToObjCharBuffer(0, gTitleDataPtrB, 0x100);
-  CpuSet((void *)0x08DF1430, (void *)0x02000200, 0x50);
+  CpuSet((void *)gRomPtr_56, (void *)0x02000200, 0x50);
 }
 
 // Placed in its own section so it lands at 0x08023E60 between the
