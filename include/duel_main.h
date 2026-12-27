@@ -2,10 +2,10 @@
 #define GUARD_DUEL_MAIN_H
 
 struct DuelText {
-  unsigned short unk0;
-  unsigned short unk2;
+  unsigned short cardId;
+  unsigned short cardId2;
   unsigned short rewardAmount; // used for capacity/money yield
-  unsigned short unk6;
+  unsigned short cardId3;
   unsigned char textId;
 };
 

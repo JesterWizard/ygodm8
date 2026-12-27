@@ -168,7 +168,7 @@ extern unsigned short gOamBuffer[];
 // MonsterAttackScreenMain
 void RunMonsterAttackScreen (void) {
   unsigned char i;
-  if (!gUnk2023EA0.unk18)
+  if (!gUnk2023EA0.resultCode)
     return;
   ClearCbb0Buffer();
   ClearCbb1Buffer();
@@ -225,7 +225,7 @@ void RunMonsterAttackScreen (void) {
       PlayLifePointDropAnimationForSide(0);
   }
   a:
-  if (gUnk2023EA0.unk18 == 5 || gUnk2023EA0.unk18 == 8)
+  if (gUnk2023EA0.resultCode == 5 || gUnk2023EA0.resultCode == 8)
     for (i = 0; i < 30; i++)
       WaitForVBlank();
 }
@@ -245,7 +245,7 @@ static void ClearCardFlags (void) {
 }
 
 static void InitCardFlags (void) {
-  switch (gUnk2023EA0.unk18) {
+  switch (gUnk2023EA0.resultCode) {
     case 0:
       break;
     case 1:
@@ -385,13 +385,13 @@ static void InitCardFlags (void) {
 
 //TODO: rename arg1 to something like whoseCard
 static void SetCardStats (unsigned char arg0_unused, unsigned char arg1) {
-  SetCardInfo(gUnk2023EA0.unk0[arg1].cardId);
+  SetCardInfo(gUnk2023EA0.duelists[arg1].cardId);
   if (sCardFlags[arg1].showAttack)
-    gCardInfo.atk = gUnk2023EA0.unk0[arg1].cardAttack;
+    gCardInfo.atk = gUnk2023EA0.duelists[arg1].cardAttack;
   else
     gCardInfo.atk = 0xFFFF;
   if (sCardFlags[arg1].showDefense)
-    gCardInfo.def = gUnk2023EA0.unk0[arg1].cardDefense;
+    gCardInfo.def = gUnk2023EA0.duelists[arg1].cardDefense;
   else
     gCardInfo.def = 0xFFFF;
   gCardInfo.type = TYPE_NONE;
@@ -899,14 +899,14 @@ static void InitLifePointCounterForSide (unsigned char arg0) {
     gOamBuffer[i * 4 + 3] = 0;
   }
   if (arg0 == 1) {
-    gE008B4->unk0 = gUnk2023EA0.unk0[1].initialLifePoints; //currentLifePoints =?
-    gE008B4->unk2 = gUnk2023EA0.unk0[1].initialLifePoints; //initialLifePoints =?
-    gE008B4->unk4 = gUnk2023EA0.unk0[1].lifePointsAfterDamage;
+    gE008B4->unk0 = gUnk2023EA0.duelists[1].initialLifePoints; //currentLifePoints =?
+    gE008B4->unk2 = gUnk2023EA0.duelists[1].initialLifePoints; //initialLifePoints =?
+    gE008B4->unk4 = gUnk2023EA0.duelists[1].lifePointsAfterDamage;
   }
   else {
-    gE008B4->unk0 = gUnk2023EA0.unk0[0].initialLifePoints;
-    gE008B4->unk2 = gUnk2023EA0.unk0[0].initialLifePoints;
-    gE008B4->unk4 = gUnk2023EA0.unk0[0].lifePointsAfterDamage;
+    gE008B4->unk0 = gUnk2023EA0.duelists[0].initialLifePoints;
+    gE008B4->unk2 = gUnk2023EA0.duelists[0].initialLifePoints;
+    gE008B4->unk4 = gUnk2023EA0.duelists[0].lifePointsAfterDamage;
   }
   gBLDCNT = 0;
   gBLDALPHA = 0;

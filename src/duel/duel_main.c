@@ -133,7 +133,7 @@ static void InitIngameDuel (void) {
   InitDuelMetaData();
   gDuelData.duelist = *gUnk8E00B30[gDuelData.opponent];
   gDuelData.winner = DUEL_WINNER_OPPONENT;
-  gDuelData.unk2A = 1;
+  gDuelData.numRewardCards = 1;
   gDuelData.duelMusic = gUnk8E00B30[gDuelData.opponent]->duelMusic;
   gDuelData.winMusic = gUnk8E00B30[gDuelData.opponent]->winMusic;
   gDuelData.lossMusic = gUnk8E00B30[gDuelData.opponent]->lossMusic;
@@ -173,14 +173,14 @@ static void FadeToBlack (void) {
 // might also involve waiting for player input?
 void DisplayDuelText (struct DuelText* arg0) {
   if (arg0->textId != 0xFF)
-    DisplayDuelTextStringWithCards(gDuelTextStrings[arg0->textId], arg0->unk0, arg0->unk2, arg0->rewardAmount, 0);
+    DisplayDuelTextStringWithCards(gDuelTextStrings[arg0->textId], arg0->cardId, arg0->cardId2, arg0->rewardAmount, 0);
 }
 
 void ResetDuelTextData (struct DuelText* arg0) {
-  arg0->unk0 = 0;
-  arg0->unk2 = 0;
+  arg0->cardId = 0;
+  arg0->cardId2 = 0;
   arg0->rewardAmount = 0;
-  arg0->unk6 = 0;
+  arg0->cardId3 = 0;
   arg0->textId = 0xFF;
 }
 
@@ -222,12 +222,12 @@ static void InitDuelMetaData (void) {
   gDuelData.moneyReward = 0;
   gDuelData.duelMusic = 0;
   for (i = 0; i < 10; i++)
-    gDuelData.unk14[i] = 0;
+    gDuelData.rewardCards[i] = 0;
   gDuelData.capacityYield = 0;
-  gDuelData.unk2A = 0;
+  gDuelData.numRewardCards = 0;
   gDuelData.winner = DUEL_WINNER_OPPONENT;
-  gDuelData.unk2c = 0;
-  gDuelData.unk2d = 1;
+  gDuelData.duelistLevelUpPending = 0;
+  gDuelData.isDuelOver = 1;
   gDuelData.duelist = *gUnk8E00B30[0]; //dummy duelist?
 }
 
@@ -337,7 +337,7 @@ void LinkDuelMain (void) {
   unsigned char turn;
   struct DuelText duelText;
   PrepareLinkDuelHandshake();
-  if (g3000C38.unk34)
+  if (g3000C38.status)
     return;
   FadeOutAllMusic(2);
   PlayMusic(SFX_TRANSITION_OVERWORLD_TO_ANTE);
@@ -375,7 +375,7 @@ void LinkDuelMain (void) {
       DecrementSorlTurns(ACTIVE_DUELIST);
     UnlockCardsInRow(ACTIVE_DUELIST_MONSTER_ROW);
     UnlockCardsInRow(ACTIVE_DUELIST_HAND);
-    if (g3000C38.unk34)
+    if (g3000C38.status)
       break;
   }
   OnLinkDuelEnd();
@@ -383,7 +383,7 @@ void LinkDuelMain (void) {
 
 static void StartPlayerLinkTurn (void) {
   struct DuelText duelText;
-  g3000C38.unk32 = 0;
+  g3000C38.turnFlag = 0;
   if (NumEmptyZonesInRow(gTurnZones[4]) > 0) {
     TryDrawingCard(DUEL_PLAYER);
     if (IsDuelOver() == TRUE) {
@@ -394,7 +394,7 @@ static void StartPlayerLinkTurn (void) {
       DisplayLinkingDuelText(&duelText);
       do {
         ExchangeLinkDuelPacketWithChecksum();
-      } while (g3000C38.unk34);
+      } while (g3000C38.status);
       return;
     }
     else
@@ -424,11 +424,11 @@ static void StartOpponentLinkTurn (void) {
   struct DuelCursor curPos = gDuelCursor;
   bool32 r4 = 0;
 
-  g3000C38.unk32 = 1;
+  g3000C38.turnFlag = 1;
   while (1) {
     do {
       ExchangeLinkDuelPacketWithChecksum();
-    } while (g3000C38.unk34);
+    } while (g3000C38.status);
     DispatchReceivedLinkDuelPacketHandler();
     switch (g2021D9C) {
     case 3:
@@ -492,9 +492,9 @@ static void PrepareLinkDuelHandshake (void) {
   InitLinkSerialHardware();
   InitLinkDuelData();
   ExchangeLinkDuelDecks();
-  if (!g3000C38.unk34)
+  if (!g3000C38.status)
     if (gLinkDuelMenuData.deckCapacity != g2021D70)
-      g3000C38.unk34 = 0xFE;
+      g3000C38.status = 0xFE;
     else
       DecideLinkDuelFirstTurnByCoinFlip();
 }
@@ -543,7 +543,7 @@ static void LinkDuelWin (void) {
     duelText.textId = DUEL_TEXT_OPPONENT_DECK_OUT;
     DisplayDuelText(&duelText);
   }
-  if (gDuelData.unk2d) {
+  if (gDuelData.isDuelOver) {
     PlayMusic(gDuelData.winMusic);
     ResetDuelTextData(&duelText);
     duelText.textId = DUEL_TEXT_DUEL_VICTORY;
@@ -570,7 +570,7 @@ static void LinkDuelLoss (void) {
     duelText.textId = DUEL_TEXT_PLAYER_DECK_OUT;
     DisplayDuelText(&duelText);
   }
-  if (gDuelData.unk2d) {
+  if (gDuelData.isDuelOver) {
     PlayMusic(gDuelData.lossMusic);
     ResetDuelTextData(&duelText);
     duelText.textId = DUEL_TEXT_DUEL_LOSS;
@@ -596,16 +596,16 @@ static void InitLinkDuelData (void) {
     g2021D80[i] = 0;
 
   for (i = 0; i < 10; i++)
-    gDuelData.unk14[i] = 0;
+    gDuelData.rewardCards[i] = 0;
 
   gDuelData.moneyReward = 0;
   gDuelData.opponent = 0;
   gDuelData.ante = gAnte;
   gDuelData.capacityYield = 10;
-  gDuelData.unk2A = 0;
+  gDuelData.numRewardCards = 0;
   gDuelData.winner = DUEL_WINNER_OPPONENT;
-  gDuelData.unk2c = 0;
-  gDuelData.unk2d = 1;
+  gDuelData.duelistLevelUpPending = 0;
+  gDuelData.isDuelOver = 1;
   gDuelData.duelist = *gUnk8E00B30[0];
   gDuelData.duelMusic = 500;
   gDuelData.winMusic = 43;
@@ -783,13 +783,13 @@ void LinkDuelMenu (void) {
         RedrawLinkDuelMenuForLinkDuelStart();
         LinkDuelMain();
         PlayMusic(MUSIC_DECK_ADJUSTMENT_MENU);
-        if (g3000C38.unk34 == 0xFE) {
+        if (g3000C38.status == 0xFE) {
           SetLinkDuelMenuAction(8);
           ResetLinkDuelMenuBlinkCounter();
           PlayMusic(SFX_FORBIDDEN);
           ShowLinkDuelMenuCapacityMismatchMessage();
         }
-        else if (g3000C38.unk34) {
+        else if (g3000C38.status) {
           SetLinkDuelMenuAction(9);
           ResetLinkDuelMenuBlinkCounter();
           PlayMusic(SFX_FORBIDDEN);
@@ -1621,10 +1621,10 @@ void UpdateLinkDuelMenuMainBlending (void) {
 
 __attribute__((section(".textsub80240BC")))
 void ResetLinkDuelTextData (struct DuelText* arg0) {
-  arg0->unk0 = 0;
-  arg0->unk2 = 0;
+  arg0->cardId = 0;
+  arg0->cardId2 = 0;
   arg0->rewardAmount = 0;
-  arg0->unk6 = 0;
+  arg0->cardId3 = 0;
   arg0->textId = 0xFF;
 }
 
@@ -1663,12 +1663,12 @@ void ExchangeLinkDuelDecks(void)
       len--;
     }
   }
-  g3000C38.unkC = g3000C78;
-  g3000C38.unk10 = g3001078;
-  g3000C38.unk0 = 0x67;
-  g3000C38.unk28 = ComputeLinkDataChecksum(g3000C78, 0x67);
+  g3000C38.sendBufferBase = g3000C78;
+  g3000C38.recvBufferBase = g3001078;
+  g3000C38.transferWordLimit = 0x67;
+  g3000C38.dataChecksum = ComputeLinkDataChecksum(g3000C78, 0x67);
   ExchangeLinkDataTryingBothFlows();
-  if (g3000C38.unk34 == 0) {
+  if (g3000C38.status == 0) {
     src = g3001078;
     for (i = 0; g80C1910[i].ptr != 0; i++) {
       dst = g80C1910[i].ptr;
@@ -1694,19 +1694,19 @@ void DecideLinkDuelFirstTurnByCoinFlip(void)
   g3000C78[4] = gUnk_8E01098[3];
   g3000C78[5] = gUnk_8E01098[4];
   g3000C78[6] = gUnk_8E01098[5];
-  g3000C38.unkC = g3000C78;
-  g3000C38.unk10 = g3001078;
-  g3000C38.unk0 = 7;
-  g3000C38.unk28 = ComputeLinkDataChecksum(g3000C78, 7);
+  g3000C38.sendBufferBase = g3000C78;
+  g3000C38.recvBufferBase = g3001078;
+  g3000C38.transferWordLimit = 7;
+  g3000C38.dataChecksum = ComputeLinkDataChecksum(g3000C78, 7);
   ExchangeLinkDataTryingBothFlows();
-  if (g3000C38.unk34 == 0) {
+  if (g3000C38.status == 0) {
     if (g3000C78[0] == g3001078[0]) {
-      if (g3000C38.unk31 == 0)
+      if (g3000C38.handshakeMode == 0)
         gWhoseTurn = 0;
       else
         gWhoseTurn = 1;
     } else {
-      if (g3000C38.unk31 == 0)
+      if (g3000C38.handshakeMode == 0)
         gWhoseTurn = 1;
       else
         gWhoseTurn = 0;
@@ -1725,13 +1725,13 @@ void SetLinkDuelFirstTurnFromLinkRole(void)
   g3000C78[4] = gUnk_8E01098[3];
   g3000C78[5] = gUnk_8E01098[4];
   g3000C78[6] = gUnk_8E01098[5];
-  g3000C38.unkC = g3000C78;
-  g3000C38.unk10 = g3001078;
-  g3000C38.unk0 = 7;
-  g3000C38.unk28 = ComputeLinkDataChecksum(g3000C78, 7);
+  g3000C38.sendBufferBase = g3000C78;
+  g3000C38.recvBufferBase = g3001078;
+  g3000C38.transferWordLimit = 7;
+  g3000C38.dataChecksum = ComputeLinkDataChecksum(g3000C78, 7);
   ExchangeLinkDataTryingBothFlows();
-  if (g3000C38.unk34 == 0) {
-    if (g3000C38.unk31 == 0)
+  if (g3000C38.status == 0) {
+    if (g3000C38.handshakeMode == 0)
       gWhoseTurn = 0;
     else
       gWhoseTurn = 1;
@@ -1749,13 +1749,13 @@ void SetLinkDuelFirstTurnFromOppositeLinkRole(void)
   g3000C78[4] = gUnk_8E01098[3];
   g3000C78[5] = gUnk_8E01098[4];
   g3000C78[6] = gUnk_8E01098[5];
-  g3000C38.unkC = g3000C78;
-  g3000C38.unk10 = g3001078;
-  g3000C38.unk0 = 7;
-  g3000C38.unk28 = ComputeLinkDataChecksum(g3000C78, 7);
+  g3000C38.sendBufferBase = g3000C78;
+  g3000C38.recvBufferBase = g3001078;
+  g3000C38.transferWordLimit = 7;
+  g3000C38.dataChecksum = ComputeLinkDataChecksum(g3000C78, 7);
   ExchangeLinkDataTryingBothFlows();
-  if (g3000C38.unk34 == 0) {
-    if (g3000C38.unk31 == 0)
+  if (g3000C38.status == 0) {
+    if (g3000C38.handshakeMode == 0)
       gWhoseTurn = 1;
     else
       gWhoseTurn = 0;
@@ -1864,7 +1864,7 @@ void ApplyLinkDuelMenuMessageBlending(void) {
 __attribute__((section(".textsub802405C")))
 void DisplayLinkDuelText (struct DuelText* arg0) {
   if (arg0->textId != 0xFF)
-    DisplayDuelTextStringWithCards(gDuelTextStrings[arg0->textId], arg0->unk0, arg0->unk2, arg0->rewardAmount, 0);
+    DisplayDuelTextStringWithCards(gDuelTextStrings[arg0->textId], arg0->cardId, arg0->cardId2, arg0->rewardAmount, 0);
 }
 
 void DisplayLinkDuelTextboxText(u8*, u16, u16, u16, u16);
@@ -1872,7 +1872,7 @@ void DisplayLinkDuelTextboxText(u8*, u16, u16, u16, u16);
 __attribute__((section(".textsub802408C")))
 void DisplayLinkingDuelText (struct DuelText* arg0) {
   if (arg0->textId != 0xFF)
-    DisplayLinkDuelTextboxText(gDuelTextStrings[arg0->textId], arg0->unk0, arg0->unk2, arg0->rewardAmount, 0);
+    DisplayLinkDuelTextboxText(gDuelTextStrings[arg0->textId], arg0->cardId, arg0->cardId2, arg0->rewardAmount, 0);
 }
 
 __attribute__((section(".textsub8023634")))

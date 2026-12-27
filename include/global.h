@@ -143,7 +143,7 @@ extern struct TrunkMenu gTrunkMenu;
 struct CardSortContext
 {
     u16* cards;
-    u32 unk4;
+    u32 reservedWord;
     u16 cardCount;
     u8 sortMode;
 };

@@ -136,12 +136,12 @@ static void AttackAtkPositionMonster (void) {
       }
       else
         sActionData.opponentLifePoints -= sActionData.playerCardAtkOrLifePointsMod - sActionData.opponentCardAtkOrLifePointsMod;
-      gUnk2023EA0.unk18 = 1;
+      gUnk2023EA0.resultCode = 1;
     }
     else {
       SetFlagPlayerGraveyard();
       SetFlagOpponentGraveyard();
-      gUnk2023EA0.unk18 = 2;
+      gUnk2023EA0.resultCode = 2;
     }
   }
   else {
@@ -152,7 +152,7 @@ static void AttackAtkPositionMonster (void) {
     }
     else
       sActionData.playerLifePoints -= sActionData.opponentCardAtkOrLifePointsMod - sActionData.playerCardAtkOrLifePointsMod;
-    gUnk2023EA0.unk18 = 3;
+    gUnk2023EA0.resultCode = 3;
   }
 }
 
@@ -163,10 +163,10 @@ static void PlayerAttackDefendingMonster (void) {
   if (sActionData.playerCardAtkOrLifePointsMod >= sActionData.opponentCardDefense) {
     if (sActionData.playerCardAtkOrLifePointsMod > sActionData.opponentCardDefense) {
       SetFlagOpponentGraveyard();
-      gUnk2023EA0.unk18 = 4;
+      gUnk2023EA0.resultCode = 4;
     }
     else
-      gUnk2023EA0.unk18 = 5;
+      gUnk2023EA0.resultCode = 5;
   }
   else {
     if (sActionData.playerLifePoints <= sActionData.opponentCardDefense - sActionData.playerCardAtkOrLifePointsMod) {
@@ -175,7 +175,7 @@ static void PlayerAttackDefendingMonster (void) {
     }
     else
       sActionData.playerLifePoints -= sActionData.opponentCardDefense - sActionData.playerCardAtkOrLifePointsMod;
-    gUnk2023EA0.unk18 = 6;
+    gUnk2023EA0.resultCode = 6;
   }
 }
 
@@ -191,26 +191,26 @@ static void OpponentAttackDefendingMonster (void) {
       }
       else
         sActionData.opponentLifePoints -= sActionData.playerCardDefense - sActionData.opponentCardAtkOrLifePointsMod;
-      gUnk2023EA0.unk18 = 7;
+      gUnk2023EA0.resultCode = 7;
     }
     else
-      gUnk2023EA0.unk18 = 8;
+      gUnk2023EA0.resultCode = 8;
   }
   else {
     SetFlagPlayerGraveyard();
-    gUnk2023EA0.unk18 = 9;
+    gUnk2023EA0.resultCode = 9;
   }
 }
 
 static void CopyActionCardsToBattleResultData (void) {
-  gUnk2023EA0.unk0[0].cardId = sActionData.playerCardId;
-  gUnk2023EA0.unk0[0].cardAttribute = sActionData.playerCardAttribute;
-  gUnk2023EA0.unk0[0].cardAttack = sActionData.playerCardAtkOrLifePointsMod;
-  gUnk2023EA0.unk0[0].cardDefense = sActionData.playerCardDefense;
-  gUnk2023EA0.unk0[1].cardId = sActionData.opponentCardId;
-  gUnk2023EA0.unk0[1].cardAttribute = sActionData.opponentCardAttribute;
-  gUnk2023EA0.unk0[1].cardAttack = sActionData.opponentCardAtkOrLifePointsMod;
-  gUnk2023EA0.unk0[1].cardDefense = sActionData.opponentCardDefense;
+  gUnk2023EA0.duelists[0].cardId = sActionData.playerCardId;
+  gUnk2023EA0.duelists[0].cardAttribute = sActionData.playerCardAttribute;
+  gUnk2023EA0.duelists[0].cardAttack = sActionData.playerCardAtkOrLifePointsMod;
+  gUnk2023EA0.duelists[0].cardDefense = sActionData.playerCardDefense;
+  gUnk2023EA0.duelists[1].cardId = sActionData.opponentCardId;
+  gUnk2023EA0.duelists[1].cardAttribute = sActionData.opponentCardAttribute;
+  gUnk2023EA0.duelists[1].cardAttack = sActionData.opponentCardAtkOrLifePointsMod;
+  gUnk2023EA0.duelists[1].cardDefense = sActionData.opponentCardDefense;
 }
 
 void CheckGraveyardAndLoserFlags (void) {
@@ -273,7 +273,7 @@ static void PlayerDirectAttack (void) {
   }
   else
     sActionData.opponentLifePoints -= sActionData.playerCardAtkOrLifePointsMod;
-  gUnk2023EA0.unk18 = 10;
+  gUnk2023EA0.resultCode = 10;
 }
 
 static void OpponentDirectAttack (void) {
@@ -284,7 +284,7 @@ static void OpponentDirectAttack (void) {
   }
   else
     sActionData.playerLifePoints-= sActionData.opponentCardAtkOrLifePointsMod;
-  gUnk2023EA0.unk18 = 15;
+  gUnk2023EA0.resultCode = 15;
 }
 
 static void IncreasePlayerLifePoints (void) {
@@ -329,9 +329,9 @@ static void SetFlagOpponentGraveyard (void) {
 
 static void UpdateLifePointsAfterAction (void) {
   gDuelLifePoints[sActionData.unk1A] = sActionData.playerLifePoints;
-  gUnk2023EA0.unk0[0].lifePointsAfterDamage = sActionData.playerLifePoints;
+  gUnk2023EA0.duelists[0].lifePointsAfterDamage = sActionData.playerLifePoints;
   gDuelLifePoints[sActionData.unk1B] = sActionData.opponentLifePoints;
-  gUnk2023EA0.unk0[1].lifePointsAfterDamage = sActionData.opponentLifePoints;
+  gUnk2023EA0.duelists[1].lifePointsAfterDamage = sActionData.opponentLifePoints;
 }
 
 static void SetLoserFlag (unsigned char arg0) {
@@ -357,9 +357,9 @@ static void SetActionPlayerDirectAttack (unsigned char fixedZoneId) {
   sActionData.playerCardAtkOrLifePointsMod = gCardInfo.atk;
   sActionData.playerCardDefense = gCardInfo.def;
   sActionData.playerLifePoints = gDuelLifePoints[DUEL_PLAYER];
-  gUnk2023EA0.unk0[0].initialLifePoints = gDuelLifePoints[DUEL_PLAYER];
+  gUnk2023EA0.duelists[0].initialLifePoints = gDuelLifePoints[DUEL_PLAYER];
   sActionData.opponentLifePoints = gDuelLifePoints[DUEL_OPPONENT];
-  gUnk2023EA0.unk0[1].initialLifePoints = gDuelLifePoints[DUEL_OPPONENT];
+  gUnk2023EA0.duelists[1].initialLifePoints = gDuelLifePoints[DUEL_OPPONENT];
   sActionData.unkA = fixedZoneId;
   sActionData.playerMonsterRow = 2;
 }
@@ -376,9 +376,9 @@ static void SetActionOpponentDirectAttack (unsigned char fixedZoneId) {
   sActionData.opponentCardAtkOrLifePointsMod = gCardInfo.atk;
   sActionData.opponentCardDefense = gCardInfo.def;
   sActionData.playerLifePoints = gDuelLifePoints[DUEL_PLAYER];
-  gUnk2023EA0.unk0[0].initialLifePoints = gDuelLifePoints[DUEL_PLAYER];
+  gUnk2023EA0.duelists[0].initialLifePoints = gDuelLifePoints[DUEL_PLAYER];
   sActionData.opponentLifePoints = gDuelLifePoints[DUEL_OPPONENT];
-  gUnk2023EA0.unk0[1].initialLifePoints = gDuelLifePoints[DUEL_OPPONENT];
+  gUnk2023EA0.duelists[1].initialLifePoints = gDuelLifePoints[DUEL_OPPONENT];
   sActionData.unk16 = fixedZoneId;
   sActionData.opponentMonsterRow = 1;
 }
@@ -396,7 +396,7 @@ static void SetActionAttackAtkPositionMonster (unsigned char playerFixedZoneId, 
   sActionData.playerCardDefense = gCardInfo.def;
   sActionData.playerCardAttribute = gCardInfo.attribute;
   sActionData.playerLifePoints = gDuelLifePoints[DUEL_PLAYER];
-  gUnk2023EA0.unk0[0].initialLifePoints = gDuelLifePoints[DUEL_PLAYER];
+  gUnk2023EA0.duelists[0].initialLifePoints = gDuelLifePoints[DUEL_PLAYER];
   sActionData.unkA = playerFixedZoneId;
   sActionData.playerMonsterRow = 2;
   sActionData.opponentCardId = gFixedZones[1][opponentFixedZoneId]->id;
@@ -408,7 +408,7 @@ static void SetActionAttackAtkPositionMonster (unsigned char playerFixedZoneId, 
   sActionData.opponentCardDefense = gCardInfo.def;
   sActionData.opponentCardAttribute = gCardInfo.attribute;
   sActionData.opponentLifePoints = gDuelLifePoints[DUEL_OPPONENT];
-  gUnk2023EA0.unk0[1].initialLifePoints = gDuelLifePoints[DUEL_OPPONENT];
+  gUnk2023EA0.duelists[1].initialLifePoints = gDuelLifePoints[DUEL_OPPONENT];
   sActionData.unk16 = opponentFixedZoneId;
   sActionData.opponentMonsterRow = 1;
 }
@@ -426,7 +426,7 @@ static void SetActionPlayerAttackDefendingMonster (unsigned char playerFixedZone
   sActionData.playerCardDefense = gCardInfo.def;
   sActionData.playerCardAttribute = gCardInfo.attribute;
   sActionData.playerLifePoints = gDuelLifePoints[DUEL_PLAYER];
-  gUnk2023EA0.unk0[0].initialLifePoints = gDuelLifePoints[DUEL_PLAYER];
+  gUnk2023EA0.duelists[0].initialLifePoints = gDuelLifePoints[DUEL_PLAYER];
   sActionData.unkA = playerFixedZoneId;
   sActionData.playerMonsterRow = 2;
   sActionData.opponentCardId = gFixedZones[1][opponentFixedZoneId]->id;
@@ -438,7 +438,7 @@ static void SetActionPlayerAttackDefendingMonster (unsigned char playerFixedZone
   sActionData.opponentCardDefense = gCardInfo.def;
   sActionData.opponentCardAttribute = gCardInfo.attribute;
   sActionData.opponentLifePoints = gDuelLifePoints[DUEL_OPPONENT];
-  gUnk2023EA0.unk0[1].initialLifePoints = gDuelLifePoints[DUEL_OPPONENT];
+  gUnk2023EA0.duelists[1].initialLifePoints = gDuelLifePoints[DUEL_OPPONENT];
   sActionData.unk16 = opponentFixedZoneId;
   sActionData.opponentMonsterRow = 1;
 }
@@ -456,7 +456,7 @@ static void SetActionOpponentAttackDefendingMonster (unsigned char playerFixedZo
   sActionData.playerCardDefense = gCardInfo.def;
   sActionData.playerCardAttribute = gCardInfo.attribute;
   sActionData.playerLifePoints = gDuelLifePoints[DUEL_PLAYER];
-  gUnk2023EA0.unk0[0].initialLifePoints = gDuelLifePoints[DUEL_PLAYER];
+  gUnk2023EA0.duelists[0].initialLifePoints = gDuelLifePoints[DUEL_PLAYER];
   sActionData.unkA = playerFixedZoneId;
   sActionData.playerMonsterRow = 2;
   sActionData.opponentCardId = gFixedZones[1][opponentFixedZoneId]->id;
@@ -468,7 +468,7 @@ static void SetActionOpponentAttackDefendingMonster (unsigned char playerFixedZo
   sActionData.opponentCardDefense = gCardInfo.def;
   sActionData.opponentCardAttribute = gCardInfo.attribute;
   sActionData.opponentLifePoints = gDuelLifePoints[DUEL_OPPONENT];
-  gUnk2023EA0.unk0[1].initialLifePoints = gDuelLifePoints[DUEL_OPPONENT];
+  gUnk2023EA0.duelists[1].initialLifePoints = gDuelLifePoints[DUEL_OPPONENT];
   sActionData.unk16 = opponentFixedZoneId;
   sActionData.opponentMonsterRow = 1;
 }
@@ -543,7 +543,7 @@ void SetOpponentLifePointsToSubtract (unsigned lifePoints) {
 
 // TODO: function doesn't return anything
 static unsigned char ApplyPlayerAttributeAdvantageInAtkVsAtkBattle (void) {
-  gUnk2023EA0.unk18 = 16;
+  gUnk2023EA0.resultCode = 16;
   SetFlagOpponentGraveyard();
   if (sActionData.playerCardAtkOrLifePointsMod < sActionData.opponentCardAtkOrLifePointsMod)
     return;
@@ -560,7 +560,7 @@ static unsigned char ApplyPlayerAttributeAdvantageInAtkVsAtkBattle (void) {
 // TODO: function doesn't return anything
 //(is it UB only if return val of the function is used?)
 static unsigned char ApplyOpponentAttributeAdvantageInAtkVsAtkBattle (void) {
-  gUnk2023EA0.unk18 = 17;
+  gUnk2023EA0.resultCode = 17;
   SetFlagPlayerGraveyard();
   if (sActionData.playerCardAtkOrLifePointsMod > sActionData.opponentCardAtkOrLifePointsMod)
     return;
@@ -644,7 +644,7 @@ unsigned char GetAttributeAdvantageResult (unsigned char a, unsigned char b) {
 
 // TODO: function returns nothing
 static unsigned char ApplyPlayerAttributeAdvantageWhenPlayerAttacksDefendingMonster (void) {
-  gUnk2023EA0.unk18 = 16;
+  gUnk2023EA0.resultCode = 16;
   SetFlagOpponentGraveyard();
 }
 // ApplyOpponentAttributeAdvantageWhenPlayerAttacksDefendingMonster/64 only match if the flag setter is seen as returning a value
@@ -652,7 +652,7 @@ static unsigned char ApplyPlayerAttributeAdvantageWhenPlayerAttacksDefendingMons
 #define SET_GRAVEYARD_FLAG(setter) ((unsigned char (*)(void))setter)()
 
 unsigned char ApplyOpponentAttributeAdvantageWhenPlayerAttacksDefendingMonster (void) {
-  gUnk2023EA0.unk18 = 17;
+  gUnk2023EA0.resultCode = 17;
   SET_GRAVEYARD_FLAG(SetFlagPlayerGraveyard);
   if (sActionData.playerCardAtkOrLifePointsMod < sActionData.opponentCardDefense) {
     if (sActionData.playerLifePoints <= sActionData.opponentCardDefense - sActionData.playerCardAtkOrLifePointsMod) {
@@ -665,7 +665,7 @@ unsigned char ApplyOpponentAttributeAdvantageWhenPlayerAttacksDefendingMonster (
 }
 
 unsigned char ApplyPlayerAttributeAdvantageWhenOpponentAttacksDefendingMonster (void) {
-  gUnk2023EA0.unk18 = 16;
+  gUnk2023EA0.resultCode = 16;
   SET_GRAVEYARD_FLAG(SetFlagOpponentGraveyard);
   if (sActionData.playerCardDefense > sActionData.opponentCardAtkOrLifePointsMod) {
     if (sActionData.opponentLifePoints <= sActionData.playerCardDefense - sActionData.opponentCardAtkOrLifePointsMod) {
@@ -678,7 +678,7 @@ unsigned char ApplyPlayerAttributeAdvantageWhenOpponentAttacksDefendingMonster (
 }
 
 static unsigned char ApplyOpponentAttributeAdvantageWhenOpponentAttacksDefendingMonster (void) {
-  gUnk2023EA0.unk18 = 17;
+  gUnk2023EA0.resultCode = 17;
   SetFlagPlayerGraveyard();
 }
 
@@ -705,27 +705,27 @@ static void DoNothingStub803FD10 (void) {
 }
 
 void ClearBattleResultData (void) {
-  gUnk2023EA0.unk0[0].cardId = 0;
-  gUnk2023EA0.unk0[0].initialLifePoints = 0;
-  gUnk2023EA0.unk0[0].lifePointsAfterDamage = 0;
-  gUnk2023EA0.unk0[0].cardAttack = 0;
-  gUnk2023EA0.unk0[0].cardDefense = 0;
-  gUnk2023EA0.unk0[0].cardAttribute = 0;
-  gUnk2023EA0.unk0[1].cardId = 0;
-  gUnk2023EA0.unk0[1].initialLifePoints = 0;
-  gUnk2023EA0.unk0[1].lifePointsAfterDamage = 0;
-  gUnk2023EA0.unk0[1].cardAttack = 0;
-  gUnk2023EA0.unk0[1].cardDefense = 0;
-  gUnk2023EA0.unk0[1].cardAttribute = 0;
-  gUnk2023EA0.unk18 = 0;
+  gUnk2023EA0.duelists[0].cardId = 0;
+  gUnk2023EA0.duelists[0].initialLifePoints = 0;
+  gUnk2023EA0.duelists[0].lifePointsAfterDamage = 0;
+  gUnk2023EA0.duelists[0].cardAttack = 0;
+  gUnk2023EA0.duelists[0].cardDefense = 0;
+  gUnk2023EA0.duelists[0].cardAttribute = 0;
+  gUnk2023EA0.duelists[1].cardId = 0;
+  gUnk2023EA0.duelists[1].initialLifePoints = 0;
+  gUnk2023EA0.duelists[1].lifePointsAfterDamage = 0;
+  gUnk2023EA0.duelists[1].cardAttack = 0;
+  gUnk2023EA0.duelists[1].cardDefense = 0;
+  gUnk2023EA0.duelists[1].cardAttribute = 0;
+  gUnk2023EA0.resultCode = 0;
 }
 
 void ResetBattleResultCode (void) {
-  gUnk2023EA0.unk18 = 0;
+  gUnk2023EA0.resultCode = 0;
 }
 
 void MirrorBattleResultCode (void) {
-  gUnk2023EA0.unk18 = g80DF790[gUnk2023EA0.unk18];
+  gUnk2023EA0.resultCode = g80DF790[gUnk2023EA0.resultCode];
 }
 
 
@@ -871,11 +871,11 @@ void ClearZone (struct DuelCard *zone) {
   zone->isFaceUp = 0;
   zone->isLocked = 0;
   zone->isDefending = 0;
-  zone->unkTwo = 0;
-  zone->unkThree = 0;
+  zone->reservedFlag2 = 0;
+  zone->reservedFlag3 = 0;
   ResetPermStage(zone);
   ResetTempStage(zone);
-  zone->unk4 = 0;
+  zone->specialSummon = 0;
   zone->willChangeSides = 0;
 }
 
@@ -956,12 +956,12 @@ void DecreaseTempStageByAmount (struct DuelCard *zone, unsigned char amt) {
 
 // unused?
 void SetBoardZoneFlagBit (unsigned char col, unsigned char row, unsigned char arg2) {
-  gDuel.board[row][col].unk4 |= GetBitMask(arg2);
+  gDuel.board[row][col].specialSummon |= GetBitMask(arg2);
 }
 
 // unused?
 void ClearBoardZoneFlagBit (unsigned char col, unsigned char row, unsigned char arg2) {
-  gDuel.board[row][col].unk4 &= ~GetBitMask(arg2);
+  gDuel.board[row][col].specialSummon &= ~GetBitMask(arg2);
 }
 
 // unused?
@@ -1061,7 +1061,7 @@ bool32 IsCardLocked (struct DuelCard *zone) {
 
 // unused?
 void ClearBoardZoneFlags (unsigned char col, unsigned char row) {
-  gDuel.board[row][col].unk4 = 0;
+  gDuel.board[row][col].specialSummon = 0;
 }
 
 // unused?
@@ -1176,12 +1176,12 @@ void CopyCard (struct DuelCard *dst, struct DuelCard *src) {
   dst->id = src->id;
   SetPermStage(dst, PermStage(src));
   ResetTempStage(dst);
-  dst->unk4 = src->unk4;
+  dst->specialSummon = src->specialSummon;
   dst->isFaceUp = src->isFaceUp;
   dst->isLocked = src->isLocked;
   dst->isDefending = src->isDefending;
-  dst->unkTwo = src->unkTwo;
-  dst->unkThree = src->unkThree;
+  dst->reservedFlag2 = src->reservedFlag2;
+  dst->reservedFlag3 = src->reservedFlag3;
   dst->willChangeSides = src->willChangeSides;
 }
 

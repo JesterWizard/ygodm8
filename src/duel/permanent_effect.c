@@ -1149,8 +1149,8 @@ static void TheWingedDragonOfRaPhoenixMode_Resurrect (void) {
     gTurnZones[1][emptyZone]->id = THE_WINGED_DRAGON_OF_RA_BATTLE_MODE;
     gTurnZones[1][emptyZone]->isLocked = FALSE;
     gTurnZones[1][emptyZone]->isDefending = FALSE;
-    gTurnZones[1][emptyZone]->unkTwo = FALSE;
-    gTurnZones[1][emptyZone]->unk4 = 2;
+    gTurnZones[1][emptyZone]->reservedFlag2 = FALSE;
+    gTurnZones[1][emptyZone]->specialSummon = 2;
     gTurnZones[1][emptyZone]->willChangeSides = FALSE;
     FlipCardFaceDown(gTurnZones[1][emptyZone]);
     ResetPermStage(gTurnZones[1][emptyZone]);
@@ -1170,8 +1170,8 @@ static void TheWingedDragonOfRaPhoenixMode_Resurrect (void) {
     gTurnZones[2][emptyZone]->id = THE_WINGED_DRAGON_OF_RA_BATTLE_MODE;
     gTurnZones[2][emptyZone]->isLocked = FALSE;
     gTurnZones[2][emptyZone]->isDefending = FALSE;
-    gTurnZones[2][emptyZone]->unkTwo = FALSE;
-    gTurnZones[2][emptyZone]->unk4 = 2;
+    gTurnZones[2][emptyZone]->reservedFlag2 = FALSE;
+    gTurnZones[2][emptyZone]->specialSummon = 2;
     gTurnZones[2][emptyZone]->willChangeSides = FALSE;
     FlipCardFaceDown(gTurnZones[2][emptyZone]);
     ResetPermStage(gTurnZones[2][emptyZone]);
@@ -1324,11 +1324,11 @@ static void DarkFlareKnight (void) {
       zone->id = MIRAGE_KNIGHT;
       ResetPermStage(zone);
       ResetTempStage(zone);
-      zone->unk4 = 0;
+      zone->specialSummon = 0;
       UnlockCard(zone);
       zone->isDefending = FALSE;
-      zone->unkTwo = FALSE;
-      zone->unkThree = FALSE;
+      zone->reservedFlag2 = FALSE;
+      zone->reservedFlag3 = FALSE;
       FlipCardFaceUp(zone);
       zone->willChangeSides = FALSE;
     }
@@ -1347,11 +1347,11 @@ static void DarkFlareKnight (void) {
       zone->id = MIRAGE_KNIGHT;
       ResetPermStage(zone);
       ResetTempStage(zone);
-      zone->unk4 = 0;
+      zone->specialSummon = 0;
       UnlockCard(zone);
       zone->isDefending = FALSE;
-      zone->unkTwo = FALSE;
-      zone->unkThree = FALSE;
+      zone->reservedFlag2 = FALSE;
+      zone->reservedFlag3 = FALSE;
       FlipCardFaceUp(zone);
       zone->willChangeSides = FALSE;
     }
@@ -1576,7 +1576,7 @@ static void TryActivatingPermanentEffect (void) {
   ResetCardEffectTextData();
   SetCardEffectTextType(8);
   SetCardInfo(gActiveEffect.cardId);
-  sPermanentEffects[gCardInfo.unk1E]();
+  sPermanentEffects[gCardInfo.permanentEffectId]();
 }
 
 static void ActivateNoPermanentEffect (void) {
@@ -2262,7 +2262,7 @@ static unsigned char ConditionNightmarePenguin (void) {
 // Check whether to activate a permanent effect
 unsigned CheckPermanentEffectActivation (void) {
   SetCardInfo(gActiveEffect.cardId);
-  return g8E0C800[gCardInfo.unk1E]();
+  return g8E0C800[gCardInfo.permanentEffectId]();
 }
 
 static unsigned char CheckNoPermanentEffect (void) {

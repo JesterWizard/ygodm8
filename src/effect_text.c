@@ -22,8 +22,8 @@ void ActivateCardEffectText (void) {
 }
 
 void DispatchCardEffectText (void) {
-  if (gCardEffectTextData.unkA < 11) { //TODO: replace 11 with NUM_SOMETHING
-    gE00AA4[gCardEffectTextData.unkA]();
+  if (gCardEffectTextData.effectTextType < 11) { //TODO: replace 11 with NUM_SOMETHING
+    gE00AA4[gCardEffectTextData.effectTextType]();
     WaitForLinkSync();
   }
 }
@@ -63,31 +63,31 @@ static void ShowTrapHadNoEffectText (void) {
 static void ShowExodiaEffectText (void) {
   FadeOutMusic(4);
   PlayMusic(MUSIC_82);
-  DisplayDuelTextStringWithCards(gDuelTextStrings[gCardEffectTextData.textId], gCardEffectTextData.cardId2, gCardEffectTextData.unk4, gCardEffectTextData.unk6, 0);
+  DisplayDuelTextStringWithCards(gDuelTextStrings[gCardEffectTextData.textId], gCardEffectTextData.cardId2, gCardEffectTextData.displayCardId1, gCardEffectTextData.displayCardId2, 0);
 }
 
 static void ShowDestinyBoardEffectText (void) {
   FadeOutMusic(4);
   PlayMusic(MUSIC_82);
-  DisplayDuelTextStringWithCards(gDuelTextStrings[gCardEffectTextData.textId], gCardEffectTextData.cardId2, gCardEffectTextData.unk4, gCardEffectTextData.unk6, 0);
+  DisplayDuelTextStringWithCards(gDuelTextStrings[gCardEffectTextData.textId], gCardEffectTextData.cardId2, gCardEffectTextData.displayCardId1, gCardEffectTextData.displayCardId2, 0);
 }
 
 static void ShowDuelTextEffect (void) {
-  DisplayDuelTextStringWithCards(gDuelTextStrings[gCardEffectTextData.textId], gCardEffectTextData.cardId2, gCardEffectTextData.unk4, gCardEffectTextData.unk6, 0);
+  DisplayDuelTextStringWithCards(gDuelTextStrings[gCardEffectTextData.textId], gCardEffectTextData.cardId2, gCardEffectTextData.displayCardId1, gCardEffectTextData.displayCardId2, 0);
 }
 
 static void ShowPermanentEffectText (void) {
   PlayMusic(SFX_SPELL_ACTIVATION_START);
   DisplayDuelTextStringWithCards(g8F9E35C[gCardEffectTextData.cardId], gCardEffectTextData.cardId, gCardEffectTextData.cardId2, 0, 0);
   SetCardInfo(gCardEffectTextData.cardId);
-  PlayMusic(g89DC23C[gCardInfo.unk1E]);
+  PlayMusic(g89DC23C[gCardInfo.permanentEffectId]);
 }
 
 static void ShowTurnEffectText (void) {
   PlayMusic(SFX_SPELL_ACTIVATION_START);
   DisplayDuelTextStringWithCards(g8FA0964[gCardEffectTextData.cardId], gCardEffectTextData.cardId, gCardEffectTextData.cardId2, 0, 0);
   SetCardInfo(gCardEffectTextData.cardId);
-  PlayMusic(g89DC2DC[gCardInfo.unk1E]);
+  PlayMusic(g89DC2DC[gCardInfo.permanentEffectId]);
 }
 
 static void ShowMothEvolutionEffectText (void) {
@@ -98,18 +98,18 @@ static void ShowMothEvolutionEffectText (void) {
 
 void SetCardEffectTextType (unsigned char type) {
   if (type < 11) //TODO: replace 11 with NUM_SOMETHING (same as DispatchCardEffectText)
-    gCardEffectTextData.unkA = type;
+    gCardEffectTextData.effectTextType = type;
   else
-    gCardEffectTextData.unkA = 0;
+    gCardEffectTextData.effectTextType = 0;
 }
 
 void ResetCardEffectTextData (void) {
   gCardEffectTextData.cardId = 0;
   gCardEffectTextData.cardId2 = 0;
-  gCardEffectTextData.unk4 = 0;
-  gCardEffectTextData.unk6 = 0;
+  gCardEffectTextData.displayCardId1 = 0;
+  gCardEffectTextData.displayCardId2 = 0;
   gCardEffectTextData.textId = 0;
-  gCardEffectTextData.unkA = 0;
+  gCardEffectTextData.effectTextType = 0;
 }
 
 void (*gE00AA4[])(void) = {

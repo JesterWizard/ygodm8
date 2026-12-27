@@ -49,9 +49,9 @@ void ExchangeLinkDataForLinkRoles(void);
 void StartZeroLengthLinkTransfer(void)
 {
     InitializeLinkTransferState();
-    g3000C38.unkC = g3000C78;
-    g3000C38.unk10 = g3001078;
-    g3000C38.unk0 = 0;
+    g3000C38.sendBufferBase = g3000C78;
+    g3000C38.recvBufferBase = g3001078;
+    g3000C38.transferWordLimit = 0;
     PerformLinkHandshakeWithRetries();
 }
 
@@ -60,10 +60,10 @@ void StartZeroLengthLinkTransfer(void)
 // right after StartZeroLengthLinkTransfer, landing at 0x08024354.
 void ExchangeLinkDuelPacketWithChecksum(void)
 {
-    g3000C38.unkC = g3000C78;
-    g3000C38.unk10 = g3001078;
-    g3000C38.unk0 = 0x200;
-    g3000C38.unk28 = ComputeLinkDataChecksum(g3000C78, 0x200);
+    g3000C38.sendBufferBase = g3000C78;
+    g3000C38.recvBufferBase = g3001078;
+    g3000C38.transferWordLimit = 0x200;
+    g3000C38.dataChecksum = ComputeLinkDataChecksum(g3000C78, 0x200);
     ExchangeLinkDataForLinkRoles();
 }
 
@@ -171,7 +171,7 @@ void UnpackReceivedLinkDuelAttackPacket(void)
     }
     MirrorBattleResultCode();
     MirrorDuelCursorCoordinates();
-    SetCursorToDestForBattleResultCodes(gUnk2023EA0.unk18);
+    SetCursorToDestForBattleResultCodes(gUnk2023EA0.resultCode);
 }
 
 extern struct Unk080C19D8Entry g80C1C60[];

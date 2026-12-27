@@ -577,7 +577,7 @@ static void ClearCardInfoToNoneCard(void)
     gCardInfo.monsterEffect = 0;
     gCardInfo.trapEffect = 0;
     gCardInfo.ritualEffect = 0;
-    gCardInfo.unk1E = 0;
+    gCardInfo.permanentEffectId = 0;
     gUnk201CB38 = 0;
     gUnk201CB39 = 0;
 }
@@ -596,7 +596,7 @@ void SetCardInfo(unsigned short id)
     gCardInfo.monsterEffect = gCardMonsterEffects[id];
     gCardInfo.trapEffect = gCardTrapEffect[id];
     gCardInfo.ritualEffect = gUnk8094C37[gCardInfo.spellEffect];
-    gCardInfo.unk1E = gUnk8094CC3[id];
+    gCardInfo.permanentEffectId = gUnk8094CC3[id];
     gCardInfo.name = GetCardName(id);
     gCardInfo.nameUnused = GetCardName(id);
     gCardInfo.description = gUnk8F985E0[id];

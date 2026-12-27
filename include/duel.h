@@ -35,11 +35,11 @@ struct DuelCard
     u16 id; //TODO: cardId because it can be accessed indirectly via a pointer, so it helps to clarify
     s8 permStage;
     s8 tempStage;
-    u8 unk4; // something to do with special summoning? CoH/BC/Ra=2, otherwise mostly 0
+    u8 specialSummon; // something to do with special summoning? CoH/BC/Ra=2, otherwise mostly 0
     u8 isLocked : 1;
     u8 isDefending : 1;
-    u8 unkTwo : 1;
-    u8 unkThree : 1;
+    u8 reservedFlag2 : 1;
+    u8 reservedFlag3 : 1;
     u8 isFaceUp : 1;
     u8 willChangeSides : 1;  //give back to opponent at the end of the turn (used by brain control)
     u8 effectExhausted : 1;
@@ -185,10 +185,10 @@ struct CardEffectTextData
 {
     u16 cardId;
     u16 cardId2;
-    u16 unk4;
-    u16 unk6;
+    u16 displayCardId1;
+    u16 displayCardId2;
     u16 textId;
-    u8 unkA; // card effect text type?
+    u8 effectTextType; // card effect text type?
 };
 extern struct CardEffectTextData gCardEffectTextData;
 
@@ -327,7 +327,7 @@ u16 GetGraveCardAndClearGrave2(u8);
 
 
 
-struct Unk2023EA0 {
+struct BattleResultData {
   struct {
     unsigned short cardId;
     unsigned short initialLifePoints;
@@ -335,11 +335,11 @@ struct Unk2023EA0 {
     unsigned short cardAttack;
     unsigned short cardDefense;
     unsigned char cardAttribute;
-  } unk0[2];
-  u8 unk18;
+  } duelists[2];
+  u8 resultCode;
 };
 
-extern struct Unk2023EA0 gUnk2023EA0;
+extern struct BattleResultData gUnk2023EA0;
 
 
 struct CardDrop {
@@ -360,12 +360,12 @@ struct Duelist
     u32 capacityYield;          //0x18
     u16 minDomino;              //0x1C
     u16 maxDomino;              //0x1E
-    u8 unk20;                   //0x20
+    u8 moneyRewardExponent;                   //0x20
     u8 filler21[3];             //
     u16 duelMusic;              //0x24
     u16 winMusic;               //0x26
     u16 lossMusic;              //0x28
-    u16 unk2A;                  //0x2A
+    u16 padding2A;                  //0x2A
 };
 
 // duel metadata, external?
@@ -377,13 +377,13 @@ struct DuelData
     u16 winMusic;
     u16 lossMusic;
     u16 opponent;
-    u16 unk14[10]; //reward cards
+    u16 rewardCards[10]; //reward cards
     u16 ante;
-    u8 unk2A; //max num reward cards?
+    u8 numRewardCards; //max num reward cards?
     unsigned char winner;
     /*2C-2F bitfields?*/
-    u8 unk2c : 1; // duelist level should increase?
-    u8 unk2d : 1; // duel over flag?
+    u8 duelistLevelUpPending : 1; // duelist level should increase?
+    u8 isDuelOver : 1; // duel over flag?
     u8 filler2D[3];
     struct Duelist duelist; //duelistData?
 };
@@ -562,32 +562,32 @@ extern u8* gMyTurnStrings[];
 extern u8* g8F9E35C[];
 extern u8* g8FA0964[];
 
-struct Unk3000C38 {
-  u32 unk0;
-  u32 unk4;
-  u8 unk8[4];
-  u8* unkC;
-  u8* unk10;
-  u8* unk14;
-  u8* unk18;
-  u16 unk1C;
-  u16 unk1E;
-  u32 unk20;
-  u16 unk24;
-  u16 unk26;
-  u16 unk28;
-  u16 unk2A;
-  u16 unk2C;
-  u16 unk2E;
-  u8 unk30;
-  u8 unk31;
-  u8 unk32;
-  u8 unk33;
-  u8 unk34;
-  u8 unk35;
+struct LinkState {
+  u32 transferWordLimit;
+  u32 transferCounter;
+  u8 transferAccumulator[4];
+  u8* sendBufferBase;
+  u8* recvBufferBase;
+  u8* sendPtr;
+  u8* recvPtr;
+  u16 recvWord1;
+  u16 recvWord2;
+  u32 recvWord3;
+  u16 sendWord;
+  u16 recvChecksum;
+  u16 dataChecksum;
+  u16 handshakeRecvWord1;
+  u16 handshakeRecvWord2;
+  u16 handshakeRecvWord3;
+  u8 serialMode;
+  u8 handshakeMode;
+  u8 turnFlag;
+  u8 protocolStage;
+  u8 status;
+  u8 reservedByte;
 };
 
-extern struct Unk3000C38 g3000C38;
+extern struct LinkState g3000C38;
 
 void IncrementTempStage (struct DuelCard*);
 void DecrementTempStage (struct DuelCard*);
@@ -600,7 +600,7 @@ struct DuelCursor {
   u8 destX;    //targetRow?
   u8 destY;    //targetColumn?
   u8 state;    // 0 = default, 1 = ?, 2 = selecting equip target, 4 = ?
-  u8 unk5; //seems to be unused?
+  u8 phase; //seems to be unused?
   u8 filler6;
 };
 

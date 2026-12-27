@@ -41,28 +41,28 @@ void DisableLinkTimerInterrupt (void);
 
 void HandleLinkSendInterrupt (void) {
   if (GetLinkSerialInterruptFlag() == 1)
-    g3000C38.unk34 = 0xFF;
-  switch (g3000C38.unk34) {
+    g3000C38.status = 0xFF;
+  switch (g3000C38.status) {
     default:
-      g3000C38.unk34 = 6;
-      g3000C38.unk24 = 0x14FE;
+      g3000C38.status = 6;
+      g3000C38.sendWord = 0x14FE;
       SendLinkWord();
       break;
     case 0:
       LatchLinkRecvWordsFromSerialRegister();
-      if (g3000C38.unk4 >= g3000C38.unk0) {
-        g3000C38.unk24 = 0x14FD;
+      if (g3000C38.transferCounter >= g3000C38.transferWordLimit) {
+        g3000C38.sendWord = 0x14FD;
         SendLinkWord();
       }
-      else if (g3000C38.unk1C != 0x24FD) {
-        g3000C38.unk34 = 6;
-        g3000C38.unk24 = 0x14FE;
+      else if (g3000C38.recvWord1 != 0x24FD) {
+        g3000C38.status = 6;
+        g3000C38.sendWord = 0x14FE;
         SendLinkWord();
       }
       else {
-        g3000C38.unk4++;
-        g3000C38.unk14++;
-        g3000C38.unk24 = *g3000C38.unk14 | 0x1300;
+        g3000C38.transferCounter++;
+        g3000C38.sendPtr++;
+        g3000C38.sendWord = *g3000C38.sendPtr | 0x1300;
         SendLinkWord();
       }
       break;
@@ -71,29 +71,29 @@ void HandleLinkSendInterrupt (void) {
 
 void HandleLinkReceiveInterrupt (void) {
   if (GetLinkSerialInterruptFlag() == 1)
-    g3000C38.unk34 = 0xFF;
-  switch (g3000C38.unk34) {
+    g3000C38.status = 0xFF;
+  switch (g3000C38.status) {
     default:
-      g3000C38.unk34 = 5;
-      g3000C38.unk24 = 0x14FE;
+      g3000C38.status = 5;
+      g3000C38.sendWord = 0x14FE;
       SendLinkWord();
       break;
     case 0:
       LatchLinkRecvWordsFromSerialRegister();
-      if (g3000C38.unk4 >= g3000C38.unk0) {
-        g3000C38.unk24 = 0x14FD;
+      if (g3000C38.transferCounter >= g3000C38.transferWordLimit) {
+        g3000C38.sendWord = 0x14FD;
         SendLinkWord();
       }
-      else if ((g3000C38.unk1C & 0xFF00) != 0x2300) {
-        g3000C38.unk34 = 5;
-        g3000C38.unk24 = 0x14FE;
+      else if ((g3000C38.recvWord1 & 0xFF00) != 0x2300) {
+        g3000C38.status = 5;
+        g3000C38.sendWord = 0x14FE;
         SendLinkWord();
       }
       else {
-        g3000C38.unk26 += *g3000C38.unk18 = g3000C38.unk1C;
-        g3000C38.unk4++;
-        g3000C38.unk18++;
-        g3000C38.unk24 = 0x14FD;
+        g3000C38.recvChecksum += *g3000C38.recvPtr = g3000C38.recvWord1;
+        g3000C38.transferCounter++;
+        g3000C38.recvPtr++;
+        g3000C38.sendWord = 0x14FD;
         SendLinkWord();
       }
       break;
@@ -133,29 +133,29 @@ void HandleLinkSendInterruptInline (void) {
 
 void HandleLinkSendInterruptInline (void) {
   if ((REG_SIOCNT & 0x40) == 1)
-    g3000C38.unk34 = 0xFF;
-  switch (g3000C38.unk34) {
+    g3000C38.status = 0xFF;
+  switch (g3000C38.status) {
     default:
-      g3000C38.unk34 = 6;
-      g3000C38.unk24 = 0x14FE;
-      REG_SIOMLT_SEND = g3000C38.unk24;
+      g3000C38.status = 6;
+      g3000C38.sendWord = 0x14FE;
+      REG_SIOMLT_SEND = g3000C38.sendWord;
       break;
     case 0:
-      *(u64 *)&g3000C38.unk1C = REG_SIOMLT_RECV;
-      if (g3000C38.unk4 >= g3000C38.unk0) {
-        g3000C38.unk24 = 0x14FD;
-        REG_SIOMLT_SEND = g3000C38.unk24;
+      *(u64 *)&g3000C38.recvWord1 = REG_SIOMLT_RECV;
+      if (g3000C38.transferCounter >= g3000C38.transferWordLimit) {
+        g3000C38.sendWord = 0x14FD;
+        REG_SIOMLT_SEND = g3000C38.sendWord;
       }
-      else if (g3000C38.unk1C != 0x24FD) {
-        g3000C38.unk34 = 6;
-        g3000C38.unk24 = 0x14FE;
-        REG_SIOMLT_SEND = g3000C38.unk24;
+      else if (g3000C38.recvWord1 != 0x24FD) {
+        g3000C38.status = 6;
+        g3000C38.sendWord = 0x14FE;
+        REG_SIOMLT_SEND = g3000C38.sendWord;
       }
       else {
-        g3000C38.unk4++;
-        g3000C38.unk14++;
-        g3000C38.unk24 = *g3000C38.unk14 | 0x1300;
-        REG_SIOMLT_SEND = g3000C38.unk24;
+        g3000C38.transferCounter++;
+        g3000C38.sendPtr++;
+        g3000C38.sendWord = *g3000C38.sendPtr | 0x1300;
+        REG_SIOMLT_SEND = g3000C38.sendWord;
       }
       break;
   }
@@ -164,9 +164,9 @@ void HandleLinkSendInterruptInline (void) {
 __attribute__((section(".text4_803269C")))
 void SetLinkSendWordToEEEE (void) {
   int i = 0;
-  struct Unk3000C38 *g = &g3000C38;
+  struct LinkState *g = &g3000C38;
   u16 v = 0xEEEE;
-  u16 *p = (u16 *)&g->unk24;
+  u16 *p = (u16 *)&g->sendWord;
   while (i == 0) {
     *p++ = v;
     i++;
@@ -177,31 +177,31 @@ void SetLinkSendWordToEEEE (void) {
 __attribute__((section(".text4sub80326B8")))
 void SetLinkRecvWordsToEEEE (void) {
   unsigned int i = 0;
-  struct Unk3000C38 *s = &g3000C38;
+  struct LinkState *s = &g3000C38;
   u16 v = 0xEEEE;
-  u16 *p = &s->unk1C;
+  u16 *p = &s->recvWord1;
   for (; i < 4; i++)
     *p++ = v;
 }
 
 __attribute__((section(".text4_80326D4")))
 void ResetLinkTransferPointersAndCounters (void) {
-  struct Unk3000C38 *g = &g3000C38;
+  struct LinkState *g = &g3000C38;
 
-  g->unk26 = 0;
-  g->unk4 = 0;
-  *(u32 *)g->unk8 = 0;
-  g->unk14 = g->unkC;
-  g->unk18 = g->unk10;
+  g->recvChecksum = 0;
+  g->transferCounter = 0;
+  *(u32 *)g->transferAccumulator = 0;
+  g->sendPtr = g->sendBufferBase;
+  g->recvPtr = g->recvBufferBase;
 }
 
 __attribute__((section(".text4_80326EC")))
 void InvalidateLinkRoleAndStatus (void) {
-  g3000C38.unk30 = 4;
-  g3000C38.unk31 = 4;
-  g3000C38.unk33 = 0;
-  g3000C38.unk34 = 0xFF;
-  g3000C38.unk35 = 0;
+  g3000C38.serialMode = 4;
+  g3000C38.handshakeMode = 4;
+  g3000C38.protocolStage = 0;
+  g3000C38.status = 0xFF;
+  g3000C38.reservedByte = 0;
 }
 
 __attribute__((section(".text4_803268C")))
@@ -218,26 +218,26 @@ asm(".section .text4_803268C\n\t.byte 0, 0\n");
 __attribute__((section(".text4_80327FC")))
 void SendLinkWordAndStartTransfer (void) {
   /* Address-of form: retail folds &g3000C38.unk24 (0x03000C5C) into one literal. */
-  REG_SIOMLT_SEND = *(u16 *)&g3000C38.unk24;
+  REG_SIOMLT_SEND = *(u16 *)&g3000C38.sendWord;
   REG_SIOCNT |= 0x80;
 }
 
 __attribute__((section(".text4_803281C")))
 void SendLinkWord (void) {
   /* Address-of form: retail folds &g3000C38.unk24 (0x03000C5C) into one literal. */
-  REG_SIOMLT_SEND = *(u16 *)&g3000C38.unk24;
+  REG_SIOMLT_SEND = *(u16 *)&g3000C38.sendWord;
 }
 
 __attribute__((section(".text4_8032830")))
 void LatchLinkRecvWordsFromSerialRegister (void) {
   /* Address-of form: retail folds &g3000C38.unk1C (0x03000C54) into one literal. */
-  *(vu64 *)&g3000C38.unk1C = REG_SIOMLT_RECV;
+  *(vu64 *)&g3000C38.recvWord1 = REG_SIOMLT_RECV;
 }
 
 __attribute__((section(".text4_8030D54")))
 void HandleLinkSerialErrorInterrupt (void) {
   if (GetLinkSerialInterruptFlag() == 1)
-    g3000C38.unk34 = 0xFF;
+    g3000C38.status = 0xFF;
 }
 
 __attribute__((section(".text4_8030D84")))
@@ -260,35 +260,35 @@ void DisableLinkSerialInterrupt (void) {
    base, g, &unk34). Each arm reads unk24 back for the send so agbcc
    cross-jumps the send stores into one shared tail. */
 void HandleLinkReceiveInterruptInline (void) {
-  struct Unk3000C38 *g;
+  struct LinkState *g;
   u8 *status;
 
   if ((REG_SIOCNT & 0x40) == 1)
-    g3000C38.unk34 = 0xFF;
+    g3000C38.status = 0xFF;
   g = &g3000C38;
-  status = &g->unk34;
+  status = &g->status;
   if (*status) {
     *status = 5;
-    g->unk24 = 0x14FE;
-    REG_SIOMLT_SEND = g->unk24;
+    g->sendWord = 0x14FE;
+    REG_SIOMLT_SEND = g->sendWord;
   }
   else {
-    *(vu64 *)&g->unk1C = REG_SIOMLT_RECV;
-    if (g->unk4 >= g->unk0) {
-      g->unk24 = 0x14FD;
-      REG_SIOMLT_SEND = g->unk24;
+    *(vu64 *)&g->recvWord1 = REG_SIOMLT_RECV;
+    if (g->transferCounter >= g->transferWordLimit) {
+      g->sendWord = 0x14FD;
+      REG_SIOMLT_SEND = g->sendWord;
     }
-    else if ((g->unk1C & 0xFF00) != 0x2300) {
+    else if ((g->recvWord1 & 0xFF00) != 0x2300) {
       *status = 5;
-      g->unk24 = 0x14FE;
-      REG_SIOMLT_SEND = g->unk24;
+      g->sendWord = 0x14FE;
+      REG_SIOMLT_SEND = g->sendWord;
     }
     else {
-      g3000C38.unk26 += *g3000C38.unk18 = g3000C38.unk1C;
-      g3000C38.unk4++;
-      g3000C38.unk18++;
-      g3000C38.unk24 = 0x14FD;
-      REG_SIOMLT_SEND = g3000C38.unk24;
+      g3000C38.recvChecksum += *g3000C38.recvPtr = g3000C38.recvWord1;
+      g3000C38.transferCounter++;
+      g3000C38.recvPtr++;
+      g3000C38.sendWord = 0x14FD;
+      REG_SIOMLT_SEND = g3000C38.sendWord;
     }
   }
 }
@@ -305,14 +305,14 @@ void InitializeLinkTransferState (void) {
   SetLinkRecvWordsToEEEE();
   InvalidateLinkRoleAndStatus();
   ResetLinkTransferPointersAndCounters();
-  g3000C38.unk0 = 0;
-  g3000C38.unkC = 0;
-  g3000C38.unk10 = 0;
-  g3000C38.unk14 = 0;
-  g3000C38.unk18 = 0;
-  g3000C38.unk28 = 0x1111;
+  g3000C38.transferWordLimit = 0;
+  g3000C38.sendBufferBase = 0;
+  g3000C38.recvBufferBase = 0;
+  g3000C38.sendPtr = 0;
+  g3000C38.recvPtr = 0;
+  g3000C38.dataChecksum = 0x1111;
   i = 0;
-  p = &g3000C38.unk2A;
+  p = &g3000C38.handshakeRecvWord1;
   for (; i <= 2; i++)
     *p++ = i;
   for (i = 0; i <= 0x3FF; i++)
@@ -343,15 +343,15 @@ __attribute__((section(".text4_8032660")))
 u32 CheckLinkChecksumWordsMatch (void) {
   int ret = 0;
   unsigned int i = 0;
-  struct Unk3000C38 *g = &g3000C38;
-  u16 *p = &g->unk2A;
+  struct LinkState *g = &g3000C38;
+  u16 *p = &g->handshakeRecvWord1;
 
   while (1) {
     p++;
     i++;
     if (i > 2)
       break;
-    if (g->unk2A != *p) {
+    if (g->handshakeRecvWord1 != *p) {
       ret = 1;
       break;
     }
@@ -362,23 +362,23 @@ u32 CheckLinkChecksumWordsMatch (void) {
 __attribute__((section(".text4")))
 void SendLinkDataViaInterrupt (void) {
   void (*handler)(void);
-  struct Unk3000C38 *g;
-  struct Unk3000C38 *g2;
+  struct LinkState *g;
+  struct LinkState *g2;
   int ok;
   int cont;
   u8 *status;
 
   handler = (void (*)(void))0x03001479;
   g2 = &g3000C38;
-  g2->unk33 = 3;
+  g2->protocolStage = 3;
   REG_IME = 0;
-  g2->unk24 = *g2->unk14 | 0x1300;
+  g2->sendWord = *g2->sendPtr | 0x1300;
   SendLinkWord();
   SetSerialInterruptCallback(handler);
   REG_IME = 1;
   ok = 1;
   cont = 1;
-  status = &g2->unk34;
+  status = &g2->status;
   /* Retail keeps &unk34 across the loop, reloads the base after
      disabling IME, then re-enables IME before the status/count reads. */
   do {
@@ -389,7 +389,7 @@ void SendLinkDataViaInterrupt (void) {
     REG_IME = 1;
     if (*status != 0)
       cont = 0;
-    if (g->unk4 >= g->unk0) {
+    if (g->transferCounter >= g->transferWordLimit) {
       ok = 0;
       cont = 0;
     }
@@ -398,14 +398,14 @@ void SendLinkDataViaInterrupt (void) {
   SetSerialInterruptCallback(HandleLinkSerialErrorInterrupt);
   REG_IME = 1;
   if (ok != 0)
-    g->unk34 = 6;
+    g->status = 6;
 }
 
 __attribute__((section(".text4")))
 void ReceiveLinkDataViaInterrupt (void) {
   void (*handler)(void);
-  struct Unk3000C38 *g;
-  struct Unk3000C38 *g2;
+  struct LinkState *g;
+  struct LinkState *g2;
   int ok;
   int cont;
   u8 *status;
@@ -414,9 +414,9 @@ void ReceiveLinkDataViaInterrupt (void) {
 
   handler = (void (*)(void))0x03001579;
   g2 = &g3000C38;
-  g2->unk33 = 5;
+  g2->protocolStage = 5;
   REG_IME = 0;
-  g2->unk24 = 0x14FD;
+  g2->sendWord = 0x14FD;
   SendLinkWord();
   SetSerialInterruptCallback(handler);
   REG_IME = 1;
@@ -429,13 +429,13 @@ void ReceiveLinkDataViaInterrupt (void) {
       cont = 0;
     REG_IME = 0;
     g = &g3000C38;
-    status = &g->unk34;
+    status = &g->status;
     st = *status;
-    k = g->unk4;
+    k = g->transferCounter;
     REG_IME = 1;
     if (st != 0)
       cont = 0;
-    if (k >= g->unk0) {
+    if (k >= g->transferWordLimit) {
       ok = 0;
       cont = 0;
     }
@@ -459,15 +459,15 @@ retry:
   InvalidateLinkRoleAndStatus();
   ResetLinkTransferPointersAndCounters();
   DetectAndStoreLinkRole();
-  if (g3000C38.unk34 == 0) {
+  if (g3000C38.status == 0) {
     PerformLinkSyncHandshakeByMode();
-    if (g3000C38.unk34 == 0)
+    if (g3000C38.status == 0)
       goto success;
   }
   i--;
   goto retry;
 exhausted:
-  if (g3000C38.unk34 != 0)
+  if (g3000C38.status != 0)
     goto final;
 success:
   RunLinkHandshakeStep2ByMode();
@@ -479,7 +479,7 @@ __attribute__((section(".text4")))
 void RunLinkHandshakeStep2ByMode (void) {
   int i;
   for (i = 1; i != 0; i--) {
-    switch (g3000C38.unk31) {
+    switch (g3000C38.handshakeMode) {
       case 0:
         ExchangeLinkHandshakeStep2Mode0();
         break;
@@ -487,10 +487,10 @@ void RunLinkHandshakeStep2ByMode (void) {
         ExchangeLinkHandshakeStep2Mode1();
         break;
       default:
-        g3000C38.unk34 = 2;
+        g3000C38.status = 2;
         break;
     }
-    if (g3000C38.unk34 == 0)
+    if (g3000C38.status == 0)
       break;
   }
 }
@@ -577,19 +577,19 @@ void ExchangeLinkDataForLinkRoles (void) {
       }
     }
     {
-      struct Unk3000C38 *g = &g3000C38;
+      struct LinkState *g = &g3000C38;
 
       if (g3000C6C == 0) {
         /* The do-while(0) wrappers around each retry loop are load-bearing:
            without them agbcc cross-jumps the identical loop bodies together. */
-        if (g->unk31 == 0) {
-          if (g->unk32 == 0) {
+        if (g->handshakeMode == 0) {
+          if (g->turnFlag == 0) {
             do {
               for (k = 2; k != 0; k--) {
                 ResetLinkTransferPointersAndCounters();
                 SetAllLinkTransferWordsToEEEE();
                 ExchangeLinkDataAsInitiator();
-                if (g->unk34 == 0)
+                if (g->status == 0)
                   break;
               }
             } while (0);
@@ -599,19 +599,19 @@ void ExchangeLinkDataForLinkRoles (void) {
                 ResetLinkTransferPointersAndCounters();
                 SetAllLinkTransferWordsToEEEE();
                 ExchangeLinkDataAsResponder();
-                if (g->unk34 == 0)
+                if (g->status == 0)
                   break;
               }
             } while (0);
           }
         } else {
-          if (g->unk32 == 0) {
+          if (g->turnFlag == 0) {
             do {
               for (k = 2; k != 0; k--) {
                 ResetLinkTransferPointersAndCounters();
                 SetAllLinkTransferWordsToEEEE();
                 ExchangeLinkDataAsResponder();
-                if (g->unk34 == 0)
+                if (g->status == 0)
                   break;
               }
             } while (0);
@@ -621,7 +621,7 @@ void ExchangeLinkDataForLinkRoles (void) {
                 ResetLinkTransferPointersAndCounters();
                 SetAllLinkTransferWordsToEEEE();
                 ExchangeLinkDataAsInitiator();
-                if (g->unk34 == 0)
+                if (g->status == 0)
                   break;
               }
             } while (0);
@@ -715,13 +715,13 @@ void StartLinkTimer (void) {
 __attribute__((section(".text4_8032714")))
 int DetectLinkRole (void) {
   g2022EA8 = REG_SIOCNT;
-  if ((g2022EA8 & 0x30) && g3000C38.unk4)
+  if ((g2022EA8 & 0x30) && g3000C38.transferCounter)
     return 1;
   if (((g2022EA8 & 8) == 0) || ((g2022EA8 & 0x80) == 1))
     return 2;
   if (g2022EA8 & 4)
     return 1;
-  if (g3000C38.unk4)
+  if (g3000C38.transferCounter)
     return 1;
   return 0;
 }
@@ -738,12 +738,12 @@ void InitLinkSerialHardware (void) {
 
 __attribute__((section(".text4_8031130")))
 void ExchangeLinkDataAsResponder (void) {
-  struct Unk3000C38 *g = &g3000C38;
+  struct LinkState *g = &g3000C38;
   u8 *status;
 
-  if (g->unk31 == 0) {
+  if (g->handshakeMode == 0) {
     ExchangeLinkHandshakeStep2Mode0();
-    status = &g->unk34;
+    status = &g->status;
     if (*status != 0)
       return;
     ReceiveLinkHandshakeModeB();
@@ -762,9 +762,9 @@ void ExchangeLinkDataAsResponder (void) {
     if (*status != 0)
       return;
     ExchangeLinkHandshakeStep9Mode0();
-  } else if (g->unk31 == 1) {
+  } else if (g->handshakeMode == 1) {
     ExchangeLinkHandshakeStep2Mode1();
-    status = &g->unk34;
+    status = &g->status;
     if (*status != 0)
       return;
     SendLinkHandshakeMode1();
@@ -790,17 +790,17 @@ asm(".section .text4_8031130\n\t.byte 0, 0\n");
 
 __attribute__((section(".text4_80311CC")))
 void DetectAndStoreLinkRole (void) {
-  struct Unk3000C38 *g = &g3000C38;
+  struct LinkState *g = &g3000C38;
   u8 v;
 
-  g->unk33 = 7;
+  g->protocolStage = 7;
   v = DetectLinkRole();
   if (v <= 1) {
-    g->unk31 = v;
-    g->unk34 = 0;
+    g->handshakeMode = v;
+    g->status = 0;
   } else {
-    g->unk31 = 4;
-    g->unk34 = 1;
+    g->handshakeMode = 4;
+    g->status = 1;
   }
 }
 
@@ -829,28 +829,28 @@ void SynchronizeLinkTimingMode1 (void) {
   int minusOne;
 
   do {
-    g3000C38.unk24 = 0x1D01;
+    g3000C38.sendWord = 0x1D01;
     SendLinkWord();
     if (WaitForLinkSerialTransferComplete() == 0) {
       LatchLinkRecvWordsFromSerialRegister();
-      if (g3000C38.unk34 == 0) {
-        recv0 = *(u32 *)&g3000C38.unk1C;
+      if (g3000C38.status == 0) {
+        recv0 = *(u32 *)&g3000C38.recvWord1;
         minusOne = -1;
         if (recv0 == 0x1D012D01) {
-          prev = g3000C38.unk20;
+          prev = g3000C38.recvWord3;
           if (prev == minusOne) {
-            g3000C38.unk24 = 0x1D02;
+            g3000C38.sendWord = 0x1D02;
             SendLinkWord();
             if (WaitForLinkSerialTransferComplete() == 0) {
               LatchLinkRecvWordsFromSerialRegister();
-              if (g3000C38.unk34 == 0 && *(u32 *)&g3000C38.unk1C == 0x1D022D02) {
-                prev2 = g3000C38.unk20;
+              if (g3000C38.status == 0 && *(u32 *)&g3000C38.recvWord1 == 0x1D022D02) {
+                prev2 = g3000C38.recvWord3;
                 if (prev2 == prev) {
-                  g3000C38.unk24 = 0x1D03;
+                  g3000C38.sendWord = 0x1D03;
                   SendLinkWord();
                   if (WaitForLinkSerialTransferComplete() == 0) {
                     LatchLinkRecvWordsFromSerialRegister();
-                    if (g3000C38.unk34 == 0 && *(u32 *)&g3000C38.unk1C == 0x1D032D03 && g3000C38.unk20 == prev2)
+                    if (g3000C38.status == 0 && *(u32 *)&g3000C38.recvWord1 == 0x1D032D03 && g3000C38.recvWord3 == prev2)
                       return;
                   }
                 }
@@ -866,7 +866,7 @@ void SynchronizeLinkTimingMode1 (void) {
     do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
   } while (i != 0);
   if (ok)
-    g3000C38.unk34 = 11;
+    g3000C38.status = 11;
 }
 
 __attribute__((section(".text4_8031208")))
@@ -876,8 +876,8 @@ void PerformLinkSyncHandshakeByMode (void) {
   int failed;
   int i;
   int v;
-  struct Unk3000C38 *g;
-  struct Unk3000C38 *g2;
+  struct LinkState *g;
+  struct LinkState *g2;
   u32 ret;
   u8 st;
 
@@ -886,12 +886,12 @@ void PerformLinkSyncHandshakeByMode (void) {
      reached with g holding the base from entry, from the loop, or from
      the final block. */
   g = &g3000C38;
-  g->unk33 = 14;
-  if (g->unk31 <= 1) {
+  g->protocolStage = 14;
+  if (g->handshakeMode <= 1) {
     failed = 1;
     i = 1;
-    mode = &g->unk31;
-    status = &g->unk34;
+    mode = &g->handshakeMode;
+    status = &g->status;
     goto loop_top;
 loop_bottom:
     i--;
@@ -911,8 +911,8 @@ post:
     if (failed == 0) {
       ret = GetLinkSerialModeBits();
       g2 = &g3000C38;
-      g2->unk30 = ret;
-      v = g2->unk30;
+      g2->serialMode = ret;
+      v = g2->serialMode;
       if (v < 0)
         goto err2;
       if (v > 1)
@@ -924,13 +924,13 @@ post:
 err2:
   g = g2;
 err:
-  g->unk34 = 11;
+  g->status = 11;
 }
 
 __attribute__((section(".text4_8031278")))
 void SynchronizeLinkTimingMode0 (void) {
   int i = 0x1E;
-  struct Unk3000C38 *g = &g3000C38;
+  struct LinkState *g = &g3000C38;
   u32 saved1;
   u32 saved2;
   u8 *status;
@@ -939,14 +939,14 @@ void SynchronizeLinkTimingMode0 (void) {
   u32 recv;
 
   do {
-    g->unk24 = 0x2D01;
+    g->sendWord = 0x2D01;
     WaitForVBlank();
     SendLinkWordAndStartTransfer();
     if (WaitForLinkSerialTransferComplete() == 0) {
       LatchLinkRecvWordsFromSerialRegister();
-      status = &g->unk34;
+      status = &g->status;
       if (*status == 0) {
-        recv = *(u32 *)&g->unk1C;
+        recv = *(u32 *)&g->recvWord1;
         expected = -1;
         if (recv == 0x1D012D01) {
           /* The do-while(0) wrapper is load-bearing: it raises saved1's
@@ -955,22 +955,22 @@ void SynchronizeLinkTimingMode0 (void) {
           do {
             saved1 = *(u32 *)((u8 *)g + 0x20);
             if (saved1 == expected) {
-              g->unk24 = 0x2D02;
+              g->sendWord = 0x2D02;
               WaitForVBlank();
               SendLinkWordAndStartTransfer();
               if (WaitForLinkSerialTransferComplete() == 0) {
                 LatchLinkRecvWordsFromSerialRegister();
                 if (*status == 0) {
-                  if (*(u32 *)&g->unk1C == 0x1D022D02) {
+                  if (*(u32 *)&g->recvWord1 == 0x1D022D02) {
                     saved2 = *(u32 *)((u8 *)g + 0x20);
                     if (saved2 == saved1) {
-                      g->unk24 = 0x2D03;
+                      g->sendWord = 0x2D03;
                       WaitForVBlank();
                       SendLinkWordAndStartTransfer();
                       if (WaitForLinkSerialTransferComplete() == 0) {
                         LatchLinkRecvWordsFromSerialRegister();
                         if (*status == 0) {
-                          if (*(u32 *)&g->unk1C == 0x1D032D03) {
+                          if (*(u32 *)&g->recvWord1 == 0x1D032D03) {
                             if (*(u32 *)((u8 *)g + 0x20) == saved2) {
                               failed = 0;
                               goto out;
@@ -1040,7 +1040,7 @@ void SynchronizeLinkTimingMode0 (void) {
     } while (0);
   } while (i != 0);
   if (failed)
-    g3000C38.unk34 = 11;
+    g3000C38.status = 11;
 out:
   ;
 }
@@ -1048,40 +1048,40 @@ out:
 __attribute__((section(".text4_8031424")))
 void ExchangeLinkHandshakeStep2Mode0 (void) {
   int i;
-  struct Unk3000C38 *g;
+  struct LinkState *g;
   u8 *status;
   int ok = 1;
   int expected;
   u16 recv;
 
-  g3000C38.unk33 = 2;
+  g3000C38.protocolStage = 2;
   i = 1;
   g = &g3000C38;
   expected = 0x1204;
   do {
-    g->unk24 = 0x2104;
+    g->sendWord = 0x2104;
     WaitForVBlank();
     SendLinkWordAndStartTransfer();
     if (WaitForLinkSerialTransferComplete() == 0) {
       LatchLinkRecvWordsFromSerialRegister();
-      status = &g->unk34;
+      status = &g->status;
       if (*status == 0) {
-        if (g->unk1E == expected) {
-          g->unk24 = 0x2105;
+        if (g->recvWord2 == expected) {
+          g->sendWord = 0x2105;
           WaitForVBlank();
           SendLinkWordAndStartTransfer();
           if (WaitForLinkSerialTransferComplete() == 0) {
             LatchLinkRecvWordsFromSerialRegister();
             if (*status == 0) {
-              recv = g->unk1E;
+              recv = g->recvWord2;
               if (recv == 0x1205) {
-                g->unk24 = 0x2106;
+                g->sendWord = 0x2106;
                 WaitForVBlank();
                 SendLinkWordAndStartTransfer();
                 if (WaitForLinkSerialTransferComplete() == 0) {
                   LatchLinkRecvWordsFromSerialRegister();
                   if (*status == 0) {
-                    recv = g->unk1E;
+                    recv = g->recvWord2;
                     if (recv == 0x1206)
                       return;
                   }
@@ -1097,7 +1097,7 @@ void ExchangeLinkHandshakeStep2Mode0 (void) {
     do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
   } while (i != 0);
   if (ok)
-    g3000C38.unk34 = 2;
+    g3000C38.status = 2;
 }
 
 __attribute__((section(".text4_80314E8")))
@@ -1105,27 +1105,27 @@ void ExchangeLinkHandshakeStep2Mode1 (void) {
   int i;
   int ok = 1;
 
-  g3000C38.unk33 = 2;
+  g3000C38.protocolStage = 2;
   i = 1;
   do {
-    g3000C38.unk24 = 0x1204;
+    g3000C38.sendWord = 0x1204;
     SendLinkWord();
     if (WaitForLinkSerialTransferComplete() == 0) {
       LatchLinkRecvWordsFromSerialRegister();
-      if (g3000C38.unk34 == 0) {
-        if (g3000C38.unk1C == 0x2104) {
-          g3000C38.unk24 = 0x1205;
+      if (g3000C38.status == 0) {
+        if (g3000C38.recvWord1 == 0x2104) {
+          g3000C38.sendWord = 0x1205;
           SendLinkWord();
           if (WaitForLinkSerialTransferComplete() == 0) {
             LatchLinkRecvWordsFromSerialRegister();
-            if (g3000C38.unk34 == 0) {
-              if (g3000C38.unk1C == 0x2105) {
-                g3000C38.unk24 = 0x1206;
+            if (g3000C38.status == 0) {
+              if (g3000C38.recvWord1 == 0x2105) {
+                g3000C38.sendWord = 0x1206;
                 SendLinkWord();
                 if (WaitForLinkSerialTransferComplete() == 0) {
                   LatchLinkRecvWordsFromSerialRegister();
-                  if (g3000C38.unk34 == 0) {
-                    if (g3000C38.unk1C == 0x2106)
+                  if (g3000C38.status == 0) {
+                    if (g3000C38.recvWord1 == 0x2106)
                       return;
                   }
                 }
@@ -1141,30 +1141,30 @@ void ExchangeLinkHandshakeStep2Mode1 (void) {
     do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
   } while (i != 0);
   if (ok)
-    g3000C38.unk34 = 2;
+    g3000C38.status = 2;
 }
 
 __attribute__((section(".text4_80315A0")))
 void ExchangeLinkHandshakeStep9Mode0 (void) {
   int i;
-  struct Unk3000C38 *g;
+  struct LinkState *g;
   u8 *status;
   int ok = 1;
   u32 expected;
-  g3000C38.unk33 = 9;
+  g3000C38.protocolStage = 9;
   i = 1;
   g = &g3000C38;
   expected = 0x160A;
   do {
-    g->unk24 = 0x250A;
+    g->sendWord = 0x250A;
     WaitForVBlank();
     SendLinkWordAndStartTransfer();
     if (WaitForLinkSerialTransferComplete() == 0) {
       LatchLinkRecvWordsFromSerialRegister();
-      status = &g->unk34;
+      status = &g->status;
       if (*status == 0) {
-        if (g->unk1E == expected) {
-          g->unk24 = 0x250B;
+        if (g->recvWord2 == expected) {
+          g->sendWord = 0x250B;
           WaitForVBlank();
           SendLinkWordAndStartTransfer();
           if (WaitForLinkSerialTransferComplete() == 0) {
@@ -1173,14 +1173,14 @@ void ExchangeLinkHandshakeStep9Mode0 (void) {
               /* Subtraction form: the == form lets loop.c hoist the
                  compare constant out of the loop into a callee-saved
                  register, which retail does not. */
-              if (g->unk1E - 0x160B == 0) {
-                g->unk24 = 0x250C;
+              if (g->recvWord2 - 0x160B == 0) {
+                g->sendWord = 0x250C;
                 WaitForVBlank();
                 SendLinkWordAndStartTransfer();
                 if (WaitForLinkSerialTransferComplete() == 0) {
                   LatchLinkRecvWordsFromSerialRegister();
                   if (*status == 0) {
-                    if (g->unk1E - 0x160C == 0)
+                    if (g->recvWord2 - 0x160C == 0)
                       goto out;
                   }
                 }
@@ -1235,7 +1235,7 @@ void ExchangeLinkHandshakeStep9Mode0 (void) {
     } while (0);
   } while (i != 0);
   if (ok)
-    g3000C38.unk34 = 3;
+    g3000C38.status = 3;
 out:
   ;
 }
@@ -1243,37 +1243,37 @@ out:
 __attribute__((section(".text4_8031664")))
 void ExchangeLinkHandshakeStep9Mode1 (void) {
   int i;
-  struct Unk3000C38 *g;
+  struct LinkState *g;
   u8 *status;
   int ok = 1;
   int expected;
   u16 recv;
 
-  g3000C38.unk33 = 9;
+  g3000C38.protocolStage = 9;
   i = 1;
   g = &g3000C38;
   expected = 0x250A;
   do {
-    g->unk24 = 0x160A;
+    g->sendWord = 0x160A;
     SendLinkWord();
     if (WaitForLinkSerialTransferComplete() == 0) {
       LatchLinkRecvWordsFromSerialRegister();
-      status = &g->unk34;
+      status = &g->status;
       if (*status == 0) {
-        if (g->unk1C == expected) {
-          g->unk24 = 0x160B;
+        if (g->recvWord1 == expected) {
+          g->sendWord = 0x160B;
           SendLinkWord();
           if (WaitForLinkSerialTransferComplete() == 0) {
             LatchLinkRecvWordsFromSerialRegister();
             if (*status == 0) {
-              recv = g->unk1C;
+              recv = g->recvWord1;
               if (recv == 0x250B) {
-                g->unk24 = 0x160C;
+                g->sendWord = 0x160C;
                 SendLinkWord();
                 if (WaitForLinkSerialTransferComplete() == 0) {
                   LatchLinkRecvWordsFromSerialRegister();
                   if (*status == 0) {
-                    recv = g->unk1C;
+                    recv = g->recvWord1;
                     if (recv == 0x250C)
                       return;
                   }
@@ -1289,26 +1289,26 @@ void ExchangeLinkHandshakeStep9Mode1 (void) {
     do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
   } while (i != 0);
   if (ok)
-    g3000C38.unk34 = 3;
+    g3000C38.status = 3;
 }
 
 __attribute__((section(".text4_803229C")))
 void ReceiveLinkDataByPolling (void) {
-  struct Unk3000C38 *g;
-  struct Unk3000C38 *g2;
+  struct LinkState *g;
+  struct LinkState *g2;
   int failed;
   int counter;
   u16 expected;
   u16 recv;
 
-  g3000C38.unk33 = 5;
+  g3000C38.protocolStage = 5;
   failed = 0;
-  if (g3000C38.unk4 < g3000C38.unk0) {
+  if (g3000C38.transferCounter < g3000C38.transferWordLimit) {
     g2 = &g3000C38;
 outer:
     counter = 12;
     WaitForVBlank();
-    if (failed == 0 && g2->unk4 < g2->unk0) {
+    if (failed == 0 && g2->transferCounter < g2->transferWordLimit) {
       g = &g3000C38;
       expected = 0x98 << 5;
       /* The do-while(0) wrapper and the label-structured loops are
@@ -1318,7 +1318,7 @@ outer:
          spelling rotates into duplicated top tests. */
       do {
 inner:
-        g->unk24 = 0x24FD;
+        g->sendWord = 0x24FD;
         SetLinkPollingTimerReload(0xD880);
         StartLinkTimer();
         if (WaitForLinkTimerOverflowFlag() != 0) {
@@ -1329,18 +1329,18 @@ inner:
           SendLinkWordAndStartTransfer();
           if (WaitForLinkSerialTransferComplete() != 0)
             failed = 1;
-          else if (g->unk34 != 0)
+          else if (g->status != 0)
             failed = 1;
           else {
             LatchLinkRecvWordsFromSerialRegister();
-            recv = g->unk1E;
+            recv = g->recvWord2;
             if ((recv & 0xFF00) != expected)
               failed = 1;
             else {
-              *g->unk18 = recv;
-              g->unk26 += (u8)recv;
-              g->unk4++;
-              g->unk18++;
+              *g->recvPtr = recv;
+              g->recvChecksum += (u8)recv;
+              g->transferCounter++;
+              g->recvPtr++;
               do { counter--; } while (0);
             }
           }
@@ -1350,7 +1350,7 @@ innerTest:
           goto post;
         if (failed != 0)
           goto post;
-        if (g->unk4 < g->unk0)
+        if (g->transferCounter < g->transferWordLimit)
           goto inner;
       } while (0);
     }
@@ -1358,13 +1358,13 @@ post:
     StopLinkTimer();
     if (failed != 0)
       goto err;
-    if (g2->unk4 < g2->unk0)
+    if (g2->transferCounter < g2->transferWordLimit)
       goto outer;
   }
   if (failed == 0)
     goto done;
 err:
-  g3000C38.unk34 = 7;
+  g3000C38.status = 7;
 done:
   ;
 }
@@ -1372,24 +1372,24 @@ done:
 __attribute__((section(".text4_803171C")))
 void ExchangeLinkHandshakeStep13Mode0 (void) {
   int i;
-  struct Unk3000C38 *g;
+  struct LinkState *g;
   u8 *status;
   u16 expected;
 
-  g3000C38.unk33 = 0xD;
+  g3000C38.protocolStage = 0xD;
   i = 1;
   g = &g3000C38;
   expected = 0x1F07;
   do {
-    g->unk24 = 0x2E07;
+    g->sendWord = 0x2E07;
     WaitForVBlank();
     SendLinkWordAndStartTransfer();
     if (WaitForLinkSerialTransferComplete() == 0) {
       LatchLinkRecvWordsFromSerialRegister();
-      status = &g->unk34;
+      status = &g->status;
       if (*status == 0) {
-        if (g->unk1E == expected) {
-          g->unk24 = 0x2E08;
+        if (g->recvWord2 == expected) {
+          g->sendWord = 0x2E08;
           WaitForVBlank();
           SendLinkWordAndStartTransfer();
           if (WaitForLinkSerialTransferComplete() == 0) {
@@ -1397,13 +1397,13 @@ void ExchangeLinkHandshakeStep13Mode0 (void) {
             if (*status == 0) {
               /* The `- const == 0` form is load-bearing: it stops agbcc
                  hoisting the constant into a callee-saved register. */
-              if (g->unk1E - 0x1F08 == 0) {
-                g->unk24 = 0x2E09;
+              if (g->recvWord2 - 0x1F08 == 0) {
+                g->sendWord = 0x2E09;
                 WaitForVBlank();
                 SendLinkWordAndStartTransfer();
                 if (WaitForLinkSerialTransferComplete() == 0) {
                   LatchLinkRecvWordsFromSerialRegister();
-                  if (*status == 0 && g->unk1E - 0x1F09 == 0)
+                  if (*status == 0 && g->recvWord2 - 0x1F09 == 0)
                     return;
                 }
               }
@@ -1421,35 +1421,35 @@ void ExchangeLinkHandshakeStep13Mode0 (void) {
 __attribute__((section(".text4_80317D4")))
 void ExchangeLinkHandshakeStep13Mode1 (void) {
   int i;
-  struct Unk3000C38 *g;
+  struct LinkState *g;
   u8 *status;
   u16 expected;
 
-  g3000C38.unk33 = 0xD;
+  g3000C38.protocolStage = 0xD;
   i = 1;
   g = &g3000C38;
   expected = 0x2E07;
   do {
-    g->unk24 = 0x1F07;
+    g->sendWord = 0x1F07;
     SendLinkWord();
     if (WaitForLinkSerialTransferComplete() == 0) {
       LatchLinkRecvWordsFromSerialRegister();
-      status = &g->unk34;
+      status = &g->status;
       if (*status == 0) {
-        if (g->unk1C == expected) {
-          g->unk24 = 0x1F08;
+        if (g->recvWord1 == expected) {
+          g->sendWord = 0x1F08;
           SendLinkWord();
           if (WaitForLinkSerialTransferComplete() == 0) {
             LatchLinkRecvWordsFromSerialRegister();
             if (*status == 0) {
               /* The `- const == 0` form is load-bearing: it stops agbcc
                  hoisting the constant into a callee-saved register. */
-              if (g->unk1C - 0x2E08 == 0) {
-                g->unk24 = 0x1F09;
+              if (g->recvWord1 - 0x2E08 == 0) {
+                g->sendWord = 0x1F09;
                 SendLinkWord();
                 if (WaitForLinkSerialTransferComplete() == 0) {
                   LatchLinkRecvWordsFromSerialRegister();
-                  if (*status == 0 && g->unk1C - 0x2E09 == 0)
+                  if (*status == 0 && g->recvWord1 - 0x2E09 == 0)
                     return;
                 }
               }
@@ -1469,7 +1469,7 @@ void ReceiveLinkHandshakeMode1 (void) {
   int i;
   int ok = 1;
   int t;
-  struct Unk3000C38 *g;
+  struct LinkState *g;
   u8 *status;
   int recv;
   int hi1;
@@ -1478,81 +1478,81 @@ void ReceiveLinkHandshakeMode1 (void) {
   int hi3;
   int hi2;
   int hi4;
-  g3000C38.unk33 = 0xB;
+  g3000C38.protocolStage = 0xB;
   i = 3;
   g = &g3000C38;
   do {
-    g->unk24 = 0x190D;
+    g->sendWord = 0x190D;
     SendLinkWord();
     if (WaitForLinkSerialTransferComplete() == 0) {
       LatchLinkRecvWordsFromSerialRegister();
-      status = &g->unk34;
+      status = &g->status;
       if (*status == 0) {
-        recv = g->unk1C;
+        recv = g->recvWord1;
         hi1 = recv & 0xFF00;
         if (hi1 == 0x9C << 6) {
           u16 m1;
 
           m1 = 0xFF;
-          g->unk2A = recv & m1;
+          g->handshakeRecvWord1 = recv & m1;
           /* The dead m1 assignment is load-bearing: it stops CSE from
              merging the stage-2 constant below with m1's value. */
           m1 = recv;
-          g->unk24 = 0x1910;
+          g->sendWord = 0x1910;
           SendLinkWord();
           if (WaitForLinkSerialTransferComplete() == 0) {
             LatchLinkRecvWordsFromSerialRegister();
             if (*status == 0) {
-              recv = g->unk1C;
+              recv = g->recvWord1;
               hi2 = recv & 0xFF00;
               if (hi2 == 0xA0 << 6) {
-                g->unk2A = (recv & 0xFF) << 8 | g->unk2A;
-                g->unk24 = 0x190E;
+                g->handshakeRecvWord1 = (recv & 0xFF) << 8 | g->handshakeRecvWord1;
+                g->sendWord = 0x190E;
                 SendLinkWord();
                 if (WaitForLinkSerialTransferComplete() == 0) {
                   LatchLinkRecvWordsFromSerialRegister();
                   if (*status == 0) {
-                    recv = g->unk1C;
+                    recv = g->recvWord1;
                     hi3 = recv & 0xFF00;
                     if (hi3 == hi1) {
                       u16 mask;
                       do { do { do { do { do { do { mask = 0xFF; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
-                      g->unk2C = recv & mask;
-                      g->unk24 = 0x1911;
+                      g->handshakeRecvWord2 = recv & mask;
+                      g->sendWord = 0x1911;
                       SendLinkWord();
                       if (WaitForLinkSerialTransferComplete() == 0) {
                         LatchLinkRecvWordsFromSerialRegister();
                         if (*status == 0) {
-                          recv = g->unk1C;
+                          recv = g->recvWord1;
                           hi4 = recv & 0xFF00;
                           if (hi4 == hi2) {
                             recv &= mask;
                             recv <<= 8;
-                            recv |= g->unk2C;
+                            recv |= g->handshakeRecvWord2;
                             do { t = 0; } while (0);
-                            g->unk2C = recv;
-                            g->unk24 = 0x190F;
+                            g->handshakeRecvWord2 = recv;
+                            g->sendWord = 0x190F;
                             SendLinkWord();
                             if (WaitForLinkSerialTransferComplete() == 0) {
                               LatchLinkRecvWordsFromSerialRegister();
                               if (*status == 0) {
-                                recv = g->unk1C;
+                                recv = g->recvWord1;
                                 if ((recv & 0xFF00) == hi3) {
-                                  g->unk2E = recv & mask;
-                                  g->unk24 = 0x1912;
+                                  g->handshakeRecvWord3 = recv & mask;
+                                  g->sendWord = 0x1912;
                                   SendLinkWord();
                                   if (WaitForLinkSerialTransferComplete() == 0) {
                                     LatchLinkRecvWordsFromSerialRegister();
                                     if (*status == 0) {
-                                      recv = g->unk1C;
+                                      recv = g->recvWord1;
                                       if ((recv & 0xFF00) == hi4) {
-                                        g->unk2E = (recv & mask) << 8 | g->unk2E;
+                                        g->handshakeRecvWord3 = (recv & mask) << 8 | g->handshakeRecvWord3;
                                         if (CheckLinkChecksumWordsMatch() == 0) {
-                                          g->unk24 = 0x1913;
+                                          g->sendWord = 0x1913;
                                           SendLinkWord();
                                           if (WaitForLinkSerialTransferComplete() == 0) {
                                             LatchLinkRecvWordsFromSerialRegister();
-                                            if (*status == 0 && g->unk1C == 0x2913)
+                                            if (*status == 0 && g->recvWord1 == 0x2913)
                                               return;
                                           }
                                         }
@@ -1579,7 +1579,7 @@ void ReceiveLinkHandshakeMode1 (void) {
   do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
   } while (i != 0);
   if (ok)
-    g3000C38.unk34 = 9;
+    g3000C38.status = 9;
 }
 
 __attribute__((section(".text4_8031FC4")))
@@ -1588,8 +1588,8 @@ void ReceiveLinkChecksumVerdictMode0 (void) {
   int failed;
   int unequal;
 
-  g3000C38.unk33 = 0xC;
-  g3000C38.unk24 = 0xA8 << 6;
+  g3000C38.protocolStage = 0xC;
+  g3000C38.sendWord = 0xA8 << 6;
   unequal = 1;
   failed = 1;
   for (i = 1; i != 0; i--) {
@@ -1597,12 +1597,12 @@ void ReceiveLinkChecksumVerdictMode0 (void) {
     SendLinkWordAndStartTransfer();
     if (WaitForLinkSerialTransferComplete() == 0) {
       LatchLinkRecvWordsFromSerialRegister();
-      if (g3000C38.unk34 == 0) {
-        if (g3000C38.unk1E == 0x1B15) {
+      if (g3000C38.status == 0) {
+        if (g3000C38.recvWord2 == 0x1B15) {
           unequal = 0;
           failed = 0;
           break;
-        } else if (g3000C38.unk1E == 0x1B18) {
+        } else if (g3000C38.recvWord2 == 0x1B18) {
           unequal = 1;
           failed = 0;
           break;
@@ -1611,7 +1611,7 @@ void ReceiveLinkChecksumVerdictMode0 (void) {
     }
   }
   if (unequal != 0 || failed != 0)
-    g3000C38.unk34 = 0xA;
+    g3000C38.status = 0xA;
 }
 
 __attribute__((section(".text4_803204C")))
@@ -1621,12 +1621,12 @@ void SendLinkChecksumVerdictMode1 (void) {
   int unequal;
   u16 expected;
 
-  g3000C38.unk33 = 0xC;
-  if (g3000C38.unk26 == g3000C38.unk2A) {
-    g3000C38.unk24 = 0x1B15;
+  g3000C38.protocolStage = 0xC;
+  if (g3000C38.recvChecksum == g3000C38.handshakeRecvWord1) {
+    g3000C38.sendWord = 0x1B15;
     unequal = 0;
   } else {
-    g3000C38.unk24 = 0x1B18;
+    g3000C38.sendWord = 0x1B18;
     unequal = 1;
   }
   failed = 1;
@@ -1636,7 +1636,7 @@ void SendLinkChecksumVerdictMode1 (void) {
     SendLinkWord();
     if (WaitForLinkSerialTransferComplete() == 0) {
       LatchLinkRecvWordsFromSerialRegister();
-      if (g3000C38.unk34 == 0 && g3000C38.unk1C == expected) {
+      if (g3000C38.status == 0 && g3000C38.recvWord1 == expected) {
         failed = 0;
         break;
       }
@@ -1644,30 +1644,30 @@ void SendLinkChecksumVerdictMode1 (void) {
     i--;
   } while (i != 0);
   if (unequal != 0 || failed != 0)
-    g3000C38.unk34 = 0xA;
+    g3000C38.status = 0xA;
 }
 
 __attribute__((section(".text4_80321CC")))
 void SendLinkDataByPolling (void) {
-  struct Unk3000C38 *g;
-  struct Unk3000C38 *g2;
+  struct LinkState *g;
+  struct LinkState *g2;
   int failed;
   int counter;
   u16 expected;
 
-  g3000C38.unk33 = 3;
+  g3000C38.protocolStage = 3;
   failed = 0;
-  if (g3000C38.unk4 < g3000C38.unk0) {
+  if (g3000C38.transferCounter < g3000C38.transferWordLimit) {
     g2 = &g3000C38;
 outer:
     counter = 12;
     WaitForVBlank();
-    if (failed == 0 && g2->unk4 < g2->unk0) {
+    if (failed == 0 && g2->transferCounter < g2->transferWordLimit) {
       g = &g3000C38;
       expected = 0x14FD;
       do {
 inner:
-        g->unk24 = *g->unk14 | (0x8C << 6);
+        g->sendWord = *g->sendPtr | (0x8C << 6);
         SetLinkPollingTimerReload(0xD880);
         StartLinkTimer();
         if (WaitForLinkTimerOverflowFlag() != 0) {
@@ -1678,15 +1678,15 @@ inner:
           SendLinkWordAndStartTransfer();
           if (WaitForLinkSerialTransferComplete() != 0)
             failed = 1;
-          else if (g->unk34 != 0)
+          else if (g->status != 0)
             failed = 1;
           else {
             LatchLinkRecvWordsFromSerialRegister();
-            if (g->unk1E != expected)
+            if (g->recvWord2 != expected)
               failed = 1;
             else {
-              g->unk4++;
-              g->unk14++;
+              g->transferCounter++;
+              g->sendPtr++;
               do { counter--; } while (0);
             }
           }
@@ -1696,7 +1696,7 @@ innerTest:
           goto post;
         if (failed != 0)
           goto post;
-        if (g->unk4 < g->unk0)
+        if (g->transferCounter < g->transferWordLimit)
           goto inner;
       } while (0);
     }
@@ -1704,13 +1704,13 @@ post:
     StopLinkTimer();
     if (failed != 0)
       goto err;
-    if (g2->unk4 < g2->unk0)
+    if (g2->transferCounter < g2->transferWordLimit)
       goto outer;
   }
   if (failed == 0)
     goto done;
 err:
-  g3000C38.unk34 = 4;
+  g3000C38.status = 4;
 done:
   ;
 }
@@ -1718,18 +1718,18 @@ done:
 __attribute__((section(".text4_80320C8")))
 void SendLinkChecksumVerdictMode0 (void) {
   int i;
-  struct Unk3000C38 *g;
+  struct LinkState *g;
   int ok;
   int mode;
   u16 expected;
 
   g = &g3000C38;
-  g->unk33 = 0xC;
-  if (g->unk26 == g->unk2A) {
-    g->unk24 = 0x2B15;
+  g->protocolStage = 0xC;
+  if (g->recvChecksum == g->handshakeRecvWord1) {
+    g->sendWord = 0x2B15;
     mode = 0;
   } else {
-    g->unk24 = 0x2B18;
+    g->sendWord = 0x2B18;
     mode = 1;
   }
   ok = 1;
@@ -1740,8 +1740,8 @@ void SendLinkChecksumVerdictMode0 (void) {
     SendLinkWordAndStartTransfer();
     if (WaitForLinkSerialTransferComplete() == 0) {
       LatchLinkRecvWordsFromSerialRegister();
-      if (g3000C38.unk34 == 0) {
-        if (g3000C38.unk1E == expected) {
+      if (g3000C38.status == 0) {
+        if (g3000C38.recvWord2 == expected) {
           ok = 0;
           goto final;
         }
@@ -1753,21 +1753,21 @@ void SendLinkChecksumVerdictMode0 (void) {
   } while (i != 0);
 final:
   if (mode != 0 || ok != 0)
-    g3000C38.unk34 = 10;
+    g3000C38.status = 10;
 }
 
 __attribute__((section(".text4_8032148")))
 void ReceiveLinkChecksumVerdictMode1 (void) {
   int i;
-  struct Unk3000C38 *g;
+  struct LinkState *g;
   int ok;
   int mode;
   u16 expected;
   u16 expected2;
 
   g = &g3000C38;
-  g->unk33 = 0xC;
-  g->unk24 = 0xD0 << 5;
+  g->protocolStage = 0xC;
+  g->sendWord = 0xD0 << 5;
   mode = 0;
   ok = 1;
   i = 1;
@@ -1775,7 +1775,7 @@ void ReceiveLinkChecksumVerdictMode1 (void) {
   expected2 = 0x2B18;
   goto loop_top;
 second:
-  if (g3000C38.unk1C == expected2) {
+  if (g3000C38.recvWord1 == expected2) {
     mode = 1;
     goto okc;
   }
@@ -1790,9 +1790,9 @@ loop_top:
   if (WaitForLinkSerialTransferComplete() != 0)
     goto dec;
   LatchLinkRecvWordsFromSerialRegister();
-  if (g3000C38.unk34 != 0)
+  if (g3000C38.status != 0)
     goto dec;
-  if (g3000C38.unk1C == expected) {
+  if (g3000C38.recvWord1 == expected) {
     mode = 0;
     goto okc;
   }
@@ -1803,7 +1803,7 @@ okc:
   do { do { ok = 0; } while (0); } while (0);
 final:
   if (mode != 0 || ok != 0)
-    g3000C38.unk34 = 10;
+    g3000C38.status = 10;
 }
 
 __attribute__((section(".text4_after_80327B8")))
@@ -1817,44 +1817,44 @@ void ReceiveLinkHandshakeMode1 (void);
 
 __attribute__((section(".text4_8031090")))
 void ExchangeLinkDataAsInitiator (void) {
-  struct Unk3000C38 *g = &g3000C38;
+  struct LinkState *g = &g3000C38;
 
-  if (g->unk31 == 0) {
+  if (g->handshakeMode == 0) {
     ExchangeLinkHandshakeStep2Mode0();
-    if (g->unk34 != 0)
+    if (g->status != 0)
       return;
     SendLinkHandshakeMode0();
-    if (g->unk34 != 0)
+    if (g->status != 0)
       return;
     ResetLinkTimerCounter();
     EnableLinkTimerInterrupt();
     SendLinkDataByPolling();
     DisableLinkTimerInterrupt();
-    if (g->unk34 != 0)
+    if (g->status != 0)
       return;
     WaitForVBlank();
     ExchangeLinkHandshakeStep13Mode0();
-    if (g->unk34 != 0)
+    if (g->status != 0)
       return;
     ReceiveLinkChecksumVerdictMode0();
-    if (g->unk34 != 0)
+    if (g->status != 0)
       return;
     ExchangeLinkHandshakeStep9Mode0();
-  } else if (g->unk31 == 1) {
+  } else if (g->handshakeMode == 1) {
     ExchangeLinkHandshakeStep2Mode1();
-    if (g->unk34 != 0)
+    if (g->status != 0)
       return;
     ReceiveLinkHandshakeMode1();
-    if (g->unk34 != 0)
+    if (g->status != 0)
       return;
     ReceiveLinkDataViaInterrupt();
-    if (g->unk34 != 0)
+    if (g->status != 0)
       return;
     ExchangeLinkHandshakeStep13Mode1();
-    if (g->unk34 != 0)
+    if (g->status != 0)
       return;
     SendLinkChecksumVerdictMode1();
-    if (g->unk34 != 0)
+    if (g->status != 0)
       return;
     ExchangeLinkHandshakeStep9Mode1();
   }
@@ -1876,7 +1876,7 @@ __attribute__((section(".text_8032558")))
 void RunLinkHandshakeStep13ByMode (void) {
   int i;
   for (i = 1; i != 0; i--) {
-    switch (g3000C38.unk31) {
+    switch (g3000C38.handshakeMode) {
       case 0:
         ExchangeLinkHandshakeStep13Mode0();
         break;
@@ -1884,10 +1884,10 @@ void RunLinkHandshakeStep13ByMode (void) {
         ExchangeLinkHandshakeStep13Mode1();
         break;
       default:
-        g3000C38.unk34 = 15;
+        g3000C38.status = 15;
         break;
     }
-    if (g3000C38.unk34 == 0)
+    if (g3000C38.status == 0)
       break;
   }
 }
@@ -1897,7 +1897,7 @@ __attribute__((section(".text_8032598")))
 void RunLinkHandshakeStep9ByMode (void) {
   int i;
   for (i = 1; i != 0; i--) {
-    switch (g3000C38.unk31) {
+    switch (g3000C38.handshakeMode) {
       case 0:
         ExchangeLinkHandshakeStep9Mode0();
         break;
@@ -1905,7 +1905,7 @@ void RunLinkHandshakeStep9ByMode (void) {
         ExchangeLinkHandshakeStep9Mode1();
         break;
       default:
-        g3000C38.unk34 = 3;
+        g3000C38.status = 3;
         break;
     }
   }
@@ -1920,12 +1920,12 @@ asm(".align 2, 0");
  * register allocation: initialising z earlier does not match. */
 __attribute__((section(".text4_8031E20")))
 void SendLinkHandshakeMode1 (void) {
-  int i; struct Unk3000C38 *g; u8 *status; int ok = 1;
+  int i; struct LinkState *g; u8 *status; int ok = 1;
   u16 saved; u16 lo; u32 sendLo; u32 sendHi; u32 hi;
   u32 z;
   u32 mask;
-  g3000C38.unk33 = 10;
-  saved = g3000C38.unk28;
+  g3000C38.protocolStage = 10;
+  saved = g3000C38.dataChecksum;
   i = 3;
   g = &g3000C38;
   lo = saved & 0xFF;
@@ -1934,54 +1934,54 @@ void SendLinkHandshakeMode1 (void) {
   sendLo = lo; do { sendLo |= z; } while (0);
   z = 0;
   do {
-    g->unk24 = sendLo;
+    g->sendWord = sendLo;
     SendLinkWord();
     if (WaitForLinkSerialTransferComplete() == 0) {
       LatchLinkRecvWordsFromSerialRegister();
-      status = &g->unk34;
+      status = &g->status;
       if (*status == 0) {
-        if (g->unk1C == 0x290D) {
+        if (g->recvWord1 == 0x290D) {
           hi = saved >> 8;
           sendHi = hi;
           sendHi &= mask;
           sendHi = (u16)(sendHi | 0x1800);
           sendHi |= z;
-          g->unk24 = sendHi;
+          g->sendWord = sendHi;
           SendLinkWord();
           if (WaitForLinkSerialTransferComplete() == 0) {
             LatchLinkRecvWordsFromSerialRegister();
             if (*status == 0) {
-              if (g->unk1C == 0x2910) {
-                g->unk24 = sendLo;
+              if (g->recvWord1 == 0x2910) {
+                g->sendWord = sendLo;
                 SendLinkWord();
                 if (WaitForLinkSerialTransferComplete() == 0) {
                   LatchLinkRecvWordsFromSerialRegister();
                   if (*status == 0) {
-                    if (g->unk1C == 0x290E) {
-                      g->unk24 = sendHi;
+                    if (g->recvWord1 == 0x290E) {
+                      g->sendWord = sendHi;
                       SendLinkWord();
                       if (WaitForLinkSerialTransferComplete() == 0) {
                         LatchLinkRecvWordsFromSerialRegister();
                         if (*status == 0) {
-                          if (g->unk1C == 0x2911) {
-                            g->unk24 = lo;
+                          if (g->recvWord1 == 0x2911) {
+                            g->sendWord = lo;
                             SendLinkWord();
                             if (WaitForLinkSerialTransferComplete() == 0) {
                               LatchLinkRecvWordsFromSerialRegister();
                               if (*status == 0) {
-                                if (g->unk1C == 0x290F) {
-                                  do { do { do { do { g->unk24 = (hi & mask) | 0x1800; } while (0); } while (0); } while (0); } while (0);
+                                if (g->recvWord1 == 0x290F) {
+                                  do { do { do { do { g->sendWord = (hi & mask) | 0x1800; } while (0); } while (0); } while (0); } while (0);
                                   SendLinkWord();
                                   if (WaitForLinkSerialTransferComplete() == 0) {
                                     LatchLinkRecvWordsFromSerialRegister();
                                     if (*status == 0) {
-                                      if (g->unk1C == 0x2912) {
-                                        g->unk24 = 0x1913;
+                                      if (g->recvWord1 == 0x2912) {
+                                        g->sendWord = 0x1913;
                                         SendLinkWord();
                                         if (WaitForLinkSerialTransferComplete() == 0) {
                                           LatchLinkRecvWordsFromSerialRegister();
                                           if (*status == 0) {
-                                            if (g->unk1C == 0x2913) return;
+                                            if (g->recvWord1 == 0x2913) return;
                                           }
                                         }
                                       }
@@ -2004,5 +2004,5 @@ void SendLinkHandshakeMode1 (void) {
     }
     do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
   } while (i != 0);
-  if (ok) g3000C38.unk34 = 8;
+  if (ok) g3000C38.status = 8;
 }

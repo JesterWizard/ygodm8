@@ -167,11 +167,11 @@ void SetCursorToCardDest (void) {
 }
 
 void ResetCursorUnk5ToZero (void) {
-  gDuelCursor.unk5 = 0;
+  gDuelCursor.phase = 0;
 }
 
 void MapCursorUnk5ThroughTable (void) {
-  gDuelCursor.unk5 = g8E0D95C[gDuelCursor.unk5];
+  gDuelCursor.phase = g8E0D95C[gDuelCursor.phase];
 }
 
 void SetCursorToDestForBattleResultCodes (unsigned char arg0) {

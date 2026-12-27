@@ -706,7 +706,7 @@ void HandleWin (void) {
     duelText.textId = DUEL_TEXT_OPPONENT_DECK_OUT;
     DisplayDuelText(&duelText);
   }
-  if (gDuelData.unk2d) {
+  if (gDuelData.isDuelOver) {
     u8 i;
     PlayMusic(gDuelData.winMusic);
     ResetDuelTextData(&duelText);
@@ -718,13 +718,13 @@ void HandleWin (void) {
     DisplayDuelText(&duelText);
     DisplayMoneyRewardText();
     for (i = 0; i < 10; i++) {
-      if (!gDuelData.unk14[i])
+      if (!gDuelData.rewardCards[i])
         break;
       ResetDuelTextData(&duelText);
       duelText.textId = DUEL_TEXT_CARD_OBTAINED;
-      duelText.unk0 = gDuelData.unk14[i];
+      duelText.cardId = gDuelData.rewardCards[i];
       DisplayDuelText(&duelText);
-      SetCardInfo(gDuelData.unk14[i]);
+      SetCardInfo(gDuelData.rewardCards[i]);
       ShowCardDetailView();
     }
   }
@@ -748,7 +748,7 @@ void HandleLoss (void) {
     duelText.textId = DUEL_TEXT_PLAYER_DECK_OUT;
     DisplayDuelText(&duelText);
   }
-  if (gDuelData.unk2d) {
+  if (gDuelData.isDuelOver) {
     PlayMusic(gDuelData.lossMusic);
     ResetDuelTextData(&duelText);
     duelText.textId = DUEL_TEXT_DUEL_LOSS;
@@ -758,7 +758,7 @@ void HandleLoss (void) {
 
 void AddMoneyFromDuelVictory (void) {
   u64 temp;
-  switch (gUnk8E00B30[gDuelData.opponent]->unk20) {
+  switch (gUnk8E00B30[gDuelData.opponent]->moneyRewardExponent) {
     case 1:
       temp = 10;
       break;
@@ -851,9 +851,9 @@ static void AddRewardCardToTrunk (void) {
   u8 i;
   if (gAnte == CARD_NONE)
     return;
-  for (i = 0; i < 10 && i < gDuelData.unk2A; i++) {
-    gDuelData.unk14[i] = PickRandomAnteCardDrop();
-    AddCardQtyToTrunk(gDuelData.unk14[i], 1);
+  for (i = 0; i < 10 && i < gDuelData.numRewardCards; i++) {
+    gDuelData.rewardCards[i] = PickRandomAnteCardDrop();
+    AddCardQtyToTrunk(gDuelData.rewardCards[i], 1);
   }
 }
 

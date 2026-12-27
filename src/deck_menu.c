@@ -447,7 +447,7 @@ unsigned char ShouldDuelistLevelIncrease (void) {
   if (gDuelistLevel < 999) {
     unsigned short temp = gDeckCapacityUpperLimitForDuelistLevel[gDuelistLevel + 1];
     if (gDeckCapacity >= temp) {
-      gDuelData.unk2c = 1;
+      gDuelData.duelistLevelUpPending = 1;
       return 1;
     }
   }

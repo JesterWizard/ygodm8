@@ -6189,7 +6189,7 @@ static void SetAiPriorityFor0TributeSummon(void)
     u8 col3 = sAI_Command.zone2Position & 0xF;
 
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (gCardInfo.unk1E)
+    if (gCardInfo.permanentEffectId)
         gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
     else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
         gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
@@ -6257,7 +6257,7 @@ static void SetAiPriorityForPermCard0TributeSummon (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E)
+  if (!gCardInfo.permanentEffectId)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
@@ -6295,7 +6295,7 @@ static void SetAiPriorityFor1TributeSummon(void)
   u8 col3 = sAI_Command.zone2Position & 0xF;
 
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E)
+  if (gCardInfo.permanentEffectId)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
@@ -6327,7 +6327,7 @@ static void SetAiPriorityForPermCard1TributeSummon (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E)
+  if (!gCardInfo.permanentEffectId)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
@@ -6362,7 +6362,7 @@ static void SetAiPriorityFor2TributeSummon (void) {
   u8 col4 = sAI_Command.zone3Position & 0xF;
 
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E)
+  if (gCardInfo.permanentEffectId)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
@@ -6407,7 +6407,7 @@ static void SetAiPriorityForPermCard2TributeSummon (void) {
   u8 col4 = sAI_Command.zone3Position & 0xF;
 
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E)
+  if (!gCardInfo.permanentEffectId)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
@@ -6454,7 +6454,7 @@ static void SetAiPriorityFor3TributeSummon (void) {
   u8 col5 = sAI_Command.zone4Position & 0xF;
 
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E)
+  if (gCardInfo.permanentEffectId)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
@@ -6509,7 +6509,7 @@ static void SetAiPriorityForPermCard3TributeSummon (void) {
   u8 col5 = sAI_Command.zone4Position & 0xF;
 
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E)
+  if (!gCardInfo.permanentEffectId)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
@@ -6563,7 +6563,7 @@ static void SetAiPriorityForAttackPosition (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
 
-  if (gCardInfo.unk1E) {
+  if (gCardInfo.permanentEffectId) {
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
     return;
   }
@@ -6619,7 +6619,7 @@ static void SetAiPriorityForPermCardAttackPosition (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
 
-  if (!gCardInfo.unk1E) {
+  if (!gCardInfo.permanentEffectId) {
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
     return;
   }
@@ -6672,7 +6672,7 @@ static void SetAiPriorityForDirectAttackNoTrap (void) {
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
-  if (gCardInfo.unk1E || !gCardInfo.atk)
+  if (gCardInfo.permanentEffectId || !gCardInfo.atk)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
   else {
     gUnk_8DFF6A4->unk2298 = 0x7EF1C3F6;
@@ -6687,7 +6687,7 @@ static void SetAiPriorityForPermCardDirectAttackNoTrap (void) {
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
-  if (!gCardInfo.unk1E || !gCardInfo.atk)
+  if (!gCardInfo.permanentEffectId || !gCardInfo.atk)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
   else {
     gUnk_8DFF6A4->unk2298 = 0x7EF1C3F6;
@@ -6701,7 +6701,7 @@ static void SetAiPriorityForAttackFaceUpNoTrap (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E)
+  if (gCardInfo.permanentEffectId)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
   else {
     gStatMod.card = gTurnZones[row3][col3]->id;
@@ -6771,7 +6771,7 @@ static void SetAiPriorityForPermCardAttackFaceUpNoTrap (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E)
+  if (!gCardInfo.permanentEffectId)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
   else {
     gStatMod.card = gTurnZones[row3][col3]->id;
@@ -6842,7 +6842,7 @@ static void SetAiPriorityForAttackFaceDownNoTrap (void) {
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
-  if (gCardInfo.unk1E)
+  if (gCardInfo.permanentEffectId)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
   else if (!gCardInfo.atk)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
@@ -6857,7 +6857,7 @@ static void SetAiPriorityForPermCardAttackFaceDownNoTrap (void) {
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
-  if (!gCardInfo.unk1E)
+  if (!gCardInfo.permanentEffectId)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
   else if (!gCardInfo.atk)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
@@ -6900,7 +6900,7 @@ static void SetAiPriorityForDefensePosition (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E)
+  if (gCardInfo.permanentEffectId)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
   else
     gUnk_8DFF6A4->unk2298 = 0x7EDE89FC;
@@ -6977,7 +6977,7 @@ static void SetAiPriorityForPermCardDefensePosition (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E)
+  if (!gCardInfo.permanentEffectId)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
   else
     gUnk_8DFF6A4->unk2298 = 0x7EDE89FC;
@@ -7078,7 +7078,7 @@ static void SetAiPriorityForPlaceNormalSpell (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E && gTurnZones[row3][col3]->id == CARD_NONE)
+  if (!gCardInfo.permanentEffectId && gTurnZones[row3][col3]->id == CARD_NONE)
     gUnk_8DFF6A4->unk2298 = 0x7FFFFFF7;
   else
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
@@ -7090,7 +7090,7 @@ static void SetAiPriorityForPlacePermCardSpell (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E)
+  if (!gCardInfo.permanentEffectId)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
   else if (gTurnZones[row3][col3]->id != CARD_NONE)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
@@ -7114,7 +7114,7 @@ static void SetAiPriorityForAction40 (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E)
+  if (gCardInfo.permanentEffectId)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
   if (gTurnZones[row2][col2]->id == JAM_BREEDING_MACHINE) {
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
@@ -11783,7 +11783,7 @@ void AI_Main (void) {
     InitAICommandData(temp);
     TryAttackVoicing();
     ExecuteHighestPriorityAiAction(); // actually execute highest priority action
-    if (gUnk2023EA0.unk18) {
+    if (gUnk2023EA0.resultCode) {
       RunMonsterAttackScreen();
       UpdateAllDuelGfxAndField();
     }
@@ -11913,7 +11913,7 @@ static u8 CheckInitialAiActionForDiscard (void) {
   u8 col2 = sAI_Command.zone1Position & 0xF;
   if (gTurnZones[row2][col2]->id != CARD_NONE && !NumEmptyZonesInRow(gTurnZones[4])) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (!gCardInfo.unk1E)
+    if (!gCardInfo.permanentEffectId)
       return 1;
   }
   return 0;
@@ -11924,7 +11924,7 @@ static u8 CheckInitialAiActionForPermCardDiscard (void) {
   u8 col2 = sAI_Command.zone1Position & 0xF;
   if (gTurnZones[row2][col2]->id != CARD_NONE && !NumEmptyZonesInRow(gTurnZones[4])) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (gCardInfo.unk1E)
+    if (gCardInfo.permanentEffectId)
       return 1;
   }
   return 0;
@@ -11938,7 +11938,7 @@ static u8 CheckInitialAiActionFor0TributeSummon (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E || ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1
+  if (gCardInfo.permanentEffectId || ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1
    || GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id)
    || (gTurnZones[row3][col3]->id != CARD_NONE && IsCardLocked(gTurnZones[row3][col3])))
       return 0;
@@ -11951,7 +11951,7 @@ static u8 CheckInitialAiActionForPermCard0TributeSummon (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E || ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1
+  if (!gCardInfo.permanentEffectId || ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1
    || GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id)
    || (gTurnZones[row3][col3]->id != CARD_NONE && IsCardLocked(gTurnZones[row3][col3])))
       return 0;
@@ -11964,7 +11964,7 @@ static u8 CheckInitialAiActionFor1TributeSummon (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
+  if (!gCardInfo.permanentEffectId && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
    && GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) == 1 && ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) == 1)
       return 1;
   return 0;
@@ -11976,7 +11976,7 @@ static u8 CheckInitialAiActionForPermCard1TributeSummon (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
+  if (gCardInfo.permanentEffectId && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
    && GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) == 1 && ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) == TRUE)
       return 1;
   return 0;
@@ -11990,7 +11990,7 @@ static u8 CheckInitialAiActionFor2TributeSummon (void) {
   u8 row4 = sAI_Command.zone3Position >> 4;
   u8 col4 = sAI_Command.zone3Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
+  if (!gCardInfo.permanentEffectId && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
    && GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) == 2 && ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) == TRUE
    && ZoneHasUnlockedMonsterCard(gTurnZones[row4][col4]) == 1)
       return 1;
@@ -12005,7 +12005,7 @@ static u8 CheckInitialAiActionForPermCard2TributeSummon (void) {
   u8 row4 = sAI_Command.zone3Position >> 4;
   u8 col4 = sAI_Command.zone3Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
+  if (gCardInfo.permanentEffectId && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
    && GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) == 2 && ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) == TRUE
    && ZoneHasUnlockedMonsterCard(gTurnZones[row4][col4]) == 1)
       return 1;
@@ -12022,7 +12022,7 @@ static u8 CheckInitialAiActionFor3TributeSummon (void) {
   u8 row5 = sAI_Command.zone4Position >> 4;
   u8 col5 = sAI_Command.zone4Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
+  if (!gCardInfo.permanentEffectId && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
    && GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) == 3 && ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) == 1
    && ZoneHasUnlockedMonsterCard(gTurnZones[row4][col4]) == 1 && ZoneHasUnlockedMonsterCard(gTurnZones[row5][col5]) == 1)
       return 1;
@@ -12039,7 +12039,7 @@ static u8 CheckInitialAiActionForPermCard3TributeSummon (void) {
   u8 row5 = sAI_Command.zone4Position >> 4;
   u8 col5 = sAI_Command.zone4Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
+  if (gCardInfo.permanentEffectId && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
    && GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) == 3 && ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) == 1
    && ZoneHasUnlockedMonsterCard(gTurnZones[row4][col4]) == 1 && ZoneHasUnlockedMonsterCard(gTurnZones[row5][col5]) == 1)
       return 1;
@@ -12055,7 +12055,7 @@ static u8 CheckInitialAiActionForDefensePosition (void) {
   row2 = sAI_Command.zone1Position >> 4;
   col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E)
+  if (gCardInfo.permanentEffectId)
     return 0;
   if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE)
     r5 = 1;
@@ -12070,7 +12070,7 @@ static u8 CheckInitialAiActionForPermCardDefensePosition (void) {
   row2 = sAI_Command.zone1Position >> 4;
   col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE)
+  if (gCardInfo.permanentEffectId && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE)
     return 1;
   return 0;
 }
@@ -12079,7 +12079,7 @@ static u8 CheckInitialAiActionForAttackPosition (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE)
+  if (!gCardInfo.permanentEffectId && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE)
     return 1;
   return 0;
 }
@@ -12088,7 +12088,7 @@ static u8 CheckInitialAiActionForPermCardAttackPosition (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE)
+  if (gCardInfo.permanentEffectId && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE)
     return 1;
   return 0;
 }
@@ -12098,7 +12098,7 @@ static u8 CheckInitialAiActionForDirectAttackNoTrap (void) {
   u8 col2 = sAI_Command.zone1Position & 0xF;
   if (GetDuelistStatus(WhoseTurn()) != DUELIST_STATUS_CANNOT_ATTACK && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (!gCardInfo.unk1E) {
+    if (!gCardInfo.permanentEffectId) {
       gTrapEffectData.originRow = row2;
       gTrapEffectData.originCol = col2;
       gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
@@ -12115,7 +12115,7 @@ static u8 CheckInitialAiActionForPermCardDirectAttackNoTrap (void) {
   u8 col2 = sAI_Command.zone1Position & 0xF;
   if (GetDuelistStatus(WhoseTurn()) != DUELIST_STATUS_CANNOT_ATTACK && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (gCardInfo.unk1E) {
+    if (gCardInfo.permanentEffectId) {
       gTrapEffectData.originRow = row2;
       gTrapEffectData.originCol = col2;
       gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
@@ -12134,7 +12134,7 @@ static u8 CheckInitialAiActionForAttackFaceUpNoTrap (void) {
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (!gCardInfo.unk1E) {
+    if (!gCardInfo.permanentEffectId) {
       gTrapEffectData.originRow = row2;
       gTrapEffectData.originCol = col2;
       gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
@@ -12154,7 +12154,7 @@ static u8 CheckInitialAiActionForPermCardAttackFaceUpNoTrap (void) {
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (gCardInfo.unk1E) {
+    if (gCardInfo.permanentEffectId) {
       gTrapEffectData.originRow = row2;
       gTrapEffectData.originCol = col2;
       gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
@@ -12174,7 +12174,7 @@ static u8 CheckInitialAiActionForAttackFaceDownNoTrap (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E && GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
+  if (!gCardInfo.permanentEffectId && GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     gTrapEffectData.originRow = row2;
     gTrapEffectData.originCol = col2;
     do { gTrapEffectData.originCardId = gTurnZones[row2][col2]->id; } while (0); // load-bearing do-while: raises alloc priority, see docs/lessons/agbcc-matching-tricks.md
@@ -12191,7 +12191,7 @@ static u8 CheckInitialAiActionForPermCardAttackFaceDownNoTrap (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E && GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
+  if (gCardInfo.permanentEffectId && GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     gTrapEffectData.originRow = row2;
     gTrapEffectData.originCol = col2;
     do { gTrapEffectData.originCardId = gTurnZones[row2][col2]->id; } while (0); // load-bearing do-while: raises alloc priority, see docs/lessons/agbcc-matching-tricks.md
@@ -12209,7 +12209,7 @@ static u8 CheckInitialAiActionForDirectAttackWithTrap (void) {
   u8 col2 = sAI_Command.zone1Position & 0xF;
   if (GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (!gCardInfo.unk1E) {
+    if (!gCardInfo.permanentEffectId) {
       gTrapEffectData.originRow = row2;
       gTrapEffectData.originCol = col2;
       gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
@@ -12226,7 +12226,7 @@ static u8 CheckInitialAiActionForPermCardDirectAttackWithTrap (void) {
   u8 col2 = sAI_Command.zone1Position & 0xF;
   if (GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (gCardInfo.unk1E) {
+    if (gCardInfo.permanentEffectId) {
       gTrapEffectData.originRow = row2;
       gTrapEffectData.originCol = col2;
       gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
@@ -12245,7 +12245,7 @@ static u8 CheckInitialAiActionForAttackFaceUpWithTrap (void) {
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (!gCardInfo.unk1E) {
+    if (!gCardInfo.permanentEffectId) {
       gTrapEffectData.originRow = row2;
       gTrapEffectData.originCol = col2;
       gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
@@ -12265,7 +12265,7 @@ static u8 CheckInitialAiActionForPermCardAttackFaceUpWithTrap (void) {
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (gCardInfo.unk1E) {
+    if (gCardInfo.permanentEffectId) {
       gTrapEffectData.originRow = row2;
       gTrapEffectData.originCol = col2;
       gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
@@ -12284,7 +12284,7 @@ static u8 CheckInitialAiActionForAttackFaceDownWithTrap (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E && GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
+  if (!gCardInfo.permanentEffectId && GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     gTrapEffectData.originRow = row2;
     gTrapEffectData.originCol = col2;
     do { gTrapEffectData.originCardId = gTurnZones[row2][col2]->id; } while (0); // load-bearing do-while: raises alloc priority, see docs/lessons/agbcc-matching-tricks.md
@@ -12302,7 +12302,7 @@ static u8 CheckInitialAiActionForPermCardAttackFaceDownWithTrap (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E && GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
+  if (gCardInfo.permanentEffectId && GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     gTrapEffectData.originRow = row2;
     gTrapEffectData.originCol = col2;
     do { gTrapEffectData.originCardId = gTurnZones[row2][col2]->id; } while (0); // load-bearing do-while: raises alloc priority, see docs/lessons/agbcc-matching-tricks.md
@@ -12334,7 +12334,7 @@ static u8 CheckInitialAiActionForPlaceNonDestinyBoardTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E && ZoneHasTrapCard(gTurnZones[row2][col2]) == TRUE &&
+  if (!gCardInfo.permanentEffectId && ZoneHasTrapCard(gTurnZones[row2][col2]) == TRUE &&
       GetFINAL_Flag(gTurnZones[row2][col2]->id) < 1)
     return 1;
   return 0;
@@ -12352,7 +12352,7 @@ static u8 CheckInitialAiActionForPlacePermCardTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E && ZoneHasTrapCard(gTurnZones[row2][col2]) == 1 &&
+  if (gCardInfo.permanentEffectId && ZoneHasTrapCard(gTurnZones[row2][col2]) == 1 &&
       GetFINAL_Flag(gTurnZones[row2][col2]->id) < 1)
     return 1;
   return 0;
@@ -12405,7 +12405,7 @@ static u8 CheckInitialAiActionForPlaceNormalSpell (void) {
   u8 col2 = sAI_Command.zone1Position & 0xF;
   if (ZoneHasNormalSpell(gTurnZones[row2][col2]) == 1) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (!gCardInfo.unk1E)
+    if (!gCardInfo.permanentEffectId)
       return 1;
   }
   return 0;
@@ -12417,7 +12417,7 @@ static u8 CheckInitialAiActionForPlacePermCardSpell (void) {
   if (GetTypeGroup(gTurnZones[row2][col2]->id) == TYPE_GROUP_SPELL
   && GetSpellType(gTurnZones[row2][col2]->id) == SPELL_TYPE_INVALID) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (gCardInfo.unk1E)
+    if (gCardInfo.permanentEffectId)
       return 1;
   }
   return 0;
@@ -12493,7 +12493,7 @@ static u8 CheckInitialAiActionForAction40AlwaysFalse (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E && GetTypeGroup(gTurnZones[row2][col2]->id) == TYPE_GROUP_SPELL)
+  if (gCardInfo.permanentEffectId && GetTypeGroup(gTurnZones[row2][col2]->id) == TYPE_GROUP_SPELL)
     GetSpellType(gTurnZones[row2][col2]->id);
   //TODO: replace with ?
   /*

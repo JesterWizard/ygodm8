@@ -342,11 +342,11 @@ static void EffectMirageKnight (void) {
   ptr->id = DARK_MAGICIAN;
   ResetPermStage(ptr);
   ResetTempStage(ptr);
-  ptr->unk4 = 0;
+  ptr->specialSummon = 0;
   UnlockCard(ptr);
   ptr->isDefending = FALSE;
-  ptr->unkTwo = 0;
-  ptr->unkThree = 0;
+  ptr->reservedFlag2 = 0;
+  ptr->reservedFlag3 = 0;
   FlipCardFaceUp(ptr);
   ptr->willChangeSides = 0;
 
@@ -355,11 +355,11 @@ static void EffectMirageKnight (void) {
     ptr->id = FLAME_SWORDSMAN;
     ResetPermStage(ptr);
     ResetTempStage(ptr);
-    ptr->unk4 = 0;
+    ptr->specialSummon = 0;
     UnlockCard(ptr);
     ptr->isDefending = FALSE;
-    ptr->unkTwo = 0;
-    ptr->unkThree = 0;
+    ptr->reservedFlag2 = 0;
+    ptr->reservedFlag3 = 0;
     FlipCardFaceUp(ptr);
     ptr->willChangeSides = 0;
   }
@@ -382,11 +382,11 @@ static void EffectVampireLord (void) {
   ptr->id = temp;
   ResetPermStage(ptr);
   ResetTempStage(ptr);
-  ptr->unk4 = 0;
+  ptr->specialSummon = 0;
   UnlockCard(ptr);
   ptr->isDefending = FALSE;
-  ptr->unkTwo = 0;
-  ptr->unkThree = 0;
+  ptr->reservedFlag2 = 0;
+  ptr->reservedFlag3 = 0;
   FlipCardFaceUp(ptr);
   ptr->willChangeSides = 0;
   if (!gHideEffectText) {
@@ -408,11 +408,11 @@ static void EffectDifferentDimensionDragon (void) {
   ptr->id = temp;
   ResetPermStage(ptr);
   ResetTempStage(ptr);
-  ptr->unk4 = 0;
+  ptr->specialSummon = 0;
   UnlockCard(ptr);
   ptr->isDefending = FALSE;
-  ptr->unkTwo = 0;
-  ptr->unkThree = 0;
+  ptr->reservedFlag2 = 0;
+  ptr->reservedFlag3 = 0;
   FlipCardFaceUp(ptr);
   ptr->willChangeSides = 0;
   if (!gHideEffectText) {
@@ -435,7 +435,7 @@ static void TryActivatingTurnEffect (void) {
   ResetCardEffectTextData();
   SetCardEffectTextType(9);
   SetCardInfo(gActiveEffect.cardId);
-  g8E0C940[gCardInfo.unk1E]();
+  g8E0C940[gCardInfo.permanentEffectId]();
 }
 
 static void EffectNone (void) {
@@ -791,7 +791,7 @@ static unsigned char ConditionCastleOfDarkIllusions (void) {
 
 static unsigned CheckTurnEffectCondition (void) {
   SetCardInfo(gActiveEffect.cardId);
-  return g8E0CA80[gCardInfo.unk1E]();
+  return g8E0CA80[gCardInfo.permanentEffectId]();
 }
 
 static unsigned char ConditionEffectNone (void) {

@@ -514,8 +514,8 @@ void DebugPlaceCardAtCursor (struct Temp* arg0) {
   gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->isFaceUp = 1;
   gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->isLocked = 0;
   gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->isDefending = 0;
-  gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->unkTwo = 0;
-  gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->unk4 = 0;
+  gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->reservedFlag2 = 0;
+  gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->specialSummon = 0;
   ResetPermStage(gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]);
   ResetTempStage(gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]);
   gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->willChangeSides = 0;

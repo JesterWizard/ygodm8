@@ -7,8 +7,8 @@ static void ReturnMonsterToOpponent (struct DuelCard *zone) {
     gTurnZones[1][emptyZoneId]->isFaceUp = TRUE;
     gTurnZones[1][emptyZoneId]->isLocked = FALSE;
     gTurnZones[1][emptyZoneId]->isDefending = FALSE;
-    gTurnZones[1][emptyZoneId]->unkTwo = zone->unkTwo;
-    gTurnZones[1][emptyZoneId]->unk4 = 2;
+    gTurnZones[1][emptyZoneId]->reservedFlag2 = zone->reservedFlag2;
+    gTurnZones[1][emptyZoneId]->specialSummon = 2;
     SetPermStage(gTurnZones[1][emptyZoneId], PermStage(zone));
     ResetTempStage(gTurnZones[1][emptyZoneId]);
     gTurnZones[1][emptyZoneId]->willChangeSides = FALSE;

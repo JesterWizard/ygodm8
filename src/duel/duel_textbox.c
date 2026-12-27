@@ -382,10 +382,10 @@ void DisplayNumRequiredTributesTextbox (unsigned char numTributes) {
   textbox.textBuffer = string;
   textbox.blinkFrameCounter = 0;
   textbox.glyphOffset = 0;
-  textbox.unk14 = 0;
-  textbox.unk16 = 0;
-  textbox.unk18 = 0;
-  textbox.unk1A = 0;
+  textbox.cardArg1 = 0;
+  textbox.cardArg2 = 0;
+  textbox.cardArg3 = 0;
+  textbox.cardArg4 = 0;
   InitTextboxDisplay();
   RunTextRenderTask(&textbox);
   UpdateDuelGfxExceptField();
@@ -412,13 +412,13 @@ void RenderNextTextToken (struct DuelTextbox* textbox) {
           textbox->mode = MODE_CARD_NAME;
           textbox->textCursor++;
           textbox->glyphOffset = 0;
-          textbox->cardId = textbox->unk14;
+          textbox->cardId = textbox->cardArg1;
           break;
         case '3':
           textbox->mode = MODE_CARD_NAME;
           textbox->textCursor++;
           textbox->glyphOffset = 0;
-          textbox->cardId = textbox->unk16;
+          textbox->cardId = textbox->cardArg2;
           break;
         case '4':
           textbox->mode = MODE_CLEAR_TEXTBOX_AND_ADVANCE;
@@ -431,13 +431,13 @@ void RenderNextTextToken (struct DuelTextbox* textbox) {
         case '6':
           textbox->glyphOffset = 0;
           textbox->mode = MODE_CARD_DESCRIPTION;
-          textbox->cardId = textbox->unk18;
+          textbox->cardId = textbox->cardArg3;
           textbox->textCursor++;
           break;
         case '7':
           textbox->glyphOffset = 0;
           textbox->mode = MODE_CARD_DESCRIPTION;
-          textbox->cardId = textbox->unk1A;
+          textbox->cardId = textbox->cardArg4;
           textbox->textCursor++;
           break;
         case '8':
@@ -693,10 +693,10 @@ void DisplayLinkDuelTextboxText (unsigned char* arg0, u16 arg1, u16 arg2, u16 ar
   textbox.textBuffer = arg0;
   textbox.blinkFrameCounter = 0;
   textbox.glyphOffset = 0;
-  textbox.unk14 = arg1;
-  textbox.unk16 = arg2;
-  textbox.unk18 = arg3;
-  textbox.unk1A = arg4;
+  textbox.cardArg1 = arg1;
+  textbox.cardArg2 = arg2;
+  textbox.cardArg3 = arg3;
+  textbox.cardArg4 = arg4;
   InitTextboxDisplay_inline();
   RunTextRenderTask_inline(&textbox);
 }

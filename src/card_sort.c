@@ -188,7 +188,7 @@ void ClearSortableEntriesBuffer (void) {
 __attribute__((section(".text_8034E1C")))
 void ClearCardSortContext (void) {
   gCardSortContext.cards = NULL;
-  gCardSortContext.unk4 = 0;
+  gCardSortContext.reservedWord = 0;
   gCardSortContext.cardCount = 0;
   gCardSortContext.sortMode = 0;
 }
