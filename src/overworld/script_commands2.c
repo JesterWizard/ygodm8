@@ -418,203 +418,77 @@ void sub_805459C (struct ScriptCtx* script) {
   RestoreLfsrState();
 }
 
-NAKED
 void sub_8054644 (struct ScriptCtx* script) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, sl\n\
-	mov r6, sb\n\
-	mov r5, r8\n\
-	push {r5, r6, r7}\n\
-	sub sp, #4\n\
-	mov r8, r0\n\
-	ldr r0, _080546E4\n\
-	ldr r2, [r0]\n\
-	ldrb r0, [r2]\n\
-	lsls r0, r0, #0x18\n\
-	ldrb r1, [r2, #1]\n\
-	lsls r1, r1, #0x10\n\
-	orrs r0, r1\n\
-	ldrb r1, [r2, #2]\n\
-	lsls r1, r1, #8\n\
-	orrs r0, r1\n\
-	ldrb r1, [r2, #3]\n\
-	orrs r0, r1\n\
-	bl SaveLfsrState\n\
-	movs r4, #9\n\
-_08054670:\n\
-	bl LfsrNextByte\n\
-	subs r4, #1\n\
-	cmp r4, #0\n\
-	bge _08054670\n\
-	movs r1, #0xc8\n\
-	lsls r1, r1, #2\n\
-	movs r0, #1\n\
-	bl RandRangeU16\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-	bl SetCardInfo\n\
-	ldr r0, _080546E8\n\
-	ldr r5, [r0]\n\
-	adds r0, r5, #0\n\
-	bl GetCurrentLanguageString\n\
-	adds r5, r0, #0\n\
-	movs r4, #0\n\
-	movs r0, #0x22\n\
-	add r0, r8\n\
-	mov sl, r0\n\
-	mov r1, r8\n\
-	adds r1, #0x78\n\
-	str r1, [sp]\n\
-	ldr r3, _080546EC\n\
-	ldr r6, _080546F0\n\
-	movs r2, #0\n\
-_080546AC:\n\
-	adds r1, r4, r3\n\
-	adds r0, r4, r6\n\
-	strb r2, [r0]\n\
-	strb r2, [r1]\n\
-	adds r4, #1\n\
-	cmp r4, #0x6f\n\
-	ble _080546AC\n\
-	movs r0, #0x1a\n\
-	mov ip, r0\n\
-	movs r7, #0\n\
-	movs r6, #0\n\
-	movs r3, #0\n\
-	ldrb r0, [r5]\n\
-	cmp r0, #0\n\
-	beq _08054718\n\
-	cmp r0, #0x24\n\
-	beq _08054718\n\
-	adds r2, r5, #0\n\
-	ldr r4, _080546EC\n\
-_080546D2:\n\
-	ldrb r1, [r2]\n\
-	lsls r0, r1, #0x18\n\
-	cmp r0, #0\n\
-	bge _080546F4\n\
-	strb r1, [r4]\n\
-	adds r4, #1\n\
-	adds r6, #1\n\
-	adds r2, #1\n\
-	b _08054702\n\
-	.align 2, 0\n\
-_080546E4: .4byte gUnk_8E0CD14\n\
-_080546E8: .4byte gCardInfo\n\
-_080546EC: .4byte 0x0201EF50\n\
-_080546F0: .4byte 0x0201EFC0\n\
-_080546F4:\n\
-	lsrs r0, r0, #0x18\n\
-	cmp r0, #0x20\n\
-	bne _08054702\n\
-	cmp r3, #0x1b\n\
-	bgt _08054702\n\
-	adds r7, r6, #0\n\
-	mov sb, r3\n\
-_08054702:\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r4]\n\
-	adds r4, #1\n\
-	adds r6, #1\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	ldrb r0, [r2]\n\
-	cmp r0, #0\n\
-	beq _08054718\n\
-	cmp r0, #0x24\n\
-	bne _080546D2\n\
-_08054718:\n\
-	cmp r3, ip\n\
-	ble _0805475C\n\
-	ldr r1, _08054754\n\
-	adds r2, r7, r1\n\
-	movs r0, #0\n\
-	strb r0, [r2]\n\
-	adds r6, r7, #1\n\
-	ldr r4, _08054758\n\
-	adds r0, r4, #0\n\
-	bl strcpy\n\
-	mov r3, sb\n\
-	cmp r3, #0x1b\n\
-	bgt _08054744\n\
-	adds r2, r4, #0\n\
-	movs r1, #0x20\n\
-_08054738:\n\
-	adds r0, r7, r2\n\
-	strb r1, [r0]\n\
-	adds r7, #1\n\
-	adds r3, #1\n\
-	cmp r3, #0x1b\n\
-	ble _08054738\n\
-_08054744:\n\
-	ldr r0, _08054758\n\
-	adds r0, r7, r0\n\
-	ldr r1, _08054754\n\
-	adds r1, r6, r1\n\
-	bl strcpy\n\
-	b _08054764\n\
-	.align 2, 0\n\
-_08054754: .4byte 0x0201EF50\n\
-_08054758: .4byte 0x0201EFC0\n\
-_0805475C:\n\
-	ldr r0, _080547C8\n\
-	ldr r1, _080547CC\n\
-	bl strcpy\n\
-_08054764:\n\
-	movs r4, #0\n\
-	mov ip, r4\n\
-	ldr r1, _080547C8\n\
-	ldrb r0, [r1]\n\
-	cmp r0, #0\n\
-	beq _080547A0\n\
-	adds r3, r1, #0\n\
-	mov r1, sl\n\
-_08054774:\n\
-	ldrb r2, [r3]\n\
-	movs r0, #0\n\
-	ldrsb r0, [r3, r0]\n\
-	cmp r0, #0\n\
-	bge _08054786\n\
-	strb r2, [r1]\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	adds r4, #1\n\
-_08054786:\n\
-	ldrb r0, [r3]\n\
-	strb r0, [r1]\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	adds r4, #1\n\
-	movs r0, #1\n\
-	add ip, r0\n\
-	mov r0, ip\n\
-	cmp r0, #0x4f\n\
-	bgt _080547A0\n\
-	ldrb r0, [r3]\n\
-	cmp r0, #0\n\
-	bne _08054774\n\
-_080547A0:\n\
-	mov r0, sl\n\
-	adds r1, r0, r4\n\
-	movs r0, #0\n\
-	strb r0, [r1]\n\
-	ldr r1, [sp]\n\
-	strb r0, [r1]\n\
-	movs r0, #2\n\
-	mov r1, r8\n\
-	strb r0, [r1, #0xc]\n\
-	bl RestoreLfsrState\n\
-	add sp, #4\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_080547C8: .4byte 0x0201EFC0\n\
-_080547CC: .4byte 0x0201EF50");
+  const unsigned char* name;
+  u32 temp;
+  int i;
+  int ip;
+  int r7;
+  int r6;
+  int r3;
+  int sb;
+  unsigned char *a;
+  unsigned char *b;
+  int dstIdx;
+  int srcIdx;
+  temp = gUnk_8E0CD14[0] << 24;
+  temp |= gUnk_8E0CD14[1] << 16;
+  temp |= gUnk_8E0CD14[2] << 8;
+  temp |= gUnk_8E0CD14[3];
+  SaveLfsrState(temp);
+  for (i = 0; i < 10; i++)
+    LfsrNextByte();
+  SetCardInfo(RandRangeU16(1, 800));
+  name = gCardInfo.name;
+  name = GetCurrentLanguageString(name);
+  for (i = 0; i < 112; i++) {
+    b = &g201EF50[i];
+    a = &g201EFC0[i];
+    *a = 0;
+    *b = 0;
+  }
+  ip = 26;
+  r7 = 0, r6 = 0, r3 = 0, dstIdx = 0, srcIdx = 0;
+  while (name[srcIdx] && name[srcIdx] != '$') {
+    if (name[srcIdx] > 127) {
+      g201EF50[dstIdx] = name[srcIdx];
+      dstIdx++;
+      r6++;
+      srcIdx++;
+    }
+    else if (name[srcIdx] == ' ' && r3 <= 27) {
+      r7 = r6;
+      sb = r3;
+    }
+    g201EF50[dstIdx] = name[srcIdx];
+    dstIdx++;
+    r6++;
+    srcIdx++;
+    r3++;
+  }
+  if (r3 > ip) {
+    g201EF50[r7] = '\0';
+    r6 = r7 + 1;
+    strcpy(g201EFC0, g201EF50);
+    r3 = sb;
+    for (; r3 <= 27; r7++, r3++) g201EFC0[r7] = ' ';
+    strcpy(g201EFC0 + r7, g201EF50 + r6);
+  }
+  else
+    strcpy(g201EFC0, g201EF50);
+  i = 0;
+  ip = 0;
+  for (; ip < 80 && g201EFC0[i]; i++, ip++) {
+    if (g201EFC0[i] > 127) {
+      script->unk22[i] = g201EFC0[i];
+      i++;
+    }
+    script->unk22[i] = g201EFC0[i];
+  }
+  script->unk22[i] = '\0';
+  script->unk78 = 0;
+  script->unkC = 2;
+  RestoreLfsrState();
 }
 
 void sub_80547D0 (struct ScriptCtx* script) {
