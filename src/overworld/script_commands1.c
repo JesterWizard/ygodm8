@@ -11,8 +11,8 @@ extern s8 gE0E865[];
 extern const struct {int a, b;} g8105114[][27];
 
 int CheckSpecialPasswordFlag2 (u16);
-void sub_804F28C (void);
-void sub_804EFE8 (int);
+void RefreshReactionBubbleOamForScript (void);
+void CopyReactionBubbleTilesToObjectVram (int);
 
 void CmdMoveObject (u8 obj, u8 direction, u8 distance, u8 arg3, struct ScriptCtx *script) {
   int i;
@@ -23,17 +23,17 @@ void CmdMoveObject (u8 obj, u8 direction, u8 distance, u8 arg3, struct ScriptCtx
     gOverworld.objects[obj].x += g8E0E834[direction];
     gOverworld.objects[obj].y += g8E0E838[direction];
     UpdateObjectElevation(obj);
-    sub_804F124(obj);
-    sub_804DF5C(obj);
-    sub_804F254();
-    sub_804F254();
+    DecrementObjectWalkAnimationCounter(obj);
+    LoadObjectCurrentSpriteFrame(obj);
+    RefreshOverworldObjectsAfterScriptMove();
+    RefreshOverworldObjectsAfterScriptMove();
   }
   gOverworld.objects[obj].wander = 0;
   if (arg3 == 1)
     gOverworld.objects[obj].wander = 1;
-  sub_804F19C(obj);
-  sub_804DF5C(obj);
-  sub_804F254();
+  ResetObjectAnimationToIdleFrame(obj);
+  LoadObjectCurrentSpriteFrame(obj);
+  RefreshOverworldObjectsAfterScriptMove();
 }
 
 
@@ -46,10 +46,10 @@ void CmdShowObject (u8 obj, s16 x, s16 y, u16 arg3, u8 arg4, u8 arg5_unused, str
       gOverworld.objects[obj].y = y;
       gOverworld.objects[obj].wander = 0;
       UpdateObjectElevation(obj);
-      sub_804F054(gOverworld.objects[obj].spriteId,
+      CopyOverworldSpriteFrameTiles(gOverworld.objects[obj].spriteId,
                   gOverworld.objects[obj].direction * 3 + arg3,
                   gBgVram.cbb4 + gUnk08103264[obj] * 32);
-      sub_804F218();
+      RefreshOverworldObjectsAndTextboxForScript();
       break;
     case 1:
       gOverworld.objects[obj].enableBlending = 1;
@@ -58,15 +58,15 @@ void CmdShowObject (u8 obj, s16 x, s16 y, u16 arg3, u8 arg4, u8 arg5_unused, str
       gOverworld.objects[obj].y = y;
       gOverworld.objects[obj].wander = 0;
       UpdateObjectElevation(obj);
-      sub_804F054(gOverworld.objects[obj].spriteId,
+      CopyOverworldSpriteFrameTiles(gOverworld.objects[obj].spriteId,
                   gOverworld.objects[obj].direction * 3 + arg3,
                   gBgVram.cbb4 + gUnk08103264[obj] * 32);
       for (i = 16; i >= 0; i--) {
         REG_BLDALPHA = ((i & 31) << 8) | ((16 - i) & 31);
-        sub_804F218();
-        sub_804F218();
-        sub_804F218();
-        sub_804F218();
+        RefreshOverworldObjectsAndTextboxForScript();
+        RefreshOverworldObjectsAndTextboxForScript();
+        RefreshOverworldObjectsAndTextboxForScript();
+        RefreshOverworldObjectsAndTextboxForScript();
       }
       break;
     case 2:
@@ -74,12 +74,12 @@ void CmdShowObject (u8 obj, s16 x, s16 y, u16 arg3, u8 arg4, u8 arg5_unused, str
       gOverworld.objects[obj].y = y;
       gOverworld.objects[obj].wander = 0;
       UpdateObjectElevation(obj);
-      sub_804F054(gOverworld.objects[obj].spriteId,
+      CopyOverworldSpriteFrameTiles(gOverworld.objects[obj].spriteId,
                   gOverworld.objects[obj].direction * 3 + arg3,
                   gBgVram.cbb4 + gUnk08103264[obj] * 32);
       for (i = 0; gE0E83C[i] != -1; i++) {
         gOverworld.objects[obj].unkA = gE0E83C[i];
-        sub_804F218();
+        RefreshOverworldObjectsAndTextboxForScript();
       }
       break;
     case 3:
@@ -88,10 +88,10 @@ void CmdShowObject (u8 obj, s16 x, s16 y, u16 arg3, u8 arg4, u8 arg5_unused, str
       gOverworld.objects[obj].wander = 0;
       gOverworld.objects[obj].hasShadow = 1;
       UpdateObjectElevation(obj);
-      sub_804F054(gOverworld.objects[obj].spriteId,
+      CopyOverworldSpriteFrameTiles(gOverworld.objects[obj].spriteId,
                   gOverworld.objects[obj].direction * 3 + arg3,
                   gBgVram.cbb4 + gUnk08103264[obj] * 32);
-      sub_804F218();
+      RefreshOverworldObjectsAndTextboxForScript();
       break;
     case 4:
       gOverworld.objects[obj].x = x;
@@ -99,10 +99,10 @@ void CmdShowObject (u8 obj, s16 x, s16 y, u16 arg3, u8 arg4, u8 arg5_unused, str
       gOverworld.objects[obj].wander = 0;
       gOverworld.objects[obj].hasShadow = 0;
       UpdateObjectElevation(obj);
-      sub_804F054(gOverworld.objects[obj].spriteId,
+      CopyOverworldSpriteFrameTiles(gOverworld.objects[obj].spriteId,
                   gOverworld.objects[obj].direction * 3 + arg3,
                   gBgVram.cbb4 + gUnk08103264[obj] * 32);
-      sub_804F218();
+      RefreshOverworldObjectsAndTextboxForScript();
       break;
   }
 }
@@ -129,7 +129,7 @@ void BlinkObjectsOffscreen (u16 arg0, struct ScriptCtx* script) {
       }
 
     for (j = 0; j < gE0E854[i]; j++)
-      sub_804F254();
+      RefreshOverworldObjectsAfterScriptMove();
 
     i++;
 
@@ -141,7 +141,7 @@ void BlinkObjectsOffscreen (u16 arg0, struct ScriptCtx* script) {
       }
 
     for (j = 0; j < gE0E854[i]; j++)
-      sub_804F254();
+      RefreshOverworldObjectsAfterScriptMove();
   }
 }
 
@@ -159,9 +159,9 @@ void CmdObjectEffect (u16 arg0, u8 arg1, struct ScriptCtx* script) {
           gOverworld.objects[i].facePlayer = 0;
           gOverworld.objects[i].direction = 4;
           gOverworld.objects[i].unkE = 0;
-          sub_804DF5C(i);
+          LoadObjectCurrentSpriteFrame(i);
         }
-      sub_804F254();
+      RefreshOverworldObjectsAfterScriptMove();
       break;
     case 1:
       script->unk86 = 0;
@@ -170,7 +170,7 @@ void CmdObjectEffect (u16 arg0, u8 arg1, struct ScriptCtx* script) {
         for (mask = 1, i = 0; i < 15; mask <<= 1, i++)
           if (arg0 & mask)
             gOverworld.objects[i].unkA = gE0E865[ii];
-        sub_804F254();
+        RefreshOverworldObjectsAfterScriptMove();
       }
       break;
     case 2:
@@ -204,15 +204,15 @@ void CmdWalkObjectX (u8 obj, u8 arg1, struct ScriptCtx* script) {
     gOverworld.objects[obj].x += g8E0E834[gOverworld.objects[obj].direction];
     gOverworld.objects[obj].y += g8E0E838[gOverworld.objects[obj].direction];
     UpdateObjectElevation(obj);
-    sub_804F124(obj);
-    sub_804DF5C(obj);
-    sub_804F254();
-    sub_804F254();
+    DecrementObjectWalkAnimationCounter(obj);
+    LoadObjectCurrentSpriteFrame(obj);
+    RefreshOverworldObjectsAfterScriptMove();
+    RefreshOverworldObjectsAfterScriptMove();
   }
   gOverworld.objects[obj].wander = 0;
-  sub_804F19C(obj);
-  sub_804DF5C(obj);
-  sub_804F254();
+  ResetObjectAnimationToIdleFrame(obj);
+  LoadObjectCurrentSpriteFrame(obj);
+  RefreshOverworldObjectsAfterScriptMove();
 }
 
 void CmdWalkObjectY (u8 obj, u8 arg1, struct ScriptCtx* script) {
@@ -236,15 +236,15 @@ void CmdWalkObjectY (u8 obj, u8 arg1, struct ScriptCtx* script) {
     gOverworld.objects[obj].x += g8E0E834[gOverworld.objects[obj].direction];
     gOverworld.objects[obj].y += g8E0E838[gOverworld.objects[obj].direction];
     UpdateObjectElevation(obj);
-    sub_804F124(obj);
-    sub_804DF5C(obj);
-    sub_804F254();
-    sub_804F254();
+    DecrementObjectWalkAnimationCounter(obj);
+    LoadObjectCurrentSpriteFrame(obj);
+    RefreshOverworldObjectsAfterScriptMove();
+    RefreshOverworldObjectsAfterScriptMove();
   }
   gOverworld.objects[obj].wander = 0;
-  sub_804F19C(obj);
-  sub_804DF5C(obj);
-  sub_804F254();
+  ResetObjectAnimationToIdleFrame(obj);
+  LoadObjectCurrentSpriteFrame(obj);
+  RefreshOverworldObjectsAfterScriptMove();
 }
 
 void CmdReaction(u8 reaction, u16 arg1, struct ScriptCtx* script) {
@@ -257,12 +257,12 @@ void CmdReaction(u8 reaction, u16 arg1, struct ScriptCtx* script) {
     for (mask = 1, j = 0; j < 15; mask <<= 1, j++) {
       if (arg1 & mask) {
         gOverworld.objects[j].unk1C = g8105114[reaction][i].a;
-        sub_804EFE8(j);
+        CopyReactionBubbleTilesToObjectVram(j);
       }
     }
-    sub_804F28C();
+    RefreshReactionBubbleOamForScript();
     for (j = 1; j < g8105114[reaction][i].b; j++)
-      sub_804F28C();
+      RefreshReactionBubbleOamForScript();
   }
 }
 
@@ -315,8 +315,8 @@ void PlaceObjectAtPosition (u8 obj, s16 x, s16 y, struct ScriptCtx* script) {
   gOverworld.objects[obj].x = x;
   gOverworld.objects[obj].y = y;
   UpdateObjectElevation(obj);
-  sub_804DF5C(obj);
-  sub_804F218();
+  LoadObjectCurrentSpriteFrame(obj);
+  RefreshOverworldObjectsAndTextboxForScript();
 }
 
 void CmdSetObjectPosition (u8 obj, s16 x, s16 y, u16 arg3, struct ScriptCtx* script) {
@@ -324,18 +324,18 @@ void CmdSetObjectPosition (u8 obj, s16 x, s16 y, u16 arg3, struct ScriptCtx* scr
   gOverworld.objects[obj].y = y;
   gOverworld.objects[obj].wander = 0;
   UpdateObjectElevation(obj);
-  sub_804F054(gOverworld.objects[obj].spriteId,
+  CopyOverworldSpriteFrameTiles(gOverworld.objects[obj].spriteId,
               gOverworld.objects[obj].direction * 3 + arg3,
               gBgVram.cbb4 + gUnk08103264[obj] * 32);
-  sub_804F218();
+  RefreshOverworldObjectsAndTextboxForScript();
 }
 
 void CmdSwapObjectSprite (u8 obj, u8 arg1, struct ScriptCtx* script) {
   script->unk86 = 0;
   HidePortraitWindow(script);
   gOverworld.objects[obj].spriteId = arg1;
-  sub_804DF5C(obj);
-  sub_804F1F4();
+  LoadObjectCurrentSpriteFrame(obj);
+  UploadChangedObjectSpriteTiles();
 }
 
 // move object faster (twice the "normal" speed)
@@ -348,13 +348,13 @@ void CmdSlideObject (u8 obj, u8 direction, u8 distance, struct ScriptCtx* script
     gOverworld.objects[obj].x += g8E0E834[direction] * 2;
     gOverworld.objects[obj].y += g8E0E838[direction] * 2;
     UpdateObjectElevation(obj);
-    sub_804DF5C(obj);
-    sub_804F254();
+    LoadObjectCurrentSpriteFrame(obj);
+    RefreshOverworldObjectsAfterScriptMove();
   }
   gOverworld.objects[obj].wander = 0;
-  sub_804F19C(obj);
-  sub_804DF5C(obj);
-  sub_804F254();
+  ResetObjectAnimationToIdleFrame(obj);
+  LoadObjectCurrentSpriteFrame(obj);
+  RefreshOverworldObjectsAfterScriptMove();
 }
 
 void CmdFadeScreen (u8 arg0) {
@@ -367,6 +367,6 @@ void CmdFadeScreen (u8 arg0) {
     REG_BLDY = i;
     temp = arg0;
     while (--temp != -1)
-      sub_804F218();
+      RefreshOverworldObjectsAndTextboxForScript();
   }
 }

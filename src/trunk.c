@@ -149,7 +149,7 @@ static void TrunkSubmenuVBlankCallback (void);
 
 
 void TrunkMenuDefaultSort (void);
-void sub_800ABB4 (void);
+void LoadTrunkCharblocks234PalettesAndOam (void);
 
 
 void WaitForVBlank(void);
@@ -174,7 +174,7 @@ void AddCardToDeck(unsigned short);
 unsigned char GetDeckCardQty(unsigned short);
 
 
-unsigned char sub_801F098(unsigned short id);
+unsigned char IsCardWithinDeckQuantityLimit(unsigned short id);
 
 void SortCardsAccordingToContext(void); // sort the cards referenced by gCardSortContext according to its sortMode
 
@@ -206,12 +206,12 @@ extern unsigned short *g201CB34;
 
 extern unsigned short gOamBuffer[];
 void RunTrunkTask (unsigned char);
-void sub_800A3D8 (unsigned char);
-void sub_800AA58 (unsigned char);
-void sub_800ABD0 (void);
+void RefreshTrunkMenuDisplay (unsigned char);
+void SetTrunkMenuVBlankCallbackForMode (unsigned char);
+void LoadTrunkCharblocks2And3 (void);
 
 void SetCardInfoWithWarning (unsigned short* id);
-void sub_800ABA8 (void);
+void LoadVRAMForTrunkMenu (void);
 void CopyTrunkSubmenuBgGfx (void);
 
 void SetVBlankCallback (void (*)(void));
@@ -230,11 +230,11 @@ int TrunkProcessInput (void);
 
 
 
-void sub_0800ABA4 (void);
+void nullsub_0800ABA4 (void);
 void SortingMenuMain (void);
 
-void sub_800ABE4 (void);
-void sub_0800ABE0 (void);
+void ReloadTrunkCharblocksAfterSortToggle (void);
+void nullsub_0800ABE0 (void);
 
 void TrunkMenuMain (void) {
   unsigned keepProcessing = 1;
@@ -243,64 +243,64 @@ void TrunkMenuMain (void) {
     switch ((unsigned short)TrunkProcessInput()) {
       case REPEAT_DPAD_UP:
         PressUpInTrunkMenu();
-        sub_800ABB4();
-        sub_800AA58(4);
+        LoadTrunkCharblocks234PalettesAndOam();
+        SetTrunkMenuVBlankCallbackForMode(4);
         break;
       case REPEAT_DPAD_UP | REPEAT_R_BUTTON:
         PressRUpInTrunkMenu();
-        sub_800ABB4();
-        sub_800AA58(4);
+        LoadTrunkCharblocks234PalettesAndOam();
+        SetTrunkMenuVBlankCallbackForMode(4);
         break;
       case REPEAT_DPAD_DOWN:
         PressDownInTrunkMenu();
-        sub_800ABB4();
-        sub_800AA58(4);
+        LoadTrunkCharblocks234PalettesAndOam();
+        SetTrunkMenuVBlankCallbackForMode(4);
         break;
       case REPEAT_DPAD_DOWN | REPEAT_R_BUTTON:
         PressRDownInTrunkMenu();
-        sub_800ABB4();
-        sub_800AA58(4);
+        LoadTrunkCharblocks234PalettesAndOam();
+        SetTrunkMenuVBlankCallbackForMode(4);
         break;
       case REPEAT_DPAD_RIGHT:
         PressRightInTrunkMenu();
-        sub_800ABD0();
-        sub_800AA58(6);
+        LoadTrunkCharblocks2And3();
+        SetTrunkMenuVBlankCallbackForMode(6);
         break;
       case REPEAT_DPAD_LEFT:
         PressLeftInTrunkMenu();
-        sub_800ABD0();
-        sub_800AA58(6);
+        LoadTrunkCharblocks2And3();
+        SetTrunkMenuVBlankCallbackForMode(6);
         break;
       case NEW_L_BUTTON:
         PressLInTrunkMenu();
-        sub_800ABB4();
-        sub_800AA58(4);
+        LoadTrunkCharblocks234PalettesAndOam();
+        SetTrunkMenuVBlankCallbackForMode(4);
         break;
       case NEW_A_BUTTON:
         Trunk_A_Submenu();
-        sub_800AA58(7);
+        SetTrunkMenuVBlankCallbackForMode(7);
         break;
       case NEW_B_BUTTON:
         PressBInTrunkMenu();
         keepProcessing = 0;
-        sub_0800ABA4();
-        sub_800AA58(2);
+        nullsub_0800ABA4();
+        SetTrunkMenuVBlankCallbackForMode(2);
         break;
       case NEW_START_BUTTON:
         SortingMenuMain();
-        sub_800A3D8(8);
-        sub_800AA58(8);
+        RefreshTrunkMenuDisplay(8);
+        SetTrunkMenuVBlankCallbackForMode(8);
         break;
       case NEW_SELECT_BUTTON:
         PressSelectInTrunkMenu();
-        sub_800AA58(9);
-        sub_800ABE4();
+        SetTrunkMenuVBlankCallbackForMode(9);
+        ReloadTrunkCharblocksAfterSortToggle();
         break;
       case 0: // no action?
       default:
-        sub_800A3D8(5);
-        sub_0800ABE0();
-        sub_800AA58(5);
+        RefreshTrunkMenuDisplay(5);
+        nullsub_0800ABE0();
+        SetTrunkMenuVBlankCallbackForMode(5);
         break;
     }
   }
@@ -354,58 +354,58 @@ int TrunkSubmenuProcessInput (void) {
 
 static void PressUpInTrunkMenu (void) {
   RunTrunkTask(3);
-  sub_800A3D8(3);
+  RefreshTrunkMenuDisplay(3);
 }
 
 static void PressRUpInTrunkMenu (void) {
   RunTrunkTask(5);
-  sub_800A3D8(3);
+  RefreshTrunkMenuDisplay(3);
 }
 
 static void PressDownInTrunkMenu (void) {
   RunTrunkTask(2);
-  sub_800A3D8(3);
+  RefreshTrunkMenuDisplay(3);
 }
 
 static void PressRDownInTrunkMenu (void) {
   RunTrunkTask(4);
-  sub_800A3D8(3);
+  RefreshTrunkMenuDisplay(3);
 }
 
 static void PressRightInTrunkMenu (void) {
   RunTrunkTask(7);
-  sub_800A3D8(3);
+  RefreshTrunkMenuDisplay(3);
 }
 
 static void PressLeftInTrunkMenu (void) {
   RunTrunkTask(8);
-  sub_800A3D8(3);
+  RefreshTrunkMenuDisplay(3);
 }
 
 static void PressBInTrunkMenu (void) {
   RunTrunkTask(9);
-  sub_800A3D8(1);
+  RefreshTrunkMenuDisplay(1);
   RunPlayerDeckTask(8);
   PlayMusic(SFX_CANCEL);
 }
 
 static void PressLInTrunkMenu (void) {
   RunTrunkTask(6);
-  sub_800A3D8(4);
+  RefreshTrunkMenuDisplay(4);
 }
 
 static void PressSelectInTrunkMenu (void) {
   RunTrunkTask(10);
-  sub_800A3D8(7);
+  RefreshTrunkMenuDisplay(7);
 }
 
 static void InitTrunkMenu (void) {
   TrunkMenuDefaultSort();
-  sub_800A3D8(0);
-  sub_800A3D8(2);
-  sub_800AA58(1);
-  sub_800ABA8();
-  sub_800AA58(3);
+  RefreshTrunkMenuDisplay(0);
+  RefreshTrunkMenuDisplay(2);
+  SetTrunkMenuVBlankCallbackForMode(1);
+  LoadVRAMForTrunkMenu();
+  SetTrunkMenuVBlankCallbackForMode(3);
 }
 
 static void Trunk_A_Submenu (void) {
@@ -474,10 +474,10 @@ static void SelectDetailsInTrunkSubmenu (void) {
   SetCardInfoWithWarning(&gStatMod.card);
   PlayMusic(SFX_SELECT);
   ShowCardDetailView();
-  sub_800A3D8(0);
-  sub_800A3D8(2);
-  sub_800AA58(1);
-  sub_800ABA8();
+  RefreshTrunkMenuDisplay(0);
+  RefreshTrunkMenuDisplay(2);
+  SetTrunkMenuVBlankCallbackForMode(1);
+  LoadVRAMForTrunkMenu();
   CopyTrunkSubmenuBgGfx();
   SetCursorOam();
   SetVBlankCallback(TrunkSubmenuVBlankCallback);
@@ -487,16 +487,16 @@ static void SelectDetailsInTrunkSubmenu (void) {
 
 static void SelectAddToDeckInTrunkSubmenu (void) {
   RunTrunkTask(7);
-  sub_800A3D8(3);
-  sub_800ABD0();
-  sub_800AA58(6);
+  RefreshTrunkMenuDisplay(3);
+  LoadTrunkCharblocks2And3();
+  SetTrunkMenuVBlankCallbackForMode(6);
 }
 
 static void SelectRemoveFromDeckInTrunkSubmenu (void) {
   RunTrunkTask(8);
-  sub_800A3D8(3);
-  sub_800ABD0();
-  sub_800AA58(6);
+  RefreshTrunkMenuDisplay(3);
+  LoadTrunkCharblocks2And3();
+  SetTrunkMenuVBlankCallbackForMode(6);
 }
 
 static void SetCursorOam (void) {
@@ -699,7 +699,7 @@ static void SetTrunkCardsTo50 (void) {
 static void TryAddSelectedCardToDeck (void) {
   unsigned isCardRejected = 0;
   unsigned short cardId = GetNthCardOnScreen(2);
-  if (gTrunkCardQty[cardId] && GetPlayerDeckSize() < DECK_SIZE && sub_801F098(cardId) == 1) {
+  if (gTrunkCardQty[cardId] && GetPlayerDeckSize() < DECK_SIZE && IsCardWithinDeckQuantityLimit(cardId) == 1) {
     SetCardInfo(cardId);
     if (GetDuelistLevel() < gCardInfo.cost)
       isCardRejected = 1;
@@ -1104,7 +1104,7 @@ void LoadTrunkMenuIcons (void) {
 
 unsigned short sub_800DA48 (unsigned short);
 unsigned short GetPlayerDeckCost (void);
-void sub_800A544 (void);
-unsigned short sub_800A508(void);
-unsigned short sub_800A528(void);
+void UpdateListScrollbarThumbOam (void);
+unsigned short GetDeckCostValidityPaletteBank(void);
+unsigned short GetDeckSizeCompletenessPaletteBank(void);
 

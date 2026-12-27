@@ -207,7 +207,7 @@ void CheckWinConditionExodia (void);
 u32 HandlePlayerMonsterAction (void);
 void sub_8044570 (void);
 void UpdateDuelGfxExceptField (void);
-void sub_801BC00 (void);
+void RunMonsterAttackScreenWithLinkText (void);
 void UpdateAllDuelGfx (void);
 void ActivateTrapEffect ();
 s8 GetLastNonEmptyMonZoneId (struct DuelCard** zonePtr);
@@ -376,7 +376,7 @@ void sub_8044570 (void) {
       HandleAtkAndLifePointsAction();
       CheckGraveyardAndLoserFlags();
       gDuelCursor.state = 0;
-      sub_801BC00();
+      RunMonsterAttackScreenWithLinkText();
       UpdateAllDuelGfx();
       WaitForLinkSync();
     }
@@ -488,7 +488,7 @@ void TryAttackWithMonster (void) {
       CheckGraveyardAndLoserFlags();
       gDuelCursor.state = 0;
       SetCursorToCardDest();
-      sub_801BC00();
+      RunMonsterAttackScreenWithLinkText();
       UpdateAllDuelGfx();
       WaitForLinkSync();
     }

@@ -224,7 +224,7 @@ void InitNewGame (void) {
   ResetLfsrStateBit();
   InitFlags();
   ClearSpecialPasswordFlags1();
-  sub_801FB44(&g2021C8C);
+  ClearPointedByteToZero(&g2021C8C);
   InitLifePoints();
 }
 

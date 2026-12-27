@@ -118,8 +118,8 @@ extern struct {
 
 extern struct OamData gOamBuffer[];
 
-void sub_804EEAC (struct OamData* arg0, u16 arg1);
-void sub_804EE84 (struct OamData* arg0, int arg1, int arg2);
+void SetOamPriorityFromCollisionTile (struct OamData* arg0, u16 arg1);
+void SetOamEntryPositionWithOffset (struct OamData* arg0, int arg1, int arg2);
 void CheckMapTransition (void);
 
 // restrict object from going further than the specified coords
@@ -374,9 +374,9 @@ void TryTalking (void) {
   PlayMusic(SFX_DIALOGUE);
   if (gOverworld.objects[objId].facePlayer)
     gOverworld.objects[objId].direction = sDirectionFacePlayer[gOverworld.objects[0].direction];
-  sub_804F19C(objId);
-  sub_804DF5C(objId);
-  sub_804EF10();
+  ResetObjectAnimationToIdleFrame(objId);
+  LoadObjectCurrentSpriteFrame(objId);
+  RefreshOverworldSpritesAfterMovement();
   LoadObjVRAM();
   InitiateScript(gOverworld.objects[objId].scriptA);
 }
@@ -391,9 +391,9 @@ void TryDueling (void) {
   PlayMusic(SFX_DIALOGUE);
   if (gOverworld.objects[objId].facePlayer)
     gOverworld.objects[objId].direction = sDirectionFacePlayer[gOverworld.objects[0].direction];
-  sub_804F19C(objId);
-  sub_804DF5C(objId);
-  sub_804EF10();
+  ResetObjectAnimationToIdleFrame(objId);
+  LoadObjectCurrentSpriteFrame(objId);
+  RefreshOverworldSpritesAfterMovement();
   LoadObjVRAM();
   InitiateScript(gOverworld.objects[objId].scriptR);
 }
@@ -420,14 +420,14 @@ u16 GetCollisionTileAtPosition (u8 x, u8 y) {
 static void UpdatePlayerOamFromMovement (u8* arg0, u8* arg1) {
   s8 sp[2];
   int yModifier;
-  sub_804EEAC(gOamBuffer + 0, gOverworld.objects[0].unkC);
+  SetOamPriorityFromCollisionTile(gOamBuffer + 0, gOverworld.objects[0].unkC);
   sp[0] = (arg1[0] - arg0[0]) * 2;
   // arg1[1] is the top byte of new x coord (which is always 0); did they intend to use new y coord instead?
   sp[1] = (arg1[1] - arg0[1]) * 2;
   // Load-bearing chained assignment: keeps the sp[1] address live across the
   // ldrsh of unk8, so agbcc does not narrow it to an ldrb of the low byte.
   sp[1] -= (yModifier = gOverworld.objects[0].unk8);
-  sub_804EE84(gOamBuffer + 0, arg0[0] * 2 + sp[0], arg0[1] * 2 + sp[1]);
+  SetOamEntryPositionWithOffset(gOamBuffer + 0, arg0[0] * 2 + sp[0], arg0[1] * 2 + sp[1]);
 }
 
 #define COLLISION_IMPASSABLE 1

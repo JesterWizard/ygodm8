@@ -11744,7 +11744,7 @@ static void ClearAICommandData (void) {
 
 static u8 CheckInitialAiActionForCurrentAction (void);
 void TryAttackVoicing (void);
-void sub_801B66C (void);
+void RunMonsterAttackScreen (void);
 void UpdateAllDuelGfxAndField (void);
 void UpdateDuelGfxExceptField (void);
 void PlayActionSoundEffect (void);
@@ -11784,7 +11784,7 @@ void AI_Main (void) {
     TryAttackVoicing();
     ExecuteHighestPriorityAiAction(); // actually execute highest priority action
     if (gUnk2023EA0.unk18) {
-      sub_801B66C();
+      RunMonsterAttackScreen();
       UpdateAllDuelGfxAndField();
     }
     else

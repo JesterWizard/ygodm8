@@ -1,45 +1,45 @@
 #include "global.h"
 
 
-void sub_800A5F0 (u8);
+void RefreshScrollbarAndCursorGraphics (u8);
 void LoadDeckMenuBackgroundGfx (void);
 void DrawDeckMenuCardList (void);
-void sub_801F060 (void);
+void DrawDeckCardsByDisplayMode (void);
 u8 GetDeckMenuDisplayMode (void);
 void DrawDeckCardAtkDefDigits (void);
 void DrawDeckCardAttributeTypeIcons (void);
 void FillBlankDeckCardDetailTiles (void);
 u16 GetSelectedCardWithOffset (u8);
-void sub_801F390 (void);
+void EnableDeckSortDisplayInVBlank (void);
 int ProcessInputDeckSubmenus (void);
-u8 sub_801F0F0 (u16, u16*);
+u8 IsCardIdInTerminatedList (u16, u16*);
 int GetDeckCardQty (u16);
 void LoadDeckSortSubmenuBackground (void);
-void sub_801F320 (void);
-void sub_801F1C0 (void);
-void sub_801F210 (void);
-void sub_801F260 (void);
-void sub_801F2B0 (void);
-void sub_801F300 (void);
-void sub_801F37C (void);
-void sub_801F554 (void);
-void sub_801F558 (void);
-void sub_801F574 (void);
-void sub_801F578 (void);
-void sub_801F57C (void);
-void sub_801F580 (void);
-void sub_801F5AC (void);
-void sub_801F5BC (void);
-void sub_801F658 (void);
-void sub_801FADC (void);
-void sub_801FB2C (void);
+void SetDeckSortCursorOam (void);
+void MoveDeckSortCursorUp (void);
+void MoveDeckSortCursorDown (void);
+void MoveDeckSortCursorLeft (void);
+void MoveDeckSortCursorRight (void);
+void ConfirmDeckSortSelection (void);
+void ClearDeckSortCursorOam (void);
+void nullsub_801F554 (void);
+void LoadOamPalettesAndEnableDeckMenuDisplayInVBlank (void);
+void nullsub_801F574 (void);
+void nullsub_801F578 (void);
+void nullsub_801F57C (void);
+void ApplyDeckMenuWindowAndLoadOamInVBlank (void);
+void LoadOamAndPalettesForDeckMenuInVBlank (void);
+void LoadOamPalettesAndApplyDeckWindowInVBlank (void);
+void SetDeckMenuWindowAndBlendRegisters (void);
+void SetupCardDetailBackgroundRegistersInVBlank (void);
+void ClearBackgroundCbbsForCardDetailView (void);
 void ClearBackgroundCbbs (void);
 void sub_800B618 (void*);
 void sub_800BCB0 (void*);
-void sub_801FA84 (void);
-void sub_801FB38 (void);
-void sub_801FB14 (void);
-void sub_801FB50 (u8*, u8);
+void InitCardDetailViewBlendAndOffsets (void);
+void LoadBgVRAMForCardDetailView (void);
+void LoadPalettesAndEnableCardDetailBackgroundsInVBlank (void);
+void WriteByteThroughPointer (u8*, u8);
 
 void DeckMenuSortBy (u8);
 
@@ -66,7 +66,7 @@ extern unsigned short gVr[];
 static inline int RowPlus3 (int r) { return r + 3; }
 static inline int RowPlus4 (int r) { return r + 4; }
 
-void sub_801ED58 (void) {
+void DrawDeckMenuCardCosts (void) {
   u8 i;
   u8 j;
   u8 r;
@@ -101,43 +101,43 @@ void sub_801ED58 (void) {
   }
 }
 
-void sub_801EED8 (u8 arg0) {
+void UpdateDeckSortModeIndicatorTiles (u8 arg0) {
   gVr[0xB838 / 2] = 0x5002 + arg0 * 4;
   gVr[0xB83A / 2] = 0x5003 + arg0 * 4;
   gVr[0xB878 / 2] = 0x5004 + arg0 * 4;
   gVr[0xB87A / 2] = 0x5005 + arg0 * 4;
 }
 
-void sub_801EF30 (u8 arg0) {
+void RefreshDeckMenuDisplay (u8 arg0) {
   switch (arg0) {
     case 0:
-      sub_800A5F0(0);
+      RefreshScrollbarAndCursorGraphics(0);
       break;
     case 2:
       LoadDeckMenuBackgroundGfx();
       DrawDeckMenuCardList();
-      sub_801F060();
-      sub_801EED8(gDeckMenu.sortMode);
-      sub_800A5F0(1);
+      DrawDeckCardsByDisplayMode();
+      UpdateDeckSortModeIndicatorTiles(gDeckMenu.sortMode);
+      RefreshScrollbarAndCursorGraphics(1);
       break;
     case 3:
       DrawDeckMenuCardList();
     case 4:
-      sub_801F060();
+      DrawDeckCardsByDisplayMode();
     case 5:
-      sub_800A5F0(3);
+      RefreshScrollbarAndCursorGraphics(3);
       break;
     case 6:
     case 7:
       DrawDeckMenuCardList();
-      sub_801F060();
-      sub_801EED8(gDeckMenu.sortMode);
-      sub_800A5F0(3);
+      DrawDeckCardsByDisplayMode();
+      UpdateDeckSortModeIndicatorTiles(gDeckMenu.sortMode);
+      RefreshScrollbarAndCursorGraphics(3);
       break;
   }
 }
 
-void sub_801EFC0 (u16 cardId, u16* arg1) {
+void WriteCardIdDigitsToTilemap (u16 cardId, u16* arg1) {
   u8 i;
   if (cardId != CARD_NONE) {
     for (i = 0; i < 4; i++) {
@@ -151,7 +151,7 @@ void sub_801EFC0 (u16 cardId, u16* arg1) {
   }
 }
 
-void sub_801F01C (u8 arg0, u16* arg1) {
+void WriteCardLevelTiles (u8 arg0, u16* arg1) {
   u8 i;
   for (i = 0; i < 12; i++)
     arg1[-i] = 0x5000;
@@ -159,7 +159,7 @@ void sub_801F01C (u8 arg0, u16* arg1) {
     arg1[-i] = 0x5001;
 }
 
-void sub_801F060 (void) {
+void DrawDeckCardsByDisplayMode (void) {
   switch (GetDeckMenuDisplayMode()) {
     case 1:
       DrawDeckCardAtkDefDigits();
@@ -168,7 +168,7 @@ void sub_801F060 (void) {
       DrawDeckCardAttributeTypeIcons();
       break;
     case 3:
-      sub_801ED58();
+      DrawDeckMenuCardCosts();
       break;
     case 0:
     default:
@@ -177,14 +177,14 @@ void sub_801F060 (void) {
   }
 }
 
-u8 sub_801F098 (u16 cardId) {
+u8 IsCardWithinDeckQuantityLimit (u16 cardId) {
   u8 qty = GetDeckCardQty(cardId);
-  if (sub_801F0F0(cardId, g80B9620) == 1) {
+  if (IsCardIdInTerminatedList(cardId, g80B9620) == 1) {
     if (qty)
       return 0;
     return 1;
   }
-  if (sub_801F0F0(cardId, g80B96AA) == 1) {
+  if (IsCardIdInTerminatedList(cardId, g80B96AA) == 1) {
     if (qty > 1)
       return 0;
     return 1;
@@ -194,7 +194,7 @@ u8 sub_801F098 (u16 cardId) {
   return 1;
 }
 
-u8 sub_801F0F0 (u16 cardId, u16* arg1) {
+u8 IsCardIdInTerminatedList (u16 cardId, u16* arg1) {
   u16 i;
   for (i = 0; arg1[i]; i++)
     if (arg1[i] == cardId)
@@ -202,32 +202,32 @@ u8 sub_801F0F0 (u16 cardId, u16* arg1) {
   return 0;
 }
 
-void sub_801F120 (void) {
+void RunDeckSortingMenu (void) {
   unsigned keepProcessing;
   gDeckMenu.sortCursorState = gDeckMenu.sortMode;
   LoadDeckSortSubmenuBackground();
-  sub_801F320();
+  SetDeckSortCursorOam();
   LoadCharblock1();
   PlayMusic(SFX_SELECT);
-  SetVBlankCallback(sub_801F390);
+  SetVBlankCallback(EnableDeckSortDisplayInVBlank);
   WaitForVBlank();
   keepProcessing = 1;
   while (keepProcessing == 1) {
     switch (ProcessInputDeckSubmenus()) {
       case 0x40:
-        sub_801F1C0();
+        MoveDeckSortCursorUp();
         break;
       case 0x80:
-        sub_801F210();
+        MoveDeckSortCursorDown();
         break;
       case 0x20:
-        sub_801F260();
+        MoveDeckSortCursorLeft();
         break;
       case 0x10:
-        sub_801F2B0();
+        MoveDeckSortCursorRight();
         break;
       case 1:
-        sub_801F300();
+        ConfirmDeckSortSelection();
         keepProcessing = 0;
         break;
       case 2:
@@ -240,62 +240,62 @@ void sub_801F120 (void) {
         break;
     }
   }
-  sub_801F37C();
+  ClearDeckSortCursorOam();
 }
 
-void sub_801F1C0 (void) {
+void MoveDeckSortCursorUp (void) {
   gDeckMenu.sortCursorState = g8E00AEC[gDeckMenu.sortCursorState];
   if (gDeckMenu.sortCursorState < 10)
-    sub_801EED8(gDeckMenu.sortCursorState);
+    UpdateDeckSortModeIndicatorTiles(gDeckMenu.sortCursorState);
   else
-    sub_801EED8(gDeckMenu.sortMode);
-  sub_801F320();
+    UpdateDeckSortModeIndicatorTiles(gDeckMenu.sortMode);
+  SetDeckSortCursorOam();
   PlayMusic(SFX_MOVE_CURSOR);
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
   LoadCharblock2();
 }
 
-void sub_801F210 (void) {
+void MoveDeckSortCursorDown (void) {
   gDeckMenu.sortCursorState = g8E00AF7[gDeckMenu.sortCursorState];
   if (gDeckMenu.sortCursorState < 10)
-    sub_801EED8(gDeckMenu.sortCursorState);
+    UpdateDeckSortModeIndicatorTiles(gDeckMenu.sortCursorState);
   else
-    sub_801EED8(gDeckMenu.sortMode);
-  sub_801F320();
+    UpdateDeckSortModeIndicatorTiles(gDeckMenu.sortMode);
+  SetDeckSortCursorOam();
   PlayMusic(SFX_MOVE_CURSOR);
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
   LoadCharblock2();
 }
 
-void sub_801F260 (void) {
+void MoveDeckSortCursorLeft (void) {
   gDeckMenu.sortCursorState = g8E00B02[gDeckMenu.sortCursorState];
   if (gDeckMenu.sortCursorState < 10)
-    sub_801EED8(gDeckMenu.sortCursorState);
+    UpdateDeckSortModeIndicatorTiles(gDeckMenu.sortCursorState);
   else
-    sub_801EED8(gDeckMenu.sortMode);
-  sub_801F320();
+    UpdateDeckSortModeIndicatorTiles(gDeckMenu.sortMode);
+  SetDeckSortCursorOam();
   PlayMusic(SFX_MOVE_CURSOR);
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
   LoadCharblock2();
 }
 
-void sub_801F2B0 (void) {
+void MoveDeckSortCursorRight (void) {
   gDeckMenu.sortCursorState = g8E00B0D[gDeckMenu.sortCursorState];
   if (gDeckMenu.sortCursorState < 10)
-    sub_801EED8(gDeckMenu.sortCursorState);
+    UpdateDeckSortModeIndicatorTiles(gDeckMenu.sortCursorState);
   else
-    sub_801EED8(gDeckMenu.sortMode);
-  sub_801F320();
+    UpdateDeckSortModeIndicatorTiles(gDeckMenu.sortMode);
+  SetDeckSortCursorOam();
   PlayMusic(SFX_MOVE_CURSOR);
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
   LoadCharblock2();
 }
 
-void sub_801F300 (void) {
+void ConfirmDeckSortSelection (void) {
   PlayMusic(SFX_SELECT);
   if (gDeckMenu.sortCursorState < 10) {
     gDeckMenu.sortMode = gDeckMenu.sortCursorState;
@@ -303,7 +303,7 @@ void sub_801F300 (void) {
   }
 }
 
-void sub_801F320 (void) {
+void SetDeckSortCursorOam (void) {
   u32* oam = (u32*)&gOamBuffer[6];
   oam[0] = g8E00B18[gDeckMenu.sortCursorState] | g8E00B23[gDeckMenu.sortCursorState] << 16 | 0x40000000;
   oam[1] = 0xC120;
@@ -311,7 +311,7 @@ void sub_801F320 (void) {
   oam[3] = 0x120;
 }
 
-void sub_801F37C (void) {
+void ClearDeckSortCursorOam (void) {
   u32* oam = (u32*)&gOamBuffer[6];
   oam[0] = 0;
   oam[1] = 0;
@@ -319,7 +319,7 @@ void sub_801F37C (void) {
   oam[3] = 0;
 }
 
-void sub_801F390 (void) {
+void EnableDeckSortDisplayInVBlank (void) {
   LoadOam();
   REG_DISPCNT = DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_OBJWIN_ON;
   REG_BLDALPHA = 6;
@@ -327,9 +327,9 @@ void sub_801F390 (void) {
   REG_BLDCNT |= 8;
 }
 
-void sub_801F3C0 (void) {
+void InitDeckMenuWindowAndBackgrounds (void) {
   DisableDisplay();
-  // sub_801F658 inline?
+  // SetDeckMenuWindowAndBlendRegisters inline?
   REG_WIN0H = 0xF0;
   REG_WIN0V = 0x18;
   REG_WIN1H = 0x3D4;
@@ -354,117 +354,117 @@ void sub_801F3C0 (void) {
   LoadBgOffsets();
 }
 
-void sub_801F4A0 (u8 arg0) {
+void SetDeckMenuVBlankCallbackForMode (u8 arg0) {
   switch (arg0) {
     case 0:
       break;
     case 1:
-      SetVBlankCallback(sub_801F3C0);
+      SetVBlankCallback(InitDeckMenuWindowAndBackgrounds);
       break;
     case 2:
-      SetVBlankCallback(sub_801F554);
+      SetVBlankCallback(nullsub_801F554);
       break;
     case 3:
-      SetVBlankCallback(sub_801F558);
+      SetVBlankCallback(LoadOamPalettesAndEnableDeckMenuDisplayInVBlank);
       break;
     case 4:
-      SetVBlankCallback(sub_801F574);
+      SetVBlankCallback(nullsub_801F574);
       break;
     case 6:
-      SetVBlankCallback(sub_801F578);
+      SetVBlankCallback(nullsub_801F578);
       break;
     case 5:
-      SetVBlankCallback(sub_801F57C);
+      SetVBlankCallback(nullsub_801F57C);
       break;
     case 7:
-      SetVBlankCallback(sub_801F580);
+      SetVBlankCallback(ApplyDeckMenuWindowAndLoadOamInVBlank);
       break;
     case 8:
-      SetVBlankCallback(sub_801F5AC);
+      SetVBlankCallback(LoadOamAndPalettesForDeckMenuInVBlank);
       break;
     case 9:
-      SetVBlankCallback(sub_801F5BC);
+      SetVBlankCallback(LoadOamPalettesAndApplyDeckWindowInVBlank);
       break;
 
   }
   WaitForVBlank();
 }
 
-void sub_801F554 (void) {
+void nullsub_801F554 (void) {
 }
 
-void sub_801F558 (void) {
+void LoadOamPalettesAndEnableDeckMenuDisplayInVBlank (void) {
   LoadOam();
   LoadPalettes();
   REG_DISPCNT = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
 }
 
-void sub_801F574 (void) {
+void nullsub_801F574 (void) {
 }
 
-void sub_801F578 (void) {
+void nullsub_801F578 (void) {
 }
 
-void sub_801F57C (void) {
+void nullsub_801F57C (void) {
 }
 
-void sub_801F580 (void) {
-  sub_801F658();
+void ApplyDeckMenuWindowAndLoadOamInVBlank (void) {
+  SetDeckMenuWindowAndBlendRegisters();
   REG_DISPCNT |= DISPCNT_WIN1_ON;
   REG_DISPCNT &= ~DISPCNT_BG0_ON;
   LoadOam();
 }
 
-void sub_801F5AC (void) {
+void LoadOamAndPalettesForDeckMenuInVBlank (void) {
   LoadOam();
   LoadPalettes();
 }
 
-void sub_801F5BC (void) {
+void LoadOamPalettesAndApplyDeckWindowInVBlank (void) {
   LoadOam();
   LoadPalettes();
-  sub_801F658();
+  SetDeckMenuWindowAndBlendRegisters();
   REG_DISPCNT |= DISPCNT_WIN1_ON;
   REG_DISPCNT &= ~DISPCNT_BG0_ON;
 }
 
-void sub_0801F5EC (void) {
+void nullsub_0801F5EC (void) {
 }
 
-void sub_801F5F0 (void) {
+void LoadVRAMForDeckMenu (void) {
   LoadVRAM();
 }
 
-void sub_801F5FC (void) {
+void RefreshDeckMenuGraphicsAfterCursorMove (void) {
   LoadCharblock3();
   LoadCharblock4();
   LoadPalettes();
   LoadOam();
 }
 
-void sub_801F614 (void) {
+void LoadCharblocks234AndPalettesForDeckMenu (void) {
   LoadCharblock3();
   LoadCharblock4();
   LoadPalettes();
   LoadCharblock2();
 }
 
-void sub_0801F62C (void) {
+void nullsub_0801F62C (void) {
 }
 
-void sub_801F630 (void) {
+void ReloadDeckCharblocksAfterSortToggle (void) {
   LoadCharblock2();
   LoadCharblock3();
   LoadCharblock4();
 }
 
-void sub_801F644 (void) {
+void ReloadDeckCharblocksAfterSortMenu (void) {
   LoadCharblock2();
   LoadCharblock3();
   LoadCharblock4();
 }
 
-void sub_801F658 (void) {
+void SetDeckMenuWindowAndBlendRegisters (void) {
   REG_WIN0H = 0xF0;
   REG_WIN0V = 0x18;
   REG_WIN1H = 0x3D4;
@@ -593,13 +593,13 @@ void ShowCardDetailView (void) {
     g201CB59 = 0;
   }
   g201CB58 = 0;
-  sub_801FB2C();
+  ClearBackgroundCbbsForCardDetailView();
   sub_800B618(g201CB60[g201CB58]);
-  sub_801FA84();
-  SetVBlankCallback(sub_801FADC);
+  InitCardDetailViewBlendAndOffsets();
+  SetVBlankCallback(SetupCardDetailBackgroundRegistersInVBlank);
   WaitForVBlank();
-  sub_801FB38();
-  SetVBlankCallback(sub_801FB14);
+  LoadBgVRAMForCardDetailView();
+  SetVBlankCallback(LoadPalettesAndEnableCardDetailBackgroundsInVBlank);
   WaitForVBlank();
   while (1) {
     if (gNewButtons & DPAD_UP && g201CB59 > 1 && g201CB58) {
@@ -619,10 +619,10 @@ void ShowCardDetailView (void) {
     WaitForVBlank();
   }
   PlayMusic(SFX_CANCEL);
-  sub_801FB2C();
+  ClearBackgroundCbbsForCardDetailView();
 }
 
-void sub_801FA84 (void) {
+void InitCardDetailViewBlendAndOffsets (void) {
   gBLDCNT = 0;
   gBLDALPHA = 0;
   gBLDY = 0;
@@ -634,7 +634,7 @@ void sub_801FA84 (void) {
   gBG3HOFS = 4;
 }
 
-void sub_801FADC (void) {
+void SetupCardDetailBackgroundRegistersInVBlank (void) {
   DisableDisplay();
   REG_BG1CNT = 0x1D81;
   REG_BG2CNT = 0x1E06;
@@ -643,28 +643,28 @@ void sub_801FADC (void) {
   LoadBgOffsets();
 }
 
-void sub_801FB14 (void) {
+void LoadPalettesAndEnableCardDetailBackgroundsInVBlank (void) {
   LoadPalettes();
   REG_DISPCNT = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON;
 }
 
-void sub_801FB2C (void) {
+void ClearBackgroundCbbsForCardDetailView (void) {
   ClearBackgroundCbbs();
 }
 
-void sub_801FB38 (void) {
+void LoadBgVRAMForCardDetailView (void) {
   LoadBgVRAM();
 }
 
-void sub_801FB44 (u8* arg0) {
-  sub_801FB50(arg0, 0);
+void ClearPointedByteToZero (u8* arg0) {
+  WriteByteThroughPointer(arg0, 0);
 }
 
-void sub_801FB50 (u8* arg0, u8 arg1) {
+void WriteByteThroughPointer (u8* arg0, u8 arg1) {
   *arg0 = arg1;
 }
 
-u8 sub_801FB54 (u8* arg0) {
+u8 ReadByteThroughPointer (u8* arg0) {
   return *arg0;
 }
 
@@ -680,9 +680,9 @@ void AddMoneyFromDuelVictory (void);
 void DisplayMoneyRewardText (void);
 int GetCardsDrawn (u8 arg0);
 u16 RandRangeU16 (u16, u16);
-u16 sub_801FFE0 (void);
+u16 PickRandomAnteCardDrop (void);
 void AddCardQtyToShop2 (u16, u8);
-u16 sub_8020050 (void);
+u16 PickRandomShopCardDrop (void);
 
 
 
@@ -852,12 +852,12 @@ static void AddRewardCardToTrunk (void) {
   if (gAnte == CARD_NONE)
     return;
   for (i = 0; i < 10 && i < gDuelData.unk2A; i++) {
-    gDuelData.unk14[i] = sub_801FFE0();
+    gDuelData.unk14[i] = PickRandomAnteCardDrop();
     AddCardQtyToTrunk(gDuelData.unk14[i], 1);
   }
 }
 
-u16 sub_801FFE0 (void) {
+u16 PickRandomAnteCardDrop (void) {
   u16 random;
   struct CardDrop* cardDrops;
   if (IsNormalAnte(gAnte) == TRUE)
@@ -874,11 +874,11 @@ void AddCardDropsToShop (void) {
   unsigned i;
   //TOOD: make define for the 3?
   for (i = 0; i < 3; i++)
-    AddCardQtyToShop2(sub_8020050(), 1);
+    AddCardQtyToShop2(PickRandomShopCardDrop(), 1);
 }
 
 // TODO: is >= problematic here?
-u16 sub_8020050 (void) {
+u16 PickRandomShopCardDrop (void) {
   struct CardDrop* cardDrops = gDuelData.duelist.shopCards;
   u16 random = RandRangeU16(0, 29999);
   while (cardDrops->card != CARD_NONE && random >= cardDrops->chance)

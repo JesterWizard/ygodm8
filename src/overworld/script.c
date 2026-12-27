@@ -13,7 +13,7 @@ static void CopyPlayerNameToScriptBuffer (struct ScriptCtx *);
 
 
 void OverworldSetRegDispcnt2 (void);
-void sub_804ECA8 (void);
+void UploadScriptTextboxGraphicsOnVBlank (void);
 void CmdShakeScreen(struct ScriptCtx *script, u8);
 
 
@@ -72,17 +72,17 @@ void DisplayPortrait (struct ScriptCtx* scriptCtx) {
     REG_BLDCNT = 0xDE;
     REG_BLDY = 7;
   }
-  sub_804EB04(oam, 2);
+  SetPortraitOam(oam, 2);
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
-  sub_804EB04(oam, scriptCtx->unk85);
+  SetPortraitOam(oam, scriptCtx->unk85);
   LZ77UnCompWram(g8FA31C0[scriptCtx->portraitId][scriptCtx->unk84], gSharedMem);
   sub_805342C_inline(gBgVram.cbb4 + 0x2000, gSharedMem);
   CpuCopy16(*g8FA3360[scriptCtx->portraitId], gPaletteBuffer + 256 + 0xC0, 128);
   if (CheckFlag(0xF3))
     ConvertPaletteRangeToTintedGrayscale(gPaletteBuffer, 0x1C0, 0x1FF);
   WaitForVBlank();
-  sub_804EC64();
+  UploadPortraitAndTextboxGraphics();
 }
 
 static void RunScriptLoop (struct ScriptCtx* scriptCtx) {
@@ -128,7 +128,7 @@ static void RunScriptLoop (struct ScriptCtx* scriptCtx) {
       REG_BLDCNT = 0xDE;
       REG_BLDY = 7;
     }
-    sub_804F218();
+    RefreshOverworldObjectsAndTextboxForScript();
   }
   
   // RestoreDisplayAfterScript inline
@@ -335,7 +335,7 @@ void ExecuteScriptCommand(struct ScriptCtx *script)
             break;
         case '6': //delay
             for (i = script->currentScript.start[script->pointer + 1]; i; i--)
-                sub_804F218();
+                RefreshOverworldObjectsAndTextboxForScript();
             script->pointer += 2;
             break;
         case '7':
@@ -410,7 +410,7 @@ void ExecuteScriptCommand(struct ScriptCtx *script)
             script->pointer += 2;
             break;
         case '8':
-            sub_80512E0(script, script->currentScript.start[script->pointer + 1]);
+            RunScriptGfxEffect(script, script->currentScript.start[script->pointer + 1]);
             script->pointer += 2;
             break;
         }
@@ -581,7 +581,7 @@ static void AdvanceScriptTextCursor (struct ScriptCtx *script) {
 void InitScriptTextGraphics (struct ScriptCtx* unused) {
   LZ77UnCompWram(g82AD2D0, gVramBuffer + 0xD800);
   CpuCopy16(g82AD48C, gVramBuffer + 0xE800, 0x500);
-  SetVBlankCallback(sub_804ECA8);
+  SetVBlankCallback(UploadScriptTextboxGraphicsOnVBlank);
   WaitForVBlank();
 }
 
@@ -621,7 +621,7 @@ void ResetScriptTextCursor (struct ScriptCtx *script) {
 }
 
 void HidePortrait (void) {
-  sub_804EB04(gOamBuffer, 2);
+  SetPortraitOam(gOamBuffer, 2);
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
 }

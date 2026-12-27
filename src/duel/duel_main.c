@@ -317,7 +317,7 @@ extern u16 gNewButtons;
 
 void ExchangeLinkDuelPacketWithChecksum(void);
 void DispatchReceivedLinkDuelPacketHandler(void);
-void sub_801B66C(void);
+void RunMonsterAttackScreen(void);
 void UpdateAllDuelGfx(void);
 void sub_8041D54(void);
 void InitLinkSerialHardware(void);
@@ -435,7 +435,7 @@ static void StartOpponentLinkTurn (void) {
       r4 = 1;
       break;
     case 4:
-      sub_801B66C();
+      RunMonsterAttackScreen();
       UpdateAllDuelGfx();
       WaitForLinkSync();
       break;

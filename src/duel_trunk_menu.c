@@ -30,10 +30,10 @@ unsigned GetPlayerDeckCost (void);
 unsigned GetDeckCapacity (void);
 unsigned char GetPlayerDeckSize (void);
 
-void sub_800A380 (unsigned char);
+void UpdateTrunkSortModeIndicatorTiles (unsigned char);
 void ApplyNewSortMode (unsigned char);
 
-void sub_800A5F0 (unsigned char);
+void RefreshScrollbarAndCursorGraphics (unsigned char);
 void sub_800C834 (void);
 void sub_800CCAC (void);
 void sub_800CD88 (void);
@@ -52,7 +52,7 @@ void sub_800DB9C (void);
 void sub_800DBEC (void);
 void sub_800DC3C (void);
 void sub_800DC8C (void);
-void sub_800ABA8 (void);
+void LoadVRAMForTrunkMenu (void);
 void sub_800DD08 (void);
 
 
@@ -146,7 +146,7 @@ void sub_800D8AC (unsigned char arg0) {
 void sub_800D904 (unsigned char arg0) {
   switch (arg0) {
     case 0:
-      sub_800A5F0(0);
+      RefreshScrollbarAndCursorGraphics(0);
       break;
     case 2:
       sub_800C834();
@@ -155,24 +155,24 @@ void sub_800D904 (unsigned char arg0) {
       sub_800CFD0();
       sub_800DA10();
       sub_800D8AC(gTrunkMenu.sortMode);
-      sub_800A5F0(1);
+      RefreshScrollbarAndCursorGraphics(1);
       break;
     case 3:
       sub_800CFD0();
       sub_800DA10();
-      sub_800A5F0(3);
+      RefreshScrollbarAndCursorGraphics(3);
       break;
     case 7:
       sub_800CFD0();
       sub_800DA10();
       sub_800D8AC(gTrunkMenu.sortMode);
-      sub_800A5F0(3);
+      RefreshScrollbarAndCursorGraphics(3);
     case 4:
       sub_800DA10();
-      sub_800A5F0(3);
+      RefreshScrollbarAndCursorGraphics(3);
       break;
     case 5:
-      sub_800A5F0(3);
+      RefreshScrollbarAndCursorGraphics(3);
       break;
   }
 }
@@ -265,16 +265,16 @@ void sub_800DAA4 (void) {
     }
   }
   sub_800D904(7);
-  sub_800ABA8();
+  LoadVRAMForTrunkMenu();
   sub_800DD08();
 }
 
 void sub_800DB4C (void) {
   gTrunkMenu.cursorState = g8DFF4B4[gTrunkMenu.cursorState];
   if (gTrunkMenu.cursorState < 10)
-    sub_800A380(gTrunkMenu.cursorState);
+    UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.cursorState);
   else
-    sub_800A380(gTrunkMenu.sortMode);
+    UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.sortMode);
   sub_800DCAC();
   PlayMusic(0x36);
   SetVBlankCallback(LoadOam);
@@ -285,9 +285,9 @@ void sub_800DB4C (void) {
 void sub_800DB9C (void) {
   gTrunkMenu.cursorState = g8DFF4BF[gTrunkMenu.cursorState];
   if (gTrunkMenu.cursorState < 10)
-    sub_800A380(gTrunkMenu.cursorState);
+    UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.cursorState);
   else
-    sub_800A380(gTrunkMenu.sortMode);
+    UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.sortMode);
   sub_800DCAC();
   PlayMusic(0x36);
   SetVBlankCallback(LoadOam);
@@ -298,9 +298,9 @@ void sub_800DB9C (void) {
 void sub_800DBEC (void) {
   gTrunkMenu.cursorState = g8DFF4CA[gTrunkMenu.cursorState];
   if (gTrunkMenu.cursorState < 10)
-    sub_800A380(gTrunkMenu.cursorState);
+    UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.cursorState);
   else
-    sub_800A380(gTrunkMenu.sortMode);
+    UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.sortMode);
   sub_800DCAC();
   PlayMusic(0x36);
   SetVBlankCallback(LoadOam);
@@ -311,9 +311,9 @@ void sub_800DBEC (void) {
 void sub_800DC3C (void) {
   gTrunkMenu.cursorState = g8DFF4D5[gTrunkMenu.cursorState];
   if (gTrunkMenu.cursorState < 10)
-    sub_800A380(gTrunkMenu.cursorState);
+    UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.cursorState);
   else
-    sub_800A380(gTrunkMenu.sortMode);
+    UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.sortMode);
   sub_800DCAC();
   PlayMusic(0x36);
   SetVBlankCallback(LoadOam);
@@ -438,7 +438,7 @@ void sub_800D78C (void) {
 }
 
 void SetTrunkScrollbarPosition (void);
-void sub_800A544 (void);
+void UpdateListScrollbarThumbOam (void);
 
 unsigned char GetTrunkCardQuantity (unsigned short);
 unsigned char GetDeckCardQty (unsigned short);
@@ -531,5 +531,5 @@ void sub_800CFD0 (void) {
   for (j = 0; j < 2; j++)
     gVr[0x5C36 + j] = gDigitBufferU16[j + 3] + 0x5209;
   SetTrunkScrollbarPosition();
-  sub_800A544();
+  UpdateListScrollbarThumbOam();
 }

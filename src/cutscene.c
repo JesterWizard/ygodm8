@@ -6,64 +6,64 @@ extern const signed short sin_cos_table[]; //TODO: move to header
 signed short g2020C00[/*ARRAY_COUNT(sin_cos_table)*/228];
 
 static void InitCredits (void);
-static void sub_8000810 (void);
-static void sub_80008EC (unsigned char);
+static void RefreshCreditsDisplayOnVBlank (void);
+static void SetCreditsBackgroundControl (unsigned char);
 void ReshefVisionMain (void);
-static void sub_8000D74 (void);
-static void sub_8001068 (void);
-static void sub_8001110 (void);
-static void sub_80011B4 (void);
-static void sub_80012B4 (void);
-static void sub_8001360 (void);
-static void sub_80013E0 (void);
-static void sub_8001458 (unsigned char);
-static void sub_80015A4 (void);
-static void sub_8001788 (void);
-static void sub_80018E8 (void);
-static void sub_80019C4 (void);
-void sub_8001AD8 (void);
-void sub_8001B88 (void);
-void sub_8001BFC (void);
-void sub_8001C70 (void);
-void sub_8001CE4 (void);
-void sub_8001D58 (void);
-void sub_8001DD4 (void);
-static void sub_8001E8C (void);
-static void sub_80020D8 (void);
-static void sub_80027F0 (void);
-static void sub_80029D4 (void);
-static void sub_8002D10 (void);
-static void sub_8002E98 (void);
-static void sub_8003020 (void);
-static void sub_8003268 (void);
-static void sub_8003444 (void);
-static void sub_8003560 (void);
-static void sub_800373C (void);
-static void sub_80037B4 (void);
-static void sub_8003820 (void);
-static void sub_8003888 (unsigned char);
-static void sub_8003980 (unsigned char);
-static void sub_8003A78 (unsigned char);
-static void sub_8003B78 (void);
-static void sub_8003C10 (void);
-static void sub_8003CA8 (void);
-static void sub_8003D10 (void);
-void sub_8004260 (void);
-void sub_8004318 (void);
-void sub_80043D0 (void);
-void sub_80045D4 (void);
-void sub_8004678 (void);
-void sub_8004730 (void);
-void sub_8004894 (void);
-void sub_80048F8 (void);
-void sub_8004A18 (void);
-void sub_8004B44 (void);
-void sub_8004C30 (void);
-void sub_8004CFC (void);
-void sub_8004D34 (void);
+static void InitReshefVisionGraphics (void);
+static void LoadReshefVisionFlameSpriteGraphics (void);
+static void ApplyReshefVisionFlamePaletteFade (void);
+static void ApplyReshefVisionMainPaletteFade (void);
+static void ApplyReshefVisionObjectPalette2Fade (void);
+static void AdvanceReshefVisionAffineZoom (void);
+static void ProcessReshefVisionBackgroundSlideshow (void);
+static void LoadReshefVisionBackgroundSlide (unsigned char);
+static void UpdateReshefVisionOam (void);
+static void UpdateReshefVisionBg2AffineMatrix (void);
+static void UpdateReshefVisionSpriteAffineMatrix (void);
+static void SetupReshefVisionDisplayOnVBlank (void);
+void RunFullIntroCutscene (void);
+void RunBurningReshef1Cutscene (void);
+void RunGodCardsTurnToStoneCutscene (void);
+void RunBurningReshef2AndSolChevalskyCutscene (void);
+void RunMillenniumItemsScatterCutscene (void);
+void RunPegasusBeforeCreditsCutscene (void);
+void RunIntroSegmentsThreeFourFiveCutscene (void);
+static void ProcessBurningReshef1Scene (void);
+static void ProcessGodCardsTurnToStoneScene (void);
+static void ProcessBurningReshef2AndSolChevalskyScene (void);
+static void ProcessMillenniumItemsScatterScene (void);
+static void ProcessPegasusBeforeCreditsScene (void);
+static void InitCommonIntroCutsceneGraphics (void);
+static void InitGodCardsTurnToStoneGraphics (void);
+static void InitBurningReshef2AndSolChevalskyGraphics (void);
+static void InitMillenniumItemsScatterGraphics (void);
+static void InitPegasusBeforeCreditsGraphics (void);
+static void UpdateBurningReshef1BackgroundAnimation (void);
+static void UpdateBurningReshef2BackgroundAnimation (void);
+static void UpdateMillenniumItemsScatterBackgroundAnimation (void);
+static void LoadBurningReshefBackground2Frame (unsigned char);
+static void LoadBurningReshefBackground3Frame (unsigned char);
+static void LoadMillenniumItemsScatterBackgroundFrame (unsigned char);
+static void LoadBurningReshef1SpriteGraphics (void);
+static void LoadBurningReshef2SpriteGraphics (void);
+static void LoadMillenniumItemsScatterSpriteGraphics (void);
+static void UpdateGodCardsTurnToStoneOam (void);
+void WriteMillenniumItemsScatterOamAffineDouble (void);
+void WriteMillenniumItemsScatterOamAffineErase (void);
+void UpdateIntroCutsceneAffineMatrices (void);
+void ApplyStoredIntroSpritePaletteFade (void);
+void ApplyIntroCutsceneSecondaryPaletteFade (void);
+void ApplyIntroCutsceneFinalPaletteFade (void);
+void ShiftMillenniumItemsScatterPalette (void);
+void SetupCommonIntroDisplayOnVBlank (void);
+void SetupGodCardsTurnToStoneDisplayOnVBlank (void);
+void SetupBurningReshef2AndPegasusDisplayOnVBlank (void);
+void SetupMillenniumItemsScatterDisplayOnVBlank (void);
+void ClearIntroCutsceneSharedMemory (void);
+void LoadGodCardsTurnToStoneSpriteGraphics (void);
 void CopyCutsceneOamEntries15 (void);
 void CopyCutsceneOamEntries39 (void);
-void sub_8004E54 (void);
+void RefreshMillenniumItemsScatterOam (void);
 
 
 
@@ -307,10 +307,10 @@ void CreditsMain (void) {
               CpuCopy16(gCreditsTilemaps[gCreditsData->unk8][i], &gBgVram.sbb1E[g8063FA0[gCreditsData->unk8][0] + i], 62);
             switch (gCreditsData->unk8) {
               case 10:
-                sub_80008EC(2);
+                SetCreditsBackgroundControl(2);
                 break;
               case 12:
-                sub_80008EC(0);
+                SetCreditsBackgroundControl(0);
                 break;
             }
           }
@@ -354,10 +354,10 @@ void CreditsMain (void) {
             CpuCopy16(gCreditsTilemaps[gCreditsData->unk8][i], &gBgVram.sbb1F[g8063FA0[gCreditsData->unk8][0] + i], 62);
           switch (gCreditsData->unk8) {
             case 10:
-              sub_80008EC(1);
+              SetCreditsBackgroundControl(1);
               break;
             case 12:
-              sub_80008EC(0);
+              SetCreditsBackgroundControl(0);
               break;
           }
           LoadBgVRAM();
@@ -401,10 +401,10 @@ void CreditsMain (void) {
               CpuCopy16(gCreditsTilemaps[gCreditsData->unk8][i], &gBgVram.sbb1E[g8063FA0[gCreditsData->unk8][0] + i], 62);
             switch (gCreditsData->unk8) {
               case 10:
-                sub_80008EC(2);
+                SetCreditsBackgroundControl(2);
                 break;
               case 12:
-                sub_80008EC(0);
+                SetCreditsBackgroundControl(0);
                 break;
             }
             LoadBgVRAM();
@@ -442,11 +442,11 @@ static void InitCredits (void) {
     CpuCopy16(gCreditsTilemaps[0][i], &gBgVram.sbb1F[g8063FA0[0][0] + i], 62);
   LoadBgVRAM();
   LoadPalettes();
-  SetVBlankCallback(sub_8000810);
+  SetVBlankCallback(RefreshCreditsDisplayOnVBlank);
   WaitForVBlank();
 }
 
-static void sub_8000810 (void) {
+static void RefreshCreditsDisplayOnVBlank (void) {
   u16 i;
   for (i = 0; i < 128; i++) {
     gOamBuffer[i * 4] = 0xA0;
@@ -470,7 +470,7 @@ static void sub_8000810 (void) {
   LoadBlendingRegs();
 }
 
-static void sub_80008EC (unsigned char arg0) {
+static void SetCreditsBackgroundControl (unsigned char arg0) {
   switch (arg0) {
     case 1:
       REG_BG0CNT = 0x1F08;
@@ -493,28 +493,28 @@ void StartCutscene (u8 cutscene) {
       ReshefVisionMain();
       break;
     case BURNING_RESHEF_2_AND_SOL_CHEVALSKY:
-      sub_8001C70();
+      RunBurningReshef2AndSolChevalskyCutscene();
       break;
     case CREDITS_CUTSCENE:
       CreditsMain();
       break;
     case BURNING_RESHEF_1:
-      sub_8001B88();
+      RunBurningReshef1Cutscene();
       break;
     case GOD_CARDS_TURN_TO_STONE:
-      sub_8001BFC();
+      RunGodCardsTurnToStoneCutscene();
       break;
     case MILLENNIUM_ITEMS_SCATTER:
-      sub_8001CE4();
+      RunMillenniumItemsScatterCutscene();
       break;
     case INTRO_SEGMENTS_3_4_5:
-      sub_8001DD4();
+      RunIntroSegmentsThreeFourFiveCutscene();
       break;
     case PEGASUS_BEFORE_CREDITS:
-      sub_8001D58();
+      RunPegasusBeforeCreditsCutscene();
       break;
     case INTRO_CUTSCENE:
-      sub_8001AD8();
+      RunFullIntroCutscene();
       break;
   }
   REG_DISPCNT = 0;
@@ -527,12 +527,12 @@ void ReshefVisionMain (void) {
   u8 r6 = 16, r7 = 16;
   PlayMusic(MUSIC_600);
   PlayMusic(MUSIC_353);
-  sub_8000D74();
+  InitReshefVisionGraphics();
   while (1) {
     switch (g8DF7590->unk4) {
       case 0:
         g8DF7590->unk3E = 128;
-        sub_8001110();
+        ApplyReshefVisionFlamePaletteFade();
         LoadPalettes();
         r5 = 0;
         g8DF7590->unk4++;
@@ -541,7 +541,7 @@ void ReshefVisionMain (void) {
         if (r5 % 3 == 0) {
           if (g8DF7590->unk3E)
             g8DF7590->unk3E -= 2;
-          sub_8001110();
+          ApplyReshefVisionFlamePaletteFade();
           LoadPalettes();
         }
         r5++;
@@ -551,16 +551,16 @@ void ReshefVisionMain (void) {
         }
         break;
       case 2:
-        sub_8001360();
+        AdvanceReshefVisionAffineZoom();
         if (!(r5 & 0x10)) {
           if (g8DF7590->unk3E < 128)
             g8DF7590->unk3E += 2;
-          sub_8001110();
+          ApplyReshefVisionFlamePaletteFade();
         }
         else {
           if (g8DF7590->unk3E)
             g8DF7590->unk3E -= 2;
-          sub_8001110();
+          ApplyReshefVisionFlamePaletteFade();
         }
         LoadPalettes();
         if (g8DF7590->unk82 == 256)
@@ -568,20 +568,20 @@ void ReshefVisionMain (void) {
         r5++;
         break;
       case 3:
-        sub_80013E0();
+        ProcessReshefVisionBackgroundSlideshow();
         if (g8DF7590->unk3E < 128)
           g8DF7590->unk3E += 2;
         if (g8DF7590->unk0 == 5) {
           g8DF7590->unk4++;
           r5 = 0;
         }
-        sub_8001110();
+        ApplyReshefVisionFlamePaletteFade();
         LoadPalettes();
         break;
       case 4:
         if (g8DF7590->unk3E < 128)
           g8DF7590->unk3E += 2;
-        sub_8001110();
+        ApplyReshefVisionFlamePaletteFade();
         LoadPalettes();
         if (r5 > 60) {
           g8DF7590->unk4++;
@@ -592,7 +592,7 @@ void ReshefVisionMain (void) {
       case 5:
         if (r5 % 4 == 0) {
           g8DF7590->unk3F++;
-          sub_80011B4();
+          ApplyReshefVisionMainPaletteFade();
           LoadPalettes();
         }
         r5++;
@@ -605,7 +605,7 @@ void ReshefVisionMain (void) {
       case 6:
          if (r5 % 4 == 0) {
           g8DF7590->unk40++;
-          sub_80012B4();
+          ApplyReshefVisionObjectPalette2Fade();
           LoadPalettes();
         }
         r5++;
@@ -622,8 +622,8 @@ void ReshefVisionMain (void) {
       g8DF7590->unk56[i] -= g8DF7590->unk72[i];
     }
     g8DF7590->unk41++;
-    sub_80018E8();
-    sub_80015A4();
+    UpdateReshefVisionSpriteAffineMatrix();
+    UpdateReshefVisionOam();
     LoadOam();
     if (g8DF7590->unk80 % 9 == 0 && g8DF7590->unk42)
       g8DF7590->unk42--;
@@ -641,7 +641,7 @@ void ReshefVisionMain (void) {
   }
 }
 
-static void sub_8000CC8 (void) {
+static void InitReshefVisionState (void) {
   u8 i;
   g8DF7590->unk4 = 0;
   g8DF7590->unk0 = 0;
@@ -664,14 +664,14 @@ static void sub_8000CC8 (void) {
   }
 }
 
-static void sub_8000D74 (void) {
+static void InitReshefVisionGraphics (void) {
   u8 i;
   ClearGraphicsBuffers();
   LoadOam();
   LoadPalettes();
   LoadVRAM();
   DisableDisplay();
-  sub_8000CC8();
+  InitReshefVisionState();
   for (i = 0; i < ARRAY_COUNT(g2020C00); i++)
     g2020C00[i] = sin_cos_table[i] / 4;
   LZ77UnCompWram(gUnk_8A47010, gBgVram.cbb0);
@@ -693,9 +693,9 @@ static void sub_8000D74 (void) {
     DmaCopy16(3, gUnk_8063FC0[i], &gBgVram.cbb0[0xF000 + (i + 17) * 64], 60);
   CpuCopy16(gUnk_8A4A430, gPaletteBuffer, 96);
   CpuCopy16(gUnk_8064038, gPaletteBuffer + 0xF0, 32);
-  sub_8001788();
-  SetVBlankCallback(sub_80019C4);
-  sub_8001068();
+  UpdateReshefVisionBg2AffineMatrix();
+  SetVBlankCallback(SetupReshefVisionDisplayOnVBlank);
+  LoadReshefVisionFlameSpriteGraphics();
   LoadOam();
   LoadVRAM();
   LoadPalettes();
@@ -704,7 +704,7 @@ static void sub_8000D74 (void) {
 }
 
 //unused?
-static void sub_8000FB0 (void) {
+static void ApplyReshefVisionHBlankScroll (void) {
   u8 i = 0;
   REG_IE |= 2;
   REG_DISPSTAT |= 0x10;
@@ -721,7 +721,7 @@ static void sub_8000FB0 (void) {
   REG_DISPSTAT &= 0xFFEF;
 }
 
-static void sub_8001068 (void) {
+static void LoadReshefVisionFlameSpriteGraphics (void) {
   u8 i;
   CopySpriteTilesToObjCharBuffer(0, gUnk_8A4A490, 0x100);
   CopySpriteTilesToObjCharBuffer(2, gUnk_8A4E490, 0x100);
@@ -736,7 +736,7 @@ static void sub_8001068 (void) {
   }
 }
 
-static void sub_8001110 (void) {
+static void ApplyReshefVisionFlamePaletteFade (void) {
   u8 i;
   if (g8DF7590->unk3E > 191)
     g8DF7590->unk3E = 0;
@@ -751,7 +751,7 @@ static void sub_8001110 (void) {
   }
 }
 
-static void sub_80011B4 (void) {
+static void ApplyReshefVisionMainPaletteFade (void) {
   u8 i;
   if (g8DF7590->unk3F > 191)
     g8DF7590->unk3F = 0;
@@ -779,7 +779,7 @@ static void sub_80011B4 (void) {
   }
 }
 
-static void sub_80012B4 (void) {
+static void ApplyReshefVisionObjectPalette2Fade (void) {
   u8 i;
   if (g8DF7590->unk40 > 191)
     g8DF7590->unk40 = 0;
@@ -797,7 +797,7 @@ static void sub_80012B4 (void) {
   }
 }
 
-static void sub_8001360 (void) {
+static void AdvanceReshefVisionAffineZoom (void) {
   if (g8DF7590->unk80 % 2 == 0 && g8DF7590->unk44 < 0xFFF0)
     g8DF7590->unk44++;
   if (g8DF7590->unk44 > 0xFFE8) {
@@ -811,18 +811,18 @@ static void sub_8001360 (void) {
       g8DF7590->unk84 = 256;
     }
   }
-  sub_8001788();
+  UpdateReshefVisionBg2AffineMatrix();
 }
 
-static void sub_80013E0 (void) {
+static void ProcessReshefVisionBackgroundSlideshow (void) {
   switch (g8DF7590->unk0) {
     case 0:
-      sub_8001458(0);
+      LoadReshefVisionBackgroundSlide(0);
       g8DF7590->unk8 = 0;
       g8DF7590->unk0++;
       break;
     case 2:
-      sub_8001458(1);
+      LoadReshefVisionBackgroundSlide(1);
       g8DF7590->unk8 = 0;
       g8DF7590->unk0++;
       break;
@@ -833,7 +833,7 @@ static void sub_80013E0 (void) {
         g8DF7590->unk0++;
       break;
     case 4:
-      sub_8001458(2);
+      LoadReshefVisionBackgroundSlide(2);
       g8DF7590->unk8 = 0;
       g8DF7590->unk0++;
       break;
@@ -842,7 +842,7 @@ static void sub_80013E0 (void) {
   }
 }
 
-static void sub_8001458 (unsigned char arg0) {
+static void LoadReshefVisionBackgroundSlide (unsigned char arg0) {
   u8 i;
   switch (arg0) {
     case 0:
@@ -871,7 +871,7 @@ static void sub_8001458 (unsigned char arg0) {
 }
 
 // OAM is written through gOamBuffer + n: indexing the array directly compiles differently.
-static void sub_80015A4 (void) {
+static void UpdateReshefVisionOam (void) {
   u8 i, j;
   if (g8DF7590->unkA == gUnk_8FA3630[0][g8DF7590->unkB].unk0) {
     g8DF7590->unkA = 0;
@@ -900,7 +900,7 @@ static void sub_80015A4 (void) {
 }
 // The eighty/zero locals are load-bearing: they make the compiler
 // materialize -80 once (zero - eighty) and reuse it for both muls.
-static void sub_8001788 (void) {
+static void UpdateReshefVisionBg2AffineMatrix (void) {
   s32 eighty, neg80, zero;
   s16 center;
   u16 pa, pb, pc, pd;
@@ -931,7 +931,7 @@ static void sub_8001788 (void) {
   REG_IME = 1;
 }
 
-static void sub_80018E8 (void)
+static void UpdateReshefVisionSpriteAffineMatrix (void)
 {
     u16 t1, t2, t3;
     s16 t4;
@@ -951,7 +951,7 @@ static void sub_80018E8 (void)
     p[12] = t4;
 }
 
-static void sub_80019C4 (void) {
+static void SetupReshefVisionDisplayOnVBlank (void) {
   u16 i;
   for (i = 0; i < 128; i++) {
     gOamBuffer[i * 4] = 0xA0;
@@ -973,7 +973,7 @@ static void sub_80019C4 (void) {
   // The do-while wrappers are load-bearing: their loop-depth ref
   // weighting raises the gBG0HOFS/gBG0VOFS address pseudos' global-alloc
   // priority (refs 2->3) so they take r7/ip ahead of the gBG1 pair,
-  // matching retail. (Converting sub_8001788 to C shifted the TU-global
+  // matching retail. (Converting UpdateReshefVisionBg2AffineMatrix to C shifted the TU-global
   // *.LC constant numbering, which permuted GCSE PRE's reaching-reg
   // numbering for these hoisted address loads; the weighting restores
   // the retail allocation order regardless of pseudo numbers.)
@@ -987,26 +987,26 @@ static void sub_80019C4 (void) {
   LoadBlendingRegs();
 }
 
-void sub_8001AD8 (void) {
-  sub_8002E98();
+void RunFullIntroCutscene (void) {
+  InitCommonIntroCutsceneGraphics();
   g8DF7594->unk0 = 0;
   while (1) {
-    sub_80043D0();
+    UpdateIntroCutsceneAffineMatrices();
     switch (g8DF7594->unk0) {
       case 0:
         g8DF7594->unk0 = 1;
         break;
       case 1:
-        sub_8001E8C();
+        ProcessBurningReshef1Scene();
         break;
       case 2:
-        sub_80020D8();
+        ProcessGodCardsTurnToStoneScene();
         break;
       case 3:
-        sub_80029D4();
+        ProcessMillenniumItemsScatterScene();
         break;
       case 4:
-        sub_80027F0();
+        ProcessBurningReshef2AndSolChevalskyScene();
         break;
       case 5:
         g8DF7594->unk1FE = 1;
@@ -1022,17 +1022,17 @@ void sub_8001AD8 (void) {
   }
 }
 
-void sub_8001B88 (void) {
-  sub_8002E98();
+void RunBurningReshef1Cutscene (void) {
+  InitCommonIntroCutsceneGraphics();
   g8DF7594->unk0 = 0;
   while (1) {
-    sub_80043D0();
+    UpdateIntroCutsceneAffineMatrices();
     switch (g8DF7594->unk0) {
       case 0:
         g8DF7594->unk0 = 1;
         break;
       case 1:
-        sub_8001E8C();
+        ProcessBurningReshef1Scene();
         break;
       case 2:
         g8DF7594->unk0 = 5;
@@ -1051,17 +1051,17 @@ void sub_8001B88 (void) {
   }
 }
 
-void sub_8001BFC (void) {
-  sub_8002E98();
+void RunGodCardsTurnToStoneCutscene (void) {
+  InitCommonIntroCutsceneGraphics();
   g8DF7594->unk0 = 0;
   while (1) {
-    sub_80043D0();
+    UpdateIntroCutsceneAffineMatrices();
     switch (g8DF7594->unk0) {
       case 0:
         g8DF7594->unk0 = 1;
         break;
       case 1:
-        sub_80020D8();
+        ProcessGodCardsTurnToStoneScene();
         break;
       case 2:
         g8DF7594->unk0 = 5;
@@ -1080,17 +1080,17 @@ void sub_8001BFC (void) {
   }
 }
 
-void sub_8001C70 (void) {
-  sub_8002E98();
+void RunBurningReshef2AndSolChevalskyCutscene (void) {
+  InitCommonIntroCutsceneGraphics();
   g8DF7594->unk0 = 0;
   while (1) {
-    sub_80043D0();
+    UpdateIntroCutsceneAffineMatrices();
     switch (g8DF7594->unk0) {
       case 0:
         g8DF7594->unk0 = 1;
         break;
       case 1:
-        sub_80027F0();
+        ProcessBurningReshef2AndSolChevalskyScene();
         break;
       case 2:
         g8DF7594->unk0 = 5;
@@ -1109,17 +1109,17 @@ void sub_8001C70 (void) {
   }
 }
 
-void sub_8001CE4 (void) {
-  sub_8002E98();
+void RunMillenniumItemsScatterCutscene (void) {
+  InitCommonIntroCutsceneGraphics();
   g8DF7594->unk0 = 0;
   while (1) {
-    sub_80043D0();
+    UpdateIntroCutsceneAffineMatrices();
     switch (g8DF7594->unk0) {
       case 0:
         g8DF7594->unk0 = 1;
         break;
       case 1:
-        sub_80029D4();
+        ProcessMillenniumItemsScatterScene();
         break;
       case 2:
         g8DF7594->unk0 = 5;
@@ -1138,18 +1138,18 @@ void sub_8001CE4 (void) {
   }
 }
 
-void sub_8001D58 (void) {
+void RunPegasusBeforeCreditsCutscene (void) {
   PlayMusic(SOUND_NONE);
-  sub_8002E98();
+  InitCommonIntroCutsceneGraphics();
   g8DF7594->unk0 = 0;
   while (1) {
-    sub_80043D0();
+    UpdateIntroCutsceneAffineMatrices();
     switch (g8DF7594->unk0) {
       case 0:
         g8DF7594->unk0 = 1;
         break;
       case 1:
-        sub_8002D10();
+        ProcessPegasusBeforeCreditsScene();
         break;
       case 2:
         g8DF7594->unk0 = 5;
@@ -1168,23 +1168,23 @@ void sub_8001D58 (void) {
   }
 }
 
-void sub_8001DD4 (void) {
-  sub_8002E98();
+void RunIntroSegmentsThreeFourFiveCutscene (void) {
+  InitCommonIntroCutsceneGraphics();
   g8DF7594->unk0 = 0;
   while (1) {
-    sub_80043D0();
+    UpdateIntroCutsceneAffineMatrices();
     switch (g8DF7594->unk0) {
       case 0:
         g8DF7594->unk0 = 1;
         break;
       case 1:
-        sub_8001E8C();
+        ProcessBurningReshef1Scene();
         break;
       case 2:
-        sub_80020D8();
+        ProcessGodCardsTurnToStoneScene();
         break;
       case 3:
-        sub_80029D4();
+        ProcessMillenniumItemsScatterScene();
         break;
       case 4:
         g8DF7594->unk0 = 5;
@@ -1203,7 +1203,7 @@ void sub_8001DD4 (void) {
   }
 }
 
-static void sub_8001E8C (void) {
+static void ProcessBurningReshef1Scene (void) {
   int r7 = 2;
   int r6 = 1;
   int r8 = 1;
@@ -1211,12 +1211,12 @@ static void sub_8001E8C (void) {
   switch (g8DF7594->unk8) {
     case 0:
       PlayMusic(SFX_NEW_GAME_INTRO_CUTSCENE_1);
-      sub_8002E98();
+      InitCommonIntroCutsceneGraphics();
       g8DF7594->unk156 = 128;
       g8DF7594->unk158 = 0;
-      sub_8003B78();
+      LoadBurningReshef1SpriteGraphics();
       CopyCutsceneOamEntries15();
-      sub_80045D4();
+      ApplyStoredIntroSpritePaletteFade();
       LoadOam();
       LoadPalettes();
       LoadVRAM();
@@ -1268,7 +1268,7 @@ static void sub_8001E8C (void) {
       break;
     case 6:
       g8DF7594->unk156 -= 4;
-      sub_80045D4();
+      ApplyStoredIntroSpritePaletteFade();
       LoadPalettes();
       if (!g8DF7594->unk156) {
         g8DF7594->unk8++;
@@ -1284,7 +1284,7 @@ static void sub_8001E8C (void) {
       break;
     case 8:
       g8DF7594->unk158 += 2;
-      sub_8004730();
+      ApplyIntroCutsceneFinalPaletteFade();
       LoadPalettes();
       if (g8DF7594->unk158 >= 128) {
         g8DF7594->unk0++;
@@ -1293,16 +1293,16 @@ static void sub_8001E8C (void) {
       }
       break;
   }
-  sub_800373C();
+  UpdateBurningReshef1BackgroundAnimation();
 }
 
-static void sub_80020D8 (void) {
+static void ProcessGodCardsTurnToStoneScene (void) {
   u8 i;
   u16 temp;
   switch (g8DF7594->unk8) {
     case 0:
       PlayMusic(MUSIC_355);
-      sub_8003020();
+      InitGodCardsTurnToStoneGraphics();
       g8DF7594->unkA = 0;
       g8DF7594->unk8++;
       break;
@@ -1312,7 +1312,7 @@ static void sub_80020D8 (void) {
       LoadBlendingRegs();
       gBG3VOFS -= 20;
       LoadBgOffsets();
-      sub_8003D10();
+      UpdateGodCardsTurnToStoneOam();
       LoadOam();
       if (g8DF7594->unkA / 2 >= 16) {
         REG_DISPCNT = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON;
@@ -1373,7 +1373,7 @@ static void sub_80020D8 (void) {
 
       gBG3VOFS += g8DF7594->unkA / 30 - 20;
       LoadBgOffsets();
-      sub_8003D10();
+      UpdateGodCardsTurnToStoneOam();
       LoadOam();
       g8DF7594->unkA++;
       if (!g8DF7594->unk18A[2]) {
@@ -1395,7 +1395,7 @@ static void sub_80020D8 (void) {
         g8DF7594->unkA = 0;
         g8DF7594->unk8++;
       }
-      sub_8003D10();
+      UpdateGodCardsTurnToStoneOam();
       LoadOam();
       break;
     case 4:
@@ -1439,8 +1439,8 @@ static void sub_80020D8 (void) {
         LoadBlendingRegs();
         REG_DISPCNT = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON;
       }
-      sub_8003D10();
-      sub_80043D0();
+      UpdateGodCardsTurnToStoneOam();
+      UpdateIntroCutsceneAffineMatrices();
       LoadOam();
       break;
     case 5:
@@ -1471,8 +1471,8 @@ static void sub_80020D8 (void) {
         LoadBlendingRegs();
         REG_DISPCNT = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_WIN0_ON;
       }
-      sub_8003D10();
-      sub_80043D0();
+      UpdateGodCardsTurnToStoneOam();
+      UpdateIntroCutsceneAffineMatrices();
       LoadOam();
       break;
     case 6:
@@ -1510,8 +1510,8 @@ static void sub_80020D8 (void) {
         gBG2VOFS -= 4;
       }
       LoadBgOffsets();
-      sub_8003D10();
-      sub_80043D0();
+      UpdateGodCardsTurnToStoneOam();
+      UpdateIntroCutsceneAffineMatrices();
       LoadOam();
       g8DF7594->unkA++;
       if (gBG2VOFS <= 160) {
@@ -1541,19 +1541,19 @@ static void sub_80020D8 (void) {
   g8DF7594->unk1A8 += 10;
 }
 
-static void sub_80027F0 (void) {
+static void ProcessBurningReshef2AndSolChevalskyScene (void) {
   int r6 = 1;
   switch (g8DF7594->unk8) {
     case 0:
       PlayMusic(MUSIC_357);
-      sub_8003268();
+      InitBurningReshef2AndSolChevalskyGraphics();
       g8DF7594->unk156 = 128;
       g8DF7594->unk157 = 128;
       g8DF7594->unk158 = 0;
-      sub_8003C10();
+      LoadBurningReshef2SpriteGraphics();
       CopyCutsceneOamEntries39();
-      sub_80045D4();
-      sub_8004678();
+      ApplyStoredIntroSpritePaletteFade();
+      ApplyIntroCutsceneSecondaryPaletteFade();
       LoadOam();
       LoadPalettes();
       LoadVRAM();
@@ -1578,7 +1578,7 @@ static void sub_80027F0 (void) {
       break;
     case 3:
       g8DF7594->unk156 -= 4;
-      sub_80045D4();
+      ApplyStoredIntroSpritePaletteFade();
       LoadPalettes();
       if (!g8DF7594->unk156) {
         g8DF7594->unk8++;
@@ -1587,7 +1587,7 @@ static void sub_80027F0 (void) {
       break;
     case 4:
       g8DF7594->unk156 += 4;
-      sub_80045D4();
+      ApplyStoredIntroSpritePaletteFade();
       LoadPalettes();
       if (g8DF7594->unk156 >= 128) {
         REG_DISPCNT = DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_WIN0_ON;
@@ -1597,7 +1597,7 @@ static void sub_80027F0 (void) {
       break;
     case 5:
       g8DF7594->unk157--;
-      sub_8004678();
+      ApplyIntroCutsceneSecondaryPaletteFade();
       LoadPalettes();
       if (!g8DF7594->unk157) {
         FadeOutAllMusic(8);
@@ -1607,7 +1607,7 @@ static void sub_80027F0 (void) {
       break;
     case 6:
       g8DF7594->unk158 += 2;
-      sub_8004730();
+      ApplyIntroCutsceneFinalPaletteFade();
       LoadPalettes();
       if (g8DF7594->unk158 >= 128) {
         g8DF7594->unk0++;
@@ -1616,14 +1616,14 @@ static void sub_80027F0 (void) {
       }
       break;
   }
-  sub_80037B4();
+  UpdateBurningReshef2BackgroundAnimation();
 }
 
-static void sub_80029D4 (void) {
+static void ProcessMillenniumItemsScatterScene (void) {
   switch (g8DF7594->unk8) {
     case 0:
       PlayMusic(SFX_NEW_GAME_INTRO_CUTSCENE_2);
-      sub_8003444();
+      InitMillenniumItemsScatterGraphics();
       g8DF7594->unk8++;
       g8DF7594->unkA = 0;
       break;
@@ -1660,7 +1660,7 @@ static void sub_80029D4 (void) {
         g8DF7594->unk18A[0]--;
         gBG3VOFS++;
       }
-      sub_8004E54();
+      RefreshMillenniumItemsScatterOam();
       LoadOam();
       LoadBgOffsets();
       if (g8DF7594->unkA == 16) {
@@ -1700,7 +1700,7 @@ static void sub_80029D4 (void) {
         g8DF7594->unk18A[0]--;
         gBG3VOFS++;
       }
-      sub_8004E54();
+      RefreshMillenniumItemsScatterOam();
       LoadOam();
       LoadBgOffsets();
       if (!g8DF7594->unk18A[0]) {
@@ -1713,31 +1713,31 @@ static void sub_80029D4 (void) {
       break;
     case 3:
       g8DF7594->unkA++;
-      sub_8003820();
+      UpdateMillenniumItemsScatterBackgroundAnimation();
       gBLDCNT = 0x3FBF;
       gBLDY = 16 - g8DF7594->unkA * 2;
       LoadBlendingRegs();
       if (g8DF7594->unkA >= 8) {
         g8DF7594->unk8++;
         g8DF7594->unkA = 0;
-        sub_8004318();
+        WriteMillenniumItemsScatterOamAffineErase();
         LoadOam();
       }
       break;
     case 4:
       g8DF7594->unkA++;
-      sub_8003820();
-      sub_8004894();
+      UpdateMillenniumItemsScatterBackgroundAnimation();
+      ShiftMillenniumItemsScatterPalette();
       LoadPalettes();
       if (g8DF7594->unkA >= 10) {
         g8DF7594->unk8++;
-        sub_8004318();
+        WriteMillenniumItemsScatterOamAffineErase();
         LoadOam();
       }
       break;
     case 5:
       g8DF7594->unkA++;
-      sub_8004894();
+      ShiftMillenniumItemsScatterPalette();
       LoadPalettes();
       if (g8DF7594->unkA >= 32) {
         g8DF7594->unk8++;
@@ -1745,7 +1745,7 @@ static void sub_80029D4 (void) {
         gBLDCNT = 0x3FFF;
         gBLDY = 0;
         LoadBlendingRegs();
-        sub_8004260();
+        WriteMillenniumItemsScatterOamAffineDouble();
         LoadOam();
       }
       break;
@@ -1770,18 +1770,18 @@ static void sub_80029D4 (void) {
   }
 }
 
-static void sub_8002D10 (void) {
+static void ProcessPegasusBeforeCreditsScene (void) {
   int r6 = 1;
   switch (g8DF7594->unk8) {
     case 0:
-      sub_8003560();
+      InitPegasusBeforeCreditsGraphics();
       g8DF7594->unk156 = 128;
       g8DF7594->unk157 = 128;
       g8DF7594->unk158 = 0;
-      sub_8003C10();
+      LoadBurningReshef2SpriteGraphics();
       CopyCutsceneOamEntries39();
-      sub_80045D4();
-      sub_8004678();
+      ApplyStoredIntroSpritePaletteFade();
+      ApplyIntroCutsceneSecondaryPaletteFade();
       LoadOam();
       LoadPalettes();
       LoadVRAM();
@@ -1806,7 +1806,7 @@ static void sub_8002D10 (void) {
       break;
     case 3:
       g8DF7594->unk157--;
-      sub_8004678();
+      ApplyIntroCutsceneSecondaryPaletteFade();
       LoadPalettes();
       if (!g8DF7594->unk157) {
         FadeOutAllMusic(8);
@@ -1822,7 +1822,7 @@ static void sub_8002D10 (void) {
       break;
     case 5:
       g8DF7594->unk157++;
-      sub_8004678();
+      ApplyIntroCutsceneSecondaryPaletteFade();
       LoadPalettes();
       if (g8DF7594->unk157 >= 128) {
         g8DF7594->unk0++;
@@ -1833,7 +1833,7 @@ static void sub_8002D10 (void) {
   }
 }
 
-static void sub_8002E98 (void) {
+static void InitCommonIntroCutsceneGraphics (void) {
   u8 ii;
   u16 i;
   u32 temp;
@@ -1864,14 +1864,14 @@ static void sub_8002E98 (void) {
   for (ii = 0; ii < 13; ii++)
     DmaCopy16(3, gUnk_8AA90F4[ii], &gBgVram.cbb0[0xF800 + (ii + 2) * 64], 60);
 
-  SetVBlankCallback(sub_80048F8);
+  SetVBlankCallback(SetupCommonIntroDisplayOnVBlank);
   LoadVRAM();
   CpuCopy16(gUnk_8AA6358, gPaletteBuffer, 512);
   LoadPalettes();
   WaitForVBlank();
 }
 
-static void sub_8003020 (void) {
+static void InitGodCardsTurnToStoneGraphics (void) {
   u8 ii;
   u16 i;
   u32 temp;
@@ -1913,10 +1913,10 @@ static void sub_8003020 (void) {
     DmaCopy16(3, gUnk_8AAB9F8[ii], &gBgVram.cbb0[0xA000 + (ii + 2) * 64], 60);
   for (ii = 0; ii < 13; ii++)
     DmaCopy16(3, gUnk_8AABD04[ii], &gBgVram.cbb0[0xA800 + (ii + 2) * 64], 60);
-  SetVBlankCallback(sub_8004A18);
-  sub_8003D10();
-  sub_8004D34();
-  sub_80043D0();
+  SetVBlankCallback(SetupGodCardsTurnToStoneDisplayOnVBlank);
+  UpdateGodCardsTurnToStoneOam();
+  LoadGodCardsTurnToStoneSpriteGraphics();
+  UpdateIntroCutsceneAffineMatrices();
   LoadOam();
   LoadVRAM();
   CpuCopy16(gUnk_8AA6358, gPaletteBuffer, 512);
@@ -1930,7 +1930,7 @@ static void sub_8003020 (void) {
   WaitForVBlank();
 }
 
-static void sub_8003268 (void) {
+static void InitBurningReshef2AndSolChevalskyGraphics (void) {
   u8 ii;
   u16 i;
   u32 temp;
@@ -1968,7 +1968,7 @@ static void sub_8003268 (void) {
   for (ii = 0; ii < 20; ii++)
     DmaCopy16(3, gUnk_8AADBF4[ii], &gBgVram.cbb0[0xF800 + ii * 64], 60);
 
-  SetVBlankCallback(sub_8004B44);
+  SetVBlankCallback(SetupBurningReshef2AndPegasusDisplayOnVBlank);
   LoadVRAM();
   CpuCopy16(gUnk_8AA6358, gPaletteBuffer, 512);
 
@@ -1981,7 +1981,7 @@ static void sub_8003268 (void) {
   WaitForVBlank();
 }
 
-static void sub_8003444 (void) {
+static void InitMillenniumItemsScatterGraphics (void) {
   u8 ii;
   u16 i;
   u32 temp;
@@ -2006,10 +2006,10 @@ static void sub_8003444 (void) {
   for (ii = 0; ii < 13; ii++)
     DmaCopy16(3, gUnk_8AAC394[ii], &gBgVram.cbb0[0xF800 + (ii + 2) * 64], 60);
 
-  SetVBlankCallback(sub_8004C30);
+  SetVBlankCallback(SetupMillenniumItemsScatterDisplayOnVBlank);
   g8DF7594->unk18A[0] = 96;
-  sub_8003CA8();
-  sub_8004E54();
+  LoadMillenniumItemsScatterSpriteGraphics();
+  RefreshMillenniumItemsScatterOam();
   LoadOam();
   LoadVRAM();
   CpuCopy16(gUnk_8AA6558, gPaletteBuffer, 512);
@@ -2017,7 +2017,7 @@ static void sub_8003444 (void) {
   WaitForVBlank();
 }
 
-static void sub_8003560 (void) {
+static void InitPegasusBeforeCreditsGraphics (void) {
   u8 ii;
   u16 i;
   u32 temp;
@@ -2055,7 +2055,7 @@ static void sub_8003560 (void) {
   for (ii = 0; ii < 20; ii++)
     DmaCopy16(3, gUnk_8AADBF4[ii], &gBgVram.cbb0[0xF800 + ii * 64], 60);
 
-  SetVBlankCallback(sub_8004B44);
+  SetVBlankCallback(SetupBurningReshef2AndPegasusDisplayOnVBlank);
   LoadVRAM();
   CpuCopy16(gUnk_8AA6358, gPaletteBuffer, 512);
 
@@ -2068,12 +2068,12 @@ static void sub_8003560 (void) {
   WaitForVBlank();
 }
 
-static void sub_800373C (void) {
+static void UpdateBurningReshef1BackgroundAnimation (void) {
   switch (g8DF7594->unk4) {
     case 0:
       g8DF7594->unk14 = 0;
-      sub_8003888(g8DF7594->unk14);
-      sub_8003980(g8DF7594->unk14);
+      LoadBurningReshefBackground2Frame(g8DF7594->unk14);
+      LoadBurningReshefBackground3Frame(g8DF7594->unk14);
       g8DF7594->unk12 = 0;
       g8DF7594->unk4++;
       break;
@@ -2086,19 +2086,19 @@ static void sub_800373C (void) {
         g8DF7594->unk14++;
       else
         g8DF7594->unk14 = 0;
-      sub_8003888(g8DF7594->unk14);
-      sub_8003980(g8DF7594->unk14);
+      LoadBurningReshefBackground2Frame(g8DF7594->unk14);
+      LoadBurningReshefBackground3Frame(g8DF7594->unk14);
       g8DF7594->unk12 = 0;
       g8DF7594->unk4--;
       break;
   }
 }
 
-static void sub_80037B4 (void) {
+static void UpdateBurningReshef2BackgroundAnimation (void) {
   switch (g8DF7594->unk4) {
     case 0:
       g8DF7594->unk14 = 0;
-      sub_8003888(g8DF7594->unk14);
+      LoadBurningReshefBackground2Frame(g8DF7594->unk14);
       g8DF7594->unk12 = 0;
       g8DF7594->unk4++;
       break;
@@ -2111,7 +2111,7 @@ static void sub_80037B4 (void) {
         g8DF7594->unk14++;
       else
         g8DF7594->unk14 = 0;
-      sub_8003888(g8DF7594->unk14);
+      LoadBurningReshefBackground2Frame(g8DF7594->unk14);
       g8DF7594->unk12 = 0;
       g8DF7594->unk4--;
       break;
@@ -2119,11 +2119,11 @@ static void sub_80037B4 (void) {
   WaitForVBlank();
 }
 
-static void sub_8003820 (void) {
+static void UpdateMillenniumItemsScatterBackgroundAnimation (void) {
   switch (g8DF7594->unk4) {
     case 0:
       g8DF7594->unk14 = 0;
-      sub_8003A78(g8DF7594->unk14);
+      LoadMillenniumItemsScatterBackgroundFrame(g8DF7594->unk14);
       g8DF7594->unk12 = 0;
       g8DF7594->unk4++;
       break;
@@ -2136,14 +2136,14 @@ static void sub_8003820 (void) {
         g8DF7594->unk14++;
       else
         g8DF7594->unk14 = 0;
-      sub_8003A78(g8DF7594->unk14);
+      LoadMillenniumItemsScatterBackgroundFrame(g8DF7594->unk14);
       g8DF7594->unk12 = 0;
       g8DF7594->unk4--;
       break;
   }
 }
 
-static void sub_8003888 (unsigned char arg0) {
+static void LoadBurningReshefBackground2Frame (unsigned char arg0) {
   u8 i;
   switch (arg0 % 2) {
     case 0:
@@ -2163,7 +2163,7 @@ static void sub_8003888 (unsigned char arg0) {
   }
 }
 
-static void sub_8003980 (unsigned char arg0) {
+static void LoadBurningReshefBackground3Frame (unsigned char arg0) {
   u8 i;
   switch (arg0 % 2) {
     case 0:
@@ -2183,7 +2183,7 @@ static void sub_8003980 (unsigned char arg0) {
   }
 }
 
-static void sub_8003A78 (unsigned char arg0) {
+static void LoadMillenniumItemsScatterBackgroundFrame (unsigned char arg0) {
   u8 i;
   switch (arg0 % 2) {
     case 0:
@@ -2205,7 +2205,7 @@ static void sub_8003A78 (unsigned char arg0) {
   }
 }
 
-static void sub_8003B78 (void) {
+static void LoadBurningReshef1SpriteGraphics (void) {
   u8 i;
   CopySpriteTilesToObjCharBuffer(0, gUnk_8A96358, 0x100);
   CopySpriteTilesToObjCharBuffer(1, gUnk_8A98358, 0x100);
@@ -2220,7 +2220,7 @@ static void sub_8003B78 (void) {
   }
 }
 
-static void sub_8003C10 (void) {
+static void LoadBurningReshef2SpriteGraphics (void) {
   u8 i;
   CopySpriteTilesToObjCharBuffer(0, gUnk_8A4E490, 0x100);
   CopySpriteTilesToObjCharBuffer(1, gUnk_8A50490, 0x100);
@@ -2236,7 +2236,7 @@ static void sub_8003C10 (void) {
   }
 }
 
-static void sub_8003CA8 (void) {
+static void LoadMillenniumItemsScatterSpriteGraphics (void) {
   u8 i;
   CopySpriteTilesToObjCharBuffer(1, gUnk_8AA4358, 0x100);
   // UB/Bug: copying past palette buffer
@@ -2255,7 +2255,7 @@ extern struct UnkFA3630 *gUnk_8FA3904[], *gUnk_8FA3950[];
 // rng.c returns int; this function was built against a u8-returning prototype
 #define RandU8 ((u8 (*)(u8, u8))RandRangeU8)
 
-static void sub_8003D10 (void) {
+static void UpdateGodCardsTurnToStoneOam (void) {
   u8 i, j;
   int frame = (u16)(g8DF7594->unk1FC % 48) / 8;
 
@@ -2336,7 +2336,7 @@ extern struct {
   u32 unk4;
 }* gUnk_8FA3A44;
 
-void sub_8004260 (void) {
+void WriteMillenniumItemsScatterOamAffineDouble (void) {
   u8 i;
   for (i = 0; i < 10; i++) {
     gUnk_8FA3A44->unk4
@@ -2346,7 +2346,7 @@ void sub_8004260 (void) {
 // Placed in its own section so it lands at 0x08004B44 between the
 // still-asm helpers in asm/cutscenes.s (see ldscript.ld).
 __attribute__((section(".text_8004B44")))
-void sub_8004B44 (void) {
+void SetupBurningReshef2AndPegasusDisplayOnVBlank (void) {
   u16 i;
   for (i = 0; i < 128; i++) {
     gOamBuffer[i * 4] = 0xA0;
@@ -2376,7 +2376,7 @@ void sub_8004B44 (void) {
 // Placed in its own section so it lands at 0x08004C30 between the
 // still-asm helpers in asm/cutscenes.s (see ldscript.ld).
 __attribute__((section(".text_8004C30")))
-void sub_8004C30 (void) {
+void SetupMillenniumItemsScatterDisplayOnVBlank (void) {
   u16 i;
   for (i = 0; i < 128; i++) {
     gOamBuffer[i * 4] = 0xA0;
@@ -2404,7 +2404,7 @@ void sub_8004C30 (void) {
 // Placed in its own section so it lands at 0x08004CFC between the
 // still-asm helpers in asm/cutscenes.s (see ldscript.ld).
 __attribute__((section(".text_8004CFC")))
-void sub_8004CFC (void) {
+void ClearIntroCutsceneSharedMemory (void) {
   u16 i;
   u32 temp;
 
@@ -2417,7 +2417,7 @@ void sub_8004CFC (void) {
 // Placed in its own section so it lands at 0x08004D34 between the
 // still-asm helpers in asm/cutscenes.s (see ldscript.ld).
 __attribute__((section(".text_8004D34")))
-void sub_8004D34 (void) {
+void LoadGodCardsTurnToStoneSpriteGraphics (void) {
   CopySpriteTilesToObjCharBuffer(0, gUnk_8A9A358, 0x100);
   CopySpriteTilesToObjCharBuffer(1, gUnk_8A9C358, 0x100);
   CopySpriteTilesToObjCharBuffer(2, gUnk_8A9E358, 0x100);
@@ -2427,8 +2427,8 @@ void sub_8004D34 (void) {
 // Placed in its own section so it lands at 0x08004E54, after the
 // still-asm helpers in asm/cutscenes.s (see ldscript.ld).
 __attribute__((section(".text2")))
-void sub_8004E54 (void) {
-  sub_8004260();
+void RefreshMillenniumItemsScatterOam (void) {
+  WriteMillenniumItemsScatterOamAffineDouble();
 }
 
 /* Retail pads to the next 4-byte boundary with 00 00; without this the
@@ -2439,7 +2439,7 @@ asm(".section .text2\n\t.byte 0, 0\n");
 // Placed in its own section so it lands at 0x08004894 between the
 // still-asm helpers in asm/cutscenes.s (see ldscript.ld).
 __attribute__((section(".text_8004894")))
-void sub_8004894 (void) {
+void ShiftMillenniumItemsScatterPalette (void) {
   u8 i;
   u16 a;
   // The do-while(0) wrapper is load-bearing: its loop-depth ref
@@ -2458,7 +2458,7 @@ void sub_8004894 (void) {
 // Placed in its own section so it lands at 0x080045D4 between the
 // still-asm helpers in asm/cutscenes.s (see ldscript.ld).
 __attribute__((section(".text_80045D4")))
-void sub_80045D4 (void) {
+void ApplyStoredIntroSpritePaletteFade (void) {
   u8 i;
   if (g8DF7594->unk156 > 191)
     g8DF7594->unk156 = 0;
@@ -2475,7 +2475,7 @@ void sub_80045D4 (void) {
 // Placed in its own section so it lands at 0x080048F8 between the
 // still-asm helpers in asm/cutscenes.s (see ldscript.ld).
 __attribute__((section(".text_8004A18")))
-void sub_8004A18 (void) {
+void SetupGodCardsTurnToStoneDisplayOnVBlank (void) {
   u16 i;
   for (i = 0; i < 128; i++) {
     gOamBuffer[i * 4] = 0xA0;
@@ -2499,7 +2499,7 @@ void sub_8004A18 (void) {
   // weighting gives gBG0VOFS's and gBG1HOFS's address pseudos
   // priority for r7 and ip respectively, matching retail. gBG0VOFS
   // needs the extra nesting level (refs 3->4) to stay ahead of
-  // gBG1HOFS: converting sub_8001788 to C shifted the TU-global
+  // gBG1HOFS: converting UpdateReshefVisionBg2AffineMatrix to C shifted the TU-global
   // *.LC constant numbering, which permuted GCSE PRE's reaching-reg
   // numbering for these hoisted address loads so the plain
   // same-depth weighting allocated them in the wrong order.
@@ -2521,7 +2521,7 @@ void sub_8004A18 (void) {
 }
 
 __attribute__((section(".text_80048F8")))
-void sub_80048F8 (void) {
+void SetupCommonIntroDisplayOnVBlank (void) {
   u16 i;
   for (i = 0; i < 128; i++) {
     gOamBuffer[i * 4] = 0xA0;
@@ -2556,7 +2556,7 @@ void sub_80048F8 (void) {
 // Placed in its own section so it lands at 0x08004318 between the
 // still-asm helpers in asm/cutscenes.s (see ldscript.ld).
 __attribute__((section(".text_8004318")))
-void sub_8004318 (void) {
+void WriteMillenniumItemsScatterOamAffineErase (void) {
   u8 i;
   u16 (*src)[4];
   struct Unk8DF7594 *p;
@@ -2572,7 +2572,7 @@ void sub_8004318 (void) {
 // Placed in its own section so it lands at 0x080043D0 between the
 // still-asm helpers in asm/cutscenes.s (see ldscript.ld).
 __attribute__((section(".text_80043D0")))
-void sub_80043D0 (void) {
+void UpdateIntroCutsceneAffineMatrices (void) {
   u16 *oam;
   u16 a = fix_mul(sin_cos_table[64], fix_inverse((s16)g8DF7594->unk1EA[0]));
   u16 b = fix_mul(sin_cos_table[0], fix_inverse((s16)g8DF7594->unk1EA[0]));
@@ -2608,7 +2608,7 @@ void sub_80043D0 (void) {
 // Placed in its own section so it lands at 0x08004678 between the
 // still-asm helpers in asm/cutscenes.s (see ldscript.ld).
 __attribute__((section(".text_8004678")))
-void sub_8004678 (void) {
+void ApplyIntroCutsceneSecondaryPaletteFade (void) {
   u8 i;
   if (g8DF7594->unk157 > 191)
     g8DF7594->unk157 = 0;
@@ -2625,7 +2625,7 @@ void sub_8004678 (void) {
 // Placed in its own section so it lands at 0x08004730 between the
 // still-asm helpers in asm/cutscenes.s (see ldscript.ld).
 __attribute__((section(".text_8004730")))
-void sub_8004730 (void) {
+void ApplyIntroCutsceneFinalPaletteFade (void) {
   u8 i;
   int temp;
   int temp2;
@@ -2671,7 +2671,7 @@ struct Oam123_8 {
 };
 
 __attribute__((section(".text_8004260")))
-void sub_8004260 (void) {
+void WriteMillenniumItemsScatterOamAffineDouble (void) {
   u8 i;
   struct Oam123_8* src;
   i = 0;

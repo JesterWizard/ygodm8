@@ -26,10 +26,10 @@ int RandRangeU8 (u8, u8);
 void sub_805787C (int);
 
 
-void sub_8051584 (void);
-void sub_80515A0 (void);
-void sub_804F580 (void);
-void sub_804F598 (void);
+void SavePaletteBufferToSharedMemory (void);
+void RestorePaletteBufferFromSharedMemory (void);
+void CopyOverworldEntityPalettesToBuffer (void);
+void CopyTextboxFontPaletteToBuffer (void);
 
 void CardShopBuyMain (void);
 void CardShopSellMain (void);
@@ -568,7 +568,7 @@ void CmdShowReshefBackground (struct ScriptCtx* script) {
   CpuCopy16(g84CFCE0, gBgVram.sbb1F, 0x800);
   CpuCopy16(g84D04E0, gBgVram.sbb1E, 0x800);
   WaitForVBlank();
-  sub_804EC4C();
+  UploadOverworldGraphicsBuffers();
 
   for (i = 16; i >= 0; i--) {
     REG_BLDY = i;
@@ -598,7 +598,7 @@ void CmdShowGoemonImpactBackground (struct ScriptCtx* script) {
   CpuCopy16(g84D59D0, gBgVram.sbb1F, 0x800);
   CpuCopy16(g84D61D0, gBgVram.sbb1E, 0x800);
   WaitForVBlank();
-  sub_804EC4C();
+  UploadOverworldGraphicsBuffers();
 
   for (i = 16; i >= 0; i--) {
     REG_BLDY = i;
@@ -693,11 +693,11 @@ inline void CmdFadeInFromWhitePalette (struct ScriptCtx* script) {
   int i;
   HidePortraitWindow();
   OverworldSetRegDispcnt();
-  sub_804F5D8();
-  sub_8051584();
+  CopyAllOverworldPalettesToBuffer();
+  SavePaletteBufferToSharedMemory();
 
   for (i = 0; g8E0F688[i] != -1; i++) {
-    sub_80515A0();
+    RestorePaletteBufferFromSharedMemory();
     BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x1FF, g8E0F688[i]);
     WaitForVBlank();
     LoadPalettes();
@@ -709,12 +709,12 @@ inline void CmdPaletteFadeInFromWhiteDarkening (struct ScriptCtx* script) {
   int i;
   HidePortraitWindow();
   OverworldSetRegDispcnt();
-  sub_804F580();
-  sub_804F598();
-  sub_8051584();
+  CopyOverworldEntityPalettesToBuffer();
+  CopyTextboxFontPaletteToBuffer();
+  SavePaletteBufferToSharedMemory();
 
   for (i = 0; g8E0F69A[i] != -1; i++) {
-    sub_80515A0();
+    RestorePaletteBufferFromSharedMemory();
     BlendPaletteRangeToWhite(gPaletteBuffer, 0x100, 0x1FF, g8E0F69A[i]);
     DarkenPaletteRange(gPaletteBuffer, 0x10, 0xFF, g8E0F6AC[i]);
     WaitForVBlank();
@@ -902,14 +902,14 @@ extern s16 g20244BC[];
 extern s16 g8E0FCEE[];
 extern s16 g8E0FCDA[];
 
-void sub_804EEE0 (void);
+void RefreshOverworldSpritesWithoutAnimation (void);
 
 /*
 static inline void test (s16* r5, s16* r7, int j) {
 
     *r5 = g8E0FCEE[j];
     *r7 = g8E0FCDA[j];
-    sub_804EEE0();
+    RefreshOverworldSpritesWithoutAnimation();
     gBG2VOFS = -*r5;
     gBG2HOFS = 8 - *r7;
     gBG1VOFS = -*r5;
@@ -929,7 +929,7 @@ inline void CmdShakeScreen (struct ScriptCtx* script, u8 arg1) {
 
   gOverworld.unk24C = 0;
   gOverworld.unk24E = 0;
-  sub_804EEE0();
+  RefreshOverworldSpritesWithoutAnimation();
   gBG2VOFS = -gOverworld.unk24C;
   gBG2HOFS = 8 - gOverworld.unk24E;
   gBG1VOFS = -gOverworld.unk24C;
@@ -950,7 +950,7 @@ inline void CmdShakeScreen (struct ScriptCtx* script, u8 arg1) {
       u16 *a2 = &gBG1HOFS;
       *vy = g8E0FCEE[j];
       *hx = g8E0FCDA[j];
-      sub_804EEE0();
+      RefreshOverworldSpritesWithoutAnimation();
       c8 = 8;
       gBG2VOFS = -*vy;
       gBG2HOFS = c8 - *hx;
@@ -960,7 +960,7 @@ inline void CmdShakeScreen (struct ScriptCtx* script, u8 arg1) {
   }
   gOverworld.unk24C = 0;
   gOverworld.unk24E = 0;
-  sub_804EEE0();
+  RefreshOverworldSpritesWithoutAnimation();
   gBG2VOFS = -gOverworld.unk24C;
   gBG2HOFS = 8 - gOverworld.unk24E;
   gBG1VOFS = -gOverworld.unk24C;

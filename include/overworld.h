@@ -940,12 +940,12 @@ enum OverworldBackground {
 };
 
 void OverworldMain (void);
-void sub_804DF5C (int objectId);
-void sub_804EB04 (struct OamData* arg0, u8 arg1);
+void LoadObjectCurrentSpriteFrame (int objectId);
+void SetPortraitOam (struct OamData* arg0, u8 arg1);
 void LoadPortraitGfx (u8 portraitId, u8 expression);
-void sub_804EC4C (void);
-void sub_804EC64 (void);
-void sub_804ECA8 (void);
+void UploadOverworldGraphicsBuffers (void);
+void UploadPortraitAndTextboxGraphics (void);
+void UploadScriptTextboxGraphicsOnVBlank (void);
 void OverworldLoadGraphics (void);
 void CopyOverworldBgGraphics (void);
 void SetBg3Regs (void);
@@ -953,11 +953,11 @@ void SetBg2Regs (void);
 void SetBg1Regs (void);
 void SetBg0Data (void);
 void LoadSpriteGraphics (void);
-void sub_804E518 (u8 arg0);
-void sub_804E618 (void);
-void sub_804EBE4 (void);
-void sub_804F580 (void);
-void sub_804F598 (void);
+void UpdateObjectSpriteAnimationFrame (u8 arg0);
+void SortOverworldObjectsByY (void);
+void WriteAllObjectSpriteAndShadowOam (void);
+void CopyOverworldEntityPalettesToBuffer (void);
+void CopyTextboxFontPaletteToBuffer (void);
 
 //script structs
 struct Script
@@ -1104,8 +1104,8 @@ extern u16 g81032A2[];
 extern struct Script* g8F04040;
 
 void UpdateObjectElevation(u8);
-void sub_804DF5C(int);
-void sub_804EF10 (void);
+void LoadObjectCurrentSpriteFrame(int);
+void RefreshOverworldSpritesAfterMovement (void);
 void InitiateScript (struct Script *);
 u16 GetCollisionTileAtPosition(u8 x, u8 y);
 u32 CheckFlag(u32);
@@ -1138,7 +1138,7 @@ void CmdWalkObjectX(u8, u8, struct ScriptCtx *script);
 void CmdWalkObjectY(u8, u8, struct ScriptCtx *script);
 void CmdObjectEffect(u16, u8, struct ScriptCtx *script);
 void CmdSpecialCommand(u8, struct ScriptCtx *script);
-void sub_804F218(void);
+void RefreshOverworldObjectsAndTextboxForScript(void);
 
 
 void CmdConditionCheck(struct ScriptCtx *script, u8);
@@ -1146,20 +1146,20 @@ unsigned GetConnectedMapId(u16);
 void HidePortrait(void);
 void OverworldSetRegDispcnt(void);
 void CmdReaction(u8, u16, struct ScriptCtx *script);
-void sub_80512E0(struct ScriptCtx *script, u8);
+void RunScriptGfxEffect(struct ScriptCtx *script, u8);
 
 void PlayOverworldMusic (void);
 
 
-void sub_804F750(u8);
+void FadeOutMusicAndScreen(u8);
 
 void SetMapIdAndState(u16, u16, u16);
-void sub_0804F76C(void);
+void nullsub_804F76C(void);
 void SetFlag(u32);
 void SaveGame(void);
 void InitiateScript(struct Script *);
 void PlayOverworldMusic(void);
-void sub_804F5D8(void);
+void CopyAllOverworldPalettesToBuffer(void);
 
 void FadeOutAllMusic(u16);
 
@@ -1171,14 +1171,14 @@ extern u32 gE0E674[];
 extern u32 gE0E754[];
 
 s8 sub_8051E48 (u8, u8, u8);
-void sub_804F19C (int);
+void ResetObjectAnimationToIdleFrame (int);
 
 
 
-void sub_804F124 (u8 objectId);
-void sub_804F254 (void);
-void sub_804F054 (int spriteId, int arg1, u8* dest);
-void sub_804F1F4 (void);
+void DecrementObjectWalkAnimationCounter (u8 objectId);
+void RefreshOverworldObjectsAfterScriptMove (void);
+void CopyOverworldSpriteFrameTiles (int spriteId, int arg1, u8* dest);
+void UploadChangedObjectSpriteTiles (void);
 void SaveLfsrState (u32);
 
 extern u32 g84C9FBC[];

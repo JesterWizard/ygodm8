@@ -513,7 +513,7 @@ void InitSavedFlagBits(void);
 void ResetLfsrStateBit(void);
 void InitFlags(void);
 void ClearSpecialPasswordFlags1(void);
-void sub_801FB44(u8*);
+void ClearPointedByteToZero(u8*);
 
 int GetNumCardsInRow (u8);
 unsigned long GetTotalAtkAndDefInRow (u8);
@@ -611,7 +611,7 @@ int NumCardsInDeck(u8);
 
 bool32 CheckFlag(u32);
 void ConvertPaletteRangeToTintedGrayscale (u16*, u16, u16);
-void sub_804F2DC (void);
+void LoadEffectCharblock5PalettesAndBlending (void);
 void DarkenPaletteRange (u16*, u16, u16, int);
 void BlendPaletteRangeToWhite (u16*, u16, u16, int);
 void HideOamSprite (struct OamData*);

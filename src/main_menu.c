@@ -53,7 +53,7 @@ void CopyDifficultyMenuCursorOamEntries (struct GameMenuData* menuData);
 void sub_8025460 (struct GameMenuData* menuData);
 void sub_8025000 (struct GameMenuData* menuData);
 void WaitForVBlank (void);
-void sub_801FB50 (u8 *, u8);
+void WriteByteThroughPointer (u8 *, u8);
 void sub_8025048 (); //takes a u8 *?
 void sub_8025108 (); //takes a u8 *?
 
@@ -294,7 +294,7 @@ static void sub_80248D0 (struct GameMenuData* menuData) {
       WaitForVBlank();
       break;
     case 0:
-      sub_801FB50(g2021C8C, 1);
+      WriteByteThroughPointer(g2021C8C, 1);
       RemoveGodCardsFromDeckAndTrunk();
       menuData->action = 1;
       PlayMusic(SFX_SELECT);
@@ -312,19 +312,19 @@ static void sub_80248D0 (struct GameMenuData* menuData) {
 static void sub_802491C (struct GameMenuData* menuData) {
   switch (menuData->cursorState) {
     case 0:
-      sub_801FB50(g2021C8C, 1);
+      WriteByteThroughPointer(g2021C8C, 1);
       menuData->action = 1;
       PlayMusic(SFX_SELECT);
       WaitForVBlank();
       break;
     case 1:
-      sub_801FB50(g2021C8C, 2);
+      WriteByteThroughPointer(g2021C8C, 2);
       menuData->action = 1;
       PlayMusic(SFX_SELECT);
       WaitForVBlank();
       break;
     case 2:
-      sub_801FB50(g2021C8C, 3);
+      WriteByteThroughPointer(g2021C8C, 3);
       menuData->action = 1;
       PlayMusic(SFX_SELECT);
       WaitForVBlank();

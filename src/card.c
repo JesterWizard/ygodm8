@@ -1151,7 +1151,7 @@ extern u8 g80AE02C[];
 extern u8 g80AE1A8[];
 extern u8 g80AE370[];
 unsigned short GetNthCardOnScreen(u8);
-void sub_800ABA8(void);
+void LoadVRAMForTrunkMenu(void);
 void FadeOutAllMusic(unsigned short);
 void InitTrunkData(void);
 void InitDeckData(void);
@@ -1159,12 +1159,12 @@ void TrunkMenuDefaultSort(void);
 s32 TrunkProcessInput(void);
 void RunTrunkTask(u8);
 void sub_800D904(); //TODO
-void sub_800ABB4(void);
-void sub_800AA58(u8);
+void LoadTrunkCharblocks234PalettesAndOam(void);
+void SetTrunkMenuVBlankCallbackForMode(u8);
 
 void sub_800DAA4(void);
-void sub_800ABE4(void);
-void sub_0800ABE0(void);
+void ReloadTrunkCharblocksAfterSortToggle(void);
+void nullsub_0800ABE0(void);
 
 
 
@@ -1202,57 +1202,57 @@ void DuelTrunkMenu (void)
         case 0x40:
             RunTrunkTask(3);
             sub_800D904(3);
-            sub_800ABB4();
-            sub_800AA58(4);
+            LoadTrunkCharblocks234PalettesAndOam();
+            SetTrunkMenuVBlankCallbackForMode(4);
             break;
         case 0x140:
             RunTrunkTask(5);
             sub_800D904(3);
-            sub_800ABB4();
-            sub_800AA58(4);
+            LoadTrunkCharblocks234PalettesAndOam();
+            SetTrunkMenuVBlankCallbackForMode(4);
             break;
         case 0x80:
             RunTrunkTask(2);
             sub_800D904(3);
-            sub_800ABB4();
-            sub_800AA58(4);
+            LoadTrunkCharblocks234PalettesAndOam();
+            SetTrunkMenuVBlankCallbackForMode(4);
             break;
         case 0x180:
             RunTrunkTask(4);
             sub_800D904(3);
-            sub_800ABB4();
-            sub_800AA58(4);
+            LoadTrunkCharblocks234PalettesAndOam();
+            SetTrunkMenuVBlankCallbackForMode(4);
             break;
         case 1:
             if (!SelectionMenu())
                 keepProcessing = 0;
-            sub_800AA58(7);
+            SetTrunkMenuVBlankCallbackForMode(7);
             break;
         case 2:
             if (!NoAntePrompt())
                 keepProcessing = 0;
-            sub_800AA58(7);
+            SetTrunkMenuVBlankCallbackForMode(7);
             break;
         case 0x200:
             RunTrunkTask(6);
             sub_800D904(4);
-            sub_800ABB4();
-            sub_800AA58(4);
+            LoadTrunkCharblocks234PalettesAndOam();
+            SetTrunkMenuVBlankCallbackForMode(4);
             break;
         case 8:
             sub_800DAA4(); // SortingMenu
             sub_800D904(8);
-            sub_800AA58(8);
+            SetTrunkMenuVBlankCallbackForMode(8);
             break;
         case 4:
             RunTrunkTask(10);
             sub_800D904(7);
-            sub_800AA58(9);
-            sub_800ABE4();
+            SetTrunkMenuVBlankCallbackForMode(9);
+            ReloadTrunkCharblocksAfterSortToggle();
             break;
         default:
-            sub_0800ABE0();
-            sub_800AA58(5); //Set and execute vblank function (graphics function?)
+            nullsub_0800ABE0();
+            SetTrunkMenuVBlankCallbackForMode(5); //Set and execute vblank function (graphics function?)
         }
     }
     FadeOutMusic(2);
@@ -1267,9 +1267,9 @@ static void sub_800BF28 (void) {
   gAnte = CARD_NONE;
   sub_800D904(); //TODO
   sub_800D904(2);
-  sub_800AA58(1);
-  sub_800ABA8();
-  sub_800AA58(3);
+  SetTrunkMenuVBlankCallbackForMode(1);
+  LoadVRAMForTrunkMenu();
+  SetTrunkMenuVBlankCallbackForMode(3);
 }
 
 static unsigned SelectionMenu (void)
@@ -1422,8 +1422,8 @@ static void SelectDetailsWhenChoosingCard (void)
     ShowCardDetailView();
     sub_800D904(0);
     sub_800D904(2);
-    sub_800AA58(1);
-    sub_800ABA8();
+    SetTrunkMenuVBlankCallbackForMode(1);
+    LoadVRAMForTrunkMenu();
     sub_800C0D8();
     sub_800C208();
     SetVBlankCallback(sub_800C4F8);
@@ -1927,7 +1927,7 @@ unsigned char GetDeckCardQty (unsigned short);
 unsigned short GetPlayerDeckCost (void);
 unsigned char GetPlayerDeckSize (void);
 void SetTrunkScrollbarPosition (void);
-void sub_800A544 (void);
+void UpdateListScrollbarThumbOam (void);
 extern struct OamData gOamBuffer[];
 
 /*
@@ -2036,7 +2036,7 @@ void sub_800CFD0 (void) {
   for (r3 = 0; r3 < 2; r3++)
     gVr.b[0x5C36 + r3] = gDigitBufferU16[r3 + 3] + 0x5209;
   SetTrunkScrollbarPosition();
-  sub_800A544();
+  UpdateListScrollbarThumbOam();
 }
 
 

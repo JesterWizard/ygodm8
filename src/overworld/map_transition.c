@@ -13,7 +13,7 @@ struct MapState {
 };
 
 extern const struct MapState gMapStates[];
-void sub_804EF84 (u16, u16, u16);
+void SetNextMapIdStateAndConnection (u16, u16, u16);
 u16 GetCollisionTileAtPosition(u8 x, u8 y);
 u32 IsImpassable (u16);
 u32 GetCollisionConnectionType (u16);
@@ -68,7 +68,7 @@ void SetMapIdAndState (u16 id, u16 state, u16 connection) {
     }
   }
   // Final set map id and state
-  sub_804EF84(id, state, connection);
+  SetNextMapIdStateAndConnection(id, state, connection);
 }
 
 unsigned GetConnectedMapId (u16 arg0) {

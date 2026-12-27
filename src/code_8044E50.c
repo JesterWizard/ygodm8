@@ -1,7 +1,7 @@
 #include "global.h"
 
 //palette effects (palette_util.c)?
-//see sub_80020D8
+//see ProcessGodCardsTurnToStoneScene
 // Retail callers here pass/return full-width values: there is no s16
 // narrowing around the fix_mul/fix_div calls in this TU.
 int fix_mul (int, int);
