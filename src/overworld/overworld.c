@@ -637,141 +637,36 @@ static void OverworldProcessInput (void) {
   }
 }
 
-NAKED
 void sub_804E518 (u8 arg0) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	ldr r1, _0804E5B8\n\
-	lsls r7, r6, #5\n\
-	adds r5, r7, r1\n\
-	adds r0, r5, #0\n\
-	adds r0, #0x28\n\
-	ldrb r0, [r0]\n\
-	mov ip, r1\n\
-	cmp r0, #1\n\
-	bne _0804E5E8\n\
-	ldrh r0, [r5, #0x10]\n\
-	subs r0, #0x7a\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-	cmp r0, #1\n\
-	bhi _0804E5CC\n\
-	ldrh r4, [r5, #0x10]\n\
-	ldrb r3, [r5, #0x12]\n\
-	lsls r1, r3, #1\n\
-	ldr r2, _0804E5BC\n\
-	ldrb r0, [r5, #0x1e]\n\
-	adds r0, r0, r2\n\
-	adds r1, r1, r3\n\
-	ldrb r0, [r0]\n\
-	adds r1, r1, r0\n\
-	lsls r1, r1, #0x18\n\
-	adds r2, r6, r2\n\
-	ldrb r0, [r2]\n\
-	lsls r0, r0, #5\n\
-	ldr r2, _0804E5C0\n\
-	adds r2, r0, r2\n\
-	ldr r0, _0804E5C4\n\
-	lsls r4, r4, #2\n\
-	adds r4, r4, r0\n\
-	ldr r0, _0804E5C8\n\
-	lsrs r1, r1, #0x17\n\
-	adds r1, r1, r0\n\
-	ldrh r0, [r1]\n\
-	lsls r0, r0, #5\n\
-	ldr r1, [r4]\n\
-	adds r1, r1, r0\n\
-	movs r0, #0\n\
-	adds r5, r7, #0\n\
-_0804E572:\n\
-	movs r3, #0\n\
-	adds r4, r0, #1\n\
-_0804E576:\n\
-	ldrb r0, [r1]\n\
-	strb r0, [r2]\n\
-	adds r1, #1\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	cmp r3, #0x7f\n\
-	bls _0804E576\n\
-	movs r0, #0xe0\n\
-	lsls r0, r0, #2\n\
-	adds r2, r2, r0\n\
-	movs r0, #0xc0\n\
-	lsls r0, r0, #1\n\
-	adds r1, r1, r0\n\
-	adds r0, r4, #0\n\
-	cmp r0, #3\n\
-	bls _0804E572\n\
-	mov r0, ip\n\
-	adds r1, r5, r0\n\
-	ldrb r0, [r1, #0x1e]\n\
-	cmp r0, #0xf\n\
-	bls _0804E5A4\n\
-	movs r0, #0xf\n\
-	strb r0, [r1, #0x1e]\n\
-_0804E5A4:\n\
-	ldrb r0, [r1, #0x1e]\n\
-	subs r0, #1\n\
-	cmp r0, #0\n\
-	bge _0804E5B0\n\
-	movs r0, #0xf\n\
-	strb r0, [r1, #0x1e]\n\
-_0804E5B0:\n\
-	ldrb r0, [r1, #0x1e]\n\
-	subs r0, #1\n\
-	strb r0, [r1, #0x1e]\n\
-	b _0804E610\n\
-	.align 2, 0\n\
-_0804E5B8: .4byte gOverworld\n\
-_0804E5BC: .4byte 0x08E0DA40\n\
-_0804E5C0: .4byte 0x02010400\n\
-_0804E5C4: .4byte gOverworldEntitySprites\n\
-_0804E5C8: .4byte 0x081032D2\n\
-_0804E5CC:\n\
-	adds r0, r6, #0\n\
-	bl sub_804DF5C\n\
-	ldrb r0, [r5, #0x1e]\n\
-	cmp r0, #0x14\n\
-	bls _0804E5DC\n\
-	movs r0, #0x14\n\
-	strb r0, [r5, #0x1e]\n\
-_0804E5DC:\n\
-	ldrb r0, [r5, #0x1e]\n\
-	subs r0, #1\n\
-	cmp r0, #0\n\
-	bge _0804E5FE\n\
-	movs r0, #0x14\n\
-	b _0804E5FC\n\
-_0804E5E8:\n\
-	cmp r0, #2\n\
-	bne _0804E606\n\
-	adds r0, r6, #0\n\
-	bl sub_804E050\n\
-	ldrb r0, [r5, #0x1e]\n\
-	subs r0, #1\n\
-	cmp r0, #0\n\
-	bge _0804E5FE\n\
-	movs r0, #0x1a\n\
-_0804E5FC:\n\
-	strb r0, [r5, #0x1e]\n\
-_0804E5FE:\n\
-	ldrb r0, [r5, #0x1e]\n\
-	subs r0, #1\n\
-	strb r0, [r5, #0x1e]\n\
-	b _0804E610\n\
-_0804E606:\n\
-	movs r0, #0x13\n\
-	strb r0, [r5, #0x1e]\n\
-	adds r0, r6, #0\n\
-	bl sub_804DF5C\n\
-_0804E610:\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0");
+  if (gOverworld.objects[arg0].motionState == MOTION_WALKING) {
+    if ((u16)(gOverworld.objects[arg0].spriteId - 0x7A) <= 1) {
+      u16 spriteId = gOverworld.objects[arg0].spriteId;
+      u8 temp = gOverworld.objects[arg0].direction * 3 + gUnk8E0DA40[gOverworld.objects[arg0].unkE];
+      u8* dest = &gBgVram.cbb4[gUnk8E0DA40[arg0] * 32];
+      sub_804F054_inline(spriteId, temp, dest);
+      if (gOverworld.objects[arg0].unkE > 15)
+        gOverworld.objects[arg0].unkE = 15;
+      if (gOverworld.objects[arg0].unkE - 1 < 0)
+        gOverworld.objects[arg0].unkE = 15;
+      gOverworld.objects[arg0].unkE--;
+    } else {
+      sub_804DF5C(arg0);
+      if (gOverworld.objects[arg0].unkE > 20)
+        gOverworld.objects[arg0].unkE = 20;
+      if (gOverworld.objects[arg0].unkE - 1 < 0)
+        gOverworld.objects[arg0].unkE = 20;
+      gOverworld.objects[arg0].unkE--;
+    }
+  } else if (gOverworld.objects[arg0].motionState == MOTION_RUNNING) {
+    sub_804E050(arg0);
+    if (gOverworld.objects[arg0].unkE - 1 < 0)
+      gOverworld.objects[arg0].unkE = 26;
+    gOverworld.objects[arg0].unkE--;
+  } else {
+    gOverworld.objects[arg0].unkE = 19;
+    sub_804DF5C(arg0);
+  }
 }
-
 void sub_804E618 (void) {
   signed short arr[15];
   u8 i;
@@ -802,40 +697,42 @@ void sub_804E618 (void) {
   }
 }
 
-//see sub_804EA48
-/*regswap r4, r5
 static void sub_804E6E8 (u32* arg0, u32* unused, u32* arg2, unsigned char entityId) {
   u32 r1two;
   u32 r0;
   u32 r4;
   u32 r1;
+  u8 id = entityId;
 
   arg0[0] = 0x01C000C0;
   arg2[0] = 0x01C008C0;
-  if (gOverworld.objects[entityId].spriteId == -1)
+  if (gOverworld.objects[id].spriteId == -1)
     return;
-  if (!sub_805222C(entityId, gOverworld.objects[entityId].x, gOverworld.objects[entityId].y))
+  if (!sub_805222C(entityId, gOverworld.objects[id].x, gOverworld.objects[id].y))
     return;
   arg0[0] |= 0x80000000;
-  if (gOverworld.objects[entityId].enableBlending)
+  if (gOverworld.objects[id].enableBlending)
     *arg0 |= 0x400;
-  r1two = gUnk08103264[entityId];
-  r1two |= g82AD20C[gOverworld.objects[entityId].spriteId] << 12;
+  /* The do-while(0) nesting around the gUnk08103264 load is load-bearing:
+     it raises id's allocation priority so id takes r4 ahead of the
+     gOverworld.objects[id] address pseudo (r5), as in retail. */
+  do { do { do { do { do { do { r1two = gUnk08103264[id]; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+  r1two |= g82AD20C[gOverworld.objects[id].spriteId] << 12;
   r1two |= 0x800;
   arg0[1] = r1two;
   arg2[1] = r1two;
-  gOverworld.objects[entityId].unkC = sub_80520E0(gOverworld.objects[entityId].x, gOverworld.objects[entityId].y);
+  gOverworld.objects[id].unkC = sub_80520E0(gOverworld.objects[id].x, gOverworld.objects[id].y);
 
-  r1 = gOverworld.objects[entityId].y;
-  r1 <<= 1; //*= 2 (2x2 pixel metatile)
-  r1 -= gOverworld.objects[entityId].unk8;
+  r1 = gOverworld.objects[id].y;
+  r1 <<= 1;
+  r1 -= gOverworld.objects[id].unk8;
   r0 = gOverworld.unk24C - 24;
   r1 += r0;
-  r4 = r1 - gOverworld.objects[entityId].unkA;
+  r4 = r1 - gOverworld.objects[id].unkA;
   r4 &= 0xFF;
 
-  r1 = gOverworld.objects[entityId].x;
-  r1 <<= 1; //*= 2 (2x2 pixel metatile)
+  r1 = gOverworld.objects[id].x;
+  r1 <<= 1;
   r0 = gOverworld.unk24E - 16;
   r1 += r0;
   r1 <<= 16;
@@ -843,145 +740,12 @@ static void sub_804E6E8 (u32* arg0, u32* unused, u32* arg2, unsigned char entity
   r4 |= r1;
 
   arg0[0] = arg0[0] & 0xFE00FF00 | r4;
-  if (!sub_8052194(gOverworld.objects[entityId].unkC)) {
+  if (!sub_8052194(gOverworld.objects[id].unkC)) {
     r0 = arg2[0] | 0x80000000;
     r0 &= 0xFE00FF00;
     r0 |= r4;
     arg2[0] = r0;
   }
-}*/
-
-NAKED
-static void sub_804E6E8 (u32* arg0, u32* unused, u32* arg2, unsigned char entityId) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, sb\n\
-	mov r6, r8\n\
-	push {r6, r7}\n\
-	adds r6, r0, #0\n\
-	mov r8, r2\n\
-	lsls r3, r3, #0x18\n\
-	lsrs r3, r3, #0x18\n\
-	adds r4, r3, #0\n\
-	ldr r0, _0804E7DC\n\
-	str r0, [r6]\n\
-	ldr r0, _0804E7E0\n\
-	str r0, [r2]\n\
-	ldr r7, _0804E7E4 @gOverworld\n\
-	lsls r0, r3, #5\n\
-	adds r5, r0, r7\n\
-	movs r0, #0x10\n\
-	ldrsh r1, [r5, r0]\n\
-	movs r0, #1\n\
-	rsbs r0, r0, #0\n\
-	cmp r1, r0\n\
-	beq _0804E7D0\n\
-	movs r2, #0x14\n\
-	ldrsh r1, [r5, r2]\n\
-	movs r0, #0x16\n\
-	ldrsh r2, [r5, r0]\n\
-	adds r0, r3, #0\n\
-	bl sub_805222C\n\
-	cmp r0, #0\n\
-	beq _0804E7D0\n\
-	ldr r1, [r6]\n\
-	movs r2, #0x80\n\
-	lsls r2, r2, #0x18\n\
-	mov sb, r2\n\
-	orrs r1, r2\n\
-	str r1, [r6]\n\
-	adds r0, r5, #0\n\
-	adds r0, #0x2d\n\
-	ldrb r0, [r0]\n\
-	lsls r0, r0, #0x1b\n\
-	cmp r0, #0\n\
-	bge _0804E746\n\
-	movs r0, #0x80\n\
-	lsls r0, r0, #3\n\
-	orrs r1, r0\n\
-	str r1, [r6]\n\
-_0804E746:\n\
-	ldr r1, _0804E7E8\n\
-	lsls r0, r4, #1\n\
-	adds r0, r0, r1\n\
-	ldrh r1, [r0]\n\
-	ldr r2, _0804E7EC\n\
-	movs r3, #0x10\n\
-	ldrsh r0, [r5, r3]\n\
-	adds r0, r0, r2\n\
-	ldrb r0, [r0]\n\
-	lsls r0, r0, #0xc\n\
-	orrs r1, r0\n\
-	movs r0, #0x80\n\
-	lsls r0, r0, #4\n\
-	orrs r1, r0\n\
-	str r1, [r6, #4]\n\
-	mov r0, r8\n\
-	str r1, [r0, #4]\n\
-	ldrb r0, [r5, #0x14]\n\
-	ldrb r1, [r5, #0x16]\n\
-	bl sub_80520E0\n\
-	strh r0, [r5, #0x1c]\n\
-	movs r2, #0x16\n\
-	ldrsh r1, [r5, r2]\n\
-	lsls r1, r1, #1\n\
-	movs r3, #0x18\n\
-	ldrsh r0, [r5, r3]\n\
-	subs r1, r1, r0\n\
-	movs r2, #0x93\n\
-	lsls r2, r2, #2\n\
-	adds r0, r7, r2\n\
-	movs r3, #0\n\
-	ldrsh r0, [r0, r3]\n\
-	subs r0, #0x18\n\
-	adds r1, r1, r0\n\
-	ldrb r0, [r5, #0x1a]\n\
-	subs r4, r1, r0\n\
-	movs r0, #0xff\n\
-	ands r4, r0\n\
-	movs r0, #0x14\n\
-	ldrsh r1, [r5, r0]\n\
-	lsls r1, r1, #1\n\
-	adds r2, #2\n\
-	adds r0, r7, r2\n\
-	movs r3, #0\n\
-	ldrsh r0, [r0, r3]\n\
-	subs r0, #0x10\n\
-	adds r1, r1, r0\n\
-	lsls r1, r1, #0x10\n\
-	ldr r0, _0804E7F0\n\
-	ands r1, r0\n\
-	orrs r4, r1\n\
-	ldr r0, [r6]\n\
-	ldr r7, _0804E7F4\n\
-	ands r0, r7\n\
-	orrs r0, r4\n\
-	str r0, [r6]\n\
-	ldrh r0, [r5, #0x1c]\n\
-	bl sub_8052194\n\
-	cmp r0, #0\n\
-	bne _0804E7D0\n\
-	mov r1, r8\n\
-	ldr r0, [r1]\n\
-	mov r2, sb\n\
-	orrs r0, r2\n\
-	ands r0, r7\n\
-	orrs r0, r4\n\
-	str r0, [r1]\n\
-_0804E7D0:\n\
-	pop {r3, r4}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0804E7DC: .4byte 0x01C000C0\n\
-_0804E7E0: .4byte 0x01C008C0\n\
-_0804E7E4: .4byte gOverworld\n\
-_0804E7E8: .4byte 0x08103264\n\
-_0804E7EC: .4byte 0x082AD20C\n\
-_0804E7F0: .4byte 0x01FF0000\n\
-_0804E7F4: .4byte 0xFE00FF00");
 }
 
 static void sub_804E7F8 (struct OamData* arg0, unsigned char entityId) {
@@ -1127,60 +891,15 @@ static void sub_804EBE4 (void) {
   }
 }*/
 
-NAKED
 void sub_804EBE4 (void) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	ldr r6, _0804EC44\n\
-	movs r4, #0\n\
-	adds r5, r6, #0\n\
-	ldr r7, _0804EC48\n\
-_0804EBEE:\n\
-	adds r0, r4, #0\n\
-	adds r0, #0x61\n\
-	lsls r0, r0, #3\n\
-	adds r0, r0, r5\n\
-	adds r1, r4, #0\n\
-	adds r1, #0x43\n\
-	lsls r1, r1, #3\n\
-	adds r1, r1, r5\n\
-	adds r2, r4, #0\n\
-	adds r2, #0x52\n\
-	lsls r2, r2, #3\n\
-	adds r2, r2, r5\n\
-	lsls r3, r4, #1\n\
-	adds r3, r3, r7\n\
-	ldrb r3, [r3]\n\
-	bl sub_804E6E8\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #0xe\n\
-	bls _0804EBEE\n\
-	movs r4, #0\n\
-	ldr r5, _0804EC48\n\
-_0804EC1E:\n\
-	lsls r0, r4, #3\n\
-	movs r1, #0xe0\n\
-	lsls r1, r1, #2\n\
-	adds r0, r0, r1\n\
-	adds r0, r6, r0\n\
-	lsls r1, r4, #1\n\
-	adds r1, r1, r5\n\
-	ldrb r1, [r1]\n\
-	bl sub_804E7F8\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #0xe\n\
-	bls _0804EC1E\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0804EC44: .4byte gOamBuffer\n\
-_0804EC48: .4byte gOverworld+0x21C");
+  u8 i;
+  struct OamData* oam = gOamBuffer;
+  for (i = 0; i < 15; i++)
+    sub_804E6E8(&((u32 *)gOamBuffer)[(i + 97) * 2], &((u32 *)gOamBuffer)[(i + 67) * 2],
+                &((u32 *)gOamBuffer)[(i + 82) * 2], gOverworld.unk21C[i]);
+  for (i = 0; i < 15; i++)
+    sub_804E7F8(&oam[i + 112], gOverworld.unk21C[i]);
 }
-
 void sub_804EC4C (void) {
   LoadBgOffsets();
   LoadOam();
