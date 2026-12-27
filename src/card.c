@@ -1153,77 +1153,26 @@ static void sub_800BC24(void)
 
 }*/
 
-NAKED
-static void sub_800BC24(void)
-{
-    asm_unified("\n\
-    push {r4, r5, lr}\n\
-	ldr r0, _0800BC50\n\
-	ldrh r0, [r0, #0xc]\n\
-	movs r1, #0\n\
-	bl ConvertU16ToDigitBuffer\n\
-	ldr r5, _0800BC54\n\
-	movs r4, #0\n\
-_0800BC34:\n\
-	ldr r0, _0800BC58\n\
-	subs r1, r4, #5\n\
-	adds r1, r1, r0\n\
-	ldrb r0, [r1]\n\
-	cmp r0, #0xa\n\
-	beq _0800BC44\n\
-	cmp r4, #4\n\
-	bhi _0800BC64\n\
-_0800BC44:\n\
-	adds r0, r5, #0\n\
-	ldr r1, _0800BC5C\n\
-	ldr r2, _0800BC60\n\
-	bl sub_8020968\n\
-	b _0800BC86\n\
-	.align 2, 0\n\
-_0800BC50: .4byte gCardInfo\n\
-_0800BC54: .4byte 0x02005400\n\
-_0800BC58: .4byte 0x02021BD0\n\
-_0800BC5C: .4byte 0x00004081\n\
-_0800BC60: .4byte 0x00000101\n\
-_0800BC64:\n\
-	ldrb r0, [r1]\n\
-	ldr r2, _0800BC94\n\
-	adds r1, r0, r2\n\
-	movs r2, #0xff\n\
-	ands r1, r2\n\
-	lsls r1, r1, #8\n\
-	ldr r2, _0800BC94\n\
-	adds r0, r0, r2\n\
-	movs r2, #0xff\n\
-	lsls r2, r2, #8\n\
-	ands r0, r2\n\
-	asrs r0, r0, #8\n\
-	orrs r1, r0\n\
-	adds r0, r5, #0\n\
-	ldr r2, _0800BC98\n\
-	bl sub_8020968\n\
-_0800BC86:\n\
-	movs r0, #1\n\
-	ands r0, r4\n\
-	cmp r0, #0\n\
-	beq _0800BC9C\n\
-	adds r5, #0x60\n\
-	b _0800BC9E\n\
-	.align 2, 0\n\
-_0800BC94: .4byte 0x0000824F\n\
-_0800BC98: .4byte 0x00000101\n\
-_0800BC9C:\n\
-	adds r5, #0x20\n\
-_0800BC9E:\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #9\n\
-	bls _0800BC34\n\
-	pop {r4, r5}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.byte 0x00, 0x00");
+static void sub_800BC24(void) {
+  u8 i;
+  u32 dst;
+  s32 k;
+  u8 *p;
+  ConvertU16ToDigitBuffer(gCardInfo.cost, 0);
+  dst = 0x2005400;
+  for (i = 0; i < 10; i++) {
+    p = gDigitBufferU16;
+    k = i - 5;
+    if (p[k] == 10 || i <= 4) {
+      sub_8020968((void*)dst, 0x4081, 0x101);
+    } else {
+      sub_8020968((void*)dst, (((p[k] + 0x824f) & 0xff) << 8) | (((p[k] + 0x824f) & 0xff00) >> 8), 0x101);
+    }
+    if (i & 1)
+      dst += 96;
+    else
+      dst += 32;
+  }
 }
 
 void sub_800BCB0(void *src)  //print card description
