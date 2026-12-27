@@ -745,3 +745,7 @@ void sub_8024ECC (struct GameMenuData *menuData) {
 __attribute__((section(".text_8025168")))
 void sub_8025168(void) {}
 asm(".align 2, 0");
+
+__attribute__((section(".text_802516C")))
+void sub_802516C(void) {}
+asm(".align 2, 0");

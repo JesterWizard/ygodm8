@@ -135,7 +135,7 @@ _08024EC8: .4byte LoadPalettes
 
 	.section .text_after_8025108
 	.section .text_after_sub_8025168
-	.byte 0x70, 0x47, 0x00, 0x00
+	.section .text_after_sub_802516C
 
 	.section .text_after_8025170
 
