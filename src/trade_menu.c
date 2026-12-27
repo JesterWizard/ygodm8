@@ -5837,3 +5837,29 @@ static int sub_803EC8C (void) {
   return 0;
 }
 asm(".align 2, 0");
+
+// similar already-matched function (99%): sub_803AC2C in src/trade_menu.c
+extern u8 g80DD90C[];
+extern u8 g80DD911[];
+__attribute__((section(".text_803AB94")))
+void sub_803AB94 (u8 arg0) {
+  u32 offset;
+  u16 *ptr;
+  const u8 *col = &g80DD90C[arg0];
+  offset = (g80DD911[arg0] << 5) + 0x7C00;
+  offset += *col;
+  ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
+  if (g2022EC0.unk642[gCardInfo.id] != 0) {
+    ConvertU16ToDigitBuffer(g2022EC0.unk0[((u32 (*)(u8))sub_8037798)(arg0)], 1);
+    *ptr = gDigitBufferU16[0] + 7 | 0x5000;
+    ptr++;
+    *ptr = gDigitBufferU16[1] + 7 | 0x5000;
+    ptr[1] = gDigitBufferU16[2] + 7 | 0x5000;
+  } else {
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr[1] = 0x5000;
+  }
+}
+asm(".align 2, 0");
