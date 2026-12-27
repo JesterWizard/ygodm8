@@ -2278,84 +2278,19 @@ static void sub_802F1B4 (void) {
 }
 */
 
-NAKED
 static void sub_802F1B4 (void) {
-  asm_unified("push {r4, r5, lr}\n\
-	ldr r5, _0802F234 @ =0x020100C2\n\
-	movs r4, #0\n\
-	ldr r0, _0802F238 @ =0x02021AD0\n\
-	ldrh r0, [r0, #0x10]\n\
-	cmp r0, #0\n\
-	beq _0802F212\n\
-	ldr r0, _0802F23C @ =0x02021AF0\n\
-	ldr r1, [r0, #4]\n\
-	ldr r0, [r0]\n\
-	movs r2, #1\n\
-	bl ConvertU64ToDigitBuffer\n\
-	ldr r1, _0802F240 @ =0x02021BE0\n\
-	ldrb r0, [r1]\n\
-	cmp r0, #0xa\n\
-	beq _0802F1FC\n\
-	ldr r0, _0802F244 @ =0x00000195\n\
-	adds r3, r0, #0\n\
-	ldr r0, _0802F248 @ =0xFFFFD000\n\
-	adds r2, r0, #0\n\
-_0802F1DE:\n\
-	adds r0, r4, r1\n\
-	ldrb r0, [r0]\n\
-	adds r0, r3, r0\n\
-	orrs r0, r2\n\
-	strh r0, [r5]\n\
-	adds r5, #2\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #0xf\n\
-	bhi _0802F1FC\n\
-	adds r0, r4, r1\n\
-	ldrb r0, [r0]\n\
-	cmp r0, #0xa\n\
-	bne _0802F1DE\n\
-_0802F1FC:\n\
-	ldr r1, _0802F24C @ =0x0000D183\n\
-	adds r0, r1, #0\n\
-	strh r0, [r5]\n\
-	adds r5, #2\n\
-	adds r1, #1\n\
-	adds r0, r1, #0\n\
-	strh r0, [r5]\n\
-	adds r5, #2\n\
-	adds r0, r4, #2\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-_0802F212:\n\
-	cmp r4, #0x11\n\
-	bhi _0802F22E\n\
-	movs r2, #0xf0\n\
-	lsls r2, r2, #8\n\
-_0802F21A:\n\
-	ldrh r0, [r5]\n\
-	adds r1, r2, #0\n\
-	ands r1, r0\n\
-	strh r1, [r5]\n\
-	adds r5, #2\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #0x11\n\
-	bls _0802F21A\n\
-_0802F22E:\n\
-	pop {r4, r5}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0802F234: .4byte 0x020100C2\n\
-_0802F238: .4byte 0x02021AD0\n\
-_0802F23C: .4byte 0x02021AF0\n\
-_0802F240: .4byte 0x02021BE0\n\
-_0802F244: .4byte 0x00000195\n\
-_0802F248: .4byte 0xFFFFD000\n\
-_0802F24C: .4byte 0x0000D183");
+  u16 *ptr = (u16 *)0x20100C2;
+  u8 i = 0;
+  if (gCardInfo.id != 0) {
+    ConvertU64ToDigitBuffer(gShopSelectedCard.buyPrice, DIGIT_FLAG_ALIGN_LEFT);
+    for (; i < 16 && gDigitBufferU64[i] != DIGIT_TERMINATOR; i++)
+      *ptr++ = (gDigitBufferU64[i] + 0x195) | -0x3000;
+    *ptr++ = 0xD183;
+    *ptr++ = 0xD184;
+    i += 2;
+  }
+  for (; i < 18; i++)
+    *ptr++ &= 0xF000;
 }
 
 NAKED
