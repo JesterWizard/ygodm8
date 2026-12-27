@@ -2001,91 +2001,21 @@ void CopyFaceDownCardTiles (unsigned char* arg0) {
   }
 }
 
-/*
 void sub_80574A8 (unsigned char arg0, unsigned char arg1) {
-  s16 sl = sub_8057600(arg0, arg1);
-  s16 r3 = sub_80575E0(arg0, arg1);
-  *(unsigned long*)&gOamBuffer[102 + arg1 * 5 + arg0].a = (sl & 0xFF) | ((r3 << 16) & 0x1FF0000) | 0x80002100;
-  *(unsigned short*)&gOamBuffer[102 + arg1 * 5 + arg0].b = (g8E116BC[arg1 * 5 + arg0] & 0x3FF | 0x800);
-  sub_805754C(gOamBuffer + 102, arg0, arg1);
-}*/
-
-NAKED
-void sub_80574A8 (unsigned char arg0, unsigned char arg1) {
-  asm_unified("push {r4, r5, r6, lr}\n\
-	mov r6, sl\n\
-	mov r5, sb\n\
-	mov r4, r8\n\
-	push {r4, r5, r6}\n\
-	adds r5, r0, #0\n\
-	adds r4, r1, #0\n\
-	lsls r5, r5, #0x18\n\
-	lsrs r5, r5, #0x18\n\
-	lsls r4, r4, #0x18\n\
-	lsrs r4, r4, #0x18\n\
-	adds r0, r5, #0\n\
-	adds r1, r4, #0\n\
-	bl sub_8057600\n\
-	mov sl, r0\n\
-	adds r0, r5, #0\n\
-	adds r1, r4, #0\n\
-	bl sub_80575E0\n\
-	adds r3, r0, #0\n\
-	lsls r0, r4, #2\n\
-	adds r0, r0, r4\n\
-	adds r0, r0, r5\n\
-	lsls r1, r0, #3\n\
-	mov r8, r1\n\
-	ldr r6, _08057534\n\
-	adds r1, r1, r6\n\
-	mov sb, r1\n\
-	movs r1, #0xff\n\
-	mov r2, sl\n\
-	ands r1, r2\n\
-	lsls r3, r3, #0x10\n\
-	ldr r2, _08057538\n\
-	ands r3, r2\n\
-	orrs r1, r3\n\
-	ldr r2, _0805753C\n\
-	orrs r1, r2\n\
-	mov r3, sb\n\
-	str r1, [r3]\n\
-	adds r1, r6, #4\n\
-	add r8, r1\n\
-	ldr r2, _08057540\n\
-	lsls r1, r0, #1\n\
-	adds r1, r1, r2\n\
-	ldrh r2, [r1]\n\
-	ldr r1, _08057544\n\
-	ands r1, r2\n\
-	movs r3, #0x80\n\
-	lsls r3, r3, #4\n\
-	adds r2, r3, #0\n\
-	orrs r1, r2\n\
-	mov r2, r8\n\
-	strh r1, [r2]\n\
-	adds r0, #0x66\n\
-	lsls r0, r0, #3\n\
-	ldr r3, _08057548\n\
-	adds r6, r6, r3\n\
-	adds r0, r0, r6\n\
-	adds r1, r5, #0\n\
-	adds r2, r4, #0\n\
-	bl sub_805754C\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_08057534: .4byte 0x02018730\n\
-_08057538: .4byte 0x01FF0000\n\
-_0805753C: .4byte 0x80002100\n\
-_08057540: .4byte 0x08E116BC\n\
-_08057544: .4byte 0x000003FF\n\
-_08057548: .4byte 0xFFFFFCD0");
+  struct O *p;
+  unsigned long attr;
+  int y = sub_8057600(arg0, arg1);
+  int x = sub_80575E0(arg0, arg1);
+  int idx, pos;
+  idx = arg1 * 5 + arg0;
+  p = gOamBuffer + 102 + idx;
+  attr = (y & 0xFF);
+  attr |= ((x << 16) & 0x1FF0000);
+  attr |= 0x80002100;
+  p->a = attr;
+  *(unsigned short *)((unsigned char *)(gOamBuffer + 102) + 4 + idx * 8) = (g8E116BC[idx] & 0x3FF) | 0x800;
+  pos = idx + 102;
+  sub_805754C(&gOamBuffer[pos], arg0, arg1);
 }
 
 static void sub_805754C (struct O* arg0, unsigned char arg1, unsigned char arg2) {
