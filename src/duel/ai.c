@@ -53,7 +53,7 @@ enum AI_Action {
 
 static unsigned char sCurrentSpellEffectId;
 static unsigned char sFiller201CB3D[2];
-static unsigned char g201CB40; //same as above but seems to be unused?
+static unsigned char sUnusedSpellEffectId; //same as above but seems to be unused?
 static unsigned char sFiller201CB41[2];
 static unsigned char sCurrentMonsterEffectId;
 
@@ -5380,30 +5380,30 @@ struct AI_Data {
 // Some effects only have a "before" function (e.g. heavy storm)
 // (their "after" functions are empty)
 
-extern void (*g8DFF55C[])(void); // execute action as a test
-extern void (*g8DFF600[])(void); // actually execute action (the highest priority function after all checks have been performed)
+extern void (*gActionTestFuncs[])(void); // execute action as a test
+extern void (*gActionExecuteFuncs[])(void); // actually execute action (the highest priority function after all checks have been performed)
 
 union {struct AI_Data ai_data;} gSharedMem; //TODO: move to share.h? (or a similar file)
-extern struct AI_Data *gUnk_8DFF6A4;
+extern struct AI_Data *gAiData;
 
-extern void (*gUnk_8DFF6A8[])(void); //Setting priority before performing action
-extern void (*gUnk_8DFF74C[])(void); //Priority update after performing the action
+extern void (*gRomData_006[])(void); //Setting priority before performing action
+extern void (*gAIPriorityUpdateFuncs[])(void); //Priority update after performing the action
 
 /*spell effect funcs*/
-extern void (*g8DFF7F0[])(void); // Before spell activation funcs
-extern void (*g8DFFA48[])(void); // After spell activation funcs
+extern void (*gSpellPreActivationEffects[])(void); // Before spell activation funcs
+extern void (*gSpellAfterActivationEffects[])(void); // After spell activation funcs
 
 /*monster effect funcs*/
-extern void (*g8E00150[])(void); // before monster activation
-extern void (*g8E00330[])(void); // priority update after executing action
+extern void (*gMonsterPreActivationEffects[])(void); // before monster activation
+extern void (*gMonsterPostActionEffects[])(void); // priority update after executing action
 
-extern unsigned char gE00510[][6];
-extern unsigned char gE00534[];
-extern unsigned char gE00538[];
-extern unsigned char gE0053F[];
-extern unsigned char gE00546[];
+extern unsigned char gAiZoneScoreTable[][6];
+extern unsigned char gAiCheckTableD[];
+extern unsigned char gAiCheckTableC[];
+extern unsigned char gAiCheckTableB[];
+extern unsigned char gAiCheckTableA[];
 
-extern unsigned char (*gE00550[])(void); // initial action check functions
+extern unsigned char (*gAiInitialCheckFuncs[])(void); // initial action check functions
 
 
 
@@ -5414,13 +5414,13 @@ static inline u16 foo2 (void) {
 static void ExecuteHighestPriorityAiAction(void)
 {
     ClearBattleResultData();
-    g8DFF600[sAI_Command.action]();
+    gActionExecuteFuncs[sAI_Command.action]();
 }
 
 static void TestExecuteAiAction(void)
 {
     ClearBattleResultData();
-    g8DFF55C[sAI_Command.action]();
+    gActionTestFuncs[sAI_Command.action]();
 }
 
 static void ExecuteAi0TributeSummon(void)
@@ -5942,12 +5942,12 @@ static void SaveDuelDataForAiTestExecution(void)
 {
     u8 i;
 
-    gUnk_8DFF6A4->duel = gDuel;
+    gAiData->duel = gDuel;
     for (i = 0; i < 2; i++)
     {
-        gUnk_8DFF6A4->duelDecks[i].cardsDrawn = gDuelDecks[i].cardsDrawn;
-        gUnk_8DFF6A4->lifePoints[i] = gDuelLifePoints[i];
-        gUnk_8DFF6A4->duelistStatus[i] = gDuelistStatus[i];
+        gAiData->duelDecks[i].cardsDrawn = gDuelDecks[i].cardsDrawn;
+        gAiData->lifePoints[i] = gDuelLifePoints[i];
+        gAiData->duelistStatus[i] = gDuelistStatus[i];
     }
 }
 
@@ -5955,12 +5955,12 @@ static void RestoreDuelDataAfterAiTestExecution(void)
 {
     u8 i;
 
-    gDuel = gUnk_8DFF6A4->duel;
+    gDuel = gAiData->duel;
     for (i = 0; i < 2; i++)
     {
-        gDuelDecks[i].cardsDrawn = gUnk_8DFF6A4->duelDecks[i].cardsDrawn;
-        gDuelLifePoints[i] = gUnk_8DFF6A4->lifePoints[i];
-        gDuelistStatus[i] = gUnk_8DFF6A4->duelistStatus[i];
+        gDuelDecks[i].cardsDrawn = gAiData->duelDecks[i].cardsDrawn;
+        gDuelLifePoints[i] = gAiData->lifePoints[i];
+        gDuelistStatus[i] = gAiData->duelistStatus[i];
     }
 }
 
@@ -5973,12 +5973,12 @@ static u16 GetHighestPriorityAiAction(void)
     r2.actionId = 0;
     r2.priority = 0;
 
-    for (i = 0; i < gUnk_8DFF6A4->priorityActionCount; i++)
+    for (i = 0; i < gAiData->priorityActionCount; i++)
     {
-        if (gUnk_8DFF6A4->priorityActions[i].priority > r2.priority)
+        if (gAiData->priorityActions[i].priority > r2.priority)
         {
-            r2.priority = gUnk_8DFF6A4->priorityActions[i].priority;
-            r2.actionId = gUnk_8DFF6A4->priorityActions[i].actionId;
+            r2.priority = gAiData->priorityActions[i].priority;
+            r2.actionId = gAiData->priorityActions[i].actionId;
         }
     }
     return r2.actionId;
@@ -5993,16 +5993,16 @@ static void StoreHighestPriorityAiAction(u8 sb)
     r2.actionId = 0;
     r2.priority = 0;
 
-    for (i = 0; i < gUnk_8DFF6A4->priorityActionCount; i++)
+    for (i = 0; i < gAiData->priorityActionCount; i++)
     {
-        if (gUnk_8DFF6A4->priorityActions[i].priority > r2.priority)
+        if (gAiData->priorityActions[i].priority > r2.priority)
         {
-            r2.priority = gUnk_8DFF6A4->priorityActions[i].priority;
-            r2.actionId = gUnk_8DFF6A4->priorityActions[i].actionId;
+            r2.priority = gAiData->priorityActions[i].priority;
+            r2.actionId = gAiData->priorityActions[i].actionId;
         }
     }
-    gUnk_8DFF6A4->topPriorityActions[sb][1].actionId = r2.actionId;
-    gUnk_8DFF6A4->topPriorityActions[sb][1].priority = r2.priority;
+    gAiData->topPriorityActions[sb][1].actionId = r2.actionId;
+    gAiData->topPriorityActions[sb][1].priority = r2.priority;
 }
 //unused?
 static void ComputeTopThreeAiPriorityActions(void)
@@ -6011,22 +6011,22 @@ static void ComputeTopThreeAiPriorityActions(void)
     u32 j;
     u32 k;
 
-    for (i = 0; i < gUnk_8DFF6A4->priorityActionCount; i++)
+    for (i = 0; i < gAiData->priorityActionCount; i++)
     {
         for (j = 0; j < 3; j++)
         {
-            if (gUnk_8DFF6A4->priorityActions[i].priority > gUnk_8DFF6A4->topPriorityActions[j][0].priority)
+            if (gAiData->priorityActions[i].priority > gAiData->topPriorityActions[j][0].priority)
             {
                 for (k = 2; k > j; k--)
                 {
-                    gUnk_8DFF6A4->topPriorityActions[k][0].actionId = gUnk_8DFF6A4->topPriorityActions[k - 1][0].actionId;
-                    gUnk_8DFF6A4->topPriorityActions[k][0].priority = gUnk_8DFF6A4->topPriorityActions[k - 1][0].priority;
+                    gAiData->topPriorityActions[k][0].actionId = gAiData->topPriorityActions[k - 1][0].actionId;
+                    gAiData->topPriorityActions[k][0].priority = gAiData->topPriorityActions[k - 1][0].priority;
                 }
-                gUnk_8DFF6A4->topPriorityActions[j][0].actionId = gUnk_8DFF6A4->priorityActions[i].actionId;
-                gUnk_8DFF6A4->topPriorityActions[j][0].priority = gUnk_8DFF6A4->priorityActions[i].priority;
+                gAiData->topPriorityActions[j][0].actionId = gAiData->priorityActions[i].actionId;
+                gAiData->topPriorityActions[j][0].priority = gAiData->priorityActions[i].priority;
                 break;
             }
-            if (gUnk_8DFF6A4->priorityActions[i].priority == gUnk_8DFF6A4->topPriorityActions[j][0].priority)
+            if (gAiData->priorityActions[i].priority == gAiData->topPriorityActions[j][0].priority)
                 break;
         }
     }
@@ -6036,11 +6036,11 @@ static void ClearAiActionPriorities(void)
 {
     u16 i;
 
-    gUnk_8DFF6A4->priorityActionCount = 0;
+    gAiData->priorityActionCount = 0;
     for (i = 0; i < 0x3B2; i++) //todo: use ARRAY_COUNT
     {
-        gUnk_8DFF6A4->priorityActions[i].actionId = 0;
-        gUnk_8DFF6A4->priorityActions[i].priority = 0;
+        gAiData->priorityActions[i].actionId = 0;
+        gAiData->priorityActions[i].priority = 0;
     }
 }
 static void ClearAiPriorityTopThreeSlots(void)
@@ -6052,8 +6052,8 @@ static void ClearAiPriorityTopThreeSlots(void)
     {
         for (j = 0; j < 2; j++)
         {
-            gUnk_8DFF6A4->topPriorityActions[i][j].actionId = 0;
-            gUnk_8DFF6A4->topPriorityActions[i][j].priority = 0;
+            gAiData->topPriorityActions[i][j].actionId = 0;
+            gAiData->topPriorityActions[i][j].priority = 0;
         }
     }
 }
@@ -6067,10 +6067,10 @@ static u16 GetHighestPriorityAiActionFromSavedSlots(void)
     r2.priority = 0;
     for (i = 0; i < 3; i++)
     {
-        if (gUnk_8DFF6A4->topPriorityActions[i][1].priority > r2.priority)
+        if (gAiData->topPriorityActions[i][1].priority > r2.priority)
         {
-            r2.priority = gUnk_8DFF6A4->topPriorityActions[i][1].priority;
-            r2.actionId = gUnk_8DFF6A4->topPriorityActions[i][0].actionId;
+            r2.priority = gAiData->topPriorityActions[i][1].priority;
+            r2.actionId = gAiData->topPriorityActions[i][0].actionId;
         }
     }
     return r2.actionId;
@@ -6078,17 +6078,17 @@ static u16 GetHighestPriorityAiActionFromSavedSlots(void)
 
 static void SetInitialAiPriorityForCurrentAction(void)
 {
-    gUnk_8DFF6A4->currentPriority = 0;
-    gUnk_8DFF6A4->savedTargetCardId = 0;
-    gUnk_8DFF6A4->priorityActions[gUnk_8DFF6A4->priorityActionCount].actionId = g2021BF8;
-    gUnk_8DFF6A8[sAI_Command.action]();
+    gAiData->currentPriority = 0;
+    gAiData->savedTargetCardId = 0;
+    gAiData->priorityActions[gAiData->priorityActionCount].actionId = gAICommandIndex;
+    gRomData_006[sAI_Command.action]();
 }
 
 static void UpdateAiPriorityAfterCurrentAction(void)
 {
-    gUnk_8DFF74C[sAI_Command.action]();
-    gUnk_8DFF6A4->priorityActions[gUnk_8DFF6A4->priorityActionCount].priority = gUnk_8DFF6A4->currentPriority;
-    gUnk_8DFF6A4->priorityActionCount++;
+    gAIPriorityUpdateFuncs[sAI_Command.action]();
+    gAiData->priorityActions[gAiData->priorityActionCount].priority = gAiData->currentPriority;
+    gAiData->priorityActionCount++;
 }
 
 // priority of discard action
@@ -6105,35 +6105,35 @@ static void SetAiPriorityForDiscard(void)
         {
         case 0:
             if (GetExodiaFlag(cardId) && NumCardMatchesInRow(&gTurnZones[row2][col2], cardId) < 2)
-                gUnk_8DFF6A4->currentPriority = 0x7EDE89FE;
+                gAiData->currentPriority = 0x7EDE89FE;
             else
-                gUnk_8DFF6A4->currentPriority = 0x7EE0ACDF;
+                gAiData->currentPriority = 0x7EE0ACDF;
             break;
         case 1:
-            gUnk_8DFF6A4->currentPriority = 0x7EE4F29F;
+            gAiData->currentPriority = 0x7EE4F29F;
             break;
         case 2:
-            gUnk_8DFF6A4->currentPriority = 0x7EE7157F;
+            gAiData->currentPriority = 0x7EE7157F;
             break;
         case 3:
             if (IsGodCard(cardId) == TRUE)
-                gUnk_8DFF6A4->currentPriority = 0x7EDE89FF;
+                gAiData->currentPriority = 0x7EDE89FF;
             else
-                gUnk_8DFF6A4->currentPriority = 0x7EE9385F;
+                gAiData->currentPriority = 0x7EE9385F;
             break;
         default:
-            gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+            gAiData->currentPriority = AI_PRIORITY_DISABLE;
             return;
         }
         gStatMod.card = gTurnZones[row2][col2]->id;
         gStatMod.field = gDuel.field;
         gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
         SetFinalStat(&gStatMod);
-        gUnk_8DFF6A4->currentPriority += 0xFFFE - gCardInfo.atk;
-        gUnk_8DFF6A4->currentPriority += 0xFFFE - gCardInfo.def;
+        gAiData->currentPriority += 0xFFFE - gCardInfo.atk;
+        gAiData->currentPriority += 0xFFFE - gCardInfo.def;
     }
     else
-        gUnk_8DFF6A4->currentPriority = 0x7EE2CFBF;
+        gAiData->currentPriority = 0x7EE2CFBF;
 
 }
 
@@ -6150,35 +6150,35 @@ static void SetAiPriorityForPermCardDiscard(void)
         {
         case 0:
             if (GetExodiaFlag(cardId) && NumCardMatchesInRow(&gTurnZones[row2][col2], cardId) < 2)
-                gUnk_8DFF6A4->currentPriority = 0x7EDE89FE;
+                gAiData->currentPriority = 0x7EDE89FE;
             else
-                gUnk_8DFF6A4->currentPriority = 0x7EE0ACDF;
+                gAiData->currentPriority = 0x7EE0ACDF;
             break;
         case 1:
-            gUnk_8DFF6A4->currentPriority = 0x7EE4F29F;
+            gAiData->currentPriority = 0x7EE4F29F;
             break;
         case 2:
-            gUnk_8DFF6A4->currentPriority = 0x7EE7157F;
+            gAiData->currentPriority = 0x7EE7157F;
             break;
         case 3:
             if (IsGodCard(cardId) == TRUE)
-                gUnk_8DFF6A4->currentPriority = 0x7EDE89FF;
+                gAiData->currentPriority = 0x7EDE89FF;
             else
-                gUnk_8DFF6A4->currentPriority = 0x7EE9385F;
+                gAiData->currentPriority = 0x7EE9385F;
             break;
         default:
-            gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+            gAiData->currentPriority = AI_PRIORITY_DISABLE;
             return;
         }
         gStatMod.card = gTurnZones[row2][col2]->id;
         gStatMod.field = gDuel.field;
         gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
         SetFinalStat(&gStatMod);
-        gUnk_8DFF6A4->currentPriority += 0xFFFE - gCardInfo.atk;
-        gUnk_8DFF6A4->currentPriority += 0xFFFE - gCardInfo.def;
+        gAiData->currentPriority += 0xFFFE - gCardInfo.atk;
+        gAiData->currentPriority += 0xFFFE - gCardInfo.def;
     }
     else
-        gUnk_8DFF6A4->currentPriority = 0x7EE2CFBF;
+        gAiData->currentPriority = 0x7EE2CFBF;
 }
 
 static void SetAiPriorityFor0TributeSummon(void)
@@ -6190,19 +6190,19 @@ static void SetAiPriorityFor0TributeSummon(void)
 
     SetCardInfo(gTurnZones[row2][col2]->id);
     if (gCardInfo.permanentEffectId)
-        gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+        gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
-        gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+        gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else if (GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) != 0)
-        gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+        gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else if (GetExodiaFlag(gTurnZones[row2][col2]->id) && NumCardMatchesInRow(gTurnZones[row2], gTurnZones[row2][col2]->id) < 2)
         SetAiPriorityFor0TributeSummonExodiaCase();
     else if (gTurnZones[row3][col3]->id == CARD_NONE)
-        gUnk_8DFF6A4->currentPriority = 0x7F3D9A1C;
+        gAiData->currentPriority = 0x7F3D9A1C;
     else if (gTurnZones[row3][col3]->isLocked)
-        gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+        gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else if (GetTypeGroup(gTurnZones[row3][col3]->id) != TYPE_GROUP_MONSTER)
-        gUnk_8DFF6A4->currentPriority = 0x7F3D9A1C;
+        gAiData->currentPriority = 0x7F3D9A1C;
     else
     {
         u16 atk;
@@ -6216,9 +6216,9 @@ static void SetAiPriorityFor0TributeSummon(void)
         gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
         SetFinalStat(&gStatMod);
         if (atk <= gCardInfo.atk)
-            gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+            gAiData->currentPriority = AI_PRIORITY_DISABLE;
         else
-            gUnk_8DFF6A4->currentPriority = 0x7F32EBBC;
+            gAiData->currentPriority = 0x7F32EBBC;
     }
 }
 
@@ -6228,11 +6228,11 @@ static void SetAiPriorityFor0TributeSummonExodiaCase (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (gTurnZones[row3][col3]->id == CARD_NONE)
-    gUnk_8DFF6A4->currentPriority = 0x7F1D8EFC;
+    gAiData->currentPriority = 0x7F1D8EFC;
   else if (gTurnZones[row3][col3]->isLocked)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (GetTypeGroup(gTurnZones[row3][col3]->id) != TYPE_GROUP_MONSTER)
-    gUnk_8DFF6A4->currentPriority = 0x7F1D8EFC;
+    gAiData->currentPriority = 0x7F1D8EFC;
   else {
     u16 atk;
     gStatMod.card = gTurnZones[row2][col2]->id;
@@ -6245,9 +6245,9 @@ static void SetAiPriorityFor0TributeSummonExodiaCase (void) {
     gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
     SetFinalStat(&gStatMod);
     if (atk <= gCardInfo.atk)
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else
-      gUnk_8DFF6A4->currentPriority = 0x7F12E09C;
+      gAiData->currentPriority = 0x7F12E09C;
   }
 }
 
@@ -6258,17 +6258,17 @@ static void SetAiPriorityForPermCard0TributeSummon (void) {
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
   if (!gCardInfo.permanentEffectId)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (gTurnZones[row3][col3]->id == CARD_NONE)
-    gUnk_8DFF6A4->currentPriority = 0x7F3D9A1C;
+    gAiData->currentPriority = 0x7F3D9A1C;
   else if (gTurnZones[row3][col3]->isLocked)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (GetTypeGroup(gTurnZones[row3][col3]->id) != TYPE_GROUP_MONSTER)
-    gUnk_8DFF6A4->currentPriority = 0x7F3D9A1C;
+    gAiData->currentPriority = 0x7F3D9A1C;
   else {
     u16 atk;
     gStatMod.card = gTurnZones[row2][col2]->id;
@@ -6281,9 +6281,9 @@ static void SetAiPriorityForPermCard0TributeSummon (void) {
     gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
     SetFinalStat(&gStatMod);
     if (atk <= gCardInfo.atk)
-        gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+        gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else
-        gUnk_8DFF6A4->currentPriority = 0x7F32EBBC;
+        gAiData->currentPriority = 0x7F32EBBC;
   }
 }
 
@@ -6296,13 +6296,13 @@ static void SetAiPriorityFor1TributeSummon(void)
 
   SetCardInfo(gTurnZones[row2][col2]->id);
   if (gCardInfo.permanentEffectId)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) != 1)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) != 1)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     u16 atk;
     gStatMod.card = gTurnZones[row2][col2]->id;
@@ -6315,9 +6315,9 @@ static void SetAiPriorityFor1TributeSummon(void)
     gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
     SetFinalStat(&gStatMod);
     if (atk <= gCardInfo.atk)
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else
-      gUnk_8DFF6A4->currentPriority = 0x7F5DA53C;
+      gAiData->currentPriority = 0x7F5DA53C;
   }
 }
 
@@ -6328,13 +6328,13 @@ static void SetAiPriorityForPermCard1TributeSummon (void) {
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
   if (!gCardInfo.permanentEffectId)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) != 1)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) != 1)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     u16 atk;
     gStatMod.card = gTurnZones[row2][col2]->id;
@@ -6347,9 +6347,9 @@ static void SetAiPriorityForPermCard1TributeSummon (void) {
     gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
     SetFinalStat(&gStatMod);
     if (atk <= gCardInfo.atk)
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else
-      gUnk_8DFF6A4->currentPriority = 0x7F5DA53C;
+      gAiData->currentPriority = 0x7F5DA53C;
   }
 }
 
@@ -6363,15 +6363,15 @@ static void SetAiPriorityFor2TributeSummon (void) {
 
   SetCardInfo(gTurnZones[row2][col2]->id);
   if (gCardInfo.permanentEffectId)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) != 2)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) != 1)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row4][col4]) != 1)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     u16 atk;
     gStatMod.card = gTurnZones[row2][col2]->id;
@@ -6384,16 +6384,16 @@ static void SetAiPriorityFor2TributeSummon (void) {
     gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
     SetFinalStat(&gStatMod);
     if (atk <= gCardInfo.atk)
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else {
       gStatMod.card = gTurnZones[row4][col4]->id;
       gStatMod.field = gDuel.field;
       gStatMod.stage = GetFinalStage(gTurnZones[row4][col4]);
       SetFinalStat(&gStatMod);
       if (atk <= gCardInfo.atk)
-        gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+        gAiData->currentPriority = AI_PRIORITY_DISABLE;
       else
-        gUnk_8DFF6A4->currentPriority = 0x7F7DB05C;
+        gAiData->currentPriority = 0x7F7DB05C;
     }
   }
 }
@@ -6408,15 +6408,15 @@ static void SetAiPriorityForPermCard2TributeSummon (void) {
 
   SetCardInfo(gTurnZones[row2][col2]->id);
   if (!gCardInfo.permanentEffectId)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) != 2)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) != 1)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row4][col4]) != 1)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     u16 atk;
     gStatMod.card = gTurnZones[row2][col2]->id;
@@ -6429,16 +6429,16 @@ static void SetAiPriorityForPermCard2TributeSummon (void) {
     gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
     SetFinalStat(&gStatMod);
     if (atk <= gCardInfo.atk)
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else {
       gStatMod.card = gTurnZones[row4][col4]->id;
       gStatMod.field = gDuel.field;
       gStatMod.stage = GetFinalStage(gTurnZones[row4][col4]);
       SetFinalStat(&gStatMod);
       if (atk <= gCardInfo.atk)
-        gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+        gAiData->currentPriority = AI_PRIORITY_DISABLE;
       else
-        gUnk_8DFF6A4->currentPriority = 0x7F7DB05C;
+        gAiData->currentPriority = 0x7F7DB05C;
     }
   }
 }
@@ -6455,15 +6455,15 @@ static void SetAiPriorityFor3TributeSummon (void) {
 
   SetCardInfo(gTurnZones[row2][col2]->id);
   if (gCardInfo.permanentEffectId)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) != 3)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) != 1)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row4][col4]) != 1)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     u16 atk;
     gStatMod.card = gTurnZones[row2][col2]->id;
@@ -6476,23 +6476,23 @@ static void SetAiPriorityFor3TributeSummon (void) {
     gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
     SetFinalStat(&gStatMod);
     if (atk <= gCardInfo.atk)
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else {
       gStatMod.card = gTurnZones[row4][col4]->id;
       gStatMod.field = gDuel.field;
       gStatMod.stage = GetFinalStage(gTurnZones[row4][col4]);
       SetFinalStat(&gStatMod);
       if (atk <= gCardInfo.atk)
-        gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+        gAiData->currentPriority = AI_PRIORITY_DISABLE;
       else {
         gStatMod.card = gTurnZones[row5][col5]->id;
         gStatMod.field = gDuel.field;
         gStatMod.stage = GetFinalStage(gTurnZones[row5][col5]);
         SetFinalStat(&gStatMod);
         if (atk <= gCardInfo.atk)
-          gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+          gAiData->currentPriority = AI_PRIORITY_DISABLE;
         else
-          gUnk_8DFF6A4->currentPriority = 0x7F7DB05C;
+          gAiData->currentPriority = 0x7F7DB05C;
       }
     }
   }
@@ -6510,15 +6510,15 @@ static void SetAiPriorityForPermCard3TributeSummon (void) {
 
   SetCardInfo(gTurnZones[row2][col2]->id);
   if (!gCardInfo.permanentEffectId)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) != 3)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) != 1)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row4][col4]) != 1)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     u16 atk;
     gStatMod.card = gTurnZones[row2][col2]->id;
@@ -6531,23 +6531,23 @@ static void SetAiPriorityForPermCard3TributeSummon (void) {
     gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
     SetFinalStat(&gStatMod);
     if (atk <= gCardInfo.atk)
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else {
       gStatMod.card = gTurnZones[row4][col4]->id;
       gStatMod.field = gDuel.field;
       gStatMod.stage = GetFinalStage(gTurnZones[row4][col4]);
       SetFinalStat(&gStatMod);
       if (atk <= gCardInfo.atk)
-        gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+        gAiData->currentPriority = AI_PRIORITY_DISABLE;
       else {
         gStatMod.card = gTurnZones[row5][col5]->id;
         gStatMod.field = gDuel.field;
         gStatMod.stage = GetFinalStage(gTurnZones[row5][col5]);
         SetFinalStat(&gStatMod);
         if (atk <= gCardInfo.atk)
-          gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+          gAiData->currentPriority = AI_PRIORITY_DISABLE;
         else
-          gUnk_8DFF6A4->currentPriority = 0x7F7DB05C;
+          gAiData->currentPriority = 0x7F7DB05C;
       }
     }
   }
@@ -6564,22 +6564,22 @@ static void SetAiPriorityForAttackPosition (void) {
   SetFinalStat(&gStatMod);
 
   if (gCardInfo.permanentEffectId) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   else {
     atk = gCardInfo.atk;
     def = gCardInfo.def;
     if (!atk) {
-      gUnk_8DFF6A4->currentPriority = 0x7EDE89FB;
+      gAiData->currentPriority = 0x7EDE89FB;
       return;
     }
   }
   if (!GetNumCardsInRow(1)) {
     if (atk > def)
-      gUnk_8DFF6A4->currentPriority = 0x7EDE89FD;
+      gAiData->currentPriority = 0x7EDE89FD;
     else
-      gUnk_8DFF6A4->currentPriority = 0x7EDE89FB;
+      gAiData->currentPriority = 0x7EDE89FB;
   }
   else {
     u8 i;
@@ -6591,21 +6591,21 @@ static void SetAiPriorityForAttackPosition (void) {
           gStatMod.stage = GetFinalStage(gTurnZones[1][i]);
           SetFinalStat(&gStatMod);
           if (atk <= gCardInfo.atk) {
-            gUnk_8DFF6A4->currentPriority = 0x7EDE89FB;
+            gAiData->currentPriority = 0x7EDE89FB;
             return;
           }
           else if (def >= gCardInfo.atk) {
-            gUnk_8DFF6A4->currentPriority = 0x7EDE89FB;
+            gAiData->currentPriority = 0x7EDE89FB;
             return;
           }
         }
         else {
-          gUnk_8DFF6A4->currentPriority = 0x7EDE89FB;
+          gAiData->currentPriority = 0x7EDE89FB;
           return;
         }
       }
     }
-    gUnk_8DFF6A4->currentPriority = 0x7EDE89FD;
+    gAiData->currentPriority = 0x7EDE89FD;
   }
 }
 
@@ -6620,22 +6620,22 @@ static void SetAiPriorityForPermCardAttackPosition (void) {
   SetFinalStat(&gStatMod);
 
   if (!gCardInfo.permanentEffectId) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   else {
     atk = gCardInfo.atk;
     def = gCardInfo.def;
     if (!atk) {
-      gUnk_8DFF6A4->currentPriority = 0x7EDE89FB;
+      gAiData->currentPriority = 0x7EDE89FB;
       return;
     }
   }
   if (!GetNumCardsInRow(1)) {
     if (atk > def)
-      gUnk_8DFF6A4->currentPriority = 0x7EDE89FD;
+      gAiData->currentPriority = 0x7EDE89FD;
     else
-      gUnk_8DFF6A4->currentPriority = 0x7EDE89FB;
+      gAiData->currentPriority = 0x7EDE89FB;
   }
   else {
     u8 i;
@@ -6647,21 +6647,21 @@ static void SetAiPriorityForPermCardAttackPosition (void) {
           gStatMod.stage = GetFinalStage(gTurnZones[1][i]);
           SetFinalStat(&gStatMod);
           if (atk <= gCardInfo.atk) {
-            gUnk_8DFF6A4->currentPriority = 0x7EDE89FB;
+            gAiData->currentPriority = 0x7EDE89FB;
             return;
           }
           else if (def >= gCardInfo.atk) {
-            gUnk_8DFF6A4->currentPriority = 0x7EDE89FB;
+            gAiData->currentPriority = 0x7EDE89FB;
             return;
           }
         }
         else {
-          gUnk_8DFF6A4->currentPriority = 0x7EDE89FB;
+          gAiData->currentPriority = 0x7EDE89FB;
           return;
         }
       }
     }
-    gUnk_8DFF6A4->currentPriority = 0x7EDE89FD;
+    gAiData->currentPriority = 0x7EDE89FD;
   }
 }
 
@@ -6673,10 +6673,10 @@ static void SetAiPriorityForDirectAttackNoTrap (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
   if (gCardInfo.permanentEffectId || !gCardInfo.atk)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
-    gUnk_8DFF6A4->currentPriority = 0x7EF1C3F6;
-    gUnk_8DFF6A4->currentPriority += gCardInfo.atk;
+    gAiData->currentPriority = 0x7EF1C3F6;
+    gAiData->currentPriority += gCardInfo.atk;
   }
 }
 
@@ -6688,10 +6688,10 @@ static void SetAiPriorityForPermCardDirectAttackNoTrap (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
   if (!gCardInfo.permanentEffectId || !gCardInfo.atk)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
-    gUnk_8DFF6A4->currentPriority = 0x7EF1C3F6;
-    gUnk_8DFF6A4->currentPriority += gCardInfo.atk;
+    gAiData->currentPriority = 0x7EF1C3F6;
+    gAiData->currentPriority += gCardInfo.atk;
   }
 }
 
@@ -6702,14 +6702,14 @@ static void SetAiPriorityForAttackFaceUpNoTrap (void) {
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
   if (gCardInfo.permanentEffectId)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     gStatMod.card = gTurnZones[row3][col3]->id;
     gStatMod.field = gDuel.field;
     gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
     SetFinalStat(&gStatMod);
-    gUnk_8DFF6A4->currentPriority = gCardInfo.atk + gCardInfo.def;
-    gUnk_8DFF6A4->savedTargetCardId = gTurnZones[row3][col3]->id;
+    gAiData->currentPriority = gCardInfo.atk + gCardInfo.def;
+    gAiData->savedTargetCardId = gTurnZones[row3][col3]->id;
   }
 }
 
@@ -6722,27 +6722,27 @@ static void UpdateAiPriorityAfterAttackFaceUpNoTrap (void) {
   col2 = sAI_Command.zone1Position & 0xF;
   row3 = sAI_Command.zone2Position >> 4;
   col3 = sAI_Command.zone2Position & 0xF;
-  if (gUnk_8DFF6A4->currentPriority == AI_PRIORITY_DISABLE)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
   if (IsDuelOver() == 1) {
     if (GetDuelistStatus(WhoseTurn()) == 2)
-      gUnk_8DFF6A4->currentPriority = 0;
+      gAiData->currentPriority = 0;
     else
-      gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+      gAiData->currentPriority = 0x7FFFFFFF;
   }
   else if (gTurnZones[row3][col3]->id != CARD_NONE) { //_08010B94
-    if (gUnk_8DFF6A4->savedTargetCardId == gTurnZones[row3][col3]->id)
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    if (gAiData->savedTargetCardId == gTurnZones[row3][col3]->id)
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else {
       u32 temp;
       gStatMod.card = gTurnZones[row2][col2]->id;
       gStatMod.field = gDuel.field;
       gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
       SetFinalStat(&gStatMod);
-      temp = gUnk_8DFF6A4->currentPriority;
+      temp = gAiData->currentPriority;
       temp -= gCardInfo.atk;
       temp += 0x7EF0A113;
-      gUnk_8DFF6A4->currentPriority = temp;
+      gAiData->currentPriority = temp;
     }
   }
   else if (gTurnZones[row2][col2]->id != CARD_NONE) { //_08010BE0
@@ -6751,17 +6751,17 @@ static void UpdateAiPriorityAfterAttackFaceUpNoTrap (void) {
     gStatMod.field = gDuel.field;
     gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
     SetFinalStat(&gStatMod);
-    temp = gUnk_8DFF6A4->currentPriority;
+    temp = gAiData->currentPriority;
     temp -= gCardInfo.atk;
     temp += 0x7EF0A113;
-    gUnk_8DFF6A4->currentPriority = temp;
+    gAiData->currentPriority = temp;
   }
   else {
     int a = GetNumCardsInRow(row2);
     if (a > GetNumCardsInRow(row3))
-      gUnk_8DFF6A4->currentPriority += 0x7EEE8FA5;
+      gAiData->currentPriority += 0x7EEE8FA5;
     else
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
   }
 }
 
@@ -6772,14 +6772,14 @@ static void SetAiPriorityForPermCardAttackFaceUpNoTrap (void) {
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
   if (!gCardInfo.permanentEffectId)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     gStatMod.card = gTurnZones[row3][col3]->id;
     gStatMod.field = gDuel.field;
     gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
     SetFinalStat(&gStatMod);
-    gUnk_8DFF6A4->currentPriority = gCardInfo.atk + gCardInfo.def;
-    gUnk_8DFF6A4->savedTargetCardId = gTurnZones[row3][col3]->id;
+    gAiData->currentPriority = gCardInfo.atk + gCardInfo.def;
+    gAiData->savedTargetCardId = gTurnZones[row3][col3]->id;
   }
 }
 
@@ -6792,27 +6792,27 @@ static void UpdateAiPriorityAfterPermCardAttackFaceUpNoTrap (void) {
   col2 = sAI_Command.zone1Position & 0xF;
   row3 = sAI_Command.zone2Position >> 4;
   col3 = sAI_Command.zone2Position & 0xF;
-  if (gUnk_8DFF6A4->currentPriority == AI_PRIORITY_DISABLE)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
   if (IsDuelOver() == 1) {
     if (GetDuelistStatus(WhoseTurn()) == 2)
-      gUnk_8DFF6A4->currentPriority = 0;
+      gAiData->currentPriority = 0;
     else
-      gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+      gAiData->currentPriority = 0x7FFFFFFF;
   }
   else if (gTurnZones[row3][col3]->id != CARD_NONE) { //_08010B94
-    if (gUnk_8DFF6A4->savedTargetCardId == gTurnZones[row3][col3]->id)
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    if (gAiData->savedTargetCardId == gTurnZones[row3][col3]->id)
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else {
       u32 temp;
       gStatMod.card = gTurnZones[row2][col2]->id;
       gStatMod.field = gDuel.field;
       gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
       SetFinalStat(&gStatMod);
-      temp = gUnk_8DFF6A4->currentPriority;
+      temp = gAiData->currentPriority;
       temp -= gCardInfo.atk;
       temp += 0x7EF0A113;
-      gUnk_8DFF6A4->currentPriority = temp;
+      gAiData->currentPriority = temp;
     }
   }
   else if (gTurnZones[row2][col2]->id != CARD_NONE) { //_08010BE0
@@ -6821,17 +6821,17 @@ static void UpdateAiPriorityAfterPermCardAttackFaceUpNoTrap (void) {
     gStatMod.field = gDuel.field;
     gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
     SetFinalStat(&gStatMod);
-    temp = gUnk_8DFF6A4->currentPriority;
+    temp = gAiData->currentPriority;
     temp -= gCardInfo.atk;
     temp += 0x7EF0A113;
-    gUnk_8DFF6A4->currentPriority = temp;
+    gAiData->currentPriority = temp;
   }
   else {
     int a = GetNumCardsInRow(row2);
     if (a > GetNumCardsInRow(row3))
-      gUnk_8DFF6A4->currentPriority += 0x7EEE8FA5;
+      gAiData->currentPriority += 0x7EEE8FA5;
     else
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
   }
 }
 
@@ -6843,11 +6843,11 @@ static void SetAiPriorityForAttackFaceDownNoTrap (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
   if (gCardInfo.permanentEffectId)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (!gCardInfo.atk)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = gCardInfo.atk + 0x7EEB5B4A;
+    gAiData->currentPriority = gCardInfo.atk + 0x7EEB5B4A;
 }
 
 static void SetAiPriorityForPermCardAttackFaceDownNoTrap (void) {
@@ -6858,42 +6858,42 @@ static void SetAiPriorityForPermCardAttackFaceDownNoTrap (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
   if (!gCardInfo.permanentEffectId)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (!gCardInfo.atk)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = gCardInfo.atk + 0x7EEB5B4A;
+    gAiData->currentPriority = gCardInfo.atk + 0x7EEB5B4A;
 }
 
 static void DisableAiPriority (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void SetAiPriorityForNoneAction (void) {
-  gUnk_8DFF6A4->currentPriority = 0x7EDE89FA;
+  gAiData->currentPriority = 0x7EDE89FA;
 }
 
 static void UpdateAiPriorityAfterNoneAction (void) {}
 static void UpdateAiPriorityAfterDiscard (void) {}
 
 static void UpdateAiPriorityAfter0TributeSummon (void) {
-  if (gUnk_8DFF6A4->currentPriority != AI_PRIORITY_DISABLE)
-    gUnk_8DFF6A4->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+  if (gAiData->currentPriority != AI_PRIORITY_DISABLE)
+    gAiData->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateAiPriorityAfter1TributeSummon (void) {
-  if (gUnk_8DFF6A4->currentPriority != AI_PRIORITY_DISABLE)
-    gUnk_8DFF6A4->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+  if (gAiData->currentPriority != AI_PRIORITY_DISABLE)
+    gAiData->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateAiPriorityAfter2TributeSummon (void) {
-  if (gUnk_8DFF6A4->currentPriority != AI_PRIORITY_DISABLE)
-    gUnk_8DFF6A4->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+  if (gAiData->currentPriority != AI_PRIORITY_DISABLE)
+    gAiData->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateAiPriorityAfter3TributeSummon (void) {
-  if (gUnk_8DFF6A4->currentPriority != AI_PRIORITY_DISABLE)
-    gUnk_8DFF6A4->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+  if (gAiData->currentPriority != AI_PRIORITY_DISABLE)
+    gAiData->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void SetAiPriorityForDefensePosition (void) {
@@ -6901,9 +6901,9 @@ static void SetAiPriorityForDefensePosition (void) {
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
   if (gCardInfo.permanentEffectId)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EDE89FC;
+    gAiData->currentPriority = 0x7EDE89FC;
 }
 
 static void UpdateAiPriorityAfterDefensePosition (void) {}
@@ -6911,12 +6911,12 @@ static void UpdateAiPriorityAfterAttackPosition (void) {}
 
 //7, +1C
 static void UpdateAiPriorityAfterDirectAttackNoTrap (void) {
-  if (gUnk_8DFF6A4->currentPriority == AI_PRIORITY_DISABLE || IsDuelOver() != 1)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE || IsDuelOver() != 1)
     return;
   if (GetDuelistStatus(WhoseTurn()) == 2)
-    gUnk_8DFF6A4->currentPriority = 0;
+    gAiData->currentPriority = 0;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
 }
 
 static void UpdateAiPriorityAfterAttackFaceDownNoTrap (void) {}
@@ -6926,12 +6926,12 @@ static void SetAiPriorityForDirectAttackWithTrap (void) {
 }
 
 static inline void UpdateAiPriorityAfterDirectAttackWithTrapInline (void) {
-  if (gUnk_8DFF6A4->currentPriority == AI_PRIORITY_DISABLE || IsDuelOver() != 1)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE || IsDuelOver() != 1)
     return;
   if (GetDuelistStatus(WhoseTurn()) == 2)
-    gUnk_8DFF6A4->currentPriority = 0;
+    gAiData->currentPriority = 0;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
 }
 
 static void UpdateAiPriorityAfterDirectAttackWithTrap (void) {
@@ -6954,23 +6954,23 @@ static void UpdateAiPriorityAfterAttackFaceDownWithTrap (void) {}
 static void UpdateAiPriorityAfterPermCardDiscard (void) {}
 
 static void UpdateAiPriorityAfterPermCard0TributeSummon (void) {
-  if (gUnk_8DFF6A4->currentPriority != AI_PRIORITY_DISABLE)
-    gUnk_8DFF6A4->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+  if (gAiData->currentPriority != AI_PRIORITY_DISABLE)
+    gAiData->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateAiPriorityAfterPermCard1TributeSummon (void) {
-  if (gUnk_8DFF6A4->currentPriority != AI_PRIORITY_DISABLE)
-    gUnk_8DFF6A4->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+  if (gAiData->currentPriority != AI_PRIORITY_DISABLE)
+    gAiData->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateAiPriorityAfterPermCard2TributeSummon (void) {
-  if (gUnk_8DFF6A4->currentPriority != AI_PRIORITY_DISABLE)
-    gUnk_8DFF6A4->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+  if (gAiData->currentPriority != AI_PRIORITY_DISABLE)
+    gAiData->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateAiPriorityAfterPermCard3TributeSummon (void) {
-  if (gUnk_8DFF6A4->currentPriority != AI_PRIORITY_DISABLE)
-    gUnk_8DFF6A4->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+  if (gAiData->currentPriority != AI_PRIORITY_DISABLE)
+    gAiData->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void SetAiPriorityForPermCardDefensePosition (void) {
@@ -6978,21 +6978,21 @@ static void SetAiPriorityForPermCardDefensePosition (void) {
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
   if (!gCardInfo.permanentEffectId)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EDE89FC;
+    gAiData->currentPriority = 0x7EDE89FC;
 }
 
 static void UpdateAiPriorityAfterPermCardDefensePosition (void) {}
 static void UpdateAiPriorityAfterPermCardAttackPosition (void) {}
 
 static void UpdateAiPriorityAfterPermCardDirectAttackNoTrap (void) {
-  if (gUnk_8DFF6A4->currentPriority == AI_PRIORITY_DISABLE || IsDuelOver() != 1)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE || IsDuelOver() != 1)
     return;
   if (GetDuelistStatus(WhoseTurn()) == 2)
-    gUnk_8DFF6A4->currentPriority = 0;
+    gAiData->currentPriority = 0;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
 }
 
 static void SetAiPriorityForPermCardDirectAttackWithTrap (void) {
@@ -7026,9 +7026,9 @@ static void SetAiPriorityForPlaceNonDestinyBoardTrap (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (gTurnZones[row3][col3]->id == CARD_NONE)
-    gUnk_8DFF6A4->currentPriority = 0x7EEB5B3F;
+    gAiData->currentPriority = 0x7EEB5B3F;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void SetAiPriorityForPlaceDestinyBoardTrap (void) {
@@ -7037,15 +7037,15 @@ static void SetAiPriorityForPlaceDestinyBoardTrap (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (gTurnZones[row2][col2]->id != DESTINY_BOARD && !NumCardMatchesInRow(gTurnZones[3], DESTINY_BOARD))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (NumCardMatchesInRow(gTurnZones[3], gTurnZones[row2][col2]->id) > 0)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (gTurnZones[row3][col3]->id == CARD_NONE)
-    gUnk_8DFF6A4->currentPriority = 0x7EEB5B43;
+    gAiData->currentPriority = 0x7EEB5B43;
   else if (GetFINAL_Flag(gTurnZones[row3][col3]->id) > 0)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EEB5B42;
+    gAiData->currentPriority = 0x7EEB5B42;
 }
 
 static void SetAiPriorityForPlacePermCardTrap (void) {
@@ -7055,9 +7055,9 @@ static void SetAiPriorityForPlacePermCardTrap (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (gTurnZones[row3][col3]->id == CARD_NONE)
-    gUnk_8DFF6A4->currentPriority = 0x7EEB5B3F;
+    gAiData->currentPriority = 0x7EEB5B3F;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void SetAiPriorityForPlaceEquipSpell (void) {
@@ -7067,9 +7067,9 @@ static void SetAiPriorityForPlaceEquipSpell (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (gTurnZones[row3][col3]->id == CARD_NONE)
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFF8;
+    gAiData->currentPriority = 0x7FFFFFF8;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void SetAiPriorityForPlaceNormalSpell (void) {
@@ -7079,9 +7079,9 @@ static void SetAiPriorityForPlaceNormalSpell (void) {
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
   if (!gCardInfo.permanentEffectId && gTurnZones[row3][col3]->id == CARD_NONE)
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFF7;
+    gAiData->currentPriority = 0x7FFFFFF7;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void SetAiPriorityForPlacePermCardSpell (void) {
@@ -7091,11 +7091,11 @@ static void SetAiPriorityForPlacePermCardSpell (void) {
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
   if (!gCardInfo.permanentEffectId)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (gTurnZones[row3][col3]->id != CARD_NONE)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFF7;
+    gAiData->currentPriority = 0x7FFFFFF7;
 }
 
 static void SetAiPriorityForPlaceRitualSpell (void) {
@@ -7105,9 +7105,9 @@ static void SetAiPriorityForPlaceRitualSpell (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (gTurnZones[row3][col3]->id == CARD_NONE)
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFF6;
+    gAiData->currentPriority = 0x7FFFFFF6;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void SetAiPriorityForAction40 (void) {
@@ -7115,23 +7115,23 @@ static void SetAiPriorityForAction40 (void) {
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
   if (gCardInfo.permanentEffectId)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   if (gTurnZones[row2][col2]->id == JAM_BREEDING_MACHINE) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   if (gTurnZones[row2][col2]->id == MESSENGER_OF_PEACE) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateAiPriorityAfterPlaceNonDestinyBoardTrap (void) {}
 
 static void UpdateAiPriorityAfterPlaceDestinyBoardTrap (void) {
   if (GetFINAL_Flags() == FLAG_FINAL_ALL)
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
 }
 
 static void UpdateAiPriorityAfterPlaceEquipSpell (void) {}
@@ -7141,7 +7141,7 @@ static void UpdateAiPriorityAfterPlacePermCardSpell (void) {}
 static void UpdateAiPriorityAfterPlacePermCardTrap (void) {}
 
 static void UpdateAiPriorityAfterAction40 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckLegendarySwordBeforeSpellActivation (void) {
@@ -7155,7 +7155,7 @@ static void CheckLegendarySwordBeforeSpellActivation (void) {
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
   SetFinalStat(&gStatMod);
-  gUnk_8DFF6A4->currentPriority = gCardInfo.atk + gCardInfo.def;
+  gAiData->currentPriority = gCardInfo.atk + gCardInfo.def;
 }
 
 static void UpdateLegendarySwordAfterSpellActivation (void) {
@@ -7169,21 +7169,21 @@ static void UpdateLegendarySwordAfterSpellActivation (void) {
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
   SetFinalStat(&gStatMod);
-  if (gUnk_8DFF6A4->currentPriority < gCardInfo.atk + gCardInfo.def)
-    gUnk_8DFF6A4->currentPriority += 0x7F08323B;
+  if (gAiData->currentPriority < gCardInfo.atk + gCardInfo.def)
+    gAiData->currentPriority += 0x7F08323B;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckElegantEgotistBeforeSpellActivation (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (gTurnZones[row3][col3]->id == HARPIE_LADY)
-    gUnk_8DFF6A4->currentPriority = 0x7FF55169;
+    gAiData->currentPriority = 0x7FF55169;
   else if (gTurnZones[row3][col3]->id == CYBER_HARPIE)
-    gUnk_8DFF6A4->currentPriority = 0x7FF55169;
+    gAiData->currentPriority = 0x7FF55169;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 // check whether to ritual summon a monster (only if attack is higher than components?)
@@ -7209,21 +7209,21 @@ static void CheckBlackLusterRitualBeforeSpellActivation (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row4][col4]);
   SetFinalStat(&gStatMod);
   if (ritualAtk <= gCardInfo.atk)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     u32 temp;
-    gUnk_8DFF6A4->currentPriority = 0xFFFE - gCardInfo.atk;
+    gAiData->currentPriority = 0xFFFE - gCardInfo.atk;
     gStatMod.card = gTurnZones[row5][col5]->id;
     gStatMod.field = gDuel.field;
     gStatMod.stage = GetFinalStage(gTurnZones[row5][col5]);
     SetFinalStat(&gStatMod);
     if (ritualAtk <= gCardInfo.atk)
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else {
-      u32 temp = gUnk_8DFF6A4->currentPriority;
+      u32 temp = gAiData->currentPriority;
       temp -= gCardInfo.atk;
       temp += 0x7FF42E87;
-      gUnk_8DFF6A4->currentPriority = temp;
+      gAiData->currentPriority = temp;
     }
   }
 }
@@ -7241,7 +7241,7 @@ static void CheckSpellEffect69BeforeSpellActivation (void) {
   else if (FindRitualComponentZones(zones, gRitualComponents[5]) == TRUE)
     ritualId = 5;
   else {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   gStatMod.card = gRitualComponents[ritualId][1];
@@ -7255,21 +7255,21 @@ static void CheckSpellEffect69BeforeSpellActivation (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[2][zones[1]]);
   SetFinalStat(&gStatMod);
   if (ritualAtk <= gCardInfo.atk)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     u32 temp;
-    gUnk_8DFF6A4->currentPriority = 0xFFFE - gCardInfo.atk;
+    gAiData->currentPriority = 0xFFFE - gCardInfo.atk;
     gStatMod.card = gTurnZones[2][zones[2]]->id;
     gStatMod.field = gDuel.field;
     gStatMod.stage = GetFinalStage(gTurnZones[2][zones[2]]);
     SetFinalStat(&gStatMod);
     if (ritualAtk < gCardInfo.atk)
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else {
-      u32 temp = gUnk_8DFF6A4->currentPriority;
+      u32 temp = gAiData->currentPriority;
       temp -= gCardInfo.atk;
       temp += 0x7FF42E87;
-      gUnk_8DFF6A4->currentPriority = temp;
+      gAiData->currentPriority = temp;
     }
   }
 }
@@ -7294,9 +7294,9 @@ static void CheckCrushCardBeforeSpellActivation (void) {
       numCards++;
   }
   if (!numCards)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF9973C;
+    gAiData->currentPriority = 0x7FF9973C;
 }
 static void CheckSpellEffect94BeforeSpellActivation (void) {
   u8 row2;
@@ -7321,16 +7321,16 @@ static void CheckSpellEffect94BeforeSpellActivation (void) {
   ritualEffect = gCardInfo.ritualEffect;
   if (gTurnZones[row4][col4]->id != gRitualComponents[ritualEffect][2]) {
     if (gTurnZones[row4][col4]->id != gRitualComponents[ritualEffect][3]) {
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
       return;
     }
     else if (gTurnZones[row5][col5]->id != gRitualComponents[ritualEffect][2]) {
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
       return;
     }
   }
   else if (gTurnZones[row5][col5]->id != gRitualComponents[ritualEffect][3]) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   gStatMod.card = gRitualComponents[ritualEffect][1];
@@ -7344,20 +7344,20 @@ static void CheckSpellEffect94BeforeSpellActivation (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row4][col4]);
   SetFinalStat(&gStatMod);
   if (ritualAtk < gCardInfo.atk)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
-    gUnk_8DFF6A4->currentPriority = 0xFFFE - gCardInfo.atk;
+    gAiData->currentPriority = 0xFFFE - gCardInfo.atk;
     gStatMod.card = gTurnZones[row5][col5]->id;
     gStatMod.field = gDuel.field;
     gStatMod.stage = GetFinalStage(gTurnZones[row5][col5]);
     SetFinalStat(&gStatMod);
     if (ritualAtk < gCardInfo.atk)
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else {
-      u32 temp = gUnk_8DFF6A4->currentPriority;
+      u32 temp = gAiData->currentPriority;
       temp -= gCardInfo.atk;
       temp += 0x7FF42E87;
-      gUnk_8DFF6A4->currentPriority = temp;
+      gAiData->currentPriority = temp;
     }
   }
 }
@@ -7378,33 +7378,33 @@ static void CheckWarriorEliminationBeforeSpellActivation (void) {
       numCards++;
   }
   if (!numCards)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF9973C;
+    gAiData->currentPriority = 0x7FF9973C;
 }
 
 static void CheckMetalmorphBeforeSpellActivation (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (gTurnZones[row3][col3]->id == ZOA)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateMetalmorphAfterSpellActivation (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
-  if (gUnk_8DFF6A4->currentPriority == AI_PRIORITY_DISABLE)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
   gStatMod.card = gTurnZones[row3][col3]->id;
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
   SetFinalStat(&gStatMod);
-  if (gUnk_8DFF6A4->currentPriority < gCardInfo.atk + gCardInfo.def)
-    gUnk_8DFF6A4->currentPriority = 0x7FF55169;
+  if (gAiData->currentPriority < gCardInfo.atk + gCardInfo.def)
+    gAiData->currentPriority = 0x7FF55169;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckStainStormBeforeSpellActivation (void) {
@@ -7423,9 +7423,9 @@ static void CheckStainStormBeforeSpellActivation (void) {
       numCards++;
   }
   if (!numCards)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF9973C;
+    gAiData->currentPriority = 0x7FF9973C;
 }
 
 static void CheckDarkMagicRitualBeforeSpellActivation (void) {
@@ -7457,21 +7457,21 @@ static void CheckDarkMagicRitualBeforeSpellActivation (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row4][col4]);
   SetFinalStat(&gStatMod);
   if (ritualAtk <= gCardInfo.atk)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     u32 temp;
-    gUnk_8DFF6A4->currentPriority = 0xFFFE - gCardInfo.atk;
+    gAiData->currentPriority = 0xFFFE - gCardInfo.atk;
     gStatMod.card = gTurnZones[row5][col5]->id;
     gStatMod.field = gDuel.field;
     gStatMod.stage = GetFinalStage(gTurnZones[row5][col5]);
     SetFinalStat(&gStatMod);
     if (ritualAtk <= gCardInfo.atk)
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else {
-      u32 temp = gUnk_8DFF6A4->currentPriority;
+      u32 temp = gAiData->currentPriority;
       temp -= gCardInfo.atk;
       temp += 0x7FF42E87;
-      gUnk_8DFF6A4->currentPriority = temp;
+      gAiData->currentPriority = temp;
     }
   }
 }
@@ -7489,11 +7489,11 @@ static void CheckMessengerOfPeaceBeforeSpellActivation (void) {
     gStatMod.stage = GetFinalStage(gTurnZones[1][i]);
     SetFinalStat(&gStatMod);
     if (gCardInfo.atk >= 1500) {
-      gUnk_8DFF6A4->currentPriority = 0x7EEB5B47;
+      gAiData->currentPriority = 0x7EEB5B47;
       return;
     }
   }
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 //darkness approaches
@@ -7508,15 +7508,15 @@ static void CheckDarknessApproachesBeforeSpellActivation (void) {
       continue;
     SetCardInfo(gTurnZones[2][i]->id);
     if (gCardInfo.monsterEffect) {
-      gUnk_8DFF6A4->currentPriority = 0x7FFFFFF5;
+      gAiData->currentPriority = 0x7FFFFFF5;
       return;
     }
   }
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateAiPriorityAfterSpellActivationNoTrap (void) {
-  g8DFFA48[sCurrentSpellEffectId]();
+  gSpellAfterActivationEffects[sCurrentSpellEffectId]();
 }
 
 static void SetAiPriorityForSpellActivationNoTrap (void) {
@@ -7524,201 +7524,201 @@ static void SetAiPriorityForSpellActivationNoTrap (void) {
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
   sCurrentSpellEffectId = gCardInfo.spellEffect;
-  g8DFF7F0[gCardInfo.spellEffect]();
+  gSpellPreActivationEffects[gCardInfo.spellEffect]();
 }
 
 static void Check_SpellEffectNone (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpellEffectNoneAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSpellEffectNone2BeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpellEffectNone2AfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSpellEffectMonsterBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpellEffectMonsterAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void Check_Forest (void) {
-  gUnk_8DFF6A4->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+  gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateForestAfterSpellActivation (void) {
   u32 temp = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
-  if (temp <= gUnk_8DFF6A4->currentPriority)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  if (temp <= gAiData->currentPriority)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = temp + 0x7FC874FF;
+    gAiData->currentPriority = temp + 0x7FC874FF;
 }
 
 static void CheckWastelandBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+  gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateWastelandAfterSpellActivation (void) {
   u32 temp = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
-  if (temp <= gUnk_8DFF6A4->currentPriority)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  if (temp <= gAiData->currentPriority)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = temp + 0x7FC874FF;
+    gAiData->currentPriority = temp + 0x7FC874FF;
 }
 
 static void CheckMountainBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+  gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateMountainAfterSpellActivation (void) {
   u32 temp = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
-  if (temp <= gUnk_8DFF6A4->currentPriority)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  if (temp <= gAiData->currentPriority)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = temp + 0x7FC874FF;
+    gAiData->currentPriority = temp + 0x7FC874FF;
 }
 
 static void CheckSogenBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+  gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateSogenAfterSpellActivation (void) {
   u32 temp = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
-  if (temp <= gUnk_8DFF6A4->currentPriority)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  if (temp <= gAiData->currentPriority)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = temp + 0x7FC874FF;
+    gAiData->currentPriority = temp + 0x7FC874FF;
 }
 
 static void CheckUmiBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+  gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateUmiAfterSpellActivation (void) {
   u32 temp = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
-  if (temp <= gUnk_8DFF6A4->currentPriority)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  if (temp <= gAiData->currentPriority)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = temp + 0x7FC874FF;
+    gAiData->currentPriority = temp + 0x7FC874FF;
 }
 
 static void CheckYamiBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+  gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateYamiAfterSpellActivation (void) {
   u32 temp = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
-  if (temp <= gUnk_8DFF6A4->currentPriority)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  if (temp <= gAiData->currentPriority)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = temp + 0x7FC874FF;
+    gAiData->currentPriority = temp + 0x7FC874FF;
 }
 
 static void CheckMooyanCurryBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = gDuelLifePoints[WhoseTurn()];
+  gAiData->currentPriority = gDuelLifePoints[WhoseTurn()];
 }
 
 static void UpdateMooyanCurryAfterSpellActivation (void) {
-  if (gUnk_8DFF6A4->currentPriority >= gDuelLifePoints[WhoseTurn()])
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  if (gAiData->currentPriority >= gDuelLifePoints[WhoseTurn()])
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF99742;
+    gAiData->currentPriority = 0x7FF99742;
 }
 
 static void CheckRedMedicineBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = gDuelLifePoints[WhoseTurn()];
+  gAiData->currentPriority = gDuelLifePoints[WhoseTurn()];
 }
 
 static void UpdateRedMedicineAfterSpellActivation (void) {
-  if (gUnk_8DFF6A4->currentPriority >= gDuelLifePoints[WhoseTurn()])
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  if (gAiData->currentPriority >= gDuelLifePoints[WhoseTurn()])
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF99742;
+    gAiData->currentPriority = 0x7FF99742;
 }
 
 static void CheckGoblinsSecretRemedyBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = gDuelLifePoints[WhoseTurn()];
+  gAiData->currentPriority = gDuelLifePoints[WhoseTurn()];
 }
 
 static void UpdateGoblinsSecretRemedyAfterSpellActivation (void) {
-  if (gUnk_8DFF6A4->currentPriority >= gDuelLifePoints[WhoseTurn()])
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  if (gAiData->currentPriority >= gDuelLifePoints[WhoseTurn()])
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF99742;
+    gAiData->currentPriority = 0x7FF99742;
 }
 
 static void CheckSoulOfThePureBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = gDuelLifePoints[WhoseTurn()];
+  gAiData->currentPriority = gDuelLifePoints[WhoseTurn()];
 }
 
 static void UpdateSoulOfThePureAfterSpellActivation (void) {
-  if (gUnk_8DFF6A4->currentPriority >= gDuelLifePoints[WhoseTurn()])
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  if (gAiData->currentPriority >= gDuelLifePoints[WhoseTurn()])
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF99742;
+    gAiData->currentPriority = 0x7FF99742;
 }
 
 static void CheckDianKetoTheCureMasterBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = gDuelLifePoints[WhoseTurn()];
+  gAiData->currentPriority = gDuelLifePoints[WhoseTurn()];
 }
 
 static void UpdateDianKetoTheCureMasterAfterSpellActivation (void) {
-  if (gUnk_8DFF6A4->currentPriority >= gDuelLifePoints[WhoseTurn()])
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  if (gAiData->currentPriority >= gDuelLifePoints[WhoseTurn()])
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF99742;
+    gAiData->currentPriority = 0x7FF99742;
 }
 
 static void CheckSparksBeforeSpellActivation (void) {
   if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= 50)
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF99743;
+    gAiData->currentPriority = 0x7FF99743;
 }
 
 static void UpdateSparksAfterSpellActivation (void) {}
 
 static void CheckHinotamaBeforeSpellActivation (void) {
   if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= 100)
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF99743;
+    gAiData->currentPriority = 0x7FF99743;
 }
 
 static void UpdateHinotamaAfterSpellActivation (void) {}
 
 static void CheckFinalFlameBeforeSpellActivation (void) {
   if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= 200)
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF99743;
+    gAiData->currentPriority = 0x7FF99743;
 }
 
 static void UpdateFinalFlameAfterSpellActivation (void) {}
 
 static void CheckOokaziBeforeSpellActivation (void) {
   if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= 500)
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF99743;
+    gAiData->currentPriority = 0x7FF99743;
 }
 
 static void UpdateOokaziAfterSpellActivation (void) {}
 
 static void CheckTremendousFireBeforeSpellActivation (void) {
   if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= 1000)
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF99743;
+    gAiData->currentPriority = 0x7FF99743;
 }
 
 static void UpdateTremendousFireAfterSpellActivation (void) {}
@@ -7726,11 +7726,11 @@ static void UpdateTremendousFireAfterSpellActivation (void) {}
 //Check whether to use Dark Hole
 static void CheckDarkHoleBeforeSpellActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[2]) != MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF9973F;
+    gAiData->currentPriority = 0x7FF9973F;
 }
 
 static void UpdateDarkHoleAfterSpellActivation (void) {}
@@ -7738,9 +7738,9 @@ static void UpdateDarkHoleAfterSpellActivation (void) {}
 //Check whether to use Raigeki
 static void CheckRaigekiBeforeSpellActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF9973E;
+    gAiData->currentPriority = 0x7FF9973E;
 }
 
 static void UpdateRaigekiAfterSpellActivation (void) {}
@@ -7946,37 +7946,37 @@ static void UpdatePowerOfKaishinAfterSpellActivation (void) {
 }
 
 static void CheckSpellEffectNone47BeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpellEffectNone47AfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 //stop defense
 static void CheckStopDefenseBeforeSpellActivation (void) {
   if (!GetNumCardsDefendingInRow(1))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FB3183E;
+    gAiData->currentPriority = 0x7FB3183E;
 }
 
 static void UpdateStopDefenseAfterSpellActivation (void) {}
 
 static void CheckDragonCaptureJarBeforeSpellActivation (void) {
   if (!NumFaceUpMatchingTypeInRow(1, TYPE_DRAGON))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF9973C;
+    gAiData->currentPriority = 0x7FF9973C;
 }
 
 static void UpdateDragonCaptureJarAfterSpellActivation (void) {}
 
 static void CheckSwordsOfRevealingLightBeforeSpellActivation (void) {
   if (gTurnDuelistBattleState[INACTIVE_DUELIST]->sorlTurns)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EEB5B46;
+    gAiData->currentPriority = 0x7EEB5B46;
 }
 
 static void UpdateSwordsOfRevealingLightAfterSpellActivation (void) {}
@@ -7986,118 +7986,118 @@ static void CheckDarkPiercingLightBeforeSpellActivation (void) {
   u8 i;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++)
     if (gTurnZones[1][i]->id != CARD_NONE && !gTurnZones[1][i]->isFaceUp) {
-      gUnk_8DFF6A4->currentPriority = 0x7FFFFFF1;
+      gAiData->currentPriority = 0x7FFFFFF1;
       return;
     }
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateDarkPiercingLightAfterSpellActivation (void) {}
 
 static void CheckSpellbindingCircleBeforeSpellActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = GetTotalFaceUpAtkAndDefInRow(INACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalFaceUpAtkAndDefInRow(INACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateSpellbindingCircleAfterSpellActivation (void) {
-  if (gUnk_8DFF6A4->currentPriority == AI_PRIORITY_DISABLE)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->currentPriority <= GetTotalFaceUpAtkAndDefInRow(INACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  if (gAiData->currentPriority <= GetTotalFaceUpAtkAndDefInRow(INACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF5516C;
+    gAiData->currentPriority = 0x7FF5516C;
 }
 
 static void UpdateElegantEgotistAfterSpellActivation (void) {}
 
 static void CheckElegant54BeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateElegant54AfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckWidespreadRuinBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateWidespreadRuinAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckHouseOfAdhesiveTapeBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateHouseOfAdhesiveTapeAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckEatgaboonBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateEatgaboonAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckBearTrapBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateBearTrapAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckInvisibleWireBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateInvisibleWireAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckAcidTrapHoleBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateAcidTrapHoleAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckGoblinFanBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateGoblinFanAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckBadReactionToSimochiBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateBadReactionToSimochiAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckReverseTrapBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateReverseTrapAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckFakeTrapBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateFakeTrapAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateBlackLusterRitualAfterSpellActivation (void) {}
@@ -8160,10 +8160,10 @@ static void UpdateSpellEffect75AfterSpellActivation (void) {}
 // Feather duster?
 static void CheckHarpiesFeatherDusterBeforeSpellActivation (void) {
   u8 i;
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     if (gTurnZones[0][i]->id != CARD_NONE) {
-      gUnk_8DFF6A4->currentPriority = 0x7FF99744;
+      gAiData->currentPriority = 0x7FF99744;
       break;
     }
   }
@@ -8207,18 +8207,18 @@ static void UpdateCrushCardAfterSpellActivation (void) {}
 
 static void CheckShadowSpellBeforeSpellActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = GetTotalFaceUpAtkAndDefInRow(INACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalFaceUpAtkAndDefInRow(INACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static inline void UpdateShadowSpellAfterSpellActivationInline (void) {
-  if (gUnk_8DFF6A4->currentPriority == AI_PRIORITY_DISABLE)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->currentPriority <= GetTotalFaceUpAtkAndDefInRow(INACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  if (gAiData->currentPriority <= GetTotalFaceUpAtkAndDefInRow(INACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF5516C;
+    gAiData->currentPriority = 0x7FF5516C;
 }
 
 static void UpdateShadowSpellAfterSpellActivation (void) {
@@ -8295,10 +8295,10 @@ static void UpdateWarriorEliminationAfterSpellActivation (void) {}
 
 static void CheckCursebreakerBeforeSpellActivation (void) {
   u8 i;
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     if (gTurnZones[2][i]->id != CARD_NONE && PermStage(gTurnZones[2][i]) < 0) {
-      gUnk_8DFF6A4->currentPriority = 0x7FF5516A;
+      gAiData->currentPriority = 0x7FF5516A;
       break;
     }
   }
@@ -8307,11 +8307,11 @@ static void CheckCursebreakerBeforeSpellActivation (void) {
 static void UpdateCursebreakerAfterSpellActivation (void) {}
 
 static void CheckEternalRestBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
   if (!NumFaceUpMatchingTypeInRow(1, TYPE_ZOMBIE))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF9973C;
+    gAiData->currentPriority = 0x7FF9973C;
 }
 
 static void UpdateEternalRestAfterSpellActivation (void) {}
@@ -8335,31 +8335,31 @@ static void UpdateWingedTrumpeterAfterSpellActivation (void) {
 static void UpdateStainStormAfterSpellActivation (void) {}
 
 static void CheckEradicatingAerosolBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
   if (!NumFaceUpMatchingTypeInRow(1, TYPE_INSECT))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF9973C;
+    gAiData->currentPriority = 0x7FF9973C;
 }
 
 static void UpdateEradicatingAerosolAfterSpellActivation (void) {}
 
 static void CheckBreathOfLightBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
   if (!NumFaceUpMatchingTypeInRow(1, TYPE_ROCK))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF9973C;
+    gAiData->currentPriority = 0x7FF9973C;
 }
 
 static void UpdateBreathOfLightAfterSpellActivation (void) {}
 
 static void CheckEternalDroughtBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
   if (!NumFaceUpMatchingTypeInRow(1, TYPE_FISH))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF9973C;
+    gAiData->currentPriority = 0x7FF9973C;
 }
 
 static void UpdateEternalDroughtAfterSpellActivation (void) {}
@@ -8369,10 +8369,10 @@ static void CheckTheInexperiencedSpyBeforeSpellActivation (void) {
   u8 i;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++)
     if (gTurnHands[INACTIVE_DUELIST][i]->id != CARD_NONE && !gTurnHands[INACTIVE_DUELIST][i]->isFaceUp) {
-      gUnk_8DFF6A4->currentPriority = 0x7FFFFFF0;
+      gAiData->currentPriority = 0x7FFFFFF0;
       return;
     }
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateTheInexperiencedSpyAfterSpellActivation (void) {}
@@ -8381,9 +8381,9 @@ static void UpdateDarkMagicRitualAfterSpellActivation (void) {}
 // pot of greed?
 static void CheckPotOfGreedBeforeSpellActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[4]) < 2)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EEB5B44;
+    gAiData->currentPriority = 0x7EEB5B44;
 }
 
 static void UpdatePotOfGreedAfterSpellActivation (void) {}
@@ -8392,31 +8392,31 @@ static void UpdatePotOfGreedAfterSpellActivation (void) {}
 static void CheckRestructerRevolutionBeforeSpellActivation (void) {
   u8 numNonEmptyZones = 5 - NumEmptyZonesInRow(gTurnHands[INACTIVE_DUELIST]);
   if (!numNonEmptyZones)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= numNonEmptyZones * 200)
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFEF;
+    gAiData->currentPriority = 0x7FFFFFEF;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
 }
 
 static void UpdateRestructerRevolutionAfterSpellActivation (void) {}
 
 static void CheckLastDayOfWitchBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
   if (!NumFaceUpMatchingTypeInRow(1, TYPE_MAGICIAN))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF9973C;
+    gAiData->currentPriority = 0x7FF9973C;
 }
 
 static void UpdateLastDayOfWitchAfterSpellActivation (void) {}
 
 static void CheckExileOfTheWickedBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
   if (!NumFaceUpMatchingTypeInRow(1, TYPE_FIEND))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF9973C;
+    gAiData->currentPriority = 0x7FF9973C;
 }
 
 static void UpdateExileOfTheWickedAfterSpellActivation (void) {}
@@ -8424,22 +8424,22 @@ static void UpdateExileOfTheWickedAfterSpellActivation (void) {}
 // Multiply
 static void CheckMultiplyBeforeSpellActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], KURIBOH))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF32E7F;
+    gAiData->currentPriority = 0x7FF32E7F;
 }
 
 static void UpdateMultiplyAfterSpellActivation (void) {}
 
 static void CheckChangeOfHeartBeforeSpellActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF99746;
+    gAiData->currentPriority = 0x7FF99746;
 }
 
 static void UpdateChangeOfHeartAfterSpellActivation (void) {}
@@ -8451,20 +8451,20 @@ static void CheckBlackIllusionRitualBeforeSpellActivation (void) {
 static void UpdateBlackIllusionRitualAfterSpellActivation (void) {}
 
 static void CheckAntiRaigekiBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateAntiRaigekiAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckBrainControlBeforeSpellActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF99746;
+    gAiData->currentPriority = 0x7FF99746;
 }
 
 static void UpdateBrainControlAfterSpellActivation (void) {}
@@ -8472,21 +8472,21 @@ static void UpdateBrainControlAfterSpellActivation (void) {}
 // monster reborn?
 static void CheckMonsterRebornBeforeSpellActivation (void) {
   if (gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard == CARD_NONE)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FB3183D;
+    gAiData->currentPriority = 0x7FB3183D;
 }
 
 static void UpdateMonsterRebornAfterSpellActivation (void) {}
 
 static void CheckInfiniteDismissalBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateInfiniteDismissalAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSevenCompletedBeforeSpellActivation (void) {
@@ -8499,37 +8499,37 @@ static void UpdateSevenCompletedAfterSpellActivation (void) {
 
 static void CheckBeckonToDarknessBeforeSpellActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF7745C;
+    gAiData->currentPriority = 0x7FF7745C;
 }
 
 static void UpdateBeckonToDarknessAfterSpellActivation (void) {}
 
 static void CheckTorrentialTributeBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateTorrentialTributeAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckGravediggerGhoulBeforeSpellActivation (void) {
   if (gTurnDuelistBattleState[ACTIVE_DUELIST]->graveyard == CARD_NONE)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EEB5B45;
+    gAiData->currentPriority = 0x7EEB5B45;
 }
 
 static void UpdateGravediggerGhoulAfterSpellActivation (void) {}
 //heavy storm
 static void CheckHeavyStormBeforeSpellActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[2]) != MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW && NumEmptyZonesInRow(gTurnZones[0]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFD;
+    gAiData->currentPriority = 0x7FFFFFFD;
 }
 
 static void UpdateHeavyStormAfterSpellActivation (void) {}
@@ -8541,11 +8541,11 @@ static void UpdateHeavyStormAfterSpellActivation (void) {}
 //but given such a simplistic check, activating heavy storm is always better
 static void CheckFinalDestinyBeforeSpellActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[2]) != MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW && NumEmptyZonesInRow(gTurnZones[0]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFE;
+    gAiData->currentPriority = 0x7FFFFFFE;
 }
 
 static void UpdateFinalDestinyAfterSpellActivation (void) {}
@@ -8553,59 +8553,59 @@ static void UpdateMessengerOfPeaceAfterSpellActivation (void) {}
 static void UpdateDarknessApproachesAfterSpellActivation (void) {}
 
 static void CheckAmazonArchersBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateAmazonArchersAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckDestinyBoardBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateDestinyBoardAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSpiritMessageIBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpiritMessageIAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSpiritMessageNBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpiritMessageNAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSpiritMessageABeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpiritMessageAAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSpiritMessageLBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpiritMessageLAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckJamBreedingMachineBeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateJamBreedingMachineAfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckCyclonLaserBeforeSpellActivation (void) {
@@ -8617,131 +8617,131 @@ static void UpdateCyclonLaserAfterSpellActivation (void) {
 }
 
 static void CheckSpellEffect134BeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpellEffect134AfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSpellEffect135BeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpellEffect135AfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSpellEffect136BeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpellEffect136AfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSpellEffect137BeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpellEffect137AfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSpellEffect138BeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpellEffect138AfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSpellEffect139BeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpellEffect139AfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSpellEffect140BeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpellEffect140AfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSpellEffect141BeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpellEffect141AfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSpellEffect142BeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpellEffect142AfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSpellEffect143BeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpellEffect143AfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSpellEffect144BeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpellEffect144AfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSpellEffect145BeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpellEffect145AfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSpellEffect146BeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpellEffect146AfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSpellEffect147BeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpellEffect147AfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSpellEffect148BeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpellEffect148AfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSpellEffect149BeforeSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSpellEffect149AfterSpellActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateAiPriorityAfterSpellActivationWithTrap (void) {
@@ -8752,1208 +8752,1208 @@ static void SetAiPriorityForSpellActivationWithTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  g201CB40 = gCardInfo.spellEffect;
+  sUnusedSpellEffectId = gCardInfo.spellEffect;
   SetAiPriorityForSpellActivationNoTrap();
 }
 
 static void DisableUnusedAiPriorityEntry0 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry150 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry1 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry151 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry2 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry152 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry3 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry153 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry4 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry154 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry5 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry155 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry6 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry156 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry7 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry157 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry8 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry158 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry9 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry159 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry10 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry160 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry11 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry161 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry12 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry162 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry13 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry163 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry14 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry164 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry15 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry165 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry16 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry166 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry17 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry167 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry18 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry168 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry19 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry169 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry20 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry170 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry21 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry171 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry22 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry172 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry23 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry173 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry24 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry174 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry25 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry175 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry26 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry176 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry27 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry177 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry28 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry178 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry29 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry179 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry30 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry180 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry31 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry181 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry32 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry182 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry33 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry183 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry34 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry184 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry35 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry185 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry36 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry186 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry37 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry187 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry38 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry188 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry39 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry189 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry40 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry190 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry41 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry191 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry42 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry192 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry43 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry193 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry44 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry194 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry45 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry195 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry46 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry196 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry47 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry197 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry48 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry198 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry49 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry199 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry50 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry200 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry51 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry201 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry52 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry202 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry53 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry203 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry54 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry204 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry55 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry205 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry56 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry206 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry57 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry207 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry58 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry208 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry59 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry209 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry60 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry210 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry61 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry211 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry62 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry212 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry63 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry213 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry64 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry214 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry65 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry215 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry66 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry216 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry67 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry217 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry68 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry218 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry69 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry219 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry70 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry220 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry71 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry221 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry72 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry222 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry73 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry223 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry74 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry224 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry75 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry225 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry76 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry226 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry77 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry227 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry78 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry228 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry79 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry229 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry80 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry230 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry81 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry231 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry82 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry232 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry83 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry233 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry84 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry234 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry85 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry235 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry86 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry236 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry87 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry237 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry88 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry238 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry89 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry239 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry90 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry240 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry91 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry241 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry92 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry242 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry93 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry243 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry94 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry244 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry95 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry245 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry96 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry246 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry97 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry247 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry98 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry248 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry99 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry249 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry100 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry250 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry101 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry251 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry102 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry252 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry103 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry253 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry104 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry254 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry105 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry255 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry106 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry256 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry107 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry257 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry108 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry258 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry109 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry259 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry110 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry260 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry111 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry261 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry112 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry262 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry113 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry263 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry114 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry264 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry115 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry265 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry116 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry266 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry117 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry267 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry118 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry268 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry119 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry269 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry120 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry270 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry121 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry271 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry122 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry272 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry123 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry273 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry124 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry274 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry125 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry275 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry126 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry276 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry127 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry277 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry128 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry278 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry129 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry279 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry130 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry280 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry131 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry281 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry132 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry282 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry133 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry283 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry134 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry284 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry135 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry285 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry136 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry286 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry137 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry287 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry138 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry288 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry139 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry289 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry140 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry290 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry141 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry291 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry142 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry292 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry143 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry293 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry144 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry294 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry145 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry295 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry146 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry296 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry147 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry297 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry148 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry298 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry149 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void DisableUnusedAiPriorityEntry299 (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckRelinquishedBeforeMonsterActivation (void) {
@@ -9961,7 +9961,7 @@ static void CheckRelinquishedBeforeMonsterActivation (void) {
   u32 numCards;
   u8 i;
   if (!numNonEmptyZones) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   numCards = 0;
@@ -9969,9 +9969,9 @@ static void CheckRelinquishedBeforeMonsterActivation (void) {
     if (gTurnZones[1][i]->id != CARD_NONE && IsGodCard(gTurnZones[1][i]->id) == 1)
       numCards++;
   if (numNonEmptyZones == numCards)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FFBBA26;
+    gAiData->currentPriority = 0x7FFBBA26;
 }
 
 static void CheckThousandEyesRestrictBeforeMonsterActivation (void) {
@@ -9979,7 +9979,7 @@ static void CheckThousandEyesRestrictBeforeMonsterActivation (void) {
   u32 numCards;
   u8 i;
   if (!numNonEmptyZones) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   numCards = 0;
@@ -9987,9 +9987,9 @@ static void CheckThousandEyesRestrictBeforeMonsterActivation (void) {
     if (gTurnZones[1][i]->id != CARD_NONE && IsGodCard(gTurnZones[1][i]->id) == 1)
       numCards++;
   if (numNonEmptyZones == numCards)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FFDDD06;
+    gAiData->currentPriority = 0x7FFDDD06;
 }
 
 static void CheckCastleOfDarkIllusionsBeforeMonsterActivation (void) {
@@ -10000,11 +10000,11 @@ static void CheckCastleOfDarkIllusionsBeforeMonsterActivation (void) {
       if (gTurnZones[2][i]->id == CARD_NONE && gTurnZones[2][i]->isFaceUp)
         numCards++;
     if (!numCards) {
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
       return;
     }
   }
-  gUnk_8DFF6A4->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+  gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 // catapult turtle
@@ -10017,7 +10017,7 @@ static void CheckCatapultTurtleBeforeMonsterActivation (void) {
       gTurnZones[2][i]->id != CATAPULT_TURTLE && !gTurnZones[2][i]->isLocked)
         numCards++;
   if (!numCards) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   totalAtk = 0;
@@ -10031,13 +10031,13 @@ static void CheckCatapultTurtleBeforeMonsterActivation (void) {
     totalAtk += gCardInfo.atk;
   }
   if (!totalAtk) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= totalAtk)
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFEE;
+    gAiData->currentPriority = 0x7FFFFFEE;
 }
 
 static void CheckGyakutennoMegamiBeforeMonsterActivation (void) {
@@ -10054,9 +10054,9 @@ static void CheckGyakutennoMegamiBeforeMonsterActivation (void) {
       numCards++;
   }
   if (!numCards)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D56F;
+    gAiData->currentPriority = 0x7EF2D56F;
 }
 
 static void CheckMysticLampBeforeMonsterActivation (void) {
@@ -10067,11 +10067,11 @@ static void CheckMysticLampBeforeMonsterActivation (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
   if (!gCardInfo.atk)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= gCardInfo.atk)
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFEB;
+    gAiData->currentPriority = 0x7FFFFFEB;
 }
 
 static void CheckLeghulBeforeMonsterActivation (void) {
@@ -10082,26 +10082,26 @@ static void CheckLeghulBeforeMonsterActivation (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
   if (!gCardInfo.atk)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= gCardInfo.atk)
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFEA;
+    gAiData->currentPriority = 0x7FFFFFEA;
 }
 
 // Ra battle mode?
 static void CheckTheWingedDragonOfRaBattleModeBeforeMonsterActivation (void) {
   if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] < gDuelLifePoints[WhoseTurn()])
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] == gDuelLifePoints[WhoseTurn()])
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFE7;
+    gAiData->currentPriority = 0x7FFFFFE7;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckReflectBounderBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   if (GetNumFaceUpCardsInRow(1)) {
@@ -10111,22 +10111,22 @@ static void CheckReflectBounderBeforeMonsterActivation (void) {
     gStatMod.stage = GetFinalStage(gTurnZones[1][zone]);
     SetFinalStat(&gStatMod);
     if (!gCardInfo.atk) {
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
       return;
     }
     if (gCardInfo.atk >= gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]]) {
-      gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+      gAiData->currentPriority = 0x7FFFFFFF;
       return;
     }
   }
-  gUnk_8DFF6A4->currentPriority = 0x7FFFFFE9;
+  gAiData->currentPriority = 0x7FFFFFE9;
 }
 
 static void CheckParasiteParacideBeforeMonsterActivation (void) {
   u16 atk;
   u8 highestAtkZone;
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   highestAtkZone = HighestAtkMonInRowExceptGodCards(gTurnZones[1]);
@@ -10144,11 +10144,11 @@ static void CheckParasiteParacideBeforeMonsterActivation (void) {
     gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
     SetFinalStat(&gStatMod);
     if (atk <= gCardInfo.atk) {
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
       return;
     }
   }
-  gUnk_8DFF6A4->currentPriority = 0x7FF55170;
+  gAiData->currentPriority = 0x7FF55170;
 }
 
 // Pinch Hopper?
@@ -10157,7 +10157,7 @@ static void CheckPinchHopperBeforeMonsterActivation (void) {
   u8 row2, col2;
   u16 atk;
   if (!NumCardsOfTypeInRow(gTurnZones[4], TYPE_INSECT)) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   insectMonZone = HighestAtkMonOfTypeInRow(gTurnZones[4], TYPE_INSECT);
@@ -10173,9 +10173,9 @@ static void CheckPinchHopperBeforeMonsterActivation (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
   if (atk <= gCardInfo.atk)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FB3183C;
+    gAiData->currentPriority = 0x7FB3183C;
 }
 
 static void CheckExarionUniverseBeforeMonsterActivation (void) {
@@ -10186,11 +10186,11 @@ static void CheckExarionUniverseBeforeMonsterActivation (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
   if (!gCardInfo.atk)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= gCardInfo.atk)
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFED;
+    gAiData->currentPriority = 0x7FFFFFED;
 }
 
 //Byser Shock?
@@ -10198,7 +10198,7 @@ static void CheckByserShockBeforeMonsterActivation (void) {
   u8 i, col2;
   u32 numCards;
   if (!NumEmptyZonesInRow(gTurnHands[INACTIVE_DUELIST])) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   numCards = 0;
@@ -10209,7 +10209,7 @@ static void CheckByserShockBeforeMonsterActivation (void) {
     if (gTurnZones[0][i]->id != CARD_NONE && !IsCardFaceUp(gTurnZones[0][i]))
       numCards++;
   if (!numCards) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   col2 = sAI_Command.zone1Position & 0xF;
@@ -10218,17 +10218,17 @@ static void CheckByserShockBeforeMonsterActivation (void) {
     if (i != col2 && gTurnZones[2][i]->id != CARD_NONE && !IsCardFaceUp(gTurnZones[2][i]))
       numCards++;
   if (numCards) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
-  gUnk_8DFF6A4->currentPriority = 0x7FF5516D;
+  gAiData->currentPriority = 0x7FF5516D;
 }
 
 //XY_DRAGON Cannon?
 static void CheckXyDragonCannonBeforeMonsterActivation (void) {
   u8 i, numCards;
   if (NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) == MAX_ZONES_IN_ROW) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   numCards = 0;
@@ -10236,16 +10236,16 @@ static void CheckXyDragonCannonBeforeMonsterActivation (void) {
     if (gTurnZones[0][i]->id != CARD_NONE && IsCardFaceUp(gTurnZones[0][i]) == TRUE)
       numCards++;
   if (!numCards)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFF3;
+    gAiData->currentPriority = 0x7FFFFFF3;
 }
 
 //XZ_Tank Cannon?
 static void CheckXzTankCannonBeforeMonsterActivation (void) {
   u8 i, numCards;
   if (NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) == MAX_ZONES_IN_ROW) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   numCards = 0;
@@ -10253,15 +10253,15 @@ static void CheckXzTankCannonBeforeMonsterActivation (void) {
     if (gTurnZones[0][i]->id != CARD_NONE && !IsCardFaceUp(gTurnZones[0][i]))
       numCards++;
   if (!numCards)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFF2;
+    gAiData->currentPriority = 0x7FFFFFF2;
 }
 
 static void CheckYzTankDragonBeforeMonsterActivation (void) {
   u8 i, numCards;
   if (NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) == MAX_ZONES_IN_ROW) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   numCards = 0;
@@ -10269,15 +10269,15 @@ static void CheckYzTankDragonBeforeMonsterActivation (void) {
     if (gTurnZones[1][i]->id != CARD_NONE && !IsCardFaceUp(gTurnZones[1][i]))
       numCards++;
   if (!numCards)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF5516E;
+    gAiData->currentPriority = 0x7FF5516E;
 }
 
 static void CheckXyzDragonCannonBeforeMonsterActivation (void) {
   u8 i, numCards;
   if (NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) == MAX_ZONES_IN_ROW) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   numCards = 0;
@@ -10289,31 +10289,31 @@ static void CheckXyzDragonCannonBeforeMonsterActivation (void) {
       numCards++;
   }
   if (!numCards)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF5516F;
+    gAiData->currentPriority = 0x7FF5516F;
 }
 
 // Puppet master
 static void CheckPuppetMasterBeforeMonsterActivation (void) {
   if (gTurnDuelistBattleState[ACTIVE_DUELIST]->graveyard != GERNIA) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   if (WhoseTurn() == 0) {
     if (gDuelLifePoints[DUEL_PLAYER] < 1000) {
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
       return;
     }
   }
   else if (gDuelLifePoints[DUEL_OPPONENT] < 1000) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   if (NumEmptyZonesInRow(gTurnZones[2]) < 1)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF32E86;
+    gAiData->currentPriority = 0x7FF32E86;
 }
 
 static void CheckPenguinTorpedoBeforeMonsterActivation (void) {
@@ -10324,11 +10324,11 @@ static void CheckPenguinTorpedoBeforeMonsterActivation (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
   if (!gCardInfo.atk)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= gCardInfo.atk)
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFEC;
+    gAiData->currentPriority = 0x7FFFFFEC;
 }
 
 // berserk dragon
@@ -10340,7 +10340,7 @@ static void CheckBerserkDragonBeforeMonsterActivation (void) {
   u16 dragonAtk;
   u8 numCards, activate;
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   if (WhoseTurn() == 0) {
@@ -10397,15 +10397,15 @@ static void CheckBerserkDragonBeforeMonsterActivation (void) {
       curPlayerLP -= enemyDef - dragonAtk;
   }
   if (curEnemyLP <= 0)
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else if (curPlayerLP <= 0)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (!activate)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (!numCards)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EF1C3F5;
+    gAiData->currentPriority = 0x7EF1C3F5;
 }
 
 static void CheckFGDBeforeMonsterActivation (void) {
@@ -10420,13 +10420,13 @@ static void CheckFGDBeforeMonsterActivation (void) {
   }
   temp -= NumEmptyZonesInRow(gTurnZones[0]) - 5;
   if (!temp)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF99745;
+    gAiData->currentPriority = 0x7FF99745;
 }
 
 static void UpdateAiPriorityAfterMonsterEffect (void) {
-  g8E00330[sCurrentMonsterEffectId]();
+  gMonsterPostActionEffects[sCurrentMonsterEffectId]();
 }
 
 static void SetAiPriorityForMonsterEffect (void) {
@@ -10434,23 +10434,23 @@ static void SetAiPriorityForMonsterEffect (void) {
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
   sCurrentMonsterEffectId = gCardInfo.monsterEffect;
-  g8E00150[gCardInfo.monsterEffect]();
+  gMonsterPreActivationEffects[gCardInfo.monsterEffect]();
 }
 
 static void CheckMonsterEffectNoneBeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateMonsterEffectNoneAfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckReaperOfTheCardsBeforeMonsterActivation (void) {
   u8 i;
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     if (gTurnZones[0][i]->id != CARD_NONE) {
-      gUnk_8DFF6A4->currentPriority = 0x7FFFFFF4;
+      gAiData->currentPriority = 0x7FFFFFF4;
       break;
     }
   }
@@ -10461,9 +10461,9 @@ static void UpdateReaperOfTheCardsAfterMonsterActivation (void) {}
 static void CheckFairysGiftBeforeMonsterActivation (void) {
   u8 turn = WhoseTurn();
   if (65000 - gDuelLifePoints[turn] < 1000) //TODO: MAX_LIFE_POINTS
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EEE8FA3;
+    gAiData->currentPriority = 0x7EEE8FA3;
 }
 
 static void UpdateFairysGiftAfterMonsterActivation (void) {}
@@ -10474,146 +10474,146 @@ static void UpdateThousandEyesRestrictAfterMonsterActivation (void) {}
 
 static void CheckSkelengelBeforeMonsterActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[4]))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EEE8FA1;
+    gAiData->currentPriority = 0x7EEE8FA1;
 }
 
 static void UpdateSkelengelAfterMonsterActivation (void) {}
 
 static void CheckHarpieLadyBeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], HARPIES_PET_DRAGON))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateHarpieLadyAfterMonsterActivation (void) {
-  if (gUnk_8DFF6A4->currentPriority == AI_PRIORITY_DISABLE)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->currentPriority = 0x7EFD83DA;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7EFD83DA;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckHarpieLadySistersBeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], HARPIES_PET_DRAGON))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateHarpieLadySistersAfterMonsterActivation (void) {
-  if (gUnk_8DFF6A4->currentPriority == AI_PRIORITY_DISABLE)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D578;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7EF2D578;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 // Time Wizard
 static void CheckTimeWizardBeforeMonsterActivation (void) {
   if (NumCardMatchesInRow(gTurnZones[2], BABY_DRAGON) > 0)
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D567;
+    gAiData->currentPriority = 0x7EF2D567;
   else if (NumCardMatchesInRow(gTurnZones[2], DARK_MAGICIAN) > 0)
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D567;
+    gAiData->currentPriority = 0x7EF2D567;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateTimeWizardAfterMonsterActivation (void) {}
 
 static void UpdateCastleOfDarkIllusionsAfterMonsterActivation (void) {
-  if (gUnk_8DFF6A4->currentPriority == AI_PRIORITY_DISABLE)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->currentPriority = 0x7FDDD1BF;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7FDDD1BF;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckMysticalElfBeforeMonsterActivation (void) {
   if (NumCardMatchesInRow(gTurnZones[2], BLUE_EYES_WHITE_DRAGON) > 0)
-    gUnk_8DFF6A4->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateMysticalElfAfterMonsterActivation (void) {
-  if (gUnk_8DFF6A4->currentPriority == AI_PRIORITY_DISABLE)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D579;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7EF2D579;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckCurseOfDragonBeforeMonsterActivation (void) {
   if (gDuel.field == FIELD_WASTELAND)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateCurseOfDragonAfterMonsterActivation (void) {
-  if (gUnk_8DFF6A4->currentPriority == AI_PRIORITY_DISABLE)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->currentPriority = 0x7FB3183F;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7FB3183F;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckFlameSwordsmanBeforeMonsterActivation (void) {
   if (!NumFaceUpMatchingTypeInRow(1, TYPE_DINOSAUR))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF77455;
+    gAiData->currentPriority = 0x7FF77455;
 }
 
 static void UpdateFlameSwordsmanAfterMonsterActivation (void) {}
 
 static void CheckGiantSoldierOfStoneBeforeMonsterActivation (void) {
   if (gDuel.field == FIELD_ARENA)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateGiantSoldierOfStoneAfterMonsterActivation (void) {
-  if (gUnk_8DFF6A4->currentPriority == AI_PRIORITY_DISABLE)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->currentPriority = 0x7FB3183F;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7FB3183F;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckBattleOxBeforeMonsterActivation (void) {
   if (!NumFaceUpMatchingAttributeInRow(1, ATTRIBUTE_PYRO))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF77454;
+    gAiData->currentPriority = 0x7FF77454;
 }
 
 static void UpdateBattleOxAfterMonsterActivation (void) {}
 
 static void CheckMonsterTamerBeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], DUNGEON_WORM))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateMonsterTamerAfterMonsterActivation (void) {
-  if (gUnk_8DFF6A4->currentPriority == AI_PRIORITY_DISABLE)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D577;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7EF2D577;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckPumpkingTheKingOfGhostsBeforeMonsterActivation (void) {
@@ -10621,25 +10621,25 @@ static void CheckPumpkingTheKingOfGhostsBeforeMonsterActivation (void) {
   u8 numDragonZombie = NumCardMatchesInRow(gTurnZones[2], DRAGON_ZOMBIE);
   u8 numClownZombie = NumCardMatchesInRow(gTurnZones[2], CLOWN_ZOMBIE);
   if (!numArmoredZombie && !numDragonZombie && !numClownZombie)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdatePumpkingTheKingOfGhostsAfterMonsterActivation (void) {
-  if (gUnk_8DFF6A4->currentPriority == AI_PRIORITY_DISABLE)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D576;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7EF2D576;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckMammothGraveyardBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF5516B;
+    gAiData->currentPriority = 0x7FF5516B;
 }
 
 static void UpdateMammothGraveyardAfterMonsterActivation (void) {}
@@ -10649,35 +10649,35 @@ static void CheckGoddessOfWhimBeforeMonsterActivation (void) {
   u32 numNonEmptyZones; //TODO: rename
   u32 numNonEmptyZones2; // ^
   if (!NumEmptyZonesInRow(gTurnZones[4])) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   numNonEmptyZones = 5 - NumEmptyZonesInRow(gTurnZones[1]);
   numNonEmptyZones2 = 5 - NumEmptyZonesInRow(gTurnZones[2]);
   if (numNonEmptyZones2 < 2)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (numNonEmptyZones >= numNonEmptyZones2)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EEE8FA0;
+    gAiData->currentPriority = 0x7EEE8FA0;
 }
 
 static void UpdateGoddessOfWhimAfterMonsterActivation (void) {}
 
 static void CheckSpiritOfTheMountainBeforeMonsterActivation (void) {
   if (gDuel.field == FIELD_MOUNTAIN)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateSpiritOfTheMountainAfterMonsterActivation (void) {
-  if (gUnk_8DFF6A4->currentPriority == AI_PRIORITY_DISABLE)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->currentPriority = 0x7FB3183F;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7FB3183F;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckDragonSeekerBeforeMonsterActivation (void) {
@@ -10692,45 +10692,45 @@ static void CheckDragonSeekerBeforeMonsterActivation (void) {
       numCards++;
   }
   if (!numCards)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF77453;
+    gAiData->currentPriority = 0x7FF77453;
 }
 
 static void UpdateDragonSeekerAfterMonsterActivation (void) {}
 
 static void CheckTrapMasterBeforeMonsterActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[0]))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D566;
+    gAiData->currentPriority = 0x7EF2D566;
 }
 
 static void UpdateTrapMasterAfterMonsterActivation (void) {}
 
 static void CheckFiendsHandBeforeMonsterActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF55173;
+    gAiData->currentPriority = 0x7FF55173;
 }
 
 static void UpdateFiendsHandAfterMonsterActivation (void) {}
 
 static void CheckIllusionistFacelessMageBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EEE8F9B;
+    gAiData->currentPriority = 0x7EEE8F9B;
 }
 
 static void UpdateIllusionistFacelessMageAfterMonsterActivation (void) {}
 
 static void CheckElectricLizardBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EEC6CBB;
+    gAiData->currentPriority = 0x7EEC6CBB;
 }
 
 static void UpdateElectricLizardAfterMonsterActivation (void) {}
@@ -10742,45 +10742,45 @@ static void CheckDarkMagicianGirlBeforeMonsterActivation (void) {
   if (gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard == DARK_MAGICIAN)
     darkMagicianInGrave = TRUE;
   if (darkMagicianInGrave == TRUE)
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D575;
+    gAiData->currentPriority = 0x7EF2D575;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateDarkMagicianGirlAfterMonsterActivation (void) {}
 
 static void CheckWodanTheResidentOfTheForestBeforeMonsterActivation (void) {
   if (!NumMatchingTypeInRow(2, TYPE_PLANT))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D573;
+    gAiData->currentPriority = 0x7EF2D573;
 }
 
 static void UpdateWodanTheResidentOfTheForestAfterMonsterActivation (void) {}
 
 static void CheckMWarrior1BeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], M_WARRIOR_2))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D571;
+    gAiData->currentPriority = 0x7EF2D571;
 }
 
 static void UpdateMWarrior1AfterMonsterActivation (void) {}
 
 static void CheckMWarrior2BeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], M_WARRIOR_1))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D570;
+    gAiData->currentPriority = 0x7EF2D570;
 }
 
 static void UpdateMWarrior2AfterMonsterActivation (void) {}
 
 static void CheckRedArcheryGirlBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EEE8F9D;
+    gAiData->currentPriority = 0x7EEE8F9D;
 }
 
 static void UpdateRedArcheryGirlAfterMonsterActivation (void) {}
@@ -10788,36 +10788,36 @@ static void UpdateRedArcheryGirlAfterMonsterActivation (void) {}
 static void CheckLadyOfFaithBeforeMonsterActivation (void) {
   u8 turn = WhoseTurn();
   if (65000 - gDuelLifePoints[turn] < 500)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EEE8FA2;
+    gAiData->currentPriority = 0x7EEE8FA2;
 }
 
 static void UpdateLadyOfFaithAfterMonsterActivation (void) {}
 
 static void CheckFireReaperBeforeMonsterActivation (void) {
   if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= 50)
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EEC6CBA;
+    gAiData->currentPriority = 0x7EEC6CBA;
 }
 
 static void UpdateFireReaperAfterMonsterActivation (void) {}
 
 static void CheckKairyuShinBeforeMonsterActivation (void) {
   if (gDuel.field == FIELD_UMI)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateKairyuShinAfterMonsterActivation (void) {
-  if (gUnk_8DFF6A4->currentPriority == AI_PRIORITY_DISABLE)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->currentPriority = 0x7FB3183F;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7FB3183F;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateGyakutennoMegamiAfterMonsterActivation (void) {}
@@ -10830,70 +10830,70 @@ static void CheckMonsterEyeBeforeMonsterActivation (void) {
     if (gTurnHands[INACTIVE_DUELIST][i]->id != CARD_NONE)
       numCards++;
   if (!numCards)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EEB5B48;
+    gAiData->currentPriority = 0x7EEB5B48;
 }
 
 static void UpdateMonsterEyeAfterMonsterActivation (void) {}
 
 static void CheckDoronBeforeMonsterActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF32E81;
+    gAiData->currentPriority = 0x7FF32E81;
 }
 
 static void UpdateDoronAfterMonsterActivation (void) {}
 
 static void CheckSwampBattleGuardBeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], LAVA_BATTLEGUARD))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D56E;
+    gAiData->currentPriority = 0x7EF2D56E;
 }
 
 static void UpdateSwampBattleGuardAfterMonsterActivation (void) {}
 
 static void CheckLavaBattleGuardBeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], SWAMP_BATTLEGUARD))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D56D;
+    gAiData->currentPriority = 0x7EF2D56D;
 }
 
 static void UpdateLavaBattleGuardAfterMonsterActivation (void) {}
 
 static void CheckTrentBeforeMonsterActivation (void) {
   if (gDuel.field == FIELD_FOREST)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateTrentAfterMonsterActivation (void) {
-  if (gUnk_8DFF6A4->currentPriority == AI_PRIORITY_DISABLE)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->currentPriority = 0x7FB3183F;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7FB3183F;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckLabyrinthTankBeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], LABYRINTH_WALL))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D56D;
+    gAiData->currentPriority = 0x7EF2D56D;
 }
 
 static void UpdateLabyrinthTankAfterMonsterActivation (void) {}
 
 static void CheckSpiritOfTheBooksBeforeMonsterActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF32E85;
+    gAiData->currentPriority = 0x7FF32E85;
 }
 
 static void UpdateSpiritOfTheBooksAfterMonsterActivation (void) {}
@@ -10901,42 +10901,42 @@ static void UpdateSpiritOfTheBooksAfterMonsterActivation (void) {}
 // hourglass?
 static void CheckHourglassOfLifeBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[2]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (gDuelLifePoints[WhoseTurn()] <= 1000)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D56C;
+    gAiData->currentPriority = 0x7EF2D56C;
 }
 
 static void UpdateHourglassOfLifeAfterMonsterActivation (void) {}
 
 static void CheckBeastKingOfTheSwampsBeforeMonsterActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[2]) < 4)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF55172;
+    gAiData->currentPriority = 0x7FF55172;
 }
 
 static void UpdateBeastKingOfTheSwampsAfterMonsterActivation (void) {}
 
 static void CheckNemurikoBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (GetNumCardsUnlockedInRow(2) != 1)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EEE8F9C;
+    gAiData->currentPriority = 0x7EEE8F9C;
 }
 
 static void UpdateNemurikoAfterMonsterActivation (void) {}
 
 static void CheckToadMasterBeforeMonsterActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF32E84;
+    gAiData->currentPriority = 0x7FF32E84;
 }
 
 static void UpdateToadMasterAfterMonsterActivation (void) {}
@@ -10949,25 +10949,25 @@ static void CheckHoshiningenBeforeMonsterActivation (void) {
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     SetCardInfo(gTurnZones[2][i]->id);
     if (gCardInfo.attribute == ATTRIBUTE_LIGHT) {
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
       return;
     }
     if (gCardInfo.attribute == ATTRIBUTE_SHADOW)
       numCards++;
   }
   if (!numCards)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D56B;
+    gAiData->currentPriority = 0x7EF2D56B;
 }
 
 static void UpdateHoshiningenAfterMonsterActivation (void) {}
 
 static void CheckInvitationToADarkSleepBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EEE8F9B;
+    gAiData->currentPriority = 0x7EEE8F9B;
 }
 
 static void UpdateInvitationToADarkSleepAfterMonsterActivation (void) {}
@@ -10977,16 +10977,16 @@ static void CheckWitchsApprenticeBeforeMonsterActivation (void) {
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     SetCardInfo(gTurnZones[2][i]->id);
     if (gCardInfo.attribute == ATTRIBUTE_SHADOW) {
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
       return;
     }
     if (gCardInfo.attribute == ATTRIBUTE_LIGHT)
       numCards++;
   }
   if (!numCards)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D56B;
+    gAiData->currentPriority = 0x7EF2D56B;
 }
 
 static void UpdateWitchsApprenticeAfterMonsterActivation (void) {}
@@ -11000,9 +11000,9 @@ static void CheckInsectQueenBeforeMonsterActivation (void) {
   u8 temp = NumMatchingTypeInRow(2, TYPE_INSECT);
   temp += NumFaceUpMatchingTypeInRow(1, TYPE_INSECT);
   if (!temp)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D569;
+    gAiData->currentPriority = 0x7EF2D569;
 }
 
 static void UpdateInsectQueenAfterMonsterActivation (void) {}
@@ -11010,18 +11010,18 @@ static void UpdateInsectQueenAfterMonsterActivation (void) {}
 // Obelisk?
 static void CheckObeliskTheTormentorBeforeMonsterActivation (void) {
   if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= 4000)
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF99741;
+    gAiData->currentPriority = 0x7FF99741;
 }
 
 static void UpdateObeliskTheTormentorAfterMonsterActivation (void) {}
 
 static void CheckSliferTheSkyDragonBeforeMonsterActivation (void) {
   if (!GetNumMonstersInRow(4))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7F08323A;
+    gAiData->currentPriority = 0x7F08323A;
 }
 
 static void UpdateSliferTheSkyDragonAfterMonsterActivation (void) {}
@@ -11029,51 +11029,51 @@ static void UpdateSliferTheSkyDragonAfterMonsterActivation (void) {}
 static void UpdateTheWingedDragonOfRaBattleModeAfterMonsterActivation (void) {}
 
 static void CheckMonsterEffect55BeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateMonsterEffect55AfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckMonsterEffect56BeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateMonsterEffect56AfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckMonsterEffect57BeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateMonsterEffect57AfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckMonsterEffect58BeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateMonsterEffect58AfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckMonsterEffect59BeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], HARPIES_PET_DRAGON))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 static void UpdateMonsterEffect59AfterMonsterActivation (void) {
-  if (gUnk_8DFF6A4->currentPriority == AI_PRIORITY_DISABLE)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D57A;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7EF2D57A;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckDarkMagicianGirl2BeforeMonsterActivation (void) {
@@ -11083,116 +11083,116 @@ static void CheckDarkMagicianGirl2BeforeMonsterActivation (void) {
   if (gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard == DARK_MAGICIAN)
     darkMagicianInGrave = 1;
   if (darkMagicianInGrave == 1)
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D574;
+    gAiData->currentPriority = 0x7EF2D574;
   else
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateDarkMagicianGirl2AfterMonsterActivation (void) {}
 
 static void CheckAlphaTheMagnetWarriorBeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], BETA_THE_MAGNET_WARRIOR))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (!NumCardMatchesInRow(gTurnZones[2], GAMMA_THE_MAGNET_WARRIOR))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7F12E09B;
+    gAiData->currentPriority = 0x7F12E09B;
 }
 
 static void UpdateAlphaTheMagnetWarriorAfterMonsterActivation (void) {}
 
 static void CheckBetaTheMagnetWarriorBeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], ALPHA_THE_MAGNET_WARRIOR))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (!NumCardMatchesInRow(gTurnZones[2], GAMMA_THE_MAGNET_WARRIOR))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7F12E09B;
+    gAiData->currentPriority = 0x7F12E09B;
 }
 
 static void UpdateBetaTheMagnetWarriorAfterMonsterActivation (void) {}
 
 static void CheckGammaTheMagnetWarriorBeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], ALPHA_THE_MAGNET_WARRIOR))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (!NumCardMatchesInRow(gTurnZones[2], BETA_THE_MAGNET_WARRIOR))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7F12E09B;
+    gAiData->currentPriority = 0x7F12E09B;
 }
 
 static void UpdateGammaTheMagnetWarriorAfterMonsterActivation (void) {}
 
 static void CheckValkyrionTheMagnaWarriorBeforeMonsterActivation (void) {
   if (((s32 (*)(struct DuelCard **, s32))NumEmptyZonesInRow)(gTurnZones[2], 0) < 2)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EEB5B49;
+    gAiData->currentPriority = 0x7EEB5B49;
 }
 
 static void UpdateValkyrionTheMagnaWarriorAfterMonsterActivation (void) {}
 
 static void CheckBeastOfGilferBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EEE8F9F;
+    gAiData->currentPriority = 0x7EEE8F9F;
 }
 
 static void UpdateBeastOfGilferAfterMonsterActivation (void) {}
 
 static void CheckDarkNecrofearBeforeMonsterActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFE6;
+    gAiData->currentPriority = 0x7FFFFFE6;
 }
 
 static void UpdateDarkNecrofearAfterMonsterActivation (void) {}
 
 static void CheckZombyraTheDarkBeforeMonsterActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF55171;
+    gAiData->currentPriority = 0x7FF55171;
 }
 
 static void UpdateZombyraTheDarkAfterMonsterActivation (void) {}
 
 static void CheckMonsterEffect68BeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateMonsterEffect68AfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckGilfordTheLightningBeforeMonsterActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF99740;
+    gAiData->currentPriority = 0x7FF99740;
 }
 
 static void UpdateGilfordTheLightningAfterMonsterActivation (void) {}
 
 static void CheckMysticalBeastSerketBeforeMonsterActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF9973D;
+    gAiData->currentPriority = 0x7FF9973D;
 }
 
 static void UpdateMysticalBeastSerketAfterMonsterActivation (void) {}
 
 static void CheckJinzoBeforeMonsterActivation (void) {
   u8 i;
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     if (gTurnZones[0][i]->id != CARD_NONE) {
-      gUnk_8DFF6A4->currentPriority = 0x7FFFFFF4;
+      gAiData->currentPriority = 0x7FFFFFF4;
       break;
     }
   }
@@ -11202,18 +11202,18 @@ static void UpdateJinzoAfterMonsterActivation (void) {}
 
 static void CheckBusterBladerBeforeMonsterActivation (void) {
   if (!NumFaceUpMatchingTypeInRow(1, TYPE_DRAGON))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D568;
+    gAiData->currentPriority = 0x7EF2D568;
 }
 
 static void UpdateBusterBladerAfterMonsterActivation (void) {}
 
 static void CheckBarrelDragonBeforeMonsterActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF77457;
+    gAiData->currentPriority = 0x7FF77457;
 }
 
 static void UpdateBarrelDragonAfterMonsterActivation (void) {}
@@ -11226,17 +11226,17 @@ static void CheckSkullMarkLadyBugBeforeMonsterActivation (void) {
   u32 numNonEmptyZones; //TODO: rename
   u32 numNonEmptyZones2; // ^
   if (65000 - gDuelLifePoints[WhoseTurn()] < 500) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   numNonEmptyZones = 5 - NumEmptyZonesInRow(gTurnZones[1]);
   numNonEmptyZones2 = 5 - NumEmptyZonesInRow(gTurnZones[2]);
   if (numNonEmptyZones2 < 2)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (numNonEmptyZones >= numNonEmptyZones2)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFE8;
+    gAiData->currentPriority = 0x7FFFFFE8;
 }
 
 static void UpdateSkullMarkLadyBugAfterMonsterActivation (void) {}
@@ -11245,53 +11245,53 @@ static void UpdatePinchHopperAfterMonsterActivation (void) {}
 
 static void CheckRocketWarriorBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EEE8F9E;
+    gAiData->currentPriority = 0x7EEE8F9E;
 }
 
 static void UpdateRocketWarriorAfterMonsterActivation (void) {}
 
 static void CheckRevivalJamBeforeMonsterActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF32E80;
+    gAiData->currentPriority = 0x7FF32E80;
 }
 
 static void UpdateRevivalJamAfterMonsterActivation (void) {}
 
 static void CheckMasterOfDragonSoldierBeforeMonsterActivation (void) {
   if (!NumCardsOfTypeInRow(gTurnZones[2], TYPE_DRAGON))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7EF2D572;
+    gAiData->currentPriority = 0x7EF2D572;
 }
 
 static void UpdateMasterOfDragonSoldierAfterMonsterActivation (void) {}
 
 static void CheckLegendaryFiendBeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = 0x7EEE8FA4;
+  gAiData->currentPriority = 0x7EEE8FA4;
 }
 
 static void UpdateLegendaryFiendAfterMonsterActivation (void) {}
 
 static void CheckAncientLampBeforeMonsterActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF32E83;
+    gAiData->currentPriority = 0x7FF32E83;
 }
 
 static void UpdateAncientLampAfterMonsterActivation (void) {}
 
 static void CheckDesVolstgalphBeforeMonsterActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= 500)
-    gUnk_8DFF6A4->currentPriority = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF77458;
+    gAiData->currentPriority = 0x7FF77458;
 }
 
 static void UpdateDesVolstgalphAfterMonsterActivation (void) {}
@@ -11300,32 +11300,32 @@ static void UpdateExarionUniverseAfterMonsterActivation (void) {}
 
 static void CheckDarkPaladinBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[4]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (!NumCardsOfTypeInRow(gTurnZones[0], 0x15))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF7745A;
+    gAiData->currentPriority = 0x7FF7745A;
 }
 
 static void UpdateDarkPaladinAfterMonsterActivation (void) {}
 
 static void CheckMonsterEffect86BeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateMonsterEffect86AfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateByserShockAfterMonsterActivation (void) {}
 
 static void CheckKingsKnightBeforeMonsterActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (!NumCardMatchesInRow(gTurnZones[2], QUEENS_KNIGHT))
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF32E82;
+    gAiData->currentPriority = 0x7FF32E82;
 }
 
 static void UpdateKingsKnightAfterMonsterActivation (void) {}
@@ -11335,14 +11335,14 @@ static void CheckXHeadCannonBeforeMonsterActivation (void) {
   u8 numZMetalTanks = NumCardMatchesInRow(gTurnZones[2], Z_METAL_TANK);
   if (!numYDragonHeads) {
     if (!numZMetalTanks)
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else
-      gUnk_8DFF6A4->currentPriority = 0x7FF32E87;
+      gAiData->currentPriority = 0x7FF32E87;
   }
   else if (numZMetalTanks)
-    gUnk_8DFF6A4->currentPriority = 0x7FF32E88;
+    gAiData->currentPriority = 0x7FF32E88;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF32E87;
+    gAiData->currentPriority = 0x7FF32E87;
 }
 
 static void UpdateXHeadCannonAfterMonsterActivation (void) {}
@@ -11352,14 +11352,14 @@ static void CheckYDragonheadBeforeMonsterActivation (void) {
   u8 numZMetalTanks = NumCardMatchesInRow(gTurnZones[2], Z_METAL_TANK);
   if (!numXHeadCannons) {
     if (!numZMetalTanks)
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else
-      gUnk_8DFF6A4->currentPriority = 0x7FF32E87;
+      gAiData->currentPriority = 0x7FF32E87;
   }
   else if (numZMetalTanks)
-    gUnk_8DFF6A4->currentPriority = 0x7FF32E88;
+    gAiData->currentPriority = 0x7FF32E88;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF32E87;
+    gAiData->currentPriority = 0x7FF32E87;
 }
 
 static void UpdateYDragonheadAfterMonsterActivation (void) {}
@@ -11369,14 +11369,14 @@ static void CheckZMetalTankBeforeMonsterActivation (void) {
   u8 numYDragonHeads = NumCardMatchesInRow(gTurnZones[2], Y_DRAGON_HEAD);
   if (!numXHeadCannons) {
     if (!numYDragonHeads)
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else
-      gUnk_8DFF6A4->currentPriority = 0x7FF32E87;
+      gAiData->currentPriority = 0x7FF32E87;
   }
   else if (numYDragonHeads)
-    gUnk_8DFF6A4->currentPriority = 0x7FF32E88;
+    gAiData->currentPriority = 0x7FF32E88;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF32E87;
+    gAiData->currentPriority = 0x7FF32E87;
 }
 
 static void UpdateZMetalTankAfterMonsterActivation (void) {}
@@ -11394,18 +11394,18 @@ static void UpdatePuppetMasterAfterMonsterActivation (void) {}
 static void CheckTheWingedDragonOfRaPhoenixModeBeforeMonsterActivation (void) {
   if (WhoseTurn() == 0) {
     if (gDuelLifePoints[DUEL_PLAYER] < 1000) {
-      gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
       return;
     }
   }
   else if (gDuelLifePoints[DUEL_OPPONENT] < 1000) {
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF77459;
+    gAiData->currentPriority = 0x7FF77459;
 }
 
 static void UpdateTheWingedDragonOfRaPhoenixModeAfterMonsterActivation (void) {}
@@ -11426,155 +11426,155 @@ static void CheckChironTheMageBeforeMonsterActivation (void) {
       numCards++;
   }
   if (!numCards)
-    gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->currentPriority = 0x7FF99745;
+    gAiData->currentPriority = 0x7FF99745;
 }
 
 static void UpdateChironTheMageAfterMonsterActivation (void) {}
 
 static void CheckInjectionFairyLilyBeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateInjectionFairyLilyAfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckCyberJarBeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateCyberJarAfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckCyberSteinBeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateCyberSteinAfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckPrincessOfTsurugiBeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdatePrincessOfTsurugiAfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckNeedleBallBeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateNeedleBallAfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckAmazonChainMasterBeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateAmazonChainMasterAfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckPenguinSoldierBeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdatePenguinSoldierAfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckKarateManBeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateKarateManAfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckUnusedCopycatBeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateUnusedCopycatAfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckKaibamanBeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateKaibamanAfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckNeedleWormBeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateNeedleWormAfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckCannonSoldierBeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateCannonSoldierAfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckDesKoalaBeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateDesKoalaAfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckWeatherReportBeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateWeatherReportAfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckTheAgentOfCreationVenusBeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateTheAgentOfCreationVenusAfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckStealthBirdBeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateStealthBirdAfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckUnusedMagicalMerchantBeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateUnusedMagicalMerchantAfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void CheckSasukeSamurai2BeforeMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void UpdateSasukeSamurai2AfterMonsterActivation (void) {
-  gUnk_8DFF6A4->currentPriority = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 // called by unused func
@@ -11602,7 +11602,7 @@ static u32 ComputeAiMonsterMatchupScore (void) {
       if (opponentMonZone->id == CARD_NONE)
         continue;
       if (!IsCardFaceUp(opponentMonZone))
-        ret += gE00534[2];
+        ret += gAiCheckTableD[2];
       else {
         //TODO: this is GNU C
         opponentMonAtk = ({gStatMod.card = opponentMonZone->id;
@@ -11614,18 +11614,18 @@ static u32 ComputeAiMonsterMatchupScore (void) {
         GetAttributeAdvantageResult(gCardInfo.attribute, playerMonAttribute);
         if (!playerMonZone->isDefending) {
           if (playerMonAtk == opponentMonAtk)
-            ret += gE00534[1];
+            ret += gAiCheckTableD[1];
           else if (playerMonAtk < opponentMonAtk)
-            ret += gE00534[3];
+            ret += gAiCheckTableD[3];
           else
-            ret += gE00534[0];
+            ret += gAiCheckTableD[0];
         }
         else if (playerMonDef == opponentMonAtk)
-          ret += gE00534[1];
+          ret += gAiCheckTableD[1];
         else if (playerMonDef < opponentMonAtk)
-          ret += gE00534[3];
+          ret += gAiCheckTableD[3];
         else
-          ret += gE00534[0];
+          ret += gAiCheckTableD[0];
       }
     }
   }
@@ -11637,7 +11637,7 @@ static u8 GetAiAttackRankScoreAgainstRow (struct DuelCard* duelCardPtr, struct D
   u16 atk;
   u8 i, index;
   if (duelCardPtr2->id == CARD_NONE)
-    return gE00538[6];
+    return gAiCheckTableC[6];
   gStatMod.card = duelCardPtr2->id;
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(duelCardPtr2);
@@ -11654,7 +11654,7 @@ static u8 GetAiAttackRankScoreAgainstRow (struct DuelCard* duelCardPtr, struct D
     if (gCardInfo.spellEffect == 2 && atk < gCardInfo.atk)
       index++;
   }
-  return gE00538[index];
+  return gAiCheckTableC[index];
 }
 
 // unused?
@@ -11662,7 +11662,7 @@ static u8 GetAiDefenseRankScoreAgainstRow (struct DuelCard* duelCardPtr, struct 
   u16 def;
   u8 i, index;
   if (duelCardPtr2->id == CARD_NONE)
-    return gE0053F[6];
+    return gAiCheckTableB[6];
   gStatMod.card = duelCardPtr2->id;
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(duelCardPtr2);
@@ -11679,7 +11679,7 @@ static u8 GetAiDefenseRankScoreAgainstRow (struct DuelCard* duelCardPtr, struct 
     if (gCardInfo.spellEffect == 2 && def < gCardInfo.def)
       index++;
   }
-  return gE0053F[index];
+  return gAiCheckTableB[index];
 }
 
 // unused?
@@ -11687,7 +11687,7 @@ static u8 GetAiCombinedAtkDefRankScoreAgainstRow (struct DuelCard* duelCardPtr, 
   u32 combined;
   u8 i, index;
   if (duelCardPtr2->id == CARD_NONE)
-    return gE00546[6];
+    return gAiCheckTableA[6];
   gStatMod.card = duelCardPtr2->id;
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(duelCardPtr2);
@@ -11704,7 +11704,7 @@ static u8 GetAiCombinedAtkDefRankScoreAgainstRow (struct DuelCard* duelCardPtr, 
     if (gCardInfo.spellEffect == 2 && combined < gCardInfo.atk + gCardInfo.def)
       index++;
   }
-  return gE00546[index];
+  return gAiCheckTableA[index];
 }
 
 //unused?
@@ -11717,11 +11717,11 @@ static u32 ComputeAiCombinedFieldScore (void) {
 static u32 GetAiMonsterCountTableScore (void) {
   u8 r5 = 5 - NumEmptyZonesInRow(gTurnZones[2]);
   u8 r4 = 5 - NumEmptyZonesInRow(gTurnZones[1]);
-  return gE00510[r5][r4];
+  return gAiZoneScoreTable[r5][r4];
 }
 
 static void InitAICommandData (u16 arg0) {
-  g2021BF8 = arg0;
+  gAICommandIndex = arg0;
   sAI_Command.action = gAED58[arg0].action;
   sAI_Command.zone1Position = gAED58[arg0].zone1Position;
   sAI_Command.zone2Position = gAED58[arg0].zone2Position;
@@ -11732,7 +11732,7 @@ static void InitAICommandData (u16 arg0) {
 }
 
 static void ClearAICommandData (void) {
-  g2021BF8 = 0;
+  gAICommandIndex = 0;
   sAI_Command.action = 0;
   sAI_Command.zone1Position = 0;
   sAI_Command.zone2Position = 0;
@@ -11772,7 +11772,7 @@ void AI_Main (void) {
         TestExecuteAiAction(); // execute action to test the state of the duel (this is temporary and is reverted by the restore duel data function below)
         TryActivatingPermanentEffects(); // activate permanent effects
         UpdateAiPriorityAfterCurrentAction(); // update priority one final time after the action has been performed and permanent effects have been activated
-                       // and store it in the action priority array (unk504)
+                       // and store it in the action priority array (priorityActions)
         RestoreDuelDataAfterAiTestExecution(); // restore duel data
       }
     }
@@ -11783,7 +11783,7 @@ void AI_Main (void) {
     InitAICommandData(temp);
     TryAttackVoicing();
     ExecuteHighestPriorityAiAction(); // actually execute highest priority action
-    if (gUnk2023EA0.resultCode) {
+    if (gBattleResultData.resultCode) {
       RunMonsterAttackScreen();
       UpdateAllDuelGfxAndField();
     }
@@ -11904,7 +11904,7 @@ static u8 FindVoicingSoundForDuelistAndCard (struct AttackVoicing* attackVoicing
 }
 
 static u8 CheckInitialAiActionForCurrentAction (void) {
-  return gE00550[sAI_Command.action]();
+  return gAiInitialCheckFuncs[sAI_Command.action]();
 }
 
 //discard check
@@ -12497,7 +12497,7 @@ static u8 CheckInitialAiActionForAction40AlwaysFalse (void) {
     GetSpellType(gTurnZones[row2][col2]->id);
   //TODO: replace with ?
   /*
-  if (gCardInfo.unk1E && GetTypeGroup(gZones[row2][col2]->id) == TYPE_GROUP_SPELL && GetSpellType(gZones[row2][col2]->id) == SOMETHING)
+  if (gCardInfo.permanentEffectId && GetTypeGroup(gZones[row2][col2]->id) == TYPE_GROUP_SPELL && GetSpellType(gZones[row2][col2]->id) == SOMETHING)
     ;
   */
   return 0;
@@ -12509,7 +12509,7 @@ static u8 CheckRitualComponentInMonsterRowAtColumn (u8 arg0, u16* cardId) {
   return 0;
 }
 
-void (*g8DFF55C[])(void) = {
+void (*gActionTestFuncs[])(void) = {
   [AI_ACTION_NONE] = ExecuteAiNoneAction,
   [AI_ACTION_DISCARD] = ExecuteAiDiscard,
   [AI_ACTION_0_TRIBUTE_SUMMON] = ExecuteAi0TributeSummon,
@@ -12553,7 +12553,7 @@ void (*g8DFF55C[])(void) = {
   ExecuteAiAction40SendBackrowCardToGraveyard
 };
 
-void (*g8DFF600[])(void) = {
+void (*gActionExecuteFuncs[])(void) = {
   [AI_ACTION_NONE] = ExecuteAiNoneAction,
   [AI_ACTION_DISCARD] = ExecuteAiDiscard,
   [AI_ACTION_0_TRIBUTE_SUMMON] = ExecuteAi0TributeSummon,
@@ -12597,9 +12597,9 @@ void (*g8DFF600[])(void) = {
   ExecuteAiAction40SendBackrowCardToGraveyard
 };
 
-struct AI_Data *gUnk_8DFF6A4 = &gSharedMem.ai_data;
+struct AI_Data *gAiData = &gSharedMem.ai_data;
 
-void (*gUnk_8DFF6A8[])(void) = {
+void (*gRomData_006[])(void) = {
   [AI_ACTION_NONE] = SetAiPriorityForNoneAction,
   [AI_ACTION_DISCARD] = SetAiPriorityForDiscard,
   [AI_ACTION_0_TRIBUTE_SUMMON] = SetAiPriorityFor0TributeSummon,
@@ -12643,7 +12643,7 @@ void (*gUnk_8DFF6A8[])(void) = {
   SetAiPriorityForAction40
 };
 
-void (*gUnk_8DFF74C[])(void) = {
+void (*gAIPriorityUpdateFuncs[])(void) = {
   [AI_ACTION_NONE] = UpdateAiPriorityAfterNoneAction,
   [AI_ACTION_DISCARD] = UpdateAiPriorityAfterDiscard,
   [AI_ACTION_0_TRIBUTE_SUMMON] = UpdateAiPriorityAfter0TributeSummon,
@@ -12689,14 +12689,14 @@ void (*gUnk_8DFF74C[])(void) = {
 
 
 //Before spell activation funcs
-//Priority struct member (unk2298) is set to current life points, attack, defense etc...
+//Priority struct member (currentPriority) is set to current life points, attack, defense etc...
 //depending on the effect
 //For example, for life point healing effects, it sets it to current lifepoints
 //Then the corresponding function that gets executed after the effect is (temporarily) activated
 //sets the priority to the corresponding AI_PRIORITY value
 //Effects that don't deal with life points etc. have their own unique AI_PRIORITY value
 //e.g. Heavy Storm
-void (*g8DFF7F0[])(void) = {
+void (*gSpellPreActivationEffects[])(void) = {
   [SPELL_EFFECT_NONE] = Check_SpellEffectNone,
   [SPELL_EFFECT_NONE2] = CheckSpellEffectNone2BeforeSpellActivation,
   [SPELL_EFFECT_MONSTER] = CheckSpellEffectMonsterBeforeSpellActivation,
@@ -12850,7 +12850,7 @@ void (*g8DFF7F0[])(void) = {
   CheckSpellEffect149BeforeSpellActivation
 };
 
-void (*g8DFFA48[])(void) = {
+void (*gSpellAfterActivationEffects[])(void) = {
   [SPELL_EFFECT_NONE] = UpdateSpellEffectNoneAfterSpellActivation,
   [SPELL_EFFECT_NONE2] = UpdateSpellEffectNone2AfterSpellActivation,
   [SPELL_EFFECT_MONSTER] = UpdateSpellEffectMonsterAfterSpellActivation,
@@ -13004,7 +13004,7 @@ void (*g8DFFA48[])(void) = {
 };
 
 // seem to be unused; (wonder what they were for) TODO: check the sacred cards
-static void (*g8DFFCA0[])(void) = {
+static void (*gUnusedFuncTableA[])(void) = {
   DisableUnusedAiPriorityEntry0,
   DisableUnusedAiPriorityEntry1,
   DisableUnusedAiPriorityEntry2,
@@ -13307,7 +13307,7 @@ static void (*g8DFFCA0[])(void) = {
   DisableUnusedAiPriorityEntry299
 };
 
-void (*g8E00150[])(void) = {
+void (*gMonsterPreActivationEffects[])(void) = {
   [MONSTER_EFFECT_NONE] = CheckMonsterEffectNoneBeforeMonsterActivation,
   [MONSTER_EFFECT_REAPER_OF_THE_CARDS] = CheckReaperOfTheCardsBeforeMonsterActivation,
   [MONSTER_EFFECT_FAIRYS_GIFT] = CheckFairysGiftBeforeMonsterActivation,
@@ -13363,11 +13363,11 @@ void (*g8E00150[])(void) = {
   [MONSTER_EFFECT_OBELISK_THE_TORMENTOR] = CheckObeliskTheTormentorBeforeMonsterActivation,
   [MONSTER_EFFECT_SLIFER_THE_SKY_DRAGON] = CheckSliferTheSkyDragonBeforeMonsterActivation,
   [MONSTER_EFFECT_THE_WINGED_DRAGON_OF_RA_BATTLE_MODE] = CheckTheWingedDragonOfRaBattleModeBeforeMonsterActivation,
-  [MONSTER_EFFECT_sub_80486EC] = CheckMonsterEffect55BeforeMonsterActivation,
-  [MONSTER_EFFECT_sub_80486F0] = CheckMonsterEffect56BeforeMonsterActivation,
-  [MONSTER_EFFECT_sub_80486F4] = CheckMonsterEffect57BeforeMonsterActivation,
-  [MONSTER_EFFECT_sub_80486F8] = CheckMonsterEffect58BeforeMonsterActivation,
-  [MONSTER_EFFECT_sub_80486FC] = CheckMonsterEffect59BeforeMonsterActivation,
+  [MONSTER_EFFECT_55] = CheckMonsterEffect55BeforeMonsterActivation,
+  [MONSTER_EFFECT_56] = CheckMonsterEffect56BeforeMonsterActivation,
+  [MONSTER_EFFECT_57] = CheckMonsterEffect57BeforeMonsterActivation,
+  [MONSTER_EFFECT_58] = CheckMonsterEffect58BeforeMonsterActivation,
+  [MONSTER_EFFECT_59] = CheckMonsterEffect59BeforeMonsterActivation,
   [MONSTER_EFFECT_DARK_MAGICIAN_GIRL2] = CheckDarkMagicianGirl2BeforeMonsterActivation,
   [MONSTER_EFFECT_ALPHA_THE_MAGNET_WARRIOR] = CheckAlphaTheMagnetWarriorBeforeMonsterActivation,
   [MONSTER_EFFECT_BETA_THE_MAGNET_WARRIOR] = CheckBetaTheMagnetWarriorBeforeMonsterActivation,
@@ -13376,7 +13376,7 @@ void (*g8E00150[])(void) = {
   [MONSTER_EFFECT_BEAST_OF_GILFER] = CheckBeastOfGilferBeforeMonsterActivation,
   [MONSTER_EFFECT_DARK_NECROFEAR] = CheckDarkNecrofearBeforeMonsterActivation,
   [MONSTER_EFFECT_ZOMBYRA_THE_DARK] = CheckZombyraTheDarkBeforeMonsterActivation,
-  [MONSTER_EFFECT_sub_80487BC] = CheckMonsterEffect68BeforeMonsterActivation,
+  [MONSTER_EFFECT_68] = CheckMonsterEffect68BeforeMonsterActivation,
   [MONSTER_EFFECT_GILFORD_THE_LIGHTNING] = CheckGilfordTheLightningBeforeMonsterActivation,
   [MONSTER_EFFECT_MYSTICAL_BEAST_SERKET] = CheckMysticalBeastSerketBeforeMonsterActivation,
   [MONSTER_EFFECT_JINZO] = CheckJinzoBeforeMonsterActivation,
@@ -13394,7 +13394,7 @@ void (*g8E00150[])(void) = {
   [MONSTER_EFFECT_DES_VOLSTGALPH] = CheckDesVolstgalphBeforeMonsterActivation,
   [MONSTER_EFFECT_EXARION_UNIVERSE] = CheckExarionUniverseBeforeMonsterActivation,
   [MONSTER_EFFECT_DARK_PALADIN] = CheckDarkPaladinBeforeMonsterActivation,
-  [MONSTER_EFFECT_sub_8048B10] = CheckMonsterEffect86BeforeMonsterActivation,
+  [MONSTER_EFFECT_86] = CheckMonsterEffect86BeforeMonsterActivation,
   [MONSTER_EFFECT_BYSER_SHOCK] = CheckByserShockBeforeMonsterActivation,
   [MONSTER_EFFECT_KINGS_KNIGHT] = CheckKingsKnightBeforeMonsterActivation,
   [MONSTER_EFFECT_X_HEAD_CANNON] = CheckXHeadCannonBeforeMonsterActivation,
@@ -13430,7 +13430,7 @@ void (*g8E00150[])(void) = {
   CheckSasukeSamurai2BeforeMonsterActivation
 };
 
-void (*g8E00330[])(void) = {
+void (*gMonsterPostActionEffects[])(void) = {
   [MONSTER_EFFECT_NONE] = UpdateMonsterEffectNoneAfterMonsterActivation,
   [MONSTER_EFFECT_REAPER_OF_THE_CARDS] = UpdateReaperOfTheCardsAfterMonsterActivation,
   [MONSTER_EFFECT_FAIRYS_GIFT] = UpdateFairysGiftAfterMonsterActivation,
@@ -13486,11 +13486,11 @@ void (*g8E00330[])(void) = {
   [MONSTER_EFFECT_OBELISK_THE_TORMENTOR] = UpdateObeliskTheTormentorAfterMonsterActivation,
   [MONSTER_EFFECT_SLIFER_THE_SKY_DRAGON] = UpdateSliferTheSkyDragonAfterMonsterActivation,
   [MONSTER_EFFECT_THE_WINGED_DRAGON_OF_RA_BATTLE_MODE] = UpdateTheWingedDragonOfRaBattleModeAfterMonsterActivation,
-  [MONSTER_EFFECT_sub_80486EC] = UpdateMonsterEffect55AfterMonsterActivation,
-  [MONSTER_EFFECT_sub_80486F0] = UpdateMonsterEffect56AfterMonsterActivation,
-  [MONSTER_EFFECT_sub_80486F4] = UpdateMonsterEffect57AfterMonsterActivation,
-  [MONSTER_EFFECT_sub_80486F8] = UpdateMonsterEffect58AfterMonsterActivation,
-  [MONSTER_EFFECT_sub_80486FC] = UpdateMonsterEffect59AfterMonsterActivation,
+  [MONSTER_EFFECT_55] = UpdateMonsterEffect55AfterMonsterActivation,
+  [MONSTER_EFFECT_56] = UpdateMonsterEffect56AfterMonsterActivation,
+  [MONSTER_EFFECT_57] = UpdateMonsterEffect57AfterMonsterActivation,
+  [MONSTER_EFFECT_58] = UpdateMonsterEffect58AfterMonsterActivation,
+  [MONSTER_EFFECT_59] = UpdateMonsterEffect59AfterMonsterActivation,
   [MONSTER_EFFECT_DARK_MAGICIAN_GIRL2] = UpdateDarkMagicianGirl2AfterMonsterActivation,
   [MONSTER_EFFECT_ALPHA_THE_MAGNET_WARRIOR] = UpdateAlphaTheMagnetWarriorAfterMonsterActivation,
   [MONSTER_EFFECT_BETA_THE_MAGNET_WARRIOR] = UpdateBetaTheMagnetWarriorAfterMonsterActivation,
@@ -13499,7 +13499,7 @@ void (*g8E00330[])(void) = {
   [MONSTER_EFFECT_BEAST_OF_GILFER] = UpdateBeastOfGilferAfterMonsterActivation,
   [MONSTER_EFFECT_DARK_NECROFEAR] = UpdateDarkNecrofearAfterMonsterActivation,
   [MONSTER_EFFECT_ZOMBYRA_THE_DARK] = UpdateZombyraTheDarkAfterMonsterActivation,
-  [MONSTER_EFFECT_sub_80487BC] = UpdateMonsterEffect68AfterMonsterActivation,
+  [MONSTER_EFFECT_68] = UpdateMonsterEffect68AfterMonsterActivation,
   [MONSTER_EFFECT_GILFORD_THE_LIGHTNING] = UpdateGilfordTheLightningAfterMonsterActivation,
   [MONSTER_EFFECT_MYSTICAL_BEAST_SERKET] = UpdateMysticalBeastSerketAfterMonsterActivation,
   [MONSTER_EFFECT_JINZO] = UpdateJinzoAfterMonsterActivation,
@@ -13517,7 +13517,7 @@ void (*g8E00330[])(void) = {
   [MONSTER_EFFECT_DES_VOLSTGALPH] = UpdateDesVolstgalphAfterMonsterActivation,
   [MONSTER_EFFECT_EXARION_UNIVERSE] = UpdateExarionUniverseAfterMonsterActivation,
   [MONSTER_EFFECT_DARK_PALADIN] = UpdateDarkPaladinAfterMonsterActivation,
-  [MONSTER_EFFECT_sub_8048B10] = UpdateMonsterEffect86AfterMonsterActivation,
+  [MONSTER_EFFECT_86] = UpdateMonsterEffect86AfterMonsterActivation,
   [MONSTER_EFFECT_BYSER_SHOCK] = UpdateByserShockAfterMonsterActivation,
   [MONSTER_EFFECT_KINGS_KNIGHT] = UpdateKingsKnightAfterMonsterActivation,
   [MONSTER_EFFECT_X_HEAD_CANNON] = UpdateXHeadCannonAfterMonsterActivation,
@@ -13553,7 +13553,7 @@ void (*g8E00330[])(void) = {
   UpdateSasukeSamurai2AfterMonsterActivation
 };
 
-unsigned char gE00510[][6] = {
+unsigned char gAiZoneScoreTable[][6] = {
   {16, 11, 7, 4, 2, 1},
   {22, 17, 12, 8, 5, 3},
   {27, 23, 18, 13, 9, 6},
@@ -13562,15 +13562,15 @@ unsigned char gE00510[][6] = {
   {36, 35, 33, 30, 26, 21}
 };
 
-unsigned char gE00534[] = {4, 3, 2, 1};
+unsigned char gAiCheckTableD[] = {4, 3, 2, 1};
 
-unsigned char gE00538[] = {6, 5, 4, 3, 2, 1, 0};
+unsigned char gAiCheckTableC[] = {6, 5, 4, 3, 2, 1, 0};
 
-unsigned char gE0053F[] = {6, 5, 4, 3, 2, 1, 0};
+unsigned char gAiCheckTableB[] = {6, 5, 4, 3, 2, 1, 0};
 
-unsigned char gE00546[] = {6, 5, 4, 3, 2, 1, 0};
+unsigned char gAiCheckTableA[] = {6, 5, 4, 3, 2, 1, 0};
 
-unsigned char (*gE00550[]) (void) = {
+unsigned char (*gAiInitialCheckFuncs[]) (void) = {
   [AI_ACTION_NONE] = CheckInitialAiActionForNoneAction,
   [AI_ACTION_DISCARD] = CheckInitialAiActionForDiscard,
   [AI_ACTION_0_TRIBUTE_SUMMON] = CheckInitialAiActionFor0TributeSummon,
@@ -13618,7 +13618,7 @@ unsigned char (*gE00550[]) (void) = {
 
 
 // ***********split?**************
-static const unsigned char g80B0B20[] = {
+static const unsigned char gChecksumTableB[] = {
   0x00, 0x21, 0x42, 0x63, 0x84, 0xA5, 0xC6, 0xE7, 0x08, 0x29, 0x4A, 0x6B, 0x8C, 0xAD, 0xCE, 0xEF,
   0x31, 0x10, 0x73, 0x52, 0xB5, 0x94, 0xF7, 0xD6, 0x39, 0x18, 0x7B, 0x5A, 0xBD, 0x9C, 0xFF, 0xDE,
   0x62, 0x43, 0x20, 0x01, 0xE6, 0xC7, 0xA4, 0x85, 0x6A, 0x4B, 0x28, 0x09, 0xEE, 0xCF, 0xAC, 0x8D,
@@ -13636,7 +13636,7 @@ static const unsigned char g80B0B20[] = {
   0x2E, 0x0F, 0x6C, 0x4D, 0xAA, 0x8B, 0xE8, 0xC9, 0x26, 0x07, 0x64, 0x45, 0xA2, 0x83, 0xE0, 0xC1,
   0x1F, 0x3E, 0x5D, 0x7C, 0x9B, 0xBA, 0xD9, 0xF8, 0x17, 0x36, 0x55, 0x74, 0x93, 0xB2, 0xD1, 0xF0
 };
-static const unsigned char g80B0C20[] = {
+static const unsigned char gChecksumTableA[] = {
   0x00, 0x89, 0x12, 0x9B, 0x24, 0xAD, 0x36, 0xBF, 0x48, 0xC1, 0x5A, 0xD3, 0x6C, 0xE5, 0x7E, 0xF7,
   0x81, 0x08, 0x93, 0x1A, 0xA5, 0x2C, 0xB7, 0x3E, 0xC9, 0x40, 0xDB, 0x52, 0xED, 0x64, 0xFF, 0x76,
   0x02, 0x8B, 0x10, 0x99, 0x26, 0xAF, 0x34, 0xBD, 0x4A, 0xC3, 0x58, 0xD1, 0x6E, 0xE7, 0x7C, 0xF5,
@@ -13661,7 +13661,7 @@ static unsigned short CalcCrc16MsbFirst (int arg0, u8* arg1) {
   unsigned short ret = 0xFFFF;
   while (--arg0 >= 0) {
     u32 temp = ret << 8;
-    ret = g80B0B20[ret >> 8 ^ *arg1] ^ temp;
+    ret = gChecksumTableB[ret >> 8 ^ *arg1] ^ temp;
     arg1++;
   }
   return ~ret;
@@ -13673,7 +13673,7 @@ static unsigned short CalcCrc16Reflected (int arg0, u8* arg1) {
   while (--arg0 >= 0) {
     unsigned short temp = ret >> 8;
     u8 temp2 = ret ^ *arg1;
-    ret = g80B0C20[temp2] ^ temp;
+    ret = gChecksumTableA[temp2] ^ temp;
     arg1++;
   }
   return ~ret;

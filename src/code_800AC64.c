@@ -86,9 +86,9 @@ void RepairSaveDataIfCorrupt (void) {
 }
 
 //save.c?
-extern  u8 * g8E0CD10;
+extern  u8 * gSaveBuffer;
 int WriteBytesToSramVerified (u8*, int, int); //TODO
-extern void (*g20245AC)(int, u8*, int);
+extern void (*gSaveAccessFunc)(int, u8*, int);
 
 
 void SaveGame (void) {
@@ -105,32 +105,32 @@ void SaveGame (void) {
 }
 
 static inline void Test (int a, u8 *b, int c) {
-  g20245AC(a, b, c);
+  gSaveAccessFunc(a, b, c);
 }
 
 int WriteFirstSaveCopyToSram (void) {
   int temp = 0xE000040; //TODO inline?
-  return WriteBytesToSramVerified(g8E0CD10, temp, 0x747);
+  return WriteBytesToSramVerified(gSaveBuffer, temp, 0x747);
 }
 
 int WriteSecondSaveCopyToSram (void) {
   int temp = 0xE004020; //TODO inline?
-  return WriteBytesToSramVerified(g8E0CD10, temp, 0x747);
+  return WriteBytesToSramVerified(gSaveBuffer, temp, 0x747);
 }
 
 void CopySaveBufferToRamSegments (void);
 
 void LoadFirstSaveCopyFromSram (void) {
-  u8 *temp2 = g8E0CD10;
+  u8 *temp2 = gSaveBuffer;
   int temp = 0xE000040;
-  g20245AC(temp, temp2, 0x747);
+  gSaveAccessFunc(temp, temp2, 0x747);
   CopySaveBufferToRamSegments();
 }
 
 void LoadSecondSaveCopyFromSram (void) {
-  u8 *temp2 = g8E0CD10;
+  u8 *temp2 = gSaveBuffer;
   int temp = 0xE004020;
-  g20245AC(temp, temp2, 0x747);
+  gSaveAccessFunc(temp, temp2, 0x747);
   CopySaveBufferToRamSegments();
 }
 
@@ -139,22 +139,22 @@ u16 ReadSecondSaveCopyChecksum (void);
 
 void RestoreSecondSaveCopyFromFirst (void) {
   u16 temp;
-  Test(0xE000040, g8E0CD10, 0x747);
+  Test(0xE000040, gSaveBuffer, 0x747);
   CopySaveBufferToRamSegments();
   temp = ReadFirstSaveCopyChecksum();
   MarkSecondSaveCopyWriteInProgress();
-  WriteBytesToSramVerified(g8E0CD10, 0xE004020, 0x747);
+  WriteBytesToSramVerified(gSaveBuffer, 0xE004020, 0x747);
   WriteSecondSaveCopyChecksum(temp);
   ClearSaveWriteInProgress();
 }
 
 void RestoreFirstSaveCopyFromSecond (void) {
   u16 temp;
-  Test(0xE004020, g8E0CD10, 0x747);
+  Test(0xE004020, gSaveBuffer, 0x747);
   CopySaveBufferToRamSegments();
   temp = ReadSecondSaveCopyChecksum();
   MarkFirstSaveCopyWriteInProgress();
-  WriteBytesToSramVerified(g8E0CD10, 0xE000040, 0x747);
+  WriteBytesToSramVerified(gSaveBuffer, 0xE000040, 0x747);
   WriteFirstSaveCopyChecksum(temp);
   ClearSaveWriteInProgress();
 }
@@ -169,7 +169,7 @@ int MarkSaveHeaderWriteInProgress (void);
 int WriteSaveMagicHeader (void);
 
 void FormatAndCreateNewSaveData (void) {
-  u8 *ptr = g8E0CD10;
+  u8 *ptr = gSaveBuffer;
   int temp2 = 0xE000000;
   u16 temp;
   CpuFill16(0, ptr, 0x2000);
@@ -192,7 +192,7 @@ void FormatAndCreateNewSaveData (void) {
 }
 
 void EraseSaveDataForNewGame (void) {
-  u8 *ptr = g8E0CD10;
+  u8 *ptr = gSaveBuffer;
   int temp2 = 0xE000000;
   CpuFill16(0, ptr, 0x2000);
   WriteBytesToSramVerified(ptr, temp2, 0x2000);
@@ -209,7 +209,7 @@ void EraseSaveDataForNewGame (void) {
   ClearSaveWriteInProgress();
 }
 
-extern u8 g2021C8C;
+extern u8 gGodCardRemovalFlag;
 
 void InitNewGame (void) {
   ClearPlayerName();
@@ -224,7 +224,7 @@ void InitNewGame (void) {
   ResetLfsrStateBit();
   InitFlags();
   ClearSpecialPasswordFlags1();
-  ClearPointedByteToZero(&g2021C8C);
+  ClearPointedByteToZero(&gGodCardRemovalFlag);
   InitLifePoints();
 }
 
@@ -249,7 +249,7 @@ int MarkSecondSaveCopyWriteInProgress (void) {
 u8 ReadSaveWriteStateByte (void) {
   u8 temp;
   u32 a = 0xE000000;
-  g20245AC(a, &temp, 1);
+  gSaveAccessFunc(a, &temp, 1);
   return temp;
 }
 
@@ -306,7 +306,7 @@ __attribute__((section(".text_800B134")))
 u16 ReadFirstSaveCopyChecksum (void) {
   u16 temp;
   u32 a = 0x0E00401E;
-  g20245AC(a, (u8 *)&temp, 2);
+  gSaveAccessFunc(a, (u8 *)&temp, 2);
   return temp;
 }
 
@@ -314,7 +314,7 @@ __attribute__((section(".text_800B158")))
 u16 ReadSecondSaveCopyChecksum (void) {
   u16 temp;
   int temp2 = 0x0E007FFE;
-  g20245AC(temp2, (u8 *)&temp, 2);
+  gSaveAccessFunc(temp2, (u8 *)&temp, 2);
   return temp;
 }
 
@@ -333,7 +333,7 @@ int MarkSaveHeaderWriteInProgress (void) {
    with a Thumb NOP (c0 46) instead. */
 asm(".section .text_800B1E4\n\t.byte 0, 0\n");
 
-extern u8 g8D2CF0[15];
+extern u8 gSaveCheckBytes[15];
 
 __attribute__((section(".text_800B194")))
 u8 VerifySaveMagicHeader (void) {
@@ -341,9 +341,9 @@ u8 VerifySaveMagicHeader (void) {
   u32 i;
   u8 result = 1;
   int temp = 0x0E000001;
-  g20245AC(temp, buf, 0xF);
+  gSaveAccessFunc(temp, buf, 0xF);
   for (i = 0; i < 15; i++) {
-    if (buf[i] != g8D2CF0[i]) {
+    if (buf[i] != gSaveCheckBytes[i]) {
       result = 0;
       break;
     }

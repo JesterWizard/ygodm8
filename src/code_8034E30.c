@@ -30,23 +30,23 @@ unsigned IsDelayTimerDone (void) {
 
 //split? (sound.c?)
 void StopAllMusicPlayerInfos (void);
-extern unsigned char g80D29D0[];
+extern unsigned char gSoundModeTable[];
 
 extern struct {
-  struct MusicPlayerInfo* unk0;
+  struct MusicPlayerInfo* playerInfo;
   unsigned char filler4[8];
-} g8AFBD0C[];
+} gMusicPlayerInfoTable[];
 
 extern struct {
-  struct SongHeader* unk0;
-  unsigned short unk4;
-} g8AFBDE4[];
+  struct SongHeader* songHeader;
+  unsigned short playerIndex;
+} gSongInfoTable[];
 
 static unsigned char IsSongNumberInvalid (unsigned short);
 void m4aSongNumStartOrChange (unsigned short);
 void m4aSongNumStart (unsigned short);
 void m4aSongNumStop (unsigned short);
-extern struct MusicPlayerInfo g2025840;
+extern struct MusicPlayerInfo gMusicPlayerInfo;
 void m4aMPlayFadeOut(struct MusicPlayerInfo *mplayInfo, unsigned short speed);
 void m4aMPlayVolumeControl (struct MusicPlayerInfo*, unsigned short, unsigned short);
 
@@ -92,8 +92,8 @@ void TryPlaySongUnlessPairedSongPlaying (unsigned short arg0) {
     default:
       return;
   }
-  info = g8AFBD0C[g8AFBDE4[r2].unk4].unk0;
-  if (info->songHeader != g8AFBDE4[r2].unk0 || !IsSongPlayingInline(info))
+  info = gMusicPlayerInfoTable[gSongInfoTable[r2].playerIndex].playerInfo;
+  if (info->songHeader != gSongInfoTable[r2].songHeader || !IsSongPlayingInline(info))
     m4aSongNumStartOrChange(arg0);
 }
 
@@ -102,13 +102,13 @@ void PlayMusic (int arg0) {
   if (IsSongNumberInvalid(arg0_u16) == 1)
     return;
   //TODO: enums: SONG_NUM_START etc...
-  switch (g80D29D0[arg0_u16]) {
+  switch (gSoundModeTable[arg0_u16]) {
     case 2:
     case 3:
       m4aSongNumStart(arg0_u16);
       break;
     case 4:
-      m4aMPlayStop(&g2025840);
+      m4aMPlayStop(&gMusicPlayerInfo);
       break;
     case 1:
     case 5:
@@ -136,19 +136,19 @@ void StopSongByNumber (unsigned arg0) {
 
 void FadeOutMusic (unsigned arg0) {
   unsigned short arg0_u16 = arg0;
-  m4aMPlayFadeOut(&g2025840, arg0_u16);
+  m4aMPlayFadeOut(&gMusicPlayerInfo, arg0_u16);
 }
 
 void FadeOutAllMusic (unsigned short arg0) {
   unsigned i;
   for (i = 0; i < (unsigned short)UNK12; i++)
-    m4aMPlayFadeOut(g8AFBD0C[i].unk0, arg0);
+    m4aMPlayFadeOut(gMusicPlayerInfoTable[i].playerInfo, arg0);
 }
 
 static void FadeOutSongIfPlaying (unsigned short arg0, unsigned short arg1) {
   if (!IsSongNumberInvalidInline(arg0) &&
-      g8AFBD0C[g8AFBDE4[arg0].unk4].unk0->songHeader == g8AFBDE4[arg0].unk0)
-    m4aMPlayFadeOut(g8AFBD0C[g8AFBDE4[arg0].unk4].unk0, arg1);
+      gMusicPlayerInfoTable[gSongInfoTable[arg0].playerIndex].playerInfo->songHeader == gSongInfoTable[arg0].songHeader)
+    m4aMPlayFadeOut(gMusicPlayerInfoTable[gSongInfoTable[arg0].playerIndex].playerInfo, arg1);
 }
 
 //unused?
@@ -159,8 +159,8 @@ static void FadeOutSongs701And702 (unsigned short arg0) {
 
 static unsigned char IsSongPlaying (unsigned short arg0) {
   //TODO: see MUSICPLAYER_STATUS_PAUSE define
-  if (g8AFBD0C[g8AFBDE4[arg0].unk4].unk0->status & 0xFFFF)
-    if (!(g8AFBD0C[g8AFBDE4[arg0].unk4].unk0->status & 0x80000000))
+  if (gMusicPlayerInfoTable[gSongInfoTable[arg0].playerIndex].playerInfo->status & 0xFFFF)
+    if (!(gMusicPlayerInfoTable[gSongInfoTable[arg0].playerIndex].playerInfo->status & 0x80000000))
       return 1;
   return 0;
 }
@@ -172,22 +172,22 @@ static unsigned char IsSongNumberInvalid (unsigned short arg0) {
 }
 
 static void SetMusicPlayerVolume (unsigned short arg0) {
-  m4aMPlayVolumeControl(&g2025840, 0xFFFF, arg0 & 0x3FC);
+  m4aMPlayVolumeControl(&gMusicPlayerInfo, 0xFFFF, arg0 & 0x3FC);
 }
 
 
 
 //split?
-extern unsigned char* g8E0CD10;
+extern unsigned char* gSaveBuffer;
 extern struct {
-  unsigned char* unk0;
-  unsigned long unk4;
-} g80D2D00[];
+  unsigned char* buffer;
+  unsigned long length;
+} gSoundDestTable[];
 
 unsigned short GetSaveDataChecksum (void) {
   unsigned i;
   unsigned long total = 0;
-  unsigned char* ptr = g8E0CD10;
+  unsigned char* ptr = gSaveBuffer;
   for (i = 0; i < 0x747; i++)
     total += *ptr++;
   return total;
@@ -195,20 +195,20 @@ unsigned short GetSaveDataChecksum (void) {
 
 void CopySaveBufferToRamSegments (void) {
   unsigned r3 = 0, r5 = 0;
-  for (; g80D2D00[r3].unk0; r3++) {
+  for (; gSoundDestTable[r3].buffer; r3++) {
     unsigned long r1;
-    unsigned char* dest = g80D2D00[r3].unk0;
-    for (r1 = g80D2D00[r3].unk4; r1; r5++, dest++, r1--)
-      *dest = g8E0CD10[r5];
+    unsigned char* dest = gSoundDestTable[r3].buffer;
+    for (r1 = gSoundDestTable[r3].length; r1; r5++, dest++, r1--)
+      *dest = gSaveBuffer[r5];
   }
 }
 
 void CopyRamSegmentsToSaveBuffer (void) {
   unsigned r4 = 0, r6 = 0;
-  for (; g80D2D00[r4].unk0; r4++) {
+  for (; gSoundDestTable[r4].buffer; r4++) {
     unsigned long r1;
-    unsigned char* src = g80D2D00[r4].unk0;
-    for (r1 = g80D2D00[r4].unk4; r1; src++, r6++, r1--)
-      g8E0CD10[r6] = *src;
+    unsigned char* src = gSoundDestTable[r4].buffer;
+    for (r1 = gSoundDestTable[r4].length; r1; src++, r6++, r1--)
+      gSaveBuffer[r6] = *src;
   }
 }

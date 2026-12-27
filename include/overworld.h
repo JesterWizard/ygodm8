@@ -1072,7 +1072,7 @@ struct ObjectData {
   unsigned char hasShadow : 1;
   unsigned char facePlayer : 1;
   unsigned char wander : 1;
-  unsigned char elevation; //elevation? modifies y coord of sprite (y -= unk11)
+  unsigned char elevation; //elevation? modifies y coord of sprite (y -= elevation)
                        //(the higher the value, the higher the sprite is on the screen)
 };
 
@@ -1098,10 +1098,10 @@ extern u16* gMapCollisions[]; //gMapCollisionData
 extern struct MapData** gMapData[]; //0xE19274
 
 extern unsigned char * gOverworldEntitySprites[];
-extern u16 gUnk08103264[];
-extern u16 g8103284[];
-extern u16 g81032A2[];
-extern struct Script* g8F04040;
+extern u16 gBgTileOffsetTable[];
+extern u16 gEntityTileOffsets[];
+extern u16 gReactionBubbleOffsets[];
+extern struct Script* gNullScript;
 
 void UpdateObjectElevation(u8);
 void LoadObjectCurrentSpriteFrame(int);
@@ -1122,8 +1122,8 @@ void CmdFadeScreen(u8);
 inline void TestDefeatedArkanaThroughStrings(struct ScriptCtx* script);
 
 
-extern const u32 g8E0E4CC[];
-extern const u32 g8E0E53C[];
+extern const u32 gTextCursorTileMapB[];
+extern const u32 gTextCursorTileMapA[];
 
 void ClearFlag(u32);
 void DuelTrunkMenu(void);
@@ -1164,13 +1164,12 @@ void CopyAllOverworldPalettesToBuffer(void);
 void FadeOutAllMusic(u16);
 
 
-extern u16 g82AD48C[];
-extern const u32 g82AD2D0[];
+extern u16 gTextboxTilemap[];
+extern const u32 gEmptyTextboxTiles[];
 
-extern u32 gE0E674[];
-extern u32 gE0E754[];
+extern u32 gTextCursorTileMapD[];
+extern u32 gTextCursorTileMapC[];
 
-s8 sub_8051E48 (u8, u8, u8);
 void ResetObjectAnimationToIdleFrame (int);
 
 
@@ -1181,14 +1180,14 @@ void CopyOverworldSpriteFrameTiles (int spriteId, int arg1, u8* dest);
 void UploadChangedObjectSpriteTiles (void);
 void SaveLfsrState (u32);
 
-extern u32 g84C9FBC[];
-extern u16 g84D0CE0[];
-extern u16 g84CFCE0[];
-extern u16 g84D04E0[];
-extern u32 g84D0EC0[];
-extern u16 g84D69D0[];
-extern u16 g84D59D0[];
-extern u16 g84D61D0[];
+extern u32 gBgTilesB[];
+extern u16 gBgPaletteB[];
+extern u16 gBgTilemapD[];
+extern u16 gBgTilemapC[];
+extern u32 gBgTilesA[];
+extern u16 gBgPaletteA[];
+extern u16 gBgTilemapB[];
+extern u16 gBgTilemapA[];
 
 extern const unsigned char ShadowTiles[];
 extern const unsigned char ReactionBubbleTiles[];

@@ -25,25 +25,25 @@ enum Deck_A_SubmenuOptions {
   DECK_MENU_CURSOR_MOVE_TO_TRUNK
 };
 
-static CONST_DATA enum Deck_A_SubmenuOptions gE00AD4[] = {
+static CONST_DATA enum Deck_A_SubmenuOptions gDeckSubmenuCursorB[] = {
   [DECK_MENU_CURSOR_DETAILS] = DECK_MENU_CURSOR_DETAILS,
   [DECK_MENU_CURSOR_MOVE_TO_TRUNK] = DECK_MENU_CURSOR_DETAILS
 };
 
-static CONST_DATA enum Deck_A_SubmenuOptions gE00AD6[] = {
+static CONST_DATA enum Deck_A_SubmenuOptions gDeckSubmenuCursorA[] = {
   [DECK_MENU_CURSOR_DETAILS] = DECK_MENU_CURSOR_MOVE_TO_TRUNK,
   [DECK_MENU_CURSOR_MOVE_TO_TRUNK] = DECK_MENU_CURSOR_MOVE_TO_TRUNK
 };
 
 //cursor y pos
-static CONST_DATA unsigned char gE00AD8[3] = {
+static CONST_DATA unsigned char gSubmenuCursorOamB[3] = {
   [DECK_MENU_CURSOR_DETAILS] = 72,
   [DECK_MENU_CURSOR_MOVE_TO_TRUNK] = 88,
   104 //unused (probably copied from the trunk A submenu
 }; 
 
 //cursor x pos
-static CONST_DATA unsigned char gE00ADB[3] = {
+static CONST_DATA unsigned char gSubmenuCursorOamA[3] = {
   [DECK_MENU_CURSOR_DETAILS] = 56,
   [DECK_MENU_CURSOR_MOVE_TO_TRUNK] = 56,
   56 //unused (probably copied from the trunk A submenu
@@ -52,35 +52,35 @@ static CONST_DATA unsigned char gE00ADB[3] = {
 static CONST_DATA unsigned char sFiller_E00ADE[2] = {0};
 
 //TODO: use enum
-static CONST_DATA unsigned char gE00AE0[] = {
+static CONST_DATA unsigned char gCardSortModeTableC[] = {
   0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x37,
   0, 0//filler bytes? does this suggest a file split?
 }; 
 
 //TODO: use sorting enum
-static CONST_DATA unsigned char g8E00AEC[] = {
+static CONST_DATA unsigned char gDeckSortCursorNextD[] = {
   10, 10, 0, 1, 2, 3, 4, 5, 6, 7, 8
 };
 
-static CONST_DATA unsigned char g8E00AF7[] = {
+static CONST_DATA unsigned char gDeckSortCursorNextC[] = {
   2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 0
 };
 
-static CONST_DATA unsigned char g8E00B02[] = {
+static CONST_DATA unsigned char gDeckSortCursorNextB[] = {
   1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 10
 };
 
-static CONST_DATA unsigned char g8E00B0D[] = {
+static CONST_DATA unsigned char gDeckSortCursorNextA[] = {
   1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 10
 };
 
 //y pos
-static CONST_DATA unsigned char g8E00B18[] = {
+static CONST_DATA unsigned char gDeckSortCursorTileA[] = {
   0x30, 0x30, 0x40, 0x40, 0x50, 0x50, 0x60, 0x60, 0x70, 0x70, 0x88
 };
 
 //x pos
-static CONST_DATA unsigned char g8E00B23[] = {
+static CONST_DATA unsigned char gDeckSortCursorTileB[] = {
   0x10, 0x70, 0x10, 0x70, 0x10, 0x70, 0x10, 0x70, 0x10, 0x70, 0x10
 };
 
@@ -119,8 +119,8 @@ extern unsigned short gRepeatedOrNewButtons;
 
 extern unsigned short gOamBuffer[];
 
-extern unsigned short g2024144[];
-extern unsigned short g80B9144[];
+extern unsigned short gDeckMenuCardBuffer[];
+extern unsigned short gDeckMenuCardSource[];
 
 
 void DeckMenuMain (void) {
@@ -331,7 +331,7 @@ static void A_Submenu_Main (void) {
 }
 
 static void A_Submenu_MoveUp (void) {
-  sA_SubmenuCursorState = gE00AD4[sA_SubmenuCursorState];
+  sA_SubmenuCursorState = gDeckSubmenuCursorB[sA_SubmenuCursorState];
   UpdateDeckASubmenuCursorOam();
   PlayMusic(SFX_MOVE_CURSOR);
   SetVBlankCallback(LoadOam);
@@ -339,7 +339,7 @@ static void A_Submenu_MoveUp (void) {
 }
 
 static void A_Submenu_MoveDown (void) {
-  sA_SubmenuCursorState = gE00AD6[sA_SubmenuCursorState];
+  sA_SubmenuCursorState = gDeckSubmenuCursorA[sA_SubmenuCursorState];
   UpdateDeckASubmenuCursorOam();
   PlayMusic(SFX_MOVE_CURSOR);
   SetVBlankCallback(LoadOam);
@@ -370,11 +370,11 @@ static void MoveSelectedCardToTrunkAndRefreshDeckMenu (void) {
 
 static void UpdateDeckASubmenuCursorOam (void) {
   unsigned *oam = (unsigned*)&gOamBuffer[6 * 4];
-  oam[0] = gE00AD8[sA_SubmenuCursorState] |
-           gE00ADB[sA_SubmenuCursorState] << 16 | 0x40000000;
+  oam[0] = gSubmenuCursorOamB[sA_SubmenuCursorState] |
+           gSubmenuCursorOamA[sA_SubmenuCursorState] << 16 | 0x40000000;
   oam[1] = 0xC120;
-  oam[2] = gE00AD8[sA_SubmenuCursorState] |
-           gE00ADB[sA_SubmenuCursorState] << 16 | 0x40000800;
+  oam[2] = gSubmenuCursorOamB[sA_SubmenuCursorState] |
+           gSubmenuCursorOamA[sA_SubmenuCursorState] << 16 | 0x40000800;
   oam[3] = 0x120;
 }
 
@@ -458,7 +458,7 @@ unsigned char ShouldDuelistLevelIncrease (void) {
 void CopyPresetDeckCardsToSecondDeck (void) {
   unsigned char i;
   for (i = 0; i < 40; i++)
-    g2024144[i] = g80B9144[i];
+    gDeckMenuCardBuffer[i] = gDeckMenuCardSource[i];
 }
 
 void RemoveCardFromDeckAtIndex (unsigned char);
@@ -532,7 +532,7 @@ void ToggleDeckSortMode (void) {
   temp = gDeckMenu.sortMode;
   gCardSortContext.cards = gDeckMenu.cards;
   gCardSortContext.cardCount = gDeckMenu.cardCount;
-  gCardSortContext.sortMode = gE00AE0[temp];
+  gCardSortContext.sortMode = gCardSortModeTableC[temp];
   SortCardsAccordingToContext();
   gDeckMenu.currentPos = 0;
 }
@@ -659,8 +659,8 @@ unsigned char GetDeckMenuDisplayMode (void) {
 }
 
 void UpdateDeckMenuScrollbarState (void) {
-  gUnk2021AB4.currentPos = gDeckMenu.currentPos;
-  gUnk2021AB4.lastValidIndex = gDeckMenu.cardCount - 1;
+  gTrunkMenuSnapshot.currentPos = gDeckMenu.currentPos;
+  gTrunkMenuSnapshot.lastValidIndex = gDeckMenu.cardCount - 1;
 }
 
 //TODO: GetPlayerDeckCount?
@@ -773,7 +773,7 @@ void RemoveCardFromDeckAtIndex (unsigned char i) {
 void DeckMenuSortBy (unsigned char arg0) {
   gCardSortContext.cards = gDeckMenu.cards;
   gCardSortContext.cardCount = gDeckMenu.cardCount;
-  gCardSortContext.sortMode = gE00AE0[arg0];
+  gCardSortContext.sortMode = gCardSortModeTableC[arg0];
   SortCardsAccordingToContext();
   gDeckMenu.currentPos = 0;
 }
@@ -781,7 +781,7 @@ void DeckMenuSortBy (unsigned char arg0) {
 void DeckMenuSort (void) {
   gCardSortContext.cards = gDeckMenu.cards;
   gCardSortContext.cardCount = gDeckMenu.cardCount;
-  gCardSortContext.sortMode = gE00AE0[gDeckMenu.sortMode];
+  gCardSortContext.sortMode = gCardSortModeTableC[gDeckMenu.sortMode];
   SortCardsAccordingToContext();
 }
 
@@ -795,9 +795,9 @@ unsigned char DecreaseDeckCardCount (unsigned char amt) {
   return amt;
 }
 
-extern unsigned short gUnk_808D9B0[][30];
-extern unsigned char g80B9194[];
-extern unsigned char g8DF811C[];
+extern unsigned short gRomTileRows_013[][30];
+extern unsigned char gMenuTextTilesF[];
+extern unsigned char gTrunkTileIndexTable[];
 
 unsigned short GetTileFromTileMapBuffer(unsigned char, unsigned char, unsigned short);
 void SetTileInTileMapBuffer(unsigned char, unsigned char, unsigned short, unsigned short);
@@ -806,22 +806,22 @@ void LoadDeckASubmenuBackground (void) {
   unsigned char i;
   unsigned short r7;
   for (i = 0; i < 20; i++)
-    CpuCopy32(gUnk_808D9B0[i],  &(((struct Sbb*)&gBgVram)->sbbF[i]), 60);
+    CpuCopy32(gRomTileRows_013[i],  &(((struct Sbb*)&gBgVram)->sbbF[i]), 60);
   CpuFill16(0, gBgVram.cbb1, 32);
   r7 = GetTileFromTileMapBuffer(9, 9, 0x7800) & 0xFF00;
   for (i = 0; i < 20; i++) {
-    SetTileInTileMapBuffer(i + 9, 11, 0x7800, (g8DF811C[i] + 21) | r7);
-    SetTileInTileMapBuffer(i + 9, 12, 0x7800, (g8DF811C[i] + 23) | r7);
-    SetTileInTileMapBuffer(i + 9, 13, 0x7800, (g8DF811C[i] + 61) | r7);
-    SetTileInTileMapBuffer(i + 9, 14, 0x7800, (g8DF811C[i] + 63) | r7);
+    SetTileInTileMapBuffer(i + 9, 11, 0x7800, (gTrunkTileIndexTable[i] + 21) | r7);
+    SetTileInTileMapBuffer(i + 9, 12, 0x7800, (gTrunkTileIndexTable[i] + 23) | r7);
+    SetTileInTileMapBuffer(i + 9, 13, 0x7800, (gTrunkTileIndexTable[i] + 61) | r7);
+    SetTileInTileMapBuffer(i + 9, 14, 0x7800, (gTrunkTileIndexTable[i] + 63) | r7);
   }
-  CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32], g80B9194, 0x900);
+  CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32], gMenuTextTilesF, 0x900);
 }
 
-extern unsigned short gUnk_808DE60[][30];
-extern unsigned char g80B92D8[];
-extern unsigned char g80B954C[];
-extern unsigned char g80B9550[];
+extern unsigned short gRomTileRows_014[][30];
+extern unsigned char gMenuTextTilesE[];
+extern unsigned char gMenuTextTilesD[];
+extern unsigned char gMenuTextTilesC[];
 
 void LoadDeckSortSubmenuBackground(void)
 {
@@ -829,7 +829,7 @@ void LoadDeckSortSubmenuBackground(void)
     unsigned short r8, sb;
 
     for (i = 0; i < 20; i++)
-        CpuCopy32(gUnk_808DE60[i], &(((struct Sbb*)&gBgVram)->sbbF[i])/*fix*/, 60);
+        CpuCopy32(gRomTileRows_014[i], &(((struct Sbb*)&gBgVram)->sbbF[i])/*fix*/, 60);
 
     CpuFill16(0, gBgVram.cbb1, 32);
 
@@ -838,22 +838,22 @@ void LoadDeckSortSubmenuBackground(void)
 
     for (i = 0; i < 6; i++)
     {
-        SetTileInTileMapBuffer(i + 4, 6, 0x7800, (g8DF811C[i] + 29) | r8);
-        SetTileInTileMapBuffer(i + 4, 7, 0x7800, (g8DF811C[i] + 31) | r8);
-        SetTileInTileMapBuffer(i + 4, 8, 0x7800, (g8DF811C[i] + 61) | r8);
-        SetTileInTileMapBuffer(i + 4, 9, 0x7800, (g8DF811C[i] + 63) | r8);
-        SetTileInTileMapBuffer(i + 4, 10, 0x7800, (g8DF811C[i] + 93) | r8);
-        SetTileInTileMapBuffer(i + 4, 11, 0x7800, (g8DF811C[i] + 95) | r8);
+        SetTileInTileMapBuffer(i + 4, 6, 0x7800, (gTrunkTileIndexTable[i] + 29) | r8);
+        SetTileInTileMapBuffer(i + 4, 7, 0x7800, (gTrunkTileIndexTable[i] + 31) | r8);
+        SetTileInTileMapBuffer(i + 4, 8, 0x7800, (gTrunkTileIndexTable[i] + 61) | r8);
+        SetTileInTileMapBuffer(i + 4, 9, 0x7800, (gTrunkTileIndexTable[i] + 63) | r8);
+        SetTileInTileMapBuffer(i + 4, 10, 0x7800, (gTrunkTileIndexTable[i] + 93) | r8);
+        SetTileInTileMapBuffer(i + 4, 11, 0x7800, (gTrunkTileIndexTable[i] + 95) | r8);
     }
 
     for (i = 0; i < 8; i++)
     {
-        SetTileInTileMapBuffer(i + 4, 12, 0x7800, (g8DF811C[i] + 125) | r8);
-        SetTileInTileMapBuffer(i + 4, 13, 0x7800, (g8DF811C[i] + 127) | r8);
-        SetTileInTileMapBuffer(i + 16, 12, 0x7800, (g8DF811C[i] + 141) | r8);
-        SetTileInTileMapBuffer(i + 16, 13, 0x7800, (g8DF811C[i] + 143) | r8);
-        SetTileInTileMapBuffer(i + 4, 17, 0x7800, (g8DF811C[i] + 177) | r8);
-        SetTileInTileMapBuffer(i + 4, 18, 0x7800, (g8DF811C[i] + 179) | r8);
+        SetTileInTileMapBuffer(i + 4, 12, 0x7800, (gTrunkTileIndexTable[i] + 125) | r8);
+        SetTileInTileMapBuffer(i + 4, 13, 0x7800, (gTrunkTileIndexTable[i] + 127) | r8);
+        SetTileInTileMapBuffer(i + 16, 12, 0x7800, (gTrunkTileIndexTable[i] + 141) | r8);
+        SetTileInTileMapBuffer(i + 16, 13, 0x7800, (gTrunkTileIndexTable[i] + 143) | r8);
+        SetTileInTileMapBuffer(i + 4, 17, 0x7800, (gTrunkTileIndexTable[i] + 177) | r8);
+        SetTileInTileMapBuffer(i + 4, 18, 0x7800, (gTrunkTileIndexTable[i] + 179) | r8);
     }
 
     for (i = 0; i < 4; i++)
@@ -874,22 +874,22 @@ void LoadDeckSortSubmenuBackground(void)
 
     for (i = 0; i < 10; i++)
     {
-        SetTileInTileMapBuffer(i + 16, 6, 0x7800, (g8DF811C[i] + 41) | r8);
-        SetTileInTileMapBuffer(i + 16, 7, 0x7800, (g8DF811C[i] + 43) | r8);
-        SetTileInTileMapBuffer(i + 16, 8, 0x7800, (g8DF811C[i] + 73) | r8);
-        SetTileInTileMapBuffer(i + 16, 9, 0x7800, (g8DF811C[i] + 75) | r8);
-        SetTileInTileMapBuffer(i + 16, 10, 0x7800, (g8DF811C[i] + 105) | r8);
-        SetTileInTileMapBuffer(i + 16, 11, 0x7800, (g8DF811C[i] + 107) | r8);
+        SetTileInTileMapBuffer(i + 16, 6, 0x7800, (gTrunkTileIndexTable[i] + 41) | r8);
+        SetTileInTileMapBuffer(i + 16, 7, 0x7800, (gTrunkTileIndexTable[i] + 43) | r8);
+        SetTileInTileMapBuffer(i + 16, 8, 0x7800, (gTrunkTileIndexTable[i] + 73) | r8);
+        SetTileInTileMapBuffer(i + 16, 9, 0x7800, (gTrunkTileIndexTable[i] + 75) | r8);
+        SetTileInTileMapBuffer(i + 16, 10, 0x7800, (gTrunkTileIndexTable[i] + 105) | r8);
+        SetTileInTileMapBuffer(i + 16, 11, 0x7800, (gTrunkTileIndexTable[i] + 107) | r8);
     }
 
     for (i = 0; i < 10; i++)
     {
-        SetTileInTileMapBuffer(i + 16, 14, 0x7800, (g8DF811C[i] + 193) | r8);
-        SetTileInTileMapBuffer(i + 16, 15, 0x7800, (g8DF811C[i] + 195) | r8);
-        SetTileInTileMapBuffer(i + 4, 14, 0x7800, (g8DF811C[i] + 157) | r8);
-        SetTileInTileMapBuffer(i + 4, 15, 0x7800, (g8DF811C[i] + 159) | r8);
+        SetTileInTileMapBuffer(i + 16, 14, 0x7800, (gTrunkTileIndexTable[i] + 193) | r8);
+        SetTileInTileMapBuffer(i + 16, 15, 0x7800, (gTrunkTileIndexTable[i] + 195) | r8);
+        SetTileInTileMapBuffer(i + 4, 14, 0x7800, (gTrunkTileIndexTable[i] + 157) | r8);
+        SetTileInTileMapBuffer(i + 4, 15, 0x7800, (gTrunkTileIndexTable[i] + 159) | r8);
     }
-    CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32], g80B92D8, 0x900);
+    CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32], gMenuTextTilesE, 0x900);
 }
 
 union {
@@ -905,22 +905,22 @@ unsigned short GetDeckSizeCompletenessPaletteBank (void);
 void UpdateListScrollbarThumbOam (void);
 
 extern unsigned gTrunkMenuTileset[];
-extern unsigned char g8DFAA14[];
-extern unsigned char g8DFAEB4[];
-extern unsigned char g8DFB354[];
-extern unsigned char g8DFB494[];
+extern unsigned char gTitleTileBlockD[];
+extern unsigned char gTitleTileBlockC[];
+extern unsigned char gTitleTileBlockB[];
+extern unsigned char gTitleTileBlockA[];
 extern unsigned short gTrunkMenuBgPalette[];
-extern unsigned short gUnk_808BD10[][30];
-extern unsigned char g80B95D8[];
-extern unsigned char g80B9608[];
+extern unsigned short gRomTileRows_011[][30];
+extern unsigned char gMenuTextTilesB[];
+extern unsigned char gMenuTextTilesA[];
 extern unsigned char gStarTile[];
 extern unsigned char gSwordTile[];
 extern unsigned char gShieldTile[];
 extern unsigned char *gAttributeIconTiles[][NUM_LANGUAGES];
 extern unsigned char *gTypeIconTiles[][NUM_LANGUAGES];
-extern unsigned short gUnk_808ECD0[];
-extern unsigned short gUnk_808ECF0[];
-extern unsigned short gUnk_808E820[][30];
+extern unsigned short gTrunkCharPalette[];
+extern unsigned short gTrunkPalette2[];
+extern unsigned short gTrunkBgRowsA[][30];
 void LoadDeckMenuBackgroundGfx (void) {
   unsigned char i;
   unsigned char xtra;
@@ -951,25 +951,25 @@ void LoadDeckMenuBackgroundGfx (void) {
   LZ77UnCompWram(gTrunkMenuTileset, gVr.a);
   switch (gLanguage) {
     case FRENCH:
-      CpuFastSet(g8DFAA14, gVr.a + 320, 0x50);
+      CpuFastSet(gTitleTileBlockD, gVr.a + 320, 0x50);
       break;
     case GERMAN:
-      CpuFastSet(g8DFAEB4, gVr.a + 320, 0x50);
+      CpuFastSet(gTitleTileBlockC, gVr.a + 320, 0x50);
       break;
     case ITALIAN:
-      CpuFastSet(g8DFB354, gVr.a + 320, 0x50);
+      CpuFastSet(gTitleTileBlockB, gVr.a + 320, 0x50);
       break;
     case SPANISH:
-      CpuFastSet(g8DFB494, gVr.a + 320, 0x50);
+      CpuFastSet(gTitleTileBlockA, gVr.a + 320, 0x50);
       break;
   }
   CpuCopy32(gTrunkMenuBgPalette, gPaletteBuffer, 128);
   for (i = 0; i < 20; i++)
-    CpuCopy32(gUnk_808BD10[i], gVr.a + 0x3800 + i * 64, 60);
+    CpuCopy32(gRomTileRows_011[i], gVr.a + 0x3800 + i * 64, 60);
   CpuFill16(0, gVr.a + 0x8000, 32);
   CpuFill16(0, gVr.a + 0xB800, 0x800);
-  CopyStringTilesToVRAMBuffer(gVr.a + 0x8020, g80B954C, 0x801);
-  CopyStringTilesToVRAMBuffer(gVr.a + 0x8040, g80B9550, 0x901);
+  CopyStringTilesToVRAMBuffer(gVr.a + 0x8020, gMenuTextTilesD, 0x801);
+  CopyStringTilesToVRAMBuffer(gVr.a + 0x8040, gMenuTextTilesC, 0x901);
   base = gVr.a + 0x3800;
   dst = ((unsigned short *)base) + 0x402F;
   w = 0x5001;
@@ -990,8 +990,8 @@ void LoadDeckMenuBackgroundGfx (void) {
   CpuCopy32(gStarTile, &sbb->sbb18[0][16], 32);
   CpuCopy32(gSwordTile, &sbb->sbb18[1][0], 32);
   CpuCopy32(gShieldTile, &sbb->sbb18[1][16], 32);
-  CopyStringTilesToVRAMBuffer(&sbb->sbb18[2][0], g80B95D8, 0x801);
-  CopyStringTilesToVRAMBuffer(&sbb->sbb18[4][16], g80B9608, 0x1801);
+  CopyStringTilesToVRAMBuffer(&sbb->sbb18[2][0], gMenuTextTilesB, 0x801);
+  CopyStringTilesToVRAMBuffer(&sbb->sbb18[4][16], gMenuTextTilesA, 0x1801);
   for (i = 0; i < 12; i++)
     CpuCopy32(gAttributeIconTiles[i][gLanguage], gVr.a + 0xC000 + (i * 4 + 19) * 32, 128);
   xtra = 0;
@@ -1004,10 +1004,10 @@ void LoadDeckMenuBackgroundGfx (void) {
       xtra += 4;
     }
   }
-  CpuCopy32(gUnk_808ECD0, gPaletteBuffer + 0x50, 32);
-  CpuCopy32(gUnk_808ECF0, gPaletteBuffer + 0x40, 32);
+  CpuCopy32(gTrunkCharPalette, gPaletteBuffer + 0x50, 32);
+  CpuCopy32(gTrunkPalette2, gPaletteBuffer + 0x40, 32);
   for (i = 0; i < 20; i++)
-    CpuCopy32(gUnk_808E820[i], gVr.b + 0x7C00 + i * 32, 60);
+    CpuCopy32(gTrunkBgRowsA[i], gVr.b + 0x7C00 + i * 32, 60);
   for (o = 0; o < 5; o = inext) {
     rel = 0;
     if (o > 1) {

@@ -1,10 +1,10 @@
 #include "global.h"
 
-extern unsigned short g89DC020[]; // sound effect to play after spell card is activated
-extern unsigned short g89DC14C[]; // sound effect to play after monster effect is activated
-extern unsigned short g89DC23C[];
-extern unsigned short g89DC2DC[];
-extern void (*gE00AA4[])(void);
+extern unsigned short gSpellSoundEffects[]; // sound effect to play after spell card is activated
+extern unsigned short gMonsterEffectSounds[]; // sound effect to play after monster effect is activated
+extern unsigned short gPermanentEffectSoundsB[];
+extern unsigned short gPermanentEffectSoundsA[];
+extern void (*gCardEffectTextFuncs[])(void);
 
 void ActivateCardEffectText (void) {
   struct DuelText duelText;
@@ -12,18 +12,18 @@ void ActivateCardEffectText (void) {
     ResetLinkDuelTextData(&duelText);
     duelText.textId = DUEL_TEXT_LINKING;
     DisplayLinkingDuelText(&duelText);
-    g2021D98 = 5;
+    gLinkSendState = 5;
     DispatchLinkDuelSendHandler();
     do {
       ExchangeLinkDuelPacketWithChecksum();
-    } while (g3000C6C);
+    } while (gLinkSyncByte);
   }
   DispatchCardEffectText();
 }
 
 void DispatchCardEffectText (void) {
   if (gCardEffectTextData.effectTextType < 11) { //TODO: replace 11 with NUM_SOMETHING
-    gE00AA4[gCardEffectTextData.effectTextType]();
+    gCardEffectTextFuncs[gCardEffectTextData.effectTextType]();
     WaitForLinkSync();
   }
 }
@@ -38,21 +38,21 @@ static void ShowSpellCardEffectText (void) {
   PlayMusic(SFX_SPELL_ACTIVATION_START);
   ShowCardEffectTextForCard(gCardEffectTextData.cardId, gCardEffectTextData.cardId2);
   SetCardInfo(gCardEffectTextData.cardId);
-  PlayMusic(g89DC020[gCardInfo.spellEffect]);
+  PlayMusic(gSpellSoundEffects[gCardInfo.spellEffect]);
 }
 
 static void ShowMonsterEffectText (void) {
   PlayMusic(SFX_MONSTER_EFFECT_ACTIVATION);
   ShowCardEffectTextForCard(gCardEffectTextData.cardId, gCardEffectTextData.cardId2);
   SetCardInfo(gCardEffectTextData.cardId);
-  PlayMusic(g89DC14C[gCardInfo.monsterEffect]);
+  PlayMusic(gMonsterEffectSounds[gCardInfo.monsterEffect]);
 }
 
 static void ShowTrapCardEffectText (void) {
   PlayMusic(SFX_ATTACK_REBUFFED);
   ShowCardEffectTextForCard(gCardEffectTextData.cardId, gCardEffectTextData.cardId2);
   SetCardInfo(gCardEffectTextData.cardId);
-  PlayMusic(g89DC020[gCardInfo.spellEffect]);
+  PlayMusic(gSpellSoundEffects[gCardInfo.spellEffect]);
 }
 
 static void ShowTrapHadNoEffectText (void) {
@@ -78,16 +78,16 @@ static void ShowDuelTextEffect (void) {
 
 static void ShowPermanentEffectText (void) {
   PlayMusic(SFX_SPELL_ACTIVATION_START);
-  DisplayDuelTextStringWithCards(g8F9E35C[gCardEffectTextData.cardId], gCardEffectTextData.cardId, gCardEffectTextData.cardId2, 0, 0);
+  DisplayDuelTextStringWithCards(gCardEffectTextB[gCardEffectTextData.cardId], gCardEffectTextData.cardId, gCardEffectTextData.cardId2, 0, 0);
   SetCardInfo(gCardEffectTextData.cardId);
-  PlayMusic(g89DC23C[gCardInfo.permanentEffectId]);
+  PlayMusic(gPermanentEffectSoundsB[gCardInfo.permanentEffectId]);
 }
 
 static void ShowTurnEffectText (void) {
   PlayMusic(SFX_SPELL_ACTIVATION_START);
-  DisplayDuelTextStringWithCards(g8FA0964[gCardEffectTextData.cardId], gCardEffectTextData.cardId, gCardEffectTextData.cardId2, 0, 0);
+  DisplayDuelTextStringWithCards(gCardEffectTextA[gCardEffectTextData.cardId], gCardEffectTextData.cardId, gCardEffectTextData.cardId2, 0, 0);
   SetCardInfo(gCardEffectTextData.cardId);
-  PlayMusic(g89DC2DC[gCardInfo.permanentEffectId]);
+  PlayMusic(gPermanentEffectSoundsA[gCardInfo.permanentEffectId]);
 }
 
 static void ShowMothEvolutionEffectText (void) {
@@ -112,7 +112,7 @@ void ResetCardEffectTextData (void) {
   gCardEffectTextData.effectTextType = 0;
 }
 
-void (*gE00AA4[])(void) = {
+void (*gCardEffectTextFuncs[])(void) = {
   EmptyEffectTextHandler,
   ShowSpellCardEffectText,
   ShowMonsterEffectText,

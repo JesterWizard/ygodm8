@@ -1,8 +1,8 @@
 #include "global.h"
 
-extern u16 gUnk_8088E6C[];
-extern u8 g8DF811C[];
-extern u16 *gUnk_8E0CD14[];
+extern u16 gDivisorTableB[];
+extern u8 gTrunkTileIndexTable[];
+extern u16 *gStringTilePtrs[];
 
 union {
   u8 tileSet[0x8000];
@@ -16,18 +16,18 @@ void DrawStatusMoney(void)
   u64 divisors[13];
   u8 i;
   u8 started = 0;
-  memcpy(divisors, gUnk_8088E6C, 0x68);
+  memcpy(divisors, gDivisorTableB, 0x68);
   for (i = 0; i <= 12; i++) {
-    u8 digit = (u8)(*(u64 *)gUnk_8E0CD14[6] / divisors[i] % 10);
+    u8 digit = (u8)(*(u64 *)gStringTilePtrs[6] / divisors[i] % 10);
     if (digit != 0) {
       u8 col = i + 8;
-      gVr.tileMap[0x7E20 + col] |= g8DF811C[digit] + 1;
-      gVr.tileMap[0x7E40 + col] |= g8DF811C[digit] + 3;
+      gVr.tileMap[0x7E20 + col] |= gTrunkTileIndexTable[digit] + 1;
+      gVr.tileMap[0x7E40 + col] |= gTrunkTileIndexTable[digit] + 3;
       started = 1;
     } else if (started == 1) {
       u8 col = i + 8;
-      gVr.tileMap[0x7E20 + col] |= g8DF811C[0] + 1;
-      gVr.tileMap[0x7E40 + col] |= g8DF811C[0] + 3;
+      gVr.tileMap[0x7E20 + col] |= gTrunkTileIndexTable[0] + 1;
+      gVr.tileMap[0x7E40 + col] |= gTrunkTileIndexTable[0] + 3;
     } else if (i == 12) {
       u32 col;
       u32 off;
@@ -39,12 +39,12 @@ void DrawStatusMoney(void)
       col += 8;
       do { base = gVr.tileSet; } while (0);
       off = (0x7E20 + col) * 2;
-      *(u16 *)(base + off) |= g8DF811C[0] + 1;
-      gVr.tileMap[0x7E54] |= g8DF811C[0] + 3;
+      *(u16 *)(base + off) |= gTrunkTileIndexTable[0] + 1;
+      gVr.tileMap[0x7E54] |= gTrunkTileIndexTable[0] + 3;
     } else {
       u8 col = i + 8;
-      gVr.tileMap[0x7E20 + col] |= g8DF811C[10] + 1;
-      gVr.tileMap[0x7E40 + col] |= g8DF811C[10] + 3;
+      gVr.tileMap[0x7E20 + col] |= gTrunkTileIndexTable[10] + 1;
+      gVr.tileMap[0x7E40 + col] |= gTrunkTileIndexTable[10] + 3;
     }
   }
 }

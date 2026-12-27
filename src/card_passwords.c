@@ -811,9 +811,9 @@ static const unsigned char sCardPasswords[][NUM_PASSWORD_DIGITS] = {
   [TALONS_OF_SHURILANE] = {7, 4, 1, 5, 0, 6, 5, 8}
 };
 
-const unsigned char gE11654[] = {15, 15, 15, 15, 15, 15, 15, 15};
-//const unsigned char g8E1165C[][8] = ;
-extern unsigned char g8E1165C[][NUM_PASSWORD_DIGITS];
+const unsigned char gUnusedCardCounts[] = {15, 15, 15, 15, 15, 15, 15, 15};
+//const unsigned char gCardPasswordTable[][8] = ;
+extern unsigned char gCardPasswordTable[][NUM_PASSWORD_DIGITS];
 struct PasswordData
 {
     u16 cardId;
@@ -836,15 +836,15 @@ static void ApplySpecialPasswordFlag1 (u16);
 static void ApplySpecialPasswordFlag2 (u16);
 
 
-extern u8 g2024520[];
-extern u8 g2024588[];
-extern u8 g202458C[];
+extern u8 gPasswordFlagsA[];
+extern u8 gPasswordFlagsB[];
+extern u8 gPasswordFlagsC[];
 extern u8 gPasswordDigitIndex;
 
 
-extern u8 g8E11664[][NUM_PASSWORD_DIGITS];
-extern u8 g8E1167C[];
-extern u8 g8E11684[];
+extern u8 gCardPasswordTableAlt[][NUM_PASSWORD_DIGITS];
+extern u8 gPasswordDigitsSpecialB[];
+extern u8 gPasswordDigitsSpecialA[];
 extern u8 gCardPasswordDigits[];
 extern u16 gPressedButtons;
 void AddCardQtyToShop2(u16, u8);
@@ -943,7 +943,7 @@ static void CheckForSpecialPassword1 (void)
             sPasswordData.result = RESULT_MISMATCH;
             return;
         default:
-            if (ComparePasswords_inline(sPasswordData.digits, g8E1165C[sPasswordData.cardId]) == RESULT_MATCH)
+            if (ComparePasswords_inline(sPasswordData.digits, gCardPasswordTable[sPasswordData.cardId]) == RESULT_MATCH)
             {
                 sPasswordData.result = RESULT_MATCH;
                 return;
@@ -955,9 +955,9 @@ static void CheckForSpecialPassword1 (void)
 
 static u8 PasswordMatchesSpecialCode1(u16 cardId)
 {
-    if (ComparePasswords_inline(g8E1167C, g8E1165C[cardId]) == RESULT_MATCH)
+    if (ComparePasswords_inline(gPasswordDigitsSpecialB, gCardPasswordTable[cardId]) == RESULT_MATCH)
         return 0;
-    if (ComparePasswords_inline(g8E11684, g8E1165C[cardId]) == RESULT_MATCH)
+    if (ComparePasswords_inline(gPasswordDigitsSpecialA, gCardPasswordTable[cardId]) == RESULT_MATCH)
         return 1;
     return 2;
 }
@@ -977,7 +977,7 @@ static void CheckForSpecialPassword2 (void)
             sPasswordData.result = RESULT_MISMATCH;
             return;
         default:
-            if (ComparePasswords_inline(sPasswordData.digits, g8E11664[sPasswordData.cardId]) == RESULT_MATCH)
+            if (ComparePasswords_inline(sPasswordData.digits, gCardPasswordTableAlt[sPasswordData.cardId]) == RESULT_MATCH)
             {
                 sPasswordData.result = RESULT_MATCH;
                 return;
@@ -989,18 +989,18 @@ static void CheckForSpecialPassword2 (void)
 
 static u8 PasswordMatchesSpecialCode2 (u16 cardId)
 {
-    if (ComparePasswords_inline(g8E1167C, g8E11664[cardId]) == RESULT_MATCH)
+    if (ComparePasswords_inline(gPasswordDigitsSpecialB, gCardPasswordTableAlt[cardId]) == RESULT_MATCH)
         return 0;
-    if (ComparePasswords_inline(g8E11684, g8E11664[cardId]) == RESULT_MATCH)
+    if (ComparePasswords_inline(gPasswordDigitsSpecialA, gCardPasswordTableAlt[cardId]) == RESULT_MATCH)
         return 1;
     return 2;
 }
 
 static u8 PasswordMatchesCard (u16 cardId)
 {
-    if (ComparePasswords(g8E1167C, sCardPasswords[cardId]) == RESULT_MATCH)
+    if (ComparePasswords(gPasswordDigitsSpecialB, sCardPasswords[cardId]) == RESULT_MATCH)
         return 0;
-    if (ComparePasswords(g8E11684, sCardPasswords[cardId]) == RESULT_MATCH)
+    if (ComparePasswords(gPasswordDigitsSpecialA, sCardPasswords[cardId]) == RESULT_MATCH)
         return 1;
     return 2;
 }
@@ -1033,21 +1033,21 @@ static void TryPlaySuccessSfx(u16 cardId) {
 static void ClearCardPasswordFlags (void) {
   u8 i = 0;
   for (i = 0; i < 101; i++)
-    g2024520[i] = 0;
+    gPasswordFlagsA[i] = 0;
 }
 
 static void ApplyCardPasswordFlag (u16 arg0) {
-  g2024520[arg0 >> 3] |= GetBitMask(arg0 & 7);
+  gPasswordFlagsA[arg0 >> 3] |= GetBitMask(arg0 & 7);
 }
 
 void ClearSpecialPasswordFlags1 (void) {
   u8 i = 0;
   for (i = 0; i < 2; i++)
-    g202458C[i] = 0;
+    gPasswordFlagsC[i] = 0;
 }
 
 static void ApplySpecialPasswordFlag1 (u16 arg0) {
-  g202458C[arg0 >> 3] |= GetBitMask(arg0 & 7);
+  gPasswordFlagsC[arg0 >> 3] |= GetBitMask(arg0 & 7);
 }
 
 u32 CheckSpecialPasswordFlag1 (u16 arg0) {
@@ -1057,7 +1057,7 @@ u32 CheckSpecialPasswordFlag1 (u16 arg0) {
   if (arg0 <= 9) {
     bit = arg0 & 7;
     mask = GetBitMask(bit);
-    return (g202458C[arg0 >> 3] & mask) != 0;
+    return (gPasswordFlagsC[arg0 >> 3] & mask) != 0;
   }
   return 0;
 }
@@ -1072,7 +1072,7 @@ static void EmptyFunc_8056044 (void) {
 }
 
 static void ApplySpecialPasswordFlag2 (u16 arg0) {
-  g2024588[arg0 >> 3] |= GetBitMask(arg0 & 7);
+  gPasswordFlagsB[arg0 >> 3] |= GetBitMask(arg0 & 7);
 }
 
 /*
@@ -1089,7 +1089,7 @@ u32 CheckSpecialPasswordFlag2 (u16 arg0) {
   if (arg0 <= 7) {
     bit = arg0 & 7;
     mask = GetBitMask(bit);
-    return (g2024588[arg0 >> 3] & mask) != 0;
+    return (gPasswordFlagsB[arg0 >> 3] & mask) != 0;
   }
   return 0;
 }

@@ -28,10 +28,10 @@ static void FadeToBlackAfterLinkDuel (void);
 
 
 
-extern struct Duelist* gUnk8E00B30[];
+extern struct Duelist* gDuelistTable[];
 extern struct TurnVoice gTurnVoices[];
 extern u32 gOamBuffer[];
-extern unsigned char g80C1824[];
+extern unsigned char gRitualEffectTable[];
 void UpdateDuelGfxExceptField(void);
 u32 AdjustBackgroundBeforeTurnStart(unsigned char);
 void UpdateBoardCursorOam(void);
@@ -131,12 +131,12 @@ static void InitIngameDuel (void) {
   unsigned char i;
   SetDuelType(0);
   InitDuelMetaData();
-  gDuelData.duelist = *gUnk8E00B30[gDuelData.opponent];
+  gDuelData.duelist = *gDuelistTable[gDuelData.opponent];
   gDuelData.winner = DUEL_WINNER_OPPONENT;
   gDuelData.numRewardCards = 1;
-  gDuelData.duelMusic = gUnk8E00B30[gDuelData.opponent]->duelMusic;
-  gDuelData.winMusic = gUnk8E00B30[gDuelData.opponent]->winMusic;
-  gDuelData.lossMusic = gUnk8E00B30[gDuelData.opponent]->lossMusic;
+  gDuelData.duelMusic = gDuelistTable[gDuelData.opponent]->duelMusic;
+  gDuelData.winMusic = gDuelistTable[gDuelData.opponent]->winMusic;
+  gDuelData.lossMusic = gDuelistTable[gDuelData.opponent]->lossMusic;
   ClearDuelDecks();
   InitDuelDeck(DUEL_PLAYER, 0);
   InitDuelDeck(DUEL_OPPONENT, gDuelData.opponent);
@@ -228,7 +228,7 @@ static void InitDuelMetaData (void) {
   gDuelData.winner = DUEL_WINNER_OPPONENT;
   gDuelData.duelistLevelUpPending = 0;
   gDuelData.isDuelOver = 1;
-  gDuelData.duelist = *gUnk8E00B30[0]; //dummy duelist?
+  gDuelData.duelist = *gDuelistTable[0]; //dummy duelist?
 }
 
 void MosaicEffect (void) {
@@ -289,7 +289,7 @@ static unsigned char IsDuelMainEntryEnabled (void) {
 
 unsigned char GetRitualNumTributes (unsigned short id) {
   SetCardInfo(id);
-  return g80C1824[gCardInfo.ritualEffect];
+  return gRitualEffectTable[gCardInfo.ritualEffect];
 }
 
 
@@ -308,10 +308,10 @@ struct LinkDuelMenuState {
   unsigned char animTimer;
 };
 
-extern unsigned char g2021D9C;
+extern unsigned char gLinkRecvState;
 extern struct LinkDuelMenuState gLinkDuelMenuData;
-extern u32 g2021D70;
-extern unsigned char g2021D80[];
+extern u32 gLinkDuelExpectedDeckCapacity;
+extern unsigned char gLinkDuelFlags[];
 extern u16 gNewButtons;
 
 
@@ -387,7 +387,7 @@ static void StartPlayerLinkTurn (void) {
   if (NumEmptyZonesInRow(gTurnZones[4]) > 0) {
     TryDrawingCard(DUEL_PLAYER);
     if (IsDuelOver() == TRUE) {
-      g2021D98 = 3;
+      gLinkSendState = 3;
       DispatchLinkDuelSendHandler();
       ResetLinkDuelTextData(&duelText);
       duelText.textId = DUEL_TEXT_LINKING;
@@ -409,14 +409,14 @@ static void StartPlayerLinkTurn (void) {
   PlayerTurnMain();
   if (IsDuelOver() == TRUE)
     return;
-  g2021D98 = 3;
+  gLinkSendState = 3;
   DispatchLinkDuelSendHandler();
   ResetLinkDuelTextData(&duelText);
   duelText.textId = DUEL_TEXT_LINKING;
   DisplayLinkingDuelText(&duelText);
   do {
     ExchangeLinkDuelPacketWithChecksum();
-  } while (g3000C6C);
+  } while (gLinkSyncByte);
 }
 
 static void StartOpponentLinkTurn (void) {
@@ -430,7 +430,7 @@ static void StartOpponentLinkTurn (void) {
       ExchangeLinkDuelPacketWithChecksum();
     } while (gLinkState.status);
     DispatchReceivedLinkDuelPacketHandler();
-    switch (g2021D9C) {
+    switch (gLinkRecvState) {
     case 3:
       r4 = 1;
       break;
@@ -465,7 +465,7 @@ static void WaitForLinkSyncWithPeriodicTextRedisplay(void)
     duelText.textId = DUEL_TEXT_LINKING;
     DisplayLinkingDuelText(&duelText);
     count = 30;
-    flag = &g3000C6C;
+    flag = &gLinkSyncByte;
     for (;;)
     {
         StartZeroLengthLinkTransfer();
@@ -493,7 +493,7 @@ static void PrepareLinkDuelHandshake (void) {
   InitLinkDuelData();
   ExchangeLinkDuelDecks();
   if (!gLinkState.status)
-    if (gLinkDuelMenuData.deckCapacity != g2021D70)
+    if (gLinkDuelMenuData.deckCapacity != gLinkDuelExpectedDeckCapacity)
       gLinkState.status = 0xFE;
     else
       DecideLinkDuelFirstTurnByCoinFlip();
@@ -523,7 +523,7 @@ void WaitForLinkSync (void) {
   DisplayLinkingDuelText(&duelText);
   do {
     StartZeroLengthLinkTransfer();
-  } while (g3000C6C);
+  } while (gLinkSyncByte);
   if (WhoseTurn() == DUEL_PLAYER)
     RedrawDuelGfxExceptField();
 }
@@ -593,7 +593,7 @@ static void InitLinkDuelData (void) {
   u32 i;
 
   for (i = 0; i < 9; i++)
-    g2021D80[i] = 0;
+    gLinkDuelFlags[i] = 0;
 
   for (i = 0; i < 10; i++)
     gDuelData.rewardCards[i] = 0;
@@ -606,7 +606,7 @@ static void InitLinkDuelData (void) {
   gDuelData.winner = DUEL_WINNER_OPPONENT;
   gDuelData.duelistLevelUpPending = 0;
   gDuelData.isDuelOver = 1;
-  gDuelData.duelist = *gUnk8E00B30[0];
+  gDuelData.duelist = *gDuelistTable[0];
   gDuelData.duelMusic = 500;
   gDuelData.winMusic = 43;
   gDuelData.lossMusic = 44;
@@ -1069,19 +1069,19 @@ struct SpriteAnimEntry {
   struct SpriteOamEntry {u16 attr0; u16 attr1; u16 attr2; u16 attr3;} * sprites;
 };
 
-extern unsigned char g80C1852[];
-extern struct SpriteAnimEntry (*gFC4A8C[]);
+extern unsigned char gLinkDuelItemAnimIndex[];
+extern struct SpriteAnimEntry (*gSpriteAnimEntryTable[]);
 
 void UpdateLinkDuelMenuSelectedItemAnimation(void) {
   if (gLinkDuelMenuData.animTimer == 0) {
-    unsigned char temp = g80C1852[gLinkDuelMenuData.selectedMenuItem];
+    unsigned char temp = gLinkDuelItemAnimIndex[gLinkDuelMenuData.selectedMenuItem];
     gLinkDuelMenuData.animFrame++;
-    if (gFC4A8C[temp][gLinkDuelMenuData.animFrame].duration == 0)
+    if (gSpriteAnimEntryTable[temp][gLinkDuelMenuData.animFrame].duration == 0)
       gLinkDuelMenuData.animFrame = 0;
   }
   if (gLinkDuelMenuData.animTimer == 0) {
-    unsigned char temp = g80C1852[gLinkDuelMenuData.selectedMenuItem];
-    gLinkDuelMenuData.animTimer = gFC4A8C[temp][gLinkDuelMenuData.animFrame].duration;
+    unsigned char temp = gLinkDuelItemAnimIndex[gLinkDuelMenuData.selectedMenuItem];
+    gLinkDuelMenuData.animTimer = gSpriteAnimEntryTable[temp][gLinkDuelMenuData.animFrame].duration;
   }
   else
     gLinkDuelMenuData.animTimer--;
@@ -1098,23 +1098,23 @@ void ResetLinkDuelMenuData(void) {
   gLinkDuelMenuData.menuAction = 0;
   gLinkDuelMenuData.blinkPhase = 0;
   gLinkDuelMenuData.blinkTimer = 0;
-  temp = g80C1852[0];
+  temp = gLinkDuelItemAnimIndex[0];
   gLinkDuelMenuData.animFrame = 0;
-  gLinkDuelMenuData.animTimer = gFC4A8C[temp][0].duration;
+  gLinkDuelMenuData.animTimer = gSpriteAnimEntryTable[temp][0].duration;
 }
 
-extern unsigned char g80C188C[];
-extern unsigned char g80C1891[];
-extern unsigned char g80C1857[];
-extern unsigned char g80C1852[];
-extern unsigned char g80C1872[];
+extern unsigned char gLinkDuelMenuNextA[];
+extern unsigned char gLinkDuelMenuNextB[];
+extern unsigned char gLinkDuelBlinkNextA[];
+extern unsigned char gLinkDuelItemAnimIndex[];
+extern unsigned char gLinkDuelBlinkNextB[];
 
 void MoveLinkDuelMenuCursorToPreviousOption(void) {
-  gLinkDuelMenuData.selectedMenuItem = g80C188C[gLinkDuelMenuData.selectedMenuItem];
+  gLinkDuelMenuData.selectedMenuItem = gLinkDuelMenuNextA[gLinkDuelMenuData.selectedMenuItem];
 }
 
 void MoveLinkDuelMenuCursorToNextOption(void) {
-  gLinkDuelMenuData.selectedMenuItem = g80C1891[gLinkDuelMenuData.selectedMenuItem];
+  gLinkDuelMenuData.selectedMenuItem = gLinkDuelMenuNextB[gLinkDuelMenuData.selectedMenuItem];
 }
 
 void SetLinkDuelMenuCursor(unsigned char arg0) {
@@ -1132,13 +1132,13 @@ unsigned char GetLinkDuelMenuBlinkPhase(void) {
 
 void AdvanceLinkDuelMenuBlinkPhase(void) {
   if (gLinkDuelMenuData.blinkTimer == 0)
-    gLinkDuelMenuData.blinkPhase = g80C1857[gLinkDuelMenuData.blinkPhase];
+    gLinkDuelMenuData.blinkPhase = gLinkDuelBlinkNextA[gLinkDuelMenuData.blinkPhase];
   TickLinkDuelMenuBlinkTimer();
 }
 
 void AdvanceLinkDuelMenuMessageBlinkPhase(void) {
   if (gLinkDuelMenuData.blinkTimer == 0)
-    gLinkDuelMenuData.blinkPhase = g80C1872[gLinkDuelMenuData.blinkPhase];
+    gLinkDuelMenuData.blinkPhase = gLinkDuelBlinkNextB[gLinkDuelMenuData.blinkPhase];
   TickLinkDuelMenuBlinkTimer();
 }
 
@@ -1150,15 +1150,15 @@ void TickLinkDuelMenuBlinkTimer(void) {
 }
 
 void ResetLinkDuelMenuItemAnimation(void) {
-  unsigned char temp = g80C1852[gLinkDuelMenuData.selectedMenuItem];
+  unsigned char temp = gLinkDuelItemAnimIndex[gLinkDuelMenuData.selectedMenuItem];
   gLinkDuelMenuData.animFrame = 0;
-  gLinkDuelMenuData.animTimer = gFC4A8C[temp][0].duration;
+  gLinkDuelMenuData.animTimer = gSpriteAnimEntryTable[temp][0].duration;
 }
 
 void RefreshLinkDuelMenuItemAnimationTimer(void) {
   if (gLinkDuelMenuData.animTimer == 0) {
-    unsigned char temp = g80C1852[gLinkDuelMenuData.selectedMenuItem];
-    gLinkDuelMenuData.animTimer = gFC4A8C[temp][gLinkDuelMenuData.animFrame].duration;
+    unsigned char temp = gLinkDuelItemAnimIndex[gLinkDuelMenuData.selectedMenuItem];
+    gLinkDuelMenuData.animTimer = gSpriteAnimEntryTable[temp][gLinkDuelMenuData.animFrame].duration;
   }
   else
      gLinkDuelMenuData.animTimer--;
@@ -1226,155 +1226,155 @@ void LinkDuelInitDeckCapacity (int deckCost) {
   } while (deckCost > gLinkDuelMenuData.deckCapacity);
 }
 
-extern u32 gDE8C1C[];
-extern u16 gDEDE60[];
-extern u16 gDEDF50[];
-extern u16 gDEE0B8[];
-extern u16 gDEE220[];
-extern u16 gDEE388[];
-extern u16 gDEE478[];
+extern u32 gCbb0TilesD[];
+extern u16 gBgFillTileF[];
+extern u16 gBgFillTileE[];
+extern u16 gBgFillTileD[];
+extern u16 gBgFillTileC[];
+extern u16 gBgFillTileB[];
+extern u16 gBgFillTileA[];
 
-extern u16 gDEE568[][12];
-extern u16 gDEE970[][26];
-extern u16 gDEEA40[][8];
+extern u16 gSbb1ERows12D[][12];
+extern u16 gSbb1ARows26D[][26];
+extern u16 gSbb18Rows8D[][8];
 
-extern u16 gDEE5C8[][28];
-extern u16 gDEE718[][26];
-extern u16 gDEE850[][24];
-
-
-extern u32 gDE9FD8[];
-extern u16 gDEEA80[][12];
-extern u16 gDEEE88[][26];
-extern u16 gDEEF58[][8];
-extern u16 gDEEAE0[][28];
-extern u16 gDEEC30[][26];
-extern u16 gDEED68[][24];
+extern u16 gSbb1DRows28D[][28];
+extern u16 gSbb1CRows26D[][26];
+extern u16 gSbb1BRows24D[][24];
 
 
-extern u32 gDEB77C[];
-extern u16 gDEEF98[][12];
-extern u16 gDEFB40[][26];
-extern u16 gDEFC10[][8];
-extern u16 gDEF798[][28];
-extern u16 gDEF8E8[][26];
-extern u16 gDEFA20[][24];
+extern u32 gCbb0TilesC[];
+extern u16 gSbb1ERows12C[][12];
+extern u16 gSbb1ARows26C[][26];
+extern u16 gSbb18Rows8C[][8];
+extern u16 gSbb1DRows28C[][28];
+extern u16 gSbb1CRows26C[][26];
+extern u16 gSbb1BRows24C[][24];
 
-extern u32 gDECAAC[];
-extern u16 gDEFC50[][12];
-extern u16 gDF07F8[][26];
-extern u16 gDF08C8[][8];
-extern u16 gDF0450[][28];
-extern u16 gDF05A0[][26];
-extern u16 gDF06D8[][24];
 
-extern u32 gDE7888[];
+extern u32 gCbb0TilesB[];
+extern u16 gSbb1ERows12B[][12];
+extern u16 gSbb1ARows26B[][26];
+extern u16 gSbb18Rows8B[][8];
+extern u16 gSbb1DRows28B[][28];
+extern u16 gSbb1CRows26B[][26];
+extern u16 gSbb1BRows24B[][24];
 
-extern u16 gDF0908[];
+extern u32 gCbb0TilesA[];
+extern u16 gSbb1ERows12A[][12];
+extern u16 gSbb1ARows26A[][26];
+extern u16 gSbb18Rows8A[][8];
+extern u16 gSbb1DRows28A[][28];
+extern u16 gSbb1CRows26A[][26];
+extern u16 gSbb1BRows24A[][24];
+
+extern u32 gCbb0TilesE[];
+
+extern u16 gPaletteRowFixed80[];
 extern unsigned char gC18BC[];
-extern unsigned char g80C184B[];
+extern unsigned char gLinkDuelSpriteGroupIndices[];
 
 // Destinations are row-0 tilemap pointers plus (row+i)*32 tiles; plain [row+i][col] indexing changes giv allocation and no longer matches.
 void LoadLinkDuelMenuLocalizedGraphics (void) {
   u32 i;
   switch (gLanguage) {
     case 1:
-      LZ77UnCompWram(gDE8C1C, gBgVram.cbb0 + 0x8000);
-      CpuFastFill(gDEDE60[0] & 0xF000, gBgVram.cbb0 + 0xF000, 0x800);
-      CpuFastFill(gDEDF50[0] & 0xF000, gBgVram.cbb0 + 0xE800, 0x800);
-      CpuFastFill(gDEE0B8[0] & 0xF000, gBgVram.cbb0 + 0xE000, 0x800);
-      CpuFastFill(gDEE220[0] & 0xF000, gBgVram.cbb0 + 0xD800, 0x800);
-      CpuFastFill(gDEE388[0] & 0xF000, gBgVram.cbb0 + 0xD000, 0x800);
-      CpuFastFill(gDEE478[0] & 0xF000, gBgVram.cbb0 + 0xC000, 0x800);
+      LZ77UnCompWram(gCbb0TilesD, gBgVram.cbb0 + 0x8000);
+      CpuFastFill(gBgFillTileF[0] & 0xF000, gBgVram.cbb0 + 0xF000, 0x800);
+      CpuFastFill(gBgFillTileE[0] & 0xF000, gBgVram.cbb0 + 0xE800, 0x800);
+      CpuFastFill(gBgFillTileD[0] & 0xF000, gBgVram.cbb0 + 0xE000, 0x800);
+      CpuFastFill(gBgFillTileC[0] & 0xF000, gBgVram.cbb0 + 0xD800, 0x800);
+      CpuFastFill(gBgFillTileB[0] & 0xF000, gBgVram.cbb0 + 0xD000, 0x800);
+      CpuFastFill(gBgFillTileA[0] & 0xF000, gBgVram.cbb0 + 0xC000, 0x800);
       for (i = 0; i < 4; i++) {
-        CpuCopy16(gDEE568[i], &gBgVram.sbb1E[0][9] + (8 + i) * 32, 24);
-        CpuCopy16(gDEE970[i], &gBgVram.sbb1A[0][2] + (8 + i) * 32, 52);
-        CpuCopy16(gDEEA40[i], &gBgVram.sbb18[0][11] + (8 + i) * 32, 16);
+        CpuCopy16(gSbb1ERows12D[i], &gBgVram.sbb1E[0][9] + (8 + i) * 32, 24);
+        CpuCopy16(gSbb1ARows26D[i], &gBgVram.sbb1A[0][2] + (8 + i) * 32, 52);
+        CpuCopy16(gSbb18Rows8D[i], &gBgVram.sbb18[0][11] + (8 + i) * 32, 16);
       }
       for (i = 0; i < 6; i++) {
-        CpuCopy16(gDEE5C8[i], &gBgVram.sbb1D[0][1] + (7 + i) * 32, 56);
-        CpuCopy16(gDEE718[i], &gBgVram.sbb1C[0][2] + (7 + i) * 32, 52);
-        CpuCopy16(gDEE850[i], &gBgVram.sbb1B[0][3] + (7 + i) * 32, 48);
+        CpuCopy16(gSbb1DRows28D[i], &gBgVram.sbb1D[0][1] + (7 + i) * 32, 56);
+        CpuCopy16(gSbb1CRows26D[i], &gBgVram.sbb1C[0][2] + (7 + i) * 32, 52);
+        CpuCopy16(gSbb1BRows24D[i], &gBgVram.sbb1B[0][3] + (7 + i) * 32, 48);
       }
       break;
     case 2:
-      LZ77UnCompWram(gDE9FD8, gBgVram.cbb0 + 0x8000);
-      CpuFastFill(gDEDE60[0] & 0xF000, gBgVram.cbb0 + 0xF000, 0x800);
-      CpuFastFill(gDEDF50[0] & 0xF000, gBgVram.cbb0 + 0xE800, 0x800);
-      CpuFastFill(gDEE0B8[0] & 0xF000, gBgVram.cbb0 + 0xE000, 0x800);
-      CpuFastFill(gDEE220[0] & 0xF000, gBgVram.cbb0 + 0xD800, 0x800);
-      CpuFastFill(gDEE388[0] & 0xF000, gBgVram.cbb0 + 0xD000, 0x800);
-      CpuFastFill(gDEE478[0] & 0xF000, gBgVram.cbb0 + 0xC000, 0x800);
+      LZ77UnCompWram(gCbb0TilesC, gBgVram.cbb0 + 0x8000);
+      CpuFastFill(gBgFillTileF[0] & 0xF000, gBgVram.cbb0 + 0xF000, 0x800);
+      CpuFastFill(gBgFillTileE[0] & 0xF000, gBgVram.cbb0 + 0xE800, 0x800);
+      CpuFastFill(gBgFillTileD[0] & 0xF000, gBgVram.cbb0 + 0xE000, 0x800);
+      CpuFastFill(gBgFillTileC[0] & 0xF000, gBgVram.cbb0 + 0xD800, 0x800);
+      CpuFastFill(gBgFillTileB[0] & 0xF000, gBgVram.cbb0 + 0xD000, 0x800);
+      CpuFastFill(gBgFillTileA[0] & 0xF000, gBgVram.cbb0 + 0xC000, 0x800);
       for (i = 0; i < 4; i++) {
-        CpuCopy16(gDEEA80[i], &gBgVram.sbb1E[0][9] + (8 + i) * 32, 24);
-        CpuCopy16(gDEEE88[i], &gBgVram.sbb1A[0][2] + (8 + i) * 32, 52);
-        CpuCopy16(gDEEF58[i], &gBgVram.sbb18[0][11] + (8 + i) * 32, 16);
+        CpuCopy16(gSbb1ERows12C[i], &gBgVram.sbb1E[0][9] + (8 + i) * 32, 24);
+        CpuCopy16(gSbb1ARows26C[i], &gBgVram.sbb1A[0][2] + (8 + i) * 32, 52);
+        CpuCopy16(gSbb18Rows8C[i], &gBgVram.sbb18[0][11] + (8 + i) * 32, 16);
       }
       for (i = 0; i < 6; i++) {
-        CpuCopy16(gDEEAE0[i], &gBgVram.sbb1D[0][1] + (7 + i) * 32, 56);
-        CpuCopy16(gDEEC30[i], &gBgVram.sbb1C[0][2] + (7 + i) * 32, 52);
-        CpuCopy16(gDEED68[i], &gBgVram.sbb1B[0][3] + (7 + i) * 32, 48);
+        CpuCopy16(gSbb1DRows28C[i], &gBgVram.sbb1D[0][1] + (7 + i) * 32, 56);
+        CpuCopy16(gSbb1CRows26C[i], &gBgVram.sbb1C[0][2] + (7 + i) * 32, 52);
+        CpuCopy16(gSbb1BRows24C[i], &gBgVram.sbb1B[0][3] + (7 + i) * 32, 48);
       }
       break;
     case 3:
-      LZ77UnCompWram(gDEB77C, gBgVram.cbb0 + 0x8000);
-      CpuFastFill(gDEDE60[0] & 0xF000, gBgVram.cbb0 + 0xF000, 0x800);
-      CpuFastFill(gDEDF50[0] & 0xF000, gBgVram.cbb0 + 0xE800, 0x800);
-      CpuFastFill(gDEE0B8[0] & 0xF000, gBgVram.cbb0 + 0xE000, 0x800);
-      CpuFastFill(gDEE220[0] & 0xF000, gBgVram.cbb0 + 0xD800, 0x800);
-      CpuFastFill(gDEE388[0] & 0xF000, gBgVram.cbb0 + 0xD000, 0x800);
-      CpuFastFill(gDEE478[0] & 0xF000, gBgVram.cbb0 + 0xC000, 0x800);
+      LZ77UnCompWram(gCbb0TilesB, gBgVram.cbb0 + 0x8000);
+      CpuFastFill(gBgFillTileF[0] & 0xF000, gBgVram.cbb0 + 0xF000, 0x800);
+      CpuFastFill(gBgFillTileE[0] & 0xF000, gBgVram.cbb0 + 0xE800, 0x800);
+      CpuFastFill(gBgFillTileD[0] & 0xF000, gBgVram.cbb0 + 0xE000, 0x800);
+      CpuFastFill(gBgFillTileC[0] & 0xF000, gBgVram.cbb0 + 0xD800, 0x800);
+      CpuFastFill(gBgFillTileB[0] & 0xF000, gBgVram.cbb0 + 0xD000, 0x800);
+      CpuFastFill(gBgFillTileA[0] & 0xF000, gBgVram.cbb0 + 0xC000, 0x800);
       for (i = 0; i < 4; i++) {
-        CpuCopy16(gDEEF98[i], &gBgVram.sbb1E[0][9] + (8 + i) * 32, 24);
-        CpuCopy16(gDEFB40[i], &gBgVram.sbb1A[0][2] + (8 + i) * 32, 52);
-        CpuCopy16(gDEFC10[i], &gBgVram.sbb18[0][11] + (8 + i) * 32, 16);
+        CpuCopy16(gSbb1ERows12B[i], &gBgVram.sbb1E[0][9] + (8 + i) * 32, 24);
+        CpuCopy16(gSbb1ARows26B[i], &gBgVram.sbb1A[0][2] + (8 + i) * 32, 52);
+        CpuCopy16(gSbb18Rows8B[i], &gBgVram.sbb18[0][11] + (8 + i) * 32, 16);
       }
       for (i = 0; i < 6; i++) {
-        CpuCopy16(gDEF798[i], &gBgVram.sbb1D[0][1] + (7 + i) * 32, 56);
-        CpuCopy16(gDEF8E8[i], &gBgVram.sbb1C[0][2] + (7 + i) * 32, 52);
-        CpuCopy16(gDEFA20[i], &gBgVram.sbb1B[0][3] + (7 + i) * 32, 48);
+        CpuCopy16(gSbb1DRows28B[i], &gBgVram.sbb1D[0][1] + (7 + i) * 32, 56);
+        CpuCopy16(gSbb1CRows26B[i], &gBgVram.sbb1C[0][2] + (7 + i) * 32, 52);
+        CpuCopy16(gSbb1BRows24B[i], &gBgVram.sbb1B[0][3] + (7 + i) * 32, 48);
       }
       break;
     case 4:
-      LZ77UnCompWram(gDECAAC, gBgVram.cbb0 + 0x8000);
-      CpuFastFill(gDEDE60[0] & 0xF000, gBgVram.cbb0 + 0xF000, 0x800);
-      CpuFastFill(gDEDF50[0] & 0xF000, gBgVram.cbb0 + 0xE800, 0x800);
-      CpuFastFill(gDEE0B8[0] & 0xF000, gBgVram.cbb0 + 0xE000, 0x800);
-      CpuFastFill(gDEE220[0] & 0xF000, gBgVram.cbb0 + 0xD800, 0x800);
-      CpuFastFill(gDEE388[0] & 0xF000, gBgVram.cbb0 + 0xD000, 0x800);
-      CpuFastFill(gDEE478[0] & 0xF000, gBgVram.cbb0 + 0xC000, 0x800);
+      LZ77UnCompWram(gCbb0TilesA, gBgVram.cbb0 + 0x8000);
+      CpuFastFill(gBgFillTileF[0] & 0xF000, gBgVram.cbb0 + 0xF000, 0x800);
+      CpuFastFill(gBgFillTileE[0] & 0xF000, gBgVram.cbb0 + 0xE800, 0x800);
+      CpuFastFill(gBgFillTileD[0] & 0xF000, gBgVram.cbb0 + 0xE000, 0x800);
+      CpuFastFill(gBgFillTileC[0] & 0xF000, gBgVram.cbb0 + 0xD800, 0x800);
+      CpuFastFill(gBgFillTileB[0] & 0xF000, gBgVram.cbb0 + 0xD000, 0x800);
+      CpuFastFill(gBgFillTileA[0] & 0xF000, gBgVram.cbb0 + 0xC000, 0x800);
       for (i = 0; i < 4; i++) {
-        CpuCopy16(gDEFC50[i], &gBgVram.sbb1E[0][9] + (8 + i) * 32, 24);
-        CpuCopy16(gDF07F8[i], &gBgVram.sbb1A[0][2] + (8 + i) * 32, 52);
-        CpuCopy16(gDF08C8[i], &gBgVram.sbb18[0][11] + (8 + i) * 32, 16);
+        CpuCopy16(gSbb1ERows12A[i], &gBgVram.sbb1E[0][9] + (8 + i) * 32, 24);
+        CpuCopy16(gSbb1ARows26A[i], &gBgVram.sbb1A[0][2] + (8 + i) * 32, 52);
+        CpuCopy16(gSbb18Rows8A[i], &gBgVram.sbb18[0][11] + (8 + i) * 32, 16);
       }
       for (i = 0; i < 6; i++) {
-        CpuCopy16(gDF0450[i], &gBgVram.sbb1D[0][1] + (7 + i) * 32, 56);
-        CpuCopy16(gDF05A0[i], &gBgVram.sbb1C[0][2] + (7 + i) * 32, 52);
-        CpuCopy16(gDF06D8[i], &gBgVram.sbb1B[0][3] + (7 + i) * 32, 48);
+        CpuCopy16(gSbb1DRows28A[i], &gBgVram.sbb1D[0][1] + (7 + i) * 32, 56);
+        CpuCopy16(gSbb1CRows26A[i], &gBgVram.sbb1C[0][2] + (7 + i) * 32, 52);
+        CpuCopy16(gSbb1BRows24A[i], &gBgVram.sbb1B[0][3] + (7 + i) * 32, 48);
       }
       break;
     default:
-      LZ77UnCompWram(gDE7888, gBgVram.cbb0 + 0x8000);
-      CpuFastFill(gDEDE60[0], gBgVram.cbb0 + 0xF000, 0x800);
-      CpuFastFill(gDEDF50[0], gBgVram.cbb0 + 0xE800, 0x800);
-      CpuFastFill(gDEE0B8[0], gBgVram.cbb0 + 0xE000, 0x800);
-      CpuFastFill(gDEE220[0], gBgVram.cbb0 + 0xD800, 0x800);
-      CpuFastFill(gDEE388[0], gBgVram.cbb0 + 0xD000, 0x800);
-      CpuFastFill(gDEE478[0], gBgVram.cbb0 + 0xC000, 0x800);
+      LZ77UnCompWram(gCbb0TilesE, gBgVram.cbb0 + 0x8000);
+      CpuFastFill(gBgFillTileF[0], gBgVram.cbb0 + 0xF000, 0x800);
+      CpuFastFill(gBgFillTileE[0], gBgVram.cbb0 + 0xE800, 0x800);
+      CpuFastFill(gBgFillTileD[0], gBgVram.cbb0 + 0xE000, 0x800);
+      CpuFastFill(gBgFillTileC[0], gBgVram.cbb0 + 0xD800, 0x800);
+      CpuFastFill(gBgFillTileB[0], gBgVram.cbb0 + 0xD000, 0x800);
+      CpuFastFill(gBgFillTileA[0], gBgVram.cbb0 + 0xC000, 0x800);
       for (i = 0; i < 4; i++) {
-        CpuCopy16(gDEDE60 + i * 30, &gBgVram.sbb1E[0][0] + (8 + i) * 32, 60);
-        CpuCopy16(gDEE388 + i * 30, &gBgVram.sbb1A[0][0] + (8 + i) * 32, 60);
-        CpuCopy16(gDEE478 + i * 30, &gBgVram.sbb18[0][0] + (8 + i) * 32, 60);
+        CpuCopy16(gBgFillTileF + i * 30, &gBgVram.sbb1E[0][0] + (8 + i) * 32, 60);
+        CpuCopy16(gBgFillTileB + i * 30, &gBgVram.sbb1A[0][0] + (8 + i) * 32, 60);
+        CpuCopy16(gBgFillTileA + i * 30, &gBgVram.sbb18[0][0] + (8 + i) * 32, 60);
       }
       for (i = 0; i < 6; i++) {
-        CpuCopy16(gDEDF50 + i * 30, &gBgVram.sbb1D[0][0] + (7 + i) * 32, 60);
-        CpuCopy16(gDEE0B8 + i * 30, &gBgVram.sbb1C[0][0] + (7 + i) * 32, 60);
-        CpuCopy16(gDEE220 + i * 30, &gBgVram.sbb1B[0][0] + (7 + i) * 32, 60);
+        CpuCopy16(gBgFillTileE + i * 30, &gBgVram.sbb1D[0][0] + (7 + i) * 32, 60);
+        CpuCopy16(gBgFillTileD + i * 30, &gBgVram.sbb1C[0][0] + (7 + i) * 32, 60);
+        CpuCopy16(gBgFillTileC + i * 30, &gBgVram.sbb1B[0][0] + (7 + i) * 32, 60);
       }
       break;
   }
-  CpuCopy16(gDF0908, gPaletteBuffer + 80, 32);
+  CpuCopy16(gPaletteRowFixed80, gPaletteBuffer + 80, 32);
 }
 
 void LoadLinkDuelMenuStringTilesAndPalette (void) {
@@ -1388,9 +1388,9 @@ void LoadLinkDuelMenuStringTilesAndPalette (void) {
   gPaletteBuffer[0xF2] = 0;
 }
 
-extern u8 gDE2F08[];
-extern u16 gDE7358[][30];
-extern u16 gDE7808[];
+extern u8 gCbb0TilesF[];
+extern u16 gSbb1FRowsG[][30];
+extern u16 gPaletteBlockD[];
 
 __attribute__((section(".textsub80238C4")))
 void FadeOutLinkDuelMenu (void) {
@@ -1419,19 +1419,19 @@ void FadeOutLinkDuelMenu (void) {
 __attribute__((section(".textsub8023DD8")))
 void LoadLinkDuelMenuBackgroundTilemapAndPalette (void) {
   u32 i;
-  LZ77UnCompWram(gDE2F08, gBgVram.cbb0);
+  LZ77UnCompWram(gCbb0TilesF, gBgVram.cbb0);
   for (i = 0; i < 20; i++) {
-    CpuCopy16(gDE7358[i], gBgVram.sbb1F[i], 60);
+    CpuCopy16(gSbb1FRowsG[i], gBgVram.sbb1F[i], 60);
   }
-  CpuCopy16(gDE7808, gPaletteBuffer, 128);
+  CpuCopy16(gPaletteBlockD, gPaletteBuffer, 128);
 }
 
-extern u8 *gUnk_8E010A0;
+extern u8 *gTitleDataPtrB;
 
 __attribute__((section(".textsub8023E28")))
 void LoadLinkDuelMenuSpriteTilesAndPalette(void) {
-  LZ77UnCompWram((void *)0x08DF0928, gUnk_8E010A0);
-  CopySpriteTilesToObjCharBuffer(0, gUnk_8E010A0, 0x100);
+  LZ77UnCompWram((void *)0x08DF0928, gTitleDataPtrB);
+  CopySpriteTilesToObjCharBuffer(0, gTitleDataPtrB, 0x100);
   CpuSet((void *)0x08DF1430, (void *)0x02000200, 0x50);
 }
 
@@ -1474,24 +1474,24 @@ void FillOamBufferWithHiddenEntries (void) {
 
 __attribute__((section(".textsub8023720")))
 void WriteLinkDuelMenuSelectedItemSprite (void) {
-  unsigned char temp = g80C1852[gLinkDuelMenuData.selectedMenuItem];
-  struct SpriteAnimEntry **gptr = gFC4A8C;
+  unsigned char temp = gLinkDuelItemAnimIndex[gLinkDuelMenuData.selectedMenuItem];
+  struct SpriteAnimEntry **gptr = gSpriteAnimEntryTable;
   struct SpriteAnimEntry **tbl = &gptr[temp];
   /* The entry address is formed as a byte offset added to *tbl (rather
-     than &gFC4A8C[temp][unkD]) so the scaled index is the first operand
+     than &gSpriteAnimEntryTable[temp][animFrame]) so the scaled index is the first operand
      of the final add, as in retail. */
-  struct SpriteAnimEntry *unk = (struct SpriteAnimEntry *)((gLinkDuelMenuData.animFrame << 3) + (unsigned)(u8 *)*tbl);
+  struct SpriteAnimEntry *animEntry = (struct SpriteAnimEntry *)((gLinkDuelMenuData.animFrame << 3) + (unsigned)(u8 *)*tbl);
   u32 *oam = gOamBuffer + 2;
   unsigned i;
   u32 v;
-  for (i = 0; i < unk->spriteCount; i++) {
-    v = ((unk->sprites[i].attr1 << 16) | unk->sprites[i].attr0) & 0xFFFFF3FF;
+  for (i = 0; i < animEntry->spriteCount; i++) {
+    v = ((animEntry->sprites[i].attr1 << 16) | animEntry->sprites[i].attr0) & 0xFFFFF3FF;
     *oam = v;
     /* The duplicate store is load-bearing for byte-matching: it keeps
        retail's str + stmia pair for this slot. */
     *oam = v;
     oam++;
-    *oam = unk->sprites[i].attr2 & 0xFFFFF3FF;
+    *oam = animEntry->sprites[i].attr2 & 0xFFFFF3FF;
     *oam |= 0xC00;
     oam++;
   }
@@ -1508,7 +1508,7 @@ void WriteLinkDuelMenuFixedSpritesMessageDisplay (void) {
   struct SpriteAnimEntry *temp;
   unsigned i;
   start = gOamBuffer + 6;
-  tbl = gFC4A8C;
+  tbl = gSpriteAnimEntryTable;
   temp = tbl[16];
   /* The intermediate nextOam assignments are load-bearing for
      byte-matching: they keep the oam copy from start (and the oam2
@@ -1558,14 +1558,14 @@ void WriteLinkDuelMenuFixedSpritesMainDisplay(void){
   p = gOamBuffer + 6;
   if (p) {
     p = gOamBuffer + 6;
-    src = gFC4A8C[16];
+    src = gSpriteAnimEntryTable[16];
   } else {
     p = (u32 *)((char *)gOamBuffer + 24);
-    src = gFC4A8C[16];
+    src = gSpriteAnimEntryTable[16];
   }
   oam = p;
   i = 0;
-  tbl = gFC4A8C;
+  tbl = gSpriteAnimEntryTable;
   for (; i < src->spriteCount; i++) {
     { u32 t = ((src->sprites[i].attr1 << 16) | src->sprites[i].attr0) & 0xFFFFF3FF; *oam = t; *oam = t; *oam = t; }
     { u32 f = 0x400; *oam |= f; } oam++;
@@ -1584,7 +1584,7 @@ void WriteLinkDuelMenuFixedSpritesMainDisplay(void){
 
 __attribute__((section(".textsub8023EF8")))
 void WriteLinkDuelMenuMessageSprite (unsigned char arg0) {
-  struct SpriteAnimEntry *temp = gFC4A8C[arg0];
+  struct SpriteAnimEntry *temp = gSpriteAnimEntryTable[arg0];
   u32 *oam = gOamBuffer + 4;
   unsigned i;
   for (i = 0; i < temp->spriteCount; i++) {
@@ -1609,13 +1609,13 @@ void ResetBackgroundScrollOffsets(void) {
   gBG3HOFS = 0;
 }
 
-extern u8 g80C185F[];
-extern u16 g80C1868[];
+extern u8 gBlendPhaseIndices[];
+extern u16 gBlendAlphaTable[];
 
 __attribute__((section(".textsub8023FD4")))
 void UpdateLinkDuelMenuMainBlending (void) {
   gBLDCNT = 0xCD8;
-  gBLDALPHA = g80C1868[g80C185F[gLinkDuelMenuData.blinkPhase]];
+  gBLDALPHA = gBlendAlphaTable[gBlendPhaseIndices[gLinkDuelMenuData.blinkPhase]];
   gBLDY = 0;
 }
 
@@ -1628,8 +1628,8 @@ void ResetLinkDuelTextData (struct DuelText* arg0) {
   arg0->textId = 0xFF;
 }
 
-extern u8 g3000C78[];
-extern u8 g3001078[];
+extern u8 gLinkSendBuffer[];
+extern u8 gLinkRecvBuffer[];
 void InitializeLinkTransferState(void);
 u16 ComputeLinkDataChecksum(u8*, u32);
 void ExchangeLinkDataTryingBothFlows(void);
@@ -1638,13 +1638,13 @@ struct Unk80C18D8Entry {
   u8 *data;
   u32 size;
 };
-extern struct Unk80C18D8Entry g80C18D8[];
+extern struct Unk80C18D8Entry gLinkPacketTableE[];
 
 struct Unk80C1910Entry {
   u8 *ptr;
   u32 len;
 };
-extern struct Unk80C1910Entry g80C1910[];
+extern struct Unk80C1910Entry gLinkPacketTableD[];
 
 __attribute__((section(".textsub80240CC")))
 void ExchangeLinkDuelDecks(void)
@@ -1654,25 +1654,25 @@ void ExchangeLinkDuelDecks(void)
   u32 len;
   s32 i;
   InitializeLinkTransferState();
-  dst = g3000C78;
-  for (i = 0; g80C18D8[i].data != 0; i++) {
-    src = g80C18D8[i].data;
-    len = g80C18D8[i].size;
+  dst = gLinkSendBuffer;
+  for (i = 0; gLinkPacketTableE[i].data != 0; i++) {
+    src = gLinkPacketTableE[i].data;
+    len = gLinkPacketTableE[i].size;
     while (len != 0) {
       *dst++ = *src++;
       len--;
     }
   }
-  gLinkState.sendBufferBase = g3000C78;
-  gLinkState.recvBufferBase = g3001078;
+  gLinkState.sendBufferBase = gLinkSendBuffer;
+  gLinkState.recvBufferBase = gLinkRecvBuffer;
   gLinkState.transferWordLimit = 0x67;
-  gLinkState.dataChecksum = ComputeLinkDataChecksum(g3000C78, 0x67);
+  gLinkState.dataChecksum = ComputeLinkDataChecksum(gLinkSendBuffer, 0x67);
   ExchangeLinkDataTryingBothFlows();
   if (gLinkState.status == 0) {
-    src = g3001078;
-    for (i = 0; g80C1910[i].ptr != 0; i++) {
-      dst = g80C1910[i].ptr;
-      len = g80C1910[i].len;
+    src = gLinkRecvBuffer;
+    for (i = 0; gLinkPacketTableD[i].ptr != 0; i++) {
+      dst = gLinkPacketTableD[i].ptr;
+      len = gLinkPacketTableD[i].len;
       while (len != 0) {
         *dst++ = *src++;
         len--;
@@ -1681,26 +1681,26 @@ void ExchangeLinkDuelDecks(void)
   }
 }
 
-extern u8 gUnk_8E01098[];
+extern u8 gLinkHeaderBytes[];
 
 __attribute__((section(".textsub802417C")))
 void DecideLinkDuelFirstTurnByCoinFlip(void)
 {
   InitializeLinkTransferState();
-  g3000C78[0] = RandRangeU8(0, 1);
-  g3000C78[1] = gUnk_8E01098[0];
-  g3000C78[2] = gUnk_8E01098[1];
-  g3000C78[3] = gUnk_8E01098[2];
-  g3000C78[4] = gUnk_8E01098[3];
-  g3000C78[5] = gUnk_8E01098[4];
-  g3000C78[6] = gUnk_8E01098[5];
-  gLinkState.sendBufferBase = g3000C78;
-  gLinkState.recvBufferBase = g3001078;
+  gLinkSendBuffer[0] = RandRangeU8(0, 1);
+  gLinkSendBuffer[1] = gLinkHeaderBytes[0];
+  gLinkSendBuffer[2] = gLinkHeaderBytes[1];
+  gLinkSendBuffer[3] = gLinkHeaderBytes[2];
+  gLinkSendBuffer[4] = gLinkHeaderBytes[3];
+  gLinkSendBuffer[5] = gLinkHeaderBytes[4];
+  gLinkSendBuffer[6] = gLinkHeaderBytes[5];
+  gLinkState.sendBufferBase = gLinkSendBuffer;
+  gLinkState.recvBufferBase = gLinkRecvBuffer;
   gLinkState.transferWordLimit = 7;
-  gLinkState.dataChecksum = ComputeLinkDataChecksum(g3000C78, 7);
+  gLinkState.dataChecksum = ComputeLinkDataChecksum(gLinkSendBuffer, 7);
   ExchangeLinkDataTryingBothFlows();
   if (gLinkState.status == 0) {
-    if (g3000C78[0] == g3001078[0]) {
+    if (gLinkSendBuffer[0] == gLinkRecvBuffer[0]) {
       if (gLinkState.handshakeMode == 0)
         gWhoseTurn = 0;
       else
@@ -1718,17 +1718,17 @@ __attribute__((section(".textsub802421C")))
 void SetLinkDuelFirstTurnFromLinkRole(void)
 {
   InitializeLinkTransferState();
-  g3000C78[0] = RandRangeU8(0, 1);
-  g3000C78[1] = gUnk_8E01098[0];
-  g3000C78[2] = gUnk_8E01098[1];
-  g3000C78[3] = gUnk_8E01098[2];
-  g3000C78[4] = gUnk_8E01098[3];
-  g3000C78[5] = gUnk_8E01098[4];
-  g3000C78[6] = gUnk_8E01098[5];
-  gLinkState.sendBufferBase = g3000C78;
-  gLinkState.recvBufferBase = g3001078;
+  gLinkSendBuffer[0] = RandRangeU8(0, 1);
+  gLinkSendBuffer[1] = gLinkHeaderBytes[0];
+  gLinkSendBuffer[2] = gLinkHeaderBytes[1];
+  gLinkSendBuffer[3] = gLinkHeaderBytes[2];
+  gLinkSendBuffer[4] = gLinkHeaderBytes[3];
+  gLinkSendBuffer[5] = gLinkHeaderBytes[4];
+  gLinkSendBuffer[6] = gLinkHeaderBytes[5];
+  gLinkState.sendBufferBase = gLinkSendBuffer;
+  gLinkState.recvBufferBase = gLinkRecvBuffer;
   gLinkState.transferWordLimit = 7;
-  gLinkState.dataChecksum = ComputeLinkDataChecksum(g3000C78, 7);
+  gLinkState.dataChecksum = ComputeLinkDataChecksum(gLinkSendBuffer, 7);
   ExchangeLinkDataTryingBothFlows();
   if (gLinkState.status == 0) {
     if (gLinkState.handshakeMode == 0)
@@ -1742,17 +1742,17 @@ __attribute__((section(".textsub802421C")))
 void SetLinkDuelFirstTurnFromOppositeLinkRole(void)
 {
   InitializeLinkTransferState();
-  g3000C78[0] = RandRangeU8(0, 1);
-  g3000C78[1] = gUnk_8E01098[0];
-  g3000C78[2] = gUnk_8E01098[1];
-  g3000C78[3] = gUnk_8E01098[2];
-  g3000C78[4] = gUnk_8E01098[3];
-  g3000C78[5] = gUnk_8E01098[4];
-  g3000C78[6] = gUnk_8E01098[5];
-  gLinkState.sendBufferBase = g3000C78;
-  gLinkState.recvBufferBase = g3001078;
+  gLinkSendBuffer[0] = RandRangeU8(0, 1);
+  gLinkSendBuffer[1] = gLinkHeaderBytes[0];
+  gLinkSendBuffer[2] = gLinkHeaderBytes[1];
+  gLinkSendBuffer[3] = gLinkHeaderBytes[2];
+  gLinkSendBuffer[4] = gLinkHeaderBytes[3];
+  gLinkSendBuffer[5] = gLinkHeaderBytes[4];
+  gLinkSendBuffer[6] = gLinkHeaderBytes[5];
+  gLinkState.sendBufferBase = gLinkSendBuffer;
+  gLinkState.recvBufferBase = gLinkRecvBuffer;
   gLinkState.transferWordLimit = 7;
-  gLinkState.dataChecksum = ComputeLinkDataChecksum(g3000C78, 7);
+  gLinkState.dataChecksum = ComputeLinkDataChecksum(gLinkSendBuffer, 7);
   ExchangeLinkDataTryingBothFlows();
   if (gLinkState.status == 0) {
     if (gLinkState.handshakeMode == 0)
@@ -1763,17 +1763,17 @@ void SetLinkDuelFirstTurnFromOppositeLinkRole(void)
 }
 
 /*
-//sl = gFC4A8C
-//r7 = g80C184B[i]
+//sl = gSpriteAnimEntryTable
+//r7 = gLinkDuelSpriteGroupIndices[i]
 
 struct OamTemp {
-  unsigned long unk0, unk4;
+  unsigned long attr01, attr23;
 } gOamBufferr[128];
 void WriteLinkDuelMenuOptionSpritesMainDisplay (void) {
   unsigned i, j;
   for (i = 0; i < 7; i++) {
     if (i == gLinkDuelMenuData.selectedMenuItem) {
-      for (j = 0; j < gFC4A8C[g80C184B[i]][0].spriteCount; j++) {
+      for (j = 0; j < gSpriteAnimEntryTable[gLinkDuelSpriteGroupIndices[i]][0].spriteCount; j++) {
 
       }
 
@@ -1786,7 +1786,7 @@ void WriteLinkDuelMenuOptionSpritesMainDisplay (void) {
 
 void WriteLinkDuelMenuMessageSprite (unsigned char arg0) {
   unsigned i;
-  for (i = 0; i < gFC4A8C[arg0].spriteCount; i++) {
+  for (i = 0; i < gSpriteAnimEntryTable[arg0].spriteCount; i++) {
     gOamBuffer[2 * 2 + 
   }
 }
@@ -1795,15 +1795,15 @@ void WriteLinkDuelMenuMessageSprite (unsigned char arg0) {
 __attribute__((section(".textsub8023F90")))
 void InitializeLinkDuelMenuMainBlending (void) {
   gBLDCNT = 0xCD8;
-  gBLDALPHA = g80C1868[g80C185F[gLinkDuelMenuData.blinkPhase]];
+  gBLDALPHA = gBlendAlphaTable[gBlendPhaseIndices[gLinkDuelMenuData.blinkPhase]];
   gBLDY = 0;
 }
 
-extern u8 g80C187A[];
-extern u16 g80C1882[];
+extern u8 gLinkDuelBlendIndex[];
+extern u16 gLinkDuelBlendAlpha[];
 
-extern unsigned char g80C184B[];
-extern unsigned char g80C1844[];
+extern unsigned char gLinkDuelSpriteGroupIndices[];
+extern unsigned char gLinkDuelItemIndexTable[];
 
 __attribute__((section(".textsub8023544")))
 void WriteLinkDuelMenuOptionSpritesMainDisplay(void)
@@ -1815,14 +1815,14 @@ void WriteLinkDuelMenuOptionSpritesMainDisplay(void)
   unsigned i;
   unsigned char idx;
   for (i = 0; i < 7; i++) {
-    idxArrB = g80C184B;
-    idxArrA = g80C1844;
+    idxArrB = gLinkDuelSpriteGroupIndices;
+    idxArrA = gLinkDuelItemIndexTable;
     if (i == gLinkDuelMenuData.selectedMenuItem) {
       struct SpriteAnimEntry *temp;
       u32 *dst;
       unsigned j;
       idx = idxArrB[i];
-      temp = gFC4A8C[idx];
+      temp = gSpriteAnimEntryTable[idx];
       dst = oam;
       for (j = 0; j < temp->spriteCount; j++) {
         *dst = ((temp->sprites[j].attr1 << 16) | temp->sprites[j].attr0) & 0xFFFFF3FF;
@@ -1838,7 +1838,7 @@ void WriteLinkDuelMenuOptionSpritesMainDisplay(void)
       unsigned j;
       u32 v;
       idx = idxArrA[i];
-      temp = gFC4A8C[idx];
+      temp = gSpriteAnimEntryTable[idx];
       dst = oam;
       for (j = 0; j < temp->spriteCount; j++) {
         v = ((temp->sprites[j].attr1 << 16) | temp->sprites[j].attr0) & 0xFFFFF3FF;
@@ -1850,14 +1850,14 @@ void WriteLinkDuelMenuOptionSpritesMainDisplay(void)
         dst++;
       }
     }
-    oam += gFC4A8C[idx]->spriteCount * 2;
+    oam += gSpriteAnimEntryTable[idx]->spriteCount * 2;
   }
 }
 
 __attribute__((section(".textsub8024018")))
 void ApplyLinkDuelMenuMessageBlending(void) {
   gBLDCNT = 0xEDC;
-  gBLDALPHA = g80C1882[g80C187A[gLinkDuelMenuData.blinkPhase]];
+  gBLDALPHA = gLinkDuelBlendAlpha[gLinkDuelBlendIndex[gLinkDuelMenuData.blinkPhase]];
   gBLDY = 4;
 }
 
@@ -1886,7 +1886,7 @@ void WriteLinkDuelMenuOptionSpritesMessageDisplay(void) {
     u32 j;
     if (i == gLinkDuelMenuData.selectedMenuItem) {
       idx = ((unsigned char *)0x080C184B)[i];
-      entry = gFC4A8C[idx];
+      entry = gSpriteAnimEntryTable[idx];
       oam = oam2;
       for (j = 0; j < entry->spriteCount; j++) {
         *oam = *oam = ((entry->sprites[j].attr1 << 16) | entry->sprites[j].attr0) & 0xFFFFF3FF;
@@ -1897,7 +1897,7 @@ void WriteLinkDuelMenuOptionSpritesMessageDisplay(void) {
       }
     } else {
       idx = ((unsigned char *)0x080C1844)[i];
-      entry = gFC4A8C[idx];
+      entry = gSpriteAnimEntryTable[idx];
       oam = oam2;
       for (j = 0; j < entry->spriteCount; j++) {
         *oam = *oam = ((entry->sprites[j].attr1 << 16) | entry->sprites[j].attr0) & 0xFFFFF3FF;
@@ -1907,7 +1907,7 @@ void WriteLinkDuelMenuOptionSpritesMessageDisplay(void) {
         oam++;
       }
     }
-    oam2 += gFC4A8C[idx]->spriteCount * 2;
+    oam2 += gSpriteAnimEntryTable[idx]->spriteCount * 2;
   }
 }
 
@@ -1962,9 +1962,9 @@ void DismissLinkDuelMenuMessageAndRedrawMain(void) {
   WriteLinkDuelMenuOptionSpritesMainDisplay();
   WriteLinkDuelMenuFixedSpritesMainDisplay();
   oam = (unsigned long *)(gOamBuffer + 4);
-  WriteHiddenOamEntriesForSpriteEntry(gFC4A8C[18], oam);
+  WriteHiddenOamEntriesForSpriteEntry(gSpriteAnimEntryTable[18], oam);
   oam -= 4;
-  WriteHiddenOamEntriesForSpriteEntry(gFC4A8C[18], oam);
+  WriteHiddenOamEntriesForSpriteEntry(gSpriteAnimEntryTable[18], oam);
   UpdateLinkDuelMenuMainBlending();
   SetVBlankCallback(LoadOam);
   WaitForVBlank();

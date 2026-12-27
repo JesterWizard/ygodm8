@@ -11,7 +11,7 @@ struct Holder_8FA389C {
   u32 duration;
   struct OamData_4D7C *sprites;
 };
-extern struct Holder_8FA389C *gUnk_8FA389C;
+extern struct Holder_8FA389C *gCutsceneSpriteHolder;
 
 // The d2/d1 assignments inside the loop and the (w = ...) inline
 // assignment in the first store are load-bearing: they give loop.c
@@ -32,7 +32,7 @@ void CopyCutsceneOamEntries15 (void)
 
   i = 0;
   d0 = gOamBuffer;
-  src = gUnk_8FA389C->sprites;
+  src = gCutsceneSpriteHolder->sprites;
   for (; i <= 14; i++) {
     d2 = d0 + 2;
     d0[i * 4] = (w = src[i].attr0 | 0x400);

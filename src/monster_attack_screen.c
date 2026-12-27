@@ -60,35 +60,35 @@ struct FlameAnimFrame {
     unsigned char filler0[4];
     unsigned short attr2;
   }* frames;
-} extern g80B0D20[];
-extern unsigned char g80B0D50[];
+} extern gFlameAnimFrames[];
+extern unsigned char gCycleTableA[];
 struct TargetedSlashFrame {
   unsigned char filler0;
   unsigned char spriteCount;
   unsigned char filler[2];
   unsigned oamData; //ptr type
-} extern g80B0D54[];
+} extern gDirectSlashFramesB[];
 struct DirectSlashFrame {
   unsigned char duration;
   unsigned char spriteCount;
   unsigned char filler[2];
   unsigned oamData; // ptr type
-} extern g80B0E44[];
+} extern gDirectSlashFramesA[];
 
 extern const unsigned char sFlameTiles[]; //0x080B0E74
 extern const unsigned short sFlamePalette[]; //0x080B1E74
-extern u32 g8E00620[]; //LFSR seeds for the flame animation
+extern u32 gFlameLfsrSeeds[]; //LFSR seeds for the flame animation
 void SaveLfsrState (u32);
 void RestoreLfsrState (void);
 u8 LfsrNextByte (void);
-extern const unsigned char g80B1E94[];
-extern const unsigned char g80B3E94[];
-extern const unsigned short g80B4894[]; //palette
-extern const unsigned char g80B48B4[];
-extern const unsigned short g80B68B4[]; //palette
-extern const unsigned short g80B68D4[][4];
-extern const unsigned char g80B6954[]; //life point digits tiles
-extern const unsigned short g80B8954[]; //palette
+extern const unsigned char gSpriteTilesB[];
+extern const unsigned char gSpriteTilesA[];
+extern const unsigned short gSpecialPalette[]; //palette
+extern const unsigned char gSpriteTilesC[];
+extern const unsigned short gSpecialPaletteC[]; //palette
+extern const unsigned short gDirectSlashPaletteTable[][4];
+extern const unsigned char gLifePointDigitTiles[]; //life point digits tiles
+extern const unsigned short gSpecialPaletteB[]; //palette
 
 
 struct FlameParticleOffset {
@@ -108,11 +108,11 @@ struct FlameParticleGroup {
   unsigned char useUpperOam;
   unsigned char hflipFlag;
   unsigned char filler1F;
-} extern *gE0061C; //gSharedMem = 2018800
+} extern *gFlameParticles; //gSharedMem = 2018800
 struct TargetedSlashState {
   unsigned char tickCounter;
   unsigned char frameIndex;
-} extern *gE0081C; //gSharedMem = 2018800
+} extern *gTargetedSlashState; //gSharedMem = 2018800
 
 
 struct OAMTemplate {
@@ -139,13 +139,13 @@ struct OamEntryBits {
 extern const struct Unk8E00880 {
   unsigned char filler0[4];
   struct OAMTemplate* oam;
-} * CONST_DATA gE00880[];
+} * CONST_DATA gOamTemplatePtrTable[];
 // struct OAMTemplate?
 struct LifePointCounterState {
   unsigned short displayedLifePoints;
   unsigned short initialLifePoints;
   unsigned short targetLifePoints;
-} extern *gE008B4; //gSharedMem = 2018800
+} extern *gLifePointCounter; //gSharedMem = 2018800
 
 struct DirectSlashState {
   unsigned short xBase;
@@ -155,7 +155,7 @@ struct DirectSlashState {
   unsigned char tickCounter;
   unsigned char frameIndex;
   unsigned char paletteFrame;
-} extern *g8E00AA0; //gSharedMem = 2018800
+} extern *gDirectSlashState; //gSharedMem = 2018800
 
 
 
@@ -168,7 +168,7 @@ extern unsigned short gOamBuffer[];
 // MonsterAttackScreenMain
 void RunMonsterAttackScreen (void) {
   unsigned char i;
-  if (!gUnk2023EA0.resultCode)
+  if (!gBattleResultData.resultCode)
     return;
   ClearCbb0Buffer();
   ClearCbb1Buffer();
@@ -225,7 +225,7 @@ void RunMonsterAttackScreen (void) {
       PlayLifePointDropAnimationForSide(0);
   }
   a:
-  if (gUnk2023EA0.resultCode == 5 || gUnk2023EA0.resultCode == 8)
+  if (gBattleResultData.resultCode == 5 || gBattleResultData.resultCode == 8)
     for (i = 0; i < 30; i++)
       WaitForVBlank();
 }
@@ -245,7 +245,7 @@ static void ClearCardFlags (void) {
 }
 
 static void InitCardFlags (void) {
-  switch (gUnk2023EA0.resultCode) {
+  switch (gBattleResultData.resultCode) {
     case 0:
       break;
     case 1:
@@ -385,13 +385,13 @@ static void InitCardFlags (void) {
 
 //TODO: rename arg1 to something like whoseCard
 static void SetCardStats (unsigned char arg0_unused, unsigned char arg1) {
-  SetCardInfo(gUnk2023EA0.duelists[arg1].cardId);
+  SetCardInfo(gBattleResultData.duelists[arg1].cardId);
   if (sCardFlags[arg1].showAttack)
-    gCardInfo.atk = gUnk2023EA0.duelists[arg1].cardAttack;
+    gCardInfo.atk = gBattleResultData.duelists[arg1].cardAttack;
   else
     gCardInfo.atk = 0xFFFF;
   if (sCardFlags[arg1].showDefense)
-    gCardInfo.def = gUnk2023EA0.duelists[arg1].cardDefense;
+    gCardInfo.def = gBattleResultData.duelists[arg1].cardDefense;
   else
     gCardInfo.def = 0xFFFF;
   gCardInfo.type = TYPE_NONE;
@@ -428,11 +428,11 @@ void RunMonsterAttackScreenWithLinkText (void) {
     ResetLinkDuelTextData(&duelText);
     duelText.textId = DUEL_TEXT_LINKING;
     DisplayLinkingDuelText(&duelText);
-    g2021D98 = 4;
+    gLinkSendState = 4;
     DispatchLinkDuelSendHandler();
     do {
       ExchangeLinkDuelPacketWithChecksum();
-    } while (g3000C6C);
+    } while (gLinkSyncByte);
   }
   RunMonsterAttackScreen();
 }
@@ -476,36 +476,36 @@ static void UpdateFlameAnimationState (unsigned arg0) {
   unsigned short i;
   for (i = 0; i < 12; i++) {
     unsigned r = arg0 % 3;
-    if (gE0061C[i].startDelay)
-      gE0061C[i].startDelay--;
-    else if (gE0061C[i].lifeCounter)
-      if (gE0061C[i].phaseTimer)
-        gE0061C[i].phaseTimer--;
+    if (gFlameParticles[i].startDelay)
+      gFlameParticles[i].startDelay--;
+    else if (gFlameParticles[i].lifeCounter)
+      if (gFlameParticles[i].phaseTimer)
+        gFlameParticles[i].phaseTimer--;
       else if (!r)
-        if (gE0061C[i].useUpperOam != 1)
-          gE0061C[i].useUpperOam = 1;
+        if (gFlameParticles[i].useUpperOam != 1)
+          gFlameParticles[i].useUpperOam = 1;
         else
           goto a;
-      else if (gE0061C[i].useUpperOam == 1)
+      else if (gFlameParticles[i].useUpperOam == 1)
         a:
-          gE0061C[i].lifeCounter--;
+          gFlameParticles[i].lifeCounter--;
   }
   for (i = 0; i < 12; i++) {
-    if (!gE0061C[i].lifeCounter || gE0061C[i].startDelay)
+    if (!gFlameParticles[i].lifeCounter || gFlameParticles[i].startDelay)
       continue;
-    gE0061C[i].animTimer++;
-    if (gE0061C[i].animTimer < g80B0D20[gE0061C[i].animFrame].duration)
+    gFlameParticles[i].animTimer++;
+    if (gFlameParticles[i].animTimer < gFlameAnimFrames[gFlameParticles[i].animFrame].duration)
       continue;
-    gE0061C[i].animTimer = 0;
-    if ((g80B0D20[gE0061C[i].animFrame].frames->attr2 & 0x3ff) == (g80B0D20[gE0061C[i].animFrame + 1].frames->attr2 & 0x3ff))
-      gE0061C[i].animFrame = 0;
+    gFlameParticles[i].animTimer = 0;
+    if ((gFlameAnimFrames[gFlameParticles[i].animFrame].frames->attr2 & 0x3ff) == (gFlameAnimFrames[gFlameParticles[i].animFrame + 1].frames->attr2 & 0x3ff))
+      gFlameParticles[i].animFrame = 0;
     else
-      gE0061C[i].animFrame++;
+      gFlameParticles[i].animFrame++;
   }
 }
 extern u16 gOamBuffer[];
 
-// Flame particles: 12 groups of 5 sprites. Groups with unk1D set use OAM
+// Flame particles: 12 groups of 5 sprites. Groups with useUpperOam set use OAM
 // entries 60 and up.
 static void WriteFlameParticlesToOam (void) {
   unsigned char i, j, index;
@@ -514,18 +514,18 @@ static void WriteFlameParticlesToOam (void) {
   index = 0;
   for (i = 0; i < 12; i++)
     for (j = 0; j < 5; index++, j++) {
-      if (gE0061C[i].lifeCounter && !gE0061C[i].startDelay) {
-        if (gE0061C[i].useUpperOam) {
-          *(u32 *)&gOamBuffer[(index + 60) * 4] = ((gE0061C[i].offsets[j].dy + gE0061C[i].baseY) & 0xFF)
-              | (attr = (((gE0061C[i].offsets[j].dx + gE0061C[i].baseX) & 0x1FF) << 16) | 0xC0008400)
-              | ((gE0061C[i].hflipFlag & 1) << 28);
-          *(u32 *)&gOamBuffer[(index + 60) * 4 + 2] = g80B0D20[gE0061C[i].animFrame].frames->attr2;
+      if (gFlameParticles[i].lifeCounter && !gFlameParticles[i].startDelay) {
+        if (gFlameParticles[i].useUpperOam) {
+          *(u32 *)&gOamBuffer[(index + 60) * 4] = ((gFlameParticles[i].offsets[j].dy + gFlameParticles[i].baseY) & 0xFF)
+              | (attr = (((gFlameParticles[i].offsets[j].dx + gFlameParticles[i].baseX) & 0x1FF) << 16) | 0xC0008400)
+              | ((gFlameParticles[i].hflipFlag & 1) << 28);
+          *(u32 *)&gOamBuffer[(index + 60) * 4 + 2] = gFlameAnimFrames[gFlameParticles[i].animFrame].frames->attr2;
         }
         else {
-          *(u32 *)&gOamBuffer[index * 4] = ((gE0061C[i].offsets[j].dy + gE0061C[i].baseY) & 0xFF)
-              | (attr = (((gE0061C[i].offsets[j].dx + gE0061C[i].baseX) & 0x1FF) << 16) | 0xC0008000)
-              | ((gE0061C[i].hflipFlag & 1) << 28);
-          *(u32 *)&gOamBuffer[index * 4 + 2] = g80B0D20[gE0061C[i].animFrame].frames->attr2;
+          *(u32 *)&gOamBuffer[index * 4] = ((gFlameParticles[i].offsets[j].dy + gFlameParticles[i].baseY) & 0xFF)
+              | (attr = (((gFlameParticles[i].offsets[j].dx + gFlameParticles[i].baseX) & 0x1FF) << 16) | 0xC0008000)
+              | ((gFlameParticles[i].hflipFlag & 1) << 28);
+          *(u32 *)&gOamBuffer[index * 4 + 2] = gFlameAnimFrames[gFlameParticles[i].animFrame].frames->attr2;
         }
       }
       else {
@@ -545,7 +545,7 @@ static void InitFlameParticleGroupsForSide (unsigned char arg0) {
   int x, y; // top-left of the first flame group
   u8 r;
   r = RandRangeU8(0, 3);
-  SaveLfsrState(g8E00620[r]);
+  SaveLfsrState(gFlameLfsrSeeds[r]);
   gBLDCNT = 0x2C10;
   if (!arg0) {
     x = 4;
@@ -565,26 +565,26 @@ static void InitFlameParticleGroupsForSide (unsigned char arg0) {
   CopySpriteTilesToObjCharBuffer(0, sFlameTiles, 0x80);
   for (i = 0; i < 3; i++)
     for (j = 0; j < 4; j++) {
-      gE0061C[i * 4 + j].baseX = x + i * 40;
+      gFlameParticles[i * 4 + j].baseX = x + i * 40;
       if (y - j * 112 / 3 < 0)
-        gE0061C[i * 4 + j].baseY = y - (j * 112 / 3 - 256);
+        gFlameParticles[i * 4 + j].baseY = y - (j * 112 / 3 - 256);
       else
-        gE0061C[i * 4 + j].baseY = y - j * 112 / 3;
-      gE0061C[i * 4 + j].animFrame = 0;
-      gE0061C[i * 4 + j].animTimer = 0;
-      gE0061C[i * 4 + j].phaseTimer = 4;
+        gFlameParticles[i * 4 + j].baseY = y - j * 112 / 3;
+      gFlameParticles[i * 4 + j].animFrame = 0;
+      gFlameParticles[i * 4 + j].animTimer = 0;
+      gFlameParticles[i * 4 + j].phaseTimer = 4;
       if (j == 0)
-        gE0061C[i * 4 + j].startDelay += LfsrNextByte() % 4;
+        gFlameParticles[i * 4 + j].startDelay += LfsrNextByte() % 4;
       else
-        gE0061C[i * 4 + j].startDelay += gE0061C[i * 4 + j - 1].startDelay + LfsrNextByte() % 2 + 1;
-      gE0061C[i * 4 + j].lifeCounter = 3;
-      gE0061C[i * 4 + j].useUpperOam = 0;
-      gE0061C[i * 4 + j].hflipFlag = LfsrNextByte() % 2;
+        gFlameParticles[i * 4 + j].startDelay += gFlameParticles[i * 4 + j - 1].startDelay + LfsrNextByte() % 2 + 1;
+      gFlameParticles[i * 4 + j].lifeCounter = 3;
+      gFlameParticles[i * 4 + j].useUpperOam = 0;
+      gFlameParticles[i * 4 + j].hflipFlag = LfsrNextByte() % 2;
     }
   for (i = 0; i < 12; i++)
     for (j = 0; j < 5; j++) {
-      gE0061C[i].offsets[j].dx = 16 - LfsrNextByte() % 32;
-      gE0061C[i].offsets[j].dy = 20 - LfsrNextByte() % 40;
+      gFlameParticles[i].offsets[j].dx = 16 - LfsrNextByte() % 32;
+      gFlameParticles[i].offsets[j].dy = 20 - LfsrNextByte() % 40;
     }
   RestoreLfsrState();
 }
@@ -663,7 +663,7 @@ static unsigned char IsDestructionExplosionActive (unsigned arg0, unsigned unuse
 }
 
 static void SetFlameExplosionBlendAlpha (unsigned arg0) {
-  unsigned char r2 = g80B0D50[arg0 % 3];
+  unsigned char r2 = gCycleTableA[arg0 % 3];
   unsigned short temp = 16 - r2;
   unsigned char temp2 = r2;
   gBLDALPHA = (temp % 32) | (temp2 % 32) << 8; //TODO: use & instead?
@@ -718,10 +718,10 @@ static void WriteTargetedSlashOamForSide (unsigned char arg0) {
   }
   for (i = 0; i <= 0x14; i++) {
     oamBytes = (unsigned char *)&gOamBuffer[i * 4];
-    if (i < g80B0D54[gE0081C->frameIndex].spriteCount) {
-      gOamBuffer[i * 4] = ((struct OAMTemplate *)g80B0D54[gE0081C->frameIndex].oamData)[i].attr0;
-      gOamBuffer[i * 4 + 1] = ((struct OAMTemplate *)g80B0D54[gE0081C->frameIndex].oamData)[i].attr1;
-      gOamBuffer[i * 4 + 2] = ((struct OAMTemplate *)g80B0D54[gE0081C->frameIndex].oamData)[i].attr2;
+    if (i < gDirectSlashFramesB[gTargetedSlashState->frameIndex].spriteCount) {
+      gOamBuffer[i * 4] = ((struct OAMTemplate *)gDirectSlashFramesB[gTargetedSlashState->frameIndex].oamData)[i].attr0;
+      gOamBuffer[i * 4 + 1] = ((struct OAMTemplate *)gDirectSlashFramesB[gTargetedSlashState->frameIndex].oamData)[i].attr1;
+      gOamBuffer[i * 4 + 2] = ((struct OAMTemplate *)gDirectSlashFramesB[gTargetedSlashState->frameIndex].oamData)[i].attr2;
       oamBytes[0] += yOff;
       oamBits = (struct OamEntryBits *)oamBytes;
       oamBits->attr1Low = oamBits->attr1Low + xOff;
@@ -756,20 +756,20 @@ asm(".byte 0x0, 0x0, 0xf0, 0xb5, 0x57, 0x46, 0x4e, 0x46, 0x45, 0x46, 0xe0, 0xb4,
 .byte 0x1c, 0x8, 0xe0, 0x8");
 
 static void AdvanceTargetedSlashAnimationFrame (void) {
-  gE0081C->tickCounter++;
-  if (gE0081C->tickCounter < 2)
+  gTargetedSlashState->tickCounter++;
+  if (gTargetedSlashState->tickCounter < 2)
     return;
-  gE0081C->tickCounter = 0;
-  gE0081C->frameIndex++;
-  if (g80B0D54[gE0081C->frameIndex - 1].oamData == g80B0D54[gE0081C->frameIndex].oamData)
-    gE0081C->frameIndex = 0;
+  gTargetedSlashState->tickCounter = 0;
+  gTargetedSlashState->frameIndex++;
+  if (gDirectSlashFramesB[gTargetedSlashState->frameIndex - 1].oamData == gDirectSlashFramesB[gTargetedSlashState->frameIndex].oamData)
+    gTargetedSlashState->frameIndex = 0;
 }
 
 static void InitTargetedSlashGraphics (unsigned char arg0) {
   unsigned short i;
-  CpuCopy16(g80B4894, gPaletteBuffer + 256, 32);
-  CopySpriteTilesToObjCharBuffer(0, g80B1E94, 256);
-  CopySpriteTilesToObjCharBuffer(1, g80B3E94, 80);
+  CpuCopy16(gSpecialPalette, gPaletteBuffer + 256, 32);
+  CopySpriteTilesToObjCharBuffer(0, gSpriteTilesB, 256);
+  CopySpriteTilesToObjCharBuffer(1, gSpriteTilesA, 80);
   for (i = 0; i < 128; i++) {
     gOamBuffer[i * 4] = 0xA0;
     gOamBuffer[i * 4 + 1] = 0xF0;
@@ -779,8 +779,8 @@ static void InitTargetedSlashGraphics (unsigned char arg0) {
   gBLDCNT = 0x2C10;
   gBLDALPHA = 0x80E;
   gBLDY = 0;
-  gE0081C->tickCounter = 0;
-  gE0081C->frameIndex = 0;
+  gTargetedSlashState->tickCounter = 0;
+  gTargetedSlashState->frameIndex = 0;
 }
 
 static void PlayTargetedMonsterSlashOnSide (unsigned char arg0) {
@@ -801,7 +801,7 @@ static void PlayTargetedMonsterSlashOnSide (unsigned char arg0) {
 }
 
 static unsigned char IsTargetedSlashAnimationPlaying (void) {
-  return gE0081C->tickCounter || gE0081C->frameIndex;
+  return gTargetedSlashState->tickCounter || gTargetedSlashState->frameIndex;
 }
 
 static void EmptyFunc_801C730 (void) {
@@ -842,8 +842,8 @@ static void PlayLifePointDropAnimationForSide (unsigned char arg0) {
   SetVBlankCallback(LoadOamForLifePointCounterUpdate);
   for (i = 0; i < 15; i++)
     WaitForVBlank();
-  if (gE008B4->initialLifePoints > gE008B4->targetLifePoints) {
-    for (i = 0; i < 10000 && gE008B4->displayedLifePoints > gE008B4->targetLifePoints; i++) {
+  if (gLifePointCounter->initialLifePoints > gLifePointCounter->targetLifePoints) {
+    for (i = 0; i < 10000 && gLifePointCounter->displayedLifePoints > gLifePointCounter->targetLifePoints; i++) {
       DecreaseDisplayedLifePointsBy72(); // subtracts 72 lifepoints every frame
       WriteLifePointDigitsToOamForSide(arg0);
       SetVBlankCallback(LoadOamForLifePointCounterUpdate);
@@ -866,17 +866,17 @@ static void WriteLifePointDigitsToOamForSide (unsigned char arg0) {
   else
     arg0 = 124;
   temp = 0x3C;
-  ConvertU16ToDigitBuffer(gE008B4->displayedLifePoints, DIGIT_FLAG_NONE);
+  ConvertU16ToDigitBuffer(gLifePointCounter->displayedLifePoints, DIGIT_FLAG_NONE);
   for (i = 0; i < 7; i++) {
     if (i < 2) {
-      gOamBuffer[i * 4] = gE00880[i + 10]->oam->attr0 | temp;
-      gOamBuffer[i * 4 + 1] = gE00880[i + 10]->oam->attr1 | arg0;
-      gOamBuffer[i * 4 + 2] = gE00880[i + 10]->oam->attr2;
+      gOamBuffer[i * 4] = gOamTemplatePtrTable[i + 10]->oam->attr0 | temp;
+      gOamBuffer[i * 4 + 1] = gOamTemplatePtrTable[i + 10]->oam->attr1 | arg0;
+      gOamBuffer[i * 4 + 2] = gOamTemplatePtrTable[i + 10]->oam->attr2;
     }
     else if (gDigitBufferU16[i - 2] != 10) {
-      gOamBuffer[i * 4] = gE00880[gDigitBufferU16[i - 2]]->oam->attr0 | temp;
-      gOamBuffer[i * 4 + 1] = gE00880[gDigitBufferU16[i - 2]]->oam->attr1 | arg0;
-      gOamBuffer[i * 4 + 2] = gE00880[gDigitBufferU16[i - 2]]->oam->attr2;
+      gOamBuffer[i * 4] = gOamTemplatePtrTable[gDigitBufferU16[i - 2]]->oam->attr0 | temp;
+      gOamBuffer[i * 4 + 1] = gOamTemplatePtrTable[gDigitBufferU16[i - 2]]->oam->attr1 | arg0;
+      gOamBuffer[i * 4 + 2] = gOamTemplatePtrTable[gDigitBufferU16[i - 2]]->oam->attr2;
     }
     else {
       gOamBuffer[i * 4] = 0xA0;
@@ -890,8 +890,8 @@ static void WriteLifePointDigitsToOamForSide (unsigned char arg0) {
 
 static void InitLifePointCounterForSide (unsigned char arg0) {
   unsigned short i;
-  CpuCopy32(g80B8954, gPaletteBuffer + 256, 32);
-  CopySpriteTilesToObjCharBuffer(0, g80B6954, 256);
+  CpuCopy32(gSpecialPaletteB, gPaletteBuffer + 256, 32);
+  CopySpriteTilesToObjCharBuffer(0, gLifePointDigitTiles, 256);
   for (i = 0; i < 128; i++) {
     gOamBuffer[i * 4] = 0xA0;
     gOamBuffer[i * 4 + 1] = 0xF0;
@@ -899,14 +899,14 @@ static void InitLifePointCounterForSide (unsigned char arg0) {
     gOamBuffer[i * 4 + 3] = 0;
   }
   if (arg0 == 1) {
-    gE008B4->displayedLifePoints = gUnk2023EA0.duelists[1].initialLifePoints; //currentLifePoints =?
-    gE008B4->initialLifePoints = gUnk2023EA0.duelists[1].initialLifePoints; //initialLifePoints =?
-    gE008B4->targetLifePoints = gUnk2023EA0.duelists[1].lifePointsAfterDamage;
+    gLifePointCounter->displayedLifePoints = gBattleResultData.duelists[1].initialLifePoints; //currentLifePoints =?
+    gLifePointCounter->initialLifePoints = gBattleResultData.duelists[1].initialLifePoints; //initialLifePoints =?
+    gLifePointCounter->targetLifePoints = gBattleResultData.duelists[1].lifePointsAfterDamage;
   }
   else {
-    gE008B4->displayedLifePoints = gUnk2023EA0.duelists[0].initialLifePoints;
-    gE008B4->initialLifePoints = gUnk2023EA0.duelists[0].initialLifePoints;
-    gE008B4->targetLifePoints = gUnk2023EA0.duelists[0].lifePointsAfterDamage;
+    gLifePointCounter->displayedLifePoints = gBattleResultData.duelists[0].initialLifePoints;
+    gLifePointCounter->initialLifePoints = gBattleResultData.duelists[0].initialLifePoints;
+    gLifePointCounter->targetLifePoints = gBattleResultData.duelists[0].lifePointsAfterDamage;
   }
   gBLDCNT = 0;
   gBLDALPHA = 0;
@@ -915,10 +915,10 @@ static void InitLifePointCounterForSide (unsigned char arg0) {
 
 // subtracts 72 lifepoints
 static void DecreaseDisplayedLifePointsBy72 (void) {
-  if (gE008B4->displayedLifePoints - gE008B4->targetLifePoints > 72)
-    gE008B4->displayedLifePoints -= 72;
+  if (gLifePointCounter->displayedLifePoints - gLifePointCounter->targetLifePoints > 72)
+    gLifePointCounter->displayedLifePoints -= 72;
   else
-    gE008B4->displayedLifePoints = gE008B4->targetLifePoints;
+    gLifePointCounter->displayedLifePoints = gLifePointCounter->targetLifePoints;
 }
 
 static void EnableObjectsForLifePointDisplayInVBlank (void) {
@@ -942,39 +942,39 @@ static void DisableObjectsAfterLifePointDisplay (void) {
 
 static void AdvanceDirectSlashAnimationFrame (void) {
   unsigned char i;
-  if (!g8E00AA0->tickCounter)
-    g8E00AA0->tickCounter++;
+  if (!gDirectSlashState->tickCounter)
+    gDirectSlashState->tickCounter++;
   else {
-    g8E00AA0->tickCounter = 0;
-    g8E00AA0->frameIndex++;
+    gDirectSlashState->tickCounter = 0;
+    gDirectSlashState->frameIndex++;
   }
-  g8E00AA0->paletteFrame++;
+  gDirectSlashState->paletteFrame++;
   for (i = 0; i < 4; i++)
-    gOamBuffer[i * 4 + 3] = g80B68D4[g8E00AA0->paletteFrame][i];
+    gOamBuffer[i * 4 + 3] = gDirectSlashPaletteTable[gDirectSlashState->paletteFrame][i];
 }
 
 static void InitDirectSlashGraphicsForSide (unsigned char arg0) {
   unsigned short i;
   if (!arg0) {
-    g8E00AA0->xBase = 0;
-    g8E00AA0->yOffset = 4;
-    g8E00AA0->slashX = 508;
-    g8E00AA0->slashY = 12;
+    gDirectSlashState->xBase = 0;
+    gDirectSlashState->yOffset = 4;
+    gDirectSlashState->slashX = 508;
+    gDirectSlashState->slashY = 12;
   }
   else {
-    g8E00AA0->xBase = 124;
-    g8E00AA0->yOffset = 4;
-    g8E00AA0->slashX = 116;
-    g8E00AA0->slashY = 12;
+    gDirectSlashState->xBase = 124;
+    gDirectSlashState->yOffset = 4;
+    gDirectSlashState->slashX = 116;
+    gDirectSlashState->slashY = 12;
   }
-  g8E00AA0->tickCounter = 0;
-  g8E00AA0->frameIndex = 0;
-  g8E00AA0->paletteFrame = 0;
-  CpuCopy16(g80B4894, gPaletteBuffer + 256, 32);
-  CpuCopy16(g80B68B4, gPaletteBuffer + 256 + 16, 32);
-  CopySpriteTilesToObjCharBuffer(0, g80B1E94, 256);
-  CopySpriteTilesToObjCharBuffer(1, g80B3E94, 80);
-  CopySpriteTilesToObjCharBuffer(2, g80B48B4, 256);
+  gDirectSlashState->tickCounter = 0;
+  gDirectSlashState->frameIndex = 0;
+  gDirectSlashState->paletteFrame = 0;
+  CpuCopy16(gSpecialPalette, gPaletteBuffer + 256, 32);
+  CpuCopy16(gSpecialPaletteC, gPaletteBuffer + 256 + 16, 32);
+  CopySpriteTilesToObjCharBuffer(0, gSpriteTilesB, 256);
+  CopySpriteTilesToObjCharBuffer(1, gSpriteTilesA, 80);
+  CopySpriteTilesToObjCharBuffer(2, gSpriteTilesC, 256);
   for (i = 0; i < 128; i++) {
     gOamBuffer[i * 4] = 0xA0;
     gOamBuffer[i * 4 + 1] = 0xF0;
@@ -982,7 +982,7 @@ static void InitDirectSlashGraphicsForSide (unsigned char arg0) {
     gOamBuffer[i * 4 + 3] = 0;
   }
   for (i = 0; i < 4; i++)
-    gOamBuffer[i * 4 + 3] = g80B68D4[0][i];
+    gOamBuffer[i * 4 + 3] = gDirectSlashPaletteTable[0][i];
   gBLDCNT = 0x2C10;
   gBLDALPHA = 0x80E;
   gBLDY = 0;
@@ -1003,20 +1003,20 @@ static void WriteDirectSlashOamFrame (void) {
   int mc0v;
   entry = (unsigned char *)gOamBuffer;
   for (index = 0; index < 128; index++) {
-    if (index < g80B0E44[g8E00AA0->frameIndex].spriteCount) {
+    if (index < gDirectSlashFramesA[gDirectSlashState->frameIndex].spriteCount) {
       oamBytes = (unsigned char *)&gOamBuffer[index * 4];
-      ((struct OAMTemplate *)oamBytes)->attr0 = ((struct OAMTemplate *)g80B0E44[g8E00AA0->frameIndex].oamData)[index].attr0;
-      gOamBuffer[index * 4 + 1] = ((struct OAMTemplate *)g80B0E44[g8E00AA0->frameIndex].oamData)[index].attr1;
-      gOamBuffer[index * 4 + 2] = ((struct OAMTemplate *)g80B0E44[g8E00AA0->frameIndex].oamData)[index].attr2;
-      entry[0] += g8E00AA0->yOffset;
+      ((struct OAMTemplate *)oamBytes)->attr0 = ((struct OAMTemplate *)gDirectSlashFramesA[gDirectSlashState->frameIndex].oamData)[index].attr0;
+      gOamBuffer[index * 4 + 1] = ((struct OAMTemplate *)gDirectSlashFramesA[gDirectSlashState->frameIndex].oamData)[index].attr1;
+      gOamBuffer[index * 4 + 2] = ((struct OAMTemplate *)gDirectSlashFramesA[gDirectSlashState->frameIndex].oamData)[index].attr2;
+      entry[0] += gDirectSlashState->yOffset;
       oamBits = (struct OamEntryBits *)entry;
-      oamBits->attr1Low = oamBits->attr1Low + g8E00AA0->xBase;
+      oamBits->attr1Low = oamBits->attr1Low + gDirectSlashState->xBase;
       oamBits->attr0Size = 1;
       { oamBits->attr2Size = 1; }
     }
-    else if (index == g80B0E44[g8E00AA0->frameIndex].spriteCount) {
+    else if (index == gDirectSlashFramesA[gDirectSlashState->frameIndex].spriteCount) {
       oamBits = (struct OamEntryBits *)entry;
-      entry[0] = g8E00AA0->slashY;
+      entry[0] = gDirectSlashState->slashY;
       m = entry[1];
       m |= 3;
       m &= -13;
@@ -1025,7 +1025,7 @@ static void WriteDirectSlashOamFrame (void) {
       m &= -33;
       m &= 0x3F;
       entry[1] = m;
-      { int v = g8E00AA0->slashX; oamBits->attr1Low = v; }
+      { int v = gDirectSlashState->slashX; oamBits->attr1Low = v; }
       mc0v = 0xC0;
       m2 = (signed char)((signed char)entry[3] & (m15 = -15));
       m2 &= -17;
@@ -1075,7 +1075,7 @@ static void PlayDirectMonsterSlashOnSide (unsigned char arg0) {
 }
 
 static unsigned char IsDirectSlashAnimationPlaying (void) {
-  if (!g80B0E44[g8E00AA0->frameIndex].duration)
+  if (!gDirectSlashFramesA[gDirectSlashState->frameIndex].duration)
     return 0;
   return 1;
 }

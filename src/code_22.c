@@ -11,60 +11,60 @@ void IncrementFirstDebugCounterField0 (void);
 void IncrementFirstDebugCounterField1 (void);
 
 /*
-struct {unsigned long unk0; unsigned short unk4;} gOamBuffer[];
+struct {unsigned long attr01; unsigned short attr2;} gOamBuffer[];
 doesn't work
 */
 extern unsigned long gOamBuffer[];
-extern unsigned short gUnk2021D00;
-extern unsigned char gUnk2021D04;
-extern unsigned short g8E00DDA[];
-extern unsigned short g80BE634[][30];
+extern unsigned short gDigitValue;
+extern unsigned char gOamTileIndex;
+extern unsigned short gOamTileTable[];
+extern unsigned short gDebugTileRows[][30];
 extern unsigned short gVr[];
 
 
-extern const unsigned char* gE00DF4;
-extern const unsigned char* gE00DF8;
-extern const unsigned char* gE00DFC;
-extern const unsigned char* gE00E00;
-extern const unsigned char* gE00E04;
-extern const unsigned char* gE00E08;
-extern const unsigned char* gE00E0C;
-extern const unsigned char* gE00E10;
-extern const unsigned char* gE00E14;
-extern const unsigned char* gE00E18;
-extern const unsigned char* gE00E1C;
-extern const unsigned char* gE00E20;
-extern const unsigned char* gE00E24;
-extern const unsigned char* gE00E28;
-extern const unsigned char* gE00E2C;
+extern const unsigned char* gVramStringPtrA;
+extern const unsigned char* gVramStringPtrB;
+extern const unsigned char* gVramStringPtrC;
+extern const unsigned char* gVramStringPtrD;
+extern const unsigned char* gVramStringPtrE;
+extern const unsigned char* gVramStringPtrF;
+extern const unsigned char* gVramStringPtrG;
+extern const unsigned char* gVramStringPtrH;
+extern const unsigned char* gVramStringPtrI;
+extern const unsigned char* gVramStringPtrJ;
+extern const unsigned char* gVramStringPtrK;
+extern const unsigned char* gVramStringPtrL;
+extern const unsigned char* gVramStringPtrM;
+extern const unsigned char* gVramStringPtrN;
+extern const unsigned char* gVramStringPtrO;
 
 // nonsensical 2d array?
 // these funcs seem to be unused.
-// UB: these funcs access g2021C90 out of bounds.
+// UB: these funcs access gDebugSlotTable out of bounds.
 // TODO: UBFIX: expand array?
 // These are probably part of the debug screen; arrays were likely shrunk
 // since they are not needed in normal gameplay?
-extern const u8 g80BE630[];
-extern const u8 g80BE631[];
-extern const u8 g80BE632[];
-extern struct {u16 unk0, unk2;} g2021C90[][1];
+extern const u8 gDebugSlotIndexC[];
+extern const u8 gDebugSlotIndexA[];
+extern const u8 gDebugSlotIndexB[];
+extern struct {u16 countA, countB;} gDebugSlotTable[][1];
 
 
 static u8 GetFirstDebugCounterGroupBelowFive (void) {
   u32 i;
   u8 r3 = 0;
-  for (i = 0; g80BE630[i] != 0xFF; i++) {
-    if (g2021C90[g80BE630[i]][1].unk0 < 5)
+  for (i = 0; gDebugSlotIndexC[i] != 0xFF; i++) {
+    if (gDebugSlotTable[gDebugSlotIndexC[i]][1].countA < 5)
       return r3;
   }
   r3++;
-  for (i = 0; g80BE631[i] != 0xFF; i++) {
-    if (g2021C90[g80BE631[i]][1].unk0 < 5)
+  for (i = 0; gDebugSlotIndexA[i] != 0xFF; i++) {
+    if (gDebugSlotTable[gDebugSlotIndexA[i]][1].countA < 5)
       return r3;
   }
   r3++;
-  for (i = 0; g80BE632[i] != 0xFF; i++) {
-   if (g2021C90[g80BE632[i]][1].unk0 < 5)
+  for (i = 0; gDebugSlotIndexB[i] != 0xFF; i++) {
+   if (gDebugSlotTable[gDebugSlotIndexB[i]][1].countA < 5)
       return r3;
   }
   r3++;
@@ -89,11 +89,11 @@ static void IncrementFirstDebugCounter (u8 arg0) {
 
 void InitDebugCounters (void) {
   u32 i;
-  g2021C90[0][0].unk0 = 0;
-  g2021C90[0][0].unk2 = 0;
+  gDebugSlotTable[0][0].countA = 0;
+  gDebugSlotTable[0][0].countB = 0;
   for (i = 0; i < 25; i++) {
-    g2021C90[i + 1][0].unk0 = 0;
-    g2021C90[i + 1][0].unk2 = 0;
+    gDebugSlotTable[i + 1][0].countA = 0;
+    gDebugSlotTable[i + 1][0].countB = 0;
   }
 }
 
@@ -101,42 +101,42 @@ void EmptyFunc_8020188 (void) {
 }
 
 void IncrementIndexedDebugCounterField0 (unsigned char arg0) {
-  if (g2021C90[1][arg0].unk0 < 1000)
-    g2021C90[1][arg0].unk0++;
+  if (gDebugSlotTable[1][arg0].countA < 1000)
+    gDebugSlotTable[1][arg0].countA++;
 }
 
 void IncrementIndexedDebugCounterField1 (unsigned char arg0) {
-  if (g2021C90[1][arg0].unk2 < 1000)
-    g2021C90[1][arg0].unk2++;
+  if (gDebugSlotTable[1][arg0].countB < 1000)
+    gDebugSlotTable[1][arg0].countB++;
 }
 
 void IncrementFirstDebugCounterField0 (void) {
-  if (g2021C90[0][0].unk0 < 1000)
-    g2021C90[0][0].unk0++;
+  if (gDebugSlotTable[0][0].countA < 1000)
+    gDebugSlotTable[0][0].countA++;
 }
 
 void IncrementFirstDebugCounterField1 (void) {
-  if (g2021C90[0][0].unk2 < 1000)
-    g2021C90[0][0].unk2++;
+  if (gDebugSlotTable[0][0].countB < 1000)
+    gDebugSlotTable[0][0].countB++;
 }
 
 void LoadDebugScreenTextTiles (void) {
   REG_BG2CNT = 0x5E02;
-  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x1E00, gE00E28, 1);
-  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x20, gE00DF4, 1);
-  CopyStringTilesToVRAMBuffer(gVramBuffer + 0xC0, gE00DF8, 1);
-  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x1A0, gE00DFC, 1);
-  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x200, gE00E00, 1);
-  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x260, gE00E04, 1);
-  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x300, gE00E08, 1);
-  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x380, gE00E0C, 1);
-  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x4A0, gE00E10, 1);
-  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x5E0, gE00E14, 1);
-  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x6A0, gE00E18, 1);
-  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x780, gE00E1C, 1);
-  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x820, gE00E20, 1);
-  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x8E0, gE00E24, 1);
-  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x10000, gE00E2C, 1);
+  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x1E00, gVramStringPtrN, 1);
+  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x20, gVramStringPtrA, 1);
+  CopyStringTilesToVRAMBuffer(gVramBuffer + 0xC0, gVramStringPtrB, 1);
+  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x1A0, gVramStringPtrC, 1);
+  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x200, gVramStringPtrD, 1);
+  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x260, gVramStringPtrE, 1);
+  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x300, gVramStringPtrF, 1);
+  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x380, gVramStringPtrG, 1);
+  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x4A0, gVramStringPtrH, 1);
+  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x5E0, gVramStringPtrI, 1);
+  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x6A0, gVramStringPtrJ, 1);
+  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x780, gVramStringPtrK, 1);
+  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x820, gVramStringPtrL, 1);
+  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x8E0, gVramStringPtrM, 1);
+  CopyStringTilesToVRAMBuffer(gVramBuffer + 0x10000, gVramStringPtrO, 1);
   gPaletteBuffer[0] = 0;
   gPaletteBuffer[0x30] = 0;
   gPaletteBuffer[0x31] = 0x7FFF;
@@ -149,9 +149,9 @@ static void DrawDebugCounterValue (void) {
   int i;
   //UB: copying past source buffer?
   for (i = 0; i < 20; i++)
-    CpuCopy16(g80BE634[i], gVr + 0x7800 + i * 32, 64);
+    CpuCopy16(gDebugTileRows[i], gVr + 0x7800 + i * 32, 64);
   //TODO: macroize?
-  ConvertU16ToDigitBuffer(gUnk2021D00, 0);
+  ConvertU16ToDigitBuffer(gDigitValue, 0);
   gVr[0x7840] = gDigitBufferU16[0] | 0x30F0;
   gVr[0x7841] = gDigitBufferU16[1] | 0x30F0;
   gVr[0x7842] = gDigitBufferU16[2] | 0x30F0;
@@ -173,7 +173,7 @@ static void FlushDebugScreenStaticTiles (void) {
 }
 
 static void UpdateDebugSpriteYFromIndexTable (void) {
-  gOamBuffer[0] = g8E00DDA[gUnk2021D04] & 0xFF;
+  gOamBuffer[0] = gOamTileTable[gOamTileIndex] & 0xFF;
   *(unsigned short*)&gOamBuffer[1] = 0x800;
 }
 //debug menu stuff

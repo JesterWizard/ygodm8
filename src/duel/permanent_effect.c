@@ -25,10 +25,10 @@ CONST_DATA unsigned short sNextMothEvolution[NUM_MOTH_EVO] = {
 };
 
 extern void (*sPermanentEffects[]) (void);
-extern unsigned char (*g8E0C800[]) (void);
-extern unsigned char g2021DD8;
-extern u16 g80C7FDC[];
-extern u16 g80C800E[];
+extern unsigned char (*gPermanentEffectRetHandlersB[]) (void);
+extern unsigned char gSavedFlags;
+extern u16 gBgOffsetTableB[];
+extern u16 gBgOffsetTableA[];
 void ShowEffectCursorAtCoords (u8 *arg);
 void HideSweepingCursorSpritesAndLoadOam (void);
 void HideBoardCursorOam (void);
@@ -42,8 +42,8 @@ void DrawEffectCursorCorners (u8 *arg) {
   struct OamData *oam;
   u8 x;
   u8 y;
-  x = g80C7FDC[arg[1] * 5 + arg[0]];
-  y = g80C800E[arg[1]] - (u8)gBG2VOFS;
+  x = gBgOffsetTableB[arg[1] * 5 + arg[0]];
+  y = gBgOffsetTableA[arg[1]] - (u8)gBG2VOFS;
   oam = (struct OamData *)0x02018710;
   oam->y = y + 0xF3;
   oam->affineMode = 0;
@@ -202,11 +202,11 @@ static enum MothEvolution CheckForMothEvolution (u16 cardId) {
 }
 
 static void SetSavedFlagBits (unsigned char arg0) {
-  g2021DD8 |= arg0 & 63;
+  gSavedFlags |= arg0 & 63;
 }
 
 static unsigned char CountSavedFlagBits (void) {
-  unsigned char temp = g2021DD8;
+  unsigned char temp = gSavedFlags;
   unsigned char r3 = 0, r2 = 0;
   for (; r2 < 6; temp >>= 1, r2++)
     if (temp & 1)
@@ -215,7 +215,7 @@ static unsigned char CountSavedFlagBits (void) {
 }
 
 void InitSavedFlagBits (void) {
-  g2021DD8 = 1;
+  gSavedFlags = 1;
 }
 
 
@@ -2262,7 +2262,7 @@ static unsigned char ConditionNightmarePenguin (void) {
 // Check whether to activate a permanent effect
 unsigned CheckPermanentEffectActivation (void) {
   SetCardInfo(gActiveEffect.cardId);
-  return g8E0C800[gCardInfo.permanentEffectId]();
+  return gPermanentEffectRetHandlersB[gCardInfo.permanentEffectId]();
 }
 
 static unsigned char CheckNoPermanentEffect (void) {

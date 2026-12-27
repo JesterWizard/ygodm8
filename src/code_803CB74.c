@@ -6,9 +6,9 @@ struct TradeState {
 };
 
 extern struct TradeState gTradeState;
-extern u8 g80DD808[];
-extern u8 g80DD80D[];
-extern const u8 g80DEA6C[];
+extern u8 gTradeColOffsets[];
+extern u8 gTradeRowOffsets[];
+extern const u8 gTradeTextTilesA[];
 
 /* Split TU for DrawTradeMenuCardCost (pseudo renumbering is load-bearing).
    The tile/k3..k6 register variables pin the block-1 quantities whose
@@ -31,9 +31,9 @@ void DrawTradeMenuCardCost (u8 arg0) {
   register u16 k6 asm("r1");
   u8 col;
   u8 row;
-  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC040, g80DEA6C, 0x801);
-  col = g80DD808[arg0];
-  row = g80DD80D[arg0];
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC040, gTradeTextTilesA, 0x801);
+  col = gTradeColOffsets[arg0];
+  row = gTradeRowOffsets[arg0];
   offset = row << 5;
   offset += 0x7C00;
   ptr = &((u16 *)gBgVram.cbb0)[col + offset];

@@ -8,12 +8,12 @@ void UpdateBoardCursorOam (void);
 
 
 
-extern void (*g8E0C940[]) (void);
-extern unsigned char (*g8E0CA80[]) (void);
+extern void (*gPermanentEffectHandlers[]) (void);
+extern unsigned char (*gPermanentEffectRetHandlers[]) (void);
 
 extern unsigned char* gCardAttributeStrings[];
-extern u32* g8E0CBF0[];
-extern unsigned char g80C7DDC[];/*sweeping cursor tiles*/
+extern u32* gCardGfxLookup[];
+extern unsigned char gSweepingCursorTiles[];/*sweeping cursor tiles*/
 extern struct OamData gOamBuffer[];
 
 void CopyTilesToVram2D (unsigned char* dest, unsigned char* src);
@@ -71,7 +71,7 @@ void HideSweepingCursorAndRestoreBoardCursor (void) {
 }
 
 void CopySweepingCursorTilesAndPalette (void) {
-  CopyTilesToVram2D(gBgVram.cbb4 + 0x3080, g80C7DDC);
+  CopyTilesToVram2D(gBgVram.cbb4 + 0x3080, gSweepingCursorTiles);
   CopySweepingCursorPalette(); //copy palette
 }
 
@@ -435,7 +435,7 @@ static void TryActivatingTurnEffect (void) {
   ResetCardEffectTextData();
   SetCardEffectTextType(9);
   SetCardInfo(gActiveEffect.cardId);
-  g8E0C940[gCardInfo.permanentEffectId]();
+  gPermanentEffectHandlers[gCardInfo.permanentEffectId]();
 }
 
 static void EffectNone (void) {
@@ -791,7 +791,7 @@ static unsigned char ConditionCastleOfDarkIllusions (void) {
 
 static unsigned CheckTurnEffectCondition (void) {
   SetCardInfo(gActiveEffect.cardId);
-  return g8E0CA80[gCardInfo.permanentEffectId]();
+  return gPermanentEffectRetHandlers[gCardInfo.permanentEffectId]();
 }
 
 static unsigned char ConditionEffectNone (void) {
@@ -1143,7 +1143,7 @@ static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot79 (void) {
   return 0;
 }
 /*
-static void (*g8E0C940[]) (void) = {
+static void (*gPermanentEffectHandlers[]) (void) = {
   [PERMANENT_EFFECT_NONE] = EffectNone,
   [PERMANENT_EFFECT_JINZO] = EffectJinzo,
   [PERMANENT_EFFECT_SLIFER_THE_SKY_DRAGON] = EffectSliferTheSkyDragon,
@@ -1198,7 +1198,7 @@ static void (*g8E0C940[]) (void) = {
   [PERMANENT_EFFECT_SATELLITE_CANNON] = EffectSatelliteCannon
 };
 
-static unsigned char (*g8E0CA80[]) (void) = {
+static unsigned char (*gPermanentEffectRetHandlers[]) (void) = {
   [PERMANENT_EFFECT_NONE] = ConditionEffectNone,
   [PERMANENT_EFFECT_JINZO] = ConditionJINZO,
   [PERMANENT_EFFECT_SLIFER_THE_SKY_DRAGON] = ConditionSLIFER_THE_SKY_DRAGON,
@@ -1262,5 +1262,5 @@ unsigned char* GetCardAttributeString (unsigned char attribute) {
 
 //unused?
 static u32* GetJapaneseCardAttributeString (unsigned char arg0) {
-  return g8E0CBF0[arg0];
+  return gCardGfxLookup[arg0];
 }

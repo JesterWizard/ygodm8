@@ -36,10 +36,10 @@ extern struct WorldMapState {
 
 extern unsigned char gSharedMem[];
 
-extern u32 gUnk_80746F8[];
+extern u32 gRomLz_001[];
 extern u16 gWorldMapTilemap[][30];
-extern u16 gUnk_8073BA0[][30];
-extern u16 gUnk_8066BA0[][320];
+extern u16 gVramRowsB[][30];
+extern u16 gVramRowsA[][320];
 extern unsigned char sText_ClockTowerSquare[];
 extern unsigned char sText_DominoStation[];
 extern unsigned char sText_EgyptExhibition[];
@@ -55,10 +55,10 @@ extern unsigned char sText_HallOfEternity[];
 
 extern unsigned char *gWorldMapLocationTileSets[];
 extern unsigned char *gWorldMapLocationPalettes[];
-extern u16 gUnk_80741B8[];
-extern u16 gUnk_8072EA0[];
-extern u16 gUnk_80741D8[];
-extern u16 gUnk_8074400[];
+extern u16 gRomPalette_002[];
+extern u16 gDuelPaletteB[];
+extern u16 gRomPalette_003[];
+extern u16 gRomPalette_004[];
 
 void ClearGraphicsBuffers (void);
 
@@ -124,10 +124,10 @@ static void LoadWorldMapGfx (unsigned char arg0, unsigned char arg1) {
   for (i = 0; i < 20; i++)
     DmaCopy16(3, gWorldMapTilemap[i], gVramBuffer + 0x9800 + i * 64, 60);
   for (i = 0; i < 2; i++)
-    DmaCopy16(3, gUnk_8073BA0[i], gVramBuffer + 0xA014 + i * 64, 60);
+    DmaCopy16(3, gVramRowsB[i], gVramBuffer + 0xA014 + i * 64, 60);
   for (i = 0; i < 6; i++)
-    CpuCopy16(gUnk_8066BA0[i], gVramBuffer + 0x10000 + i * 0x400, 640);
-  LZ77UnCompWram(gUnk_80746F8, gVramBuffer + 0x14000);
+    CpuCopy16(gVramRowsA[i], gVramBuffer + 0x10000 + i * 0x400, 640);
+  LZ77UnCompWram(gRomLz_001, gVramBuffer + 0x14000);
 
   // Location names
   CopyStringTilesToVRAMBuffer(gVramBuffer + 0xC020, sText_ClockTowerSquare, 0x901);
@@ -144,10 +144,10 @@ static void LoadWorldMapGfx (unsigned char arg0, unsigned char arg1) {
   CopyStringTilesToVRAMBuffer(gVramBuffer + 0xF720, sText_HallOfEternity, 0x901);
 
   CpuCopy16(gWorldMapPalette, gPaletteBuffer, 0x180);
-  CpuCopy16(gUnk_80741B8, gPaletteBuffer + 0xF0, 0x20);
-  CpuCopy16(gUnk_8072EA0, gPaletteBuffer + 0x100, 0x100);
-  CpuCopy16(gUnk_80741D8, gPaletteBuffer + 0x180, 0x20);
-  CpuCopy16(gUnk_8074400, gPaletteBuffer + 0x190, 0x20);
+  CpuCopy16(gRomPalette_002, gPaletteBuffer + 0xF0, 0x20);
+  CpuCopy16(gDuelPaletteB, gPaletteBuffer + 0x100, 0x100);
+  CpuCopy16(gRomPalette_003, gPaletteBuffer + 0x180, 0x20);
+  CpuCopy16(gRomPalette_004, gPaletteBuffer + 0x190, 0x20);
 
   SetVBlankCallback(WorldMapVBlankCallback);
   LoadWorldMapLocationGfx(gWorldMapLocationOrder[arg0]);
@@ -190,7 +190,7 @@ void LoadWorldMapLocationGfx (unsigned char arg0) {
     CpuSet(gWorldMapLocationTileSets[arg0] + i * 640, gVramBuffer + 0x10000 + i * 0x400, 0x140);
   CpuSet(gWorldMapLocationPalettes[arg0], (void *)0x02000200, 0x80);
   for (i = 0; i <= 1; i++)
-    DmaCopy16(3, gUnk_8073BA0[i + arg0 * 2], gVramBuffer + 0xA014 + i * 64, 60);
+    DmaCopy16(3, gVramRowsB[i + arg0 * 2], gVramBuffer + 0xA014 + i * 64, 60);
   CpuSet(gVramBuffer + 0xA000, (void *)0x0600A000, 0x40);
   CpuSet(gVramBuffer + 0x10000, (void *)0x06010000, 0xC00);
 }

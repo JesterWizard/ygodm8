@@ -73,11 +73,11 @@ void FadeOutMusic (unsigned);
 void StopSongByNumber (unsigned);
 void AddCardQtyToTrunk (unsigned, unsigned);
 void RemoveCardQtyFromTrunk (unsigned, unsigned);
-extern const u8 *gUnk_8E00E30[];
+extern const u8 *gCharWidthTable[];
 void RemoveCardFromTrunkOrDeck(unsigned);
-extern u8 g2021B10[];
-extern u8 g2021B50[];
-extern u8 g2021B90[];
+extern u8 gDigitBufferA[];
+extern u8 gDigitBufferB[];
+extern u8 gDigitMergedBuffer[];
 extern u8 gDigitBufferU64[];
 void HuffUnComp (const void *src, void*);
 
@@ -157,7 +157,7 @@ struct UnkStruct_2021AB4
 };
 
 extern struct CardSortContext gCardSortContext;
-extern struct UnkStruct_2021AB4 gUnk2021AB4;
+extern struct UnkStruct_2021AB4 gTrunkMenuSnapshot;
 extern unsigned char gTrunkCardQty[];
 extern unsigned char gTotalCardQty[];
 extern unsigned char gShopCardQty[];
@@ -194,7 +194,7 @@ extern unsigned char gCostSeedFlashPrimary;
 extern unsigned char gCostSeedFlashBackup;
 extern unsigned char gSaveSlotPrimary[];
 extern unsigned char gSaveSlotBackup[];
-extern unsigned short g80D0444[][801];
+extern unsigned short gCardSortKeyTable[][801];
 extern const unsigned short gCardAtks[];
 extern const unsigned short gCardDefs[];
 int GetNumRequiredTributes (unsigned short);
@@ -204,29 +204,29 @@ void ClearCbb1Buffer (void);
 void ClearCbb3Buffer (void);
 void CopyCardGfxForAttackScreen (u8);
 
-extern const unsigned char g80F31D0[];
-extern const unsigned char g80F543C[];
-extern const unsigned char g80F7AE8[];
-extern const unsigned char g80FA27C[];
-extern const unsigned char g80FC7FC[];
-extern const unsigned char g80FE9D8[];
-extern const unsigned char g8100C88[];
+extern const unsigned char gFieldArenaTileset[];
+extern const unsigned char gFieldForestTileset[];
+extern const unsigned char gFieldWastelandTileset[];
+extern const unsigned char gFieldMountainTileset[];
+extern const unsigned char gFieldSogenTileset[];
+extern const unsigned char gFieldUmiTileset[];
+extern const unsigned char gFieldYamiTileset[];
 
-extern const unsigned short g80F4B08[][31];
-extern const unsigned short g80F71B4[][31];
-extern const unsigned short g80F9948[][31];
-extern const unsigned short g80FBEC8[][31];
-extern const unsigned short g80FE0A4[][31];
-extern const unsigned short g8100354[][31];
-extern const unsigned short g81024F0[][31];
+extern const unsigned short gFieldArenaTilemapRows[][31];
+extern const unsigned short gFieldForestTilemapRows[][31];
+extern const unsigned short gFieldWastelandTilemapRows[][31];
+extern const unsigned short gFieldMountainTilemapRows[][31];
+extern const unsigned short gFieldSogenTilemapRows[][31];
+extern const unsigned short gFieldUmiTilemapRows[][31];
+extern const unsigned short gFieldYamiTilemapRows[][31];
 
-extern const unsigned short g80F4AA8[];
-extern const unsigned short g80F7154[];
-extern const unsigned short g80F98E8[];
-extern const unsigned short g80FBE68[];
-extern const unsigned short g80FE044[];
-extern const unsigned short g81002F4[];
-extern const unsigned short g8102490[];
+extern const unsigned short gFieldArenaBoardPalette[];
+extern const unsigned short gFieldForestBoardPalette[];
+extern const unsigned short gFieldWastelandBoardPalette[];
+extern const unsigned short gFieldMountainBoardPalette[];
+extern const unsigned short gFieldSogenBoardPalette[];
+extern const unsigned short gFieldUmiBoardPalette[];
+extern const unsigned short gFieldYamiBoardPalette[];
 
 
 
@@ -267,14 +267,14 @@ extern const unsigned short g8102490[];
 /*NOTES:
 Card details:
 CopyCardBorder - Draw card border;  08938384 - 0x214; 089361F8 - 0x2000
-sub_80262B0 - Draw card art (and description?)
-sub_802634C - Draw card type
-sub_80263DC - Draw card attribute
-sub_8026864 - Draw card stars
-sub_802648C - Draw card atk
-sub_8026564 - Draw card def
-sub_802663C - Draw card name
-sub_80267B8 - Call all functions above
+CopyCardArtDataToBuffers - Draw card art (and description?)
+CopyAttributeIcon - Draw card type
+CopyTypeIcon - Draw card attribute
+CopyStarIcons - Draw card stars
+CopyAtkDigits - Draw card atk
+CopyDefDigits - Draw card def
+CopyCardName - Draw card name
+PrintCard - Call all functions above
 
 
 overworld sprite palettes: 0x82AD06C

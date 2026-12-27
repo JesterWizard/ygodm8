@@ -985,7 +985,7 @@ _0805951C:
 
 //m4a.c (MidiKeyToFreq decompiled to src/code_8059520.c)
 	.section .text_after_8059520
-	.section .text_after_sub_8059584
+	.section .text_after_8059584
 
 	.section .text_after_8059588
 	.section .text_after_MPlayFadeOut
@@ -994,17 +994,17 @@ _0805951C:
 	.section .text_after_m4aSoundMain
 	.section .text_after_m4aSongNumStart
 	.section .text_after_m4aSongNumStartOrChange
-	.section .text_after_sub_80596C0
+	.section .text_after_80596C0
 	.section .text_after_m4aSongNumStop
-	.section .text_after_sub_8059748
+	.section .text_after_8059748
 
 	.section .text_after_805977C
-	.section .text_after_sub_80597A8
-	.section .text_after_sub_80597B4
+	.section .text_after_80597A8
+	.section .text_after_80597B4
 	.section .text_after_m4aMPlayFadeOut
-	.section .text_after_sub_80597F0
-	.section .text_after_sub_8059810
-	.section .text_after_sub_8059838
+	.section .text_after_80597F0
+	.section .text_after_8059810
+	.section .text_after_8059838
 
 	.section .text_after_8059880
 
@@ -1016,7 +1016,7 @@ _0805951C:
 
 	.section .text_after_8059ABC
 	.section .text_after_m4aSoundMode
-	.section .text_after_sub_8059BF8
+	.section .text_after_8059BF8
 
 
 	.section .text_after_8059D04
@@ -1028,25 +1028,25 @@ _0805951C:
 	.section .text_after_805A0C4
 
 	.section .text_after_805A5F0
-	.section .text_after_sub_805A658
-	.section .text_after_sub_805A6CC
+	.section .text_after_805A658
+	.section .text_after_805A6CC
 
 	.section .text_after_805A734
-	.section .text_after_sub_805A754
-	.section .text_after_sub_805A7C8
+	.section .text_after_805A754
+	.section .text_after_805A7C8
 	.section .text_after_ply_memacc
 
 	.section .text_after_805A994
-	.section .text_after_sub_805A9B4
-	.section .text_after_sub_805AA10
-	.section .text_after_sub_805AA24
-	.section .text_after_sub_805AA38
-	.section .text_after_sub_805AA4C
-	.section .text_after_sub_805AA60
-	.section .text_after_sub_805AA74
-	.section .text_after_sub_805AA80
-	.section .text_after_sub_805AA8C
-	.section .text_after_sub_805AAA0
-	.section .text_after_sub_805AAB4
+	.section .text_after_805A9B4
+	.section .text_after_805AA10
+	.section .text_after_805AA24
+	.section .text_after_805AA38
+	.section .text_after_805AA4C
+	.section .text_after_805AA60
+	.section .text_after_805AA74
+	.section .text_after_805AA80
+	.section .text_after_805AA8C
+	.section .text_after_805AAA0
+	.section .text_after_805AAB4
 
     .align 2, 0

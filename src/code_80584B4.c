@@ -166,7 +166,7 @@ void TrkVolPitSet (struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *t
 void ply_xcmd (struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track);
 void CgbOscOff (u8 index);
 s32 MidiKeyToCgbFreq (u8 mode, u8 note, u8 frac);
-extern u8 g3000000[];
+extern u8 gSoundMainIwramCopy[];
 
 __attribute__((section(".text_80595C4")))
 void m4aSoundInit (void)
@@ -180,7 +180,7 @@ void m4aSoundInit (void)
 
   src = (u32)SoundMainRAM;
   mask = -2;
-  CpuSet((const void *)(src & mask), (void *)g3000000, 0x04000100);
+  CpuSet((const void *)(src & mask), (void *)gSoundMainIwramCopy, 0x04000100);
   SoundInit((void *)0x020245C0);
   MPlayExtender((void *)0x02025600);
   m4aSoundMode(0x0097FC00);
@@ -313,9 +313,9 @@ void Clear64byte (struct MusicPlayerInfo *info)
   (*(MPlayMainFunc *)0x020255FC)(info);
 }
 
-extern u8 g8AEA7E8[];
-extern s16 g8AEA86C[];
-extern u8 g8AEA884[];
+extern u8 gSoundNoteTable[];
+extern s16 gSoundPitchTable[];
+extern u8 gSoundNoteTableB[];
 
 __attribute__((section(".text_805A01C")))
 s32 MidiKeyToCgbFreq (u8 mode, u8 note, u8 frac)
@@ -332,7 +332,7 @@ s32 MidiKeyToCgbFreq (u8 mode, u8 note, u8 frac)
       if (note > 0x3B)
         note = 0x3B;
     }
-    return g8AEA884[note];
+    return gSoundNoteTableB[note];
   }
   if (note <= 0x23) {
     frac = 0;
@@ -344,9 +344,9 @@ s32 MidiKeyToCgbFreq (u8 mode, u8 note, u8 frac)
       frac = 0xFF;
     }
   }
-  v = g8AEA7E8[note];
-  v = g8AEA86C[v & 0xF] >> (v >> 4);
-  b1 = g8AEA7E8[note + 1];
-  d = frac * ((g8AEA86C[b1 & 0xF] >> (b1 >> 4)) - v);
+  v = gSoundNoteTable[note];
+  v = gSoundPitchTable[v & 0xF] >> (v >> 4);
+  b1 = gSoundNoteTable[note + 1];
+  d = frac * ((gSoundPitchTable[b1 & 0xF] >> (b1 >> 4)) - v);
   return v + (d >> 8) + 0x800;
 }

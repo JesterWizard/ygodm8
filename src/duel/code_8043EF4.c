@@ -1,50 +1,50 @@
 #include "global.h"
 
-static CONST_DATA signed char g8E0D954[] = {
+static CONST_DATA signed char gCardXTable[] = {
   [BOARD_CURSOR_TOP_LEFT] = - 17,
   [BOARD_CURSOR_TOP_RIGHT] = 17,
   [BOARD_CURSOR_BOTTOM_LEFT] = - 17,
   [BOARD_CURSOR_BOTTOM_RIGHT] = 17
 };
 
-static CONST_DATA signed char g8E0D958[] = {
+static CONST_DATA signed char gCardScrollYTable[] = {
   [BOARD_CURSOR_TOP_LEFT] = -16,
   [BOARD_CURSOR_TOP_RIGHT] = -16,
   [BOARD_CURSOR_BOTTOM_LEFT] = 16,
   [BOARD_CURSOR_BOTTOM_RIGHT] = 16
 };
 
-static CONST_DATA unsigned char g8E0D95C[] = {1, 1, 0, 0};
+static CONST_DATA unsigned char gDuelCursorPhaseNext[] = {1, 1, 0, 0};
 
 // opponent hand field graphics (R button screen)
-static const unsigned char* CONST_DATA g8E0D960[] = {
-  [FIELD_ARENA] = g80F31D0,
-  [FIELD_FOREST] = g80F543C,
-  [FIELD_WASTELAND] = g80F7AE8,
-  [FIELD_MOUNTAIN] = g80FA27C,
-  [FIELD_SOGEN] = g80FC7FC,
-  [FIELD_UMI] = g80FE9D8,
-  [FIELD_YAMI] = g8100C88
+static const unsigned char* CONST_DATA gFieldTilesets[] = {
+  [FIELD_ARENA] = gFieldArenaTileset,
+  [FIELD_FOREST] = gFieldForestTileset,
+  [FIELD_WASTELAND] = gFieldWastelandTileset,
+  [FIELD_MOUNTAIN] = gFieldMountainTileset,
+  [FIELD_SOGEN] = gFieldSogenTileset,
+  [FIELD_UMI] = gFieldUmiTileset,
+  [FIELD_YAMI] = gFieldYamiTileset
 };
 
-static const unsigned short (* CONST_DATA g8E0D97C[])[31] = {
-  [FIELD_ARENA] = g80F4B08,
-  [FIELD_FOREST] = g80F71B4,
-  [FIELD_WASTELAND] = g80F9948,
-  [FIELD_MOUNTAIN] = g80FBEC8,
-  [FIELD_SOGEN] = g80FE0A4,
-  [FIELD_UMI] = g8100354,
-  [FIELD_YAMI] = g81024F0
+static const unsigned short (* CONST_DATA gFieldTilemaps[])[31] = {
+  [FIELD_ARENA] = gFieldArenaTilemapRows,
+  [FIELD_FOREST] = gFieldForestTilemapRows,
+  [FIELD_WASTELAND] = gFieldWastelandTilemapRows,
+  [FIELD_MOUNTAIN] = gFieldMountainTilemapRows,
+  [FIELD_SOGEN] = gFieldSogenTilemapRows,
+  [FIELD_UMI] = gFieldUmiTilemapRows,
+  [FIELD_YAMI] = gFieldYamiTilemapRows
 };
 
-static const unsigned short * CONST_DATA g8E0D998[] = {
-  [FIELD_ARENA] = g80F4AA8,
-  [FIELD_FOREST] = g80F7154,
-  [FIELD_WASTELAND] = g80F98E8,
-  [FIELD_MOUNTAIN] = g80FBE68,
-  [FIELD_SOGEN] = g80FE044,
-  [FIELD_UMI] = g81002F4,
-  [FIELD_YAMI] = g8102490
+static const unsigned short * CONST_DATA gFieldPalettes[] = {
+  [FIELD_ARENA] = gFieldArenaBoardPalette,
+  [FIELD_FOREST] = gFieldForestBoardPalette,
+  [FIELD_WASTELAND] = gFieldWastelandBoardPalette,
+  [FIELD_MOUNTAIN] = gFieldMountainBoardPalette,
+  [FIELD_SOGEN] = gFieldSogenBoardPalette,
+  [FIELD_UMI] = gFieldUmiBoardPalette,
+  [FIELD_YAMI] = gFieldYamiBoardPalette
 };
 
 
@@ -115,10 +115,10 @@ void MoveCursorLeft (void) {
 }
 
 unsigned short GetBoardCursorCornerXCoord (enum CursorCorner corner) {
-  return GetFieldCardXCoord(gDuelCursor.currentX, gDuelCursor.currentY) + g8E0D954[corner];
+  return GetFieldCardXCoord(gDuelCursor.currentX, gDuelCursor.currentY) + gCardXTable[corner];
 }
 unsigned char GetBoardCursorCornerYCoord (enum CursorCorner corner) {
-  return GetFieldCardScrolledYCoord(gDuelCursor.currentX, gDuelCursor.currentY) + g8E0D958[corner];
+  return GetFieldCardScrolledYCoord(gDuelCursor.currentX, gDuelCursor.currentY) + gCardScrollYTable[corner];
 }
 
 // TODO/UB?: doesn't return a value; only way to match? (might be UB only if return value is used?)
@@ -171,7 +171,7 @@ void ResetCursorPhaseToZero (void) {
 }
 
 void MapCursorPhaseThroughTable (void) {
-  gDuelCursor.phase = g8E0D95C[gDuelCursor.phase];
+  gDuelCursor.phase = gDuelCursorPhaseNext[gDuelCursor.phase];
 }
 
 void SetCursorToDestForBattleResultCodes (unsigned char arg0) {
@@ -704,10 +704,10 @@ void InitOpponentHandScreen (void) {
 
 void LoadOpponentHandFieldGfx (void) {
   unsigned char i;
-  HuffUnComp(g8E0D960[gDuel.field], gBgVram.cbb0);
+  HuffUnComp(gFieldTilesets[gDuel.field], gBgVram.cbb0);
   for (i = 0; i < 20; i++)
-    CpuCopy16(g8E0D97C[gDuel.field][i], gBgVram.cbb0 + 0xF800 + i * 64, 62);
-  CpuCopy16(g8E0D998[gDuel.field], gPaletteBuffer, 96);
+    CpuCopy16(gFieldTilemaps[gDuel.field][i], gBgVram.cbb0 + 0xF800 + i * 64, 62);
+  CpuCopy16(gFieldPalettes[gDuel.field], gPaletteBuffer, 96);
 }
 
 void LoadOpponentHandCharblocksAndPalettes (void) {

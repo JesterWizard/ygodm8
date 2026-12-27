@@ -165,61 +165,61 @@ static void UploadAllShopBoardRowsAndSortMenuToVram (void);
 static void UploadShopTilemapAfterSortCancelToVram (void);
 
 
-extern u8 g80C9D84[];
+extern u8 gCardSortModeTableB[];
 extern u8 gStartingShopCards[];
-extern u8 g80CA0B4[][5];
-extern u8 g80CA0CD[];
-extern u8 g80CA0D2[];
-extern u8 g80CA0D7[];
+extern u8 gCardShopScrollTable[][5];
+extern u8 gCardShopScrollPhaseNextB[];
+extern u8 gCardShopScrollPhaseNextA[];
+extern u8 gCardSortModeTable[];
 extern u8 gNextUpShopConfirmBuySellMenuOption[];
 extern u8 gNextDownShopConfirmBuySellMenuOption[];
 extern u8 gNextUpShopSortModeOption[];
 extern u8 gNextDownShopSortModeOption[];
 extern u8 gNextLeftShopSortModeOption[];
 extern u8 gNextRightShopSortModeOption[];
-extern u16 g80CA114[][30];
-extern u16 g80CA5C4[][30];
-extern u16 g80CAA74[][30];
-extern u16 g80CAF24[][30];
-extern u16 g80CB3D4[][30];
-extern u16 g80CB884[][30];
-extern u8 g80CC0F4[];
-extern u32 g80CC4F4[];
-extern u16 g80CCC90[];
-extern u16 g80CCCF0[][30];
-extern u16 g80CD1A0[][16];
-extern u16 g80CD1E0[];
-extern u16 g80CD200[][32];
-extern u16 g80CD280[];
-extern u16 g80CD2A0[][64];
-extern u16 g80CD4A0[];
-extern u16 g80CD4C0[][64];
-extern u8 g80CD6C0[];
-extern u8 g80CD778[];
-extern u8 g80CD830[];
-extern u8 g80CDA60[];
-extern u8 g80CDC28[];
-extern u8 g80CDC50[];
-extern u8 g80CDCF0[];
-extern u8 g80CDD78[];
-extern u8 g80CDE10[];
-extern u8 g80CDE28[];
-extern u16 g80CDE5A[]; //cursor to sprite Y coordinate
-extern u16 g80CDE64[]; //cursor to sprite X coordinate
-extern u8 g80CDE72[][2]; //u16?
-extern u16 g80CDE7C[];
-extern u8 g80CDE8A[][2]; //u16?
-extern u16 g80CDE90[];
-extern u16 g80CDE96[];
-extern u8 g80CDEAC[][2]; //u16?
+extern u16 gCardShopBgRowsE[][30];
+extern u16 gCardShopBgRowsD[][30];
+extern u16 gCardShopBgRowsC[][30];
+extern u16 gCardShopSbbRows[][30];
+extern u16 gCardShopBgRowsB[][30];
+extern u16 gCardShopBgRowsA[][30];
+extern u8 gCardShopRawBlock[];
+extern u32 gCardShopLzTiles[];
+extern u16 gCardShopPaletteD[];
+extern u16 gCardShopSbbRowsB[][30];
+extern u16 gCardShopTileRowsD[][16];
+extern u16 gCardShopPaletteC[];
+extern u16 gCardShopTileRowsC[][32];
+extern u16 gCardShopPaletteB[];
+extern u16 gCardShopTileRowsB[][64];
+extern u16 gCardShopPaletteA[];
+extern u16 gCardShopTileRowsA[][64];
+extern u8 gCardShopTextTilesI[];
+extern u8 gCbb3TileIds[];
+extern u8 gCardShopTextTilesH[];
+extern u8 gCardShopTextTilesG[];
+extern u8 gCardShopTextTilesF[];
+extern u8 gCardShopTextTilesE[];
+extern u8 gCardShopTextTilesD[];
+extern u8 gCardShopTextTilesC[];
+extern u8 gCardShopTextTilesB[];
+extern u8 gCardShopTextTilesA[];
+extern u16 gCardShopCursorYTable[]; //cursor to sprite Y coordinate
+extern u16 gCardShopCursorXTable[]; //cursor to sprite X coordinate
+extern u8 gCardShopRowOffsets[][2]; //u16?
+extern u16 gCardShopOamXTable[];
+extern u8 gCardShopMenuOffsetsB[][2]; //u16?
+extern u16 gCardShopMenuTileB[];
+extern u16 gCardShopMenuTileA[];
+extern u8 gCardShopMenuOffsets[][2]; //u16?
 
 
 //1d array?
-extern u8 g89A7ADE[][64]; //numTribute tiles?
-extern u8 g89A7F1E[][64]; //atk digits most significant
-extern u8 g89A81DE[][64]; //atk digits least significant
-extern u8 g89A849E[][64]; //defense digits most significant
-extern u8 g89A875E[][64]; //defense digits least significant
+extern u8 gTributeTileGfx[][64]; //numTribute tiles?
+extern u8 gDigitTileGfxB[][64]; //atk digits most significant
+extern u8 gAtkDigitTileGfx[][64]; //atk digits least significant
+extern u8 gDigitTileGfxAlt[][64]; //defense digits most significant
+extern u8 gDigitTileGfx[][64]; //defense digits least significant
 
 
 
@@ -240,11 +240,11 @@ void CopyShieldTile (void*);
 int GetNumRequiredTributes (u16);
 void SetTileInTileMapBuffer(u8, u8, u16, u16);
 u16 GetTileFromTileMapBuffer(u8, u8, u16);
-extern u8 g8DF811C[];
+extern u8 gTrunkTileIndexTable[];
 void CopyCardIconPalette (void * dest);
 int GetDeckCardQty (u16);
 void ScalePriceToQty (void);
-extern void* g8E1168C[];
+extern void* gMiniIconAttributeTiles[];
 void SortCardsAccordingToContext (void);
 void CopyAttributeIconTiles (u8 attribute, void * dest);
 void CopyAttributeIconPal (u8 attribute, void * dest);
@@ -921,7 +921,7 @@ static void SetNextSortModeInSellShop (void) {
   temp = sCardShop.currentSortMode;
   gCardSortContext.cards = sCardShop.sortedCards + 1;
   gCardSortContext.cardCount = NUM_TRUE_CARDS;
-  gCardSortContext.sortMode = g80C9D84[temp];
+  gCardSortContext.sortMode = gCardSortModeTableB[temp];
   SortCardsAccordingToContext();
   ResetShopBoardScrollPhase();
   sCardShop.firstVisibleRow = 114;
@@ -950,7 +950,7 @@ static void InitSellShop (void) {
   // ApplySellShopSortMode
   gCardSortContext.cards = sCardShop.sortedCards + 1;
   gCardSortContext.cardCount = NUM_TRUE_CARDS;
-  gCardSortContext.sortMode = g80C9D84[0];
+  gCardSortContext.sortMode = gCardSortModeTableB[0];
   SortCardsAccordingToContext();
   ResetShopBoardScrollPhase();
   sCardShop.firstVisibleRow = 114;
@@ -999,7 +999,7 @@ void RefreshAllRowsInSellShop (void) {
 static void ApplySellShopSortMode (u8 sortOption) {
   gCardSortContext.cards = sCardShop.sortedCards + 1;
   gCardSortContext.cardCount = NUM_TRUE_CARDS;
-  gCardSortContext.sortMode = g80C9D84[sortOption];
+  gCardSortContext.sortMode = gCardSortModeTableB[sortOption];
   SortCardsAccordingToContext();
   ResetShopBoardScrollPhase();
   sCardShop.firstVisibleRow = 114;
@@ -1432,7 +1432,7 @@ static void SetNextSortModeInBuyShop (void) {
   temp = sCardShop.currentSortMode;
   gCardSortContext.cards = sCardShop.sortedCards + 1;
   gCardSortContext.cardCount = NUM_TRUE_CARDS;
-  gCardSortContext.sortMode = g80CA0D7[temp];
+  gCardSortContext.sortMode = gCardSortModeTable[temp];
   SortCardsAccordingToContext();
   //ResetShopBoardScrollPhase();
   sCardShop.scrollPhase = 4;
@@ -1443,7 +1443,7 @@ static inline void UpdateShopBoardRowPointersInline (void) {
   u8 i, j;
   for (i = 0; i < 5; i++) {
     // GetShopPhysicalBoardRow inline?
-    u8 temp = g80CA0B4[sCardShop.scrollPhase][i];
+    u8 temp = gCardShopScrollTable[sCardShop.scrollPhase][i];
     for (j = 0; j < 7; j++)
       sCardShop.boardCardPtrs[i][j] = &sCardShop.boardCards[temp][j];
   }
@@ -1472,7 +1472,7 @@ static void InitBuyShop (void) {
   // ApplyBuyShopSortMode
   gCardSortContext.cards = sCardShop.sortedCards + 1;
   gCardSortContext.cardCount = NUM_TRUE_CARDS;
-  gCardSortContext.sortMode = g80CA0D7[0];
+  gCardSortContext.sortMode = gCardSortModeTable[0];
   SortCardsAccordingToContext();
   //ResetShopBoardScrollPhase();
   sCardShop.scrollPhase = 4;
@@ -1536,7 +1536,7 @@ static void ScrollShopBoardDownTenRows (void) {
 
 int GetShopPhysicalBoardRow (int arg0) {
   u8 arg0_u8 = arg0;
-  return g80CA0B4[sCardShop.scrollPhase][arg0_u8];
+  return gCardShopScrollTable[sCardShop.scrollPhase][arg0_u8];
 }
 
 static void AddAmountToFirstVisibleRow (s16 amt) {
@@ -1556,7 +1556,7 @@ static void UpdateShopBoardRowPointers (void) {
   u8 i, j;
   for (i = 0; i < 5; i++) {
     // GetShopPhysicalBoardRow inline?
-    u8 temp = g80CA0B4[sCardShop.scrollPhase][i];
+    u8 temp = gCardShopScrollTable[sCardShop.scrollPhase][i];
     for (j = 0; j < 7; j++)
       sCardShop.boardCardPtrs[i][j] = &sCardShop.boardCards[temp][j];
   }
@@ -1569,11 +1569,11 @@ static void RefreshAllRowsInBuyShop (void) {
 }
 
 static void DecrementShopBoardScrollPhase (void) {
-  sCardShop.scrollPhase = g80CA0CD[sCardShop.scrollPhase];
+  sCardShop.scrollPhase = gCardShopScrollPhaseNextB[sCardShop.scrollPhase];
 }
 
 static void IncrementShopBoardScrollPhase (void) {
-  sCardShop.scrollPhase = g80CA0D2[sCardShop.scrollPhase];
+  sCardShop.scrollPhase = gCardShopScrollPhaseNextA[sCardShop.scrollPhase];
 }
 
 static void ResetShopBoardScrollPhase (void) {
@@ -1583,7 +1583,7 @@ static void ResetShopBoardScrollPhase (void) {
 static void ApplyBuyShopSortMode (u8 arg0) {
   gCardSortContext.cards = sCardShop.sortedCards + 1;
   gCardSortContext.cardCount = NUM_TRUE_CARDS;
-  gCardSortContext.sortMode = g80CA0D7[arg0];
+  gCardSortContext.sortMode = gCardSortModeTable[arg0];
   SortCardsAccordingToContext();
   //ResetShopBoardScrollPhase();
   sCardShop.scrollPhase = 4;
@@ -1653,11 +1653,11 @@ static void CopyShopBg0Tilemaps (void) {
   gBG0VOFS = 0;
   gBG0HOFS = 0;
   for (i = 0; i < 20; i++)
-    CpuCopy16(g80CA114[i], ((struct Sbb*)&gBgVram)->sbb14[i], 60);
+    CpuCopy16(gCardShopBgRowsE[i], ((struct Sbb*)&gBgVram)->sbb14[i], 60);
   for (i = 0; i < 20; i++)
-    CpuCopy16(g80CA5C4[i], ((struct Sbb*)&gBgVram)->sbb15[i], 60);
+    CpuCopy16(gCardShopBgRowsD[i], ((struct Sbb*)&gBgVram)->sbb15[i], 60);
   for (i = 0; i < 20; i++)
-    CpuCopy16(g80CAA74[i], ((struct Sbb*)&gBgVram)->sbb16[i], 60);
+    CpuCopy16(gCardShopBgRowsC[i], ((struct Sbb*)&gBgVram)->sbb16[i], 60);
 }
 /*
 extern struct OamData gOamBuffer[];
@@ -1676,10 +1676,10 @@ void ShowOneOfAKindCardCannotBeSoldMessage (void) {
   oam[5 * 4 + 2] = 0xC00;
   oam[5 * 4 + 3] = 0;
 
-  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x1000, g80CDA60, 0x901);
+  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x1000, gCardShopTextTilesG, 0x901);
 
   for (i = 0; i < 20; i++)
-    CpuCopy16(g80CAF24[i], ((struct Sbb*)&gBgVram)->sbb16[i], 60);
+    CpuCopy16(gCardShopSbbRows[i], ((struct Sbb*)&gBgVram)->sbb16[i], 60);
 
   REG_DISPCNT &= ~DISPCNT_BG0_ON;
   SetVBlankCallback(LoadOam);
@@ -1702,7 +1702,7 @@ void ShowOneOfAKindCardCannotBeSoldMessage (void) {
   gOamBuffer[23] = 0;
   CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x1000, (const u8 *)0x080CDA60, 0x901);
   for (i = 0; i < 20; i++)
-    CpuSet(g80CAF24[i], ((struct Cbb*)&gBgVram)->cbb2 + 0x3000 + (i << 6), 30);
+    CpuSet(gCardShopSbbRows[i], ((struct Cbb*)&gBgVram)->cbb2 + 0x3000 + (i << 6), 30);
   REG_DISPCNT &= ~DISPCNT_BG0_ON;
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
@@ -1773,7 +1773,7 @@ static void DrawShopBuyPriceOnBg0 (void) {
     *ptr-- &= 0xF000;
 }
 
-// same as above, except for gShopHoveredCard.unk8
+// same as above, except for gShopHoveredCard.sellPrice
 static void DrawShopSellPriceOnBg0 (void) {
   u16* ptr;
   u8 i;
@@ -1906,15 +1906,15 @@ static void LoadShopInfoPanelGfx (void) {
   CopyStarTile(((struct Cbb*)&gBgVram)->cbb3 + 0x3400);
   CopySwordTile(((struct Cbb*)&gBgVram)->cbb3 + 0x3420);
   CopyShieldTile(((struct Cbb*)&gBgVram)->cbb3 + 0x3440);
-  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x2780, g80CDC28, 0x801); // Cost
-  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x2800, g80CDC50, 0x801);
-  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x2B00, g80CDCF0, 0x901);
-  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x3000, g80CDD78, 0x801);
-  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x32A0, g80CDE10, 0x1801);
-  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x3460, g80CDE28, 0x801);
+  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x2780, gCardShopTextTilesF, 0x801); // Cost
+  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x2800, gCardShopTextTilesE, 0x801);
+  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x2B00, gCardShopTextTilesD, 0x901);
+  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x3000, gCardShopTextTilesC, 0x801);
+  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x32A0, gCardShopTextTilesB, 0x1801);
+  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x3460, gCardShopTextTilesA, 0x801);
 
   for (i = 0; i < 20; i++)
-    CpuCopy16(g80CB3D4[i], gBgVram.sbb1F[i], 60);
+    CpuCopy16(gCardShopBgRowsB[i], gBgVram.sbb1F[i], 60);
 
   r7 = GetTileFromTileMapBuffer(0, 0, 0xF800);
   for (i = 0; i < 6; i++)
@@ -1922,14 +1922,14 @@ static void LoadShopInfoPanelGfx (void) {
 
   r7 = GetTileFromTileMapBuffer(20, 18, 0xF800) & 0xFC00;
   for (i = 0; i < 2; i++) {
-    SetTileInTileMapBuffer(i + 20, 18, 0xF800, (g8DF811C[i] + 425) | r7);
-    SetTileInTileMapBuffer(i + 20, 19, 0xF800, (g8DF811C[i] + 427) | r7);
+    SetTileInTileMapBuffer(i + 20, 18, 0xF800, (gTrunkTileIndexTable[i] + 425) | r7);
+    SetTileInTileMapBuffer(i + 20, 19, 0xF800, (gTrunkTileIndexTable[i] + 427) | r7);
   }
 
   r7 = GetTileFromTileMapBuffer(22, 18, 0xF800) & 0xFC00;
   for (i = 0; i < 2; i++) {
-    SetTileInTileMapBuffer(i + 22, 18, 0xF800, (g8DF811C[i] + 429) | r7);
-    SetTileInTileMapBuffer(i + 22, 19, 0xF800, (g8DF811C[i] + 431) | r7);
+    SetTileInTileMapBuffer(i + 22, 18, 0xF800, (gTrunkTileIndexTable[i] + 429) | r7);
+    SetTileInTileMapBuffer(i + 22, 19, 0xF800, (gTrunkTileIndexTable[i] + 431) | r7);
   }
 
   CopyCardIconPalette(&gPaletteBuffer[0xA0]);
@@ -2169,7 +2169,7 @@ static void DrawShopBuyPriceLeftAligned (void) {
   u8 i = 0;
 
   if (gCardInfo.id != CARD_NONE) {
-    ConvertU64ToDigitBuffer(gShopHoveredCard.unk0, DIGIT_FLAG_ALIGN_LEFT);
+    ConvertU64ToDigitBuffer(gShopHoveredCard.buyPrice, DIGIT_FLAG_ALIGN_LEFT);
     for (i = 0; i < 16 && gDigitBufferU64[i] != DIGIT_TERMINATOR; i++) {
       *ptr = 0xFFFFD000 | gDigitBufferU64[i] + 0x195; // problematic part
       ptr++
@@ -2468,41 +2468,41 @@ static void LoadShopSpriteGfx (void) {
     gOamBuffer[i * 4 + 3] = 0;
   }
   for (i = 0; i < 4; i++)
-    CpuCopy16(g80CD2A0[i], gBgVram.cbb4 + i * 0x400, 0x80);
+    CpuCopy16(gCardShopTileRowsB[i], gBgVram.cbb4 + i * 0x400, 0x80);
 
-  CpuCopy16(g80CD4A0, gPaletteBuffer + 256 + 128, 0x20);
+  CpuCopy16(gCardShopPaletteA, gPaletteBuffer + 256 + 128, 0x20);
   UpdateShopBoardCursorSpritePos();
 
   for (i = 0; i < 4; i++)
-    CpuCopy16(g80CD4C0[i], gBgVram.cbb4 + 0x80 + i * 0x400, 0x80);
+    CpuCopy16(gCardShopTileRowsA[i], gBgVram.cbb4 + 0x80 + i * 0x400, 0x80);
   UpdateShopBoardCursorBgSpritePos();
 
   for (i = 0; i < 2; i++)
-    CpuCopy16(g80CD200[i], gBgVram.cbb4 + 0x100 + i * 0x400, 0x40);
-  CpuCopy16(g80CD280, gPaletteBuffer + 256 + 144, 0x20);
+    CpuCopy16(gCardShopTileRowsC[i], gBgVram.cbb4 + 0x100 + i * 0x400, 0x40);
+  CpuCopy16(gCardShopPaletteB, gPaletteBuffer + 256 + 144, 0x20);
 
   for (i = 0; i < 2; i++)
-    CpuCopy16(g80CD1A0[i], gBgVram.cbb4 + 0x900 + i * 0x400, 0x20);
-  CpuCopy16(g80CD1E0, gPaletteBuffer + 256 + 160, 0x20);
+    CpuCopy16(gCardShopTileRowsD[i], gBgVram.cbb4 + 0x900 + i * 0x400, 0x20);
+  CpuCopy16(gCardShopPaletteC, gPaletteBuffer + 256 + 160, 0x20);
   UpdateShopScrollbarSpritePos();
 }
 
 static void UpdateShopBoardCursorSpritePos (void) {
   u32 *oam = (u32 *)gOamBuffer;
-  oam[0] = ((g80CDE64[sCardShop.cursorColumn] << 16) & 0x01FF0000)
-         | (g80CDE5A[sCardShop.cursorRow] & 0xFF)
+  oam[0] = ((gCardShopCursorXTable[sCardShop.cursorColumn] << 16) & 0x01FF0000)
+         | (gCardShopCursorYTable[sCardShop.cursorRow] & 0xFF)
          | 0x80000000;
   oam[1] = 0x8800;
-  oam[2] = (((g80CDE64[sCardShop.cursorColumn] + 0x1E) << 16) & 0x01FF0000)
-         | (g80CDE5A[sCardShop.cursorRow] & 0xFF)
+  oam[2] = (((gCardShopCursorXTable[sCardShop.cursorColumn] + 0x1E) << 16) & 0x01FF0000)
+         | (gCardShopCursorYTable[sCardShop.cursorRow] & 0xFF)
          | 0x90000000;
   oam[3] = 0x8800;
-  oam[4] = ((g80CDE64[sCardShop.cursorColumn] << 16) & 0x01FF0000)
-         | ((g80CDE5A[sCardShop.cursorRow] + 0x1E) & 0xFF)
+  oam[4] = ((gCardShopCursorXTable[sCardShop.cursorColumn] << 16) & 0x01FF0000)
+         | ((gCardShopCursorYTable[sCardShop.cursorRow] + 0x1E) & 0xFF)
          | 0xA0000000;
   oam[5] = 0x8800;
-  oam[6] = (((g80CDE64[sCardShop.cursorColumn] + 0x1E) << 16) & 0x01FF0000)
-         | ((g80CDE5A[sCardShop.cursorRow] + 0x1E) & 0xFF)
+  oam[6] = (((gCardShopCursorXTable[sCardShop.cursorColumn] + 0x1E) << 16) & 0x01FF0000)
+         | ((gCardShopCursorYTable[sCardShop.cursorRow] + 0x1E) & 0xFF)
          | 0xB0000000;
   oam[7] = 0x8800;
 }
@@ -2522,11 +2522,11 @@ static void SetBgDimEffectMed (void) {
 }
 
 static void CopyConfirmBuyMenuString (void) {
-  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x1000, g80CD6C0, 0x901);
+  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x1000, gCardShopTextTilesI, 0x901);
 }
 
 static void CopyConfirmSellMenuString (void) {
-  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x1000, g80CD778, 0x901);
+  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x1000, gCbb3TileIds, 0x901);
 }
 
 static void HideConfirmBuySellMenuCursorSprite (void) {
@@ -2537,7 +2537,7 @@ static void HideConfirmBuySellMenuCursorSprite (void) {
 }
 
 void RestoreConfirmSellMenu (void) {
-  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x1000, g80CD778, 0x901);
+  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x1000, gCbb3TileIds, 0x901);
   UpdateConfirmBuyMenuCursorSpritePos();
   UpdateConfirmBuyMenuCursorBgSpritePos();
   REG_DISPCNT &= ~DISPCNT_BG0_ON;
@@ -2606,7 +2606,7 @@ static void LoadShopBoardGfx (void) {
   CopyMiniCardPalette(gPaletteBuffer);
   gPaletteBuffer[0] = 0;
   for (i = 0; i < 36; i++)
-    CpuCopy16(g80CB884[i], gBgVram.cbb0 + 0x12 * 0x800 + i * 64, 60);
+    CpuCopy16(gCardShopBgRowsA[i], gBgVram.cbb0 + 0x12 * 0x800 + i * 64, 60);
 }
 
 static void DrawAllShopBoardRows (void) {
@@ -2623,7 +2623,7 @@ void DrawShopBoardRow (int arg0) {
   for (i = 0; i < 7; r5 += 0x400, i++) {
     u16 cardId = sCardShop.boardCards[r7][i];
     if (cardId == CARD_NONE)
-      CpuCopy16(g80CC0F4, r5, 0x400);
+      CpuCopy16(gCardShopRawBlock, r5, 0x400);
     else {
       CopyShopMiniCardTiles(r5, cardId);
       CopyNumTributesTile(r5, cardId);
@@ -2638,14 +2638,14 @@ static void CopyAttributeIconTile (u8* arg0, u16 cardId) {
   arg0 += 0xC0;
   SetCardInfo(cardId);
   if (gCardInfo.attribute != ATTRIBUTE_NONE)
-    CpuCopy16(g8E1168C[gCardInfo.attribute], arg0, 64);
+    CpuCopy16(gMiniIconAttributeTiles[gCardInfo.attribute], arg0, 64);
 }
 
 //almost same as CopyFieldMiniCardNumTributesTile
 static void CopyNumTributesTile (u8* arg0, u16 cardId) {
   u8 numTributes = GetNumRequiredTributes(cardId);
   if (numTributes)
-    CpuCopy16(g89A7ADE[numTributes], arg0, 64);
+    CpuCopy16(gTributeTileGfx[numTributes], arg0, 64);
 }
 
 //same as CopyMiniCardAtkOverlayTiles except for arg0 + 0x200, and stat mod
@@ -2658,9 +2658,9 @@ static void CopyShopCardAtkTiles (u8* arg0, u16 cardId) {
   else
     ConvertU16ToDigitBuffer(gCardInfo.atk / 100, DIGIT_FLAG_NONE);
   arg0 += 0x200;
-  CpuCopy16(g89A81DE[gDigitBufferU16[3]], arg0, 0x40);
+  CpuCopy16(gAtkDigitTileGfx[gDigitBufferU16[3]], arg0, 0x40);
   arg0 += 0x40;
-  CpuCopy16(g89A7F1E[gDigitBufferU16[4]], arg0, 0x40);
+  CpuCopy16(gDigitTileGfxB[gDigitBufferU16[4]], arg0, 0x40);
 }
 
 static void CopyShopCardDefTiles (u8* arg0, u16 cardId) {
@@ -2672,9 +2672,9 @@ static void CopyShopCardDefTiles (u8* arg0, u16 cardId) {
   else
     ConvertU16ToDigitBuffer(gCardInfo.def / 100, DIGIT_FLAG_NONE);
   arg0 += 0x280;
-  CpuCopy16(g89A875E[gDigitBufferU16[3]], arg0, 0x40);
+  CpuCopy16(gDigitTileGfx[gDigitBufferU16[3]], arg0, 0x40);
   arg0 += 0x40;
-  CpuCopy16(g89A849E[gDigitBufferU16[4]], arg0, 0x40);
+  CpuCopy16(gDigitTileGfxAlt[gDigitBufferU16[4]], arg0, 0x40);
 }
 
 static void UpdateShopBg2ScrollOffset (void) {
@@ -2686,17 +2686,17 @@ static void LoadShopBg3TilemapAndTileset (void) {
   u8 i;
   gBG3VOFS = 0;
   gBG3HOFS = 0;
-  LZ77UnCompWram(g80CC4F4, ((struct Cbb*)&gBgVram)->cbb3);
-  CpuCopy16(g80CCC90, gPaletteBuffer + 0xD0, 0x60);
+  LZ77UnCompWram(gCardShopLzTiles, ((struct Cbb*)&gBgVram)->cbb3);
+  CpuCopy16(gCardShopPaletteD, gPaletteBuffer + 0xD0, 0x60);
   for (i = 0; i < 20; i++)
-    CpuCopy16(g80CCCF0[i], ((struct Sbb*)&gBgVram)->sbb17[i], 60);
+    CpuCopy16(gCardShopSbbRowsB[i], ((struct Sbb*)&gBgVram)->sbb17[i], 60);
 }
 
 static void UpdateShopBoardCursorBgSpritePos (void) {
   u32* oam = (u32*)gOamBuffer + 8;
-  u32 r1 = g80CDE7C[sCardShop.cursorColumn] << 16;
+  u32 r1 = gCardShopOamXTable[sCardShop.cursorColumn] << 16;
   r1 &= 0x01FF0000;
-  r1 |= g80CDE72[sCardShop.cursorRow][0];
+  r1 |= gCardShopRowOffsets[sCardShop.cursorRow][0];
   r1 |= 0x80000800;
   oam[0] = r1;
   oam[1] = 0x804;
@@ -2704,9 +2704,9 @@ static void UpdateShopBoardCursorBgSpritePos (void) {
 
 static void UpdateConfirmBuyMenuCursorSpritePos (void) {
   u32* oam = (u32*)gOamBuffer + 10;
-  u32 r1 = g80CDE90[sCardShop.selectedMenuOption] << 16;
+  u32 r1 = gCardShopMenuTileB[sCardShop.selectedMenuOption] << 16;
   r1 &= 0x01FF0000;
-  r1 |= g80CDE8A[sCardShop.selectedMenuOption][0];
+  r1 |= gCardShopMenuOffsetsB[sCardShop.selectedMenuOption][0];
   r1 |= 0x40000000;
   oam[0] = r1;
   oam[1] = 0x9408;
@@ -2714,9 +2714,9 @@ static void UpdateConfirmBuyMenuCursorSpritePos (void) {
 
 static void UpdateConfirmBuyMenuCursorBgSpritePos (void) {
   u32* oam = (u32*)gOamBuffer + 8;
-  u32 r1 = g80CDE90[sCardShop.selectedMenuOption] << 16;
+  u32 r1 = gCardShopMenuTileB[sCardShop.selectedMenuOption] << 16;
   r1 &= 0x01FF0000;
-  r1 |= g80CDE8A[sCardShop.selectedMenuOption][0];
+  r1 |= gCardShopMenuOffsetsB[sCardShop.selectedMenuOption][0];
   r1 |= 0x40000800;
   oam[0] = r1;
   oam[1] = 0x408;
@@ -2724,9 +2724,9 @@ static void UpdateConfirmBuyMenuCursorBgSpritePos (void) {
 
 static void UpdateConfirmBuySellMenuCursorSpritePos (void) {
   u32* oam = (u32*)gOamBuffer + 10;
-  u32 r1 = g80CDE96[sCardShop.selectedMenuOption] << 16;
+  u32 r1 = gCardShopMenuTileA[sCardShop.selectedMenuOption] << 16;
   r1 &= 0x01FF0000;
-  r1 |= g80CDEAC[sCardShop.selectedMenuOption][0];
+  r1 |= gCardShopMenuOffsets[sCardShop.selectedMenuOption][0];
   r1 |= 0x40000000;
   oam[0] = r1;
   oam[1] = 0x9408;
@@ -2734,9 +2734,9 @@ static void UpdateConfirmBuySellMenuCursorSpritePos (void) {
 
 static void UpdateConfirmBuySellMenuCursorBgSpritePos (void) {
   u32* oam = (u32*)gOamBuffer + 8;
-  u32 r1 = g80CDE96[sCardShop.selectedMenuOption] << 16;
+  u32 r1 = gCardShopMenuTileA[sCardShop.selectedMenuOption] << 16;
   r1 &= 0x01FF0000;
-  r1 |= g80CDEAC[sCardShop.selectedMenuOption][0];
+  r1 |= gCardShopMenuOffsets[sCardShop.selectedMenuOption][0];
   r1 |= 0x40000800;
   oam[0] = r1;
   oam[1] = 0x408;
@@ -2752,7 +2752,7 @@ static void UpdateShopScrollbarSpritePos (void) {
 }
 
 static void CopyShopSortSelectMenuString (void) {
-  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x1000, g80CD830, 0x901);
+  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x1000, gCardShopTextTilesH, 0x901);
 }
 
 static void OpenSortSelectMenuInBuyShop (void) {

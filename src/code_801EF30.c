@@ -44,22 +44,22 @@ void WriteByteThroughPointer (u8*, u8);
 void DeckMenuSortBy (u8);
 
 
-extern u16 g80B9620[];
-extern u16 g80B96AA[];
-extern u8 g80B96B8[];
-extern u8 g80B96BC[];
+extern u16 gTerminatedCardListB[];
+extern u16 gTerminatedCardListA[];
+extern u8 gCardSeparatorB[];
+extern u8 gCardSeparatorA[];
 
-extern u8 g8E00AEC[];
-extern u8 g8E00AF7[];
-extern u8 g8E00B02[];
-extern u8 g8E00B0D[];
-extern u8 g8E00B18[];
-extern u8 g8E00B23[];
+extern u8 gDeckSortCursorNextD[];
+extern u8 gDeckSortCursorNextC[];
+extern u8 gDeckSortCursorNextB[];
+extern u8 gDeckSortCursorNextA[];
+extern u8 gDeckSortCursorTileA[];
+extern u8 gDeckSortCursorTileB[];
 
 extern struct OamData gOamBuffer[];
 extern u8 gCurrentPageIndex;
 extern u8 gNumPages;
-extern u16 g201CB60[2][2240]; //2 -> NUM_DESCRIPTION_PAGES?
+extern u16 gPageTileBuffers[2][2240]; //2 -> NUM_DESCRIPTION_PAGES?
 extern u16 gNewButtons;
 extern unsigned short gVr[];
 
@@ -179,12 +179,12 @@ void DrawDeckCardsByDisplayMode (void) {
 
 u8 IsCardWithinDeckQuantityLimit (u16 cardId) {
   u8 qty = GetDeckCardQty(cardId);
-  if (IsCardIdInTerminatedList(cardId, g80B9620) == 1) {
+  if (IsCardIdInTerminatedList(cardId, gTerminatedCardListB) == 1) {
     if (qty)
       return 0;
     return 1;
   }
-  if (IsCardIdInTerminatedList(cardId, g80B96AA) == 1) {
+  if (IsCardIdInTerminatedList(cardId, gTerminatedCardListA) == 1) {
     if (qty > 1)
       return 0;
     return 1;
@@ -244,7 +244,7 @@ void RunDeckSortingMenu (void) {
 }
 
 void MoveDeckSortCursorUp (void) {
-  gDeckMenu.sortCursorState = g8E00AEC[gDeckMenu.sortCursorState];
+  gDeckMenu.sortCursorState = gDeckSortCursorNextD[gDeckMenu.sortCursorState];
   if (gDeckMenu.sortCursorState < 10)
     UpdateDeckSortModeIndicatorTiles(gDeckMenu.sortCursorState);
   else
@@ -257,7 +257,7 @@ void MoveDeckSortCursorUp (void) {
 }
 
 void MoveDeckSortCursorDown (void) {
-  gDeckMenu.sortCursorState = g8E00AF7[gDeckMenu.sortCursorState];
+  gDeckMenu.sortCursorState = gDeckSortCursorNextC[gDeckMenu.sortCursorState];
   if (gDeckMenu.sortCursorState < 10)
     UpdateDeckSortModeIndicatorTiles(gDeckMenu.sortCursorState);
   else
@@ -270,7 +270,7 @@ void MoveDeckSortCursorDown (void) {
 }
 
 void MoveDeckSortCursorLeft (void) {
-  gDeckMenu.sortCursorState = g8E00B02[gDeckMenu.sortCursorState];
+  gDeckMenu.sortCursorState = gDeckSortCursorNextB[gDeckMenu.sortCursorState];
   if (gDeckMenu.sortCursorState < 10)
     UpdateDeckSortModeIndicatorTiles(gDeckMenu.sortCursorState);
   else
@@ -283,7 +283,7 @@ void MoveDeckSortCursorLeft (void) {
 }
 
 void MoveDeckSortCursorRight (void) {
-  gDeckMenu.sortCursorState = g8E00B0D[gDeckMenu.sortCursorState];
+  gDeckMenu.sortCursorState = gDeckSortCursorNextA[gDeckMenu.sortCursorState];
   if (gDeckMenu.sortCursorState < 10)
     UpdateDeckSortModeIndicatorTiles(gDeckMenu.sortCursorState);
   else
@@ -305,9 +305,9 @@ void ConfirmDeckSortSelection (void) {
 
 void SetDeckSortCursorOam (void) {
   u32* oam = (u32*)&gOamBuffer[6];
-  oam[0] = g8E00B18[gDeckMenu.sortCursorState] | g8E00B23[gDeckMenu.sortCursorState] << 16 | 0x40000000;
+  oam[0] = gDeckSortCursorTileA[gDeckMenu.sortCursorState] | gDeckSortCursorTileB[gDeckMenu.sortCursorState] << 16 | 0x40000000;
   oam[1] = 0xC120;
-  oam[2] = g8E00B18[gDeckMenu.sortCursorState] | g8E00B23[gDeckMenu.sortCursorState] << 16 | 0x40000800;
+  oam[2] = gDeckSortCursorTileA[gDeckMenu.sortCursorState] | gDeckSortCursorTileB[gDeckMenu.sortCursorState] << 16 | 0x40000800;
   oam[3] = 0x120;
 }
 
@@ -483,7 +483,7 @@ void ShowCardDetailView (void) {
   u8 *separator;
   u8 buffer[144];
   for (i = 0; i < 2; i++)
-    CpuFastFill16(0, g201CB60[i], 4480);
+    CpuFastFill16(0, gPageTileBuffers[i], 4480);
   text = gCardInfo.description;
   text += 2;
   text = GetCurrentLanguageString(text);
@@ -534,7 +534,7 @@ void ShowCardDetailView (void) {
           buffer[i] = ' ';
           i++;
           if (gCurrentPageIndex) {
-            separator = g80B96B8;
+            separator = gCardSeparatorB;
             buffer[i] = separator[0];
             i++;
             buffer[i] = separator[1];
@@ -559,14 +559,14 @@ void ShowCardDetailView (void) {
           i++;
           j++;
         }
-        separator = g80B96BC;
+        separator = gCardSeparatorA;
         buffer[i] = separator[0];
         i++;
         buffer[i] = separator[1];
         i++;
       }
       buffer[i] = 0;
-      CopyStringTilesToVRAMBuffer(g201CB60[gCurrentPageIndex], buffer, 0x901);
+      CopyStringTilesToVRAMBuffer(gPageTileBuffers[gCurrentPageIndex], buffer, 0x901);
       text++;
     }
   }
@@ -589,12 +589,12 @@ void ShowCardDetailView (void) {
       }
     }
     buffer[i] = 0;
-    CopyStringTilesToVRAMBuffer(g201CB60[0], buffer, 0x901);
+    CopyStringTilesToVRAMBuffer(gPageTileBuffers[0], buffer, 0x901);
     gNumPages = 0;
   }
   gCurrentPageIndex = 0;
   ClearBackgroundCbbsForCardDetailView();
-  LoadCardDetailScreenGraphics(g201CB60[gCurrentPageIndex]);
+  LoadCardDetailScreenGraphics(gPageTileBuffers[gCurrentPageIndex]);
   InitCardDetailViewBlendAndOffsets();
   SetVBlankCallback(SetupCardDetailBackgroundRegistersInVBlank);
   WaitForVBlank();
@@ -605,13 +605,13 @@ void ShowCardDetailView (void) {
     if (gNewButtons & DPAD_UP && gNumPages > 1 && gCurrentPageIndex) {
       gCurrentPageIndex--;
       PlayMusic(SFX_MOVE_CURSOR);
-      CopyCardDescriptionTilesToVram(g201CB60[gCurrentPageIndex]);
+      CopyCardDescriptionTilesToVram(gPageTileBuffers[gCurrentPageIndex]);
       LoadCharblock1();
     }
     if (gNewButtons & DPAD_DOWN && gNumPages > 1 && gCurrentPageIndex < gNumPages - 1) {
       gCurrentPageIndex++;
       PlayMusic(SFX_MOVE_CURSOR);
-      CopyCardDescriptionTilesToVram(g201CB60[gCurrentPageIndex]);
+      CopyCardDescriptionTilesToVram(gPageTileBuffers[gCurrentPageIndex]);
       LoadCharblock1();
     }
     if (gNewButtons & B_BUTTON || gNewButtons & A_BUTTON)
@@ -672,7 +672,7 @@ u8 ReadByteThroughPointer (u8* arg0) {
 
 //split?
 
-extern struct Duelist* gUnk8E00B30[];
+extern struct Duelist* gDuelistTable[];
 void IncreaseDeckCapacity(u32);
 static void AddRewardCardToTrunk (void);
 void AddCardDropsToShop (void);
@@ -689,7 +689,7 @@ u16 PickRandomShopCardDrop (void);
 
 void HandleWin (void) {
   struct DuelText duelText;
-  gDuelData.capacityYield = gUnk8E00B30[gDuelData.opponent]->capacityYield;
+  gDuelData.capacityYield = gDuelistTable[gDuelData.opponent]->capacityYield;
   IncreaseDeckCapacity(gDuelData.capacityYield);
   AddRewardCardToTrunk();
   AddCardDropsToShop();
@@ -758,7 +758,7 @@ void HandleLoss (void) {
 
 void AddMoneyFromDuelVictory (void) {
   u64 temp;
-  switch (gUnk8E00B30[gDuelData.opponent]->moneyRewardExponent) {
+  switch (gDuelistTable[gDuelData.opponent]->moneyRewardExponent) {
     case 1:
       temp = 10;
       break;
@@ -809,7 +809,7 @@ void AddMoneyFromDuelVictory (void) {
       temp = 1;
       break;
   }
-  gDuelData.moneyReward = RandRangeU16(gUnk8E00B30[gDuelData.opponent]->minDomino, gUnk8E00B30[gDuelData.opponent]->maxDomino) * temp;
+  gDuelData.moneyReward = RandRangeU16(gDuelistTable[gDuelData.opponent]->minDomino, gDuelistTable[gDuelData.opponent]->maxDomino) * temp;
   AddMoney(gDuelData.moneyReward);
 }
 

@@ -11,13 +11,13 @@ void MPlayStart(struct MusicPlayerInfo *mplayInfo, struct SongHeader *songHeader
   s32 i;
   struct MusicPlayerTrack *track;
   u8 priority;
-  u8 unkB;
+  u8 unkFlag;
 
   if (mplayInfo->ident != ID_NUMBER)
     return;
-  unkB = mplayInfo->unk_B;
+  unkFlag = mplayInfo->unk_B;
   priority = songHeader->priority;
-  if (unkB != 0) {
+  if (unkFlag != 0) {
     if (mplayInfo->songHeader == NULL || (mplayInfo->tracks[0].flags & MPT_FLG_START) == 0) {
       if ((u16)mplayInfo->status == 0)
         goto start;

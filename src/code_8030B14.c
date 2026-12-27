@@ -9,8 +9,8 @@ void HandleLinkSerialErrorInterrupt (void);
 void SetSerialInterruptCallback (void (*func)(void));
 void SetTimer3InterruptCallback (void (*func)(void));
 void ClearSerialInterruptFlag (void);
-extern vu16 g2020E00;
-extern u16 g2022EA8;
+extern vu16 gSerialStatus;
+extern u16 gSerialSiocntCopy;
 int WaitForLinkSerialTransferComplete (void);
 void ClearTimer3InterruptFlag (void);
 void InvalidateLinkRoleAndStatus (void);
@@ -102,29 +102,29 @@ void HandleLinkReceiveInterrupt (void) {
 /*
 void HandleLinkSendInterruptInline (void) {
   if (REG_SIOCNT & 0x40 == 1)
-    gLinkState.unk34 = 0xFF;
-  switch (gLinkState.unk34) {
+    gLinkState.status = 0xFF;
+  switch (gLinkState.status) {
     default:
-      gLinkState.unk34 = 6;
-      gLinkState.unk24 = 0x14FE;
+      gLinkState.status = 6;
+      gLinkState.sendWord = 0x14FE;
       REG_SIOMLT_SEND = 0x14FE; //SendLinkWord inline?();
       break;
     case 0:
       // LatchLinkRecvWordsFromSerialRegister() inline;
       REG_SIOMLT_RECV;
-      if (gLinkState.unk4 >= gLinkState.unk0) {
-        gLinkState.unk24 = 0x14FD;
+      if (gLinkState.transferCounter >= gLinkState.transferWordLimit) {
+        gLinkState.sendWord = 0x14FD;
         // SendLinkWord() inline;
       }
-      else if (gLinkState.unk1C != 0x24FD) {
-        gLinkState.unk34 = 6;
-        gLinkState.unk24 = 0x14FE;
+      else if (gLinkState.recvWord1 != 0x24FD) {
+        gLinkState.status = 6;
+        gLinkState.sendWord = 0x14FE;
         // SendLinkWord() inline;
       }
       else {
-        gLinkState.unk4++;
-        gLinkState.unk14++;
-        gLinkState.unk24 = *gLinkState.unk14 | 0x1300;
+        gLinkState.transferCounter++;
+        gLinkState.sendPtr++;
+        gLinkState.sendWord = *gLinkState.sendPtr | 0x1300;
         // SendLinkWord() inline;
       }
       break;
@@ -217,20 +217,20 @@ asm(".section .text4_803268C\n\t.byte 0, 0\n");
 
 __attribute__((section(".text4_80327FC")))
 void SendLinkWordAndStartTransfer (void) {
-  /* Address-of form: retail folds &gLinkState.unk24 (0x03000C5C) into one literal. */
+  /* Address-of form: retail folds &gLinkState.sendWord (0x03000C5C) into one literal. */
   REG_SIOMLT_SEND = *(u16 *)&gLinkState.sendWord;
   REG_SIOCNT |= 0x80;
 }
 
 __attribute__((section(".text4_803281C")))
 void SendLinkWord (void) {
-  /* Address-of form: retail folds &gLinkState.unk24 (0x03000C5C) into one literal. */
+  /* Address-of form: retail folds &gLinkState.sendWord (0x03000C5C) into one literal. */
   REG_SIOMLT_SEND = *(u16 *)&gLinkState.sendWord;
 }
 
 __attribute__((section(".text4_8032830")))
 void LatchLinkRecvWordsFromSerialRegister (void) {
-  /* Address-of form: retail folds &gLinkState.unk1C (0x03000C54) into one literal. */
+  /* Address-of form: retail folds &gLinkState.recvWord1 (0x03000C54) into one literal. */
   *(vu64 *)&gLinkState.recvWord1 = REG_SIOMLT_RECV;
 }
 
@@ -257,7 +257,7 @@ void DisableLinkSerialInterrupt (void) {
 }
 /* The g/status locals and the direct gLinkState accesses in the success
    arm are load-bearing: they give retail's three base registers (direct
-   base, g, &unk34). Each arm reads unk24 back for the send so agbcc
+   base, g, &status). Each arm reads sendWord back for the send so agbcc
    cross-jumps the send stores into one shared tail. */
 void HandleLinkReceiveInterruptInline (void) {
   struct LinkState *g;
@@ -293,8 +293,8 @@ void HandleLinkReceiveInterruptInline (void) {
   }
 }
 
-extern u8 g3000C78[];
-extern u8 g3001078[];
+extern u8 gLinkSendBuffer[];
+extern u8 gLinkRecvBuffer[];
 
 __attribute__((section(".text4_80325D4")))
 void InitializeLinkTransferState (void) {
@@ -316,9 +316,9 @@ void InitializeLinkTransferState (void) {
   for (; i <= 2; i++)
     *p++ = i;
   for (i = 0; i <= 0x3FF; i++)
-    g3000C78[i] = 0;
+    gLinkSendBuffer[i] = 0;
   for (i = 0; i <= 0x3FF; i++)
-    g3001078[i] = 0;
+    gLinkRecvBuffer[i] = 0;
 }
 
 __attribute__((section(".text4_8032644")))
@@ -379,7 +379,7 @@ void SendLinkDataViaInterrupt (void) {
   ok = 1;
   cont = 1;
   status = &g2->status;
-  /* Retail keeps &unk34 across the loop, reloads the base after
+  /* Retail keeps &status across the loop, reloads the base after
      disabling IME, then re-enables IME before the status/count reads. */
   do {
     if (WaitForLinkSerialTransferComplete() != 0)
@@ -510,7 +510,7 @@ void ExchangeLinkDataTryingBothFlows (void) {
 
   EnableLinkSerialInterrupt();
   outer = 6;
-  p = &g3000C6C;
+  p = &gLinkSyncByte;
   while (1) {
     for (i = 10; i != 0; i--) {
       InvalidateLinkRoleAndStatus();
@@ -524,7 +524,7 @@ void ExchangeLinkDataTryingBothFlows (void) {
     }
     if (*p == 0) {
       for (i = 2; i != 0; i--) {
-        q = &g3000C6C;
+        q = &gLinkSyncByte;
         ResetLinkTransferPointersAndCounters();
         SetAllLinkTransferWordsToEEEE();
         ExchangeLinkDataAsInitiator();
@@ -533,7 +533,7 @@ void ExchangeLinkDataTryingBothFlows (void) {
       }
       if (*p == 0) {
         for (i = 2; i != 0; i--) {
-          q2 = &g3000C6C;
+          q2 = &gLinkSyncByte;
           ResetLinkTransferPointersAndCounters();
           SetAllLinkTransferWordsToEEEE();
           ExchangeLinkDataAsResponder();
@@ -570,16 +570,16 @@ void ExchangeLinkDataForLinkRoles (void) {
       InvalidateLinkRoleAndStatus();
       ResetLinkTransferPointersAndCounters();
       DetectAndStoreLinkRole();
-      if (g3000C6C == 0) {
+      if (gLinkSyncByte == 0) {
         PerformLinkSyncHandshakeByMode();
-        if (g3000C6C == 0)
+        if (gLinkSyncByte == 0)
           break;
       }
     }
     {
       struct LinkState *g = &gLinkState;
 
-      if (g3000C6C == 0) {
+      if (gLinkSyncByte == 0) {
         /* The do-while(0) wrappers around each retry loop are load-bearing:
            without them agbcc cross-jumps the identical loop bodies together. */
         if (g->handshakeMode == 0) {
@@ -629,7 +629,7 @@ void ExchangeLinkDataForLinkRoles (void) {
         }
       }
     }
-    if (g3000C6C == 0)
+    if (gLinkSyncByte == 0)
       break;
   }
   DisableLinkSerialInterrupt();
@@ -640,7 +640,7 @@ void ExchangeLinkDataForLinkRoles (void) {
    with a Thumb NOP (c0 46) instead. */
 asm(".section .text4_8030F90\n\t.byte 0, 0\n");
 
-/* Polls the serial-interrupt flag (bit 0x80 of g2020E00, cleared by
+/* Polls the serial-interrupt flag (bit 0x80 of gSerialStatus, cleared by
    ClearSerialInterruptFlag) up to 0x752F times. Returns 0 when the flag is set,
    1 on timeout. The label-structured loop is load-bearing: agbcc's
    loop transformations on a while/do-while spelling hoist the flag
@@ -658,7 +658,7 @@ increment:
   if (counter > 0x752F)
     goto done;
 checkFlag:
-  if (!(g2020E00 & 0x80))
+  if (!(gSerialStatus & 0x80))
     goto increment;
   result = 0;
 done:
@@ -677,7 +677,7 @@ inc:
   if (i > 0x2897F)
     goto done;
 check:
-  if ((g2020E00 & 0x40) == 0)
+  if ((gSerialStatus & 0x40) == 0)
     goto inc;
   result = 0;
 done:
@@ -714,12 +714,12 @@ void StartLinkTimer (void) {
 
 __attribute__((section(".text4_8032714")))
 int DetectLinkRole (void) {
-  g2022EA8 = REG_SIOCNT;
-  if ((g2022EA8 & 0x30) && gLinkState.transferCounter)
+  gSerialSiocntCopy = REG_SIOCNT;
+  if ((gSerialSiocntCopy & 0x30) && gLinkState.transferCounter)
     return 1;
-  if (((g2022EA8 & 8) == 0) || ((g2022EA8 & 0x80) == 1))
+  if (((gSerialSiocntCopy & 8) == 0) || ((gSerialSiocntCopy & 0x80) == 1))
     return 2;
-  if (g2022EA8 & 4)
+  if (gSerialSiocntCopy & 4)
     return 1;
   if (gLinkState.transferCounter)
     return 1;
@@ -1912,9 +1912,9 @@ void RunLinkHandshakeStep9ByMode (void) {
 }
 asm(".align 2, 0");
 
-/* Link handshake step (mode 1): send the two bytes of gLinkState.unk28 with
+/* Link handshake step (mode 1): send the two bytes of gLinkState.dataChecksum with
  * mode bits, expecting the 0x290D..0x2913 reply sequence.  Retries three
- * times; on final failure sets unk34 = 8.  Master-side twin of SendLinkHandshakeMode0
+ * times; on final failure sets status = 8.  Master-side twin of SendLinkHandshakeMode0
  * (trade_menu.c).  The mask/z locals, z being assigned only after its first
  * use, the u16 types and the do-while(0) wrappers are all load-bearing for
  * register allocation: initialising z earlier does not match. */

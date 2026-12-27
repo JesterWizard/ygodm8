@@ -66,7 +66,7 @@ static const unsigned short * CONST_DATA gFieldPalettePtrs[] = {
   gFieldYamiPalette
 };
 
-static CONST_DATA unsigned char gE0D14C[] = _("　　　　　　　　");
+static CONST_DATA unsigned char gBlankTextTiles[] = _("　　　　　　　　");
 
 // all spaces. empty duel text box before displaying actual text.
 static CONST_DATA unsigned char gText_Spaces[] = _(
@@ -155,7 +155,7 @@ extern unsigned char gCardNameWorkingBuffer[]; // working buffer for handling la
 extern unsigned char gCardNameRenderBuffer[]; // final render buffer for glyph blitting loop
 extern const s16 sin_cos_table[];
 
-extern u16 g80F2C30[][30];
+extern u16 gDuelTextboxTiles[][30];
 
 
 void InitTextboxDisplay (void);
@@ -466,15 +466,15 @@ void RenderNextTextToken (struct DuelTextbox* textbox) {
           case ' ': case '!': case '"': case '%': case '\'':
             case ',': case '-': case '.': case ':': case ';': case '?':
             case 'A' ... 'Z': case 'a' ... 'z':
-                r3 = gUnk_8E00E30[textbox->textBuffer[textbox->textCursor] - ' '][1];
+                r3 = gCharWidthTable[textbox->textBuffer[textbox->textCursor] - ' '][1];
                 r3 <<= 8;
-                r3 |= gUnk_8E00E30[textbox->textBuffer[textbox->textCursor] - ' '][0];
+                r3 |= gCharWidthTable[textbox->textBuffer[textbox->textCursor] - ' '][0];
                 textbox->textCursor++;
                 break;
             default:
-                r3 = gUnk_8E00E30[0][1];
+                r3 = gCharWidthTable[0][1];
                 r3 <<= 8;
-                r3 |= gUnk_8E00E30[0][0];
+                r3 |= gCharWidthTable[0][0];
                 textbox->textCursor++;
                 break;
         }
@@ -571,9 +571,9 @@ void RenderNextCardNameChar (struct DuelTextbox* textbox) {
     }
   }
   if (gCardNameRenderBuffer[textbox->glyphOffset] <= 127) {
-    r3 = gUnk_8E00E30[gCardNameRenderBuffer[textbox->glyphOffset] - ' '][1];
+    r3 = gCharWidthTable[gCardNameRenderBuffer[textbox->glyphOffset] - ' '][1];
     r3 <<= 8;
-    r3 |= gUnk_8E00E30[gCardNameRenderBuffer[textbox->glyphOffset] - ' '][0];
+    r3 |= gCharWidthTable[gCardNameRenderBuffer[textbox->glyphOffset] - ' '][0];
     textbox->glyphOffset++;
   }
   else {
@@ -594,9 +594,9 @@ void RenderNextCardNameChar (struct DuelTextbox* textbox) {
 void RenderNextPlayerNameChar (struct DuelTextbox* textbox) {
   u16 r3;
   if (gPlayerName[textbox->glyphOffset] <= 127) {
-    r3 = gUnk_8E00E30[gPlayerName[textbox->glyphOffset] - ' '][1];
+    r3 = gCharWidthTable[gPlayerName[textbox->glyphOffset] - ' '][1];
     r3 <<= 8;
-    r3 |= gUnk_8E00E30[gPlayerName[textbox->glyphOffset] - ' '][0];
+    r3 |= gCharWidthTable[gPlayerName[textbox->glyphOffset] - ' '][0];
     textbox->glyphOffset++;
   }
   else {
@@ -638,13 +638,13 @@ void RenderNextCardDescChar (struct DuelTextbox* textbox) {
 //TODO: rename InitTextboxDisplay to be the same
 static inline void InitTextboxDisplay_inline (void) {
   unsigned char i;
-  // copying 4 bytes past source buffer g80F2C30?
+  // copying 4 bytes past source buffer gDuelTextboxTiles?
   for (i = 0; i < 18; i++)
-    CpuCopy32(g80F2C30[i], gBgVram.cbb0 + 0xE800 + i * 64, 64);
+    CpuCopy32(gDuelTextboxTiles[i], gBgVram.cbb0 + 0xE800 + i * 64, 64);
 
   /*This is tile data for duel textbox border; it's all spaces so nothing appears*/
   /*It appears that they considered having such a border at one point*/
-  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x87A0, gE0D14C, 0x801);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x87A0, gBlankTextTiles, 0x801);
 
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x88A0, gText_Spaces, 0x101); //empty text box
   WaitForVBlank();
@@ -703,11 +703,11 @@ void DisplayLinkDuelTextboxText (unsigned char* arg0, u16 arg1, u16 arg2, u16 ar
 
 void InitTextboxDisplay (void) {
   unsigned char i;
-  // copying 4 bytes past source buffer g80F2C30?
+  // copying 4 bytes past source buffer gDuelTextboxTiles?
   for (i = 0; i < 18; i++)
-    CpuCopy32(g80F2C30[i], gBgVram.cbb0 + 0xE800 + i * 64, 64);
+    CpuCopy32(gDuelTextboxTiles[i], gBgVram.cbb0 + 0xE800 + i * 64, 64);
 
-  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x87A0, gE0D14C, 0x801);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x87A0, gBlankTextTiles, 0x801);
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x88A0, gText_Spaces, 0x101); //empty text box
   WaitForVBlank();
   FlushDuelTextboxTiles();

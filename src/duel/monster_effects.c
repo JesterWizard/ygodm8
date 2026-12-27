@@ -1046,7 +1046,7 @@ static void EffectXHeadCannon(void)
             gTurnZones[2][gMonEffect.zone]->unkThree = 0;
             ResetPermStage(gTurnZones[2][gMonEffect.zone]);
             ResetTempStage(gTurnZones[2][gMonEffect.zone]);
-            gTurnZones[2][gMonEffect.zone]->unk4 = 0;
+            gTurnZones[2][gMonEffect.zone]->specialSummon = 0;
             gTurnZones[2][gMonEffect.zone]->willChangeSides = FALSE;
         }
     }
@@ -1390,7 +1390,7 @@ static void EffectPuppetMaster(void)
         UnlockCard(gTurnZones[2][zone]);
         gTurnZones[2][zone]->isDefending = FALSE;
         gTurnZones[2][zone]->unkTwo = 0;
-        gTurnZones[2][zone]->unk4 = 2;
+        gTurnZones[2][zone]->specialSummon = 2;
         ResetPermStage(gTurnZones[2][zone]);
         ResetTempStage(gTurnZones[2][zone]);
         gTurnZones[2][zone]->willChangeSides = FALSE;
@@ -1404,7 +1404,7 @@ static void EffectPuppetMaster(void)
             UnlockCard(gTurnZones[2][zone]);
             gTurnZones[2][zone]->isDefending = FALSE;
             gTurnZones[2][zone]->unkTwo = 0;
-            gTurnZones[2][zone]->unk4 = 2;
+            gTurnZones[2][zone]->specialSummon = 2;
             ResetPermStage(gTurnZones[2][zone]);
             ResetTempStage(gTurnZones[2][zone]);
             gTurnZones[2][zone]->willChangeSides = FALSE;
@@ -1418,7 +1418,7 @@ static void EffectPuppetMaster(void)
                 UnlockCard(gTurnZones[2][zone]);
                 gTurnZones[2][zone]->isDefending = FALSE;
                 gTurnZones[2][zone]->unkTwo = 0;
-                gTurnZones[2][zone]->unk4 = 2;
+                gTurnZones[2][zone]->specialSummon = 2;
                 ResetPermStage(gTurnZones[2][zone]);
                 ResetTempStage(gTurnZones[2][zone]);
                 gTurnZones[2][zone]->willChangeSides = FALSE;
@@ -1550,7 +1550,7 @@ static void EffectBerserkDragon_AttackAll(void)
             HandleAtkAndLifePointsAction();
             CheckGraveyardAndLoserFlags();
             if (turn != DUEL_PLAYER)
-                gUnk2023EA0.resultCode = 0;
+                gBattleResultData.resultCode = 0;
         }
     }
 

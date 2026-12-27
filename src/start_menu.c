@@ -15,11 +15,11 @@ extern unsigned char gStartMenuBgTiles[]; //(also status menu tiles; only the pa
 extern unsigned char gStartMenuCursorTiles[];
 extern unsigned short gStartMenuBgPalette[];
 extern unsigned short gStartMenuCursorPalette[];
-extern unsigned short gUnk_8079424[]; //text palette
-extern unsigned short gUnk_8079444[][30]; // bg tilemap
-extern unsigned short gUnk_80798F4[][30];
-extern unsigned short gUnk_8079CB4[][30];
-extern unsigned short gUnk_807A164[][30];
+extern unsigned short gRomPalette_005[]; //text palette
+extern unsigned short gRomTileRows_003[][30]; // bg tilemap
+extern unsigned short gRomTileRows_004[][30];
+extern unsigned short gRomTileRows_005[][30];
+extern unsigned short gRomTileRows_006[][30];
 extern unsigned char gText_DeckMustHave40Cards[];
 extern unsigned char gText_CardCostTotal[];
 extern unsigned char sText_Status[];
@@ -107,11 +107,11 @@ static void LoadStartMenuCursorAndTextGraphics (void) {
   u8 i;
   LZ77UnCompWram(gStartMenuCursorTiles, gBgVram.cbb4);
   for (i = 0; i < 20; i++)
-    DmaCopy16(3, gUnk_80798F4[i], gBgVram.sbb1F[i], 60);
+    DmaCopy16(3, gRomTileRows_004[i], gBgVram.sbb1F[i], 60);
   for (i = 0; i < 20; i++)
-    DmaCopy16(3, gUnk_8079CB4[i], gBgVram.sbb1D[i], 60);
+    DmaCopy16(3, gRomTileRows_005[i], gBgVram.sbb1D[i], 60);
   for (i = 0; i < 20; i++)
-    DmaCopy16(3, gUnk_807A164[i], gBgVram.sbb1C[i], 60);
+    DmaCopy16(3, gRomTileRows_006[i], gBgVram.sbb1C[i], 60);
   CpuCopy16(gStartMenuBgPalette, gPaletteBuffer, 32);
   CpuCopy16(gStartMenuCursorPalette, gPaletteBuffer + 256, 32);
   CopyStringTilesToVRAMBuffer(&gBgVram.cbb2[32], gText_DeckMustHave40Cards, 0x901);
@@ -180,8 +180,8 @@ static void LoadStartMenuGraphics (void) {
   LZ77UnCompWram(gStartMenuBgTiles, gBgVram.cbb0);
   LoadStartMenuCursorAndTextGraphics();
   for (i = 0; i < 20; i++)
-    DmaCopy16(3, gUnk_8079444[i], gBgVram.sbb1E[i], 60);
-  CpuCopy16(gUnk_8079424, &gPaletteBuffer[0xF0], 32);
+    DmaCopy16(3, gRomTileRows_003[i], gBgVram.sbb1E[i], 60);
+  CpuCopy16(gRomPalette_005, &gPaletteBuffer[0xF0], 32);
   SetVBlankCallback(VBlankCbStartMenuDisplay);
   LoadBgVRAM();
   LoadCharblock4();

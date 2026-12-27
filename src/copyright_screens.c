@@ -17,29 +17,29 @@ static void VBlankCbSecondKonamiScreen (void);
 extern u8 gCopyrightBlendTimer;
 extern u8 gCopyrightBlendValue;
 
-extern u32 gE01E50[];
-extern u32 gE02E50[];
-extern u32 gE01390[];
+extern u32 gKonamiLogoBlockA[];
+extern u32 gKonamiLogoBlockB[];
+extern u32 gLicensedLogoTiles[];
 
-extern u32 gE04810[];
-extern u32 gE06810[]; //continuation of gE04810. for some reason it's split
-extern u32 gE08810[]; //same ^
-extern u32 gE0A810[]; //same ^
+extern u32 gBgTilesLargeA[];
+extern u32 gBgTilesLargeB[]; //continuation of gBgTilesLargeA. for some reason it's split
+extern u32 gCbb1BlockB[]; //same ^
+extern u32 gCbb1BlockA[]; //same ^
 
-extern u16 gE0B2B0[][32];
-extern u16 gE0B7B0[][32];
-extern u16 gE0BCB0[][32];
-extern u16 gE0C1B0[][32];
-extern u16 gE0ADB0[][32];
-extern u16 gE02610[][32];
-extern u16 gE03E10[][32];
-extern u16 gE01750[][32];
-extern u16 gE0A8B0[][32];
+extern u16 gSbb1FRowsE[][32];
+extern u16 gSbb1FRowsD[][32];
+extern u16 gSbb1FRowsC[][32];
+extern u16 gSbb1FRowsB[][32];
+extern u16 gSbb1FRowsH[][32];
+extern u16 gSbb1FRowsF[][32];
+extern u16 gSbb1ERowsB[][32];
+extern u16 gLicensedLogoRows[][32];
+extern u16 gSbb1ERowsA[][32];
 
-extern u16 gE01370[];
-extern u16 gE01C50[];
-extern u16 gE02E10[];
-extern u16 gE04610[];
+extern u16 gLicensedLogoPalette[];
+extern u16 gPaletteBlockC[];
+extern u16 gPaletteBlockB[];
+extern u16 gPaletteBlockA[];
 
 
 void CopyrightScreensMain (void) {
@@ -129,23 +129,23 @@ static void LoadCountryFlagTilemap (u8 arg0) { //country flag tilemaps
   switch (arg0) {
     case 1:
       for (i = 0; i < 20; i++)
-        CpuCopy16(gE0B2B0[i], gBgVram.sbb1F[i], 64);
+        CpuCopy16(gSbb1FRowsE[i], gBgVram.sbb1F[i], 64);
       break;
     case 2:
       for (i = 0; i < 20; i++)
-        CpuCopy16(gE0B7B0[i], gBgVram.sbb1F[i], 64);
+        CpuCopy16(gSbb1FRowsD[i], gBgVram.sbb1F[i], 64);
       break;
     case 3:
       for (i = 0; i < 20; i++)
-        CpuCopy16(gE0BCB0[i], gBgVram.sbb1F[i], 64);
+        CpuCopy16(gSbb1FRowsC[i], gBgVram.sbb1F[i], 64);
       break;
     case 4:
       for (i = 0; i < 20; i++)
-        CpuCopy16(gE0C1B0[i], gBgVram.sbb1F[i], 64);
+        CpuCopy16(gSbb1FRowsB[i], gBgVram.sbb1F[i], 64);
       break;
     default:
       for (i = 0; i < 20; i++)
-        CpuCopy16(gE0ADB0[i], gBgVram.sbb1F[i], 64);
+        CpuCopy16(gSbb1FRowsH[i], gBgVram.sbb1F[i], 64);
       break;
   }
 }
@@ -156,16 +156,16 @@ static void EmptyFunc_8026BA4 (void) {
 static void LoadFirstKonamiScreenGfx (void) {
   u32 i;
   //copying past src buffer?
-  CpuCopy16(gE01E50, gBgVram.cbb0, 0x2000); //first Konami screen tiles
+  CpuCopy16(gKonamiLogoBlockA, gBgVram.cbb0, 0x2000); //first Konami screen tiles
   for (i = 0; i < 20; i++)
-    CpuCopy16(gE02610[i], gBgVram.sbb1F[i], 64); //tilemap
+    CpuCopy16(gSbb1FRowsF[i], gBgVram.sbb1F[i], 64); //tilemap
 }
 
 static void LoadSecondKonamiScreenGfx (void) {
   u32 i;
-  CpuCopy16(gE02E50, gBgVram.cbb1, 0xFC0); //second Konami screen tils
+  CpuCopy16(gKonamiLogoBlockB, gBgVram.cbb1, 0xFC0); //second Konami screen tils
   for (i = 0; i < 20; i++)
-    CpuCopy16(gE03E10[i], gBgVram.sbb1E[i], 64); //tilemap
+    CpuCopy16(gSbb1ERowsB[i], gBgVram.sbb1E[i], 64); //tilemap
 }
 
 static void EmptyFunc_8026C28 (void) {
@@ -173,39 +173,39 @@ static void EmptyFunc_8026C28 (void) {
 
 static void LoadLicensedByNintendoGfx (void) {
   u32 i;
-  CpuCopy16(gE01390, gBgVram.sbb18, 0x3C0); //Licensed by Nintendo tiles
+  CpuCopy16(gLicensedLogoTiles, gBgVram.sbb18, 0x3C0); //Licensed by Nintendo tiles
   for (i = 0; i < 20; i++)
-    CpuCopy16(gE01750[i], gBgVram.sbb1C[i], 64); //Licensed by Nintendo tilemap
+    CpuCopy16(gLicensedLogoRows[i], gBgVram.sbb1C[i], 64); //Licensed by Nintendo tilemap
 }
 
 static void LoadLanguageSelectionGfx (void) { //language selection gfx
   u32 i;
-  CpuCopy16(gE04810, gBgVram.cbb0, 0x2000);
-  CpuCopy16(gE06810, &gBgVram.cbb0[0x2000], 0x2000);
-  CpuCopy16(gE08810, gBgVram.cbb1, 0x2000);
-  CpuCopy16(gE0A810, &gBgVram.cbb1[0x2000], 160);
+  CpuCopy16(gBgTilesLargeA, gBgVram.cbb0, 0x2000);
+  CpuCopy16(gBgTilesLargeB, &gBgVram.cbb0[0x2000], 0x2000);
+  CpuCopy16(gCbb1BlockB, gBgVram.cbb1, 0x2000);
+  CpuCopy16(gCbb1BlockA, &gBgVram.cbb1[0x2000], 160);
   for (i = 0; i < 20; i++)
-    CpuCopy16(gE0A8B0[i], gBgVram.sbb1E[i], 64);
+    CpuCopy16(gSbb1ERowsA[i], gBgVram.sbb1E[i], 64);
   LoadCountryFlagTilemap(1);
 }
 
 static void LoadLicensedByNintendoPalette (void) {
-  CpuCopy16(gE01370, gPaletteBuffer, 32); //gPaletteBuffer + (LICENSED_BY_NINTENDO_PAL_INDEX/BANK = 0) * (COLORS_PER_PALETTE = 16)
+  CpuCopy16(gLicensedLogoPalette, gPaletteBuffer, 32); //gPaletteBuffer + (LICENSED_BY_NINTENDO_PAL_INDEX/BANK = 0) * (COLORS_PER_PALETTE = 16)
 }
 
 static void LoadFirstKonamiScreenPalette (void) {
-  CpuCopy16(gE01C50, gPaletteBuffer, 512);
+  CpuCopy16(gPaletteBlockC, gPaletteBuffer, 512);
 }
 
 static void LoadSecondKonamiScreenPalette (void) {
-  CpuCopy16(gE02E10, gPaletteBuffer, 64);
+  CpuCopy16(gPaletteBlockB, gPaletteBuffer, 64);
 }
 
 static void EmptyFunc_8026D38 (void) {
 }
 
 static void LoadLanguageSelectionPalette (void) {
-  CpuCopy16(gE04610, gPaletteBuffer, 512);
+  CpuCopy16(gPaletteBlockA, gPaletteBuffer, 512);
 }
 
 static void VBlankCbCopyrightScreensBlank (void) {

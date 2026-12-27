@@ -20,11 +20,11 @@ struct SpriteAnimGroup {
   struct OamStuff *sprites;
 };
 
-extern u8 g80C1D06[];
-extern struct SpriteAnimGroup *g8FC488C[];
+extern u8 gGameMenuIndexA[];
+extern struct SpriteAnimGroup *gSpriteAnimGroupTable[];
 extern u16 gOamBuffer[];
 
-// Same as CopyNewGamePlusCursorOamEntries, with the sprite index taken from g80C1D06.
+// Same as CopyNewGamePlusCursorOamEntries, with the sprite index taken from gGameMenuIndexA.
 __attribute__((section(".text_8024D40")))
 void CopyDifficultyMenuCursorOamEntries(struct GameMenuData *menuData) {
   u8 index;
@@ -37,13 +37,13 @@ void CopyDifficultyMenuCursorOamEntries(struct GameMenuData *menuData) {
   u32 tmp;
   u16 half;
 
-  index = g80C1D06[menuData->cursorState];
+  index = gGameMenuIndexA[menuData->cursorState];
   base = (u32 *)(gOamBuffer + 8);
-  entry = g8FC488C[index];
+  entry = gSpriteAnimGroupTable[index];
   // Forces retail's register copy; a plain assignment is folded away.
   asm("" : "=r"(oam) : "0"(base));
   i = 0;
-  table = g8FC488C;
+  table = gSpriteAnimGroupTable;
   dst = oam - 4;
   for (; i < entry->spriteCount; i++) {
     *oam = ((entry->sprites[i].attr1 << 16) | entry->sprites[i].attr0) & 0xFFFFF3FF;
@@ -55,7 +55,7 @@ void CopyDifficultyMenuCursorOamEntries(struct GameMenuData *menuData) {
   entry = table[index];
   oam = dst;
   for (i = 0; i < entry->spriteCount; i++) {
-    // The two-step narrowing of unk2 is needed for the match.
+    // The two-step narrowing of attr1 is needed for the match.
     tmp = entry->sprites[i].attr1;
     half = tmp;
     *oam = ((half << 16) | entry->sprites[i].attr0) & 0xFFFFF3FF;

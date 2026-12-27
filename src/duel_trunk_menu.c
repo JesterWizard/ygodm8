@@ -1,30 +1,30 @@
 #include "global.h"
 
 //TODO: use enums
-/*static*/ CONST_DATA unsigned char g8DFF498[] = {0, 0, 1};
-/*static*/ CONST_DATA unsigned char g8DFF49B[] = {1, 2, 2};
-/*static*/ CONST_DATA unsigned char g8DFF49E[] = {72, 88, 104}; //cursor y coords
-/*static*/ CONST_DATA unsigned char g8DFF4A1[] = {56, 56, 56}; //cursor x coords
+/*static*/ CONST_DATA unsigned char gCursorStepsB[] = {0, 0, 1};
+/*static*/ CONST_DATA unsigned char gCursorStepsA[] = {1, 2, 2};
+/*static*/ CONST_DATA unsigned char gCursorCoordYB[] = {72, 88, 104}; //cursor y coords
+/*static*/ CONST_DATA unsigned char gCursorCoordXB[] = {56, 56, 56}; //cursor x coords
 /*static*/ CONST_DATA unsigned char gNextUpOptionLowLevelAnteWarningPrompt[] = {0, 0};
 /*static*/ CONST_DATA unsigned char gNextDownOptionLowLevelAnteWarningPrompt[] = {1, 1};
-/*static*/ CONST_DATA unsigned char g8DFF4A8[] = {96, 112}; //cursor y coords
-/*static*/ CONST_DATA unsigned char g8DFF4AA[] = {80, 80}; //cursor x coords
-/*static*/ CONST_DATA unsigned char g8DFF4AC[] = {0, 0}; //NoAntePrompt press up cursor state
-/*static*/ CONST_DATA unsigned char g8DFF4AE[] = {1, 1}; //NoAntePrompt press down cursor state
-/*static*/ CONST_DATA unsigned char g8DFF4B0[] = {96, 112};
-/*static*/ CONST_DATA unsigned char g8DFF4B2[] = {80, 80};
-static CONST_DATA unsigned char g8DFF4B4[] = {10, 10, 0, 1, 2, 3, 4, 5, 6, 7, 8};
-static CONST_DATA unsigned char g8DFF4BF[] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 0};
-static CONST_DATA unsigned char g8DFF4CA[] = {1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 10};
-static CONST_DATA unsigned char g8DFF4D5[] = {1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 10};
-/*static*/ CONST_DATA unsigned char g8DFF4E0[] = {0x30, 0x30, 0x40, 0x40, 0x50, 0x50, 0x60, 0x60, 0x70, 0x70, 0x88};
-/*static*/ CONST_DATA unsigned char g8DFF4EB[] = {0x10, 0x70, 0x10, 0x70, 0x10, 0x70, 0x10, 0x70, 0x10, 0x70, 0x10};
+/*static*/ CONST_DATA unsigned char gCursorCoordYA[] = {96, 112}; //cursor y coords
+/*static*/ CONST_DATA unsigned char gCursorCoordXA[] = {80, 80}; //cursor x coords
+/*static*/ CONST_DATA unsigned char gNoAntePromptCursorUp[] = {0, 0}; //NoAntePrompt press up cursor state
+/*static*/ CONST_DATA unsigned char gNoAntePromptCursorDown[] = {1, 1}; //NoAntePrompt press down cursor state
+/*static*/ CONST_DATA unsigned char gTrunkCursorTileX[] = {96, 112};
+/*static*/ CONST_DATA unsigned char gTrunkCursorTileY[] = {80, 80};
+static CONST_DATA unsigned char gTrunkCursorNavD[] = {10, 10, 0, 1, 2, 3, 4, 5, 6, 7, 8};
+static CONST_DATA unsigned char gTrunkCursorNavC[] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 0};
+static CONST_DATA unsigned char gTrunkCursorNavB[] = {1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 10};
+static CONST_DATA unsigned char gTrunkCursorNavA[] = {1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 10};
+/*static*/ CONST_DATA unsigned char gTrunkCursorOamA[] = {0x30, 0x30, 0x40, 0x40, 0x50, 0x50, 0x60, 0x60, 0x70, 0x70, 0x88};
+/*static*/ CONST_DATA unsigned char gTrunkCursorOamB[] = {0x10, 0x70, 0x10, 0x70, 0x10, 0x70, 0x10, 0x70, 0x10, 0x70, 0x10};
 
 
 
 extern unsigned short gVr[];
-extern unsigned short gUnk_808C240[][30];
-extern unsigned char g80AE6D0[];
+extern unsigned short gAMenuTilemap[][30];
+extern unsigned char gMenuTextTilesJ[];
 unsigned char GetTrunkMenuDisplayMode (void);
 unsigned GetPlayerDeckCost (void);
 unsigned GetDeckCapacity (void);
@@ -183,9 +183,9 @@ void RefreshDuelTrunkMenu (unsigned char arg0) {
 static void CopyDuelTrunkMoveCardsMenuTextTilesUnused (void) {
   unsigned char i;
   for (i = 0; i < 20; i++)
-    CpuCopy32(gUnk_808C240[i], gVr + 0x3C00 + i * 32, 60);
+    CpuCopy32(gAMenuTilemap[i], gVr + 0x3C00 + i * 32, 60);
   CpuFill16(0, gVr + 0x2000, 32);
-  CopyStringTilesToVRAMBuffer(gVr + 0x2010, g80AE6D0, 0x900);
+  CopyStringTilesToVRAMBuffer(gVr + 0x2010, gMenuTextTilesJ, 0x900);
 }
 
 void DrawDuelTrunkCardDetailByDisplayMode (void) {
@@ -270,7 +270,7 @@ void RunDuelTrunkSortingMenu (void) {
 }
 
 void MoveDuelTrunkSortingCursorUp (void) {
-  gTrunkMenu.cursorState = g8DFF4B4[gTrunkMenu.cursorState];
+  gTrunkMenu.cursorState = gTrunkCursorNavD[gTrunkMenu.cursorState];
   if (gTrunkMenu.cursorState < 10)
     UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.cursorState);
   else
@@ -283,7 +283,7 @@ void MoveDuelTrunkSortingCursorUp (void) {
 }
 
 void MoveDuelTrunkSortingCursorDown (void) {
-  gTrunkMenu.cursorState = g8DFF4BF[gTrunkMenu.cursorState];
+  gTrunkMenu.cursorState = gTrunkCursorNavC[gTrunkMenu.cursorState];
   if (gTrunkMenu.cursorState < 10)
     UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.cursorState);
   else
@@ -296,7 +296,7 @@ void MoveDuelTrunkSortingCursorDown (void) {
 }
 
 void MoveDuelTrunkSortingCursorLeft (void) {
-  gTrunkMenu.cursorState = g8DFF4CA[gTrunkMenu.cursorState];
+  gTrunkMenu.cursorState = gTrunkCursorNavB[gTrunkMenu.cursorState];
   if (gTrunkMenu.cursorState < 10)
     UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.cursorState);
   else
@@ -309,7 +309,7 @@ void MoveDuelTrunkSortingCursorLeft (void) {
 }
 
 void MoveDuelTrunkSortingCursorRight (void) {
-  gTrunkMenu.cursorState = g8DFF4D5[gTrunkMenu.cursorState];
+  gTrunkMenu.cursorState = gTrunkCursorNavA[gTrunkMenu.cursorState];
   if (gTrunkMenu.cursorState < 10)
     UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.cursorState);
   else
@@ -336,9 +336,9 @@ extern unsigned short gOamBuffer[];
 __attribute__((section(".text_800DCAC")))
 void SetDuelTrunkSortingCursorOam (void) {
   u32 *oam = (u32 *)&gOamBuffer[6 * 4];
-  oam[0] = g8DFF4E0[gTrunkMenu.cursorState] | g8DFF4EB[gTrunkMenu.cursorState] << 16 | 0x40000000;
+  oam[0] = gTrunkCursorOamA[gTrunkMenu.cursorState] | gTrunkCursorOamB[gTrunkMenu.cursorState] << 16 | 0x40000000;
   oam[1] = 0xC120;
-  oam[2] = g8DFF4E0[gTrunkMenu.cursorState] | g8DFF4EB[gTrunkMenu.cursorState] << 16 | 0x40000800;
+  oam[2] = gTrunkCursorOamA[gTrunkMenu.cursorState] | gTrunkCursorOamB[gTrunkMenu.cursorState] << 16 | 0x40000800;
   oam[3] = 0x120;
 }
 

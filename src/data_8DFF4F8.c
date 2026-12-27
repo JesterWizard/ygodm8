@@ -2,7 +2,7 @@
 
 // TODO: character names leftover from TSC? check TSC
 
-static const unsigned char* CONST_DATA g8DFF4F8[] = {
+static const unsigned char* CONST_DATA gMenuPtrTableA[] = {
   __("　　　　　　　　"),
   __("武藤　遊戯　　　"),
   __("闇・遊戯　　　　"),

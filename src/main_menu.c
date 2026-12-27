@@ -57,7 +57,7 @@ void WriteByteThroughPointer (u8 *, u8);
 void HideNewGamePlusMenuCursorOamEntries (); //takes a u8 *?
 void HideDifficultyMenuCursorOamEntries (); //takes a u8 *?
 
-extern u8 g2021C8C[]; //change type?
+extern u8 gGodCardRemovalFlag[]; //change type?
 extern u16 gNewButtons;
 extern u16 gFilteredInput;
 
@@ -77,22 +77,22 @@ struct SpriteAnimGroup {
 unsigned char LfsrNextByte (void);
 void LinkDuelMenu (void);
 void TradeMenuMain (void);
-extern u8 g80C1CF8[];
-extern u8 g80C1CFC[];
-extern u8 g80C1D00[];
-extern u8 g80C1D09[];
-extern u8 g80C1D24[];
-extern u8 g80C1D3E[];
-extern u8 g80C1D42[];
-extern u8 g80C1D56[];
-extern u8 g80C1D58[];
-extern u8 g80C1D62[];
-extern u8 g80C1D65[];
-extern u8 g80C1D68[];
-extern u8 g80C1D6B[];
-extern u8 g80C1D6E[];
-extern u8 g80C1D71[];
-extern struct SpriteAnimGroup *g8FC488C[];
+extern u8 gTabTableB[];
+extern u8 gTabTableA[];
+extern u8 gGameMenuIndexB[];
+extern u8 gGameMenuTextNextB[];
+extern u8 gGameMenuTextNextA[];
+extern u8 gGameMenuCursorNextJ[];
+extern u8 gGameMenuCursorNextI[];
+extern u8 gGameMenuCursorNextH[];
+extern u8 gGameMenuCursorNextG[];
+extern u8 gGameMenuCursorNextF[];
+extern u8 gGameMenuCursorNextE[];
+extern u8 gGameMenuCursorNextD[];
+extern u8 gGameMenuCursorNextC[];
+extern u8 gGameMenuCursorNextB[];
+extern u8 gGameMenuCursorNextA[];
+extern struct SpriteAnimGroup *gSpriteAnimGroupTable[];
 
 void GameMenuMain (void) {
   PlayMusic(MUSIC_DECK_ADJUSTMENT_MENU);
@@ -294,7 +294,7 @@ static void ConfirmNewGamePlusSelection (struct GameMenuData* menuData) {
       WaitForVBlank();
       break;
     case 0:
-      WriteByteThroughPointer(g2021C8C, 1);
+      WriteByteThroughPointer(gGodCardRemovalFlag, 1);
       RemoveGodCardsFromDeckAndTrunk();
       menuData->action = 1;
       PlayMusic(SFX_SELECT);
@@ -312,19 +312,19 @@ static void ConfirmNewGamePlusSelection (struct GameMenuData* menuData) {
 static void ConfirmDifficultySelection (struct GameMenuData* menuData) {
   switch (menuData->cursorState) {
     case 0:
-      WriteByteThroughPointer(g2021C8C, 1);
+      WriteByteThroughPointer(gGodCardRemovalFlag, 1);
       menuData->action = 1;
       PlayMusic(SFX_SELECT);
       WaitForVBlank();
       break;
     case 1:
-      WriteByteThroughPointer(g2021C8C, 2);
+      WriteByteThroughPointer(gGodCardRemovalFlag, 2);
       menuData->action = 1;
       PlayMusic(SFX_SELECT);
       WaitForVBlank();
       break;
     case 2:
-      WriteByteThroughPointer(g2021C8C, 3);
+      WriteByteThroughPointer(gGodCardRemovalFlag, 3);
       menuData->action = 1;
       PlayMusic(SFX_SELECT);
       WaitForVBlank();
@@ -360,12 +360,12 @@ static void HandleInputB (struct GameMenuData* menuData) {
 
 static void AdvanceMainGameMenuCursorAnimation (struct GameMenuData* menuData) {
   if (!menuData->cursorAnimationCounter) {
-    u8 temp = g80C1D00[menuData->cursorState];
+    u8 temp = gGameMenuIndexB[menuData->cursorState];
     menuData->cursorAnimationState++;
-    if (!g8FC488C[temp][menuData->cursorAnimationState].duration)
+    if (!gSpriteAnimGroupTable[temp][menuData->cursorAnimationState].duration)
       menuData->cursorAnimationState = 0;
     if (!menuData->cursorAnimationCounter) {
-      menuData->cursorAnimationCounter = g8FC488C[g80C1D00[menuData->cursorState]][menuData->cursorAnimationState].duration;
+      menuData->cursorAnimationCounter = gSpriteAnimGroupTable[gGameMenuIndexB[menuData->cursorState]][menuData->cursorAnimationState].duration;
       return;
     }
   }
@@ -378,19 +378,19 @@ static void InitActionAndCursor (struct GameMenuData* menuData) {
 }
 
 static void UpdateCursorOnInputUp (struct GameMenuData* menuData) {
-  menuData->cursorState = g80C1D3E[menuData->cursorState]; //sCursorStateOnInputUp
+  menuData->cursorState = gGameMenuCursorNextJ[menuData->cursorState]; //sCursorStateOnInputUp
 }
 
 static void UpdateCursorOnInputDown (struct GameMenuData* menuData) {
-  menuData->cursorState = g80C1D42[menuData->cursorState];
+  menuData->cursorState = gGameMenuCursorNextI[menuData->cursorState];
 }
 
 static void UpdateNewGamePlusCursorOnInputUp (struct GameMenuData* menuData) {
-  menuData->cursorState = g80C1D56[menuData->cursorState];
+  menuData->cursorState = gGameMenuCursorNextH[menuData->cursorState];
 }
 
 static void UpdateNewGamePlusCursorOnInputDown (struct GameMenuData* menuData) {
-  menuData->cursorState = g80C1D58[menuData->cursorState];
+  menuData->cursorState = gGameMenuCursorNextG[menuData->cursorState];
 }
 
 static void InitTextAnimationData (struct GameMenuData* menuData) {
@@ -407,7 +407,7 @@ static void UpdateGameMenuTextAnimationCounterOnly (struct GameMenuData* menuDat
 
 static void UpdateMainGameMenuTextAnimation (struct GameMenuData* menuData) {
   if (!menuData->textAnimationCounter) {
-    menuData->textAnimationState = g80C1D09[menuData->textAnimationState];
+    menuData->textAnimationState = gGameMenuTextNextB[menuData->textAnimationState];
     menuData->textAnimationCounter = 3;
   }
   else
@@ -416,7 +416,7 @@ static void UpdateMainGameMenuTextAnimation (struct GameMenuData* menuData) {
 
 static void UpdateGameSubMenuTextAnimation (struct GameMenuData* menuData) {
   if (!menuData->textAnimationCounter) {
-    menuData->textAnimationState = g80C1D24[menuData->textAnimationState];
+    menuData->textAnimationState = gGameMenuTextNextA[menuData->textAnimationState];
     menuData->textAnimationCounter = 3;
   }
   else
@@ -424,48 +424,48 @@ static void UpdateGameSubMenuTextAnimation (struct GameMenuData* menuData) {
 }
 
 static void InitCursorAnimationData (struct GameMenuData* menuData) {
-  u8 temp = g80C1D00[menuData->cursorState];
+  u8 temp = gGameMenuIndexB[menuData->cursorState];
   menuData->cursorAnimationState = 0;
-  menuData->cursorAnimationCounter = g8FC488C[temp]->duration;
+  menuData->cursorAnimationCounter = gSpriteAnimGroupTable[temp]->duration;
 }
 
 static void UpdateGameMenuCursorAnimationCounterOnly (struct GameMenuData* menuData) {
   if (!menuData->cursorAnimationCounter) {
-    u8 temp = g80C1D00[menuData->cursorState];
-    menuData->cursorAnimationCounter = g8FC488C[temp][menuData->cursorAnimationState].duration;
+    u8 temp = gGameMenuIndexB[menuData->cursorState];
+    menuData->cursorAnimationCounter = gSpriteAnimGroupTable[temp][menuData->cursorAnimationState].duration;
   }
   else
     menuData->cursorAnimationCounter--;
 }
 
 static void UpdateGameMenuCursorOnInputUpAction5 (struct GameMenuData* menuData) {
-  menuData->cursorState = g80C1D62[menuData->cursorState];
+  menuData->cursorState = gGameMenuCursorNextF[menuData->cursorState];
 }
 
 static void UpdateGameMenuCursorOnInputDownAction5 (struct GameMenuData* menuData) {
-  menuData->cursorState = g80C1D65[menuData->cursorState];
+  menuData->cursorState = gGameMenuCursorNextE[menuData->cursorState];
 }
 
 static void UpdateDifficultyCursorOnInputUpAction6 (struct GameMenuData* menuData) {
-  menuData->cursorState = g80C1D68[menuData->cursorState];
+  menuData->cursorState = gGameMenuCursorNextD[menuData->cursorState];
 }
 
 static void UpdateDifficultyCursorOnInputDownAction6 (struct GameMenuData* menuData) {
-  menuData->cursorState = g80C1D6B[menuData->cursorState];
+  menuData->cursorState = gGameMenuCursorNextC[menuData->cursorState];
 }
 
 static void UpdateDifficultyCursorOnInputUpAction7 (struct GameMenuData* menuData) {
-  menuData->cursorState = g80C1D6E[menuData->cursorState];
+  menuData->cursorState = gGameMenuCursorNextB[menuData->cursorState];
 }
 
 static void UpdateDifficultyCursorOnInputDownAction7 (struct GameMenuData* menuData) {
-  menuData->cursorState = g80C1D71[menuData->cursorState];
+  menuData->cursorState = gGameMenuCursorNextA[menuData->cursorState];
 }
 /* CopyGameMenuOptionOamEntries lives in src/code_8024B94.c (split TU). */
 
-extern u8 g8DE02D0[];
-extern u8 g8DE168C[];
-extern u8 g8DE1B3C[];
+extern u8 gDataBlockC[];
+extern u8 gDataBlockB[];
+extern u8 gDataBlockA[];
 
 // Placed in its own section so it lands at 0x08025170 between the
 // still-asm helpers in asm/main_menu.s (see ldscript.ld).
@@ -483,10 +483,10 @@ void LoadGameMenuIwramStripTilesAndPalette(struct GameMenuData *menuData) {
   dst2 = base + 0x7000;
   offset = 0;
   do {
-    src = g8DE168C;
+    src = gDataBlockB;
     src += offset;
     CpuSet(src, dst2, 0x1e);
-    src = g8DE1B3C;
+    src = gDataBlockA;
     src += offset;
     CpuSet(src, dst1, 0x1e);
     dst1 += 0x40;
@@ -510,7 +510,7 @@ void LoadGameMenuBgStripTilesAndPalette (struct GameMenuData *menuData) {
   i = 0;
   offset = 0;
   do {
-    p = g8DE02D0;
+    p = gDataBlockC;
     p += offset;
     d = i << 6;
     d += 0x0200FC00;
@@ -520,14 +520,14 @@ void LoadGameMenuBgStripTilesAndPalette (struct GameMenuData *menuData) {
   CpuSet((void *)0x08DE0780, gPaletteBuffer, 0x40);
 }
 
-extern u8 *gUnk_8E010F4;
+extern u8 *gTitleDataPtrA;
 
 // Placed in its own section so it lands at 0x08025228 between the
 // still-asm helpers in asm/main_menu.s (see ldscript.ld).
 __attribute__((section(".text_8025228")))
 void LoadGameMenuSecondaryBgTiles(struct GameMenuData *menuData) {
-  LZ77UnCompWram((void *)0x08DE200C, gUnk_8E010F4);
-  CopySpriteTilesToObjCharBuffer(0, gUnk_8E010F4, 0x100);
+  LZ77UnCompWram((void *)0x08DE200C, gTitleDataPtrA);
+  CopySpriteTilesToObjCharBuffer(0, gTitleDataPtrA, 0x100);
   CpuSet((void *)0x08DE2B98, (void *)0x02000200, 0x50);
 }
 
@@ -592,8 +592,8 @@ void InitGameMenuOamBufferHiddenEntries(struct GameMenuData *menuData) {
 // still-asm helpers in asm/main_menu.s (see ldscript.ld).
 __attribute__((section(".text_8025340")))
 void DrawSelectedGameMenuCursorOam(struct GameMenuData *menuData) {
-  u8 index = g80C1D00[menuData->cursorState];
-  struct SpriteAnimGroup **table = g8FC488C;
+  u8 index = gGameMenuIndexB[menuData->cursorState];
+  struct SpriteAnimGroup **table = gSpriteAnimGroupTable;
   struct SpriteAnimGroup **slot = &table[index];
   // The integer-plus form is load-bearing: it gives retail's offset-first add.
   struct SpriteAnimGroup *temp = (struct SpriteAnimGroup *)(menuData->cursorAnimationState * sizeof(struct SpriteAnimGroup) + (u32)*slot);
@@ -626,27 +626,27 @@ void ResetGameMenuBgScrollOffsets(struct GameMenuData *menuData) {
   gBG3HOFS = 0;
 }
 
-extern u8 g80C1D11[];
-extern u16 g80C1D1A[];
+extern u8 gTextBlendIndexTable[];
+extern u16 gTextBlendAlphaTable[];
 
 __attribute__((section(".text_80253E8")))
 void InitGameMenuBlendRegs (struct GameMenuData *menuData) {
   gBLDCNT = 0x8D8;
-  gBLDALPHA = g80C1D1A[g80C1D11[menuData->textAnimationState]];
+  gBLDALPHA = gTextBlendAlphaTable[gTextBlendIndexTable[menuData->textAnimationState]];
   gBLDY = 0;
 }
 
 __attribute__((section(".text_8025424")))
 void UpdateGameMenuBlendRegs (struct GameMenuData *menuData) {
   gBLDCNT = 0x8D8;
-  gBLDALPHA = g80C1D1A[g80C1D11[menuData->textAnimationState]];
+  gBLDALPHA = gTextBlendAlphaTable[gTextBlendIndexTable[menuData->textAnimationState]];
   gBLDY = 0;
 }
 
 __attribute__((section(".text_8025460")))
 void UpdateGameSubMenuBlendRegs (struct GameMenuData *menuData) {
   gBLDCNT = 0xCD8;
-  gBLDALPHA = g80C1D1A[g80C1D11[menuData->textAnimationState]];
+  gBLDALPHA = gTextBlendAlphaTable[gTextBlendIndexTable[menuData->textAnimationState]];
   gBLDY = 4;
 }
 
@@ -698,13 +698,13 @@ void DrawDifficultyGameMenuScreenAction6 (struct GameMenuData *menuData) {
   REG_DISPCNT |= DISPCNT_BG2_ON;
 }
 
-extern u8 g80C1D06[];
+extern u8 gGameMenuIndexA[];
 
 __attribute__((section(".text_8025108")))
 void HideDifficultyMenuCursorOamEntries(struct GameMenuData *menuData) {
   u32 *dest = (u32 *)(gOamBuffer + 8);
-  struct SpriteAnimGroup **tbl = g8FC488C;
-  struct SpriteAnimGroup **entry = &tbl[g80C1D06[0]];
+  struct SpriteAnimGroup **tbl = gSpriteAnimGroupTable;
+  struct SpriteAnimGroup **entry = &tbl[gGameMenuIndexA[0]];
   ((void (*)(struct SpriteAnimGroup *, u32 *, struct GameMenuData *))HideGameMenuSpriteOamEntries)(*entry, dest, menuData);
   dest -= 4;
   ((void (*)(struct SpriteAnimGroup *, u32 *, struct GameMenuData *))HideGameMenuSpriteOamEntries)(*entry, dest, menuData);
@@ -715,13 +715,13 @@ void HideDifficultyMenuCursorOamEntries(struct GameMenuData *menuData) {
   REG_DISPCNT &= 0xFBFF;
 }
 
-extern u8 g80C1D04[];
+extern u8 gGameMenuIndexC[];
 
 __attribute__((section(".text_8025048")))
 void HideNewGamePlusMenuCursorOamEntries (struct GameMenuData *menuData) {
   u32 *dest = (u32 *)(gOamBuffer + 8);
-  struct SpriteAnimGroup **table = g8FC488C;
-  u8 temp = g80C1D04[0];
+  struct SpriteAnimGroup **table = gSpriteAnimGroupTable;
+  u8 temp = gGameMenuIndexC[0];
   HideGameMenuSpriteOamEntries(table[temp], dest, menuData);
   dest -= 4;
   HideGameMenuSpriteOamEntries(table[temp], dest, menuData);
@@ -766,8 +766,8 @@ asm(".align 2, 0");
 __attribute__((section(".text_80250A8")))
 void HideDifficultyMenuCursorOamEntriesUnused (struct GameMenuData *menuData) {
   u32 *dest = (u32 *)(gOamBuffer + 8);
-  struct SpriteAnimGroup **tbl = g8FC488C;
-  struct SpriteAnimGroup **entry = &tbl[g80C1D06[0]];
+  struct SpriteAnimGroup **tbl = gSpriteAnimGroupTable;
+  struct SpriteAnimGroup **entry = &tbl[gGameMenuIndexA[0]];
   HideGameMenuSpriteOamEntries(*entry, dest, menuData);
   dest -= 4;
   HideGameMenuSpriteOamEntries(*entry, dest, menuData);

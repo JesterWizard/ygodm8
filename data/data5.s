@@ -4,116 +4,116 @@
 
     .global gCreditsTilemaps @df754c
 gCreditsTilemaps:
-    .4byte gUnk_8061D60
-    .4byte gUnk_8061EA0
-    .4byte gUnk_8061FA0
-    .4byte gUnk_8062220
-    .4byte gUnk_8062420
-    .4byte gUnk_80626A0
-    .4byte gUnk_8062920
-    .4byte gUnk_8062BA0
-    .4byte gUnk_8062EA0
-    .4byte gUnk_80630A0
-    .4byte gUnk_8063360
-    .4byte gUnk_80636E0
-    .4byte gUnk_80639A0
-    .4byte gUnk_8063B20
-    .4byte gUnk_8063C20
-    .4byte gUnk_8063D20
+    .4byte gDataBlock_0003
+    .4byte gDataBlock_0004
+    .4byte gDataBlock_0005
+    .4byte gDataBlock_0006
+    .4byte gDataBlock_0007
+    .4byte gDataBlock_0008
+    .4byte gDataBlock_0009
+    .4byte gDataBlock_0010
+    .4byte gDataBlock_0011
+    .4byte gDataBlock_0012
+    .4byte gDataBlock_0013
+    .4byte gDataBlock_0014
+    .4byte gDataBlock_0015
+    .4byte gDataBlock_0016
+    .4byte gDataBlock_0017
+    .4byte gDataBlock_0018
 
     .global gCreditsData
 gCreditsData:
     .4byte gSharedMem
 
-    .global g8DF7590
-g8DF7590:
+    .global gCutsceneZoomState
+gCutsceneZoomState:
     .4byte gSharedMem
 
-    .global g8DF7594
-g8DF7594:
+    .global gCutsceneSpriteState
+gCutsceneSpriteState:
     .4byte gSharedMem
 
 
 
 // world_map.c begin
 
-    .global gUnk_8DF7598
-gUnk_8DF7598:
+    .global gDataBlock_1936
+gDataBlock_1936:
     .incbin "baserom.gba", 0xDF7598, 0x160
 
     .global gWorldMapCursorSpriteTables
 gWorldMapCursorSpriteTables:
-    .4byte gUnk_80741F8
-    .4byte gUnk_8074220
-    .4byte gUnk_8074248
-    .4byte gUnk_8074270
-    .4byte gUnk_8074298
-    .4byte gUnk_80742C0
-    .4byte gUnk_80742E8
-    .4byte gUnk_8074310
-    .4byte gUnk_8074338
-    .4byte gUnk_8074360
-    .4byte gUnk_8074388
-    .4byte gUnk_80743B0
-    .4byte gUnk_80743D8
+    .4byte gDataBlock_0043
+    .4byte gDataBlock_0044
+    .4byte gDataBlock_0045
+    .4byte gDataBlock_0046
+    .4byte gDataBlock_0047
+    .4byte gDataBlock_0048
+    .4byte gDataBlock_0049
+    .4byte gDataBlock_0050
+    .4byte gDataBlock_0051
+    .4byte gDataBlock_0052
+    .4byte gDataBlock_0053
+    .4byte gDataBlock_0054
+    .4byte gDataBlock_0055
     .4byte 0
     .incbin "baserom.gba", 0xDF7730, 0x210
 
 
     .global gWorldMapLocationSpriteTables
 gWorldMapLocationSpriteTables:
-    .4byte gUnk_8074420
-    .4byte gUnk_8074458
-    .4byte gUnk_8074490
-    .4byte gUnk_80744C8
-    .4byte gUnk_8074500
-    .4byte gUnk_8074538
-    .4byte gUnk_8074570
-    .4byte gUnk_80745A8
-    .4byte gUnk_80745E0
-    .4byte gUnk_8074618
-    .4byte gUnk_8074650
-    .4byte gUnk_8074688
-    .4byte gUnk_80746C0
+    .4byte gDataBlock_0056
+    .4byte gDataBlock_0057
+    .4byte gDataBlock_0058
+    .4byte gDataBlock_0059
+    .4byte gDataBlock_0060
+    .4byte gDataBlock_0061
+    .4byte gDataBlock_0062
+    .4byte gDataBlock_0063
+    .4byte gDataBlock_0064
+    .4byte gDataBlock_0065
+    .4byte gDataBlock_0066
+    .4byte gDataBlock_0067
+    .4byte gDataBlock_0068
     .4byte 0
 
     .global gWorldMapLocationPalettes
 gWorldMapLocationPalettes:
-    .4byte gUnk_8072EA0
-    .4byte gUnk_8072FA0
-    .4byte gUnk_80730A0
-    .4byte gUnk_80731A0
-    .4byte gUnk_80732A0
-    .4byte gUnk_80733A0
-    .4byte gUnk_80734A0
-    .4byte gUnk_80735A0
-    .4byte gUnk_80736A0
-    .4byte gUnk_80737A0
-    .4byte gUnk_80738A0
-    .4byte gUnk_80739A0
-    .4byte gUnk_8073AA0
-    .4byte gUnk_8072EA0
-    .4byte gUnk_8072EA0
-    .4byte gUnk_8072EA0
+    .4byte gDuelPaletteB
+    .4byte gDataBlock_0031
+    .4byte gDataBlock_0032
+    .4byte gDataBlock_0033
+    .4byte gDataBlock_0034
+    .4byte gDataBlock_0035
+    .4byte gDataBlock_0036
+    .4byte gDataBlock_0037
+    .4byte gDataBlock_0038
+    .4byte gDataBlock_0039
+    .4byte gDataBlock_0040
+    .4byte gDataBlock_0041
+    .4byte gDataBlock_0042
+    .4byte gDuelPaletteB
+    .4byte gDuelPaletteB
+    .4byte gDuelPaletteB
 
     .global gWorldMapLocationTileSets
 gWorldMapLocationTileSets:
-    .4byte gUnk_8066BA0
-    .4byte gUnk_8067AA0
-    .4byte gUnk_80689A0
-    .4byte gUnk_80698A0
-    .4byte gUnk_806A7A0
-    .4byte gUnk_806B6A0
-    .4byte gUnk_806C5A0
-    .4byte gUnk_806D4A0
-    .4byte gUnk_806E3A0
-    .4byte gUnk_806F2A0
-    .4byte gUnk_80701A0
-    .4byte gUnk_80710A0
-    .4byte gUnk_8071FA0
-    .4byte gUnk_8066BA0
-    .4byte gUnk_8066BA0
-    .4byte gUnk_8066BA0
+    .4byte gVramRowsA
+    .4byte gDataBlock_0019
+    .4byte gDataBlock_0020
+    .4byte gDataBlock_0021
+    .4byte gDataBlock_0022
+    .4byte gDataBlock_0023
+    .4byte gDataBlock_0024
+    .4byte gDataBlock_0025
+    .4byte gDataBlock_0026
+    .4byte gDataBlock_0027
+    .4byte gDataBlock_0028
+    .4byte gDataBlock_0029
+    .4byte gDataBlock_0030
+    .4byte gVramRowsA
+    .4byte gVramRowsA
+    .4byte gVramRowsA
 
     .global gWorldMapLocationUnlocks
 gWorldMapLocationUnlocks:
@@ -135,122 +135,122 @@ gWorldMapState:
 // naming_screen.c begin
 .incbin "baserom.gba", 0xDF7A2C, 0x5A8
 
-    .global gUnk_8DF7FD4
-gUnk_8DF7FD4:
-    .4byte gUnk_8081CF0
-    .4byte gUnk_8081D00
-    .4byte gUnk_8081D10
-    .4byte gUnk_8081D20
-    .4byte gUnk_8081D30
-    .4byte gUnk_8081D40
-    .4byte gUnk_8081D50
-    .4byte gUnk_8081D60
-    .4byte gUnk_8081D70
-    .4byte gUnk_8081D80
-    .4byte gUnk_8081D90
-    .4byte gUnk_8081DA0
-    .4byte gUnk_8081DB0
-    .4byte gUnk_8081DD8
-    .4byte gUnk_8081E00
-    .4byte gUnk_8081E10
-    .4byte gUnk_8081E38
-    .4byte gUnk_8081E60
-    .4byte gUnk_8081E88
-    .4byte gUnk_8081EB0
-    .4byte gUnk_8081ED8
-    .4byte gUnk_8081F00
+    .global gSpriteFrameTableA
+gSpriteFrameTableA:
+    .4byte gDataBlock_0069
+    .4byte gDataBlock_0070
+    .4byte gDataBlock_0071
+    .4byte gDataBlock_0072
+    .4byte gDataBlock_0073
+    .4byte gDataBlock_0074
+    .4byte gDataBlock_0075
+    .4byte gDataBlock_0076
+    .4byte gDataBlock_0077
+    .4byte gDataBlock_0078
+    .4byte gDataBlock_0079
+    .4byte gDataBlock_0080
+    .4byte gDataBlock_0081
+    .4byte gDataBlock_0082
+    .4byte gDataBlock_0083
+    .4byte gDataBlock_0084
+    .4byte gDataBlock_0085
+    .4byte gDataBlock_0086
+    .4byte gDataBlock_0087
+    .4byte gDataBlock_0088
+    .4byte gDataBlock_0089
+    .4byte gDataBlock_0090
     .4byte 0
 
-    .global g8DF8030
-g8DF8030:
-    .4byte gUnk_8084AF8
-    .4byte gUnk_8084A5C
-    .4byte gUnk_80849C0
-    .4byte gUnk_8084888
-    .4byte gUnk_808466C
-    .4byte gUnk_8084668
-    .4byte gUnk_80845CC
-    .4byte gUnk_8084530
-    .4byte gUnk_8084494
-    .4byte gUnk_80843F8
-    .4byte gUnk_808435C
-    .4byte gUnk_8084668
-    .4byte gUnk_808426C
-    .4byte gUnk_80841BC
-    .4byte gUnk_8084120
-    .4byte gUnk_8084084
-    .4byte gUnk_8083FBC
-    .4byte gUnk_8083DDC
-    .4byte gUnk_8083C60
-    .4byte gUnk_8083BC4
-    .4byte gUnk_8083AE4
-    .4byte gUnk_8083984
-    .4byte gUnk_8084668
-    .4byte gUnk_80838E8
-    .4byte gUnk_808384C
-    .4byte gUnk_80837B0
-    .4byte gUnk_8083710
-    .4byte gUnk_8083674
-    .4byte gUnk_8083590
-    .4byte gUnk_8083260
-    .4byte gUnk_80831C4
-    .4byte gUnk_80830DC
-    .4byte gUnk_8083010
-    .4byte gUnk_8084668
-    .4byte gUnk_8082F74
-    .4byte gUnk_8084668
-    .4byte gUnk_8082ED8
-    .4byte gUnk_8084668
-    .4byte gUnk_8082E3C
-    .4byte gUnk_8082D60
-    .4byte gUnk_8082CB0
-    .4byte gUnk_8082C14
-    .4byte gUnk_8082B78
-    .4byte gUnk_8082A84
-    .4byte gUnk_8084668
-    .4byte gUnk_80829E8
-    .4byte gUnk_808294C
-    .4byte gUnk_80828B0
-    .4byte gUnk_8082814
-    .4byte gUnk_8082778
-    .4byte gUnk_80826DC
-    .4byte gUnk_8082640
-    .4byte gUnk_80825A4
-    .4byte gUnk_8082508
-    .4byte gUnk_808246C
-    .4byte gUnk_8084668
-    .4byte gUnk_80823D0
+    .global gNamingScreenTexts
+gNamingScreenTexts:
+    .4byte gDataBlock_0140
+    .4byte gDataBlock_0139
+    .4byte gDataBlock_0138
+    .4byte gDataBlock_0137
+    .4byte gDataBlock_0136
+    .4byte gDataBlock_0135
+    .4byte gDataBlock_0134
+    .4byte gDataBlock_0133
+    .4byte gDataBlock_0132
+    .4byte gDataBlock_0131
+    .4byte gDataBlock_0130
+    .4byte gDataBlock_0135
+    .4byte gDataBlock_0129
+    .4byte gDataBlock_0128
+    .4byte gDataBlock_0127
+    .4byte gDataBlock_0126
+    .4byte gDataBlock_0125
+    .4byte gDataBlock_0124
+    .4byte gDataBlock_0123
+    .4byte gDataBlock_0122
+    .4byte gDataBlock_0121
+    .4byte gDataBlock_0120
+    .4byte gDataBlock_0135
+    .4byte gDataBlock_0119
+    .4byte gDataBlock_0118
+    .4byte gDataBlock_0117
+    .4byte gDataBlock_0116
+    .4byte gDataBlock_0115
+    .4byte gDataBlock_0114
+    .4byte gDataBlock_0113
+    .4byte gDataBlock_0112
+    .4byte gDataBlock_0111
+    .4byte gDataBlock_0110
+    .4byte gDataBlock_0135
+    .4byte gDataBlock_0109
+    .4byte gDataBlock_0135
+    .4byte gDataBlock_0108
+    .4byte gDataBlock_0135
+    .4byte gDataBlock_0107
+    .4byte gDataBlock_0106
+    .4byte gDataBlock_0105
+    .4byte gDataBlock_0104
+    .4byte gDataBlock_0103
+    .4byte gDataBlock_0102
+    .4byte gDataBlock_0135
+    .4byte gDataBlock_0101
+    .4byte gDataBlock_0100
+    .4byte gDataBlock_0099
+    .4byte gDataBlock_0098
+    .4byte gDataBlock_0097
+    .4byte gDataBlock_0096
+    .4byte gDataBlock_0095
+    .4byte gDataBlock_0094
+    .4byte gDataBlock_0093
+    .4byte gDataBlock_0092
+    .4byte gDataBlock_0135
+    .4byte gDataBlock_0091
 
-    .global gUnk_8DF8114
-gUnk_8DF8114:
+    .global gNamingScreenState
+gNamingScreenState:
     .4byte gSharedMem
 
 // naming_screen.c end
 
     //unused?
-    .global g8DF8118
-g8DF8118:
+    .global gUnnamedDataBlockA
+gUnnamedDataBlockA:
     .4byte gSharedMem
 
 
 
 // defined in code_8008030.c or status_menu.c but used in other places as well?
-    .global g8DF811C
-g8DF811C:
+    .global gTrunkTileIndexTable
+gTrunkTileIndexTable:
     .incbin "baserom.gba", 0xDF811C, 0x20
 
 .section .card
 
-    .global gUnk_8DFA6A8
-gUnk_8DFA6A8:
+    .global gTrunkSortModeMap
+gTrunkSortModeMap:
     .incbin "baserom.gba", 0xDFA6A8, 0xA
 
-    .global gUnk_DFA6B2
-gUnk_DFA6B2:
+    .global gDataBlock_0002
+gDataBlock_0002:
     .incbin "baserom.gba", 0xDFA6B2, 0xF4A
 
-    .global g8DFB5FC
-g8DFB5FC:
+    .global gCardSlotOamTemplate
+gCardSlotOamTemplate:
     .incbin "baserom.gba", 0xDFB5FC, 0xC8C
 
     .global gCardNames /*card name ptrs*/
@@ -266,123 +266,123 @@ gCardNames:
 
 .section .deck_menu
      .incbin "baserom.gba", 0xE00B2E, 0x302
-//gUnk8E00B30 duelist data
+//gDuelistTable duelist data
 
 
 
 // text.c?
-    .global gUnk_8E00E30
-gUnk_8E00E30:
-    .4byte gUnk_80BED1C
-    .4byte gUnk_80BED18
-    .4byte gUnk_80BED1C
-    .4byte gUnk_80BED14
-    .4byte gUnk_80BED10
-    .4byte gUnk_80BED0C
-    .4byte gUnk_80BED08
-    .4byte gUnk_80BED04
-    .4byte gUnk_80BED00
-    .4byte gUnk_80BECFC
-    .4byte gUnk_80BECF8
-    .4byte gUnk_80BECF4
-    .4byte gUnk_80BED0C
-    .4byte gUnk_80BECF0
-    .4byte gUnk_80BECEC
-    .4byte gUnk_80BECE8
-    .4byte gUnk_80BECE4
-    .4byte gUnk_80BECE0
-    .4byte gUnk_80BECDC
-    .4byte gUnk_80BECD8
-    .4byte gUnk_80BECD4
-    .4byte gUnk_80BECD0
-    .4byte gUnk_80BECCC
-    .4byte gUnk_80BECC8
-    .4byte gUnk_80BECC4
-    .4byte gUnk_80BECC0
-    .4byte gUnk_80BECBC
-    .4byte gUnk_80BECB8
-    .4byte gUnk_80BECB4
-    .4byte gUnk_80BECB0
-    .4byte gUnk_80BECAC
-    .4byte gUnk_80BECA8
-    .4byte gUnk_80BECA4
-    .4byte gUnk_80BECA0
-    .4byte gUnk_80BEC9C
-    .4byte gUnk_80BEC98
-    .4byte gUnk_80BEC94
-    .4byte gUnk_80BEC90
-    .4byte gUnk_80BEC8C
-    .4byte gUnk_80BEC88
-    .4byte gUnk_80BEC84
-    .4byte gUnk_80BEC80
-    .4byte gUnk_80BEC7C
-    .4byte gUnk_80BEC78
-    .4byte gUnk_80BEC74
-    .4byte gUnk_80BEC70
-    .4byte gUnk_80BEC6C
-    .4byte gUnk_80BEC68
-    .4byte gUnk_80BEC64
-    .4byte gUnk_80BEC60
-    .4byte gUnk_80BEC5C
-    .4byte gUnk_80BEC58
-    .4byte gUnk_80BEC54
-    .4byte gUnk_80BEC50
-    .4byte gUnk_80BEC4C
-    .4byte gUnk_80BEC48
-    .4byte gUnk_80BEC44
-    .4byte gUnk_80BEC40
-    .4byte gUnk_80BEC3C
-    .4byte gUnk_80BEC38
-    .4byte gUnk_80BEC34
-    .4byte gUnk_80BEC30
-    .4byte gUnk_80BEC2C
-    .4byte gUnk_80BEC28
-    .4byte gUnk_80BEC24
-    .4byte gUnk_80BEC20
-    .4byte gUnk_80BEC1C
-    .4byte gUnk_80BEC18
-    .4byte gUnk_80BEC14
-    .4byte gUnk_80BEC10
-    .4byte gUnk_80BEC0C
-    .4byte gUnk_80BEC08
-    .4byte gUnk_80BEC04
-    .4byte gUnk_80BEC00
-    .4byte gUnk_80BEBFC
-    .4byte gUnk_80BEBF8
-    .4byte gUnk_80BEBF4
-    .4byte gUnk_80BEBF0
-    .4byte gUnk_80BEBEC
-    .4byte gUnk_80BEBE8
-    .4byte gUnk_80BEBE4
-    .4byte gUnk_80BEBE0
-    .4byte gUnk_80BEBDC
-    .4byte gUnk_80BEBD8
-    .4byte gUnk_80BEBD4
-    .4byte gUnk_80BEBD0
-    .4byte gUnk_80BEBCC
-    .4byte gUnk_80BEBC8
-    .4byte gUnk_80BEBC4
-    .4byte gUnk_80BEBC0
-    .4byte gUnk_80BEBBC
-    .4byte gUnk_80BEBB8
-    .4byte gUnk_80BEBB4
-    .4byte gUnk_80BEBB0
+    .global gCharWidthTable
+gCharWidthTable:
+    .4byte gDataBlock_0235
+    .4byte gDataBlock_0234
+    .4byte gDataBlock_0235
+    .4byte gDataBlock_0233
+    .4byte gDataBlock_0232
+    .4byte gDataBlock_0231
+    .4byte gDataBlock_0230
+    .4byte gDataBlock_0229
+    .4byte gDataBlock_0228
+    .4byte gDataBlock_0227
+    .4byte gDataBlock_0226
+    .4byte gDataBlock_0225
+    .4byte gDataBlock_0231
+    .4byte gDataBlock_0224
+    .4byte gDataBlock_0223
+    .4byte gDataBlock_0222
+    .4byte gDataBlock_0221
+    .4byte gDataBlock_0220
+    .4byte gDataBlock_0219
+    .4byte gDataBlock_0218
+    .4byte gDataBlock_0217
+    .4byte gDataBlock_0216
+    .4byte gDataBlock_0215
+    .4byte gDataBlock_0214
+    .4byte gDataBlock_0213
+    .4byte gDataBlock_0212
+    .4byte gDataBlock_0211
+    .4byte gDataBlock_0210
+    .4byte gDataBlock_0209
+    .4byte gDataBlock_0208
+    .4byte gDataBlock_0207
+    .4byte gDataBlock_0206
+    .4byte gDataBlock_0205
+    .4byte gDataBlock_0204
+    .4byte gDataBlock_0203
+    .4byte gDataBlock_0202
+    .4byte gDataBlock_0201
+    .4byte gDataBlock_0200
+    .4byte gDataBlock_0199
+    .4byte gDataBlock_0198
+    .4byte gDataBlock_0197
+    .4byte gDataBlock_0196
+    .4byte gDataBlock_0195
+    .4byte gDataBlock_0194
+    .4byte gDataBlock_0193
+    .4byte gDataBlock_0192
+    .4byte gDataBlock_0191
+    .4byte gDataBlock_0190
+    .4byte gDataBlock_0189
+    .4byte gDataBlock_0188
+    .4byte gDataBlock_0187
+    .4byte gDataBlock_0186
+    .4byte gDataBlock_0185
+    .4byte gDataBlock_0184
+    .4byte gDataBlock_0183
+    .4byte gDataBlock_0182
+    .4byte gDataBlock_0181
+    .4byte gDataBlock_0180
+    .4byte gDataBlock_0179
+    .4byte gDataBlock_0178
+    .4byte gDataBlock_0177
+    .4byte gDataBlock_0176
+    .4byte gDataBlock_0175
+    .4byte gDataBlock_0174
+    .4byte gDataBlock_0173
+    .4byte gDataBlock_0172
+    .4byte gDataBlock_0171
+    .4byte gDataBlock_0170
+    .4byte gDataBlock_0169
+    .4byte gDataBlock_0168
+    .4byte gDataBlock_0167
+    .4byte gDataBlock_0166
+    .4byte gDataBlock_0165
+    .4byte gDataBlock_0164
+    .4byte gDataBlock_0163
+    .4byte gDataBlock_0162
+    .4byte gDataBlock_0161
+    .4byte gDataBlock_0160
+    .4byte gDataBlock_0159
+    .4byte gDataBlock_0158
+    .4byte gDataBlock_0157
+    .4byte gDataBlock_0156
+    .4byte gDataBlock_0155
+    .4byte gDataBlock_0154
+    .4byte gDataBlock_0153
+    .4byte gDataBlock_0152
+    .4byte gDataBlock_0151
+    .4byte gDataBlock_0150
+    .4byte gDataBlock_0149
+    .4byte gDataBlock_0148
+    .4byte gDataBlock_0147
+    .4byte gDataBlock_0146
+    .4byte gDataBlock_0145
+    .4byte gDataBlock_0144
 
 //duel_main?
     .global gRitualComponents @ritual components
 gRitualComponents:
     .incbin "baserom.gba", 0xE00FA8, 0xF0
 
-    .global gUnk_8E01098
-gUnk_8E01098:
+    .global gLinkHeaderBytes
+gLinkHeaderBytes:
     .incbin "baserom.gba", 0xE01098, 0x8
 
-    .global gUnk_8E010A0
-gUnk_8E010A0:
+    .global gTitleDataPtrB
+gTitleDataPtrB:
     .4byte gSharedMem
 
-    .global gUnk_8E010A4
-gUnk_8E010A4:
+    .global gLinkDuelStateHandlers
+gLinkDuelStateHandlers:
     .4byte HandleLinkDuelDefaultState
     .4byte HandleLinkDuelDefaultState
     .4byte HandleLinkDuelDefaultState
@@ -406,8 +406,8 @@ gUnk_8E010A4:
 
 
 // main_menu.s
-    .global gUnk_8E010F4
-gUnk_8E010F4:
+    .global gTitleDataPtrA
+gTitleDataPtrA:
     .4byte gSharedMem
 
 //password_terminal
@@ -427,16 +427,16 @@ gGodCards:
     .2byte 0x0
 
 //print_card.c
-    .global gUnk_8E01364
-gUnk_8E01364:
+    .global gTileBufferA
+gTileBufferA:
     .4byte gSharedMem
 
-    .global gUnk_8E01368
-gUnk_8E01368:
+    .global gTileBufferB
+gTileBufferB:
     .4byte gSharedMem+0x4000
 
-    .global gUnk_8E0136C
-gUnk_8E0136C:
+    .global gTileBufferC
+gTileBufferC:
     .4byte gSharedMem+0x4100
 
 
@@ -444,52 +444,52 @@ gUnk_8E0136C:
 
 
 //copyright_screens.c
-    .global gUnk_8E01370
-gUnk_8E01370:
+    .global gDataBlock_1937
+gDataBlock_1937:
     .incbin "baserom.gba", 0xE01370, 0x20
 
-    .global gE01390
-gE01390:
+    .global gLicensedLogoTiles
+gLicensedLogoTiles:
     .incbin "baserom.gba", 0xE01390, 0x3C0
 
-    .global gE01750
-gE01750:
+    .global gLicensedLogoRows
+gLicensedLogoRows:
     .incbin "baserom.gba", 0xE01750, 0x700
 
-    .global gE01E50
-gE01E50:
+    .global gKonamiLogoBlockA
+gKonamiLogoBlockA:
     .incbin "baserom.gba", 0xE01E50, 0x7C0
 
-    .global gE02610
-gE02610:
+    .global gSbb1FRowsF
+gSbb1FRowsF:
     .incbin "baserom.gba", 0xE02610, 0x840
 
-    .global gE02E50
-gE02E50:
+    .global gKonamiLogoBlockB
+gKonamiLogoBlockB:
     .incbin "baserom.gba", 0xE02E50, 0xFC0
 
-    .global gE03E10
-gE03E10:
+    .global gSbb1ERowsB
+gSbb1ERowsB:
     .incbin "baserom.gba", 0xE03E10, 0x6FA0
 
-    .global gE0ADB0
-gE0ADB0:
+    .global gSbb1FRowsH
+gSbb1FRowsH:
     .incbin "baserom.gba", 0xE0ADB0, 0x500
 
-    .global gE0B2B0
-gE0B2B0:
+    .global gSbb1FRowsE
+gSbb1FRowsE:
     .incbin "baserom.gba", 0xE0B2B0, 0x500
 
-    .global gE0B7B0
-gE0B7B0:
+    .global gSbb1FRowsD
+gSbb1FRowsD:
     .incbin "baserom.gba", 0xE0B7B0, 0x500
 
-    .global gE0BCB0
-gE0BCB0:
+    .global gSbb1FRowsC
+gSbb1FRowsC:
     .incbin "baserom.gba", 0xE0BCB0, 0x500
 
-    .global gE0C1B0
-gE0C1B0:
+    .global gSbb1FRowsB
+gSbb1FRowsB:
     .incbin "baserom.gba", 0xE0C1B0, 0xB64
 
 //copyright_screens.c end
@@ -499,15 +499,15 @@ gE0C1B0:
 
 
 
-    .global gUnk_8E0CD14
-gUnk_8E0CD14:
+    .global gStringTilePtrs
+gStringTilePtrs:
     .incbin "baserom.gba", 0xE0CD14, 0x2B0
 
 
     .section .data2
 
-    .global gE0CFDC
-gE0CFDC:
+    .global gCardTypeTable
+gCardTypeTable:
     .incbin "baserom.gba", 0xE0CFDC, 0xB0
 
 
@@ -521,24 +521,24 @@ gE0CFDC:
 
 
     .section .data4
-    .global gE1165C
-gE1165C:
+    .global gUnnamedDataBlockB
+gUnnamedDataBlockB:
     .incbin "baserom.gba", 0xE1165C, 0xD0
 
-    .global gUnk_8E1172C
-gUnk_8E1172C:
+    .global gSpriteCoordListD
+gSpriteCoordListD:
     .incbin "baserom.gba", 0xE1172C, 0xC
 
-    .global gUnk_8E11738
-gUnk_8E11738:
+    .global gSpriteCoordListC
+gSpriteCoordListC:
     .incbin "baserom.gba", 0xE11738, 0xC
 
-    .global gUnk_8E11744
-gUnk_8E11744:
+    .global gSpriteCoordListB
+gSpriteCoordListB:
     .incbin "baserom.gba", 0xE11744, 0x44
 
-    .global gUnk_8E11788
-gUnk_8E11788:
+    .global gSpriteCoordListA
+gSpriteCoordListA:
     .incbin "baserom.gba", 0xE11788, 0x4
 
 

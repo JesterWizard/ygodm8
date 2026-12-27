@@ -58,8 +58,8 @@
 
 
 .section .text4b
-	.section .text_after_sub_8032558
-	.section .text_after_sub_8032598
+	.section .text_after_8032558
+	.section .text_after_8032598
 
 .section .text4_after_8032644
 
@@ -168,7 +168,7 @@
 	.section .text6_after_803A4B4
 	.section .text6_after_803A4D8
 	.section .text6_after_803A4FC
-	.section .text_after_sub_803A520
+	.section .text_after_803A520
 	.section .text6_after_803A568
 	.section .text6_after_803A588
 	.section .text6_after_803A5A8
@@ -181,8 +181,8 @@
 
 
 .section .text6_after_803B7EC
-	.section .text_after_sub_803B820
-	.section .text_after_sub_803B8A8
+	.section .text_after_803B820
+	.section .text_after_803B8A8
 
 .section .text6_after_803B924
 
@@ -204,7 +204,7 @@
 	.section .text6_after_803BEE4
 	.section .text6_after_803BF08
 	.section .text6_after_803BF2C
-	.section .text_after_sub_803BF50
+	.section .text_after_803BF50
 	.section .text6_after_803BF98
 	.section .text6_after_803BFB8
 	.section .text6_after_803BFD8
@@ -216,7 +216,7 @@
 
 
 	.section .text6_after_803C540
-	.section .text_after_sub_803C624
+	.section .text_after_803C624
 
 	.section .text6_after_803C754
 	.section .text6_after_803C8E0
@@ -226,7 +226,7 @@
 
 	.section .text6_after_803D208
 	.section .text6_after_803D274
-	.section .text_after_sub_803D2A8
+	.section .text_after_803D2A8
 	.section .text6_after_803D40C
 	.section .text6_after_803D490
 	.section .text6_after_803D594
@@ -247,13 +247,13 @@
 	.section .text6_after_803D9E8
 
 	.section .text6_after_803DA0C
-	.section .text_after_sub_803DA30
-	.section .text_after_sub_803DA54
+	.section .text_after_803DA30
+	.section .text_after_803DA54
 
 	.section .text6_after_803DA78
 
 	.section .text6_after_803DA98
-	.section .text_after_sub_803DAB8
+	.section .text_after_803DAB8
 
 	.section .text6_after_803DE90
 
@@ -265,7 +265,7 @@
 	.section .text6_after_803E214
 
 	.section .text6_after_803E254
-	.section .text_after_sub_803E338
+	.section .text_after_803E338
 
 	.section .text6_after_803E35C
 
@@ -281,8 +281,8 @@
 
 
 .section .text6_after_803EC58
-	.section .text_after_sub_803EC78
-	.section .text_after_sub_803EC8C
+	.section .text_after_803EC78
+	.section .text_after_803EC8C
 
 .section .text6_after_803ECA0
 

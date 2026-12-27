@@ -432,7 +432,7 @@ Added 2026-11-13 (SOLVED in most cases: two values in swapped registers; loops t
   reload and puts the rotation back in step. Debug idea: patch a scratch copy of old_agbcc to print
   each reload's chosen register.
 - **Literal address vs data symbol for an indexed ROM/RAM table** (sub_080AC4BC, 242 → 248/248):
-  `(const u8 *)gUnk_02004AE8 + i*36` folds the address into the add, and reload then picks a spill
+  `(const u8 *)0x02004AE8 + i*36` folds the address into the add, and reload then picks a spill
   reg from its round-robin (r2). Declaring `extern const u8 gData_02004AE8[];`
   (include/data_symbols.h) loads it into an ordinary pseudo instead (r0, as retail). Also: compute
   `v = i*4; v += i; v *= 4; v += 0x142;` step by step to keep every step in v's register.
@@ -503,7 +503,7 @@ Added 2026-11-13 (SOLVED in most cases: two values in swapped registers; loops t
   doesn't merge, so it can go first, as in retail. Also `p = base; p += 0x1E - n;` instead of
   `p = base + (0x1E - n)` computes the base before the offset.
 - **Data symbol for a RAM overlay flips local-alloc priority** (sub_08061F14, 283 → 296/296):
-  `(*(union Ov *)gUnk_02020C20).f = 0` with a literal address makes the short-lived mask pseudos
+  `(*(union Ov *)0x02020C20).f = 0` with a literal address makes the short-lived mask pseudos
   outrank the pointer pseudo in local-alloc (2.0 vs 0.71, seen with LADBG), so the mask takes r0.
   A real object `extern union Ov gData_02020C20;` (SET_DATA already existed) gives retail's
   pointer-in-r0. sub_0807B270 matched with the same 2D-table trick as sub_0807D24C.
@@ -1740,7 +1740,7 @@ Let loop.c build the pointer (sub_0808F434): when retail's inner loop pointer se
 
 - **sub_080E4C20:** retail holding a loaded byte in one register for compare/+1 and a separate spilled copy for a call is `cnt = *p; c2 = (u8)cnt;`: the cast stops CSE merging the two (combine reduces it to a plain copy later). Explicit `sub_080F2200(a, b)` SwiDiv calls are not the `/` operator (`__divsi3`).
 
-- **sub_080303D8:** when retail spills a loop value to the stack because some register is occupied through the loop by a variable that is never read there, keep that variable live with an identical-arm test after the loop (`if (lo != j) return 0; else return 0;`): it counts for allocation, then jump2 cross-jumps the arms and deletes the compare after reload. Compare register-to-register (a high reg against 0 leaves a dead reload move) and nest `do{}while(0)` to restore the variable's priority.
+- **0x080303D8:** when retail spills a loop value to the stack because some register is occupied through the loop by a variable that is never read there, keep that variable live with an identical-arm test after the loop (`if (lo != j) return 0; else return 0;`): it counts for allocation, then jump2 cross-jumps the arms and deletes the compare after reload. Compare register-to-register (a high reg against 0 leaves a dead reload move) and nest `do{}while(0)` to restore the variable's priority.
 
 - **sub_08011C10:** a list at a fixed offset inside a global struct must be a real member for the compiler to fold `base + off` into one constant; reaching it via a cast or by overindexing a neighbouring array (`unk29A4[0x80 + i]`) does not. A do-while(0) wrapper macro used at some (not all) write sites can tune one variable's allocation weight: too many sites overshoot and reshuffle other registers.
 

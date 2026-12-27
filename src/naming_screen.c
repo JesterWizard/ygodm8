@@ -13,10 +13,10 @@ static void DeleteLastNameChar (void);
 void bzero (void*, unsigned);
 char *strncpy(char * s1, const char * s2, unsigned n);
 u32 strlen(const char*);
-extern const char* g8DF8030[];
+extern const char* gNamingScreenTexts[];
 extern u8 gSharedMem[];
 
-extern u32 gUnk_807A9EC[];
+extern u32 gRomLz_002[];
 void ClearGraphicsBuffers (void);
 void NamingScreenVBlankCallback (void);
 void RedrawNamingScreen (void);
@@ -29,11 +29,11 @@ void UpdateNamingScreenAffineMatrices (void);
 void FadeOutNamingScreen (void);
 extern u16 gRepeatedOrNewButtons;
 extern u16 gNewButtons;
-extern u16 gUnk_8081640[][30];
-extern u16 gUnk_8081F10[];
-extern u16 gUnk_8081440[];
-extern u16 gUnk_8081AF0[];
-extern u32 gUnk_807F2F0[];
+extern u16 gRomTileRows_007[][30];
+extern u16 gRomTileRows_008[];
+extern u16 gRomPalette_006[];
+extern u16 gRomPalette_007[];
+extern u32 gRomLz_003[];
 
 extern struct NamingScreenState {
   s8 cursorX;
@@ -60,7 +60,7 @@ extern struct NamingScreenState {
   u16 scaleX;
   u16 scaleY;
   u16 angle;
-} * gUnk_8DF8114;
+} * gNamingScreenState;
 
 
 void NamingScreenMain (void) {
@@ -68,14 +68,14 @@ void NamingScreenMain (void) {
   ClearGraphicsBuffers();
   InitNamingScreenState();
   PlayMusic(MUSIC_NAMING_SCREEN);
-  LZ77UnCompWram(gUnk_807A9EC, gBgVram.cbb0);
-  CpuCopy16(gUnk_8081440, gPaletteBuffer, 512);
+  LZ77UnCompWram(gRomLz_002, gBgVram.cbb0);
+  CpuCopy16(gRomPalette_006, gPaletteBuffer, 512);
   for (i = 0; i < 20; i++)
-    CpuCopy16(gUnk_8081640[i], gBgVram.cbb0 + 0xF000 + i * 64, 60);
-  CpuCopy16(gUnk_8081F10, gBgVram.cbb0 + 0xF800, 1216);
-  CpuCopy16(gUnk_8081AF0, gPaletteBuffer + 256, 512);
-  LZ77UnCompWram(gUnk_807F2F0, gBgVram.cbb0 + 0x10000);
-  CopyZeroTerminatedStringTilesToVRAMBuffer((u32*)(gBgVram.cbb0 + 0x8020), (u8*)gUnk_8DF8114->nameGlyphs, 0x901);
+    CpuCopy16(gRomTileRows_007[i], gBgVram.cbb0 + 0xF000 + i * 64, 60);
+  CpuCopy16(gRomTileRows_008, gBgVram.cbb0 + 0xF800, 1216);
+  CpuCopy16(gRomPalette_007, gPaletteBuffer + 256, 512);
+  LZ77UnCompWram(gRomLz_003, gBgVram.cbb0 + 0x10000);
+  CopyZeroTerminatedStringTilesToVRAMBuffer((u32*)(gBgVram.cbb0 + 0x8020), (u8*)gNamingScreenState->nameGlyphs, 0x901);
   RedrawNamingScreenText();
   SetVBlankCallback(NamingScreenVBlankCallback);
   WaitForVBlank();
@@ -83,24 +83,24 @@ void NamingScreenMain (void) {
 
   while (1) {
     if (gNewButtons & START_BUTTON) {
-      if (gUnk_8DF8114->keyboardMode != 5) {
+      if (gNamingScreenState->keyboardMode != 5) {
         PlayMusic(SFX_MOVE_CURSOR);
-        gUnk_8DF8114->keyboardMode = 5;
+        gNamingScreenState->keyboardMode = 5;
       }
-      else if (gUnk_8DF8114->nameGlyphs[0] != 0x4081) {
+      else if (gNamingScreenState->nameGlyphs[0] != 0x4081) {
         PlayMusic(SFX_SELECT);
-        gUnk_8DF8114->finishedFlag = 1;
+        gNamingScreenState->finishedFlag = 1;
         DrawNamingScreenTopOam();
         return;
       }
       else
         PlayMusic(SFX_FORBIDDEN);
-      gUnk_8DF8114->textScrollOffset = 0;
+      gNamingScreenState->textScrollOffset = 0;
     }
-    if (gNewButtons & A_BUTTON && gUnk_8DF8114->keyboardMode == 5) {
-      if (gUnk_8DF8114->nameGlyphs[0] != 0x4081) {
+    if (gNewButtons & A_BUTTON && gNamingScreenState->keyboardMode == 5) {
+      if (gNamingScreenState->nameGlyphs[0] != 0x4081) {
         PlayMusic(SFX_SELECT);
-        gUnk_8DF8114->finishedFlag = 1;
+        gNamingScreenState->finishedFlag = 1;
         DrawNamingScreenTopOam();
         return;
       }
@@ -108,80 +108,80 @@ void NamingScreenMain (void) {
         PlayMusic(SFX_FORBIDDEN);
     }
     if (gRepeatedOrNewButtons & R_BUTTON) {
-      if (gUnk_8DF8114->nameIndex < 8) {
+      if (gNamingScreenState->nameIndex < 8) {
         PlayMusic(SFX_MOVE_CURSOR);
-        gUnk_8DF8114->nameIndex++;
+        gNamingScreenState->nameIndex++;
       }
     }
-    else if (gRepeatedOrNewButtons & L_BUTTON && gUnk_8DF8114->nameIndex) {
+    else if (gRepeatedOrNewButtons & L_BUTTON && gNamingScreenState->nameIndex) {
       PlayMusic(SFX_MOVE_CURSOR);
-      gUnk_8DF8114->nameIndex--;
+      gNamingScreenState->nameIndex--;
     }
-    switch (gUnk_8DF8114->inputMode) {
+    switch (gNamingScreenState->inputMode) {
       case 0:
         ScrollNamingScreenText();
         ProcessNamingKeyboardInput();
         break;
       case 1:
         if (gNewButtons & A_BUTTON) {
-          if (gUnk_8DF8114->keyboardMode != 5)
+          if (gNamingScreenState->keyboardMode != 5)
             PlayMusic(SFX_SELECT);
-          gUnk_8DF8114->cursorX = 0;
-          gUnk_8DF8114->cursorY = 0;
-          gUnk_8DF8114->inputMode = 0;
+          gNamingScreenState->cursorX = 0;
+          gNamingScreenState->cursorY = 0;
+          gNamingScreenState->inputMode = 0;
         }
         if (gNewButtons & B_BUTTON) {
-          if (gUnk_8DF8114->keyboardMode == 5) {
+          if (gNamingScreenState->keyboardMode == 5) {
             PlayMusic(SFX_CANCEL);
-            gUnk_8DF8114->keyboardMode = 3;
-            gUnk_8DF8114->cursorX = 0;
-            gUnk_8DF8114->cursorY = 0;
-            gUnk_8DF8114->inputMode = 0;
-            gUnk_8DF8114->textScrollOffset = 0;
+            gNamingScreenState->keyboardMode = 3;
+            gNamingScreenState->cursorX = 0;
+            gNamingScreenState->cursorY = 0;
+            gNamingScreenState->inputMode = 0;
+            gNamingScreenState->textScrollOffset = 0;
             RedrawNamingScreenText();
           }
           else {
             PlayMusic(SFX_SELECT);
-            gUnk_8DF8114->cursorX = 0;
-            gUnk_8DF8114->cursorY = 0;
-            gUnk_8DF8114->inputMode = 0;
+            gNamingScreenState->cursorX = 0;
+            gNamingScreenState->cursorY = 0;
+            gNamingScreenState->inputMode = 0;
           }
         }
         if (gRepeatedOrNewButtons & DPAD_LEFT) {
-          gUnk_8DF8114->inputMode = 0;
-          gUnk_8DF8114->cursorX = 10;
-          gUnk_8DF8114->keyboardMode = 3;
+          gNamingScreenState->inputMode = 0;
+          gNamingScreenState->cursorX = 10;
+          gNamingScreenState->keyboardMode = 3;
         }
         else if (gRepeatedOrNewButtons & DPAD_RIGHT) {
-          gUnk_8DF8114->inputMode = 0;
-          gUnk_8DF8114->cursorX = 0;
-          gUnk_8DF8114->keyboardMode = 3;
+          gNamingScreenState->inputMode = 0;
+          gNamingScreenState->cursorX = 0;
+          gNamingScreenState->keyboardMode = 3;
         }
         break;
     }
-    if (gUnk_8DF8114->keyboardMode == 5)
-      gUnk_8DF8114->inputMode = 1;
+    if (gNamingScreenState->keyboardMode == 5)
+      gNamingScreenState->inputMode = 1;
     DrawNamingScreenModeIcons();
     DrawNamingScreenTopOam();
     DrawNamingScreenScrollIndicators();
     DrawNamingScreenCursors();
     UpdateNamingScreenModeIconAnimation();
     UpdateNamingScreenAffineMatrices();
-    switch (gUnk_8DF8114->zoomDirection) {
+    switch (gNamingScreenState->zoomDirection) {
       case 0:
-        gUnk_8DF8114->scaleX += 16;
-        gUnk_8DF8114->scaleY += 16;
-        if (gUnk_8DF8114->scaleX == 512)
-          gUnk_8DF8114->zoomDirection = 1;
+        gNamingScreenState->scaleX += 16;
+        gNamingScreenState->scaleY += 16;
+        if (gNamingScreenState->scaleX == 512)
+          gNamingScreenState->zoomDirection = 1;
         break;
       case 1:
-        gUnk_8DF8114->scaleX -= 16;
-        gUnk_8DF8114->scaleY -= 16;
-        if (gUnk_8DF8114->scaleX == 320)
-          gUnk_8DF8114->zoomDirection = 0;
+        gNamingScreenState->scaleX -= 16;
+        gNamingScreenState->scaleY -= 16;
+        if (gNamingScreenState->scaleX == 320)
+          gNamingScreenState->zoomDirection = 0;
         break;
       default:
-        gUnk_8DF8114->zoomDirection = 0;
+        gNamingScreenState->zoomDirection = 0;
         break;
     }
     LoadOam();
@@ -192,27 +192,27 @@ void NamingScreenMain (void) {
 static void InitNamingScreenState (void) {
   u8 i;
   bzero(gSharedMem, 0x4314);
-  strncpy((u8*)gUnk_8DF8114->nameGlyphs, gPlayerName, 19);
+  strncpy((u8*)gNamingScreenState->nameGlyphs, gPlayerName, 19);
   for (i = 0; i < 8; i++)
-    if (!gUnk_8DF8114->nameGlyphs[i]) {
-      gUnk_8DF8114->nameGlyphs[i] = 0x4081;
+    if (!gNamingScreenState->nameGlyphs[i]) {
+      gNamingScreenState->nameGlyphs[i] = 0x4081;
     }
-  gUnk_8DF8114->nameGlyphs[8] = 0;
-  gUnk_8DF8114->scaleX = 256;
-  gUnk_8DF8114->scaleY = 256;
-  gUnk_8DF8114->keyboardMode = 3;
+  gNamingScreenState->nameGlyphs[8] = 0;
+  gNamingScreenState->scaleX = 256;
+  gNamingScreenState->scaleY = 256;
+  gNamingScreenState->keyboardMode = 3;
 }
 static void InsertSelectedCharIntoName (void) {
   u16 i;
-  if (gUnk_8DF8114->keyboardMode == 5)
+  if (gNamingScreenState->keyboardMode == 5)
     return;
-  gUnk_8DF8114->prevGlyphs[gUnk_8DF8114->nameIndex] = gUnk_8DF8114->nameGlyphs[gUnk_8DF8114->nameIndex];
-  gUnk_8DF8114->nameGlyphs[gUnk_8DF8114->nameIndex] = (&gUnk_8DF8114->textBuffer[0][gUnk_8DF8114->cursorX] + gUnk_8DF8114->cursorY * 11)->glyph;
-  if (gUnk_8DF8114->nameIndex) {
-    if (gUnk_8DF8114->nameGlyphs[gUnk_8DF8114->nameIndex] == 0x4A81) {
-      gUnk_8DF8114->nameGlyphs[gUnk_8DF8114->nameIndex] = gUnk_8DF8114->prevGlyphs[gUnk_8DF8114->nameIndex];
-      gUnk_8DF8114->nameIndex--;
-      switch (gUnk_8DF8114->nameGlyphs[gUnk_8DF8114->nameIndex]) {
+  gNamingScreenState->prevGlyphs[gNamingScreenState->nameIndex] = gNamingScreenState->nameGlyphs[gNamingScreenState->nameIndex];
+  gNamingScreenState->nameGlyphs[gNamingScreenState->nameIndex] = (&gNamingScreenState->textBuffer[0][gNamingScreenState->cursorX] + gNamingScreenState->cursorY * 11)->glyph;
+  if (gNamingScreenState->nameIndex) {
+    if (gNamingScreenState->nameGlyphs[gNamingScreenState->nameIndex] == 0x4A81) {
+      gNamingScreenState->nameGlyphs[gNamingScreenState->nameIndex] = gNamingScreenState->prevGlyphs[gNamingScreenState->nameIndex];
+      gNamingScreenState->nameIndex--;
+      switch (gNamingScreenState->nameGlyphs[gNamingScreenState->nameIndex]) {
         case 0x4A83:
         case 0x4C83:
         case 0x4E83:
@@ -255,21 +255,21 @@ static void InsertSelectedCharIntoName (void) {
         case 0xD382:
         case 0xD682:
         case 0xD982:
-          gUnk_8DF8114->nameGlyphs[gUnk_8DF8114->nameIndex] += 256;
+          gNamingScreenState->nameGlyphs[gNamingScreenState->nameIndex] += 256;
           break;
         case 0x4583:
-          gUnk_8DF8114->nameGlyphs[gUnk_8DF8114->nameIndex] = 0x9483;
+          gNamingScreenState->nameGlyphs[gNamingScreenState->nameIndex] = 0x9483;
           break;
         default:
-          gUnk_8DF8114->nameIndex++;
-          gUnk_8DF8114->nameGlyphs[gUnk_8DF8114->nameIndex] = 0x4A81;
+          gNamingScreenState->nameIndex++;
+          gNamingScreenState->nameGlyphs[gNamingScreenState->nameIndex] = 0x4A81;
           break;
       }
     }
-    else if (gUnk_8DF8114->nameGlyphs[gUnk_8DF8114->nameIndex] == 0x4B81) {
-      gUnk_8DF8114->nameGlyphs[gUnk_8DF8114->nameIndex] = gUnk_8DF8114->prevGlyphs[gUnk_8DF8114->nameIndex];
-      gUnk_8DF8114->nameIndex--;
-      switch (gUnk_8DF8114->nameGlyphs[gUnk_8DF8114->nameIndex]) {
+    else if (gNamingScreenState->nameGlyphs[gNamingScreenState->nameIndex] == 0x4B81) {
+      gNamingScreenState->nameGlyphs[gNamingScreenState->nameIndex] = gNamingScreenState->prevGlyphs[gNamingScreenState->nameIndex];
+      gNamingScreenState->nameIndex--;
+      switch (gNamingScreenState->nameGlyphs[gNamingScreenState->nameIndex]) {
         case 0x6E83:
         case 0x7183:
         case 0x7483:
@@ -280,90 +280,90 @@ static void InsertSelectedCharIntoName (void) {
         case 0xD382:
         case 0xD682:
         case 0xD982:
-          gUnk_8DF8114->nameGlyphs[gUnk_8DF8114->nameIndex] += 512;
+          gNamingScreenState->nameGlyphs[gNamingScreenState->nameIndex] += 512;
           break;
         default:
-          gUnk_8DF8114->nameIndex++;
-          gUnk_8DF8114->nameGlyphs[gUnk_8DF8114->nameIndex] = 0x4B81;
+          gNamingScreenState->nameIndex++;
+          gNamingScreenState->nameGlyphs[gNamingScreenState->nameIndex] = 0x4B81;
           break;
       }
     }
-    else if (gUnk_8DF8114->nameIndex > 7) {
-      gUnk_8DF8114->nameIndex = 7;
-      gUnk_8DF8114->nameGlyphs[gUnk_8DF8114->nameIndex] = gUnk_8DF8114->nameGlyphs[gUnk_8DF8114->nameIndex + 1];
+    else if (gNamingScreenState->nameIndex > 7) {
+      gNamingScreenState->nameIndex = 7;
+      gNamingScreenState->nameGlyphs[gNamingScreenState->nameIndex] = gNamingScreenState->nameGlyphs[gNamingScreenState->nameIndex + 1];
     }
   }
   for (i = 0; i < 8; i++) {
     if (i % 2)
-      CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x8000 + (i / 2 * 4 + 2) * 32, gUnk_8DF8114->nameGlyphs[i], 0x901);
+      CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x8000 + (i / 2 * 4 + 2) * 32, gNamingScreenState->nameGlyphs[i], 0x901);
     else
-      CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x8000 + (i / 2 * 4 + 1) * 32, gUnk_8DF8114->nameGlyphs[i], 0x901);
+      CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x8000 + (i / 2 * 4 + 1) * 32, gNamingScreenState->nameGlyphs[i], 0x901);
   }
   LoadCharblock2();
-  if (gUnk_8DF8114->nameIndex <= 7)
-    gUnk_8DF8114->nameIndex++;
-  if (gUnk_8DF8114->nameIndex == 8)
-    gUnk_8DF8114->keyboardMode = 5;
+  if (gNamingScreenState->nameIndex <= 7)
+    gNamingScreenState->nameIndex++;
+  if (gNamingScreenState->nameIndex == 8)
+    gNamingScreenState->keyboardMode = 5;
 }
 
 
 static void ProcessNamingKeyboardInput (void) {
   if (gRepeatedOrNewButtons & DPAD_UP) {
     PlayMusic(SFX_MOVE_CURSOR);
-    if (gUnk_8DF8114->cursorY == 7)
-      gUnk_8DF8114->cursorY = 6;
-    else if (gUnk_8DF8114->cursorY > 0)
-      gUnk_8DF8114->cursorY--;
-    else if (!gUnk_8DF8114->textScrollOffset && gUnk_8DF8114->textScrollOffset + 154 >= strlen(g8DF8030[gUnk_8DF8114->keyboardMode]) / 2)
-      gUnk_8DF8114->cursorY = 6;
+    if (gNamingScreenState->cursorY == 7)
+      gNamingScreenState->cursorY = 6;
+    else if (gNamingScreenState->cursorY > 0)
+      gNamingScreenState->cursorY--;
+    else if (!gNamingScreenState->textScrollOffset && gNamingScreenState->textScrollOffset + 154 >= strlen(gNamingScreenTexts[gNamingScreenState->keyboardMode]) / 2)
+      gNamingScreenState->cursorY = 6;
   }
   if (gRepeatedOrNewButtons & DPAD_DOWN) {
     PlayMusic(SFX_MOVE_CURSOR);
-    if (gUnk_8DF8114->cursorY == -1)
-      gUnk_8DF8114->cursorY = 0;
-    else if (gUnk_8DF8114->cursorY < 6)
-      gUnk_8DF8114->cursorY++;
-    else if (!gUnk_8DF8114->textScrollOffset && gUnk_8DF8114->textScrollOffset + 154 >= strlen(g8DF8030[gUnk_8DF8114->keyboardMode]) / 2)
-      gUnk_8DF8114->cursorY = 0;
+    if (gNamingScreenState->cursorY == -1)
+      gNamingScreenState->cursorY = 0;
+    else if (gNamingScreenState->cursorY < 6)
+      gNamingScreenState->cursorY++;
+    else if (!gNamingScreenState->textScrollOffset && gNamingScreenState->textScrollOffset + 154 >= strlen(gNamingScreenTexts[gNamingScreenState->keyboardMode]) / 2)
+      gNamingScreenState->cursorY = 0;
   }
   if (gRepeatedOrNewButtons & DPAD_LEFT) {
     PlayMusic(SFX_MOVE_CURSOR);
-    if (gUnk_8DF8114->cursorX > 0) {
-      if (gUnk_8DF8114->keyboardMode < 3 && gUnk_8DF8114->cursorX == 6)
-        gUnk_8DF8114->cursorX -= 2;
+    if (gNamingScreenState->cursorX > 0) {
+      if (gNamingScreenState->keyboardMode < 3 && gNamingScreenState->cursorX == 6)
+        gNamingScreenState->cursorX -= 2;
       else
-        gUnk_8DF8114->cursorX--;
+        gNamingScreenState->cursorX--;
     }
     else {
-      gUnk_8DF8114->cursorX = 10;
-      gUnk_8DF8114->inputMode = 1;
-      gUnk_8DF8114->keyboardMode = 5;
+      gNamingScreenState->cursorX = 10;
+      gNamingScreenState->inputMode = 1;
+      gNamingScreenState->keyboardMode = 5;
     }
   }
   if (gRepeatedOrNewButtons & DPAD_RIGHT) {
     PlayMusic(SFX_MOVE_CURSOR);
-    if (gUnk_8DF8114->cursorX < 10) {
-      if (gUnk_8DF8114->keyboardMode < 3 && gUnk_8DF8114->cursorX == 4)
-        gUnk_8DF8114->cursorX += 2;
+    if (gNamingScreenState->cursorX < 10) {
+      if (gNamingScreenState->keyboardMode < 3 && gNamingScreenState->cursorX == 4)
+        gNamingScreenState->cursorX += 2;
       else
-        gUnk_8DF8114->cursorX++;
+        gNamingScreenState->cursorX++;
     }
     else {
-      gUnk_8DF8114->cursorX = 0;
-      gUnk_8DF8114->inputMode = 1;
-      gUnk_8DF8114->keyboardMode = 5;
+      gNamingScreenState->cursorX = 0;
+      gNamingScreenState->inputMode = 1;
+      gNamingScreenState->keyboardMode = 5;
     }
   }
   if (gRepeatedOrNewButtons & A_BUTTON) {
     PlayMusic(SFX_SELECT);
-    if (gUnk_8DF8114->keyboardMode == 2) {
-      if ((&gUnk_8DF8114->textBuffer[0][gUnk_8DF8114->cursorX] + gUnk_8DF8114->cursorY * 11)->glyph != 0x4081) {
-        gUnk_8DF8114->keyboardMode = gUnk_8DF8114->cursorX + 6 + gUnk_8DF8114->cursorY * 11;
-        gUnk_8DF8114->savedCursorX = gUnk_8DF8114->cursorX;
-        gUnk_8DF8114->savedCursorY = gUnk_8DF8114->cursorY;
-        gUnk_8DF8114->cursorX = 0;
-        gUnk_8DF8114->cursorY = 0;
-        gUnk_8DF8114->textScrollOffset = 0;
+    if (gNamingScreenState->keyboardMode == 2) {
+      if ((&gNamingScreenState->textBuffer[0][gNamingScreenState->cursorX] + gNamingScreenState->cursorY * 11)->glyph != 0x4081) {
+        gNamingScreenState->keyboardMode = gNamingScreenState->cursorX + 6 + gNamingScreenState->cursorY * 11;
+        gNamingScreenState->savedCursorX = gNamingScreenState->cursorX;
+        gNamingScreenState->savedCursorY = gNamingScreenState->cursorY;
+        gNamingScreenState->cursorX = 0;
+        gNamingScreenState->cursorY = 0;
+        gNamingScreenState->textScrollOffset = 0;
       }
       else {
         InsertSelectedCharIntoName();
@@ -372,21 +372,21 @@ static void ProcessNamingKeyboardInput (void) {
     }
     else {
       InsertSelectedCharIntoName();
-      if (gUnk_8DF8114->keyboardMode > 5) {
-        gUnk_8DF8114->keyboardMode = 2;
-        gUnk_8DF8114->cursorX = gUnk_8DF8114->savedCursorX;
-        gUnk_8DF8114->cursorY = gUnk_8DF8114->savedCursorY;
-        gUnk_8DF8114->textScrollOffset = 0;
+      if (gNamingScreenState->keyboardMode > 5) {
+        gNamingScreenState->keyboardMode = 2;
+        gNamingScreenState->cursorX = gNamingScreenState->savedCursorX;
+        gNamingScreenState->cursorY = gNamingScreenState->savedCursorY;
+        gNamingScreenState->textScrollOffset = 0;
         RedrawNamingScreenText();
       }
     }
   }
   if (gRepeatedOrNewButtons & B_BUTTON) {
-    if (gUnk_8DF8114->keyboardMode > 5) {
-      gUnk_8DF8114->keyboardMode = 2;
-      gUnk_8DF8114->cursorX = gUnk_8DF8114->savedCursorX;
-      gUnk_8DF8114->cursorY = gUnk_8DF8114->savedCursorY;
-      gUnk_8DF8114->textScrollOffset = 0;
+    if (gNamingScreenState->keyboardMode > 5) {
+      gNamingScreenState->keyboardMode = 2;
+      gNamingScreenState->cursorX = gNamingScreenState->savedCursorX;
+      gNamingScreenState->cursorY = gNamingScreenState->savedCursorY;
+      gNamingScreenState->textScrollOffset = 0;
       RedrawNamingScreenText();
     }
     else
@@ -396,46 +396,46 @@ static void ProcessNamingKeyboardInput (void) {
 
 
 static void ScrollNamingScreenText (void) {
-  if (strlen(g8DF8030[gUnk_8DF8114->keyboardMode]) <= 154 * 2)
+  if (strlen(gNamingScreenTexts[gNamingScreenState->keyboardMode]) <= 154 * 2)
     return;
-  if (gRepeatedOrNewButtons & DPAD_UP && !gUnk_8DF8114->cursorY) {
-    if (gUnk_8DF8114->textScrollOffset > 11)
-      gUnk_8DF8114->textScrollOffset -= 11;
+  if (gRepeatedOrNewButtons & DPAD_UP && !gNamingScreenState->cursorY) {
+    if (gNamingScreenState->textScrollOffset > 11)
+      gNamingScreenState->textScrollOffset -= 11;
     else
-      gUnk_8DF8114->textScrollOffset = 0;
+      gNamingScreenState->textScrollOffset = 0;
   }
-  if (gRepeatedOrNewButtons & DPAD_DOWN && gUnk_8DF8114->cursorY == 6) {
-    if (gUnk_8DF8114->textScrollOffset + 165 < strlen(g8DF8030[gUnk_8DF8114->keyboardMode]) / 2)
-      gUnk_8DF8114->textScrollOffset += 11;
+  if (gRepeatedOrNewButtons & DPAD_DOWN && gNamingScreenState->cursorY == 6) {
+    if (gNamingScreenState->textScrollOffset + 165 < strlen(gNamingScreenTexts[gNamingScreenState->keyboardMode]) / 2)
+      gNamingScreenState->textScrollOffset += 11;
     else
-      gUnk_8DF8114->textScrollOffset = strlen(g8DF8030[gUnk_8DF8114->keyboardMode]) / 2 - 154;
+      gNamingScreenState->textScrollOffset = strlen(gNamingScreenTexts[gNamingScreenState->keyboardMode]) / 2 - 154;
   }
   if (gRepeatedOrNewButtons & 0xC0)
     RedrawNamingScreenText();
 }
 
 static void RedrawNamingScreenText (void) {
-  if (!gUnk_8DF8114->textScrollOffset
-    && gUnk_8DF8114->textScrollOffset + 154 > strlen(g8DF8030[gUnk_8DF8114->keyboardMode]) / 2
-    && gUnk_8DF8114->keyboardMode != 5)
+  if (!gNamingScreenState->textScrollOffset
+    && gNamingScreenState->textScrollOffset + 154 > strlen(gNamingScreenTexts[gNamingScreenState->keyboardMode]) / 2
+    && gNamingScreenState->keyboardMode != 5)
       bzero(gBgVram.cbb0 + 0x8620, 0x4D00);
-  strncpy((u8*)gUnk_8DF8114->textBuffer, g8DF8030[gUnk_8DF8114->keyboardMode] + gUnk_8DF8114->textScrollOffset * 2, 308);
-  CopyZeroTerminatedStringTilesToVRAMBuffer((u32*)(gBgVram.cbb0 + 0x8620), (u8*)gUnk_8DF8114->textBuffer, 0x901);
+  strncpy((u8*)gNamingScreenState->textBuffer, gNamingScreenTexts[gNamingScreenState->keyboardMode] + gNamingScreenState->textScrollOffset * 2, 308);
+  CopyZeroTerminatedStringTilesToVRAMBuffer((u32*)(gBgVram.cbb0 + 0x8620), (u8*)gNamingScreenState->textBuffer, 0x901);
   LoadCharblock2();
 }
 
 static void DeleteLastNameChar (void) {
-  if (gUnk_8DF8114->keyboardMode == 5)
+  if (gNamingScreenState->keyboardMode == 5)
     return;
-  if (gUnk_8DF8114->nameIndex) {
+  if (gNamingScreenState->nameIndex) {
     PlayMusic(SFX_CANCEL);
-    gUnk_8DF8114->nameIndex--;
+    gNamingScreenState->nameIndex--;
   }
-  gUnk_8DF8114->nameGlyphs[gUnk_8DF8114->nameIndex] = 0x4081;
-  if (gUnk_8DF8114->nameIndex & 1) // % 2 doesn't match; it reloads gUnk_8DF8114->unk2
-    CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x8000 + (gUnk_8DF8114->nameIndex / 2 * 4 + 2) * 32, gUnk_8DF8114->nameGlyphs[gUnk_8DF8114->nameIndex], 0x901);
+  gNamingScreenState->nameGlyphs[gNamingScreenState->nameIndex] = 0x4081;
+  if (gNamingScreenState->nameIndex & 1) // % 2 doesn't match; it reloads gNamingScreenState->nameIndex
+    CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x8000 + (gNamingScreenState->nameIndex / 2 * 4 + 2) * 32, gNamingScreenState->nameGlyphs[gNamingScreenState->nameIndex], 0x901);
   else
-    CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x8000 + (gUnk_8DF8114->nameIndex / 2 * 4 + 1) * 32, gUnk_8DF8114->nameGlyphs[gUnk_8DF8114->nameIndex], 0x901);
+    CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x8000 + (gNamingScreenState->nameIndex / 2 * 4 + 1) * 32, gNamingScreenState->nameGlyphs[gNamingScreenState->nameIndex], 0x901);
   LoadCharblock2();
 }
 
@@ -448,7 +448,7 @@ struct NamingSpriteGroup {
     u16 attr1;
     u16 attr2;
   }* sprites;
-} extern * gUnk_8DF7FD4[];
+} extern * gSpriteFrameTableA[];
 
 extern u16 gOamBuffer[];
 
@@ -459,56 +459,56 @@ void DrawNamingScreenTopOam (void) {
   u16 i;
 
   ip = 10;
-  if (gUnk_8DF8114->finishedFlag == 1) {
-    for (j = 0; j < gUnk_8DF7FD4[11]->spriteCount; j++, ip++) {
-      ((u16 (*)[4])gOamBuffer)[ip][0] = gUnk_8DF7FD4[11]->sprites[j].attr0;
-      ((u16 (*)[4])gOamBuffer)[ip][1] = gUnk_8DF7FD4[11]->sprites[j].attr1;
-      ((u16 (*)[4])gOamBuffer)[ip][2] = gUnk_8DF7FD4[11]->sprites[j].attr2 | 0x400;
+  if (gNamingScreenState->finishedFlag == 1) {
+    for (j = 0; j < gSpriteFrameTableA[11]->spriteCount; j++, ip++) {
+      ((u16 (*)[4])gOamBuffer)[ip][0] = gSpriteFrameTableA[11]->sprites[j].attr0;
+      ((u16 (*)[4])gOamBuffer)[ip][1] = gSpriteFrameTableA[11]->sprites[j].attr1;
+      ((u16 (*)[4])gOamBuffer)[ip][2] = gSpriteFrameTableA[11]->sprites[j].attr2 | 0x400;
     }
     LoadOam();
-    gUnk_8DF8114->nameGlyphs[8] = 0;
-    for (i = 7; gUnk_8DF8114->nameGlyphs[i] == 0x4081 || gUnk_8DF8114->nameGlyphs[i] == 0; i--)
-      gUnk_8DF8114->nameGlyphs[i] = 0;
-    strncpy((char *)gPlayerName, (char *)gUnk_8DF8114->nameGlyphs, 19);
+    gNamingScreenState->nameGlyphs[8] = 0;
+    for (i = 7; gNamingScreenState->nameGlyphs[i] == 0x4081 || gNamingScreenState->nameGlyphs[i] == 0; i--)
+      gNamingScreenState->nameGlyphs[i] = 0;
+    strncpy((char *)gPlayerName, (char *)gNamingScreenState->nameGlyphs, 19);
     FadeOutNamingScreen();
   } else {
-    for (j = 0; j < gUnk_8DF7FD4[10]->spriteCount; j++, ip++) {
-      ((u16 (*)[4])gOamBuffer)[ip][0] = gUnk_8DF7FD4[10]->sprites[j].attr0;
-      ((u16 (*)[4])gOamBuffer)[ip][1] = gUnk_8DF7FD4[10]->sprites[j].attr1;
-      ((u16 (*)[4])gOamBuffer)[ip][2] = gUnk_8DF7FD4[10]->sprites[j].attr2 | 0x400;
+    for (j = 0; j < gSpriteFrameTableA[10]->spriteCount; j++, ip++) {
+      ((u16 (*)[4])gOamBuffer)[ip][0] = gSpriteFrameTableA[10]->sprites[j].attr0;
+      ((u16 (*)[4])gOamBuffer)[ip][1] = gSpriteFrameTableA[10]->sprites[j].attr1;
+      ((u16 (*)[4])gOamBuffer)[ip][2] = gSpriteFrameTableA[10]->sprites[j].attr2 | 0x400;
     }
   }
 }
 /*
 void DrawNamingScreenModeIcons (void) {
   u16 ip = 0;
-  if (gUnk_8DF8114->unk32 == 5) {
+  if (gNamingScreenState->keyboardMode == 5) {
     u16 i, j;
     for (i = 0; i < 5; i++) {
-      for (j = 0; j < gUnk_8DF7FD4[i]->unk1; j++, ip++) {
-        gOamBuffer[ip][0] = gUnk_8DF7FD4[i]->sprites[j].unk0;
-        gOamBuffer[ip][1] = gUnk_8DF7FD4[i]->sprites[j].unk2;
-        gOamBuffer[ip][2] = gUnk_8DF7FD4[i]->sprites[j].unk4 | 0x400;
+      for (j = 0; j < gSpriteFrameTableA[i]->spriteCount; j++, ip++) {
+        gOamBuffer[ip][0] = gSpriteFrameTableA[i]->sprites[j].attr0;
+        gOamBuffer[ip][1] = gSpriteFrameTableA[i]->sprites[j].attr1;
+        gOamBuffer[ip][2] = gSpriteFrameTableA[i]->sprites[j].attr2 | 0x400;
       }
     }
   }
-  else if (gUnk_8DF8114->unk32 < 5) {
+  else if (gNamingScreenState->keyboardMode < 5) {
     u16 i, j;
     for (i = 0; i < 5; i++) {
-      for (j = 0; j < gUnk_8DF7FD4[i]->unk1; j++, ip++) {
-        gOamBuffer[ip][0] = gUnk_8DF7FD4[i]->sprites[j].unk0;
-        gOamBuffer[ip][1] = gUnk_8DF7FD4[i]->sprites[j].unk2;
-        gOamBuffer[ip][2] = gUnk_8DF7FD4[i]->sprites[j].unk4 | 0x400;
+      for (j = 0; j < gSpriteFrameTableA[i]->spriteCount; j++, ip++) {
+        gOamBuffer[ip][0] = gSpriteFrameTableA[i]->sprites[j].attr0;
+        gOamBuffer[ip][1] = gSpriteFrameTableA[i]->sprites[j].attr1;
+        gOamBuffer[ip][2] = gSpriteFrameTableA[i]->sprites[j].attr2 | 0x400;
       }
     }
   }
   else {
     u16 i, j;
     for (i = 0; i < 5; i++) {
-      for (j = 0; j < gUnk_8DF7FD4[i]->unk1; j++, ip++) {
-        gOamBuffer[ip][0] = gUnk_8DF7FD4[i]->sprites[j].unk0;
-        gOamBuffer[ip][1] = gUnk_8DF7FD4[i]->sprites[j].unk2;
-        gOamBuffer[ip][2] = gUnk_8DF7FD4[i]->sprites[j].unk4 | 0x400;
+      for (j = 0; j < gSpriteFrameTableA[i]->spriteCount; j++, ip++) {
+        gOamBuffer[ip][0] = gSpriteFrameTableA[i]->sprites[j].attr0;
+        gOamBuffer[ip][1] = gSpriteFrameTableA[i]->sprites[j].attr1;
+        gOamBuffer[ip][2] = gSpriteFrameTableA[i]->sprites[j].attr2 | 0x400;
       }
     }
   }
@@ -549,30 +549,30 @@ void DrawNamingScreenCursors (void) {
   u32 big;
   u32 d;
   u32 eight;
-  if (gUnk_8DF8114->inputMode == 0) {
-    for (j = 0; j < gUnk_8DF7FD4[14]->spriteCount; j++, ip++) {
-      ((u32 *)gOamBuffer)[ip * 2] = gUnk_8DF7FD4[14]->sprites[j].attr0 | 0x300
-        | ((((gUnk_8DF8114->cursorX << 4) + 3) << 16) & 0x01FF0000)
-        | (((gUnk_8DF8114->cursorY << 4) + 0x1F) & 0xFF)
-        | ((u32)gUnk_8DF7FD4[14]->sprites[j].attr1 << 16);
-      ((u16 *)gOamBuffer)[ip * 4 + 2] = gUnk_8DF7FD4[14]->sprites[j].attr2;
+  if (gNamingScreenState->inputMode == 0) {
+    for (j = 0; j < gSpriteFrameTableA[14]->spriteCount; j++, ip++) {
+      ((u32 *)gOamBuffer)[ip * 2] = gSpriteFrameTableA[14]->sprites[j].attr0 | 0x300
+        | ((((gNamingScreenState->cursorX << 4) + 3) << 16) & 0x01FF0000)
+        | (((gNamingScreenState->cursorY << 4) + 0x1F) & 0xFF)
+        | ((u32)gSpriteFrameTableA[14]->sprites[j].attr1 << 16);
+      ((u16 *)gOamBuffer)[ip * 4 + 2] = gSpriteFrameTableA[14]->sprites[j].attr2;
     }
   } else {
-    for (j = 0; j < gUnk_8DF7FD4[14]->spriteCount; j++, ip++) {
+    for (j = 0; j < gSpriteFrameTableA[14]->spriteCount; j++, ip++) {
       ((u16 *)gOamBuffer)[ip * 4] = 0xA0;
       ((u16 *)gOamBuffer)[ip * 4 + 1] = 0xF0;
       ((u16 *)gOamBuffer)[ip * 4 + 2] = 0xC00;
     }
   }
-  if (gUnk_8DF8114->nameIndex <= 7) {
-    for (j = 0; j < gUnk_8DF7FD4[21]->spriteCount; j++, ip++) {
-      ((u32 *)gOamBuffer)[ip * 2] = gUnk_8DF7FD4[21]->sprites[j].attr0 | 0x8400
-        | ((((gUnk_8DF8114->nameIndex << 19) + 0x400000) & 0x01FF0000) | (big = 0x2000000))
-        | ((d = (((u32)gUnk_8DF7FD4[21]->sprites[j].attr1 & 0x3FFF) << 16)) | (eight = 8));
-      ((u16 *)gOamBuffer)[ip * 4 + 2] = gUnk_8DF7FD4[21]->sprites[j].attr2 | 0x400;
+  if (gNamingScreenState->nameIndex <= 7) {
+    for (j = 0; j < gSpriteFrameTableA[21]->spriteCount; j++, ip++) {
+      ((u32 *)gOamBuffer)[ip * 2] = gSpriteFrameTableA[21]->sprites[j].attr0 | 0x8400
+        | ((((gNamingScreenState->nameIndex << 19) + 0x400000) & 0x01FF0000) | (big = 0x2000000))
+        | ((d = (((u32)gSpriteFrameTableA[21]->sprites[j].attr1 & 0x3FFF) << 16)) | (eight = 8));
+      ((u16 *)gOamBuffer)[ip * 4 + 2] = gSpriteFrameTableA[21]->sprites[j].attr2 | 0x400;
     }
   } else {
-    for (j = 0; j < gUnk_8DF7FD4[21]->spriteCount; j++, ip++) {
+    for (j = 0; j < gSpriteFrameTableA[21]->spriteCount; j++, ip++) {
       ((u16 *)gOamBuffer)[ip * 4] = 0xA0;
       ((u16 *)gOamBuffer)[ip * 4 + 1] = 0xF0;
       ((u16 *)gOamBuffer)[ip * 4 + 2] = 0xC00;
@@ -597,25 +597,25 @@ void UpdateNamingScreenModeIconAnimation (void) {
     ((u16 (*)[4])gOamBuffer)[ip][2] = 0xC00;
   }
   ip = 25;
-  h = gUnk_8DF8114;
+  h = gNamingScreenState;
   if (h->inputMode == 1) {
     if (h->keyboardMode <= 5) {
-      if (h->animTimer == gUnk_8DF7FD4[h->keyboardMode + 15][h->animFrame].duration) {
+      if (h->animTimer == gSpriteFrameTableA[h->keyboardMode + 15][h->animFrame].duration) {
         h->animTimer = 0;
-        gUnk_8DF8114->animFrame++;
+        gNamingScreenState->animFrame++;
       } else {
-        gUnk_8DF8114->animTimer++;
+        gNamingScreenState->animTimer++;
       }
-      if (gUnk_8DF7FD4[gUnk_8DF8114->keyboardMode + 15][gUnk_8DF8114->animFrame].duration == 0)
-        gUnk_8DF8114->animFrame = 0;
+      if (gSpriteFrameTableA[gNamingScreenState->keyboardMode + 15][gNamingScreenState->animFrame].duration == 0)
+        gNamingScreenState->animFrame = 0;
       j = 0;
-      if (j < gUnk_8DF7FD4[gUnk_8DF8114->keyboardMode + 15][gUnk_8DF8114->animFrame].spriteCount) {
+      if (j < gSpriteFrameTableA[gNamingScreenState->keyboardMode + 15][gNamingScreenState->animFrame].spriteCount) {
       do {
-        ((u16 (*)[4])gOamBuffer)[ip][0] = gUnk_8DF7FD4[(s = gUnk_8DF8114)->keyboardMode + 15][s->animFrame].sprites[j].attr0;
-        ((u16 (*)[4])gOamBuffer)[ip][1] = gUnk_8DF7FD4[s->keyboardMode + 15][s->animFrame].sprites[j].attr1;
-        ((u16 (*)[4])gOamBuffer)[ip][2] = gUnk_8DF7FD4[s->keyboardMode + 15][s->animFrame].sprites[j].attr2;
+        ((u16 (*)[4])gOamBuffer)[ip][0] = gSpriteFrameTableA[(s = gNamingScreenState)->keyboardMode + 15][s->animFrame].sprites[j].attr0;
+        ((u16 (*)[4])gOamBuffer)[ip][1] = gSpriteFrameTableA[s->keyboardMode + 15][s->animFrame].sprites[j].attr1;
+        ((u16 (*)[4])gOamBuffer)[ip][2] = gSpriteFrameTableA[s->keyboardMode + 15][s->animFrame].sprites[j].attr2;
         j++; ip++;
-      } while (j < gUnk_8DF7FD4[s->keyboardMode + 15][s->animFrame].spriteCount);
+      } while (j < gSpriteFrameTableA[s->keyboardMode + 15][s->animFrame].spriteCount);
       }
     } else {
       /* The do-while(0) nesting depths below are load-bearing: they add
@@ -624,23 +624,23 @@ void UpdateNamingScreenModeIconAnimation (void) {
          tmp restore keep idx from being constant-folded into the table
          address (tbl+68) and kill the CSEd address across the join, so
          both uses recompute idx*4 from the idx register. */
-      do { do { do { do { do { do { do { do { do { do { do { do { do { tbl = gUnk_8DF7FD4; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+      do { do { do { do { do { do { do { do { do { do { do { do { do { tbl = gSpriteFrameTableA; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
       do { do { do { do { do { do { do { do { do { do { idx = 17; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
       do { do { if (idx == 18) idx = j;
       if (idx == 19) idx = j; } while (0); } while (0);
       if (h->animTimer == tbl[idx][h->animFrame].duration) {
         h->animTimer = 0;
-        gUnk_8DF8114->animFrame++;
+        gNamingScreenState->animFrame++;
       } else {
-        gUnk_8DF8114->animTimer++;
+        gNamingScreenState->animTimer++;
       }
       tmp = idx; idx = j; idx = tmp;
-      if (tbl[idx][(t = gUnk_8DF8114)->animFrame].duration == 0)
+      if (tbl[idx][(t = gNamingScreenState)->animFrame].duration == 0)
         t->animFrame = 0;
       j = 0;
-      if (j < tbl[idx][gUnk_8DF8114->animFrame].spriteCount) {
+      if (j < tbl[idx][gNamingScreenState->animFrame].spriteCount) {
       do {
-        ((u16 (*)[4])gOamBuffer)[ip][0] = tbl[idx][(t = gUnk_8DF8114)->animFrame].sprites[j].attr0;
+        ((u16 (*)[4])gOamBuffer)[ip][0] = tbl[idx][(t = gNamingScreenState)->animFrame].sprites[j].attr0;
         ((u16 (*)[4])gOamBuffer)[ip][1] = tbl[idx][t->animFrame].sprites[j].attr1;
         ((u16 (*)[4])gOamBuffer)[ip][2] = tbl[idx][t->animFrame].sprites[j].attr2;
         j++; ip++;
@@ -658,7 +658,7 @@ void FadeOutNamingScreen (void) {
   gBLDCNT = 0x6D6;
   gBLDALPHA = 0xC0A;
   gBLDY = 0;
-  gUnk_8DF8114->nameIndex = 8;
+  gNamingScreenState->nameIndex = 8;
   DrawNamingScreenCursors();
   LoadOam();
   for (i = 0; i <= 0x1D; i++)
@@ -690,10 +690,10 @@ s16 fix_inverse (s16);
 __attribute__((section(".text_8007350")))
 void UpdateNamingScreenAffineMatrices (void) {
   u16 *oam;
-  u16 a = fix_mul(sin_cos_table[gUnk_8DF8114->angle + 64], fix_inverse((s16)gUnk_8DF8114->scaleX));
-  u16 b = fix_mul(sin_cos_table[gUnk_8DF8114->angle], fix_inverse((s16)gUnk_8DF8114->scaleX));
-  u16 c = fix_mul(-sin_cos_table[gUnk_8DF8114->angle], fix_inverse((s16)gUnk_8DF8114->scaleY));
-  u16 d = fix_mul(sin_cos_table[gUnk_8DF8114->angle + 64], fix_inverse((s16)gUnk_8DF8114->scaleY));
+  u16 a = fix_mul(sin_cos_table[gNamingScreenState->angle + 64], fix_inverse((s16)gNamingScreenState->scaleX));
+  u16 b = fix_mul(sin_cos_table[gNamingScreenState->angle], fix_inverse((s16)gNamingScreenState->scaleX));
+  u16 c = fix_mul(-sin_cos_table[gNamingScreenState->angle], fix_inverse((s16)gNamingScreenState->scaleY));
+  u16 d = fix_mul(sin_cos_table[gNamingScreenState->angle + 64], fix_inverse((s16)gNamingScreenState->scaleY));
   oam = (u16 *)((u8 *)gOamBuffer + 6);
   oam[0] = a;
   oam[4] = b;
@@ -736,35 +736,35 @@ void DrawNamingScreenModeIcons (void) {
   u16 i;
   u16 j;
   ip = 0;
-  if (gUnk_8DF8114->keyboardMode == 5) {
+  if (gNamingScreenState->keyboardMode == 5) {
     for (i = 0; i < 5; i++) {
-      for (j = 0; j < gUnk_8DF7FD4[i]->spriteCount; j++, ip++) {
-        ((u16 (*)[4])gOamBuffer)[ip][0] = gUnk_8DF7FD4[i]->sprites[j].attr0;
-        ((u16 (*)[4])gOamBuffer)[ip][1] = gUnk_8DF7FD4[i]->sprites[j].attr1;
-        ((u16 (*)[4])gOamBuffer)[ip][2] = gUnk_8DF7FD4[i]->sprites[j].attr2 | 0x400;
+      for (j = 0; j < gSpriteFrameTableA[i]->spriteCount; j++, ip++) {
+        ((u16 (*)[4])gOamBuffer)[ip][0] = gSpriteFrameTableA[i]->sprites[j].attr0;
+        ((u16 (*)[4])gOamBuffer)[ip][1] = gSpriteFrameTableA[i]->sprites[j].attr1;
+        ((u16 (*)[4])gOamBuffer)[ip][2] = gSpriteFrameTableA[i]->sprites[j].attr2 | 0x400;
       }
     }
-  } else if (gUnk_8DF8114->keyboardMode < 5) {
+  } else if (gNamingScreenState->keyboardMode < 5) {
     for (i = 0; i < 5; i++) {
-      for (j = 0; j < gUnk_8DF7FD4[i]->spriteCount; j++, ip++) {
-        ((u16 (*)[4])gOamBuffer)[ip][0] = gUnk_8DF7FD4[i]->sprites[j].attr0;
-        ((u16 (*)[4])gOamBuffer)[ip][1] = gUnk_8DF7FD4[i]->sprites[j].attr1;
-        ((u16 (*)[4])gOamBuffer)[ip][2] = gUnk_8DF7FD4[i]->sprites[j].attr2 | 0x400;
+      for (j = 0; j < gSpriteFrameTableA[i]->spriteCount; j++, ip++) {
+        ((u16 (*)[4])gOamBuffer)[ip][0] = gSpriteFrameTableA[i]->sprites[j].attr0;
+        ((u16 (*)[4])gOamBuffer)[ip][1] = gSpriteFrameTableA[i]->sprites[j].attr1;
+        ((u16 (*)[4])gOamBuffer)[ip][2] = gSpriteFrameTableA[i]->sprites[j].attr2 | 0x400;
       }
     }
   } else {
     for (i = 0; i < 5; i++) {
       if (i != 2) {
-        for (j = 0; j < gUnk_8DF7FD4[i]->spriteCount; j++, ip++) {
-          ((u16 (*)[4])gOamBuffer)[ip][0] = gUnk_8DF7FD4[i]->sprites[j].attr0;
-          ((u16 (*)[4])gOamBuffer)[ip][1] = gUnk_8DF7FD4[i]->sprites[j].attr1;
-          ((u16 (*)[4])gOamBuffer)[ip][2] = gUnk_8DF7FD4[i]->sprites[j].attr2 | 0x400;
+        for (j = 0; j < gSpriteFrameTableA[i]->spriteCount; j++, ip++) {
+          ((u16 (*)[4])gOamBuffer)[ip][0] = gSpriteFrameTableA[i]->sprites[j].attr0;
+          ((u16 (*)[4])gOamBuffer)[ip][1] = gSpriteFrameTableA[i]->sprites[j].attr1;
+          ((u16 (*)[4])gOamBuffer)[ip][2] = gSpriteFrameTableA[i]->sprites[j].attr2 | 0x400;
         }
       }
     }
-    for (j = 0; j < gUnk_8DF7FD4[7]->spriteCount; j++, ip++) {
+    for (j = 0; j < gSpriteFrameTableA[7]->spriteCount; j++, ip++) {
       u16 *d0 = &((u16 (*)[4])gOamBuffer)[ip][0];
-      struct OamTriple *p = (struct OamTriple *)((u32)(j * sizeof(struct OamTriple)) + (u32)gUnk_8DF7FD4[7]->sprites);
+      struct OamTriple *p = (struct OamTriple *)((u32)(j * sizeof(struct OamTriple)) + (u32)gSpriteFrameTableA[7]->sprites);
       *d0 = p->attr0;
       ((u16 (*)[4])gOamBuffer)[ip][1] = p->attr1;
       ((u16 (*)[4])gOamBuffer)[ip][2] = p->attr2 | 0x400;

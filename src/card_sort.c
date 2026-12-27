@@ -114,7 +114,7 @@ void BuildTrunkOwnedSortKeysByName (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
-    gSortableEntries[i].sortKey = 800 - g80D0444[gLanguage][gCardSortContext.cards[i]];
+    gSortableEntries[i].sortKey = 800 - gCardSortKeyTable[gLanguage][gCardSortContext.cards[i]];
     if (gTrunkCardQty[gCardSortContext.cards[i]])
       gSortableEntries[i].sortKey += 800;
   }
@@ -124,7 +124,7 @@ void BuildBuyShopSortKeysByName (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
-    gSortableEntries[i].sortKey = 800 - g80D0444[gLanguage][gCardSortContext.cards[i]];
+    gSortableEntries[i].sortKey = 800 - gCardSortKeyTable[gLanguage][gCardSortContext.cards[i]];
     if (gShopTempCardQty[gCardSortContext.cards[i]])
       gSortableEntries[i].sortKey += 800;
   }
@@ -134,7 +134,7 @@ void BuildSellShopSortKeysByName (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
-    gSortableEntries[i].sortKey = 800 - g80D0444[gLanguage][gCardSortContext.cards[i]];
+    gSortableEntries[i].sortKey = 800 - gCardSortKeyTable[gLanguage][gCardSortContext.cards[i]];
     if (gPlayerTempCardQty[gCardSortContext.cards[i]])
       gSortableEntries[i].sortKey += 800;
   }
@@ -144,7 +144,7 @@ void BuildTrunkSortKeysByName (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
-    gSortableEntries[i].sortKey = 800 - g80D0444[gLanguage][gCardSortContext.cards[i]];
+    gSortableEntries[i].sortKey = 800 - gCardSortKeyTable[gLanguage][gCardSortContext.cards[i]];
     if (gTotalCardQty[gCardSortContext.cards[i]])
       gSortableEntries[i].sortKey += 800;
   }
@@ -204,7 +204,7 @@ void BuildTrunkOwnedSortKeysByAtk (void) {
   }
 }
 
-extern u16 g80CDEC4[];
+extern u16 gSortableCardIdsE[];
 
 __attribute__((section(".text5_8034AF0")))
 void BuildSortKeysByNumberFromRomCardList (void) {
@@ -214,7 +214,7 @@ void BuildSortKeysByNumberFromRomCardList (void) {
   // initializing i, as in retail.
   u16 count = gCardSortContext.cardCount;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
-    gSortableEntries[i].cardId = g80CDEC4[i];
+    gSortableEntries[i].cardId = gSortableCardIdsE[i];
     gSortableEntries[i].sortKey = 800 - gCardSortContext.cards[i];
   }
   (void)count;
@@ -225,39 +225,39 @@ void BuildSortKeysByName (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
-    gSortableEntries[i].sortKey = 800 - g80D0444[gLanguage][gCardSortContext.cards[i]];
+    gSortableEntries[i].sortKey = 800 - gCardSortKeyTable[gLanguage][gCardSortContext.cards[i]];
   }
 }
 
-extern u16 g80CF184[];
+extern u16 gSortableCardIdsC[];
 
 __attribute__((section(".text5_8034C00")))
 void CopyRomCardListToSortableEntriesMode4 (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
-    gSortableEntries[i].cardId = g80CF184[i];
+    gSortableEntries[i].cardId = gSortableCardIdsC[i];
     gSortableEntries[i].sortKey = 0;
   }
 }
 
-extern u16 g80CF7C4[];
+extern u16 gSortableCardIdsB[];
 
 __attribute__((section(".text5_8034C44")))
 void CopyRomCardListToSortableEntriesMode5 (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
-    gSortableEntries[i].cardId = g80CF7C4[i];
+    gSortableEntries[i].cardId = gSortableCardIdsB[i];
     gSortableEntries[i].sortKey = 0;
   }
 }
 
-extern u16 g80CFE04[];
+extern u16 gSortableCardIdsA[];
 
 __attribute__((section(".text5_8034C88")))
 void CopyRomCardListToSortableEntriesMode6 (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
-    gSortableEntries[i].cardId = g80CFE04[i];
+    gSortableEntries[i].cardId = gSortableCardIdsA[i];
     gSortableEntries[i].sortKey = 0;
   }
 }
@@ -276,17 +276,17 @@ void BuildDeckSortKeysByName (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
-    gSortableEntries[i].sortKey = 800 - g80D0444[gLanguage][gCardSortContext.cards[i]];
+    gSortableEntries[i].sortKey = 800 - gCardSortKeyTable[gLanguage][gCardSortContext.cards[i]];
   }
 }
 
-extern u16 g80CEB44[];
+extern u16 gSortableCardIdsD[];
 
 __attribute__((section(".text5_8034BBC")))
 void CopyRomCardListToSortableEntriesMode3 (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
-    gSortableEntries[i].cardId = g80CEB44[i];
+    gSortableEntries[i].cardId = gSortableCardIdsD[i];
     gSortableEntries[i].sortKey = 0;
   }
 }
@@ -342,7 +342,7 @@ void BuildTrunkSortKeysByTotalQty (void) {
 }
 
 extern u8 gCardMonsterEffects[];
-extern u8 gUnk8094CC3[];
+extern u8 gMonsterEffectFlags[];
 
 // Placed in its own section so it lands at 0x08034778 in the middle of the
 // still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
@@ -355,7 +355,7 @@ void BuildTrunkSortKeysByEffect (void) {
     gSortableEntries[i].sortKey = 800 - cardId;
     if (gTotalCardQty[cardId])
       gSortableEntries[i].sortKey += 0x640;
-    if (gCardMonsterEffects[cardId] || gUnk8094CC3[cardId])
+    if (gCardMonsterEffects[cardId] || gMonsterEffectFlags[cardId])
       gSortableEntries[i].sortKey += 0x320;
   }
 }
@@ -367,7 +367,7 @@ void BuildDeckSortKeysByEffect (void) {
     u16 cardId = gCardSortContext.cards[i];
     gSortableEntries[i].cardId = cardId;
     gSortableEntries[i].sortKey = 800 - cardId;
-    if (gCardMonsterEffects[cardId] || gUnk8094CC3[cardId])
+    if (gCardMonsterEffects[cardId] || gMonsterEffectFlags[cardId])
       gSortableEntries[i].sortKey += 0x320;
   }
 }
@@ -383,7 +383,7 @@ void BuildSellShopSortKeysByEffect (void) {
     u16 cardId = gCardSortContext.cards[i];
     gSortableEntries[i].cardId = cardId;
     gSortableEntries[i].sortKey = 800 - cardId;
-    if (gCardMonsterEffects[cardId] || gUnk8094CC3[cardId])
+    if (gCardMonsterEffects[cardId] || gMonsterEffectFlags[cardId])
       gSortableEntries[i].sortKey += 0x320;
     if (gPlayerTempCardQty[cardId])
       gSortableEntries[i].sortKey += 0x640;
@@ -397,7 +397,7 @@ void BuildBuyShopSortKeysByEffect (void) {
     u16 cardId = gCardSortContext.cards[i];
     gSortableEntries[i].cardId = cardId;
     gSortableEntries[i].sortKey = 800 - cardId;
-    if (gCardMonsterEffects[cardId] || gUnk8094CC3[cardId])
+    if (gCardMonsterEffects[cardId] || gMonsterEffectFlags[cardId])
       gSortableEntries[i].sortKey += 0x320;
     if (gShopTempCardQty[cardId])
       gSortableEntries[i].sortKey += 0x640;
@@ -837,14 +837,14 @@ void BubbleSortCardsDescending (void) {
 }
 asm(".align 2, 0");
 
-extern void (*g8E0CC28[])(void);
+extern void (*gCardSortFuncs[])(void);
 __attribute__((section(".text_8034A38")))
 void SortCardsAccordingToContext (void) {
   u32 i;
   if (gCardSortContext.sortMode > 57)
     return;
   ClearSortableEntriesBuffer();
-  g8E0CC28[gCardSortContext.sortMode]();
+  gCardSortFuncs[gCardSortContext.sortMode]();
   SortCardsDescending();
   for (i = 0; i < gCardSortContext.cardCount; i++)
     gCardSortContext.cards[i] = gSortableEntries[i].cardId;

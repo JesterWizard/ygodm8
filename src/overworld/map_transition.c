@@ -17,7 +17,7 @@ void SetNextMapIdStateAndConnection (u16, u16, u16);
 u16 GetCollisionTileAtPosition(u8 x, u8 y);
 u32 IsImpassable (u16);
 u32 GetCollisionConnectionType (u16);
-extern u8 g2021D6C[]; // only used in unused function?
+extern u8 gMapWalkFlags[]; // only used in unused function?
 
 static inline int GetConnectedMapIdInline (u16 arg0) {
   arg0 &= 0x700;
@@ -86,9 +86,9 @@ static void TransitionToWorldMap (u16 arg0) {
 static void UpdatePassableWalkingTile (void) {
   if (gOverworld.objects[0].motionState == MOTION_WALKING) {
     if (!IsImpassable(GetCollisionTileAtPosition(gOverworld.objects[0].x, gOverworld.objects[0].y))) {
-      g2021D6C[0] = 0;
-      g2021D6C[1] = 0;
-      g2021D6C[2] = 1;
+      gMapWalkFlags[0] = 0;
+      gMapWalkFlags[1] = 0;
+      gMapWalkFlags[2] = 1;
     }
   }
 }

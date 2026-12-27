@@ -70,12 +70,12 @@ struct SortableEntry {
 extern struct SortableEntry *gSortableEntries;
 
 
-extern u8 g2023E68;
-extern void (*g8E0CDF0[])(void); // TradeMenu funcs (input: cursor state)
-extern void (*g8E0CE00[])(void);
-extern void (*g8E0CE18[])(void);
-extern void (*g8E0CE40[])(void);
-extern void (*g8E0CE68[])(void);
+extern u8 gTradeMenuPhase;
+extern void (*gTradeMenuFuncs[])(void); // TradeMenu funcs (input: cursor state)
+extern void (*gTradeMenuPhaseFuncs[])(void);
+extern void (*gTradeSortHandlersTrunk[])(void);
+extern void (*gTradeSortHandlersReceived[])(void);
+extern void (*gTradeSortHandlersOffer[])(void);
 extern u16 gNewButtons;
 extern u16 gRepeatedOrNewButtons;
 extern u16 gPressedButtons;
@@ -148,49 +148,49 @@ extern u8 gCardTypes[];
 extern u8 gCardAttributes[];
 extern u8 gCardLevels[];
 extern u8 gCardMonsterEffects[];
-extern u8 gUnk8094CC3[];
+extern u8 gMonsterEffectFlags[];
 extern u32 gCardCosts[];
-extern u16 g80D0444[][801];
-extern u8 g80DD6F0[];
-extern u8 g80DD6F5[];
-extern u8 g80DD6FE[];
-extern u8 g80DD708[];
-extern u16 g80DD73A[];
-extern u8 g80DD744[];
-extern u8 g80DD74A[];
-extern u8 g80DD750[];
-extern u8 g80DD756[];
-extern u8 g80DD774[];
-extern u8 g80DD77F[];
-extern u8 g80DD78A[];
-extern u8 g80DD795[];
-extern u8 g80DD6FA[];
-extern u8 g80DD92E[];
-extern u8 g80DD938[];
-extern u8 g80DD974[];
-extern u8 g80DD976[];
-extern u8 g80DD978[];
-extern u8 g80DD97A[];
-extern u8 g80DD984[];
-extern u8 g80DD98F[];
-extern u8 g80DD99A[];
-extern u8 g80DD9A5[];
-extern u8 g80DD92A[];
-extern u8 g80DD816[];
-extern u8 g80DD820[];
-extern u8 g80DD85C[];
-extern u8 g80DD862[];
-extern u8 g80DD868[];
-extern u8 g80DD86E[];
-extern u8 g80DD88C[];
-extern u8 g80DD897[];
-extern u8 g80DD8A2[];
-extern u8 g80DD8AD[];
-extern u8 g80DD812[];
-extern u8 g80DD670[];
-extern u8 g80DD674[];
-extern u8 g80DD678[];
-extern u16 g80DD698[];
+extern u16 gCardSortKeyTable[][801];
+extern u8 gTradeXTable[];
+extern u8 gTradeYTable[];
+extern u8 gTradeTrunkSortNextB[];
+extern u8 gTradeTrunkSortNext[];
+extern u16 gTradeMiniCardTileIds[];
+extern u8 gTradeTrunkCursorNextH[];
+extern u8 gTradeTrunkCursorNextG[];
+extern u8 gTradeTrunkCursorNextF[];
+extern u8 gTradeTrunkCursorNextE[];
+extern u8 gTradeTrunkCursorNextD[];
+extern u8 gTradeTrunkCursorNextC[];
+extern u8 gTradeTrunkCursorNextB[];
+extern u8 gTradeTrunkCursorNextA[];
+extern u8 gTradeTrunkDisplayNext[];
+extern u8 gTradeReceivedSortNextB[];
+extern u8 gTradeReceivedSortNext[];
+extern u8 gTradeQtyCursorNextH[];
+extern u8 gTradeQtyCursorNextG[];
+extern u8 gTradeQtyCursorNextF[];
+extern u8 gTradeQtyCursorNextE[];
+extern u8 gTradeQtyCursorNextD[];
+extern u8 gTradeQtyCursorNextC[];
+extern u8 gTradeQtyCursorNextB[];
+extern u8 gTradeQtyCursorNextA[];
+extern u8 gTradeReceivedDisplayNext[];
+extern u8 gTradeOfferSortNextB[];
+extern u8 gTradeOfferSortNext[];
+extern u8 gTradeOfferCursorNextH[];
+extern u8 gTradeOfferCursorNextG[];
+extern u8 gTradeOfferCursorNextF[];
+extern u8 gTradeOfferCursorNextE[];
+extern u8 gTradeOfferCursorNextD[];
+extern u8 gTradeOfferCursorNextC[];
+extern u8 gTradeOfferCursorNextB[];
+extern u8 gTradeOfferCursorNextA[];
+extern u8 gTradeOfferDisplayNext[];
+extern u8 gTradeMainMenuCursorNextB[];
+extern u8 gTradeMainMenuCursorNextA[];
+extern u8 gTradeBlendStepTable[];
+extern u16 gTradeBlendAlphaSteps[];
 
 void TradeMenuMain (void) {
   unsigned stopProcessing;
@@ -200,7 +200,7 @@ void TradeMenuMain (void) {
   ResetTradeMainMenuAnimation();
   LoadTradeMainMenuScreen();
   stopProcessing = 0;
-  funcTable = g8E0CDF0;
+  funcTable = gTradeMenuFuncs;
   while (stopProcessing != 1) {
     switch (ProcessInput()) {
       case REPEAT_DPAD_UP:
@@ -489,8 +489,8 @@ static void AdjustTradeCardQtyMenu (void) {
         RedrawTradeQtyMenuCursor();
         break;
       case NEW_A_BUTTON:
-        g8E0CE00[g2023E68]();
-        if (g2023E68 == 3)
+        gTradeMenuPhaseFuncs[gTradeMenuPhase]();
+        if (gTradeMenuPhase == 3)
           keepProcessing = 1;
         break;
       case NEW_B_BUTTON:
@@ -802,7 +802,7 @@ static void BuildTradeTrunkSortKeysByName (void) {
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
-    gSortableEntries[i].sortKey = 800 - g80D0444[gLanguage][r4];
+    gSortableEntries[i].sortKey = 800 - gCardSortKeyTable[gLanguage][r4];
     if (gTradeState.trunkQty[r4] || gTradeState.offerQty[r4])
       gSortableEntries[i].sortKey += 0x320;
   }
@@ -840,7 +840,7 @@ static void BuildTradeTrunkSortKeysByEffect (void) {
     u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     gSortableEntries[i].sortKey = 800 - r4;
-    if (gCardMonsterEffects[r4] || gUnk8094CC3[r4])
+    if (gCardMonsterEffects[r4] || gMonsterEffectFlags[r4])
       gSortableEntries[i].sortKey += 0x320;
     if (gTradeState.trunkQty[r4] || gTradeState.offerQty[r4])
       gSortableEntries[i].sortKey += 0x640;
@@ -856,7 +856,7 @@ static void BuildTradeTrunkCardList (void) {
   }
   ClearCardSortContext();
   gCardSortContext.cardCount = 800;
-  g8E0CE18[gTradeState.trunkSortMode]();
+  gTradeSortHandlersTrunk[gTradeState.trunkSortMode]();
   SortCardsDescendingIfCountInRange();
   for (ii = 0; ii < gCardSortContext.cardCount; ii++)
     gTradeState.sortedCards[ii] = gSortableEntries[ii].cardId;
@@ -981,57 +981,57 @@ static int GetTradeTrunkQty (u16 arg0) {
 }
 
 static void SetNextTradeTrunkSortMode (void) {
-  gTradeState.trunkSortMode = g80DD6FE[gTradeState.trunkSortMode];
+  gTradeState.trunkSortMode = gTradeTrunkSortNextB[gTradeState.trunkSortMode];
 }
 
 static void SetPreviousTradeTrunkSortMode (void) {
-  gTradeState.trunkSortMode = g80DD708[gTradeState.trunkSortMode];
+  gTradeState.trunkSortMode = gTradeTrunkSortNext[gTradeState.trunkSortMode];
 }
 
 static void ResortTradeTrunkCardList (void) {
   u32 i;
   ClearCardSortContext();
   gCardSortContext.cardCount = 800;
-  g8E0CE18[gTradeState.trunkSortMode]();
+  gTradeSortHandlersTrunk[gTradeState.trunkSortMode]();
   SortCardsDescendingIfCountInRange();
   for (i = 0; i < gCardSortContext.cardCount; i++)
     gTradeState.sortedCards[i] = gSortableEntries[i].cardId;
 }
 
 static void MoveUpInTradeQtyMenu (void) {
-  gTradeState.trunkSortModeCursor = g80DD744[gTradeState.trunkSortModeCursor];
+  gTradeState.trunkSortModeCursor = gTradeTrunkCursorNextH[gTradeState.trunkSortModeCursor];
 }
 
 static void MoveDownInTradeQtyMenu (void) {
-  gTradeState.trunkSortModeCursor = g80DD74A[gTradeState.trunkSortModeCursor];
+  gTradeState.trunkSortModeCursor = gTradeTrunkCursorNextG[gTradeState.trunkSortModeCursor];
 }
 
 static void MoveLeftInTradeQtyMenu (void) {
-  gTradeState.trunkSortModeCursor = g80DD750[gTradeState.trunkSortModeCursor];
+  gTradeState.trunkSortModeCursor = gTradeTrunkCursorNextF[gTradeState.trunkSortModeCursor];
 }
 
 static void MoveRightInTradeQtyMenu (void) {
-  gTradeState.trunkSortModeCursor = g80DD756[gTradeState.trunkSortModeCursor];
+  gTradeState.trunkSortModeCursor = gTradeTrunkCursorNextE[gTradeState.trunkSortModeCursor];
 }
 
 static void MoveUpInTradeTrunkSortModeMenu (void) {
-  gTradeState.trunkSortModeCursor = g80DD774[gTradeState.trunkSortModeCursor];
+  gTradeState.trunkSortModeCursor = gTradeTrunkCursorNextD[gTradeState.trunkSortModeCursor];
 }
 
 static void MoveDownInTradeTrunkSortModeMenu (void) {
-  gTradeState.trunkSortModeCursor = g80DD77F[gTradeState.trunkSortModeCursor];
+  gTradeState.trunkSortModeCursor = gTradeTrunkCursorNextC[gTradeState.trunkSortModeCursor];
 }
 
 static void MoveLeftInTradeTrunkSortModeMenu (void) {
-  gTradeState.trunkSortModeCursor = g80DD78A[gTradeState.trunkSortModeCursor];
+  gTradeState.trunkSortModeCursor = gTradeTrunkCursorNextB[gTradeState.trunkSortModeCursor];
 }
 
 static void MoveRightInTradeTrunkSortModeMenu (void) {
-  gTradeState.trunkSortModeCursor = g80DD795[gTradeState.trunkSortModeCursor];
+  gTradeState.trunkSortModeCursor = gTradeTrunkCursorNextA[gTradeState.trunkSortModeCursor];
 }
 
 static void CycleTradeTrunkDisplayMode (void) {
-  gTradeState.trunkDisplayMode = g80DD6FA[gTradeState.trunkDisplayMode];
+  gTradeState.trunkDisplayMode = gTradeTrunkDisplayNext[gTradeState.trunkDisplayMode];
 }
 
 void MoveTradeReceivedCursorDown (u16 arg0) {
@@ -1136,7 +1136,7 @@ static void BuildTradeReceivedSortKeysByName (void) {
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
-    gSortableEntries[i].sortKey = 800 - g80D0444[gLanguage][r4];
+    gSortableEntries[i].sortKey = 800 - gCardSortKeyTable[gLanguage][r4];
     if (gTradeState.receivedQty[r4])
       gSortableEntries[i].sortKey += 0x320;
   }
@@ -1174,7 +1174,7 @@ static void BuildTradeReceivedSortKeysByEffect (void) {
     u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     gSortableEntries[i].sortKey = 800 - r4;
-    if (gCardMonsterEffects[r4] || gUnk8094CC3[r4])
+    if (gCardMonsterEffects[r4] || gMonsterEffectFlags[r4])
       gSortableEntries[i].sortKey += 0x320;
     if (gTradeState.receivedQty[r4])
       gSortableEntries[i].sortKey += 0x640;
@@ -1191,7 +1191,7 @@ static void BuildTradeReceivedCardList (void) {
   }
   ClearCardSortContext();
   gCardSortContext.cardCount = 800;
-  g8E0CE40[gTradeState.receivedSortMode]();
+  gTradeSortHandlersReceived[gTradeState.receivedSortMode]();
   SortCardsDescendingIfCountInRange();
   for (ii = 0; ii < gCardSortContext.cardCount; ii++)
     gTradeState.sortedCards[ii] = gSortableEntries[ii].cardId;
@@ -1308,18 +1308,18 @@ static void RemoveTradeReceivedQty (u16 arg0, u8 arg1) {
 }
 
 void SetNextTradeReceivedSortMode (void) {
-  gTradeState.receivedSortMode = g80DD92E[gTradeState.receivedSortMode];
+  gTradeState.receivedSortMode = gTradeReceivedSortNextB[gTradeState.receivedSortMode];
 }
 
 void SetPreviousTradeReceivedSortMode (void) {
-  gTradeState.receivedSortMode = g80DD938[gTradeState.receivedSortMode];
+  gTradeState.receivedSortMode = gTradeReceivedSortNext[gTradeState.receivedSortMode];
 }
 
 void ResortTradeReceivedCardList (void) {
   u32 i;
   ClearCardSortContext();
   gCardSortContext.cardCount = 800;
-  g8E0CE40[gTradeState.receivedSortMode]();
+  gTradeSortHandlersReceived[gTradeState.receivedSortMode]();
   SortCardsDescendingIfCountInRange();
   for (i = 0; i < gCardSortContext.cardCount; i++)
     gTradeState.sortedCards[i] = gSortableEntries[i].cardId;
@@ -1337,39 +1337,39 @@ void BuildTradeReceivedSortKeysByQty (void) {
 }
 
 void MoveUpInTradeReceivedMenu (void) {
-  gTradeState.receivedQtyCursor = g80DD974[gTradeState.receivedQtyCursor];
+  gTradeState.receivedQtyCursor = gTradeQtyCursorNextH[gTradeState.receivedQtyCursor];
 }
 
 void MoveDownInTradeReceivedMenu (void) {
-  gTradeState.receivedQtyCursor = g80DD976[gTradeState.receivedQtyCursor];
+  gTradeState.receivedQtyCursor = gTradeQtyCursorNextG[gTradeState.receivedQtyCursor];
 }
 
 void MoveLeftInTradeReceivedMenu (void) {
-  gTradeState.receivedQtyCursor = g80DD978[gTradeState.receivedQtyCursor];
+  gTradeState.receivedQtyCursor = gTradeQtyCursorNextF[gTradeState.receivedQtyCursor];
 }
 
 void MoveRightInTradeReceivedMenu (void) {
-  gTradeState.receivedQtyCursor = g80DD97A[gTradeState.receivedQtyCursor];
+  gTradeState.receivedQtyCursor = gTradeQtyCursorNextE[gTradeState.receivedQtyCursor];
 }
 
 void MoveUpInTradeReceivedSortModeMenu (void) {
-  gTradeState.receivedQtyCursor = g80DD984[gTradeState.receivedQtyCursor];
+  gTradeState.receivedQtyCursor = gTradeQtyCursorNextD[gTradeState.receivedQtyCursor];
 }
 
 void MoveDownInTradeReceivedSortModeMenu (void) {
-  gTradeState.receivedQtyCursor = g80DD98F[gTradeState.receivedQtyCursor];
+  gTradeState.receivedQtyCursor = gTradeQtyCursorNextC[gTradeState.receivedQtyCursor];
 }
 
 void MoveLeftInTradeReceivedSortModeMenu (void) {
-  gTradeState.receivedQtyCursor = g80DD99A[gTradeState.receivedQtyCursor];
+  gTradeState.receivedQtyCursor = gTradeQtyCursorNextB[gTradeState.receivedQtyCursor];
 }
 
 void MoveRightInTradeReceivedSortModeMenu (void) {
-  gTradeState.receivedQtyCursor = g80DD9A5[gTradeState.receivedQtyCursor];
+  gTradeState.receivedQtyCursor = gTradeQtyCursorNextA[gTradeState.receivedQtyCursor];
 }
 
 void CycleTradeReceivedDisplayMode (void) {
-  gTradeState.receivedDisplayMode = g80DD92A[gTradeState.receivedDisplayMode];
+  gTradeState.receivedDisplayMode = gTradeReceivedDisplayNext[gTradeState.receivedDisplayMode];
 }
 
 void MoveTradeOfferCursorDown (u16 arg0) {
@@ -1474,7 +1474,7 @@ void BuildTradeOfferSortKeysByName (void) {
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
-    gSortableEntries[i].sortKey = 800 - g80D0444[gLanguage][r4];
+    gSortableEntries[i].sortKey = 800 - gCardSortKeyTable[gLanguage][r4];
     if (gTradeState.offerQty[r4])
       gSortableEntries[i].sortKey += 0x320;
   }
@@ -1512,7 +1512,7 @@ void BuildTradeOfferSortKeysByEffect (void) {
     u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     gSortableEntries[i].sortKey = 800 - r4;
-    if (gCardMonsterEffects[r4] || gUnk8094CC3[r4])
+    if (gCardMonsterEffects[r4] || gMonsterEffectFlags[r4])
       gSortableEntries[i].sortKey += 0x320;
     if (gTradeState.offerQty[r4])
       gSortableEntries[i].sortKey += 0x640;
@@ -1529,7 +1529,7 @@ void BuildTradeOfferCardList (void) {
   }
   ClearCardSortContext();
   gCardSortContext.cardCount = 800;
-  g8E0CE68[gTradeState.offerSortMode]();
+  gTradeSortHandlersOffer[gTradeState.offerSortMode]();
   SortCardsDescendingIfCountInRange();
   for (ii = 0; ii < gCardSortContext.cardCount; ii++)
     gTradeState.sortedCards[ii] = gSortableEntries[ii].cardId;
@@ -1665,18 +1665,18 @@ void DecreaseTradeOfferCardCount (u16 arg0) {
 }
 
 void SetNextTradeOfferSortMode (void) {
-  gTradeState.offerSortMode = g80DD816[gTradeState.offerSortMode];
+  gTradeState.offerSortMode = gTradeOfferSortNextB[gTradeState.offerSortMode];
 }
 
 void SetPreviousTradeOfferSortMode (void) {
-  gTradeState.offerSortMode = g80DD820[gTradeState.offerSortMode];
+  gTradeState.offerSortMode = gTradeOfferSortNext[gTradeState.offerSortMode];
 }
 
 void ResortTradeOfferCardList (void) {
   u32 i;
   ClearCardSortContext();
   gCardSortContext.cardCount = 800;
-  g8E0CE68[gTradeState.offerSortMode]();
+  gTradeSortHandlersOffer[gTradeState.offerSortMode]();
   SortCardsDescendingIfCountInRange();
   for (i = 0; i < gCardSortContext.cardCount; i++)
     gTradeState.sortedCards[i] = gSortableEntries[i].cardId;
@@ -1694,54 +1694,54 @@ void BuildTradeOfferSortKeysByQty (void) {
 }
 
 void MoveUpInTradeOfferMenu (void) {
-  gTradeState.offerCursor = g80DD85C[gTradeState.offerCursor];
+  gTradeState.offerCursor = gTradeOfferCursorNextH[gTradeState.offerCursor];
 }
 
 void MoveDownInTradeOfferMenu (void) {
-  gTradeState.offerCursor = g80DD862[gTradeState.offerCursor];
+  gTradeState.offerCursor = gTradeOfferCursorNextG[gTradeState.offerCursor];
 }
 
 void MoveLeftInTradeOfferMenu (void) {
-  gTradeState.offerCursor = g80DD868[gTradeState.offerCursor];
+  gTradeState.offerCursor = gTradeOfferCursorNextF[gTradeState.offerCursor];
 }
 
 void MoveRightInTradeOfferMenu (void) {
-  gTradeState.offerCursor = g80DD86E[gTradeState.offerCursor];
+  gTradeState.offerCursor = gTradeOfferCursorNextE[gTradeState.offerCursor];
 }
 
 void MoveUpInTradeOfferSortModeMenu (void) {
-  gTradeState.offerCursor = g80DD88C[gTradeState.offerCursor];
+  gTradeState.offerCursor = gTradeOfferCursorNextD[gTradeState.offerCursor];
 }
 
 void MoveDownInTradeOfferSortModeMenu (void) {
-  gTradeState.offerCursor = g80DD897[gTradeState.offerCursor];
+  gTradeState.offerCursor = gTradeOfferCursorNextC[gTradeState.offerCursor];
 }
 
 void MoveLeftInTradeOfferSortModeMenu (void) {
-  gTradeState.offerCursor = g80DD8A2[gTradeState.offerCursor];
+  gTradeState.offerCursor = gTradeOfferCursorNextB[gTradeState.offerCursor];
 }
 
 void MoveRightInTradeOfferSortModeMenu (void) {
-  gTradeState.offerCursor = g80DD8AD[gTradeState.offerCursor];
+  gTradeState.offerCursor = gTradeOfferCursorNextA[gTradeState.offerCursor];
 }
 
 void CycleTradeOfferDisplayMode (void) {
-  gTradeState.offerDisplayMode = g80DD812[gTradeState.offerDisplayMode];
+  gTradeState.offerDisplayMode = gTradeOfferDisplayNext[gTradeState.offerDisplayMode];
 }
 
-extern u8 g3000C78[];
-extern u8 g3001078[];
+extern u8 gLinkSendBuffer[];
+extern u8 gLinkRecvBuffer[];
 
-extern u8 g20231E1[];
+extern u8 gTradeSendStaging[];
 extern u8 gTrunkCardQty[];
 
-extern u8 g80DD668[]; // {'Y', 'U', 'G', 'I', 'O', 'H'};
-extern u8 g80DD6B0[];
+extern u8 gTradeTitleChars[]; // {'Y', 'U', 'G', 'I', 'O', 'H'};
+extern u8 gTradeMainMenuCursorTiles[];
 
 struct TradeAnimEntry {
   u8 duration;
   u8 filler4[4];
-} extern *g8FA3558[];
+} extern *gTradeAnimTable[];
 
 u16 ComputeLinkDataChecksum (u8*, u32);
 void InitializeLinkTransferState (void);
@@ -1751,28 +1751,28 @@ void ResetTradeMenuBlendTimer (void);
 void BuildTradeOfferLinkSendBuffer (void) {
   u32 i;
   //TODO: use initializer
-  u8 arr[6]; //sizeof g80DD668
-  memcpy(arr, g80DD668, 6); //sizeof arr
+  u8 arr[6]; //sizeof gTradeTitleChars
+  memcpy(arr, gTradeTitleChars, 6); //sizeof arr
   InitializeLinkTransferState();
-  g3000C78[0] = 0;
+  gLinkSendBuffer[0] = 0;
   for (i = 1; i < 801; i++)
-    g3000C78[i] = g20231E1[i];
-  g3000C78[801 + 0] = arr[0];
-  g3000C78[801 + 1] = arr[1];
-  g3000C78[801 + 2] = arr[2];
-  g3000C78[801 + 3] = arr[3];
-  g3000C78[801 + 4] = arr[4];
-  g3000C78[801 + 5] = arr[5];
-  gLinkState.sendBufferBase = g3000C78;
-  gLinkState.recvBufferBase = g3001078;
+    gLinkSendBuffer[i] = gTradeSendStaging[i];
+  gLinkSendBuffer[801 + 0] = arr[0];
+  gLinkSendBuffer[801 + 1] = arr[1];
+  gLinkSendBuffer[801 + 2] = arr[2];
+  gLinkSendBuffer[801 + 3] = arr[3];
+  gLinkSendBuffer[801 + 4] = arr[4];
+  gLinkSendBuffer[801 + 5] = arr[5];
+  gLinkState.sendBufferBase = gLinkSendBuffer;
+  gLinkState.recvBufferBase = gLinkRecvBuffer;
   gLinkState.transferWordLimit = 807;
-  gLinkState.dataChecksum = ComputeLinkDataChecksum(g3000C78, 807);
+  gLinkState.dataChecksum = ComputeLinkDataChecksum(gLinkSendBuffer, 807);
 }
 
 void TickTradeMainMenuAnimationDelay (void) {
   if (!gTradeState.mainMenuAnimDelay) {
-    u8 temp = g80DD6B0[gTradeState.mainMenuCursor];
-    gTradeState.mainMenuAnimDelay = g8FA3558[temp][gTradeState.mainMenuAnimFrame].duration;
+    u8 temp = gTradeMainMenuCursorTiles[gTradeState.mainMenuCursor];
+    gTradeState.mainMenuAnimDelay = gTradeAnimTable[temp][gTradeState.mainMenuAnimFrame].duration;
   }
   else
     gTradeState.mainMenuAnimDelay--;
@@ -1780,9 +1780,9 @@ void TickTradeMainMenuAnimationDelay (void) {
 
 void AdvanceTradeMainMenuAnimation (void) {
   if (!gTradeState.mainMenuAnimDelay) {
-    u8 temp = g80DD6B0[gTradeState.mainMenuCursor];
+    u8 temp = gTradeMainMenuCursorTiles[gTradeState.mainMenuCursor];
     gTradeState.mainMenuAnimFrame++;
-    if (!g8FA3558[temp][gTradeState.mainMenuAnimFrame].duration)
+    if (!gTradeAnimTable[temp][gTradeState.mainMenuAnimFrame].duration)
       gTradeState.mainMenuAnimFrame = 0;
   }
   TickTradeMainMenuAnimationDelay();
@@ -1817,21 +1817,21 @@ void InitTradeMenuState (void) {
 }
 
 void MoveTradeMainMenuCursorUp (void) {
-  gTradeState.mainMenuCursor = g80DD670[gTradeState.mainMenuCursor];
+  gTradeState.mainMenuCursor = gTradeMainMenuCursorNextB[gTradeState.mainMenuCursor];
 }
 
 void MoveTradeMainMenuCursorDown (void) {
-  gTradeState.mainMenuCursor = g80DD674[gTradeState.mainMenuCursor];
+  gTradeState.mainMenuCursor = gTradeMainMenuCursorNextA[gTradeState.mainMenuCursor];
 }
 
 void AdvanceTradeMenuBlendStep (void) {
   if (!gTradeState.blendTimer)
-    gTradeState.blendStepIndex = g80DD678[gTradeState.blendStepIndex];
+    gTradeState.blendStepIndex = gTradeBlendStepTable[gTradeState.blendStepIndex];
   TickTradeMenuBlendTimer();
 }
 
 void ResetTradeMenuBlend (void) {
-  gTradeState.blendStepIndex = g80DD678[0];
+  gTradeState.blendStepIndex = gTradeBlendStepTable[0];
   ResetTradeMenuBlendTimer();
 }
 
@@ -1849,16 +1849,16 @@ void ResetTradeMenuBlendTimer (void) {
 void ApplyTradeExchangeToTrunk (void) {
   u32 i;
   for (i = 1; i < 801; i++) {
-    AddTradeReceivedQty(i, g3001078[i]);
+    AddTradeReceivedQty(i, gLinkRecvBuffer[i]);
     RemoveCardQtyFromTrunk(i, gTradeState.offerQty[i]);
     AddCardQtyToTrunk(i, gTradeState.receivedQty[i]);
   }
 }
 
 void ResetTradeMainMenuAnimation (void) {
-  u8 temp = g80DD6B0[gTradeState.mainMenuCursor];
+  u8 temp = gTradeMainMenuCursorTiles[gTradeState.mainMenuCursor];
   gTradeState.mainMenuAnimFrame = 0;
-  gTradeState.mainMenuAnimDelay = g8FA3558[temp][gTradeState.mainMenuAnimFrame].duration;
+  gTradeState.mainMenuAnimDelay = gTradeAnimTable[temp][gTradeState.mainMenuAnimFrame].duration;
 }
 
 void SetTradeMainMenuCursorToExit (void) {
@@ -1917,14 +1917,14 @@ void LoadTradeTrunkScreenGraphics (void) {
   SetTradeTrunkBlending();
 }
 
-extern u8 g80DD6B4[];
-extern u8 g80DD6B9[];
+extern u8 gTradeColTableM[];
+extern u8 gTradeOffsetTableM[];
 __attribute__((section(".text6_80390B8")))
 void DrawTradeTrunkCardId (u8 arg0) {
   u32 offset;
   u16 *ptr;
-  const u8 *col = &g80DD6B4[arg0];
-  offset = (g80DD6B9[arg0] << 5) + 0x7C00;
+  const u8 *col = &gTradeColTableM[arg0];
+  offset = (gTradeOffsetTableM[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
   ConvertU16ToDigitBuffer(gCardInfo.id, 1);
@@ -1935,14 +1935,14 @@ void DrawTradeTrunkCardId (u8 arg0) {
 }
 void DrawTradeTrunkCardName (u8);
 void DrawTradeTrunkCardLevelStars (u8);
-extern u8 g80DD6DC[];
-extern u8 g80DD6E1[];
+extern u8 gTradeColTableK[];
+extern u8 gTradeOffsetTableK[];
 __attribute__((section(".text6_803A264")))
 void DrawTradeTrunkCardTrunkQty (u8 arg0) {
   u32 offset;
   u16 *ptr;
-  const u8 *col = &g80DD6DC[arg0];
-  offset = (g80DD6E1[arg0] << 5) + 0x7C00;
+  const u8 *col = &gTradeColTableK[arg0];
+  offset = (gTradeOffsetTableK[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
   ConvertU16ToDigitBuffer(gTradeState.trunkQty[GetTradeTrunkCardIdAtCursorOffset(arg0)], 1);
@@ -1952,14 +1952,14 @@ void DrawTradeTrunkCardTrunkQty (u8 arg0) {
   ptr[1] = gDigitBufferU16[2] + 7 | 0x5000;
 }
 void DrawTradeTrunkCardOfferQty (u8);
-extern u8 g80DD6E6[];
-extern u8 g80DD6EB[];
+extern u8 gTradeColTableJ[];
+extern u8 gTradeOffsetTableJ[];
 __attribute__((section(".text6_803A2D4")))
 void DrawTradeTrunkCardOfferQty (u8 arg0) {
   u32 offset;
   u16 *ptr;
-  const u8 *col = &g80DD6E6[arg0];
-  offset = (g80DD6EB[arg0] << 5) + 0x7C00;
+  const u8 *col = &gTradeColTableJ[arg0];
+  offset = (gTradeOffsetTableJ[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
   ConvertU16ToDigitBuffer(gTradeState.offerQty[GetTradeTrunkCardIdAtCursorOffset(arg0)], 0);
@@ -1971,7 +1971,7 @@ void DrawTradeTrunkCardOfferQty (u8 arg0) {
 
 __attribute__((section(".text6_803A34C")))
 void DrawTradeTrunkCardMiniCardImage (u8 arg0) {
-  CopyMiniCardTiles(gBgVram.cbb4 + g80DD73A[arg0] * 32, gCardInfo.id);
+  CopyMiniCardTiles(gBgVram.cbb4 + gTradeMiniCardTileIds[arg0] * 32, gCardInfo.id);
 }
 
 void DrawTradeTrunkSortModeLabel (void);
@@ -2033,10 +2033,10 @@ void LoadTradeOfferScreenGraphics(void) {
   SetTradeOfferBlending();
 }
 
-extern u16 g80DD96A[];
+extern u16 gTradeTileIdsD[];
 __attribute__((section(".text6_803BD18")))
 void DrawTradeReceivedCardMiniCardImage (u8 arg0) {
-  u8 *dest = gBgVram.cbb4 + g80DD96A[arg0] * 32;
+  u8 *dest = gBgVram.cbb4 + gTradeTileIdsD[arg0] * 32;
   u8 val = gTradeState.receivedQty[gCardInfo.id];
   if (val != 0) {
     CopyMiniCardTiles(dest, gCardInfo.id);
@@ -2058,23 +2058,23 @@ void ScrollTradeTrunkRowsUp (void);
 void DrawTradeTrunkSortModeLabel (void);
 void SetTradeTrunkSortModeCursorOam (void);
 void CopyTradeTrunkSortModeCursorOamToWindow (void);
-extern u8 g2023E69;
-extern void (*g8E0CE90[])(u8);
-extern u8 g2023E79;
-extern void (*g8E0CEA0[])(u8);
+extern u8 gTradeCursorStateA;
+extern void (*gTradeCursorHandlersA[])(u8);
+extern u8 gTradeCursorStateC;
+extern void (*gTradeCursorHandlersC[])(u8);
 void DrawTradeReceivedCardId (u8);
 void DrawTradeReceivedCardName (u8);
 
-extern u8 g80DD902[];
-extern u8 g80DD907[];
+extern u8 gTradeColTableD[];
+extern u8 gTradeOffsetTableC[];
 
 __attribute__((section(".text6_803BC88")))
 void DrawTradeReceivedCardLevelStars (u8 arg0) {
   u32 offset;
   u16 *ptr;
   u8 i;
-  const u8 *col = &g80DD902[arg0];
-  offset = (g80DD907[arg0] << 5) + 0x7C00;
+  const u8 *col = &gTradeColTableD[arg0];
+  offset = (gTradeOffsetTableC[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
   i = 0;
@@ -2086,16 +2086,16 @@ void DrawTradeReceivedCardLevelStars (u8 arg0) {
     *ptr-- = 0x5000;
 }
 
-extern u8 g80DD7EA[];
-extern u8 g80DD7EF[];
+extern u8 gTradeColTableG[];
+extern u8 gTradeOffsetTableH[];
 
 __attribute__((section(".text6_803D768")))
 void DrawTradeOfferCardLevelStars (u8 arg0) {
   u32 offset;
   u16 *ptr;
   u8 i;
-  const u8 *col = &g80DD7EA[arg0];
-  offset = (g80DD7EF[arg0] << 5) + 0x7C00;
+  const u8 *col = &gTradeColTableG[arg0];
+  offset = (gTradeOffsetTableH[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
   i = 0;
@@ -2107,14 +2107,14 @@ void DrawTradeOfferCardLevelStars (u8 arg0) {
     *ptr-- = 0x5000;
 }
 
-extern u8 g80DD916[];
-extern u8 g80DD91B[];
+extern u8 gTradeColTableB[];
+extern u8 gTradeOffsetTableA[];
 __attribute__((section(".text6_803AC2C")))
 void DrawTradeReceivedCardQty (u8 arg0) {
   u32 offset;
   u16 *ptr;
-  const u8 *col = &g80DD916[arg0];
-  offset = (g80DD91B[arg0] << 5) + 0x7C00;
+  const u8 *col = &gTradeColTableB[arg0];
+  offset = (gTradeOffsetTableA[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
   if (gTradeState.receivedQty[gCardInfo.id]) {
@@ -2138,9 +2138,9 @@ void SetTradeReceivedScrollbarOam (void);
 void CopyTradeReceivedScrollbarOamToWindow (void);
 void SetTradeReceivedHighlightedCardOam (void);
 void DrawTradeReceivedSortModeLabel (void);
-extern u8 g2023E71;
-extern void (*g8E0CEB0[])(u8);
-extern void (*g8E0CEC0[])(void);
+extern u8 gTradeCursorStateB;
+extern void (*gTradeCursorHandlersB[])(u8);
+extern void (*gTradeFuncsA[])(void);
 u16 ProcessTradeReceivedSelectionInputNoRepeat (void);
 void SetupTradeReceivedScreen (void);
 void LoadTradeReceivedScreenGraphics (void);
@@ -2181,39 +2181,39 @@ void CopySwordTile(void*);
 void CopyShieldTile(void*);
 
 
-extern u16 g8A31F24[][30];
-extern u8 g8A32D34[];
-extern u8 g8A3BCD4[];
-extern u8 g8A3617C[];
-extern u16 g8A3875C[][30];
-extern u16 g8A38C0C[];
-extern u16 g8A351EC[][30];
-extern u16 g8A3569C[];
-extern const u8 g80DD9DC[];
-extern const u8 g80DDF34[];
-extern u16 g8A38D8C[][30];
-extern const u8 g80DE004[];
-extern const u8 g80DE194[];
-extern const u8 g80DE400[];
-extern u16 g8A323D4[][30];
+extern u16 gTitleBgRowsL[][30];
+extern u8 gTitleTilesetD[];
+extern u8 gTitleBlobA[];
+extern u8 gTitleTilesetC[];
+extern u16 gTitleBgRowsH[][30];
+extern u16 gTitlePaletteE[];
+extern u16 gTitleBgRowsJ[][30];
+extern u16 gTitlePaletteF[];
+extern const u8 gTradeTextTilesJ[];
+extern const u8 gStringTilesGfx[];
+extern u16 gTitleBgRowsG[][30];
+extern const u8 gTradeTextTilesI[];
+extern const u8 gTradeTextTilesH[];
+extern const u8 gTradeTextTilesG[];
+extern u16 gTrunkTileRows[][30];
 u16 GetTileFromTileMapBuffer (u8, u8, u16);
 void SetTileInTileMapBuffer(u8, u8, u16, u16);
 void CopyCardIconPalette (void * dest);
-extern const u8 g80DE4C4[];
-extern u8 g8DF811C[];
+extern const u8 gTradeTextTilesF[];
+extern u8 gTrunkTileIndexTable[];
 extern u8 *gAttributeIconTiles[][NUM_LANGUAGES];
 void DrawTradeReceivedCardRows (void);
-extern u16 g80DD8F8[];
-extern u8 g80DD8EE[];
-extern u8 g80DD8F3[];
+extern u16 gTradeTileIdsC[];
+extern u8 gTradeQxTableA[];
+extern u8 gTradeOffsetTableD[];
 void DrawTradeTrunkCardRows (void);
-extern u16 g80DD6C8[];
-extern u8 g80DD6BE[];
-extern u8 g80DD6C3[];
+extern u16 gTradeTileIdsB[];
+extern u8 gTradeDestIndexB[];
+extern u8 gTradeDestIndexA[];
 
 __attribute__((section(".text6_803A10C")))
 void ScrollTradeTrunkRowsDown (void) {
-  u8 *ptr = gBgVram.cbb0 + 0xC000 + g80DD6C8[3] * 32;
+  u8 *ptr = gBgVram.cbb0 + 0xC000 + gTradeTileIdsB[3] * 32;
   CpuSet(ptr, ptr + 0x500, 0x280);
   ptr -= 0x500;
   CpuSet(ptr, ptr + 0x500, 0x280);
@@ -2227,8 +2227,8 @@ void ScrollTradeTrunkRowsDown (void) {
 
 void RedrawTradeTrunkRowsAfterSortMenu (void) {
   u32 i = 0;
-  void (**funcTable)(u8) = g8E0CE90;
-  u8* ptr = &g2023E69;
+  void (**funcTable)(u8) = gTradeCursorHandlersA;
+  u8* ptr = &gTradeCursorStateA;
   for (; i < 5; i++) {
     SetCardInfo((u16)GetTradeTrunkCardIdAtCursorOffset(i));
     DrawTradeTrunkCardId(i);
@@ -2260,8 +2260,8 @@ void RedrawTradeTrunkRowsAfterSortMenu (void) {
 __attribute__((section(".text6_8039BDC")))
 void RedrawTradeTrunkRowsAfterPageOrSortCycle (void) {
   u8 i = 0;
-  void (**funcTable)(u8) = g8E0CE90;
-  u8 *ptr = &g2023E69;
+  void (**funcTable)(u8) = gTradeCursorHandlersA;
+  u8 *ptr = &gTradeCursorStateA;
   do {
     SetCardInfo((u16)GetTradeTrunkCardIdAtCursorOffset(i));
     DrawTradeTrunkCardId(i);
@@ -2319,8 +2319,8 @@ void RedrawTradeTrunkSortModeCursor (void) {
 __attribute__((section(".text6_8039C68")))
 void RedrawTradeTrunkRowsAfterCursorUp (void) {
   u8 i = 0;
-  void (**funcTable)(u8) = g8E0CE90;
-  u8* ptr = &g2023E69;
+  void (**funcTable)(u8) = gTradeCursorHandlersA;
+  u8* ptr = &gTradeCursorStateA;
   for (; i < 5; i++) {
     SetCardInfo((u16)GetTradeTrunkCardIdAtCursorOffset(i));
     DrawTradeTrunkCardId(i);
@@ -2343,10 +2343,10 @@ void RedrawTradeTrunkRowsAfterCursorUp (void) {
 __attribute__((section(".text6_803A3D4")))
 void LoadTradeTrunkBackgroundTiles (void) {
   u32 i;
-  LZ77UnCompWram(g8A32D34, gBgVram.cbb0);
+  LZ77UnCompWram(gTitleTilesetD, gBgVram.cbb0);
   for (i = 0; i < 20; i++)
-    CpuCopy16(g8A351EC[i], gBgVram.cbb0 + 0x7800 + i * 64, 60);
-  CpuCopy16(g8A3569C, gPaletteBuffer, 128);
+    CpuCopy16(gTitleBgRowsJ[i], gBgVram.cbb0 + 0x7800 + i * 64, 60);
+  CpuCopy16(gTitlePaletteF, gPaletteBuffer, 128);
 }
 
 __attribute__((section(".text6_803A588")))
@@ -2359,8 +2359,8 @@ void SetTradeQtyMenuBlending (void) {
 __attribute__((section(".text6_803A6F8")))
 void RedrawTradeReceivedRowsAfterSortMenu (void) {
   u32 i = 0;
-  void (**funcTable)(u8) = g8E0CEA0;
-  u8 *ptr = &g2023E79;
+  void (**funcTable)(u8) = gTradeCursorHandlersC;
+  u8 *ptr = &gTradeCursorStateC;
   for (; i < 5; i++) {
     SetCardInfo((u16)((u16 (*)(u32))GetTradeReceivedCardIdAtCursorOffset)(i));
     DrawTradeReceivedCardId(i);
@@ -2393,13 +2393,13 @@ void LoadTradeReceivedSubmenuLabels (void) {
   u32 i;
   u16 r7;
   CpuFill16(0, gBgVram.cbb0 + 0x8000, 32);
-  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x8020, g80DE004, 0x901);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x8020, gTradeTextTilesI, 0x901);
   for (i = 0; i < 20; i++)
-    CpuCopy16(g8A38D8C[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
+    CpuCopy16(gTitleBgRowsG[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
   r7 = GetTileFromTileMapBuffer(4, 3, 0xB800) & 0xFF00;
   for (i = 0; i < 10; i++) {
-    SetTileInTileMapBuffer(i + 4, 15, 0xB800, (g8DF811C[i] + 61) | r7);
-    SetTileInTileMapBuffer(i + 4, 16, 0xB800, (g8DF811C[i] + 63) | r7);
+    SetTileInTileMapBuffer(i + 4, 15, 0xB800, (gTrunkTileIndexTable[i] + 61) | r7);
+    SetTileInTileMapBuffer(i + 4, 16, 0xB800, (gTrunkTileIndexTable[i] + 63) | r7);
   }
 }
 
@@ -2417,7 +2417,7 @@ void LoadTradeReceivedCardIcons (void) {
   CopyStarTile(gBgVram.cbb0 + 0xC020);
   CopySwordTile(gBgVram.cbb0 + 0xC040);
   CopyShieldTile(gBgVram.cbb0 + 0xC060);
-  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC0E0, g80DE4C4, 0x1801);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC0E0, gTradeTextTilesF, 0x1801);
   i = 0;
   do {
     CpuCopy16(gAttributeIconTiles[i][gLanguage], gBgVram.cbb0 + 0xC220 + i * 128, 128);
@@ -2434,10 +2434,10 @@ void LoadTradeReceivedCardIcons (void) {
   CpuFill16(0x5000, gBgVram.cbb0 + 0xF800, 0x800);
   i = 0;
   do {
-    tile = g80DD8F8[i];
+    tile = gTradeTileIdsC[i];
     /* Forming qx before off is load-bearing: it materialises the x-table address first, as in retail. */
-    qx = g80DD8EE + i;
-    off = (g80DD8F3[i] << 5) + 0x7C00;
+    qx = gTradeQxTableA + i;
+    off = (gTradeOffsetTableD[i] << 5) + 0x7C00;
     p = (u16 *)(gBgVram.cbb0 + ((off + *qx) << 1));
     j = 0;
     do {
@@ -2474,14 +2474,14 @@ __attribute__((section(".text6_803B780")))
 void RedrawTradeReceivedDisplayModeRows (void) {
   u8 i = 0;
   struct TradeState *g = &gTradeState;
-  void (**funcTable)(u8) = g8E0CEA0;
+  void (**funcTable)(u8) = gTradeCursorHandlersC;
   u8 *ptr = &g->receivedDisplayMode;
   u16 temp;
   do {
-    u8 *unk642;
+    u8 *receivedQtyPtr;
     temp = GetTradeReceivedCardIdAtCursorOffset(i);
-    unk642 = g->receivedQty;
-    if (*(u8 *)((u32)temp + (u32)unk642)) {
+    receivedQtyPtr = g->receivedQty;
+    if (*(u8 *)((u32)temp + (u32)receivedQtyPtr)) {
       SetCardInfo(temp);
       funcTable[*ptr](i);
     }
@@ -2601,17 +2601,17 @@ __attribute__((section(".text6_803BAD8")))
 void LoadTradeReceivedSortMenuHeader (void) {
   u32 i;
   CpuFill16(0, gBgVram.cbb0 + 0x8000, 32);
-  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x8020, g80DE194, 0x901);
-  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x9920, g80DE400, 0x901);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x8020, gTradeTextTilesH, 0x901);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x9920, gTradeTextTilesG, 0x901);
   for (i = 0; i < 20; i++)
-    CpuCopy16(g8A323D4[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
+    CpuCopy16(gTrunkTileRows[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
 }
 
 __attribute__((section(".text6_803BB4C")))
 void DrawTradeReceivedCardRows (void) {
   u8 i = 0;
-  void (**funcTable)(u8) = g8E0CEA0;
-  u8* ptr = &g2023E79;
+  void (**funcTable)(u8) = gTradeCursorHandlersC;
+  u8* ptr = &gTradeCursorStateC;
   for (; i < 5; i++) {
     SetCardInfo((u16)GetTradeReceivedCardIdAtCursorOffset(i));
     DrawTradeReceivedCardId(i);
@@ -2625,7 +2625,7 @@ void DrawTradeReceivedCardRows (void) {
 
 __attribute__((section(".text6_803BC18")))
 void ScrollTradeReceivedRowsUp (void) {
-  u8 *ptr = gBgVram.cbb0 + 0xC000 + (g80DD8F8[1] << 5);
+  u8 *ptr = gBgVram.cbb0 + 0xC000 + (gTradeTileIdsC[1] << 5);
   CpuSet(ptr, ptr - 0x500, 0x280);
   ptr += 0x500;
   CpuSet(ptr, ptr - 0x500, 0x280);
@@ -2639,7 +2639,7 @@ void ScrollTradeReceivedRowsUp (void) {
 
 __attribute__((section(".text6_803BBA8")))
 void ScrollTradeReceivedRowsDown (void) {
-  u8 *ptr = gBgVram.cbb0 + 0xC000 + g80DD8F8[3] * 32;
+  u8 *ptr = gBgVram.cbb0 + 0xC000 + gTradeTileIdsC[3] * 32;
   CpuSet(ptr, ptr + 0x500, 0x280);
   ptr -= 0x500;
   CpuSet(ptr, ptr + 0x500, 0x280);
@@ -2654,8 +2654,8 @@ void ScrollTradeReceivedRowsDown (void) {
 __attribute__((section(".text6_803C128")))
 void RedrawTradeOfferRowsAfterSortMenu (void) {
   u32 i = 0;
-  void (**funcTable)(u8) = g8E0CEB0;
-  u8 *ptr = &g2023E71;
+  void (**funcTable)(u8) = gTradeCursorHandlersB;
+  u8 *ptr = &gTradeCursorStateB;
   for (; i < 5; i++) {
     SetCardInfo((u16)((u16 (*)(u32))GetTradeOfferCardIdAtCursorOffset)(i));
     DrawTradeOfferCardId(i);
@@ -2683,7 +2683,7 @@ void RedrawTradeOfferRowsAfterSortMenu (void) {
   REG_DISPCNT |= DISPCNT_WIN1_ON;
 }
 
-extern u16 g8A3581C[][30];
+extern u16 gTitleBgRowsI[][30];
 
 __attribute__((section(".text6_803C1E4")))
 void LoadTradeOfferSubmenuLabels (void) {
@@ -2694,24 +2694,24 @@ void LoadTradeOfferSubmenuLabels (void) {
   CpuFill16(0, base = (void *)0x02008400, 32);
   CopyStringTilesToVRAMBuffer(base + 0x20, (const u8 *)0x080DE594, 0x901);
   for (i = 0; i < 20; i++)
-    CpuCopy16(g8A3581C[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
+    CpuCopy16(gTitleBgRowsI[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
   r7 = GetTileFromTileMapBuffer(4, 3, 0xB800) & 0xFF00;
   for (i = 0; i < 10; i++) {
-    SetTileInTileMapBuffer(i + 4, 5, 0xB800, (g8DF811C[i] + 21) | r7);
-    SetTileInTileMapBuffer(i + 4, 6, 0xB800, (g8DF811C[i] + 23) | r7);
-    SetTileInTileMapBuffer(i + 4, 15, 0xB800, (g8DF811C[i] + 61) | r7);
-    SetTileInTileMapBuffer(i + 4, 16, 0xB800, (g8DF811C[i] + 63) | r7);
+    SetTileInTileMapBuffer(i + 4, 5, 0xB800, (gTrunkTileIndexTable[i] + 21) | r7);
+    SetTileInTileMapBuffer(i + 4, 6, 0xB800, (gTrunkTileIndexTable[i] + 23) | r7);
+    SetTileInTileMapBuffer(i + 4, 15, 0xB800, (gTrunkTileIndexTable[i] + 61) | r7);
+    SetTileInTileMapBuffer(i + 4, 16, 0xB800, (gTrunkTileIndexTable[i] + 63) | r7);
   }
   for (i = 0; i < 14; i++) {
-    SetTileInTileMapBuffer(i + 16, 5, 0xB800, (g8DF811C[i] + 81) | r7);
-    SetTileInTileMapBuffer(i + 16, 6, 0xB800, (g8DF811C[i] + 83) | r7);
+    SetTileInTileMapBuffer(i + 16, 5, 0xB800, (gTrunkTileIndexTable[i] + 81) | r7);
+    SetTileInTileMapBuffer(i + 16, 6, 0xB800, (gTrunkTileIndexTable[i] + 83) | r7);
   }
 }
 
 extern u8 *gTypeIconTiles[][NUM_LANGUAGES];
-extern u8 g80DD7D6[];
-extern u8 g80DD7DB[];
-extern u16 g80DD7E0[];
+extern u8 gTradeColTableH[];
+extern u8 gTradeRowOffsetTableA[];
+extern u16 gTradeTileIds[];
 void DrawTradeOfferCardRows (void);
 
 __attribute__((section(".text6_803C308")))
@@ -2741,9 +2741,9 @@ void LoadTradeOfferCardIcons (void) {
   {
     u8 j;
     for (i = 0; i < 5; i++) {
-      u16 tile = g80DD7E0[i];
-      u16 col = g80DD7D6[i];
-      u32 rowOff = (g80DD7DB[i] << 5) + 0x7C00;
+      u16 tile = gTradeTileIds[i];
+      u16 col = gTradeColTableH[i];
+      u32 rowOff = (gTradeRowOffsetTableA[i] << 5) + 0x7C00;
       u16 *dest = (u16 *)(gBgVram.cbb0 + ((rowOff + col) << 1));
       for (j = 0; j < 7; j++) {
         dest[0] = (tile & 0x3FF) | 0x5000;
@@ -2758,8 +2758,8 @@ void LoadTradeOfferCardIcons (void) {
   DrawTradeOfferCardRows();
 }
 
-extern u8 g80DD808[];
-extern u8 g80DD80D[];
+extern u8 gTradeColOffsets[];
+extern u8 gTradeRowOffsets[];
 
 __attribute__((section(".text6_803CCAC")))
 void DrawTradeOfferCardBlankInfoTiles (u8 arg0) {
@@ -2768,10 +2768,10 @@ void DrawTradeOfferCardBlankInfoTiles (u8 arg0) {
   const u8 *qx;
   u32 off;
   u8 i;
-  tile = g80DD7E0[arg0] + 0x1C;
+  tile = gTradeTileIds[arg0] + 0x1C;
   /* Forming qx before off is load-bearing: it materialises the x-table address first, as in retail. */
-  qx = g80DD808 + arg0;
-  off = (g80DD80D[arg0] << 5) + 0x7C00;
+  qx = gTradeColOffsets + arg0;
+  off = (gTradeRowOffsets[arg0] << 5) + 0x7C00;
   dest = (u16 *)(gBgVram.cbb0 + ((off + *qx) << 1));
   i = 0;
   do {
@@ -2784,26 +2784,26 @@ void DrawTradeOfferCardBlankInfoTiles (u8 arg0) {
   } while (++i <= 2);
 }
 
-extern u16 g80DD82A[];
+extern u16 gTradeOfferSortTiles[];
 
 __attribute__((section(".text6_after_803CCAC")))
 void DrawTradeOfferSortModeLabel (void) {
   u16 *dest = (u16 *)0x02007438;
-  *dest = (g80DD82A[gTradeState.offerSortMode] & 0x3FF) | 0x5000;
+  *dest = (gTradeOfferSortTiles[gTradeState.offerSortMode] & 0x3FF) | 0x5000;
   dest++;
-  *dest = ((g80DD82A[gTradeState.offerSortMode] + 1) & 0x3FF) | 0x5000;
+  *dest = ((gTradeOfferSortTiles[gTradeState.offerSortMode] + 1) & 0x3FF) | 0x5000;
   dest += 31;
-  *dest = ((g80DD82A[gTradeState.offerSortMode] + 2) & 0x3FF) | 0x5000;
-  dest[1] = ((g80DD82A[gTradeState.offerSortMode] + 3) & 0x3FF) | 0x5000;
+  *dest = ((gTradeOfferSortTiles[gTradeState.offerSortMode] + 2) & 0x3FF) | 0x5000;
+  dest[1] = ((gTradeOfferSortTiles[gTradeState.offerSortMode] + 3) & 0x3FF) | 0x5000;
 }
 
 __attribute__((section(".text6_after_8039C68_803E488")))
 void ShowTradeReceivedCardsScreen (void) {
   unsigned stopProcessing;
-  u8 *unk642;
+  u8 *receivedQtyPtr;
   SetupTradeReceivedScreen();
   stopProcessing = 0;
-  unk642 = gTradeState.receivedQty;
+  receivedQtyPtr = gTradeState.receivedQty;
   while (stopProcessing != 1) {
     switch ((u16)ProcessTradeReceivedSelectionInputNoRepeat()) {
       case 0x40:
@@ -2829,7 +2829,7 @@ void ShowTradeReceivedCardsScreen (void) {
       case 1:
         /* Cast to a u32-returning call: retail adds the return value
            to the base with no u16 zero-extension. */
-        if (*(u8 *)(((u32 (*)(u8))GetTradeReceivedCardIdAtCursorOffset)(2) + (u32)unk642)) {
+        if (*(u8 *)(((u32 (*)(u8))GetTradeReceivedCardIdAtCursorOffset)(2) + (u32)receivedQtyPtr)) {
           RunTradeReceivedCardSubmenu();
           CloseTradeReceivedSubmenuGraphics();
         }
@@ -2900,7 +2900,7 @@ void RunTradeReceivedCardSubmenu (void) {
         RedrawTradeReceivedSubmenuCursor();
         break;
       case 1:
-        g8E0CEC0[*ptr]();
+        gTradeFuncsA[*ptr]();
         if (*ptr == 1)
           stopProcessing = 1;
         break;
@@ -3064,25 +3064,25 @@ void LoadTradeQtyMenuLabels (void) {
   u16 r7;
   u32 i;
   CpuFill16(0, gBgVram.cbb0 + 0x8000, 32);
-  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x8020, g80DD9DC, 0x901);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x8020, gTradeTextTilesJ, 0x901);
   for (i = 0; i < 20; i++)
-    CpuCopy16(g8A31F24[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
+    CpuCopy16(gTitleBgRowsL[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
   r7 = GetTileFromTileMapBuffer(4, 3, 0xB800) & 0xFF00;
   for (i = 0; i < 10; i++) {
-    SetTileInTileMapBuffer(i + 4, 5, 0xB800, (g8DF811C[i] + 21) | r7);
-    SetTileInTileMapBuffer(i + 4, 6, 0xB800, (g8DF811C[i] + 23) | r7);
-    SetTileInTileMapBuffer(i + 4, 7, 0xB800, (g8DF811C[i] + 41) | r7);
-    SetTileInTileMapBuffer(i + 4, 8, 0xB800, (g8DF811C[i] + 43) | r7);
-    SetTileInTileMapBuffer(i + 4, 15, 0xB800, (g8DF811C[i] + 61) | r7);
-    SetTileInTileMapBuffer(i + 4, 16, 0xB800, (g8DF811C[i] + 63) | r7);
+    SetTileInTileMapBuffer(i + 4, 5, 0xB800, (gTrunkTileIndexTable[i] + 21) | r7);
+    SetTileInTileMapBuffer(i + 4, 6, 0xB800, (gTrunkTileIndexTable[i] + 23) | r7);
+    SetTileInTileMapBuffer(i + 4, 7, 0xB800, (gTrunkTileIndexTable[i] + 41) | r7);
+    SetTileInTileMapBuffer(i + 4, 8, 0xB800, (gTrunkTileIndexTable[i] + 43) | r7);
+    SetTileInTileMapBuffer(i + 4, 15, 0xB800, (gTrunkTileIndexTable[i] + 61) | r7);
+    SetTileInTileMapBuffer(i + 4, 16, 0xB800, (gTrunkTileIndexTable[i] + 63) | r7);
   }
   for (i = 0; i < 14; i++) {
-    SetTileInTileMapBuffer(i + 16, 5, 0xB800, (g8DF811C[i] + 81) | r7);
-    SetTileInTileMapBuffer(i + 16, 6, 0xB800, (g8DF811C[i] + 83) | r7);
+    SetTileInTileMapBuffer(i + 16, 5, 0xB800, (gTrunkTileIndexTable[i] + 81) | r7);
+    SetTileInTileMapBuffer(i + 16, 6, 0xB800, (gTrunkTileIndexTable[i] + 83) | r7);
   }
   for (i = 0; i < 12; i++) {
-    SetTileInTileMapBuffer(i + 16, 7, 0xB800, (g8DF811C[i] + 109) | r7);
-    SetTileInTileMapBuffer(i + 16, 8, 0xB800, (g8DF811C[i] + 111) | r7);
+    SetTileInTileMapBuffer(i + 16, 7, 0xB800, (gTrunkTileIndexTable[i] + 109) | r7);
+    SetTileInTileMapBuffer(i + 16, 8, 0xB800, (gTrunkTileIndexTable[i] + 111) | r7);
   }
 }
 
@@ -3090,8 +3090,8 @@ void LoadTradeQtyMenuLabels (void) {
 // trade_menu.o(.text) itself is linked before .text6 (see ldscript.ld).
 __attribute__((section(".text6c"))) void RedrawTradeTrunkRowsAfterCursorDown (void) {
   u8 i = 0;
-  void (**funcTable)(u8) = g8E0CE90;
-  u8* ptr = &g2023E69;
+  void (**funcTable)(u8) = gTradeCursorHandlersA;
+  u8* ptr = &gTradeCursorStateA;
   do {
     SetCardInfo((u16)GetTradeTrunkCardIdAtCursorOffset(i));
     DrawTradeTrunkCardId(i);
@@ -3113,8 +3113,8 @@ __attribute__((section(".text6c"))) void RedrawTradeTrunkRowsAfterCursorDown (vo
 }
 __attribute__((section(".text6a"))) void DrawTradeTrunkCardRows (void) {
   u8 i = 0;
-  void (**funcTable)(u8) = g8E0CE90;
-  u8 *ptr = &g2023E69;
+  void (**funcTable)(u8) = gTradeCursorHandlersA;
+  u8 *ptr = &gTradeCursorStateA;
   for (; i < 5; i++) {
     SetCardInfo((u16)GetTradeTrunkCardIdAtCursorOffset(i));
     DrawTradeTrunkCardId(i);
@@ -3133,13 +3133,13 @@ void LoadTradeTrunkCardIcons (void) {
   CopyStarTile(gBgVram.cbb0 + 0xC020);
   CopySwordTile(gBgVram.cbb0 + 0xC040);
   CopyShieldTile(gBgVram.cbb0 + 0xC060);
-  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC0E0, g80DDF34, 0x1801);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC0E0, gStringTilesGfx, 0x1801);
   for (i = 0; i < 2; i++)
     CpuCopy16(gAttributeIconTiles[i][gLanguage], gBgVram.cbb0 + 0xD2A0 + i * 256, 256);
   CopyCardIconPalette(gPaletteBuffer + 0xA0);
   CpuFill16(0x5000, gBgVram.cbb0 + 0xF7A6, 0x800);
   for (i = 0; i < 5; i++) {
-    u16 r3 = g80DD6C8[i];
+    u16 r3 = gTradeTileIdsB[i];
     for (j = 0; j < 7; j++) {
       
     }
@@ -3153,7 +3153,7 @@ __attribute__((section(".text6_803D208")))
 void RedrawTradeOfferDisplayModeRows (void) {
   u8 i = 0;
   struct TradeState *data = &gTradeState;
-  void (**funcTable)(u8) = g8E0CEB0;
+  void (**funcTable)(u8) = gTradeCursorHandlersB;
   u8 *ptr = &data->offerDisplayMode;
   do {
     u16 idx = GetTradeOfferCardIdAtCursorOffset(i);
@@ -3173,8 +3173,8 @@ void RedrawTradeOfferDisplayModeRows (void) {
 __attribute__((section(".text6_803D62C")))
 void DrawTradeOfferCardRows (void) {
   u8 i = 0;
-  void (**funcTable)(u8) = g8E0CEB0;
-  u8 *ptr = &g2023E71;
+  void (**funcTable)(u8) = gTradeCursorHandlersB;
+  u8 *ptr = &gTradeCursorStateB;
   do {
     SetCardInfo((u16)GetTradeOfferCardIdAtCursorOffset(i));
     DrawTradeOfferCardId(i);
@@ -3186,11 +3186,11 @@ void DrawTradeOfferCardRows (void) {
   } while (++i <= 4);
 }
 
-extern u16 g80DD7E0[];
+extern u16 gTradeTileIds[];
 
 __attribute__((section(".text6_803D688")))
 void ScrollTradeOfferRowsDown (void) {
-  u8 *ptr = gBgVram.cbb0 + 0xC000 + g80DD7E0[3] * 32;
+  u8 *ptr = gBgVram.cbb0 + 0xC000 + gTradeTileIds[3] * 32;
   CpuSet(ptr, ptr + 0x500, 0x280);
   ptr -= 0x500;
   CpuSet(ptr, ptr + 0x500, 0x280);
@@ -3272,8 +3272,8 @@ void RedrawTradeOfferSortModeCursor (void) {
 __attribute__((section(".text6")))
 void RedrawTradeTrunkDisplayModeRows (void) {
   u8 i = 0;
-  void (**funcTable)(u8) = g8E0CE90;
-  u8 *ptr = &g2023E69;
+  void (**funcTable)(u8) = gTradeCursorHandlersA;
+  u8 *ptr = &gTradeCursorStateA;
   for (; i < 5; i++) {
     SetCardInfo((u16)GetTradeTrunkCardIdAtCursorOffset(i));
     funcTable[*ptr](i);
@@ -3505,10 +3505,10 @@ void LoadTradeOfferHeaderText (void) {
 __attribute__((section(".text6_803D8E4")))
 void LoadTradeOfferBackgroundTiles (void) {
   u32 i;
-  LZ77UnCompWram(g8A3617C, gBgVram.cbb0);
+  LZ77UnCompWram(gTitleTilesetC, gBgVram.cbb0);
   for (i = 0; i < 20; i++)
-    CpuCopy16(g8A3875C[i], gBgVram.cbb0 + 0x7800 + i * 64, 60);
-  CpuSet(g8A38C0C, gPaletteBuffer, 0x40);
+    CpuCopy16(gTitleBgRowsH[i], gBgVram.cbb0 + 0x7800 + i * 64, 60);
+  CpuSet(gTitlePaletteE, gPaletteBuffer, 0x40);
 }
 
 
@@ -3527,7 +3527,7 @@ void LoadTradeTrunkSortMenuHeader (void) {
   i = 0;
   off = 0;
   do {
-    src = g8A323D4;
+    src = gTrunkTileRows;
     src = (void *)(off + (u32)src);
     dst = (void *)(i << 6);
     dst = (void *)((u32)dst + 0x0200BC00);
@@ -3536,7 +3536,7 @@ void LoadTradeTrunkSortMenuHeader (void) {
   } while (++i <= 0x13);
 }
 
-extern u16 g8A32884[][30];
+extern u16 gTitleBgRowsK[][30];
 __attribute__((section(".text6_803A04C")))
 void LoadTradeOneOfKindMessageText (void) {
   u32 i;
@@ -3550,7 +3550,7 @@ void LoadTradeOneOfKindMessageText (void) {
   i = 0;
   off = 0;
   do {
-    src = g8A32884;
+    src = gTitleBgRowsK;
     src = (void *)(off + (u32)src);
     dst = (void *)(i << 6);
     dst = (void *)((u32)dst + 0x0200BC00);
@@ -3569,7 +3569,7 @@ void LoadTradeReceivedBackgroundTiles (void) {
   i = 0;
   off = 0;
   do {
-    src = g8A3BCD4;
+    src = gTitleBlobA;
     src = (void *)(off + (u32)src);
     dst = (void *)(i << 6);
     dst = (void *)((u32)dst + 0x02007C00);
@@ -3705,19 +3705,19 @@ void SetTradeOfferWindowRegs (void) {
   REG_WINOUT = 0x183F;
 }
 
-extern u8 g8A3C304[];
-extern u16 g8A40430[][30];
-extern u16 g8A408E0[];
-extern u8 g8A40960[];
-extern u16 g8A4145C[][30];
-extern u16 g8A4190C[][30];
-extern u16 g8A41DBC[][30];
-extern u16 g8A4226C[][30];
-extern u16 g8A4271C[][30];
-extern u16 g8A42BCC[];
-extern u8 g8A42BEC[];
-extern u16 g8A44BEC[];
-extern u16 g80DD688[];
+extern u8 gTitleTilesetB[];
+extern u16 gTitleBgRowsF[][30];
+extern u16 gTitlePaletteD[];
+extern u8 gTitleTilesetA[];
+extern u16 gTitleBgRowsE[][30];
+extern u16 gTitleBgRowsD[][30];
+extern u16 gTitleBgRowsC[][30];
+extern u16 gTitleBgRowsB[][30];
+extern u16 gTitleBgRowsA[][30];
+extern u16 gTitlePaletteC[];
+extern u8 gTitleSpriteTilesB[];
+extern u16 gTitlePaletteB[];
+extern u16 gTradeBlendAlpha[];
 void DrawTradeMainMenuItems (void);
 
 __attribute__((section(".text6_803DB1C")))
@@ -3751,23 +3751,23 @@ void LoadTradeMainMenuScreen(void) {
   gBG3VOFS = 0;
   gBG3HOFS = 0;
   gBLDCNT = 0x8D8;
-  gBLDALPHA = g80DD688[0];
+  gBLDALPHA = gTradeBlendAlpha[0];
   gBLDY = 0;
-  LZ77UnCompWram(g8A3C304, gBgVram.cbb0);
+  LZ77UnCompWram(gTitleTilesetB, gBgVram.cbb0);
   for (i = 0; i < 20; i++)
-    CpuCopy16(g8A40430[i], gBgVram.cbb0 + 0xF800 + i * 64, 60);
-  CpuSet(g8A408E0, gPaletteBuffer, 0x40);
-  LZ77UnCompWram(g8A40960, gBgVram.cbb0 + 0x8000);
+    CpuCopy16(gTitleBgRowsF[i], gBgVram.cbb0 + 0xF800 + i * 64, 60);
+  CpuSet(gTitlePaletteD, gPaletteBuffer, 0x40);
+  LZ77UnCompWram(gTitleTilesetA, gBgVram.cbb0 + 0x8000);
   for (i = 0; i < 20; i++) {
-    CpuCopy16(g8A4145C[i], gBgVram.cbb0 + 0xF000 + i * 64, 60);
-    CpuCopy16(g8A4190C[i], gBgVram.cbb0 + 0xE800 + i * 64, 60);
-    CpuCopy16(g8A41DBC[i], gBgVram.cbb0 + 0xE000 + i * 64, 60);
-    CpuCopy16(g8A4226C[i], gBgVram.cbb0 + 0xD800 + i * 64, 60);
-    CpuCopy16(g8A4271C[i], gBgVram.cbb0 + 0xD000 + i * 64, 60);
+    CpuCopy16(gTitleBgRowsE[i], gBgVram.cbb0 + 0xF000 + i * 64, 60);
+    CpuCopy16(gTitleBgRowsD[i], gBgVram.cbb0 + 0xE800 + i * 64, 60);
+    CpuCopy16(gTitleBgRowsC[i], gBgVram.cbb0 + 0xE000 + i * 64, 60);
+    CpuCopy16(gTitleBgRowsB[i], gBgVram.cbb0 + 0xD800 + i * 64, 60);
+    CpuCopy16(gTitleBgRowsA[i], gBgVram.cbb0 + 0xD000 + i * 64, 60);
   }
-  CpuSet(g8A42BCC, gPaletteBuffer + 0x50, 0x10);
-  CopySpriteTilesToObjCharBuffer(0, g8A42BEC, 0x100);
-  CpuSet(g8A44BEC, gPaletteBuffer + 0x100, 0x50);
+  CpuSet(gTitlePaletteC, gPaletteBuffer + 0x50, 0x10);
+  CopySpriteTilesToObjCharBuffer(0, gTitleSpriteTilesB, 0x100);
+  CpuSet(gTitlePaletteB, gPaletteBuffer + 0x100, 0x50);
   DrawTradeMainMenuItems();
   DisableDisplay();
   LoadPalettes();
@@ -3795,7 +3795,7 @@ struct TradeOamFrame {
 __attribute__((section(".text6_803DFE8")))
 void ShowTradeNoCardsMessage (void) {
   u32 *oam = (u32 *)gOamBuffer;
-  struct TradeOamData *temp = ((struct TradeOamFrame *)g8FA3558[15])->oamData;
+  struct TradeOamData *temp = ((struct TradeOamFrame *)gTradeAnimTable[15])->oamData;
   u32 *ptr;
   *oam = ((temp->attr1 << 16) | temp->attr0) & 0xFFFFF3FF;
   *oam |= 0x400;
@@ -3818,7 +3818,7 @@ void ShowTradeNoCardsMessage (void) {
 
 __attribute__((section(".text6_803E254")))
 void UpdateTradeMessageBlendAlpha (void) {
-  gBLDALPHA = g80DD698[gTradeState.blendStepIndex];
+  gBLDALPHA = gTradeBlendAlphaSteps[gTradeState.blendStepIndex];
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
   LoadBlendingRegs();
@@ -3845,7 +3845,7 @@ void ClearTradeMainMenuSelectedItemOamFirstFlag (void) {
 __attribute__((section(".text6_803E2F4")))
 void LoadTradeMessageOamAnimation (u8 arg0) {
   u32 *oam = (u32 *)gOamBuffer;
-  struct TradeOamData *temp = ((struct TradeOamFrame *)g8FA3558[arg0])->oamData;
+  struct TradeOamData *temp = ((struct TradeOamFrame *)gTradeAnimTable[arg0])->oamData;
   *oam = ((temp->attr1 << 16) | temp->attr0) & 0xFFFFF3FF;
   *oam |= 0x400;
   oam++;
@@ -3877,19 +3877,19 @@ void ShowTradeSendingMessage (void) {
 void SetTradeOfferSubmenuCursorOam (void);
 void CopyTradeOfferSubmenuCursorOamToWindow (void);
 
-extern u16 g80DD874[];
-extern u16 g80DD880[];
+extern u16 gTradeOfferOamYTableB[];
+extern u16 gTradeOfferOamXTableB[];
 
 __attribute__((section(".text6_803D04C")))
 void SetTradeOfferSubmenuCursorOam (void) {
   struct OamData *oam = (struct OamData *)(gOamBuffer + 48);
-  oam->y = g80DD874[gTradeState.offerCursor];
+  oam->y = gTradeOfferOamYTableB[gTradeState.offerCursor];
   oam->affineMode = 0;
   oam->objMode = 0;
   oam->mosaic = 0;
   oam->bpp = 0;
   oam->shape = 0;
-  oam->x = g80DD880[gTradeState.offerCursor];
+  oam->x = gTradeOfferOamXTableB[gTradeState.offerCursor];
   oam->pad = 0;
   oam->hflip = 0;
   oam->vflip = 0;
@@ -3924,7 +3924,7 @@ void RedrawTradeOfferSubmenuCursor (void) {
   WaitForVBlank();
 }
 u16 ProcessTradeOfferSubmenuInputWithRepeat (void);
-extern u8 (*g8E0CEC8[])(void);
+extern u8 (*gTradeOfferCursorFuncs[])(void);
 
 __attribute__((section(".text6_803E96C")))
 void RunTradeOfferCardSubmenu (void) {
@@ -3956,7 +3956,7 @@ void RunTradeOfferCardSubmenu (void) {
         RedrawTradeOfferSubmenuCursor();
         break;
       case NEW_A_BUTTON:
-        if (g8E0CEC8[gTradeState.offerCursor]() == 1)
+        if (gTradeOfferCursorFuncs[gTradeState.offerCursor]() == 1)
           stopProcessing = 1;
         break;
       case NEW_B_BUTTON:
@@ -3993,19 +3993,19 @@ void SetTradeReceivedWindowRegs (void) {
   REG_WINOUT = 0x183F;
 }
 
-extern u16 g80DD75C[];
-extern u16 g80DD768[];
+extern u16 gTradeTrunkOamYTableB[];
+extern u16 gTradeTrunkOamXTableB[];
 
 __attribute__((section(".text6_80399C4")))
 void SetTradeQtyMenuCursorOam (void) {
   struct OamData *oam = (struct OamData *)gOamBuffer + 12;
-  oam->y = g80DD75C[gTradeState.trunkSortModeCursor];
+  oam->y = gTradeTrunkOamYTableB[gTradeState.trunkSortModeCursor];
   oam->affineMode = 0;
   oam->objMode = 0;
   oam->mosaic = 0;
   oam->bpp = 0;
   oam->shape = 0;
-  oam->x = g80DD768[gTradeState.trunkSortModeCursor];
+  oam->x = gTradeTrunkOamXTableB[gTradeState.trunkSortModeCursor];
   oam->pad = 0;
   oam->hflip = 0;
   oam->vflip = 0;
@@ -4162,9 +4162,9 @@ void HideTradeOfferSubmenuCursorWindowOam (void) {
   *oam = 0x100;
 }
 
-extern u16 g80DD956[];
-extern u16 g80DD960[];
-extern u16 g80DD96A[];
+extern u16 gTradeOamYTableC[];
+extern u16 gTradeOamXTableC[];
+extern u16 gTradeTileIdsD[];
 
 __attribute__((section(".text6_803B31C")))
 void SetupTradeReceivedMiniCardOam (void) {
@@ -4184,18 +4184,18 @@ void SetupTradeReceivedMiniCardOam (void) {
   CopyMiniCardPalette((u16 *)((u8 *)pal - 0x140));
   for (i = 0; i <= 4; i++) {
     oam = (struct OamData *)gOamBuffer + i;
-    oam->y = g80DD956[i];
+    oam->y = gTradeOamYTableC[i];
     oam->affineMode = 0;
     oam->objMode = 0;
     oam->mosaic = 0;
     oam->bpp = 1;
     oam->shape = 0;
-    oam->x = g80DD960[i];
+    oam->x = gTradeOamXTableC[i];
     oam->pad = 0;
     oam->hflip = 0;
     oam->vflip = 0;
     oam->size = 2;
-    oam->tileNum = g80DD96A[i];
+    oam->tileNum = gTradeTileIdsD[i];
     oam->priority = 3;
     oam->paletteNum = 0;
     oam->affineParam = 0;
@@ -4227,36 +4227,36 @@ void SetTradeReceivedScrollbarOam (void) {
 __attribute__((section(".text6_803B510")))
 void SetTradeReceivedHighlightedCardOam (void) {
   struct OamData *oam = (struct OamData *)gOamBuffer + 5;
-  oam->y = g80DD956[2];
+  oam->y = gTradeOamYTableC[2];
   oam->affineMode = 0;
   oam->objMode = 2;
   oam->mosaic = 0;
   oam->bpp = 1;
   oam->shape = 0;
-  oam->x = g80DD960[2];
+  oam->x = gTradeOamXTableC[2];
   oam->pad = 0;
   oam->hflip = 0;
   oam->vflip = 0;
   oam->size = 2;
-  oam->tileNum = g80DD96A[2];
+  oam->tileNum = gTradeTileIdsD[2];
   oam->priority = 0;
   oam->paletteNum = 0;
   oam->affineParam = 0;
 }
 
-extern u16 g80DD9B0[];
-extern u16 g80DD9C6[];
+extern u16 gTradeQtyOamYTable[];
+extern u16 gTradeQtyOamXTable[];
 
 __attribute__((section(".text6_803B66C")))
 void SetTradeReceivedSortModeCursorOam (void) {
   struct OamData *oam = (struct OamData *)gOamBuffer + 12;
-  oam->y = g80DD9B0[gTradeState.receivedQtyCursor];
+  oam->y = gTradeQtyOamYTable[gTradeState.receivedQtyCursor];
   oam->affineMode = 0;
   oam->objMode = 0;
   oam->mosaic = 0;
   oam->bpp = 0;
   oam->shape = 0;
-  oam->x = g80DD9C6[gTradeState.receivedQtyCursor];
+  oam->x = gTradeQtyOamXTable[gTradeState.receivedQtyCursor];
   oam->pad = 0;
   oam->hflip = 0;
   oam->vflip = 0;
@@ -4293,19 +4293,19 @@ void SetTradeOfferScrollbarOam (void) {
   oam->affineParam = 0;
 }
 
-extern u16 g80DD8B8[];
-extern u16 g80DD8CE[];
+extern u16 gTradeOfferOamYTable[];
+extern u16 gTradeOfferOamXTable[];
 
 __attribute__((section(".text6_803D0F8")))
 void SetTradeOfferSortModeCursorOam (void) {
   struct OamData *oam = (struct OamData *)(gOamBuffer + 48);
-  oam->y = g80DD8B8[gTradeState.offerCursor];
+  oam->y = gTradeOfferOamYTable[gTradeState.offerCursor];
   oam->affineMode = 0;
   oam->objMode = 0;
   oam->mosaic = 0;
   oam->bpp = 0;
   oam->shape = 0;
-  oam->x = g80DD8CE[gTradeState.offerCursor];
+  oam->x = gTradeOfferOamXTable[gTradeState.offerCursor];
   oam->pad = 0;
   oam->hflip = 0;
   oam->vflip = 0;
@@ -4316,25 +4316,25 @@ void SetTradeOfferSortModeCursorOam (void) {
   oam->affineParam = 0;
 }
 
-extern u16 g80DD83E[];
-extern u16 g80DD848[];
-extern u16 g80DD852[];
+extern u16 gTradeOamYTable[];
+extern u16 gTradeOamXTable[];
+extern u16 gTradeTileIdsE[];
 
 __attribute__((section(".text6_803CFA0")))
 void SetTradeOfferHighlightedCardOam (void) {
   struct OamData *oam = (struct OamData *)(gOamBuffer + 20);
-  oam->y = g80DD83E[2];
+  oam->y = gTradeOamYTable[2];
   oam->affineMode = 0;
   oam->objMode = 2;
   oam->mosaic = 0;
   oam->bpp = 1;
   oam->shape = 0;
-  oam->x = g80DD848[2];
+  oam->x = gTradeOamXTable[2];
   oam->pad = 0;
   oam->hflip = 0;
   oam->vflip = 0;
   oam->size = 2;
-  oam->tileNum = g80DD852[2];
+  oam->tileNum = gTradeTileIdsE[2];
   oam->priority = 0;
   oam->paletteNum = 0;
   oam->affineParam = 0;
@@ -4366,31 +4366,31 @@ void SetTradeTrunkScrollbarOam (void) {
   oam->affineParam = 0;
 }
 
-extern u16 g80DD726[];
-extern u16 g80DD730[];
+extern u16 gTradeOamYTableB[];
+extern u16 gTradeOamXTableB[];
 
 __attribute__((section(".text6_after_8039870")))
 void SetTradeTrunkHighlightedCardOam (void) {
   struct OamData *oam = (struct OamData *)(gOamBuffer + 20);
-  oam->y = g80DD726[2];
+  oam->y = gTradeOamYTableB[2];
   oam->affineMode = 0;
   oam->objMode = 2;
   oam->mosaic = 0;
   oam->bpp = 1;
   oam->shape = 0;
-  oam->x = g80DD730[2];
+  oam->x = gTradeOamXTableB[2];
   oam->pad = 0;
   oam->hflip = 0;
   oam->vflip = 0;
   oam->size = 2;
-  oam->tileNum = g80DD73A[2];
+  oam->tileNum = gTradeMiniCardTileIds[2];
   oam->priority = 0;
   oam->paletteNum = 0;
   oam->affineParam = 0;
 }
 
-extern u16 g80DD688[];
-extern u8 g80DD6A8[];
+extern u16 gTradeBlendAlpha[];
+extern u8 gTradeAnimFrameIndices[];
 
 struct TradeOamFrameWords {
   u8 duration;
@@ -4405,7 +4405,7 @@ void DrawTradeMainMenuItems (void) {
   struct TradeState *g = &gTradeState;
   for (; i <= 3; i++) {
     if (gTradeState.mainMenuCursor == i) {
-      u16 *src = ((struct TradeOamFrameWords *)g8FA3558[g80DD6A8[i + 4]])->oamWords;
+      u16 *src = ((struct TradeOamFrameWords *)gTradeAnimTable[gTradeAnimFrameIndices[i + 4]])->oamWords;
       u32 v400;
       *oam = ((src[1] << 16) | src[0]) & 0xFFFFF3FF;
       v400 = 0x400;
@@ -4421,7 +4421,7 @@ void DrawTradeMainMenuItems (void) {
       *oam |= 0xC00;
       oam++;
     } else {
-      u16 *src = ((struct TradeOamFrameWords *)g8FA3558[g80DD6A8[i]])->oamWords;
+      u16 *src = ((struct TradeOamFrameWords *)gTradeAnimTable[gTradeAnimFrameIndices[i]])->oamWords;
       *oam = (src[1] << 16) | src[0];
       *oam &= 0xFFFFF3FF;
       oam++;
@@ -4439,11 +4439,11 @@ void DrawTradeMainMenuItems (void) {
   {
     u32 temp = g->mainMenuCursor;
     u16 *src;
-    temp = g80DD6B0[temp];
-    src = ((struct TradeOamFrameWords *)g8FA3558[temp])[g->mainMenuAnimFrame].oamWords;
+    temp = gTradeMainMenuCursorTiles[temp];
+    src = ((struct TradeOamFrameWords *)gTradeAnimTable[temp])[g->mainMenuAnimFrame].oamWords;
     *oam = (src[1] << 16) | src[0];
     oam++;
-    *oam = (((struct TradeOamFrameWords *)g8FA3558[temp])[g->mainMenuAnimFrame].oamWords[2] & 0xFFFFF3FF) | 0xC00;
+    *oam = (((struct TradeOamFrameWords *)gTradeAnimTable[temp])[g->mainMenuAnimFrame].oamWords[2] & 0xFFFFF3FF) | 0xC00;
   }
 }
 
@@ -4473,7 +4473,7 @@ void FadeTradeMenuPalettesToBlack (void) {
 
 __attribute__((section(".text6_803E214")))
 void UpdateTradeMainMenuBlendAndItems (void) {
-  gBLDALPHA = g80DD688[gTradeState.blendStepIndex];
+  gBLDALPHA = gTradeBlendAlpha[gTradeState.blendStepIndex];
   DrawTradeMainMenuItems();
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
@@ -4568,8 +4568,8 @@ void SetupTradeQtyMenuScreen (void) {
   REG_DISPCNT |= DISPCNT_BG0_ON | DISPCNT_WIN1_ON;
 }
 
-extern const u8 g80DE724[];
-extern const u8 g80DE990[];
+extern const u8 gTradeTextTilesC[];
+extern const u8 gTradeTextTilesB[];
 
 __attribute__((section(".text6_803D5B8")))
 void LoadTradeOfferSortMenuHeader (void) {
@@ -4577,10 +4577,10 @@ void LoadTradeOfferSortMenuHeader (void) {
   u8 *ptr;
   CpuFill16(0, gBgVram.cbb0 + 0x8000, 32);
   ptr = gBgVram.cbb0 + 0x8000;
-  CopyStringTilesToVRAMBuffer(ptr + 0x20, g80DE724, 0x901);
-  CopyStringTilesToVRAMBuffer(ptr + 0x1920, g80DE990, 0x901);
+  CopyStringTilesToVRAMBuffer(ptr + 0x20, gTradeTextTilesC, 0x901);
+  CopyStringTilesToVRAMBuffer(ptr + 0x1920, gTradeTextTilesB, 0x901);
   for (i = 0; i < 20; i++)
-    CpuCopy16(g8A323D4[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
+    CpuCopy16(gTrunkTileRows[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
 }
 
 __attribute__((section(".text6_8038F1C")))
@@ -4594,7 +4594,7 @@ void LoadTradeTrunkCardIcons (void) {
   CopyStarTile(gBgVram.cbb0 + 0xC020);
   CopySwordTile(gBgVram.cbb0 + 0xC040);
   CopyShieldTile(gBgVram.cbb0 + 0xC060);
-  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC0E0, g80DDF34, 0x1801);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC0E0, gStringTilesGfx, 0x1801);
   for (i = 0; i < 12; i++)
     CpuCopy16(gAttributeIconTiles[i][gLanguage], gBgVram.cbb0 + 0xC220 + i * 128, 128);
   for (i = 0; i < 21; i++)
@@ -4604,8 +4604,8 @@ void LoadTradeTrunkCardIcons (void) {
   CopyCardIconPalette((u8 *)gPaletteBuffer + 0xA0);
   CpuFill16(0x5000, gBgVram.cbb0 + 0xF800, 0x800);
   for (i = 0; i < 5; i++) {
-    tile = g80DD6C8[i];
-    dest = &((u16 *)&gBgVram)[g80DD6BE[i] + (idx = (g80DD6C3[i] << 5) + 0x7C00)];
+    tile = gTradeTileIdsB[i];
+    dest = &((u16 *)&gBgVram)[gTradeDestIndexB[i] + (idx = (gTradeDestIndexA[i] << 5) + 0x7C00)];
     for (j = 0; j < 7; j++) {
       dest[0] = (tile & 0x3FF) | 0x5000;
       dest[1] = ((tile + 1) & 0x3FF) | 0x5000;
@@ -4620,7 +4620,7 @@ void LoadTradeTrunkCardIcons (void) {
 
 __attribute__((section(".text6_803D6F8")))
 void ScrollTradeOfferRowsUp (void) {
-  u8 *ptr = gBgVram.cbb0 + 0xC000 + (g80DD7E0[1] << 5);
+  u8 *ptr = gBgVram.cbb0 + 0xC000 + (gTradeTileIds[1] << 5);
   CpuSet(ptr, ptr - 0x500, 0x280);
   ptr += 0x500;
   CpuSet(ptr, ptr - 0x500, 0x280);
@@ -4632,8 +4632,8 @@ void ScrollTradeOfferRowsUp (void) {
   DrawTradeOfferCardName(4);
 }
 
-extern u8 g80DD8E4[];
-extern u8 g80DD8E9[];
+extern u8 gTradeQxTableB[];
+extern u8 gTradeOffsetTableE[];
 
 __attribute__((section(".text6_803AA14")))
 void DrawTradeReceivedCardId (u8 arg0) {
@@ -4641,8 +4641,8 @@ void DrawTradeReceivedCardId (u8 arg0) {
   const u8 *qx;
   u32 off;
   /* Forming qx before off is load-bearing: it materialises the x-table address first, as in retail. */
-  qx = g80DD8E4 + arg0;
-  off = (g80DD8E9[arg0] << 5) + 0x7C00;
+  qx = gTradeQxTableB + arg0;
+  off = (gTradeOffsetTableE[arg0] << 5) + 0x7C00;
   p = (u16 *)(gBgVram.cbb0 + ((off + *qx) << 1));
   if (gTradeState.receivedQty[gCardInfo.id]) {
     ConvertU16ToDigitBuffer(gCardInfo.id, DIGIT_FLAG_ALIGN_LEFT);
@@ -4688,13 +4688,13 @@ void DrawTradeReceivedCardName (u8 arg0) {
   }
 end:
   buffer[i] = 0;
-  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC000 + (g80DD8F8[arg0] << 5), buffer, 0x901);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC000 + (gTradeTileIdsC[arg0] << 5), buffer, 0x901);
 }
 
 __attribute__((section(".text6_803E094")))
 void ShowTradeNoOfferCardsMessage (void) {
   u32 *oam = (u32 *)gOamBuffer;
-  u16 *src = *(u16 **)((u8 *)g8FA3558[14] + 4);
+  u16 *src = *(u16 **)((u8 *)gTradeAnimTable[14] + 4);
   u32 *p;
   *oam = ((src[1] << 16) | src[0]) & 0xFFFFF3FF;
   *oam |= 0x400;
@@ -4728,7 +4728,7 @@ void ShowTradeFailedMessage (void) {
   u16 *src;
   u32 *oam = (u32 *)gOamBuffer;
   u32 *temp;
-  entry = (struct TradeMessageEntry *)g8FA3558[12];
+  entry = (struct TradeMessageEntry *)gTradeAnimTable[12];
   src = entry->oamWords;
   *oam = ((src[1] << 16) | src[0]) & 0xFFFFF3FF;
   *oam |= 0x400;
@@ -4752,7 +4752,7 @@ void ShowTradeFailedMessage (void) {
 __attribute__((section(".text6_803DF3C")))
 void ShowTradeSucceededMessage (void) {
   u32 *oam = (u32 *)gOamBuffer;
-  struct TradeOamData *src = (struct TradeOamData *)((struct TradeMessageEntry *)g8FA3558[13])->oamWords;
+  struct TradeOamData *src = (struct TradeOamData *)((struct TradeMessageEntry *)gTradeAnimTable[13])->oamWords;
   u32 *ptr;
   *oam = ((src->attr1 << 16) | src->attr0) & 0xFFFFF3FF;
   *oam |= 0x400;
@@ -4773,13 +4773,13 @@ void ShowTradeSucceededMessage (void) {
   REG_DISPCNT |= DISPCNT_BG2_ON;
 }
 
-extern u16 g80DD83E[];
-extern u16 g80DD848[];
-extern u16 g80DD852[];
+extern u16 gTradeOamYTable[];
+extern u16 gTradeOamXTable[];
+extern u16 gTradeTileIdsE[];
 
 __attribute__((section(".text6_803D7F8")))
 void DrawTradeOfferCardMiniCardImage (u8 arg0) {
-  u8 *dest = gBgVram.cbb0 + 0x10000 + g80DD852[arg0] * 32;
+  u8 *dest = gBgVram.cbb0 + 0x10000 + gTradeTileIdsE[arg0] * 32;
   u8 flag = gTradeState.offerQty[gCardInfo.id];
   if (flag) {
     CopyMiniCardTiles(dest, gCardInfo.id);
@@ -4818,27 +4818,27 @@ void SetupTradeOfferMiniCardOam (void) {
   i = 0;
   do {
     oam = &((struct OamData *)gOamBuffer)[i];
-    oam->y = g80DD83E[i];
+    oam->y = gTradeOamYTable[i];
     oam->affineMode = 0;
     oam->objMode = 0;
     oam->mosaic = 0;
     oam->bpp = 1;
     oam->shape = 0;
-    oam->x = g80DD848[i];
+    oam->x = gTradeOamXTable[i];
     oam->pad = 0;
     oam->hflip = 0;
     oam->vflip = 0;
     oam->size = 2;
-    oam->tileNum = g80DD852[i];
+    oam->tileNum = gTradeTileIdsE[i];
     oam->priority = 3;
     oam->paletteNum = 0;
     oam->affineParam = 0;
   } while (++i <= 4);
 }
 
-extern u8 g80DD920[];
-extern u8 g80DD925[];
-extern const u8 g80DE4DC[];
+extern u8 gTradeColTable[];
+extern u8 gTradeRowTable[];
+extern const u8 gTradeTextTilesE[];
 
 __attribute__((section(".text6_803ACC4")))
 void DrawTradeReceivedCardAtkDef (u8 arg0) {
@@ -4850,8 +4850,8 @@ void DrawTradeReceivedCardAtkDef (u8 arg0) {
     u8 col;
     u8 row;
     ConvertU16ToDigitBuffer(gCardInfo.atk, 0);
-    col = g80DD920[arg0];
-    row = g80DD925[arg0];
+    col = gTradeColTable[arg0];
+    row = gTradeRowTable[arg0];
     offset = (row << 5) + 0x7C00;
     ptr = &((u16 *)gBgVram.cbb0)[col + offset];
     *ptr = 0x5002;
@@ -4880,8 +4880,8 @@ void DrawTradeReceivedCardAtkDef (u8 arg0) {
     u32 offset;
     u8 col;
     u8 row;
-    col = g80DD920[arg0];
-    row = g80DD925[arg0];
+    col = gTradeColTable[arg0];
+    row = gTradeRowTable[arg0];
     offset = (row << 5) + 0x7C00;
     ptr = &((u16 *)gBgVram.cbb0)[col + offset];
     *ptr = 0x5000;
@@ -4920,8 +4920,8 @@ void DrawTradeReceivedCardTypeAttribute (u8 arg0) {
   u8 palIndex;
   u16 tile;
   u16 attrTile;
-  qx = g80DD920 + arg0;
-  off = (g80DD925[arg0] << 5) + 0x7C00;
+  qx = gTradeColTable + arg0;
+  off = (gTradeRowTable[arg0] << 5) + 0x7C00;
   dest = (u16 *)(gBgVram.cbb0 + ((off + *qx) << 1));
   if (gTradeState.receivedQty[gCardInfo.id] != 0) {
     card = &gCardInfo;
@@ -4999,9 +4999,9 @@ void DrawTradeReceivedCardCost (u8 arg0) {
   u16 *ptr;
   u32 t;
   buf = gBgVram.cbb0 + 0xC040;
-  CopyStringTilesToVRAMBuffer(buf, g80DE4DC, 0x801);
-  x = g80DD920[arg0];
-  y = g80DD925[arg0];
+  CopyStringTilesToVRAMBuffer(buf, gTradeTextTilesE, 0x801);
+  x = gTradeColTable[arg0];
+  y = gTradeRowTable[arg0];
   t = y << 5;
   t += 0x7C00;
   offset = x + t;
@@ -5062,12 +5062,12 @@ void DrawTradeReceivedCardCost (u8 arg0) {
 
 __attribute__((section(".text6_803B21C")))
 void DrawTradeReceivedCardBlankInfoTiles (u8 arg0) {
-  u16 tile = g80DD8F8[arg0] + 0x1C;
+  u16 tile = gTradeTileIdsC[arg0] + 0x1C;
   u32 offset;
   u16 *ptr;
   u8 i;
-  const u8 *col = &g80DD920[arg0];
-  offset = (g80DD925[arg0] << 5) + 0x7C00;
+  const u8 *col = &gTradeColTable[arg0];
+  offset = (gTradeRowTable[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
   i = 0;
@@ -5082,17 +5082,17 @@ void DrawTradeReceivedCardBlankInfoTiles (u8 arg0) {
   } while (i <= 2);
 }
 
-extern u16 g80DD942[];
+extern u16 gTradeSortModeTiles[];
 
 __attribute__((section(".text6_803B2A8")))
 void DrawTradeReceivedSortModeLabel (void) {
   u16 *dest = (u16 *)(gBgVram.cbb1 + 0x3038);
-  *dest = (g80DD942[gTradeState.receivedSortMode] & 0x3FF) | 0x5000;
+  *dest = (gTradeSortModeTiles[gTradeState.receivedSortMode] & 0x3FF) | 0x5000;
   dest++;
-  *dest = ((g80DD942[gTradeState.receivedSortMode] + 1) & 0x3FF) | 0x5000;
+  *dest = ((gTradeSortModeTiles[gTradeState.receivedSortMode] + 1) & 0x3FF) | 0x5000;
   dest += 31;
-  *dest = ((g80DD942[gTradeState.receivedSortMode] + 2) & 0x3FF) | 0x5000;
-  dest[1] = ((g80DD942[gTradeState.receivedSortMode] + 3) & 0x3FF) | 0x5000;
+  *dest = ((gTradeSortModeTiles[gTradeState.receivedSortMode] + 2) & 0x3FF) | 0x5000;
+  dest[1] = ((gTradeSortModeTiles[gTradeState.receivedSortMode] + 3) & 0x3FF) | 0x5000;
 }
 
 __attribute__((section(".text6_803EBD4")))
@@ -5168,7 +5168,7 @@ void DrawTradeTrunkCardName (u8 arg0) {
   }
 end:
   buffer[i] = 0;
-  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC000 + (g80DD6C8[arg0] << 5), buffer, 0x901);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC000 + (gTradeTileIdsB[arg0] << 5), buffer, 0x901);
 }
 
 __attribute__((section(".text6_80391F8")))
@@ -5183,8 +5183,8 @@ void DrawTradeTrunkCardAtkDef (u8 arg0) {
   CopySwordTile(tile);
   CopyShieldTile(tile + 0x20);
   ConvertU16ToDigitBuffer(gCardInfo.atk, DIGIT_FLAG_NONE);
-  x = g80DD6F0[arg0];
-  y = g80DD6F5[arg0];
+  x = gTradeXTable[arg0];
+  y = gTradeYTable[arg0];
   t = y << 5;
   t += 0x7C00;
   offset = x + t;
@@ -5219,16 +5219,16 @@ void DrawTradeTrunkCardAtkDef (u8 arg0) {
   ptr[1] = gDigitBufferU16[4] + 7 | 0x1000;
 }
 
-extern u8 g80DD6D2[];
-extern u8 g80DD6D7[];
+extern u8 gTradeColTableL[];
+extern u8 gTradeOffsetTableL[];
 
 __attribute__((section(".text6_803A1EC")))
 void DrawTradeTrunkCardLevelStars (u8 arg0) {
   u32 offset;
   u16 *ptr;
   u8 i;
-  const u8 *col = &g80DD6D2[arg0];
-  offset = (g80DD6D7[arg0] << 5) + 0x7C00;
+  const u8 *col = &gTradeColTableL[arg0];
+  offset = (gTradeOffsetTableL[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
   i = 0;
@@ -5238,12 +5238,12 @@ void DrawTradeTrunkCardLevelStars (u8 arg0) {
     *ptr-- = 0x5000;
 }
 
-extern const u8 g80DE50C[];
+extern const u8 gTradeTextTilesD[];
 
 __attribute__((section(".text6_803BDA8")))
 void LoadTradeReceivedHeaderText (void) {
   CpuFill16(0, gBgVram.cbb1, 0x20);
-  CopyStringTilesToVRAMBuffer(gBgVram.cbb1 + 0x20, g80DE50C, 0x901);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb1 + 0x20, gTradeTextTilesD, 0x901);
   CpuFill16(0x5000, gBgVram.cbb1 + 0x3000, 0x800);
   DrawTradeReceivedSortModeLabel();
 }
@@ -5295,8 +5295,8 @@ void LoadTradeReceivedScreenGraphics (void) {
   SetTradeReceivedBlending();
 }
 
-extern u8 g80DD6F0[];
-extern u8 g80DD6F5[];
+extern u8 gTradeXTable[];
+extern u8 gTradeYTable[];
 extern unsigned short *gTypeIconPalettes[];
 extern unsigned short *gAttributeIconPalettes[];
 
@@ -5309,8 +5309,8 @@ void DrawTradeTrunkCardTypeAttribute (u8 arg0) {
   u8 palIndex;
   u16 tile;
   u16 attrTile;
-  qx = g80DD6F0 + arg0;
-  off = (g80DD6F5[arg0] << 5) + 0x7C00;
+  qx = gTradeXTable + arg0;
+  off = (gTradeYTable[arg0] << 5) + 0x7C00;
   dest = (u16 *)(gBgVram.cbb0 + ((off + *qx) << 1));
   card = &gCardInfo;
   if ((u8)(card->type - 0x15) <= 2) {
@@ -5359,9 +5359,9 @@ void DrawTradeTrunkCardBlankInfoTiles (u8 arg0) {
   u8 i;
   u16 tile;
   const u8 *col;
-  tile = g80DD6C8[arg0] + 0x1C;
-  col = &g80DD6F0[arg0];
-  offset = (g80DD6F5[arg0] << 5) + 0x7C00;
+  tile = gTradeTileIdsB[arg0] + 0x1C;
+  col = &gTradeXTable[arg0];
+  offset = (gTradeYTable[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
   i = 0;
@@ -5375,14 +5375,14 @@ void DrawTradeTrunkCardBlankInfoTiles (u8 arg0) {
   } while (++i <= 2);
 }
 
-extern u8 g80DD7CC[];
-extern u8 g80DD7D1[];
+extern u8 gTradeColTableI[];
+extern u8 gTradeOffsetTableI[];
 __attribute__((section(".text6_803C4A4")))
 void DrawTradeOfferCardId (u8 arg0) {
   u32 offset;
   u16 *ptr;
-  const u8 *col = &g80DD7CC[arg0];
-  offset = (g80DD7D1[arg0] << 5) + 0x7C00;
+  const u8 *col = &gTradeColTableI[arg0];
+  offset = (gTradeOffsetTableI[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
   if (gTradeState.offerQty[gCardInfo.id]) {
@@ -5429,17 +5429,17 @@ void DrawTradeOfferCardName (u8 arg0) {
   }
 end:
   buffer[i] = 0;
-  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC000 + (g80DD7E0[arg0] << 5), buffer, 0x901);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC000 + (gTradeTileIds[arg0] << 5), buffer, 0x901);
 }
 
-extern u8 g80DD7FE[];
-extern u8 g80DD803[];
+extern u8 gTradeColTableE[];
+extern u8 gTradeOffsetTableF[];
 __attribute__((section(".text6_803C6BC")))
 void DrawTradeOfferCardQty (u8 arg0) {
   u32 offset;
   u16 *ptr;
-  const u8 *col = &g80DD7FE[arg0];
-  offset = (g80DD803[arg0] << 5) + 0x7C00;
+  const u8 *col = &gTradeColTableE[arg0];
+  offset = (gTradeOffsetTableF[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
   if (gTradeState.offerQty[gCardInfo.id]) {
@@ -5521,8 +5521,8 @@ void DrawTradeOfferCardAtkDef (u8 arg0) {
     u8 col;
     u8 row;
     ConvertU16ToDigitBuffer(gCardInfo.atk, 0);
-    col = g80DD808[arg0];
-    row = g80DD80D[arg0];
+    col = gTradeColOffsets[arg0];
+    row = gTradeRowOffsets[arg0];
     offset = (row << 5) + 0x7C00;
     ptr = &((u16 *)gBgVram.cbb0)[col + offset];
     *ptr = 0x5002;
@@ -5551,8 +5551,8 @@ void DrawTradeOfferCardAtkDef (u8 arg0) {
     u32 offset;
     u8 col;
     u8 row;
-    col = g80DD808[arg0];
-    row = g80DD80D[arg0];
+    col = gTradeColOffsets[arg0];
+    row = gTradeRowOffsets[arg0];
     offset = (row << 5) + 0x7C00;
     ptr = &((u16 *)gBgVram.cbb0)[col + offset];
     *ptr = 0x5000;
@@ -5588,8 +5588,8 @@ void DrawTradeOfferCardTypeAttribute (u8 arg0) {
   u8 palIndex;
   u16 tile;
   u16 attrTile;
-  qx = g80DD808 + arg0;
-  off = (g80DD80D[arg0] << 5) + 0x7C00;
+  qx = gTradeColOffsets + arg0;
+  off = (gTradeRowOffsets[arg0] << 5) + 0x7C00;
   dest = (u16 *)(gBgVram.cbb0 + ((off + *qx) << 1));
   if (gTradeState.offerQty[gCardInfo.id] != 0) {
     card = &gCardInfo;
@@ -5675,22 +5675,22 @@ void ShowTradeOneOfKindForbiddenScreen (void) {
   REG_DISPCNT |= DISPCNT_BG0_ON;
 }
 
-extern u16 g80DD712[];
+extern u16 gTradeTrunkSortTiles[];
 
 __attribute__((section(".text6_80396B0")))
 void DrawTradeTrunkSortModeLabel (void) {
   u16 *ptr = (u16 *)(gBgVram.cbb1 + 0x3038);
-  *ptr = (g80DD712[gTradeState.trunkSortMode] & 0x3FF) | 0x5000;
+  *ptr = (gTradeTrunkSortTiles[gTradeState.trunkSortMode] & 0x3FF) | 0x5000;
   ptr++;
-  *ptr = ((g80DD712[gTradeState.trunkSortMode] + 1) & 0x3FF) | 0x5000;
+  *ptr = ((gTradeTrunkSortTiles[gTradeState.trunkSortMode] + 1) & 0x3FF) | 0x5000;
   ptr += 31;
-  *ptr = ((g80DD712[gTradeState.trunkSortMode] + 2) & 0x3FF) | 0x5000;
-  ptr[1] = ((g80DD712[gTradeState.trunkSortMode] + 3) & 0x3FF) | 0x5000;
+  *ptr = ((gTradeTrunkSortTiles[gTradeState.trunkSortMode] + 2) & 0x3FF) | 0x5000;
+  ptr[1] = ((gTradeTrunkSortTiles[gTradeState.trunkSortMode] + 3) & 0x3FF) | 0x5000;
 }
 
 __attribute__((section(".text6_803A17C")))
 void ScrollTradeTrunkRowsUp (void) {
-  u8 *ptr = gBgVram.cbb0 + 0xC000 + (g80DD6C8[1] << 5);
+  u8 *ptr = gBgVram.cbb0 + 0xC000 + (gTradeTileIdsB[1] << 5);
   CpuSet(ptr, ptr - 0x500, 0x280);
   ptr += 0x500;
   CpuSet(ptr, ptr - 0x500, 0x280);
@@ -5722,8 +5722,8 @@ void HideTradeMessageScreen (void) {
   LoadBlendingRegs();
 }
 
-extern u16 g80DD726[];
-extern u16 g80DD730[];
+extern u16 gTradeOamYTableB[];
+extern u16 gTradeOamXTableB[];
 
 __attribute__((section(".text6_8039724")))
 void SetupTradeTrunkMiniCardOam (void) {
@@ -5743,37 +5743,37 @@ void SetupTradeTrunkMiniCardOam (void) {
   CopyMiniCardPalette((u16 *)((u8 *)pal - 0x140));
   for (i = 0; i <= 4; i++) {
     oam = (struct OamData *)gOamBuffer + i;
-    oam->y = g80DD726[i];
+    oam->y = gTradeOamYTableB[i];
     oam->affineMode = 0;
     oam->objMode = 0;
     oam->mosaic = 0;
     oam->bpp = 1;
     oam->shape = 0;
-    oam->x = g80DD730[i];
+    oam->x = gTradeOamXTableB[i];
     oam->pad = 0;
     oam->hflip = 0;
     oam->vflip = 0;
     oam->size = 2;
-    oam->tileNum = g80DD73A[i];
+    oam->tileNum = gTradeMiniCardTileIds[i];
     oam->priority = 3;
     oam->paletteNum = 0;
     oam->affineParam = 0;
   }
 }
 
-extern u16 g80DD7A0[];
-extern u16 g80DD7B6[];
+extern u16 gTradeTrunkOamYTable[];
+extern u16 gTradeTrunkOamXTable[];
 
 __attribute__((section(".text6_8039A74")))
 void SetTradeTrunkSortModeCursorOam (void) {
   struct OamData *oam = (struct OamData *)(gOamBuffer + 0x30);
-  oam->y = g80DD7A0[gTradeState.trunkSortModeCursor];
+  oam->y = gTradeTrunkOamYTable[gTradeState.trunkSortModeCursor];
   oam->affineMode = 0;
   oam->objMode = 0;
   oam->mosaic = 0;
   oam->bpp = 0;
   oam->shape = 0;
-  oam->x = g80DD7B6[gTradeState.trunkSortModeCursor];
+  oam->x = gTradeTrunkOamXTable[gTradeState.trunkSortModeCursor];
   oam->pad = 0;
   oam->hflip = 0;
   oam->vflip = 0;
@@ -5784,19 +5784,19 @@ void SetTradeTrunkSortModeCursorOam (void) {
   oam->affineParam = 0;
 }
 
-extern u16 g80DD97C[];
-extern u16 g80DD980[];
+extern u16 gTradeQtyOamYTableB[];
+extern u16 gTradeQtyOamXTableB[];
 
 __attribute__((section(".text6_803B5BC")))
 void SetTradeReceivedSubmenuCursorOam (void) {
   struct OamData *oam = (struct OamData *)gOamBuffer + 12;
-  oam->y = g80DD97C[gTradeState.receivedQtyCursor];
+  oam->y = gTradeQtyOamYTableB[gTradeState.receivedQtyCursor];
   oam->affineMode = 0;
   oam->objMode = 0;
   oam->mosaic = 0;
   oam->bpp = 0;
   oam->shape = 0;
-  oam->x = g80DD980[gTradeState.receivedQtyCursor];
+  oam->x = gTradeQtyOamXTableB[gTradeState.receivedQtyCursor];
   oam->pad = 0;
   oam->hflip = 0;
   oam->vflip = 0;
@@ -5815,8 +5815,8 @@ void DrawTradeTrunkCardCost (u8 arg0) {
   u8 col;
   u8 row;
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC040, (const u8 *)0x080DDF4C, 0x801);
-  col = g80DD6F0[arg0];
-  row = g80DD6F5[arg0];
+  col = gTradeXTable[arg0];
+  row = gTradeYTable[arg0];
   offset = (row << 5) + 0x7C00;
   ptr = (u16 *)(gBgVram.cbb0 + ((col + offset) << 1));
   *ptr++ = 0x5000;
@@ -5943,14 +5943,14 @@ static int PlayTradeOfferForbiddenSfxUnusedB (void) {
 asm(".align 2, 0");
 
 // similar already-matched function (99%): DrawTradeReceivedCardQty in src/trade_menu.c
-extern u8 g80DD90C[];
-extern u8 g80DD911[];
+extern u8 gTradeColTableC[];
+extern u8 gTradeOffsetTableB[];
 __attribute__((section(".text_803AB94")))
 void DrawTradeReceivedCardTrunkQty (u8 arg0) {
   u32 offset;
   u16 *ptr;
-  const u8 *col = &g80DD90C[arg0];
-  offset = (g80DD911[arg0] << 5) + 0x7C00;
+  const u8 *col = &gTradeColTableC[arg0];
+  offset = (gTradeOffsetTableB[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
   if (gTradeState.receivedQty[gCardInfo.id] != 0) {
@@ -5968,12 +5968,12 @@ void DrawTradeReceivedCardTrunkQty (u8 arg0) {
 }
 asm(".align 2, 0");
 
-extern void (*g8E0CEA0[])(u8);
+extern void (*gTradeCursorHandlersC[])(u8);
 __attribute__((section(".text_803B820")))
 void RedrawTradeReceivedRowsAfterCursorUp (void) {
   u8 i = 0;
-  void (**funcTable)(u8) = g8E0CEA0;
-  u8* ptr = &g2023E79;
+  void (**funcTable)(u8) = gTradeCursorHandlersC;
+  u8* ptr = &gTradeCursorStateC;
   for (; i < 5; i++) {
     SetCardInfo((u16)GetTradeReceivedCardIdAtCursorOffset(i));
     funcTable[*ptr](i);
@@ -5994,12 +5994,12 @@ void RedrawTradeReceivedRowsAfterCursorUp (void) {
 }
 asm(".align 2, 0");
 
-extern void (*g8E0CEA0[])(u8);
+extern void (*gTradeCursorHandlersC[])(u8);
 __attribute__((section(".text_803B8A8")))
 void RedrawTradeReceivedRowsAfterCursorDown (void) {
   u8 i = 0;
-  void (**funcTable)(u8) = g8E0CEA0;
-  u8* ptr = &g2023E79;
+  void (**funcTable)(u8) = gTradeCursorHandlersC;
+  u8* ptr = &gTradeCursorStateC;
   for (; i < 5; i++) {
     SetCardInfo((u16)GetTradeReceivedCardIdAtCursorOffset(i));
     DrawTradeReceivedCardId(i);
@@ -6020,14 +6020,14 @@ void RedrawTradeReceivedRowsAfterCursorDown (void) {
 asm(".align 2, 0");
 
 // twin of DrawTradeReceivedCardTrunkQty (same shape, different table addresses)
-extern u8 g80DD7F4[];
-extern u8 g80DD7F9[];
+extern u8 gTradeColTableF[];
+extern u8 gTradeOffsetTableG[];
 __attribute__((section(".text_803C624")))
 void DrawTradeOfferCardTrunkQty (u8 arg0) {
   u32 offset;
   u16 *ptr;
-  const u8 *col = &g80DD7F4[arg0];
-  offset = (g80DD7F9[arg0] << 5) + 0x7C00;
+  const u8 *col = &gTradeColTableF[arg0];
+  offset = (gTradeOffsetTableG[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
   if (gTradeState.offerQty[gCardInfo.id] != 0) {
@@ -6045,12 +6045,12 @@ void DrawTradeOfferCardTrunkQty (u8 arg0) {
 }
 asm(".align 2, 0");
 
-extern void (*g8E0CEB0[])(u8);
+extern void (*gTradeCursorHandlersB[])(u8);
 __attribute__((section(".text_803D2A8")))
 void RedrawTradeOfferRowsAfterCursorUp (void) {
   u8 i = 0;
-  void (**funcTable)(u8) = g8E0CEB0;
-  u8* ptr = &g2023E71;
+  void (**funcTable)(u8) = gTradeCursorHandlersB;
+  u8* ptr = &gTradeCursorStateB;
   for (; i < 5; i++) {
     SetCardInfo((u16)GetTradeOfferCardIdAtCursorOffset(i));
     DrawTradeOfferCardId(i);
@@ -6070,12 +6070,12 @@ void RedrawTradeOfferRowsAfterCursorUp (void) {
 }
 asm(".align 2, 0");
 
-extern void (*g8E0CEB0[])(u8);
+extern void (*gTradeCursorHandlersB[])(u8);
 __attribute__((section(".text_803D324")))
 void RedrawTradeOfferRowsAfterCursorDown (void) {
   u8 i = 0;
-  void (**funcTable)(u8) = g8E0CEB0;
-  u8* ptr = &g2023E71;
+  void (**funcTable)(u8) = gTradeCursorHandlersB;
+  u8* ptr = &gTradeCursorStateB;
   for (; i < 5; i++) {
     SetCardInfo((u16)GetTradeOfferCardIdAtCursorOffset(i));
     DrawTradeOfferCardId(i);
@@ -6099,14 +6099,14 @@ int WaitForLinkSerialTransferComplete (void);
 void SendLinkWordAndStartTransfer (void);
 void LatchLinkRecvWordsFromSerialRegister (void);
 
-/* Link handshake step (mode 0): send the two bytes of gLinkState.unk28
+/* Link handshake step (mode 0): send the two bytes of gLinkState.dataChecksum
  * back with mode bits, expecting the 0x190D..0x1913 reply sequence.
- * Retries three times; on final failure sets unk34 = 8.  The mask/z
+ * Retries three times; on final failure sets status = 8.  The mask/z
  * locals and the do-while(0) wrappers are load-bearing for register
  * allocation: mask and z are rematerialised at each use (movs #0xFF /
  * movs #0), which keeps the &= in place and the |= z from folding.
- * saved/lo are u16 (unk28 is a u16) and the 0x2800 or truncates to
- * u16 (unk24 is a u16); load-bearing too -- the HImode conversion
+ * saved/lo are u16 (dataChecksum is a u16) and the 0x2800 or truncates to
+ * u16 (sendWord is a u16); load-bearing too -- the HImode conversion
  * makes the mode constant reload from its callee-saved pseudo
  * (mov r1, sl) instead of reusing the materialising register. */
 __attribute__((section(".text4_8031880")))
@@ -6209,8 +6209,8 @@ u32 CheckLinkChecksumWordsMatch (void);
 
 /* Link handshake step (mode 0xB): send 0x290D and expect the
  * 0x290D..0x2913 reply sequence, assembling the received bytes into
- * unk2A/unk2C/unk2E along the way.  Retries three times; on final
- * failure sets unk34 = 9.  The m/mask locals, hi2 = 0 and the
+ * handshakeRecvWord1/handshakeRecvWord2/handshakeRecvWord3 along the way.  Retries three times; on final
+ * failure sets status = 9.  The m/mask locals, hi2 = 0 and the
  * identical-arm test on hi2 at the end are load-bearing for register
  * allocation / constant rematerialisation: m is a long-lived 0xFF
  * local whose use at the first packet is rematerialised in place
@@ -6346,6 +6346,6 @@ void ReceiveLinkHandshakeModeB (void) {
   if (ok)
     gLinkState.status = 9;
   /* Identical-arm test: keeps hi2 live for allocation; the arms are
-     cross-jumped away after reload (see sub_080303D8 in the lessons). */
+     cross-jumped away after reload (see the 0x080303D8 entry in the lessons). */
   if (hi2 != ok) return; else return;
 }

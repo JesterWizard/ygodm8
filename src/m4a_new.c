@@ -27,8 +27,8 @@ void m4aMPlayContinue(struct MusicPlayerInfo *p) {
 }
 asm(".align 2, 0");
 
-extern struct MusicPlayer g8AFBD0C[];
-extern struct Song g8AFBDE4[];
+extern struct MusicPlayer gMusicPlayerInfoTable[];
+extern struct Song gSongInfoTable[];
 void MPlayContinue(struct MusicPlayerInfo *);
 void MPlayStart(struct MusicPlayerInfo *, struct SongHeader *);
 __attribute__((section(".text_80597B4")))
@@ -38,7 +38,7 @@ void ContinueAllMusicPlayers(void) {
   u32 i;
   numPlayers = (u16)UNK12;
   if (numPlayers != 0) {
-    mplay = g8AFBD0C;
+    mplay = gMusicPlayerInfoTable;
     i = numPlayers;
     do {
       MPlayContinue(mplay->info);

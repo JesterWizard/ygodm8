@@ -3,10 +3,10 @@
 void MergeTileBuffers (void) {
   unsigned char i;
   for (i = 0; i < 64; i++) {
-    if (!g2021B50[i])
-      g2021B90[i] = g2021B10[i];
+    if (!gDigitBufferB[i])
+      gDigitMergedBuffer[i] = gDigitBufferA[i];
     else
-      g2021B90[i] = g2021B50[i];
+      gDigitMergedBuffer[i] = gDigitBufferB[i];
   }
 }
 

@@ -5,12 +5,12 @@ union {
   u16 tileMap[0x4000];
 } extern gVr;
 
-extern u8 g8DF811C[];
+extern u8 gTrunkTileIndexTable[];
 
 //unused?
 void OrVerticalTilePairIntoTileMap (u8 arg0, u8 arg1, u16 arg2) {
-  gVr.tileMap[0x7C00 + arg1 * 32 + arg0] |= g8DF811C[arg2] + 1;
-  gVr.tileMap[0x7C00 + (arg1 + 1) * 32 + arg0] |= g8DF811C[arg2] + 3;
+  gVr.tileMap[0x7C00 + arg1 * 32 + arg0] |= gTrunkTileIndexTable[arg2] + 1;
+  gVr.tileMap[0x7C00 + (arg1 + 1) * 32 + arg0] |= gTrunkTileIndexTable[arg2] + 3;
 }
 
 void OrSingleTileIntoTileMap (u8 arg0, u8 arg1, u16 arg2) {
@@ -116,14 +116,14 @@ void DoNothingCallback (void);
 void IntrMain (void);
 void UpdateButtonRepeatState (void);
 
-extern void (*gUnk_8089154[])(void);
-extern void (*g3000C00[])(void);
+extern void (*gRomTileRows_010[])(void);
+extern void (*gInterruptHandlerTable[])(void);
 extern void (*gVBlankCallback)(void);
 extern void (*gHBlankCallback)(void);
 extern void (*gSerialInterruptCallback)(void);
 extern void (*gTimer3InterruptCallback)(void);
-extern u32 g3000400[0x200];
-extern vu16 g2020E00;
+extern u32 gIntrMainBuffer[0x200];
+extern vu16 gSerialStatus;
 extern vu8 gRepeatedButtonsCounter; //vu8?
 extern vu16 gPressedButtons;
 extern u16 gNewButtons;
@@ -136,11 +136,11 @@ void AcknowledgeTimer3Interrupt (void);
 
 
 void InitializeInterruptHandlers (void) {
-  CpuCopy32(gUnk_8089154, g3000C00, 56);
+  CpuCopy32(gRomTileRows_010, gInterruptHandlerTable, 56);
   ClearVBlankInterruptFlag();
   gVBlankCallback = DoNothingCallback;
-  CpuCopy32(IntrMain, g3000400, sizeof(g3000400));
-  *(vu32*)0x3007FFC = (vu32)g3000400; // (u32)?
+  CpuCopy32(IntrMain, gIntrMainBuffer, sizeof(gIntrMainBuffer));
+  *(vu32*)0x3007FFC = (vu32)gIntrMainBuffer; // (u32)?
 }
 
 void SetVBlankCallback(void (*func)(void)) {
@@ -148,19 +148,19 @@ void SetVBlankCallback(void (*func)(void)) {
 }
 
 void ClearVBlankInterruptFlag (void) {
-  g2020E00 &= 0xFFFE;
+  gSerialStatus &= 0xFFFE;
 }
 
 void AcknowledgeVBlankInterrupt (void) {
   REG_IF = 1;
-  g2020E00 |= 1;
+  gSerialStatus |= 1;
 }
 
 void WaitForVBlank (void) {
-  g2020E00 &= 0xFFFE;
+  gSerialStatus &= 0xFFFE;
   while (1) {
     // Halt()?
-    if (g2020E00 & 1)
+    if (gSerialStatus & 1)
       break;
   }
   gVBlankCallback = DoNothingCallback;
@@ -168,18 +168,18 @@ void WaitForVBlank (void) {
 }
 
 void ClearHBlankInterruptFlag (void) {
-  g2020E00 &= 0xFFFD;
+  gSerialStatus &= 0xFFFD;
 }
 
 void AcknowledgeHBlankInterrupt (void) {
   REG_IF = 2;
-  g2020E00 |= 2;
+  gSerialStatus |= 2;
 }
 
 void WaitForHBlank (void) {
-  g2020E00 &= 0xFFFD;
+  gSerialStatus &= 0xFFFD;
   while (1) {
-    if (g2020E00 & 2)
+    if (gSerialStatus & 2)
       break;
   }
   gHBlankCallback = DoNothingCallback;
@@ -275,12 +275,12 @@ void SetSerialInterruptCallback (void (*func)(void)) {
 }
 
 void ClearSerialInterruptFlag (void) {
-  g2020E00 &= ~128;
+  gSerialStatus &= ~128;
 }
 
 void AcknowledgeSerialInterrupt (void) {
   REG_IF = 128;
-  g2020E00 |= 128;
+  gSerialStatus |= 128;
 }
 
 void HandleTimer3Interrupt (void) {
@@ -302,10 +302,10 @@ void SetTimer3InterruptCallback (void (*func)(void)) {
 }
 
 void ClearTimer3InterruptFlag (void) {
-  g2020E00 &= ~64;
+  gSerialStatus &= ~64;
 }
 
 void AcknowledgeTimer3Interrupt (void) {
   REG_IF = 64;
-  g2020E00 |= 64;
+  gSerialStatus |= 64;
 }

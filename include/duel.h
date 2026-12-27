@@ -339,7 +339,7 @@ struct BattleResultData {
   u8 resultCode;
 };
 
-extern struct BattleResultData gUnk2023EA0;
+extern struct BattleResultData gBattleResultData;
 
 
 struct CardDrop {
@@ -491,7 +491,7 @@ struct Sbb
 extern struct BgVram gBgVram;
 extern unsigned short gPaletteBuffer[];
 
-extern u16 g2021BF8;
+extern u16 gAICommandIndex;
 
 bool32 ZoneHasUnlockedMonsterCard(struct DuelCard*);
 
@@ -543,11 +543,11 @@ void ResetLinkDuelTextData(struct DuelText*);
 void DisplayLinkDuelText(struct DuelText*);
 void DisplayLinkingDuelText(struct DuelText*);
 void DispatchLinkDuelSendHandler (void);
-extern u8 g2021D98;
+extern u8 gLinkSendState;
 void StartZeroLengthLinkTransfer(void);
 void ExchangeLinkDuelPacketWithChecksum(void);
 void PrepareLinkDuelTurnEndPacket(void);
-extern u8 g3000C6C;
+extern u8 gLinkSyncByte;
 
 void CopySpriteTilesToObjCharBuffer (u8, const unsigned char*, u16);
 extern u8 gDigitBufferU16[];
@@ -559,8 +559,8 @@ void DisplayDuelTextStringWithCards(u8*, u16, u16, u16, u16);
 
 extern u8* gDuelTextStrings[];
 extern u8* gMyTurnStrings[];
-extern u8* g8F9E35C[];
-extern u8* g8FA0964[];
+extern u8* gCardEffectTextB[];
+extern u8* gCardEffectTextA[];
 
 struct LinkState {
   u32 transferWordLimit;

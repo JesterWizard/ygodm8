@@ -35,13 +35,13 @@ unsigned char GetPlayerDeckSize (void);
 unsigned GetDeckCapacity(void);
 unsigned GetPlayerDeckCost(void);
 
-extern struct {unsigned short unk0, unk2, unk4;} g8DFB5FC;
+extern struct {unsigned short attr0, attr1, attr2;} gCardSlotOamTemplate;
 
 extern unsigned short gVr[];
-extern unsigned short g8091C68[]; //scroll-thumb palette (or palette for the entire scrollbar?)
-extern unsigned short g8091D28[]; //sub menu cursor palette
-extern unsigned char g8090C68[]; //scroll-bar tiles? there seem to be some unused scrollbar tiles (specifically scrolltrack)
-extern unsigned char g8091CA8[];
+extern unsigned short gScrollThumbPalette[]; //scroll-thumb palette (or palette for the entire scrollbar?)
+extern unsigned short gSubMenuCursorPalette[]; //sub menu cursor palette
+extern unsigned char gScrollBarTiles[]; //scroll-bar tiles? there seem to be some unused scrollbar tiles (specifically scrolltrack)
+extern unsigned char gTitleTiles[];
 
 __attribute__((section(".text_8009E3C")))
 void DrawTrunkCardNameTiles (void) {
@@ -326,14 +326,14 @@ void UpdateListScrollbarThumbOam (void) {
   //TODO: is the type punning here ok?
   union OamUnion* oamUnion;
   unsigned short r3;
-  if (gUnk2021AB4.currentPos <= gUnk2021AB4.lastValidIndex && gUnk2021AB4.lastValidIndex) {
-    r3 = gUnk2021AB4.currentPos * 124 / gUnk2021AB4.lastValidIndex;
+  if (gTrunkMenuSnapshot.currentPos <= gTrunkMenuSnapshot.lastValidIndex && gTrunkMenuSnapshot.lastValidIndex) {
+    r3 = gTrunkMenuSnapshot.currentPos * 124 / gTrunkMenuSnapshot.lastValidIndex;
   }
   else
     r3 = 0;
-  gOamBuffer[5].oamU16[0] = g8DFB5FC.unk0;
-  gOamBuffer[5].oamU16[1] = g8DFB5FC.unk2;
-  gOamBuffer[5].oamU16[2] = g8DFB5FC.unk4;
+  gOamBuffer[5].oamU16[0] = gCardSlotOamTemplate.attr0;
+  gOamBuffer[5].oamU16[1] = gCardSlotOamTemplate.attr1;
+  gOamBuffer[5].oamU16[2] = gCardSlotOamTemplate.attr2;
   oamUnion = gOamBuffer + 5;
   oamUnion->oamStruct.y += 25 + r3;
   oamUnion->oamStruct.bpp = 1;
@@ -367,11 +367,11 @@ void ClearMenuOamBufferForRefresh (void) {
 }
 
 void LoadScrollbarAndCursorGraphics (void) {
-  CpuCopy16(g8091C68, gPaletteBuffer + 0x1B1, 32);
-  CpuCopy32(g8090C68, gVr + 0x14400 / 2, 0x1000);
-  CpuCopy16(g8091D28, gPaletteBuffer + 0x1C0, 32);
-  CpuCopy16(g8091CA8, gVr + 0x12400 / 2, 64);
-  CpuCopy16(g8091CA8 + 0x40, gVr + 0x12800 / 2, 64);
+  CpuCopy16(gScrollThumbPalette, gPaletteBuffer + 0x1B1, 32);
+  CpuCopy32(gScrollBarTiles, gVr + 0x14400 / 2, 0x1000);
+  CpuCopy16(gSubMenuCursorPalette, gPaletteBuffer + 0x1C0, 32);
+  CpuCopy16(gTitleTiles, gVr + 0x12400 / 2, 64);
+  CpuCopy16(gTitleTiles + 0x40, gVr + 0x12800 / 2, 64);
 }
 
 void EmptyFunc_800A6C8 (void) {
@@ -425,15 +425,15 @@ void SortingMenuMain (void) {
   ClearTrunkSortCursorOam();
 }
 
-extern unsigned char g8DFB610[];
-extern unsigned char g8DFB61B[];
-extern unsigned char g8DFB626[];
-extern unsigned char g8DFB631[];
+extern unsigned char gTrunkCursorNavH[];
+extern unsigned char gTrunkCursorNavG[];
+extern unsigned char gTrunkCursorNavF[];
+extern unsigned char gTrunkCursorNavE[];
 void ApplyNewSortMode (unsigned char);
 
 
 void MoveTrunkSortCursorUp (void) {
-  gTrunkMenu.cursorState = g8DFB610[gTrunkMenu.cursorState];
+  gTrunkMenu.cursorState = gTrunkCursorNavH[gTrunkMenu.cursorState];
   if (gTrunkMenu.cursorState < 10)
     UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.cursorState);
   else
@@ -446,7 +446,7 @@ void MoveTrunkSortCursorUp (void) {
 }
 
 void MoveTrunkSortCursorDown (void) {
-  gTrunkMenu.cursorState = g8DFB61B[gTrunkMenu.cursorState];
+  gTrunkMenu.cursorState = gTrunkCursorNavG[gTrunkMenu.cursorState];
   if (gTrunkMenu.cursorState < 10)
     UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.cursorState);
   else
@@ -459,7 +459,7 @@ void MoveTrunkSortCursorDown (void) {
 }
 
 void MoveTrunkSortCursorLeft (void) {
-  gTrunkMenu.cursorState = g8DFB626[gTrunkMenu.cursorState];
+  gTrunkMenu.cursorState = gTrunkCursorNavF[gTrunkMenu.cursorState];
   if (gTrunkMenu.cursorState < 10)
     UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.cursorState);
   else
@@ -472,7 +472,7 @@ void MoveTrunkSortCursorLeft (void) {
 }
 
 void MoveTrunkSortCursorRight (void) {
-  gTrunkMenu.cursorState = g8DFB631[gTrunkMenu.cursorState];
+  gTrunkMenu.cursorState = gTrunkCursorNavE[gTrunkMenu.cursorState];
   if (gTrunkMenu.cursorState < 10)
     UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.cursorState);
   else
@@ -492,17 +492,17 @@ void ConfirmTrunkSortSelection (void) {
   }
 }
 
-extern unsigned char g8DFB63C[];
-extern unsigned char g8DFB647[];
+extern unsigned char gTrunkCursorAttrA[];
+extern unsigned char gTrunkCursorAttrB[];
 
 void SetTrunkSortCursorOam (void) {
   union OamUnion* oamUnion = gOamBuffer + 6;
-  oamUnion[0].oamU32[0] = g8DFB63C[gTrunkMenu.cursorState] |
-                        (g8DFB647[gTrunkMenu.cursorState] << 16) |
+  oamUnion[0].oamU32[0] = gTrunkCursorAttrA[gTrunkMenu.cursorState] |
+                        (gTrunkCursorAttrB[gTrunkMenu.cursorState] << 16) |
                         0x40000000;
   oamUnion[0].oamU32[1] = 0xC120;
-  oamUnion[1].oamU32[0] = g8DFB63C[gTrunkMenu.cursorState] |
-                        (g8DFB647[gTrunkMenu.cursorState] << 16) |
+  oamUnion[1].oamU32[0] = gTrunkCursorAttrA[gTrunkMenu.cursorState] |
+                        (gTrunkCursorAttrB[gTrunkMenu.cursorState] << 16) |
                         0x40000800;
   oamUnion[1].oamU32[1] = 0x120;
 }

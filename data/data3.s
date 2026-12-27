@@ -1,7 +1,7 @@
     .section .rodata
 
-    .global gUnk_94C37
-gUnk_94C37:
+    .global gDataBlock_0001
+gDataBlock_0001:
     .incbin "baserom.gba", 0x94C37, 0x19EC9
 // end of card.c?
 

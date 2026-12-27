@@ -1,28 +1,28 @@
 #include "global.h"
 
-extern const unsigned char g84D6BB0[];
-extern const unsigned char g84D9B64[];
-extern const unsigned char g84DACDC[];
-extern const unsigned char g84DE050[];
-extern const unsigned char g84DF1C8[];
-extern const unsigned char g84E2698[];
+extern const unsigned char gSceneTileset0[];
+extern const unsigned char gSceneTileset1[];
+extern const unsigned char gSceneTileset2[];
+extern const unsigned char gSceneTileset3[];
+extern const unsigned char gSceneTileset4[];
+extern const unsigned char gSceneTileset5[];
 
-extern const unsigned short g84D9184[];
-extern const unsigned short g84DA2FC[];
-extern const unsigned short g84DD670[];
-extern const unsigned short g84DE7E8[];
-extern const unsigned short g84E1CB8[];
-extern const unsigned short g84E2E34[];
+extern const unsigned short gSceneTilemap0[];
+extern const unsigned short gSceneTilemap1[];
+extern const unsigned short gSceneTilemap2[];
+extern const unsigned short gSceneTilemap3[];
+extern const unsigned short gSceneTilemap4[];
+extern const unsigned short gSceneTilemap5[];
 
-extern const unsigned short g84D9984[];
-extern const unsigned short g84DAAFC[];
-extern const unsigned short g84DDE70[];
-extern const unsigned short g84DEFE8[];
-extern const unsigned short g84E24B8[];
-extern const unsigned short g84E3634[];
+extern const unsigned short gScenePalette0[];
+extern const unsigned short gScenePalette1[];
+extern const unsigned short gScenePalette2[];
+extern const unsigned short gScenePalette3[];
+extern const unsigned short gScenePalette4[];
+extern const unsigned short gScenePalette5[];
 
 //TODO: convert this into a 2d array somehow?
-static CONST_DATA signed short gE0DB14[] = {
+static CONST_DATA signed short gAnimTripleTable[] = {
   0, -46, 2,
   0, -41, 2,
   0, -36, 2,
@@ -61,7 +61,7 @@ static CONST_DATA signed short gE0DB14[] = {
   0, 0, -1
 };
 //same exact data ^
-static CONST_DATA signed short gE0DBEC[][3] = {
+static CONST_DATA signed short gAnimTripleTableH[][3] = {
   0, -46, 2,
   0, -41, 2,
   0, -36, 2,
@@ -100,7 +100,7 @@ static CONST_DATA signed short gE0DBEC[][3] = {
   0, 0, -1
 };
 //same exact data ^
-static CONST_DATA signed short gE0DCC4[][3] = {
+static CONST_DATA signed short gAnimTripleTableG[][3] = {
   0, -46, 2,
   0, -41, 2,
   0, -36, 2,
@@ -139,7 +139,7 @@ static CONST_DATA signed short gE0DCC4[][3] = {
   0, 0, -1
 };
 
-static CONST_DATA signed short gE0DD9C[][3] = {
+static CONST_DATA signed short gAnimTripleTableF[][3] = {
   {240, 0, 2},
   {120, 0, 2},
   {60, 0, 2},
@@ -164,7 +164,7 @@ static CONST_DATA signed short gE0DD9C[][3] = {
   {0, 0, -1}
 };
 
-static CONST_DATA signed short gE0DE20[][3] = {
+static CONST_DATA signed short gAnimTripleTableE[][3] = {
   {-240, 0, 2},
   {-120, 0, 2},
   {-60, 0, 2},
@@ -189,12 +189,12 @@ static CONST_DATA signed short gE0DE20[][3] = {
   {0, 0, -1}
 };
 
-static CONST_DATA signed short gE0DEA4[][3] = {
+static CONST_DATA signed short gAnimTripleTableD[][3] = {
   {0, 0, 60},
   {0, 0, -1}
 };
 
-static CONST_DATA signed short gE0DEB0[][3] = {
+static CONST_DATA signed short gAnimTripleTableC[][3] = {
   {240, 0, 2},
   {120, 0, 2},
   {60, 0, 2},
@@ -219,7 +219,7 @@ static CONST_DATA signed short gE0DEB0[][3] = {
   {0, 0, -1}
 };
 
-static CONST_DATA signed short gE0DF34[][3] = {
+static CONST_DATA signed short gAnimTripleTableB[][3] = {
   {240, 0, 2},
   {120, 0, 2},
   {60, 0, 2},
@@ -246,77 +246,77 @@ static CONST_DATA signed short gE0DF34[][3] = {
 };
 
 //TODO: use effect id enum
-static CONST_DATA signed short (* CONST_DATA g8E0DFC0[])[3] = {
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  gE0DBEC,
-  (signed short(*)[3])gE0DB14,
-  gE0DCC4,
-  (signed short(*)[3])gE0DB14,
-  gE0DD9C,
-  (signed short(*)[3])gE0DB14,
-  gE0DE20,
-  gE0DEA4,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  gE0DEB0,
-  (signed short(*)[3])gE0DB14,
-  gE0DF34,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14,
-  (signed short(*)[3])gE0DB14
+static CONST_DATA signed short (* CONST_DATA gEffectFrameSequence[])[3] = {
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  gAnimTripleTableH,
+  (signed short(*)[3])gAnimTripleTable,
+  gAnimTripleTableG,
+  (signed short(*)[3])gAnimTripleTable,
+  gAnimTripleTableF,
+  (signed short(*)[3])gAnimTripleTable,
+  gAnimTripleTableE,
+  gAnimTripleTableD,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  gAnimTripleTableC,
+  (signed short(*)[3])gAnimTripleTable,
+  gAnimTripleTableB,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable,
+  (signed short(*)[3])gAnimTripleTable
 };
 
-static CONST_DATA unsigned char g8E0E08C[] = {0, 9, 18, 0, 0};
-static CONST_DATA signed char g8E0E091[] = {16, 16, 12, 9, 6, 3, 0, -1};
-static CONST_DATA signed char g8E0E099[] = {0, 2, 4, 6, 8, 10, 14, 16, -1};
-static CONST_DATA signed char g8E0E0A2[] = {0, 2, 4, 6, 8, 10, 12, 14, 16, -1};
-static CONST_DATA unsigned char g8E0E0AC[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 4, 6, 8, 10, 14, 16, 16};
-static CONST_DATA unsigned char g8E0E0D2[] = {0, 1, 2, 3, 4, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6};
-static CONST_DATA unsigned char gE0E0F8[] = {
+static CONST_DATA unsigned char gEffectParamTable[] = {0, 9, 18, 0, 0};
+static CONST_DATA signed char gEffectBlendListA[] = {16, 16, 12, 9, 6, 3, 0, -1};
+static CONST_DATA signed char gEffectBlendListB[] = {0, 2, 4, 6, 8, 10, 14, 16, -1};
+static CONST_DATA signed char gPaletteIndexListF[] = {0, 2, 4, 6, 8, 10, 12, 14, 16, -1};
+static CONST_DATA unsigned char gBlendListD[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 4, 6, 8, 10, 14, 16, 16};
+static CONST_DATA unsigned char gDarkenIndexRamp[] = {0, 1, 2, 3, 4, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6};
+static CONST_DATA unsigned char gBldAlphaTable[] = {
 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1,
 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,
 14, 15, 16, 16
 };
-static CONST_DATA signed char g8E0E11C[] = {
+static CONST_DATA signed char gPaletteIndexListE[] = {
 16, 16, 16, 16, 16, 14, 14, 14, 14, 14, 10, 10, 10, 10, 10, 8,
 8, 8, 8, 8, 6, 6, 6, 6, 6, 4, 4, 4, 4, 4, 2, 2,
 2, 2, 2, 0, 0, 0, 0, 0, -1, 0
 };
-static CONST_DATA signed short gE0E146[] = {
+static CONST_DATA signed short gEffectTileFlags[] = {
 -1, 336, -1, 335, -1, 337, -1, -1,
 -1, -1, -1, -1, -1, -1, -1, -1,
 -1, -1, -1, -1, -1, -1, -1, -1,
@@ -327,13 +327,13 @@ static CONST_DATA signed short gE0E146[] = {
 -1, -1, -1, -1, -1, -1, -1, -1,
 -1, -1, -1, -1, -1, -1
 };
-static CONST_DATA signed char g8E0E1D2[] = {
+static CONST_DATA signed char gEffectSwapFrameTable[] = {
 -1, -1, -1, -1, -1, -1, -1, 14, 13, 14, -1, -1, 26, -1, 14, -1,
 14, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 13, -1, 12, 14,
 -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
 -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
 };
-static CONST_DATA unsigned char g8E0E20E[] = {
+static CONST_DATA unsigned char gEffectDarkenListA[] = {
 0, 1, 2, 3, 4, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
@@ -343,62 +343,62 @@ static CONST_DATA unsigned char g8E0E20E[] = {
 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
 6, 6, 6, 6, 6, 6
 };
-static CONST_DATA signed char g8E0E284[] = {
+static CONST_DATA signed char gEffectDarkenListB[] = {
 5, 4, 3, 2, 1, 0, -1, 0, 2, 4, 6, 8, 10, 12, 14, 16,
 -1
 };
-static CONST_DATA signed char g8E0E295[] = {
+static CONST_DATA signed char gEffectStepTable[] = {
 2, 2, 1, 1, 0, 0, 0, 0, 0, 0, -1
 };
-static CONST_DATA signed char g8E0E2A0[] = {
+static CONST_DATA signed char gEffectDarkenListD[] = {
 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
 16, -1
 };
-static CONST_DATA signed char g8E0E2B2[] = {
+static CONST_DATA signed char gEffectDarkenListC[] = {
 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1,
 0, -1
 };
-static CONST_DATA signed char g8E0E2C4[] = {
+static CONST_DATA signed char gEffectFlagList[] = {
 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1,
 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0,
 0, 0, 0, 0, 0, 1, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8,
 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16
 };
-static CONST_DATA signed char g8E0E2FF[] = {
+static CONST_DATA signed char gPaletteIndexListD[] = {
 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
 16, -1
 };
 
-static CONST_DATA signed char g8E0E311[] = {16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, -1, 0};
+static CONST_DATA signed char gPaletteIndexListC[] = {16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, -1, 0};
 
 
 
 // Rex, Mako, Weevil unused graphics; (the other 3 were most likely meant to be Mai, Bonz, Espa)
-static const unsigned char * CONST_DATA g8E0E324[] = { //tilesets
-  g84D6BB0,
-  g84D9B64,
-  g84DACDC,
-  g84DE050,
-  g84DF1C8,
-  g84E2698
+static const unsigned char * CONST_DATA gSceneTilesets[] = { //tilesets
+  gSceneTileset0,
+  gSceneTileset1,
+  gSceneTileset2,
+  gSceneTileset3,
+  gSceneTileset4,
+  gSceneTileset5
 };
-static const unsigned short * CONST_DATA g8E0E33C[] = {//tilemaps
-  g84D9184,
-  g84DA2FC,
-  g84DD670,
-  g84DE7E8,
-  g84E1CB8,
-  g84E2E34
+static const unsigned short * CONST_DATA gSceneTilemaps[] = {//tilemaps
+  gSceneTilemap0,
+  gSceneTilemap1,
+  gSceneTilemap2,
+  gSceneTilemap3,
+  gSceneTilemap4,
+  gSceneTilemap5
 };
-static const unsigned short * CONST_DATA g8E0E354[] = {//palettes
-  g84D9984,
-  g84DAAFC,
-  g84DDE70,
-  g84DEFE8,
-  g84E24B8,
-  g84E3634
+static const unsigned short * CONST_DATA gScenePalettes[] = {//palettes
+  gScenePalette0,
+  gScenePalette1,
+  gScenePalette2,
+  gScenePalette3,
+  gScenePalette4,
+  gScenePalette5
 };
-static CONST_DATA unsigned char g8E0E36C[] = {//tileset cbb offset
+static CONST_DATA unsigned char gTilesetOffsets[] = {//tileset cbb offset
   0,
   0,
   0,
@@ -406,7 +406,7 @@ static CONST_DATA unsigned char g8E0E36C[] = {//tileset cbb offset
   0,
   0
 };
-static CONST_DATA unsigned short g8E0E372[] = {//tilemap sbb offset
+static CONST_DATA unsigned short gTilemapOffsets[] = {//tilemap sbb offset
   0x7C00,
   0x7C00,
   0x7C00,
@@ -414,7 +414,7 @@ static CONST_DATA unsigned short g8E0E372[] = {//tilemap sbb offset
   0x7C00,
   0x7C00
 };
-static CONST_DATA unsigned char g8E0E37E[] = {//palette offset
+static CONST_DATA unsigned char gDarkenPaletteOffsets[] = {//palette offset
   16,
   16,
   16,
@@ -424,13 +424,13 @@ static CONST_DATA unsigned char g8E0E37E[] = {//palette offset
 };
 
 //TODO: use effect id enum and effect type enum
-extern CONST_DATA unsigned char g8E0E384[];/* = {
+extern CONST_DATA unsigned char gEffectTypeTable[];/* = {
 
 };
 */
 
-extern unsigned char* g8FC4440[];
-extern unsigned short* g8FC452C[];
+extern unsigned char* gEffectTileTable[];
+extern unsigned short* gEffectPaletteTable[];
 
 
 extern struct EffectFrame {
@@ -442,7 +442,7 @@ extern struct EffectFrame {
     u16 attr2;
     u16 attr3;
   } * sprites;
-} ** g8FC4618[];
+} ** gEffectFrameTable[];
 
 struct GfxEffect {
   unsigned char effectId; //effectId; TODO: use enum
@@ -464,14 +464,14 @@ void ShiftEffectPaletteBands (u16 arg0) {
   unsigned char i, j;
 
   for (i = 23; i < 26; i++) {
-    int temp = g8E0E08C[i - 23] + 29;
+    int temp = gEffectParamTable[i - 23] + 29;
     unsigned char offset = temp - arg0 % 29;
 
     if (offset >= 29)
       offset -= 29;
     for (j = 0; j < 16; j++)
       gPaletteBuffer[i * 16 + j] = 0;
-    if (arg0 <= g8E0E08C[i - 23])
+    if (arg0 <= gEffectParamTable[i - 23])
       continue;
     for (j = 1; j < 16; j++) {
       if (offset + j > 14)
@@ -520,9 +520,9 @@ inline void RestoreOamBufferFromSharedMemory (void) {
 
 inline void FadeEffectPaletteInFromWhite (void) {
   u32 i;
-  for (i = 0; g8E0E091[i] >= 0; i++) {
+  for (i = 0; gEffectBlendListA[i] >= 0; i++) {
     RestorePaletteBufferFromSharedMemory();
-    BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x1FF, g8E0E091[i]);
+    BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x1FF, gEffectBlendListA[i]);
     WaitForVBlank();
     LoadPalettes();
   }
@@ -530,10 +530,10 @@ inline void FadeEffectPaletteInFromWhite (void) {
 
 inline void FadeBackgroundPaletteToWhiteForEffect (void) {
   u32 i;
-  for (i = 0; g8E0E099[i] >= 0; i++) {
+  for (i = 0; gEffectBlendListB[i] >= 0; i++) {
     RestorePaletteBufferFromSharedMemory();
-    BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x16F, g8E0E099[i]);
-    BlendPaletteRangeToWhite(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E099[i]);
+    BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x16F, gEffectBlendListB[i]);
+    BlendPaletteRangeToWhite(gPaletteBuffer, 0x1C0, 0x1FF, gEffectBlendListB[i]);
     WaitForVBlank();
     LoadPalettes();
   }
@@ -541,8 +541,8 @@ inline void FadeBackgroundPaletteToWhiteForEffect (void) {
 
 inline void FadeInEffectAlphaBlend (u32 unsued, unsigned char arg0) {
   u32 i;
-  for (i = 0; g8E0E0A2[i] >= 0; i++) {
-    gBLDALPHA = g8E0E0A2[i] << 8 | 0x10;
+  for (i = 0; gPaletteIndexListF[i] >= 0; i++) {
+    gBLDALPHA = gPaletteIndexListF[i] << 8 | 0x10;
     WaitForVBlank();
     LoadBlendingRegs();
     WaitMultipleVBlanks(arg0);
@@ -574,7 +574,7 @@ inline void ClearAndUploadEffectOam (void) {
 // with attr0 assigned inside the store and `next` set in both arms of the if.
 struct OamBufferHalfwords { u16 h[512]; };
 
-#define ELEM g8FC4618[arg0->effectId][arg1][arg2]
+#define ELEM gEffectFrameTable[arg0->effectId][arg1][arg2]
 #define OAM_H (((struct OamBufferHalfwords *)gOamBuffer)->h)
 void WriteEffectFrameOam (struct GfxEffect* arg0, u32 arg1, u32 arg2) {
   int i, next;
@@ -607,7 +607,7 @@ void LoadEffectTilesAndPalette (struct GfxEffect* arg0) {
   unsigned char* src;
   unsigned char* dest;
 
-  LZ77UnCompWram(g8FC4440[arg0->effectId], gSharedMem + 0x400);
+  LZ77UnCompWram(gEffectTileTable[arg0->effectId], gSharedMem + 0x400);
 
   src = gSharedMem + 0x400;
   dest = gBgVram.cbb5;
@@ -621,7 +621,7 @@ void LoadEffectTilesAndPalette (struct GfxEffect* arg0) {
     for (j = 0; j < 512; j++)
       *dest++ = *src++;
 
-  CpuCopy16(g8FC452C[arg0->effectId], gPaletteBuffer + 0x170, 0xA0);
+  CpuCopy16(gEffectPaletteTable[arg0->effectId], gPaletteBuffer + 0x170, 0xA0);
   if (CheckFlag(0xF3))
     ConvertPaletteRangeToTintedGrayscale(gPaletteBuffer, 0x170, 0x1BF);
   WaitForVBlank();
@@ -632,9 +632,9 @@ void LoadEffectTilesAndPalette (struct GfxEffect* arg0) {
 // LoadEffectTilesAndPalette doesn't match if this function is put above it
 inline void PlayEffectFrameSequence (struct GfxEffect* arg0, u32 arg1) {
   int i, j;
-  for (i = 0; g8FC4618[arg0->effectId][arg1][i].duration; i++) {
+  for (i = 0; gEffectFrameTable[arg0->effectId][arg1][i].duration; i++) {
     WriteEffectFrameOam(arg0, arg1, i);
-    for (j = 0; j < g8FC4618[arg0->effectId][arg1][i].duration; j++) {
+    for (j = 0; j < gEffectFrameTable[arg0->effectId][arg1][i].duration; j++) {
       WaitForVBlank();
       LoadOam();
     }
@@ -643,7 +643,7 @@ inline void PlayEffectFrameSequence (struct GfxEffect* arg0, u32 arg1) {
 
 inline void PlayAllEffectFrameGroups (struct GfxEffect* arg0) {
   int i;
-  for (i = 0; g8FC4618[arg0->effectId][i]; i++) {
+  for (i = 0; gEffectFrameTable[arg0->effectId][i]; i++) {
     PlayEffectFrameSequence(arg0, i);
   }
 }
@@ -680,14 +680,14 @@ void PlayGodCardObtainingGlowingOrbEffect (struct GfxEffect* arg0) {
   gBLDCNT = 0;
   LoadEffectTilesAndPalette(arg0); //load effect gfx (tiles, palette, blending reg)
   SavePaletteBufferToSharedMemory(); //copy palette buffer to shared memory
-  for (i = 0; g8FC4618[arg0->effectId][i]; i++) {
-    for (j = 0; g8FC4618[arg0->effectId][i][j].duration; j++) {
+  for (i = 0; gEffectFrameTable[arg0->effectId][i]; i++) {
+    for (j = 0; gEffectFrameTable[arg0->effectId][i][j].duration; j++) {
       WriteEffectFrameOam(arg0, i, j);
       RestorePaletteBufferFromSharedMemory(); //copy shared memory to palette buffer
-      DarkenPaletteRange(gPaletteBuffer, 0, 0x16F, g8E0E0D2[j]);
-      DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E0D2[j]);
-      BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x1FF, g8E0E0AC[j]);
-      for (k = 0; k < g8FC4618[arg0->effectId][i][j].duration; k++) {
+      DarkenPaletteRange(gPaletteBuffer, 0, 0x16F, gDarkenIndexRamp[j]);
+      DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, gDarkenIndexRamp[j]);
+      BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x1FF, gBlendListD[j]);
+      for (k = 0; k < gEffectFrameTable[arg0->effectId][i][j].duration; k++) {
         WaitForVBlank();
         LoadOam();
         LoadPalettes();
@@ -702,26 +702,26 @@ void PlayBigGodMonsterAppearanceEffect (struct GfxEffect* arg0) {
 
   arg0->mode = 1;
   gBLDCNT = 0x2F00;
-  gBLDALPHA = gE0E0F8[0] << 8 | 0x10;
+  gBLDALPHA = gBldAlphaTable[0] << 8 | 0x10;
   LoadEffectTilesAndPalette(arg0);
   i = 0;
-  if (gE0E146[arg0->effectId] != -1)
-    PlayMusic(gE0E146[arg0->effectId]);
-  for (; gE0DB14[i + 2] != - 1; i += 3) {
-    arg0->xOffset = gE0DB14[i];
-    arg0->yOffset = gE0DB14[i + 1];
+  if (gEffectTileFlags[arg0->effectId] != -1)
+    PlayMusic(gEffectTileFlags[arg0->effectId]);
+  for (; gAnimTripleTable[i + 2] != - 1; i += 3) {
+    arg0->xOffset = gAnimTripleTable[i];
+    arg0->yOffset = gAnimTripleTable[i + 1];
     PlayEffectFrameSequence(arg0, arg0->groupIndex);
-    gBLDALPHA = gE0E0F8[i / 3] << 8 | 0x10;
-    for (k = gE0DB14[i + 2]; k > 0; k--) {
+    gBLDALPHA = gBldAlphaTable[i / 3] << 8 | 0x10;
+    for (k = gAnimTripleTable[i + 2]; k > 0; k--) {
       WaitForVBlank();
       LoadBlendingRegs();
     }
   }
   ClearAndUploadEffectOam();
 
-  for (i = 0; g8E0E11C[i] >= 0; i++) {
+  for (i = 0; gPaletteIndexListE[i] >= 0; i++) {
     RestorePaletteBufferFromSharedMemory();
-    BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x1FF, g8E0E11C[i]);
+    BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x1FF, gPaletteIndexListE[i]);
     WaitForVBlank();
     LoadPalettes();
   }
@@ -733,13 +733,13 @@ void PlayHorizontallySlidingFullArtEffect (struct GfxEffect* arg0) {
   arg0->mode = 0;
   gBLDCNT = 0;
   LoadEffectTilesAndPalette(arg0);
-  for (i = 0; g8E0DFC0[arg0->effectId][i][2] != - 1; i++) {
-    arg0->xOffset = g8E0DFC0[arg0->effectId][i][0];
-    arg0->yOffset = g8E0DFC0[arg0->effectId][i][1];
+  for (i = 0; gEffectFrameSequence[arg0->effectId][i][2] != - 1; i++) {
+    arg0->xOffset = gEffectFrameSequence[arg0->effectId][i][0];
+    arg0->yOffset = gEffectFrameSequence[arg0->effectId][i][1];
     PlayAllEffectFrameGroups(arg0);
-    if (g8E0E1D2[arg0->effectId] == i)
+    if (gEffectSwapFrameTable[arg0->effectId] == i)
       PlayMusic(MUSIC_334);
-    for (j = g8E0DFC0[arg0->effectId][i][2]; j > 0; j--)
+    for (j = gEffectFrameSequence[arg0->effectId][i][2]; j > 0; j--)
       WaitForVBlank();
   }
 }
@@ -761,12 +761,12 @@ void PlayVerticalSlideEffectFrames (struct GfxEffect* arg0) {
   arg0->mode = 0;
   gBLDCNT = 0;
   LoadEffectTilesAndPalette(arg0);
-  for (i = 0; g8FC4618[arg0->effectId][arg0->groupIndex][i].duration; i++) {
+  for (i = 0; gEffectFrameTable[arg0->effectId][arg0->groupIndex][i].duration; i++) {
     ClearEffectOamSlots1To81();
     WriteEffectFrameOam(arg0, arg0->groupIndex, i);
-    if (g8E0E1D2[arg0->effectId] == i)
+    if (gEffectSwapFrameTable[arg0->effectId] == i)
       PlayMusic(MUSIC_334);
-    for (j = 0; j < g8FC4618[arg0->effectId][arg0->groupIndex][i].duration; j++) {
+    for (j = 0; j < gEffectFrameTable[arg0->effectId][arg0->groupIndex][i].duration; j++) {
       WaitForVBlank();
       LoadOam();
     }
@@ -784,26 +784,26 @@ void PlayMonsterAttackEffect (struct GfxEffect* arg0) {
   gBLDCNT = 0;
   LoadEffectTilesAndPalette(arg0);
   SavePaletteBufferToSharedMemory();
-  for (i = 0; g8FC4618[arg0->effectId][arg0->groupIndex][i].duration; i++) {
+  for (i = 0; gEffectFrameTable[arg0->effectId][arg0->groupIndex][i].duration; i++) {
     WriteEffectFrameOam(arg0, arg0->groupIndex, i);
-    if (g8E0E1D2[arg0->effectId] == i)
+    if (gEffectSwapFrameTable[arg0->effectId] == i)
       PlayMusic(MUSIC_334);
-    if (g8E0E20E[i] < 6) {
+    if (gEffectDarkenListA[i] < 6) {
       RestorePaletteBufferFromSharedMemory();
-      DarkenPaletteRange(gPaletteBuffer, 0, 0x16F, g8E0E20E[i]);
-      DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E20E[i]);
+      DarkenPaletteRange(gPaletteBuffer, 0, 0x16F, gEffectDarkenListA[i]);
+      DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, gEffectDarkenListA[i]);
     }
     WaitForVBlank();
     LoadOam();
     LoadPalettes();
     j = 1;
-    while (g8FC4618[arg0->effectId][arg0->groupIndex][i].duration > j++)
+    while (gEffectFrameTable[arg0->effectId][arg0->groupIndex][i].duration > j++)
       WaitForVBlank();
   }
-  for (i = 0; g8E0E284[i] >= 0; i++) {
+  for (i = 0; gEffectDarkenListB[i] >= 0; i++) {
     RestorePaletteBufferFromSharedMemory();
-    DarkenPaletteRange(gPaletteBuffer, 0, 0x16F, g8E0E284[i]);
-    DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E284[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0, 0x16F, gEffectDarkenListB[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, gEffectDarkenListB[i]);
     WaitForVBlank();
     LoadPalettes();
   }
@@ -822,10 +822,10 @@ void PlayBlueEyesUltimateFusionEffect (struct GfxEffect* arg0) {
   LoadEffectTilesAndPalette(arg0);
   SavePaletteBufferToSharedMemory();
   sb = 0;
-  for (i = 0; g8FC4618[arg0->effectId][i]; i++) {
-    for (j = 0; g8FC4618[arg0->effectId][i][j].duration; j++) {
+  for (i = 0; gEffectFrameTable[arg0->effectId][i]; i++) {
+    for (j = 0; gEffectFrameTable[arg0->effectId][i][j].duration; j++) {
       WriteEffectFrameOam(arg0, i, j);
-      for (k = 0; k < g8FC4618[arg0->effectId][i][j].duration; k++) {
+      for (k = 0; k < gEffectFrameTable[arg0->effectId][i][j].duration; k++) {
         RestorePaletteBufferFromSharedMemory();
         if (j > 9) {
           sb += 2;
@@ -855,19 +855,19 @@ void PlayExplosionEffect (struct GfxEffect* arg0) {
   LoadEffectTilesAndPalette(arg0);
   SavePaletteBufferToSharedMemory();
 
-  for (i = 0, sl = 0; g8FC4618[arg0->effectId][i]; i++) {
-    for (j = 0; g8FC4618[arg0->effectId][i][j].duration; j++) {
+  for (i = 0, sl = 0; gEffectFrameTable[arg0->effectId][i]; i++) {
+    for (j = 0; gEffectFrameTable[arg0->effectId][i][j].duration; j++) {
       WriteEffectFrameOam(arg0, i, j);
       RestorePaletteBufferFromSharedMemory();
-      DarkenPaletteRange(gPaletteBuffer, 0, 0x16F, g8E0E20E[j]);
-      DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E20E[j]);
+      DarkenPaletteRange(gPaletteBuffer, 0, 0x16F, gEffectDarkenListA[j]);
+      DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, gEffectDarkenListA[j]);
       if (j > 10) {
         sl += 3;
         if (sl > 16)
           sl = 16;
         BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x1FF, sl);
       }
-      for (k = 0; k < g8FC4618[arg0->effectId][i][j].duration; k++) {
+      for (k = 0; k < gEffectFrameTable[arg0->effectId][i][j].duration; k++) {
         WaitForVBlank();
         LoadOam();
         LoadPalettes();
@@ -891,9 +891,9 @@ void PlayReshefPossessionEffect (struct GfxEffect* arg0) {
   ClearEffectOamSlots82To96();
   WaitForVBlank();
   LoadOam();
-  for (i = 0; g8E0E2A0[i] >= 0; i++) {
-    DarkenPaletteRange(gPaletteBuffer, 1, 0x19F, g8E0E2A0[i]);
-    DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E2A0[i]);
+  for (i = 0; gEffectDarkenListD[i] >= 0; i++) {
+    DarkenPaletteRange(gPaletteBuffer, 1, 0x19F, gEffectDarkenListD[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, gEffectDarkenListD[i]);
     gPaletteBuffer[0] = 0xFFFF;
     WaitForVBlank();
     LoadPalettes();
@@ -903,10 +903,10 @@ void PlayReshefPossessionEffect (struct GfxEffect* arg0) {
   WriteEffectFrameOam(arg0, 0, 0);
   WaitForVBlank();
   LoadOam();
-  for (i = 0; g8FC4618[arg0->effectId][i]; i++) {
-    for (r5 = 0; g8E0E295[r5 / 29] >= 0; r5++) {
+  for (i = 0; gEffectFrameTable[arg0->effectId][i]; i++) {
+    for (r5 = 0; gEffectStepTable[r5 / 29] >= 0; r5++) {
       ShiftEffectPaletteBands(r5);
-      for (r4 = 0; r4 <= g8E0E295[r5 / 29]; r4++) {
+      for (r4 = 0; r4 <= gEffectStepTable[r5 / 29]; r4++) {
         WaitForVBlank();
         LoadPalettes();
         LoadOam();
@@ -916,10 +916,10 @@ void PlayReshefPossessionEffect (struct GfxEffect* arg0) {
   RestoreOamBufferFromSharedMemory();
   ClearAndUploadEffectOam();
   REG_DISPCNT = DISPCNT_BG_ALL_ON | DISPCNT_OBJ_ON;
-  for (i = 0; g8E0E2B2[i] >= 0; i++) {
+  for (i = 0; gEffectDarkenListC[i] >= 0; i++) {
     RestorePaletteBufferFromSharedMemory();
-    DarkenPaletteRange(gPaletteBuffer, 0, 0x16F, g8E0E2B2[i]);
-    DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E2B2[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0, 0x16F, gEffectDarkenListC[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, gEffectDarkenListC[i]);
     WaitForVBlank();
     LoadPalettes();
   }
@@ -935,25 +935,25 @@ void PlaySliferAttackEffect (struct GfxEffect* arg0) {
   gBLDCNT = 0;
   LoadEffectTilesAndPalette(arg0);
   SavePaletteBufferToSharedMemory();
-  for (i = 0; g8FC4618[arg0->effectId][i]; i++) {
-    for (j = 0; g8FC4618[arg0->effectId][i][j].duration; j++) {
+  for (i = 0; gEffectFrameTable[arg0->effectId][i]; i++) {
+    for (j = 0; gEffectFrameTable[arg0->effectId][i][j].duration; j++) {
       WriteEffectFrameOam(arg0, i, j);
       RestorePaletteBufferFromSharedMemory();
-      DarkenPaletteRange(gPaletteBuffer, 0, 0x13F, g8E0E20E[j]);
-      DarkenPaletteRange(gPaletteBuffer, 0x150, 0x16F, g8E0E20E[j]);
-      DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E20E[j]);
-      for (k = 0; k < g8FC4618[arg0->effectId][i][j].duration; k++) {
+      DarkenPaletteRange(gPaletteBuffer, 0, 0x13F, gEffectDarkenListA[j]);
+      DarkenPaletteRange(gPaletteBuffer, 0x150, 0x16F, gEffectDarkenListA[j]);
+      DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, gEffectDarkenListA[j]);
+      for (k = 0; k < gEffectFrameTable[arg0->effectId][i][j].duration; k++) {
         WaitForVBlank();
         LoadOam();
         LoadPalettes();
       }
     }
   }
-  for (i = 0; g8E0E284[i] >= 0; i++) {
+  for (i = 0; gEffectDarkenListB[i] >= 0; i++) {
     RestorePaletteBufferFromSharedMemory();
-    DarkenPaletteRange(gPaletteBuffer, 0, 0x13F, g8E0E284[i]);
-    DarkenPaletteRange(gPaletteBuffer, 0x150, 0x16F, g8E0E284[i]);
-    DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E284[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0, 0x13F, gEffectDarkenListB[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0x150, 0x16F, gEffectDarkenListB[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, gEffectDarkenListB[i]);
     WaitForVBlank();
     LoadPalettes();
   }
@@ -972,10 +972,10 @@ void PlayGodsAttackReshefWhiteFadeEffect (struct GfxEffect* arg0) {
   LoadEffectTilesAndPalette(arg0);
   SavePaletteBufferToSharedMemory();
   sb = 0;
-  for (i = 0; g8FC4618[arg0->effectId][i]; i++) {
-    for (j = 0; g8FC4618[arg0->effectId][i][j].duration; j++) {
+  for (i = 0; gEffectFrameTable[arg0->effectId][i]; i++) {
+    for (j = 0; gEffectFrameTable[arg0->effectId][i][j].duration; j++) {
       WriteEffectFrameOam(arg0, i, j);
-      for (k = 0; k < g8FC4618[arg0->effectId][i][j].duration; k++) {
+      for (k = 0; k < gEffectFrameTable[arg0->effectId][i][j].duration; k++) {
         RestorePaletteBufferFromSharedMemory();
         if (j > 3) {
           sb++;
@@ -1005,21 +1005,21 @@ void PlaySparkleFloatsUpEffect (struct GfxEffect* arg0) {
   LoadEffectTilesAndPalette(arg0);
   SavePaletteBufferToSharedMemory();
   r8 = 0;
-  for (j = 0; g8FC4618[arg0->effectId][arg0->groupIndex][j].duration; j++) {
+  for (j = 0; gEffectFrameTable[arg0->effectId][arg0->groupIndex][j].duration; j++) {
     WriteEffectFrameOam(arg0, arg0->groupIndex, j);
-    for (k = 0; k < g8FC4618[arg0->effectId][arg0->groupIndex][j].duration; k++) {
+    for (k = 0; k < gEffectFrameTable[arg0->effectId][arg0->groupIndex][j].duration; k++) {
       gBLDY = 0;
-      if (k == 0 && g8E0E2C4[j] == 1) {
+      if (k == 0 && gEffectFlagList[j] == 1) {
         gBLDY = 8;
         WaitForVBlank();
         LoadBlendingRegs();
         LoadOam();
         LoadPalettes();
         RestorePaletteBufferFromSharedMemory();
-        DarkenPaletteRange(gPaletteBuffer, 0, 0x16F, g8E0E20E[j]);
-        DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E20E[j]);
+        DarkenPaletteRange(gPaletteBuffer, 0, 0x16F, gEffectDarkenListA[j]);
+        DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, gEffectDarkenListA[j]);
       }
-      else if (g8E0E2C4[j] > 2) {
+      else if (gEffectFlagList[j] > 2) {
         r8 += 2;
         if (r8 > 16)
           r8 = 16;
@@ -1038,9 +1038,9 @@ void PlaySparkleFloatsUpEffect (struct GfxEffect* arg0) {
     }
   }
   ClearAndUploadEffectOam();
-  for (j = 0; g8E0E091[j] >= 0; j++) {
+  for (j = 0; gEffectBlendListA[j] >= 0; j++) {
     RestorePaletteBufferFromSharedMemory();
-    BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x1FF, g8E0E091[j]);
+    BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x1FF, gEffectBlendListA[j]);
     WaitForVBlank();
     LoadPalettes();
   }
@@ -1056,23 +1056,23 @@ void PlayUnusedDuelistArtSlideshow (struct GfxEffect* arg0) {
   gBLDCNT = 0;
   SavePaletteBufferToSharedMemory();
 
-  for (i = 0; g8E0E2FF[i] >= 0; i++) {
+  for (i = 0; gPaletteIndexListD[i] >= 0; i++) {
     RestorePaletteBufferFromSharedMemory();
-    DarkenPaletteRange(gPaletteBuffer, 0, 0x1FF, g8E0E2FF[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0, 0x1FF, gPaletteIndexListD[i]);
     WaitForVBlank();
     LoadPalettes();
   }
   for (i = 0; i < 6; i++) {
-    LZ77UnCompWram(g8E0E324[i], gBgVram.cbb0 + g8E0E36C[i]);
-    CpuCopy16(g8E0E33C[i], gBgVram.cbb0 + g8E0E372[i] * 2, 0x800); /*use u16 ptr arithmetic instead*/
-    CpuCopy16(g8E0E354[i], gPaletteBuffer + g8E0E37E[i], 0x1E0);
+    LZ77UnCompWram(gSceneTilesets[i], gBgVram.cbb0 + gTilesetOffsets[i]);
+    CpuCopy16(gSceneTilemaps[i], gBgVram.cbb0 + gTilemapOffsets[i] * 2, 0x800); /*use u16 ptr arithmetic instead*/
+    CpuCopy16(gScenePalettes[i], gPaletteBuffer + gDarkenPaletteOffsets[i], 0x1E0);
     WaitForVBlank();
     UploadOverworldGraphicsBuffers();
     WaitMultipleVBlanks(0x80);
   }
-  for (i = 0; g8E0E311[i] >= 0; i++) {
+  for (i = 0; gPaletteIndexListC[i] >= 0; i++) {
     RestorePaletteBufferFromSharedMemory();
-    DarkenPaletteRange(gPaletteBuffer, 0, 0x1FF, g8E0E311[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0, 0x1FF, gPaletteIndexListC[i]);
     WaitForVBlank();
     LoadPalettes();
   }
@@ -1130,116 +1130,116 @@ void PlayEffectFrameWithSlowBlendFade (struct GfxEffect* arg0) {
 }
 
 void RunScriptGfxEffect (struct ScriptCtx* scriptCtx, unsigned char effect) {
-  struct GfxEffect unk1234;
-  unk1234.effectId = effect;
-  switch (g8E0E384[unk1234.effectId]) { //effect type?
+  struct GfxEffect localEffect;
+  localEffect.effectId = effect;
+  switch (gEffectTypeTable[localEffect.effectId]) { //effect type?
     case 1: // obtaining/reviving/unlocking god card (glowing orb animation + big god monster appearance)
       scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
-      PlayGodCardObtainingGlowingOrbEffect(&unk1234); //glowing orb animation
-      unk1234.effectId = effect + 1; // (advance to second scene?)
-      unk1234.groupIndex = 0;
-      PlayBigGodMonsterAppearanceEffect(&unk1234); //big god monster appearance
+      PlayGodCardObtainingGlowingOrbEffect(&localEffect); //glowing orb animation
+      localEffect.effectId = effect + 1; // (advance to second scene?)
+      localEffect.groupIndex = 0;
+      PlayBigGodMonsterAppearanceEffect(&localEffect); //big god monster appearance
       break;
     case 2: // mokuba helicopter?
       scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
-      DisplayStaticEffectSpritesOnce(&unk1234);
+      DisplayStaticEffectSpritesOnce(&localEffect);
       break;
     case 3: //slide horizontally?
       scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
-      PlayHorizontallySlidingFullArtEffect(&unk1234);
+      PlayHorizontallySlidingFullArtEffect(&localEffect);
       break;
     case 4: //slide vertically?
       scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
-      unk1234.groupIndex = 0;
-      PlayVerticalSlideEffectFrames(&unk1234);
+      localEffect.groupIndex = 0;
+      PlayVerticalSlideEffectFrames(&localEffect);
       break;
     case 5: //monster attack?
       scriptCtx->portraitShown = 0;
-      unk1234.groupIndex = 0;
+      localEffect.groupIndex = 0;
       HidePortraitWindow(scriptCtx);
-      PlayMonsterAttackEffect(&unk1234);
+      PlayMonsterAttackEffect(&localEffect);
       break;
     case 6:
       scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
-      PlaySliferAttackEffect(&unk1234);
+      PlaySliferAttackEffect(&localEffect);
       break;
     case 7:
       scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
-      PlayReshefPossessionEffect(&unk1234);
+      PlayReshefPossessionEffect(&localEffect);
       break;
     case 8:
       scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
-      PlayExplosionEffect(&unk1234);
+      PlayExplosionEffect(&localEffect);
       break;
     case 9:
       scriptCtx->portraitShown = 0;
-      unk1234.groupIndex = 0;
+      localEffect.groupIndex = 0;
       HidePortraitWindow(scriptCtx);
-      PlaySparkleFloatsUpEffect(&unk1234);
+      PlaySparkleFloatsUpEffect(&localEffect);
       break;
     case 10:
       scriptCtx->portraitShown = 0;
-      unk1234.effectId = 4;
+      localEffect.effectId = 4;
       HidePortraitWindow(scriptCtx);
-      PlayGodCardObtainingGlowingOrbEffect(&unk1234);
-      unk1234.effectId = 41;
-      unk1234.groupIndex = 0;
-      PlayBigGodMonsterAppearanceEffect(&unk1234);
+      PlayGodCardObtainingGlowingOrbEffect(&localEffect);
+      localEffect.effectId = 41;
+      localEffect.groupIndex = 0;
+      PlayBigGodMonsterAppearanceEffect(&localEffect);
       break;
     case 11: //fusion
       scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
-      PlayBlueEyesUltimateFusionEffect(&unk1234);
+      PlayBlueEyesUltimateFusionEffect(&localEffect);
       break;
     case 12:
       scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
-      PlayGodsAttackReshefWhiteFadeEffect(&unk1234);
+      PlayGodsAttackReshefWhiteFadeEffect(&localEffect);
       break;
     case 13:
       scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
-      PlayUnusedDuelistArtSlideshow(&unk1234);
+      PlayUnusedDuelistArtSlideshow(&localEffect);
       break;
     case 14: // exodia attack
       scriptCtx->portraitShown = 0;
-      unk1234.groupIndex = 1;
+      localEffect.groupIndex = 1;
       HidePortraitWindow(scriptCtx);
-      PlayMonsterAttackEffect(&unk1234);
+      PlayMonsterAttackEffect(&localEffect);
       break;
     case 15:
       scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
-      unk1234.groupIndex = 1;
-      FadeBackgroundToWhiteAndPlayEffectFrame(&unk1234);
-      unk1234.effectId = 45;
-      unk1234.groupIndex = 0;
-      PlayRaTransformToPhoenixEffectFrame(&unk1234);
-      unk1234.effectId = 46;
-      unk1234.groupIndex = 1;
-      PlayEffectFrameWithSlowBlendFade(&unk1234);
+      localEffect.groupIndex = 1;
+      FadeBackgroundToWhiteAndPlayEffectFrame(&localEffect);
+      localEffect.effectId = 45;
+      localEffect.groupIndex = 0;
+      PlayRaTransformToPhoenixEffectFrame(&localEffect);
+      localEffect.effectId = 46;
+      localEffect.groupIndex = 1;
+      PlayEffectFrameWithSlowBlendFade(&localEffect);
       break;
     case 16:
       scriptCtx->portraitShown = 0;
-      unk1234.groupIndex = 2;
+      localEffect.groupIndex = 2;
       HidePortraitWindow(scriptCtx);
-      PlayMonsterAttackEffect(&unk1234);
+      PlayMonsterAttackEffect(&localEffect);
       break;
     case 17:
       scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
-      unk1234.groupIndex = 1;
-      FadeBackgroundToWhiteAndPlayEffectFrame(&unk1234);
-      unk1234.effectId = 22;
-      unk1234.groupIndex = 0;
-      PlayEffectFrameWithSlowBlendFade(&unk1234);
+      localEffect.groupIndex = 1;
+      FadeBackgroundToWhiteAndPlayEffectFrame(&localEffect);
+      localEffect.effectId = 22;
+      localEffect.groupIndex = 0;
+      PlayEffectFrameWithSlowBlendFade(&localEffect);
       break;
   }
 }

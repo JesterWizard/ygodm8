@@ -10,7 +10,7 @@ void MPlayJumpTableCopy (MPlayFunc *);
 void SampleFreqSet (u32);
 void m4aSoundVSyncOn (void);
 void ply_note (u32, struct MusicPlayerInfo *, struct MusicPlayerTrack *);
-extern u16 g8AEA7D0[];
+extern u16 gSoundPcmSamplesPerVBlank[];
 
 __attribute__((section(".text_80599C4")))
 void SoundInit (struct SoundInfo *soundInfo)
@@ -51,7 +51,7 @@ void SampleFreqSet (u32 freq)
 
   freq = (freq & SOUND_MODE_FREQ) >> SOUND_MODE_FREQ_SHIFT;
   soundInfo->freq = freq;
-  soundInfo->pcmSamplesPerVBlank = g8AEA7D0[freq - 1];
+  soundInfo->pcmSamplesPerVBlank = gSoundPcmSamplesPerVBlank[freq - 1];
   soundInfo->pcmDmaPeriod = PCM_DMA_BUF_SIZE / soundInfo->pcmSamplesPerVBlank;
   soundInfo->pcmFreq = (soundInfo->pcmSamplesPerVBlank * 597275 + 5000) / 10000;
   soundInfo->divFreq = (16777216 / soundInfo->pcmFreq + 1) >> 1;

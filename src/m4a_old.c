@@ -1,27 +1,27 @@
 #include "global.h"
 
-extern struct MusicPlayer g8AFBD0C[];
-extern struct Song g8AFBDE4[];
+extern struct MusicPlayer gMusicPlayerInfoTable[];
+extern struct Song gSongInfoTable[];
 void MPlayContinue(struct MusicPlayerInfo *);
 void MPlayStart(struct MusicPlayerInfo *, struct SongHeader *);
 __attribute__((section(".text_8059648")))
 void m4aSongNumStart(unsigned short n) {
-  struct MusicPlayer *mplayTable = g8AFBD0C;
-  struct Song *songTable = g8AFBDE4;
+  struct MusicPlayer *mplayTable = gMusicPlayerInfoTable;
+  struct Song *songTable = gSongInfoTable;
   struct Song *song = &songTable[n];
   struct MusicPlayer *mplay = &mplayTable[song->ms];
   MPlayStart(mplay->info, song->header);
 }
 asm(".align 2, 0");
 
-extern struct MusicPlayer g8AFBD0C[];
-extern struct Song g8AFBDE4[];
+extern struct MusicPlayer gMusicPlayerInfoTable[];
+extern struct Song gSongInfoTable[];
 void MPlayContinue(struct MusicPlayerInfo *);
 void MPlayStart(struct MusicPlayerInfo *, struct SongHeader *);
 __attribute__((section(".text_8059674")))
 void m4aSongNumStartOrChange(unsigned short n) {
-  struct MusicPlayer *mplayTable = g8AFBD0C;
-  struct Song *songTable = g8AFBDE4;
+  struct MusicPlayer *mplayTable = gMusicPlayerInfoTable;
+  struct Song *songTable = gSongInfoTable;
   struct Song *song = &songTable[n];
   struct MusicPlayer *mplay = &mplayTable[song->ms];
   if (mplay->info->songHeader != song->header) {
@@ -32,14 +32,14 @@ void m4aSongNumStartOrChange(unsigned short n) {
 }
 asm(".align 2, 0");
 
-extern struct MusicPlayer g8AFBD0C[];
-extern struct Song g8AFBDE4[];
+extern struct MusicPlayer gMusicPlayerInfoTable[];
+extern struct Song gSongInfoTable[];
 void MPlayContinue(struct MusicPlayerInfo *);
 void MPlayStart(struct MusicPlayerInfo *, struct SongHeader *);
 __attribute__((section(".text_80596C0")))
 void m4aSongNumStartOrContinue(unsigned short n) {
-  struct MusicPlayer *mplayTable = g8AFBD0C;
-  struct Song *songTable = g8AFBDE4;
+  struct MusicPlayer *mplayTable = gMusicPlayerInfoTable;
+  struct Song *songTable = gSongInfoTable;
   struct Song *song = &songTable[n];
   struct MusicPlayer *mplay = &mplayTable[song->ms];
   if (mplay->info->songHeader != song->header) {
@@ -137,8 +137,8 @@ void MPlayStart(struct MusicPlayerInfo *, struct SongHeader *);
 __attribute__((section(".text_8059714")))
 void m4aSongNumStop(unsigned short n) {
   struct MusicPlayerInfo *info;
-  info = g8AFBD0C[g8AFBDE4[n].ms].info;
-  if (info->songHeader == g8AFBDE4[n].header)
+  info = gMusicPlayerInfoTable[gSongInfoTable[n].ms].info;
+  if (info->songHeader == gSongInfoTable[n].header)
     m4aMPlayStop(info);
 }
 asm(".align 2, 0");
@@ -148,8 +148,8 @@ void MPlayStart(struct MusicPlayerInfo *, struct SongHeader *);
 __attribute__((section(".text_8059748")))
 void m4aSongNumContinue(unsigned short n) {
   struct MusicPlayerInfo *info;
-  info = g8AFBD0C[g8AFBDE4[n].ms].info;
-  if (info->songHeader == g8AFBDE4[n].header)
+  info = gMusicPlayerInfoTable[gSongInfoTable[n].ms].info;
+  if (info->songHeader == gSongInfoTable[n].header)
     MPlayContinue(info);
 }
 asm(".align 2, 0");

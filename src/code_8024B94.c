@@ -23,9 +23,9 @@ struct GameMenuData {
 };
 
 extern unsigned short gOamBuffer[];
-extern u8 g80C1CF8[];
-extern u8 g80C1CFC[];
-extern struct SpriteAnimGroup *g8FC488C[];
+extern u8 gTabTableB[];
+extern u8 gTabTableA[];
+extern struct SpriteAnimGroup *gSpriteAnimGroupTable[];
 
 // Split into its own TU so the pseudo numbering of this function alone
 // decides the allocation (in src/main_menu.c the same body loses sl
@@ -55,13 +55,13 @@ void CopyGameMenuOptionOamEntries (struct GameMenuData *menuData) {
   u32 *oam;
   u8 id;
   struct SpriteAnimGroup **tbl;
-  u32 tabA = (u32)g80C1CFC;
-  u32 tabB = (u32)g80C1CF8;
+  u32 tabA = (u32)gTabTableA;
+  u32 tabB = (u32)gTabTableB;
   u32 c2 = 0xC00;
   struct OamStuff *oam2 = ((struct OamStuff *)gOamBuffer) + 3;
 
   i = 0;
-  tbl = g8FC488C;
+  tbl = gSpriteAnimGroupTable;
   do {
     if (i == menuData->cursorState) {
       id = *(u8 *)(i + tabA);

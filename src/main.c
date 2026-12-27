@@ -1,8 +1,8 @@
 #include "global.h"
 
 
-extern u16 gUnk2021D00;
-extern u8 gUnk2021D04;
+extern u16 gDigitValue;
+extern u8 gOamTileIndex;
 extern u8 gLanguage;
 
 
@@ -21,8 +21,8 @@ void OverworldMain(void);
 //TODO: no return value
 int AgbMain (void)
 {
-    gUnk2021D04 = 0;
-    gUnk2021D00 = 0;
+    gOamTileIndex = 0;
+    gDigitValue = 0;
     gLanguage = 0;
     InitSystemRamAndGfx();
     InitButtonMaps();

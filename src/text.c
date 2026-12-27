@@ -1,8 +1,8 @@
 #include "global.h"
 
-extern const u8* gUnk_8E00E30[];
-extern u8 g8DF1C2A[];
-extern u8 g8DF3C00[];
+extern const u8* gCharWidthTable[];
+extern u8 gFont1bpp[];
+extern u8 gLargeFont1bpp[];
 
 static void CopySmallFontGlyphTo4bpp (u32*, u16, u16);
 static void CopySmallFontGlyphTo8bpp (u32*, u16, u16);
@@ -318,9 +318,9 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
         {
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -337,9 +337,9 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
         {
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -357,9 +357,9 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
         {
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -378,9 +378,9 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
         {
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -398,9 +398,9 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
         {
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -417,9 +417,9 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
         {
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -440,9 +440,9 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
         {
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -464,9 +464,9 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
         {
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -499,9 +499,9 @@ void CopyZeroTerminatedStringTilesToVRAMBuffer (u32* arg0, const u8* name, u16 a
         {
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -519,9 +519,9 @@ void CopyZeroTerminatedStringTilesToVRAMBuffer (u32* arg0, const u8* name, u16 a
             u16 r1;
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -540,9 +540,9 @@ void CopyZeroTerminatedStringTilesToVRAMBuffer (u32* arg0, const u8* name, u16 a
             u16 r1;
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -562,9 +562,9 @@ void CopyZeroTerminatedStringTilesToVRAMBuffer (u32* arg0, const u8* name, u16 a
             u16 r1;
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -583,9 +583,9 @@ void CopyZeroTerminatedStringTilesToVRAMBuffer (u32* arg0, const u8* name, u16 a
             u16 r1;
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -603,9 +603,9 @@ void CopyZeroTerminatedStringTilesToVRAMBuffer (u32* arg0, const u8* name, u16 a
             u16 r1;
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -627,9 +627,9 @@ void CopyZeroTerminatedStringTilesToVRAMBuffer (u32* arg0, const u8* name, u16 a
             u16 r1;
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -652,9 +652,9 @@ void CopyZeroTerminatedStringTilesToVRAMBuffer (u32* arg0, const u8* name, u16 a
             u16 r1;
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -868,11 +868,11 @@ static void ConvertWideGlyph1bppTo4bpp (u8* arg0, u32* arg1, u16 arg2, u16* arg3
 }
 
 static void CopySmallFontGlyphTo4bpp (u32* arg0, u16 arg1, u16 arg2) {
-  Convert1bppTo4bpp(&g8DF1C2A[ConvertCharCodeToGlyphIndex(arg1) * 10], arg0, arg2);
+  Convert1bppTo4bpp(&gFont1bpp[ConvertCharCodeToGlyphIndex(arg1) * 10], arg0, arg2);
 }
 
 static void CopySmallFontGlyphTo8bpp (u32* arg0, u16 arg1, u16 arg2) {
-  Convert1bppTo8bpp(&g8DF1C2A[ConvertCharCodeToGlyphIndex(arg1) * 10], arg0, arg2);
+  Convert1bppTo8bpp(&gFont1bpp[ConvertCharCodeToGlyphIndex(arg1) * 10], arg0, arg2);
 }
 
 static void Convert1bppTo4bpp (u8* arg0, u32* arg1, u16 unused2) {
@@ -892,11 +892,11 @@ static void Convert1bppTo4bpp (u8* arg0, u32* arg1, u16 unused2) {
 }
 
 static void CopyLargeFontGlyphTo4bpp (u32* arg0, u16 arg1, u16 arg2) {
-  ConvertLargeFont1bppTo4bpp(&g8DF3C00[ConvertCharCodeToGlyphIndex(arg1) * 18], arg0, arg2);
+  ConvertLargeFont1bppTo4bpp(&gLargeFont1bpp[ConvertCharCodeToGlyphIndex(arg1) * 18], arg0, arg2);
 }
 
 static void ClearLargeFontGlyphTiles (u32* arg0, u16 arg1, u16 arg2) {
-  ClearGlyphTiles(&g8DF3C00[ConvertCharCodeToGlyphIndex(arg1) * 18], arg0, arg2);
+  ClearGlyphTiles(&gLargeFont1bpp[ConvertCharCodeToGlyphIndex(arg1) * 18], arg0, arg2);
 }
 
 static void ConvertLargeFont1bppTo4bpp (u8* arg0, u32* arg1, u16 unused2) {

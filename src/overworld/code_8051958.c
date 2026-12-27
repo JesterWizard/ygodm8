@@ -32,14 +32,14 @@ static CONST_DATA signed short gHorizontalDisplacements[] = {
   [DIRECTION_RIGHT] = 1
 };
 
-static CONST_DATA signed short g8E0E3CC[] = {
+static CONST_DATA signed short gMoveDeltaY8[] = {
   [DIRECTION_DOWN] = 1,
   [DIRECTION_LEFT] = 0,
   [DIRECTION_UP] = -1,
   [DIRECTION_RIGHT] = 0
 };
 
-static CONST_DATA signed short g8E0E3D4[3][4] = {
+static CONST_DATA signed short gMoveOffsetX4[3][4] = {
   {
     [DIRECTION_DOWN] = 0,
     [DIRECTION_LEFT] = 0,
@@ -60,7 +60,7 @@ static CONST_DATA signed short g8E0E3D4[3][4] = {
   }
 };
 
-static CONST_DATA signed short g8E0E3EC[3][4] = {
+static CONST_DATA signed short gMoveOffsetY4[3][4] = {
   {
     [DIRECTION_DOWN] = 0,
     [DIRECTION_LEFT] = 0,
@@ -81,7 +81,7 @@ static CONST_DATA signed short g8E0E3EC[3][4] = {
   }
 };
 
-static CONST_DATA signed short g8E0E404[] = {
+static CONST_DATA signed short gDisplacementX[] = {
   [DIRECTION_DOWN] = -1,
   [DIRECTION_LEFT] = 0,
   [DIRECTION_UP] = 1,
@@ -93,7 +93,7 @@ static signed short sE0E40C[] = {
   0, 1, -1, 0, 1
 };
 
-static CONST_DATA signed short g8E0E416[] = {
+static CONST_DATA signed short gDisplacementY[] = {
   [DIRECTION_DOWN] = -1,
   [DIRECTION_LEFT] = -1,
   [DIRECTION_UP] = -1,
@@ -105,16 +105,16 @@ static signed short sE0E41E[] = {
   0, 0, 1, 1, 1
 };
 */
-extern s16 g8E0E428[3][9];
-extern s16 g8E0E45E[3][9];
+extern s16 gMoveOffsetX9[3][9];
+extern s16 gMoveOffsetY9[3][9];
 
 extern struct {
-  unsigned short unk0[4];
+  unsigned short directionsA[4];
   unsigned char filler8[0xA];
-  unsigned short unk12[4];
+  unsigned short directionsB[4];
   unsigned char filler1A[0xA];
-  unsigned short unk24[4];
-} g8E0E494;
+  unsigned short directionsC[4];
+} gDirectionTable;
 
 extern struct OamData gOamBuffer[];
 
@@ -138,12 +138,12 @@ static inline u8 CheckXYInMapBoundsInline (int unused, u8 x, u8 y) {
 static s8 ProbeCardinalWalkCollisionStep (u8 newXPos, u8 newYPos, u8 direction, u8 obj) {
   int i;
   for (i = 0; i < 3; i++) {
-    if (CheckXYInMapBoundsInline(0, g8E0E3D4[i][direction] + newXPos, g8E0E3EC[i][direction] + newYPos)) {
-      u8 temp = g8E0E3D4[i][direction] + newXPos;
-      u8 temp2 = g8E0E3EC[i][direction] + newYPos;
+    if (CheckXYInMapBoundsInline(0, gMoveOffsetX4[i][direction] + newXPos, gMoveOffsetY4[i][direction] + newYPos)) {
+      u8 temp = gMoveOffsetX4[i][direction] + newXPos;
+      u8 temp2 = gMoveOffsetY4[i][direction] + newYPos;
       if (FindObjectBlockingPosition(temp, temp2, obj) == -1) {
-        temp = g8E0E3D4[i][direction] + newXPos;
-        temp2 = g8E0E3EC[i][direction] + newYPos;
+        temp = gMoveOffsetX4[i][direction] + newXPos;
+        temp2 = gMoveOffsetY4[i][direction] + newYPos;
         if ((unsigned char)IsImpassable(gOverworld.collisionData[temp2 * 120 + temp]) != 1)
           return i + 1;
       }
@@ -156,9 +156,9 @@ void ComputeCardinalWalkDisplacement (u8 obj, u8 direction, s16 *displacement) {
   u8 newXPos;
   u8 newYPos;
   displacement[0] = gHorizontalDisplacements[direction];
-  displacement[1] = g8E0E3CC[direction];
+  displacement[1] = gMoveDeltaY8[direction];
   newXPos = gOverworld.objects[obj].x + gHorizontalDisplacements[direction];
-  newYPos = gOverworld.objects[obj].y + g8E0E3CC[direction];
+  newYPos = gOverworld.objects[obj].y + gMoveDeltaY8[direction];
   switch (ProbeCardinalWalkCollisionStep(newXPos, newYPos, direction, obj)) {
     case 0:
       gOverworld.objects[obj].motionState = MOTION_STATIONARY;
@@ -170,18 +170,18 @@ void ComputeCardinalWalkDisplacement (u8 obj, u8 direction, s16 *displacement) {
       break;
     case 2:
       gOverworld.objects[obj].motionState = MOTION_WALKING;
-      displacement[0] += g8E0E3D4[1][direction];
-      displacement[1] += g8E0E3EC[1][direction];
+      displacement[0] += gMoveOffsetX4[1][direction];
+      displacement[1] += gMoveOffsetY4[1][direction];
       break;
     case 3:
       gOverworld.objects[obj].motionState = MOTION_WALKING;
-      displacement[0] += g8E0E3D4[2][direction];
-      displacement[1] += g8E0E3EC[2][direction];
+      displacement[0] += gMoveOffsetX4[2][direction];
+      displacement[1] += gMoveOffsetY4[2][direction];
       break;
   }
 }
 
-// Load-bearing structure: collisionData is assigned from &gOverworld.unk23C
+// Load-bearing structure: collisionData is assigned from &gOverworld.collisionData
 // inside the dacResult == -1 block, not at loop top. The resulting invariant
 // is not desirable to move in loop pass 1 but moves in pass 2 (after the
 // table giv inits), giving the retail preheader order. Storing the DAC
@@ -190,14 +190,14 @@ static s8 ProbeFollowerCollisionStep (u8 newXPos, u8 newYPos, u8 direction, u8 o
   int i;
   u16 **collisionData;
   for (i = 0; i < 3; i++) {
-    if (CheckXYInMapBoundsInline(0, g8E0E428[i][direction] + newXPos, g8E0E45E[i][direction] + newYPos)) {
-      u8 temp = g8E0E428[i][direction] + newXPos;
-      u8 temp2 = g8E0E45E[i][direction] + newYPos;
+    if (CheckXYInMapBoundsInline(0, gMoveOffsetX9[i][direction] + newXPos, gMoveOffsetY9[i][direction] + newYPos)) {
+      u8 temp = gMoveOffsetX9[i][direction] + newXPos;
+      u8 temp2 = gMoveOffsetY9[i][direction] + newYPos;
       int dacResult = FindObjectBlockingPosition(temp, temp2, obj);
       if (dacResult == -1) {
         collisionData = &gOverworld.collisionData;
-        temp = g8E0E428[i][direction] + newXPos;
-        temp2 = g8E0E45E[i][direction] + newYPos;
+        temp = gMoveOffsetX9[i][direction] + newXPos;
+        temp2 = gMoveOffsetY9[i][direction] + newYPos;
         if ((unsigned char)IsImpassable((*collisionData)[temp2 * 120 + temp]) != 1)
           return i + 1;
       }
@@ -209,10 +209,10 @@ static s8 ProbeFollowerCollisionStep (u8 newXPos, u8 newYPos, u8 direction, u8 o
 void ComputeFollowerStepDisplacement (u8 obj, u8 direction, s16 *displacement) {
   u8 newXPos;
   u8 newYPos;
-  displacement[0] = g8E0E404[direction];
-  displacement[1] = g8E0E416[direction];
-  newXPos = gOverworld.objects[obj].x + g8E0E404[direction];
-  newYPos = gOverworld.objects[obj].y + g8E0E416[direction];
+  displacement[0] = gDisplacementX[direction];
+  displacement[1] = gDisplacementY[direction];
+  newXPos = gOverworld.objects[obj].x + gDisplacementX[direction];
+  newYPos = gOverworld.objects[obj].y + gDisplacementY[direction];
   switch (ProbeFollowerCollisionStep(newXPos, newYPos, direction, obj)) {
     case 0:
       gOverworld.objects[obj].motionState = MOTION_STATIONARY;
@@ -221,19 +221,19 @@ void ComputeFollowerStepDisplacement (u8 obj, u8 direction, s16 *displacement) {
       break;
     case 1:
       gOverworld.objects[obj].motionState = MOTION_WALKING;
-      gOverworld.objects[obj].direction = g8E0E494.unk0[direction];
+      gOverworld.objects[obj].direction = gDirectionTable.directionsA[direction];
       break;
     case 2:
       gOverworld.objects[obj].motionState = MOTION_WALKING;
-      gOverworld.objects[obj].direction = g8E0E494.unk12[direction];
-      displacement[0] += g8E0E428[1][direction];
-      displacement[1] += g8E0E45E[1][direction];
+      gOverworld.objects[obj].direction = gDirectionTable.directionsB[direction];
+      displacement[0] += gMoveOffsetX9[1][direction];
+      displacement[1] += gMoveOffsetY9[1][direction];
       break;
     case 3:
       gOverworld.objects[obj].motionState = MOTION_WALKING;
-      gOverworld.objects[obj].direction = g8E0E494.unk24[direction];
-      displacement[0] += g8E0E428[2][direction];
-      displacement[1] += g8E0E45E[2][direction];
+      gOverworld.objects[obj].direction = gDirectionTable.directionsC[direction];
+      displacement[0] += gMoveOffsetX9[2][direction];
+      displacement[1] += gMoveOffsetY9[2][direction];
       break;
   }
 }
@@ -367,7 +367,7 @@ static s8 GetObjectIdInFrontOfPlayer (u8 x, u8 y, u8 playerDirection) {
 void TryTalking (void) {
   int objId;
   u8 temp = gOverworld.objects[0].x + gHorizontalDisplacements[gOverworld.objects[0].direction];
-  u8 temp2 = gOverworld.objects[0].y + g8E0E3CC[gOverworld.objects[0].direction];
+  u8 temp2 = gOverworld.objects[0].y + gMoveDeltaY8[gOverworld.objects[0].direction];
   objId = GetObjectIdInFrontOfPlayer(temp, temp2, gOverworld.objects[0].direction);
   if (objId == -1)
     return;
@@ -384,7 +384,7 @@ void TryTalking (void) {
 void TryDueling (void) {
   int objId;
   u8 temp = gOverworld.objects[0].x + gHorizontalDisplacements[gOverworld.objects[0].direction];
-  u8 temp2 = gOverworld.objects[0].y + g8E0E3CC[gOverworld.objects[0].direction];
+  u8 temp2 = gOverworld.objects[0].y + gMoveDeltaY8[gOverworld.objects[0].direction];
   objId = GetObjectIdInFrontOfPlayer(temp, temp2, gOverworld.objects[0].direction);
   if (objId == -1)
     return;
@@ -425,7 +425,7 @@ static void UpdatePlayerOamFromMovement (u8* arg0, u8* arg1) {
   // arg1[1] is the top byte of new x coord (which is always 0); did they intend to use new y coord instead?
   sp[1] = (arg1[1] - arg0[1]) * 2;
   // Load-bearing chained assignment: keeps the sp[1] address live across the
-  // ldrsh of unk8, so agbcc does not narrow it to an ldrb of the low byte.
+  // ldrsh of elevation, so agbcc does not narrow it to an ldrb of the low byte.
   sp[1] -= (yModifier = gOverworld.objects[0].elevation);
   SetOamEntryPositionWithOffset(gOamBuffer + 0, arg0[0] * 2 + sp[0], arg0[1] * 2 + sp[1]);
 }

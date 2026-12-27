@@ -3,7 +3,7 @@
 
 //TODO: move this data to trunk.c?
 
-const unsigned short gUnk_8090470 [] = {
+const unsigned short gCardIdList [] = {
   SHADOW_SPECTER,
   BASIC_INSECT,
   CURTAIN_OF_THE_DARK_ONES,

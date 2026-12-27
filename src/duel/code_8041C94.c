@@ -1,6 +1,6 @@
 #include "global.h"
 
-static CONST_DATA unsigned char gE0D428[] = _(
+static CONST_DATA unsigned char gTrapTextA[] = _(
   "{ENG}"
     "{CARD_1}\n"
     "was the trap.\p"
@@ -36,17 +36,17 @@ static CONST_DATA unsigned char gE0D428[] = _(
   "{TEXT_END}"
   "\p"
 );
-static CONST_DATA unsigned char * CONST_DATA gText_TrapHadNoEffect = gE0D428;
-static CONST_DATA unsigned char g8E0D588[][5] = {
+static CONST_DATA unsigned char * CONST_DATA gText_TrapHadNoEffect = gTrapTextA;
+static CONST_DATA unsigned char gBoardActionTable[][5] = {
   {0, 2, 2, 2, 2},
   {1, 0, 2, 2, 2},
   {1, 1, 0, 2, 2},
   {1, 1, 1, 0, 2},
   {1, 1, 1, 1, 0}
 };
-static CONST_DATA unsigned char g8E0D5A1[] = {76, 92, 92, 92, 138};
-static CONST_DATA signed short g8E0D5A6[] = {76, 92, 92, 92, 138};
-static CONST_DATA unsigned char g8E0D5B0[] = _("0123456789　");
+static CONST_DATA unsigned char gBg2OffsetThresholdsB[] = {76, 92, 92, 92, 138};
+static CONST_DATA signed short gBg2OffsetThresholds[] = {76, 92, 92, 92, 138};
+static CONST_DATA unsigned char gDigitCharStrings[] = _("0123456789　");
 static CONST_DATA unsigned char gText_Facedown[] = _(
   "{ENG}"
     "    facedown"
@@ -62,7 +62,7 @@ static CONST_DATA unsigned char gText_Facedown[] = _(
     "ふせ"
   "{TEXT_END}"
 );
-static CONST_DATA unsigned char g8E0D617[] = _(
+static CONST_DATA unsigned char gStringTilesB[] = _(
   "{ENG}"
     "            "
   "{FRE}"
@@ -79,13 +79,13 @@ static CONST_DATA unsigned char g8E0D617[] = _(
 );
 
 
-extern u8* g8F1B80C[];
+extern u8* gCardTextPtrTable[];
 
 
 
 
 
-extern u8 g20240E4;
+extern u8 gDuelBackgroundRow;
 
 void InitTextboxDisplay (void);
 void RunTextRenderTask (struct DuelTextbox*);
@@ -129,7 +129,7 @@ void DisplayDuelTextStringWithCards (u8* textPtr, u16 arg1, u16 arg2, u16 arg3, 
 
 void ShowCardEffectTextForCard (u16 arg0, u16 arg1) {
   struct DuelTextbox textbox;
-  u8* temp = g8F1B80C[arg0];
+  u8* temp = gCardTextPtrTable[arg0];
   textbox.textCursor = 0;
   textbox.tileCursor = 0;
   textbox.mode = 0;
@@ -168,17 +168,17 @@ void RedrawDuelGfxExceptField (void) {
 }
 
 u32 AdjustBackgroundBeforeTurnStart (u8 arg0) {
-  return gBG2VOFS = g8E0D5A1[arg0];
+  return gBG2VOFS = gBg2OffsetThresholdsB[arg0];
 }
 
 void DecreaseBg2VofsToCursorRow (u8 arg0) {
-  while (gBG2VOFS > g8E0D5A6[arg0] + 256) {
+  while (gBG2VOFS > gBg2OffsetThresholds[arg0] + 256) {
     gBG2VOFS -= 256;
     UpdateAllFieldMiniCardOamPositions();
     WaitForVBlank();
     FlushDuelBoardGfx();
   }
-  gBG2VOFS = g8E0D5A6[arg0];
+  gBG2VOFS = gBg2OffsetThresholds[arg0];
   UpdateAllFieldMiniCardOamPositions();
   UpdateBoardCursorOam();
   WaitForVBlank();
@@ -186,13 +186,13 @@ void DecreaseBg2VofsToCursorRow (u8 arg0) {
 }
 
 void IncreaseBg2VofsToCursorRow (u8 arg0) {
-  while (gBG2VOFS < g8E0D5A6[arg0] - 256) {
+  while (gBG2VOFS < gBg2OffsetThresholds[arg0] - 256) {
     gBG2VOFS += 256;
     UpdateAllFieldMiniCardOamPositions();
     WaitForVBlank();
     FlushDuelBoardGfx();
   }
-  gBG2VOFS = g8E0D5A6[arg0];
+  gBG2VOFS = gBg2OffsetThresholds[arg0];
   UpdateAllFieldMiniCardOamPositions();
   UpdateBoardCursorOam();
   WaitForVBlank();
@@ -200,12 +200,12 @@ void IncreaseBg2VofsToCursorRow (u8 arg0) {
 }
 
 void ResetBackgroundRowToHandRow (void) {
-  g20240E4 = 4;
+  gDuelBackgroundRow = 4;
 }
 
 void AdjustBackgroundForCursorRowChange (u8 arg0, u8 arg1) {
-  g20240E4 = arg1;
-  switch (g8E0D588[arg0][arg1]) {
+  gDuelBackgroundRow = arg1;
+  switch (gBoardActionTable[arg0][arg1]) {
     case 0:
       UpdateBoardCursorOam();
       WaitForVBlank();
@@ -221,9 +221,9 @@ void AdjustBackgroundForCursorRowChange (u8 arg0, u8 arg1) {
 }
 
 // LYN_REPLACEMENT(DecreaseBg2VofsToCursorRow)
-// void sub_8041D78__Replacement (u8 arg0) {
+// void DecreaseBg2VofsToCursorRow__Replacement (u8 arg0) {
 //   if (gRuntimeConfig.turn_off_visual_scanner == TRUE) {
-//     gBG2VOFS = g8E0D5A6[arg0];
+//     gBG2VOFS = gBg2OffsetThresholds[arg0];
 //     UpdateAllFieldMiniCardOamPositions();
 //     UpdateBoardCursorOam();
 //     WaitForVBlank();
@@ -231,13 +231,13 @@ void AdjustBackgroundForCursorRowChange (u8 arg0, u8 arg1) {
 //     return;
 //   }
 
-//   while (gBG2VOFS > g8E0D5A6[arg0] + 256) {
+//   while (gBG2VOFS > gBg2OffsetThresholds[arg0] + 256) {
 //     gBG2VOFS -= 256;
 //     UpdateAllFieldMiniCardOamPositions();
 //     WaitForVBlank();
 //     FlushDuelBoardGfx();
 //   }
-//   gBG2VOFS = g8E0D5A6[arg0];
+//   gBG2VOFS = gBg2OffsetThresholds[arg0];
 //   UpdateAllFieldMiniCardOamPositions();
 //   UpdateBoardCursorOam();
 //   WaitForVBlank();
@@ -245,9 +245,9 @@ void AdjustBackgroundForCursorRowChange (u8 arg0, u8 arg1) {
 // }
 
 // LYN_REPLACEMENT(IncreaseBg2VofsToCursorRow)
-// void sub_8041DF0__Replacement (u8 arg0) {
+// void IncreaseBg2VofsToCursorRow__Replacement (u8 arg0) {
 //   if (gRuntimeConfig.turn_off_visual_scanner == TRUE) {
-//     gBG2VOFS = g8E0D5A6[arg0];
+//     gBG2VOFS = gBg2OffsetThresholds[arg0];
 //     UpdateAllFieldMiniCardOamPositions();
 //     UpdateBoardCursorOam();
 //     WaitForVBlank();
@@ -255,13 +255,13 @@ void AdjustBackgroundForCursorRowChange (u8 arg0, u8 arg1) {
 //     return;
 //   }
 
-//   while (gBG2VOFS < g8E0D5A6[arg0] - 256) {
+//   while (gBG2VOFS < gBg2OffsetThresholds[arg0] - 256) {
 //     gBG2VOFS += 256;
 //     UpdateAllFieldMiniCardOamPositions();
 //     WaitForVBlank();
 //     FlushDuelBoardGfx();
 //   }
-//   gBG2VOFS = g8E0D5A6[arg0];
+//   gBG2VOFS = gBg2OffsetThresholds[arg0];
 //   UpdateAllFieldMiniCardOamPositions();
 //   UpdateBoardCursorOam();
 //   WaitForVBlank();
@@ -320,10 +320,10 @@ void DisplayCardAtkDefInInfoBar (void) {
     i = 1;
     CopySwordTile(gBgVram.cbb0 + 0x83C0);
   }
-  // UB: pointer (g8E0D5B0) converted from unsigned char* to unsigned short*
+  // UB: pointer (gDigitCharStrings) converted from unsigned char* to unsigned short*
   // There's a possibility that text data was defined in assembly files, and the symbols externed in C
   for (; i < MAX_U16_DIGITS; i++) {
-    CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x83C0 + i * 32, ((u16*)g8E0D5B0)[gDigitBufferU16[i]], 0x801);
+    CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x83C0 + i * 32, ((u16*)gDigitCharStrings)[gDigitBufferU16[i]], 0x801);
   }
   i = 0;
   ConvertU16ToDigitBuffer(gCardInfo.def, DIGIT_FLAG_NONE);
@@ -332,7 +332,7 @@ void DisplayCardAtkDefInInfoBar (void) {
     CopyShieldTile(gBgVram.cbb0 + 0x8460);
   }
   for (; i < MAX_U16_DIGITS; i++)
-    CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x8460 + i * 32, ((u16*)g8E0D5B0)[gDigitBufferU16[i]], 0x801);
+    CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x8460 + i * 32, ((u16*)gDigitCharStrings)[gDigitBufferU16[i]], 0x801);
 }
 
 void DisplayCardLevelInInfoBar (void) {
@@ -341,7 +341,7 @@ void DisplayCardLevelInInfoBar (void) {
     CopyStarTile(gBgVram.cbb0 + 0x8040);
     ConvertU16ToDigitBuffer(gCardInfo.level, DIGIT_FLAG_ALIGN_LEFT);
     for (i = 0; i < 2; i++)
-      CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x8040 + (i + 1) * 32, ((u16*)g8E0D5B0)[gDigitBufferU16[i]], 0x801);
+      CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x8040 + (i + 1) * 32, ((u16*)gDigitCharStrings)[gDigitBufferU16[i]], 0x801);
   }
   else {
     CpuCopy16(gBgVram.cbb0 + 0x8000, gBgVram.cbb0 + 0x8040, 32);
@@ -361,5 +361,5 @@ void DisplayCardFacedownIndicatorInInfoBar (void) {
   if (!CanOpponentSeeCard(gDuelCursor.currentY, gDuelCursor.currentX))
     CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x8600, gText_Facedown, 0x801);
   else
-    CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x8600, g8E0D617, 0x801);
+    CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x8600, gStringTilesB, 0x801);
 }

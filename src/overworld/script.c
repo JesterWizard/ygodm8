@@ -17,8 +17,8 @@ void UploadScriptTextboxGraphicsOnVBlank (void);
 void CmdShakeScreen(struct ScriptCtx *script, u8);
 
 
-extern u32** g8FA31C0[];
-extern u16** g8FA3360[];
+extern u32** gPortraitTileTable[];
+extern u16** gPortraitPaletteTable[];
 extern u8 gSharedMem[];
 extern struct OamData gOamBuffer[];
 extern u16 gNewButtons;
@@ -76,9 +76,9 @@ void DisplayPortrait (struct ScriptCtx* scriptCtx) {
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
   SetPortraitOam(oam, scriptCtx->portraitVariant);
-  LZ77UnCompWram(g8FA31C0[scriptCtx->portraitId][scriptCtx->portraitFrame], gSharedMem);
+  LZ77UnCompWram(gPortraitTileTable[scriptCtx->portraitId][scriptCtx->portraitFrame], gSharedMem);
   CopyPortraitTilesToVRAMInline(gBgVram.cbb4 + 0x2000, gSharedMem);
-  CpuCopy16(*g8FA3360[scriptCtx->portraitId], gPaletteBuffer + 256 + 0xC0, 128);
+  CpuCopy16(*gPortraitPaletteTable[scriptCtx->portraitId], gPaletteBuffer + 256 + 0xC0, 128);
   if (CheckFlag(0xF3))
     ConvertPaletteRangeToTintedGrayscale(gPaletteBuffer, 0x1C0, 0x1FF);
   WaitForVBlank();
@@ -113,7 +113,7 @@ static void RunScriptLoop (struct ScriptCtx* scriptCtx) {
         UpdateScriptParagraphWait(scriptCtx); //new paragraph?
         break;
     case 2:
-        ProcessScriptTextBuffer(scriptCtx); //displays whatever is on unk22 buffer
+        ProcessScriptTextBuffer(scriptCtx); //displays whatever is on textBuffer
         break;
     case 3:
         UpdateScriptChoice(scriptCtx); //handle option command
@@ -159,10 +159,10 @@ void ExecuteScriptCommand(struct ScriptCtx *script)
             {
                 if (script->textCursorTile > 0x1B)
                     script->textCursorTile = 0x1B;
-                script->textCursorTile = g8E0E4CC[script->textCursorTile];
+                script->textCursorTile = gTextCursorTileMapB[script->textCursorTile];
             }
             else
-                script->textCursorTile = g8E0E53C[script->textCursorTile];
+                script->textCursorTile = gTextCursorTileMapA[script->textCursorTile];
             break;
         case '1': //new paragraph
             script->textboxUpdatedFlag = 0;
@@ -430,18 +430,18 @@ void ExecuteScriptCommand(struct ScriptCtx *script)
             case 'A' ... 'Z': case 'a' ... 'z':
                 i = 1;
                 script->portraitShown = i;
-                var = gUnk_8E00E30[script->currentScript.start[script->pointer] - ' '][1];
+                var = gCharWidthTable[script->currentScript.start[script->pointer] - ' '][1];
                 var <<= 8;
-                var |= gUnk_8E00E30[script->currentScript.start[script->pointer] - ' '][0];
+                var |= gCharWidthTable[script->currentScript.start[script->pointer] - ' '][0];
 
                 script->pointer++;
                 break;
             default:
                 script->portraitShown = 1;
 
-                var = gUnk_8E00E30[0][1];
+                var = gCharWidthTable[0][1];
                 var <<= 8;
-                var |= gUnk_8E00E30[0][0];
+                var |= gCharWidthTable[0][0];
                 script->pointer++;
                 break;
             }
@@ -467,7 +467,7 @@ void UpdateScriptParagraphWait (struct ScriptCtx *script) {
       script->textCursorTile = 1;
     script->blinkFrameCounter = 0;
     script->textState = 0;
-    LZ77UnCompWram(g82AD2D0, gVramBuffer + 0xD800);
+    LZ77UnCompWram(gEmptyTextboxTiles, gVramBuffer + 0xD800);
     return;
   }
   switch (script->blinkFrameCounter++) {
@@ -500,7 +500,7 @@ void UpdateScriptChoice (struct ScriptCtx *script) {
       script->textCursorTile = 1;
     script->blinkFrameCounter = 0;
     script->textState = 0;
-    LZ77UnCompWram(g82AD2D0, gVramBuffer + 0xD800);
+    LZ77UnCompWram(gEmptyTextboxTiles, gVramBuffer + 0xD800);
     return;
   }
   if (gNewButtons & (DPAD_LEFT | DPAD_UP) && script->choiceSelection == 1) {
@@ -527,9 +527,9 @@ void ProcessScriptTextBuffer (struct ScriptCtx *script) {
   u16 var;
   script->portraitShown = 1;
   if (script->textBuffer[script->glyphIndex] <= 127) {
-    var = gUnk_8E00E30[script->textBuffer[script->glyphIndex] - 32][1];
+    var = gCharWidthTable[script->textBuffer[script->glyphIndex] - 32][1];
     var <<= 8;
-    var |= gUnk_8E00E30[script->textBuffer[script->glyphIndex] - 32][0];
+    var |= gCharWidthTable[script->textBuffer[script->glyphIndex] - 32][0];
     script->glyphIndex++;
   }
   else {
@@ -543,9 +543,9 @@ void ProcessScriptTextBuffer (struct ScriptCtx *script) {
   else
     CopyCharTilesToVRAMBuffer(gVramBuffer + 0xD820 + script->textCursorTile / 2 * 128, var, 0x101);
   if (script->textLayout == 1)
-    script->textCursorTile = gE0E674[script->textCursorTile];
+    script->textCursorTile = gTextCursorTileMapD[script->textCursorTile];
   else
-    script->textCursorTile = gE0E754[script->textCursorTile];
+    script->textCursorTile = gTextCursorTileMapC[script->textCursorTile];
   if (!script->textBuffer[script->glyphIndex])
     script->textState = 0;
 }
@@ -573,14 +573,14 @@ void SetCurrentScript (struct ScriptCtx *scriptCtxPtr, struct Script *script) {
 
 static void AdvanceScriptTextCursor (struct ScriptCtx *script) {
   if (script->textLayout == 1)
-    script->textCursorTile = gE0E674[script->textCursorTile];
+    script->textCursorTile = gTextCursorTileMapD[script->textCursorTile];
   else
-    script->textCursorTile = gE0E754[script->textCursorTile];
+    script->textCursorTile = gTextCursorTileMapC[script->textCursorTile];
 }
 
 void InitScriptTextGraphics (struct ScriptCtx* unused) {
-  LZ77UnCompWram(g82AD2D0, gVramBuffer + 0xD800);
-  CpuCopy16(g82AD48C, gVramBuffer + 0xE800, 0x500);
+  LZ77UnCompWram(gEmptyTextboxTiles, gVramBuffer + 0xD800);
+  CpuCopy16(gTextboxTilemap, gVramBuffer + 0xE800, 0x500);
   SetVBlankCallback(UploadScriptTextboxGraphicsOnVBlank);
   WaitForVBlank();
 }

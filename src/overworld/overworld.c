@@ -1,23 +1,23 @@
 #include "global.h"
 #include <limits.h>
 
-extern const u16 gUnk08103284[]; // reaction bubble tile num
-extern const u16 g81032D2[]; // gOverworldEntitySprite offsets?
+extern const u16 gRomData_001[]; // reaction bubble tile num
+extern const u16 gEntitySpriteTileOffsets[]; // gOverworldEntitySprite offsets?
 extern const unsigned short gOverworldEntityPalettes[];
-extern const u8 g82AD20C[];
-extern const u8 g82AD2B6[]; // reaction bubble palette num
+extern const u8 gSpritePaletteNums[];
+extern const u8 gReactionBubblePaletteNums[]; // reaction bubble palette num
 
 
 
 
 
 
-extern const u16 g82ADC8C[]; // font palette
+extern const u16 gFontColorPalette[]; // font palette
 extern u16 gCableCarTilemap[]; //841D91C
 
 
 
-static CONST_DATA unsigned short g8E0D9C4[][3] = {
+static CONST_DATA unsigned short gWorldMapDestinations[][3] = {
   {0, 0, 4},
   {0xE, 0, 4},
   {0x15, 0, 4},
@@ -33,7 +33,7 @@ static CONST_DATA unsigned short g8E0D9C4[][3] = {
   {0x3B, 0, 4}
 };
 //which frame to display of overworld sprite when walking
-static CONST_DATA unsigned char gUnk8E0DA12[] = {
+static CONST_DATA unsigned char gRomData_003[] = {
   [0] = 0,
   [1] = 0,
   [2] = 0,
@@ -56,7 +56,7 @@ static CONST_DATA unsigned char gUnk8E0DA12[] = {
   [19] = 0
 };
 
-static CONST_DATA unsigned char g8E0DA26[] = {
+static CONST_DATA unsigned char gAnimFrameDirectionOffsets[] = {
   [0] = 0,
   [1] = 0,
   [2] = 0,
@@ -85,7 +85,7 @@ static CONST_DATA unsigned char g8E0DA26[] = {
   [25] = 0
 };
 
-static CONST_DATA unsigned char gUnk8E0DA40[] = {
+static CONST_DATA unsigned char gDirectionFrameOffsets[] = {
   [0] = 0,
   [1] = 0,
   [2] = 0,
@@ -103,7 +103,7 @@ static CONST_DATA unsigned char gUnk8E0DA40[] = {
   [14] = 0
 };
 
-static CONST_DATA unsigned char gE0DA4F[] = {0, 1, 2, 3, 12, 13, 14};
+static CONST_DATA unsigned char gFieldIndexTable[] = {0, 1, 2, 3, 12, 13, 14};
 static CONST_DATA unsigned char sDebug_LocationIds[] = {
   0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7, 0x8, 0x9, 0xA, 0xB, 0xC, 0xD, 0xE, 0xF, 0x10,
   0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E,
@@ -123,7 +123,7 @@ static CONST_DATA unsigned char sDebug_ObjectIds[] = {
 };
 
 // [NUM_FOLLOWERS][NUM_DIRECTIONS]
-static CONST_DATA signed char g8E0DB04[][4] = {
+static CONST_DATA signed char gObjectTouchOffsetX[][4] = {
   {
     [DIRECTION_DOWN] = -6,
     [DIRECTION_LEFT] = 10,
@@ -137,7 +137,7 @@ static CONST_DATA signed char g8E0DB04[][4] = {
     [DIRECTION_RIGHT] = -10
   }
 };
-static CONST_DATA signed char g8E0DB0C[][4] = {
+static CONST_DATA signed char gObjectTouchOffsetY[][4] = {
   {
     [DIRECTION_DOWN] = -10,
     [DIRECTION_LEFT] = -6,
@@ -209,11 +209,11 @@ void SettleFollowersAfterSpawn(void);
 void LoadCharblock5(void);
 void ResetScreenShakeState (void);
 
-extern u8 gE0DA4F[];
+extern u8 gFieldIndexTable[];
 extern u32* gMapTilesets[]; //E119F4
 extern u16* gLowLayerTilemaps[]; //E11AE8
 extern u16* gHighLayerTilemaps[]; // E11BDC
-extern u16* g8E11CD0[];
+extern u16* gMapPaletteTable[];
 
 
 
@@ -283,8 +283,8 @@ static void InitOverworld (void)
         gOverworld.objects[j].direction = gOverworld.objects[0].direction;
         gOverworld.objects[j].x = gOverworld.objects[0].x;
         gOverworld.objects[j].y = gOverworld.objects[0].y;
-        gOverworld.objects[j].scriptA = (struct Script *) &g8F04040;
-        gOverworld.objects[j].scriptR = (struct Script *) &g8F04040;
+        gOverworld.objects[j].scriptA = (struct Script *) &gNullScript;
+        gOverworld.objects[j].scriptR = (struct Script *) &gNullScript;
         gOverworld.objects[j].wander = 0;
         gOverworld.objects[j].hasShadow = 1;
         gOverworld.objects[j].isFollower = 1;
@@ -297,8 +297,8 @@ static void InitOverworld (void)
         gOverworld.objects[j].direction = gOverworld.objects[0].direction;
         gOverworld.objects[j].x = gOverworld.objects[0].x;
         gOverworld.objects[j].y = gOverworld.objects[0].y;
-        gOverworld.objects[j].scriptA = (struct Script *) &g8F04040;
-        gOverworld.objects[j].scriptR = (struct Script *) &g8F04040;
+        gOverworld.objects[j].scriptA = (struct Script *) &gNullScript;
+        gOverworld.objects[j].scriptR = (struct Script *) &gNullScript;
         gOverworld.objects[j].wander = 0;
         gOverworld.objects[j].hasShadow = 1;
         gOverworld.objects[j].isFollower = 1;
@@ -353,7 +353,7 @@ static void TryInitiatingWorldMap (void) {
     gOverworld.flags &= ~OVERWORLD_FLAG_WORLD_MAP_TRANSITION;
     FadeOutMusicAndScreen(4);
     WorldMapMain();
-    SetMapIdAndState(g8E0D9C4[gWorldMapDestLocation][0], g8E0D9C4[gWorldMapDestLocation][1], g8E0D9C4[gWorldMapDestLocation][2]);
+    SetMapIdAndState(gWorldMapDestinations[gWorldMapDestLocation][0], gWorldMapDestinations[gWorldMapDestLocation][1], gWorldMapDestinations[gWorldMapDestLocation][2]);
   }
   else
     EmptyFunc_804F76C();
@@ -399,28 +399,28 @@ void CopyOverworldBgGraphics (void) {
         CpuCopy16(gCableCarTilemap, ((struct Sbb*)&gBgVram)->sbb17, 0x800); //bg3 tilemap
       break;
     case OVERWORLD_BACKGROUND_RESHEF:
-      LZ77UnCompWram(g84C9FBC, gBgVram.cbb0);
+      LZ77UnCompWram(gBgTilesB, gBgVram.cbb0);
       CpuCopy16(gOverworldEntityPalettes, gPaletteBuffer + 256, 0x180);
-      CpuCopy16(g82ADC8C, gPaletteBuffer, 0x20);
-      CpuCopy16(g84D0CE0, &gPaletteBuffer[16], 0x1E0);
-      CpuCopy16(g84CFCE0, gBgVram.sbb1F, 0x800);
-      CpuCopy16(g84D04E0, gBgVram.sbb1E, 0x800);
+      CpuCopy16(gFontColorPalette, gPaletteBuffer, 0x20);
+      CpuCopy16(gBgPaletteB, &gPaletteBuffer[16], 0x1E0);
+      CpuCopy16(gBgTilemapD, gBgVram.sbb1F, 0x800);
+      CpuCopy16(gBgTilemapC, gBgVram.sbb1E, 0x800);
       break;
     case OVERWORLD_BACKGROUND_GOEMON_IMPACT:
-      LZ77UnCompWram(g84D0EC0, gBgVram.cbb0);
+      LZ77UnCompWram(gBgTilesA, gBgVram.cbb0);
       CpuCopy16(gOverworldEntityPalettes, gPaletteBuffer + 256, 0x180);
-      CpuCopy16(g82ADC8C, gPaletteBuffer, 0x20);
-      CpuCopy16(g84D69D0, &gPaletteBuffer[16], 0x1E0);
-      CpuCopy16(g84D59D0, gBgVram.sbb1F, 0x800);
-      CpuCopy16(g84D61D0, gBgVram.sbb1E, 0x800);
+      CpuCopy16(gFontColorPalette, gPaletteBuffer, 0x20);
+      CpuCopy16(gBgPaletteA, &gPaletteBuffer[16], 0x1E0);
+      CpuCopy16(gBgTilemapB, gBgVram.sbb1F, 0x800);
+      CpuCopy16(gBgTilemapA, gBgVram.sbb1E, 0x800);
       break;
   }
 }
 
 static inline void CopyReactionBubbleTilesToObjectVramInline (u8 objId) {
   u32 i, j;
-  u8* dest = &gBgVram.cbb4[TILE_OFFSET_4BPP(g8103284[objId])];
-  const u8* src = &ReactionBubbleTiles[g81032A2[gOverworld.objects[objId].reactionBubbleType] * 32];
+  u8* dest = &gBgVram.cbb4[TILE_OFFSET_4BPP(gEntityTileOffsets[objId])];
+  const u8* src = &ReactionBubbleTiles[gReactionBubbleOffsets[gOverworld.objects[objId].reactionBubbleType] * 32];
   for (i = 0; i < 2; dest += 0x3C0, src += 0x1C0, i++)
     for (j = 0; j < 64; j++)
       *dest++ = *src++;
@@ -432,7 +432,7 @@ static void LoadAllObjectFrameTilesAndReactions (void) {
   const u8 * src;
   for (i = 0; i < 15; i++)
     LoadObjectCurrentSpriteFrame((u8)gOverworld.objectSortOrder[i]);
-  dest = &gBgVram.cbb4[TILE_OFFSET_4BPP(gUnk08103264[15])];
+  dest = &gBgVram.cbb4[TILE_OFFSET_4BPP(gBgTileOffsetTable[15])];
   src = ShadowTiles;
   for (i = 0; i < 2; dest += 0x3C0, src += 0x1C0, i++)
     for (j = 0; j < 64; j++)
@@ -444,7 +444,7 @@ static void LoadAllObjectFrameTilesAndReactions (void) {
 
 static inline void CopyOverworldSpriteFrameTilesInline (unsigned spriteId, u8 arg1, u8* dest) {
   u32 i, j;
-  u8* src = gOverworldEntitySprites[spriteId] + g81032D2[arg1] * 32;
+  u8* src = gOverworldEntitySprites[spriteId] + gEntitySpriteTileOffsets[arg1] * 32;
 
   for (i = 0; i < 4; dest += 0x380, src += 0x180, i++)
     for (j = 0; j < 128; j++)
@@ -455,13 +455,13 @@ void LoadObjectCurrentSpriteFrame (int objectId) {
   u8 objectId_u8 = objectId;
   if (gOverworld.objects[objectId_u8].direction < 4) {
     u16 spriteId = gOverworld.objects[objectId_u8].spriteId;
-    u8 temp = gOverworld.objects[objectId_u8].direction * 3 + gUnk8E0DA12[gOverworld.objects[objectId_u8].animFrame];
-    CopyOverworldSpriteFrameTilesInline(spriteId, temp, &gBgVram.cbb4[gUnk08103264[objectId_u8] * 32]);
+    u8 temp = gOverworld.objects[objectId_u8].direction * 3 + gRomData_003[gOverworld.objects[objectId_u8].animFrame];
+    CopyOverworldSpriteFrameTilesInline(spriteId, temp, &gBgVram.cbb4[gBgTileOffsetTable[objectId_u8] * 32]);
   }
   else {
     u16 spriteId = gOverworld.objects[objectId_u8].spriteId;
-    u8 temp = gE0DA4F[gOverworld.objects[objectId_u8].direction];
-    CopyOverworldSpriteFrameTilesInline(spriteId, temp, &gBgVram.cbb4[gUnk08103264[objectId_u8] * 32]);
+    u8 temp = gFieldIndexTable[gOverworld.objects[objectId_u8].direction];
+    CopyOverworldSpriteFrameTilesInline(spriteId, temp, &gBgVram.cbb4[gBgTileOffsetTable[objectId_u8] * 32]);
   }
 }
 
@@ -470,18 +470,18 @@ static void LoadRunningObjectSpriteFrame (u8 objectId) {
     u8 temp;
     u8 *dest;
     if (gOverworld.objects[objectId].spriteId == 25) {
-        temp = gOverworld.objects[objectId].direction * 3 + g8E0DA26[gOverworld.objects[objectId].animFrame];
-        dest = &gBgVram.cbb4[gUnk08103264[objectId] * 32];
+        temp = gOverworld.objects[objectId].direction * 3 + gAnimFrameDirectionOffsets[gOverworld.objects[objectId].animFrame];
+        dest = &gBgVram.cbb4[gBgTileOffsetTable[objectId] * 32];
         CopyOverworldSpriteFrameTilesInline(89, temp, dest);
     }
     else if (gOverworld.objects[objectId].spriteId == 1) {
-        temp = gOverworld.objects[objectId].direction * 3 + g8E0DA26[gOverworld.objects[objectId].animFrame];
-        dest = &gBgVram.cbb4[gUnk08103264[objectId] * 32];
+        temp = gOverworld.objects[objectId].direction * 3 + gAnimFrameDirectionOffsets[gOverworld.objects[objectId].animFrame];
+        dest = &gBgVram.cbb4[gBgTileOffsetTable[objectId] * 32];
         CopyOverworldSpriteFrameTilesInline(90, temp, dest);
     }
     else if (gOverworld.objects[objectId].spriteId == 4) {
-        temp = gOverworld.objects[objectId].direction * 3 + g8E0DA26[gOverworld.objects[objectId].animFrame];
-        dest = &gBgVram.cbb4[gUnk08103264[objectId] * 32];
+        temp = gOverworld.objects[objectId].direction * 3 + gAnimFrameDirectionOffsets[gOverworld.objects[objectId].animFrame];
+        dest = &gBgVram.cbb4[gBgTileOffsetTable[objectId] * 32];
         CopyOverworldSpriteFrameTilesInline(9, temp, dest);
     }
 }
@@ -641,8 +641,8 @@ void UpdateObjectSpriteAnimationFrame (u8 arg0) {
   if (gOverworld.objects[arg0].motionState == MOTION_WALKING) {
     if ((u16)(gOverworld.objects[arg0].spriteId - 0x7A) <= 1) {
       u16 spriteId = gOverworld.objects[arg0].spriteId;
-      u8 temp = gOverworld.objects[arg0].direction * 3 + gUnk8E0DA40[gOverworld.objects[arg0].animFrame];
-      u8* dest = &gBgVram.cbb4[gUnk8E0DA40[arg0] * 32];
+      u8 temp = gOverworld.objects[arg0].direction * 3 + gDirectionFrameOffsets[gOverworld.objects[arg0].animFrame];
+      u8* dest = &gBgVram.cbb4[gDirectionFrameOffsets[arg0] * 32];
       CopyOverworldSpriteFrameTilesInline(spriteId, temp, dest);
       if (gOverworld.objects[arg0].animFrame > 15)
         gOverworld.objects[arg0].animFrame = 15;
@@ -713,11 +713,11 @@ static void SetObjectSpriteOamAndOverlayCopy (u32* arg0, u32* unused, u32* arg2,
   arg0[0] |= 0x80000000;
   if (gOverworld.objects[id].enableBlending)
     *arg0 |= 0x400;
-  /* The do-while(0) nesting around the gUnk08103264 load is load-bearing:
+  /* The do-while(0) nesting around the gBgTileOffsetTable load is load-bearing:
      it raises id's allocation priority so id takes r4 ahead of the
      gOverworld.objects[id] address pseudo (r5), as in retail. */
-  do { do { do { do { do { do { r1two = gUnk08103264[id]; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
-  r1two |= g82AD20C[gOverworld.objects[id].spriteId] << 12;
+  do { do { do { do { do { do { r1two = gBgTileOffsetTable[id]; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+  r1two |= gSpritePaletteNums[gOverworld.objects[id].spriteId] << 12;
   r1two |= 0x800;
   arg0[1] = r1two;
   arg2[1] = r1two;
@@ -772,7 +772,7 @@ static void SetObjectShadowOam (struct OamData* arg0, unsigned char entityId) {
   arg0->shape = 1;
   if (gOverworld.objects[entityId].enableBlending)
     arg0->objMode = 1;
-  arg0->tileNum = gUnk08103264[15];
+  arg0->tileNum = gBgTileOffsetTable[15];
   arg0->priority = 2;
   tempY = gOverworld.objects[entityId].y * 2 - gOverworld.objects[entityId].elevation;
   arg0->y = tempY + gOverworld.shakeOffsetY;
@@ -793,7 +793,7 @@ static void SetReactionBubbleOam (struct OamData* arg0, u8 arg1) {
   arg0->mosaic = 0;
   arg0->bpp = 0;
   arg0->shape = 0;
-  arg0->paletteNum = g82AD2B6[gOverworld.objects[arg1].reactionBubbleType];
+  arg0->paletteNum = gReactionBubblePaletteNums[gOverworld.objects[arg1].reactionBubbleType];
   arg0->y = 192;
   arg0->x = 448;
   if (gOverworld.objects[arg1].spriteId == -1)
@@ -810,7 +810,7 @@ static void SetReactionBubbleOam (struct OamData* arg0, u8 arg1) {
   tempX = gOverworld.objects[arg1].x * 2;
   temp = gOverworld.shakeOffsetX - 2;
   arg0->x = tempX + temp;
-  arg0->tileNum = gUnk08103284[arg1];
+  arg0->tileNum = gRomData_001[arg1];
   arg0->priority = 1;
 }
 
@@ -825,7 +825,7 @@ static void SetObjectSpriteOamForImpassableTile (u32* arg0, u8 arg1) {
   if (IsCollisionPassable(gOverworld.objects[arg1].collisionTile))
     return;
   arg0[0] |= 0x80000000;
-  arg0[1] = gUnk08103264[arg1] | 0x400;
+  arg0[1] = gBgTileOffsetTable[arg1] | 0x400;
   gOverworld.objects[arg1].collisionTile = GetCollisionTileAtPosition(gOverworld.objects[arg1].x, gOverworld.objects[arg1].y);
   arg0[0] &= 0xFE00FF00;
 
@@ -885,9 +885,9 @@ static void WriteAllObjectSpriteAndShadowOam (void) {
   u8 i;
   for (i = 0; i < 15; i++)
     SetObjectSpriteOamAndOverlayCopy(&gOamBuffer/*struct of u32s?*[(i + 97) * 2], &gOamBuffer[(i + 67) * 2],
-                &gOamBuffer[(i + 82) * 2], gOverworld.unk21C[i]);
+                &gOamBuffer[(i + 82) * 2], gOverworld.objectSortOrder[i]);
   for (i = 0; i < 15; i++) {
-    SetObjectShadowOam(&gOamBuffer[], gOverworld.unk21C[i]);
+    SetObjectShadowOam(&gOamBuffer[], gOverworld.objectSortOrder[i]);
   }
 }*/
 
@@ -974,8 +974,8 @@ void SetBg0Data (void) {
   REG_BG0CNT = 0x1D0C;
   gBG0VOFS = 0;
   gBG0HOFS = 8;
-  LZ77UnCompWram(g82AD2D0, gVramBuffer + 0xD800);   // copy textbox tiles (empty)
-  CpuCopy16(g82AD48C, gVramBuffer + 0xE800, 0x500); // copy tilemap (240x160p = 32x20t)
+  LZ77UnCompWram(gEmptyTextboxTiles, gVramBuffer + 0xD800);   // copy textbox tiles (empty)
+  CpuCopy16(gTextboxTilemap, gVramBuffer + 0xE800, 0x500); // copy tilemap (240x160p = 32x20t)
 }
 
 // load object gfx? (objects being interactable entities in the overworld (16 of them can be present at a time))
@@ -1052,8 +1052,8 @@ void ReloadOverworldGraphicsWithoutTint (void) {
 // inline
 void CopyReactionBubbleTilesToObjectVram (u8 arg0) {
   u32 i, j;
-  u8* dest = &gBgVram.cbb4[g8103284[arg0] * 32];
-  const u8* src = &ReactionBubbleTiles[g81032A2[gOverworld.objects[arg0].reactionBubbleType] * 32];
+  u8* dest = &gBgVram.cbb4[gEntityTileOffsets[arg0] * 32];
+  const u8* src = &ReactionBubbleTiles[gReactionBubbleOffsets[gOverworld.objects[arg0].reactionBubbleType] * 32];
   for (i = 0; i < 2; dest += 0x3C0, src += 0x1C0, i++)
     for (j = 0; j < 64; j++)
       *dest++ = *src++;
@@ -1064,7 +1064,7 @@ void CopyOverworldSpriteFrameTiles (int spriteId, int arg1, u8* dest) {
   u16 spriteId_u16 = spriteId;
   u8 arg1_u8 = arg1;
   u32 i, j;
-  u8* src = gOverworldEntitySprites[spriteId_u16] + g81032D2[arg1_u8] * 32;
+  u8* src = gOverworldEntitySprites[spriteId_u16] + gEntitySpriteTileOffsets[arg1_u8] * 32;
 
   for (i = 0; i < 4; dest += 0x380, src += 0x180, i++)
     for (j = 0; j < 128; j++)
@@ -1074,8 +1074,8 @@ void CopyOverworldSpriteFrameTiles (int spriteId, int arg1, u8* dest) {
 // inline?
 void CopyFlippingObjectSpriteFrame (u8 objectId) {
   u16 spriteId = gOverworld.objects[objectId].spriteId;
-  u8 temp = gOverworld.objects[objectId].direction * 3 + gUnk8E0DA40[gOverworld.objects[objectId].animFrame];
-  u8* dest = &gBgVram.cbb4[gUnk8E0DA40[objectId] * 32];
+  u8 temp = gOverworld.objects[objectId].direction * 3 + gDirectionFrameOffsets[gOverworld.objects[objectId].animFrame];
+  u8* dest = &gBgVram.cbb4[gDirectionFrameOffsets[objectId] * 32];
   CopyOverworldSpriteFrameTilesInline(spriteId, temp, dest);
 }
 
@@ -1206,8 +1206,8 @@ static inline void MoveObjectByDirectionCodeInline (u8 objId, u8 arg1) {
 }
 
 static inline void ComputeFollowerTargetPositionInline (s16* arr, u8 i) {
-  arr[0] = gOverworld.objects[0].x + g8E0DB04[i][gOverworld.objects[0].direction];
-  arr[1] = gOverworld.objects[0].y + g8E0DB0C[i][gOverworld.objects[0].direction];
+  arr[0] = gOverworld.objects[0].x + gObjectTouchOffsetX[i][gOverworld.objects[0].direction];
+  arr[1] = gOverworld.objects[0].y + gObjectTouchOffsetY[i][gOverworld.objects[0].direction];
 }
 
 void UpdateFollowerObjects (void) {
@@ -1270,17 +1270,17 @@ void CopyOverworldEntityPalettesToBuffer (void) {
 }
 // inline?
 void CopyTextboxFontPaletteToBuffer (void) {
-  CpuCopy16(g82ADC8C, gPaletteBuffer, 0x20);
+  CpuCopy16(gFontColorPalette, gPaletteBuffer, 0x20);
 }
 
 void CopyMapPalettesToBuffer (void) {
-  CpuCopy16(g8E11CD0[gOverworld.map.id], gPaletteBuffer + 0x10, 0x1E0);
+  CpuCopy16(gMapPaletteTable[gOverworld.map.id], gPaletteBuffer + 0x10, 0x1E0);
 }
 
 void CopyAllOverworldPalettesToBuffer (void) {
   CpuCopy16(gOverworldEntityPalettes, gPaletteBuffer + 256, 0x180);
-  CpuCopy16(g82ADC8C, gPaletteBuffer, 0x20); // font palette?
-  CpuCopy16(g8E11CD0[gOverworld.map.id], gPaletteBuffer + 0x10, 0x1E0);
+  CpuCopy16(gFontColorPalette, gPaletteBuffer, 0x20); // font palette?
+  CpuCopy16(gMapPaletteTable[gOverworld.map.id], gPaletteBuffer + 0x10, 0x1E0);
 }
 
 // inline
@@ -1312,8 +1312,8 @@ int GetFollowerPresenceFlags (void) {
 }
 
 void ComputeFollowerTargetPosition (s16* arr, u8 i) {
-  arr[0] = gOverworld.objects[0].x + g8E0DB04[i][gOverworld.objects[0].direction];
-  arr[1] = gOverworld.objects[0].y + g8E0DB0C[i][gOverworld.objects[0].direction];
+  arr[0] = gOverworld.objects[0].x + gObjectTouchOffsetX[i][gOverworld.objects[0].direction];
+  arr[1] = gOverworld.objects[0].y + gObjectTouchOffsetY[i][gOverworld.objects[0].direction];
 }
 
 void SettleFollowersAfterSpawn (void) {
