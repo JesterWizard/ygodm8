@@ -144,7 +144,7 @@ static s8 ProbeCardinalWalkCollisionStep (u8 newXPos, u8 newYPos, u8 direction, 
       if (FindObjectBlockingPosition(temp, temp2, obj) == -1) {
         temp = g8E0E3D4[i][direction] + newXPos;
         temp2 = g8E0E3EC[i][direction] + newYPos;
-        if ((unsigned char)IsImpassable(gOverworld.unk23C[temp2 * 120 + temp]) != 1)
+        if ((unsigned char)IsImpassable(gOverworld.collisionData[temp2 * 120 + temp]) != 1)
           return i + 1;
       }
     }
@@ -195,7 +195,7 @@ static s8 ProbeFollowerCollisionStep (u8 newXPos, u8 newYPos, u8 direction, u8 o
       u8 temp2 = g8E0E45E[i][direction] + newYPos;
       int dacResult = FindObjectBlockingPosition(temp, temp2, obj);
       if (dacResult == -1) {
-        collisionData = &gOverworld.unk23C;
+        collisionData = &gOverworld.collisionData;
         temp = g8E0E428[i][direction] + newXPos;
         temp2 = g8E0E45E[i][direction] + newYPos;
         if ((unsigned char)IsImpassable((*collisionData)[temp2 * 120 + temp]) != 1)
@@ -250,7 +250,7 @@ static void ApplyCardinalStepToObject (u8 obj, u8 direction) {
   gOverworld.objects[obj].y += displacement[1];
   x = gOverworld.objects[obj].x;
   y = gOverworld.objects[obj].y;
-  gOverworld.objects[obj].unkC = gOverworld.unk23C[y * 120 + x];
+  gOverworld.objects[obj].collisionTile = gOverworld.collisionData[y * 120 + x];
   UpdateObjectElevation(obj); // set y modifier based on collision data (elevation stuff)
   // TODO: hmmm... second arg only accesses the lower and upper bytes of updated x
   UpdatePlayerOamFromMovement(pos, (u8*)&gOverworld.objects[obj].x);
@@ -259,10 +259,10 @@ static void ApplyCardinalStepToObject (u8 obj, u8 direction) {
 static s8 FindObjectBlockingPosition (u8 x, u8 y, u8 objId) {
   u8 i;
   u8 temp;
-  if (gOverworld.objects[objId].unk1Dl)
+  if (gOverworld.objects[objId].isFollower)
     return -1;
   for (i = 0; i < 15; i++) {
-    if (i == objId || gOverworld.objects[i].unk1Dl)
+    if (i == objId || gOverworld.objects[i].isFollower)
       continue;
     temp = 0;
     if (y - gOverworld.objects[i].y <= 4)
@@ -408,25 +408,25 @@ void UpdateObjectElevation (u8 obj) {
   if (IsXYInMapBoundsInline(0, gOverworld.objects[obj].x, gOverworld.objects[obj].y)) {
     u8 y = gOverworld.objects[obj].y;
     u8 x = gOverworld.objects[obj].x;
-    u16 temp = gOverworld.unk23C[y * 120 + x];
-    gOverworld.objects[obj].unk8 = (temp & 254) >> 1; //y modifier (7 bits)
+    u16 temp = gOverworld.collisionData[y * 120 + x];
+    gOverworld.objects[obj].elevation = (temp & 254) >> 1; //y modifier (7 bits)
   }
 }
 
 u16 GetCollisionTileAtPosition (u8 x, u8 y) {
-  return gOverworld.unk23C[y * 120 + x];
+  return gOverworld.collisionData[y * 120 + x];
 }
 
 static void UpdatePlayerOamFromMovement (u8* arg0, u8* arg1) {
   s8 sp[2];
   int yModifier;
-  SetOamPriorityFromCollisionTile(gOamBuffer + 0, gOverworld.objects[0].unkC);
+  SetOamPriorityFromCollisionTile(gOamBuffer + 0, gOverworld.objects[0].collisionTile);
   sp[0] = (arg1[0] - arg0[0]) * 2;
   // arg1[1] is the top byte of new x coord (which is always 0); did they intend to use new y coord instead?
   sp[1] = (arg1[1] - arg0[1]) * 2;
   // Load-bearing chained assignment: keeps the sp[1] address live across the
   // ldrsh of unk8, so agbcc does not narrow it to an ldrb of the low byte.
-  sp[1] -= (yModifier = gOverworld.objects[0].unk8);
+  sp[1] -= (yModifier = gOverworld.objects[0].elevation);
   SetOamEntryPositionWithOffset(gOamBuffer + 0, arg0[0] * 2 + sp[0], arg0[1] * 2 + sp[1]);
 }
 

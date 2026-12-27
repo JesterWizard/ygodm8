@@ -1134,7 +1134,7 @@ void RunScriptGfxEffect (struct ScriptCtx* scriptCtx, unsigned char effect) {
   unk1234.unk0 = effect;
   switch (g8E0E384[unk1234.unk0]) { //effect type?
     case 1: // obtaining/reviving/unlocking god card (glowing orb animation + big god monster appearance)
-      scriptCtx->unk86 = 0;
+      scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
       PlayGodCardObtainingGlowingOrbEffect(&unk1234); //glowing orb animation
       unk1234.unk0 = effect + 1; // (advance to second scene?)
@@ -1142,50 +1142,50 @@ void RunScriptGfxEffect (struct ScriptCtx* scriptCtx, unsigned char effect) {
       PlayBigGodMonsterAppearanceEffect(&unk1234); //big god monster appearance
       break;
     case 2: // mokuba helicopter?
-      scriptCtx->unk86 = 0;
+      scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
       DisplayStaticEffectSpritesOnce(&unk1234);
       break;
     case 3: //slide horizontally?
-      scriptCtx->unk86 = 0;
+      scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
       PlayHorizontallySlidingFullArtEffect(&unk1234);
       break;
     case 4: //slide vertically?
-      scriptCtx->unk86 = 0;
+      scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
       unk1234.unk1 = 0;
       PlayVerticalSlideEffectFrames(&unk1234);
       break;
     case 5: //monster attack?
-      scriptCtx->unk86 = 0;
+      scriptCtx->portraitShown = 0;
       unk1234.unk1 = 0;
       HidePortraitWindow(scriptCtx);
       PlayMonsterAttackEffect(&unk1234);
       break;
     case 6:
-      scriptCtx->unk86 = 0;
+      scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
       PlaySliferAttackEffect(&unk1234);
       break;
     case 7:
-      scriptCtx->unk86 = 0;
+      scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
       PlayReshefPossessionEffect(&unk1234);
       break;
     case 8:
-      scriptCtx->unk86 = 0;
+      scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
       PlayExplosionEffect(&unk1234);
       break;
     case 9:
-      scriptCtx->unk86 = 0;
+      scriptCtx->portraitShown = 0;
       unk1234.unk1 = 0;
       HidePortraitWindow(scriptCtx);
       PlaySparkleFloatsUpEffect(&unk1234);
       break;
     case 10:
-      scriptCtx->unk86 = 0;
+      scriptCtx->portraitShown = 0;
       unk1234.unk0 = 4;
       HidePortraitWindow(scriptCtx);
       PlayGodCardObtainingGlowingOrbEffect(&unk1234);
@@ -1194,28 +1194,28 @@ void RunScriptGfxEffect (struct ScriptCtx* scriptCtx, unsigned char effect) {
       PlayBigGodMonsterAppearanceEffect(&unk1234);
       break;
     case 11: //fusion
-      scriptCtx->unk86 = 0;
+      scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
       PlayBlueEyesUltimateFusionEffect(&unk1234);
       break;
     case 12:
-      scriptCtx->unk86 = 0;
+      scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
       PlayGodsAttackReshefWhiteFadeEffect(&unk1234);
       break;
     case 13:
-      scriptCtx->unk86 = 0;
+      scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
       PlayUnusedDuelistArtSlideshow(&unk1234);
       break;
     case 14: // exodia attack
-      scriptCtx->unk86 = 0;
+      scriptCtx->portraitShown = 0;
       unk1234.unk1 = 1;
       HidePortraitWindow(scriptCtx);
       PlayMonsterAttackEffect(&unk1234);
       break;
     case 15:
-      scriptCtx->unk86 = 0;
+      scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
       unk1234.unk1 = 1;
       FadeBackgroundToWhiteAndPlayEffectFrame(&unk1234);
@@ -1227,13 +1227,13 @@ void RunScriptGfxEffect (struct ScriptCtx* scriptCtx, unsigned char effect) {
       PlayEffectFrameWithSlowBlendFade(&unk1234);
       break;
     case 16:
-      scriptCtx->unk86 = 0;
+      scriptCtx->portraitShown = 0;
       unk1234.unk1 = 2;
       HidePortraitWindow(scriptCtx);
       PlayMonsterAttackEffect(&unk1234);
       break;
     case 17:
-      scriptCtx->unk86 = 0;
+      scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
       unk1234.unk1 = 1;
       FadeBackgroundToWhiteAndPlayEffectFrame(&unk1234);

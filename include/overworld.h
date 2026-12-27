@@ -963,33 +963,33 @@ void CopyTextboxFontPaletteToBuffer (void);
 struct Script
 {
     u8* start;
-    struct Script* unk4; // script to execute when flag is cleared/selected yes/duel won...
-    struct Script* unk8; // script to execute when flag is set/selected no/duel lost...
+    struct Script* scriptFlagClear; // script to execute when flag is cleared/selected yes/duel won...
+    struct Script* scriptFlagSet; // script to execute when flag is set/selected no/duel lost...
 };
 
 //TODO: rename to ScriptContext?
 struct ScriptCtx {
   unsigned short portraitId;
   u32 pointer; // rename to offset?
-  u32 unk8; //current glyph offset?
-  u8 unkC;
-  u8 unkD;
+  u32 textCursorTile; //current glyph offset?
+  u8 textState;
+  u8 textLayout;
   struct Script currentScript;
-  u16 unk1C; //frame counter for text cursor when waiting for user input
-  u8 unk1E; //decides the next script to be executed based on certain outcomes
-  u16 unk20;
-  u8 unk22[0x52];
-  u16 unk74;
-  u16 unk76;
-  u8 unk78;
-  u16 unk7A;
-  u16 unk7C;
-  u16 unk7E;
-  u16 unk80;
-  u16 unk82;
-  u8 unk84;
-  u8 unk85;
-  u8 unk86;
+  u16 blinkFrameCounter; //frame counter for text cursor when waiting for user input
+  u8 choiceSelection; //decides the next script to be executed based on certain outcomes
+  u16 cardId;
+  u8 textBuffer[0x52];
+  u16 textScrollX;
+  u16 textScrollY;
+  u8 glyphIndex;
+  u16 blinkPeriod;
+  u16 textPageFlag;
+  u16 textCursorKind;
+  u16 textEnabledFlag;
+  u16 textboxUpdatedFlag;
+  u8 portraitFrame;
+  u8 portraitVariant;
+  u8 portraitShown;
 };
 
 /* Exported for InitiateScript / script interpreter hooks (avoid CallThumb on MyBoy). */
@@ -1008,11 +1008,11 @@ struct Map //MapHeader?
 {
     u16 id;
     u16 state;
-    u16 unk4; //which connection the player came from?
-    u8 unk6;
-    u16 unk8;
-    u16 unkA;
-    u16 unkC;
+    u16 entryConnection; //which connection the player came from?
+    u8 connectionIndex;
+    u16 nextMapId;
+    u16 nextMapState;
+    u16 nextConnection;
 };
 
 //struct OverworldObject
@@ -1022,43 +1022,43 @@ struct Object
     u8 direction; //facing D L U R
     s16 x; //pos[0]?
     s16 y; //pos[1]?
-    s16 unk8;
-    u8 unkA;
-    u16 unkC;
-    u8 unkE;
-    u8 unkF;
+    s16 elevation;
+    u8 scriptYOffset;
+    u16 collisionTile;
+    u8 animFrame;
+    u8 fillerF;
     struct Script *scriptA;
     struct Script *scriptR;
     unsigned char motionState;
-    s16 unk1A;
-    u8 unk1C;
+    s16 wanderTimer;
+    u8 reactionBubbleType;
     u8 hasShadow : 1;
     u8 facePlayer : 1;
     u8 wander : 1;
-    u8 unk1Dl : 1;
+    u8 isFollower : 1;
     u8 enableBlending : 1;
-    u8 unk1E;
+    u8 filler1E;
 };
 
 struct Overworld
 {
     struct Map map; //inline instead?
     struct Object objects[15];
-    unsigned char unk1F0;
-    unsigned char unk1F1;
-    unsigned char unk1F2;
-    unsigned char unk1F3;
-    struct Script *unk1F4[5];
-    struct Script *unk208[5];
-    signed short unk21C[15];
-    unsigned char unk23A;
-    u16 *unk23C; //collision data
+    unsigned char followerPresenceFlags;
+    unsigned char filler1F1;
+    unsigned char filler1F2;
+    unsigned char filler1F3;
+    struct Script *entryScripts[5];
+    struct Script *exitScripts[5];
+    signed short objectSortOrder[15];
+    unsigned char playerDrawOrderIndex;
+    u16 *collisionData; //collision data
     unsigned char flags;
     unsigned short music;
-    long unk244;
-    long unk248;
-    s16 unk24C; // used when the screen shakes due to earthquake effect; it modifies the background and sprite y position
-    s16 unk24E; // ^same but x position
+    long shakeFrameCounter;
+    long shakePatternIndex;
+    s16 shakeOffsetY; // used when the screen shakes due to earthquake effect; it modifies the background and sprite y position
+    s16 shakeOffsetX; // ^same but x position
     enum OverworldBackground background;
 };
 
@@ -1072,25 +1072,25 @@ struct ObjectData {
   unsigned char hasShadow : 1;
   unsigned char facePlayer : 1;
   unsigned char wander : 1;
-  unsigned char unk11; //elevation? modifies y coord of sprite (y -= unk11)
+  unsigned char elevation; //elevation? modifies y coord of sprite (y -= unk11)
                        //(the higher the value, the higher the sprite is on the screen)
 };
 
 struct MapScript
 {
-    struct Script *unk0;
-    unsigned char unk4;  //unused?? //mapid, map connection
-    unsigned char unk5;  //unused??
+    struct Script *script;
+    unsigned char connectedMapId;  //unused?? //mapid, map connection
+    unsigned char connectedMapConnection;  //unused??
 };
 
 struct MapData
 {
     struct ObjectData objects[16];  //terminated by a -1 (0xFFFF) spriteId
-    struct MapScript unk140[5];
-    struct MapScript unk168[5];
+    struct MapScript entryScripts[5];
+    struct MapScript exitScripts[5];
     struct ObjectData playerInitialState[5]; //TODO: playerInitialStates? // num_connections (including world map)
     u16 music;
-    u8 unk1F6; //bitfield?
+    u8 followerFlags; //bitfield?
 };
 
 extern struct Overworld gOverworld;

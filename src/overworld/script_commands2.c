@@ -157,14 +157,14 @@ void CmdSetPastLifeRandomCardName (struct ScriptCtx* script) {
   ip = 0;
   for (; ip < 80 && g201EFC0[i]; i++, ip++) {
     if (g201EFC0[i] > 127) {
-      script->unk22[i] = g201EFC0[i];
+      script->textBuffer[i] = g201EFC0[i];
       i++;
     }
-    script->unk22[i] = g201EFC0[i];
+    script->textBuffer[i] = g201EFC0[i];
   }
-  script->unk22[i] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[i] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
@@ -183,14 +183,14 @@ void CmdSetPastLifeRandomPlace (struct ScriptCtx* script) {
 
   for (r4 = 0, r5 = 0; r5 < 80 && text[r4] && text[r4] != '$'; r4++, r5++) {
     if (text[r4] > 127) {
-      script->unk22[r4] = text[r4];
+      script->textBuffer[r4] = text[r4];
       r4++;
     }
-    script->unk22[r4] = text[r4];
+    script->textBuffer[r4] = text[r4];
   }
-  script->unk22[r4] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r4] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
@@ -210,14 +210,14 @@ void CmdSetPastLifeRandomPersonName (struct ScriptCtx* script) {
 
   for (r4 = 0, r5 = 0; r5 < 80 && text[r4] && text[r4] != '$'; r4++, r5++) {
     if (text[r4] > 127) {
-      script->unk22[r4] = text[r4];
+      script->textBuffer[r4] = text[r4];
       r4++;
     }
-    script->unk22[r4] = text[r4];
+    script->textBuffer[r4] = text[r4];
   }
-  script->unk22[r4] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r4] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
@@ -239,14 +239,14 @@ void CmdSetPastLifeRandomActivity (struct ScriptCtx* script) {
 
   for (r5 = 0, r1 = 0; r1 < 80 && text[r5] && text[r5] != '$'; r5++, r1++) {
     if (text[r5] > 127) {
-      script->unk22[r5] = text[r5];
+      script->textBuffer[r5] = text[r5];
       r5++;
     }
-    script->unk22[r5] = text[r5];
+    script->textBuffer[r5] = text[r5];
   }
-  script->unk22[r5] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r5] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
@@ -267,12 +267,12 @@ void CmdSetPartnerFirstInitial (struct ScriptCtx* script) {
   text = g8E0F540[RandRangeU8(0, 20)];
 
   for (r5 = 0; r5 < 80 && text[r5]; r5 +=2) {
-    script->unk22[r5] = text[r5];
-    script->unk22[r5 + 1] = text[r5 + 1];
+    script->textBuffer[r5] = text[r5];
+    script->textBuffer[r5 + 1] = text[r5 + 1];
   }
-  script->unk22[r5] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r5] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
@@ -293,12 +293,12 @@ void CmdSetPartnerSecondInitial (struct ScriptCtx* script) {
   text = g8E0F594[RandRangeU8(0, 20)];
 
   for (r5 = 0; r5< 80 && text[r5]; r5 +=2) {
-    script->unk22[r5] = text[r5];
-    script->unk22[r5 + 1] = text[r5 + 1];
+    script->textBuffer[r5] = text[r5];
+    script->textBuffer[r5 + 1] = text[r5 + 1];
   }
-  script->unk22[r5] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r5] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
@@ -320,14 +320,14 @@ void CmdSetFutureRandomTimePhrase (struct ScriptCtx* script) {
 
   for (r5 = 0, r1 = 0; r1 < 80 && text[r5] && text[r5] != '$'; r5++, r1++) {
     if (text[r5] > 127) {
-      script->unk22[r5] = text[r5];
+      script->textBuffer[r5] = text[r5];
       r5++;
     }
-    script->unk22[r5] = text[r5];
+    script->textBuffer[r5] = text[r5];
   }
-  script->unk22[r5] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r5] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
@@ -349,14 +349,14 @@ void CmdSetFutureDuelOpponent (struct ScriptCtx* script) {
 
   for (r5 = 0, r1 = 0; r1 < 80 && text[r5] && text[r5] != '$'; r5++, r1++) {
     if (text[r5] > 127) {
-      script->unk22[r5] = text[r5];
+      script->textBuffer[r5] = text[r5];
       r5++;
     }
-    script->unk22[r5] = text[r5];
+    script->textBuffer[r5] = text[r5];
   }
-  script->unk22[r5] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r5] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
@@ -378,14 +378,14 @@ void CmdSetPartnerRandomPlace (struct ScriptCtx* script) {
 
   for (r5 = 0, r1 = 0; r1 < 80 && text[r5] && text[r5] != '$'; r5++, r1++) {
     if (text[r5] > 127) {
-      script->unk22[r5] = text[r5];
+      script->textBuffer[r5] = text[r5];
       r5++;
     }
-    script->unk22[r5] = text[r5];
+    script->textBuffer[r5] = text[r5];
   }
-  script->unk22[r5] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r5] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
@@ -407,14 +407,14 @@ void CmdSetPartnerRandomActivity (struct ScriptCtx* script) {
 
   for (r5 = 0, r1 = 0; r1 < 80 && text[r5] && text[r5] != '$'; r5++, r1++) {
     if (text[r5] > 127) {
-      script->unk22[r5] = text[r5];
+      script->textBuffer[r5] = text[r5];
       r5++;
     }
-    script->unk22[r5] = text[r5];
+    script->textBuffer[r5] = text[r5];
   }
-  script->unk22[r5] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r5] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
@@ -480,14 +480,14 @@ void CmdSetFutureRandomCardName (struct ScriptCtx* script) {
   ip = 0;
   for (; ip < 80 && g201EFC0[i]; i++, ip++) {
     if (g201EFC0[i] > 127) {
-      script->unk22[i] = g201EFC0[i];
+      script->textBuffer[i] = g201EFC0[i];
       i++;
     }
-    script->unk22[i] = g201EFC0[i];
+    script->textBuffer[i] = g201EFC0[i];
   }
-  script->unk22[i] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[i] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
@@ -509,14 +509,14 @@ void CmdSetFutureTrainingRandomPlace (struct ScriptCtx* script) {
 
   for (r5 = 0, r1 = 0; r1 < 80 && text[r5] && text[r5] != '$'; r5++, r1++) {
     if (text[r5] > 127) {
-      script->unk22[r5] = text[r5];
+      script->textBuffer[r5] = text[r5];
       r5++;
     }
-    script->unk22[r5] = text[r5];
+    script->textBuffer[r5] = text[r5];
   }
-  script->unk22[r5] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r5] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
@@ -538,14 +538,14 @@ void CmdSetFutureTrainingPartnerName (struct ScriptCtx* script) {
 
   for (r5 = 0, r1 = 0; r1 < 80 && text[r5] && text[r5] != '$'; r5++, r1++) {
     if (text[r5] > 127) {
-      script->unk22[r5] = text[r5];
+      script->textBuffer[r5] = text[r5];
       r5++;
     }
-    script->unk22[r5] = text[r5];
+    script->textBuffer[r5] = text[r5];
   }
-  script->unk22[r5] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r5] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
@@ -702,7 +702,7 @@ inline void CmdFadeInFromWhitePalette (struct ScriptCtx* script) {
     WaitForVBlank();
     LoadPalettes();
   }
-  script->unk86 = 0;
+  script->portraitShown = 0;
 }
 
 inline void CmdPaletteFadeInFromWhiteDarkening (struct ScriptCtx* script) {
@@ -720,7 +720,7 @@ inline void CmdPaletteFadeInFromWhiteDarkening (struct ScriptCtx* script) {
     WaitForVBlank();
     LoadPalettes();
   }
-  script->unk86 = 0;
+  script->portraitShown = 0;
 }
 
 void CmdSpecialCommand (u8 arg0, struct ScriptCtx* script) {
@@ -867,30 +867,30 @@ inline void UpdateScreenShakeBackgroundOffsets (void) {
     return;
 
   if (r5 == 0) {
-    if (gOverworld.unk244 >= 0xFFFF)
-      gOverworld.unk244 = -1;
-    gOverworld.unk244++;
-    if ((gOverworld.unk244 % 4) == 0)
+    if (gOverworld.shakeFrameCounter >= 0xFFFF)
+      gOverworld.shakeFrameCounter = -1;
+    gOverworld.shakeFrameCounter++;
+    if ((gOverworld.shakeFrameCounter % 4) == 0)
       gBG3HOFS += 0xFFFF;
-    if ((gOverworld.unk244 % 16) == 0)
+    if ((gOverworld.shakeFrameCounter % 16) == 0)
       gBG3VOFS += 0xFFFF;
   }
   if (r5 == 2) {
-    if (gOverworld.unk244 <= 0)
-      gOverworld.unk244 = 0xFFFF;
-    gOverworld.unk244--;
-    if ((gOverworld.unk244 % 4) == 0)
+    if (gOverworld.shakeFrameCounter <= 0)
+      gOverworld.shakeFrameCounter = 0xFFFF;
+    gOverworld.shakeFrameCounter--;
+    if ((gOverworld.shakeFrameCounter % 4) == 0)
       gBG3HOFS++;
-    if ((gOverworld.unk244 % 16) == 0)
+    if ((gOverworld.shakeFrameCounter % 16) == 0)
       gBG3VOFS++;
   }
-  if (gOverworld.unk248 >= 0xFFFF)
-    gOverworld.unk248 = -1;
-  gOverworld.unk248++;
-  r8 = g8E0FD04[r5][gOverworld.unk248 % g8E0FD24[r5]];
-  gOverworld.unk24E = r8;
-  r2 = g8E0FD14[r5][gOverworld.unk248 % g8E0FD34[r5]];
-  gOverworld.unk24C = r2;
+  if (gOverworld.shakePatternIndex >= 0xFFFF)
+    gOverworld.shakePatternIndex = -1;
+  gOverworld.shakePatternIndex++;
+  r8 = g8E0FD04[r5][gOverworld.shakePatternIndex % g8E0FD24[r5]];
+  gOverworld.shakeOffsetX = r8;
+  r2 = g8E0FD14[r5][gOverworld.shakePatternIndex % g8E0FD34[r5]];
+  gOverworld.shakeOffsetY = r2;
   gBG2VOFS = -r2;
   gBG2HOFS = 8 - r8;
   gBG1VOFS = -r2;
@@ -941,7 +941,7 @@ inline void CmdShakeScreen (struct ScriptCtx* script, u8 arg1) {
   s16* vy;
   s16* hx;
   s16 c8;
-  script->unk86 = 0;
+  script->portraitShown = 0;
   HidePortraitWindow(script);
   for (i = 0; i != arg1; i++) {
     vy = g20244BC;
@@ -958,18 +958,18 @@ inline void CmdShakeScreen (struct ScriptCtx* script, u8 arg1) {
       *a2 = c8 - *hx;
     }
   }
-  gOverworld.unk24C = 0;
-  gOverworld.unk24E = 0;
+  gOverworld.shakeOffsetY = 0;
+  gOverworld.shakeOffsetX = 0;
   RefreshOverworldSpritesWithoutAnimation();
-  gBG2VOFS = -gOverworld.unk24C;
-  gBG2HOFS = 8 - gOverworld.unk24E;
-  gBG1VOFS = -gOverworld.unk24C;
-  gBG1HOFS = 8 - gOverworld.unk24E;
+  gBG2VOFS = -gOverworld.shakeOffsetY;
+  gBG2HOFS = 8 - gOverworld.shakeOffsetX;
+  gBG1VOFS = -gOverworld.shakeOffsetY;
+  gBG1HOFS = 8 - gOverworld.shakeOffsetX;
 }
 
 inline void ResetScreenShakeState (void) {
-  gOverworld.unk244 = 0;
-  gOverworld.unk248 = 0;
-  gOverworld.unk24C = 0;
-  gOverworld.unk24E = 0;
+  gOverworld.shakeFrameCounter = 0;
+  gOverworld.shakePatternIndex = 0;
+  gOverworld.shakeOffsetY = 0;
+  gOverworld.shakeOffsetX = 0;
 }

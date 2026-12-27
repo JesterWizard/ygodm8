@@ -16,7 +16,7 @@ void CopyReactionBubbleTilesToObjectVram (int);
 
 void CmdMoveObject (u8 obj, u8 direction, u8 distance, u8 arg3, struct ScriptCtx *script) {
   int i;
-  script->unk86 = 0;
+  script->portraitShown = 0;
   HidePortraitWindow(script);
   gOverworld.objects[obj].direction = direction;
   for (i = 0; i < distance; i++) {
@@ -78,7 +78,7 @@ void CmdShowObject (u8 obj, s16 x, s16 y, u16 arg3, u8 arg4, u8 arg5_unused, str
                   gOverworld.objects[obj].direction * 3 + arg3,
                   gBgVram.cbb4 + gUnk08103264[obj] * 32);
       for (i = 0; gE0E83C[i] != -1; i++) {
-        gOverworld.objects[obj].unkA = gE0E83C[i];
+        gOverworld.objects[obj].scriptYOffset = gE0E83C[i];
         RefreshOverworldObjectsAndTextboxForScript();
       }
       break;
@@ -110,12 +110,12 @@ void CmdShowObject (u8 obj, s16 x, s16 y, u16 arg3, u8 arg4, u8 arg5_unused, str
 void BlinkObjectsOffscreen (u16 arg0, struct ScriptCtx* script) {
   u16 sp[15][3];
   u8 i;
-  script->unk86 = 0;
+  script->portraitShown = 0;
   HidePortraitWindow(script);
   for (i = 0; i < 15; i++) {
     sp[i][0] = gOverworld.objects[i].x;
     sp[i][1] = gOverworld.objects[i].y;
-    sp[i][2] = gOverworld.objects[i].unk8;
+    sp[i][2] = gOverworld.objects[i].elevation;
   }
   for (i = 0; gE0E854[i] != -1; i++) {
     u8 j;
@@ -125,7 +125,7 @@ void BlinkObjectsOffscreen (u16 arg0, struct ScriptCtx* script) {
       if (arg0 & mask) {
         gOverworld.objects[j].x = sp[j][0];
         gOverworld.objects[j].y = sp[j][1];
-        gOverworld.objects[j].unk8 = sp[j][2];
+        gOverworld.objects[j].elevation = sp[j][2];
       }
 
     for (j = 0; j < gE0E854[i]; j++)
@@ -137,7 +137,7 @@ void BlinkObjectsOffscreen (u16 arg0, struct ScriptCtx* script) {
       if (arg0 & mask) {
         gOverworld.objects[j].x = 0xC0;
         gOverworld.objects[j].y = 0xC0;
-        gOverworld.objects[j].unk8 = 0;
+        gOverworld.objects[j].elevation = 0;
       }
 
     for (j = 0; j < gE0E854[i]; j++)
@@ -150,7 +150,7 @@ void CmdObjectEffect (u16 arg0, u8 arg1, struct ScriptCtx* script) {
   u16 mask;
   switch (arg1) {
     case 0:
-      script->unk86 = 0;
+      script->portraitShown = 0;
       HidePortraitWindow(script);
       for (mask = 1, i = 0; i < 15; mask <<= 1, i++)
         if (arg0 & mask) {
@@ -158,18 +158,18 @@ void CmdObjectEffect (u16 arg0, u8 arg1, struct ScriptCtx* script) {
           gOverworld.objects[i].hasShadow = 0;
           gOverworld.objects[i].facePlayer = 0;
           gOverworld.objects[i].direction = 4;
-          gOverworld.objects[i].unkE = 0;
+          gOverworld.objects[i].animFrame = 0;
           LoadObjectCurrentSpriteFrame(i);
         }
       RefreshOverworldObjectsAfterScriptMove();
       break;
     case 1:
-      script->unk86 = 0;
+      script->portraitShown = 0;
       HidePortraitWindow(script);
       for (ii = 0; gE0E865[ii] != -1; ii++) {
         for (mask = 1, i = 0; i < 15; mask <<= 1, i++)
           if (arg0 & mask)
-            gOverworld.objects[i].unkA = gE0E865[ii];
+            gOverworld.objects[i].scriptYOffset = gE0E865[ii];
         RefreshOverworldObjectsAfterScriptMove();
       }
       break;
@@ -183,7 +183,7 @@ void CmdWalkObjectX (u8 obj, u8 arg1, struct ScriptCtx* script) {
   int distance, i;
   s16 temp;
 
-  script->unk86 = 0;
+  script->portraitShown = 0;
   HidePortraitWindow(script);
   temp = arg1;
   if (arg1 > 223) {
@@ -219,7 +219,7 @@ void CmdWalkObjectY (u8 obj, u8 arg1, struct ScriptCtx* script) {
   int distance, i;
   s16 temp;
 
-  script->unk86 = 0;
+  script->portraitShown = 0;
   HidePortraitWindow(script);
 
   temp = arg1;
@@ -249,14 +249,14 @@ void CmdWalkObjectY (u8 obj, u8 arg1, struct ScriptCtx* script) {
 
 void CmdReaction(u8 reaction, u16 arg1, struct ScriptCtx* script) {
   unsigned i;
-  script->unk86 = 0;
+  script->portraitShown = 0;
   HidePortraitWindow(script);
   for (i = 0; g8105114[reaction][i].a != -1; i++) {
     int j;
     u16 mask;
     for (mask = 1, j = 0; j < 15; mask <<= 1, j++) {
       if (arg1 & mask) {
-        gOverworld.objects[j].unk1C = g8105114[reaction][i].a;
+        gOverworld.objects[j].reactionBubbleType = g8105114[reaction][i].a;
         CopyReactionBubbleTilesToObjectVram(j);
       }
     }
@@ -267,28 +267,28 @@ void CmdReaction(u8 reaction, u16 arg1, struct ScriptCtx* script) {
 }
 
 inline void TestDefeatedArkanaThroughStrings (struct ScriptCtx* script) {
-  script->unk1E = 0;
+  script->choiceSelection = 0;
   if (CheckFlag(0x52) && CheckFlag(0x53) &&
       CheckFlag(0x54) && CheckFlag(0x55) && CheckFlag(0x56))
-    script->unk1E = 1;
+    script->choiceSelection = 1;
 }
 
 inline void TestSpecialPassword2Flag0 (struct ScriptCtx* script) {
-  script->unk1E = 0;
+  script->choiceSelection = 0;
   if (CheckSpecialPasswordFlag2(0) == 1)
-    script->unk1E = 1;
+    script->choiceSelection = 1;
 }
 
 inline void TestSpecialPassword2Flag1 (struct ScriptCtx* script) {
-  script->unk1E = 0;
+  script->choiceSelection = 0;
   if (CheckSpecialPasswordFlag2(1) == 1)
-    script->unk1E = 1;
+    script->choiceSelection = 1;
 }
 
 inline void TestCanAfford1000Domino (struct ScriptCtx* script) {
-  script->unk1E = 0;
+  script->choiceSelection = 0;
   if (CanAfford(1000) == 1)
-    script->unk1E = 1;
+    script->choiceSelection = 1;
 }
 
 void CmdConditionCheck (struct ScriptCtx* script, u8 arg1) {
@@ -310,7 +310,7 @@ void CmdConditionCheck (struct ScriptCtx* script, u8 arg1) {
 
 //unused? inline?
 void PlaceObjectAtPosition (u8 obj, s16 x, s16 y, struct ScriptCtx* script) {
-  script->unk86 = 0;
+  script->portraitShown = 0;
   HidePortraitWindow(script);
   gOverworld.objects[obj].x = x;
   gOverworld.objects[obj].y = y;
@@ -331,7 +331,7 @@ void CmdSetObjectPosition (u8 obj, s16 x, s16 y, u16 arg3, struct ScriptCtx* scr
 }
 
 void CmdSwapObjectSprite (u8 obj, u8 arg1, struct ScriptCtx* script) {
-  script->unk86 = 0;
+  script->portraitShown = 0;
   HidePortraitWindow(script);
   gOverworld.objects[obj].spriteId = arg1;
   LoadObjectCurrentSpriteFrame(obj);
@@ -342,7 +342,7 @@ void CmdSwapObjectSprite (u8 obj, u8 arg1, struct ScriptCtx* script) {
 void CmdSlideObject (u8 obj, u8 direction, u8 distance, struct ScriptCtx* script) {
   int i;
 
-  script->unk86 = 0;
+  script->portraitShown = 0;
   HidePortraitWindow(script);
   for (i = 0; i < distance / 2; i++) {
     gOverworld.objects[obj].x += g8E0E834[direction] * 2;

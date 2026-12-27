@@ -21,19 +21,19 @@ extern u8 g2021D6C[]; // only used in unused function?
 
 static inline int GetConnectedMapIdInline (u16 arg0) {
   arg0 &= 0x700;
-  return gMapData[gOverworld.map.id][gOverworld.map.state]->unk168[arg0 >> 8].unk4;
+  return gMapData[gOverworld.map.id][gOverworld.map.state]->exitScripts[arg0 >> 8].connectedMapId;
 }
 
 static inline void TransitionToWorldMapInline (u16 arg0) {
-  gOverworld.map.unk8 = GetConnectedMapIdInline(arg0);
-  gOverworld.map.unk6 = 4;
+  gOverworld.map.nextMapId = GetConnectedMapIdInline(arg0);
+  gOverworld.map.connectionIndex = 4;
 }
 
 static void TransitionToOtherMap (u16 arg0) {
   u8 temp, temp2;
-  gOverworld.map.unk6 = (arg0 & 0x700) >> 8;
+  gOverworld.map.connectionIndex = (arg0 & 0x700) >> 8;
   temp = GetConnectedMapIdInline(arg0);
-  temp2 = gMapData[gOverworld.map.id][gOverworld.map.state]->unk168[gOverworld.map.unk6].unk5;
+  temp2 = gMapData[gOverworld.map.id][gOverworld.map.state]->exitScripts[gOverworld.map.connectionIndex].connectedMapConnection;
   SetMapIdAndState(temp, 0, temp2);
 }
 
@@ -73,13 +73,13 @@ void SetMapIdAndState (u16 id, u16 state, u16 connection) {
 
 unsigned GetConnectedMapId (u16 arg0) {
   arg0 &= 0x700;
-  return gMapData[gOverworld.map.id][gOverworld.map.state]->unk168[arg0 >> 8].unk4;
+  return gMapData[gOverworld.map.id][gOverworld.map.state]->exitScripts[arg0 >> 8].connectedMapId;
 }
 
 // only inline version is used
 static void TransitionToWorldMap (u16 arg0) {
-  gOverworld.map.unk8 = GetConnectedMapIdInline(arg0);
-  gOverworld.map.unk6 = 4;
+  gOverworld.map.nextMapId = GetConnectedMapIdInline(arg0);
+  gOverworld.map.connectionIndex = 4;
 }
 
 // unused
