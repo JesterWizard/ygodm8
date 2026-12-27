@@ -5763,3 +5763,13 @@ void sub_803BF50 (void) {
   *oam = 0x100;
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_803BF74")))
+void sub_803BF74 (void) {
+  u16 *oam = (u16 *)0x2018468;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
+asm(".align 2, 0");
