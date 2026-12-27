@@ -1236,126 +1236,9 @@ _08039304: .4byte 0x00005003
 
 	.section .text6_after_8039308
 
-	THUMB_FUNC_START sub_8039534
-sub_8039534: @ 0x08039534
-	push {r4, r5, r6, lr}
-	mov r6, sb
-	mov r5, r8
-	push {r5, r6}
-	adds r4, r0, #0
-	lsls r4, r4, #0x18
-	lsrs r4, r4, #0x18
-	ldr r0, _08039604
-	mov r8, r0
-	ldr r1, _08039608
-	ldr r2, _0803960C
-	bl CopyStringTilesToVRAMBuffer
-	ldr r0, _08039610
-	adds r0, r4, r0
-	ldrb r6, [r0]
-	ldr r0, _08039614
-	adds r4, r4, r0
-	ldrb r5, [r4]
-	lsls r0, r5, #5
-	movs r1, #0xf8
-	lsls r1, r1, #7
-	mov sb, r1
-	add r0, sb
-	adds r0, r6, r0
-	lsls r0, r0, #1
-	ldr r1, _08039618
-	add r8, r1
-	mov r1, r8
-	adds r3, r0, r1
-	movs r0, #0xa0
-	lsls r0, r0, #7
-	adds r4, r0, #0
-	strh r4, [r3]
-	adds r3, #2
-	movs r2, #3
-	movs r0, #2
-	orrs r0, r4
-	strh r0, [r3]
-	adds r3, #2
-	movs r1, #4
-	adds r0, r4, #0
-	orrs r0, r2
-	strh r0, [r3]
-	adds r3, #2
-	movs r2, #5
-	adds r0, r4, #0
-	orrs r0, r1
-	strh r0, [r3]
-	adds r3, #2
-	movs r1, #6
-	adds r0, r4, #0
-	orrs r0, r2
-	strh r0, [r3]
-	adds r3, #2
-	adds r0, r4, #0
-	orrs r0, r1
-	strh r0, [r3]
-	strh r4, [r3, #2]
-	ldr r0, _0803961C
-	ldrh r0, [r0, #0xc]
-	movs r1, #0
-	bl ConvertU16ToDigitBuffer
-	adds r5, #1
-	lsls r5, r5, #5
-	add r5, sb
-	adds r6, r6, r5
-	lsls r6, r6, #1
-	mov r1, r8
-	adds r3, r6, r1
-	strh r4, [r3]
-	adds r3, #2
-	ldr r1, _08039620
-	ldrb r0, [r1]
-	adds r0, #7
-	orrs r0, r4
-	strh r0, [r3]
-	adds r3, #2
-	ldrb r0, [r1, #1]
-	adds r0, #7
-	orrs r0, r4
-	strh r0, [r3]
-	adds r3, #2
-	ldrb r0, [r1, #2]
-	adds r0, #7
-	orrs r0, r4
-	strh r0, [r3]
-	adds r3, #2
-	ldrb r0, [r1, #3]
-	adds r0, #7
-	orrs r0, r4
-	strh r0, [r3]
-	ldrb r0, [r1, #4]
-	adds r0, #7
-	orrs r0, r4
-	strh r0, [r3, #2]
-	pop {r3, r4}
-	mov r8, r3
-	mov sb, r4
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08039604: .4byte 0x0200C440
-_08039608: .4byte 0x080DDF4C
-_0803960C: .4byte 0x00000801
-_08039610: .4byte 0x080DD6F0
-_08039614: .4byte 0x080DD6F5
-_08039618: .4byte 0xFFFF3FC0
-_0803961C: .4byte gCardInfo
-_08039620: .4byte 0x02021BD0
-
 	.section .text6_after_80396B0
-
-
 	.section .text6_after_8039870
-
 	.section .text6_after_80399C4
-
 .section .text6b
 	.section .text6b
 .section .text6_after_8039C68
@@ -1398,7 +1281,6 @@ _08039620: .4byte 0x02021BD0
 	.byte 0x42, 0x06, 0x00, 0x00, 0xD0, 0x1B, 0x02, 0x02, 0xA0, 0x21, 0xC9, 0x01, 0x08, 0x1C, 0x20, 0x80
 	.byte 0x02, 0x34, 0x20, 0x80, 0x60, 0x80, 0x30, 0xBC, 0x01, 0xBC, 0x00, 0x47
 	.section .text6_after_803AE50
-
 	THUMB_FUNC_START sub_803B0E4
 sub_803B0E4: @ 0x0803B0E4
 	push {r4, r5, r6, r7, lr}
