@@ -43,7 +43,7 @@ void DarkenPaletteRange (unsigned short* arg0, unsigned short arg1, unsigned sho
 /* Retail pads this function to the next 4-byte boundary with 0x0000
    rather than the assembler's default Thumb nop padding. */
 __attribute__((section(".text_8044EC8")))
-const unsigned short sub_8044EC8_padding = 0;
+const unsigned short Padding8044EC8 = 0;
 __attribute__((section(".text_804505C")))
 unsigned short GetRgbLuminance (unsigned char arg0, unsigned char arg1, unsigned char arg2) {
   return (unsigned)(arg0 * 77 + arg1 * 151 + arg2 * 28) / 256;
@@ -65,7 +65,7 @@ unsigned short GetTintedGrayscaleColor (unsigned char arg0, unsigned char arg1, 
 /* Retail pads this function to the next 4-byte boundary with 0x0000
    rather than the assembler's default Thumb nop padding. */
 __attribute__((section(".text2_80451D8")))
-const unsigned short sub_80451D8_padding = 0;
+const unsigned short Padding80451D8 = 0;
 
 // Replaces each palette entry in arg1..arg2 (inclusive) with the
 // grayscale colour computed from its own RGB components. Placed in
@@ -89,7 +89,7 @@ void ConvertPaletteRangeToGrayscale (unsigned short* arg0, unsigned short arg1, 
 /* Retail pads this function to the next 4-byte boundary with 0x0000
    rather than the assembler's default Thumb nop padding. */
 __attribute__((section(".text2_8045220")))
-const unsigned short sub_8045220_padding = 0;
+const unsigned short Padding8045220 = 0;
 
 // Placed in its own section so it lands at 0x0804513C between the
 // still-asm palette helpers in asm/code_803F02C.s (see ldscript.ld).
@@ -136,7 +136,7 @@ unsigned short DarkenRgbColor (unsigned char arg0, unsigned char arg1, unsigned 
 /* Retail pads this function to the next 4-byte boundary with 0x0000
    rather than the assembler's default Thumb nop padding. */
 __attribute__((section(".text_80450B0")))
-const unsigned short sub_80450B0_padding = 0;
+const unsigned short Padding80450B0 = 0;
 
 __attribute__((section(".text_8044F80")))
 void BlendPaletteRangeToWhite (unsigned short* arg0, unsigned short arg1, unsigned short arg2, int arg3) {

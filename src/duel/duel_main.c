@@ -1460,7 +1460,7 @@ void WriteHiddenOamEntriesForSpriteEntry (struct Unk8f* arg0, unsigned long* arg
 /* Retail pads this 34-byte function to the next 4-byte boundary with
    0x0000 rather than the assembler's default Thumb nop padding. */
 __attribute__((section(".textsub8023EB8")))
-const u16 sub_8023EB8_padding = 0;
+const u16 Padding8023EB8 = 0;
 
 __attribute__((section(".textsub8023EDC")))
 void FillOamBufferWithHiddenEntries (void) {

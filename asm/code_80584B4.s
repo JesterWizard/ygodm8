@@ -177,7 +177,7 @@ _8058D36:
 
 	.section .text_after_8058D54
 
-sub_8058D74:
+ply_fine:
 	push {r4, r5, lr}
 	adds r5, r1, #0
 	ldr r4, [r5, #0x20]
@@ -205,14 +205,14 @@ _08058D98:
 	bx r0
 	.byte 0x00, 0x00
 
-	THUMB_FUNC_START sub_8058DA4
-sub_8058DA4: @ 0x08058DA4
+	THUMB_FUNC_START MPlayJumpTableCopy
+MPlayJumpTableCopy: @ 0x08058DA4
 	mov ip, lr
 	movs r1, #0x24
 	ldr r2, _08058DD4
 _08058DAA:
 	ldr r3, [r2]
-	bl sub_8058DBE
+	bl CheckMemAccess
 	stm r0!, {r3}
 	adds r2, #4
 	subs r1, #1
@@ -220,10 +220,10 @@ _08058DAA:
 	bx ip
 	.byte 0x00, 0x00
 
-	THUMB_FUNC_START sub_8058DBC
-sub_8058DBC: @ 0x08058DBC
+	THUMB_FUNC_START ReadByteWithMemCheck
+ReadByteWithMemCheck: @ 0x08058DBC
 	ldrb r3, [r2]
-sub_8058DBE:
+CheckMemAccess:
 	push {r0}
 	lsrs r0, r2, #0x19
 	bne _08058DD0
@@ -240,18 +240,18 @@ _08058DD0:
 	.align 2, 0
 _08058DD4: .4byte 0x08AEA65C
 
-	THUMB_FUNC_START sub_8058DD8
-sub_8058DD8: @ 0x08058DD8
+	THUMB_FUNC_START ReadTrackCmdByte
+ReadTrackCmdByte: @ 0x08058DD8
 	ldr r2, [r1, #0x40]
 
 
-sub_08058DDA: @ 0x08058DDA
+ReadNextCmdByte: @ 0x08058DDA
 	adds r3, r2, #1
 	str r3, [r1, #0x40]
 	ldrb r3, [r2]
-	b sub_8058DBE
+	b CheckMemAccess
 	.byte 0x00, 0x00
-sub_8058DE4:
+ply_goto:
 	push {lr}
 _08058DE6:
 	ldr r2, [r1, #0x40]
@@ -263,14 +263,14 @@ _08058DE6:
 	ldrb r3, [r2, #1]
 	orrs r0, r3
 	lsls r0, r0, #8
-	bl sub_8058DBC
+	bl ReadByteWithMemCheck
 	orrs r0, r3
 	str r0, [r1, #0x40]
 	pop {r0}
 	bx r0
 
-	THUMB_FUNC_START sub_8058E04
-sub_8058E04: @ 0x08058E04
+	THUMB_FUNC_START ply_patt
+ply_patt: @ 0x08058E04
 	ldrb r2, [r1, #2]
 	cmp r2, #3
 	bhs _08058E1C
@@ -282,15 +282,15 @@ sub_8058E04: @ 0x08058E04
 	ldrb r2, [r1, #2]
 	adds r2, #1
 	strb r2, [r1, #2]
-	b sub_8058DE4
+	b ply_goto
 _08058E1C:
-	b sub_8058D74
+	b ply_fine
 	.byte 0x00, 0x00
 
 	.section .text_after_8058E20
 
-	THUMB_FUNC_START sub_8058E34
-sub_8058E34: @ 0x08058E34
+	THUMB_FUNC_START ply_rept
+ply_rept: @ 0x08058E34
 	push {lr}
 	ldr r2, [r1, #0x40]
 	ldrb r3, [r2]
@@ -304,7 +304,7 @@ _08058E44:
 	adds r3, #1
 	strb r3, [r1, #3]
 	mov ip, r3
-	bl sub_8058DD8
+	bl ReadTrackCmdByte
 	cmp ip, r3
 	bhs _08058E56
 	b _08058DE6
@@ -317,18 +317,18 @@ _08058E56:
 	bx r0
 	.byte 0x00, 0x00
 
-	THUMB_FUNC_START sub_8058E64
-sub_8058E64: @ 0x08058E64
+	THUMB_FUNC_START ply_prio
+ply_prio: @ 0x08058E64
 	mov ip, lr
-	bl sub_8058DD8
+	bl ReadTrackCmdByte
 	strb r3, [r1, #0x1d]
 	bx ip
 	.byte 0x00, 0x00
 
-	THUMB_FUNC_START sub_8058E70
-sub_8058E70: @ 0x08058E70
+	THUMB_FUNC_START ply_tempo
+ply_tempo: @ 0x08058E70
 	mov ip, lr
-	bl sub_8058DD8
+	bl ReadTrackCmdByte
 	lsls r3, r3, #1
 	strh r3, [r0, #0x1c]
 	ldrh r2, [r0, #0x1e]
@@ -337,10 +337,10 @@ sub_8058E70: @ 0x08058E70
 	strh r3, [r0, #0x20]
 	bx ip
 
-	THUMB_FUNC_START sub_8058E84
-sub_8058E84: @ 0x08058E84
+	THUMB_FUNC_START ply_keysh
+ply_keysh: @ 0x08058E84
 	mov ip, lr
-	bl sub_8058DD8
+	bl ReadTrackCmdByte
 	strb r3, [r1, #0xa]
 	ldrb r3, [r1]
 	movs r2, #0xc
@@ -349,8 +349,8 @@ sub_8058E84: @ 0x08058E84
 	bx ip
 	.byte 0x00, 0x00
 
-	THUMB_FUNC_START sub_8058E98
-sub_8058E98: @ 0x08058E98
+	THUMB_FUNC_START ply_voice
+ply_voice: @ 0x08058E98
 	mov ip, lr
 	ldr r2, [r1, #0x40]
 	ldrb r3, [r2]
@@ -362,21 +362,21 @@ sub_8058E98: @ 0x08058E98
 	ldr r3, [r0, #0x30]
 	adds r2, r2, r3
 	ldr r3, [r2]
-	bl sub_8058DBE
+	bl CheckMemAccess
 	str r3, [r1, #0x24]
 	ldr r3, [r2, #4]
-	bl sub_8058DBE
+	bl CheckMemAccess
 	str r3, [r1, #0x28]
 	ldr r3, [r2, #8]
-	bl sub_8058DBE
+	bl CheckMemAccess
 	str r3, [r1, #0x2c]
 	bx ip
 	.byte 0x00, 0x00
 
-	THUMB_FUNC_START sub_8058EC8
-sub_8058EC8: @ 0x08058EC8
+	THUMB_FUNC_START ply_vol
+ply_vol: @ 0x08058EC8
 	mov ip, lr
-	bl sub_8058DD8
+	bl ReadTrackCmdByte
 	strb r3, [r1, #0x12]
 	ldrb r3, [r1]
 	movs r2, #3
@@ -385,10 +385,10 @@ sub_8058EC8: @ 0x08058EC8
 	bx ip
 	.byte 0x00, 0x00
 
-	THUMB_FUNC_START sub_8058EDC
-sub_8058EDC: @ 0x08058EDC
+	THUMB_FUNC_START ply_pan
+ply_pan: @ 0x08058EDC
 	mov ip, lr
-	bl sub_8058DD8
+	bl ReadTrackCmdByte
 	subs r3, #0x40
 	strb r3, [r1, #0x14]
 	ldrb r3, [r1]
@@ -397,10 +397,10 @@ sub_8058EDC: @ 0x08058EDC
 	strb r3, [r1]
 	bx ip
 
-	THUMB_FUNC_START sub_8058EF0
-sub_8058EF0: @ 0x08058EF0
+	THUMB_FUNC_START ply_bend
+ply_bend: @ 0x08058EF0
 	mov ip, lr
-	bl sub_8058DD8
+	bl ReadTrackCmdByte
 	subs r3, #0x40
 	strb r3, [r1, #0xe]
 	ldrb r3, [r1]
@@ -409,10 +409,10 @@ sub_8058EF0: @ 0x08058EF0
 	strb r3, [r1]
 	bx ip
 
-	THUMB_FUNC_START sub_8058F04
-sub_8058F04: @ 0x08058F04
+	THUMB_FUNC_START ply_bendr
+ply_bendr: @ 0x08058F04
 	mov ip, lr
-	bl sub_8058DD8
+	bl ReadTrackCmdByte
 	strb r3, [r1, #0xf]
 	ldrb r3, [r1]
 	movs r2, #0xc
@@ -421,18 +421,18 @@ sub_8058F04: @ 0x08058F04
 	bx ip
 	.byte 0x00, 0x00
 
-	THUMB_FUNC_START sub_8058F18
-sub_8058F18: @ 0x08058F18
+	THUMB_FUNC_START ply_lfodl
+ply_lfodl: @ 0x08058F18
 	mov ip, lr
-	bl sub_8058DD8
+	bl ReadTrackCmdByte
 	strb r3, [r1, #0x1b]
 	bx ip
 	.byte 0x00, 0x00
 
-	THUMB_FUNC_START sub_8058F24
-sub_8058F24: @ 0x08058F24
+	THUMB_FUNC_START ply_modt
+ply_modt: @ 0x08058F24
 	mov ip, lr
-	bl sub_8058DD8
+	bl ReadTrackCmdByte
 	ldrb r0, [r1, #0x18]
 	cmp r0, r3
 	beq _08058F3A
@@ -444,10 +444,10 @@ sub_8058F24: @ 0x08058F24
 _08058F3A:
 	bx ip
 
-	THUMB_FUNC_START sub_8058F3C
-sub_8058F3C: @ 0x08058F3C
+	THUMB_FUNC_START ply_tune
+ply_tune: @ 0x08058F3C
 	mov ip, lr
-	bl sub_8058DD8
+	bl ReadTrackCmdByte
 	subs r3, #0x40
 	strb r3, [r1, #0xc]
 	ldrb r3, [r1]
@@ -464,7 +464,7 @@ ply_port: @ 0x08058F50
 	adds r2, #1
 	ldr r0, _08058F64
 	adds r0, r0, r3
-	bl sub_08058DDA
+	bl ReadNextCmdByte
 	strb r3, [r0]
 	bx ip
 	.align 2, 0
@@ -550,16 +550,16 @@ _08058FB0: .4byte 0x84400004
 	.byte 0x4A, 0x46, 0x01, 0x3A, 0x02, 0xDD, 0x50, 0x20, 0x2D, 0x18, 0xAD, 0xDC, 0x06, 0x48, 0x78, 0x63
 	.byte 0xFF, 0xBC, 0x80, 0x46, 0x89, 0x46, 0x92, 0x46, 0x9B, 0x46, 0x08, 0xBC
 
-	THUMB_FUNC_START sub_805920C
-sub_805920C: @ 0x0805920C
+	THUMB_FUNC_START JumpViaR3
+JumpViaR3: @ 0x0805920C
 	bx r3
 	.byte 0x00, 0x00
 	.byte 0xD0, 0xA8, 0xAE, 0x08
 _08059214: .4byte 0x03007FF0
 _08059218: .4byte 0x68736D53
 
-	THUMB_FUNC_START sub_805921C
-sub_805921C: @ 0x0805921C
+	THUMB_FUNC_START TrackStop
+TrackStop: @ 0x0805921C
 	push {r4, r5, r6, lr}
 	adds r5, r1, #0
 	ldrb r1, [r5]
@@ -581,7 +581,7 @@ _08059230:
 	ldr r3, _0805925C
 	ldr r3, [r3]
 	ldr r3, [r3, #0x2c]
-	bl sub_805920C
+	bl JumpViaR3
 _08059248:
 	strb r6, [r4]
 _0805924A:
@@ -598,8 +598,8 @@ _08059254:
 	.align 2, 0
 _0805925C: .4byte 0x03007FF0
 
-	THUMB_FUNC_START sub_8059260
-sub_8059260: @ 0x08059260
+	THUMB_FUNC_START UpdateChannelVolumesByPan
+UpdateChannelVolumesByPan: @ 0x08059260
 	ldrb r1, [r4, #0x12]
 	movs r0, #0x14
 	ldrsb r2, [r4, r0]
@@ -627,8 +627,8 @@ _0805928C:
 	strb r0, [r4, #3]
 	bx lr
 
-	THUMB_FUNC_START sub_8059290
-sub_8059290: @ 0x08059290
+	THUMB_FUNC_START ply_note
+ply_note: @ 0x08059290
 	push {r4, r5, r6, r7, lr}
 	mov r4, r8
 	mov r5, sb
@@ -848,7 +848,7 @@ _080593F6:
 	str r0, [r4, #4]
 	ldrh r0, [r5, #0x1e]
 	strh r0, [r4, #0xc]
-	bl sub_8059260
+	bl UpdateChannelVolumesByPan
 	ldrb r1, [r4, #8]
 	movs r0, #8
 	ldrsb r0, [r5, r0]
@@ -878,7 +878,7 @@ _0805944C:
 	ldr r0, [sp, #0xc]
 	ldr r3, [sp, #4]
 	ldr r3, [r3, #0x30]
-	bl sub_805920C
+	bl JumpViaR3
 	b _08059468
 _0805945E:
 	ldrb r2, [r5, #9]
@@ -906,8 +906,8 @@ _08059476:
 _08059488: .4byte 0x03007FF0
 _0805948C: .4byte 0x08AEA8D0
 
-	THUMB_FUNC_START sub_8059490
-sub_8059490: @ 0x08059490
+	THUMB_FUNC_START ply_endtie
+ply_endtie: @ 0x08059490
 	push {r4, r5}
 	ldr r2, [r1, #0x40]
 	ldrb r3, [r2]
@@ -948,8 +948,8 @@ _080594CC:
 
 	.section .text_after_80594D0
 
-	THUMB_FUNC_START sub_80594EC
-sub_80594EC: @ 0x080594EC
+	THUMB_FUNC_START PlyReadNextByte
+PlyReadNextByte: @ 0x080594EC
 	ldr r2, [r1, #0x40]
 	adds r3, r2, #1
 	str r3, [r1, #0x40]
@@ -957,10 +957,10 @@ sub_80594EC: @ 0x080594EC
 	bx lr
 	.byte 0x00, 0x00
 
-	THUMB_FUNC_START sub_80594F8
-sub_80594F8: @ 0x080594F8
+	THUMB_FUNC_START ply_lfos
+ply_lfos: @ 0x080594F8
 	mov ip, lr
-	bl sub_80594EC
+	bl PlyReadNextByte
 	strb r3, [r1, #0x19]
 	cmp r3, #0
 	bne _08059508
@@ -969,10 +969,10 @@ _08059508:
 	bx ip
 	.byte 0x00, 0x00
 
-	THUMB_FUNC_START sub_805950C
-sub_805950C: @ 0x0805950C
+	THUMB_FUNC_START ply_mod
+ply_mod: @ 0x0805950C
 	mov ip, lr
-	bl sub_80594EC
+	bl PlyReadNextByte
 	strb r3, [r1, #0x17]
 	cmp r3, #0
 	bne _0805951C

@@ -84,7 +84,7 @@ void MPlayFadeIn(struct MusicPlayerInfo *mplayInfo, u16 speed)
 }
 asm(".align 2, 0");
 
-void sub_805921C(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track);
+void TrackStop(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track);
 __attribute__((section(".text_8059E60")))
 void m4aMPlayStop(struct MusicPlayerInfo *mplayInfo)
 {
@@ -102,7 +102,7 @@ void m4aMPlayStop(struct MusicPlayerInfo *mplayInfo)
 
     while (i > 0)
     {
-        sub_805921C(mplayInfo, track);
+        TrackStop(mplayInfo, track);
         i--;
         track++;
     }

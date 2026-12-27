@@ -680,7 +680,7 @@ void FadeOutNamingScreen (void) {
 /* Retail pads this function to the next 4-byte boundary with 0x0000
    rather than the assembler's default Thumb nop padding. */
 __attribute__((section(".text_80072A8")))
-const u16 sub_80072A8_padding = 0;
+const u16 Padding80072A8 = 0;
 
 extern const s16 sin_cos_table[];
 s16 fix_mul (s16, s16);
@@ -728,7 +728,7 @@ void RedrawNamingScreen (void) {
 /* Retail pads this function to the next 4-byte boundary with 0x0000
    rather than the assembler's default Thumb nop padding. */
 __attribute__((section(".text_80075B0")))
-const u16 sub_80075B0_padding = 0;
+const u16 Padding80075B0 = 0;
 
 void DrawNamingScreenModeIcons (void) {
   u16 ip;

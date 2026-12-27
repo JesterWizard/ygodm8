@@ -6,10 +6,10 @@
 // ClearModM; the rest of that TU stays at -O1. m4aSoundVSyncOff below
 // likewise matches only at -O2 (at -O1 the DMA enable mask is
 // recomputed into r1 for the second test instead of being kept in r3).
-void sub_8058DA4 (MPlayFunc *);
+void MPlayJumpTableCopy (MPlayFunc *);
 void SampleFreqSet (u32);
 void m4aSoundVSyncOn (void);
-void sub_8059290 (u32, struct MusicPlayerInfo *, struct MusicPlayerTrack *);
+void ply_note (u32, struct MusicPlayerInfo *, struct MusicPlayerTrack *);
 extern u16 g8AEA7D0[];
 
 __attribute__((section(".text_80599C4")))
@@ -33,12 +33,12 @@ void SoundInit (struct SoundInfo *soundInfo)
   CpuFill32(0, soundInfo, sizeof(struct SoundInfo));
   soundInfo->maxChans = 8;
   soundInfo->masterVolume = 0xF;
-  soundInfo->plynote = (PlyNoteFunc)sub_8059290;
+  soundInfo->plynote = (PlyNoteFunc)ply_note;
   soundInfo->CgbSound = (CgbSoundFunc)(void *)0x0805AAB5;
   soundInfo->CgbOscOff = (CgbOscOffFunc)(void *)0x0805AAB5;
   soundInfo->MidiKeyToCgbFreq = (MidiKeyToCgbFreqFunc)(void *)0x0805AAB5;
   soundInfo->ExtVolPit = (ExtVolPitFunc)(void *)0x0805AAB5;
-  sub_8058DA4((MPlayFunc *)0x02025570);
+  MPlayJumpTableCopy((MPlayFunc *)0x02025570);
   soundInfo->MPlayJumpTable = (MPlayFunc *)0x02025570;
   SampleFreqSet(0x40000);
   soundInfo->ident = ID_NUMBER;
