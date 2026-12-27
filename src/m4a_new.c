@@ -13,3 +13,9 @@ void MPlayFadeOut(struct MusicPlayerInfo *mplayInfo, u16 speed)
     }
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_805963C")))
+void m4aSoundMain(void) {
+  SoundMain();
+}
+asm(".align 2, 0");

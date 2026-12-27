@@ -991,14 +991,7 @@ _0805951C:
 	.section .text_after_MPlayFadeOut
 
 	.section .text_after_80595C4
-
-	THUMB_FUNC_START m4aSoundMain
-m4aSoundMain: @ 0x0805963C
-	push {lr}
-	bl SoundMain
-	pop {r0}
-	bx r0
-	.byte 0x00, 0x00
+	.section .text_after_m4aSoundMain
 
 	THUMB_FUNC_START m4aSongNumStart
 m4aSongNumStart: @ 0x08059648
