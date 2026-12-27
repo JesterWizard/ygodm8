@@ -24,3 +24,10 @@ void sub_805AA10(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *tra
   track->cmdPtr++;
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_805AA24")))
+void sub_805AA24(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track) {
+  track->tone.attack = *track->cmdPtr;
+  track->cmdPtr++;
+}
+asm(".align 2, 0");
