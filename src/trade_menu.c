@@ -3749,6 +3749,35 @@ void sub_803E254 (void) {
   LoadBlendingRegs();
 }
 
+__attribute__((section(".text6_803E290")))
+void sub_803E290 (void) {
+  u32 *oam = (u32 *)gOamBuffer + 2;
+  oam += g2022EC0.unkFBB * 4;
+  *oam |= 0xC00;
+  oam += 2;
+  *oam |= 0xC00;
+}
+
+__attribute__((section(".text6_803E2C0")))
+void sub_803E2C0 (void) {
+  u32 *oam = (u32 *)gOamBuffer + 2;
+  oam += g2022EC0.unkFBB * 4;
+  *oam &= 0xFFFFF3FF;
+  oam += 2;
+  *oam |= 0xC00;
+}
+
+__attribute__((section(".text6_803E2F4")))
+void sub_803E2F4 (u8 arg0) {
+  u32 *oam = (u32 *)gOamBuffer;
+  struct Unk8FA3558OamData *temp = ((struct Unk8FA3558Frame *)g8FA3558[arg0])->unk4;
+  *oam = ((temp->unk2 << 16) | temp->unk0) & 0xFFFFF3FF;
+  *oam |= 0x400;
+  oam++;
+  *oam = temp->unk4 & 0xFFFFF3FF;
+  *oam |= 0x800;
+}
+
 __attribute__((section(".text6_803E35C")))
 void sub_803E35C (void) {
   u16 *oam = gOamBuffer;
