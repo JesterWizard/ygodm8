@@ -5914,3 +5914,29 @@ void sub_803B8A8 (void) {
   LoadCharblock4();
 }
 asm(".align 2, 0");
+
+// twin of sub_803AB94 (same shape, different table addresses)
+extern u8 g80DD7F4[];
+extern u8 g80DD7F9[];
+__attribute__((section(".text_803C624")))
+void sub_803C624 (u8 arg0) {
+  u32 offset;
+  u16 *ptr;
+  const u8 *col = &g80DD7F4[arg0];
+  offset = (g80DD7F9[arg0] << 5) + 0x7C00;
+  offset += *col;
+  ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
+  if (g2022EC0.unk321[gCardInfo.id] != 0) {
+    ConvertU16ToDigitBuffer(g2022EC0.unk0[((u32 (*)(u8))sub_80383E4)(arg0)], 1);
+    *ptr = gDigitBufferU16[0] + 7 | 0x5000;
+    ptr++;
+    *ptr = gDigitBufferU16[1] + 7 | 0x5000;
+    ptr[1] = gDigitBufferU16[2] + 7 | 0x5000;
+  } else {
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr[1] = 0x5000;
+  }
+}
+asm(".align 2, 0");
