@@ -568,6 +568,7 @@ SECTIONS
         src/code_8030B14.o(.text4_8031A44);
         src/trade_menu.o(.text4_8031C24);
         asm/code3.o(.text4_after_8031C24);
+        src/code_8030B14.o(.text4_8031E20);
         src/code_8030B14.o(.text4_8031FC4);
         asm/code3.o(.text4_after_8031FC4);
         src/code_8030B14.o(.text4_803204C);
