@@ -151,6 +151,8 @@ extern u8 gCardMonsterEffects[];
 extern u8 gUnk8094CC3[];
 extern u32 gCardCosts[];
 extern u16 g80D0444[][801];
+extern u8 g80DD6F0[];
+extern u8 g80DD6F5[];
 extern u8 g80DD6FE[];
 extern u8 g80DD708[];
 extern u16 g80DD73A[];
@@ -5063,6 +5065,54 @@ void sub_803912C (u8 arg0) {
 end:
   buffer[i] = 0;
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC000 + (g80DD6C8[arg0] << 5), buffer, 0x901);
+}
+
+__attribute__((section(".text6_80391F8")))
+void sub_80391F8 (u8 arg0) {
+  u32 offset;
+  u16 *ptr;
+  u32 x;
+  u32 y;
+  u8 *tile;
+  u32 t;
+  tile = gBgVram.cbb0 + 0xC040;
+  CopySwordTile(tile);
+  CopyShieldTile(tile + 0x20);
+  ConvertU16ToDigitBuffer(gCardInfo.atk, DIGIT_FLAG_NONE);
+  x = g80DD6F0[arg0];
+  y = g80DD6F5[arg0];
+  t = y << 5;
+  t += 0x7C00;
+  offset = x + t;
+  offset <<= 1;
+  tile -= 0xC040;
+  ptr = (u16 *)(tile + offset);
+  *ptr = 0x5002;
+  ptr++;
+  *ptr = gDigitBufferU16[0] + 7 | 0x2000;
+  ptr++;
+  *ptr = gDigitBufferU16[1] + 7 | 0x2000;
+  ptr++;
+  *ptr = gDigitBufferU16[2] + 7 | 0x2000;
+  ptr++;
+  *ptr = gDigitBufferU16[3] + 7 | 0x2000;
+  ptr[1] = gDigitBufferU16[4] + 7 | 0x2000;
+  ConvertU16ToDigitBuffer(gCardInfo.def, DIGIT_FLAG_NONE);
+  y++;
+  y <<= 5;
+  y += 0x7C00;
+  x += y;
+  ptr = (u16 *)(tile + (x << 1));
+  *ptr = 0x5003;
+  ptr++;
+  *ptr = gDigitBufferU16[0] + 7 | 0x1000;
+  ptr++;
+  *ptr = gDigitBufferU16[1] + 7 | 0x1000;
+  ptr++;
+  *ptr = gDigitBufferU16[2] + 7 | 0x1000;
+  ptr++;
+  *ptr = gDigitBufferU16[3] + 7 | 0x1000;
+  ptr[1] = gDigitBufferU16[4] + 7 | 0x1000;
 }
 
 extern u8 g80DD6D2[];
