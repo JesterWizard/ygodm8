@@ -151,6 +151,8 @@ extern u8 gCardMonsterEffects[];
 extern u8 gUnk8094CC3[];
 extern u32 gCardCosts[];
 extern u16 g80D0444[][801];
+extern u8 g80DD6F0[];
+extern u8 g80DD6F5[];
 extern u8 g80DD6FE[];
 extern u8 g80DD708[];
 extern u16 g80DD73A[];
@@ -4732,6 +4734,7 @@ void sub_803CDAC (void) {
 
 extern u8 g80DD920[];
 extern u8 g80DD925[];
+extern const u8 g80DE4DC[];
 
 __attribute__((section(".text6_803ACC4")))
 void sub_803ACC4 (u8 arg0) {
@@ -4881,6 +4884,78 @@ void sub_803AE50 (u8 arg0) {
   }
 }
 
+__attribute__((section(".text6_803B0E4")))
+void sub_803B0E4 (u8 arg0) {
+  struct CardInfo *card;
+  u8 *buf;
+  u8 *base;
+  u8 x;
+  u8 y;
+  u32 offset;
+  u16 *ptr;
+  u32 t;
+  buf = gBgVram.cbb0 + 0xC040;
+  CopyStringTilesToVRAMBuffer(buf, g80DE4DC, 0x801);
+  x = g80DD920[arg0];
+  y = g80DD925[arg0];
+  t = y << 5;
+  t += 0x7C00;
+  offset = x + t;
+  offset <<= 1;
+  base = buf - 0xC040;
+  ptr = (u16 *)(base + offset);
+  if (g2022EC0.unk642[gCardInfo.id]) {
+    *ptr++ = 0x5000;
+    { int n = 2;
+      /* pre-increment: the ++n dance is emitted before the folded (++n - 1)
+         value, matching retail's constant order (3 in r2 before 2 in r0) */
+      *ptr++ = 0x5000 | (++n - 1);
+      *ptr++ = 0x5000 | (++n - 1);
+      *ptr++ = 0x5000 | (++n - 1);
+      *ptr++ = 0x5000 | (++n - 1);
+      *ptr = 0x5000 | (++n - 1);
+      ptr[1] = 0x5000; }
+    ConvertU16ToDigitBuffer(gCardInfo.cost, 0);
+    t = y << 5;
+    t += 0x7C20;
+    offset = x + t;
+    ptr = (u16 *)(base + (offset << 1));
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = gDigitBufferU16[0] + 7 | 0x5000;
+    ptr++;
+    *ptr = gDigitBufferU16[1] + 7 | 0x5000;
+    ptr++;
+    *ptr = gDigitBufferU16[2] + 7 | 0x5000;
+    ptr++;
+    *ptr = gDigitBufferU16[3] + 7 | 0x5000;
+    ptr[1] = gDigitBufferU16[4] + 7 | 0x5000;
+  } else {
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr += 27;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr[1] = 0x5000;
+  }
+}
+
 __attribute__((section(".text6_803B21C")))
 void sub_803B21C (u8 arg0) {
   u16 tile = g80DD8F8[arg0] + 0x1C;
@@ -4990,6 +5065,54 @@ void sub_803912C (u8 arg0) {
 end:
   buffer[i] = 0;
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC000 + (g80DD6C8[arg0] << 5), buffer, 0x901);
+}
+
+__attribute__((section(".text6_80391F8")))
+void sub_80391F8 (u8 arg0) {
+  u32 offset;
+  u16 *ptr;
+  u32 x;
+  u32 y;
+  u8 *tile;
+  u32 t;
+  tile = gBgVram.cbb0 + 0xC040;
+  CopySwordTile(tile);
+  CopyShieldTile(tile + 0x20);
+  ConvertU16ToDigitBuffer(gCardInfo.atk, DIGIT_FLAG_NONE);
+  x = g80DD6F0[arg0];
+  y = g80DD6F5[arg0];
+  t = y << 5;
+  t += 0x7C00;
+  offset = x + t;
+  offset <<= 1;
+  tile -= 0xC040;
+  ptr = (u16 *)(tile + offset);
+  *ptr = 0x5002;
+  ptr++;
+  *ptr = gDigitBufferU16[0] + 7 | 0x2000;
+  ptr++;
+  *ptr = gDigitBufferU16[1] + 7 | 0x2000;
+  ptr++;
+  *ptr = gDigitBufferU16[2] + 7 | 0x2000;
+  ptr++;
+  *ptr = gDigitBufferU16[3] + 7 | 0x2000;
+  ptr[1] = gDigitBufferU16[4] + 7 | 0x2000;
+  ConvertU16ToDigitBuffer(gCardInfo.def, DIGIT_FLAG_NONE);
+  y++;
+  y <<= 5;
+  y += 0x7C00;
+  x += y;
+  ptr = (u16 *)(tile + (x << 1));
+  *ptr = 0x5003;
+  ptr++;
+  *ptr = gDigitBufferU16[0] + 7 | 0x1000;
+  ptr++;
+  *ptr = gDigitBufferU16[1] + 7 | 0x1000;
+  ptr++;
+  *ptr = gDigitBufferU16[2] + 7 | 0x1000;
+  ptr++;
+  *ptr = gDigitBufferU16[3] + 7 | 0x1000;
+  ptr[1] = gDigitBufferU16[4] + 7 | 0x1000;
 }
 
 extern u8 g80DD6D2[];

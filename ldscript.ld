@@ -260,7 +260,7 @@ SECTIONS
         asm/cutscenes.o(.text_after_8004C30);
         src/cutscene.o(.text_8004D34);
         src/code_8004D7C.o(.text_8004D7C);
-        asm/cutscenes.o(.text_after_8004D34);
+        src/code_8004DE0.o(.text_8004DE0);
         src/cutscene.o(.text2);
         src/world_map.o(.text);
         src/code_80052E4.o(.text_80052E4);
@@ -295,7 +295,7 @@ SECTIONS
         src/status_menu.o(.text_8007AB8);
         asm/status_menu.o(.text_after_8007AB8);
         src/status_menu.o(.text_8007BB0);
-        asm/status_menu.o(.text_after_8007BB0);
+        src/code_8007CA0.o(.text_8007CA0);
         src/status_menu.o(.text_8007DE4);
         src/status_menu.o(.text_8007EA8);
         asm/status_menu.o(.text_after_8007DE4);
@@ -437,7 +437,9 @@ SECTIONS
         src/code_8024328.o(.text2sub8024568);
         src/main_menu.o(.text);
         src/code_8024B94.o(.text_8024B94);
-        asm/main_menu.o(.text);
+        src/code_8024C88.o(.text_8024C88);
+        src/code_8024D40.o(.text_8024D40);
+        asm/main_menu.o(.text_after_sub_8024D40);
         src/main_menu.o(.text_8024ECC);
         src/main_menu.o(.text_8024F40);
         src/main_menu.o(.text_8024F6C);
@@ -675,7 +677,7 @@ SECTIONS
         src/trade_menu.o(.text6_8038F1C);
         src/trade_menu.o(.text6_80390B8);
         src/trade_menu.o(.text6_803912C);
-        asm/code3.o(.text6_after_803912C);
+        src/trade_menu.o(.text6_80391F8);
         src/trade_menu.o(.text6_8039308);
         asm/code3.o(.text6_after_8039308);
         src/trade_menu.o(.text6_8039534);
@@ -758,7 +760,7 @@ SECTIONS
         src/trade_menu.o(.text6_803ACC4);
         asm/code3.o(.text6_after_803ACC4);
         src/trade_menu.o(.text6_803AE50);
-        asm/code3.o(.text6_after_803AE50);
+        src/trade_menu.o(.text6_803B0E4);
         src/trade_menu.o(.text6_803B21C);
         asm/code3.o(.text6_after_803B21C);
         src/trade_menu.o(.text6_803B2A8);
@@ -1352,6 +1354,8 @@ SECTIONS
     g80DD6E1 = 0x80DD6E1;
     g80DD6E6 = 0x80DD6E6;
     g80DD6EB = 0x80DD6EB;
+    g80DD6F0 = 0x80DD6F0;
+    g80DD6F5 = 0x80DD6F5;
     g80DD6FE = 0x80DD6FE;
     g80DD708 = 0x80DD708;
     g80DD712 = 0x80DD712;
@@ -1394,6 +1398,7 @@ SECTIONS
     g80DD9C6 = 0x080DD9C6;
     g80DD920 = 0x080DD920;
     g80DD925 = 0x080DD925;
+    g80DE4DC = 0x080DE4DC;
     g8E0CE68 = 0x8E0CE68;
     g80DD816 = 0x80DD816;
     g80DD820 = 0x80DD820;
