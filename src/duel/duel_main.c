@@ -2508,6 +2508,40 @@ void sub_802382C (void) {
   }
 }
 
+__attribute__((section(".textsub8023788")))
+void sub_8023788(void){
+  struct Unk8f *src;
+  u32 *oam;
+  unsigned i;
+  u32 *p;
+  struct Unk8f **tbl;
+  p = gOamBuffer + 6;
+  if (p) {
+    p = gOamBuffer + 6;
+    src = gFC4A8C[16];
+  } else {
+    p = (u32 *)((char *)gOamBuffer + 24);
+    src = gFC4A8C[16];
+  }
+  oam = p;
+  i = 0;
+  tbl = gFC4A8C;
+  for (; i < src->unk1; i++) {
+    { u32 t = ((src->unk4[i].unk2 << 16) | src->unk4[i].unk0) & 0xFFFFF3FF; *oam = t; *oam = t; *oam = t; }
+    { u32 f = 0x400; *oam |= f; } oam++;
+    { u32 w = src->unk4[i].unk4 & 0xFFFFF3FF; *oam = w; *oam = w; }
+    *oam |= 0xC00; oam++;
+  }
+  src = tbl[17];
+  oam = p + 2;
+  for (i = 0; i < src->unk1; i++) {
+    { u32 t = ((src->unk4[i].unk2 << 16) | src->unk4[i].unk0) & 0xFFFFF3FF; *oam = t; *oam = t; *oam = t; }
+    { u32 f = 0x400; *oam |= f; } oam++;
+    { u32 w = src->unk4[i].unk4 & 0xFFFFF3FF; *oam = w; *oam = w; }
+    *oam |= 0xC00; oam++;
+  }
+}
+
 __attribute__((section(".textsub8023EF8")))
 void sub_8023EF8 (unsigned char arg0) {
   struct Unk8f *temp = gFC4A8C[arg0];

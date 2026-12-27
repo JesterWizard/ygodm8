@@ -4,186 +4,54 @@
 
 
 .section .text_after_8023720
-	THUMB_FUNC_START sub_8023788
-sub_8023788: @ 0x08023788
-	push {r4, r5, r6, r7, lr}
-	mov r7, r8
-	push {r7}
-	ldr r1, _08023820
-	ldr r0, _08023824
-	ldr r5, [r0, #0x40]
-	adds r3, r1, #0
-	movs r4, #0
-	mov r8, r0
-	movs r0, #8
-	adds r0, r0, r3
-	mov ip, r0
-	ldrb r0, [r5, #1]
-	cmp r4, r0
-	bhs _080237D6
-	ldr r6, _08023828
-	ldr r2, [r5, #4]
-	movs r7, #0x80
-	lsls r7, r7, #3
-_080237AE:
-	ldrh r0, [r2, #2]
-	lsls r0, r0, #0x10
-	ldrh r1, [r2]
-	orrs r0, r1
-	ands r0, r6
-	str r0, [r3]
-	orrs r0, r7
-	stm r3!, {r0}
-	ldrh r0, [r2, #4]
-	ands r0, r6
-	str r0, [r3]
-	movs r1, #0xc0
-	lsls r1, r1, #4
-	orrs r0, r1
-	stm r3!, {r0}
-	adds r2, #8
-	adds r4, #1
-	ldrb r0, [r5, #1]
-	cmp r4, r0
-	blo _080237AE
-_080237D6:
-	mov r0, r8
-	ldr r5, [r0, #0x44]
-	mov r3, ip
-	movs r4, #0
-	ldrb r0, [r5, #1]
-	cmp r4, r0
-	bhs _08023814
-	ldr r6, _08023828
-	ldr r2, [r5, #4]
-	movs r7, #0x80
-	lsls r7, r7, #3
-_080237EC:
-	ldrh r0, [r2, #2]
-	lsls r0, r0, #0x10
-	ldrh r1, [r2]
-	orrs r0, r1
-	ands r0, r6
-	str r0, [r3]
-	orrs r0, r7
-	stm r3!, {r0}
-	ldrh r0, [r2, #4]
-	ands r0, r6
-	str r0, [r3]
-	movs r1, #0xc0
-	lsls r1, r1, #4
-	orrs r0, r1
-	stm r3!, {r0}
-	adds r2, #8
-	adds r4, #1
-	ldrb r0, [r5, #1]
-	cmp r4, r0
-	blo _080237EC
-_08023814:
-	pop {r3}
-	mov r8, r3
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08023820: .4byte gOamBuffer+0x18
-_08023824: .4byte gFC4A8C
-_08023828: .4byte 0xFFFFF3FF
-
-
 .section .text_after_80238C4
-
 .section .text_after_8023A44
-
 .section .text_after_8023AE4
 .section .text_after_8023B30
-
 .section .text_after_8023B7C
-
 .section .text_after_8023C14
-
 .section .text_after_8023D7C
-
 .section .text_after_8023DD8
-
 	.byte 0xF0, 0xB5, 0x07, 0x1C, 0x0C, 0x1C, 0x12, 0x06, 0x12, 0x0E, 0x1B, 0x06, 0x1B, 0x0E, 0x00, 0x26
 	.byte 0x79, 0x78, 0x8E, 0x42, 0x1B, 0xD2, 0x0F, 0x48, 0x84, 0x46, 0x9D, 0x02, 0xC0, 0x20, 0x00, 0x01
 	.byte 0x05, 0x40, 0x93, 0x02, 0x03, 0x40, 0x7A, 0x68, 0x0F, 0x1C, 0x50, 0x88, 0x00, 0x04, 0x11, 0x88
 	.byte 0x08, 0x43, 0x61, 0x46, 0x08, 0x40, 0x20, 0x60, 0x28, 0x43, 0x01, 0xC4, 0x90, 0x88, 0x08, 0x40
 	.byte 0x20, 0x60, 0x18, 0x43, 0x01, 0xC4, 0x08, 0x32, 0x01, 0x36, 0xBE, 0x42, 0xED, 0xD3, 0xF0, 0xBC
 	.byte 0x01, 0xBC, 0x00, 0x47, 0xFF, 0xF3, 0xFF, 0xFF
-
 .section .text_after_8023EDC
-
-
 	.section .text_after_8023FD4
-
 .section .text_after_8024018
-
 .section .text_after_802405C
-
 .section .text_after_80240BC
-
-
-
 .section .text_after_802421C
-
-
 .section .text2
-
 .section .text2_after_8024384
-
 .section .text2_after_80243CC
-
 .section .text2_after_8024414
-
 	.section .text2_after_80244B8
-
 .section .text2_after_8024500
-
 .section .text3
-
-
 .section .text3_after_802ADA4
-
 .section .text4
-
-// LinkDuel
-
-
 	.section .text4_after_8030D54
-
 	.byte 0x02, 0x4A, 0x11, 0x88, 0x02, 0x48, 0x08, 0x40, 0x10, 0x80, 0x70, 0x47, 0x0E, 0x01, 0x00, 0x04
 	.byte 0x3F, 0xFF, 0x00, 0x00
-
 	.section .text4_after_8030D84
-
 .section .text4_after_8030DDC
-
 .section .text4_after_8030E88
 .section .text4_after_8030EBC
 .section .text4_after_8030ECC
 .section .text4_after_8030EE0
 .section .text4_after_8030EF0
 	.section .text4_after_8030F90
-
 	.section .text4_after_80311CC
-
-
 	.section .text4_after_8031278
-
 .section .text4_after_8031354
-
 	.section .text4_after_80314E8
-
 	.section .text4_after_80315A0
-
 .section .text4_after_8031664
-
 	.section .text4_after_803171C
-
 .section .text4_after_80317D4
-
 	THUMB_FUNC_START sub_8031880
 sub_8031880: @ 0x08031880
 	push {r4, r5, r6, r7, lr}
