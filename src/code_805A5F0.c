@@ -64,3 +64,39 @@ void sub_805A658(struct MusicPlayerInfo *mplayInfo, u16 trackBits, s16 pitch)
     mplayInfo->ident = ID_NUMBER;
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_805A6CC")))
+void sub_805A6CC(struct MusicPlayerInfo *mplayInfo, u16 trackBits, u8 pan)
+{
+    s32 i;
+    u32 bit;
+    struct MusicPlayerTrack *track;
+
+    if (mplayInfo->ident != ID_NUMBER)
+        return;
+
+    mplayInfo->ident++;
+
+    i = mplayInfo->trackCount;
+    track = mplayInfo->tracks;
+    bit = 1;
+
+    while (i > 0)
+    {
+        if (trackBits & bit)
+        {
+            if (track->flags & MPT_FLG_EXIST)
+            {
+                track->panX = pan;
+                track->flags |= MPT_FLG_VOLCHG;
+            }
+        }
+
+        i--;
+        track++;
+        bit <<= 1;
+    }
+
+    mplayInfo->ident = ID_NUMBER;
+}
+asm(".align 2, 0");
