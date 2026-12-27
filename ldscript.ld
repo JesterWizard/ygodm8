@@ -513,6 +513,7 @@ SECTIONS
         asm/code3.o(.text4);
         src/code_8030B14.o(.text4_8030D54);
         asm/code3.o(.text4_after_8030D54);
+        src/code_8030B14.o(.text_8030D70);
         src/code_8030B14.o(.text4_8030D84);
         src/code_8030B14.o(.text4_8030DB0);
         asm/code3.o(.text4_after_8030D84);
