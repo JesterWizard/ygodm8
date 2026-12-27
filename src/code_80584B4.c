@@ -109,6 +109,24 @@ void sub_8058E20 (struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *tr
   }
 }
 
+__attribute__((section(".text_80594D0")))
+void sub_80594D0 (struct MusicPlayerInfo *info, struct MusicPlayerTrack *track)
+{
+  register u32 v asm("r2");
+  register u32 f asm("r3");
+
+  v = 0;
+  track->modM = v;
+  track->lfoSpeedC = v;
+  v = track->modT;
+  if (v == 0)
+    v = MPT_FLG_PITCHG;
+  else
+    v = MPT_FLG_VOLCHG;
+  f = track->flags;
+  track->flags = f | v;
+}
+
 void sub_80599C4 (struct SoundInfo *soundInfo);
 void sub_8059880 (struct CgbChannel *cgbChans);
 void sub_8059D04 (struct MusicPlayerInfo *info, struct MusicPlayerTrack *tracks, u8 trackCount);

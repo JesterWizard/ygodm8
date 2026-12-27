@@ -966,24 +966,7 @@ _080594CC:
 	pop {r4, r5}
 	bx lr
 
-	THUMB_FUNC_START sub_80594D0
-sub_80594D0: @ 0x080594D0
-	movs r2, #0
-	strb r2, [r1, #0x16]
-	strb r2, [r1, #0x1a]
-	ldrb r2, [r1, #0x18]
-	cmp r2, #0
-	bne _080594E0
-	movs r2, #0xc
-	b _080594E2
-_080594E0:
-	movs r2, #3
-_080594E2:
-	ldrb r3, [r1]
-	orrs r3, r2
-	strb r3, [r1]
-	bx lr
-	.byte 0x00, 0x00
+	.section .text_after_80594D0
 
 	THUMB_FUNC_START sub_80594EC
 sub_80594EC: @ 0x080594EC

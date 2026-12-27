@@ -972,6 +972,8 @@ SECTIONS
         asm/code_80584B4.o(.text2);
         src/code_80584B4.o(.text_8058E20);
         asm/code_80584B4.o(.text_after_8058E20);
+        src/code_80584B4.o(.text_80594D0);
+        asm/code_80584B4.o(.text_after_80594D0);
         src/code_8059520.o(.text_8059520);
         asm/code_80584B4.o(.text_after_8059520);
         src/code_8059588.o(.text_8059588);
