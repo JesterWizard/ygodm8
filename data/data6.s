@@ -1,7 +1,22 @@
     .section .data
     .global gOverworldEntitySprites //overworld sprite pointers
 gOverworldEntitySprites:
-    .incbin "baserom.gba", 0xE11790, 0x728
+    .incbin "baserom.gba", 0xE11790, 0x264
+    .global gMapTilesets
+gMapTilesets:
+    .incbin "baserom.gba", 0xE119F4, 0xF4
+    .global gLowLayerTilemaps
+gLowLayerTilemaps:
+    .incbin "baserom.gba", 0xE11AE8, 0xF4
+    .global gHighLayerTilemaps
+gHighLayerTilemaps:
+    .incbin "baserom.gba", 0xE11BDC, 0xF4
+    .global gMapPaletteTable
+gMapPaletteTable:
+    .incbin "baserom.gba", 0xE11CD0, 0xF4
+    .global gMapCollisions
+gMapCollisions:
+    .incbin "baserom.gba", 0xE11DC4, 0xF4
 
 
 
@@ -1665,7 +1680,43 @@ gCardGfxTableC:
 
     .global gCardBorderTilePtrs
 gCardBorderTilePtrs:
-    .incbin "baserom.gba", 0xE17F48, 0x18B6E8
+    .incbin "baserom.gba", 0xE17F48, 0x28
+    .global gCardGfxPtrTable
+gCardGfxPtrTable:
+    .incbin "baserom.gba", 0xE17F70, 0x1304
+    .global gMapData
+gMapData:
+    .incbin "baserom.gba", 0xE19274, 0xEADCC
+    .global gNullScript
+gNullScript:
+    .incbin "baserom.gba", 0xF04040, 0x177CC
+    .global gCardTextPtrTable
+gCardTextPtrTable:
+    .incbin "baserom.gba", 0xF1B80C, 0x7CDD4
+    .global gCardDescriptionTable
+gCardDescriptionTable:
+    .incbin "baserom.gba", 0xF985E0, 0x5D7C
+    .global gCardEffectTextB
+gCardEffectTextB:
+    .incbin "baserom.gba", 0xF9E35C, 0x2608
+    .global gCardEffectTextA
+gCardEffectTextA:
+    .incbin "baserom.gba", 0xFA0964, 0x2248
+    .global gDuelTextStrings
+gDuelTextStrings:
+    .incbin "baserom.gba", 0xFA2BAC, 0x68
+    .global gMyTurnStrings
+gMyTurnStrings:
+    .incbin "baserom.gba", 0xFA2C14, 0x5AC
+    .global gPortraitTileTable
+gPortraitTileTable:
+    .incbin "baserom.gba", 0xFA31C0, 0x1A0
+    .global gPortraitPaletteTable
+gPortraitPaletteTable:
+    .incbin "baserom.gba", 0xFA3360, 0x1F8
+    .global gTradeAnimTable
+gTradeAnimTable:
+    .incbin "baserom.gba", 0xFA3558, 0xD8
 
     .global gCutsceneOamFramesA
 gCutsceneOamFramesA:
@@ -1880,7 +1931,19 @@ gCutsceneTileRowsA:
     .4byte gDataBlock_1917
     .4byte gDataBlock_1918
     .4byte gTrunkTileRowsB
-    .incbin "baserom.gba", 0xFA3B6C, 0x20D68
+    .incbin "baserom.gba", 0xFA3B6C, 0x208D4
+    .global gEffectTileTable
+gEffectTileTable:
+    .incbin "baserom.gba", 0xFC4440, 0xEC
+    .global gEffectPaletteTable
+gEffectPaletteTable:
+    .incbin "baserom.gba", 0xFC452C, 0xEC
+    .global gEffectFrameTable
+gEffectFrameTable:
+    .incbin "baserom.gba", 0xFC4618, 0x274
+    .global gSpriteAnimGroupTable
+gSpriteAnimGroupTable:
+    .incbin "baserom.gba", 0xFC488C, 0x48
 
     .global gSpriteAnimRecord01
 gSpriteAnimRecord01:

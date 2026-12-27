@@ -1,6 +1,12 @@
     .section .data
 
-    .incbin "baserom.gba", 0xDF1B28, 0x5A24
+    .incbin "baserom.gba", 0xDF1B28, 0x102
+    .global gFont1bpp
+gFont1bpp:
+    .incbin "baserom.gba", 0xDF1C2A, 0x1FD6
+    .global gLargeFont1bpp
+gLargeFont1bpp:
+    .incbin "baserom.gba", 0xDF3C00, 0x394C
 
     .global gCreditsTilemaps @df754c
 gCreditsTilemaps:
@@ -247,25 +253,151 @@ gTrunkSortModeMap:
 
     .global gDataBlock_0002
 gDataBlock_0002:
-    .incbin "baserom.gba", 0xDFA6B2, 0xF4A
+    .incbin "baserom.gba", 0xDFA6B2, 0x2
+    .global gTrunkTileGfxFrench
+gTrunkTileGfxFrench:
+    .incbin "baserom.gba", 0xDFA6B4, 0x360
+    .global gTitleTileBlockD
+gTitleTileBlockD:
+    .incbin "baserom.gba", 0xDFAA14, 0x140
+    .global gTrunkTileGfxGerman
+gTrunkTileGfxGerman:
+    .incbin "baserom.gba", 0xDFAB54, 0x360
+    .global gTitleTileBlockC
+gTitleTileBlockC:
+    .incbin "baserom.gba", 0xDFAEB4, 0x140
+    .global gTrunkTileGfxItalianSpanish
+gTrunkTileGfxItalianSpanish:
+    .incbin "baserom.gba", 0xDFAFF4, 0x360
+    .global gTitleTileBlockB
+gTitleTileBlockB:
+    .incbin "baserom.gba", 0xDFB354, 0x140
+    .global gTitleTileBlockA
+gTitleTileBlockA:
+    .incbin "baserom.gba", 0xDFB494, 0x168
 
     .global gCardSlotOamTemplate
 gCardSlotOamTemplate:
-    .incbin "baserom.gba", 0xDFB5FC, 0xC8C
+    .incbin "baserom.gba", 0xDFB5FC, 0x14
+    .global gTrunkCursorNavH
+gTrunkCursorNavH:
+    .incbin "baserom.gba", 0xDFB610, 0xB
+    .global gTrunkCursorNavG
+gTrunkCursorNavG:
+    .incbin "baserom.gba", 0xDFB61B, 0xB
+    .global gTrunkCursorNavF
+gTrunkCursorNavF:
+    .incbin "baserom.gba", 0xDFB626, 0xB
+    .global gTrunkCursorNavE
+gTrunkCursorNavE:
+    .incbin "baserom.gba", 0xDFB631, 0xB
+    .global gTrunkCursorAttrA
+gTrunkCursorAttrA:
+    .incbin "baserom.gba", 0xDFB63C, 0xB
+    .global gTrunkCursorAttrB
+gTrunkCursorAttrB:
+    .incbin "baserom.gba", 0xDFB647, 0xD
+    .global gDuelistLevelTooLowText
+gDuelistLevelTooLowText:
+    .incbin "baserom.gba", 0xDFB654, 0x254
+    .global gTypeSummonCostTilesFrench
+gTypeSummonCostTilesFrench:
+    .incbin "baserom.gba", 0xDFB8A8, 0x240
+    .global gTypeSummonCostTilesGerman
+gTypeSummonCostTilesGerman:
+    .incbin "baserom.gba", 0xDFBAE8, 0x300
+    .global gTypeSummonCostTilesItalian
+gTypeSummonCostTilesItalian:
+    .incbin "baserom.gba", 0xDFBDE8, 0x4A0
 
     .global gCardNames /*card name ptrs*/
 gCardNames:
-    .incbin "baserom.gba", 0xDFC288, 0x3210
+    .incbin "baserom.gba", 0xDFC288, 0xC84
+    .global gCardDescriptionPtrs
+gCardDescriptionPtrs:
+    .incbin "baserom.gba", 0xDFCF0C, 0xC84
+    .global gCardBasePrices
+gCardBasePrices:
+    .incbin "baserom.gba", 0xDFDB90, 0x1908
 //end of card.c?
 
 
 
 .section .mon_attack_screen
 
-     .incbin "baserom.gba", 0xE005F4, 0x4B0
+     .incbin "baserom.gba", 0xE005F4, 0x28
+     .global gFlameParticles
+gFlameParticles:
+     .incbin "baserom.gba", 0xE0061C, 0x4
+     .global gFlameLfsrSeeds
+gFlameLfsrSeeds:
+     .incbin "baserom.gba", 0xE00620, 0x1FC
+     .global gTargetedSlashState
+gTargetedSlashState:
+     .incbin "baserom.gba", 0xE0081C, 0x64
+     .global gOamTemplatePtrTable
+gOamTemplatePtrTable:
+     .incbin "baserom.gba", 0xE00880, 0x34
+     .global gLifePointCounter
+gLifePointCounter:
+     .incbin "baserom.gba", 0xE008B4, 0x1EC
+     .global gDirectSlashState
+gDirectSlashState:
+     .incbin "baserom.gba", 0xE00AA0, 0x4
 
 .section .deck_menu
-     .incbin "baserom.gba", 0xE00B2E, 0x302
+     .incbin "baserom.gba", 0xE00B2E, 0x2
+     .global gDuelistTable
+gDuelistTable:
+     .incbin "baserom.gba", 0xE00B30, 0x2AA
+     .global gOamTileTable
+gOamTileTable:
+     .incbin "baserom.gba", 0xE00DDA, 0x1A
+     .global gVramStringPtrA
+gVramStringPtrA:
+     .incbin "baserom.gba", 0xE00DF4, 0x4
+     .global gVramStringPtrB
+gVramStringPtrB:
+     .incbin "baserom.gba", 0xE00DF8, 0x4
+     .global gVramStringPtrC
+gVramStringPtrC:
+     .incbin "baserom.gba", 0xE00DFC, 0x4
+     .global gVramStringPtrD
+gVramStringPtrD:
+     .incbin "baserom.gba", 0xE00E00, 0x4
+     .global gVramStringPtrE
+gVramStringPtrE:
+     .incbin "baserom.gba", 0xE00E04, 0x4
+     .global gVramStringPtrF
+gVramStringPtrF:
+     .incbin "baserom.gba", 0xE00E08, 0x4
+     .global gVramStringPtrG
+gVramStringPtrG:
+     .incbin "baserom.gba", 0xE00E0C, 0x4
+     .global gVramStringPtrH
+gVramStringPtrH:
+     .incbin "baserom.gba", 0xE00E10, 0x4
+     .global gVramStringPtrI
+gVramStringPtrI:
+     .incbin "baserom.gba", 0xE00E14, 0x4
+     .global gVramStringPtrJ
+gVramStringPtrJ:
+     .incbin "baserom.gba", 0xE00E18, 0x4
+     .global gVramStringPtrK
+gVramStringPtrK:
+     .incbin "baserom.gba", 0xE00E1C, 0x4
+     .global gVramStringPtrL
+gVramStringPtrL:
+     .incbin "baserom.gba", 0xE00E20, 0x4
+     .global gVramStringPtrM
+gVramStringPtrM:
+     .incbin "baserom.gba", 0xE00E24, 0x4
+     .global gVramStringPtrN
+gVramStringPtrN:
+     .incbin "baserom.gba", 0xE00E28, 0x4
+     .global gVramStringPtrO
+gVramStringPtrO:
+     .incbin "baserom.gba", 0xE00E2C, 0x4
 //gDuelistTable duelist data
 
 
@@ -414,7 +546,16 @@ gTitleDataPtrA:
     .global sTerminal
 sTerminal:
     .4byte gSharedMem
-    .incbin "baserom.gba", 0xE010FC, 0x25C
+    .incbin "baserom.gba", 0xE010FC, 0xA0
+    .global gCardPasswordDigitSprites
+gCardPasswordDigitSprites:
+    .incbin "baserom.gba", 0xE0119C, 0xAC
+    .global gCursorSpritesStaticFrames
+gCursorSpritesStaticFrames:
+    .incbin "baserom.gba", 0xE01248, 0xE0
+    .global gCursorSpritesAnimatedFrames
+gCursorSpritesAnimatedFrames:
+    .incbin "baserom.gba", 0xE01328, 0x30
 
 //god_cards.c
     .global gGodCards @E01358
@@ -446,6 +587,8 @@ gTileBufferC:
 //copyright_screens.c
     .global gDataBlock_1937
 gDataBlock_1937:
+    .global gLicensedLogoPalette
+gLicensedLogoPalette:
     .incbin "baserom.gba", 0xE01370, 0x20
 
     .global gLicensedLogoTiles
@@ -454,7 +597,10 @@ gLicensedLogoTiles:
 
     .global gLicensedLogoRows
 gLicensedLogoRows:
-    .incbin "baserom.gba", 0xE01750, 0x700
+    .incbin "baserom.gba", 0xE01750, 0x500
+    .global gPaletteBlockC
+gPaletteBlockC:
+    .incbin "baserom.gba", 0xE01C50, 0x200
 
     .global gKonamiLogoBlockA
 gKonamiLogoBlockA:
@@ -462,7 +608,10 @@ gKonamiLogoBlockA:
 
     .global gSbb1FRowsF
 gSbb1FRowsF:
-    .incbin "baserom.gba", 0xE02610, 0x840
+    .incbin "baserom.gba", 0xE02610, 0x800
+    .global gPaletteBlockB
+gPaletteBlockB:
+    .incbin "baserom.gba", 0xE02E10, 0x40
 
     .global gKonamiLogoBlockB
 gKonamiLogoBlockB:
@@ -470,7 +619,25 @@ gKonamiLogoBlockB:
 
     .global gSbb1ERowsB
 gSbb1ERowsB:
-    .incbin "baserom.gba", 0xE03E10, 0x6FA0
+    .incbin "baserom.gba", 0xE03E10, 0x800
+    .global gPaletteBlockA
+gPaletteBlockA:
+    .incbin "baserom.gba", 0xE04610, 0x200
+    .global gBgTilesLargeA
+gBgTilesLargeA:
+    .incbin "baserom.gba", 0xE04810, 0x2000
+    .global gBgTilesLargeB
+gBgTilesLargeB:
+    .incbin "baserom.gba", 0xE06810, 0x2000
+    .global gCbb1BlockB
+gCbb1BlockB:
+    .incbin "baserom.gba", 0xE08810, 0x2000
+    .global gCbb1BlockA
+gCbb1BlockA:
+    .incbin "baserom.gba", 0xE0A810, 0xA0
+    .global gSbb1ERowsA
+gSbb1ERowsA:
+    .incbin "baserom.gba", 0xE0A8B0, 0x500
 
     .global gSbb1FRowsH
 gSbb1FRowsH:
@@ -490,7 +657,43 @@ gSbb1FRowsC:
 
     .global gSbb1FRowsB
 gSbb1FRowsB:
-    .incbin "baserom.gba", 0xE0C1B0, 0xB64
+    .incbin "baserom.gba", 0xE0C1B0, 0x500
+    .global sMothsAbleToEvolve
+sMothsAbleToEvolve:
+    .incbin "baserom.gba", 0xE0C6B0, 0x8
+    .global sNextMothEvolution
+sNextMothEvolution:
+    .incbin "baserom.gba", 0xE0C6B8, 0x8
+    .global sPermanentEffects
+sPermanentEffects:
+    .incbin "baserom.gba", 0xE0C6C0, 0x140
+    .global gPermanentEffectRetHandlersB
+gPermanentEffectRetHandlersB:
+    .incbin "baserom.gba", 0xE0C800, 0x140
+    .global gPermanentEffectHandlers
+gPermanentEffectHandlers:
+    .incbin "baserom.gba", 0xE0C940, 0x140
+    .global gPermanentEffectRetHandlers
+gPermanentEffectRetHandlers:
+    .incbin "baserom.gba", 0xE0CA80, 0x140
+    .global gCardAttributeStrings
+gCardAttributeStrings:
+    .incbin "baserom.gba", 0xE0CBC0, 0x30
+    .global gCardGfxLookup
+gCardGfxLookup:
+    .incbin "baserom.gba", 0xE0CBF0, 0x30
+    .global gSortableEntries
+gSortableEntries:
+    .incbin "baserom.gba", 0xE0CC20, 0x4
+    .global gSortRangeStack
+gSortRangeStack:
+    .incbin "baserom.gba", 0xE0CC24, 0x4
+    .global gCardSortFuncs
+gCardSortFuncs:
+    .incbin "baserom.gba", 0xE0CC28, 0xE8
+    .global gSaveBuffer
+gSaveBuffer:
+    .incbin "baserom.gba", 0xE0CD10, 0x4
 
 //copyright_screens.c end
 
@@ -501,21 +704,185 @@ gSbb1FRowsB:
 
     .global gStringTilePtrs
 gStringTilePtrs:
-    .incbin "baserom.gba", 0xE0CD14, 0x2B0
+    .incbin "baserom.gba", 0xE0CD14, 0x6C
+    .global gTitleSpriteGroups
+gTitleSpriteGroups:
+    .incbin "baserom.gba", 0xE0CD80, 0x1C
+    .global gTitleSpriteTiles
+gTitleSpriteTiles:
+    .incbin "baserom.gba", 0xE0CD9C, 0x4
+    .global gTitlePalette
+gTitlePalette:
+    .incbin "baserom.gba", 0xE0CDA0, 0x4
+    .global gTitleTileRows
+gTitleTileRows:
+    .incbin "baserom.gba", 0xE0CDA4, 0x4
+    .global gTitleTilesEnglish
+gTitleTilesEnglish:
+    .incbin "baserom.gba", 0xE0CDA8, 0x4
+    .global gTitlePaletteNewGame
+gTitlePaletteNewGame:
+    .incbin "baserom.gba", 0xE0CDAC, 0x4
+    .global gTitleScrollPos
+gTitleScrollPos:
+    .incbin "baserom.gba", 0xE0CDB0, 0x4
+    .global gTitleBldAlphaTable
+gTitleBldAlphaTable:
+    .incbin "baserom.gba", 0xE0CDB4, 0x3C
+    .global gTradeMenuFuncs
+gTradeMenuFuncs:
+    .incbin "baserom.gba", 0xE0CDF0, 0x10
+    .global gTradeMenuPhaseFuncs
+gTradeMenuPhaseFuncs:
+    .incbin "baserom.gba", 0xE0CE00, 0x18
+    .global gTradeSortHandlersTrunk
+gTradeSortHandlersTrunk:
+    .incbin "baserom.gba", 0xE0CE18, 0x28
+    .global gTradeSortHandlersReceived
+gTradeSortHandlersReceived:
+    .incbin "baserom.gba", 0xE0CE40, 0x28
+    .global gTradeSortHandlersOffer
+gTradeSortHandlersOffer:
+    .incbin "baserom.gba", 0xE0CE68, 0x28
+    .global gTradeCursorHandlersA
+gTradeCursorHandlersA:
+    .incbin "baserom.gba", 0xE0CE90, 0x10
+    .global gTradeCursorHandlersC
+gTradeCursorHandlersC:
+    .incbin "baserom.gba", 0xE0CEA0, 0x10
+    .global gTradeCursorHandlersB
+gTradeCursorHandlersB:
+    .incbin "baserom.gba", 0xE0CEB0, 0x10
+    .global gTradeFuncsA
+gTradeFuncsA:
+    .incbin "baserom.gba", 0xE0CEC0, 0x8
+    .global gTradeOfferCursorFuncs
+gTradeOfferCursorFuncs:
+    .incbin "baserom.gba", 0xE0CEC8, 0x18
+    .global gCardTypeStrings
+gCardTypeStrings:
+    .incbin "baserom.gba", 0xE0CEE0, 0x60
+    .global gCardStringPtrs
+gCardStringPtrs:
+    .incbin "baserom.gba", 0xE0CF40, 0x60
+    .global gCardLookupTable
+gCardLookupTable:
+    .incbin "baserom.gba", 0xE0CFA0, 0x20
+    .global gActionFlagBits
+gActionFlagBits:
+    .incbin "baserom.gba", 0xE0CFC0, 0x4
 
 
     .section .data2
 
     .global gCardTypeTable
 gCardTypeTable:
-    .incbin "baserom.gba", 0xE0CFDC, 0xB0
+    .incbin "baserom.gba", 0xE0CFDC, 0x18
+    .global gSpellTypeTable
+gSpellTypeTable:
+    .incbin "baserom.gba", 0xE0CFF4, 0x98
 
 
     .section .data3
+    .global gEffectTypeTable
+gEffectTypeTable:
     .incbin "baserom.gba", 0xE0E384, 0x3C
 
     .section .data3_2
-    .incbin "baserom.gba", 0xE0E41E, 0x192E
+    .incbin "baserom.gba", 0xE0E41E, 0xA
+    .global gMoveOffsetX9
+gMoveOffsetX9:
+    .incbin "baserom.gba", 0xE0E428, 0x36
+    .global gMoveOffsetY9
+gMoveOffsetY9:
+    .incbin "baserom.gba", 0xE0E45E, 0x36
+    .global gDirectionTable
+gDirectionTable:
+    .incbin "baserom.gba", 0xE0E494, 0x38
+    .global gTextCursorTileMapB
+gTextCursorTileMapB:
+    .incbin "baserom.gba", 0xE0E4CC, 0x70
+    .global gTextCursorTileMapA
+gTextCursorTileMapA:
+    .incbin "baserom.gba", 0xE0E53C, 0x138
+    .global gTextCursorTileMapD
+gTextCursorTileMapD:
+    .incbin "baserom.gba", 0xE0E674, 0xE0
+    .global gTextCursorTileMapC
+gTextCursorTileMapC:
+    .incbin "baserom.gba", 0xE0E754, 0xE0
+    .global gDirectionDeltaX
+gDirectionDeltaX:
+    .incbin "baserom.gba", 0xE0E834, 0x4
+    .global gDirectionDeltaY
+gDirectionDeltaY:
+    .incbin "baserom.gba", 0xE0E838, 0x4
+    .global gBlendListF
+gBlendListF:
+    .incbin "baserom.gba", 0xE0E83C, 0x18
+    .global gFrameWaitList
+gFrameWaitList:
+    .incbin "baserom.gba", 0xE0E854, 0x11
+    .global gBlendListE
+gBlendListE:
+    .incbin "baserom.gba", 0xE0E865, 0xC8F
+    .global gRandomTextPtrs
+gRandomTextPtrs:
+    .incbin "baserom.gba", 0xE0F4F4, 0x10
+    .global gRandomTextPtrsC
+gRandomTextPtrsC:
+    .incbin "baserom.gba", 0xE0F504, 0x24
+    .global gRandomTextPtrsB
+gRandomTextPtrsB:
+    .incbin "baserom.gba", 0xE0F528, 0x18
+    .global gRandomTextPtrsG
+gRandomTextPtrsG:
+    .incbin "baserom.gba", 0xE0F540, 0x54
+    .global gRandomTextPtrsF
+gRandomTextPtrsF:
+    .incbin "baserom.gba", 0xE0F594, 0x54
+    .global gRandomTextPtrsE
+gRandomTextPtrsE:
+    .incbin "baserom.gba", 0xE0F5E8, 0x18
+    .global gRandomTextPtrsD
+gRandomTextPtrsD:
+    .incbin "baserom.gba", 0xE0F600, 0x18
+    .global gBlendPairsB
+gBlendPairsB:
+    .incbin "baserom.gba", 0xE0F618, 0x43
+    .global gBlendPairsA
+gBlendPairsA:
+    .incbin "baserom.gba", 0xE0F65B, 0x2D
+    .global gPaletteIndexListB
+gPaletteIndexListB:
+    .incbin "baserom.gba", 0xE0F688, 0x12
+    .global gPaletteIndexListA
+gPaletteIndexListA:
+    .incbin "baserom.gba", 0xE0F69A, 0x12
+    .global gPaletteIndexListG
+gPaletteIndexListG:
+    .incbin "baserom.gba", 0xE0F6AC, 0x62E
+    .global gOamOffsetTableA
+gOamOffsetTableA:
+    .incbin "baserom.gba", 0xE0FCDA, 0x14
+    .global gOamOffsetTableB
+gOamOffsetTableB:
+    .incbin "baserom.gba", 0xE0FCEE, 0x16
+    .global gShakePatternA
+gShakePatternA:
+    .incbin "baserom.gba", 0xE0FD04, 0x10
+    .global gShakePatternB
+gShakePatternB:
+    .incbin "baserom.gba", 0xE0FD14, 0x10
+    .global gShakeCountA
+gShakeCountA:
+    .incbin "baserom.gba", 0xE0FD24, 0x10
+    .global gShakeCountB
+gShakeCountB:
+    .incbin "baserom.gba", 0xE0FD34, 0x10
+    .global gFlagBitMasks
+gFlagBitMasks:
+    .incbin "baserom.gba", 0xE0FD44, 0x8
 
     //E0FD4C
 
@@ -523,7 +890,30 @@ gCardTypeTable:
     .section .data4
     .global gUnnamedDataBlockB
 gUnnamedDataBlockB:
-    .incbin "baserom.gba", 0xE1165C, 0xD0
+    .global gCardPasswordTable
+gCardPasswordTable:
+    .incbin "baserom.gba", 0xE1165C, 0x8
+    .global gCardPasswordTableAlt
+gCardPasswordTableAlt:
+    .incbin "baserom.gba", 0xE11664, 0x18
+    .global gPasswordDigitsSpecialB
+gPasswordDigitsSpecialB:
+    .incbin "baserom.gba", 0xE1167C, 0x8
+    .global gPasswordDigitsSpecialA
+gPasswordDigitsSpecialA:
+    .incbin "baserom.gba", 0xE11684, 0x8
+    .global gMiniIconAttributeTiles
+gMiniIconAttributeTiles:
+    .incbin "baserom.gba", 0xE1168C, 0x30
+    .global gMiniCardTileOffsets
+gMiniCardTileOffsets:
+    .incbin "baserom.gba", 0xE116BC, 0x32
+    .global gSpriteOffsetTable5
+gSpriteOffsetTable5:
+    .incbin "baserom.gba", 0xE116EE, 0x32
+    .global gBg2OffsetTable
+gBg2OffsetTable:
+    .incbin "baserom.gba", 0xE11720, 0xC
 
     .global gSpriteCoordListD
 gSpriteCoordListD:

@@ -10,19 +10,9 @@ enum MothEvolution {
   NUM_MOTH_EVO
 };
 
-CONST_DATA unsigned short sMothsAbleToEvolve[NUM_MOTH_EVO] = {
-  [MOTH_EVO_PETIT_MOTH] = PETIT_MOTH,
-  [MOTH_EVO_LARVAE_MOTH] = LARVAE_MOTH,
-  [MOTH_EVO_COCOON_OF_EVOLUTION] = COCOON_OF_EVOLUTION,
-  [MOTH_EVO_GREAT_MOTH] = GREAT_MOTH
-};
+extern CONST_DATA unsigned short sMothsAbleToEvolve[NUM_MOTH_EVO];
 
-CONST_DATA unsigned short sNextMothEvolution[NUM_MOTH_EVO] = {
-  [MOTH_EVO_PETIT_MOTH] = LARVAE_MOTH,
-  [MOTH_EVO_LARVAE_MOTH] = COCOON_OF_EVOLUTION,
-  [MOTH_EVO_COCOON_OF_EVOLUTION] = GREAT_MOTH,
-  [MOTH_EVO_GREAT_MOTH] = PERFECTLY_ULTIMATE_GREAT_MOTH
-};
+extern CONST_DATA unsigned short sNextMothEvolution[NUM_MOTH_EVO];
 
 extern void (*sPermanentEffects[]) (void);
 extern unsigned char (*gPermanentEffectRetHandlersB[]) (void);

@@ -58,29 +58,29 @@ static CONST_DATA unsigned char gCardSortModeTableC[] = {
 }; 
 
 //TODO: use sorting enum
-static CONST_DATA unsigned char gDeckSortCursorNextD[] = {
+CONST_DATA unsigned char gDeckSortCursorNextD[] = {
   10, 10, 0, 1, 2, 3, 4, 5, 6, 7, 8
 };
 
-static CONST_DATA unsigned char gDeckSortCursorNextC[] = {
+CONST_DATA unsigned char gDeckSortCursorNextC[] = {
   2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 0
 };
 
-static CONST_DATA unsigned char gDeckSortCursorNextB[] = {
+CONST_DATA unsigned char gDeckSortCursorNextB[] = {
   1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 10
 };
 
-static CONST_DATA unsigned char gDeckSortCursorNextA[] = {
+CONST_DATA unsigned char gDeckSortCursorNextA[] = {
   1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 10
 };
 
 //y pos
-static CONST_DATA unsigned char gDeckSortCursorTileA[] = {
+CONST_DATA unsigned char gDeckSortCursorTileA[] = {
   0x30, 0x30, 0x40, 0x40, 0x50, 0x50, 0x60, 0x60, 0x70, 0x70, 0x88
 };
 
 //x pos
-static CONST_DATA unsigned char gDeckSortCursorTileB[] = {
+CONST_DATA unsigned char gDeckSortCursorTileB[] = {
   0x10, 0x70, 0x10, 0x70, 0x10, 0x70, 0x10, 0x70, 0x10, 0x70, 0x10
 };
 

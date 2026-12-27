@@ -14,4 +14,10 @@ gScrollThumbPalette:
     
     .global gUnnamedDataBlockC
 gUnnamedDataBlockC:
-    .incbin "baserom.gba", 0x91C88, 0xC0
+    .incbin "baserom.gba", 0x91C88, 0x20
+    .global gTitleTiles
+gTitleTiles:
+    .incbin "baserom.gba", 0x91CA8, 0x80
+    .global gSubMenuCursorPalette
+gSubMenuCursorPalette:
+    .incbin "baserom.gba", 0x91D28, 0x20
