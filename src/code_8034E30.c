@@ -50,7 +50,7 @@ extern struct MusicPlayerInfo g2025840;
 void m4aMPlayFadeOut(struct MusicPlayerInfo *mplayInfo, unsigned short speed);
 void m4aMPlayVolumeControl (struct MusicPlayerInfo*, unsigned short, unsigned short);
 
-static inline unsigned char sub_80350F4_inline (struct MusicPlayerInfo *info) {
+static inline unsigned char IsSongPlayingInline (struct MusicPlayerInfo *info) {
   //TODO: see MUSICPLAYER_STATUS_PAUSE define
   if (!(info->status & 0xFFFF))
     return 0;
@@ -59,7 +59,7 @@ static inline unsigned char sub_80350F4_inline (struct MusicPlayerInfo *info) {
   return 1;
 }
 
-static inline unsigned char sub_8035128_inline (unsigned short arg0) {
+static inline unsigned char IsSongNumberInvalidInline (unsigned short arg0) {
   if (arg0 < 800 && arg0 < (unsigned short)UNK2C5)
     return 0;
   return 1;
@@ -68,7 +68,7 @@ static inline unsigned char sub_8035128_inline (unsigned short arg0) {
 void TryPlaySongUnlessPairedSongPlaying (unsigned short arg0) {
   unsigned r2;
   struct MusicPlayerInfo *info;
-  if (sub_8035128_inline(arg0))
+  if (IsSongNumberInvalidInline(arg0))
     return;
   switch (arg0) {
     case 0xF2:
@@ -93,7 +93,7 @@ void TryPlaySongUnlessPairedSongPlaying (unsigned short arg0) {
       return;
   }
   info = g8AFBD0C[g8AFBDE4[r2].unk4].unk0;
-  if (info->songHeader != g8AFBDE4[r2].unk0 || !sub_80350F4_inline(info))
+  if (info->songHeader != g8AFBDE4[r2].unk0 || !IsSongPlayingInline(info))
     m4aSongNumStartOrChange(arg0);
 }
 
@@ -130,7 +130,7 @@ void StopFootstepSound (void) {
 
 void StopSongByNumber (unsigned arg0) {
   unsigned short arg0_u16 = arg0;
-  if (!sub_8035128_inline(arg0_u16))
+  if (!IsSongNumberInvalidInline(arg0_u16))
     m4aSongNumStop(arg0_u16);
 }
 
@@ -146,7 +146,7 @@ void FadeOutAllMusic (unsigned short arg0) {
 }
 
 static void FadeOutSongIfPlaying (unsigned short arg0, unsigned short arg1) {
-  if (!sub_8035128_inline(arg0) &&
+  if (!IsSongNumberInvalidInline(arg0) &&
       g8AFBD0C[g8AFBDE4[arg0].unk4].unk0->songHeader == g8AFBDE4[arg0].unk0)
     m4aMPlayFadeOut(g8AFBD0C[g8AFBDE4[arg0].unk4].unk0, arg1);
 }

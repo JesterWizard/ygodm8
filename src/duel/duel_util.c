@@ -525,7 +525,7 @@ void InitDuelTextboxDisplay (void) {
   InitTextboxDisplay();
 }
 
-void nullsub_8043CB8 (void) {}
+void EmptyFunc_8043CB8 (void) {}
 
 //debug menu that lets you place any card anywhere on the board
 void DebugCardPlacementMenu (void) {

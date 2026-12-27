@@ -27,8 +27,8 @@ void DrawTrunkCardCostTiles(void);
 
 void ClearMenuOamBufferForRefresh (void);
 void LoadScrollbarAndCursorGraphics (void);
-void nullsub_0800A6C8 (void);
-void nullsub_0800A6CC (void);
+void EmptyFunc_800A6C8 (void);
+void EmptyFunc_800A6CC (void);
 
 unsigned char IsCardWithinDeckQuantityLimit (unsigned short);
 unsigned char GetPlayerDeckSize (void);
@@ -350,14 +350,14 @@ void RefreshScrollbarAndCursorGraphics (unsigned char arg0) {
       break;
     case 1:
       LoadScrollbarAndCursorGraphics();
-      nullsub_0800A6C8();
-      nullsub_0800A6CC();
+      EmptyFunc_800A6C8();
+      EmptyFunc_800A6CC();
       break;
     case 2:
-      nullsub_0800A6C8();
+      EmptyFunc_800A6C8();
       break;
     case 3:
-      nullsub_0800A6C8();
+      EmptyFunc_800A6C8();
       break;
   }
 }
@@ -374,10 +374,10 @@ void LoadScrollbarAndCursorGraphics (void) {
   CpuCopy16(g8091CA8 + 0x40, gVr + 0x12800 / 2, 64);
 }
 
-void nullsub_0800A6C8 (void) {
+void EmptyFunc_800A6C8 (void) {
 }
 
-void nullsub_0800A6CC (void) {
+void EmptyFunc_800A6CC (void) {
 }
 
 //almost the same as RunDuelTrunkSortingMenu in duel trunk
@@ -549,11 +549,11 @@ void InitTrunkMenuWindowAndBackgrounds (void) {
   LoadBgOffsets();
 }
 
-void nullsub_800AB0C (void);
+void TrunkMenuVBlankCallbackMode2Empty (void);
 void LoadOamPalettesAndEnableTrunkDisplayInVBlank (void);
-void nullsub_800AB2C (void);
-void nullsub_800AB30 (void);
-void nullsub_800AB34 (void);
+void TrunkMenuVBlankCallbackMode4Empty (void);
+void TrunkMenuVBlankCallbackMode6Empty (void);
+void TrunkMenuVBlankCallbackMode5Empty (void);
 void ApplyTrunkWindowAndLoadOamInVBlank (void);
 void LoadOamAndPalettesForTrunkMenuInVBlank (void);
 void LoadOamPalettesAndApplyTrunkWindowInVBlank (void);
@@ -566,19 +566,19 @@ void SetTrunkMenuVBlankCallbackForMode (unsigned char arg0) {
       SetVBlankCallback(InitTrunkMenuWindowAndBackgrounds);
       break;
     case 2:
-      SetVBlankCallback(nullsub_800AB0C);
+      SetVBlankCallback(TrunkMenuVBlankCallbackMode2Empty);
       break;
     case 3:
       SetVBlankCallback(LoadOamPalettesAndEnableTrunkDisplayInVBlank);
       break;
     case 4:
-      SetVBlankCallback(nullsub_800AB2C);
+      SetVBlankCallback(TrunkMenuVBlankCallbackMode4Empty);
       break;
     case 6:
-      SetVBlankCallback(nullsub_800AB30);
+      SetVBlankCallback(TrunkMenuVBlankCallbackMode6Empty);
       break;
     case 5:
-      SetVBlankCallback(nullsub_800AB34);
+      SetVBlankCallback(TrunkMenuVBlankCallbackMode5Empty);
       break;
     case 7:
       SetVBlankCallback(ApplyTrunkWindowAndLoadOamInVBlank);
@@ -593,7 +593,7 @@ void SetTrunkMenuVBlankCallbackForMode (unsigned char arg0) {
   WaitForVBlank();
 }
 
-void nullsub_800AB0C (void) {
+void TrunkMenuVBlankCallbackMode2Empty (void) {
 }
 
 void LoadOamPalettesAndEnableTrunkDisplayInVBlank (void) {
@@ -602,13 +602,13 @@ void LoadOamPalettesAndEnableTrunkDisplayInVBlank (void) {
   REG_DISPCNT = 0xFC << 7;
 }
 
-void nullsub_800AB2C (void) {
+void TrunkMenuVBlankCallbackMode4Empty (void) {
 }
 
-void nullsub_800AB30 (void) {
+void TrunkMenuVBlankCallbackMode6Empty (void) {
 }
 
-void nullsub_800AB34 (void) {
+void TrunkMenuVBlankCallbackMode5Empty (void) {
 }
 
 void ApplyTrunkWindowAndLoadOamInVBlank (void) {
@@ -631,7 +631,7 @@ void LoadOamPalettesAndApplyTrunkWindowInVBlank (void) {
   REG_DISPCNT &= 0xFEFF;
 }
 
-void nullsub_0800ABA4 (void) {
+void EmptyFunc_800ABA4 (void) {
 }
 
 void LoadVRAMForTrunkMenu (void) {
@@ -651,7 +651,7 @@ void LoadTrunkCharblocks2And3 (void) {
   LoadCharblock3();
 }
 
-void nullsub_0800ABE0 (void) {
+void EmptyFunc_800ABE0 (void) {
 }
 
 void ReloadTrunkCharblocksAfterSortToggle (void) {

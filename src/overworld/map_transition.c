@@ -19,20 +19,20 @@ u32 IsImpassable (u16);
 u32 GetCollisionConnectionType (u16);
 extern u8 g2021D6C[]; // only used in unused function?
 
-static inline int sub_80524A4_inline (u16 arg0) {
+static inline int GetConnectedMapIdInline (u16 arg0) {
   arg0 &= 0x700;
   return gMapData[gOverworld.map.id][gOverworld.map.state]->unk168[arg0 >> 8].unk4;
 }
 
-static inline void sub_80524D8_inline (u16 arg0) {
-  gOverworld.map.unk8 = sub_80524A4_inline(arg0);
+static inline void TransitionToWorldMapInline (u16 arg0) {
+  gOverworld.map.unk8 = GetConnectedMapIdInline(arg0);
   gOverworld.map.unk6 = 4;
 }
 
 static void TransitionToOtherMap (u16 arg0) {
   u8 temp, temp2;
   gOverworld.map.unk6 = (arg0 & 0x700) >> 8;
-  temp = sub_80524A4_inline(arg0);
+  temp = GetConnectedMapIdInline(arg0);
   temp2 = gMapData[gOverworld.map.id][gOverworld.map.state]->unk168[gOverworld.map.unk6].unk5;
   SetMapIdAndState(temp, 0, temp2);
 }
@@ -47,7 +47,7 @@ void CheckMapTransition (void) {
     case 2: // transition to world map
       gOverworld.flags |= OVERWORLD_FLAG_MAP_TRANSITION;
       gOverworld.flags |= OVERWORLD_FLAG_WORLD_MAP_TRANSITION;
-      sub_80524D8_inline(temp);
+      TransitionToWorldMapInline(temp);
       break;
   }
 }
@@ -78,7 +78,7 @@ unsigned GetConnectedMapId (u16 arg0) {
 
 // only inline version is used
 static void TransitionToWorldMap (u16 arg0) {
-  gOverworld.map.unk8 = sub_80524A4_inline(arg0);
+  gOverworld.map.unk8 = GetConnectedMapIdInline(arg0);
   gOverworld.map.unk6 = 4;
 }
 

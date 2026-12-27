@@ -97,7 +97,7 @@ void InitDebugCounters (void) {
   }
 }
 
-void nullsub_8020188 (void) {
+void EmptyFunc_8020188 (void) {
 }
 
 void IncrementIndexedDebugCounterField0 (unsigned char arg0) {

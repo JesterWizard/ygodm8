@@ -31,7 +31,7 @@ static void LoadPalettesForOpponentDestructionFrame (void);
 static void LoadPalettesForPlayerDestructionFrame (void);
 static void PlayTargetedMonsterSlashOnSide (unsigned char);
 static unsigned char IsTargetedSlashAnimationPlaying (void);
-static void nullsub_0801C730 (void);
+static void EmptyFunc_801C730 (void);
 static void EnableObjectsForTargetedSlashInVBlank (void);
 static void LoadOamAndBgOffsetsForTargetedSlash (void);
 static void DisableObjectsAndResetBgOffsetsAfterTargetedSlash (void);
@@ -46,7 +46,7 @@ static void LoadOamForLifePointCounterUpdate (void);
 static void DisableObjectsAfterLifePointDisplay (void);
 static void PlayDirectMonsterSlashOnSide (unsigned char);
 static unsigned char IsDirectSlashAnimationPlaying (void);
-static void nullsub_0801CE68 (void);
+static void EmptyFunc_801CE68 (void);
 static void LoadObjVRAMForDirectSlash (void);
 static void EnableObjectsForDirectSlashInVBlank (void);
 static void LoadOamForDirectSlashFrame (void);
@@ -795,7 +795,7 @@ static void PlayTargetedMonsterSlashOnSide (unsigned char arg0) {
     WaitForVBlank();
     AdvanceTargetedSlashAnimationFrame();
   } while (IsTargetedSlashAnimationPlaying());
-  nullsub_0801C730();
+  EmptyFunc_801C730();
   SetVBlankCallback(DisableObjectsAndResetBgOffsetsAfterTargetedSlash);
   WaitForVBlank();
 }
@@ -804,7 +804,7 @@ static unsigned char IsTargetedSlashAnimationPlaying (void) {
   return gE0081C->unk0 || gE0081C->unk1;
 }
 
-static void nullsub_0801C730 (void) {
+static void EmptyFunc_801C730 (void) {
 }
 
 static void EnableObjectsForTargetedSlashInVBlank (void) {
@@ -1069,7 +1069,7 @@ static void PlayDirectMonsterSlashOnSide (unsigned char arg0) {
     WaitForVBlank();
     AdvanceDirectSlashAnimationFrame();
   } while (IsDirectSlashAnimationPlaying());
-  nullsub_0801CE68();
+  EmptyFunc_801CE68();
   SetVBlankCallback(VBlankCbDisableObjects);
   WaitForVBlank();
 }
@@ -1080,7 +1080,7 @@ static unsigned char IsDirectSlashAnimationPlaying (void) {
   return 1;
 }
 
-static void nullsub_0801CE68 (void) {
+static void EmptyFunc_801CE68 (void) {
 }
 
 static void LoadObjVRAMForDirectSlash (void) {

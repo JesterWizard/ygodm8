@@ -22,11 +22,11 @@ void MoveDeckSortCursorLeft (void);
 void MoveDeckSortCursorRight (void);
 void ConfirmDeckSortSelection (void);
 void ClearDeckSortCursorOam (void);
-void nullsub_801F554 (void);
+void DeckMenuVBlankCallbackMode2Empty (void);
 void LoadOamPalettesAndEnableDeckMenuDisplayInVBlank (void);
-void nullsub_801F574 (void);
-void nullsub_801F578 (void);
-void nullsub_801F57C (void);
+void DeckMenuVBlankCallbackMode4Empty (void);
+void DeckMenuVBlankCallbackMode6Empty (void);
+void DeckMenuVBlankCallbackMode5Empty (void);
 void ApplyDeckMenuWindowAndLoadOamInVBlank (void);
 void LoadOamAndPalettesForDeckMenuInVBlank (void);
 void LoadOamPalettesAndApplyDeckWindowInVBlank (void);
@@ -362,19 +362,19 @@ void SetDeckMenuVBlankCallbackForMode (u8 arg0) {
       SetVBlankCallback(InitDeckMenuWindowAndBackgrounds);
       break;
     case 2:
-      SetVBlankCallback(nullsub_801F554);
+      SetVBlankCallback(DeckMenuVBlankCallbackMode2Empty);
       break;
     case 3:
       SetVBlankCallback(LoadOamPalettesAndEnableDeckMenuDisplayInVBlank);
       break;
     case 4:
-      SetVBlankCallback(nullsub_801F574);
+      SetVBlankCallback(DeckMenuVBlankCallbackMode4Empty);
       break;
     case 6:
-      SetVBlankCallback(nullsub_801F578);
+      SetVBlankCallback(DeckMenuVBlankCallbackMode6Empty);
       break;
     case 5:
-      SetVBlankCallback(nullsub_801F57C);
+      SetVBlankCallback(DeckMenuVBlankCallbackMode5Empty);
       break;
     case 7:
       SetVBlankCallback(ApplyDeckMenuWindowAndLoadOamInVBlank);
@@ -390,7 +390,7 @@ void SetDeckMenuVBlankCallbackForMode (u8 arg0) {
   WaitForVBlank();
 }
 
-void nullsub_801F554 (void) {
+void DeckMenuVBlankCallbackMode2Empty (void) {
 }
 
 void LoadOamPalettesAndEnableDeckMenuDisplayInVBlank (void) {
@@ -399,13 +399,13 @@ void LoadOamPalettesAndEnableDeckMenuDisplayInVBlank (void) {
   REG_DISPCNT = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
 }
 
-void nullsub_801F574 (void) {
+void DeckMenuVBlankCallbackMode4Empty (void) {
 }
 
-void nullsub_801F578 (void) {
+void DeckMenuVBlankCallbackMode6Empty (void) {
 }
 
-void nullsub_801F57C (void) {
+void DeckMenuVBlankCallbackMode5Empty (void) {
 }
 
 void ApplyDeckMenuWindowAndLoadOamInVBlank (void) {
@@ -428,7 +428,7 @@ void LoadOamPalettesAndApplyDeckWindowInVBlank (void) {
   REG_DISPCNT &= ~DISPCNT_BG0_ON;
 }
 
-void nullsub_0801F5EC (void) {
+void EmptyFunc_801F5EC (void) {
 }
 
 void LoadVRAMForDeckMenu (void) {
@@ -449,7 +449,7 @@ void LoadCharblocks234AndPalettesForDeckMenu (void) {
   LoadCharblock2();
 }
 
-void nullsub_0801F62C (void) {
+void EmptyFunc_801F62C (void) {
 }
 
 void ReloadDeckCharblocksAfterSortToggle (void) {

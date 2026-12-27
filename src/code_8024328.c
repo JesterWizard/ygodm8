@@ -4,7 +4,7 @@
 // the default entry in the duel callback table at 0x08E010A4 in data5.s).
 // Retail body is a lone `bx lr` in a 4-byte slot at 0x08024328..0x0802432B
 // (zero padding after it, as for HandleLinkDuelDefaultState at 0x08024324).
-void nullsub_8024328(void)
+void EmptyFunc_8024328(void)
 {
 }
 
@@ -44,8 +44,8 @@ void PerformLinkHandshakeWithRetries(void);
 u16 ComputeLinkDataChecksum(u8 *data, u32 len);
 void ExchangeLinkDataForLinkRoles(void);
 
-// Placed in .text right after nullsub_8024328, landing at 0x0802432C between
-// nullsub_8024328 and ExchangeLinkDuelPacketWithChecksum.
+// Placed in .text right after EmptyFunc_8024328, landing at 0x0802432C between
+// EmptyFunc_8024328 and ExchangeLinkDuelPacketWithChecksum.
 void StartZeroLengthLinkTransfer(void)
 {
     InitializeLinkTransferState();

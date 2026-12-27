@@ -906,7 +906,7 @@ static void ResetTradeTrunkCursor (void) {
 }
 
 //TODO
-static inline u8 sub_8036CE8_inline (u16 arg0, u8 arg1) {
+static inline u8 WouldExceedTradeTrunkQtyLimitInline (u16 arg0, u8 arg1) {
   if (!arg0)
     return 1;
   if (arg0 > 800)
@@ -930,7 +930,7 @@ static u8 WouldExceedTradeTrunkQtyLimit (u16 arg0, u8 arg1) {
   return 0;
 }
 
-static inline u8 sub_8036D24_inline (u16 arg0, u8 arg1) {
+static inline u8 WouldUnderflowTradeTrunkQtyInline (u16 arg0, u8 arg1) {
   if (!arg0)
     return 1;
   if (arg0 > 800)
@@ -959,7 +959,7 @@ void AddTradeTrunkQty (u16 arg0, u8 arg1) {
     return;
   if (arg0 > 800)
     return;
-  if (!sub_8036CE8_inline(arg0, arg1))
+  if (!WouldExceedTradeTrunkQtyLimitInline(arg0, arg1))
     g2022EC0.unk0[arg0] += arg1;
   else
     g2022EC0.unk0[arg0] = 250;
@@ -970,7 +970,7 @@ static void RemoveTradeTrunkQty (u16 arg0, u8 arg1) {
     return;
   if (arg0 > 800)
     return;
-  if (!sub_8036D24_inline(arg0, arg1))
+  if (!WouldUnderflowTradeTrunkQtyInline(arg0, arg1))
     g2022EC0.unk0[arg0] -= arg1;
   else
     g2022EC0.unk0[arg0] = 0;
@@ -1047,7 +1047,7 @@ void MoveTradeReceivedCursorDown (u16 arg0) {
     g2022EC0.unkFB6 = 0;
 }
 
-static inline void sub_80377D4_inline (u16 arg0) {
+static inline void MoveTradeReceivedCursorUpInline (u16 arg0) {
   if (g2022EC0.unkFB6)
     if (g2022EC0.unkFB6 < arg0)
       g2022EC0.unkFB6 = 0;
@@ -1064,7 +1064,7 @@ static void SkipTradeReceivedCursorToNonZeroQtyCard (void) {
     u16 temp = GetTradeReceivedCardIdAtCursorOffset(2);
     if (g2022EC0.unk642[temp])
       break;
-    sub_80377D4_inline(1);
+    MoveTradeReceivedCursorUpInline(1);
   }
 }
 
@@ -1259,7 +1259,7 @@ u8 WouldUnderflowTradeReceivedQty (u16 arg0, u8 arg1) {
   return 0;
 }
 
-static inline u8 sub_8037828_inline (u16 arg0, u8 arg1) {
+static inline u8 WouldExceedTradeReceivedQtyLimitInline (u16 arg0, u8 arg1) {
   if (!arg0)
     return 1;
   if (arg0 > 800)
@@ -1271,7 +1271,7 @@ static inline u8 sub_8037828_inline (u16 arg0, u8 arg1) {
   return 0;
 }
 
-static inline u8 sub_803786C_inline (u16 arg0, u8 arg1) {
+static inline u8 WouldUnderflowTradeReceivedQtyInline (u16 arg0, u8 arg1) {
   if (!arg0)
     return 1;
   if (arg0 > 800)
@@ -1290,7 +1290,7 @@ void AddTradeReceivedQty (u32 arg0, u32 arg1) {
     return;
   if (arg0_u16 > 800)
     return;
-  if (!sub_8037828_inline(arg0_u16, arg1_u16))
+  if (!WouldExceedTradeReceivedQtyLimitInline(arg0_u16, arg1_u16))
     g2022EC0.unk642[arg0_u16] += arg1_u16;
   else
     g2022EC0.unk642[arg0_u16] = 250;
@@ -1301,7 +1301,7 @@ static void RemoveTradeReceivedQty (u16 arg0, u8 arg1) {
     return;
   if (arg0 > 800)
     return;
-  if (!sub_803786C_inline(arg0, arg1))
+  if (!WouldUnderflowTradeReceivedQtyInline(arg0, arg1))
     g2022EC0.unk642[arg0] -= arg1;
   else
     g2022EC0.unk642[arg0] = 0;
@@ -1385,7 +1385,7 @@ void MoveTradeOfferCursorDown (u16 arg0) {
     g2022EC0.unkFAE = 0;
 }
 
-static inline void sub_8038424_inline (u16 arg0) {
+static inline void MoveTradeOfferCursorUpInline (u16 arg0) {
   if (g2022EC0.unkFAE)
     if (g2022EC0.unkFAE < arg0)
       g2022EC0.unkFAE = 0;
@@ -1402,7 +1402,7 @@ void SkipTradeOfferCursorToNonZeroQtyCard (void) {
     u16 temp = GetTradeOfferCardIdAtCursorOffset(2);
     if (g2022EC0.unk321[temp])
       break;
-    sub_8038424_inline(1);
+    MoveTradeOfferCursorUpInline(1);
   }
 }
 
@@ -1604,7 +1604,7 @@ u32 WouldUnderflowTradeOfferQty (u16 arg0, u8 arg1) {
   return 0;
 }
 
-static inline u8 sub_8038478_inline (u16 arg0, u8 arg1) {
+static inline u8 WouldExceedTradeOfferQtyLimitInline (u16 arg0, u8 arg1) {
   if (!arg0)
     return 1;
   if (arg0 > 800)
@@ -1616,7 +1616,7 @@ static inline u8 sub_8038478_inline (u16 arg0, u8 arg1) {
   return 0;
 }
 
-static inline u8 sub_80384BC_inline (u16 arg0, u8 arg1) {
+static inline u8 WouldUnderflowTradeOfferQtyInline (u16 arg0, u8 arg1) {
   if (!arg0)
     return 1;
   if (arg0 > 800)
@@ -1633,7 +1633,7 @@ void AddTradeOfferQty (u16 arg0, u8 arg1) {
     return;
   if (arg0 > 800)
     return;
-  if (!sub_8038478_inline(arg0, arg1))
+  if (!WouldExceedTradeOfferQtyLimitInline(arg0, arg1))
     g2022EC0.unk321[arg0] += arg1;
   else
     g2022EC0.unk321[arg0] = 250;
@@ -1644,7 +1644,7 @@ void RemoveTradeOfferQty (u16 arg0, u8 arg1) {
     return;
   if (arg0 > 800)
     return;
-  if (!sub_80384BC_inline(arg0, arg1))
+  if (!WouldUnderflowTradeOfferQtyInline(arg0, arg1))
     g2022EC0.unk321[arg0] -= arg1;
   else
     g2022EC0.unk321[arg0] = 0;

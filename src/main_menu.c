@@ -756,11 +756,11 @@ void InitGameMenuDisplay (struct GameMenuData *menuData) {
 }
 
 __attribute__((section(".text_8025168")))
-void nullsub_8025168(void) {}
+void EmptyFunc_8025168(void) {}
 asm(".align 2, 0");
 
 __attribute__((section(".text_802516C")))
-void nullsub_802516C(void) {}
+void EmptyFunc_802516C(void) {}
 asm(".align 2, 0");
 
 __attribute__((section(".text_80250A8")))

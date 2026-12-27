@@ -356,7 +356,7 @@ static void TryInitiatingWorldMap (void) {
     SetMapIdAndState(g8E0D9C4[gWorldMapDestLocation][0], g8E0D9C4[gWorldMapDestLocation][1], g8E0D9C4[gWorldMapDestLocation][2]);
   }
   else
-    nullsub_804F76C();
+    EmptyFunc_804F76C();
   InitOverworld();
 }
 
@@ -1332,7 +1332,7 @@ void FadeOutMusicAndScreen (u8 arg0) {
   CmdFadeScreen(arg0);
 }
 
-void nullsub_804F76C (void) {
+void EmptyFunc_804F76C (void) {
 }
 
 void PlayOverworldMusic (void) {

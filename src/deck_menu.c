@@ -92,10 +92,10 @@ void RunDeckSortingMenu (void);
 void RefreshDeckMenuDisplay (unsigned char);
 void ReloadDeckCharblocksAfterSortMenu (void);
 void ReloadDeckCharblocksAfterSortToggle (void);
-void nullsub_0801F62C (void);
+void EmptyFunc_801F62C (void);
 void RunPlayerDeckTask (unsigned char);
 void RunTrunkTask (unsigned char);
-void nullsub_0801F5EC (void);
+void EmptyFunc_801F5EC (void);
 void UpdateFilteredInput_NoRepeat (void);
 unsigned char GetPlayerDeckSize (void);
 void DeckMenuSort (void);
@@ -105,7 +105,7 @@ void LoadDeckASubmenuBackground (void);
 void TryMovePosDownByAmount (unsigned char);
 void TryMovePosUpByAmount (unsigned char);
 void ToggleDeckDisplayMode (void);
-void nullsub_801DCEC (void);
+void EmptyFunc_801DCEC (void);
 unsigned char DecreaseDeckCardCount (unsigned char);
 extern unsigned short gStarterDeck[];
 
@@ -180,7 +180,7 @@ void DeckMenuMain (void) {
       case 0:
       default:
         RefreshDeckMenuDisplay(5);
-        nullsub_0801F62C();
+        EmptyFunc_801F62C();
         SetDeckMenuVBlankCallbackForMode(5);
         break;
     }
@@ -190,7 +190,7 @@ void DeckMenuMain (void) {
   RunPlayerDeckTask(8);
   RefreshDeckMenuDisplay(1);
   RunTrunkTask(9);
-  nullsub_0801F5EC();
+  EmptyFunc_801F5EC();
   SetDeckMenuVBlankCallbackForMode(2);
 }
 
@@ -639,7 +639,7 @@ void RunPlayerDeckTask (unsigned char task) {
       TryMoveSelectedCardToTrunk();
       break;
     case 8:
-      nullsub_801DCEC();
+      EmptyFunc_801DCEC();
       break;
   }
 }
@@ -736,7 +736,7 @@ void ToggleDeckDisplayMode (void) {
   PlayMusic(SFX_MOVE_CURSOR);
 }
 
-void nullsub_801DCEC (void) {
+void EmptyFunc_801DCEC (void) {
 }
 
 void CalculateCurrentDeckCost (void) {

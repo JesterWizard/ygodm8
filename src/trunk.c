@@ -230,11 +230,11 @@ int TrunkProcessInput (void);
 
 
 
-void nullsub_0800ABA4 (void);
+void EmptyFunc_800ABA4 (void);
 void SortingMenuMain (void);
 
 void ReloadTrunkCharblocksAfterSortToggle (void);
-void nullsub_0800ABE0 (void);
+void EmptyFunc_800ABE0 (void);
 
 void TrunkMenuMain (void) {
   unsigned keepProcessing = 1;
@@ -283,7 +283,7 @@ void TrunkMenuMain (void) {
       case NEW_B_BUTTON:
         PressBInTrunkMenu();
         keepProcessing = 0;
-        nullsub_0800ABA4();
+        EmptyFunc_800ABA4();
         SetTrunkMenuVBlankCallbackForMode(2);
         break;
       case NEW_START_BUTTON:
@@ -299,7 +299,7 @@ void TrunkMenuMain (void) {
       case 0: // no action?
       default:
         RefreshTrunkMenuDisplay(5);
-        nullsub_0800ABE0();
+        EmptyFunc_800ABE0();
         SetTrunkMenuVBlankCallbackForMode(5);
         break;
     }

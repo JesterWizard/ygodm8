@@ -1,10 +1,10 @@
 #include "global.h"
 
 static void LoadCopyrightScreensGfx (void);
-static void nullsub_8026BA4 (void);
+static void EmptyFunc_8026BA4 (void);
 static void LoadFirstKonamiScreenGfx (void);
 static void LoadSecondKonamiScreenGfx (void);
-static void nullsub_8026C28 (void);
+static void EmptyFunc_8026C28 (void);
 static void LoadLicensedByNintendoGfx (void);
 static void LoadLicensedByNintendoPalette (void);
 static void LoadFirstKonamiScreenPalette (void);
@@ -112,13 +112,13 @@ void CopyrightScreensMain (void) {
 }
 
 static void LoadCopyrightScreensGfx (void) {
-  nullsub_8026BA4();
+  EmptyFunc_8026BA4();
   SetVBlankCallback(VBlankCbCopyrightScreensBlank);
   WaitForVBlank();
   LoadLicensedByNintendoGfx();
   LoadFirstKonamiScreenGfx();
   LoadSecondKonamiScreenGfx();
-  nullsub_8026C28();
+  EmptyFunc_8026C28();
   LoadVRAM();
   LoadLicensedByNintendoPalette();
 }
@@ -150,7 +150,7 @@ static void LoadCountryFlagTilemap (u8 arg0) { //country flag tilemaps
   }
 }
 
-static void nullsub_8026BA4 (void) {
+static void EmptyFunc_8026BA4 (void) {
 }
 
 static void LoadFirstKonamiScreenGfx (void) {
@@ -168,7 +168,7 @@ static void LoadSecondKonamiScreenGfx (void) {
     CpuCopy16(gE03E10[i], gBgVram.sbb1E[i], 64); //tilemap
 }
 
-static void nullsub_8026C28 (void) {
+static void EmptyFunc_8026C28 (void) {
 }
 
 static void LoadLicensedByNintendoGfx (void) {
@@ -201,7 +201,7 @@ static void LoadSecondKonamiScreenPalette (void) {
   CpuCopy16(gE02E10, gPaletteBuffer, 64);
 }
 
-static void nullsub_8026D38 (void) {
+static void EmptyFunc_8026D38 (void) {
 }
 
 static void LoadLanguageSelectionPalette (void) {

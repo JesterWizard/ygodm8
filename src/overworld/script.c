@@ -54,7 +54,7 @@ void InitiateScript (struct Script *script) {
 
 
 
-static inline void sub_805342C_inline (u8* dest, u8* src) {
+static inline void CopyPortraitTilesToVRAMInline (u8* dest, u8* src) {
   int i, j;
   for (i = 0; i < 8; dest += 512, i++)
     for (j = 0; j < 512; j++)
@@ -77,7 +77,7 @@ void DisplayPortrait (struct ScriptCtx* scriptCtx) {
   WaitForVBlank();
   SetPortraitOam(oam, scriptCtx->unk85);
   LZ77UnCompWram(g8FA31C0[scriptCtx->portraitId][scriptCtx->unk84], gSharedMem);
-  sub_805342C_inline(gBgVram.cbb4 + 0x2000, gSharedMem);
+  CopyPortraitTilesToVRAMInline(gBgVram.cbb4 + 0x2000, gSharedMem);
   CpuCopy16(*g8FA3360[scriptCtx->portraitId], gPaletteBuffer + 256 + 0xC0, 128);
   if (CheckFlag(0xF3))
     ConvertPaletteRangeToTintedGrayscale(gPaletteBuffer, 0x1C0, 0x1FF);

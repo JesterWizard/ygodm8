@@ -5765,7 +5765,7 @@ static void ExecuteAiPermCardAttackFaceDownWithTrap(void)
     ExecuteAiPermCardAttackFaceUpWithTrap();
 }
 
-static void nullsub_800EA1C(void){}
+static void EmptyFunc_800EA1C(void){}
 
 static void ExecuteAiPlaceNonDestinyBoardTrap(void)
 {
@@ -6925,7 +6925,7 @@ static void SetAiPriorityForDirectAttackWithTrap (void) {
   SetAiPriorityForDirectAttackNoTrap();
 }
 
-static inline void sub_80111FC_inline (void) {
+static inline void UpdateAiPriorityAfterDirectAttackWithTrapInline (void) {
   if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE || IsDuelOver() != 1)
     return;
   if (GetDuelistStatus(WhoseTurn()) == 2)
@@ -6935,7 +6935,7 @@ static inline void sub_80111FC_inline (void) {
 }
 
 static void UpdateAiPriorityAfterDirectAttackWithTrap (void) {
-  sub_80111FC_inline();
+  UpdateAiPriorityAfterDirectAttackWithTrapInline();
 }
 
 static void SetAiPriorityForAttackFaceUpWithTrap (void) {
@@ -7000,7 +7000,7 @@ static void SetAiPriorityForPermCardDirectAttackWithTrap (void) {
 }
 
 static void UpdateAiPriorityAfterPermCardDirectAttackWithTrap (void) {
-  sub_80111FC_inline();
+  UpdateAiPriorityAfterDirectAttackWithTrapInline();
 }
 
 static void SetAiPriorityForPermCardAttackFaceUpWithTrap (void) {
@@ -8212,7 +8212,7 @@ static void CheckShadowSpellBeforeSpellActivation (void) {
     gUnk_8DFF6A4->unk2298 = GetTotalFaceUpAtkAndDefInRow(INACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static inline void sub_8013558_inline (void) {
+static inline void UpdateShadowSpellAfterSpellActivationInline (void) {
   if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE)
     return;
   if (gUnk_8DFF6A4->unk2298 <= GetTotalFaceUpAtkAndDefInRow(INACTIVE_DUELIST_MONSTER_ROW))
@@ -8222,7 +8222,7 @@ static inline void sub_8013558_inline (void) {
 }
 
 static void UpdateShadowSpellAfterSpellActivation (void) {
-  sub_8013558_inline();
+  UpdateShadowSpellAfterSpellActivationInline();
 }
 
 static void CheckSpellEffect83BeforeSpellActivation (void) {
@@ -12314,7 +12314,7 @@ static u8 CheckInitialAiActionForPermCardAttackFaceDownWithTrap (void) {
   return 0;
 }
 
-static u8 nullsub_801B044 (void) {
+static u8 EmptyFunc_801B044 (void) {
   return 0;
 }
 

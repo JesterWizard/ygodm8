@@ -28,10 +28,10 @@ void DispatchCardEffectText (void) {
   }
 }
 
-static void nullsub_801CF30 (void) {
+static void EmptyFunc_801CF30 (void) {
 }
 
-static void nullsub_801CF34 (void) {
+static void EmptyEffectTextHandler (void) {
 }
 
 static void ShowSpellCardEffectText (void) {
@@ -113,7 +113,7 @@ void ResetCardEffectTextData (void) {
 }
 
 void (*gE00AA4[])(void) = {
-  nullsub_801CF34,
+  EmptyEffectTextHandler,
   ShowSpellCardEffectText,
   ShowMonsterEffectText,
   ShowTrapCardEffectText,
@@ -124,5 +124,5 @@ void (*gE00AA4[])(void) = {
   ShowPermanentEffectText,
   ShowTurnEffectText,
   ShowMothEvolutionEffectText,
-  nullsub_801CF34
+  EmptyEffectTextHandler
 };

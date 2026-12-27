@@ -13,7 +13,7 @@ static void DuelEnd (void);
 static void InitDuelMetaData (void);
 static void LoadOamAndEnableMosaic (void);
 static void ReloadPalettesOnVBlank (void);
-static void nullsub_8021CDC (void);
+static void EmptyFunc_8021CDC (void);
 static unsigned char IsDuelMainEntryEnabled (void);
 static void StartPlayerLinkTurn (void);
 static void StartOpponentLinkTurn (void);
@@ -254,7 +254,7 @@ void MosaicEffect (void) {
     }
     SetVBlankCallback(ReloadPalettesOnVBlank);
     WaitForVBlank();
-    nullsub_8021CDC();
+    EmptyFunc_8021CDC();
     mos = (i >> 1);
     REG_MOSAIC = (mos & 0xF) << 8 | (mos & 0xF);
   }
@@ -273,7 +273,7 @@ static void ReloadPalettesOnVBlank (void) {
   LoadPalettes();
 }
 
-static void nullsub_8021CDC (void) {
+static void EmptyFunc_8021CDC (void) {
 }
 
 static void TryRunDuelMainAndReloadOverworldIfEnabled (void) { //unused

@@ -1164,7 +1164,7 @@ void SetTrunkMenuVBlankCallbackForMode(u8);
 
 void RunDuelTrunkSortingMenu(void);
 void ReloadTrunkCharblocksAfterSortToggle(void);
-void nullsub_0800ABE0(void);
+void EmptyFunc_800ABE0(void);
 
 
 
@@ -1251,7 +1251,7 @@ void DuelTrunkMenu (void)
             ReloadTrunkCharblocksAfterSortToggle();
             break;
         default:
-            nullsub_0800ABE0();
+            EmptyFunc_800ABE0();
             SetTrunkMenuVBlankCallbackForMode(5); //Set and execute vblank function (graphics function?)
         }
     }

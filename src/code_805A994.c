@@ -99,5 +99,5 @@ void ply_xswee(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track
 asm(".align 2, 0");
 
 __attribute__((section(".text_805AAB4")))
-void nullsub_805AAB4(void) {}
+void EmptyFunc_805AAB4(void) {}
 asm(".align 2, 0");

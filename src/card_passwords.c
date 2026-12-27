@@ -1068,7 +1068,7 @@ u32 CheckSpecialPasswordFlag1 (u16 arg0) {
 }
 */
 
-static void nullsub_8056044 (void) {
+static void EmptyFunc_8056044 (void) {
 }
 
 static void ApplySpecialPasswordFlag2 (u16 arg0) {

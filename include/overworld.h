@@ -1154,7 +1154,7 @@ void PlayOverworldMusic (void);
 void FadeOutMusicAndScreen(u8);
 
 void SetMapIdAndState(u16, u16, u16);
-void nullsub_804F76C(void);
+void EmptyFunc_804F76C(void);
 void SetFlag(u32);
 void SaveGame(void);
 void InitiateScript(struct Script *);

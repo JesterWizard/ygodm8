@@ -575,7 +575,7 @@ static unsigned char ApplyOpponentAttributeAdvantageInAtkVsAtkBattle (void) {
 }
 
 //TODO: create constants: e.g. ATTACKER_ATTR_BEATS_DEFENDER
-static inline unsigned char sub_803FBCC_inline (unsigned char a, unsigned char b) {
+static inline unsigned char GetAttributeAdvantageResultInline (unsigned char a, unsigned char b) {
   if (a == ATTRIBUTE_DIVINE || b == ATTRIBUTE_DIVINE)
     return 1;
   if (sAttributeAdvantages[a] == b) //if a beats b
@@ -586,7 +586,7 @@ static inline unsigned char sub_803FBCC_inline (unsigned char a, unsigned char b
 }
 
 static unsigned char ResolveAtkVsAtkAttributeAdvantage (void) {
-  unsigned char r4 = sub_803FBCC_inline(sActionData.playerCardAttribute, sActionData.opponentCardAttribute);
+  unsigned char r4 = GetAttributeAdvantageResultInline(sActionData.playerCardAttribute, sActionData.opponentCardAttribute);
   switch (r4) {
     case 0:
       ApplyPlayerAttributeAdvantageInAtkVsAtkBattle();
@@ -601,7 +601,7 @@ static unsigned char ResolveAtkVsAtkAttributeAdvantage (void) {
 }
 
 static unsigned char ResolvePlayerAttackDefendingAttributeAdvantage (void) {
-  unsigned char r4 = sub_803FBCC_inline(sActionData.playerCardAttribute, sActionData.opponentCardAttribute);
+  unsigned char r4 = GetAttributeAdvantageResultInline(sActionData.playerCardAttribute, sActionData.opponentCardAttribute);
   switch (r4) {
     case 0:
       ApplyPlayerAttributeAdvantageWhenPlayerAttacksDefendingMonster();
@@ -616,7 +616,7 @@ static unsigned char ResolvePlayerAttackDefendingAttributeAdvantage (void) {
 }
 
 static unsigned char ResolveOpponentAttackDefendingAttributeAdvantage (void) {
-  unsigned char r4 = sub_803FBCC_inline(sActionData.playerCardAttribute, sActionData.opponentCardAttribute);
+  unsigned char r4 = GetAttributeAdvantageResultInline(sActionData.playerCardAttribute, sActionData.opponentCardAttribute);
   switch (r4) {
     case 0:
       ApplyPlayerAttributeAdvantageWhenOpponentAttacksDefendingMonster();

@@ -151,7 +151,7 @@ static void EnableShopSortSelectBg0VBlankCallback (void);
 static void LoadShopOamInSortSelectVBlankCallback (void);
 static void DisableShopSortSelectBg0AfterSelectVBlankCallback (void);
 static void DisableShopSortSelectBg0AfterCancelVBlankCallback (void);
-static void nullsub_803075C (void);
+static void EmptyFunc_803075C (void);
 static void LoadShopMainScreenGfx (void);
 static void RestoreShopMainScreenGfx (void);
 static void UploadShopBoardRowToVram (int);
@@ -1439,7 +1439,7 @@ static void SetNextSortModeInBuyShop (void) {
   sCardShop.firstVisibleRow = 114;
 }
 
-static inline void sub_802DF1C_inline (void) {
+static inline void UpdateShopBoardRowPointersInline (void) {
   u8 i, j;
   for (i = 0; i < 5; i++) {
     // GetShopPhysicalBoardRow inline?
@@ -1479,7 +1479,7 @@ static void InitBuyShop (void) {
   sCardShop.firstVisibleRow = 114;
   // ApplyBuyShopSortMode end
 
-  sub_802DF1C_inline();
+  UpdateShopBoardRowPointersInline();
 
   //RefreshAllRowsInBuyShop
   for (ii = 0; ii < 5; ii++)
@@ -2961,7 +2961,7 @@ static void DisableShopSortSelectBg0AfterCancelVBlankCallback (void) {
   LoadBlendingRegs();
 }
 
-static void nullsub_803075C (void) {
+static void EmptyFunc_803075C (void) {
 }
 
 static void LoadShopMainScreenGfx (void) {

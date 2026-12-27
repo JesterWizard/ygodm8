@@ -25,5 +25,5 @@ u32 MidiKeyToFreq (struct WaveData *wav, u8 key, u8 fineAdjust)
 }
 
 __attribute__((section(".text_8059584")))
-void nullsub_8059584(void) {}
+void EmptyFunc_8059584(void) {}
 asm(".align 2, 0");
