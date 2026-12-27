@@ -5744,3 +5744,12 @@ void sub_803A520 (void) {
   *oam++ = 0;
   *oam = 0x100;
 }
+
+__attribute__((section(".text_803A544")))
+void sub_803A544 (void) {
+  u16 *oam = (u16 *)0x2018468;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
