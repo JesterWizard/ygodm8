@@ -26,3 +26,24 @@ void sub_80597A8(struct MusicPlayerInfo *p) {
   sub_8059588(p);
 }
 asm(".align 2, 0");
+
+extern struct MusicPlayer g8AFBD0C[];
+extern struct Song g8AFBDE4[];
+void sub_8059588(struct MusicPlayerInfo *);
+void sub_8059D7C(struct MusicPlayerInfo *, struct SongHeader *);
+__attribute__((section(".text_80597B4")))
+void sub_80597B4(void) {
+  struct MusicPlayer *mplay;
+  u16 numPlayers;
+  u32 i;
+  numPlayers = (u16)UNK12;
+  if (numPlayers != 0) {
+    mplay = g8AFBD0C;
+    i = numPlayers;
+    do {
+      sub_8059588(mplay->info);
+      mplay++;
+    } while (--i != 0);
+  }
+}
+asm(".align 2, 0");
