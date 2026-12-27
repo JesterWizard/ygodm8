@@ -11,14 +11,14 @@
 #define SHOP_SORT_MODE_MENU_OPTION_EXIT 10
 
 struct CardShopState {
-  unsigned short* unk0[SHOP_BOARD_NUM_ROWS][SHOP_BOARD_NUM_COLS];
-  unsigned short unk8C[SHOP_BOARD_NUM_ROWS][SHOP_BOARD_NUM_COLS];
-  unsigned short unkD2[806]; //805 is divisible by 35 (7x5 which are the slot dimensions of the card shop board)
+  unsigned short* boardCardPtrs[SHOP_BOARD_NUM_ROWS][SHOP_BOARD_NUM_COLS];
+  unsigned short boardCards[SHOP_BOARD_NUM_ROWS][SHOP_BOARD_NUM_COLS];
+  unsigned short sortedCards[806]; //805 is divisible by 35 (7x5 which are the slot dimensions of the card shop board)
   s16 firstVisibleRow; // this is always at least one row higher than the cursor can reach
   s16 numRows; // 800/7~=114.2, hence 115 total rows to fit all 800 cards (indexed at 0-114)
   s8 cursorColumn;
   s8 cursorRow;
-  u8 unk724; // usually set to 4 -- maybe the row offset that the screen moves down at or something?
+  u8 scrollPhase; // usually set to 4 -- maybe the row offset that the screen moves down at or something?
   u8 currentSortMode; // 0-9?
   u8 selectedMenuOption; // 0 = buy/sell, 1 = details, 2 = exit; also used for selecting sort mode via "Start" press (10 = exit)
 } extern sCardShop;
@@ -258,7 +258,7 @@ void CardShopBuyMain (void) {
   unsigned keepProcessing;
   FadeToBlack();
   InitBuyShop();
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
@@ -366,7 +366,7 @@ static void ToggleSortModeInBuyShop (void) {
   UpdateShopBoardRowPointers();
   RefreshAllRowsInBuyShop();
 
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
@@ -401,7 +401,7 @@ static void GoOneRowUpInBuyShop (void) {
   unsigned short cardId;
   MoveCursorUpInBuyShop();
 
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
@@ -417,7 +417,7 @@ static void GoOneRowUpInBuyShop (void) {
 static void GoOneRowDownInBuyShop (void) {
   unsigned short cardId;
   MoveCursorDownInBuyShop();
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
@@ -433,7 +433,7 @@ static void GoOneRowDownInBuyShop (void) {
 static void GoOneColLeftInBuyShop (void) {
   unsigned short cardId;
   MoveCursorLeftInBuyShop();
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
@@ -449,7 +449,7 @@ static void GoOneColLeftInBuyShop (void) {
 static void GoOneColRightInBuyShop (void) {
   unsigned short cardId;
   MoveCursorRightInBuyShop();
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
@@ -467,7 +467,7 @@ static void GoTenRowsUpInBuyShop (void) {
   ScrollShopBoardUpTenRows();
   UpdateShopBoardRowPointers();
   RefreshAllRowsInBuyShop();
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
@@ -485,7 +485,7 @@ static void GoTenRowsDownInBuyShop (void) {
   ScrollShopBoardDownTenRows();
   UpdateShopBoardRowPointers();
   RefreshAllRowsInBuyShop();
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
@@ -499,7 +499,7 @@ static void GoTenRowsDownInBuyShop (void) {
 }
 
 static unsigned char IsSelectedCardUnbuyable (void) {
-  u16 cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  u16 cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   if (cardId != CARD_NONE && IsGodCard(cardId) != 1)
     return 0;
   return 1;
@@ -515,7 +515,7 @@ void CardShopSellMain (void) {
   unsigned keepProcessing;
   FadeToBlack();
   InitSellShop();
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
@@ -590,7 +590,7 @@ static void ToggleSortModeInSellShop (void) {
   UpdateShopBoardRowPointers();
   RefreshAllRowsInSellShop();
 
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
@@ -608,7 +608,7 @@ static void ToggleSortModeInSellShop (void) {
 static void GoOneRowUpInSellShop (void) {
   unsigned short cardId;
   MoveCursorUpInSellShop();
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
@@ -626,7 +626,7 @@ static void GoOneRowDownInSellShop (void) {
   unsigned short cardId;
   MoveCursorDownInSellShop();
 
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
@@ -643,7 +643,7 @@ static void GoOneRowDownInSellShop (void) {
 static void GoOneColLeftInSellShop (void) {
   unsigned short cardId;
   MoveCursorLeftInSellShop();
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
@@ -660,7 +660,7 @@ static void GoOneColLeftInSellShop (void) {
 static void GoOneColRightInSellShop (void) {
   unsigned short cardId;
   MoveCursorRightInSellShop();
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
@@ -679,7 +679,7 @@ static void GoTenRowsUpInSellShop (void) {
   ScrollShopBoardUpTenRows();
   UpdateShopBoardRowPointers();
   RefreshAllRowsInSellShop();
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
@@ -698,7 +698,7 @@ static void GoTenRowsDownInSellShop (void) {
   ScrollShopBoardDownTenRows();
   UpdateShopBoardRowPointers();
   RefreshAllRowsInSellShop();
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
@@ -713,7 +713,7 @@ static void GoTenRowsDownInSellShop (void) {
 }
 
 static unsigned char IsSelectedCardUnsellable (void) {
-  u16 cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  u16 cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   if (cardId != CARD_NONE && IsGodCard(cardId) != 1)
     return 0;
   return 1;
@@ -744,7 +744,7 @@ static void OpenConfirmSellMenu (void) {
         SelectOptionInConfirmSellMenu();
         if (sCardShop.selectedMenuOption == SHOP_CONFIRM_MENU_OPTION_EXIT)
           keepProcessing = 0;
-        if (*sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn] == CARD_NONE) // impossible? can't sell last copy of card
+        if (*sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn] == CARD_NONE) // impossible? can't sell last copy of card
           keepProcessing = 0;
         break;
       case NEW_B_BUTTON: // cancel confirm menu
@@ -758,7 +758,7 @@ static void OpenConfirmSellMenu (void) {
   }
   SetBgDimEffectLow();
   DrawShopMoney();
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   DrawSelectedCardInfoInSellShop(cardId);
   HideConfirmBuySellMenuCursorSprite();
   UpdateShopBoardCursorBgSpritePos();
@@ -770,7 +770,7 @@ void TrySellCard (void) {
   unsigned short cardId;
   unsigned long long money;
 
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   if (PlayerInShopHasAtLeastCardQty(cardId, 2) == 1) {
     money = gShopSelectedCard.sellPrice;
     RemoveCardQtyFromPlayerInShop(cardId, 1);
@@ -793,7 +793,7 @@ void TrySellCard (void) {
   RefreshRowInSellShop(sCardShop.cursorRow);
   DrawShopBoardRow(sCardShop.cursorRow);
   DrawShopMoney();
-  DrawSelectedCardInfoInSellShop(*sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn]);
+  DrawSelectedCardInfoInSellShop(*sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn]);
   SetVBlankCallback(EnableConfirmBuySellBg0VBlankCallback);
   WaitForVBlank();
   UploadShopBoardRowAndConfirmMenuToVram(GetShopPhysicalBoardRow(sCardShop.cursorRow));
@@ -801,7 +801,7 @@ void TrySellCard (void) {
 
 static void SelectDetailsInConfirmSellMenu (void) {
   unsigned short cardId;
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   SetCardInfo(cardId);
   PlayMusic(SFX_SELECT);
   ShowCardDetailView();
@@ -901,14 +901,14 @@ void RefreshRowInSellShop (int row) {
   u8 row_u8 = row;
   s16 temp = SafeRowWrapAround(sCardShop.firstVisibleRow + row_u8);
   for (col = 0; col < SHOP_BOARD_NUM_COLS; col++) {
-    u16 cardId = sCardShop.unkD2[temp * SHOP_BOARD_NUM_COLS + col + 1];
+    u16 cardId = sCardShop.sortedCards[temp * SHOP_BOARD_NUM_COLS + col + 1];
     if (cardId != CARD_NONE)
       if (!gPlayerTempCardQty[cardId])
-        *sCardShop.unk0[row_u8][col] = CARD_NONE;
+        *sCardShop.boardCardPtrs[row_u8][col] = CARD_NONE;
       else
-        *sCardShop.unk0[row_u8][col] = cardId;
+        *sCardShop.boardCardPtrs[row_u8][col] = cardId;
     else
-      *sCardShop.unk0[row_u8][col] = cardId;
+      *sCardShop.boardCardPtrs[row_u8][col] = cardId;
   }
 }
 
@@ -919,7 +919,7 @@ static void SetNextSortModeInSellShop (void) {
   // this part could be a macro or (static) inline func
   // ApplySellShopSortMode
   temp = sCardShop.currentSortMode;
-  gCardSortContext.cards = sCardShop.unkD2 + 1;
+  gCardSortContext.cards = sCardShop.sortedCards + 1;
   gCardSortContext.cardCount = NUM_TRUE_CARDS;
   gCardSortContext.sortMode = g80C9D84[temp];
   SortCardsAccordingToContext();
@@ -931,7 +931,7 @@ static void InitSellShop (void) {
   u16 i;
   u8 ii;
   for (i = 0; i < 806; i++)
-    sCardShop.unkD2[i] = CARD_NONE;
+    sCardShop.sortedCards[i] = CARD_NONE;
   for (i = 0; i < NUM_CARDS; i++) {
     gShopTempCardQty[i] = gShopCardQty[i];
     gPlayerTempCardQty[i] = gTrunkCardQty[i];
@@ -939,16 +939,16 @@ static void InitSellShop (void) {
   sCardShop.selectedMenuOption = 0;
   sCardShop.firstVisibleRow = 114;
   sCardShop.numRows = 115;
-  sCardShop.unk724 = 4;
+  sCardShop.scrollPhase = 4;
   sCardShop.currentSortMode = 0;
   sCardShop.cursorColumn = 0;
   sCardShop.cursorRow = 1;
-  sCardShop.unkD2[0] = CARD_NONE;
+  sCardShop.sortedCards[0] = CARD_NONE;
   for (i = 1; i < NUM_CARDS; i++)
-    sCardShop.unkD2[i] = i;
+    sCardShop.sortedCards[i] = i;
 
   // ApplySellShopSortMode
-  gCardSortContext.cards = sCardShop.unkD2 + 1;
+  gCardSortContext.cards = sCardShop.sortedCards + 1;
   gCardSortContext.cardCount = NUM_TRUE_CARDS;
   gCardSortContext.sortMode = g80C9D84[0];
   SortCardsAccordingToContext();
@@ -997,7 +997,7 @@ void RefreshAllRowsInSellShop (void) {
 }
 
 static void ApplySellShopSortMode (u8 sortOption) {
-  gCardSortContext.cards = sCardShop.unkD2 + 1;
+  gCardSortContext.cards = sCardShop.sortedCards + 1;
   gCardSortContext.cardCount = NUM_TRUE_CARDS;
   gCardSortContext.sortMode = g80C9D84[sortOption];
   SortCardsAccordingToContext();
@@ -1102,7 +1102,7 @@ static void SelectSortModeInSellShop (void) {
   UpdateShopBoardRowPointers();
   RefreshAllRowsInSellShop();
 
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
@@ -1206,7 +1206,7 @@ static void OpenConfirmBuyMenu (void) {
         SelectOptionInConfirmBuyMenu();
         if (sCardShop.selectedMenuOption == SHOP_CONFIRM_MENU_OPTION_EXIT)
           keepProcessing = 0;
-        if (*sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn] == CARD_NONE) // if bought last card, auto-exit confirm menu
+        if (*sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn] == CARD_NONE) // if bought last card, auto-exit confirm menu
           keepProcessing = 0;
         break;
       case NEW_B_BUTTON: // cancel confirm menu
@@ -1220,7 +1220,7 @@ static void OpenConfirmBuyMenu (void) {
   }
   SetBgDimEffectLow();
   DrawShopMoney();
-  DrawSelectedCardInfoInBuyShop(*sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn]);
+  DrawSelectedCardInfoInBuyShop(*sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn]);
   HideConfirmBuySellMenuCursorSprite();
   UpdateShopBoardCursorBgSpritePos();
   SetVBlankCallback(DisableConfirmBuySellBg0VBlankCallback);
@@ -1229,7 +1229,7 @@ static void OpenConfirmBuyMenu (void) {
 
 static void TryBuyCard (void) {
   unsigned short cardId;
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
 
   if (ShopHasAtLeastQtyOfCard(cardId, 1) == 1) {
     if (PlayerInShopHasSpaceForCardQty(cardId, 1) == 1) {
@@ -1256,7 +1256,7 @@ static void TryBuyCard (void) {
   RefreshRowInBuyShop(sCardShop.cursorRow);
   DrawShopBoardRow(sCardShop.cursorRow);
   DrawShopMoney();
-  DrawSelectedCardInfoInBuyShop(*sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn]);
+  DrawSelectedCardInfoInBuyShop(*sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn]);
   SetVBlankCallback(EnableConfirmBuySellBg0VBlankCallback);
   WaitForVBlank();
   UploadShopBoardRowAndConfirmMenuToVram(GetShopPhysicalBoardRow(sCardShop.cursorRow));
@@ -1264,7 +1264,7 @@ static void TryBuyCard (void) {
 
 static void SelectDetailsInConfirmBuyMenu (void) {
   unsigned short cardId;
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   SetCardInfo(cardId);
   PlayMusic(SFX_SELECT);
   ShowCardDetailView();
@@ -1412,14 +1412,14 @@ static void RefreshRowInBuyShop (int arg0) {
   u8 i;
   temp = SafeRowWrapAroundInline(temp);
   for (i = 0; i < SHOP_BOARD_NUM_COLS; i++) {
-    u16 cardId = sCardShop.unkD2[temp * SHOP_BOARD_NUM_COLS + i + 1];
+    u16 cardId = sCardShop.sortedCards[temp * SHOP_BOARD_NUM_COLS + i + 1];
     if (cardId)
       if (!gShopTempCardQty[cardId])
-        *sCardShop.unk0[arg0_u8][i] = CARD_NONE;
+        *sCardShop.boardCardPtrs[arg0_u8][i] = CARD_NONE;
       else
-        *sCardShop.unk0[arg0_u8][i] = cardId;
+        *sCardShop.boardCardPtrs[arg0_u8][i] = cardId;
     else
-      *sCardShop.unk0[arg0_u8][i] = cardId;
+      *sCardShop.boardCardPtrs[arg0_u8][i] = cardId;
   }
 }
 
@@ -1430,12 +1430,12 @@ static void SetNextSortModeInBuyShop (void) {
   // this part could be a macro or (static) inline func
   // ApplyBuyShopSortMode
   temp = sCardShop.currentSortMode;
-  gCardSortContext.cards = sCardShop.unkD2 + 1;
+  gCardSortContext.cards = sCardShop.sortedCards + 1;
   gCardSortContext.cardCount = NUM_TRUE_CARDS;
   gCardSortContext.sortMode = g80CA0D7[temp];
   SortCardsAccordingToContext();
   //ResetShopBoardScrollPhase();
-  sCardShop.unk724 = 4;
+  sCardShop.scrollPhase = 4;
   sCardShop.firstVisibleRow = 114;
 }
 
@@ -1443,9 +1443,9 @@ static inline void UpdateShopBoardRowPointersInline (void) {
   u8 i, j;
   for (i = 0; i < 5; i++) {
     // GetShopPhysicalBoardRow inline?
-    u8 temp = g80CA0B4[sCardShop.unk724][i];
+    u8 temp = g80CA0B4[sCardShop.scrollPhase][i];
     for (j = 0; j < 7; j++)
-      sCardShop.unk0[i][j] = &sCardShop.unk8C[temp][j];
+      sCardShop.boardCardPtrs[i][j] = &sCardShop.boardCards[temp][j];
   }
 }
 
@@ -1453,7 +1453,7 @@ static void InitBuyShop (void) {
   u16 i;
   u8 ii;
   for (i = 0; i < 806; i++)
-    sCardShop.unkD2[i] = 0;
+    sCardShop.sortedCards[i] = 0;
   for (i = 0; i < NUM_CARDS; i++) {
     gShopTempCardQty[i] = gShopCardQty[i];
     gPlayerTempCardQty[i] = gTrunkCardQty[i];
@@ -1461,21 +1461,21 @@ static void InitBuyShop (void) {
   sCardShop.selectedMenuOption = 0;
   sCardShop.firstVisibleRow = 114;
   sCardShop.numRows = 115;
-  sCardShop.unk724 = 4;
+  sCardShop.scrollPhase = 4;
   sCardShop.currentSortMode = 0;
   sCardShop.cursorColumn = 0;
   sCardShop.cursorRow = 1;
-  sCardShop.unkD2[0] = 0;
+  sCardShop.sortedCards[0] = 0;
   for (i = 1; i < NUM_CARDS; i++)
-    sCardShop.unkD2[i] = i;
+    sCardShop.sortedCards[i] = i;
 
   // ApplyBuyShopSortMode
-  gCardSortContext.cards = sCardShop.unkD2 + 1;
+  gCardSortContext.cards = sCardShop.sortedCards + 1;
   gCardSortContext.cardCount = NUM_TRUE_CARDS;
   gCardSortContext.sortMode = g80CA0D7[0];
   SortCardsAccordingToContext();
   //ResetShopBoardScrollPhase();
-  sCardShop.unk724 = 4;
+  sCardShop.scrollPhase = 4;
   sCardShop.firstVisibleRow = 114;
   // ApplyBuyShopSortMode end
 
@@ -1536,7 +1536,7 @@ static void ScrollShopBoardDownTenRows (void) {
 
 int GetShopPhysicalBoardRow (int arg0) {
   u8 arg0_u8 = arg0;
-  return g80CA0B4[sCardShop.unk724][arg0_u8];
+  return g80CA0B4[sCardShop.scrollPhase][arg0_u8];
 }
 
 static void AddAmountToFirstVisibleRow (s16 amt) {
@@ -1556,9 +1556,9 @@ static void UpdateShopBoardRowPointers (void) {
   u8 i, j;
   for (i = 0; i < 5; i++) {
     // GetShopPhysicalBoardRow inline?
-    u8 temp = g80CA0B4[sCardShop.unk724][i];
+    u8 temp = g80CA0B4[sCardShop.scrollPhase][i];
     for (j = 0; j < 7; j++)
-      sCardShop.unk0[i][j] = &sCardShop.unk8C[temp][j];
+      sCardShop.boardCardPtrs[i][j] = &sCardShop.boardCards[temp][j];
   }
 }
 
@@ -1569,24 +1569,24 @@ static void RefreshAllRowsInBuyShop (void) {
 }
 
 static void DecrementShopBoardScrollPhase (void) {
-  sCardShop.unk724 = g80CA0CD[sCardShop.unk724];
+  sCardShop.scrollPhase = g80CA0CD[sCardShop.scrollPhase];
 }
 
 static void IncrementShopBoardScrollPhase (void) {
-  sCardShop.unk724 = g80CA0D2[sCardShop.unk724];
+  sCardShop.scrollPhase = g80CA0D2[sCardShop.scrollPhase];
 }
 
 static void ResetShopBoardScrollPhase (void) {
-  sCardShop.unk724 = 4;
+  sCardShop.scrollPhase = 4;
 }
 
 static void ApplyBuyShopSortMode (u8 arg0) {
-  gCardSortContext.cards = sCardShop.unkD2 + 1;
+  gCardSortContext.cards = sCardShop.sortedCards + 1;
   gCardSortContext.cardCount = NUM_TRUE_CARDS;
   gCardSortContext.sortMode = g80CA0D7[arg0];
   SortCardsAccordingToContext();
   //ResetShopBoardScrollPhase();
-  sCardShop.unk724 = 4;
+  sCardShop.scrollPhase = 4;
   sCardShop.firstVisibleRow = 114;
 }
 
@@ -2621,7 +2621,7 @@ void DrawShopBoardRow (int arg0) {
   u8* r5 = &gBgVram.cbb0[0x40 + r7 * 0x1C00];
 
   for (i = 0; i < 7; r5 += 0x400, i++) {
-    u16 cardId = sCardShop.unk8C[r7][i];
+    u16 cardId = sCardShop.boardCards[r7][i];
     if (cardId == CARD_NONE)
       CpuCopy16(g80CC0F4, r5, 0x400);
     else {
@@ -2678,7 +2678,7 @@ static void CopyShopCardDefTiles (u8* arg0, u16 cardId) {
 }
 
 static void UpdateShopBg2ScrollOffset (void) {
-  gBG2VOFS = sCardShop.unk724 * 32;
+  gBG2VOFS = sCardShop.scrollPhase * 32;
   gBG2HOFS = 0;
 }
 
@@ -2814,7 +2814,7 @@ static void SelectSortModeInBuyShop (void) {
   UpdateShopBoardRowPointers();
   RefreshAllRowsInBuyShop();
 
-  cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
+  cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();

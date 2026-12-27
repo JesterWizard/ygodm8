@@ -13,12 +13,12 @@ SECTIONS
     gVramBuffer = 0x02000400;
     gOamBuffer = 0x02018400;
     gSharedMem = 0x02018800;
-    /*^these are possibly defined in share.c, because the next symbol is g201CB20, which is in that file*/
+    /*^these are possibly defined in share.c, because the next symbol is gVBlankCallback, which is in that file*/
 
-    g201CB20 = 0x201CB20;
-    g201CB24 = 0x201CB24;
-    g201CB28 = 0x201CB28;
-    g201CB2C = 0x201CB2C;
+    gVBlankCallback = 0x201CB20;
+    gHBlankCallback = 0x201CB24;
+    gSerialInterruptCallback = 0x201CB28;
+    gTimer3InterruptCallback = 0x201CB2C;
 
 
     g201CB30 = 0x0201CB30;
@@ -36,20 +36,20 @@ SECTIONS
     gUnk201CB38 = 0x0201CB38;
     gUnk201CB39 = 0x0201CB39;
 
-    g201CB3C = 0x201CB3C;
+    sCurrentSpellEffectId = 0x201CB3C;
     g201CB40 = 0x201CB40;
-    g201CB44 = 0x201CB44;
+    sCurrentMonsterEffectId = 0x201CB44;
 
     g201CB50 = 0x201CB50;
     */
 
 
-    g201CB58 = 0x201CB58;
-    g201CB59 = 0x201CB59;
+    gCurrentPageIndex = 0x201CB58;
+    gNumPages = 0x201CB59;
     g201CB60 = 0x201CB60;
-    g201EE60 = 0x0201EE60;
-    g201EE61 = 0x0201EE61;
-    g201EE68 = 0x201EE68;
+    gCopyrightBlendTimer = 0x0201EE60;
+    gCopyrightBlendValue = 0x0201EE61;
+    gDelayTimer = 0x201EE68;
     gCardNameWorkingBuffer = 0x201EE70;
     gCardNameRenderBuffer = 0x201EEE0;
     g201EF50 = 0x201EF50;
@@ -148,13 +148,13 @@ SECTIONS
     gCardSortContext = 0x02022EB0;
 
     /*trade_menu*/
-    g2022EC0 = 0x02022EC0;
+    gTradeState = 0x02022EC0;
     g20231E1 = 0x20231E1;
     g2023E68 = 0x2023E68;
     g2023E69 = 0x2023E69;
     g2023E79 = 0x2023E79;
     g2023E71 = 0x2023E71;
-    g2023E7B = 0x2023E7B;
+    gTradeCursorState = 0x2023E7B;
 
 
     sActionData = 0x02023E80;
@@ -211,7 +211,7 @@ SECTIONS
     g2024520 = 0x2024520;
     g2024588 = 0x2024588;
     g202458C = 0x202458C;
-    g2024590 = 0x2024590;
+    gPasswordDigitIndex = 0x2024590;
 
     /* rng */
     gLfsrState = 0x2024594;
@@ -229,7 +229,7 @@ SECTIONS
     g3000000 = 0x03000000;
     g3000400 = 0x03000400;
     g3000C00 = 0x3000C00;
-    g3000C38 = 0x03000C38;
+    gLinkState = 0x03000C38;
     g3000C6C = 0x03000C6C;
     g3000C78 = 0x03000C78;
     g3001078 = 0x03001078;

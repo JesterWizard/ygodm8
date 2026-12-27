@@ -118,10 +118,10 @@ void UpdateButtonRepeatState (void);
 
 extern void (*gUnk_8089154[])(void);
 extern void (*g3000C00[])(void);
-extern void (*g201CB20)(void);
-extern void (*g201CB24)(void);
-extern void (*g201CB28)(void);
-extern void (*g201CB2C)(void);
+extern void (*gVBlankCallback)(void);
+extern void (*gHBlankCallback)(void);
+extern void (*gSerialInterruptCallback)(void);
+extern void (*gTimer3InterruptCallback)(void);
 extern u32 g3000400[0x200];
 extern vu16 g2020E00;
 extern vu8 gRepeatedButtonsCounter; //vu8?
@@ -138,13 +138,13 @@ void AcknowledgeTimer3Interrupt (void);
 void InitializeInterruptHandlers (void) {
   CpuCopy32(gUnk_8089154, g3000C00, 56);
   ClearVBlankInterruptFlag();
-  g201CB20 = DoNothingCallback;
+  gVBlankCallback = DoNothingCallback;
   CpuCopy32(IntrMain, g3000400, sizeof(g3000400));
   *(vu32*)0x3007FFC = (vu32)g3000400; // (u32)?
 }
 
 void SetVBlankCallback(void (*func)(void)) {
-  g201CB20 = func ? func : DoNothingCallback;
+  gVBlankCallback = func ? func : DoNothingCallback;
 }
 
 void ClearVBlankInterruptFlag (void) {
@@ -163,7 +163,7 @@ void WaitForVBlank (void) {
     if (g2020E00 & 1)
       break;
   }
-  g201CB20 = DoNothingCallback;
+  gVBlankCallback = DoNothingCallback;
   UpdateButtonRepeatState();
 }
 
@@ -182,7 +182,7 @@ void WaitForHBlank (void) {
     if (g2020E00 & 2)
       break;
   }
-  g201CB24 = DoNothingCallback;
+  gHBlankCallback = DoNothingCallback;
 }
 
 void InitButtonMaps (void) {
@@ -238,8 +238,8 @@ void HandleVBlankInterrupt (void) {
   REG_IME = 1;
   m4aSoundVSync();
   UpdateDelayTimer();
-  if (g201CB20)
-    g201CB20();
+  if (gVBlankCallback)
+    gVBlankCallback();
   AcknowledgeVBlankInterrupt();
   m4aSoundMain();
   REG_IME = 0;
@@ -248,8 +248,8 @@ void HandleVBlankInterrupt (void) {
 }
 
 void HandleHBlankInterrupt (void) {
-  if (g201CB24)
-    g201CB24();
+  if (gHBlankCallback)
+    gHBlankCallback();
   AcknowledgeHBlankInterrupt();
 }
 
@@ -260,8 +260,8 @@ void HandleSerialInterrupt (void) {
   REG_IME = 0;
   REG_IE &= ~128;
   REG_IME = 1;
-  if (g201CB28)
-    g201CB28();
+  if (gSerialInterruptCallback)
+    gSerialInterruptCallback();
   AcknowledgeSerialInterrupt();
   REG_IME = 0;
   REG_IE |= 128;
@@ -269,9 +269,9 @@ void HandleSerialInterrupt (void) {
 }
 
 void SetSerialInterruptCallback (void (*func)(void)) {
-  g201CB28 = func;
+  gSerialInterruptCallback = func;
   if (!func)
-    g201CB28 = DoNothingCallback;
+    gSerialInterruptCallback = DoNothingCallback;
 }
 
 void ClearSerialInterruptFlag (void) {
@@ -287,8 +287,8 @@ void HandleTimer3Interrupt (void) {
   REG_IME = 0;
   REG_IE &= ~64;
   REG_IME = 1;
-  if (g201CB2C)
-    g201CB2C();
+  if (gTimer3InterruptCallback)
+    gTimer3InterruptCallback();
   AcknowledgeTimer3Interrupt();
   REG_IME = 0;
   REG_IE |= 64;
@@ -296,9 +296,9 @@ void HandleTimer3Interrupt (void) {
 }
 
 void SetTimer3InterruptCallback (void (*func)(void)) {
-  g201CB2C = func;
+  gTimer3InterruptCallback = func;
   if (!func)
-    g201CB2C = DoNothingCallback;
+    gTimer3InterruptCallback = DoNothingCallback;
 }
 
 void ClearTimer3InterruptFlag (void) {

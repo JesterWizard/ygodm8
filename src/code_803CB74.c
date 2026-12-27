@@ -5,7 +5,7 @@ struct TradeState {
   u8 offerQty[801];
 };
 
-extern struct TradeState g2022EC0;
+extern struct TradeState gTradeState;
 extern u8 g80DD808[];
 extern u8 g80DD80D[];
 extern const u8 g80DEA6C[];
@@ -37,7 +37,7 @@ void DrawTradeMenuCardCost (u8 arg0) {
   offset = row << 5;
   offset += 0x7C00;
   ptr = &((u16 *)gBgVram.cbb0)[col + offset];
-  if (g2022EC0.offerQty[gCardInfo.id] != 0) {
+  if (gTradeState.offerQty[gCardInfo.id] != 0) {
     card = &gCardInfo;
     wide = 0x5000;
     tile = wide;

@@ -77,7 +77,7 @@ void CopySweepingCursorTilesAndPalette (void) {
 
 __attribute__((section(".text3_802ADA4")))
 void InitializeSweepingCursorGfx (void) {
-  struct Cursor { u8 x; u8 y; u8 unk2; u8 unk3; } cursor;
+  struct Cursor { u8 x; u8 y; u8 filler2; u8 filler3; } cursor;
   cursor.x = 0;
   cursor.y = 0;
   CopySweepingCursorTilesAndPalette();

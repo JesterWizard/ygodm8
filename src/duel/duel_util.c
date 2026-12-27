@@ -464,9 +464,9 @@ static CONST_DATA unsigned char s8E0D950[] = __("　");
 void InitTextboxDisplay (void);
 void RedrawDuelGfxExceptField (void);
 
-struct Temp {
-  unsigned short unk0;
-  unsigned short unk2;
+struct DebugCardChoice {
+  unsigned short tileOffset;
+  unsigned short cardId;
 };
 
 
@@ -475,32 +475,32 @@ extern u16 gNewButtons;
 extern u16 gRepeatedOrNewButtons;
 void FlushDuelTextboxTiles (void);
 
-void DebugChooseCard (struct Temp* arg0) {
+void DebugChooseCard (struct DebugCardChoice* arg0) {
   int i;
   int j;
   while (1) {
     for (i = 0; i <= 3; i++) {
-      SetCardInfo(arg0->unk2 + i - 1);
-      arg0->unk0 = i * 14 + 1;
+      SetCardInfo(arg0->cardId + i - 1);
+      arg0->tileOffset = i * 14 + 1;
       for (j = 0; j <= 12 && gCardInfo.name[j * 2]; j++) {
-        CopyCharTilesToVRAMBuffer((void *)(0x02008CA0 + ((arg0->unk0 + j) << 7)), gCardInfo.name[j * 2 + 1] << 8 | gCardInfo.name[j * 2], 0x101);
+        CopyCharTilesToVRAMBuffer((void *)(0x02008CA0 + ((arg0->tileOffset + j) << 7)), gCardInfo.name[j * 2 + 1] << 8 | gCardInfo.name[j * 2], 0x101);
       }
       for (; j <= 12; j++) {
-        CopyCharTilesToVRAMBuffer((void *)(0x02008CA0 + ((arg0->unk0 + j) << 7)), s8E0D950[1] << 8 | s8E0D950[0], 0x101);
+        CopyCharTilesToVRAMBuffer((void *)(0x02008CA0 + ((arg0->tileOffset + j) << 7)), s8E0D950[1] << 8 | s8E0D950[0], 0x101);
       }
     }
     CopyCharTilesToVRAMBuffer((void *)0x020093A0, s8E0D94C[1] << 8 | s8E0D94C[0], 0x101);
     WaitForVBlank();
     FlushDuelTextboxTiles();
     if (gRepeatedOrNewButtons & DPAD_UP) {
-      if (arg0->unk2 == 1)
-        arg0->unk2 = 901;
-      arg0->unk2--;
+      if (arg0->cardId == 1)
+        arg0->cardId = 901;
+      arg0->cardId--;
     }
     if (gRepeatedOrNewButtons & DPAD_DOWN) {
-      if (arg0->unk2 == 900)
-        arg0->unk2 = 0;
-      arg0->unk2++;
+      if (arg0->cardId == 900)
+        arg0->cardId = 0;
+      arg0->cardId++;
     }
     if (gNewButtons & A_BUTTON) {
       WaitForVBlank();
@@ -509,8 +509,8 @@ void DebugChooseCard (struct Temp* arg0) {
   }
 }
 //Debug_
-void DebugPlaceCardAtCursor (struct Temp* arg0) {
-  gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->id = arg0->unk2;
+void DebugPlaceCardAtCursor (struct DebugCardChoice* arg0) {
+  gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->id = arg0->cardId;
   gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->isFaceUp = 1;
   gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->isLocked = 0;
   gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->isDefending = 0;
@@ -529,7 +529,7 @@ void EmptyFunc_8043CB8 (void) {}
 
 //debug menu that lets you place any card anywhere on the board
 void DebugCardPlacementMenu (void) {
-  struct Temp temp = {1, 1};
+  struct DebugCardChoice temp = {1, 1};
   InitTextboxDisplay();
   DebugChooseCard(&temp);
   DebugPlaceCardAtCursor(&temp);

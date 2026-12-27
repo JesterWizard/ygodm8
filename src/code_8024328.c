@@ -10,11 +10,11 @@ void EmptyFunc_8024328(void)
 
 extern u8 g3001078[];
 
-struct Unk080C19D8Entry {
+struct LinkPacketSegment {
     u8 *ptr;
     u32 len;
 };
-extern struct Unk080C19D8Entry g80C19D8[];
+extern struct LinkPacketSegment g80C19D8[];
 
 // Copies bytes from the sequential IWRAM buffer at g3001078 out through
 // each destination pointer in the NULL-terminated segment table at
@@ -49,30 +49,30 @@ void ExchangeLinkDataForLinkRoles(void);
 void StartZeroLengthLinkTransfer(void)
 {
     InitializeLinkTransferState();
-    g3000C38.sendBufferBase = g3000C78;
-    g3000C38.recvBufferBase = g3001078;
-    g3000C38.transferWordLimit = 0;
+    gLinkState.sendBufferBase = g3000C78;
+    gLinkState.recvBufferBase = g3001078;
+    gLinkState.transferWordLimit = 0;
     PerformLinkHandshakeWithRetries();
 }
 
-// Sets up the checksum state at g3000C38 over the 0x200-byte buffer at
+// Sets up the checksum state at gLinkState over the 0x200-byte buffer at
 // g3000C78, stores its checksum, then runs ExchangeLinkDataForLinkRoles. Placed in .text
 // right after StartZeroLengthLinkTransfer, landing at 0x08024354.
 void ExchangeLinkDuelPacketWithChecksum(void)
 {
-    g3000C38.sendBufferBase = g3000C78;
-    g3000C38.recvBufferBase = g3001078;
-    g3000C38.transferWordLimit = 0x200;
-    g3000C38.dataChecksum = ComputeLinkDataChecksum(g3000C78, 0x200);
+    gLinkState.sendBufferBase = g3000C78;
+    gLinkState.recvBufferBase = g3001078;
+    gLinkState.transferWordLimit = 0x200;
+    gLinkState.dataChecksum = ComputeLinkDataChecksum(g3000C78, 0x200);
     ExchangeLinkDataForLinkRoles();
 }
 
-struct Unk80C1A68Entry {
+struct LinkPacketChunk {
   u8 *data;
   u32 size;
 };
 
-extern struct Unk80C1A68Entry g80C1A68[];
+extern struct LinkPacketChunk g80C1A68[];
 
 // Copies each entry's bytes from the ROM table at 0x080C1A68 into the
 // IWRAM buffer at 0x03000C78, stopping at the first entry with a NULL
@@ -93,12 +93,7 @@ void PrepareLinkDuelAttackPacket(void)
   }
 }
 
-struct Unk80C1BC8Entry {
-  u8 *data;
-  u32 size;
-};
-
-extern struct Unk80C1BC8Entry g80C1BC8[];
+extern struct LinkPacketChunk g80C1BC8[];
 
 // Copies each entry's bytes from the ROM table at 0x080C1BC8 into the
 // IWRAM buffer at 0x03000C78, stopping at the first entry with a NULL
@@ -174,7 +169,7 @@ void UnpackReceivedLinkDuelAttackPacket(void)
     SetCursorToDestForBattleResultCodes(gUnk2023EA0.resultCode);
 }
 
-extern struct Unk080C19D8Entry g80C1C60[];
+extern struct LinkPacketSegment g80C1C60[];
 
 __attribute__((section(".text2sub8024500")))
 void UnpackReceivedLinkDuelEffectTextPacket(void)

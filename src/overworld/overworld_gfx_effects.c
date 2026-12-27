@@ -433,23 +433,23 @@ extern unsigned char* g8FC4440[];
 extern unsigned short* g8FC452C[];
 
 
-extern struct UnkFC4618 {
-  unsigned char unk0; //numFrames?
-  unsigned char unk1; //numSprites?
-  struct OamQM {
-    u16 unk0;
-    u16 unk2;
-    u16 unk4;
-    u16 unk6;
-  } * unk4;
+extern struct EffectFrame {
+  unsigned char duration; //numFrames?
+  unsigned char spriteCount; //numSprites?
+  struct EffectOamEntry {
+    u16 attr0;
+    u16 attr1;
+    u16 attr2;
+    u16 attr3;
+  } * sprites;
 } ** g8FC4618[];
 
 struct GfxEffect {
-  unsigned char unk0; //effectId; TODO: use enum
-  unsigned char unk1;
-  unsigned short unk2;
-  signed short unk4;
-  unsigned char unk6bit0:2;
+  unsigned char effectId; //effectId; TODO: use enum
+  unsigned char groupIndex;
+  unsigned short xOffset;
+  signed short yOffset;
+  unsigned char mode:2;
 };
 
 
@@ -484,7 +484,7 @@ void ShiftEffectPaletteBands (u16 arg0) {
 
 inline u32 ComputeEffectSpriteScreenXInline (struct GfxEffect* arg0, u16 arg1) {
   u16 ret = 448;
-  int temp = arg1 + arg0->unk2;
+  int temp = arg1 + arg0->xOffset;
 
   if (temp >= 448)
     ret = temp & 511;
@@ -495,10 +495,10 @@ inline u32 ComputeEffectSpriteScreenXInline (struct GfxEffect* arg0, u16 arg1) {
 
 inline u16 ComputeEffectSpriteScreenYInline (struct GfxEffect* arg0, s16 arg1) {
   u16 ret = 192;
-  if (arg1 + arg0->unk4 >= 192)
-    ret = arg1 + arg0->unk4 & 0xFF;
-  if (arg1 + arg0->unk4 <= 160)
-    ret = arg1 + arg0->unk4 & 0xFF;
+  if (arg1 + arg0->yOffset >= 192)
+    ret = arg1 + arg0->yOffset & 0xFF;
+  if (arg1 + arg0->yOffset <= 160)
+    ret = arg1 + arg0->yOffset & 0xFF;
   return ret;
 }
 
@@ -574,7 +574,7 @@ inline void ClearAndUploadEffectOam (void) {
 // with attr0 assigned inside the store and `next` set in both arms of the if.
 struct OamBufferHalfwords { u16 h[512]; };
 
-#define ELEM g8FC4618[arg0->unk0][arg1][arg2]
+#define ELEM g8FC4618[arg0->effectId][arg1][arg2]
 #define OAM_H (((struct OamBufferHalfwords *)gOamBuffer)->h)
 void WriteEffectFrameOam (struct GfxEffect* arg0, u32 arg1, u32 arg2) {
   int i, next;
@@ -582,20 +582,20 @@ void WriteEffectFrameOam (struct GfxEffect* arg0, u32 arg1, u32 arg2) {
 
   for (i = 1; i <= 66; i++)
     HideOamSprite(gOamBuffer + i);
-  for (i = 0; i < ELEM.unk1; i = next) {
-    OAM_H[(ELEM.unk1 - i) * 4] = ComputeEffectSpriteScreenYInline(arg0, ELEM.unk4[i].unk0 & 0xFF)
-                                 | (attr0 = ELEM.unk4[i].unk0 & 0xFF00);
-    if (arg0->unk6bit0 != 1)
+  for (i = 0; i < ELEM.spriteCount; i = next) {
+    OAM_H[(ELEM.spriteCount - i) * 4] = ComputeEffectSpriteScreenYInline(arg0, ELEM.sprites[i].attr0 & 0xFF)
+                                 | (attr0 = ELEM.sprites[i].attr0 & 0xFF00);
+    if (arg0->mode != 1)
       next = i + 1;
     else {
       next = i + 1;
-      OAM_H[(ELEM.unk1 - next + 1) * 4] |= 0x400;
+      OAM_H[(ELEM.spriteCount - next + 1) * 4] |= 0x400;
     }
-    if (arg0->unk6bit0 == 2 && i == ELEM.unk1 - 1)
+    if (arg0->mode == 2 && i == ELEM.spriteCount - 1)
       OAM_H[4] |= 0x800;
-    OAM_H[(ELEM.unk1 - next + 1) * 4 + 1] = ComputeEffectSpriteScreenXInline(arg0, ELEM.unk4[i].unk2 & 0x1FF)
-                                            | (ELEM.unk4[i].unk2 & 0xFE00);
-    OAM_H[(ELEM.unk1 - next + 1) * 4 + 2] = ELEM.unk4[i].unk4;
+    OAM_H[(ELEM.spriteCount - next + 1) * 4 + 1] = ComputeEffectSpriteScreenXInline(arg0, ELEM.sprites[i].attr1 & 0x1FF)
+                                            | (ELEM.sprites[i].attr1 & 0xFE00);
+    OAM_H[(ELEM.spriteCount - next + 1) * 4 + 2] = ELEM.sprites[i].attr2;
   }
 }
 #undef OAM_H
@@ -607,7 +607,7 @@ void LoadEffectTilesAndPalette (struct GfxEffect* arg0) {
   unsigned char* src;
   unsigned char* dest;
 
-  LZ77UnCompWram(g8FC4440[arg0->unk0], gSharedMem + 0x400);
+  LZ77UnCompWram(g8FC4440[arg0->effectId], gSharedMem + 0x400);
 
   src = gSharedMem + 0x400;
   dest = gBgVram.cbb5;
@@ -621,7 +621,7 @@ void LoadEffectTilesAndPalette (struct GfxEffect* arg0) {
     for (j = 0; j < 512; j++)
       *dest++ = *src++;
 
-  CpuCopy16(g8FC452C[arg0->unk0], gPaletteBuffer + 0x170, 0xA0);
+  CpuCopy16(g8FC452C[arg0->effectId], gPaletteBuffer + 0x170, 0xA0);
   if (CheckFlag(0xF3))
     ConvertPaletteRangeToTintedGrayscale(gPaletteBuffer, 0x170, 0x1BF);
   WaitForVBlank();
@@ -632,9 +632,9 @@ void LoadEffectTilesAndPalette (struct GfxEffect* arg0) {
 // LoadEffectTilesAndPalette doesn't match if this function is put above it
 inline void PlayEffectFrameSequence (struct GfxEffect* arg0, u32 arg1) {
   int i, j;
-  for (i = 0; g8FC4618[arg0->unk0][arg1][i].unk0; i++) {
+  for (i = 0; g8FC4618[arg0->effectId][arg1][i].duration; i++) {
     WriteEffectFrameOam(arg0, arg1, i);
-    for (j = 0; j < g8FC4618[arg0->unk0][arg1][i].unk0; j++) {
+    for (j = 0; j < g8FC4618[arg0->effectId][arg1][i].duration; j++) {
       WaitForVBlank();
       LoadOam();
     }
@@ -643,7 +643,7 @@ inline void PlayEffectFrameSequence (struct GfxEffect* arg0, u32 arg1) {
 
 inline void PlayAllEffectFrameGroups (struct GfxEffect* arg0) {
   int i;
-  for (i = 0; g8FC4618[arg0->unk0][i]; i++) {
+  for (i = 0; g8FC4618[arg0->effectId][i]; i++) {
     PlayEffectFrameSequence(arg0, i);
   }
 }
@@ -674,20 +674,20 @@ inline void DisableEffectOamSemiTransparency (void) {
 void PlayGodCardObtainingGlowingOrbEffect (struct GfxEffect* arg0) {
   int i, j, k;
 
-  arg0->unk2 = 0;
-  arg0->unk4 = 0;
-  arg0->unk6bit0 = 1;
+  arg0->xOffset = 0;
+  arg0->yOffset = 0;
+  arg0->mode = 1;
   gBLDCNT = 0;
   LoadEffectTilesAndPalette(arg0); //load effect gfx (tiles, palette, blending reg)
   SavePaletteBufferToSharedMemory(); //copy palette buffer to shared memory
-  for (i = 0; g8FC4618[arg0->unk0][i]; i++) {
-    for (j = 0; g8FC4618[arg0->unk0][i][j].unk0; j++) {
+  for (i = 0; g8FC4618[arg0->effectId][i]; i++) {
+    for (j = 0; g8FC4618[arg0->effectId][i][j].duration; j++) {
       WriteEffectFrameOam(arg0, i, j);
       RestorePaletteBufferFromSharedMemory(); //copy shared memory to palette buffer
       DarkenPaletteRange(gPaletteBuffer, 0, 0x16F, g8E0E0D2[j]);
       DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E0D2[j]);
       BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x1FF, g8E0E0AC[j]);
-      for (k = 0; k < g8FC4618[arg0->unk0][i][j].unk0; k++) {
+      for (k = 0; k < g8FC4618[arg0->effectId][i][j].duration; k++) {
         WaitForVBlank();
         LoadOam();
         LoadPalettes();
@@ -700,17 +700,17 @@ void PlayGodCardObtainingGlowingOrbEffect (struct GfxEffect* arg0) {
 void PlayBigGodMonsterAppearanceEffect (struct GfxEffect* arg0) {
   int i, k;
 
-  arg0->unk6bit0 = 1;
+  arg0->mode = 1;
   gBLDCNT = 0x2F00;
   gBLDALPHA = gE0E0F8[0] << 8 | 0x10;
   LoadEffectTilesAndPalette(arg0);
   i = 0;
-  if (gE0E146[arg0->unk0] != -1)
-    PlayMusic(gE0E146[arg0->unk0]);
+  if (gE0E146[arg0->effectId] != -1)
+    PlayMusic(gE0E146[arg0->effectId]);
   for (; gE0DB14[i + 2] != - 1; i += 3) {
-    arg0->unk2 = gE0DB14[i];
-    arg0->unk4 = gE0DB14[i + 1];
-    PlayEffectFrameSequence(arg0, arg0->unk1);
+    arg0->xOffset = gE0DB14[i];
+    arg0->yOffset = gE0DB14[i + 1];
+    PlayEffectFrameSequence(arg0, arg0->groupIndex);
     gBLDALPHA = gE0E0F8[i / 3] << 8 | 0x10;
     for (k = gE0DB14[i + 2]; k > 0; k--) {
       WaitForVBlank();
@@ -730,24 +730,24 @@ void PlayBigGodMonsterAppearanceEffect (struct GfxEffect* arg0) {
 void PlayHorizontallySlidingFullArtEffect (struct GfxEffect* arg0) {
   int i, j;
 
-  arg0->unk6bit0 = 0;
+  arg0->mode = 0;
   gBLDCNT = 0;
   LoadEffectTilesAndPalette(arg0);
-  for (i = 0; g8E0DFC0[arg0->unk0][i][2] != - 1; i++) {
-    arg0->unk2 = g8E0DFC0[arg0->unk0][i][0];
-    arg0->unk4 = g8E0DFC0[arg0->unk0][i][1];
+  for (i = 0; g8E0DFC0[arg0->effectId][i][2] != - 1; i++) {
+    arg0->xOffset = g8E0DFC0[arg0->effectId][i][0];
+    arg0->yOffset = g8E0DFC0[arg0->effectId][i][1];
     PlayAllEffectFrameGroups(arg0);
-    if (g8E0E1D2[arg0->unk0] == i)
+    if (g8E0E1D2[arg0->effectId] == i)
       PlayMusic(MUSIC_334);
-    for (j = g8E0DFC0[arg0->unk0][i][2]; j > 0; j--)
+    for (j = g8E0DFC0[arg0->effectId][i][2]; j > 0; j--)
       WaitForVBlank();
   }
 }
 
 void DisplayStaticEffectSpritesOnce (struct GfxEffect* arg0) {
-  arg0->unk2 = 0;
-  arg0->unk4 = 0;
-  arg0->unk6bit0 = 0;
+  arg0->xOffset = 0;
+  arg0->yOffset = 0;
+  arg0->mode = 0;
   gBLDCNT = 0;
   LoadEffectTilesAndPalette(arg0);
   PlayAllEffectFrameGroups(arg0);
@@ -756,17 +756,17 @@ void DisplayStaticEffectSpritesOnce (struct GfxEffect* arg0) {
 void PlayVerticalSlideEffectFrames (struct GfxEffect* arg0) {
   int i, j;
 
-  arg0->unk2 = 0;
-  arg0->unk4 = 0;
-  arg0->unk6bit0 = 0;
+  arg0->xOffset = 0;
+  arg0->yOffset = 0;
+  arg0->mode = 0;
   gBLDCNT = 0;
   LoadEffectTilesAndPalette(arg0);
-  for (i = 0; g8FC4618[arg0->unk0][arg0->unk1][i].unk0; i++) {
+  for (i = 0; g8FC4618[arg0->effectId][arg0->groupIndex][i].duration; i++) {
     ClearEffectOamSlots1To81();
-    WriteEffectFrameOam(arg0, arg0->unk1, i);
-    if (g8E0E1D2[arg0->unk0] == i)
+    WriteEffectFrameOam(arg0, arg0->groupIndex, i);
+    if (g8E0E1D2[arg0->effectId] == i)
       PlayMusic(MUSIC_334);
-    for (j = 0; j < g8FC4618[arg0->unk0][arg0->unk1][i].unk0; j++) {
+    for (j = 0; j < g8FC4618[arg0->effectId][arg0->groupIndex][i].duration; j++) {
       WaitForVBlank();
       LoadOam();
     }
@@ -778,15 +778,15 @@ void PlayMonsterAttackEffect (struct GfxEffect* arg0) {
   int i, j;
   unsigned char ii;
 
-  arg0->unk2 = 0;
-  arg0->unk4 = 0;
-  arg0->unk6bit0 = 0;
+  arg0->xOffset = 0;
+  arg0->yOffset = 0;
+  arg0->mode = 0;
   gBLDCNT = 0;
   LoadEffectTilesAndPalette(arg0);
   SavePaletteBufferToSharedMemory();
-  for (i = 0; g8FC4618[arg0->unk0][arg0->unk1][i].unk0; i++) {
-    WriteEffectFrameOam(arg0, arg0->unk1, i);
-    if (g8E0E1D2[arg0->unk0] == i)
+  for (i = 0; g8FC4618[arg0->effectId][arg0->groupIndex][i].duration; i++) {
+    WriteEffectFrameOam(arg0, arg0->groupIndex, i);
+    if (g8E0E1D2[arg0->effectId] == i)
       PlayMusic(MUSIC_334);
     if (g8E0E20E[i] < 6) {
       RestorePaletteBufferFromSharedMemory();
@@ -797,7 +797,7 @@ void PlayMonsterAttackEffect (struct GfxEffect* arg0) {
     LoadOam();
     LoadPalettes();
     j = 1;
-    while (g8FC4618[arg0->unk0][arg0->unk1][i].unk0 > j++)
+    while (g8FC4618[arg0->effectId][arg0->groupIndex][i].duration > j++)
       WaitForVBlank();
   }
   for (i = 0; g8E0E284[i] >= 0; i++) {
@@ -815,17 +815,17 @@ void PlayBlueEyesUltimateFusionEffect (struct GfxEffect* arg0) {
   int sb;
   unsigned char ii;
 
-  arg0->unk2 = 0;
-  arg0->unk4 = 0;
-  arg0->unk6bit0 = 0;
+  arg0->xOffset = 0;
+  arg0->yOffset = 0;
+  arg0->mode = 0;
   gBLDCNT = 0;
   LoadEffectTilesAndPalette(arg0);
   SavePaletteBufferToSharedMemory();
   sb = 0;
-  for (i = 0; g8FC4618[arg0->unk0][i]; i++) {
-    for (j = 0; g8FC4618[arg0->unk0][i][j].unk0; j++) {
+  for (i = 0; g8FC4618[arg0->effectId][i]; i++) {
+    for (j = 0; g8FC4618[arg0->effectId][i][j].duration; j++) {
       WriteEffectFrameOam(arg0, i, j);
-      for (k = 0; k < g8FC4618[arg0->unk0][i][j].unk0; k++) {
+      for (k = 0; k < g8FC4618[arg0->effectId][i][j].duration; k++) {
         RestorePaletteBufferFromSharedMemory();
         if (j > 9) {
           sb += 2;
@@ -848,15 +848,15 @@ void PlayExplosionEffect (struct GfxEffect* arg0) {
   int sl;
   unsigned char ii;
 
-  arg0->unk2 = 0;
-  arg0->unk4 = 0;
-  arg0->unk6bit0 = 0;
+  arg0->xOffset = 0;
+  arg0->yOffset = 0;
+  arg0->mode = 0;
   gBLDCNT = 0;
   LoadEffectTilesAndPalette(arg0);
   SavePaletteBufferToSharedMemory();
 
-  for (i = 0, sl = 0; g8FC4618[arg0->unk0][i]; i++) {
-    for (j = 0; g8FC4618[arg0->unk0][i][j].unk0; j++) {
+  for (i = 0, sl = 0; g8FC4618[arg0->effectId][i]; i++) {
+    for (j = 0; g8FC4618[arg0->effectId][i][j].duration; j++) {
       WriteEffectFrameOam(arg0, i, j);
       RestorePaletteBufferFromSharedMemory();
       DarkenPaletteRange(gPaletteBuffer, 0, 0x16F, g8E0E20E[j]);
@@ -867,7 +867,7 @@ void PlayExplosionEffect (struct GfxEffect* arg0) {
           sl = 16;
         BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x1FF, sl);
       }
-      for (k = 0; k < g8FC4618[arg0->unk0][i][j].unk0; k++) {
+      for (k = 0; k < g8FC4618[arg0->effectId][i][j].duration; k++) {
         WaitForVBlank();
         LoadOam();
         LoadPalettes();
@@ -881,9 +881,9 @@ void PlayExplosionEffect (struct GfxEffect* arg0) {
 void PlayReshefPossessionEffect (struct GfxEffect* arg0) {
   int i, r5, r4;
 
-  arg0->unk2 = 0;
-  arg0->unk4 = 0;
-  arg0->unk6bit0 = 2;
+  arg0->xOffset = 0;
+  arg0->yOffset = 0;
+  arg0->mode = 2;
   gBLDCNT = 0;
   LoadEffectTilesAndPalette(arg0);
   SavePaletteBufferToSharedMemory();
@@ -903,7 +903,7 @@ void PlayReshefPossessionEffect (struct GfxEffect* arg0) {
   WriteEffectFrameOam(arg0, 0, 0);
   WaitForVBlank();
   LoadOam();
-  for (i = 0; g8FC4618[arg0->unk0][i]; i++) {
+  for (i = 0; g8FC4618[arg0->effectId][i]; i++) {
     for (r5 = 0; g8E0E295[r5 / 29] >= 0; r5++) {
       ShiftEffectPaletteBands(r5);
       for (r4 = 0; r4 <= g8E0E295[r5 / 29]; r4++) {
@@ -929,20 +929,20 @@ void PlaySliferAttackEffect (struct GfxEffect* arg0) {
   int i, j, k;
   unsigned char jj;
 
-  arg0->unk2 = 0;
-  arg0->unk4 = 0;
-  arg0->unk6bit0 = 0;
+  arg0->xOffset = 0;
+  arg0->yOffset = 0;
+  arg0->mode = 0;
   gBLDCNT = 0;
   LoadEffectTilesAndPalette(arg0);
   SavePaletteBufferToSharedMemory();
-  for (i = 0; g8FC4618[arg0->unk0][i]; i++) {
-    for (j = 0; g8FC4618[arg0->unk0][i][j].unk0; j++) {
+  for (i = 0; g8FC4618[arg0->effectId][i]; i++) {
+    for (j = 0; g8FC4618[arg0->effectId][i][j].duration; j++) {
       WriteEffectFrameOam(arg0, i, j);
       RestorePaletteBufferFromSharedMemory();
       DarkenPaletteRange(gPaletteBuffer, 0, 0x13F, g8E0E20E[j]);
       DarkenPaletteRange(gPaletteBuffer, 0x150, 0x16F, g8E0E20E[j]);
       DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E20E[j]);
-      for (k = 0; k < g8FC4618[arg0->unk0][i][j].unk0; k++) {
+      for (k = 0; k < g8FC4618[arg0->effectId][i][j].duration; k++) {
         WaitForVBlank();
         LoadOam();
         LoadPalettes();
@@ -965,17 +965,17 @@ void PlayGodsAttackReshefWhiteFadeEffect (struct GfxEffect* arg0) {
   int i, j, k;
   unsigned char jj;
 
-  arg0->unk2 = 0;
-  arg0->unk4 = 0;
-  arg0->unk6bit0 = 0;
+  arg0->xOffset = 0;
+  arg0->yOffset = 0;
+  arg0->mode = 0;
   gBLDCNT = 0;
   LoadEffectTilesAndPalette(arg0);
   SavePaletteBufferToSharedMemory();
   sb = 0;
-  for (i = 0; g8FC4618[arg0->unk0][i]; i++) {
-    for (j = 0; g8FC4618[arg0->unk0][i][j].unk0; j++) {
+  for (i = 0; g8FC4618[arg0->effectId][i]; i++) {
+    for (j = 0; g8FC4618[arg0->effectId][i][j].duration; j++) {
       WriteEffectFrameOam(arg0, i, j);
-      for (k = 0; k < g8FC4618[arg0->unk0][i][j].unk0; k++) {
+      for (k = 0; k < g8FC4618[arg0->effectId][i][j].duration; k++) {
         RestorePaletteBufferFromSharedMemory();
         if (j > 3) {
           sb++;
@@ -997,17 +997,17 @@ void PlaySparkleFloatsUpEffect (struct GfxEffect* arg0) {
   int i, j, k;
   unsigned char jj;
 
-  arg0->unk2 = 0;
-  arg0->unk4 = 0;
-  arg0->unk6bit0 = 0;
+  arg0->xOffset = 0;
+  arg0->yOffset = 0;
+  arg0->mode = 0;
   gBLDCNT = 0xBF;
   gBLDY = 0;
   LoadEffectTilesAndPalette(arg0);
   SavePaletteBufferToSharedMemory();
   r8 = 0;
-  for (j = 0; g8FC4618[arg0->unk0][arg0->unk1][j].unk0; j++) {
-    WriteEffectFrameOam(arg0, arg0->unk1, j);
-    for (k = 0; k < g8FC4618[arg0->unk0][arg0->unk1][j].unk0; k++) {
+  for (j = 0; g8FC4618[arg0->effectId][arg0->groupIndex][j].duration; j++) {
+    WriteEffectFrameOam(arg0, arg0->groupIndex, j);
+    for (k = 0; k < g8FC4618[arg0->effectId][arg0->groupIndex][j].duration; k++) {
       gBLDY = 0;
       if (k == 0 && g8E0E2C4[j] == 1) {
         gBLDY = 8;
@@ -1050,9 +1050,9 @@ void PlayUnusedDuelistArtSlideshow (struct GfxEffect* arg0) {
   int i;
   unsigned char jj;
 
-  arg0->unk2 = 0;
-  arg0->unk4 = 0;
-  arg0->unk6bit0 = 0;
+  arg0->xOffset = 0;
+  arg0->yOffset = 0;
+  arg0->mode = 0;
   gBLDCNT = 0;
   SavePaletteBufferToSharedMemory();
 
@@ -1081,16 +1081,16 @@ void PlayUnusedDuelistArtSlideshow (struct GfxEffect* arg0) {
 void FadeBackgroundToWhiteAndPlayEffectFrame (struct GfxEffect* arg0) {
   ClearAndUploadEffectOam();
 
-  arg0->unk2 = 0;
-  arg0->unk4 = 0;
-  arg0->unk6bit0 = 1;
+  arg0->xOffset = 0;
+  arg0->yOffset = 0;
+  arg0->mode = 1;
   gBLDCNT = 0x2F00;
   gBLDALPHA = 0x10;
   LoadEffectTilesAndPalette(arg0);
   SavePaletteBufferToSharedMemory();
   FadeBackgroundPaletteToWhiteForEffect();
 
-  WriteEffectFrameOam(arg0, arg0->unk1, 0);
+  WriteEffectFrameOam(arg0, arg0->groupIndex, 0);
   WaitForVBlank();
   LoadOam();
   WaitMultipleVBlanks(8);
@@ -1099,13 +1099,13 @@ void FadeBackgroundToWhiteAndPlayEffectFrame (struct GfxEffect* arg0) {
 }
 
 void PlayRaTransformToPhoenixEffectFrame (struct GfxEffect* arg0) {
-  arg0->unk2 = 0;
-  arg0->unk4 = 0;
-  arg0->unk6bit0 = 1;
+  arg0->xOffset = 0;
+  arg0->yOffset = 0;
+  arg0->mode = 1;
   gBLDCNT = 0x2F00;
   gBLDALPHA = 0x10;
   LoadEffectTilesAndPalette(arg0);
-  WriteEffectFrameOam(arg0, arg0->unk1, 0);
+  WriteEffectFrameOam(arg0, arg0->groupIndex, 0);
   WaitForVBlank();
   LoadOam();
   WaitMultipleVBlanks(8);
@@ -1114,13 +1114,13 @@ void PlayRaTransformToPhoenixEffectFrame (struct GfxEffect* arg0) {
 }
 
 void PlayEffectFrameWithSlowBlendFade (struct GfxEffect* arg0) {
-  arg0->unk2 = 0;
-  arg0->unk4 = 0;
-  arg0->unk6bit0 = 1;
+  arg0->xOffset = 0;
+  arg0->yOffset = 0;
+  arg0->mode = 1;
   gBLDCNT = 0x2F00;
   gBLDALPHA = 0x10;
   LoadEffectTilesAndPalette(arg0);
-  WriteEffectFrameOam(arg0, arg0->unk1, 0);
+  WriteEffectFrameOam(arg0, arg0->groupIndex, 0);
   WaitForVBlank();
   LoadOam();
   WaitMultipleVBlanks(32);
@@ -1131,14 +1131,14 @@ void PlayEffectFrameWithSlowBlendFade (struct GfxEffect* arg0) {
 
 void RunScriptGfxEffect (struct ScriptCtx* scriptCtx, unsigned char effect) {
   struct GfxEffect unk1234;
-  unk1234.unk0 = effect;
-  switch (g8E0E384[unk1234.unk0]) { //effect type?
+  unk1234.effectId = effect;
+  switch (g8E0E384[unk1234.effectId]) { //effect type?
     case 1: // obtaining/reviving/unlocking god card (glowing orb animation + big god monster appearance)
       scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
       PlayGodCardObtainingGlowingOrbEffect(&unk1234); //glowing orb animation
-      unk1234.unk0 = effect + 1; // (advance to second scene?)
-      unk1234.unk1 = 0;
+      unk1234.effectId = effect + 1; // (advance to second scene?)
+      unk1234.groupIndex = 0;
       PlayBigGodMonsterAppearanceEffect(&unk1234); //big god monster appearance
       break;
     case 2: // mokuba helicopter?
@@ -1154,12 +1154,12 @@ void RunScriptGfxEffect (struct ScriptCtx* scriptCtx, unsigned char effect) {
     case 4: //slide vertically?
       scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
-      unk1234.unk1 = 0;
+      unk1234.groupIndex = 0;
       PlayVerticalSlideEffectFrames(&unk1234);
       break;
     case 5: //monster attack?
       scriptCtx->portraitShown = 0;
-      unk1234.unk1 = 0;
+      unk1234.groupIndex = 0;
       HidePortraitWindow(scriptCtx);
       PlayMonsterAttackEffect(&unk1234);
       break;
@@ -1180,17 +1180,17 @@ void RunScriptGfxEffect (struct ScriptCtx* scriptCtx, unsigned char effect) {
       break;
     case 9:
       scriptCtx->portraitShown = 0;
-      unk1234.unk1 = 0;
+      unk1234.groupIndex = 0;
       HidePortraitWindow(scriptCtx);
       PlaySparkleFloatsUpEffect(&unk1234);
       break;
     case 10:
       scriptCtx->portraitShown = 0;
-      unk1234.unk0 = 4;
+      unk1234.effectId = 4;
       HidePortraitWindow(scriptCtx);
       PlayGodCardObtainingGlowingOrbEffect(&unk1234);
-      unk1234.unk0 = 41;
-      unk1234.unk1 = 0;
+      unk1234.effectId = 41;
+      unk1234.groupIndex = 0;
       PlayBigGodMonsterAppearanceEffect(&unk1234);
       break;
     case 11: //fusion
@@ -1210,35 +1210,35 @@ void RunScriptGfxEffect (struct ScriptCtx* scriptCtx, unsigned char effect) {
       break;
     case 14: // exodia attack
       scriptCtx->portraitShown = 0;
-      unk1234.unk1 = 1;
+      unk1234.groupIndex = 1;
       HidePortraitWindow(scriptCtx);
       PlayMonsterAttackEffect(&unk1234);
       break;
     case 15:
       scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
-      unk1234.unk1 = 1;
+      unk1234.groupIndex = 1;
       FadeBackgroundToWhiteAndPlayEffectFrame(&unk1234);
-      unk1234.unk0 = 45;
-      unk1234.unk1 = 0;
+      unk1234.effectId = 45;
+      unk1234.groupIndex = 0;
       PlayRaTransformToPhoenixEffectFrame(&unk1234);
-      unk1234.unk0 = 46;
-      unk1234.unk1 = 1;
+      unk1234.effectId = 46;
+      unk1234.groupIndex = 1;
       PlayEffectFrameWithSlowBlendFade(&unk1234);
       break;
     case 16:
       scriptCtx->portraitShown = 0;
-      unk1234.unk1 = 2;
+      unk1234.groupIndex = 2;
       HidePortraitWindow(scriptCtx);
       PlayMonsterAttackEffect(&unk1234);
       break;
     case 17:
       scriptCtx->portraitShown = 0;
       HidePortraitWindow(scriptCtx);
-      unk1234.unk1 = 1;
+      unk1234.groupIndex = 1;
       FadeBackgroundToWhiteAndPlayEffectFrame(&unk1234);
-      unk1234.unk0 = 22;
-      unk1234.unk1 = 0;
+      unk1234.effectId = 22;
+      unk1234.groupIndex = 0;
       PlayEffectFrameWithSlowBlendFade(&unk1234);
       break;
   }

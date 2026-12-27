@@ -110,7 +110,7 @@ __attribute__((section(".text3_802ACC0")))
 void ShowActiveEffectCursor (void) {
   struct Unk2021DE0 *p = &gActiveEffect;
   union Local {
-    struct Cursor { u8 x; u8 y; u8 unk2; u8 unk3; } c;
+    struct Cursor { u8 x; u8 y; u8 filler2; u8 filler3; } c;
     u32 w;
   } local;
   if (p->turn == 0) {

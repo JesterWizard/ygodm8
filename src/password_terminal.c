@@ -55,7 +55,7 @@ extern unsigned short gFilteredInput;
 extern unsigned short gOamBuffer[];
 
 struct Oam {
-  unsigned short unk0;
+  unsigned short duration;
   unsigned short *oam;
 };
 

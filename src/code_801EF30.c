@@ -57,8 +57,8 @@ extern u8 g8E00B18[];
 extern u8 g8E00B23[];
 
 extern struct OamData gOamBuffer[];
-extern u8 g201CB58; //current page index?
-extern u8 g201CB59; //sNumPages
+extern u8 gCurrentPageIndex;
+extern u8 gNumPages;
 extern u16 g201CB60[2][2240]; //2 -> NUM_DESCRIPTION_PAGES?
 extern u16 gNewButtons;
 extern unsigned short gVr[];
@@ -491,35 +491,35 @@ void ShowCardDetailView (void) {
     text++;
     switch (*text) {
       case '2':
-        g201CB59 = 2;
+        gNumPages = 2;
         break;
       case '3':
-        g201CB59 = 3;
+        gNumPages = 3;
         break;
       case '4':
-        g201CB59 = 4;
+        gNumPages = 4;
         break;
       case '5':
-        g201CB59 = 5;
+        gNumPages = 5;
         break;
       case '6':
-        g201CB59 = 6;
+        gNumPages = 6;
         break;
       case '7':
-        g201CB59 = 7;
+        gNumPages = 7;
         break;
       case '8':
-        g201CB59 = 8;
+        gNumPages = 8;
         break;
       case '9':
-        g201CB59 = 9;
+        gNumPages = 9;
         break;
       default:
-        g201CB59 = 1;
+        gNumPages = 1;
         break;
     }
     text++;
-    for (g201CB58 = 0; g201CB58 < g201CB59; g201CB58++) {
+    for (gCurrentPageIndex = 0; gCurrentPageIndex < gNumPages; gCurrentPageIndex++) {
       for (i = 0, j = 0; *text != '^';) {
         buffer[i] = *text;
         if (*text > 127) {
@@ -533,7 +533,7 @@ void ShowCardDetailView (void) {
         if (j == 12) {
           buffer[i] = ' ';
           i++;
-          if (g201CB58) {
+          if (gCurrentPageIndex) {
             separator = g80B96B8;
             buffer[i] = separator[0];
             i++;
@@ -546,7 +546,7 @@ void ShowCardDetailView (void) {
           j += 2;
         }
       }
-      if (g201CB58 >= g201CB59 - 1) {
+      if (gCurrentPageIndex >= gNumPages - 1) {
         while (j < 70) {
           buffer[i] = ' ';
           i++;
@@ -566,7 +566,7 @@ void ShowCardDetailView (void) {
         i++;
       }
       buffer[i] = 0;
-      CopyStringTilesToVRAMBuffer(g201CB60[g201CB58], buffer, 0x901);
+      CopyStringTilesToVRAMBuffer(g201CB60[gCurrentPageIndex], buffer, 0x901);
       text++;
     }
   }
@@ -590,11 +590,11 @@ void ShowCardDetailView (void) {
     }
     buffer[i] = 0;
     CopyStringTilesToVRAMBuffer(g201CB60[0], buffer, 0x901);
-    g201CB59 = 0;
+    gNumPages = 0;
   }
-  g201CB58 = 0;
+  gCurrentPageIndex = 0;
   ClearBackgroundCbbsForCardDetailView();
-  LoadCardDetailScreenGraphics(g201CB60[g201CB58]);
+  LoadCardDetailScreenGraphics(g201CB60[gCurrentPageIndex]);
   InitCardDetailViewBlendAndOffsets();
   SetVBlankCallback(SetupCardDetailBackgroundRegistersInVBlank);
   WaitForVBlank();
@@ -602,16 +602,16 @@ void ShowCardDetailView (void) {
   SetVBlankCallback(LoadPalettesAndEnableCardDetailBackgroundsInVBlank);
   WaitForVBlank();
   while (1) {
-    if (gNewButtons & DPAD_UP && g201CB59 > 1 && g201CB58) {
-      g201CB58--;
+    if (gNewButtons & DPAD_UP && gNumPages > 1 && gCurrentPageIndex) {
+      gCurrentPageIndex--;
       PlayMusic(SFX_MOVE_CURSOR);
-      CopyCardDescriptionTilesToVram(g201CB60[g201CB58]);
+      CopyCardDescriptionTilesToVram(g201CB60[gCurrentPageIndex]);
       LoadCharblock1();
     }
-    if (gNewButtons & DPAD_DOWN && g201CB59 > 1 && g201CB58 < g201CB59 - 1) {
-      g201CB58++;
+    if (gNewButtons & DPAD_DOWN && gNumPages > 1 && gCurrentPageIndex < gNumPages - 1) {
+      gCurrentPageIndex++;
       PlayMusic(SFX_MOVE_CURSOR);
-      CopyCardDescriptionTilesToVram(g201CB60[g201CB58]);
+      CopyCardDescriptionTilesToVram(g201CB60[gCurrentPageIndex]);
       LoadCharblock1();
     }
     if (gNewButtons & B_BUTTON || gNewButtons & A_BUTTON)

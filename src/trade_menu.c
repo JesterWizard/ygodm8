@@ -1,6 +1,6 @@
 #include "global.h"
 
-unsigned char g2023E7B; //cursor state: select, confirm, start, exit
+unsigned char gTradeCursorState; //cursor state: select, confirm, start, exit
 
 static unsigned short ProcessInput (void); //TODO: there's 3 different ProcessInput funcs in this file
 static void TradeSucceeded (void);
@@ -60,7 +60,7 @@ struct TradeState {
   u8 blendTimer;
   u8 mainMenuAnimFrame;
   u8 mainMenuAnimDelay;
-} extern g2022EC0;
+} extern gTradeState;
 
 struct SortableEntry {
   u16 cardId;
@@ -218,12 +218,12 @@ void TradeMenuMain (void) {
         UpdateTradeMainMenuBlendAndItems();
         break;
       case NEW_A_BUTTON:
-        funcTable[g2023E7B]();
-        if (g2023E7B == 3)
+        funcTable[gTradeCursorState]();
+        if (gTradeCursorState == 3)
           stopProcessing = 1;
         break;
       case NEW_B_BUTTON:
-        g2023E7B = 3;
+        gTradeCursorState = 3;
         AdvanceTradeMenuBlendStep();
         AdvanceTradeMainMenuAnimation();
         PlayMusic(SFX_CANCEL);
@@ -312,7 +312,7 @@ static void TryStartTrade (void) {
   BuildTradeOfferLinkSendBuffer();
   InitLinkSerialHardware();
   ExchangeLinkDataTryingBothFlows();
-  if (!g3000C38.status)
+  if (!gLinkState.status)
     TradeSucceeded();
   else
     TradeFailed();
@@ -513,8 +513,8 @@ static void AdjustTradeCardQtyMenu (void) {
 static void SelectTradeTrunkSortMode (void) {
   u8 r6;
   unsigned stopProcessing;
-  g2022EC0.trunkSortModeCursor = g2022EC0.trunkSortMode;
-  r6 = g2022EC0.trunkSortMode;
+  gTradeState.trunkSortModeCursor = gTradeState.trunkSortMode;
+  r6 = gTradeState.trunkSortMode;
   PlayMusic(SFX_SELECT);
   SetupTradeTrunkSortModeScreen();
   stopProcessing = 0;
@@ -522,59 +522,59 @@ static void SelectTradeTrunkSortMode (void) {
     switch (ProcessTradeSubmenuInputWithRepeat()) {
       case REPEAT_DPAD_UP:
         MoveUpInTradeTrunkSortModeMenu();
-        switch (g2022EC0.trunkSortModeCursor) {
+        switch (gTradeState.trunkSortModeCursor) {
           case 10:
-            g2022EC0.trunkSortMode = r6;
+            gTradeState.trunkSortMode = r6;
             break;
           default:
-            g2022EC0.trunkSortMode = g2022EC0.trunkSortModeCursor;
+            gTradeState.trunkSortMode = gTradeState.trunkSortModeCursor;
         }
         PlayMusic(SFX_MOVE_CURSOR);
         RedrawTradeTrunkSortModeCursor();
         break;
       case REPEAT_DPAD_DOWN:
         MoveDownInTradeTrunkSortModeMenu();
-        switch (g2022EC0.trunkSortModeCursor) {
+        switch (gTradeState.trunkSortModeCursor) {
           case 10:
-            g2022EC0.trunkSortMode = r6;
+            gTradeState.trunkSortMode = r6;
             break;
           default:
-            g2022EC0.trunkSortMode = g2022EC0.trunkSortModeCursor;
+            gTradeState.trunkSortMode = gTradeState.trunkSortModeCursor;
         }
         PlayMusic(SFX_MOVE_CURSOR);
         RedrawTradeTrunkSortModeCursor();
         break;
       case REPEAT_DPAD_LEFT:
         MoveLeftInTradeTrunkSortModeMenu();
-        switch (g2022EC0.trunkSortModeCursor) {
+        switch (gTradeState.trunkSortModeCursor) {
           case 10:
-            g2022EC0.trunkSortMode = r6;
+            gTradeState.trunkSortMode = r6;
             break;
           default:
-            g2022EC0.trunkSortMode = g2022EC0.trunkSortModeCursor;
+            gTradeState.trunkSortMode = gTradeState.trunkSortModeCursor;
         }
         PlayMusic(SFX_MOVE_CURSOR);
         RedrawTradeTrunkSortModeCursor();
         break;
       case REPEAT_DPAD_RIGHT:
         MoveRightInTradeTrunkSortModeMenu();
-        switch (g2022EC0.trunkSortModeCursor) {
+        switch (gTradeState.trunkSortModeCursor) {
           case 10:
-            g2022EC0.trunkSortMode = r6;
+            gTradeState.trunkSortMode = r6;
             break;
           default:
-            g2022EC0.trunkSortMode = g2022EC0.trunkSortModeCursor;
+            gTradeState.trunkSortMode = gTradeState.trunkSortModeCursor;
         }
         PlayMusic(SFX_MOVE_CURSOR);
         RedrawTradeTrunkSortModeCursor();
         break;
       case NEW_A_BUTTON:
-       switch (g2022EC0.trunkSortModeCursor) {
+       switch (gTradeState.trunkSortModeCursor) {
           case 10:
-            g2022EC0.trunkSortMode = r6;
+            gTradeState.trunkSortMode = r6;
             break;
           default:
-            g2022EC0.trunkSortMode = g2022EC0.trunkSortModeCursor;
+            gTradeState.trunkSortMode = gTradeState.trunkSortModeCursor;
         }
         ResortTradeTrunkCardList();
         ResetTradeTrunkCursor();
@@ -585,7 +585,7 @@ static void SelectTradeTrunkSortMode (void) {
       case NEW_B_BUTTON:
       case NEW_START_BUTTON:
         PlayMusic(SFX_CANCEL);
-        g2022EC0.trunkSortMode = r6;
+        gTradeState.trunkSortMode = r6;
         WaitForVBlank();
         stopProcessing = 1;
         break;
@@ -705,7 +705,7 @@ static void TransferOneTradeOfferCopyToTrunk (void) {
 
 static void TransferAllTradeOfferCopiesToTrunk (void) {
   u16 r5 = GetTradeTrunkCardIdAtCursorOffset(2);
-  u8 temp = g2022EC0.offerQty[r5];
+  u8 temp = gTradeState.offerQty[r5];
   if (temp) {
     RemoveTradeOfferQty(r5, temp);
     AddTradeTrunkQty(r5, temp);
@@ -726,10 +726,10 @@ static void CancelTradeCardQtyMenu (void) {
 static void BuildTradeTrunkSortKeysByCardId (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
-    u16 r1 = g2022EC0.sortedCards[i];
+    u16 r1 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r1;
     gSortableEntries[i].sortKey = 800 - r1;
-    if (g2022EC0.trunkQty[r1] || g2022EC0.offerQty[r1])
+    if (gTradeState.trunkQty[r1] || gTradeState.offerQty[r1])
       gSortableEntries[i].sortKey += 800;
   }
 }
@@ -738,9 +738,9 @@ static void BuildTradeTrunkSortKeysByTotalQty (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
-    u16 r3 = g2022EC0.sortedCards[i];
+    u16 r3 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r3;
-    temp = (g2022EC0.trunkQty[r3] + g2022EC0.offerQty[r3]) * 800 + 800;
+    temp = (gTradeState.trunkQty[r3] + gTradeState.offerQty[r3]) * 800 + 800;
     gSortableEntries[i].sortKey = temp - r3;
   }
 }
@@ -749,11 +749,11 @@ static void BuildTradeTrunkSortKeysByAtk (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
-    u16 r4 = g2022EC0.sortedCards[i];
+    u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     temp = (gCardAtks[r4] + 1 & 0xFFFF) * 800 + 800;
     gSortableEntries[i].sortKey = temp - r4;
-    if (g2022EC0.trunkQty[r4] || g2022EC0.offerQty[r4])
+    if (gTradeState.trunkQty[r4] || gTradeState.offerQty[r4])
       gSortableEntries[i].sortKey += 0x031FFCE0;
   }
 }
@@ -762,11 +762,11 @@ static void BuildTradeTrunkSortKeysByDef (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
-    u16 r4 = g2022EC0.sortedCards[i];
+    u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     temp = (gCardDefs[r4] + 1 & 0xFFFF) * 800 + 800;
     gSortableEntries[i].sortKey = temp - r4;
-    if (g2022EC0.trunkQty[r4] || g2022EC0.offerQty[r4])
+    if (gTradeState.trunkQty[r4] || gTradeState.offerQty[r4])
       gSortableEntries[i].sortKey += 0x031FFCE0;
   }
 }
@@ -775,11 +775,11 @@ static void BuildTradeTrunkSortKeysByType (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
-    u16 r4 = g2022EC0.sortedCards[i];
+    u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     temp = (23 - gCardTypes[r4]) * 800 + 800;
     gSortableEntries[i].sortKey = temp - r4;
-    if (g2022EC0.trunkQty[r4] || g2022EC0.offerQty[r4])
+    if (gTradeState.trunkQty[r4] || gTradeState.offerQty[r4])
       gSortableEntries[i].sortKey += 0x4B00;
   }
 }
@@ -788,11 +788,11 @@ static void BuildTradeTrunkSortKeysByAttribute (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
-    u16 r4 = g2022EC0.sortedCards[i];
+    u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     temp = (256 - gCardAttributes[r4] & 0xFF) * 800 + 800;
     gSortableEntries[i].sortKey = temp - r4;
-    if (g2022EC0.trunkQty[r4] || g2022EC0.offerQty[r4])
+    if (gTradeState.trunkQty[r4] || gTradeState.offerQty[r4])
       gSortableEntries[i].sortKey += 0x32000;
   }
 }
@@ -800,10 +800,10 @@ static void BuildTradeTrunkSortKeysByAttribute (void) {
 static void BuildTradeTrunkSortKeysByName (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
-    u16 r4 = g2022EC0.sortedCards[i];
+    u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     gSortableEntries[i].sortKey = 800 - g80D0444[gLanguage][r4];
-    if (g2022EC0.trunkQty[r4] || g2022EC0.offerQty[r4])
+    if (gTradeState.trunkQty[r4] || gTradeState.offerQty[r4])
       gSortableEntries[i].sortKey += 0x320;
   }
 }
@@ -812,11 +812,11 @@ static void BuildTradeTrunkSortKeysByLevel (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
-    u16 r4 = g2022EC0.sortedCards[i];
+    u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     temp = gCardLevels[r4] * 800 + 800;
     gSortableEntries[i].sortKey = temp - r4;
-    if (g2022EC0.trunkQty[r4] || g2022EC0.offerQty[r4])
+    if (gTradeState.trunkQty[r4] || gTradeState.offerQty[r4])
       gSortableEntries[i].sortKey += 0x28A0;
   }
 }
@@ -825,11 +825,11 @@ static void BuildTradeTrunkSortKeysByCost (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u32 temp;
-    u16 r4 = g2022EC0.sortedCards[i];
+    u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     temp = gCardCosts[r4] * 800 + 800;
     gSortableEntries[i].sortKey = temp - r4;
-    if (g2022EC0.trunkQty[r4] || g2022EC0.offerQty[r4])
+    if (gTradeState.trunkQty[r4] || gTradeState.offerQty[r4])
       gSortableEntries[i].sortKey += 0x03200000;
   }
 }
@@ -837,40 +837,40 @@ static void BuildTradeTrunkSortKeysByCost (void) {
 static void BuildTradeTrunkSortKeysByEffect (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
-    u16 r4 = g2022EC0.sortedCards[i];
+    u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     gSortableEntries[i].sortKey = 800 - r4;
     if (gCardMonsterEffects[r4] || gUnk8094CC3[r4])
       gSortableEntries[i].sortKey += 0x320;
-    if (g2022EC0.trunkQty[r4] || g2022EC0.offerQty[r4])
+    if (gTradeState.trunkQty[r4] || gTradeState.offerQty[r4])
       gSortableEntries[i].sortKey += 0x640;
   }
 }
 
 static void BuildTradeTrunkCardList (void) {
   u32 i, ii;
-  g2022EC0.trunkCardListCount = 0;
+  gTradeState.trunkCardListCount = 0;
   for (i = 0; i < 800; i++) {
-    g2022EC0.sortedCards[i] = i + 1;
-    g2022EC0.trunkCardListCount++;
+    gTradeState.sortedCards[i] = i + 1;
+    gTradeState.trunkCardListCount++;
   }
   ClearCardSortContext();
   gCardSortContext.cardCount = 800;
-  g8E0CE18[g2022EC0.trunkSortMode]();
+  g8E0CE18[gTradeState.trunkSortMode]();
   SortCardsDescendingIfCountInRange();
   for (ii = 0; ii < gCardSortContext.cardCount; ii++)
-    g2022EC0.sortedCards[ii] = gSortableEntries[ii].cardId;
+    gTradeState.sortedCards[ii] = gSortableEntries[ii].cardId;
 }
 
 static void ResetTradeQtyMenuCursor (void) {
-  g2022EC0.trunkSortModeCursor = 0;
+  gTradeState.trunkSortModeCursor = 0;
 }
 
 static u32 HasNoCardsToTrade (void) {
   u32 ret = 1;
   u16 i;
   for (i = 1; i < 801; i++)
-    if (g2022EC0.trunkQty[i] || g2022EC0.offerQty[i]) {
+    if (gTradeState.trunkQty[i] || gTradeState.offerQty[i]) {
       ret = 0;
       break;
     }
@@ -879,30 +879,30 @@ static u32 HasNoCardsToTrade (void) {
 
 u32 GetTradeTrunkCardIdAtCursorOffset (unsigned arg0) {
   unsigned char arg0_u8 = arg0;
-  int temp = arg0_u8 + g2022EC0.trunkCursorPos - 2;
+  int temp = arg0_u8 + gTradeState.trunkCursorPos - 2;
   if (temp < 0)
-    temp = arg0_u8 + g2022EC0.trunkCursorPos + 798;
+    temp = arg0_u8 + gTradeState.trunkCursorPos + 798;
   if (temp >= 800)
     temp -= 800;
-  return g2022EC0.sortedCards[(u16)temp];
+  return gTradeState.sortedCards[(u16)temp];
 }
 
 static void MoveTradeTrunkCursorDown (u16 arg0) {
-  int temp = g2022EC0.trunkCursorPos + arg0;
+  int temp = gTradeState.trunkCursorPos + arg0;
   if (temp >= 800)
     temp -= 800;
-  g2022EC0.trunkCursorPos = temp;
+  gTradeState.trunkCursorPos = temp;
 }
 
 static void MoveTradeTrunkCursorUp (u16 arg0) {
-  int temp = g2022EC0.trunkCursorPos - arg0;
+  int temp = gTradeState.trunkCursorPos - arg0;
   if (temp < 0)
     temp += 800;
-  g2022EC0.trunkCursorPos = temp;
+  gTradeState.trunkCursorPos = temp;
 }
 
 static void ResetTradeTrunkCursor (void) {
-  g2022EC0.trunkCursorPos = 0;
+  gTradeState.trunkCursorPos = 0;
 }
 
 //TODO
@@ -913,7 +913,7 @@ static inline u8 WouldExceedTradeTrunkQtyLimitInline (u16 arg0, u8 arg1) {
     return 1;
   if (arg1 > 250)
     return 1;
-  if (g2022EC0.trunkQty[arg0] > 250 - arg1)
+  if (gTradeState.trunkQty[arg0] > 250 - arg1)
     return 1;
   return 0;
 }
@@ -925,7 +925,7 @@ static u8 WouldExceedTradeTrunkQtyLimit (u16 arg0, u8 arg1) {
     return 1;
   if (arg1 > 250)
     return 1;
-  if (g2022EC0.trunkQty[arg0] > 250 - arg1)
+  if (gTradeState.trunkQty[arg0] > 250 - arg1)
     return 1;
   return 0;
 }
@@ -937,7 +937,7 @@ static inline u8 WouldUnderflowTradeTrunkQtyInline (u16 arg0, u8 arg1) {
     return 1;
   if (arg1 > 250)
     return 1;
-  if (g2022EC0.trunkQty[arg0] < arg1)
+  if (gTradeState.trunkQty[arg0] < arg1)
     return 1;
   return 0;
 }
@@ -949,7 +949,7 @@ static u8 WouldUnderflowTradeTrunkQty (u16 arg0, u8 arg1) {
     return 1;
   if (arg1 > 250)
     return 1;
-  if (g2022EC0.trunkQty[arg0] < arg1)
+  if (gTradeState.trunkQty[arg0] < arg1)
     return 1;
   return 0;
 }
@@ -960,9 +960,9 @@ void AddTradeTrunkQty (u16 arg0, u8 arg1) {
   if (arg0 > 800)
     return;
   if (!WouldExceedTradeTrunkQtyLimitInline(arg0, arg1))
-    g2022EC0.trunkQty[arg0] += arg1;
+    gTradeState.trunkQty[arg0] += arg1;
   else
-    g2022EC0.trunkQty[arg0] = 250;
+    gTradeState.trunkQty[arg0] = 250;
 }
 
 static void RemoveTradeTrunkQty (u16 arg0, u8 arg1) {
@@ -971,90 +971,90 @@ static void RemoveTradeTrunkQty (u16 arg0, u8 arg1) {
   if (arg0 > 800)
     return;
   if (!WouldUnderflowTradeTrunkQtyInline(arg0, arg1))
-    g2022EC0.trunkQty[arg0] -= arg1;
+    gTradeState.trunkQty[arg0] -= arg1;
   else
-    g2022EC0.trunkQty[arg0] = 0;
+    gTradeState.trunkQty[arg0] = 0;
 }
 
 static int GetTradeTrunkQty (u16 arg0) {
-  return g2022EC0.trunkQty[arg0];
+  return gTradeState.trunkQty[arg0];
 }
 
 static void SetNextTradeTrunkSortMode (void) {
-  g2022EC0.trunkSortMode = g80DD6FE[g2022EC0.trunkSortMode];
+  gTradeState.trunkSortMode = g80DD6FE[gTradeState.trunkSortMode];
 }
 
 static void SetPreviousTradeTrunkSortMode (void) {
-  g2022EC0.trunkSortMode = g80DD708[g2022EC0.trunkSortMode];
+  gTradeState.trunkSortMode = g80DD708[gTradeState.trunkSortMode];
 }
 
 static void ResortTradeTrunkCardList (void) {
   u32 i;
   ClearCardSortContext();
   gCardSortContext.cardCount = 800;
-  g8E0CE18[g2022EC0.trunkSortMode]();
+  g8E0CE18[gTradeState.trunkSortMode]();
   SortCardsDescendingIfCountInRange();
   for (i = 0; i < gCardSortContext.cardCount; i++)
-    g2022EC0.sortedCards[i] = gSortableEntries[i].cardId;
+    gTradeState.sortedCards[i] = gSortableEntries[i].cardId;
 }
 
 static void MoveUpInTradeQtyMenu (void) {
-  g2022EC0.trunkSortModeCursor = g80DD744[g2022EC0.trunkSortModeCursor];
+  gTradeState.trunkSortModeCursor = g80DD744[gTradeState.trunkSortModeCursor];
 }
 
 static void MoveDownInTradeQtyMenu (void) {
-  g2022EC0.trunkSortModeCursor = g80DD74A[g2022EC0.trunkSortModeCursor];
+  gTradeState.trunkSortModeCursor = g80DD74A[gTradeState.trunkSortModeCursor];
 }
 
 static void MoveLeftInTradeQtyMenu (void) {
-  g2022EC0.trunkSortModeCursor = g80DD750[g2022EC0.trunkSortModeCursor];
+  gTradeState.trunkSortModeCursor = g80DD750[gTradeState.trunkSortModeCursor];
 }
 
 static void MoveRightInTradeQtyMenu (void) {
-  g2022EC0.trunkSortModeCursor = g80DD756[g2022EC0.trunkSortModeCursor];
+  gTradeState.trunkSortModeCursor = g80DD756[gTradeState.trunkSortModeCursor];
 }
 
 static void MoveUpInTradeTrunkSortModeMenu (void) {
-  g2022EC0.trunkSortModeCursor = g80DD774[g2022EC0.trunkSortModeCursor];
+  gTradeState.trunkSortModeCursor = g80DD774[gTradeState.trunkSortModeCursor];
 }
 
 static void MoveDownInTradeTrunkSortModeMenu (void) {
-  g2022EC0.trunkSortModeCursor = g80DD77F[g2022EC0.trunkSortModeCursor];
+  gTradeState.trunkSortModeCursor = g80DD77F[gTradeState.trunkSortModeCursor];
 }
 
 static void MoveLeftInTradeTrunkSortModeMenu (void) {
-  g2022EC0.trunkSortModeCursor = g80DD78A[g2022EC0.trunkSortModeCursor];
+  gTradeState.trunkSortModeCursor = g80DD78A[gTradeState.trunkSortModeCursor];
 }
 
 static void MoveRightInTradeTrunkSortModeMenu (void) {
-  g2022EC0.trunkSortModeCursor = g80DD795[g2022EC0.trunkSortModeCursor];
+  gTradeState.trunkSortModeCursor = g80DD795[gTradeState.trunkSortModeCursor];
 }
 
 static void CycleTradeTrunkDisplayMode (void) {
-  g2022EC0.trunkDisplayMode = g80DD6FA[g2022EC0.trunkDisplayMode];
+  gTradeState.trunkDisplayMode = g80DD6FA[gTradeState.trunkDisplayMode];
 }
 
 void MoveTradeReceivedCursorDown (u16 arg0) {
-  int test = g2022EC0.receivedCursorPos + 1;
-  if (test < g2022EC0.receivedCardCount) {
-    test = g2022EC0.receivedCursorPos + arg0;
-    if (test < g2022EC0.receivedCardCount)
-      g2022EC0.receivedCursorPos = test;
+  int test = gTradeState.receivedCursorPos + 1;
+  if (test < gTradeState.receivedCardCount) {
+    test = gTradeState.receivedCursorPos + arg0;
+    if (test < gTradeState.receivedCardCount)
+      gTradeState.receivedCursorPos = test;
     else
-      g2022EC0.receivedCursorPos = g2022EC0.receivedCardCount - 1;
+      gTradeState.receivedCursorPos = gTradeState.receivedCardCount - 1;
   }
   else
-    g2022EC0.receivedCursorPos = 0;
+    gTradeState.receivedCursorPos = 0;
 }
 
 static inline void MoveTradeReceivedCursorUpInline (u16 arg0) {
-  if (g2022EC0.receivedCursorPos)
-    if (g2022EC0.receivedCursorPos < arg0)
-      g2022EC0.receivedCursorPos = 0;
+  if (gTradeState.receivedCursorPos)
+    if (gTradeState.receivedCursorPos < arg0)
+      gTradeState.receivedCursorPos = 0;
     else
-      g2022EC0.receivedCursorPos -= arg0;
+      gTradeState.receivedCursorPos -= arg0;
   else
-    g2022EC0.receivedCursorPos = g2022EC0.receivedCardCount - 1;
+    gTradeState.receivedCursorPos = gTradeState.receivedCardCount - 1;
 }
 
 static void SkipTradeReceivedCursorToNonZeroQtyCard (void) {
@@ -1062,7 +1062,7 @@ static void SkipTradeReceivedCursorToNonZeroQtyCard (void) {
     return;
   while (1) {
     u16 temp = GetTradeReceivedCardIdAtCursorOffset(2);
-    if (g2022EC0.receivedQty[temp])
+    if (gTradeState.receivedQty[temp])
       break;
     MoveTradeReceivedCursorUpInline(1);
   }
@@ -1071,10 +1071,10 @@ static void SkipTradeReceivedCursorToNonZeroQtyCard (void) {
 static void BuildTradeReceivedSortKeysByCardId (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
-    u16 r1 = g2022EC0.sortedCards[i];
+    u16 r1 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r1;
     gSortableEntries[i].sortKey = 800 - r1;
-    if (g2022EC0.receivedQty[r1])
+    if (gTradeState.receivedQty[r1])
       gSortableEntries[i].sortKey += 800;
   }
 }
@@ -1083,11 +1083,11 @@ static void BuildTradeReceivedSortKeysByAtk (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
-    u16 r2 = g2022EC0.sortedCards[i];
+    u16 r2 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r2;
     temp = (gCardAtks[r2] + 1 & 0xFFFF) * 800 + 800;
     gSortableEntries[i].sortKey = temp - r2;
-    if (g2022EC0.receivedQty[r2])
+    if (gTradeState.receivedQty[r2])
       gSortableEntries[i].sortKey += 0x031FFCE0;
   }
 }
@@ -1096,11 +1096,11 @@ static void BuildTradeReceivedSortKeysByDef (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
-    u16 r2 = g2022EC0.sortedCards[i];
+    u16 r2 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r2;
     temp = (gCardDefs[r2] + 1 & 0xFFFF) * 800 + 800;
     gSortableEntries[i].sortKey = temp - r2;
-    if (g2022EC0.receivedQty[r2])
+    if (gTradeState.receivedQty[r2])
       gSortableEntries[i].sortKey += 0x031FFCE0;
   }
 }
@@ -1109,11 +1109,11 @@ static void BuildTradeReceivedSortKeysByType (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
-    u16 r4 = g2022EC0.sortedCards[i];
+    u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     temp = (23 - gCardTypes[r4]) * 800 + 800;
     gSortableEntries[i].sortKey = temp - r4;
-    if (g2022EC0.receivedQty[r4])
+    if (gTradeState.receivedQty[r4])
       gSortableEntries[i].sortKey += 0x4B00;
   }
 }
@@ -1122,11 +1122,11 @@ static void BuildTradeReceivedSortKeysByAttribute (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
-    u16 r4 = g2022EC0.sortedCards[i];
+    u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     temp = (256 - gCardAttributes[r4] & 0xFF) * 800 + 800;
     gSortableEntries[i].sortKey = temp - r4;
-    if (g2022EC0.receivedQty[r4])
+    if (gTradeState.receivedQty[r4])
       gSortableEntries[i].sortKey += 0x32000;
   }
 }
@@ -1134,10 +1134,10 @@ static void BuildTradeReceivedSortKeysByAttribute (void) {
 static void BuildTradeReceivedSortKeysByName (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
-    u16 r4 = g2022EC0.sortedCards[i];
+    u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     gSortableEntries[i].sortKey = 800 - g80D0444[gLanguage][r4];
-    if (g2022EC0.receivedQty[r4])
+    if (gTradeState.receivedQty[r4])
       gSortableEntries[i].sortKey += 0x320;
   }
 }
@@ -1146,11 +1146,11 @@ static void BuildTradeReceivedSortKeysByLevel (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
-    u16 r4 = g2022EC0.sortedCards[i];
+    u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     temp = gCardLevels[r4] * 800 + 800;
     gSortableEntries[i].sortKey = temp - r4;
-    if (g2022EC0.receivedQty[r4])
+    if (gTradeState.receivedQty[r4])
       gSortableEntries[i].sortKey += 0x28A0;
   }
 }
@@ -1159,11 +1159,11 @@ static void BuildTradeReceivedSortKeysByCost (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u32 temp;
-    u16 r4 = g2022EC0.sortedCards[i];
+    u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     temp = gCardCosts[r4] * 800 + 800;
     gSortableEntries[i].sortKey = temp - r4;
-    if (g2022EC0.receivedQty[r4])
+    if (gTradeState.receivedQty[r4])
       gSortableEntries[i].sortKey += 0x03200000;
   }
 }
@@ -1171,41 +1171,41 @@ static void BuildTradeReceivedSortKeysByCost (void) {
 static void BuildTradeReceivedSortKeysByEffect (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
-    u16 r4 = g2022EC0.sortedCards[i];
+    u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     gSortableEntries[i].sortKey = 800 - r4;
     if (gCardMonsterEffects[r4] || gUnk8094CC3[r4])
       gSortableEntries[i].sortKey += 0x320;
-    if (g2022EC0.receivedQty[r4])
+    if (gTradeState.receivedQty[r4])
       gSortableEntries[i].sortKey += 0x640;
   }
 }
 
 static void BuildTradeReceivedCardList (void) {
   u32 i, ii;
-  g2022EC0.receivedCardCount = 0;
+  gTradeState.receivedCardCount = 0;
   for (i = 0; i < 800; i++) {
-    g2022EC0.sortedCards[i] = i + 1;
-    if (g2022EC0.receivedQty[i + 1])
-      g2022EC0.receivedCardCount++;
+    gTradeState.sortedCards[i] = i + 1;
+    if (gTradeState.receivedQty[i + 1])
+      gTradeState.receivedCardCount++;
   }
   ClearCardSortContext();
   gCardSortContext.cardCount = 800;
-  g8E0CE40[g2022EC0.receivedSortMode]();
+  g8E0CE40[gTradeState.receivedSortMode]();
   SortCardsDescendingIfCountInRange();
   for (ii = 0; ii < gCardSortContext.cardCount; ii++)
-    g2022EC0.sortedCards[ii] = gSortableEntries[ii].cardId;
+    gTradeState.sortedCards[ii] = gSortableEntries[ii].cardId;
 }
 
 void ResetTradeReceivedMenuCursor (void) {
-  g2022EC0.receivedQtyCursor = 0;
+  gTradeState.receivedQtyCursor = 0;
 }
 
 static u32 HasNoReceivedCards (void) {
   u32 ret = 1;
   u16 i;
   for (i = 1; i < 801; i++)
-    if (g2022EC0.receivedQty[i]) {
+    if (gTradeState.receivedQty[i]) {
       ret = 0;
       break;
     }
@@ -1213,26 +1213,26 @@ static u32 HasNoReceivedCards (void) {
 }
 
 u16 GetTradeReceivedCardIdAtCursorOffset (u8 arg0) {
-  int temp = arg0 + g2022EC0.receivedCursorPos - 2;
+  int temp = arg0 + gTradeState.receivedCursorPos - 2;
   if (temp < 0)
     return 0;
   if (temp >= 800)
     return 0;
-  return g2022EC0.sortedCards[temp];
+  return gTradeState.sortedCards[temp];
 }
 
 void MoveTradeReceivedCursorUp (u16 arg0) {
-  if (g2022EC0.receivedCursorPos)
-    if (g2022EC0.receivedCursorPos < arg0)
-      g2022EC0.receivedCursorPos = 0;
+  if (gTradeState.receivedCursorPos)
+    if (gTradeState.receivedCursorPos < arg0)
+      gTradeState.receivedCursorPos = 0;
     else
-      g2022EC0.receivedCursorPos -= arg0;
+      gTradeState.receivedCursorPos -= arg0;
   else
-    g2022EC0.receivedCursorPos = g2022EC0.receivedCardCount - 1;
+    gTradeState.receivedCursorPos = gTradeState.receivedCardCount - 1;
 }
 
 void ResetTradeReceivedCursor (void) {
-  g2022EC0.receivedCursorPos = 0;
+  gTradeState.receivedCursorPos = 0;
 }
 
 u8 WouldExceedTradeReceivedQtyLimit (u16 arg0, u8 arg1) {
@@ -1242,7 +1242,7 @@ u8 WouldExceedTradeReceivedQtyLimit (u16 arg0, u8 arg1) {
     return 1;
   if (arg1 > 250)
     return 1;
-  if (g2022EC0.receivedQty[arg0] > 250 - arg1)
+  if (gTradeState.receivedQty[arg0] > 250 - arg1)
     return 1;
   return 0;
 }
@@ -1254,7 +1254,7 @@ u8 WouldUnderflowTradeReceivedQty (u16 arg0, u8 arg1) {
     return 1;
   if (arg1 > 250)
     return 1;
-  if (g2022EC0.receivedQty[arg0] < arg1)
+  if (gTradeState.receivedQty[arg0] < arg1)
     return 1;
   return 0;
 }
@@ -1266,7 +1266,7 @@ static inline u8 WouldExceedTradeReceivedQtyLimitInline (u16 arg0, u8 arg1) {
     return 1;
   if (arg1 > 250)
     return 1;
-  if (g2022EC0.receivedQty[arg0] > 250 - arg1)
+  if (gTradeState.receivedQty[arg0] > 250 - arg1)
     return 1;
   return 0;
 }
@@ -1278,7 +1278,7 @@ static inline u8 WouldUnderflowTradeReceivedQtyInline (u16 arg0, u8 arg1) {
     return 1;
   if (arg1 > 250)
     return 1;
-  if (g2022EC0.receivedQty[arg0] < arg1)
+  if (gTradeState.receivedQty[arg0] < arg1)
     return 1;
   return 0;
 }
@@ -1291,9 +1291,9 @@ void AddTradeReceivedQty (u32 arg0, u32 arg1) {
   if (arg0_u16 > 800)
     return;
   if (!WouldExceedTradeReceivedQtyLimitInline(arg0_u16, arg1_u16))
-    g2022EC0.receivedQty[arg0_u16] += arg1_u16;
+    gTradeState.receivedQty[arg0_u16] += arg1_u16;
   else
-    g2022EC0.receivedQty[arg0_u16] = 250;
+    gTradeState.receivedQty[arg0_u16] = 250;
 }
 
 static void RemoveTradeReceivedQty (u16 arg0, u8 arg1) {
@@ -1302,97 +1302,97 @@ static void RemoveTradeReceivedQty (u16 arg0, u8 arg1) {
   if (arg0 > 800)
     return;
   if (!WouldUnderflowTradeReceivedQtyInline(arg0, arg1))
-    g2022EC0.receivedQty[arg0] -= arg1;
+    gTradeState.receivedQty[arg0] -= arg1;
   else
-    g2022EC0.receivedQty[arg0] = 0;
+    gTradeState.receivedQty[arg0] = 0;
 }
 
 void SetNextTradeReceivedSortMode (void) {
-  g2022EC0.receivedSortMode = g80DD92E[g2022EC0.receivedSortMode];
+  gTradeState.receivedSortMode = g80DD92E[gTradeState.receivedSortMode];
 }
 
 void SetPreviousTradeReceivedSortMode (void) {
-  g2022EC0.receivedSortMode = g80DD938[g2022EC0.receivedSortMode];
+  gTradeState.receivedSortMode = g80DD938[gTradeState.receivedSortMode];
 }
 
 void ResortTradeReceivedCardList (void) {
   u32 i;
   ClearCardSortContext();
   gCardSortContext.cardCount = 800;
-  g8E0CE40[g2022EC0.receivedSortMode]();
+  g8E0CE40[gTradeState.receivedSortMode]();
   SortCardsDescendingIfCountInRange();
   for (i = 0; i < gCardSortContext.cardCount; i++)
-    g2022EC0.sortedCards[i] = gSortableEntries[i].cardId;
+    gTradeState.sortedCards[i] = gSortableEntries[i].cardId;
 }
 
 void BuildTradeReceivedSortKeysByQty (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
-    u16 r3 = g2022EC0.sortedCards[i];
+    u16 r3 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r3;
-    temp = g2022EC0.receivedQty[r3] * 800 + 800;
+    temp = gTradeState.receivedQty[r3] * 800 + 800;
     gSortableEntries[i].sortKey = temp - r3;
   }
 }
 
 void MoveUpInTradeReceivedMenu (void) {
-  g2022EC0.receivedQtyCursor = g80DD974[g2022EC0.receivedQtyCursor];
+  gTradeState.receivedQtyCursor = g80DD974[gTradeState.receivedQtyCursor];
 }
 
 void MoveDownInTradeReceivedMenu (void) {
-  g2022EC0.receivedQtyCursor = g80DD976[g2022EC0.receivedQtyCursor];
+  gTradeState.receivedQtyCursor = g80DD976[gTradeState.receivedQtyCursor];
 }
 
 void MoveLeftInTradeReceivedMenu (void) {
-  g2022EC0.receivedQtyCursor = g80DD978[g2022EC0.receivedQtyCursor];
+  gTradeState.receivedQtyCursor = g80DD978[gTradeState.receivedQtyCursor];
 }
 
 void MoveRightInTradeReceivedMenu (void) {
-  g2022EC0.receivedQtyCursor = g80DD97A[g2022EC0.receivedQtyCursor];
+  gTradeState.receivedQtyCursor = g80DD97A[gTradeState.receivedQtyCursor];
 }
 
 void MoveUpInTradeReceivedSortModeMenu (void) {
-  g2022EC0.receivedQtyCursor = g80DD984[g2022EC0.receivedQtyCursor];
+  gTradeState.receivedQtyCursor = g80DD984[gTradeState.receivedQtyCursor];
 }
 
 void MoveDownInTradeReceivedSortModeMenu (void) {
-  g2022EC0.receivedQtyCursor = g80DD98F[g2022EC0.receivedQtyCursor];
+  gTradeState.receivedQtyCursor = g80DD98F[gTradeState.receivedQtyCursor];
 }
 
 void MoveLeftInTradeReceivedSortModeMenu (void) {
-  g2022EC0.receivedQtyCursor = g80DD99A[g2022EC0.receivedQtyCursor];
+  gTradeState.receivedQtyCursor = g80DD99A[gTradeState.receivedQtyCursor];
 }
 
 void MoveRightInTradeReceivedSortModeMenu (void) {
-  g2022EC0.receivedQtyCursor = g80DD9A5[g2022EC0.receivedQtyCursor];
+  gTradeState.receivedQtyCursor = g80DD9A5[gTradeState.receivedQtyCursor];
 }
 
 void CycleTradeReceivedDisplayMode (void) {
-  g2022EC0.receivedDisplayMode = g80DD92A[g2022EC0.receivedDisplayMode];
+  gTradeState.receivedDisplayMode = g80DD92A[gTradeState.receivedDisplayMode];
 }
 
 void MoveTradeOfferCursorDown (u16 arg0) {
-  int test = g2022EC0.offerCursorPos + 1;
-  if (test < g2022EC0.offerCardCount) {
-    test = g2022EC0.offerCursorPos + arg0;
-    if (test < g2022EC0.offerCardCount)
-      g2022EC0.offerCursorPos = test;
+  int test = gTradeState.offerCursorPos + 1;
+  if (test < gTradeState.offerCardCount) {
+    test = gTradeState.offerCursorPos + arg0;
+    if (test < gTradeState.offerCardCount)
+      gTradeState.offerCursorPos = test;
     else
-      g2022EC0.offerCursorPos = g2022EC0.offerCardCount - 1;
+      gTradeState.offerCursorPos = gTradeState.offerCardCount - 1;
   }
   else
-    g2022EC0.offerCursorPos = 0;
+    gTradeState.offerCursorPos = 0;
 }
 
 static inline void MoveTradeOfferCursorUpInline (u16 arg0) {
-  if (g2022EC0.offerCursorPos)
-    if (g2022EC0.offerCursorPos < arg0)
-      g2022EC0.offerCursorPos = 0;
+  if (gTradeState.offerCursorPos)
+    if (gTradeState.offerCursorPos < arg0)
+      gTradeState.offerCursorPos = 0;
     else
-      g2022EC0.offerCursorPos -= arg0;
+      gTradeState.offerCursorPos -= arg0;
   else
-    g2022EC0.offerCursorPos = g2022EC0.offerCardCount - 1;
+    gTradeState.offerCursorPos = gTradeState.offerCardCount - 1;
 }
 
 void SkipTradeOfferCursorToNonZeroQtyCard (void) {
@@ -1400,7 +1400,7 @@ void SkipTradeOfferCursorToNonZeroQtyCard (void) {
     return;
   while (1) {
     u16 temp = GetTradeOfferCardIdAtCursorOffset(2);
-    if (g2022EC0.offerQty[temp])
+    if (gTradeState.offerQty[temp])
       break;
     MoveTradeOfferCursorUpInline(1);
   }
@@ -1409,10 +1409,10 @@ void SkipTradeOfferCursorToNonZeroQtyCard (void) {
 void BuildTradeOfferSortKeysByCardId (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
-    u16 r1 = g2022EC0.sortedCards[i];
+    u16 r1 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r1;
     gSortableEntries[i].sortKey = 800 - r1;
-    if (g2022EC0.offerQty[r1])
+    if (gTradeState.offerQty[r1])
       gSortableEntries[i].sortKey += 800;
   }
 }
@@ -1421,11 +1421,11 @@ void BuildTradeOfferSortKeysByAtk (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
-    u16 r2 = g2022EC0.sortedCards[i];
+    u16 r2 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r2;
     temp = (gCardAtks[r2] + 1 & 0xFFFF) * 800 + 800;
     gSortableEntries[i].sortKey = temp - r2;
-    if (g2022EC0.offerQty[r2])
+    if (gTradeState.offerQty[r2])
       gSortableEntries[i].sortKey += 0x031FFCE0;
   }
 }
@@ -1434,11 +1434,11 @@ void BuildTradeOfferSortKeysByDef (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
-    u16 r2 = g2022EC0.sortedCards[i];
+    u16 r2 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r2;
     temp = (gCardDefs[r2] + 1 & 0xFFFF) * 800 + 800;
     gSortableEntries[i].sortKey = temp - r2;
-    if (g2022EC0.offerQty[r2])
+    if (gTradeState.offerQty[r2])
       gSortableEntries[i].sortKey += 0x031FFCE0;
   }
 }
@@ -1447,11 +1447,11 @@ void BuildTradeOfferSortKeysByType (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
-    u16 r4 = g2022EC0.sortedCards[i];
+    u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     temp = (23 - gCardTypes[r4]) * 800 + 800;
     gSortableEntries[i].sortKey = temp - r4;
-    if (g2022EC0.offerQty[r4])
+    if (gTradeState.offerQty[r4])
       gSortableEntries[i].sortKey += 0x4B00;
   }
 }
@@ -1460,11 +1460,11 @@ void BuildTradeOfferSortKeysByAttribute (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
-    u16 r4 = g2022EC0.sortedCards[i];
+    u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     temp = (256 - gCardAttributes[r4] & 0xFF) * 800 + 800;
     gSortableEntries[i].sortKey = temp - r4;
-    if (g2022EC0.offerQty[r4])
+    if (gTradeState.offerQty[r4])
       gSortableEntries[i].sortKey += 0x32000;
   }
 }
@@ -1472,10 +1472,10 @@ void BuildTradeOfferSortKeysByAttribute (void) {
 void BuildTradeOfferSortKeysByName (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
-    u16 r4 = g2022EC0.sortedCards[i];
+    u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     gSortableEntries[i].sortKey = 800 - g80D0444[gLanguage][r4];
-    if (g2022EC0.offerQty[r4])
+    if (gTradeState.offerQty[r4])
       gSortableEntries[i].sortKey += 0x320;
   }
 }
@@ -1484,11 +1484,11 @@ void BuildTradeOfferSortKeysByLevel (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
-    u16 r4 = g2022EC0.sortedCards[i];
+    u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     temp = gCardLevels[r4] * 800 + 800;
     gSortableEntries[i].sortKey = temp - r4;
-    if (g2022EC0.offerQty[r4])
+    if (gTradeState.offerQty[r4])
       gSortableEntries[i].sortKey += 0x28A0;
   }
 }
@@ -1497,11 +1497,11 @@ void BuildTradeOfferSortKeysByCost (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u32 temp;
-    u16 r4 = g2022EC0.sortedCards[i];
+    u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     temp = gCardCosts[r4] * 800 + 800;
     gSortableEntries[i].sortKey = temp - r4;
-    if (g2022EC0.offerQty[r4])
+    if (gTradeState.offerQty[r4])
       gSortableEntries[i].sortKey += 0x03200000;
   }
 }
@@ -1509,48 +1509,48 @@ void BuildTradeOfferSortKeysByCost (void) {
 void BuildTradeOfferSortKeysByEffect (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
-    u16 r4 = g2022EC0.sortedCards[i];
+    u16 r4 = gTradeState.sortedCards[i];
     gSortableEntries[i].cardId = r4;
     gSortableEntries[i].sortKey = 800 - r4;
     if (gCardMonsterEffects[r4] || gUnk8094CC3[r4])
       gSortableEntries[i].sortKey += 0x320;
-    if (g2022EC0.offerQty[r4])
+    if (gTradeState.offerQty[r4])
       gSortableEntries[i].sortKey += 0x640;
   }
 }
 
 void BuildTradeOfferCardList (void) {
   u32 i, ii;
-  g2022EC0.offerCardCount = 0;
+  gTradeState.offerCardCount = 0;
   for (i = 0; i < 800; i++) {
-    g2022EC0.sortedCards[i] = i + 1;
-    if (g2022EC0.offerQty[i + 1])
-      g2022EC0.offerCardCount++;
+    gTradeState.sortedCards[i] = i + 1;
+    if (gTradeState.offerQty[i + 1])
+      gTradeState.offerCardCount++;
   }
   ClearCardSortContext();
   gCardSortContext.cardCount = 800;
-  g8E0CE68[g2022EC0.offerSortMode]();
+  g8E0CE68[gTradeState.offerSortMode]();
   SortCardsDescendingIfCountInRange();
   for (ii = 0; ii < gCardSortContext.cardCount; ii++)
-    g2022EC0.sortedCards[ii] = gSortableEntries[ii].cardId;
+    gTradeState.sortedCards[ii] = gSortableEntries[ii].cardId;
 }
 
 void ResetTradeOfferMenuCursor (void) {
-  g2022EC0.offerCursor = 0;
+  gTradeState.offerCursor = 0;
 }
 
 void RemoveTradeOfferCardAtCursor (void) {
-  u16 offerCursorPos = g2022EC0.offerCursorPos;
-  for (; offerCursorPos < g2022EC0.offerCardCount - 1; offerCursorPos++)
-    g2022EC0.sortedCards[offerCursorPos] = g2022EC0.sortedCards[offerCursorPos + 1];
-  g2022EC0.sortedCards[offerCursorPos] = 0; // CARD_NONE
+  u16 offerCursorPos = gTradeState.offerCursorPos;
+  for (; offerCursorPos < gTradeState.offerCardCount - 1; offerCursorPos++)
+    gTradeState.sortedCards[offerCursorPos] = gTradeState.sortedCards[offerCursorPos + 1];
+  gTradeState.sortedCards[offerCursorPos] = 0; // CARD_NONE
 }
 
 u32 HasNoTradeOfferCards (void) {
   u32 ret = 1;
   u16 i;
   for (i = 1; i < 801; i++)
-    if (g2022EC0.offerQty[i]) {
+    if (gTradeState.offerQty[i]) {
       ret = 0;
       break;
     }
@@ -1558,26 +1558,26 @@ u32 HasNoTradeOfferCards (void) {
 }
 
 u16 GetTradeOfferCardIdAtCursorOffset (u8 arg0) {
-  int temp = g2022EC0.offerCursorPos + arg0 - 2;
+  int temp = gTradeState.offerCursorPos + arg0 - 2;
   if (temp < 0)
     return 0;
-  if (temp >= g2022EC0.offerCardCount)
+  if (temp >= gTradeState.offerCardCount)
     return 0;
-  return g2022EC0.sortedCards[temp];
+  return gTradeState.sortedCards[temp];
 }
 
 void MoveTradeOfferCursorUp (u16 arg0) {
-  if (g2022EC0.offerCursorPos)
-    if (g2022EC0.offerCursorPos < arg0)
-      g2022EC0.offerCursorPos = 0;
+  if (gTradeState.offerCursorPos)
+    if (gTradeState.offerCursorPos < arg0)
+      gTradeState.offerCursorPos = 0;
     else
-      g2022EC0.offerCursorPos -= arg0;
+      gTradeState.offerCursorPos -= arg0;
   else
-    g2022EC0.offerCursorPos = g2022EC0.offerCardCount - 1;
+    gTradeState.offerCursorPos = gTradeState.offerCardCount - 1;
 }
 
 void ResetTradeOfferCursor (void) {
-  g2022EC0.offerCursorPos = 0;
+  gTradeState.offerCursorPos = 0;
 }
 
 u8 WouldExceedTradeOfferQtyLimit (u16 arg0, u8 arg1) {
@@ -1587,7 +1587,7 @@ u8 WouldExceedTradeOfferQtyLimit (u16 arg0, u8 arg1) {
     return 1;
   if (arg1 > 250)
     return 1;
-  if (g2022EC0.offerQty[arg0] > 250 - arg1)
+  if (gTradeState.offerQty[arg0] > 250 - arg1)
     return 1;
   return 0;
 }
@@ -1599,7 +1599,7 @@ u32 WouldUnderflowTradeOfferQty (u16 arg0, u8 arg1) {
     return 1;
   if (arg1 > 250)
     return 1;
-  if (g2022EC0.offerQty[arg0] < arg1)
+  if (gTradeState.offerQty[arg0] < arg1)
     return 1;
   return 0;
 }
@@ -1611,7 +1611,7 @@ static inline u8 WouldExceedTradeOfferQtyLimitInline (u16 arg0, u8 arg1) {
     return 1;
   if (arg1 > 250)
     return 1;
-  if (g2022EC0.offerQty[arg0] > 250 - arg1)
+  if (gTradeState.offerQty[arg0] > 250 - arg1)
     return 1;
   return 0;
 }
@@ -1623,7 +1623,7 @@ static inline u8 WouldUnderflowTradeOfferQtyInline (u16 arg0, u8 arg1) {
     return 1;
   if (arg1 > 250)
     return 1;
-  if (g2022EC0.offerQty[arg0] < arg1)
+  if (gTradeState.offerQty[arg0] < arg1)
     return 1;
   return 0;
 }
@@ -1634,9 +1634,9 @@ void AddTradeOfferQty (u16 arg0, u8 arg1) {
   if (arg0 > 800)
     return;
   if (!WouldExceedTradeOfferQtyLimitInline(arg0, arg1))
-    g2022EC0.offerQty[arg0] += arg1;
+    gTradeState.offerQty[arg0] += arg1;
   else
-    g2022EC0.offerQty[arg0] = 250;
+    gTradeState.offerQty[arg0] = 250;
 }
 
 void RemoveTradeOfferQty (u16 arg0, u8 arg1) {
@@ -1645,88 +1645,88 @@ void RemoveTradeOfferQty (u16 arg0, u8 arg1) {
   if (arg0 > 800)
     return;
   if (!WouldUnderflowTradeOfferQtyInline(arg0, arg1))
-    g2022EC0.offerQty[arg0] -= arg1;
+    gTradeState.offerQty[arg0] -= arg1;
   else
-    g2022EC0.offerQty[arg0] = 0;
+    gTradeState.offerQty[arg0] = 0;
 }
 
 void IncreaseTradeOfferCardCount (u16 arg0) {
-  if (800 - g2022EC0.offerCardCount < arg0)
-    g2022EC0.offerCardCount = 800;
+  if (800 - gTradeState.offerCardCount < arg0)
+    gTradeState.offerCardCount = 800;
   else
-    g2022EC0.offerCardCount += arg0;
+    gTradeState.offerCardCount += arg0;
 }
 
 void DecreaseTradeOfferCardCount (u16 arg0) {
-  if (g2022EC0.offerCardCount < arg0)
-    g2022EC0.offerCardCount = 0;
+  if (gTradeState.offerCardCount < arg0)
+    gTradeState.offerCardCount = 0;
   else
-    g2022EC0.offerCardCount -= arg0;
+    gTradeState.offerCardCount -= arg0;
 }
 
 void SetNextTradeOfferSortMode (void) {
-  g2022EC0.offerSortMode = g80DD816[g2022EC0.offerSortMode];
+  gTradeState.offerSortMode = g80DD816[gTradeState.offerSortMode];
 }
 
 void SetPreviousTradeOfferSortMode (void) {
-  g2022EC0.offerSortMode = g80DD820[g2022EC0.offerSortMode];
+  gTradeState.offerSortMode = g80DD820[gTradeState.offerSortMode];
 }
 
 void ResortTradeOfferCardList (void) {
   u32 i;
   ClearCardSortContext();
   gCardSortContext.cardCount = 800;
-  g8E0CE68[g2022EC0.offerSortMode]();
+  g8E0CE68[gTradeState.offerSortMode]();
   SortCardsDescendingIfCountInRange();
   for (i = 0; i < gCardSortContext.cardCount; i++)
-    g2022EC0.sortedCards[i] = gSortableEntries[i].cardId;
+    gTradeState.sortedCards[i] = gSortableEntries[i].cardId;
 }
 
 void BuildTradeOfferSortKeysByQty (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
-    u16 r3 = g2022EC0.sortedCards[i];
+    u16 r3 = gTradeState.sortedCards[i];
     int temp;
     gSortableEntries[i].cardId = r3;
-    temp = g2022EC0.offerQty[r3] * 800 + 800;
+    temp = gTradeState.offerQty[r3] * 800 + 800;
     gSortableEntries[i].sortKey = temp - r3;
   }
 }
 
 void MoveUpInTradeOfferMenu (void) {
-  g2022EC0.offerCursor = g80DD85C[g2022EC0.offerCursor];
+  gTradeState.offerCursor = g80DD85C[gTradeState.offerCursor];
 }
 
 void MoveDownInTradeOfferMenu (void) {
-  g2022EC0.offerCursor = g80DD862[g2022EC0.offerCursor];
+  gTradeState.offerCursor = g80DD862[gTradeState.offerCursor];
 }
 
 void MoveLeftInTradeOfferMenu (void) {
-  g2022EC0.offerCursor = g80DD868[g2022EC0.offerCursor];
+  gTradeState.offerCursor = g80DD868[gTradeState.offerCursor];
 }
 
 void MoveRightInTradeOfferMenu (void) {
-  g2022EC0.offerCursor = g80DD86E[g2022EC0.offerCursor];
+  gTradeState.offerCursor = g80DD86E[gTradeState.offerCursor];
 }
 
 void MoveUpInTradeOfferSortModeMenu (void) {
-  g2022EC0.offerCursor = g80DD88C[g2022EC0.offerCursor];
+  gTradeState.offerCursor = g80DD88C[gTradeState.offerCursor];
 }
 
 void MoveDownInTradeOfferSortModeMenu (void) {
-  g2022EC0.offerCursor = g80DD897[g2022EC0.offerCursor];
+  gTradeState.offerCursor = g80DD897[gTradeState.offerCursor];
 }
 
 void MoveLeftInTradeOfferSortModeMenu (void) {
-  g2022EC0.offerCursor = g80DD8A2[g2022EC0.offerCursor];
+  gTradeState.offerCursor = g80DD8A2[gTradeState.offerCursor];
 }
 
 void MoveRightInTradeOfferSortModeMenu (void) {
-  g2022EC0.offerCursor = g80DD8AD[g2022EC0.offerCursor];
+  gTradeState.offerCursor = g80DD8AD[gTradeState.offerCursor];
 }
 
 void CycleTradeOfferDisplayMode (void) {
-  g2022EC0.offerDisplayMode = g80DD812[g2022EC0.offerDisplayMode];
+  gTradeState.offerDisplayMode = g80DD812[gTradeState.offerDisplayMode];
 }
 
 extern u8 g3000C78[];
@@ -1763,27 +1763,27 @@ void BuildTradeOfferLinkSendBuffer (void) {
   g3000C78[801 + 3] = arr[3];
   g3000C78[801 + 4] = arr[4];
   g3000C78[801 + 5] = arr[5];
-  g3000C38.sendBufferBase = g3000C78;
-  g3000C38.recvBufferBase = g3001078;
-  g3000C38.transferWordLimit = 807;
-  g3000C38.dataChecksum = ComputeLinkDataChecksum(g3000C78, 807);
+  gLinkState.sendBufferBase = g3000C78;
+  gLinkState.recvBufferBase = g3001078;
+  gLinkState.transferWordLimit = 807;
+  gLinkState.dataChecksum = ComputeLinkDataChecksum(g3000C78, 807);
 }
 
 void TickTradeMainMenuAnimationDelay (void) {
-  if (!g2022EC0.mainMenuAnimDelay) {
-    u8 temp = g80DD6B0[g2022EC0.mainMenuCursor];
-    g2022EC0.mainMenuAnimDelay = g8FA3558[temp][g2022EC0.mainMenuAnimFrame].duration;
+  if (!gTradeState.mainMenuAnimDelay) {
+    u8 temp = g80DD6B0[gTradeState.mainMenuCursor];
+    gTradeState.mainMenuAnimDelay = g8FA3558[temp][gTradeState.mainMenuAnimFrame].duration;
   }
   else
-    g2022EC0.mainMenuAnimDelay--;
+    gTradeState.mainMenuAnimDelay--;
 }
 
 void AdvanceTradeMainMenuAnimation (void) {
-  if (!g2022EC0.mainMenuAnimDelay) {
-    u8 temp = g80DD6B0[g2022EC0.mainMenuCursor];
-    g2022EC0.mainMenuAnimFrame++;
-    if (!g8FA3558[temp][g2022EC0.mainMenuAnimFrame].duration)
-      g2022EC0.mainMenuAnimFrame = 0;
+  if (!gTradeState.mainMenuAnimDelay) {
+    u8 temp = g80DD6B0[gTradeState.mainMenuCursor];
+    gTradeState.mainMenuAnimFrame++;
+    if (!g8FA3558[temp][gTradeState.mainMenuAnimFrame].duration)
+      gTradeState.mainMenuAnimFrame = 0;
   }
   TickTradeMainMenuAnimationDelay();
 }
@@ -1791,78 +1791,78 @@ void AdvanceTradeMainMenuAnimation (void) {
 void InitTradeMenuState (void) {
   u32 i;
   for (i = 0; i < 801; i++) {
-    g2022EC0.trunkQty[i] = gTrunkCardQty[i];
-    g2022EC0.offerQty[i] = 0;
-    g2022EC0.receivedQty[i] = 0;
+    gTradeState.trunkQty[i] = gTrunkCardQty[i];
+    gTradeState.offerQty[i] = 0;
+    gTradeState.receivedQty[i] = 0;
   }
-  g2022EC0.trunkQty[0] = 0;
-  g2022EC0.trunkCardListCount = 0;
-  g2022EC0.trunkCursorPos = 0;
-  g2022EC0.trunkSortModeCursor = 0;
-  g2022EC0.trunkDisplayMode = 0;
-  g2022EC0.trunkSortMode = 0;
-  g2022EC0.offerCardCount = 0;
-  g2022EC0.offerCursorPos = 0;
-  g2022EC0.offerCursor = 0;
-  g2022EC0.offerDisplayMode = 0;
-  g2022EC0.offerSortMode = 0;
-  g2022EC0.receivedCardCount = 0;
-  g2022EC0.receivedCursorPos = 0;
-  g2022EC0.receivedQtyCursor = 0;
-  g2022EC0.receivedDisplayMode = 0;
-  g2022EC0.receivedSortMode = 0;
-  g2022EC0.mainMenuCursor = 0;
-  g2022EC0.blendStepIndex = 0;
-  g2022EC0.blendTimer = 3;
+  gTradeState.trunkQty[0] = 0;
+  gTradeState.trunkCardListCount = 0;
+  gTradeState.trunkCursorPos = 0;
+  gTradeState.trunkSortModeCursor = 0;
+  gTradeState.trunkDisplayMode = 0;
+  gTradeState.trunkSortMode = 0;
+  gTradeState.offerCardCount = 0;
+  gTradeState.offerCursorPos = 0;
+  gTradeState.offerCursor = 0;
+  gTradeState.offerDisplayMode = 0;
+  gTradeState.offerSortMode = 0;
+  gTradeState.receivedCardCount = 0;
+  gTradeState.receivedCursorPos = 0;
+  gTradeState.receivedQtyCursor = 0;
+  gTradeState.receivedDisplayMode = 0;
+  gTradeState.receivedSortMode = 0;
+  gTradeState.mainMenuCursor = 0;
+  gTradeState.blendStepIndex = 0;
+  gTradeState.blendTimer = 3;
 }
 
 void MoveTradeMainMenuCursorUp (void) {
-  g2022EC0.mainMenuCursor = g80DD670[g2022EC0.mainMenuCursor];
+  gTradeState.mainMenuCursor = g80DD670[gTradeState.mainMenuCursor];
 }
 
 void MoveTradeMainMenuCursorDown (void) {
-  g2022EC0.mainMenuCursor = g80DD674[g2022EC0.mainMenuCursor];
+  gTradeState.mainMenuCursor = g80DD674[gTradeState.mainMenuCursor];
 }
 
 void AdvanceTradeMenuBlendStep (void) {
-  if (!g2022EC0.blendTimer)
-    g2022EC0.blendStepIndex = g80DD678[g2022EC0.blendStepIndex];
+  if (!gTradeState.blendTimer)
+    gTradeState.blendStepIndex = g80DD678[gTradeState.blendStepIndex];
   TickTradeMenuBlendTimer();
 }
 
 void ResetTradeMenuBlend (void) {
-  g2022EC0.blendStepIndex = g80DD678[0];
+  gTradeState.blendStepIndex = g80DD678[0];
   ResetTradeMenuBlendTimer();
 }
 
 void TickTradeMenuBlendTimer (void) {
-  if (g2022EC0.blendTimer)
-    g2022EC0.blendTimer--;
+  if (gTradeState.blendTimer)
+    gTradeState.blendTimer--;
   else
-    g2022EC0.blendTimer = 3;
+    gTradeState.blendTimer = 3;
 }
 
 void ResetTradeMenuBlendTimer (void) {
-  g2022EC0.blendTimer = 3;
+  gTradeState.blendTimer = 3;
 }
 
 void ApplyTradeExchangeToTrunk (void) {
   u32 i;
   for (i = 1; i < 801; i++) {
     AddTradeReceivedQty(i, g3001078[i]);
-    RemoveCardQtyFromTrunk(i, g2022EC0.offerQty[i]);
-    AddCardQtyToTrunk(i, g2022EC0.receivedQty[i]);
+    RemoveCardQtyFromTrunk(i, gTradeState.offerQty[i]);
+    AddCardQtyToTrunk(i, gTradeState.receivedQty[i]);
   }
 }
 
 void ResetTradeMainMenuAnimation (void) {
-  u8 temp = g80DD6B0[g2022EC0.mainMenuCursor];
-  g2022EC0.mainMenuAnimFrame = 0;
-  g2022EC0.mainMenuAnimDelay = g8FA3558[temp][g2022EC0.mainMenuAnimFrame].duration;
+  u8 temp = g80DD6B0[gTradeState.mainMenuCursor];
+  gTradeState.mainMenuAnimFrame = 0;
+  gTradeState.mainMenuAnimDelay = g8FA3558[temp][gTradeState.mainMenuAnimFrame].duration;
 }
 
 void SetTradeMainMenuCursorToExit (void) {
-  g2022EC0.mainMenuCursor = 3;
+  gTradeState.mainMenuCursor = 3;
 }
 
 extern u16 gOamBuffer[];
@@ -1945,7 +1945,7 @@ void DrawTradeTrunkCardTrunkQty (u8 arg0) {
   offset = (g80DD6E1[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
-  ConvertU16ToDigitBuffer(g2022EC0.trunkQty[GetTradeTrunkCardIdAtCursorOffset(arg0)], 1);
+  ConvertU16ToDigitBuffer(gTradeState.trunkQty[GetTradeTrunkCardIdAtCursorOffset(arg0)], 1);
   *ptr = gDigitBufferU16[0] + 7 | 0x5000;
   ptr++;
   *ptr = gDigitBufferU16[1] + 7 | 0x5000;
@@ -1962,7 +1962,7 @@ void DrawTradeTrunkCardOfferQty (u8 arg0) {
   offset = (g80DD6EB[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
-  ConvertU16ToDigitBuffer(g2022EC0.offerQty[GetTradeTrunkCardIdAtCursorOffset(arg0)], 0);
+  ConvertU16ToDigitBuffer(gTradeState.offerQty[GetTradeTrunkCardIdAtCursorOffset(arg0)], 0);
   *ptr = gDigitBufferU16[2] + 7 | 0x5000;
   ptr++;
   *ptr = gDigitBufferU16[3] + 7 | 0x5000;
@@ -2037,7 +2037,7 @@ extern u16 g80DD96A[];
 __attribute__((section(".text6_803BD18")))
 void DrawTradeReceivedCardMiniCardImage (u8 arg0) {
   u8 *dest = gBgVram.cbb4 + g80DD96A[arg0] * 32;
-  u8 val = g2022EC0.receivedQty[gCardInfo.id];
+  u8 val = gTradeState.receivedQty[gCardInfo.id];
   if (val != 0) {
     CopyMiniCardTiles(dest, gCardInfo.id);
   } else {
@@ -2078,7 +2078,7 @@ void DrawTradeReceivedCardLevelStars (u8 arg0) {
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
   i = 0;
-  if (g2022EC0.receivedQty[gCardInfo.id]) {
+  if (gTradeState.receivedQty[gCardInfo.id]) {
     for (; i <= 11 && i < gCardInfo.level; i++)
       *ptr-- = 0x5001;
   }
@@ -2099,7 +2099,7 @@ void DrawTradeOfferCardLevelStars (u8 arg0) {
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
   i = 0;
-  if (g2022EC0.offerQty[gCardInfo.id]) {
+  if (gTradeState.offerQty[gCardInfo.id]) {
     for (; i <= 11 && i < gCardInfo.level; i++)
       *ptr-- = 0x5001;
   }
@@ -2117,8 +2117,8 @@ void DrawTradeReceivedCardQty (u8 arg0) {
   offset = (g80DD91B[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
-  if (g2022EC0.receivedQty[gCardInfo.id]) {
-    ConvertU16ToDigitBuffer(g2022EC0.receivedQty[((u32 (*)(u8))GetTradeReceivedCardIdAtCursorOffset)(arg0)], 0);
+  if (gTradeState.receivedQty[gCardInfo.id]) {
+    ConvertU16ToDigitBuffer(gTradeState.receivedQty[((u32 (*)(u8))GetTradeReceivedCardIdAtCursorOffset)(arg0)], 0);
     *ptr = gDigitBufferU16[2] + 7 | 0x5000;
     ptr++;
     *ptr = gDigitBufferU16[3] + 7 | 0x5000;
@@ -2473,7 +2473,7 @@ void SetupTradeReceivedScreen (void) {
 __attribute__((section(".text6_803B780")))
 void RedrawTradeReceivedDisplayModeRows (void) {
   u8 i = 0;
-  struct TradeState *g = &g2022EC0;
+  struct TradeState *g = &gTradeState;
   void (**funcTable)(u8) = g8E0CEA0;
   u8 *ptr = &g->receivedDisplayMode;
   u16 temp;
@@ -2789,12 +2789,12 @@ extern u16 g80DD82A[];
 __attribute__((section(".text6_after_803CCAC")))
 void DrawTradeOfferSortModeLabel (void) {
   u16 *dest = (u16 *)0x02007438;
-  *dest = (g80DD82A[g2022EC0.offerSortMode] & 0x3FF) | 0x5000;
+  *dest = (g80DD82A[gTradeState.offerSortMode] & 0x3FF) | 0x5000;
   dest++;
-  *dest = ((g80DD82A[g2022EC0.offerSortMode] + 1) & 0x3FF) | 0x5000;
+  *dest = ((g80DD82A[gTradeState.offerSortMode] + 1) & 0x3FF) | 0x5000;
   dest += 31;
-  *dest = ((g80DD82A[g2022EC0.offerSortMode] + 2) & 0x3FF) | 0x5000;
-  dest[1] = ((g80DD82A[g2022EC0.offerSortMode] + 3) & 0x3FF) | 0x5000;
+  *dest = ((g80DD82A[gTradeState.offerSortMode] + 2) & 0x3FF) | 0x5000;
+  dest[1] = ((g80DD82A[gTradeState.offerSortMode] + 3) & 0x3FF) | 0x5000;
 }
 
 __attribute__((section(".text6_after_8039C68_803E488")))
@@ -2803,7 +2803,7 @@ void ShowTradeReceivedCardsScreen (void) {
   u8 *unk642;
   SetupTradeReceivedScreen();
   stopProcessing = 0;
-  unk642 = g2022EC0.receivedQty;
+  unk642 = gTradeState.receivedQty;
   while (stopProcessing != 1) {
     switch ((u16)ProcessTradeReceivedSelectionInputNoRepeat()) {
       case 0x40:
@@ -2876,7 +2876,7 @@ void RunTradeReceivedCardSubmenu (void) {
   PlayMusic(SFX_SELECT);
   SetupTradeReceivedSubmenuScreen();
   stopProcessing = 0;
-  ptr = &g2022EC0.receivedQtyCursor;
+  ptr = &gTradeState.receivedQtyCursor;
   while (stopProcessing != 1) {
     switch ((u16)ProcessTradeReceivedSubmenuInputWithRepeat()) {
       case 0x40:
@@ -2977,8 +2977,8 @@ __attribute__((section(".text6_after_803E488_803E62C")))
 void SelectTradeReceivedSortMode (void) {
   u8 r6;
   unsigned stopProcessing;
-  g2022EC0.receivedQtyCursor = g2022EC0.receivedSortMode;
-  r6 = g2022EC0.receivedSortMode;
+  gTradeState.receivedQtyCursor = gTradeState.receivedSortMode;
+  r6 = gTradeState.receivedSortMode;
   PlayMusic(SFX_SELECT);
   SetupTradeReceivedSortModeScreen();
   stopProcessing = 0;
@@ -2986,59 +2986,59 @@ void SelectTradeReceivedSortMode (void) {
     switch ((u16)ProcessTradeReceivedSubmenuInputWithRepeat()) {
       case REPEAT_DPAD_UP:
         MoveUpInTradeReceivedSortModeMenu();
-        switch (g2022EC0.receivedQtyCursor) {
+        switch (gTradeState.receivedQtyCursor) {
           case 10:
-            g2022EC0.receivedSortMode = r6;
+            gTradeState.receivedSortMode = r6;
             break;
           default:
-            g2022EC0.receivedSortMode = g2022EC0.receivedQtyCursor;
+            gTradeState.receivedSortMode = gTradeState.receivedQtyCursor;
         }
         PlayMusic(SFX_MOVE_CURSOR);
         RedrawTradeReceivedSortModeCursor();
         break;
       case REPEAT_DPAD_DOWN:
         MoveDownInTradeReceivedSortModeMenu();
-        switch (g2022EC0.receivedQtyCursor) {
+        switch (gTradeState.receivedQtyCursor) {
           case 10:
-            g2022EC0.receivedSortMode = r6;
+            gTradeState.receivedSortMode = r6;
             break;
           default:
-            g2022EC0.receivedSortMode = g2022EC0.receivedQtyCursor;
+            gTradeState.receivedSortMode = gTradeState.receivedQtyCursor;
         }
         PlayMusic(SFX_MOVE_CURSOR);
         RedrawTradeReceivedSortModeCursor();
         break;
       case REPEAT_DPAD_LEFT:
         MoveLeftInTradeReceivedSortModeMenu();
-        switch (g2022EC0.receivedQtyCursor) {
+        switch (gTradeState.receivedQtyCursor) {
           case 10:
-            g2022EC0.receivedSortMode = r6;
+            gTradeState.receivedSortMode = r6;
             break;
           default:
-            g2022EC0.receivedSortMode = g2022EC0.receivedQtyCursor;
+            gTradeState.receivedSortMode = gTradeState.receivedQtyCursor;
         }
         PlayMusic(SFX_MOVE_CURSOR);
         RedrawTradeReceivedSortModeCursor();
         break;
       case REPEAT_DPAD_RIGHT:
         MoveRightInTradeReceivedSortModeMenu();
-        switch (g2022EC0.receivedQtyCursor) {
+        switch (gTradeState.receivedQtyCursor) {
           case 10:
-            g2022EC0.receivedSortMode = r6;
+            gTradeState.receivedSortMode = r6;
             break;
           default:
-            g2022EC0.receivedSortMode = g2022EC0.receivedQtyCursor;
+            gTradeState.receivedSortMode = gTradeState.receivedQtyCursor;
         }
         PlayMusic(SFX_MOVE_CURSOR);
         RedrawTradeReceivedSortModeCursor();
         break;
       case NEW_A_BUTTON:
-        switch (g2022EC0.receivedQtyCursor) {
+        switch (gTradeState.receivedQtyCursor) {
           case 10:
-            g2022EC0.receivedSortMode = r6;
+            gTradeState.receivedSortMode = r6;
             break;
           default:
-            g2022EC0.receivedSortMode = g2022EC0.receivedQtyCursor;
+            gTradeState.receivedSortMode = gTradeState.receivedQtyCursor;
         }
         ResortTradeReceivedCardList();
         ResetTradeReceivedCursor();
@@ -3048,7 +3048,7 @@ void SelectTradeReceivedSortMode (void) {
         break;
       case NEW_B_BUTTON:
       case NEW_START_BUTTON:
-        g2022EC0.receivedSortMode = r6;
+        gTradeState.receivedSortMode = r6;
         PlayMusic(SFX_CANCEL);
         WaitForVBlank();
         stopProcessing = 1;
@@ -3152,7 +3152,7 @@ void LoadTradeTrunkCardIcons (void) {
 __attribute__((section(".text6_803D208")))
 void RedrawTradeOfferDisplayModeRows (void) {
   u8 i = 0;
-  struct TradeState *data = &g2022EC0;
+  struct TradeState *data = &gTradeState;
   void (**funcTable)(u8) = g8E0CEB0;
   u8 *ptr = &data->offerDisplayMode;
   do {
@@ -3310,8 +3310,8 @@ __attribute__((section(".text6_803EA34")))
 void SelectTradeOfferSortMode (void) {
   u8 r6;
   unsigned stopProcessing;
-  g2022EC0.offerCursor = g2022EC0.offerSortMode;
-  r6 = g2022EC0.offerSortMode;
+  gTradeState.offerCursor = gTradeState.offerSortMode;
+  r6 = gTradeState.offerSortMode;
   PlayMusic(SFX_SELECT);
   SetupTradeOfferSortModeScreen();
   stopProcessing = 0;
@@ -3319,59 +3319,59 @@ void SelectTradeOfferSortMode (void) {
     switch (ProcessTradeOfferSubmenuInputWithRepeat()) {
       case NEW_DPAD_UP:
         MoveUpInTradeOfferSortModeMenu();
-        switch (g2022EC0.offerCursor) {
+        switch (gTradeState.offerCursor) {
           case 10:
-            g2022EC0.offerSortMode = r6;
+            gTradeState.offerSortMode = r6;
             break;
           default:
-            g2022EC0.offerSortMode = g2022EC0.offerCursor;
+            gTradeState.offerSortMode = gTradeState.offerCursor;
         }
         PlayMusic(SFX_MOVE_CURSOR);
         RedrawTradeOfferSortModeCursor();
         break;
       case NEW_DPAD_DOWN:
         MoveDownInTradeOfferSortModeMenu();
-        switch (g2022EC0.offerCursor) {
+        switch (gTradeState.offerCursor) {
           case 10:
-            g2022EC0.offerSortMode = r6;
+            gTradeState.offerSortMode = r6;
             break;
           default:
-            g2022EC0.offerSortMode = g2022EC0.offerCursor;
+            gTradeState.offerSortMode = gTradeState.offerCursor;
         }
         PlayMusic(SFX_MOVE_CURSOR);
         RedrawTradeOfferSortModeCursor();
         break;
       case NEW_DPAD_LEFT:
         MoveLeftInTradeOfferSortModeMenu();
-        switch (g2022EC0.offerCursor) {
+        switch (gTradeState.offerCursor) {
           case 10:
-            g2022EC0.offerSortMode = r6;
+            gTradeState.offerSortMode = r6;
             break;
           default:
-            g2022EC0.offerSortMode = g2022EC0.offerCursor;
+            gTradeState.offerSortMode = gTradeState.offerCursor;
         }
         PlayMusic(SFX_MOVE_CURSOR);
         RedrawTradeOfferSortModeCursor();
         break;
       case NEW_DPAD_RIGHT:
         MoveRightInTradeOfferSortModeMenu();
-        switch (g2022EC0.offerCursor) {
+        switch (gTradeState.offerCursor) {
           case 10:
-            g2022EC0.offerSortMode = r6;
+            gTradeState.offerSortMode = r6;
             break;
           default:
-            g2022EC0.offerSortMode = g2022EC0.offerCursor;
+            gTradeState.offerSortMode = gTradeState.offerCursor;
         }
         PlayMusic(SFX_MOVE_CURSOR);
         RedrawTradeOfferSortModeCursor();
         break;
       case NEW_A_BUTTON:
-        switch (g2022EC0.offerCursor) {
+        switch (gTradeState.offerCursor) {
           case 10:
-            g2022EC0.offerSortMode = r6;
+            gTradeState.offerSortMode = r6;
             break;
           default:
-            g2022EC0.offerSortMode = g2022EC0.offerCursor;
+            gTradeState.offerSortMode = gTradeState.offerCursor;
         }
         ResortTradeOfferCardList();
         ResetTradeOfferCursor();
@@ -3381,7 +3381,7 @@ void SelectTradeOfferSortMode (void) {
         break;
       case NEW_B_BUTTON:
       case NEW_START_BUTTON:
-        g2022EC0.offerSortMode = r6;
+        gTradeState.offerSortMode = r6;
         PlayMusic(SFX_CANCEL);
         WaitForVBlank();
         stopProcessing = 1;
@@ -3452,7 +3452,7 @@ void ShowTradeOfferConfirmationScreen (void) {
         RedrawTradeOfferRowsAfterCursorMove();
         break;
       case NEW_A_BUTTON:
-        if (g2022EC0.offerQty[((u32 (*)(u8))GetTradeOfferCardIdAtCursorOffset)(2)]) {
+        if (gTradeState.offerQty[((u32 (*)(u8))GetTradeOfferCardIdAtCursorOffset)(2)]) {
           RunTradeOfferCardSubmenu();
           CloseTradeOfferSubmenuGraphics();
           if (!HasNoTradeOfferCards())
@@ -3637,11 +3637,11 @@ __attribute__((section(".text6_803ED04")))
 u8 ReturnAllTradeOfferCopiesToTrunk (void) {
   u8 result = 0;
   u16 idx = GetTradeOfferCardIdAtCursorOffset(2);
-  u8 temp = g2022EC0.offerQty[idx];
+  u8 temp = gTradeState.offerQty[idx];
   if (!WouldUnderflowTradeOfferQty(idx, temp)) {
     RemoveTradeOfferQty(idx, temp);
     AddTradeTrunkQty(idx, temp);
-    if (!g2022EC0.offerQty[idx]) {
+    if (!gTradeState.offerQty[idx]) {
       RemoveTradeOfferCardAtCursor();
       DecreaseTradeOfferCardCount(1);
       SkipTradeOfferCursorToNonZeroQtyCard();
@@ -3803,7 +3803,7 @@ void ShowTradeNoCardsMessage (void) {
   *oam = temp->attr2 & 0xFFFFF3FF;
   *oam |= 0x800;
   oam++;
-  ptr = oam + g2022EC0.mainMenuCursor * 4;
+  ptr = oam + gTradeState.mainMenuCursor * 4;
   *ptr &= 0xFFFFF3FF;
   ptr += 2;
   *ptr |= 0xC00;
@@ -3818,7 +3818,7 @@ void ShowTradeNoCardsMessage (void) {
 
 __attribute__((section(".text6_803E254")))
 void UpdateTradeMessageBlendAlpha (void) {
-  gBLDALPHA = g80DD698[g2022EC0.blendStepIndex];
+  gBLDALPHA = g80DD698[gTradeState.blendStepIndex];
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
   LoadBlendingRegs();
@@ -3827,7 +3827,7 @@ void UpdateTradeMessageBlendAlpha (void) {
 __attribute__((section(".text6_803E290")))
 void SetTradeMainMenuSelectedItemOamFlags (void) {
   u32 *oam = (u32 *)gOamBuffer + 2;
-  oam += g2022EC0.mainMenuCursor * 4;
+  oam += gTradeState.mainMenuCursor * 4;
   *oam |= 0xC00;
   oam += 2;
   *oam |= 0xC00;
@@ -3836,7 +3836,7 @@ void SetTradeMainMenuSelectedItemOamFlags (void) {
 __attribute__((section(".text6_803E2C0")))
 void ClearTradeMainMenuSelectedItemOamFirstFlag (void) {
   u32 *oam = (u32 *)gOamBuffer + 2;
-  oam += g2022EC0.mainMenuCursor * 4;
+  oam += gTradeState.mainMenuCursor * 4;
   *oam &= 0xFFFFF3FF;
   oam += 2;
   *oam |= 0xC00;
@@ -3861,7 +3861,7 @@ void ShowTradeSendingMessage (void) {
   *oam++ = 0;
   *oam++ = 0;
   *oam++ = 0x100;
-  ptr = (u32 *)((u8 *)oam + (g2022EC0.mainMenuCursor << 4));
+  ptr = (u32 *)((u8 *)oam + (gTradeState.mainMenuCursor << 4));
   *ptr &= 0xFFFFF3FF;
   ptr += 2;
   *ptr |= 0xC00;
@@ -3883,13 +3883,13 @@ extern u16 g80DD880[];
 __attribute__((section(".text6_803D04C")))
 void SetTradeOfferSubmenuCursorOam (void) {
   struct OamData *oam = (struct OamData *)(gOamBuffer + 48);
-  oam->y = g80DD874[g2022EC0.offerCursor];
+  oam->y = g80DD874[gTradeState.offerCursor];
   oam->affineMode = 0;
   oam->objMode = 0;
   oam->mosaic = 0;
   oam->bpp = 0;
   oam->shape = 0;
-  oam->x = g80DD880[g2022EC0.offerCursor];
+  oam->x = g80DD880[gTradeState.offerCursor];
   oam->pad = 0;
   oam->hflip = 0;
   oam->vflip = 0;
@@ -3956,7 +3956,7 @@ void RunTradeOfferCardSubmenu (void) {
         RedrawTradeOfferSubmenuCursor();
         break;
       case NEW_A_BUTTON:
-        if (g8E0CEC8[g2022EC0.offerCursor]() == 1)
+        if (g8E0CEC8[gTradeState.offerCursor]() == 1)
           stopProcessing = 1;
         break;
       case NEW_B_BUTTON:
@@ -3999,13 +3999,13 @@ extern u16 g80DD768[];
 __attribute__((section(".text6_80399C4")))
 void SetTradeQtyMenuCursorOam (void) {
   struct OamData *oam = (struct OamData *)gOamBuffer + 12;
-  oam->y = g80DD75C[g2022EC0.trunkSortModeCursor];
+  oam->y = g80DD75C[gTradeState.trunkSortModeCursor];
   oam->affineMode = 0;
   oam->objMode = 0;
   oam->mosaic = 0;
   oam->bpp = 0;
   oam->shape = 0;
-  oam->x = g80DD768[g2022EC0.trunkSortModeCursor];
+  oam->x = g80DD768[gTradeState.trunkSortModeCursor];
   oam->pad = 0;
   oam->hflip = 0;
   oam->vflip = 0;
@@ -4205,7 +4205,7 @@ void SetupTradeReceivedMiniCardOam (void) {
 __attribute__((section(".text6_803B468")))
 void SetTradeReceivedScrollbarOam (void) {
   struct OamData *oam;
-  u16 val = g2022EC0.receivedCursorPos ? (u16)(g2022EC0.receivedCursorPos * 0x76 / (g2022EC0.receivedCardCount - 1) + 0x18) : 0x18;
+  u16 val = gTradeState.receivedCursorPos ? (u16)(gTradeState.receivedCursorPos * 0x76 / (gTradeState.receivedCardCount - 1) + 0x18) : 0x18;
   oam = (struct OamData *)gOamBuffer + 10;
   oam->y = val;
   oam->affineMode = 0;
@@ -4250,13 +4250,13 @@ extern u16 g80DD9C6[];
 __attribute__((section(".text6_803B66C")))
 void SetTradeReceivedSortModeCursorOam (void) {
   struct OamData *oam = (struct OamData *)gOamBuffer + 12;
-  oam->y = g80DD9B0[g2022EC0.receivedQtyCursor];
+  oam->y = g80DD9B0[gTradeState.receivedQtyCursor];
   oam->affineMode = 0;
   oam->objMode = 0;
   oam->mosaic = 0;
   oam->bpp = 0;
   oam->shape = 0;
-  oam->x = g80DD9C6[g2022EC0.receivedQtyCursor];
+  oam->x = g80DD9C6[gTradeState.receivedQtyCursor];
   oam->pad = 0;
   oam->hflip = 0;
   oam->vflip = 0;
@@ -4271,8 +4271,8 @@ __attribute__((section(".text6_803CEF8")))
 void SetTradeOfferScrollbarOam (void) {
   struct OamData *oam;
   u16 temp;
-  if (g2022EC0.offerCursorPos != 0)
-    temp = (u16)(g2022EC0.offerCursorPos * 118 / (g2022EC0.offerCardCount - 1) + 0x18);
+  if (gTradeState.offerCursorPos != 0)
+    temp = (u16)(gTradeState.offerCursorPos * 118 / (gTradeState.offerCardCount - 1) + 0x18);
   else
     temp = 0x18;
   oam = (struct OamData *)(gOamBuffer + 40);
@@ -4299,13 +4299,13 @@ extern u16 g80DD8CE[];
 __attribute__((section(".text6_803D0F8")))
 void SetTradeOfferSortModeCursorOam (void) {
   struct OamData *oam = (struct OamData *)(gOamBuffer + 48);
-  oam->y = g80DD8B8[g2022EC0.offerCursor];
+  oam->y = g80DD8B8[gTradeState.offerCursor];
   oam->affineMode = 0;
   oam->objMode = 0;
   oam->mosaic = 0;
   oam->bpp = 0;
   oam->shape = 0;
-  oam->x = g80DD8CE[g2022EC0.offerCursor];
+  oam->x = g80DD8CE[gTradeState.offerCursor];
   oam->pad = 0;
   oam->hflip = 0;
   oam->vflip = 0;
@@ -4344,8 +4344,8 @@ __attribute__((section(".text6_8039870")))
 void SetTradeTrunkScrollbarOam (void) {
   struct OamData *oam;
   u16 temp;
-  if (g2022EC0.trunkCursorPos != 0)
-    temp = (u16)(g2022EC0.trunkCursorPos * 118 / (g2022EC0.trunkCardListCount - 1) + 0x18);
+  if (gTradeState.trunkCursorPos != 0)
+    temp = (u16)(gTradeState.trunkCursorPos * 118 / (gTradeState.trunkCardListCount - 1) + 0x18);
   else
     temp = 0x18;
   oam = (struct OamData *)(gOamBuffer + 40);
@@ -4402,9 +4402,9 @@ __attribute__((section(".text6_803DD68")))
 void DrawTradeMainMenuItems (void) {
   u32 *oam = (u32 *)gOamBuffer + 2;
   u32 i = 0;
-  struct TradeState *g = &g2022EC0;
+  struct TradeState *g = &gTradeState;
   for (; i <= 3; i++) {
-    if (g2022EC0.mainMenuCursor == i) {
+    if (gTradeState.mainMenuCursor == i) {
       u16 *src = ((struct TradeOamFrameWords *)g8FA3558[g80DD6A8[i + 4]])->oamWords;
       u32 v400;
       *oam = ((src[1] << 16) | src[0]) & 0xFFFFF3FF;
@@ -4473,7 +4473,7 @@ void FadeTradeMenuPalettesToBlack (void) {
 
 __attribute__((section(".text6_803E214")))
 void UpdateTradeMainMenuBlendAndItems (void) {
-  gBLDALPHA = g80DD688[g2022EC0.blendStepIndex];
+  gBLDALPHA = g80DD688[gTradeState.blendStepIndex];
   DrawTradeMainMenuItems();
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
@@ -4644,7 +4644,7 @@ void DrawTradeReceivedCardId (u8 arg0) {
   qx = g80DD8E4 + arg0;
   off = (g80DD8E9[arg0] << 5) + 0x7C00;
   p = (u16 *)(gBgVram.cbb0 + ((off + *qx) << 1));
-  if (g2022EC0.receivedQty[gCardInfo.id]) {
+  if (gTradeState.receivedQty[gCardInfo.id]) {
     ConvertU16ToDigitBuffer(gCardInfo.id, DIGIT_FLAG_ALIGN_LEFT);
     *p++ = (gDigitBufferU16[0] + 7) | 0x5000;
     *p++ = (gDigitBufferU16[1] + 7) | 0x5000;
@@ -4665,7 +4665,7 @@ void DrawTradeReceivedCardName (u8 arg0) {
   u8 j = 0;
   const u8 *name = GetCurrentLanguageString(gCardInfo.name);
 
-  if (g2022EC0.receivedQty[gCardInfo.id] && *name && *name != '$') {
+  if (gTradeState.receivedQty[gCardInfo.id] && *name && *name != '$') {
     for (;;) {
       if ((s8)name[i] < 0) {
         buffer[i] = name[i];
@@ -4702,7 +4702,7 @@ void ShowTradeNoOfferCardsMessage (void) {
   *oam = src[2] & 0xFFFFF3FF;
   *oam |= 0x800;
   oam++;
-  p = (u32 *)((u8 *)oam + (g2022EC0.mainMenuCursor << 4));
+  p = (u32 *)((u8 *)oam + (gTradeState.mainMenuCursor << 4));
   *p &= 0xFFFFF3FF;
   p += 2;
   *p |= 0xC00;
@@ -4736,7 +4736,7 @@ void ShowTradeFailedMessage (void) {
   *oam = src[2] & 0xFFFFF3FF;
   *oam |= 0x800;
   oam++;
-  temp = oam + g2022EC0.mainMenuCursor * 4;
+  temp = oam + gTradeState.mainMenuCursor * 4;
   *temp &= 0xFFFFF3FF;
   temp += 2;
   *temp |= 0xC00;
@@ -4760,7 +4760,7 @@ void ShowTradeSucceededMessage (void) {
   *oam = src->attr2 & 0xFFFFF3FF;
   *oam |= 0x800;
   oam++;
-  ptr = (u32 *)((u8 *)oam + (g2022EC0.mainMenuCursor << 4));
+  ptr = (u32 *)((u8 *)oam + (gTradeState.mainMenuCursor << 4));
   *ptr &= 0xFFFFF3FF;
   ptr += 2;
   *ptr |= 0xC00;
@@ -4780,7 +4780,7 @@ extern u16 g80DD852[];
 __attribute__((section(".text6_803D7F8")))
 void DrawTradeOfferCardMiniCardImage (u8 arg0) {
   u8 *dest = gBgVram.cbb0 + 0x10000 + g80DD852[arg0] * 32;
-  u8 flag = g2022EC0.offerQty[gCardInfo.id];
+  u8 flag = gTradeState.offerQty[gCardInfo.id];
   if (flag) {
     CopyMiniCardTiles(dest, gCardInfo.id);
   } else {
@@ -4845,7 +4845,7 @@ void DrawTradeReceivedCardAtkDef (u8 arg0) {
   u16 *ptr;
   CopySwordTile(gBgVram.cbb0 + 0xC040);
   CopyShieldTile(gBgVram.cbb0 + 0xC060);
-  if (g2022EC0.receivedQty[gCardInfo.id]) {
+  if (gTradeState.receivedQty[gCardInfo.id]) {
     u32 offset;
     u8 col;
     u8 row;
@@ -4923,7 +4923,7 @@ void DrawTradeReceivedCardTypeAttribute (u8 arg0) {
   qx = g80DD920 + arg0;
   off = (g80DD925[arg0] << 5) + 0x7C00;
   dest = (u16 *)(gBgVram.cbb0 + ((off + *qx) << 1));
-  if (g2022EC0.receivedQty[gCardInfo.id] != 0) {
+  if (gTradeState.receivedQty[gCardInfo.id] != 0) {
     card = &gCardInfo;
     if ((u8)(card->type - 0x15) <= 2) {
       tile = (card->type << 3) - 0x13;
@@ -5008,7 +5008,7 @@ void DrawTradeReceivedCardCost (u8 arg0) {
   offset <<= 1;
   base = buf - 0xC040;
   ptr = (u16 *)(base + offset);
-  if (g2022EC0.receivedQty[gCardInfo.id]) {
+  if (gTradeState.receivedQty[gCardInfo.id]) {
     *ptr++ = 0x5000;
     { int n = 2;
       /* pre-increment: the ++n dance is emitted before the folded (++n - 1)
@@ -5087,12 +5087,12 @@ extern u16 g80DD942[];
 __attribute__((section(".text6_803B2A8")))
 void DrawTradeReceivedSortModeLabel (void) {
   u16 *dest = (u16 *)(gBgVram.cbb1 + 0x3038);
-  *dest = (g80DD942[g2022EC0.receivedSortMode] & 0x3FF) | 0x5000;
+  *dest = (g80DD942[gTradeState.receivedSortMode] & 0x3FF) | 0x5000;
   dest++;
-  *dest = ((g80DD942[g2022EC0.receivedSortMode] + 1) & 0x3FF) | 0x5000;
+  *dest = ((g80DD942[gTradeState.receivedSortMode] + 1) & 0x3FF) | 0x5000;
   dest += 31;
-  *dest = ((g80DD942[g2022EC0.receivedSortMode] + 2) & 0x3FF) | 0x5000;
-  dest[1] = ((g80DD942[g2022EC0.receivedSortMode] + 3) & 0x3FF) | 0x5000;
+  *dest = ((g80DD942[gTradeState.receivedSortMode] + 2) & 0x3FF) | 0x5000;
+  dest[1] = ((g80DD942[gTradeState.receivedSortMode] + 3) & 0x3FF) | 0x5000;
 }
 
 __attribute__((section(".text6_803EBD4")))
@@ -5385,7 +5385,7 @@ void DrawTradeOfferCardId (u8 arg0) {
   offset = (g80DD7D1[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
-  if (g2022EC0.offerQty[gCardInfo.id]) {
+  if (gTradeState.offerQty[gCardInfo.id]) {
     ConvertU16ToDigitBuffer(gCardInfo.id, 1);
     *ptr++ = gDigitBufferU16[0] + 7 | 0x5000;
     *ptr++ = gDigitBufferU16[1] + 7 | 0x5000;
@@ -5406,7 +5406,7 @@ void DrawTradeOfferCardName (u8 arg0) {
   u8 j = 0;
   const u8 *name = GetCurrentLanguageString(gCardInfo.name);
 
-  if (g2022EC0.offerQty[gCardInfo.id] && *name && *name != '$') {
+  if (gTradeState.offerQty[gCardInfo.id] && *name && *name != '$') {
     for (;;) {
       if ((s8)name[i] < 0) {
         buffer[i] = name[i];
@@ -5442,8 +5442,8 @@ void DrawTradeOfferCardQty (u8 arg0) {
   offset = (g80DD803[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
-  if (g2022EC0.offerQty[gCardInfo.id]) {
-    ConvertU16ToDigitBuffer(g2022EC0.offerQty[((u32 (*)(u8))GetTradeOfferCardIdAtCursorOffset)(arg0)], 0);
+  if (gTradeState.offerQty[gCardInfo.id]) {
+    ConvertU16ToDigitBuffer(gTradeState.offerQty[((u32 (*)(u8))GetTradeOfferCardIdAtCursorOffset)(arg0)], 0);
     *ptr = gDigitBufferU16[2] + 7 | 0x5000;
     ptr++;
     *ptr = gDigitBufferU16[3] + 7 | 0x5000;
@@ -5463,7 +5463,7 @@ u32 ReturnOneTradeOfferCopyToTrunk (void) {
   if (!WouldUnderflowTradeOfferQty(temp, 1)) {
     RemoveTradeOfferQty(temp, 1);
     AddTradeTrunkQty(temp, 1);
-    if (!g2022EC0.offerQty[temp]) {
+    if (!gTradeState.offerQty[temp]) {
       RemoveTradeOfferCardAtCursor();
       DecreaseTradeOfferCardCount(1);
       SkipTradeOfferCursorToNonZeroQtyCard();
@@ -5516,7 +5516,7 @@ void DrawTradeOfferCardAtkDef (u8 arg0) {
   u16 *ptr;
   CopySwordTile(gBgVram.cbb0 + 0xC040);
   CopyShieldTile(gBgVram.cbb0 + 0xC060);
-  if (g2022EC0.offerQty[gCardInfo.id]) {
+  if (gTradeState.offerQty[gCardInfo.id]) {
     u32 offset;
     u8 col;
     u8 row;
@@ -5591,7 +5591,7 @@ void DrawTradeOfferCardTypeAttribute (u8 arg0) {
   qx = g80DD808 + arg0;
   off = (g80DD80D[arg0] << 5) + 0x7C00;
   dest = (u16 *)(gBgVram.cbb0 + ((off + *qx) << 1));
-  if (g2022EC0.offerQty[gCardInfo.id] != 0) {
+  if (gTradeState.offerQty[gCardInfo.id] != 0) {
     card = &gCardInfo;
     if ((u8)(card->type - 0x15) <= 2) {
       tile = (card->type << 3) - 0x13;
@@ -5680,12 +5680,12 @@ extern u16 g80DD712[];
 __attribute__((section(".text6_80396B0")))
 void DrawTradeTrunkSortModeLabel (void) {
   u16 *ptr = (u16 *)(gBgVram.cbb1 + 0x3038);
-  *ptr = (g80DD712[g2022EC0.trunkSortMode] & 0x3FF) | 0x5000;
+  *ptr = (g80DD712[gTradeState.trunkSortMode] & 0x3FF) | 0x5000;
   ptr++;
-  *ptr = ((g80DD712[g2022EC0.trunkSortMode] + 1) & 0x3FF) | 0x5000;
+  *ptr = ((g80DD712[gTradeState.trunkSortMode] + 1) & 0x3FF) | 0x5000;
   ptr += 31;
-  *ptr = ((g80DD712[g2022EC0.trunkSortMode] + 2) & 0x3FF) | 0x5000;
-  ptr[1] = ((g80DD712[g2022EC0.trunkSortMode] + 3) & 0x3FF) | 0x5000;
+  *ptr = ((g80DD712[gTradeState.trunkSortMode] + 2) & 0x3FF) | 0x5000;
+  ptr[1] = ((g80DD712[gTradeState.trunkSortMode] + 3) & 0x3FF) | 0x5000;
 }
 
 __attribute__((section(".text6_803A17C")))
@@ -5710,7 +5710,7 @@ void HideTradeMessageScreen (void) {
   *oam++ = 0;
   *oam++ = 0;
   *oam++ = 0x100;
-  ptr = (u32 *)oam + g2022EC0.mainMenuCursor * 4;
+  ptr = (u32 *)oam + gTradeState.mainMenuCursor * 4;
   *ptr |= 0xC00;
   ptr += 2;
   *ptr |= 0xC00;
@@ -5767,13 +5767,13 @@ extern u16 g80DD7B6[];
 __attribute__((section(".text6_8039A74")))
 void SetTradeTrunkSortModeCursorOam (void) {
   struct OamData *oam = (struct OamData *)(gOamBuffer + 0x30);
-  oam->y = g80DD7A0[g2022EC0.trunkSortModeCursor];
+  oam->y = g80DD7A0[gTradeState.trunkSortModeCursor];
   oam->affineMode = 0;
   oam->objMode = 0;
   oam->mosaic = 0;
   oam->bpp = 0;
   oam->shape = 0;
-  oam->x = g80DD7B6[g2022EC0.trunkSortModeCursor];
+  oam->x = g80DD7B6[gTradeState.trunkSortModeCursor];
   oam->pad = 0;
   oam->hflip = 0;
   oam->vflip = 0;
@@ -5790,13 +5790,13 @@ extern u16 g80DD980[];
 __attribute__((section(".text6_803B5BC")))
 void SetTradeReceivedSubmenuCursorOam (void) {
   struct OamData *oam = (struct OamData *)gOamBuffer + 12;
-  oam->y = g80DD97C[g2022EC0.receivedQtyCursor];
+  oam->y = g80DD97C[gTradeState.receivedQtyCursor];
   oam->affineMode = 0;
   oam->objMode = 0;
   oam->mosaic = 0;
   oam->bpp = 0;
   oam->shape = 0;
-  oam->x = g80DD980[g2022EC0.receivedQtyCursor];
+  oam->x = g80DD980[gTradeState.receivedQtyCursor];
   oam->pad = 0;
   oam->hflip = 0;
   oam->vflip = 0;
@@ -5953,8 +5953,8 @@ void DrawTradeReceivedCardTrunkQty (u8 arg0) {
   offset = (g80DD911[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
-  if (g2022EC0.receivedQty[gCardInfo.id] != 0) {
-    ConvertU16ToDigitBuffer(g2022EC0.trunkQty[((u32 (*)(u8))GetTradeReceivedCardIdAtCursorOffset)(arg0)], 1);
+  if (gTradeState.receivedQty[gCardInfo.id] != 0) {
+    ConvertU16ToDigitBuffer(gTradeState.trunkQty[((u32 (*)(u8))GetTradeReceivedCardIdAtCursorOffset)(arg0)], 1);
     *ptr = gDigitBufferU16[0] + 7 | 0x5000;
     ptr++;
     *ptr = gDigitBufferU16[1] + 7 | 0x5000;
@@ -6030,8 +6030,8 @@ void DrawTradeOfferCardTrunkQty (u8 arg0) {
   offset = (g80DD7F9[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
-  if (g2022EC0.offerQty[gCardInfo.id] != 0) {
-    ConvertU16ToDigitBuffer(g2022EC0.trunkQty[((u32 (*)(u8))GetTradeOfferCardIdAtCursorOffset)(arg0)], 1);
+  if (gTradeState.offerQty[gCardInfo.id] != 0) {
+    ConvertU16ToDigitBuffer(gTradeState.trunkQty[((u32 (*)(u8))GetTradeOfferCardIdAtCursorOffset)(arg0)], 1);
     *ptr = gDigitBufferU16[0] + 7 | 0x5000;
     ptr++;
     *ptr = gDigitBufferU16[1] + 7 | 0x5000;
@@ -6099,7 +6099,7 @@ int WaitForLinkSerialTransferComplete (void);
 void SendLinkWordAndStartTransfer (void);
 void LatchLinkRecvWordsFromSerialRegister (void);
 
-/* Link handshake step (mode 0): send the two bytes of g3000C38.unk28
+/* Link handshake step (mode 0): send the two bytes of gLinkState.unk28
  * back with mode bits, expecting the 0x190D..0x1913 reply sequence.
  * Retries three times; on final failure sets unk34 = 8.  The mask/z
  * locals and the do-while(0) wrappers are load-bearing for register
@@ -6115,10 +6115,10 @@ void SendLinkHandshakeMode0 (void) {
   u16 saved; u16 lo; u32 sendLo; u32 sendHi; u32 hi;
   u32 z;
   u32 mask;
-  g3000C38.protocolStage = 10;
-  saved = g3000C38.dataChecksum;
+  gLinkState.protocolStage = 10;
+  saved = gLinkState.dataChecksum;
   i = 3;
-  g = &g3000C38;
+  g = &gLinkState;
   lo = saved & 0xFF;
   lo |= 0x2700;
   mask = 0xFF;
@@ -6202,7 +6202,7 @@ void SendLinkHandshakeMode0 (void) {
     }
     do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
   } while (i != 0);
-  if (ok) g3000C38.status = 8;
+  if (ok) gLinkState.status = 8;
 }
 
 u32 CheckLinkChecksumWordsMatch (void);
@@ -6232,9 +6232,9 @@ void ReceiveLinkHandshakeModeB (void) {
   int hi4;
   u32 m;
 
-  g3000C38.protocolStage = 0xB;
+  gLinkState.protocolStage = 0xB;
   i = 3;
-  g = &g3000C38;
+  g = &gLinkState;
   m = 0xFF;
   do {
     g->sendWord = 0x290D;
@@ -6344,7 +6344,7 @@ void ReceiveLinkHandshakeModeB (void) {
     do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
   } while (i != 0);
   if (ok)
-    g3000C38.status = 9;
+    gLinkState.status = 9;
   /* Identical-arm test: keeps hi2 live for allocation; the arms are
      cross-jumped away after reload (see sub_080303D8 in the lessons). */
   if (hi2 != ok) return; else return;

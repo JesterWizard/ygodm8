@@ -14,8 +14,8 @@ static void VBlankCbLicensedByNintendoScreen (void);
 static void VBlankCbFirstKonamiScreen (void);
 static void VBlankCbSecondKonamiScreen (void);
 
-extern u8 g201EE60;
-extern u8 g201EE61;
+extern u8 gCopyrightBlendTimer;
+extern u8 gCopyrightBlendValue;
 
 extern u32 gE01E50[];
 extern u32 gE02E50[];
@@ -52,63 +52,63 @@ void CopyrightScreensMain (void) {
   LoadFirstKonamiScreenPalette();
   SetVBlankCallback(VBlankCbFirstKonamiScreen);
   REG_BLDCNT = 0x3FFF;
-  g201EE61 = 16; //blend value
-  g201EE60 = 0; //blend timer
+  gCopyrightBlendValue = 16; //blend value
+  gCopyrightBlendTimer = 0; //blend timer
   WaitForVBlank();
-  while (g201EE61) {
-    if (++g201EE60 > 3) {
-      if (g201EE61 != 0)
-        g201EE61--;
-      g201EE60 = 0;
+  while (gCopyrightBlendValue) {
+    if (++gCopyrightBlendTimer > 3) {
+      if (gCopyrightBlendValue != 0)
+        gCopyrightBlendValue--;
+      gCopyrightBlendTimer = 0;
     }
-    REG_BLDY = g201EE61;
+    REG_BLDY = gCopyrightBlendValue;
     WaitForVBlank();
   }
   for (i = 0; i < 120; i++)
     WaitForVBlank();
-  g201EE61 = 0;
-  g201EE60 = 0;
-  while (g201EE61 < 16) {
-    if (++g201EE60 > 3) {
-      if (g201EE61 < 16)
-        g201EE61++;
-      g201EE60 = 0;
+  gCopyrightBlendValue = 0;
+  gCopyrightBlendTimer = 0;
+  while (gCopyrightBlendValue < 16) {
+    if (++gCopyrightBlendTimer > 3) {
+      if (gCopyrightBlendValue < 16)
+        gCopyrightBlendValue++;
+      gCopyrightBlendTimer = 0;
     }
-    REG_BLDY = g201EE61;
+    REG_BLDY = gCopyrightBlendValue;
     WaitForVBlank();
   }
   LoadSecondKonamiScreenPalette();
   SetVBlankCallback(VBlankCbSecondKonamiScreen);
   REG_BLDCNT = 0x3FFF;
-  g201EE61 = 16;
-  g201EE60 = 0;
+  gCopyrightBlendValue = 16;
+  gCopyrightBlendTimer = 0;
   WaitForVBlank();
-  while (g201EE61) {
-    if (++g201EE60 > 3) {
-      if (g201EE61 != 0)
-        g201EE61--;
-      g201EE60 = 0;
+  while (gCopyrightBlendValue) {
+    if (++gCopyrightBlendTimer > 3) {
+      if (gCopyrightBlendValue != 0)
+        gCopyrightBlendValue--;
+      gCopyrightBlendTimer = 0;
     }
-    REG_BLDY = g201EE61;
+    REG_BLDY = gCopyrightBlendValue;
     WaitForVBlank();
   }
   for (i = 0; i < 120; i++)
     WaitForVBlank();
-  g201EE61 = 0;
-  g201EE60 = 0;
-  while (g201EE61 < 16) {
-    if (++g201EE60 > 3) {
-      if (g201EE61 < 16)
-        g201EE61++;
-      g201EE60 = 0;
+  gCopyrightBlendValue = 0;
+  gCopyrightBlendTimer = 0;
+  while (gCopyrightBlendValue < 16) {
+    if (++gCopyrightBlendTimer > 3) {
+      if (gCopyrightBlendValue < 16)
+        gCopyrightBlendValue++;
+      gCopyrightBlendTimer = 0;
     }
-    REG_BLDY = g201EE61;
+    REG_BLDY = gCopyrightBlendValue;
     WaitForVBlank();
   }
   REG_BLDCNT = 0x3FFF;
-  g201EE61 = 16;
-  g201EE60 = 0;
-  REG_BLDY = g201EE61;
+  gCopyrightBlendValue = 16;
+  gCopyrightBlendTimer = 0;
+  REG_BLDY = gCopyrightBlendValue;
 }
 
 static void LoadCopyrightScreensGfx (void) {

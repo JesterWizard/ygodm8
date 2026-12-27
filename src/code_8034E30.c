@@ -1,29 +1,29 @@
 #include "global.h"
 
-extern struct {
-  unsigned short unk0;
-  unsigned short unk2;
-  unsigned unk4:1;
-} g201EE68;
+extern struct DelayTimer {
+  unsigned short ticks;
+  unsigned short targetTicks;
+  unsigned done:1;
+} gDelayTimer;
 
 void InitDelayTimer (void) {
-  g201EE68.unk0 = 0;
-  g201EE68.unk2 = 0;
-  g201EE68.unk4 = 1;
+  gDelayTimer.ticks = 0;
+  gDelayTimer.targetTicks = 0;
+  gDelayTimer.done = 1;
 }
 
 void UpdateDelayTimer (void) {
-  if (++g201EE68.unk0 == g201EE68.unk2)
-    g201EE68.unk4 = 1;
+  if (++gDelayTimer.ticks == gDelayTimer.targetTicks)
+    gDelayTimer.done = 1;
 }
 
 void StartDelayTimer (unsigned short arg0) {
-  g201EE68.unk2 = g201EE68.unk0 + arg0;
-  g201EE68.unk4 = 0;
+  gDelayTimer.targetTicks = gDelayTimer.ticks + arg0;
+  gDelayTimer.done = 0;
 }
 
 unsigned IsDelayTimerDone (void) {
-  return g201EE68.unk4;
+  return gDelayTimer.done;
 }
 
 

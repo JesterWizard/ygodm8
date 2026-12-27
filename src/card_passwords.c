@@ -839,7 +839,7 @@ static void ApplySpecialPasswordFlag2 (u16);
 extern u8 g2024520[];
 extern u8 g2024588[];
 extern u8 g202458C[];
-extern u8 g2024590;
+extern u8 gPasswordDigitIndex;
 
 
 extern u8 g8E11664[][NUM_PASSWORD_DIGITS];
@@ -1100,20 +1100,20 @@ static u32 ProcessPasswordDigitInput (void) {
   while (!stopProcessing) {
     switch (gPressedButtons) {
       case DPAD_UP:
-        sPasswordData.digits[g2024590] = 255;
-        sPasswordData.digits[g2024590]++;
+        sPasswordData.digits[gPasswordDigitIndex] = 255;
+        sPasswordData.digits[gPasswordDigitIndex]++;
         break;
       case DPAD_DOWN:
-        sPasswordData.digits[g2024590] = 10;
-        sPasswordData.digits[g2024590]--;
+        sPasswordData.digits[gPasswordDigitIndex] = 10;
+        sPasswordData.digits[gPasswordDigitIndex]--;
         break;
       case DPAD_LEFT:
-        if (g2024590)
-          g2024590--;
+        if (gPasswordDigitIndex)
+          gPasswordDigitIndex--;
         break;
       case DPAD_RIGHT:
-        if (g2024590 != 7)
-          g2024590++;
+        if (gPasswordDigitIndex != 7)
+          gPasswordDigitIndex++;
         break;
       case A_BUTTON:
         stopProcessing = 1;
@@ -1130,21 +1130,21 @@ static u32 ProcessPasswordDigitInput (void) {
 }
 
 static void IncrementPasswordDigit (void) {
-  sPasswordData.digits[g2024590] = 255;
-  sPasswordData.digits[g2024590]++;
+  sPasswordData.digits[gPasswordDigitIndex] = 255;
+  sPasswordData.digits[gPasswordDigitIndex]++;
 }
 
 static void DecrementPasswordDigit (void) {
-  sPasswordData.digits[g2024590] = 10;
-  sPasswordData.digits[g2024590]--;
+  sPasswordData.digits[gPasswordDigitIndex] = 10;
+  sPasswordData.digits[gPasswordDigitIndex]--;
 }
 
 static void MovePasswordCursorLeft (void) {
-  if (g2024590)
-    g2024590--;
+  if (gPasswordDigitIndex)
+    gPasswordDigitIndex--;
 }
 
 static void MovePasswordCursorRight (void) {
-  if (g2024590 != 7)
-    g2024590++;
+  if (gPasswordDigitIndex != 7)
+    gPasswordDigitIndex++;
 }

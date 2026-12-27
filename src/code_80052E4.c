@@ -12,7 +12,7 @@ struct SprData {
 struct WorldMapLocationSpriteFrame {
   unsigned char duration; // ticks per animation frame
   unsigned char spriteCount;
-  u16 unk2;
+  u16 filler2;
   struct SprData *sprites;
 };
 

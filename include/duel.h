@@ -587,7 +587,7 @@ struct LinkState {
   u8 reservedByte;
 };
 
-extern struct LinkState g3000C38;
+extern struct LinkState gLinkState;
 
 void IncrementTempStage (struct DuelCard*);
 void DecrementTempStage (struct DuelCard*);

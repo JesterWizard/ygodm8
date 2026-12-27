@@ -20,8 +20,8 @@ and how it maps onto this repo's layout. Adapted agent rules: [CLAUDE.md](CLAUDE
 |---|---|
 | `make compare` | **OK** — byte-identical to retail (`dad3aa7dd470c9b475236fed2ea867b04ab1b089`) |
 | Matching C in `src/` | ~3,480 functions (77 files) |
-| Still to decompile | **1 function, 420 bytes**, in `asm/` (table below) |
-| Matching C but unnamed (`sub_XXXXXXXX`) | ~2,642 functions — naming backlog, separate axis (`python3 tools/decomp/remaining_functions.py --c-subs`) |
+| Still to decompile | **0 functions** (generator output below; hand-written SDK asm listed separately) |
+| Matching C but unnamed (`sub_XXXXXXXX`) | **0** — no `sub_` function names remain in `src/` (check: `python3 tools/decomp/remaining_functions.py --c-subs`) |
 | ROM data | Placed byte-identically via `data/*.s` `.incbin` blobs (~87% of ROM bytes); structuring as C data is future work |
 
 ### Fixes made while establishing this baseline
@@ -60,7 +60,7 @@ Functions still to decompile: **0** (0 bytes).
 | Unlabelled code in `asm/` | 0 | 0 |
 | `NAKED` in `src/` | 0 | 0 |
 | Large inline asm in `src/` | 0 | 0 |
-| Hand-written SDK assembly (not C targets) | 39 | 3588 |
+| Hand-written SDK assembly (not C targets) | 35 | 3540 |
 
 ### To decompile, largest first
 
@@ -74,42 +74,38 @@ Functions still to decompile: **0** (0 bytes).
 | 1 | 956 | 0x08058998 | `SoundMainRAM` | `code_80584B4.s` | asm |
 | 2 | 676 | 0x08058f68 | `m4aSoundVSync` | `code_80584B4.s` | asm |
 | 3 | 548 | 0x08000000 | `crt0` | `crt0.s` | asm |
-| 4 | 512 | 0x08059290 | `sub_8059290` | `code_80584B4.s` | asm |
+| 4 | 512 | 0x08059290 | `ply_note` | `code_80584B4.s` | asm |
 | 5 | 132 | 0x08058914 | `SoundMain` | `code_80584B4.s` | asm |
-| 6 | 68 | 0x0805921c | `sub_805921C` | `code_80584B4.s` | asm |
-| 7 | 64 | 0x08059490 | `sub_8059490` | `code_80584B4.s` | asm |
-| 8 | 48 | 0x08058d74 | `sub_8058D74` | `code_80584B4.s` | asm |
-| 9 | 48 | 0x08058e34 | `sub_8058E34` | `code_80584B4.s` | asm |
-| 10 | 48 | 0x08058e98 | `sub_8058E98` | `code_80584B4.s` | asm |
-| 11 | 48 | 0x08059260 | `sub_8059260` | `code_80584B4.s` | asm |
-| 12 | 32 | 0x08058de4 | `sub_8058DE4` | `code_80584B4.s` | asm |
-| 13 | 28 | 0x08058e04 | `sub_8058E04` | `code_80584B4.s` | asm |
-| 14 | 26 | 0x08058dbe | `sub_8058DBE` | `code_80584B4.s` | asm |
-| 15 | 24 | 0x08058da4 | `sub_8058DA4` | `code_80584B4.s` | asm |
-| 16 | 24 | 0x08058f24 | `sub_8058F24` | `code_80584B4.s` | asm |
-| 17 | 24 | 0x08058f50 | `ply_port` | `code_80584B4.s` | asm |
-| 18 | 20 | 0x08058e70 | `sub_8058E70` | `code_80584B4.s` | asm |
-| 19 | 20 | 0x08058e84 | `sub_8058E84` | `code_80584B4.s` | asm |
-| 20 | 20 | 0x08058ec8 | `sub_8058EC8` | `code_80584B4.s` | asm |
-| 21 | 20 | 0x08058edc | `sub_8058EDC` | `code_80584B4.s` | asm |
-| 22 | 20 | 0x08058ef0 | `sub_8058EF0` | `code_80584B4.s` | asm |
-| 23 | 20 | 0x08058f04 | `sub_8058F04` | `code_80584B4.s` | asm |
-| 24 | 20 | 0x08058f3c | `sub_8058F3C` | `code_80584B4.s` | asm |
-| 25 | 20 | 0x080594f8 | `sub_80594F8` | `code_80584B4.s` | asm |
-| 26 | 20 | 0x0805950c | `sub_805950C` | `code_80584B4.s` | asm |
-| 27 | 16 | 0x08058904 | `umul3232H32` | `code_80584B4.s` | asm |
-| 28 | 16 | 0x0805920c | `sub_805920C` | `code_80584B4.s` | asm |
-| 29 | 12 | 0x08058e64 | `sub_8058E64` | `code_80584B4.s` | asm |
-| 30 | 12 | 0x08058f18 | `sub_8058F18` | `code_80584B4.s` | asm |
-| 31 | 12 | 0x080594ec | `sub_80594EC` | `code_80584B4.s` | asm |
-| 32 | 10 | 0x08058dda | `sub_08058DDA` | `code_80584B4.s` | asm |
-| 33 | 4 | 0x08058750 | `CpuFastSet` | `code_80584B4.s` | asm |
-| 34 | 4 | 0x08058754 | `CpuSet` | `code_80584B4.s` | asm |
-| 35 | 4 | 0x08058758 | `HuffUnComp` | `code_80584B4.s` | asm |
-| 36 | 4 | 0x0805875c | `LZ77UnCompWram` | `code_80584B4.s` | asm |
-| 37 | 4 | 0x08059998 | `sub_08059998` | `code_80584B4.s` | asm, unlabelled |
-| 38 | 2 | 0x08058dbc | `sub_8058DBC` | `code_80584B4.s` | asm |
-| 39 | 2 | 0x08058dd8 | `sub_8058DD8` | `code_80584B4.s` | asm |
+| 6 | 68 | 0x0805921c | `TrackStop` | `code_80584B4.s` | asm |
+| 7 | 64 | 0x08059490 | `ply_endtie` | `code_80584B4.s` | asm |
+| 8 | 48 | 0x08058e34 | `ply_rept` | `code_80584B4.s` | asm |
+| 9 | 48 | 0x08058e98 | `ply_voice` | `code_80584B4.s` | asm |
+| 10 | 48 | 0x08059260 | `UpdateChannelVolumesByPan` | `code_80584B4.s` | asm |
+| 11 | 44 | 0x08058dd8 | `ReadTrackCmdByte` | `code_80584B4.s` | asm |
+| 12 | 28 | 0x08058dbc | `ReadByteWithMemCheck` | `code_80584B4.s` | asm |
+| 13 | 28 | 0x08058e04 | `ply_patt` | `code_80584B4.s` | asm |
+| 14 | 24 | 0x08058da4 | `MPlayJumpTableCopy` | `code_80584B4.s` | asm |
+| 15 | 24 | 0x08058f24 | `ply_modt` | `code_80584B4.s` | asm |
+| 16 | 24 | 0x08058f50 | `ply_port` | `code_80584B4.s` | asm |
+| 17 | 20 | 0x08058e70 | `ply_tempo` | `code_80584B4.s` | asm |
+| 18 | 20 | 0x08058e84 | `ply_keysh` | `code_80584B4.s` | asm |
+| 19 | 20 | 0x08058ec8 | `ply_vol` | `code_80584B4.s` | asm |
+| 20 | 20 | 0x08058edc | `ply_pan` | `code_80584B4.s` | asm |
+| 21 | 20 | 0x08058ef0 | `ply_bend` | `code_80584B4.s` | asm |
+| 22 | 20 | 0x08058f04 | `ply_bendr` | `code_80584B4.s` | asm |
+| 23 | 20 | 0x08058f3c | `ply_tune` | `code_80584B4.s` | asm |
+| 24 | 20 | 0x080594f8 | `ply_lfos` | `code_80584B4.s` | asm |
+| 25 | 20 | 0x0805950c | `ply_mod` | `code_80584B4.s` | asm |
+| 26 | 16 | 0x08058904 | `umul3232H32` | `code_80584B4.s` | asm |
+| 27 | 16 | 0x0805920c | `JumpViaR3` | `code_80584B4.s` | asm |
+| 28 | 12 | 0x08058e64 | `ply_prio` | `code_80584B4.s` | asm |
+| 29 | 12 | 0x08058f18 | `ply_lfodl` | `code_80584B4.s` | asm |
+| 30 | 12 | 0x080594ec | `PlyReadNextByte` | `code_80584B4.s` | asm |
+| 31 | 4 | 0x08058750 | `CpuFastSet` | `code_80584B4.s` | asm |
+| 32 | 4 | 0x08058754 | `CpuSet` | `code_80584B4.s` | asm |
+| 33 | 4 | 0x08058758 | `HuffUnComp` | `code_80584B4.s` | asm |
+| 34 | 4 | 0x0805875c | `LZ77UnCompWram` | `code_80584B4.s` | asm |
+| 35 | 4 | 0x08059998 | `sub_08059998` | `code_80584B4.s` | asm, unlabelled |
 
 ## Layout
 
