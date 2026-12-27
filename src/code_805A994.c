@@ -17,3 +17,70 @@ void sub_805A9B4(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *tra
   ((void (*)(struct MusicPlayerInfo *, struct MusicPlayerTrack *))*(u32 *)0x02025570)(mplayInfo, track);
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_805AA10")))
+void sub_805AA10(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track) {
+  track->tone.type = *track->cmdPtr;
+  track->cmdPtr++;
+}
+asm(".align 2, 0");
+
+__attribute__((section(".text_805AA24")))
+void sub_805AA24(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track) {
+  track->tone.attack = *track->cmdPtr;
+  track->cmdPtr++;
+}
+asm(".align 2, 0");
+
+__attribute__((section(".text_805AA38")))
+void sub_805AA38(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track) {
+  track->tone.decay = *track->cmdPtr;
+  track->cmdPtr++;
+}
+asm(".align 2, 0");
+
+__attribute__((section(".text_805AA4C")))
+void sub_805AA4C(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track) {
+  track->tone.sustain = *track->cmdPtr;
+  track->cmdPtr++;
+}
+asm(".align 2, 0");
+
+__attribute__((section(".text_805AA60")))
+void sub_805AA60(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track) {
+  track->tone.release = *track->cmdPtr;
+  track->cmdPtr++;
+}
+asm(".align 2, 0");
+
+__attribute__((section(".text_805AA74")))
+void sub_805AA74(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track) {
+  track->pseudoEchoVolume = *track->cmdPtr;
+  track->cmdPtr++;
+}
+asm(".align 2, 0");
+
+__attribute__((section(".text_805AA80")))
+void sub_805AA80(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track) {
+  track->pseudoEchoLength = *track->cmdPtr;
+  track->cmdPtr++;
+}
+asm(".align 2, 0");
+
+__attribute__((section(".text_805AA8C")))
+void sub_805AA8C(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track) {
+  track->tone.length = *track->cmdPtr;
+  track->cmdPtr++;
+}
+asm(".align 2, 0");
+
+__attribute__((section(".text_805AAA0")))
+void sub_805AAA0(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track) {
+  track->tone.pan_sweep = *track->cmdPtr;
+  track->cmdPtr++;
+}
+asm(".align 2, 0");
+
+__attribute__((section(".text_805AAB4")))
+void sub_805AAB4(void) {}
+asm(".align 2, 0");

@@ -1080,6 +1080,26 @@ SECTIONS
         asm/code_80584B4.o(.text_after_805A994);
         src/code_805A994.o(.text_805A9B4);
         asm/code_80584B4.o(.text_after_sub_805A9B4);
+        src/code_805A994.o(.text_805AA10);
+        asm/code_80584B4.o(.text_after_sub_805AA10);
+        src/code_805A994.o(.text_805AA24);
+        asm/code_80584B4.o(.text_after_sub_805AA24);
+        src/code_805A994.o(.text_805AA38);
+        asm/code_80584B4.o(.text_after_sub_805AA38);
+        src/code_805A994.o(.text_805AA4C);
+        asm/code_80584B4.o(.text_after_sub_805AA4C);
+        src/code_805A994.o(.text_805AA60);
+        asm/code_80584B4.o(.text_after_sub_805AA60);
+        src/code_805A994.o(.text_805AA74);
+        asm/code_80584B4.o(.text_after_sub_805AA74);
+        src/code_805A994.o(.text_805AA80);
+        asm/code_80584B4.o(.text_after_sub_805AA80);
+        src/code_805A994.o(.text_805AA8C);
+        asm/code_80584B4.o(.text_after_sub_805AA8C);
+        src/code_805A994.o(.text_805AAA0);
+        asm/code_80584B4.o(.text_after_sub_805AAA0);
+        src/code_805A994.o(.text_805AAB4);
+        asm/code_80584B4.o(.text_after_sub_805AAB4);
         /* libgcc members in retail order (template lesson: archive extraction
          * order != retail order; sizes are identical, only placement differed). */
         *libgcc.a:_call_via_rX.o(.text);
