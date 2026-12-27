@@ -1022,6 +1022,8 @@ SECTIONS
         asm/code_80584B4.o(.text_after_sub_8059584);
         src/code_8059588.o(.text_8059588);
         asm/code_80584B4.o(.text_after_8059588);
+        src/m4a_new.o(.text_80595A4);
+        asm/code_80584B4.o(.text_after_MPlayFadeOut);
         src/code_80584B4.o(.text_80595C4);
         asm/code_80584B4.o(.text_after_80595C4);
         src/code_80584B4.o(.text_805977C);
