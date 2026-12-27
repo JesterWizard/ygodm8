@@ -5773,3 +5773,13 @@ void sub_803BF74 (void) {
   *oam = 0x100;
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_803D3A0")))
+static void sub_803D3A0 (void) {
+  SetCardInfo(sub_80383E4(2));
+  sub_803C6BC(2);
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadCharblock3();
+}
+asm(".align 2, 0");
