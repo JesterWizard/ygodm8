@@ -995,33 +995,7 @@ _0805951C:
 	.section .text_after_m4aSongNumStart
 	.section .text_after_m4aSongNumStartOrChange
 	.section .text_after_sub_80596C0
-
-	THUMB_FUNC_START m4aSongNumStop
-m4aSongNumStop: @ 0x08059714
-	push {lr}
-	lsls r0, r0, #0x10
-	ldr r2, _08059740
-	ldr r1, _08059744
-	lsrs r0, r0, #0xd
-	adds r0, r0, r1
-	ldrh r3, [r0, #4]
-	lsls r1, r3, #1
-	adds r1, r1, r3
-	lsls r1, r1, #2
-	adds r1, r1, r2
-	ldr r2, [r1]
-	ldr r1, [r2]
-	ldr r0, [r0]
-	cmp r1, r0
-	bne _0805973A
-	adds r0, r2, #0
-	bl m4aMPlayStop
-_0805973A:
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08059740: .4byte 0x08AFBD0C
-_08059744: .4byte 0x08AFBDE4
+	.section .text_after_m4aSongNumStop
 	.byte 0x00, 0xB5, 0x00, 0x04, 0x09, 0x4A, 0x0A, 0x49
 	.byte 0x40, 0x0B, 0x40, 0x18, 0x83, 0x88, 0x59, 0x00, 0xC9, 0x18, 0x89, 0x00, 0x89, 0x18, 0x0A, 0x68
 	.byte 0x11, 0x68, 0x00, 0x68, 0x81, 0x42, 0x02, 0xD1, 0x10, 0x1C, 0xFF, 0xF7, 0x0D, 0xFF, 0x01, 0xBC
