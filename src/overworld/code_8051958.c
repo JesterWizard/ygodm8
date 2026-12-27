@@ -118,8 +118,6 @@ extern struct {
 
 extern struct OamData gOamBuffer[];
 
-extern u16* g20244AC;
-
 void sub_804EEAC (struct OamData* arg0, u16 arg1);
 void sub_804EE84 (struct OamData* arg0, int arg1, int arg2);
 void sub_805236C (void);
@@ -183,145 +181,29 @@ void sub_8051A44 (u8 obj, u8 direction, s16 *displacement) {
   }
 }
 
-/*
+// Load-bearing structure: collisionData is assigned from &gOverworld.unk23C
+// inside the dacResult == -1 block, not at loop top. The resulting invariant
+// is not desirable to move in loop pass 1 but moves in pass 2 (after the
+// table giv inits), giving the retail preheader order. Storing the DAC
+// result in an int also keeps the -1 pseudo at the compare site.
 static s8 sub_8051B28 (u8 newXPos, u8 newYPos, u8 direction, u8 obj) {
   int i;
+  u16 **collisionData;
   for (i = 0; i < 3; i++) {
     if (sub_8052244_inline(0, g8E0E428[i][direction] + newXPos, g8E0E45E[i][direction] + newYPos)) {
       u8 temp = g8E0E428[i][direction] + newXPos;
       u8 temp2 = g8E0E45E[i][direction] + newYPos;
-      if (sub_8051DAC(temp, temp2, obj) == -1) {
+      int dacResult = sub_8051DAC(temp, temp2, obj);
+      if (dacResult == -1) {
+        collisionData = &gOverworld.unk23C;
         temp = g8E0E428[i][direction] + newXPos;
         temp2 = g8E0E45E[i][direction] + newYPos;
-        if (IsImpassable(g20244AC[temp2 * 120 + temp]) != 1)
+        if ((unsigned char)IsImpassable((*collisionData)[temp2 * 120 + temp]) != 1)
           return i + 1;
       }
     }
   }
   return 0;
-}*/
-
-NAKED
-static s8 sub_8051B28 (u8 newXPos, u8 newYPos, u8 direction, u8 obj) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, sl\n\
-	mov r6, sb\n\
-	mov r5, r8\n\
-	push {r5, r6, r7}\n\
-	sub sp, #4\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	mov r8, r0\n\
-	lsls r1, r1, #0x18\n\
-	lsrs r7, r1, #0x18\n\
-	lsls r2, r2, #0x18\n\
-	lsls r3, r3, #0x18\n\
-	lsrs r3, r3, #0x18\n\
-	mov sb, r3\n\
-	movs r3, #0\n\
-	ldr r1, _08051B84\n\
-	ldr r0, _08051B88\n\
-	lsrs r2, r2, #0x17\n\
-	adds r6, r2, r0\n\
-	adds r5, r2, r1\n\
-	adds r4, r2, #0\n\
-	ldr r0, _08051B8C\n\
-	mov sl, r0\n\
-_08051B58:\n\
-	ldr r0, _08051B84\n\
-	adds r0, r4, r0\n\
-	ldrb r0, [r0]\n\
-	add r0, r8\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r1, r0, #0x18\n\
-	ldr r0, _08051B88\n\
-	adds r0, r4, r0\n\
-	ldrb r0, [r0]\n\
-	adds r0, r7, r0\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	cmp r1, #0xdf\n\
-	bhi _08051B80\n\
-	cmp r1, #0x77\n\
-	bhi _08051B80\n\
-	cmp r0, #0xdf\n\
-	bhi _08051B80\n\
-	cmp r0, #0x4f\n\
-	bls _08051B90\n\
-_08051B80:\n\
-	movs r0, #0\n\
-	b _08051B92\n\
-	.align 2, 0\n\
-_08051B84: .4byte 0x08E0E428\n\
-_08051B88: .4byte 0x08E0E45E\n\
-_08051B8C: .4byte 0x020244AC\n\
-_08051B90:\n\
-	movs r0, #1\n\
-_08051B92:\n\
-	cmp r0, #0\n\
-	beq _08051BF4\n\
-	ldrb r0, [r5]\n\
-	add r0, r8\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	ldrb r1, [r6]\n\
-	adds r1, r7, r1\n\
-	lsls r1, r1, #0x18\n\
-	lsrs r1, r1, #0x18\n\
-	mov r2, sb\n\
-	str r3, [sp]\n\
-	bl sub_8051DAC\n\
-	lsls r0, r0, #0x18\n\
-	asrs r0, r0, #0x18\n\
-	movs r1, #1\n\
-	rsbs r1, r1, #0\n\
-	ldr r3, [sp]\n\
-	cmp r0, r1\n\
-	bne _08051BF4\n\
-	ldrb r2, [r5]\n\
-	add r2, r8\n\
-	lsls r2, r2, #0x18\n\
-	lsrs r2, r2, #0x18\n\
-	ldrb r0, [r6]\n\
-	adds r0, r7, r0\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	lsls r1, r0, #4\n\
-	subs r1, r1, r0\n\
-	lsls r1, r1, #3\n\
-	adds r1, r1, r2\n\
-	mov r2, sl\n\
-	ldr r0, [r2]\n\
-	lsls r1, r1, #1\n\
-	adds r1, r1, r0\n\
-	ldrh r0, [r1]\n\
-	bl IsImpassable\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	ldr r3, [sp]\n\
-	cmp r0, #1\n\
-	beq _08051BF4\n\
-	adds r0, r3, #1\n\
-	lsls r0, r0, #0x18\n\
-	asrs r0, r0, #0x18\n\
-	b _08051C02\n\
-_08051BF4:\n\
-	adds r6, #0x12\n\
-	adds r5, #0x12\n\
-	adds r4, #0x12\n\
-	adds r3, #1\n\
-	cmp r3, #2\n\
-	ble _08051B58\n\
-	movs r0, #0\n\
-_08051C02:\n\
-	add sp, #4\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r1}\n\
-	bx r1");
 }
 
 void sub_8051C14 (u8 obj, u8 direction, s16 *displacement) {
