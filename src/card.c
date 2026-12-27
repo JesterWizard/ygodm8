@@ -1794,51 +1794,17 @@ static void SelectDetailsWhenChoosingCard (void)
 }
 
 //same as in trunk.c?
-NAKED
-static void sub_800C208 (void)
-{
-    asm_unified("\n\
-    push {r4, r5, lr}\n\
-	ldr r3, _0800C24C\n\
-	ldr r2, _0800C250\n\
-	ldr r5, _0800C254\n\
-	ldrb r0, [r5, #4]\n\
-	adds r1, r0, r2\n\
-	ldrb r1, [r1]\n\
-	ldr r4, _0800C258\n\
-	adds r0, r0, r4\n\
-	ldrb r0, [r0]\n\
-	lsls r0, r0, #0x10\n\
-	orrs r1, r0\n\
-	movs r0, #0x80\n\
-	lsls r0, r0, #0x17\n\
-	orrs r1, r0\n\
-	str r1, [r3]\n\
-	ldr r0, _0800C25C\n\
-	str r0, [r3, #4]\n\
-	ldrb r0, [r5, #4]\n\
-	adds r2, r0, r2\n\
-	ldrb r1, [r2]\n\
-	adds r0, r0, r4\n\
-	ldrb r0, [r0]\n\
-	lsls r0, r0, #0x10\n\
-	orrs r1, r0\n\
-	ldr r0, _0800C260\n\
-	orrs r1, r0\n\
-	str r1, [r3, #8]\n\
-	movs r0, #0x90\n\
-	lsls r0, r0, #1\n\
-	str r0, [r3, #0xc]\n\
-	pop {r4, r5}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0800C24C: .4byte 0x02018430 @oambuff + i (cursor icon?)\n\
-_0800C250: .4byte g8DFF49E\n\
-_0800C254: .4byte gTrunkMenu\n\
-_0800C258: .4byte g8DFF4A1\n\
-_0800C25C: .4byte 0x0000C120\n\
-_0800C260: .4byte 0x40000800");
+extern struct OamData gOamBuffer[];
+static void sub_800C208 (void) {
+  u32 *oam = (u32*)&gOamBuffer[6];
+  oam[0] = g8DFF49E[gTrunkMenu.cursorState] |
+           g8DFF4A1[gTrunkMenu.cursorState] << 16 |
+           0x40000000;
+  oam[1] = 0xC120;
+  oam[2] = g8DFF49E[gTrunkMenu.cursorState] |
+           g8DFF4A1[gTrunkMenu.cursorState] << 16 |
+           0x40000800;
+  oam[3] = 0x120;
 }
 
 NAKED
