@@ -73,3 +73,10 @@ void sub_805AA8C(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *tra
   track->cmdPtr++;
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_805AAA0")))
+void sub_805AAA0(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track) {
+  track->tone.pan_sweep = *track->cmdPtr;
+  track->cmdPtr++;
+}
+asm(".align 2, 0");
