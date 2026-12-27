@@ -1450,120 +1450,106 @@ unsigned short sub_800A528(void);
 
 //almost same as sub_800CFD0 (copied from that func, minor differences)
 //many stack swaps
-/*
+//relPlus3/relPlus4 inline assignments in the LoopC/LoopD stores are
+//load-bearing (loop.c giv-ifies them into the setup cluster, as in
+//sub_8009E3C/sub_800D368). Not yet matching: spill-slot order
+//(rel3/rel4 first here, last in retail) and rel+2/i*2 setup order.
+unsigned short sub_800A4B0 (unsigned short);
+void sub_80573D0 (void *, unsigned short);
+
 void sub_8009A94 (void) {
-  unsigned char sp[41]; //(20 actual characters * 2 bytes + null terminator)
-  unsigned char i; //r7
-  unsigned char r3;
-  struct OamData* oam;
-  unsigned char r6;
-  unsigned r6_2;
-  
-  const unsigned char* cardName;
-  
-  unsigned short r4_3;
-  unsigned char r4_2;
-  unsigned char r4;
+  unsigned char sp[41];
+  unsigned char i;
+  unsigned char j;
+  struct OamData *oam;
+  unsigned char count;
+  unsigned int nameOff;
+  const unsigned char *cardName;
+  unsigned short qtyPal;
+  unsigned char dstIdx;
+  unsigned char rel;
+  unsigned int relPlus3;
+  unsigned int relPlus4;
+  unsigned int relPlus2;
 
   CpuFill32(0, gVr.b + 0xDF00 / 2, 0x1900);
   for (i = 0; i < 5; i++) {
-    
     SetCardInfo(GetNthCardOnScreen(i));
-    r4 = 0; //above current (selected) card
+    rel = 0;
     if (i > 1) {
-      r4 = 2; //below current (selected) card
+      rel = 2;
       if (i == 2)
-        r4 = 1; //selected card
+        rel = 1;
     }
     ConvertU16ToDigitBuffer(gCardInfo.id, 1);
-    //r8 = i * 2
-    //sb = r4 + 2
-    //sl = i * 4
-    //sp38 = r4 + 3
-    //sp3C = r4 + 4
-    //sp44 = i / 4
-    //sp40 = i * 8
-    //sp48 = i * 32
-    //sp34 = i + 1 (i++)
-    //r6 = gVr
-
-    //r2 = (i * 3 + r4 + 2) * 32;
-    for (r3 = 0; r3 < 4; r3++) //_0800D062
-      gVr.b[0x7C01 + r3 + (i * 96 + (r4 + 2) * 32)] = gDigitBufferU16[r3] + 9 | 0x5000;
-
-    //****reg swap here*******
+    j = 0;
+    relPlus2 = rel + 2;
+    for (; j < 4; j++)
+      gVr.b[(0x7C01 + j) + (i * 3 + relPlus2) * 32] = gDigitBufferU16[j] + 9 | 0x5000;
     cardName = gCardInfo.name;
     cardName = GetCurrentLanguageString(cardName);
-
-    r6 = 0, r3 = 0, r4_2 = 0;
-    while (cardName[r3] != 0 && cardName[r3] != 0x24) {
-      if (cardName[r3] <= 127) {
-        if (r6 < 20) {
-          sp[r4_2] = cardName[r3];
-          r4_2++;
+    count = 0;
+    j = 0;
+    dstIdx = 0;
+    while (cardName[j] != 0 && cardName[j] != 0x24) {
+      if ((signed char)cardName[j] >= 0) {
+        if (count < 20) {
+          sp[dstIdx] = cardName[j];
+          dstIdx++;
         }
-        r3++;
-      }
-      else {
-        if (r6 < 20) {
-          sp[r4_2] = cardName[r3];
-          sp[r4_2 + 1] = cardName[r3 + 1];
-          r4_2 += 2;
+        j++;
+      } else {
+        if (count < 20) {
+          sp[dstIdx] = cardName[j];
+          sp[dstIdx + 1] = cardName[j + 1];
+          dstIdx += 2;
         }
-        r3 += 2;
+        j += 2;
       }
-      r6++;
+      count++;
     }
-    sp[r4_2] = 0;
-    r6_2 = (i * 0x280 + 0xF80);
-    CopyStringTilesToVRAMBuffer(gVr.b + 0x6000 + r6_2, sp, 0x901);
-
-    //r2 = (i * 3 + r4 + 2) * 32;
-    for (r3 = 0; r3 < 12; r3++) {
-      if (r3 < gCardInfo.level)
-        gVr.b[0x7C10 - r3 + ((r4 + 2) * 32 + i * 96)] = 0x5001;
+    sp[dstIdx] = 0;
+    nameOff = i * 0x280 + 0xF80;
+    CopyStringTilesToVRAMBuffer(gVr.b + 0x6000 + nameOff, sp, 0x901);
+    for (j = 0; j < 12; j++) {
+      if (j < gCardInfo.level)
+        gVr.b[0x7C10 - j + (i * 3 + relPlus2) * 32] = 0x5001;
       else
-        gVr.b[0x7C10 - r3 + ((r4 + 2) * 32 + i * 96)] = 0x5000;
+        gVr.b[0x7C10 - j + (i * 3 + relPlus2) * 32] = 0x5000;
     }
-    
-    r4_3 = sub_800DA48(GetNthCardOnScreen(i));
+    qtyPal = sub_800A4B0(GetNthCardOnScreen(i));
     ConvertU16ToDigitBuffer(GetTrunkCardQuantity(gCardInfo.id), 1);
-    
-    //r2 = (i * 3 + r4 + 3) * 32;
-    for (r3 = 0; r3 < 3; r3++)
-      gVr.b[0x7C17 + r3 + ((r4 + 3) * 32 + i * 96)] = gDigitBufferU16[r3] + 9 | r4_3;
+    for (j = 0; j < 3; j++)
+      gVr.b[(0x7C17 + j) + (i * 3 + (relPlus3 = rel + 3)) * 32] = gDigitBufferU16[j] + 9 | qtyPal;
     ConvertU16ToDigitBuffer(GetDeckCardQty(gCardInfo.id), 0);
-
-    //r2 = (i * 3 + r4 + 4) * 32;
-    for (r3 = 0; r3 < 3; r3++)
-      gVr.b[0x7C17 + r3 + ((r4 + 4) * 32 + i * 96)] = gDigitBufferU16[r3 + 2] + 9 | 0x5000;
+    for (j = 0; j < 3; j++)
+      gVr.b[(0x7C17 + j) + (i * 3 + (relPlus4 = rel + 4)) * 32] = gDigitBufferU16[j + 2] + 9 | 0x5000;
     sub_80573D0(gVr.b + ((i % 4 * 256) | (i / 4 * 4096) + 0x10400) / 2, gCardInfo.id);
-    oam = (struct OamData*)gOamBuffer + i;
-    oam->shape = 0; //TODO: use define
-    oam->size = 2; //^
+    oam = (struct OamData *)gOamBuffer + i;
+    oam->shape = 0;
+    oam->size = 2;
     if (i == 2)
-      oam->objMode = 1; //^
+      oam->objMode = 1;
     else
-      oam->objMode = 0; //^
-    oam->bpp = 1; //^
+      oam->objMode = 0;
+    oam->bpp = 1;
     oam->priority = 2;
     oam->y = i * 32 + 12;
     oam->x = 210;
     oam->tileNum = i % 4 * 8 + 32 + i / 4 * 128;
   }
-  //_08009D88
-  r4_3 = sub_800A508();
+  qtyPal = sub_800A508();
   ConvertU16ToDigitBuffer(GetPlayerDeckCost(), 0);
-  for (r3 = 0; r3 < 5; r3++) {
-    gVr.b[0x5C2A + r3] = gDigitBufferU16[r3] + 0x209; 
-    gVr.b[0x5C2A + r3] += r4_3;
+  for (j = 0; j < 5; j++) {
+    gVr.b[0x5C2A + j] = gDigitBufferU16[j] + 0x209;
+    gVr.b[0x5C2A + j] += qtyPal;
   }
-  r4_3 = sub_800A528();
+  qtyPal = sub_800A528();
   ConvertU16ToDigitBuffer(GetPlayerDeckSize(), 0);
-  for (r3 = 0; r3 < 2; r3++) {
-    gVr.b[0x5C36 + r3] = gDigitBufferU16[r3 + 3] + 0x209; 
-    gVr.b[0x5C36 + r3] += r4_3;
+  for (j = 0; j < 2; j++) {
+    gVr.b[0x5C36 + j] = gDigitBufferU16[j + 3] + 0x209;
+    gVr.b[0x5C36 + j] += qtyPal;
   }
   sub_800907C();
   sub_800A544();
-}*/
+}
