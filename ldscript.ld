@@ -300,6 +300,7 @@ SECTIONS
 
 
         src/trunk.o(.text);
+        src/code_8009A94.o(.text_8009A94);
         asm/code_8009228.o(.text);
         src/code_8009E3C.o(.text_8009E3C);
         asm/code_8009228.o(.text_after_8009E3C);
