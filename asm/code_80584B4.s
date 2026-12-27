@@ -1053,44 +1053,7 @@ _08059744: .4byte 0x08AFBDE4
 
 
 	.section .text_after_8059D04
-
-
-	THUMB_FUNC_START m4aMPlayStop
-m4aMPlayStop: @ 0x08059E60
-	push {r4, r5, r6, lr}
-	adds r6, r0, #0
-	ldr r1, [r6, #0x34]
-	ldr r0, _08059E9C
-	cmp r1, r0
-	bne _08059E96
-	adds r0, r1, #1
-	str r0, [r6, #0x34]
-	ldr r0, [r6, #4]
-	movs r1, #0x80
-	lsls r1, r1, #0x18
-	orrs r0, r1
-	str r0, [r6, #4]
-	ldrb r4, [r6, #8]
-	ldr r5, [r6, #0x2c]
-	cmp r4, #0
-	ble _08059E92
-_08059E82:
-	adds r0, r6, #0
-	adds r1, r5, #0
-	bl sub_805921C
-	subs r4, #1
-	adds r5, #0x50
-	cmp r4, #0
-	bgt _08059E82
-_08059E92:
-	ldr r0, _08059E9C
-	str r0, [r6, #0x34]
-_08059E96:
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
-	.align 2, 0
-_08059E9C: .4byte 0x68736D53
+	.section .text_after_m4aMPlayStop
 
 	.section .text_after_8059EA0
 

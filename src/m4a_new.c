@@ -83,3 +83,30 @@ void sub_8059810(struct MusicPlayerInfo *mplayInfo, u16 speed)
     }
 }
 asm(".align 2, 0");
+
+void sub_805921C(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track);
+__attribute__((section(".text_8059E60")))
+void m4aMPlayStop(struct MusicPlayerInfo *mplayInfo)
+{
+    s32 i;
+    struct MusicPlayerTrack *track;
+
+    if (mplayInfo->ident != ID_NUMBER)
+        return;
+
+    mplayInfo->ident++;
+    mplayInfo->status |= MUSICPLAYER_STATUS_PAUSE;
+
+    i = mplayInfo->trackCount;
+    track = mplayInfo->tracks;
+
+    while (i > 0)
+    {
+        sub_805921C(mplayInfo, track);
+        i--;
+        track++;
+    }
+
+    mplayInfo->ident = ID_NUMBER;
+}
+asm(".align 2, 0");
