@@ -10,7 +10,7 @@ struct SortRange {
 };
 
 struct SortRangeStack {
-  u8 raw[0x80]; // raw buffer for SortRange stack
+  struct SortRange entries[32]; // stack of ranges awaiting processing
   u32 size; // number of entries (used like a stack pointer)
 } extern * gSortRangeStack;
 
@@ -784,6 +784,25 @@ void sub_8033EB8 (void) {
     gSortableEntries[i].sortKey = (u64)gCardCosts[gCardSortContext.cards[i]] * 0x10000;
     gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
   }
+}
+
+// Placed in its own section so it lands at 0x08034D90 in the middle of the
+// still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
+__attribute__((section(".text_8034D90")))
+void PushSortRange (struct SortRange *range) {
+  if (gSortRangeStack->size > 31)
+    while (1) {}
+  gSortRangeStack->entries[gSortRangeStack->size++] = *range;
+}
+asm(".align 2, 0");
+
+// Placed in its own section so it lands at 0x08034DC4 in the middle of the
+// still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
+__attribute__((section(".text_8034DC4")))
+void PopSortRange (struct SortRange *range) {
+  if (gSortRangeStack->size == 0)
+    return;
+  *range = gSortRangeStack->entries[--gSortRangeStack->size];
 }
 
 __attribute__((section(".text_8034DE8")))
