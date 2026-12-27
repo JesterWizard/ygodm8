@@ -600,94 +600,21 @@ static void UpdateDisplayDigitSprite (void) {
   gOamBuffer[temp * 4 + 3] = 0;
 }*/
 
-NAKED
 static void UpdateDisplayDigitSprite (void) {
-  asm_unified("push {r4, r5, r6, lr}\n\
-	mov r6, r8\n\
-	push {r6}\n\
-	bl GetCurrentDisplayDigit\n\
-	adds r4, r0, #0\n\
-	lsls r4, r4, #0x18\n\
-	lsrs r4, r4, #0x18\n\
-	ldr r0, _08025F24\n\
-	adds r0, r4, r0\n\
-	ldrb r5, [r0]\n\
-	bl GetDisplayDigitAnimationPhase\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	lsls r1, r0, #2\n\
-	adds r1, r1, r0\n\
-	lsls r1, r1, #1\n\
-	adds r5, r5, r1\n\
-	lsls r5, r5, #0x18\n\
-	ldr r0, _08025F28\n\
-	lsrs r5, r5, #0x16\n\
-	adds r5, r5, r0\n\
-	ldr r0, [r5]\n\
-	ldr r0, [r0, #4]\n\
-	ldrh r6, [r0]\n\
-	movs r3, #0xff\n\
-	adds r0, r3, #0\n\
-	ands r0, r6\n\
-	adds r0, #0x12\n\
-	ldr r1, _08025F2C\n\
-	mov r8, r1\n\
-	lsls r2, r4, #3\n\
-	add r2, r8\n\
-	movs r1, #0xff\n\
-	lsls r1, r1, #8\n\
-	ands r1, r6\n\
-	ands r0, r3\n\
-	orrs r1, r0\n\
-	movs r6, #0\n\
-	strh r1, [r2]\n\
-	ldr r0, [r5]\n\
-	ldr r0, [r0, #4]\n\
-	ldrh r1, [r0, #2]\n\
-	lsls r0, r4, #4\n\
-	adds r0, #0x38\n\
-	ands r3, r1\n\
-	adds r3, r3, r0\n\
-	lsls r4, r4, #2\n\
-	adds r2, r4, #1\n\
-	lsls r2, r2, #1\n\
-	add r2, r8\n\
-	movs r0, #0xfe\n\
-	lsls r0, r0, #8\n\
-	ands r0, r1\n\
-	ldr r1, _08025F30\n\
-	ands r3, r1\n\
-	orrs r0, r3\n\
-	strh r0, [r2]\n\
-	ldr r0, [r5]\n\
-	ldr r0, [r0, #4]\n\
-	ldrh r3, [r0, #4]\n\
-	lsrs r1, r3, #0xc\n\
-	adds r1, #3\n\
-	lsls r1, r1, #0x1c\n\
-	adds r2, r4, #2\n\
-	lsls r2, r2, #1\n\
-	add r2, r8\n\
-	ldr r0, _08025F34\n\
-	ands r0, r3\n\
-	lsrs r1, r1, #0x10\n\
-	orrs r0, r1\n\
-	strh r0, [r2]\n\
-	adds r4, #3\n\
-	lsls r4, r4, #1\n\
-	add r4, r8\n\
-	strh r6, [r4]\n\
-	pop {r3}\n\
-	mov r8, r3\n\
-	pop {r4, r5, r6}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_08025F24: .4byte gCardPasswordDigits\n\
-_08025F28: .4byte 0x08E0119C\n\
-_08025F2C: .4byte gOamBuffer\n\
-_08025F30: .4byte 0x000001FF\n\
-_08025F34: .4byte 0x00000FFF");
+  unsigned char i;
+  unsigned char digit;
+  unsigned short var;
+  i = GetCurrentDisplayDigit();
+  digit = gCardPasswordDigits[i];
+  digit += GetDisplayDigitAnimationPhase() * 10;
+  var = (gCardPasswordDigitSprites[digit]->oam[0] & 0xFF) + 18;
+  gOamBuffer[i * 4] = gCardPasswordDigitSprites[digit]->oam[0] & 0xFF00 | var & 0xFF;
+  var = gCardPasswordDigitSprites[digit]->oam[1] & 0xFF;
+  var += i * 16 + 56;
+  gOamBuffer[i * 4 + 1] = gCardPasswordDigitSprites[digit]->oam[1] & 0xFE00 | var & 0x1FF;
+  var = ((gCardPasswordDigitSprites[digit]->oam[2] >> 12) + 3) << 28 >> 16;
+  gOamBuffer[i * 4 + 2] = gCardPasswordDigitSprites[digit]->oam[2] & 0xFFF | var & 0xF000;
+  gOamBuffer[i * 4 + 3] = 0;
 }
 
 static void InitOAMBuffer (void) {
