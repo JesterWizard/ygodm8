@@ -749,3 +749,19 @@ asm(".align 2, 0");
 __attribute__((section(".text_802516C")))
 void sub_802516C(void) {}
 asm(".align 2, 0");
+
+__attribute__((section(".text_80250A8")))
+void sub_80250A8 (struct GameMenuData *menuData) {
+  u32 *dest = (u32 *)(gOamBuffer + 8);
+  struct Unk8FC488C **tbl = g8FC488C;
+  struct Unk8FC488C **entry = &tbl[g80C1D06[0]];
+  sub_80252B8(*entry, dest, menuData);
+  dest -= 4;
+  sub_80252B8(*entry, dest, menuData);
+  sub_8025424(menuData);
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadBlendingRegs();
+  REG_DISPCNT &= 0xFBFF;
+}
+asm(".align 2, 0");
