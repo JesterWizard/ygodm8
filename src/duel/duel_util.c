@@ -471,148 +471,42 @@ struct Temp {
 
 
 // called by unused function?
-NAKED
+extern u16 gNewButtons;
+extern u16 gRepeatedOrNewButtons;
+void sub_8041014 (void);
+
 void sub_8043AA4 (struct Temp* arg0) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, r8\n\
-	push {r7}\n\
-	adds r6, r0, #0\n\
-_08043AAC:\n\
-	movs r4, #0\n\
-_08043AAE:\n\
-	ldrh r0, [r6, #2]\n\
-	adds r0, r0, r4\n\
-	subs r0, #1\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-	bl SetCardInfo\n\
-	lsls r0, r4, #3\n\
-	subs r0, r0, r4\n\
-	lsls r0, r0, #1\n\
-	adds r0, #1\n\
-	strh r0, [r6]\n\
-	movs r5, #0\n\
-	ldr r1, _08043BA4\n\
-	ldr r0, [r1]\n\
-	ldrb r0, [r0]\n\
-	adds r4, #1\n\
-	mov r8, r4\n\
-	cmp r0, #0\n\
-	beq _08043B08\n\
-	adds r7, r1, #0\n\
-	movs r4, #0\n\
-_08043ADA:\n\
-	ldrh r0, [r6]\n\
-	adds r0, r0, r5\n\
-	lsls r0, r0, #7\n\
-	ldr r1, _08043BA8\n\
-	adds r0, r0, r1\n\
-	ldr r1, [r7]\n\
-	adds r1, r4, r1\n\
-	ldrb r2, [r1, #1]\n\
-	lsls r2, r2, #8\n\
-	ldrb r1, [r1]\n\
-	orrs r1, r2\n\
-	ldr r2, _08043BAC\n\
-	bl sub_8020968\n\
-	adds r4, #2\n\
-	adds r5, #1\n\
-	cmp r5, #0xc\n\
-	bgt _08043B2C\n\
-	ldr r0, [r7]\n\
-	adds r0, r4, r0\n\
-	ldrb r0, [r0]\n\
-	cmp r0, #0\n\
-	bne _08043ADA\n\
-_08043B08:\n\
-	cmp r5, #0xc\n\
-	bgt _08043B2C\n\
-	ldr r4, _08043BB0\n\
-_08043B0E:\n\
-	ldrh r0, [r6]\n\
-	adds r0, r0, r5\n\
-	lsls r0, r0, #7\n\
-	ldr r1, _08043BA8\n\
-	adds r0, r0, r1\n\
-	ldrb r2, [r4, #1]\n\
-	lsls r2, r2, #8\n\
-	ldrb r1, [r4]\n\
-	orrs r1, r2\n\
-	ldr r2, _08043BAC\n\
-	bl sub_8020968\n\
-	adds r5, #1\n\
-	cmp r5, #0xc\n\
-	ble _08043B0E\n\
-_08043B2C:\n\
-	mov r4, r8\n\
-	cmp r4, #3\n\
-	ble _08043AAE\n\
-	ldr r1, _08043BB4\n\
-	ldrb r0, [r1, #1]\n\
-	lsls r0, r0, #8\n\
-	ldrb r1, [r1]\n\
-	orrs r1, r0\n\
-	ldr r0, _08043BB8\n\
-	ldr r2, _08043BAC\n\
-	bl sub_8020968\n\
-	bl WaitForVBlank\n\
-	bl sub_8041014\n\
-	ldr r0, _08043BBC\n\
-	ldrh r1, [r0]\n\
-	movs r0, #0x40\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	beq _08043B68\n\
-	ldrh r0, [r6, #2]\n\
-	cmp r0, #1\n\
-	bne _08043B62\n\
-	ldr r0, _08043BC0\n\
-	strh r0, [r6, #2]\n\
-_08043B62:\n\
-	ldrh r0, [r6, #2]\n\
-	subs r0, #1\n\
-	strh r0, [r6, #2]\n\
-_08043B68:\n\
-	ldr r0, _08043BBC\n\
-	ldrh r1, [r0]\n\
-	movs r0, #0x80\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	beq _08043B88\n\
-	ldrh r1, [r6, #2]\n\
-	movs r0, #0xe1\n\
-	lsls r0, r0, #2\n\
-	cmp r1, r0\n\
-	bne _08043B82\n\
-	movs r0, #0\n\
-	strh r0, [r6, #2]\n\
-_08043B82:\n\
-	ldrh r0, [r6, #2]\n\
-	adds r0, #1\n\
-	strh r0, [r6, #2]\n\
-_08043B88:\n\
-	ldr r0, _08043BC4\n\
-	ldrh r1, [r0]\n\
-	movs r0, #1\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	beq _08043AAC\n\
-	bl WaitForVBlank\n\
-	pop {r3}\n\
-	mov r8, r3\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_08043BA4: .4byte gCardInfo\n\
-_08043BA8: .4byte 0x02008CA0\n\
-_08043BAC: .4byte 0x00000101\n\
-_08043BB0: .4byte 0x08E0D950\n\
-_08043BB4: .4byte 0x08E0D94C\n\
-_08043BB8: .4byte 0x020093A0\n\
-_08043BBC: .4byte gRepeatedOrNewButtons\n\
-_08043BC0: .4byte 0x00000385\n\
-_08043BC4: .4byte gNewButtons");
+  int i;
+  int j;
+  while (1) {
+    for (i = 0; i <= 3; i++) {
+      SetCardInfo(arg0->unk2 + i - 1);
+      arg0->unk0 = i * 14 + 1;
+      for (j = 0; j <= 12 && gCardInfo.name[j * 2]; j++) {
+        sub_8020968((void *)(0x02008CA0 + ((arg0->unk0 + j) << 7)), gCardInfo.name[j * 2 + 1] << 8 | gCardInfo.name[j * 2], 0x101);
+      }
+      for (; j <= 12; j++) {
+        sub_8020968((void *)(0x02008CA0 + ((arg0->unk0 + j) << 7)), s8E0D950[1] << 8 | s8E0D950[0], 0x101);
+      }
+    }
+    sub_8020968((void *)0x020093A0, s8E0D94C[1] << 8 | s8E0D94C[0], 0x101);
+    WaitForVBlank();
+    sub_8041014();
+    if (gRepeatedOrNewButtons & DPAD_UP) {
+      if (arg0->unk2 == 1)
+        arg0->unk2 = 901;
+      arg0->unk2--;
+    }
+    if (gRepeatedOrNewButtons & DPAD_DOWN) {
+      if (arg0->unk2 == 900)
+        arg0->unk2 = 0;
+      arg0->unk2++;
+    }
+    if (gNewButtons & A_BUTTON) {
+      WaitForVBlank();
+      return;
+    }
+  }
 }
 //Debug_
 void sub_8043BC8 (struct Temp* arg0) {
