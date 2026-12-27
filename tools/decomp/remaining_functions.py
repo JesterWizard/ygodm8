@@ -184,9 +184,11 @@ def strip_comments(text):
 def c_functions(text):
     """(name, is_naked, body) for each function definition in a C file."""
     head = re.compile(r"(?m)^[A-Za-z_][\w \t\*]*?(?:\s*\n)?[\w \t\*]*?\b(\w+)\s*\([^;{}]*\)\s*\{")
-    for m in head.finditer(text):
-        depth, i = 1, m.end()
-        while i < len(text) and depth:
+    heads = list(head.finditer(text))
+    for m, after in zip(heads, heads[1:] + [None]):
+        # #if branches can unbalance braces, so never run into the next function.
+        depth, i, stop = 1, m.end(), after.start() if after else len(text)
+        while i < stop and depth:
             if text[i] == '"':
                 i += 1
                 while i < len(text) and text[i] != '"':
