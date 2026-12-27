@@ -1,5 +1,7 @@
 #include "global.h"
 
+void EmptyFunc_805AAB4(void);
+
 // MP2K SoundInit. This matches only at -O2 (the -O1 build of the
 // code_80584B4 TU recomputes the DMA mask/zero constants and allocates
 // the SOUNDBIAS_H byte differently), so it lives in its own TU like
@@ -34,10 +36,10 @@ void SoundInit (struct SoundInfo *soundInfo)
   soundInfo->maxChans = 8;
   soundInfo->masterVolume = 0xF;
   soundInfo->plynote = (PlyNoteFunc)ply_note;
-  soundInfo->CgbSound = (CgbSoundFunc)(void *)0x0805AAB5;
-  soundInfo->CgbOscOff = (CgbOscOffFunc)(void *)0x0805AAB5;
-  soundInfo->MidiKeyToCgbFreq = (MidiKeyToCgbFreqFunc)(void *)0x0805AAB5;
-  soundInfo->ExtVolPit = (ExtVolPitFunc)(void *)0x0805AAB5;
+  soundInfo->CgbSound = (CgbSoundFunc)(void *)EmptyFunc_805AAB4;
+  soundInfo->CgbOscOff = (CgbOscOffFunc)(void *)EmptyFunc_805AAB4;
+  soundInfo->MidiKeyToCgbFreq = (MidiKeyToCgbFreqFunc)(void *)EmptyFunc_805AAB4;
+  soundInfo->ExtVolPit = (ExtVolPitFunc)(void *)EmptyFunc_805AAB4;
   MPlayJumpTableCopy((MPlayFunc *)0x02025570);
   soundInfo->MPlayJumpTable = (MPlayFunc *)0x02025570;
   SampleFreqSet(0x40000);

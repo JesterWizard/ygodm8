@@ -1,5 +1,7 @@
 #include "global.h"
 
+void StopLinkTimerOnTimerInterrupt(void);
+
 //link_duel.c
 u32 GetLinkSerialInterruptFlag (void);
 void SendLinkWord (void);
@@ -701,7 +703,7 @@ void ResetLinkTimerCounter (void) {
 
 __attribute__((section(".text4_8030E30")))
 void EnableLinkTimerInterrupt (void) {
-  SetTimer3InterruptCallback((void (*)(void))0x08030D71);
+  SetTimer3InterruptCallback((void (*)(void))StopLinkTimerOnTimerInterrupt);
   REG_IME = 0;
   REG_IE |= 64;
   REG_IME = 1;

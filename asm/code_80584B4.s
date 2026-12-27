@@ -238,7 +238,7 @@ _08058DD0:
 	pop {r0}
 	bx lr
 	.align 2, 0
-_08058DD4: .4byte 0x08AEA65C
+_08058DD4: .4byte gRomPtr_57
 
 	THUMB_FUNC_START ReadTrackCmdByte
 ReadTrackCmdByte: @ 0x08058DD8
@@ -904,7 +904,7 @@ _08059476:
 	bx r0
 	.align 2, 0
 _08059488: .4byte 0x03007FF0
-_0805948C: .4byte 0x08AEA8D0
+_0805948C: .4byte gRomPtr_58
 
 	THUMB_FUNC_START ply_endtie
 ply_endtie: @ 0x08059490

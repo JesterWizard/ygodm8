@@ -1,5 +1,7 @@
 #include "global.h"
 
+extern unsigned char gSaveCheckBytes[];
+
 u8 VerifySaveMagicHeader (void);
 u8 ReadSaveWriteStateByte (void);
 int IsSecondSaveCopyChecksumValid (void);
@@ -259,7 +261,7 @@ u8 ReadSaveWriteStateByte (void) {
 // to SRAM offset 1.
 __attribute__((section(".text_800B17C")))
 int WriteSaveMagicHeader (void) {
-  return WriteBytesToSramVerified((u8 *)0x080D2CF0, 0x0E000001, 0xF);
+  return WriteBytesToSramVerified((u8 *)gSaveCheckBytes, 0x0E000001, 0xF);
 }
 // Placed in its own section so it lands at 0x0800B0AC between the
 // still-asm helpers in asm/code_8009228.s (see ldscript.ld).
