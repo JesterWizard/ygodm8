@@ -2698,7 +2698,42 @@ void sub_802408C (struct DuelText* arg0) {
     sub_80419EC(gDuelTextStrings[arg0->textId], arg0->unk0, arg0->unk2, arg0->rewardAmount, 0);
 }
 
-void sub_8023634(void);
+__attribute__((section(".textsub8023634")))
+void sub_8023634(void) {
+  u32 *oam2 = gOamBuffer + 20;
+  u32 i;
+  for (i = 0; i <= 6; i++) {
+    unsigned char idx;
+    struct Unk8f *entry;
+    u32 *oam;
+    u32 j;
+    if (i == gLinkDuelMenuData.unkA) {
+      idx = ((unsigned char *)0x080C184B)[i];
+      entry = gFC4A8C[idx];
+      oam = oam2;
+      for (j = 0; j < entry->unk1; j++) {
+        *oam = *oam = ((entry->unk4[j].unk2 << 16) | entry->unk4[j].unk0) & 0xFFFFF3FF;
+        oam++;
+        *oam = entry->unk4[j].unk4 & 0xFFFFF3FF;
+        *oam |= 0xC00;
+        oam++;
+      }
+    } else {
+      idx = ((unsigned char *)0x080C1844)[i];
+      entry = gFC4A8C[idx];
+      oam = oam2;
+      for (j = 0; j < entry->unk1; j++) {
+        *oam = *oam = ((entry->unk4[j].unk2 << 16) | entry->unk4[j].unk0) & 0xFFFFF3FF;
+        oam++;
+        *oam = entry->unk4[j].unk4 & 0xFFFFF3FF;
+        *oam |= 0xC00;
+        oam++;
+      }
+    }
+    oam2 += gFC4A8C[idx]->unk1 * 2;
+  }
+}
+
 void sub_802382C(void);
 
 void sub_8023544(void);
