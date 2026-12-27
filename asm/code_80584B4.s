@@ -985,38 +985,13 @@ _0805951C:
 
 //m4a.c (MidiKeyToFreq decompiled to src/code_8059520.c)
 	.section .text_after_8059520
-	.byte 0x70, 0x47, 0x00, 0x00
+	.section .text_after_sub_8059584
 
 	.section .text_after_8059588
-
-	THUMB_FUNC_START MPlayFadeOut
-MPlayFadeOut: @ 0x080595A4
-	adds r2, r0, #0
-	lsls r1, r1, #0x10
-	lsrs r1, r1, #0x10
-	ldr r3, [r2, #0x34]
-	ldr r0, _080595C0
-	cmp r3, r0
-	bne _080595BC
-	strh r1, [r2, #0x26]
-	strh r1, [r2, #0x24]
-	movs r0, #0x80
-	lsls r0, r0, #1
-	strh r0, [r2, #0x28]
-_080595BC:
-	bx lr
-	.align 2, 0
-_080595C0: .4byte 0x68736D53
+	.section .text_after_MPlayFadeOut
 
 	.section .text_after_80595C4
-
-	THUMB_FUNC_START m4aSoundMain
-m4aSoundMain: @ 0x0805963C
-	push {lr}
-	bl SoundMain
-	pop {r0}
-	bx r0
-	.byte 0x00, 0x00
+	.section .text_after_m4aSoundMain
 
 	THUMB_FUNC_START m4aSongNumStart
 m4aSongNumStart: @ 0x08059648

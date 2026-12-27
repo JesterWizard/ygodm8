@@ -5783,3 +5783,57 @@ static void sub_803D3A0 (void) {
   LoadCharblock3();
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_803DA30")))
+void sub_803DA30 (void) {
+  u16 *oam = (u16 *)0x2018460;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
+asm(".align 2, 0");
+
+__attribute__((section(".text_803DA54")))
+void sub_803DA54 (void) {
+  u16 *oam = (u16 *)0x2018468;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
+asm(".align 2, 0");
+
+__attribute__((section(".text_803DAB8")))
+void sub_803DAB8 (void) {
+  gBLDCNT = 0xFA;
+  gBLDALPHA = 0x10;
+  gBLDY = 8;
+}
+asm(".align 2, 0");
+
+__attribute__((section(".text_803E338")))
+void sub_803E338 (void) {
+  u16 *oam = gOamBuffer;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
+asm(".align 2, 0");
+
+__attribute__((section(".text_803EC78")))
+static int sub_803EC78 (void) {
+  PlayMusic(57);
+  WaitForVBlank();
+  return 0;
+}
+asm(".align 2, 0");
+
+__attribute__((section(".text_803EC8C")))
+static int sub_803EC8C (void) {
+  PlayMusic(57);
+  WaitForVBlank();
+  return 0;
+}
+asm(".align 2, 0");

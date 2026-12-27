@@ -586,11 +586,17 @@ void sub_80532A8 (struct ScriptCtx* unused) {
 }
 
 /*
-static void sub_80532E8 (struct ScriptCtx* script) {
-  int i;
-  for (i = 0; i < 80 && gPlayerName[i]; i++)
-    script->unk22[i] = gPlayerName[i];
-  script->unk22[i] = '\0';
+static void sub_80532E8 (struct ScriptCtx *script) {
+  int i = 0;
+  if (gPlayerName[0] != 0) {
+    do {
+      script->unk22[i] = gPlayerName[i];
+      i++;
+      if (i > 79)
+        break;
+    } while (gPlayerName[i] != 0);
+  }
+  script->unk22[i] = 0;
   script->unk78 = 0;
   script->unkC = 2;
 }*/
