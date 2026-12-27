@@ -11,17 +11,17 @@ static void TryPlayingMyTurnVoice (void);
 static bool8 DoesDuelistHaveTurnVoice (struct TurnVoice*);
 static void DuelEnd (void);
 static void InitDuelMetaData (void);
-static void sub_8021C98 (void);
-static void sub_8021CD0 (void);
+static void LoadOamAndEnableMosaic (void);
+static void ReloadPalettesOnVBlank (void);
 static void nullsub_8021CDC (void);
-static unsigned char sub_8021CFC (void);
+static unsigned char IsDuelMainEntryEnabled (void);
 static void StartPlayerLinkTurn (void);
 static void StartOpponentLinkTurn (void);
-static void sub_8021FF8 (void);
+static void PrepareLinkDuelHandshake (void);
 static void InitLinkDuel (void);
 static void OnLinkDuelEnd (void);
 static void HandleLinkDuelResult (void);
-static void sub_8022234 (void);
+static void InitLinkDuelData (void);
 static void InitDuelistsAndBoard (void);
 static void SetLinkDuelOutcomeFlag (void);
 static void FadeToBlackAfterLinkDuel (void);
@@ -36,7 +36,7 @@ void UpdateDuelGfxExceptField(void);
 u32 AdjustBackgroundBeforeTurnStart(unsigned char);
 void sub_804078C(void);
 void WaitForVBlank(void);
-void sub_8040FDC(void);
+void FlushDuelBoardGfx(void);
 
 void UnblockTurnSummoning(unsigned char);
 void UpdateDuelZonePtrs(unsigned char);
@@ -53,7 +53,7 @@ void ClearDuelDecks(void);
 void InitDuelDeck(unsigned char, u16);
 void ShuffleDuelDeck(unsigned char);
 void InitBoard(void);
-void sub_8041090();
+void InitDuelDisplay();
 void SetVBlankCallback(void (*)(void));
 void LoadPalettes(void);
 void HandleOutcome(void);
@@ -64,7 +64,7 @@ void HandleOutcome(void);
 void LoadOam(void);
 
 void OverworldLoadGraphics(void);
-void sub_8035038(u16);
+void FadeOutAllMusic(u16);
 
 
 
@@ -84,7 +84,7 @@ void DuelMain (void) {
     sub_8057808();
     sub_804078C();
     WaitForVBlank();
-    sub_8040FDC();
+    FlushDuelBoardGfx();
     ResetDuelTextData(&duelText);
     if (turn == DUEL_PLAYER) {
       duelText.textId = DUEL_TEXT_PLAYER_TURN;
@@ -150,7 +150,7 @@ static void InitIngameDuel (void) {
   InitDuelLifePoints();
   InitDuelistStatus();
   gHideEffectText = 0;
-  sub_8041090();
+  InitDuelDisplay();
   PlayMusic(gDuelData.duelMusic);
 }
 
@@ -239,7 +239,7 @@ void MosaicEffect (void) {
   for (i = 0; i < 128; i++)
     gOamBuffer[i * 2] |= 0x1000;
 
-  SetVBlankCallback(sub_8021C98);
+  SetVBlankCallback(LoadOamAndEnableMosaic);
   WaitForVBlank();
 
   for (i = 0; i < 32; i++) {
@@ -252,7 +252,7 @@ void MosaicEffect (void) {
       if (pltt->b)
         pltt->b--;
     }
-    SetVBlankCallback(sub_8021CD0);
+    SetVBlankCallback(ReloadPalettesOnVBlank);
     WaitForVBlank();
     nullsub_8021CDC();
     mos = (i >> 1);
@@ -260,7 +260,7 @@ void MosaicEffect (void) {
   }
 }
 
-static void sub_8021C98 (void) {
+static void LoadOamAndEnableMosaic (void) {
   LoadOam();
   REG_MOSAIC = 0; //TODO
   REG_BG0CNT |= BGCNT_MOSAIC;
@@ -269,21 +269,21 @@ static void sub_8021C98 (void) {
   REG_BG3CNT |= BGCNT_MOSAIC;
 }
 
-static void sub_8021CD0 (void) {
+static void ReloadPalettesOnVBlank (void) {
   LoadPalettes();
 }
 
 static void nullsub_8021CDC (void) {
 }
 
-static void sub_8021CE0 (void) { //unused
-  if (sub_8021CFC() == 1) {
+static void TryRunDuelMainAndReloadOverworldIfEnabled (void) { //unused
+  if (IsDuelMainEntryEnabled() == 1) {
     DuelMain();
     OverworldLoadGraphics();
   }
 }
 
-static unsigned char sub_8021CFC (void) {
+static unsigned char IsDuelMainEntryEnabled (void) {
   return 0;
 }
 
@@ -315,15 +315,15 @@ extern unsigned char g2021D80[];
 extern u16 gNewButtons;
 
 
-void sub_8024354(void);
-void sub_8024568(void);
+void ExchangeLinkDuelPacketWithChecksum(void);
+void DispatchReceivedLinkDuelPacketHandler(void);
 void sub_801B66C(void);
 void UpdateAllDuelGfx(void);
 void sub_8041D54(void);
 void sub_803276C(void);
 
-void sub_80240CC(void);
-void sub_802417C(void);
+void ExchangeLinkDuelDecks(void);
+void DecideLinkDuelFirstTurnByCoinFlip(void);
 
 
 
@@ -336,26 +336,26 @@ void SetWhoseTurnToPlayer(void);
 void LinkDuelMain (void) {
   unsigned char turn;
   struct DuelText duelText;
-  sub_8021FF8();
+  PrepareLinkDuelHandshake();
   if (g3000C38.unk34)
     return;
-  sub_8035038(2);
+  FadeOutAllMusic(2);
   PlayMusic(SFX_TRANSITION_OVERWORLD_TO_ANTE);
   MosaicEffect();
   InitLinkDuel();
   while (1) {
     turn = WhoseTurn();
     UpdateDuelGfxExceptField();
-    sub_80240BC(&duelText);
+    ResetLinkDuelTextData(&duelText);
     if (turn == DUEL_PLAYER) {
       duelText.textId = DUEL_TEXT_PLAYER_TURN;
-      sub_802405C(&duelText);
+      DisplayLinkDuelText(&duelText);
     }
     else {
       duelText.textId = DUEL_TEXT_OPPONENT_LINK_TURN;
-      sub_802405C(&duelText);
+      DisplayLinkDuelText(&duelText);
     }
-    sub_8022080();
+    WaitForLinkSync();
     UnblockTurnSummoning(ACTIVE_DUELIST);
     ResetNumTributes();
     UpdateDuelZonePtrs(turn);
@@ -388,12 +388,12 @@ static void StartPlayerLinkTurn (void) {
     TryDrawingCard(DUEL_PLAYER);
     if (IsDuelOver() == TRUE) {
       g2021D98 = 3;
-      sub_8024548();
-      sub_80240BC(&duelText);
+      DispatchLinkDuelSendHandler();
+      ResetLinkDuelTextData(&duelText);
       duelText.textId = DUEL_TEXT_LINKING;
-      sub_802408C(&duelText);
+      DisplayLinkingDuelText(&duelText);
       do {
-        sub_8024354();
+        ExchangeLinkDuelPacketWithChecksum();
       } while (g3000C38.unk34);
       return;
     }
@@ -410,12 +410,12 @@ static void StartPlayerLinkTurn (void) {
   if (IsDuelOver() == TRUE)
     return;
   g2021D98 = 3;
-  sub_8024548();
-  sub_80240BC(&duelText);
+  DispatchLinkDuelSendHandler();
+  ResetLinkDuelTextData(&duelText);
   duelText.textId = DUEL_TEXT_LINKING;
-  sub_802408C(&duelText);
+  DisplayLinkingDuelText(&duelText);
   do {
-    sub_8024354();
+    ExchangeLinkDuelPacketWithChecksum();
   } while (g3000C6C);
 }
 
@@ -427,9 +427,9 @@ static void StartOpponentLinkTurn (void) {
   g3000C38.unk32 = 1;
   while (1) {
     do {
-      sub_8024354();
+      ExchangeLinkDuelPacketWithChecksum();
     } while (g3000C38.unk34);
-    sub_8024568();
+    DispatchReceivedLinkDuelPacketHandler();
     switch (g2021D9C) {
     case 3:
       r4 = 1;
@@ -437,11 +437,11 @@ static void StartOpponentLinkTurn (void) {
     case 4:
       sub_801B66C();
       UpdateAllDuelGfx();
-      sub_8022080();
+      WaitForLinkSync();
       break;
     case 5:
       SetDuelFieldGfx(gDuel.field);
-      sub_801CF08();
+      DispatchCardEffectText();
       break;
     }
     if (IsDuelOver() == TRUE)
@@ -453,7 +453,7 @@ static void StartOpponentLinkTurn (void) {
   AdjustBackgroundBeforeTurnStart(gDuelCursor.currentY);
 }
 
-static void sub_8021F80(void)
+static void WaitForLinkSyncWithPeriodicTextRedisplay(void)
 {
     struct DuelText duelText;
     s32 count;
@@ -461,25 +461,25 @@ static void sub_8021F80(void)
 
     if (gDuelType != DUEL_TYPE_LINK)
         return;
-    sub_80240BC(&duelText);
+    ResetLinkDuelTextData(&duelText);
     duelText.textId = DUEL_TEXT_LINKING;
-    sub_802408C(&duelText);
+    DisplayLinkingDuelText(&duelText);
     count = 30;
     flag = &g3000C6C;
     for (;;)
     {
-        sub_802432C();
+        StartZeroLengthLinkTransfer();
         if (!*flag)
             break;
         count--;
         if (count == 0)
         {
-            sub_80240BC(&duelText);
+            ResetLinkDuelTextData(&duelText);
             duelText.textId = 25;
-            sub_802405C(&duelText);
-            sub_80240BC(&duelText);
+            DisplayLinkDuelText(&duelText);
+            ResetLinkDuelTextData(&duelText);
             duelText.textId = DUEL_TEXT_LINKING;
-            sub_802408C(&duelText);
+            DisplayLinkingDuelText(&duelText);
             count = 30;
         }
     }
@@ -487,21 +487,21 @@ static void sub_8021F80(void)
         sub_8041D54();
 }
 
-static void sub_8021FF8 (void) {
+static void PrepareLinkDuelHandshake (void) {
   SetDuelType(6);
   sub_803276C();
-  sub_8022234();
-  sub_80240CC();
+  InitLinkDuelData();
+  ExchangeLinkDuelDecks();
   if (!g3000C38.unk34)
     if (gLinkDuelMenuData.deckCapacity != g2021D70)
       g3000C38.unk34 = 0xFE;
     else
-      sub_802417C();
+      DecideLinkDuelFirstTurnByCoinFlip();
 }
 
 static void InitLinkDuel (void) {
   InitDuelistsAndBoard();
-  sub_8041090();
+  InitDuelDisplay();
   PlayMusic(gDuelData.duelMusic);
   UpdateDuelGfxExceptField();
   gHideEffectText = 0;
@@ -514,15 +514,15 @@ static void OnLinkDuelEnd (void) {
   FadeToBlackAfterLinkDuel();
 }
 
-void sub_8022080 (void) {
+void WaitForLinkSync (void) {
   struct DuelText duelText;
   if (gDuelType != DUEL_TYPE_LINK)
     return;
-  sub_80240BC(&duelText);
+  ResetLinkDuelTextData(&duelText);
   duelText.textId = DUEL_TEXT_LINKING;
-  sub_802408C(&duelText);
+  DisplayLinkingDuelText(&duelText);
   do {
-    sub_802432C();
+    StartZeroLengthLinkTransfer();
   } while (g3000C6C);
   if (WhoseTurn() == DUEL_PLAYER)
     sub_8041D54();
@@ -589,7 +589,7 @@ static void HandleLinkDuelResult (void) {
     LinkDuelLoss();
 }
 
-static void sub_8022234 (void) {
+static void InitLinkDuelData (void) {
   u32 i;
 
   for (i = 0; i < 9; i++)
@@ -654,61 +654,61 @@ static void FadeToBlackAfterLinkDuel (void) {
 
 //split?
 static unsigned short ProcessInput(void);
-static void sub_80226D8 (void);
-static void sub_8022764 (void);
-static void sub_8022794 (void);
-static void sub_80227C4 (void);
-static void sub_80227F4 (void);
-static void sub_8022824 (void);
-static void sub_8022858 (void);
-static void sub_802288C (void);
-static void sub_80228CC (void);
-static void sub_802293C (void);
-static void sub_8022990 (void);
+static void RefreshLinkDuelMenuForCurrentState (void);
+static void MoveLinkDuelMenuCursorUp (void);
+static void MoveLinkDuelMenuCursorDown (void);
+static void DecreaseLinkDuelMenuDeckCapacityBy100 (void);
+static void IncreaseLinkDuelMenuDeckCapacityBy100 (void);
+static void DecreaseLinkDuelMenuDeckCapacityBy1000 (void);
+static void IncreaseLinkDuelMenuDeckCapacityBy1000 (void);
+static void HandleLinkDuelMenuPressA (void);
+static void ConfirmLinkDuelMenuSelection (void);
+static void HandleLinkDuelMenuPressB (void);
+static void MaximizeLinkDuelMenuDeckCapacity (void);
 
 
 void InitTrunkData(void);
 void InitDeckData(void);
-void sub_8022A24(void);
+void ResetLinkDuelMenuData(void);
 void LinkDuelInitDeckCapacity(int);
-void sub_8023998(void);
+void InitializeLinkDuelMenuGraphics(void);
 unsigned char LfsrNextByte(void);
 bool8 IsPlayerDeckFull(void);
 s32 IsCostWithinCapacity(void);
-void sub_8022B7C(unsigned char);
-void sub_8022AA0(void);
-void sub_8023AE4(void);
-void sub_8023A98(void);
+void SetLinkDuelMenuAction(unsigned char);
+void ResetLinkDuelMenuBlinkCounter(void);
+void ShowLinkDuelMenuCostExceedsDeckCapacityMessage(void);
+void ShowLinkDuelMenuDeckNotFullMessage(void);
 void TrunkMenuMain(void);
-void sub_8022A94(unsigned char);
+void SetLinkDuelMenuCursor(unsigned char);
 u32 IsPlayerDeckNonempty(void);
 
 u32 GetPlayerDeckCost(void);
-void sub_8023B30(void);
-void sub_8023C14(void);
-void sub_8023B7C(void);
-void sub_8023BC8(void);
+void ShowLinkDuelMenuCostExceedsSelectedCapacityMessage(void);
+void RedrawLinkDuelMenuForLinkDuelStart(void);
+void ShowLinkDuelMenuCapacityMismatchMessage(void);
+void ShowLinkDuelMenuLinkFailureMessage(void);
 
 
 
-void sub_80238C4(void);
-void sub_8022B04(void);
+void FadeOutLinkDuelMenu(void);
+void TickLinkDuelMenuBlinkTimer(void);
 extern u16 gPressedButtons;
 extern u16 gRepeatedOrNewButtons;
 
 
 
 void UpdateFilteredInput_WithRepeat(void);
-void sub_8022ABC(void);
-void sub_80229C0(void);
-void sub_8023A14(void);
-void sub_8022AE0(void);
-void sub_8022A64(void);
-void sub_8022A7C(void);
-void sub_8022BC8(unsigned);
-void sub_8022BA0(unsigned);
+void AdvanceLinkDuelMenuBlinkPhase(void);
+void UpdateLinkDuelMenuSelectedItemAnimation(void);
+void RedrawLinkDuelMenuMain(void);
+void AdvanceLinkDuelMenuMessageBlinkPhase(void);
+void MoveLinkDuelMenuCursorToPreviousOption(void);
+void MoveLinkDuelMenuCursorToNextOption(void);
+void DecreaseLinkDuelMenuDeckCapacity(unsigned);
+void IncreaseLinkDuelMenuDeckCapacity(unsigned);
 
-void sub_8023A44(void);
+void DismissLinkDuelMenuMessageAndRedrawMain(void);
 void LinkDuelSetDeckCapacity(int);
 
 //Link Duel Menu?
@@ -717,23 +717,23 @@ void LinkDuelMenu (void) {
   PlayMusic(MUSIC_DECK_ADJUSTMENT_MENU);
   InitTrunkData();
   InitDeckData();
-  sub_8022A24();
+  ResetLinkDuelMenuData();
   LinkDuelInitDeckCapacity(gLinkDuelMenuData.unk4);
-  sub_8023998();
+  InitializeLinkDuelMenuGraphics();
   while (1) {
     LfsrNextByte();
     if (gLinkDuelMenuData.unk9 == 1) { //ACTION_EXIT
       if (IsPlayerDeckFull() != 1) {
-        sub_8022B7C(5);
-        sub_8022AA0();
+        SetLinkDuelMenuAction(5);
+        ResetLinkDuelMenuBlinkCounter();
         PlayMusic(SFX_FORBIDDEN);
-        sub_8023A98();
+        ShowLinkDuelMenuDeckNotFullMessage();
       }
       else if (IsCostWithinCapacity() != 1) {
-        sub_8022B7C(7);
-        sub_8022AA0();
+        SetLinkDuelMenuAction(7);
+        ResetLinkDuelMenuBlinkCounter();
         PlayMusic(SFX_FORBIDDEN);
-        sub_8023AE4();
+        ShowLinkDuelMenuCostExceedsDeckCapacityMessage();
       }
       else
         break;
@@ -741,107 +741,107 @@ void LinkDuelMenu (void) {
     else if (gLinkDuelMenuData.unk9 == 2) { //ACTION_OPEN_TRUNK
       PlayMusic(SFX_SELECT);
       TrunkMenuMain();
-      sub_8022B7C(0);
-      sub_8022A24();
-      sub_8022A94(0);
-      sub_8023998();
+      SetLinkDuelMenuAction(0);
+      ResetLinkDuelMenuData();
+      SetLinkDuelMenuCursor(0);
+      InitializeLinkDuelMenuGraphics();
     }
     else if (gLinkDuelMenuData.unk9 == 3)
       if (IsPlayerDeckNonempty() != 1) {
-        sub_8022B7C(0);
+        SetLinkDuelMenuAction(0);
         PlayMusic(SFX_FORBIDDEN);
-        sub_80226D8();
+        RefreshLinkDuelMenuForCurrentState();
       }
       else {
         PlayMusic(SFX_SELECT);
         DeckMenuMain();
-        sub_8022B7C(0);
-        sub_8022A24();
-        sub_8022A94(1);
-        sub_8023998();
+        SetLinkDuelMenuAction(0);
+        ResetLinkDuelMenuData();
+        SetLinkDuelMenuCursor(1);
+        InitializeLinkDuelMenuGraphics();
       }
     else if (gLinkDuelMenuData.unk9 == 4)
       if (IsPlayerDeckFull() != 1) {
-        sub_8022B7C(5);
-        sub_8022AA0();
+        SetLinkDuelMenuAction(5);
+        ResetLinkDuelMenuBlinkCounter();
         PlayMusic(SFX_FORBIDDEN);
-        sub_8023A98();
+        ShowLinkDuelMenuDeckNotFullMessage();
       }
       else if (IsCostWithinCapacity() != 1) {
-        sub_8022B7C(7);
-        sub_8022AA0();
+        SetLinkDuelMenuAction(7);
+        ResetLinkDuelMenuBlinkCounter();
         PlayMusic(SFX_FORBIDDEN);
-        sub_8023AE4();
+        ShowLinkDuelMenuCostExceedsDeckCapacityMessage();
       }
       else if (GetPlayerDeckCost() > gLinkDuelMenuData.deckCapacity) {
-        sub_8022B7C(6);
-        sub_8022AA0();
+        SetLinkDuelMenuAction(6);
+        ResetLinkDuelMenuBlinkCounter();
         PlayMusic(SFX_FORBIDDEN);
-        sub_8023B30();
+        ShowLinkDuelMenuCostExceedsSelectedCapacityMessage();
       }
       else {
-        sub_8023C14();
+        RedrawLinkDuelMenuForLinkDuelStart();
         LinkDuelMain();
         PlayMusic(MUSIC_DECK_ADJUSTMENT_MENU);
         if (g3000C38.unk34 == 0xFE) {
-          sub_8022B7C(8);
-          sub_8022AA0();
+          SetLinkDuelMenuAction(8);
+          ResetLinkDuelMenuBlinkCounter();
           PlayMusic(SFX_FORBIDDEN);
-          sub_8023B7C();
+          ShowLinkDuelMenuCapacityMismatchMessage();
         }
         else if (g3000C38.unk34) {
-          sub_8022B7C(9);
-          sub_8022AA0();
+          SetLinkDuelMenuAction(9);
+          ResetLinkDuelMenuBlinkCounter();
           PlayMusic(SFX_FORBIDDEN);
-          sub_8023BC8();
+          ShowLinkDuelMenuLinkFailureMessage();
         }
         else {
-          sub_8022B7C(0);
+          SetLinkDuelMenuAction(0);
           InitTrunkData();
           InitDeckData();
-          sub_8022A24();
-          sub_8022A94(3);
-          sub_8023998();
+          ResetLinkDuelMenuData();
+          SetLinkDuelMenuCursor(3);
+          InitializeLinkDuelMenuGraphics();
         }
       }
     else
       switch (ProcessInput()) {
         case 0x40:
-          sub_8022764();
+          MoveLinkDuelMenuCursorUp();
           break;
         case 0x80:
-          sub_8022794();
+          MoveLinkDuelMenuCursorDown();
           break;
         case 0x20:
-          sub_80227C4();
+          DecreaseLinkDuelMenuDeckCapacityBy100();
           break;
         case 0x10:
-          sub_80227F4();
+          IncreaseLinkDuelMenuDeckCapacityBy100();
           break;
         case 0x120:     //R and RIGHT
-          sub_8022824();
+          DecreaseLinkDuelMenuDeckCapacityBy1000();
           break;
         case 0x110:
-          sub_8022858();
+          IncreaseLinkDuelMenuDeckCapacityBy1000();
           break;
         case 1:
-          sub_802288C();
+          HandleLinkDuelMenuPressA();
           break;
         case 2:
-          sub_802293C();
+          HandleLinkDuelMenuPressB();
           break;
         case 4:
         case 8:
-          sub_8022990();
+          MaximizeLinkDuelMenuDeckCapacity();
           break;
         default:
-          sub_80226D8();
+          RefreshLinkDuelMenuForCurrentState();
           break;
       }
   }
   SaveGame();
   PlayMusic(SFX_SELECT);
-  sub_80238C4();
+  FadeOutLinkDuelMenu();
 }
 
 static unsigned short ProcessInput (void) {
@@ -869,32 +869,32 @@ static unsigned short ProcessInput (void) {
   return 0;
 }
 
-static void sub_80226D8 (void) {
+static void RefreshLinkDuelMenuForCurrentState (void) {
   switch (gLinkDuelMenuData.unk9) {
     case 0:
-      sub_8022ABC();
-      sub_80229C0();
-      sub_8023A14();
+      AdvanceLinkDuelMenuBlinkPhase();
+      UpdateLinkDuelMenuSelectedItemAnimation();
+      RedrawLinkDuelMenuMain();
       break;
     case 5:
-      sub_8022AE0();
-      sub_8023A98();
+      AdvanceLinkDuelMenuMessageBlinkPhase();
+      ShowLinkDuelMenuDeckNotFullMessage();
       break;
     case 6:
-      sub_8022AE0();
-      sub_8023B30();
+      AdvanceLinkDuelMenuMessageBlinkPhase();
+      ShowLinkDuelMenuCostExceedsSelectedCapacityMessage();
       break;
     case 7:
-      sub_8022AE0();
-      sub_8023AE4();
+      AdvanceLinkDuelMenuMessageBlinkPhase();
+      ShowLinkDuelMenuCostExceedsDeckCapacityMessage();
       break;
     case 8:
-      sub_8022AE0();
-      sub_8023B7C();
+      AdvanceLinkDuelMenuMessageBlinkPhase();
+      ShowLinkDuelMenuCapacityMismatchMessage();
       break;
     case 9:
-      sub_8022AE0();
-      sub_8023BC8();
+      AdvanceLinkDuelMenuMessageBlinkPhase();
+      ShowLinkDuelMenuLinkFailureMessage();
       break;
     default:
       WaitForVBlank();
@@ -902,161 +902,161 @@ static void sub_80226D8 (void) {
   }
 }
 
-static void sub_8022764 (void) {
+static void MoveLinkDuelMenuCursorUp (void) {
   if (gLinkDuelMenuData.unk9 == 0) {
-    sub_8022A64();
-    sub_8022ABC();
-    sub_80229C0();
+    MoveLinkDuelMenuCursorToPreviousOption();
+    AdvanceLinkDuelMenuBlinkPhase();
+    UpdateLinkDuelMenuSelectedItemAnimation();
     PlayMusic(SFX_MOVE_CURSOR);
-    sub_8023A14();
+    RedrawLinkDuelMenuMain();
   }
   else
     WaitForVBlank();
 }
 
-static void sub_8022794 (void) {
+static void MoveLinkDuelMenuCursorDown (void) {
   if (gLinkDuelMenuData.unk9 == 0) {
-    sub_8022A7C();
-    sub_8022ABC();
-    sub_80229C0();
+    MoveLinkDuelMenuCursorToNextOption();
+    AdvanceLinkDuelMenuBlinkPhase();
+    UpdateLinkDuelMenuSelectedItemAnimation();
     PlayMusic(SFX_MOVE_CURSOR);
-    sub_8023A14();
+    RedrawLinkDuelMenuMain();
   }
   else
     WaitForVBlank();
 }
 
-static void sub_80227C4 (void) {
+static void DecreaseLinkDuelMenuDeckCapacityBy100 (void) {
   if (gLinkDuelMenuData.unk9 == 0) {
-    sub_8022BC8(100);
-    sub_8022ABC();
-    sub_80229C0();
+    DecreaseLinkDuelMenuDeckCapacity(100);
+    AdvanceLinkDuelMenuBlinkPhase();
+    UpdateLinkDuelMenuSelectedItemAnimation();
     PlayMusic(SFX_MOVE_CURSOR);
-    sub_8023A14();
+    RedrawLinkDuelMenuMain();
   }
   else
     WaitForVBlank();
 }
 
-static void sub_80227F4 (void) {
+static void IncreaseLinkDuelMenuDeckCapacityBy100 (void) {
   if (gLinkDuelMenuData.unk9 == 0) {
-    sub_8022BA0(100);
-    sub_8022ABC();
-    sub_80229C0();
+    IncreaseLinkDuelMenuDeckCapacity(100);
+    AdvanceLinkDuelMenuBlinkPhase();
+    UpdateLinkDuelMenuSelectedItemAnimation();
     PlayMusic(SFX_MOVE_CURSOR);
-    sub_8023A14();
+    RedrawLinkDuelMenuMain();
   }
   else
     WaitForVBlank();
 }
 
-static void sub_8022824 (void) {
+static void DecreaseLinkDuelMenuDeckCapacityBy1000 (void) {
   if (gLinkDuelMenuData.unk9 == 0) {
-    sub_8022BC8(1000);
-    sub_8022ABC();
-    sub_80229C0();
+    DecreaseLinkDuelMenuDeckCapacity(1000);
+    AdvanceLinkDuelMenuBlinkPhase();
+    UpdateLinkDuelMenuSelectedItemAnimation();
     PlayMusic(SFX_MOVE_CURSOR);
-    sub_8023A14();
+    RedrawLinkDuelMenuMain();
   }
   else
     WaitForVBlank();
 }
 
-static void sub_8022858 (void) {
+static void IncreaseLinkDuelMenuDeckCapacityBy1000 (void) {
   if (gLinkDuelMenuData.unk9 == 0) {
-    sub_8022BA0(1000);
-    sub_8022ABC();
-    sub_80229C0();
+    IncreaseLinkDuelMenuDeckCapacity(1000);
+    AdvanceLinkDuelMenuBlinkPhase();
+    UpdateLinkDuelMenuSelectedItemAnimation();
     PlayMusic(SFX_MOVE_CURSOR);
-    sub_8023A14();
+    RedrawLinkDuelMenuMain();
   }
   else
     WaitForVBlank();
 }
 
-static void sub_802288C (void) {
+static void HandleLinkDuelMenuPressA (void) {
   switch (gLinkDuelMenuData.unk9) {
     case 0:
-      sub_80228CC();
+      ConfirmLinkDuelMenuSelection();
       break;
     case 5:
     case 6:
     case 7:
     case 8:
     case 9:
-      sub_8022B7C(0);
-      sub_8022AA0();
+      SetLinkDuelMenuAction(0);
+      ResetLinkDuelMenuBlinkCounter();
       PlayMusic(SFX_CANCEL);
-      sub_8023A44();
+      DismissLinkDuelMenuMessageAndRedrawMain();
       break;
     default:
       WaitForVBlank();
   }
 }
 
-static void sub_80228CC (void) {
+static void ConfirmLinkDuelMenuSelection (void) {
   switch (gLinkDuelMenuData.unkA) {
     case 0:
-      sub_8022B7C(2);
-      sub_8022ABC();
-      sub_8023A14();
+      SetLinkDuelMenuAction(2);
+      AdvanceLinkDuelMenuBlinkPhase();
+      RedrawLinkDuelMenuMain();
       break;
     case 1:
-      sub_8022B7C(3);
-      sub_8022ABC();
-      sub_8023A14();
+      SetLinkDuelMenuAction(3);
+      AdvanceLinkDuelMenuBlinkPhase();
+      RedrawLinkDuelMenuMain();
       break;
     case 2:
       LinkDuelInitDeckCapacity(gLinkDuelMenuData.unk4);
-      sub_8022ABC();
+      AdvanceLinkDuelMenuBlinkPhase();
       PlayMusic(SFX_SELECT);
-      sub_8023A14();
+      RedrawLinkDuelMenuMain();
       break;
     case 3:
-      sub_8022B7C(4);
-      sub_8022ABC();
-      sub_8023A14();
+      SetLinkDuelMenuAction(4);
+      AdvanceLinkDuelMenuBlinkPhase();
+      RedrawLinkDuelMenuMain();
       break;
     case 4:
-      sub_8022B7C(1);
-      sub_8022ABC();
-      sub_8023A14();
+      SetLinkDuelMenuAction(1);
+      AdvanceLinkDuelMenuBlinkPhase();
+      RedrawLinkDuelMenuMain();
       break;
     default:
       WaitForVBlank();
   }
 }
 
-static void sub_802293C (void) {
+static void HandleLinkDuelMenuPressB (void) {
   switch (gLinkDuelMenuData.unk9) {
     case 0:
-      sub_8022A94(4);
-      sub_8022ABC();
-      sub_80229C0();
+      SetLinkDuelMenuCursor(4);
+      AdvanceLinkDuelMenuBlinkPhase();
+      UpdateLinkDuelMenuSelectedItemAnimation();
       PlayMusic(SFX_CANCEL);
-      sub_8023A14();
+      RedrawLinkDuelMenuMain();
       break;
     case 5:
     case 6:
     case 7:
     case 8:
     case 9:
-      sub_8022B7C(0);
-      sub_8022AA0();
+      SetLinkDuelMenuAction(0);
+      ResetLinkDuelMenuBlinkCounter();
       PlayMusic(SFX_CANCEL);
-      sub_8023A44();
+      DismissLinkDuelMenuMessageAndRedrawMain();
       break;
     default:
       WaitForVBlank();
   }
 }
 
-static void sub_8022990 (void) {
+static void MaximizeLinkDuelMenuDeckCapacity (void) {
   if (gLinkDuelMenuData.unk9 == 0) {
     LinkDuelSetDeckCapacity(65000);
-    sub_8022ABC();
+    AdvanceLinkDuelMenuBlinkPhase();
     PlayMusic(SFX_SELECT);
-    sub_8023A14();
+    RedrawLinkDuelMenuMain();
   }
   else
     WaitForVBlank();
@@ -1072,7 +1072,7 @@ struct Unk8f {
 extern unsigned char g80C1852[];
 extern struct Unk8f (*gFC4A8C[]);
 
-void sub_80229C0(void) {
+void UpdateLinkDuelMenuSelectedItemAnimation(void) {
   if (gLinkDuelMenuData.unkE == 0) {
     unsigned char temp = g80C1852[gLinkDuelMenuData.unkA];
     gLinkDuelMenuData.unkD++;
@@ -1089,7 +1089,7 @@ void sub_80229C0(void) {
 
 unsigned char GetPlayerDeckSize(void);
 
-void sub_8022A24(void) {
+void ResetLinkDuelMenuData(void) {
   unsigned char temp;
 
   gLinkDuelMenuData.unk4 = GetPlayerDeckCost();
@@ -1109,53 +1109,53 @@ extern unsigned char g80C1857[];
 extern unsigned char g80C1852[];
 extern unsigned char g80C1872[];
 
-void sub_8022A64(void) {
+void MoveLinkDuelMenuCursorToPreviousOption(void) {
   gLinkDuelMenuData.unkA = g80C188C[gLinkDuelMenuData.unkA];
 }
 
-void sub_8022A7C(void) {
+void MoveLinkDuelMenuCursorToNextOption(void) {
   gLinkDuelMenuData.unkA = g80C1891[gLinkDuelMenuData.unkA];
 }
 
-void sub_8022A94(unsigned char arg0) {
+void SetLinkDuelMenuCursor(unsigned char arg0) {
   gLinkDuelMenuData.unkA = arg0;
 }
 
-void sub_8022AA0(void) {
+void ResetLinkDuelMenuBlinkCounter(void) {
   gLinkDuelMenuData.unkB = 0;
   gLinkDuelMenuData.unkC = 0;
 }
 
-unsigned char sub_8022AB0(void) {
+unsigned char GetLinkDuelMenuBlinkPhase(void) {
   return gLinkDuelMenuData.unkB;
 }
 
-void sub_8022ABC(void) {
+void AdvanceLinkDuelMenuBlinkPhase(void) {
   if (gLinkDuelMenuData.unkC == 0)
     gLinkDuelMenuData.unkB = g80C1857[gLinkDuelMenuData.unkB];
-  sub_8022B04();
+  TickLinkDuelMenuBlinkTimer();
 }
 
-void sub_8022AE0(void) {
+void AdvanceLinkDuelMenuMessageBlinkPhase(void) {
   if (gLinkDuelMenuData.unkC == 0)
     gLinkDuelMenuData.unkB = g80C1872[gLinkDuelMenuData.unkB];
-  sub_8022B04();
+  TickLinkDuelMenuBlinkTimer();
 }
 
-void sub_8022B04(void) {
+void TickLinkDuelMenuBlinkTimer(void) {
   if (gLinkDuelMenuData.unkC == 0)
     gLinkDuelMenuData.unkC = 3;
   else
     gLinkDuelMenuData.unkC--;
 }
 
-void sub_8022B1C(void) {
+void ResetLinkDuelMenuItemAnimation(void) {
   unsigned char temp = g80C1852[gLinkDuelMenuData.unkA];
   gLinkDuelMenuData.unkD = 0;
   gLinkDuelMenuData.unkE = gFC4A8C[temp][0].unk0;
 }
 
-void sub_8022B44(void) {
+void RefreshLinkDuelMenuItemAnimationTimer(void) {
   if (gLinkDuelMenuData.unkE == 0) {
     unsigned char temp = g80C1852[gLinkDuelMenuData.unkA];
     gLinkDuelMenuData.unkE = gFC4A8C[temp][gLinkDuelMenuData.unkD].unk0;
@@ -1164,22 +1164,22 @@ void sub_8022B44(void) {
      gLinkDuelMenuData.unkE--;
 }
 
-void sub_8022B7C (unsigned char arg0) {
+void SetLinkDuelMenuAction (unsigned char arg0) {
   gLinkDuelMenuData.unk9 = arg0;
 }
 
 //unused?
-static unsigned char sub_8022B88 (void) {
+static unsigned char GetLinkDuelMenuAction (void) {
   return gLinkDuelMenuData.unk9;
 }
 
 //unused?
-static void sub_8022B94 (void) {
+static void SetLinkDuelMenuDeckCapacityToMinimum (void) {
   gLinkDuelMenuData.deckCapacity = 100;
 }
 
 //TODO: param name: capacityToAdd?
-void sub_8022BA0 (unsigned capacity) {
+void IncreaseLinkDuelMenuDeckCapacity (unsigned capacity) {
   if (gLinkDuelMenuData.deckCapacity == 65000)
     gLinkDuelMenuData.deckCapacity = 100;
   else {
@@ -1190,7 +1190,7 @@ void sub_8022BA0 (unsigned capacity) {
 }
 
 //TODO: param name: capacityToRemove?
-void sub_8022BC8 (unsigned capacity) {
+void DecreaseLinkDuelMenuDeckCapacity (unsigned capacity) {
   if (gLinkDuelMenuData.deckCapacity == 100)
     gLinkDuelMenuData.deckCapacity = 65000;
   else {
@@ -1275,7 +1275,7 @@ extern unsigned char gC18BC[];
 extern unsigned char g80C184B[];
 
 // Destinations are row-0 tilemap pointers plus (row+i)*32 tiles; plain [row+i][col] indexing changes giv allocation and no longer matches.
-void sub_8022C54 (void) {
+void LoadLinkDuelMenuLocalizedGraphics (void) {
   u32 i;
   switch (gLanguage) {
     case 1:
@@ -1377,7 +1377,7 @@ void sub_8022C54 (void) {
   CpuCopy16(gDF0908, gPaletteBuffer + 80, 32);
 }
 
-void sub_80234C8 (void) {
+void LoadLinkDuelMenuStringTilesAndPalette (void) {
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x6000, gC18BC, 0x1801);
   CpuFill16(0, gBgVram.cbb0 + 0xC800, 0x800);
   gPaletteBuffer[0xE0] = 0;
@@ -1393,7 +1393,7 @@ extern u16 gDE7358[][30];
 extern u16 gDE7808[];
 
 __attribute__((section(".textsub80238C4")))
-void sub_80238C4 (void) {
+void FadeOutLinkDuelMenu (void) {
   unsigned short i, j;
   for (i = 0; i < 16; i++) {
     for (j = 0; j < 512; j++) {
@@ -1417,7 +1417,7 @@ void sub_80238C4 (void) {
 }
 
 __attribute__((section(".textsub8023DD8")))
-void sub_8023DD8 (void) {
+void LoadLinkDuelMenuBackgroundTilemapAndPalette (void) {
   u32 i;
   LZ77UnCompWram(gDE2F08, gBgVram.cbb0);
   for (i = 0; i < 20; i++) {
@@ -1429,16 +1429,16 @@ void sub_8023DD8 (void) {
 extern u8 *gUnk_8E010A0;
 
 __attribute__((section(".textsub8023E28")))
-void sub_8023E28(void) {
+void LoadLinkDuelMenuSpriteTilesAndPalette(void) {
   LZ77UnCompWram((void *)0x08DF0928, gUnk_8E010A0);
-  sub_803EEFC(0, gUnk_8E010A0, 0x100);
+  CopySpriteTilesToObjCharBuffer(0, gUnk_8E010A0, 0x100);
   CpuSet((void *)0x08DF1430, (void *)0x02000200, 0x50);
 }
 
 // Placed in its own section so it lands at 0x08023E60 between the
 // still-asm helpers in asm/code3.s (see ldscript.ld).
 __attribute__((section(".textsub8023E60")))
-void sub_8023E60(struct Unk8f *entry, u32 *dest, u8 second, u8 first) {
+void WriteSpriteEntryToOamWithPriorities(struct Unk8f *entry, u32 *dest, u8 second, u8 first) {
   u32 i;
   for (i = 0; i < entry->unk1; i++) {
     *dest = ((entry->unk4[i].unk2 << 16) | entry->unk4[i].unk0) & 0xFFFFF3FF;
@@ -1449,7 +1449,7 @@ void sub_8023E60(struct Unk8f *entry, u32 *dest, u8 second, u8 first) {
 }
 
 __attribute__((section(".textsub8023EB8")))
-void sub_8023EB8 (struct Unk8f* arg0, unsigned long* arg1) {
+void WriteHiddenOamEntriesForSpriteEntry (struct Unk8f* arg0, unsigned long* arg1) {
   unsigned i;
   for (i = 0; i < arg0->unk1; i++) {
     *arg1++ = 0x200;
@@ -1463,7 +1463,7 @@ __attribute__((section(".textsub8023EB8")))
 const u16 sub_8023EB8_padding = 0;
 
 __attribute__((section(".textsub8023EDC")))
-void sub_8023EDC (void) {
+void FillOamBufferWithHiddenEntries (void) {
   unsigned i;
   unsigned long* ptr = (unsigned long*)gOamBuffer;
   for (i = 0; i < 128; i++) {
@@ -1473,7 +1473,7 @@ void sub_8023EDC (void) {
 }
 
 __attribute__((section(".textsub8023720")))
-void sub_8023720 (void) {
+void WriteLinkDuelMenuSelectedItemSprite (void) {
   unsigned char temp = g80C1852[gLinkDuelMenuData.unkA];
   struct Unk8f **gptr = gFC4A8C;
   struct Unk8f **tbl = &gptr[temp];
@@ -1498,7 +1498,7 @@ void sub_8023720 (void) {
 }
 
 __attribute__((section(".textsub802382C")))
-void sub_802382C (void) {
+void WriteLinkDuelMenuFixedSpritesMessageDisplay (void) {
   u32 *oam;
   u32 *oam2;
   u32 *start;
@@ -1549,7 +1549,7 @@ void sub_802382C (void) {
 }
 
 __attribute__((section(".textsub8023788")))
-void sub_8023788(void){
+void WriteLinkDuelMenuFixedSpritesMainDisplay(void){
   struct Unk8f *src;
   u32 *oam;
   unsigned i;
@@ -1583,7 +1583,7 @@ void sub_8023788(void){
 }
 
 __attribute__((section(".textsub8023EF8")))
-void sub_8023EF8 (unsigned char arg0) {
+void WriteLinkDuelMenuMessageSprite (unsigned char arg0) {
   struct Unk8f *temp = gFC4A8C[arg0];
   u32 *oam = gOamBuffer + 4;
   unsigned i;
@@ -1598,7 +1598,7 @@ void sub_8023EF8 (unsigned char arg0) {
 }
 
 __attribute__((section(".textsub8023F4C")))
-void sub_8023F4C(void) {
+void ResetBackgroundScrollOffsets(void) {
   gBG0VOFS = 0;
   gBG0HOFS = 0;
   gBG1VOFS = 0;
@@ -1613,14 +1613,14 @@ extern u8 g80C185F[];
 extern u16 g80C1868[];
 
 __attribute__((section(".textsub8023FD4")))
-void sub_8023FD4 (void) {
+void UpdateLinkDuelMenuMainBlending (void) {
   gBLDCNT = 0xCD8;
   gBLDALPHA = g80C1868[g80C185F[gLinkDuelMenuData.unkB]];
   gBLDY = 0;
 }
 
 __attribute__((section(".textsub80240BC")))
-void sub_80240BC (struct DuelText* arg0) {
+void ResetLinkDuelTextData (struct DuelText* arg0) {
   arg0->unk0 = 0;
   arg0->unk2 = 0;
   arg0->rewardAmount = 0;
@@ -1647,7 +1647,7 @@ struct Unk80C1910Entry {
 extern struct Unk80C1910Entry g80C1910[];
 
 __attribute__((section(".textsub80240CC")))
-void sub_80240CC(void)
+void ExchangeLinkDuelDecks(void)
 {
   u8 *dst;
   u8 *src;
@@ -1684,7 +1684,7 @@ void sub_80240CC(void)
 extern u8 gUnk_8E01098[];
 
 __attribute__((section(".textsub802417C")))
-void sub_802417C(void)
+void DecideLinkDuelFirstTurnByCoinFlip(void)
 {
   sub_80325D4();
   g3000C78[0] = RandRangeU8(0, 1);
@@ -1715,7 +1715,7 @@ void sub_802417C(void)
 }
 
 __attribute__((section(".textsub802421C")))
-void sub_802421C(void)
+void SetLinkDuelFirstTurnFromLinkRole(void)
 {
   sub_80325D4();
   g3000C78[0] = RandRangeU8(0, 1);
@@ -1739,7 +1739,7 @@ void sub_802421C(void)
 }
 
 __attribute__((section(".textsub802421C")))
-void sub_80242A0(void)
+void SetLinkDuelFirstTurnFromOppositeLinkRole(void)
 {
   sub_80325D4();
   g3000C78[0] = RandRangeU8(0, 1);
@@ -1769,7 +1769,7 @@ void sub_80242A0(void)
 struct OamTemp {
   unsigned long unk0, unk4;
 } gOamBufferr[128];
-void sub_8023544 (void) {
+void WriteLinkDuelMenuOptionSpritesMainDisplay (void) {
   unsigned i, j;
   for (i = 0; i < 7; i++) {
     if (i == gLinkDuelMenuData.unkA) {
@@ -1784,7 +1784,7 @@ void sub_8023544 (void) {
   }
 }
 
-void sub_8023EF8 (unsigned char arg0) {
+void WriteLinkDuelMenuMessageSprite (unsigned char arg0) {
   unsigned i;
   for (i = 0; i < gFC4A8C[arg0].unk1; i++) {
     gOamBuffer[2 * 2 + 
@@ -1793,7 +1793,7 @@ void sub_8023EF8 (unsigned char arg0) {
 */
 
 __attribute__((section(".textsub8023F90")))
-void sub_8023F90 (void) {
+void InitializeLinkDuelMenuMainBlending (void) {
   gBLDCNT = 0xCD8;
   gBLDALPHA = g80C1868[g80C185F[gLinkDuelMenuData.unkB]];
   gBLDY = 0;
@@ -1806,7 +1806,7 @@ extern unsigned char g80C184B[];
 extern unsigned char g80C1844[];
 
 __attribute__((section(".textsub8023544")))
-void sub_8023544(void)
+void WriteLinkDuelMenuOptionSpritesMainDisplay(void)
 {
   unsigned char *idxArrB;
   unsigned char *idxArrA;
@@ -1855,28 +1855,28 @@ void sub_8023544(void)
 }
 
 __attribute__((section(".textsub8024018")))
-void sub_8024018(void) {
+void ApplyLinkDuelMenuMessageBlending(void) {
   gBLDCNT = 0xEDC;
   gBLDALPHA = g80C1882[g80C187A[gLinkDuelMenuData.unkB]];
   gBLDY = 4;
 }
 
 __attribute__((section(".textsub802405C")))
-void sub_802405C (struct DuelText* arg0) {
+void DisplayLinkDuelText (struct DuelText* arg0) {
   if (arg0->textId != 0xFF)
     sub_8041C94(gDuelTextStrings[arg0->textId], arg0->unk0, arg0->unk2, arg0->rewardAmount, 0);
 }
 
-void sub_80419EC(u8*, u16, u16, u16, u16);
+void DisplayLinkDuelTextboxText(u8*, u16, u16, u16, u16);
 
 __attribute__((section(".textsub802408C")))
-void sub_802408C (struct DuelText* arg0) {
+void DisplayLinkingDuelText (struct DuelText* arg0) {
   if (arg0->textId != 0xFF)
-    sub_80419EC(gDuelTextStrings[arg0->textId], arg0->unk0, arg0->unk2, arg0->rewardAmount, 0);
+    DisplayLinkDuelTextboxText(gDuelTextStrings[arg0->textId], arg0->unk0, arg0->unk2, arg0->rewardAmount, 0);
 }
 
 __attribute__((section(".textsub8023634")))
-void sub_8023634(void) {
+void WriteLinkDuelMenuOptionSpritesMessageDisplay(void) {
   u32 *oam2 = gOamBuffer + 20;
   u32 i;
   for (i = 0; i <= 6; i++) {
@@ -1911,26 +1911,26 @@ void sub_8023634(void) {
   }
 }
 
-void sub_802382C(void);
+void WriteLinkDuelMenuFixedSpritesMessageDisplay(void);
 
-void sub_8023544(void);
-void sub_8023788(void);
-void sub_8023720(void);
-void sub_8023C58(void);
+void WriteLinkDuelMenuOptionSpritesMainDisplay(void);
+void WriteLinkDuelMenuFixedSpritesMainDisplay(void);
+void WriteLinkDuelMenuSelectedItemSprite(void);
+void WriteLinkDuelMenuNumbers(void);
 
 __attribute__((section(".textsub8023998")))
-void sub_8023998(void) {
-  sub_8022C54();
-  sub_80234C8();
-  sub_8023DD8();
-  sub_8023E28();
-  sub_8023EDC();
-  sub_8023F4C();
-  sub_8023F90();
-  sub_8023C58();
-  sub_8023720();
-  sub_8023544();
-  sub_8023788();
+void InitializeLinkDuelMenuGraphics(void) {
+  LoadLinkDuelMenuLocalizedGraphics();
+  LoadLinkDuelMenuStringTilesAndPalette();
+  LoadLinkDuelMenuBackgroundTilemapAndPalette();
+  LoadLinkDuelMenuSpriteTilesAndPalette();
+  FillOamBufferWithHiddenEntries();
+  ResetBackgroundScrollOffsets();
+  InitializeLinkDuelMenuMainBlending();
+  WriteLinkDuelMenuNumbers();
+  WriteLinkDuelMenuSelectedItemSprite();
+  WriteLinkDuelMenuOptionSpritesMainDisplay();
+  WriteLinkDuelMenuFixedSpritesMainDisplay();
   DisableDisplay();
   LoadPalettes();
   LoadVRAM();
@@ -1944,12 +1944,12 @@ void sub_8023998(void) {
 }
 
 __attribute__((section(".textsub8023A14")))
-void sub_8023A14(void) {
-  sub_8023C58();
-  sub_8023720();
-  sub_8023544();
-  sub_8023788();
-  sub_8023FD4();
+void RedrawLinkDuelMenuMain(void) {
+  WriteLinkDuelMenuNumbers();
+  WriteLinkDuelMenuSelectedItemSprite();
+  WriteLinkDuelMenuOptionSpritesMainDisplay();
+  WriteLinkDuelMenuFixedSpritesMainDisplay();
+  UpdateLinkDuelMenuMainBlending();
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
   LoadCharblock3();
@@ -1957,15 +1957,15 @@ void sub_8023A14(void) {
 }
 
 __attribute__((section(".textsub8023A44")))
-void sub_8023A44(void) {
+void DismissLinkDuelMenuMessageAndRedrawMain(void) {
   unsigned long *oam;
-  sub_8023544();
-  sub_8023788();
+  WriteLinkDuelMenuOptionSpritesMainDisplay();
+  WriteLinkDuelMenuFixedSpritesMainDisplay();
   oam = (unsigned long *)(gOamBuffer + 4);
-  sub_8023EB8(gFC4A8C[18], oam);
+  WriteHiddenOamEntriesForSpriteEntry(gFC4A8C[18], oam);
   oam -= 4;
-  sub_8023EB8(gFC4A8C[18], oam);
-  sub_8023FD4();
+  WriteHiddenOamEntriesForSpriteEntry(gFC4A8C[18], oam);
+  UpdateLinkDuelMenuMainBlending();
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
   LoadBlendingRegs();
@@ -1973,11 +1973,11 @@ void sub_8023A44(void) {
 }
 
 __attribute__((section(".textsub8023AE4")))
-void sub_8023AE4(void) {
-  sub_8023634();
-  sub_802382C();
-  sub_8023EF8(0x14);
-  sub_8024018();
+void ShowLinkDuelMenuCostExceedsDeckCapacityMessage(void) {
+  WriteLinkDuelMenuOptionSpritesMessageDisplay();
+  WriteLinkDuelMenuFixedSpritesMessageDisplay();
+  WriteLinkDuelMenuMessageSprite(0x14);
+  ApplyLinkDuelMenuMessageBlending();
   REG_BG1CNT = 0x1C09;
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
@@ -1986,11 +1986,11 @@ void sub_8023AE4(void) {
 }
 
 __attribute__((section(".textsub8023A98")))
-void sub_8023A98(void) {
-  sub_8023634();
-  sub_802382C();
-  sub_8023EF8(0x16);
-  sub_8024018();
+void ShowLinkDuelMenuDeckNotFullMessage(void) {
+  WriteLinkDuelMenuOptionSpritesMessageDisplay();
+  WriteLinkDuelMenuFixedSpritesMessageDisplay();
+  WriteLinkDuelMenuMessageSprite(0x16);
+  ApplyLinkDuelMenuMessageBlending();
   REG_BG1CNT = 0x1A09;
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
@@ -1999,11 +1999,11 @@ void sub_8023A98(void) {
 }
 
 __attribute__((section(".textsub8023B30")))
-void sub_8023B30(void) {
-  sub_8023634();
-  sub_802382C();
-  sub_8023EF8(0x13);
-  sub_8024018();
+void ShowLinkDuelMenuCostExceedsSelectedCapacityMessage(void) {
+  WriteLinkDuelMenuOptionSpritesMessageDisplay();
+  WriteLinkDuelMenuFixedSpritesMessageDisplay();
+  WriteLinkDuelMenuMessageSprite(0x13);
+  ApplyLinkDuelMenuMessageBlending();
   REG_BG1CNT = 0x1D09;
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
@@ -2012,10 +2012,10 @@ void sub_8023B30(void) {
 }
 
 __attribute__((section(".textsub8023C14")))
-void sub_8023C14(void) {
-  sub_8023634();
-  sub_802382C();
-  sub_8024018();
+void RedrawLinkDuelMenuForLinkDuelStart(void) {
+  WriteLinkDuelMenuOptionSpritesMessageDisplay();
+  WriteLinkDuelMenuFixedSpritesMessageDisplay();
+  ApplyLinkDuelMenuMessageBlending();
   REG_BG1CNT = 0x1809;
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
@@ -2024,7 +2024,7 @@ void sub_8023C14(void) {
 }
 
 __attribute__((section(".textsub8023CC0")))
-void sub_8023CC0(unsigned char arg0, unsigned char arg1) {
+void WriteLinkDuelMenuDeckSizeDigits(unsigned char arg0, unsigned char arg1) {
   u16 *dst;
 
   ConvertU16ToDigitBuffer(arg0, 0);
@@ -2035,31 +2035,31 @@ void sub_8023CC0(unsigned char arg0, unsigned char arg1) {
   *dst++ = 0xE305;
   *dst = 0xE301;
 }
-void sub_8023D20(u32 arg0, u8 arg1);
-void sub_8023D7C(int arg0, u8 arg1);
+void WriteLinkDuelMenuDeckCostDigits(u32 arg0, u8 arg1);
+void WriteLinkDuelMenuSelectedCapacityDigits(int arg0, u8 arg1);
 unsigned GetDeckCapacity(void);
 
 __attribute__((section(".textsub8023C58")))
-void sub_8023C58(void) {
+void WriteLinkDuelMenuNumbers(void) {
   if (gLinkDuelMenuData.unk8 == 0x28) {
-    sub_8023CC0(gLinkDuelMenuData.unk8, 0xE);
+    WriteLinkDuelMenuDeckSizeDigits(gLinkDuelMenuData.unk8, 0xE);
   } else {
-    sub_8023CC0(gLinkDuelMenuData.unk8, 0xF);
+    WriteLinkDuelMenuDeckSizeDigits(gLinkDuelMenuData.unk8, 0xF);
   }
   if (gLinkDuelMenuData.deckCapacity >= gLinkDuelMenuData.unk4) {
-    sub_8023D7C(gLinkDuelMenuData.deckCapacity, 0xE);
+    WriteLinkDuelMenuSelectedCapacityDigits(gLinkDuelMenuData.deckCapacity, 0xE);
   } else {
-    sub_8023D7C(gLinkDuelMenuData.deckCapacity, 0xF);
+    WriteLinkDuelMenuSelectedCapacityDigits(gLinkDuelMenuData.deckCapacity, 0xF);
   }
   if (GetDeckCapacity() >= gLinkDuelMenuData.unk4) {
-    sub_8023D20(gLinkDuelMenuData.unk4, 0xE);
+    WriteLinkDuelMenuDeckCostDigits(gLinkDuelMenuData.unk4, 0xE);
   } else {
-    sub_8023D20(gLinkDuelMenuData.unk4, 0xF);
+    WriteLinkDuelMenuDeckCostDigits(gLinkDuelMenuData.unk4, 0xF);
   }
 }
 
 __attribute__((section(".textsub8023D20")))
-void sub_8023D20(u32 arg0, u8 arg1) {
+void WriteLinkDuelMenuDeckCostDigits(u32 arg0, u8 arg1) {
   u16 *dst;
 
   ConvertU16ToDigitBuffer((u16)arg0, 0);
@@ -2072,7 +2072,7 @@ void sub_8023D20(u32 arg0, u8 arg1) {
 }
 
 __attribute__((section(".textsub8023D7C")))
-void sub_8023D7C (int arg0, u8 arg1) {
+void WriteLinkDuelMenuSelectedCapacityDigits (int arg0, u8 arg1) {
   u16 *p;
   int pal;
   ConvertU16ToDigitBuffer(arg0, 0);
@@ -2086,11 +2086,11 @@ void sub_8023D7C (int arg0, u8 arg1) {
 }
 
 __attribute__((section(".textsub8023BC8")))
-void sub_8023BC8(void) {
-  sub_8023634();
-  sub_802382C();
-  sub_8023EF8(0x12);
-  sub_8024018();
+void ShowLinkDuelMenuLinkFailureMessage(void) {
+  WriteLinkDuelMenuOptionSpritesMessageDisplay();
+  WriteLinkDuelMenuFixedSpritesMessageDisplay();
+  WriteLinkDuelMenuMessageSprite(0x12);
+  ApplyLinkDuelMenuMessageBlending();
   REG_BG1CNT = 0x1E09;
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
@@ -2099,11 +2099,11 @@ void sub_8023BC8(void) {
 }
 
 __attribute__((section(".textsub8023B7C")))
-void sub_8023B7C(void) {
-  sub_8023634();
-  sub_802382C();
-  sub_8023EF8(0x15);
-  sub_8024018();
+void ShowLinkDuelMenuCapacityMismatchMessage(void) {
+  WriteLinkDuelMenuOptionSpritesMessageDisplay();
+  WriteLinkDuelMenuFixedSpritesMessageDisplay();
+  WriteLinkDuelMenuMessageSprite(0x15);
+  ApplyLinkDuelMenuMessageBlending();
   REG_BG1CNT = 0x1B09;
   SetVBlankCallback(LoadOam);
   WaitForVBlank();

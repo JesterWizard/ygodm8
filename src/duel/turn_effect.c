@@ -116,15 +116,15 @@ static void CheckBoardForTurnEffects (void) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnHands[ACTIVE_DUELIST][gActiveEffect.col]->id;
     if (!gHideEffectText)
-      sub_802ACC0();
+      ShowActiveEffectCursor();
     if (sub_802BBF0() == 1) {
-      sub_8034FEC(375);
+      StopSongByNumber(375);
       TryActivatingTurnEffect();
       if (!gHideEffectText)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
-      sub_8034FEC(375);
+      StopSongByNumber(375);
       return;
     }
   }
@@ -135,13 +135,13 @@ static void CheckBoardForTurnEffects (void) {
     if (!gHideEffectText)
       sub_802ADF4();
     if (sub_802BBF0() == 1) {
-      sub_8034FEC(375);
+      StopSongByNumber(375);
       TryActivatingTurnEffect();
       if (!gHideEffectText)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
-      sub_8034FEC(375);
+      StopSongByNumber(375);
       return;
     }
   }
@@ -153,13 +153,13 @@ static void CheckBoardForTurnEffects (void) {
   if (!gHideEffectText)
     sub_802ADF4();
   if (sub_802BBF0() == 1) {
-    sub_8034FEC(375);
+    StopSongByNumber(375);
     TryActivatingTurnEffect();
     if (!gHideEffectText)
       PlayMusic(MUSIC_375);
   }
   if (IsDuelOver() == 1) {
-    sub_8034FEC(375);
+    StopSongByNumber(375);
     return;
   }
   gActiveEffect.turnRow = 7;
@@ -168,13 +168,13 @@ static void CheckBoardForTurnEffects (void) {
   if (!gHideEffectText)
     sub_802ADF4();
   if (sub_802BBF0() == 1) {
-    sub_8034FEC(375);
+    StopSongByNumber(375);
     TryActivatingTurnEffect();
     if (!gHideEffectText)
       PlayMusic(MUSIC_375);
   }
   if (IsDuelOver() == 1) {
-    sub_8034FEC(375);
+    StopSongByNumber(375);
     return;
   }
 
@@ -183,15 +183,15 @@ static void CheckBoardForTurnEffects (void) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
     if (!gHideEffectText)
-      sub_802ACC0();
+      ShowActiveEffectCursor();
     if (sub_802BBF0() == 1) {
-      sub_8034FEC(375);
+      StopSongByNumber(375);
       TryActivatingTurnEffect();
       if (!gHideEffectText)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
-      sub_8034FEC(375);
+      StopSongByNumber(375);
       return;
     }
   }
@@ -201,15 +201,15 @@ static void CheckBoardForTurnEffects (void) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
     if (!gHideEffectText)
-      sub_802ACC0();
+      ShowActiveEffectCursor();
     if (sub_802BBF0() == 1) {
-      sub_8034FEC(375);
+      StopSongByNumber(375);
       TryActivatingTurnEffect();
       if (!gHideEffectText)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
-      sub_8034FEC(375);
+      StopSongByNumber(375);
       return;
     }
   }
@@ -219,16 +219,16 @@ static void CheckBoardForTurnEffects (void) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
     if (!gHideEffectText)
-      sub_802ACC0();
+      ShowActiveEffectCursor();
     if (sub_802BBF0() == 1) {
-      sub_8034FEC(375);
+      StopSongByNumber(375);
       TryActivatingTurnEffect();
       CheckWinConditionFINAL();
       if (!gHideEffectText)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
-      sub_8034FEC(375);
+      StopSongByNumber(375);
       return;
     }
   }
@@ -238,19 +238,19 @@ static void CheckBoardForTurnEffects (void) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
     if (!gHideEffectText)
-      sub_802ACC0();
+      ShowActiveEffectCursor();
     if (sub_802BBF0() == 1) {
-      sub_8034FEC(375);
+      StopSongByNumber(375);
       TryActivatingTurnEffect();
       if (!gHideEffectText)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
-      sub_8034FEC(375);
+      StopSongByNumber(375);
       return;
     }
   }
-  sub_8034FEC(375);
+  StopSongByNumber(375);
 }
 
 static void EffectCastleOfDarkIllusions (void) {

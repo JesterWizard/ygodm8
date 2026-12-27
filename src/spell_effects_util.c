@@ -40,7 +40,7 @@ int sub_803F04C();
 
 // it's possible all the functions in the file are marked inline,
 // but it's better to just duplicate this.
-static u32 sub_805557C (u8 *arr, u16 cardId) {
+static u32 IsValidEquipTarget (u8 *arr, u16 cardId) {
   return arr[cardId >> 3] & sub_803F04C(cardId & 7) ? TRUE : FALSE;
 }
 

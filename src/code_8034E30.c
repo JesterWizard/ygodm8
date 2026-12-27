@@ -6,30 +6,30 @@ extern struct {
   unsigned unk4:1;
 } g201EE68;
 
-void sub_8034E30 (void) {
+void InitDelayTimer (void) {
   g201EE68.unk0 = 0;
   g201EE68.unk2 = 0;
   g201EE68.unk4 = 1;
 }
 
-void sub_8034E48 (void) {
+void UpdateDelayTimer (void) {
   if (++g201EE68.unk0 == g201EE68.unk2)
     g201EE68.unk4 = 1;
 }
 
-void sub_8034E68 (unsigned short arg0) {
+void StartDelayTimer (unsigned short arg0) {
   g201EE68.unk2 = g201EE68.unk0 + arg0;
   g201EE68.unk4 = 0;
 }
 
-unsigned sub_8034E84 (void) {
+unsigned IsDelayTimerDone (void) {
   return g201EE68.unk4;
 }
 
 
 
 //split? (sound.c?)
-void sub_805977C (void);
+void StopAllMusicPlayerInfos (void);
 extern unsigned char g80D29D0[];
 
 extern struct {
@@ -42,13 +42,13 @@ extern struct {
   unsigned short unk4;
 } g8AFBDE4[];
 
-static unsigned char sub_8035128 (unsigned short);
+static unsigned char IsSongNumberInvalid (unsigned short);
 void m4aSongNumStartOrChange (unsigned short);
 void m4aSongNumStart (unsigned short);
 void m4aSongNumStop (unsigned short);
 extern struct MusicPlayerInfo g2025840;
 void m4aMPlayFadeOut(struct MusicPlayerInfo *mplayInfo, unsigned short speed);
-void sub_805A5F0 (struct MusicPlayerInfo*, unsigned short, unsigned short);
+void m4aMPlayVolumeControl (struct MusicPlayerInfo*, unsigned short, unsigned short);
 
 static inline unsigned char sub_80350F4_inline (struct MusicPlayerInfo *info) {
   //TODO: see MUSICPLAYER_STATUS_PAUSE define
@@ -65,7 +65,7 @@ static inline unsigned char sub_8035128_inline (unsigned short arg0) {
   return 1;
 }
 
-void sub_8034E94 (unsigned short arg0) {
+void TryPlaySongUnlessPairedSongPlaying (unsigned short arg0) {
   unsigned r2;
   struct MusicPlayerInfo *info;
   if (sub_8035128_inline(arg0))
@@ -99,7 +99,7 @@ void sub_8034E94 (unsigned short arg0) {
 
 void PlayMusic (int arg0) {
   unsigned short arg0_u16 = arg0;
-  if (sub_8035128(arg0_u16) == 1)
+  if (IsSongNumberInvalid(arg0_u16) == 1)
     return;
   //TODO: enums: SONG_NUM_START etc...
   switch (g80D29D0[arg0_u16]) {
@@ -115,20 +115,20 @@ void PlayMusic (int arg0) {
       m4aSongNumStartOrChange(arg0_u16);
       break;
     case 6:
-      sub_8034E94(arg0_u16);
+      TryPlaySongUnlessPairedSongPlaying(arg0_u16);
       break;
   }
 }
 
-void sub_8034FD4 (void) {
-  sub_805977C();
+void StopAllMusicPlayers (void) {
+  StopAllMusicPlayerInfos();
 }
 
-void sub_8034FE0 (void) {
-  sub_8034FEC(0xD6);
+void StopFootstepSound (void) {
+  StopSongByNumber(0xD6);
 }
 
-void sub_8034FEC (unsigned arg0) {
+void StopSongByNumber (unsigned arg0) {
   unsigned short arg0_u16 = arg0;
   if (!sub_8035128_inline(arg0_u16))
     m4aSongNumStop(arg0_u16);
@@ -139,25 +139,25 @@ void FadeOutMusic (unsigned arg0) {
   m4aMPlayFadeOut(&g2025840, arg0_u16);
 }
 
-void sub_8035038 (unsigned short arg0) {
+void FadeOutAllMusic (unsigned short arg0) {
   unsigned i;
   for (i = 0; i < (unsigned short)UNK12; i++)
     m4aMPlayFadeOut(g8AFBD0C[i].unk0, arg0);
 }
 
-static void sub_803506C (unsigned short arg0, unsigned short arg1) {
+static void FadeOutSongIfPlaying (unsigned short arg0, unsigned short arg1) {
   if (!sub_8035128_inline(arg0) &&
       g8AFBD0C[g8AFBDE4[arg0].unk4].unk0->songHeader == g8AFBDE4[arg0].unk0)
     m4aMPlayFadeOut(g8AFBD0C[g8AFBDE4[arg0].unk4].unk0, arg1);
 }
 
 //unused?
-static void sub_80350CC (unsigned short arg0) {
-  sub_803506C(0x2BD, arg0);
-  sub_803506C(0x2BE, arg0);
+static void FadeOutSongs701And702 (unsigned short arg0) {
+  FadeOutSongIfPlaying(0x2BD, arg0);
+  FadeOutSongIfPlaying(0x2BE, arg0);
 }
 
-static unsigned char sub_80350F4 (unsigned short arg0) {
+static unsigned char IsSongPlaying (unsigned short arg0) {
   //TODO: see MUSICPLAYER_STATUS_PAUSE define
   if (g8AFBD0C[g8AFBDE4[arg0].unk4].unk0->status & 0xFFFF)
     if (!(g8AFBD0C[g8AFBDE4[arg0].unk4].unk0->status & 0x80000000))
@@ -165,14 +165,14 @@ static unsigned char sub_80350F4 (unsigned short arg0) {
   return 0;
 }
 
-static unsigned char sub_8035128 (unsigned short arg0) {
+static unsigned char IsSongNumberInvalid (unsigned short arg0) {
   if (arg0 < 800 && arg0 < (unsigned short)UNK2C5)
     return 0;
   return 1;
 }
 
-static void sub_803514C (unsigned short arg0) {
-  sub_805A5F0(&g2025840, 0xFFFF, arg0 & 0x3FC);
+static void SetMusicPlayerVolume (unsigned short arg0) {
+  m4aMPlayVolumeControl(&g2025840, 0xFFFF, arg0 & 0x3FC);
 }
 
 
@@ -184,7 +184,7 @@ extern struct {
   unsigned long unk4;
 } g80D2D00[];
 
-unsigned short sub_8035170 (void) {
+unsigned short GetSaveDataChecksum (void) {
   unsigned i;
   unsigned long total = 0;
   unsigned char* ptr = g8E0CD10;
@@ -193,7 +193,7 @@ unsigned short sub_8035170 (void) {
   return total;
 }
 
-void sub_803519C (void) {
+void CopySaveBufferToRamSegments (void) {
   unsigned r3 = 0, r5 = 0;
   for (; g80D2D00[r3].unk0; r3++) {
     unsigned long r1;
@@ -203,7 +203,7 @@ void sub_803519C (void) {
   }
 }
 
-void sub_80351F8 (void) {
+void CopyRamSegmentsToSaveBuffer (void) {
   unsigned r4 = 0, r6 = 0;
   for (; g80D2D00[r4].unk0; r4++) {
     unsigned long r1;

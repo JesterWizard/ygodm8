@@ -43,7 +43,7 @@ void sub_800D580 (void);
 void sub_800D78C (void);
 void sub_800DA10 (void);
 
-void sub_8009448 (void);
+void CopySortingMenuBgGfx (void);
 void sub_800DCAC (void);
 void sub_800DD1C (void);
 int TrunkSubmenuProcessInput (void);
@@ -229,7 +229,7 @@ unsigned short sub_800DA88 (void) {
 void sub_800DAA4 (void) {
   unsigned keepProcessing;
   gTrunkMenu.cursorState = gTrunkMenu.sortMode;
-  sub_8009448();
+  CopySortingMenuBgGfx();
   sub_800DCAC();
   LoadCharblock1();
   PlayMusic(0x37);
@@ -437,7 +437,7 @@ void sub_800D78C (void) {
   }
 }
 
-void sub_800907C (void);
+void SetTrunkScrollbarPosition (void);
 void sub_800A544 (void);
 
 unsigned char GetTrunkCardQuantity (unsigned short);
@@ -530,6 +530,6 @@ void sub_800CFD0 (void) {
   ConvertU16ToDigitBuffer(GetPlayerDeckSize(), 0);
   for (j = 0; j < 2; j++)
     gVr[0x5C36 + j] = gDigitBufferU16[j + 3] + 0x5209;
-  sub_800907C();
+  SetTrunkScrollbarPosition();
   sub_800A544();
 }

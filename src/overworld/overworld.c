@@ -162,9 +162,9 @@ void LoadSpriteGraphics (void);
 void CopyOverworldBgGraphics (void);
 
 
-void sub_8051A44 (u8, u8, s16*);
+void ComputeCardinalWalkDisplacement (u8, u8, s16*);
 void sub_804F3E4 (void);
-void sub_8051C14(u8, u8, s16*);
+void ComputeFollowerStepDisplacement(u8, u8, s16*);
 
 void TryWalking (u8);
 void sub_804F2F0 (void);
@@ -172,11 +172,11 @@ void TryDueling (void);
 void sub_804EEE0 (void);
 void TryTalking (void);
 void sub_804F1E4 (void);
-void sub_8045284 (u16*, u16, u16);
+void ClearPaletteRange (u16*, u16, u16);
 void OverworldSetRegDispcnt (void);
 void TryRunning (u8);
-unsigned sub_805222C (u8, s16, s16);
-u32 sub_8052194 (u16);
+unsigned IsXYInMapBounds (u8, s16, s16);
+u32 IsCollisionPassable (u16);
 
 
 //enum OverworldAction?
@@ -207,7 +207,7 @@ extern struct OamData gOamBuffer[];
 int sub_804F6C0(void);
 void sub_804F714(void);
 void LoadCharblock5(void);
-void sub_80554C4 (void);
+void ResetScreenShakeState (void);
 
 extern u8 gE0DA4F[];
 extern u32* gMapTilesets[]; //E119F4
@@ -274,7 +274,7 @@ static void InitOverworld (void)
     gOverworld.objects[0].wander = 1;
     gOverworld.objects[0].x = gMapData[gOverworld.map.id][gOverworld.map.state]->playerInitialState[gOverworld.map.unk4].x;
     gOverworld.objects[0].y = gMapData[gOverworld.map.id][gOverworld.map.state]->playerInitialState[gOverworld.map.unk4].y;
-    ((void (*)(u16))sub_8052088)(0);
+    ((void (*)(u16))UpdateObjectElevation)(0);
 
     j = 13;
     if (sub_804F6C0() & 1)
@@ -288,7 +288,7 @@ static void InitOverworld (void)
         gOverworld.objects[j].wander = 0;
         gOverworld.objects[j].hasShadow = 1;
         gOverworld.objects[j].unk1Dl = 1;
-        ((void (*)(u16))sub_8052088)(j);
+        ((void (*)(u16))UpdateObjectElevation)(j);
         j = 14;
     }
     if (sub_804F6C0() & 2)
@@ -302,7 +302,7 @@ static void InitOverworld (void)
         gOverworld.objects[j].wander = 0;
         gOverworld.objects[j].hasShadow = 1;
         gOverworld.objects[j].unk1Dl = 1;
-        ((void (*)(u16))sub_8052088)(j);
+        ((void (*)(u16))UpdateObjectElevation)(j);
     }
     sub_804F714();
     for (j = 0, i = 1; gMapData[gOverworld.map.id][gOverworld.map.state]->objects[j].spriteId != -1; j++, i++)
@@ -312,7 +312,7 @@ static void InitOverworld (void)
         gOverworld.objects[i].x = gMapData[gOverworld.map.id][gOverworld.map.state]->objects[j].x;
         gOverworld.objects[i].y = gMapData[gOverworld.map.id][gOverworld.map.state]->objects[j].y;
         gOverworld.objects[i].unk8 = gMapData[gOverworld.map.id][gOverworld.map.state]->objects[j].unk11;
-        ((void (*)(u16))sub_8052088)(i);
+        ((void (*)(u16))UpdateObjectElevation)(i);
         gOverworld.objects[i].scriptA = gMapData[gOverworld.map.id][gOverworld.map.state]->objects[j].scriptA;
         gOverworld.objects[i].scriptR = gMapData[gOverworld.map.id][gOverworld.map.state]->objects[j].scriptR;
         gOverworld.objects[i].unkE = 19;
@@ -353,7 +353,7 @@ static void TryInitiatingWorldMap (void) {
     gOverworld.flags &= ~OVERWORLD_FLAG_WORLD_MAP_TRANSITION;
     sub_804F750(4);
     WorldMapMain();
-    sub_80523EC(g8E0D9C4[gWorldMapDestLocation][0], g8E0D9C4[gWorldMapDestLocation][1], g8E0D9C4[gWorldMapDestLocation][2]);
+    SetMapIdAndState(g8E0D9C4[gWorldMapDestLocation][0], g8E0D9C4[gWorldMapDestLocation][1], g8E0D9C4[gWorldMapDestLocation][2]);
   }
   else
     sub_0804F76C();
@@ -367,12 +367,12 @@ void OverworldMain (void) {
     SetFlag(0x2b);
     SaveGame();
   }
-  sub_80523EC(9, 1, 0);
+  SetMapIdAndState(9, 1, 0);
   InitOverworld();
   gOverworld.flags &= ~OVERWORLD_FLAG_EXIT_OVERWORLD;
   do {
     TryInitiatingWorldMap();
-    sub_80554C4(); // reset screen shake data/vars?
+    ResetScreenShakeState(); // reset screen shake data/vars?
     OverworldLoadGraphics();
     gOverworld.flags &= ~OVERWORLD_FLAG_MAP_TRANSITION;
     InitiateScript(gOverworld.unk1F4[gOverworld.map.unk4]);
@@ -518,7 +518,7 @@ static u8 ProcessInput (void) {
   return UNK0;
 }
 
-// inlining fixes argument passing order to sub_8044E50, and sub_8044EC8
+// inlining fixes argument passing order to ConvertPaletteRangeToTintedGrayscale, and DarkenPaletteRange
 static inline void OverworldLoadGraphics_inline (void) {
   REG_DISPCNT = 0;
   REG_BLDCNT = 0;
@@ -529,11 +529,11 @@ static inline void OverworldLoadGraphics_inline (void) {
   SetBg0Data();
   LoadSpriteGraphics();
   if (CheckFlag(0xF3)) // tint effects
-    sub_8044E50(gPaletteBuffer, 0x10, 0x1FF);
+    ConvertPaletteRangeToTintedGrayscale(gPaletteBuffer, 0x10, 0x1FF);
   if (CheckFlag(0xF0))
-    sub_8044EC8(gPaletteBuffer, 0x10, 0x1FF, 6);
+    DarkenPaletteRange(gPaletteBuffer, 0x10, 0x1FF, 6);
   if (CheckFlag(0xEF)) // completely black
-    sub_8045284(gPaletteBuffer, 0x10, 0xFF);
+    ClearPaletteRange(gPaletteBuffer, 0x10, 0xFF);
   REG_BLDY = 7;
   WaitForVBlank();
   sub_804EC4C();
@@ -708,7 +708,7 @@ static void sub_804E6E8 (u32* arg0, u32* unused, u32* arg2, unsigned char entity
   arg2[0] = 0x01C008C0;
   if (gOverworld.objects[id].spriteId == -1)
     return;
-  if (!sub_805222C(entityId, gOverworld.objects[id].x, gOverworld.objects[id].y))
+  if (!IsXYInMapBounds(entityId, gOverworld.objects[id].x, gOverworld.objects[id].y))
     return;
   arg0[0] |= 0x80000000;
   if (gOverworld.objects[id].enableBlending)
@@ -721,7 +721,7 @@ static void sub_804E6E8 (u32* arg0, u32* unused, u32* arg2, unsigned char entity
   r1two |= 0x800;
   arg0[1] = r1two;
   arg2[1] = r1two;
-  gOverworld.objects[id].unkC = sub_80520E0(gOverworld.objects[id].x, gOverworld.objects[id].y);
+  gOverworld.objects[id].unkC = GetCollisionTileAtPosition(gOverworld.objects[id].x, gOverworld.objects[id].y);
 
   r1 = gOverworld.objects[id].y;
   r1 <<= 1;
@@ -740,7 +740,7 @@ static void sub_804E6E8 (u32* arg0, u32* unused, u32* arg2, unsigned char entity
   r4 |= r1;
 
   arg0[0] = arg0[0] & 0xFE00FF00 | r4;
-  if (!sub_8052194(gOverworld.objects[id].unkC)) {
+  if (!IsCollisionPassable(gOverworld.objects[id].unkC)) {
     r0 = arg2[0] | 0x80000000;
     r0 &= 0xFE00FF00;
     r0 |= r4;
@@ -765,7 +765,7 @@ static void sub_804E7F8 (struct OamData* arg0, unsigned char entityId) {
 
   if (gOverworld.objects[entityId].spriteId == -1 || !gOverworld.objects[entityId].hasShadow)
     return;
-  if (!sub_805222C(entityId, gOverworld.objects[entityId].x, gOverworld.objects[entityId].y))
+  if (!IsXYInMapBounds(entityId, gOverworld.objects[entityId].x, gOverworld.objects[entityId].y))
     return;
 
   arg0->size = 0;
@@ -798,7 +798,7 @@ static void sub_804E918 (struct OamData* arg0, u8 arg1) {
   arg0->x = 448;
   if (gOverworld.objects[arg1].spriteId == -1)
     return;
-  if (!sub_805222C(arg1, gOverworld.objects[arg1].x, gOverworld.objects[arg1].y))
+  if (!IsXYInMapBounds(arg1, gOverworld.objects[arg1].x, gOverworld.objects[arg1].y))
     return;
 
   arg0->size = 1;
@@ -820,13 +820,13 @@ static void sub_804EA48 (u32* arg0, u8 arg1) {
   arg0[0] = 0x01C008C0;
   if (gOverworld.objects[arg1].spriteId == -1)
     return;
-  if (!sub_805222C(arg1, gOverworld.objects[arg1].x, gOverworld.objects[arg1].y))
+  if (!IsXYInMapBounds(arg1, gOverworld.objects[arg1].x, gOverworld.objects[arg1].y))
     return;
-  if (sub_8052194(gOverworld.objects[arg1].unkC))
+  if (IsCollisionPassable(gOverworld.objects[arg1].unkC))
     return;
   arg0[0] |= 0x80000000;
   arg0[1] = gUnk08103264[arg1] | 0x400;
-  gOverworld.objects[arg1].unkC = sub_80520E0(gOverworld.objects[arg1].x, gOverworld.objects[arg1].y);
+  gOverworld.objects[arg1].unkC = GetCollisionTileAtPosition(gOverworld.objects[arg1].x, gOverworld.objects[arg1].y);
   arg0[0] &= 0xFE00FF00;
 
   r2 = gOverworld.objects[arg1].y * 2 - gOverworld.objects[arg1].unk8;
@@ -875,7 +875,7 @@ void sub_804EB04 (struct OamData* arg0, enum PortraitPosition position) {
       arg0->x = 168;
       break;
     case PORTRAIT_POSITION_OFF_SCREEN:
-      sub_80411EC(arg0); // move sprite(oam) off screen (clears a bunch of stuff like setting tileNum to 0 etc)
+      HideOamSprite(arg0); // move sprite(oam) off screen (clears a bunch of stuff like setting tileNum to 0 etc)
       break;
   }
 }
@@ -926,7 +926,7 @@ void sub_804ECA8 (void) {
 static void sub_804ECE4 (void) {
   u8 i;
   for (i = 0; i < 128; i++)
-    sub_80411EC(gOamBuffer + i);
+    HideOamSprite(gOamBuffer + i);
 }
 
 // inline
@@ -940,11 +940,11 @@ void OverworldLoadGraphics (void) {
   SetBg0Data();
   LoadSpriteGraphics();
   if (CheckFlag(0xF3)) // tint effects
-    sub_8044E50(gPaletteBuffer, 0x10, 0x1FF);
+    ConvertPaletteRangeToTintedGrayscale(gPaletteBuffer, 0x10, 0x1FF);
   if (CheckFlag(0xF0))
-    sub_8044EC8(gPaletteBuffer, 0x10, 0x1FF, 6);
+    DarkenPaletteRange(gPaletteBuffer, 0x10, 0x1FF, 6);
   if (CheckFlag(0xEF)) // completely black
-    sub_8045284(gPaletteBuffer, 0x10, 0xFF);
+    ClearPaletteRange(gPaletteBuffer, 0x10, 0xFF);
   REG_BLDY = 7;
   WaitForVBlank();
   sub_804EC4C();
@@ -993,7 +993,7 @@ void sub_804EE84 (struct OamData* arg0, u8 arg1, u8 arg2) {
 
 void sub_804EEAC (struct OamData* arg0, u16 arg1) {
   arg0->priority = 2;
-  if (!sub_8052194(arg1))
+  if (!IsCollisionPassable(arg1))
     arg0->priority = 1;
 }
 
@@ -1005,7 +1005,7 @@ void sub_804EEE0 (void) {
   CpuFastCopy(gBgVram.cbb4, (void*)0x6010000, 0x4000);
 }
 
-void sub_80551B8 (void);
+void UpdateScreenShakeBackgroundOffsets (void);
 
 void sub_804EF10 (void) {
   sub_804E518(0);
@@ -1013,7 +1013,7 @@ void sub_804EF10 (void) {
     sub_804E518(13);
   if (gOverworld.objects[14].unk1Dl)
     sub_804E518(14);
-  sub_80551B8();
+  UpdateScreenShakeBackgroundOffsets();
   sub_804E618();
   sub_804EBE4();
   SetVBlankCallback(sub_804F1E4);
@@ -1029,7 +1029,7 @@ void sub_804EF84 (u16 id, u16 state, u16 connection) {
 
 // inline
 void sub_804EF94 (void) {
-  sub_80523EC(9, 1, 0);
+  SetMapIdAndState(9, 1, 0);
   InitOverworld();
 }
 
@@ -1128,7 +1128,7 @@ void sub_804F1F4 (void) {
 void sub_804F218 (void) {
   sub_804E618();
   sub_804EBE4();
-  sub_80551B8();
+  UpdateScreenShakeBackgroundOffsets();
   SetVBlankCallback(LoadBgOffsets);
   WaitForVBlank();
   LoadOam();
@@ -1138,7 +1138,7 @@ void sub_804F218 (void) {
 void sub_804F254 (void) {
   sub_804E618();
   sub_804EBE4();
-  sub_80551B8();
+  UpdateScreenShakeBackgroundOffsets();
   SetVBlankCallback(LoadBgOffsets);
   WaitForVBlank();
   LoadOam();
@@ -1150,7 +1150,7 @@ void sub_804F28C (void) {
   struct OamData* oam = gOamBuffer;
   for (i = 0; i < 15; i++)
     sub_804E918(&oam[67 + i], gOverworld.unk21C[i]);
-  sub_80551B8();
+  UpdateScreenShakeBackgroundOffsets();
   SetVBlankCallback(LoadBgOffsets);
   WaitForVBlank();
   LoadCharblock5();
@@ -1166,10 +1166,10 @@ void sub_804F2DC (void) {
 static inline void sub_804F62C_inline (u8 objId, u8 direction) {
   s16 arr[4];
   gOverworld.objects[objId].direction = direction;
-  sub_8051A44(objId, direction, arr);
+  ComputeCardinalWalkDisplacement(objId, direction, arr);
   gOverworld.objects[objId].x += arr[0];
   gOverworld.objects[objId].y += arr[1];
-  sub_8052088(objId);
+  UpdateObjectElevation(objId);
   sub_804E518(objId);
 }
 
@@ -1198,10 +1198,10 @@ void sub_804F2F0 (void) {
 
 static inline void sub_804F678_inline (u8 objId, u8 arg1) {
   s16 arr[4];
-  sub_8051C14(objId, arg1, arr);
+  ComputeFollowerStepDisplacement(objId, arg1, arr);
   gOverworld.objects[objId].x += arr[0];
   gOverworld.objects[objId].y += arr[1];
-  sub_8052088(objId);
+  UpdateObjectElevation(objId);
   sub_804E518(objId);
 }
 
@@ -1287,20 +1287,20 @@ void sub_804F5D8 (void) {
 void sub_804F62C (u8 objId, u8 direction) {
   s16 arr[4];
   gOverworld.objects[objId].direction = direction;
-  sub_8051A44(objId, direction, arr);
+  ComputeCardinalWalkDisplacement(objId, direction, arr);
   gOverworld.objects[objId].x += arr[0];
   gOverworld.objects[objId].y += arr[1];
-  sub_8052088(objId);
+  UpdateObjectElevation(objId);
   sub_804E518(objId);
 }
 
 // inline
 void sub_804F678 (u8 objId, u8 arg1) {
   s16 arr[4];
-  sub_8051C14(objId, arg1, arr);
+  ComputeFollowerStepDisplacement(objId, arg1, arr);
   gOverworld.objects[objId].x += arr[0];
   gOverworld.objects[objId].y += arr[1];
-  sub_8052088(objId);
+  UpdateObjectElevation(objId);
   sub_804E518(objId);
 }
 
@@ -1328,8 +1328,8 @@ void sub_804F714 (void) {
 }
 
 void sub_804F750 (u8 arg0) {
-  sub_8035038(arg0);
-  sub_8053E34(arg0);
+  FadeOutAllMusic(arg0);
+  CmdFadeScreen(arg0);
 }
 
 void sub_0804F76C (void) {

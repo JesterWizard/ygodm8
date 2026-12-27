@@ -24,9 +24,9 @@ extern u8 g80C1D06[];
 extern struct Unk8FC488C *g8FC488C[];
 extern u16 gOamBuffer[];
 
-// Same as sub_8024C88, with the sprite index taken from g80C1D06.
+// Same as CopyNewGamePlusCursorOamEntries, with the sprite index taken from g80C1D06.
 __attribute__((section(".text_8024D40")))
-void sub_8024D40(struct GameMenuData *menuData) {
+void CopyDifficultyMenuCursorOamEntries(struct GameMenuData *menuData) {
   u8 index;
   struct Unk8FC488C *entry;
   struct Unk8FC488C **table;

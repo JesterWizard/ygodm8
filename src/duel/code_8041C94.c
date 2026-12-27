@@ -87,11 +87,11 @@ extern u8* g8F1B80C[];
 
 extern u8 g20240E4;
 
-void sub_8041B38 (void);
+void InitTextboxDisplay (void);
 void RunTextRenderTask (struct DuelTextbox*);
 void UpdateDuelGfxExceptField (void);
 void WaitForVBlank (void);
-void sub_8040FDC (void);
+void FlushDuelBoardGfx (void);
 void sub_804078C (void);
 u32 CanPlayerSeeCard (u8 y, u8 x);
 void DisplayCardNameInInfoBar (void);
@@ -122,7 +122,7 @@ void sub_8041C94 (u8* textPtr, u16 arg1, u16 arg2, u16 arg3, u16 arg4) {
   textbox.unk16 = arg2;
   textbox.unk18 = arg3;
   textbox.unk1A = arg4;
-  sub_8041B38();
+  InitTextboxDisplay();
   RunTextRenderTask(&textbox);
   UpdateDuelGfxExceptField();
 }
@@ -140,7 +140,7 @@ void sub_8041CCC (u16 arg0, u16 arg1) {
   textbox.unk16 = arg1;
   textbox.unk18 = 0;
   textbox.unk1A = 0;
-  sub_8041B38();
+  InitTextboxDisplay();
   RunTextRenderTask(&textbox);
   UpdateDuelGfxExceptField();
 }
@@ -158,7 +158,7 @@ void sub_8041D14 (u16 arg0, u16 arg1) {
   textbox.unk16 = arg1;
   textbox.unk18 = 0;
   textbox.unk1A = 0;
-  sub_8041B38();
+  InitTextboxDisplay();
   RunTextRenderTask(&textbox);
   UpdateDuelGfxExceptField();
 }
@@ -176,13 +176,13 @@ void sub_8041D78 (u8 arg0) {
     gBG2VOFS -= 256;
     sub_8057808();
     WaitForVBlank();
-    sub_8040FDC();
+    FlushDuelBoardGfx();
   }
   gBG2VOFS = g8E0D5A6[arg0];
   sub_8057808();
   sub_804078C();
   WaitForVBlank();
-  sub_8040FDC();
+  FlushDuelBoardGfx();
 }
 
 void sub_8041DF0 (u8 arg0) {
@@ -190,13 +190,13 @@ void sub_8041DF0 (u8 arg0) {
     gBG2VOFS += 256;
     sub_8057808();
     WaitForVBlank();
-    sub_8040FDC();
+    FlushDuelBoardGfx();
   }
   gBG2VOFS = g8E0D5A6[arg0];
   sub_8057808();
   sub_804078C();
   WaitForVBlank();
-  sub_8040FDC();
+  FlushDuelBoardGfx();
 }
 
 void sub_8041E64 (void) {
@@ -209,7 +209,7 @@ void sub_8041E70 (u8 arg0, u8 arg1) {
     case 0:
       sub_804078C();
       WaitForVBlank();
-      sub_8040FDC();
+      FlushDuelBoardGfx();
       break;
     case 1:
       sub_8041D78(arg1);
@@ -227,7 +227,7 @@ void sub_8041E70 (u8 arg0, u8 arg1) {
 //     sub_8057808();
 //     sub_804078C();
 //     WaitForVBlank();
-//     sub_8040FDC();
+//     FlushDuelBoardGfx();
 //     return;
 //   }
 
@@ -235,13 +235,13 @@ void sub_8041E70 (u8 arg0, u8 arg1) {
 //     gBG2VOFS -= 256;
 //     sub_8057808();
 //     WaitForVBlank();
-//     sub_8040FDC();
+//     FlushDuelBoardGfx();
 //   }
 //   gBG2VOFS = g8E0D5A6[arg0];
 //   sub_8057808();
 //   sub_804078C();
 //   WaitForVBlank();
-//   sub_8040FDC();
+//   FlushDuelBoardGfx();
 // }
 
 // LYN_REPLACEMENT(sub_8041DF0)
@@ -251,7 +251,7 @@ void sub_8041E70 (u8 arg0, u8 arg1) {
 //     sub_8057808();
 //     sub_804078C();
 //     WaitForVBlank();
-//     sub_8040FDC();
+//     FlushDuelBoardGfx();
 //     return;
 //   }
 
@@ -259,13 +259,13 @@ void sub_8041E70 (u8 arg0, u8 arg1) {
 //     gBG2VOFS += 256;
 //     sub_8057808();
 //     WaitForVBlank();
-//     sub_8040FDC();
+//     FlushDuelBoardGfx();
 //   }
 //   gBG2VOFS = g8E0D5A6[arg0];
 //   sub_8057808();
 //   sub_804078C();
 //   WaitForVBlank();
-//   sub_8040FDC();
+//   FlushDuelBoardGfx();
 // }
 
 void DisplayCardInfoBar (void) {
@@ -323,7 +323,7 @@ void DisplayCardAtkDefInInfoBar (void) {
   // UB: pointer (g8E0D5B0) converted from unsigned char* to unsigned short*
   // There's a possibility that text data was defined in assembly files, and the symbols externed in C
   for (; i < MAX_U16_DIGITS; i++) {
-    sub_8020968(gBgVram.cbb0 + 0x83C0 + i * 32, ((u16*)g8E0D5B0)[gDigitBufferU16[i]], 0x801);
+    CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x83C0 + i * 32, ((u16*)g8E0D5B0)[gDigitBufferU16[i]], 0x801);
   }
   i = 0;
   ConvertU16ToDigitBuffer(gCardInfo.def, DIGIT_FLAG_NONE);
@@ -332,7 +332,7 @@ void DisplayCardAtkDefInInfoBar (void) {
     CopyShieldTile(gBgVram.cbb0 + 0x8460);
   }
   for (; i < MAX_U16_DIGITS; i++)
-    sub_8020968(gBgVram.cbb0 + 0x8460 + i * 32, ((u16*)g8E0D5B0)[gDigitBufferU16[i]], 0x801);
+    CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x8460 + i * 32, ((u16*)g8E0D5B0)[gDigitBufferU16[i]], 0x801);
 }
 
 void DisplayCardLevelInInfoBar (void) {
@@ -341,7 +341,7 @@ void DisplayCardLevelInInfoBar (void) {
     CopyStarTile(gBgVram.cbb0 + 0x8040);
     ConvertU16ToDigitBuffer(gCardInfo.level, DIGIT_FLAG_ALIGN_LEFT);
     for (i = 0; i < 2; i++)
-      sub_8020968(gBgVram.cbb0 + 0x8040 + (i + 1) * 32, ((u16*)g8E0D5B0)[gDigitBufferU16[i]], 0x801);
+      CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x8040 + (i + 1) * 32, ((u16*)g8E0D5B0)[gDigitBufferU16[i]], 0x801);
   }
   else {
     CpuCopy16(gBgVram.cbb0 + 0x8000, gBgVram.cbb0 + 0x8040, 32);

@@ -10,7 +10,7 @@ extern u8 g80DD808[];
 extern u8 g80DD80D[];
 extern const u8 g80DEA6C[];
 
-/* Split TU for sub_803CB74 (pseudo renumbering is load-bearing).
+/* Split TU for DrawTradeMenuCardCost (pseudo renumbering is load-bearing).
    The tile/k3..k6 register variables pin the block-1 quantities whose
    allocation otherwise collapses card/ptr/base to r3/r2/r5: tile must
    stay in r4 (assigned via wide so the copy from r0 is kept), the
@@ -18,7 +18,7 @@ extern const u8 g80DEA6C[];
    offset is built in two steps so row stays unshifted in its register
    and is re-shifted for the second row. */
 __attribute__((section(".text6_803CB74")))
-void sub_803CB74 (u8 arg0) {
+void DrawTradeMenuCardCost (u8 arg0) {
   u16 *ptr;
   u32 offset;
   struct CardInfo *card;

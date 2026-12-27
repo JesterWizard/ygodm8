@@ -758,19 +758,19 @@ static void sub_800B884(void) {
     f = 1;
   dst = 0x2004420;
   if (f > 2)
-    sub_8020968((void*)dst, (((h + 0x824f) & 0xff) << 8) | (((h + 0x824f) & 0xff00) >> 8), 0x901);
+    CopyCharTilesToVRAMBuffer((void*)dst, (((h + 0x824f) & 0xff) << 8) | (((h + 0x824f) & 0xff00) >> 8), 0x901);
   else
-    sub_8020968((void*)dst, 0x4081, 0x100);
+    CopyCharTilesToVRAMBuffer((void*)dst, 0x4081, 0x100);
   dst += 32;
   if (f > 1)
-    sub_8020968((void*)dst, (((t + 0x824f) & 0xff) << 8) | (((t + 0x824f) & 0xff00) >> 8), 0x901);
+    CopyCharTilesToVRAMBuffer((void*)dst, (((t + 0x824f) & 0xff) << 8) | (((t + 0x824f) & 0xff00) >> 8), 0x901);
   else
-    sub_8020968((void*)dst, 0x4081, 0x100);
+    CopyCharTilesToVRAMBuffer((void*)dst, 0x4081, 0x100);
   dst += 96;
   if (f != 0)
-    sub_8020968((void*)dst, (((o + 0x824f) & 0xff) << 8) | (((o + 0x824f) & 0xff00) >> 8), 0x901);
+    CopyCharTilesToVRAMBuffer((void*)dst, (((o + 0x824f) & 0xff) << 8) | (((o + 0x824f) & 0xff00) >> 8), 0x901);
   else
-    sub_8020968((void*)dst, 0x4081, 0x100);
+    CopyCharTilesToVRAMBuffer((void*)dst, 0x4081, 0x100);
 }
 
 static void sub_800BA04(void)
@@ -968,11 +968,11 @@ static void sub_800BC24(void)
     for (i = 0; i < 10; i++)
     {
         if (gDigitBufferU16[i - 5] == DIGIT_TERMINATOR || i < 5)
-            sub_8020968(vram, 0x4081, 0x101);
+            CopyCharTilesToVRAMBuffer(vram, 0x4081, 0x101);
         else
         {
             s32 arg1 = ((gDigitBufferU16[i - 5] + 0x824F) & 0xFF << 8) | ((gDigitBufferU16[i - 5] + 0x824F) & 0xFF00 >> 8);
-            sub_8020968(vram, arg1, 0x101);
+            CopyCharTilesToVRAMBuffer(vram, arg1, 0x101);
         }
 
         if (i & 1)
@@ -994,9 +994,9 @@ static void sub_800BC24(void) {
     p = gDigitBufferU16;
     k = i - 5;
     if (p[k] == 10 || i <= 4) {
-      sub_8020968((void*)dst, 0x4081, 0x101);
+      CopyCharTilesToVRAMBuffer((void*)dst, 0x4081, 0x101);
     } else {
-      sub_8020968((void*)dst, (((p[k] + 0x824f) & 0xff) << 8) | (((p[k] + 0x824f) & 0xff00) >> 8), 0x101);
+      CopyCharTilesToVRAMBuffer((void*)dst, (((p[k] + 0x824f) & 0xff) << 8) | (((p[k] + 0x824f) & 0xff00) >> 8), 0x101);
     }
     if (i & 1)
       dst += 96;
@@ -1152,7 +1152,7 @@ extern u8 g80AE1A8[];
 extern u8 g80AE370[];
 unsigned short GetNthCardOnScreen(u8);
 void sub_800ABA8(void);
-void sub_8035038(unsigned short);
+void FadeOutAllMusic(unsigned short);
 void InitTrunkData(void);
 void InitDeckData(void);
 void TrunkMenuDefaultSort(void);
@@ -1172,7 +1172,7 @@ int GetTrunkCardQty(unsigned short);
 void SetVBlankCallback(void (*)(void));
 void WaitForVBlank(void);
 int TrunkSubmenuProcessInput(void);
-void sub_8008A48(void);
+void ClearCursorOam(void);
 extern unsigned short gUnk_808CBA0[][30];
 extern u8 g8DF811C[];
 extern u8 g80ADEFC[];
@@ -1185,7 +1185,7 @@ void DuelTrunkMenu (void)
 {
     unsigned keepProcessing;
 
-    sub_8035038(2);
+    FadeOutAllMusic(2);
     PlayMusic(SFX_TRANSITION_OVERWORLD_TO_ANTE);
     MosaicEffect();
     InitTrunkData();
@@ -1331,7 +1331,7 @@ static unsigned SelectionMenu (void)
             break;
         }
     }
-    sub_8008A48();
+    ClearCursorOam();
     return r5;
 }
 
@@ -1620,7 +1620,7 @@ static unsigned NoAntePrompt (void) {
           break;
       }
   }
-  sub_8008A48();
+  ClearCursorOam();
   return noAnte;
 }
 
@@ -1685,7 +1685,7 @@ static void sub_800C7FC (void)
     REG_BLDCNT |= 8; //todo
 }
 
-//same function as sub_8009228
+//same function as CopyTrunkMenuBgGfx
 void sub_800C834 (void)
 {
     u8 i;
@@ -1926,7 +1926,7 @@ unsigned char GetTrunkCardQuantity (unsigned short);
 unsigned char GetDeckCardQty (unsigned short);
 unsigned short GetPlayerDeckCost (void);
 unsigned char GetPlayerDeckSize (void);
-void sub_800907C (void);
+void SetTrunkScrollbarPosition (void);
 void sub_800A544 (void);
 extern struct OamData gOamBuffer[];
 
@@ -2035,7 +2035,7 @@ void sub_800CFD0 (void) {
   ConvertU16ToDigitBuffer(GetPlayerDeckSize(), 0);
   for (r3 = 0; r3 < 2; r3++)
     gVr.b[0x5C36 + r3] = gDigitBufferU16[r3 + 3] + 0x5209;
-  sub_800907C();
+  SetTrunkScrollbarPosition();
   sub_800A544();
 }
 

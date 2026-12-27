@@ -522,7 +522,7 @@ inline void sub_80515F4 (void) {
   u32 i;
   for (i = 0; g8E0E091[i] >= 0; i++) {
     sub_80515A0();
-    sub_8044F80(gPaletteBuffer, 0, 0x1FF, g8E0E091[i]);
+    BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x1FF, g8E0E091[i]);
     WaitForVBlank();
     LoadPalettes();
   }
@@ -532,8 +532,8 @@ inline void sub_8051648 (void) {
   u32 i;
   for (i = 0; g8E0E099[i] >= 0; i++) {
     sub_80515A0();
-    sub_8044F80(gPaletteBuffer, 0, 0x16F, g8E0E099[i]);
-    sub_8044F80(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E099[i]);
+    BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x16F, g8E0E099[i]);
+    BlendPaletteRangeToWhite(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E099[i]);
     WaitForVBlank();
     LoadPalettes();
   }
@@ -552,13 +552,13 @@ inline void sub_80516B0 (u32 unsued, unsigned char arg0) {
 inline void sub_80516F8 (void) {
   unsigned char i;
   for (i = 1; i < 82; i++)
-    sub_80411EC(gOamBuffer + i);
+    HideOamSprite(gOamBuffer + i);
 }
 
 inline void sub_805171C (void) {
   unsigned char i;
   for (i = 82; i < 97; i++)
-    sub_80411EC(gOamBuffer + i);
+    HideOamSprite(gOamBuffer + i);
 }
 
 inline void sub_8051740 (void) {
@@ -581,7 +581,7 @@ void sub_804F850 (struct GfxEffect* arg0, u32 arg1, u32 arg2) {
   int attr0;
 
   for (i = 1; i <= 66; i++)
-    sub_80411EC(gOamBuffer + i);
+    HideOamSprite(gOamBuffer + i);
   for (i = 0; i < ELEM.unk1; i = next) {
     OAM_H[(ELEM.unk1 - i) * 4] = sub_8051554_inline(arg0, ELEM.unk4[i].unk0 & 0xFF)
                                  | (attr0 = ELEM.unk4[i].unk0 & 0xFF00);
@@ -623,7 +623,7 @@ void sub_804FA28 (struct GfxEffect* arg0) {
 
   CpuCopy16(g8FC452C[arg0->unk0], gPaletteBuffer + 0x170, 0xA0);
   if (CheckFlag(0xF3))
-    sub_8044E50(gPaletteBuffer, 0x170, 0x1BF);
+    ConvertPaletteRangeToTintedGrayscale(gPaletteBuffer, 0x170, 0x1BF);
   WaitForVBlank();
   sub_804F2DC(); // load tiles, palette and blending regs
 }
@@ -684,9 +684,9 @@ void sub_804FB04 (struct GfxEffect* arg0) {
     for (j = 0; g8FC4618[arg0->unk0][i][j].unk0; j++) {
       sub_804F850(arg0, i, j);
       sub_80515A0(); //copy shared memory to palette buffer
-      sub_8044EC8(gPaletteBuffer, 0, 0x16F, g8E0E0D2[j]);
-      sub_8044EC8(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E0D2[j]);
-      sub_8044F80(gPaletteBuffer, 0, 0x1FF, g8E0E0AC[j]);
+      DarkenPaletteRange(gPaletteBuffer, 0, 0x16F, g8E0E0D2[j]);
+      DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E0D2[j]);
+      BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x1FF, g8E0E0AC[j]);
       for (k = 0; k < g8FC4618[arg0->unk0][i][j].unk0; k++) {
         WaitForVBlank();
         LoadOam();
@@ -721,7 +721,7 @@ void sub_804FC84 (struct GfxEffect* arg0) {
 
   for (i = 0; g8E0E11C[i] >= 0; i++) {
     sub_80515A0();
-    sub_8044F80(gPaletteBuffer, 0, 0x1FF, g8E0E11C[i]);
+    BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x1FF, g8E0E11C[i]);
     WaitForVBlank();
     LoadPalettes();
   }
@@ -790,8 +790,8 @@ void sub_805022C (struct GfxEffect* arg0) {
       PlayMusic(MUSIC_334);
     if (g8E0E20E[i] < 6) {
       sub_80515A0();
-      sub_8044EC8(gPaletteBuffer, 0, 0x16F, g8E0E20E[i]);
-      sub_8044EC8(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E20E[i]);
+      DarkenPaletteRange(gPaletteBuffer, 0, 0x16F, g8E0E20E[i]);
+      DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E20E[i]);
     }
     WaitForVBlank();
     LoadOam();
@@ -802,8 +802,8 @@ void sub_805022C (struct GfxEffect* arg0) {
   }
   for (i = 0; g8E0E284[i] >= 0; i++) {
     sub_80515A0();
-    sub_8044EC8(gPaletteBuffer, 0, 0x16F, g8E0E284[i]);
-    sub_8044EC8(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E284[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0, 0x16F, g8E0E284[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E284[i]);
     WaitForVBlank();
     LoadPalettes();
   }
@@ -831,7 +831,7 @@ void sub_80503D8 (struct GfxEffect* arg0) {
           sb += 2;
           if (sb > 16)
             sb = 16;
-          sub_8044F80(gPaletteBuffer, 0, 0x1FF, sb);
+          BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x1FF, sb);
         }
         WaitForVBlank();
         LoadOam();
@@ -859,13 +859,13 @@ void sub_8050584 (struct GfxEffect* arg0) {
     for (j = 0; g8FC4618[arg0->unk0][i][j].unk0; j++) {
       sub_804F850(arg0, i, j);
       sub_80515A0();
-      sub_8044EC8(gPaletteBuffer, 0, 0x16F, g8E0E20E[j]);
-      sub_8044EC8(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E20E[j]);
+      DarkenPaletteRange(gPaletteBuffer, 0, 0x16F, g8E0E20E[j]);
+      DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E20E[j]);
       if (j > 10) {
         sl += 3;
         if (sl > 16)
           sl = 16;
-        sub_8044F80(gPaletteBuffer, 0, 0x1FF, sl);
+        BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x1FF, sl);
       }
       for (k = 0; k < g8FC4618[arg0->unk0][i][j].unk0; k++) {
         WaitForVBlank();
@@ -892,8 +892,8 @@ void sub_8050748 (struct GfxEffect* arg0) {
   WaitForVBlank();
   LoadOam();
   for (i = 0; g8E0E2A0[i] >= 0; i++) {
-    sub_8044EC8(gPaletteBuffer, 1, 0x19F, g8E0E2A0[i]);
-    sub_8044EC8(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E2A0[i]);
+    DarkenPaletteRange(gPaletteBuffer, 1, 0x19F, g8E0E2A0[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E2A0[i]);
     gPaletteBuffer[0] = 0xFFFF;
     WaitForVBlank();
     LoadPalettes();
@@ -918,8 +918,8 @@ void sub_8050748 (struct GfxEffect* arg0) {
   REG_DISPCNT = DISPCNT_BG_ALL_ON | DISPCNT_OBJ_ON;
   for (i = 0; g8E0E2B2[i] >= 0; i++) {
     sub_80515A0();
-    sub_8044EC8(gPaletteBuffer, 0, 0x16F, g8E0E2B2[i]);
-    sub_8044EC8(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E2B2[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0, 0x16F, g8E0E2B2[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E2B2[i]);
     WaitForVBlank();
     LoadPalettes();
   }
@@ -939,9 +939,9 @@ void sub_8050978 (struct GfxEffect* arg0) {
     for (j = 0; g8FC4618[arg0->unk0][i][j].unk0; j++) {
       sub_804F850(arg0, i, j);
       sub_80515A0();
-      sub_8044EC8(gPaletteBuffer, 0, 0x13F, g8E0E20E[j]);
-      sub_8044EC8(gPaletteBuffer, 0x150, 0x16F, g8E0E20E[j]);
-      sub_8044EC8(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E20E[j]);
+      DarkenPaletteRange(gPaletteBuffer, 0, 0x13F, g8E0E20E[j]);
+      DarkenPaletteRange(gPaletteBuffer, 0x150, 0x16F, g8E0E20E[j]);
+      DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E20E[j]);
       for (k = 0; k < g8FC4618[arg0->unk0][i][j].unk0; k++) {
         WaitForVBlank();
         LoadOam();
@@ -951,9 +951,9 @@ void sub_8050978 (struct GfxEffect* arg0) {
   }
   for (i = 0; g8E0E284[i] >= 0; i++) {
     sub_80515A0();
-    sub_8044EC8(gPaletteBuffer, 0, 0x13F, g8E0E284[i]);
-    sub_8044EC8(gPaletteBuffer, 0x150, 0x16F, g8E0E284[i]);
-    sub_8044EC8(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E284[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0, 0x13F, g8E0E284[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0x150, 0x16F, g8E0E284[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E284[i]);
     WaitForVBlank();
     LoadPalettes();
   }
@@ -981,7 +981,7 @@ void sub_8050B50 (struct GfxEffect* arg0) {
           sb++;
           if (sb > 16)
             sb = 16;
-          sub_8044F80(gPaletteBuffer, 0, 0x1FF, sb);
+          BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x1FF, sb);
         }
         WaitForVBlank();
         LoadOam();
@@ -1016,8 +1016,8 @@ void sub_8050CC0 (struct GfxEffect* arg0) {
         LoadOam();
         LoadPalettes();
         sub_80515A0();
-        sub_8044EC8(gPaletteBuffer, 0, 0x16F, g8E0E20E[j]);
-        sub_8044EC8(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E20E[j]);
+        DarkenPaletteRange(gPaletteBuffer, 0, 0x16F, g8E0E20E[j]);
+        DarkenPaletteRange(gPaletteBuffer, 0x1C0, 0x1FF, g8E0E20E[j]);
       }
       else if (g8E0E2C4[j] > 2) {
         r8 += 2;
@@ -1040,7 +1040,7 @@ void sub_8050CC0 (struct GfxEffect* arg0) {
   sub_8051740();
   for (j = 0; g8E0E091[j] >= 0; j++) {
     sub_80515A0();
-    sub_8044F80(gPaletteBuffer, 0, 0x1FF, g8E0E091[j]);
+    BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x1FF, g8E0E091[j]);
     WaitForVBlank();
     LoadPalettes();
   }
@@ -1058,7 +1058,7 @@ void sub_8050EE0 (struct GfxEffect* arg0) {
 
   for (i = 0; g8E0E2FF[i] >= 0; i++) {
     sub_80515A0();
-    sub_8044EC8(gPaletteBuffer, 0, 0x1FF, g8E0E2FF[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0, 0x1FF, g8E0E2FF[i]);
     WaitForVBlank();
     LoadPalettes();
   }
@@ -1072,7 +1072,7 @@ void sub_8050EE0 (struct GfxEffect* arg0) {
   }
   for (i = 0; g8E0E311[i] >= 0; i++) {
     sub_80515A0();
-    sub_8044EC8(gPaletteBuffer, 0, 0x1FF, g8E0E311[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0, 0x1FF, g8E0E311[i]);
     WaitForVBlank();
     LoadPalettes();
   }
@@ -1135,7 +1135,7 @@ void sub_80512E0 (struct ScriptCtx* scriptCtx, unsigned char effect) {
   switch (g8E0E384[unk1234.unk0]) { //effect type?
     case 1: // obtaining/reviving/unlocking god card (glowing orb animation + big god monster appearance)
       scriptCtx->unk86 = 0;
-      sub_8053404(scriptCtx);
+      HidePortraitWindow(scriptCtx);
       sub_804FB04(&unk1234); //glowing orb animation
       unk1234.unk0 = effect + 1; // (advance to second scene?)
       unk1234.unk1 = 0;
@@ -1143,51 +1143,51 @@ void sub_80512E0 (struct ScriptCtx* scriptCtx, unsigned char effect) {
       break;
     case 2: // mokuba helicopter?
       scriptCtx->unk86 = 0;
-      sub_8053404(scriptCtx);
+      HidePortraitWindow(scriptCtx);
       sub_8050028(&unk1234);
       break;
     case 3: //slide horizontally?
       scriptCtx->unk86 = 0;
-      sub_8053404(scriptCtx);
+      HidePortraitWindow(scriptCtx);
       sub_804FE78(&unk1234);
       break;
     case 4: //slide vertically?
       scriptCtx->unk86 = 0;
-      sub_8053404(scriptCtx);
+      HidePortraitWindow(scriptCtx);
       unk1234.unk1 = 0;
       sub_8050114(&unk1234);
       break;
     case 5: //monster attack?
       scriptCtx->unk86 = 0;
       unk1234.unk1 = 0;
-      sub_8053404(scriptCtx);
+      HidePortraitWindow(scriptCtx);
       sub_805022C(&unk1234);
       break;
     case 6:
       scriptCtx->unk86 = 0;
-      sub_8053404(scriptCtx);
+      HidePortraitWindow(scriptCtx);
       sub_8050978(&unk1234);
       break;
     case 7:
       scriptCtx->unk86 = 0;
-      sub_8053404(scriptCtx);
+      HidePortraitWindow(scriptCtx);
       sub_8050748(&unk1234);
       break;
     case 8:
       scriptCtx->unk86 = 0;
-      sub_8053404(scriptCtx);
+      HidePortraitWindow(scriptCtx);
       sub_8050584(&unk1234);
       break;
     case 9:
       scriptCtx->unk86 = 0;
       unk1234.unk1 = 0;
-      sub_8053404(scriptCtx);
+      HidePortraitWindow(scriptCtx);
       sub_8050CC0(&unk1234);
       break;
     case 10:
       scriptCtx->unk86 = 0;
       unk1234.unk0 = 4;
-      sub_8053404(scriptCtx);
+      HidePortraitWindow(scriptCtx);
       sub_804FB04(&unk1234);
       unk1234.unk0 = 41;
       unk1234.unk1 = 0;
@@ -1195,28 +1195,28 @@ void sub_80512E0 (struct ScriptCtx* scriptCtx, unsigned char effect) {
       break;
     case 11: //fusion
       scriptCtx->unk86 = 0;
-      sub_8053404(scriptCtx);
+      HidePortraitWindow(scriptCtx);
       sub_80503D8(&unk1234);
       break;
     case 12:
       scriptCtx->unk86 = 0;
-      sub_8053404(scriptCtx);
+      HidePortraitWindow(scriptCtx);
       sub_8050B50(&unk1234);
       break;
     case 13:
       scriptCtx->unk86 = 0;
-      sub_8053404(scriptCtx);
+      HidePortraitWindow(scriptCtx);
       sub_8050EE0(&unk1234);
       break;
     case 14: // exodia attack
       scriptCtx->unk86 = 0;
       unk1234.unk1 = 1;
-      sub_8053404(scriptCtx);
+      HidePortraitWindow(scriptCtx);
       sub_805022C(&unk1234);
       break;
     case 15:
       scriptCtx->unk86 = 0;
-      sub_8053404(scriptCtx);
+      HidePortraitWindow(scriptCtx);
       unk1234.unk1 = 1;
       sub_8051010(&unk1234);
       unk1234.unk0 = 45;
@@ -1229,12 +1229,12 @@ void sub_80512E0 (struct ScriptCtx* scriptCtx, unsigned char effect) {
     case 16:
       scriptCtx->unk86 = 0;
       unk1234.unk1 = 2;
-      sub_8053404(scriptCtx);
+      HidePortraitWindow(scriptCtx);
       sub_805022C(&unk1234);
       break;
     case 17:
       scriptCtx->unk86 = 0;
-      sub_8053404(scriptCtx);
+      HidePortraitWindow(scriptCtx);
       unk1234.unk1 = 1;
       sub_8051010(&unk1234);
       unk1234.unk0 = 22;

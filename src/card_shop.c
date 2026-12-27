@@ -48,12 +48,12 @@ static void TryMoveDownInConfirmSellMenu (void);
 static void SelectOptionInConfirmSellMenu (void);
 static void MoveCursorLeftInSellShop (void);
 static void MoveCursorRightInSellShop (void);
-void sub_802CEE0 (int);
+void RefreshRowInSellShop (int);
 static void SetNextSortModeInSellShop (void);
 static void InitSellShop (void);
 static void MoveCursorUpInSellShop (void);
 static void MoveCursorDownInSellShop (void);
-void sub_802D174 (void);
+void RefreshAllRowsInSellShop (void);
 void RemoveCardQtyFromPlayerInShop (u16, u8);
 static unsigned PlayerInShopHasSpaceForCardQty (u16, u8);
 unsigned PlayerInShopHasAtLeastCardQty (u16, u8);
@@ -71,25 +71,25 @@ static void TryMoveUpInConfirmBuyMenu (void);
 static void TryMoveDownInConfirmBuyMenu (void);
 static void SelectOptionInConfirmBuyMenu (void);
 static unsigned char ShopHasSpaceForCardQty2 (u16, u8);
-static unsigned char sub_802D9D0 (u16, u8);
+static unsigned char ShopHasAtLeastQtyOfCard2 (u16, u8);
 static void MoveCursorLeftInBuyShop (void);
 static void MoveCursorRightInBuyShop (void);
-static void sub_802DAF8 (int);
+static void RefreshRowInBuyShop (int);
 static void SetNextSortModeInBuyShop (void);
 static void InitBuyShop (void);
 static void UpdatePlayerShopBuyResults (void);
 static void MoveCursorUpInBuyShop (void);
 static void MoveCursorDownInBuyShop (void);
-static void sub_802DE60 (void);
-static void sub_802DE74 (void);
-int sub_802DE84 (int);
+static void ScrollShopBoardUpTenRows (void);
+static void ScrollShopBoardDownTenRows (void);
+int GetShopPhysicalBoardRow (int);
 static void AddAmountToFirstVisibleRow (s16);
 static s16 SafeRowWrapAround (int);
-static void sub_802DF1C (void);
-static void sub_802DF88 (void);
-static void sub_802DFA4 (void);
-static void sub_802DFC4 (void);
-static void sub_802DFE4 (void);
+static void UpdateShopBoardRowPointers (void);
+static void RefreshAllRowsInBuyShop (void);
+static void DecrementShopBoardScrollPhase (void);
+static void IncrementShopBoardScrollPhase (void);
+static void ResetShopBoardScrollPhase (void);
 static void SetCursorToNextUpOptionInShopConfirmBuySellMenu (void);
 static void SetCursorToNextDownOptionInShopConfirmBuySellMenu (void);
 static void ResetSelectedShopMenuOption (void);
@@ -101,38 +101,38 @@ void AddCardQtyToShop (u16, u8);
 static void RemoveCardQtyFromShop (u16, u8);
 unsigned char ShopHasSpaceForCardQty (u16, u8);
 static unsigned ShopHasAtLeastQtyOfCard (u16, u8);
-static void sub_802E1D8 (void);
-void sub_802E270 (void);
-static void sub_802E868 (void);
-void sub_802EA74 (void);
-static void sub_802F9E8 (void);
-static void sub_802FB08 (void);
+static void CopyShopBg0Tilemaps (void);
+void ShowOneOfAKindCardCannotBeSoldMessage (void);
+static void LoadShopInfoPanelGfx (void);
+void DrawShopMoney (void);
+static void LoadShopSpriteGfx (void);
+static void UpdateShopBoardCursorSpritePos (void);
 static void SetBgDimEffectLow (void);
 static void SetBgDimEffectMed (void);
-static void sub_802FC34 (void);
-static void sub_802FC50 (void);
-static void sub_802FC6C (void);
-void sub_802FC88 (void);
-static void sub_802FCF0 (u8);
-static void sub_802FD48 (u16);
-void sub_802FD84 (u16);
-static void sub_802FDC0 (void);
-static void sub_802FE00 (void);
-static void sub_802FE68 (void);
-void sub_802FE84 (int);
+static void CopyConfirmBuyMenuString (void);
+static void CopyConfirmSellMenuString (void);
+static void HideConfirmBuySellMenuCursorSprite (void);
+void RestoreConfirmSellMenu (void);
+static void DrawShopSortModeIndicator (u8);
+static void DrawSelectedCardInfoInBuyShop (u16);
+void DrawSelectedCardInfoInSellShop (u16);
+static void CopySelectedCardAttributeAndTypeIcons (void);
+static void LoadShopBoardGfx (void);
+static void DrawAllShopBoardRows (void);
+void DrawShopBoardRow (int);
 static void CopyAttributeIconTile (u8*, u16);
 static void CopyNumTributesTile (u8*, u16);
-static void sub_802FF78 (u8*, u16);
-static void sub_802FFF0 (u8*, u16);
-static void sub_8030068 (void);
-static void sub_8030090 (void);
-static void sub_80300F8 (void);
+static void CopyShopCardAtkTiles (u8*, u16);
+static void CopyShopCardDefTiles (u8*, u16);
+static void UpdateShopBg2ScrollOffset (void);
+static void LoadShopBg3TilemapAndTileset (void);
+static void UpdateShopBoardCursorBgSpritePos (void);
 static void UpdateConfirmBuyMenuCursorSpritePos (void);
 static void UpdateConfirmBuyMenuCursorBgSpritePos (void);
 static void UpdateConfirmBuySellMenuCursorSpritePos (void);
 static void UpdateConfirmBuySellMenuCursorBgSpritePos (void);
-static void sub_803028C (void);
-static void sub_80302F0 (void);
+static void UpdateShopScrollbarSpritePos (void);
+static void CopyShopSortSelectMenuString (void);
 static void OpenSortSelectMenuInBuyShop (void);
 static void SelectSortModeInBuyShop (void);
 static void MoveUpInBuyShopSortModeMenu (void);
@@ -140,29 +140,29 @@ static void MoveDownInBuyShopSortModeMenu (void);
 static void MoveLeftInBuyShopSortModeMenu (void);
 static void MoveRightInBuyShopSortModeMenu (void);
 static void CancelBuyShopSortModeMenu (void);
-static void sub_803060C (void);
-static void sub_8030654 (void);
-static void sub_8030660 (void);
-static void sub_8030678 (void);
-static void sub_8030684 (void);
-void sub_8030690 (void);
-static void sub_80306C0 (void);
-static void sub_80306E0 (void);
-static void sub_8030710 (void);
-static void sub_803071C (void);
-static void sub_803073C (void);
-static void sub_803075C (void);
-static void sub_8030760 (void);
-static void sub_8030784 (void);
-static void sub_80307E4 (int);
-static void sub_803083C (int);
-static void sub_8030898 (void);
-static void sub_8030934 (void);
-void sub_803096C (int);
-static void sub_80309D8 (void);
-static void sub_8030A10 (void);
-static void sub_8030A48 (void);
-static void sub_8030AF8 (void);
+static void SetupShopMainDisplayVBlankCallback (void);
+static void LoadShopOamAfterInitVBlankCallback (void);
+static void LoadShopOamAfterDetailsVBlankCallback (void);
+static void LoadShopOamAfterCursorMoveVBlankCallback (void);
+static void LoadShopOamAfterScrollVBlankCallback (void);
+void EnableConfirmBuySellBg0VBlankCallback (void);
+static void DisableConfirmBuySellBg0VBlankCallback (void);
+static void EnableShopSortSelectBg0VBlankCallback (void);
+static void LoadShopOamInSortSelectVBlankCallback (void);
+static void DisableShopSortSelectBg0AfterSelectVBlankCallback (void);
+static void DisableShopSortSelectBg0AfterCancelVBlankCallback (void);
+static void nullsub_803075C (void);
+static void LoadShopMainScreenGfx (void);
+static void RestoreShopMainScreenGfx (void);
+static void UploadShopBoardRowToVram (int);
+static void UploadShopBoardRowAfterDownMoveToVram (int);
+static void UploadAllShopBoardRowsToVram (void);
+static void UploadShopConfirmMenuGfxToVram (void);
+void UploadShopBoardRowAndConfirmMenuToVram (int);
+static void UploadShopSortSelectMenuGfxToVram (void);
+static void UploadShopSortSelectMenuTilemapToVram (void);
+static void UploadAllShopBoardRowsAndSortMenuToVram (void);
+static void UploadShopTilemapAfterSortCancelToVram (void);
 
 
 extern u8 g80C9D84[];
@@ -241,7 +241,7 @@ int GetNumRequiredTributes (u16);
 void sub_800800C(u8, u8, u16, u16);
 u16 sub_08007FEC(u8, u8, u16);
 extern u8 g8DF811C[];
-void sub_8008BF8 (void * dest);
+void CopyCardIconPalette (void * dest);
 int GetDeckCardQty (u16);
 void ScalePriceToQty (void);
 extern void* g8E1168C[];
@@ -262,19 +262,19 @@ void CardShopBuyMain (void) {
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
-  sub_802E1D8();
-  sub_802E868();
-  sub_802FD48(cardId);
-  sub_802FE00();
-  sub_8030090();
-  sub_802F9E8();
-  sub_8030068();
-  SetVBlankCallback(sub_803060C);
+  CopyShopBg0Tilemaps();
+  LoadShopInfoPanelGfx();
+  DrawSelectedCardInfoInBuyShop(cardId);
+  LoadShopBoardGfx();
+  LoadShopBg3TilemapAndTileset();
+  LoadShopSpriteGfx();
+  UpdateShopBg2ScrollOffset();
+  SetVBlankCallback(SetupShopMainDisplayVBlankCallback);
   WaitForVBlank();
   SetBgDimEffectLow();
-  SetVBlankCallback(sub_8030654);
+  SetVBlankCallback(LoadShopOamAfterInitVBlankCallback);
   WaitForVBlank();
-  sub_8030760();
+  LoadShopMainScreenGfx();
   keepProcessing = 1;
   while (keepProcessing) {
     switch ((unsigned short)ProcessInput()) {
@@ -363,21 +363,21 @@ static int ProcessInput (void) {
 static void ToggleSortModeInBuyShop (void) {
   unsigned short cardId;
   SetNextSortModeInBuyShop();
-  sub_802DF1C();
-  sub_802DF88();
+  UpdateShopBoardRowPointers();
+  RefreshAllRowsInBuyShop();
 
   cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
-  sub_802FCF0(sCardShop.currentSortMode);
-  sub_802FD48(cardId);
-  sub_802FE68();
-  sub_8030068();
-  sub_803028C();
-  SetVBlankCallback(sub_8030684);
+  DrawShopSortModeIndicator(sCardShop.currentSortMode);
+  DrawSelectedCardInfoInBuyShop(cardId);
+  DrawAllShopBoardRows();
+  UpdateShopBg2ScrollOffset();
+  UpdateShopScrollbarSpritePos();
+  SetVBlankCallback(LoadShopOamAfterScrollVBlankCallback);
   WaitForVBlank();
-  sub_8030898();
+  UploadAllShopBoardRowsToVram();
 }
 
 static void FadeToBlack (void) {
@@ -405,13 +405,13 @@ static void GoOneRowUpInBuyShop (void) {
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
-  sub_802FD48(cardId);
-  sub_802FB08();
-  sub_80300F8();
-  sub_803028C();
-  SetVBlankCallback(sub_8030678);
+  DrawSelectedCardInfoInBuyShop(cardId);
+  UpdateShopBoardCursorSpritePos();
+  UpdateShopBoardCursorBgSpritePos();
+  UpdateShopScrollbarSpritePos();
+  SetVBlankCallback(LoadShopOamAfterCursorMoveVBlankCallback);
   WaitForVBlank();
-  sub_80307E4(sub_802DE84(0));
+  UploadShopBoardRowToVram(GetShopPhysicalBoardRow(0));
 }
 
 static void GoOneRowDownInBuyShop (void) {
@@ -421,13 +421,13 @@ static void GoOneRowDownInBuyShop (void) {
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
-  sub_802FD48(cardId);
-  sub_802FB08();
-  sub_80300F8();
-  sub_803028C();
-  SetVBlankCallback(sub_8030678);
+  DrawSelectedCardInfoInBuyShop(cardId);
+  UpdateShopBoardCursorSpritePos();
+  UpdateShopBoardCursorBgSpritePos();
+  UpdateShopScrollbarSpritePos();
+  SetVBlankCallback(LoadShopOamAfterCursorMoveVBlankCallback);
   WaitForVBlank();
-  sub_803083C(sub_802DE84(4));
+  UploadShopBoardRowAfterDownMoveToVram(GetShopPhysicalBoardRow(4));
 }
 
 static void GoOneColLeftInBuyShop (void) {
@@ -437,13 +437,13 @@ static void GoOneColLeftInBuyShop (void) {
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
-  sub_802FD48(cardId);
-  sub_802FB08();
-  sub_80300F8();
-  sub_803028C();
-  SetVBlankCallback(sub_8030678);
+  DrawSelectedCardInfoInBuyShop(cardId);
+  UpdateShopBoardCursorSpritePos();
+  UpdateShopBoardCursorBgSpritePos();
+  UpdateShopScrollbarSpritePos();
+  SetVBlankCallback(LoadShopOamAfterCursorMoveVBlankCallback);
   WaitForVBlank();
-  sub_80307E4(sub_802DE84(0));
+  UploadShopBoardRowToVram(GetShopPhysicalBoardRow(0));
 }
 
 static void GoOneColRightInBuyShop (void) {
@@ -453,49 +453,49 @@ static void GoOneColRightInBuyShop (void) {
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
-  sub_802FD48(cardId);
-  sub_802FB08();
-  sub_80300F8();
-  sub_803028C();
-  SetVBlankCallback(sub_8030678);
+  DrawSelectedCardInfoInBuyShop(cardId);
+  UpdateShopBoardCursorSpritePos();
+  UpdateShopBoardCursorBgSpritePos();
+  UpdateShopScrollbarSpritePos();
+  SetVBlankCallback(LoadShopOamAfterCursorMoveVBlankCallback);
   WaitForVBlank();
-  sub_80307E4(sub_802DE84(4));
+  UploadShopBoardRowToVram(GetShopPhysicalBoardRow(4));
 }
 
 static void GoTenRowsUpInBuyShop (void) {
   unsigned short cardId;
-  sub_802DE60();
-  sub_802DF1C();
-  sub_802DF88();
+  ScrollShopBoardUpTenRows();
+  UpdateShopBoardRowPointers();
+  RefreshAllRowsInBuyShop();
   cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
-  sub_802FD48(cardId);
-  sub_802FE68();
-  sub_8030068();
-  sub_803028C();
-  SetVBlankCallback(sub_8030684);
+  DrawSelectedCardInfoInBuyShop(cardId);
+  DrawAllShopBoardRows();
+  UpdateShopBg2ScrollOffset();
+  UpdateShopScrollbarSpritePos();
+  SetVBlankCallback(LoadShopOamAfterScrollVBlankCallback);
   WaitForVBlank();
-  sub_8030898();
+  UploadAllShopBoardRowsToVram();
 }
 
 static void GoTenRowsDownInBuyShop (void) {
   unsigned short cardId;
-  sub_802DE74();
-  sub_802DF1C();
-  sub_802DF88();
+  ScrollShopBoardDownTenRows();
+  UpdateShopBoardRowPointers();
+  RefreshAllRowsInBuyShop();
   cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
-  sub_802FD48(cardId);
-  sub_802FE68();
-  sub_8030068();
-  sub_803028C();
-  SetVBlankCallback(sub_8030684);
+  DrawSelectedCardInfoInBuyShop(cardId);
+  DrawAllShopBoardRows();
+  UpdateShopBg2ScrollOffset();
+  UpdateShopScrollbarSpritePos();
+  SetVBlankCallback(LoadShopOamAfterScrollVBlankCallback);
   WaitForVBlank();
-  sub_8030898();
+  UploadAllShopBoardRowsToVram();
 }
 
 static unsigned char IsSelectedCardUnbuyable (void) {
@@ -519,19 +519,19 @@ void CardShopSellMain (void) {
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
-  sub_802E1D8();
-  sub_802E868();
-  sub_802FD84(cardId);
-  sub_802FE00();
-  sub_8030090();
-  sub_802F9E8();
-  sub_8030068();
-  SetVBlankCallback(sub_803060C);
+  CopyShopBg0Tilemaps();
+  LoadShopInfoPanelGfx();
+  DrawSelectedCardInfoInSellShop(cardId);
+  LoadShopBoardGfx();
+  LoadShopBg3TilemapAndTileset();
+  LoadShopSpriteGfx();
+  UpdateShopBg2ScrollOffset();
+  SetVBlankCallback(SetupShopMainDisplayVBlankCallback);
   WaitForVBlank();
   SetBgDimEffectLow();
-  SetVBlankCallback(sub_8030654);
+  SetVBlankCallback(LoadShopOamAfterInitVBlankCallback);
   WaitForVBlank();
-  sub_8030760();
+  LoadShopMainScreenGfx();
   keepProcessing = 1;
   while (keepProcessing) {
     switch (ProcessInput()) {
@@ -587,22 +587,22 @@ void CardShopSellMain (void) {
 static void ToggleSortModeInSellShop (void) {
   unsigned short cardId;
   SetNextSortModeInSellShop();
-  sub_802DF1C();
-  sub_802D174();
+  UpdateShopBoardRowPointers();
+  RefreshAllRowsInSellShop();
 
   cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
-  sub_802FCF0(sCardShop.currentSortMode);
-  sub_802FD84(cardId);
-  sub_802FE68();
-  sub_8030068();
-  sub_803028C();
+  DrawShopSortModeIndicator(sCardShop.currentSortMode);
+  DrawSelectedCardInfoInSellShop(cardId);
+  DrawAllShopBoardRows();
+  UpdateShopBg2ScrollOffset();
+  UpdateShopScrollbarSpritePos();
   PlayMusic(SFX_SELECT);
-  SetVBlankCallback(sub_8030684);
+  SetVBlankCallback(LoadShopOamAfterScrollVBlankCallback);
   WaitForVBlank();
-  sub_8030898();
+  UploadAllShopBoardRowsToVram();
 }
 
 static void GoOneRowUpInSellShop (void) {
@@ -612,13 +612,13 @@ static void GoOneRowUpInSellShop (void) {
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
-  sub_802FD84(cardId);
-  sub_802FB08();
-  sub_80300F8();
-  sub_803028C();
-  SetVBlankCallback(sub_8030678);
+  DrawSelectedCardInfoInSellShop(cardId);
+  UpdateShopBoardCursorSpritePos();
+  UpdateShopBoardCursorBgSpritePos();
+  UpdateShopScrollbarSpritePos();
+  SetVBlankCallback(LoadShopOamAfterCursorMoveVBlankCallback);
   WaitForVBlank();
-  sub_80307E4(sub_802DE84(0));
+  UploadShopBoardRowToVram(GetShopPhysicalBoardRow(0));
   PlayMusic(SFX_MOVE_CURSOR);
 }
 
@@ -630,13 +630,13 @@ static void GoOneRowDownInSellShop (void) {
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
-  sub_802FD84(cardId);
-  sub_802FB08();
-  sub_80300F8();
-  sub_803028C();
-  SetVBlankCallback(sub_8030678);
+  DrawSelectedCardInfoInSellShop(cardId);
+  UpdateShopBoardCursorSpritePos();
+  UpdateShopBoardCursorBgSpritePos();
+  UpdateShopScrollbarSpritePos();
+  SetVBlankCallback(LoadShopOamAfterCursorMoveVBlankCallback);
   WaitForVBlank();
-  sub_803083C(sub_802DE84(4));
+  UploadShopBoardRowAfterDownMoveToVram(GetShopPhysicalBoardRow(4));
   PlayMusic(SFX_MOVE_CURSOR);
 }
 
@@ -647,13 +647,13 @@ static void GoOneColLeftInSellShop (void) {
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
-  sub_802FD84(cardId);
-  sub_802FB08();
-  sub_80300F8();
-  sub_803028C();
-  SetVBlankCallback(sub_8030678);
+  DrawSelectedCardInfoInSellShop(cardId);
+  UpdateShopBoardCursorSpritePos();
+  UpdateShopBoardCursorBgSpritePos();
+  UpdateShopScrollbarSpritePos();
+  SetVBlankCallback(LoadShopOamAfterCursorMoveVBlankCallback);
   WaitForVBlank();
-  sub_80307E4(sub_802DE84(0));
+  UploadShopBoardRowToVram(GetShopPhysicalBoardRow(0));
   PlayMusic(SFX_MOVE_CURSOR);
 }
 
@@ -664,52 +664,52 @@ static void GoOneColRightInSellShop (void) {
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
-  sub_802FD84(cardId);
-  sub_802FB08();
-  sub_80300F8();
-  sub_803028C();
-  SetVBlankCallback(sub_8030678);
+  DrawSelectedCardInfoInSellShop(cardId);
+  UpdateShopBoardCursorSpritePos();
+  UpdateShopBoardCursorBgSpritePos();
+  UpdateShopScrollbarSpritePos();
+  SetVBlankCallback(LoadShopOamAfterCursorMoveVBlankCallback);
   WaitForVBlank();
-  sub_80307E4(sub_802DE84(4));
+  UploadShopBoardRowToVram(GetShopPhysicalBoardRow(4));
   PlayMusic(SFX_MOVE_CURSOR);
 }
 
 static void GoTenRowsUpInSellShop (void) {
   unsigned short cardId;
-  sub_802DE60();
-  sub_802DF1C();
-  sub_802D174();
+  ScrollShopBoardUpTenRows();
+  UpdateShopBoardRowPointers();
+  RefreshAllRowsInSellShop();
   cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
-  sub_802FD84(cardId);
-  sub_802FE68();
-  sub_8030068();
-  sub_803028C();
+  DrawSelectedCardInfoInSellShop(cardId);
+  DrawAllShopBoardRows();
+  UpdateShopBg2ScrollOffset();
+  UpdateShopScrollbarSpritePos();
   PlayMusic(SFX_MOVE_CURSOR);
-  SetVBlankCallback(sub_8030684);
+  SetVBlankCallback(LoadShopOamAfterScrollVBlankCallback);
   WaitForVBlank();
-  sub_8030898();
+  UploadAllShopBoardRowsToVram();
 }
 
 static void GoTenRowsDownInSellShop (void) {
   unsigned short cardId;
-  sub_802DE74();
-  sub_802DF1C();
-  sub_802D174();
+  ScrollShopBoardDownTenRows();
+  UpdateShopBoardRowPointers();
+  RefreshAllRowsInSellShop();
   cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
-  sub_802FD84(cardId);
-  sub_802FE68();
-  sub_8030068();
-  sub_803028C();
+  DrawSelectedCardInfoInSellShop(cardId);
+  DrawAllShopBoardRows();
+  UpdateShopBg2ScrollOffset();
+  UpdateShopScrollbarSpritePos();
   PlayMusic(SFX_MOVE_CURSOR);
-  SetVBlankCallback(sub_8030684);
+  SetVBlankCallback(LoadShopOamAfterScrollVBlankCallback);
   WaitForVBlank();
-  sub_8030898();
+  UploadAllShopBoardRowsToVram();
 }
 
 static unsigned char IsSelectedCardUnsellable (void) {
@@ -724,11 +724,11 @@ static void OpenConfirmSellMenu (void) {
   unsigned short cardId;
   ResetSelectedShopMenuOption();
   SetBgDimEffectMed();
-  sub_802FC50();
+  CopyConfirmSellMenuString();
   UpdateConfirmBuyMenuCursorSpritePos();
   UpdateConfirmBuyMenuCursorBgSpritePos();
-  sub_8030934();
-  SetVBlankCallback(sub_8030690);
+  UploadShopConfirmMenuGfxToVram();
+  SetVBlankCallback(EnableConfirmBuySellBg0VBlankCallback);
   WaitForVBlank();
   PlayMusic(SFX_SELECT);
   keepProcessing = 1;
@@ -757,12 +757,12 @@ static void OpenConfirmSellMenu (void) {
     }
   }
   SetBgDimEffectLow();
-  sub_802EA74();
+  DrawShopMoney();
   cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
-  sub_802FD84(cardId);
-  sub_802FC6C();
-  sub_80300F8();
-  SetVBlankCallback(sub_80306C0);
+  DrawSelectedCardInfoInSellShop(cardId);
+  HideConfirmBuySellMenuCursorSprite();
+  UpdateShopBoardCursorBgSpritePos();
+  SetVBlankCallback(DisableConfirmBuySellBg0VBlankCallback);
   WaitForVBlank();
 }
 
@@ -780,23 +780,23 @@ void TrySellCard (void) {
   }
   else { // can't sell
     PlayMusic(0x39);
-    sub_802E270();
+    ShowOneOfAKindCardCannotBeSoldMessage();
     while (!(gNewButtons & (A_BUTTON | B_BUTTON)))
       WaitForVBlank();
     PlayMusic(SFX_CANCEL);
-    sub_802FC88();
+    RestoreConfirmSellMenu();
   }
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
-  sub_802D174();
-  sub_802CEE0(sCardShop.cursorRow);
-  sub_802FE84(sCardShop.cursorRow);
-  sub_802EA74();
-  sub_802FD84(*sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn]);
-  SetVBlankCallback(sub_8030690);
+  RefreshAllRowsInSellShop();
+  RefreshRowInSellShop(sCardShop.cursorRow);
+  DrawShopBoardRow(sCardShop.cursorRow);
+  DrawShopMoney();
+  DrawSelectedCardInfoInSellShop(*sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn]);
+  SetVBlankCallback(EnableConfirmBuySellBg0VBlankCallback);
   WaitForVBlank();
-  sub_803096C(sub_802DE84(sCardShop.cursorRow));
+  UploadShopBoardRowAndConfirmMenuToVram(GetShopPhysicalBoardRow(sCardShop.cursorRow));
 }
 
 static void SelectDetailsInConfirmSellMenu (void) {
@@ -809,29 +809,29 @@ static void SelectDetailsInConfirmSellMenu (void) {
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
   SetBgDimEffectMed();
-  sub_802E1D8();
-  sub_802E868();
-  sub_802FD84(cardId);
-  sub_802FE00();
-  sub_8030090();
-  sub_802F9E8();
-  sub_8030068();
-  sub_802FB08();
-  sub_802FC50();
+  CopyShopBg0Tilemaps();
+  LoadShopInfoPanelGfx();
+  DrawSelectedCardInfoInSellShop(cardId);
+  LoadShopBoardGfx();
+  LoadShopBg3TilemapAndTileset();
+  LoadShopSpriteGfx();
+  UpdateShopBg2ScrollOffset();
+  UpdateShopBoardCursorSpritePos();
+  CopyConfirmSellMenuString();
   UpdateConfirmBuyMenuCursorSpritePos();
   UpdateConfirmBuyMenuCursorBgSpritePos();
-  SetVBlankCallback(sub_803060C);
+  SetVBlankCallback(SetupShopMainDisplayVBlankCallback);
   WaitForVBlank();
-  SetVBlankCallback(sub_8030660);
+  SetVBlankCallback(LoadShopOamAfterDetailsVBlankCallback);
   WaitForVBlank();
-  sub_8030784();
+  RestoreShopMainScreenGfx();
 }
 
 static void TryMoveUpInConfirmSellMenu (void) {
   SetCursorToNextUpOptionInShopConfirmBuySellMenu();
   UpdateConfirmBuyMenuCursorSpritePos();
   UpdateConfirmBuyMenuCursorBgSpritePos();
-  SetVBlankCallback(sub_8030690);
+  SetVBlankCallback(EnableConfirmBuySellBg0VBlankCallback);
   WaitForVBlank();
   PlayMusic(SFX_MOVE_CURSOR);
 }
@@ -840,7 +840,7 @@ static void TryMoveDownInConfirmSellMenu (void) {
   SetCursorToNextDownOptionInShopConfirmBuySellMenu();
   UpdateConfirmBuyMenuCursorSpritePos();
   UpdateConfirmBuyMenuCursorBgSpritePos();
-  SetVBlankCallback(sub_8030690);
+  SetVBlankCallback(EnableConfirmBuySellBg0VBlankCallback);
   WaitForVBlank();
   PlayMusic(SFX_MOVE_CURSOR);
 }
@@ -869,11 +869,11 @@ static void MoveCursorLeftInSellShop (void) {
     sCardShop.cursorRow--;
   else {
     AddAmountToFirstVisibleRow(-1);
-    sub_802DFA4();
-    sub_802DF1C();
-    sub_802CEE0(0);
-    sub_802FE84(0);
-    sub_8030068();
+    DecrementShopBoardScrollPhase();
+    UpdateShopBoardRowPointers();
+    RefreshRowInSellShop(0);
+    DrawShopBoardRow(0);
+    UpdateShopBg2ScrollOffset();
   }
   sCardShop.cursorColumn = 6;
 }
@@ -887,16 +887,16 @@ static void MoveCursorRightInSellShop (void) {
     sCardShop.cursorRow++;
   else {
     AddAmountToFirstVisibleRow(1);
-    sub_802DFC4();
-    sub_802DF1C();
-    sub_802CEE0(4);
-    sub_802FE84(4);
-    sub_8030068();
+    IncrementShopBoardScrollPhase();
+    UpdateShopBoardRowPointers();
+    RefreshRowInSellShop(4);
+    DrawShopBoardRow(4);
+    UpdateShopBg2ScrollOffset();
   }
   sCardShop.cursorColumn = 0;
 }
 
-void sub_802CEE0 (int row) {
+void RefreshRowInSellShop (int row) {
   u8 col;
   u8 row_u8 = row;
   s16 temp = SafeRowWrapAround(sCardShop.firstVisibleRow + row_u8);
@@ -917,13 +917,13 @@ static void SetNextSortModeInSellShop (void) {
   if (++sCardShop.currentSortMode > 9)
     sCardShop.currentSortMode = 0;
   // this part could be a macro or (static) inline func
-  // sub_802D190
+  // ApplySellShopSortMode
   temp = sCardShop.currentSortMode;
   gCardSortContext.cards = sCardShop.unkD2 + 1;
   gCardSortContext.cardCount = NUM_TRUE_CARDS;
   gCardSortContext.sortMode = g80C9D84[temp];
   SortCardsAccordingToContext();
-  sub_802DFE4();
+  ResetShopBoardScrollPhase();
   sCardShop.firstVisibleRow = 114;
 }
 
@@ -947,19 +947,19 @@ static void InitSellShop (void) {
   for (i = 1; i < NUM_CARDS; i++)
     sCardShop.unkD2[i] = i;
 
-  // sub_802D190
+  // ApplySellShopSortMode
   gCardSortContext.cards = sCardShop.unkD2 + 1;
   gCardSortContext.cardCount = NUM_TRUE_CARDS;
   gCardSortContext.sortMode = g80C9D84[0];
   SortCardsAccordingToContext();
-  sub_802DFE4();
+  ResetShopBoardScrollPhase();
   sCardShop.firstVisibleRow = 114;
-  // sub_802D190 end
+  // ApplySellShopSortMode end
 
-  sub_802DF1C();
-  //sub_802D174
+  UpdateShopBoardRowPointers();
+  //RefreshAllRowsInSellShop
   for (ii = 0; ii < 5; ii++)
-    sub_802CEE0(ii);
+    RefreshRowInSellShop(ii);
 }
 
 // functions below inline?
@@ -970,11 +970,11 @@ static void MoveCursorUpInSellShop (void) {
     return;
   }
   AddAmountToFirstVisibleRow(-1);
-  sub_802DFA4();
-  sub_802DF1C();
-  sub_802CEE0(0);
-  sub_802FE84(0);
-  sub_8030068();
+  DecrementShopBoardScrollPhase();
+  UpdateShopBoardRowPointers();
+  RefreshRowInSellShop(0);
+  DrawShopBoardRow(0);
+  UpdateShopBg2ScrollOffset();
 }
 
 static void MoveCursorDownInSellShop (void) {
@@ -983,25 +983,25 @@ static void MoveCursorDownInSellShop (void) {
     return;
   }
   AddAmountToFirstVisibleRow(1);
-  sub_802DFC4();
-  sub_802DF1C();
-  sub_802CEE0(4);
-  sub_802FE84(4);
-  sub_8030068();
+  IncrementShopBoardScrollPhase();
+  UpdateShopBoardRowPointers();
+  RefreshRowInSellShop(4);
+  DrawShopBoardRow(4);
+  UpdateShopBg2ScrollOffset();
 }
 
-void sub_802D174 (void) {
+void RefreshAllRowsInSellShop (void) {
   u8 i;
   for (i = 0; i < 5; i++)
-    sub_802CEE0(i);
+    RefreshRowInSellShop(i);
 }
 
-static void sub_802D190 (u8 sortOption) {
+static void ApplySellShopSortMode (u8 sortOption) {
   gCardSortContext.cards = sCardShop.unkD2 + 1;
   gCardSortContext.cardCount = NUM_TRUE_CARDS;
   gCardSortContext.sortMode = g80C9D84[sortOption];
   SortCardsAccordingToContext();
-  sub_802DFE4();
+  ResetShopBoardScrollPhase();
   sCardShop.firstVisibleRow = 114;
 }
 
@@ -1047,11 +1047,11 @@ static void OpenSortSelectMenuInSellShop (void) {
   unsigned keepProcessing;
   sCardShop.selectedMenuOption = sCardShop.currentSortMode;
   SetBgDimEffectMed();
-  sub_80302F0();
+  CopyShopSortSelectMenuString();
   UpdateConfirmBuySellMenuCursorSpritePos();
   UpdateConfirmBuySellMenuCursorBgSpritePos();
-  sub_80309D8();
-  SetVBlankCallback(sub_80306E0);
+  UploadShopSortSelectMenuGfxToVram();
+  SetVBlankCallback(EnableShopSortSelectBg0VBlankCallback);
   WaitForVBlank();
   PlayMusic(SFX_SELECT);
   keepProcessing = 1;
@@ -1098,9 +1098,9 @@ static void OpenSortSelectMenuInSellShop (void) {
 static void SelectSortModeInSellShop (void) {
   unsigned short cardId;
   sCardShop.currentSortMode = sCardShop.selectedMenuOption;
-  sub_802D190(sCardShop.currentSortMode);
-  sub_802DF1C();
-  sub_802D174();
+  ApplySellShopSortMode(sCardShop.currentSortMode);
+  UpdateShopBoardRowPointers();
+  RefreshAllRowsInSellShop();
 
   cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
@@ -1108,89 +1108,89 @@ static void SelectSortModeInSellShop (void) {
   ScalePriceToQty();
   PlayMusic(SFX_SELECT);
   SetBgDimEffectLow();
-  sub_802FCF0(sCardShop.currentSortMode);
-  sub_802FD84(cardId);
-  sub_802FE68();
-  sub_8030068();
-  sub_803028C();
-  sub_80300F8();
-  sub_802FC6C();
-  SetVBlankCallback(sub_803071C);
+  DrawShopSortModeIndicator(sCardShop.currentSortMode);
+  DrawSelectedCardInfoInSellShop(cardId);
+  DrawAllShopBoardRows();
+  UpdateShopBg2ScrollOffset();
+  UpdateShopScrollbarSpritePos();
+  UpdateShopBoardCursorBgSpritePos();
+  HideConfirmBuySellMenuCursorSprite();
+  SetVBlankCallback(DisableShopSortSelectBg0AfterSelectVBlankCallback);
   WaitForVBlank();
-  sub_8030A48();
+  UploadAllShopBoardRowsAndSortMenuToVram();
 }
 
 static void MoveCursorUpInSortSelectSellMenu (void) {
   SetCursorToNextUpOptionInShopSortModeMenu();
   if (sCardShop.selectedMenuOption == SHOP_SORT_MODE_MENU_OPTION_EXIT)
-    sub_802FCF0(sCardShop.currentSortMode);
+    DrawShopSortModeIndicator(sCardShop.currentSortMode);
   else
-    sub_802FCF0(sCardShop.selectedMenuOption);
+    DrawShopSortModeIndicator(sCardShop.selectedMenuOption);
   UpdateConfirmBuySellMenuCursorSpritePos();
   UpdateConfirmBuySellMenuCursorBgSpritePos();
-  SetVBlankCallback(sub_8030710);
+  SetVBlankCallback(LoadShopOamInSortSelectVBlankCallback);
   WaitForVBlank();
-  sub_8030A10();
+  UploadShopSortSelectMenuTilemapToVram();
 }
 
 static void MoveCursorDownInSortSelectSellMenu (void) {
   SetCursorToNextDownOptionInShopSortModeMenu();
   if (sCardShop.selectedMenuOption == SHOP_SORT_MODE_MENU_OPTION_EXIT)
-    sub_802FCF0(sCardShop.currentSortMode);
+    DrawShopSortModeIndicator(sCardShop.currentSortMode);
   else
-    sub_802FCF0(sCardShop.selectedMenuOption);
+    DrawShopSortModeIndicator(sCardShop.selectedMenuOption);
   UpdateConfirmBuySellMenuCursorSpritePos();
   UpdateConfirmBuySellMenuCursorBgSpritePos();
-  SetVBlankCallback(sub_8030710);
+  SetVBlankCallback(LoadShopOamInSortSelectVBlankCallback);
   WaitForVBlank();
-  sub_8030A10();
+  UploadShopSortSelectMenuTilemapToVram();
 }
 
 static void MoveCursorLeftInSortSelectSellMenu (void) {
   SetCursorToNextLeftOptionInShopSortModeMenu();
   if (sCardShop.selectedMenuOption == SHOP_SORT_MODE_MENU_OPTION_EXIT)
-    sub_802FCF0(sCardShop.currentSortMode);
+    DrawShopSortModeIndicator(sCardShop.currentSortMode);
   else
-    sub_802FCF0(sCardShop.selectedMenuOption);
+    DrawShopSortModeIndicator(sCardShop.selectedMenuOption);
   UpdateConfirmBuySellMenuCursorSpritePos();
   UpdateConfirmBuySellMenuCursorBgSpritePos();
-  SetVBlankCallback(sub_8030710);
+  SetVBlankCallback(LoadShopOamInSortSelectVBlankCallback);
   WaitForVBlank();
-  sub_8030A10();
+  UploadShopSortSelectMenuTilemapToVram();
 }
 
 static void MoveCursorRightInSortSelectSellMenu (void) {
   SetCursorToNextRightOptionInShopSortModeMenu();
   if (sCardShop.selectedMenuOption == SHOP_SORT_MODE_MENU_OPTION_EXIT)
-    sub_802FCF0(sCardShop.currentSortMode);
+    DrawShopSortModeIndicator(sCardShop.currentSortMode);
   else
-    sub_802FCF0(sCardShop.selectedMenuOption);
+    DrawShopSortModeIndicator(sCardShop.selectedMenuOption);
   UpdateConfirmBuySellMenuCursorSpritePos();
   UpdateConfirmBuySellMenuCursorBgSpritePos();
-  SetVBlankCallback(sub_8030710);
+  SetVBlankCallback(LoadShopOamInSortSelectVBlankCallback);
   WaitForVBlank();
-  sub_8030A10();
+  UploadShopSortSelectMenuTilemapToVram();
 }
 
 static void CancelSellShopSortModeMenu (void) {
-  sub_802FCF0(sCardShop.currentSortMode);
-  sub_80300F8();
+  DrawShopSortModeIndicator(sCardShop.currentSortMode);
+  UpdateShopBoardCursorBgSpritePos();
   SetBgDimEffectLow();
-  sub_802FC6C();
-  SetVBlankCallback(sub_803073C);
+  HideConfirmBuySellMenuCursorSprite();
+  SetVBlankCallback(DisableShopSortSelectBg0AfterCancelVBlankCallback);
   WaitForVBlank();
-  sub_8030AF8();
+  UploadShopTilemapAfterSortCancelToVram();
 }
 
 static void OpenConfirmBuyMenu (void) {
   unsigned keepProcessing;
   ResetSelectedShopMenuOption();
   SetBgDimEffectMed();
-  sub_802FC34();
+  CopyConfirmBuyMenuString();
   UpdateConfirmBuyMenuCursorSpritePos();
   UpdateConfirmBuyMenuCursorBgSpritePos();
-  sub_8030934();
-  SetVBlankCallback(sub_8030690);
+  UploadShopConfirmMenuGfxToVram();
+  SetVBlankCallback(EnableConfirmBuySellBg0VBlankCallback);
   WaitForVBlank();
   PlayMusic(SFX_SELECT);
   keepProcessing = 1;
@@ -1219,11 +1219,11 @@ static void OpenConfirmBuyMenu (void) {
     }
   }
   SetBgDimEffectLow();
-  sub_802EA74();
-  sub_802FD48(*sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn]);
-  sub_802FC6C();
-  sub_80300F8();
-  SetVBlankCallback(sub_80306C0);
+  DrawShopMoney();
+  DrawSelectedCardInfoInBuyShop(*sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn]);
+  HideConfirmBuySellMenuCursorSprite();
+  UpdateShopBoardCursorBgSpritePos();
+  SetVBlankCallback(DisableConfirmBuySellBg0VBlankCallback);
   WaitForVBlank();
 }
 
@@ -1252,14 +1252,14 @@ static void TryBuyCard (void) {
   gShopSelectedCard.cardId = cardId;
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
-  sub_802DF88();
-  sub_802DAF8(sCardShop.cursorRow);
-  sub_802FE84(sCardShop.cursorRow);
-  sub_802EA74();
-  sub_802FD48(*sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn]);
-  SetVBlankCallback(sub_8030690);
+  RefreshAllRowsInBuyShop();
+  RefreshRowInBuyShop(sCardShop.cursorRow);
+  DrawShopBoardRow(sCardShop.cursorRow);
+  DrawShopMoney();
+  DrawSelectedCardInfoInBuyShop(*sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn]);
+  SetVBlankCallback(EnableConfirmBuySellBg0VBlankCallback);
   WaitForVBlank();
-  sub_803096C(sub_802DE84(sCardShop.cursorRow));
+  UploadShopBoardRowAndConfirmMenuToVram(GetShopPhysicalBoardRow(sCardShop.cursorRow));
 }
 
 static void SelectDetailsInConfirmBuyMenu (void) {
@@ -1272,29 +1272,29 @@ static void SelectDetailsInConfirmBuyMenu (void) {
   gShopSelectedCard.shopQty = gShopTempCardQty[cardId];
   ScalePriceToQty();
   SetBgDimEffectMed();
-  sub_802E1D8();
-  sub_802E868();
-  sub_802FD48(cardId);
-  sub_802FE00();
-  sub_8030090();
-  sub_802F9E8();
-  sub_8030068();
-  sub_802FB08();
-  sub_802FC34();
+  CopyShopBg0Tilemaps();
+  LoadShopInfoPanelGfx();
+  DrawSelectedCardInfoInBuyShop(cardId);
+  LoadShopBoardGfx();
+  LoadShopBg3TilemapAndTileset();
+  LoadShopSpriteGfx();
+  UpdateShopBg2ScrollOffset();
+  UpdateShopBoardCursorSpritePos();
+  CopyConfirmBuyMenuString();
   UpdateConfirmBuyMenuCursorSpritePos();
   UpdateConfirmBuyMenuCursorBgSpritePos();
-  SetVBlankCallback(sub_803060C);
+  SetVBlankCallback(SetupShopMainDisplayVBlankCallback);
   WaitForVBlank();
-  SetVBlankCallback(sub_8030660);
+  SetVBlankCallback(LoadShopOamAfterDetailsVBlankCallback);
   WaitForVBlank();
-  sub_8030784();
+  RestoreShopMainScreenGfx();
 }
 
 static void TryMoveUpInConfirmBuyMenu (void) {
   SetCursorToNextUpOptionInShopConfirmBuySellMenu();
   UpdateConfirmBuyMenuCursorSpritePos();
   UpdateConfirmBuyMenuCursorBgSpritePos();
-  SetVBlankCallback(sub_8030690);
+  SetVBlankCallback(EnableConfirmBuySellBg0VBlankCallback);
   WaitForVBlank();
   PlayMusic(SFX_MOVE_CURSOR);
 }
@@ -1303,7 +1303,7 @@ static void TryMoveDownInConfirmBuyMenu (void) {
   SetCursorToNextDownOptionInShopConfirmBuySellMenu();
   UpdateConfirmBuyMenuCursorSpritePos();
   UpdateConfirmBuyMenuCursorBgSpritePos();
-  SetVBlankCallback(sub_8030690);
+  SetVBlankCallback(EnableConfirmBuySellBg0VBlankCallback);
   WaitForVBlank();
   PlayMusic(SFX_MOVE_CURSOR);
 }
@@ -1334,11 +1334,11 @@ void AddCardQtyToShop2 (unsigned short cardId, unsigned char qty) {
 }
 
 // unused?
-static void sub_802D95C (u16 cardId, u8 qty) {
+static void RemoveCardQtyFromShop2 (u16 cardId, u8 qty) {
   // this could be calling an inline func
   if ((u16)(cardId - 1) >= 800)
     return;
-  if (sub_802D9D0(cardId, qty) == 1)
+  if (ShopHasAtLeastQtyOfCard2(cardId, qty) == 1)
     gShopCardQty[cardId] -= qty;
   else
     gShopCardQty[cardId] = 0;
@@ -1350,7 +1350,7 @@ static unsigned char ShopHasSpaceForCardQty2 (u16 cardId, u8 qty) {
   return 1;
 }
 
-static unsigned char sub_802D9D0 (u16 cardId, u8 qty) {
+static unsigned char ShopHasAtLeastQtyOfCard2 (u16 cardId, u8 qty) {
   if (qty > gShopCardQty[cardId])
     return 0;
   return 1;
@@ -1371,11 +1371,11 @@ static void MoveCursorLeftInBuyShop (void) {
     sCardShop.cursorRow--;
   else {
     AddAmountToFirstVisibleRow(-1);
-    sub_802DFA4();
-    sub_802DF1C();
-    sub_802DAF8(0);
-    sub_802FE84(0);
-    sub_8030068();
+    DecrementShopBoardScrollPhase();
+    UpdateShopBoardRowPointers();
+    RefreshRowInBuyShop(0);
+    DrawShopBoardRow(0);
+    UpdateShopBg2ScrollOffset();
   }
   sCardShop.cursorColumn = 6;
 }
@@ -1389,11 +1389,11 @@ static void MoveCursorRightInBuyShop (void) {
     sCardShop.cursorRow++;
   else {
     AddAmountToFirstVisibleRow(1);
-    sub_802DFC4();
-    sub_802DF1C();
-    sub_802DAF8(4);
-    sub_802FE84(4);
-    sub_8030068();
+    IncrementShopBoardScrollPhase();
+    UpdateShopBoardRowPointers();
+    RefreshRowInBuyShop(4);
+    DrawShopBoardRow(4);
+    UpdateShopBg2ScrollOffset();
   }
   sCardShop.cursorColumn = 0;
 }
@@ -1406,7 +1406,7 @@ static inline s16 SafeRowWrapAroundInline (s16 row) {
   return row;
 }
 
-static void sub_802DAF8 (int arg0) {
+static void RefreshRowInBuyShop (int arg0) {
   u8 arg0_u8 = arg0;
   s16 temp = sCardShop.firstVisibleRow + arg0_u8;
   u8 i;
@@ -1428,13 +1428,13 @@ static void SetNextSortModeInBuyShop (void) {
   if (++sCardShop.currentSortMode > 9)
     sCardShop.currentSortMode = 0;
   // this part could be a macro or (static) inline func
-  // sub_802DFF8
+  // ApplyBuyShopSortMode
   temp = sCardShop.currentSortMode;
   gCardSortContext.cards = sCardShop.unkD2 + 1;
   gCardSortContext.cardCount = NUM_TRUE_CARDS;
   gCardSortContext.sortMode = g80CA0D7[temp];
   SortCardsAccordingToContext();
-  //sub_802DFE4();
+  //ResetShopBoardScrollPhase();
   sCardShop.unk724 = 4;
   sCardShop.firstVisibleRow = 114;
 }
@@ -1442,7 +1442,7 @@ static void SetNextSortModeInBuyShop (void) {
 static inline void sub_802DF1C_inline (void) {
   u8 i, j;
   for (i = 0; i < 5; i++) {
-    // sub_802DE84 inline?
+    // GetShopPhysicalBoardRow inline?
     u8 temp = g80CA0B4[sCardShop.unk724][i];
     for (j = 0; j < 7; j++)
       sCardShop.unk0[i][j] = &sCardShop.unk8C[temp][j];
@@ -1469,21 +1469,21 @@ static void InitBuyShop (void) {
   for (i = 1; i < NUM_CARDS; i++)
     sCardShop.unkD2[i] = i;
 
-  // sub_802DFF8
+  // ApplyBuyShopSortMode
   gCardSortContext.cards = sCardShop.unkD2 + 1;
   gCardSortContext.cardCount = NUM_TRUE_CARDS;
   gCardSortContext.sortMode = g80CA0D7[0];
   SortCardsAccordingToContext();
-  //sub_802DFE4();
+  //ResetShopBoardScrollPhase();
   sCardShop.unk724 = 4;
   sCardShop.firstVisibleRow = 114;
-  // sub_802DFF8 end
+  // ApplyBuyShopSortMode end
 
   sub_802DF1C_inline();
 
-  //sub_802DF88
+  //RefreshAllRowsInBuyShop
   for (ii = 0; ii < 5; ii++)
-    sub_802DAF8(ii);
+    RefreshRowInBuyShop(ii);
 }
 
 static void UpdatePlayerShopBuyResults (void) {
@@ -1501,11 +1501,11 @@ static void MoveCursorUpInBuyShop (void) {
   }
   else {
     AddAmountToFirstVisibleRow(-1);
-    sub_802DFA4();
-    sub_802DF1C();
-    sub_802DAF8(0);
-    sub_802FE84(0);
-    sub_8030068();
+    DecrementShopBoardScrollPhase();
+    UpdateShopBoardRowPointers();
+    RefreshRowInBuyShop(0);
+    DrawShopBoardRow(0);
+    UpdateShopBg2ScrollOffset();
   }
 }
 
@@ -1516,25 +1516,25 @@ static void MoveCursorDownInBuyShop (void) {
   }
   else {
     AddAmountToFirstVisibleRow(1);
-    sub_802DFC4();
-    sub_802DF1C();
-    sub_802DAF8(4);
-    sub_802FE84(4);
-    sub_8030068();
+    IncrementShopBoardScrollPhase();
+    UpdateShopBoardRowPointers();
+    RefreshRowInBuyShop(4);
+    DrawShopBoardRow(4);
+    UpdateShopBg2ScrollOffset();
   }
 }
 
-static void sub_802DE60 (void) {
+static void ScrollShopBoardUpTenRows (void) {
   AddAmountToFirstVisibleRow(-10);
-  sub_802DFE4();
+  ResetShopBoardScrollPhase();
 }
 
-static void sub_802DE74 (void) {
+static void ScrollShopBoardDownTenRows (void) {
   AddAmountToFirstVisibleRow(10);
-  sub_802DFE4();
+  ResetShopBoardScrollPhase();
 }
 
-int sub_802DE84 (int arg0) {
+int GetShopPhysicalBoardRow (int arg0) {
   u8 arg0_u8 = arg0;
   return g80CA0B4[sCardShop.unk724][arg0_u8];
 }
@@ -1552,40 +1552,40 @@ static s16 SafeRowWrapAround (int row) {
   return row_s16;
 }
 
-static void sub_802DF1C (void) {
+static void UpdateShopBoardRowPointers (void) {
   u8 i, j;
   for (i = 0; i < 5; i++) {
-    // sub_802DE84 inline?
+    // GetShopPhysicalBoardRow inline?
     u8 temp = g80CA0B4[sCardShop.unk724][i];
     for (j = 0; j < 7; j++)
       sCardShop.unk0[i][j] = &sCardShop.unk8C[temp][j];
   }
 }
 
-static void sub_802DF88 (void) {
+static void RefreshAllRowsInBuyShop (void) {
   u8 i;
   for (i = 0; i < 5; i++)
-    sub_802DAF8(i);
+    RefreshRowInBuyShop(i);
 }
 
-static void sub_802DFA4 (void) {
+static void DecrementShopBoardScrollPhase (void) {
   sCardShop.unk724 = g80CA0CD[sCardShop.unk724];
 }
 
-static void sub_802DFC4 (void) {
+static void IncrementShopBoardScrollPhase (void) {
   sCardShop.unk724 = g80CA0D2[sCardShop.unk724];
 }
 
-static void sub_802DFE4 (void) {
+static void ResetShopBoardScrollPhase (void) {
   sCardShop.unk724 = 4;
 }
 
-static void sub_802DFF8 (u8 arg0) {
+static void ApplyBuyShopSortMode (u8 arg0) {
   gCardSortContext.cards = sCardShop.unkD2 + 1;
   gCardSortContext.cardCount = NUM_TRUE_CARDS;
   gCardSortContext.sortMode = g80CA0D7[arg0];
   SortCardsAccordingToContext();
-  //sub_802DFE4();
+  //ResetShopBoardScrollPhase();
   sCardShop.unk724 = 4;
   sCardShop.firstVisibleRow = 114;
 }
@@ -1648,7 +1648,7 @@ static unsigned ShopHasAtLeastQtyOfCard (u16 cardId, u8 qty) {
   return 1;
 }
 
-static void sub_802E1D8 (void) {
+static void CopyShopBg0Tilemaps (void) {
   u8 i;
   gBG0VOFS = 0;
   gBG0HOFS = 0;
@@ -1662,7 +1662,7 @@ static void sub_802E1D8 (void) {
 /*
 extern struct OamData gOamBuffer[];
 
-void sub_802E270 (void) {
+void ShowOneOfAKindCardCannotBeSoldMessage (void) {
   u16* oam = (u16*)gOamBuffer;
   u32 i = 0;
 
@@ -1690,7 +1690,7 @@ void sub_802E270 (void) {
   REG_DISPCNT |= DISPCNT_BG0_ON;
 }*/
 
-void sub_802E270 (void) {
+void ShowOneOfAKindCardCannotBeSoldMessage (void) {
   u32 i;
   gOamBuffer[16] = 160;
   gOamBuffer[17] = 240;
@@ -1712,7 +1712,7 @@ void sub_802E270 (void) {
   REG_DISPCNT |= DISPCNT_BG0_ON;
 }
 
-static void sub_802E314 (void) {
+static void DrawShopMoneyOnBg0 (void) {
   u16* ptr;
   u8 i;
   ConvertU64ToDigitBuffer(gMoney, DIGIT_FLAG_NONE);
@@ -1743,7 +1743,7 @@ static void sub_802E314 (void) {
     *ptr-- &= 0xF000;
 }
 
-static void sub_802E404 (void) {
+static void DrawShopBuyPriceOnBg0 (void) {
   u16* ptr;
   u8 i;
   ConvertU64ToDigitBuffer(gShopSelectedCard.buyPrice, DIGIT_FLAG_NONE);
@@ -1774,7 +1774,7 @@ static void sub_802E404 (void) {
 }
 
 // same as above, except for gShopHoveredCard.unk8
-static void sub_802E4F4 (void) {
+static void DrawShopSellPriceOnBg0 (void) {
   u16* ptr;
   u8 i;
   ConvertU64ToDigitBuffer(gShopSelectedCard.sellPrice, DIGIT_FLAG_NONE);
@@ -1804,7 +1804,7 @@ static void sub_802E4F4 (void) {
     *ptr-- &= 0xF000;
 }
 
-static void sub_802E5E4 (void) {
+static void DrawShopMoneyAfterBuyOnBg0 (void) {
   u32 r8;
   unsigned long long diff;
   u16* ptr;
@@ -1853,7 +1853,7 @@ static void sub_802E5E4 (void) {
     *ptr-- &= 0xF000;
 }
 
-static void sub_802E72C (void) {
+static void DrawShopMoneyAfterSellOnBg0 (void) {
   unsigned long long temp = gShopSelectedCard.sellPrice;
   unsigned long long temp2;
   u32 r0 = 0;
@@ -1897,7 +1897,7 @@ static void sub_802E72C (void) {
     *ptr-- &= 0xF000;
 }
 
-static void sub_802E868 (void) {
+static void LoadShopInfoPanelGfx (void) {
   u8 i;
   u16 r7;
 
@@ -1932,12 +1932,12 @@ static void sub_802E868 (void) {
     sub_800800C(i + 22, 19, 0xF800, (g8DF811C[i] + 431) | r7);
   }
 
-  sub_8008BF8(&gPaletteBuffer[0xA0]);
-  sub_802EA74();
-  sub_802FCF0(sCardShop.currentSortMode);
+  CopyCardIconPalette(&gPaletteBuffer[0xA0]);
+  DrawShopMoney();
+  DrawShopSortModeIndicator(sCardShop.currentSortMode);
 }
 
-void sub_802EA74 (void) {
+void DrawShopMoney (void) {
   u16* ptr;
   u8 i;
   ConvertU64ToDigitBuffer(gMoney, DIGIT_FLAG_NONE);
@@ -1968,7 +1968,7 @@ void sub_802EA74 (void) {
     *ptr-- &= 0xF000;
 }
 
-static void sub_802EB64 (void) {
+static void DrawShopBuyPrice (void) {
   u16* ptr = gBgVram.sbb1F[2] + 29;
   u8 i = 0;
   u8 j;
@@ -2010,7 +2010,7 @@ static void sub_802EB64 (void) {
     *ptr-- &= 0xF000;
 }
 
-static void sub_802ECCC (void) {
+static void DrawShopSellPrice (void) {
   u16* ptr = gBgVram.sbb1F[2] + 29;
   u8 i = 0;
   u8 j;
@@ -2053,7 +2053,7 @@ static void sub_802ECCC (void) {
 }
 
 // print money left if player were to buy the currently selected card
-static void sub_802EE34 (void) {
+static void DrawShopMoneyAfterBuy (void) {
   u32 r8;
   unsigned long long diff;
   u8 paletteBank;
@@ -2105,7 +2105,7 @@ static void sub_802EE34 (void) {
     *ptr-- &= 0xF000;
 }
 
-static void sub_802EFFC (void) {
+static void DrawShopMoneyAfterSell (void) {
   u32 r8 = 0;
   unsigned long long temp;
   u8 paletteBank;
@@ -2164,7 +2164,7 @@ static void sub_802EFFC (void) {
 }
 
 /*
-static void sub_802F1B4 (void) {
+static void DrawShopBuyPriceLeftAligned (void) {
   u16* ptr = gBgVram.sbb1F[19] + 1;
   u8 i = 0;
 
@@ -2183,7 +2183,7 @@ static void sub_802F1B4 (void) {
 }
 */
 
-static void sub_802F1B4 (void) {
+static void DrawShopBuyPriceLeftAligned (void) {
   u16 *ptr = (u16 *)0x20100C2;
   u8 i = 0;
   if (gCardInfo.id != 0) {
@@ -2198,7 +2198,7 @@ static void sub_802F1B4 (void) {
     *ptr++ &= 0xF000;
 }
 
-static void sub_802F250 (void) {
+static void DrawShopSellPriceLeftAligned (void) {
   u16 *ptr = (u16 *)0x20100C2;
   u8 i = 0;
   if (gCardInfo.id != 0) {
@@ -2215,7 +2215,7 @@ static void sub_802F250 (void) {
     *ptr++ &= 0xF000;
 }
 
-static void sub_802F2EC (void) {
+static void DrawShopCardShopQty (void) {
   u16 *ptr = (u16 *)0x2010040;
   u8 i = 0;
   u8 j;
@@ -2240,7 +2240,7 @@ static void sub_802F2EC (void) {
     *ptr++ &= 0xF000;
 }
 
-static void sub_802F3B8 (void) {
+static void DrawShopCardAtkDef (void) {
   u16 *ptr = (u16 *)0x020100BA;
   u16 *ptr2;
   u8 i = 0;
@@ -2306,7 +2306,7 @@ static void sub_802F3B8 (void) {
   }
 }
 
-static void sub_802F530 (void) {
+static void DrawShopCardLevel (void) {
   u16* ptr = gBgVram.sbb1F[17] + 20;
   if (!gCardInfo.level) {
     *ptr++ &= 0xF000;
@@ -2323,7 +2323,7 @@ static void sub_802F530 (void) {
   }
 }
 
-static void sub_802F5B0 (void) {
+static void DrawShopCardName (void) {
   u8 r4;
   u16 r5;
   u16 i;
@@ -2350,7 +2350,7 @@ static void sub_802F5B0 (void) {
   CopyStringTilesToVRAMBuffer(gBgVram.sbb1E[24] + 16, buffer, 0x801);
 }
 
-static void sub_802F66C (void) {
+static void DrawShopCardId (void) {
   u16* ptr = gBgVram.sbb1F[19] + 1;
   u8 i;
 
@@ -2369,7 +2369,7 @@ static void sub_802F66C (void) {
   }
 }
 
-static void sub_802F6E8 (void) {
+static void DrawShopTrunkCardQty (void) {
   u16* ptr = gBgVram.sbb1F[17] + 10;
   u8 i = 0, j;
 
@@ -2399,7 +2399,7 @@ static void sub_802F6E8 (void) {
     *ptr++ &= 0xF000;
 }
 
-static void sub_802F7F0 (void) {
+static void DrawShopDeckCardQty (void) {
   u16* ptr = gBgVram.sbb1F[18] + 10;
   u8 i = 0, j;
 
@@ -2429,7 +2429,7 @@ static void sub_802F7F0 (void) {
     *ptr++ &= 0xF000;
 }
 
-static void sub_802F8F8 (void) {
+static void DrawShopCardCost (void) {
   u16* ptr = gBgVram.sbb1F[17] + 29;
   u8 i = 0;
 
@@ -2459,7 +2459,7 @@ static void sub_802F8F8 (void) {
       *ptr-- &= 0xF000;
 }
 
-static void sub_802F9E8 (void) {
+static void LoadShopSpriteGfx (void) {
   u8 i;
   for (i = 0; i < 128; i++) {
     gOamBuffer[i * 4] = 0xA0;
@@ -2471,11 +2471,11 @@ static void sub_802F9E8 (void) {
     CpuCopy16(g80CD2A0[i], gBgVram.cbb4 + i * 0x400, 0x80);
 
   CpuCopy16(g80CD4A0, gPaletteBuffer + 256 + 128, 0x20);
-  sub_802FB08();
+  UpdateShopBoardCursorSpritePos();
 
   for (i = 0; i < 4; i++)
     CpuCopy16(g80CD4C0[i], gBgVram.cbb4 + 0x80 + i * 0x400, 0x80);
-  sub_80300F8();
+  UpdateShopBoardCursorBgSpritePos();
 
   for (i = 0; i < 2; i++)
     CpuCopy16(g80CD200[i], gBgVram.cbb4 + 0x100 + i * 0x400, 0x40);
@@ -2484,10 +2484,10 @@ static void sub_802F9E8 (void) {
   for (i = 0; i < 2; i++)
     CpuCopy16(g80CD1A0[i], gBgVram.cbb4 + 0x900 + i * 0x400, 0x20);
   CpuCopy16(g80CD1E0, gPaletteBuffer + 256 + 160, 0x20);
-  sub_803028C();
+  UpdateShopScrollbarSpritePos();
 }
 
-static void sub_802FB08 (void) {
+static void UpdateShopBoardCursorSpritePos (void) {
   u32 *oam = (u32 *)gOamBuffer;
   oam[0] = ((g80CDE64[sCardShop.cursorColumn] << 16) & 0x01FF0000)
          | (g80CDE5A[sCardShop.cursorRow] & 0xFF)
@@ -2521,22 +2521,22 @@ static void SetBgDimEffectMed (void) {
   gBLDY = 8;
 }
 
-static void sub_802FC34 (void) {
+static void CopyConfirmBuyMenuString (void) {
   CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x1000, g80CD6C0, 0x901);
 }
 
-static void sub_802FC50 (void) {
+static void CopyConfirmSellMenuString (void) {
   CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x1000, g80CD778, 0x901);
 }
 
-static void sub_802FC6C (void) {
+static void HideConfirmBuySellMenuCursorSprite (void) {
   gOamBuffer[20] = 0xA0;
   gOamBuffer[21] = 0xF0;
   gOamBuffer[22] = 0xC00;
   gOamBuffer[23] = 0;
 }
 
-void sub_802FC88 (void) {
+void RestoreConfirmSellMenu (void) {
   CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x1000, g80CD778, 0x901);
   UpdateConfirmBuyMenuCursorSpritePos();
   UpdateConfirmBuyMenuCursorBgSpritePos();
@@ -2550,7 +2550,7 @@ void sub_802FC88 (void) {
 }
 
 
-static void sub_802FCF0 (u8 arg0) {
+static void DrawShopSortModeIndicator (u8 arg0) {
   u16* ptr = gBgVram.sbb1F[1] + 2;
   *ptr = *ptr & 0xF000 | (arg0 << 2) + 344;
   ptr++;
@@ -2561,63 +2561,63 @@ static void sub_802FCF0 (u8 arg0) {
   *ptr = *ptr & 0xF000 | (arg0 << 2) + 347;
 }
 
-static void sub_802FD48 (u16 cardId) {
+static void DrawSelectedCardInfoInBuyShop (u16 cardId) {
   SetCardInfo(cardId);
-  sub_802F66C();
-  sub_802F5B0();
-  sub_802FDC0();
-  sub_802F530();
-  sub_802F3B8();
-  sub_802F2EC();
-  sub_802F6E8();
-  sub_802EB64();
-  sub_802EE34();
-  sub_802F7F0();
-  sub_802F8F8();
+  DrawShopCardId();
+  DrawShopCardName();
+  CopySelectedCardAttributeAndTypeIcons();
+  DrawShopCardLevel();
+  DrawShopCardAtkDef();
+  DrawShopCardShopQty();
+  DrawShopTrunkCardQty();
+  DrawShopBuyPrice();
+  DrawShopMoneyAfterBuy();
+  DrawShopDeckCardQty();
+  DrawShopCardCost();
 }
 
-void sub_802FD84 (u16 cardId) {
+void DrawSelectedCardInfoInSellShop (u16 cardId) {
   SetCardInfo(cardId);
-  sub_802F66C();
-  sub_802F5B0();
-  sub_802FDC0();
-  sub_802F530();
-  sub_802F3B8();
-  sub_802F2EC();
-  sub_802F6E8();
-  sub_802ECCC();
-  sub_802EFFC();
-  sub_802F7F0();
-  sub_802F8F8();
+  DrawShopCardId();
+  DrawShopCardName();
+  CopySelectedCardAttributeAndTypeIcons();
+  DrawShopCardLevel();
+  DrawShopCardAtkDef();
+  DrawShopCardShopQty();
+  DrawShopTrunkCardQty();
+  DrawShopSellPrice();
+  DrawShopMoneyAfterSell();
+  DrawShopDeckCardQty();
+  DrawShopCardCost();
 }
 
-static void sub_802FDC0 (void) {
+static void CopySelectedCardAttributeAndTypeIcons (void) {
   CopyAttributeIconTiles(gCardInfo.attribute, ((struct Cbb*)&gBgVram)->cbb3 + 0x35A0);
   CopyAttributeIconPal(gCardInfo.attribute, gPaletteBuffer + 0xC0);
   CopyTypeIconTiles(gCardInfo.type, ((struct Cbb*)&gBgVram)->cbb3 + 0x3520);
   CopyTypeIconPal(gCardInfo.type, gPaletteBuffer + 0xB0);
 }
 
-static void sub_802FE00 (void) {
+static void LoadShopBoardGfx (void) {
   u8 i;
-  sub_8030068();
+  UpdateShopBg2ScrollOffset();
   CpuFill16(0, gBgVram.cbb0, 64);
-  sub_802FE68();
+  DrawAllShopBoardRows();
   CopyMiniCardPalette(gPaletteBuffer);
   gPaletteBuffer[0] = 0;
   for (i = 0; i < 36; i++)
     CpuCopy16(g80CB884[i], gBgVram.cbb0 + 0x12 * 0x800 + i * 64, 60);
 }
 
-static void sub_802FE68 (void) {
+static void DrawAllShopBoardRows (void) {
   u8 i;
   for (i = 0; i < 5; i++)
-    sub_802FE84(i);
+    DrawShopBoardRow(i);
 }
 
-void sub_802FE84 (int arg0) {
+void DrawShopBoardRow (int arg0) {
   u8 i;
-  u8 r7 = sub_802DE84((u8)arg0);
+  u8 r7 = GetShopPhysicalBoardRow((u8)arg0);
   u8* r5 = &gBgVram.cbb0[0x40 + r7 * 0x1C00];
 
   for (i = 0; i < 7; r5 += 0x400, i++) {
@@ -2628,8 +2628,8 @@ void sub_802FE84 (int arg0) {
       sub_805742C(r5, cardId);
       CopyNumTributesTile(r5, cardId);
       CopyAttributeIconTile(r5, cardId);
-      sub_802FF78(r5, cardId);
-      sub_802FFF0(r5, cardId);
+      CopyShopCardAtkTiles(r5, cardId);
+      CopyShopCardDefTiles(r5, cardId);
     }
   }
 }
@@ -2649,7 +2649,7 @@ static void CopyNumTributesTile (u8* arg0, u16 cardId) {
 }
 
 //same as sub_80572A8 except for arg0 + 0x200, and stat mod
-static void sub_802FF78 (u8* arg0, u16 cardId) {
+static void CopyShopCardAtkTiles (u8* arg0, u16 cardId) {
   SetCardInfo(cardId);
   if (gCardInfo.spellEffect != 2)
     return;
@@ -2663,7 +2663,7 @@ static void sub_802FF78 (u8* arg0, u16 cardId) {
   CpuCopy16(g89A7F1E[gDigitBufferU16[4]], arg0, 0x40);
 }
 
-static void sub_802FFF0 (u8* arg0, u16 cardId) {
+static void CopyShopCardDefTiles (u8* arg0, u16 cardId) {
   SetCardInfo(cardId);
   if (gCardInfo.spellEffect != 2)
     return;
@@ -2677,12 +2677,12 @@ static void sub_802FFF0 (u8* arg0, u16 cardId) {
   CpuCopy16(g89A849E[gDigitBufferU16[4]], arg0, 0x40);
 }
 
-static void sub_8030068 (void) {
+static void UpdateShopBg2ScrollOffset (void) {
   gBG2VOFS = sCardShop.unk724 * 32;
   gBG2HOFS = 0;
 }
 
-static void sub_8030090 (void) {
+static void LoadShopBg3TilemapAndTileset (void) {
   u8 i;
   gBG3VOFS = 0;
   gBG3HOFS = 0;
@@ -2692,7 +2692,7 @@ static void sub_8030090 (void) {
     CpuCopy16(g80CCCF0[i], ((struct Sbb*)&gBgVram)->sbb17[i], 60);
 }
 
-static void sub_80300F8 (void) {
+static void UpdateShopBoardCursorBgSpritePos (void) {
   u32* oam = (u32*)gOamBuffer + 8;
   u32 r1 = g80CDE7C[sCardShop.cursorColumn] << 16;
   r1 &= 0x01FF0000;
@@ -2743,7 +2743,7 @@ static void UpdateConfirmBuySellMenuCursorBgSpritePos (void) {
 }
 
 // see this for oam access clues
-static void sub_803028C (void) {
+static void UpdateShopScrollbarSpritePos (void) {
   u32* oam;
   u8 r0 = SafeRowWrapAround(sCardShop.firstVisibleRow + sCardShop.cursorRow) * 127 / sCardShop.numRows + 1;
   oam = (u32*)gOamBuffer + 12;
@@ -2751,7 +2751,7 @@ static void sub_803028C (void) {
   oam[1] = 0xAC48;
 }
 
-static void sub_80302F0 (void) {
+static void CopyShopSortSelectMenuString (void) {
   CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x1000, g80CD830, 0x901);
 }
 
@@ -2759,11 +2759,11 @@ static void OpenSortSelectMenuInBuyShop (void) {
   unsigned keepProcessing;
   sCardShop.selectedMenuOption = sCardShop.currentSortMode;
   SetBgDimEffectMed();
-  sub_80302F0();
+  CopyShopSortSelectMenuString();
   UpdateConfirmBuySellMenuCursorSpritePos();
   UpdateConfirmBuySellMenuCursorBgSpritePos();
-  sub_80309D8();
-  SetVBlankCallback(sub_80306E0);
+  UploadShopSortSelectMenuGfxToVram();
+  SetVBlankCallback(EnableShopSortSelectBg0VBlankCallback);
   WaitForVBlank();
   PlayMusic(SFX_SELECT);
   keepProcessing = 1;
@@ -2810,9 +2810,9 @@ static void OpenSortSelectMenuInBuyShop (void) {
 static void SelectSortModeInBuyShop (void) {
   unsigned short cardId;
   sCardShop.currentSortMode = sCardShop.selectedMenuOption;
-  sub_802DFF8(sCardShop.currentSortMode);
-  sub_802DF1C();
-  sub_802DF88();
+  ApplyBuyShopSortMode(sCardShop.currentSortMode);
+  UpdateShopBoardRowPointers();
+  RefreshAllRowsInBuyShop();
 
   cardId = *sCardShop.unk0[sCardShop.cursorRow][sCardShop.cursorColumn];
   gShopSelectedCard.cardId = cardId;
@@ -2820,81 +2820,81 @@ static void SelectSortModeInBuyShop (void) {
   ScalePriceToQty();
   PlayMusic(SFX_SELECT);
   SetBgDimEffectLow();
-  sub_802FCF0(sCardShop.currentSortMode);
-  sub_802FD48(cardId);
-  sub_802FE68();
-  sub_8030068();
-  sub_803028C();
-  sub_80300F8();
-  sub_802FC6C();
-  SetVBlankCallback(sub_803071C);
+  DrawShopSortModeIndicator(sCardShop.currentSortMode);
+  DrawSelectedCardInfoInBuyShop(cardId);
+  DrawAllShopBoardRows();
+  UpdateShopBg2ScrollOffset();
+  UpdateShopScrollbarSpritePos();
+  UpdateShopBoardCursorBgSpritePos();
+  HideConfirmBuySellMenuCursorSprite();
+  SetVBlankCallback(DisableShopSortSelectBg0AfterSelectVBlankCallback);
   WaitForVBlank();
-  sub_8030A48();
+  UploadAllShopBoardRowsAndSortMenuToVram();
 }
 
 static void MoveUpInBuyShopSortModeMenu (void) {
   SetCursorToNextUpOptionInShopSortModeMenu();
   if (sCardShop.selectedMenuOption == SHOP_SORT_MODE_MENU_OPTION_EXIT)
-    sub_802FCF0(sCardShop.currentSortMode);
+    DrawShopSortModeIndicator(sCardShop.currentSortMode);
   else
-    sub_802FCF0(sCardShop.selectedMenuOption);
+    DrawShopSortModeIndicator(sCardShop.selectedMenuOption);
   UpdateConfirmBuySellMenuCursorSpritePos();
   UpdateConfirmBuySellMenuCursorBgSpritePos();
-  SetVBlankCallback(sub_8030710);
+  SetVBlankCallback(LoadShopOamInSortSelectVBlankCallback);
   WaitForVBlank();
-  sub_8030A10();
+  UploadShopSortSelectMenuTilemapToVram();
 }
 
 static void MoveDownInBuyShopSortModeMenu (void) {
   SetCursorToNextDownOptionInShopSortModeMenu();
   if (sCardShop.selectedMenuOption == SHOP_SORT_MODE_MENU_OPTION_EXIT)
-    sub_802FCF0(sCardShop.currentSortMode);
+    DrawShopSortModeIndicator(sCardShop.currentSortMode);
   else
-    sub_802FCF0(sCardShop.selectedMenuOption);
+    DrawShopSortModeIndicator(sCardShop.selectedMenuOption);
   UpdateConfirmBuySellMenuCursorSpritePos();
   UpdateConfirmBuySellMenuCursorBgSpritePos();
-  SetVBlankCallback(sub_8030710);
+  SetVBlankCallback(LoadShopOamInSortSelectVBlankCallback);
   WaitForVBlank();
-  sub_8030A10();
+  UploadShopSortSelectMenuTilemapToVram();
 }
 
 static void MoveLeftInBuyShopSortModeMenu (void) {
   SetCursorToNextLeftOptionInShopSortModeMenu();
   if (sCardShop.selectedMenuOption == SHOP_SORT_MODE_MENU_OPTION_EXIT)
-    sub_802FCF0(sCardShop.currentSortMode);
+    DrawShopSortModeIndicator(sCardShop.currentSortMode);
   else
-    sub_802FCF0(sCardShop.selectedMenuOption);
+    DrawShopSortModeIndicator(sCardShop.selectedMenuOption);
   UpdateConfirmBuySellMenuCursorSpritePos();
   UpdateConfirmBuySellMenuCursorBgSpritePos();
-  SetVBlankCallback(sub_8030710);
+  SetVBlankCallback(LoadShopOamInSortSelectVBlankCallback);
   WaitForVBlank();
-  sub_8030A10();
+  UploadShopSortSelectMenuTilemapToVram();
 }
 
 static void MoveRightInBuyShopSortModeMenu (void) {
   SetCursorToNextRightOptionInShopSortModeMenu();
   if (sCardShop.selectedMenuOption == SHOP_SORT_MODE_MENU_OPTION_EXIT)
-    sub_802FCF0(sCardShop.currentSortMode);
+    DrawShopSortModeIndicator(sCardShop.currentSortMode);
   else
-    sub_802FCF0(sCardShop.selectedMenuOption);
+    DrawShopSortModeIndicator(sCardShop.selectedMenuOption);
   UpdateConfirmBuySellMenuCursorSpritePos();
   UpdateConfirmBuySellMenuCursorBgSpritePos();
-  SetVBlankCallback(sub_8030710);
+  SetVBlankCallback(LoadShopOamInSortSelectVBlankCallback);
   WaitForVBlank();
-  sub_8030A10();
+  UploadShopSortSelectMenuTilemapToVram();
 }
 
 static void CancelBuyShopSortModeMenu (void) {
-  sub_802FCF0(sCardShop.currentSortMode);
-  sub_80300F8();
+  DrawShopSortModeIndicator(sCardShop.currentSortMode);
+  UpdateShopBoardCursorBgSpritePos();
   SetBgDimEffectLow();
-  sub_802FC6C();
-  SetVBlankCallback(sub_803073C);
+  HideConfirmBuySellMenuCursorSprite();
+  SetVBlankCallback(DisableShopSortSelectBg0AfterCancelVBlankCallback);
   WaitForVBlank();
-  sub_8030AF8();
+  UploadShopTilemapAfterSortCancelToVram();
 }
 
-static void sub_803060C (void) {
+static void SetupShopMainDisplayVBlankCallback (void) {
   DisableDisplay();
   REG_BG1CNT = BGCNT_PRIORITY(1) | BGCNT_CHARBASE(3) | BGCNT_16COLOR | BGCNT_SCREENBASE(31);
   REG_BG2CNT = BGCNT_PRIORITY(2) | BGCNT_CHARBASE(0) | BGCNT_256COLOR | BGCNT_SCREENBASE(18) | BGCNT_TXT256x512;
@@ -2904,67 +2904,67 @@ static void sub_803060C (void) {
   LoadBlendingRegs();
 }
 
-static void sub_8030654 (void) {
+static void LoadShopOamAfterInitVBlankCallback (void) {
   LoadOam();
 }
 
-static void sub_8030660 (void) {
+static void LoadShopOamAfterDetailsVBlankCallback (void) {
   LoadOam();
 }
 
 //unused?
-static void sub_803066C (void) {
+static void LoadShopOamUnusedVBlankCallback (void) {
   LoadOam();
 }
 
-static void sub_8030678 (void) {
+static void LoadShopOamAfterCursorMoveVBlankCallback (void) {
   LoadOam();
 }
 
-static void sub_8030684 (void) {
+static void LoadShopOamAfterScrollVBlankCallback (void) {
   LoadOam();
 }
 
-void sub_8030690 (void) {
+void EnableConfirmBuySellBg0VBlankCallback (void) {
   REG_BG0CNT = BGCNT_PRIORITY(0) | BGCNT_CHARBASE(3) | BGCNT_16COLOR | BGCNT_SCREENBASE(20);
   REG_DISPCNT |= DISPCNT_BG0_ON;
   LoadOam();
   LoadBlendingRegs();
 }
 
-static void sub_80306C0 (void) {
+static void DisableConfirmBuySellBg0VBlankCallback (void) {
   REG_DISPCNT &= ~DISPCNT_BG0_ON;
   LoadOam();
   LoadBlendingRegs();
 }
 
-static void sub_80306E0 (void) {
+static void EnableShopSortSelectBg0VBlankCallback (void) {
   REG_BG0CNT = BGCNT_PRIORITY(0) | BGCNT_CHARBASE(3) | BGCNT_16COLOR | BGCNT_SCREENBASE(21);
   REG_DISPCNT |= DISPCNT_BG0_ON;
   LoadOam();
   LoadBlendingRegs();
 }
 
-static void sub_8030710 (void) {
+static void LoadShopOamInSortSelectVBlankCallback (void) {
   LoadOam();
 }
 
-static void sub_803071C (void) {
+static void DisableShopSortSelectBg0AfterSelectVBlankCallback (void) {
   REG_DISPCNT &= ~DISPCNT_BG0_ON;
   LoadOam();
   LoadBlendingRegs();
 }
 
-static void sub_803073C (void) {
+static void DisableShopSortSelectBg0AfterCancelVBlankCallback (void) {
   REG_DISPCNT &= ~DISPCNT_BG0_ON;
   LoadOam();
   LoadBlendingRegs();
 }
 
-static void sub_803075C (void) {
+static void nullsub_803075C (void) {
 }
 
-static void sub_8030760 (void) {
+static void LoadShopMainScreenGfx (void) {
   LoadVRAM();
   LoadPalettes();
   LoadBlendingRegs();
@@ -2972,7 +2972,7 @@ static void sub_8030760 (void) {
   REG_DISPCNT = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON | DISPCNT_OBJWIN_ON;
 }
 
-static void sub_8030784 (void) {
+static void RestoreShopMainScreenGfx (void) {
   REG_BG0CNT = BGCNT_PRIORITY(0) | BGCNT_CHARBASE(3) | BGCNT_16COLOR | BGCNT_SCREENBASE(20);
   LoadVRAM();
   LoadPalettes();
@@ -2981,12 +2981,12 @@ static void sub_8030784 (void) {
   REG_DISPCNT = DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON | DISPCNT_OBJWIN_ON;
 }
 
-static void sub_80307B8 (void) {
+static void UploadShopPaletteAndTilemapToVram (void) {
   CpuCopy16(gPaletteBuffer + 0xB0, (u16*)(PLTT + 0x160), 0x40);
   CpuCopy16(gBgVram.cbb0 + 0xF520, (u8*)(BG_VRAM + 0xF520), 0x1C00);
 }
 
-static void sub_80307E4 (int arg0) {
+static void UploadShopBoardRowToVram (int arg0) {
   u8 arg0_u8 = arg0;
   u32 r1 = arg0_u8 * 0x1C00;
   CpuCopy16(gBgVram.cbb0 + 0x40 + r1, (u8*)BG_VRAM + 0x40 + r1, 0x1C00);
@@ -2995,7 +2995,7 @@ static void sub_80307E4 (int arg0) {
   LoadBgOffsets();
 }
 
-static void sub_803083C (int arg0) {
+static void UploadShopBoardRowAfterDownMoveToVram (int arg0) {
   u8 arg0_u8 = arg0;
   u32 r1;
   LoadBgOffsets();
@@ -3005,7 +3005,7 @@ static void sub_803083C (int arg0) {
   CpuCopy16(gBgVram.cbb0 + 0xF520, (u8*)BG_VRAM + 0xF520, 0x1C00);
 }
 
-static void sub_8030898 (void) {
+static void UploadAllShopBoardRowsToVram (void) {
   LoadBgOffsets();
   CpuCopy16(gBgVram.cbb0 + 0x7040, (u8*)BG_VRAM + 0x7040, 0x1C00);
   CpuCopy16(gBgVram.cbb0 + 0x40, (u8*)BG_VRAM + 0x40, 0x1C00);
@@ -3016,12 +3016,12 @@ static void sub_8030898 (void) {
   CpuCopy16(gBgVram.cbb0 + 0xF520, (u8*)BG_VRAM + 0xF520, 0x1C00);
 }
 
-static void sub_8030934 (void) {
+static void UploadShopConfirmMenuGfxToVram (void) {
   CpuCopy16(gBgVram.cbb0 + 0xD000, (u8*)BG_VRAM + 0xD000, 0x1000);
   CpuCopy16(gBgVram.cbb0 + 0xA000, (u8*)BG_VRAM + 0xA000, 0x800);
 }
 
-void sub_803096C (int arg0) {
+void UploadShopBoardRowAndConfirmMenuToVram (int arg0) {
   u8 arg0_u8 = arg0;
   u32 r1 = arg0_u8 * 0x1C00;
   CpuCopy16(gBgVram.cbb0 + 0x40 + r1, (u8*)BG_VRAM + 0x40 + r1, 0x1C00);
@@ -3030,17 +3030,17 @@ void sub_803096C (int arg0) {
   CpuCopy16(gBgVram.cbb0 + 0xA000, (u8*)BG_VRAM + 0xA000, 0x800);
 }
 
-static void sub_80309D8 (void) {
+static void UploadShopSortSelectMenuGfxToVram (void) {
   CpuCopy16(gBgVram.cbb0 + 0xD000, (u8*)BG_VRAM + 0xD000, 0x1800);
   CpuCopy16(gBgVram.cbb0 + 0xA800, (u8*)BG_VRAM + 0xA800, 0x800);
 }
 
-static void sub_8030A10 (void) {
+static void UploadShopSortSelectMenuTilemapToVram (void) {
   CpuCopy16(gBgVram.cbb0 + 0xA800, (u8*)BG_VRAM + 0xA800, 0x800);
   CpuCopy16(gBgVram.cbb0 + 0xF520, (u8*)BG_VRAM + 0xF520, 0x1C00);
 }
 
-static void sub_8030A48 (void) {
+static void UploadAllShopBoardRowsAndSortMenuToVram (void) {
   LoadBgOffsets();
   CpuCopy16(gBgVram.cbb0 + 0x7040, (u8*)BG_VRAM + 0x7040, 0x1C00);
   CpuCopy16(gBgVram.cbb0 + 0x40, (u8*)BG_VRAM + 0x40, 0x1C00);
@@ -3052,6 +3052,6 @@ static void sub_8030A48 (void) {
   CpuCopy16(gBgVram.cbb0 + 0xA800, (u8*)BG_VRAM + 0xA800, 0x800);
 }
 
-static void sub_8030AF8 (void) {
+static void UploadShopTilemapAfterSortCancelToVram (void) {
   CpuCopy16(gBgVram.cbb0 + 0xF520, (u8*)BG_VRAM + 0xF520, 0x1C00);
 }

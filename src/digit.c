@@ -1,6 +1,6 @@
 #include "global.h"
 
-void sub_800DD4C (void) {
+void MergeTileBuffers (void) {
   unsigned char i;
   for (i = 0; i < 64; i++) {
     if (!g2021B50[i])
@@ -11,7 +11,7 @@ void sub_800DD4C (void) {
 }
 
 // unused?
-static void sub_800DD88 (unsigned char* src, unsigned char* dest) {
+static void CopyNonZeroTileBytes (unsigned char* src, unsigned char* dest) {
   unsigned i;
   for (i = 0; i < 64; src++, dest++, i++)
     if (*src)

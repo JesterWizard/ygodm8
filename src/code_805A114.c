@@ -4,7 +4,7 @@
 // (see the per-file rule in the Makefile); the rest of the
 // code_80584B4 TU is built with agbcc -O1.
 __attribute__((section(".text_805A114")))
-void sub_805A114(u8 *track)
+void CgbModVol(u8 *track)
 {
   if (track[2] >= track[3]) {
     if ((track[2] >> 1) < track[3])

@@ -2,7 +2,7 @@
 
 //TODO: rename file something similar to big card gfx copy
 
-void sub_80267E0 (void);
+void CopyCardBorder (void);
 static void CopyStarIcons (void);
 
 
@@ -38,7 +38,7 @@ extern const unsigned short *gCardArtPalettes[];
 static void CopyCardArtDataToBuffers (void) {
   u8 i;
   u8 ok = 0x48;
-  sub_800E08C((void *)gCardArts[gCardInfo.id], gUnk_8E01364 + 32);
+  HuffUnCompAndBlockDeltaDecode((void *)gCardArts[gCardInfo.id], gUnk_8E01364 + 32);
   CpuFill16(0, gUnk_8E01364, 64); //clear first tile
   CpuCopy32(gCardArtPalettes[gCardInfo.id], gUnk_8E01368, 128);
   *gUnk_8E01368 = 0;
@@ -81,13 +81,13 @@ static void CopyAtkDigits (void) {
     if (gDigitBufferU16[i] != DIGIT_TERMINATOR) {
       CpuCopy32(&gUnk_89385D8[(gDigitBufferU16[i] + 2) * 16], g2021B50, 64);
       CpuCopy32(gUnk_8E01364 + (i + 0x72) * 32, g2021B10, 64);
-      sub_800DD4C();
+      MergeTileBuffers();
       CpuCopy32(g2021B90, gUnk_8E01364 + (i + 0x72) * 32, 64);
     }
     else if (i == 0 && gDigitBufferU16[4] != DIGIT_TERMINATOR) {
       CpuCopy32(gUnk_8938618, g2021B50, 64);
       CpuCopy32(gUnk_8E01364 + 0xE40, g2021B10, 64);
-      sub_800DD4C();
+      MergeTileBuffers();
       CpuCopy32(g2021B90, gUnk_8E01364 + 0xE40, 64);
     }
   }
@@ -100,13 +100,13 @@ static void CopyDefDigits (void) {
     if (gDigitBufferU16[i] != DIGIT_TERMINATOR) {
       CpuCopy32(&gUnk_89385D8[(gDigitBufferU16[i] + 2) * 16], g2021B50, 64);
       CpuCopy32(gUnk_8E01364 + (i + 0x77) * 32, g2021B10, 64);
-      sub_800DD4C();
+      MergeTileBuffers();
       CpuCopy32(g2021B90, gUnk_8E01364 + (i + 0x77) * 32, 64);
     }
     else if (i == 0 && gDigitBufferU16[4] != DIGIT_TERMINATOR) {
       CpuCopy32(gUnk_89385D8, g2021B50, 64);
       CpuCopy32(gUnk_8E01364 + 0xEE0, g2021B10, 64);
-      sub_800DD4C();
+      MergeTileBuffers();
       CpuCopy32(g2021B90, gUnk_8E01364 + 0xEE0, 64);
     }
   }
@@ -142,17 +142,17 @@ static void CopyCardName (void) {
       r1 = name[1] << 8 | name[0];
       name += 2;
     }
-    sub_8020968(buffer, r1, 0x44A);
+    CopyCharTilesToVRAMBuffer(buffer, r1, 0x44A);
     CpuFill32(0, g2021B50, 64);
     CpuCopy32(buffer, g2021B50 + 40, 24);
     CpuCopy32(gUnk_8E01364 + (pos * 2 + 133) * 32, g2021B10, 64);
-    sub_800DD4C();
+    MergeTileBuffers();
     CpuCopy32(g2021B90, gUnk_8E01364 + (pos * 2 + 133) * 32, 64);
 
     CpuFill32(0, g2021B50, 64);
     CpuCopy32(&buffer[6], g2021B50, 40);
     CpuCopy32(gUnk_8E01364 + (pos * 2 + 134) * 32, g2021B10, 64);
-    sub_800DD4C();
+    MergeTileBuffers();
     CpuCopy32(g2021B90, gUnk_8E01364 + (pos * 2 + 134) * 32, 64);
     pos++;
   }
@@ -160,7 +160,7 @@ static void CopyCardName (void) {
 
 //TODO: rename to CopyCardGraphics (BigCardGraphics?)
 void PrintCard (void) {
-  sub_80267E0();
+  CopyCardBorder();
   CopyCardArtDataToBuffers();
   CopyAttributeIcon();
   CopyTypeIcon();
@@ -170,7 +170,7 @@ void PrintCard (void) {
   CopyCardName();
 }
 
-void sub_80267E0 (void) {
+void CopyCardBorder (void) {
   u16 i;
   CpuCopy16(gUnk_8938384, gUnk_8E0136C, 532);
   for (i = 0; i < 266; i++)
@@ -188,7 +188,7 @@ static void CopyStarIcons (void) {
   CpuCopy32(gUnk_8938598, g2021B50, 64);
   for (; numStars; numStars--) {
     CpuCopy32(gUnk_8E01364 + (114 - numStars) * 32, g2021B10, 64);
-    sub_800DD4C();
+    MergeTileBuffers();
     CpuCopy32(g2021B90, gUnk_8E01364 + (114 - numStars) * 32, 64);
   }
 }

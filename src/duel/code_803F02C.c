@@ -1233,7 +1233,7 @@ void MoveCursorLeft (void);
 void MoveCursorRight (void);
 void HandleAButtonAction (void);
 void sub_8042F04 (void);
-void sub_8041014 (void);
+void FlushDuelTextboxTiles (void);
 void sub_8044B2C (void);
 void UpdateAllDuelGfx (void);
 void HandleBButtonAction (void);
@@ -1279,7 +1279,7 @@ void PlayerTurnMain (void) {
       case 6:
         sub_8042F04();
         WaitForVBlank();
-        sub_8041014();
+        FlushDuelTextboxTiles();
         break;
       case 7:
         sub_8044B2C();
@@ -1309,7 +1309,7 @@ extern u16 g80F0A50[][30];
 
 void sub_800800C(unsigned char, unsigned char, u16, u16);
 u16 sub_08007FEC(unsigned char, unsigned char, u16);
-void sub_8008BF8 (void * dest);
+void CopyCardIconPalette (void * dest);
 
 
 
@@ -1323,7 +1323,7 @@ void sub_8040B4C (void) {
   gBG1VOFS = 0;
   CpuCopy16(g80F09D0, gBgVram.cbb2, 64);
   CpuCopy16(g80F0F00, &gPaletteBuffer[0x30], 32);
-  sub_8008BF8(&gPaletteBuffer[0x40]);
+  CopyCardIconPalette(&gPaletteBuffer[0x40]);
   CpuCopy16(g80F3160, &gPaletteBuffer[0x70], 32);
   for (i = 0; i < 20; i++)
     CpuCopy16(g80F0A50[i], gBgVram.sbb1D[i], 64);

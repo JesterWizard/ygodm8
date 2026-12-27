@@ -1228,13 +1228,13 @@ static void LeftoverRitualFromSacredCards_804B058 (void) {
   u8 zones[3];
   u8 ritualId;
 
-  if ((unsigned char)sub_804B144(zones, gRitualComponents[29]) == 1)
+  if ((unsigned char)FindRitualComponentZones(zones, gRitualComponents[29]) == 1)
     ritualId = 29;
-  else if ((unsigned char)sub_804B144(zones, gRitualComponents[28]) == 1)
+  else if ((unsigned char)FindRitualComponentZones(zones, gRitualComponents[28]) == 1)
     ritualId = 28;
-  else if ((unsigned char)sub_804B144(zones, gRitualComponents[27]) == 1)
+  else if ((unsigned char)FindRitualComponentZones(zones, gRitualComponents[27]) == 1)
     ritualId = 27;
-  else if ((unsigned char)sub_804B144(zones, gRitualComponents[5]) == 1)
+  else if ((unsigned char)FindRitualComponentZones(zones, gRitualComponents[5]) == 1)
     ritualId = 5;
   else
     return;
@@ -1254,7 +1254,7 @@ static void LeftoverRitualFromSacredCards_804B058 (void) {
   }
 }
 
-unsigned sub_804B144 (u8* zones, u16* ritualArr)
+unsigned FindRitualComponentZones (u8* zones, u16* ritualArr)
 {
   u8 i;
 

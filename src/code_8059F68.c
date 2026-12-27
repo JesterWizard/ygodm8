@@ -4,7 +4,7 @@
 // (see the per-file rule in the Makefile); the rest of the
 // code_80584B4 TU is built with agbcc -O1.
 __attribute__((section(".text_8059F68")))
-void sub_8059F68(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track)
+void TrkVolPitSet(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track)
 {
   u32 vol;
   s32 pan;

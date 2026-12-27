@@ -128,7 +128,7 @@ $(C_BUILDDIR)/m4a_old.o: $(C_SUBDIR)/m4a_old.c include/constants/card_ids.h | to
 	$(AS) $(ASFLAGS) $(C_BUILDDIR)/m4a_old.s -o $@
 
 # sub_805882C's TU was built at -O1 (see CFLAGS_O1 above).
-# sub_80594D0 is a 26-byte body: relax only its section alignment to
+# ClearPlyTrackModulation (sub_80594D0) is a 26-byte body: relax only its section alignment to
 # 2 bytes so the assembler does not pad it with a c046 halfword;
 # retail has 0000 there (the linker gap before the following asm
 # blob, whose THUMB_FUNC_START aligns to 4).
@@ -137,7 +137,7 @@ $(C_BUILDDIR)/code_80584B4.o: $(C_SUBDIR)/code_80584B4.c include/constants/card_
 	@mkdir -p $(dir $@)
 	$(CPP) $(CPPFLAGS) -MMD -MP -MT $@ -MF $(C_BUILDDIR)/code_80584B4.d $< -o $(C_BUILDDIR)/code_80584B4.i
 	@$(PREPROC) $(C_BUILDDIR)/code_80584B4.i charmap.txt | $(CC1) $(CFLAGS_O1) -o $(C_BUILDDIR)/code_80584B4.s
-	@sed -i '/section \.text_80594D0/,/sub_80594D0:/ s/align[[:space:]]*2, 0/align\t1, 0/' $(C_BUILDDIR)/code_80584B4.s
+	@sed -i '/section \.text_80594D0/,/ClearPlyTrackModulation:/ s/align[[:space:]]*2, 0/align\t1, 0/' $(C_BUILDDIR)/code_80584B4.s
 	@echo ".text\n\t.align\t2, 0\n" >> $(C_BUILDDIR)/code_80584B4.s
 	@echo "AS      $@"
 	$(AS) $(ASFLAGS) $(C_BUILDDIR)/code_80584B4.s -o $@

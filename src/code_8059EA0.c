@@ -6,7 +6,7 @@
 void sub_805921C (struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track);
 
 __attribute__((section(".text_8059EA0")))
-void sub_8059EA0 (struct MusicPlayerInfo *mplayInfo)
+void FadeOutBody (struct MusicPlayerInfo *mplayInfo)
 {
   s32 i;
   struct MusicPlayerTrack *track;

@@ -70,7 +70,7 @@ enum Language
 extern u8 gLanguage;
 
 void FadeOutMusic (unsigned);
-void sub_8034FEC (unsigned);
+void StopSongByNumber (unsigned);
 void AddCardQtyToTrunk (unsigned, unsigned);
 void RemoveCardQtyFromTrunk (unsigned, unsigned);
 extern const u8 *gUnk_8E00E30[];
@@ -266,7 +266,7 @@ extern const unsigned short g8102490[];
 
 /*NOTES:
 Card details:
-sub_80267E0 - Draw card border;  08938384 - 0x214; 089361F8 - 0x2000
+CopyCardBorder - Draw card border;  08938384 - 0x214; 089361F8 - 0x2000
 sub_80262B0 - Draw card art (and description?)
 sub_802634C - Draw card type
 sub_80263DC - Draw card attribute

@@ -193,7 +193,7 @@ _08058D7E:
 	strb r1, [r4]
 _08058D8C:
 	adds r0, r4, #0
-	bl sub_8058D54
+	bl RealClearChain
 	ldr r4, [r4, #0x34]
 	cmp r4, #0
 	bne _08058D7E
@@ -810,7 +810,7 @@ _080593C4:
 	beq _08059476
 _080593D0:
 	adds r0, r4, #0
-	bl sub_805999C
+	bl ClearChain
 	movs r1, #0
 	str r1, [r4, #0x30]
 	ldr r3, [r5, #0x20]
@@ -826,11 +826,11 @@ _080593E4:
 	cmp r0, r1
 	beq _080593F6
 	adds r1, r5, #0
-	bl sub_80594D0
+	bl ClearPlyTrackModulation
 _080593F6:
 	ldr r0, [sp]
 	adds r1, r5, #0
-	bl sub_8059F68
+	bl TrkVolPitSet
 	ldr r0, [r5, #4]
 	str r0, [r4, #0x10]
 	ldr r0, [sp, #0x10]
@@ -884,7 +884,7 @@ _0805945E:
 	ldrb r2, [r5, #9]
 	adds r1, r3, #0
 	adds r0, r7, #0
-	bl sub_8059520
+	bl MidiKeyToFreq
 _08059468:
 	str r0, [r4, #0x20]
 	movs r0, #0x80
@@ -964,7 +964,7 @@ sub_80594F8: @ 0x080594F8
 	strb r3, [r1, #0x19]
 	cmp r3, #0
 	bne _08059508
-	bl sub_80594D0
+	bl ClearPlyTrackModulation
 _08059508:
 	bx ip
 	.byte 0x00, 0x00
@@ -976,7 +976,7 @@ sub_805950C: @ 0x0805950C
 	strb r3, [r1, #0x17]
 	cmp r3, #0
 	bne _0805951C
-	bl sub_80594D0
+	bl ClearPlyTrackModulation
 _0805951C:
 	bx ip
 	.byte 0x00, 0x00

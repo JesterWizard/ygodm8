@@ -425,13 +425,13 @@ static void sub_801BB7C (void) {
 void sub_801BC00 (void) {
   struct DuelText duelText;
   if (gDuelType == DUEL_TYPE_LINK) {
-    sub_80240BC(&duelText);
+    ResetLinkDuelTextData(&duelText);
     duelText.textId = DUEL_TEXT_LINKING;
-    sub_802408C(&duelText);
+    DisplayLinkingDuelText(&duelText);
     g2021D98 = 4;
-    sub_8024548();
+    DispatchLinkDuelSendHandler();
     do {
-      sub_8024354();
+      ExchangeLinkDuelPacketWithChecksum();
     } while (g3000C6C);
   }
   sub_801B66C();
@@ -562,7 +562,7 @@ static void sub_801BFB0 (unsigned char arg0) {
     gOamBuffer[i * 4 + 3] = 0;
   }
   CpuCopy16(sFlamePalette, gPaletteBuffer + 256, 32);
-  sub_803EEFC(0, sFlameTiles, 0x80);
+  CopySpriteTilesToObjCharBuffer(0, sFlameTiles, 0x80);
   for (i = 0; i < 3; i++)
     for (j = 0; j < 4; j++) {
       gE0061C[i * 4 + j].unk0 = x + i * 40;
@@ -768,8 +768,8 @@ static void sub_801C5C4 (void) {
 static void sub_801C610 (unsigned char arg0) {
   unsigned short i;
   CpuCopy16(g80B4894, gPaletteBuffer + 256, 32);
-  sub_803EEFC(0, g80B1E94, 256);
-  sub_803EEFC(1, g80B3E94, 80);
+  CopySpriteTilesToObjCharBuffer(0, g80B1E94, 256);
+  CopySpriteTilesToObjCharBuffer(1, g80B3E94, 80);
   for (i = 0; i < 128; i++) {
     gOamBuffer[i * 4] = 0xA0;
     gOamBuffer[i * 4 + 1] = 0xF0;
@@ -891,7 +891,7 @@ static void sub_801C870 (unsigned char arg0) {
 static void sub_801C98C (unsigned char arg0) {
   unsigned short i;
   CpuCopy32(g80B8954, gPaletteBuffer + 256, 32);
-  sub_803EEFC(0, g80B6954, 256);
+  CopySpriteTilesToObjCharBuffer(0, g80B6954, 256);
   for (i = 0; i < 128; i++) {
     gOamBuffer[i * 4] = 0xA0;
     gOamBuffer[i * 4 + 1] = 0xF0;
@@ -972,9 +972,9 @@ static void sub_801CB24 (unsigned char arg0) {
   g8E00AA0->unk8 = 0;
   CpuCopy16(g80B4894, gPaletteBuffer + 256, 32);
   CpuCopy16(g80B68B4, gPaletteBuffer + 256 + 16, 32);
-  sub_803EEFC(0, g80B1E94, 256);
-  sub_803EEFC(1, g80B3E94, 80);
-  sub_803EEFC(2, g80B48B4, 256);
+  CopySpriteTilesToObjCharBuffer(0, g80B1E94, 256);
+  CopySpriteTilesToObjCharBuffer(1, g80B3E94, 80);
+  CopySpriteTilesToObjCharBuffer(2, g80B48B4, 256);
   for (i = 0; i < 128; i++) {
     gOamBuffer[i * 4] = 0xA0;
     gOamBuffer[i * 4 + 1] = 0xF0;

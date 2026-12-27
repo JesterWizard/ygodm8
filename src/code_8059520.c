@@ -4,7 +4,7 @@
 // the rest of the code_80584B4 TU is built at -O1, so it lives in its
 // own TU (built by the default -O2 rule).
 __attribute__((section(".text_8059520")))
-u32 sub_8059520 (struct WaveData *wav, u8 key, u8 fineAdjust)
+u32 MidiKeyToFreq (struct WaveData *wav, u8 key, u8 fineAdjust)
 {
   u32 val1;
   u32 val2;
@@ -25,5 +25,5 @@ u32 sub_8059520 (struct WaveData *wav, u8 key, u8 fineAdjust)
 }
 
 __attribute__((section(".text_8059584")))
-void sub_8059584(void) {}
+void nullsub_8059584(void) {}
 asm(".align 2, 0");

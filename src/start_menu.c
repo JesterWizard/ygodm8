@@ -2,13 +2,13 @@
 
 
 static void LoadStartMenuGraphics (void);
-static void sub_8005BE0 (void);
-static void sub_8005C38 (void);
-static void sub_8005C54 (void);
+static void ReloadStartMenuGraphics (void);
+static void VBlankCbStartMenuDisplay (void);
+static void VBlankCbStartMenuLoading (void);
 static void UpdateCursorPosition (u8);
 static void DisplayCostMessage (void);
 static void DisplayIncompleteDeckMessage (void);
-static void sub_8005CB8 (void);
+static void ApplyBlendAndWaitForButtonPress (void);
 static void InitStartMenuData (void);
 
 extern unsigned char gStartMenuBgTiles[]; //(also status menu tiles; only the palette is updated)
@@ -45,7 +45,7 @@ static void StartMenuMain (void) {
       if (!IsPlayerDeckFull()) {
         PlayMusic(SFX_FORBIDDEN);
         DisplayIncompleteDeckMessage();
-        sub_8005BE0();
+        ReloadStartMenuGraphics();
       }
       else if (IsCostWithinCapacity()) {
         if (IsPlayerDeckFull() != TRUE || IsCostWithinCapacity() != TRUE)
@@ -56,7 +56,7 @@ static void StartMenuMain (void) {
       else {
         PlayMusic(SFX_FORBIDDEN);
         DisplayCostMessage();
-        sub_8005BE0();
+        ReloadStartMenuGraphics();
       }
     }
     here:
@@ -73,7 +73,7 @@ static void StartMenuMain (void) {
         if (gNewButtons & A_BUTTON) {
           PlayMusic(SFX_SELECT);
           StatusMenu();
-          sub_8005BE0();
+          ReloadStartMenuGraphics();
         }
         break;
       case 1:
@@ -103,7 +103,7 @@ static void StartMenuMain (void) {
   DisableDisplay();
 }
 
-static void sub_8005894 (void) {
+static void LoadStartMenuCursorAndTextGraphics (void) {
   u8 i;
   LZ77UnCompWram(gStartMenuCursorTiles, gBgVram.cbb4);
   for (i = 0; i < 20; i++)
@@ -121,7 +121,7 @@ static void sub_8005894 (void) {
   CopyStringTilesToVRAMBuffer(&gBgVram.cbb2[0x5520], sText_Deck, 0x901);
 }
 
-static void sub_80059D4 (void) {
+static void LoadStartMenuGfxRegs (void) {
   u16 i;
   for (i = 0; i < 128; i++) {
     gOamBuffer[i * 4] = 0xA0;
@@ -178,37 +178,37 @@ static void LoadStartMenuGraphics (void) {
   LoadVRAM();
   DisableDisplay();
   LZ77UnCompWram(gStartMenuBgTiles, gBgVram.cbb0);
-  sub_8005894();
+  LoadStartMenuCursorAndTextGraphics();
   for (i = 0; i < 20; i++)
     DmaCopy16(3, gUnk_8079444[i], gBgVram.sbb1E[i], 60);
   CpuCopy16(gUnk_8079424, &gPaletteBuffer[0xF0], 32);
-  SetVBlankCallback(sub_8005C38);
+  SetVBlankCallback(VBlankCbStartMenuDisplay);
   LoadBgVRAM();
   LoadCharblock4();
   LoadPalettes();
   WaitForVBlank();
 }
 
-static void sub_8005BE0 (void) {
+static void ReloadStartMenuGraphics (void) {
   CpuCopy16(gStartMenuBgPalette, gPaletteBuffer, 32);
   CpuCopy16(gStartMenuCursorPalette, gPaletteBuffer + 256, 32);
-  sub_8005894();
-  SetVBlankCallback(sub_8005C54);
+  LoadStartMenuCursorAndTextGraphics();
+  SetVBlankCallback(VBlankCbStartMenuLoading);
   LoadCharblock4();
   LoadCharblock3();
   LoadPalettes();
-  SetVBlankCallback(sub_8005C38);
+  SetVBlankCallback(VBlankCbStartMenuDisplay);
   WaitForVBlank();
 }
 
-static void sub_8005C38 (void) {
+static void VBlankCbStartMenuDisplay (void) {
   *((vu8*)REG_ADDR_WININ) = 0x3C;
   *((vu8*)REG_ADDR_WINOUT) = 8;
-  sub_80059D4();
+  LoadStartMenuGfxRegs();
 }
 
-static void sub_8005C54 (void) {
-  sub_80059D4();
+static void VBlankCbStartMenuLoading (void) {
+  LoadStartMenuGfxRegs();
 }
 
 static void UpdateCursorPosition (u8 cursorPos) {
@@ -220,16 +220,16 @@ static void UpdateCursorPosition (u8 cursorPos) {
 static void DisplayCostMessage (void) {
   REG_DISPCNT = DISPCNT_BG0_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON;
   LoadBgOffsets();
-  sub_8005CB8();
+  ApplyBlendAndWaitForButtonPress();
 }
 
 static void DisplayIncompleteDeckMessage (void) {
   REG_DISPCNT = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON;
   LoadBgOffsets();
-  sub_8005CB8();
+  ApplyBlendAndWaitForButtonPress();
 }
 
-static void sub_8005CB8 (void) {
+static void ApplyBlendAndWaitForButtonPress (void) {
   gBLDCNT = 0xFC;
   gBLDY = 8;
   LoadBlendingRegs();

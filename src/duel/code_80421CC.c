@@ -139,8 +139,8 @@ extern unsigned char gIsPlayerTurnOver;
 
 
 
-void sub_8041050 (void);
-void sub_8041014 (void);
+void FlushDuelCardDetailGfx (void);
+void FlushDuelTextboxTiles (void);
 u32 CanPlayerSeeCard (unsigned char y, unsigned char x);
 
 extern u16 gNewButtons;
@@ -168,28 +168,28 @@ void BMenuMain (void) {
       cursorState = gNextUpB_MenuOption[cursorState];
       sub_80428EC(cursorState);
       WaitForVBlank();
-      sub_8041014();
+      FlushDuelTextboxTiles();
     }
     else if (gRepeatedOrNewButtons & DPAD_DOWN) {
       PlayMusic(SFX_MOVE_CURSOR);
       cursorState = gNextDownB_MenuOption[cursorState];
       sub_80428EC(cursorState);
       WaitForVBlank();
-      sub_8041014();
+      FlushDuelTextboxTiles();
     }
     else if (gRepeatedOrNewButtons & DPAD_RIGHT) {
       PlayMusic(SFX_MOVE_CURSOR);
       cursorState = gNextRightB_MenuOption[cursorState];
       sub_80428EC(cursorState);
       WaitForVBlank();
-      sub_8041014();
+      FlushDuelTextboxTiles();
     }
     else if (gRepeatedOrNewButtons & DPAD_LEFT) {
       PlayMusic(SFX_MOVE_CURSOR);
       cursorState = gNextLeftB_MenuOption[cursorState];
       sub_80428EC(cursorState);
       WaitForVBlank();
-      sub_8041014();
+      FlushDuelTextboxTiles();
     }
     else if (gNewButtons & A_BUTTON) {
       switch (cursorState) {
@@ -370,7 +370,7 @@ static void InitBMenu (unsigned char arg0) {
     ((union N*)&gBgVram)->b[0x74CA - i] = gDigitBufferU16[4 - i] + 65 | 0x3000;
   sub_80428EC(arg0);
   WaitForVBlank();
-  sub_8041014();
+  FlushDuelTextboxTiles();
   REG_DISPCNT = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
   REG_WIN1H = 0xF0;
   REG_WIN1V = 0x98;
@@ -427,7 +427,7 @@ unsigned HandlePlayerMonsterAction (void) {
         break;
       sub_8042C64(cursorState);
       WaitForVBlank();
-      sub_8041014();
+      FlushDuelTextboxTiles();
     }
     if (gNewButtons & A_BUTTON) {
       switch (cursorState) {
@@ -482,7 +482,7 @@ static void sub_8042ADC (unsigned char arg0) {
   REG_WIN1H = 0xCD4;
   REG_WIN1V = 0x143C;
   *(vu8*)(0x4000049) = 54;
-  sub_8041014();
+  FlushDuelTextboxTiles();
   REG_BLDY = 10;
   REG_WINOUT = 31;
   REG_DISPCNT = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
@@ -545,7 +545,7 @@ static void sub_8042E80 (void) {
   gBG0HOFS = gBG2HOFS;
   gBG0VOFS = gBG2VOFS;
   WaitForVBlank();
-  sub_8041050();
+  FlushDuelCardDetailGfx();
   REG_DISPCNT = DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
   REG_WIN1H = 0xF0;
   REG_WIN1V = 0x98;

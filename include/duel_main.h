@@ -16,6 +16,6 @@ void MosaicEffect (void);
 unsigned char GetRitualNumTributes (unsigned short);
 
 void LinkDuelMain (void);
-void sub_8022080 (void);
+void WaitForLinkSync (void);
 
 #endif // GUARD_DUEL_MAIN_H

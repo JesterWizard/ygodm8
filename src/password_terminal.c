@@ -454,7 +454,7 @@ static void InitPasswordTerminalData (void) {
   sTerminal->numpadDigitAnimationCounter = 0;
 }
 
-static void sub_8025BA0 (void) {
+static void nullsub_8025BA0 (void) {
 }
 
 static void MoveCurrentDisplayDigitLeft (void) {
@@ -646,7 +646,7 @@ static void EnableTerminalDisplay (void) {
 static void EmptyFunc_8026014 (void) {
 }
 
-static void sub_8026018 (void) {
+static void nullsub_8026018 (void) {
 }
 
 static void InitializeTerminalDisplay (void) {
@@ -660,7 +660,7 @@ static void InitializeTerminalDisplay (void) {
   LoadBgOffsets();
 }
 
-static void sub_802605C (void) {
+static void nullsub_802605C (void) {
 }
 
 static void RefreshGraphicsAndSprites (void) {

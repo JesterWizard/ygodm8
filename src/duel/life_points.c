@@ -22,7 +22,7 @@ void InitLifePoints (void) {
 }
 
 //unused?
-static void sub_8048CC8 (unsigned lifePoints) {
+static void SetLifePointsOutsideDuel (unsigned lifePoints) {
   if (lifePoints > 65000)
     lifePoints = 65000;
   gLifePointsOutsideDuel = lifePoints;
@@ -46,7 +46,7 @@ void FullyRestoreLifePoints (void) {
 }
 
 //unused?
-static void sub_8048D20 (unsigned char i, unsigned short arg1) {
+static void IncreaseDuelLifePoints (unsigned char i, unsigned short arg1) {
   if (gDuelLifePoints[i] + arg1 >= 65000)
     gDuelLifePoints[i] = 65000;
   else
@@ -54,7 +54,7 @@ static void sub_8048D20 (unsigned char i, unsigned short arg1) {
 }
 
 //unused?
-static void sub_8048D48 (unsigned char i, unsigned short arg1) {
+static void DecreaseDuelLifePoints (unsigned char i, unsigned short arg1) {
   if (gDuelLifePoints[i] - arg1 <= 0)
     gDuelLifePoints[i] = 0;
   else

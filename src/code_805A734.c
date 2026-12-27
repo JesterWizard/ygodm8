@@ -4,7 +4,7 @@
 // (see the per-file rule in the Makefile); the rest of the
 // code_80584B4 TU is built with agbcc -O1.
 __attribute__((section(".text_805A734")))
-void sub_805A734(struct MusicPlayerTrack *track)
+void ClearModM(struct MusicPlayerTrack *track)
 {
   track->lfoSpeedC = 0;
   track->modM = 0;

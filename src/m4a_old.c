@@ -2,22 +2,22 @@
 
 extern struct MusicPlayer g8AFBD0C[];
 extern struct Song g8AFBDE4[];
-void sub_8059588(struct MusicPlayerInfo *);
-void sub_8059D7C(struct MusicPlayerInfo *, struct SongHeader *);
+void MPlayContinue(struct MusicPlayerInfo *);
+void MPlayStart(struct MusicPlayerInfo *, struct SongHeader *);
 __attribute__((section(".text_8059648")))
 void m4aSongNumStart(unsigned short n) {
   struct MusicPlayer *mplayTable = g8AFBD0C;
   struct Song *songTable = g8AFBDE4;
   struct Song *song = &songTable[n];
   struct MusicPlayer *mplay = &mplayTable[song->ms];
-  sub_8059D7C(mplay->info, song->header);
+  MPlayStart(mplay->info, song->header);
 }
 asm(".align 2, 0");
 
 extern struct MusicPlayer g8AFBD0C[];
 extern struct Song g8AFBDE4[];
-void sub_8059588(struct MusicPlayerInfo *);
-void sub_8059D7C(struct MusicPlayerInfo *, struct SongHeader *);
+void MPlayContinue(struct MusicPlayerInfo *);
+void MPlayStart(struct MusicPlayerInfo *, struct SongHeader *);
 __attribute__((section(".text_8059674")))
 void m4aSongNumStartOrChange(unsigned short n) {
   struct MusicPlayer *mplayTable = g8AFBD0C;
@@ -25,37 +25,37 @@ void m4aSongNumStartOrChange(unsigned short n) {
   struct Song *song = &songTable[n];
   struct MusicPlayer *mplay = &mplayTable[song->ms];
   if (mplay->info->songHeader != song->header) {
-    sub_8059D7C(mplay->info, song->header);
+    MPlayStart(mplay->info, song->header);
   } else if ((mplay->info->status & 0xFFFF) == 0 || (mplay->info->status & 0x80000000)) {
-    sub_8059D7C(mplay->info, song->header);
+    MPlayStart(mplay->info, song->header);
   }
 }
 asm(".align 2, 0");
 
 extern struct MusicPlayer g8AFBD0C[];
 extern struct Song g8AFBDE4[];
-void sub_8059588(struct MusicPlayerInfo *);
-void sub_8059D7C(struct MusicPlayerInfo *, struct SongHeader *);
+void MPlayContinue(struct MusicPlayerInfo *);
+void MPlayStart(struct MusicPlayerInfo *, struct SongHeader *);
 __attribute__((section(".text_80596C0")))
-void sub_80596C0(unsigned short n) {
+void m4aSongNumStartOrContinue(unsigned short n) {
   struct MusicPlayer *mplayTable = g8AFBD0C;
   struct Song *songTable = g8AFBDE4;
   struct Song *song = &songTable[n];
   struct MusicPlayer *mplay = &mplayTable[song->ms];
   if (mplay->info->songHeader != song->header) {
-    sub_8059D7C(mplay->info, song->header);
+    MPlayStart(mplay->info, song->header);
   } else if ((mplay->info->status & 0xFFFF) == 0) {
-    sub_8059D7C(mplay->info, song->header);
+    MPlayStart(mplay->info, song->header);
   } else if (mplay->info->status & 0x80000000) {
-    sub_8059588(mplay->info);
+    MPlayContinue(mplay->info);
   }
 }
 asm(".align 2, 0");
 
-void sub_805A734(struct MusicPlayerTrack *track);
+void ClearModM(struct MusicPlayerTrack *track);
 
 __attribute__((section(".text_805A754")))
-void sub_805A754(struct MusicPlayerInfo *mplayInfo, u16 trackBits, u8 modDepth)
+void m4aMPlayModDepthSet(struct MusicPlayerInfo *mplayInfo, u16 trackBits, u8 modDepth)
 {
     s32 i;
     u32 bit;
@@ -79,7 +79,7 @@ void sub_805A754(struct MusicPlayerInfo *mplayInfo, u16 trackBits, u8 modDepth)
                 track->mod = modDepth;
 
                 if (!track->mod)
-                    sub_805A734(track);
+                    ClearModM(track);
             }
         }
 
@@ -92,10 +92,10 @@ void sub_805A754(struct MusicPlayerInfo *mplayInfo, u16 trackBits, u8 modDepth)
 }
 asm(".align 2, 0");
 
-void sub_805A734(struct MusicPlayerTrack *track);
+void ClearModM(struct MusicPlayerTrack *track);
 
 __attribute__((section(".text_805A7C8")))
-void sub_805A7C8(struct MusicPlayerInfo *mplayInfo, u16 trackBits, u8 lfoSpeed)
+void m4aMPlayLFOSpeedSet(struct MusicPlayerInfo *mplayInfo, u16 trackBits, u8 lfoSpeed)
 {
     s32 i;
     u32 bit;
@@ -119,7 +119,7 @@ void sub_805A7C8(struct MusicPlayerInfo *mplayInfo, u16 trackBits, u8 lfoSpeed)
                 track->lfoSpeed = lfoSpeed;
 
                 if (!track->lfoSpeed)
-                    sub_805A734(track);
+                    ClearModM(track);
             }
         }
 
@@ -132,8 +132,8 @@ void sub_805A7C8(struct MusicPlayerInfo *mplayInfo, u16 trackBits, u8 lfoSpeed)
 }
 asm(".align 2, 0");
 
-void sub_8059588(struct MusicPlayerInfo *);
-void sub_8059D7C(struct MusicPlayerInfo *, struct SongHeader *);
+void MPlayContinue(struct MusicPlayerInfo *);
+void MPlayStart(struct MusicPlayerInfo *, struct SongHeader *);
 __attribute__((section(".text_8059714")))
 void m4aSongNumStop(unsigned short n) {
   struct MusicPlayerInfo *info;
@@ -143,14 +143,14 @@ void m4aSongNumStop(unsigned short n) {
 }
 asm(".align 2, 0");
 
-void sub_8059588(struct MusicPlayerInfo *);
-void sub_8059D7C(struct MusicPlayerInfo *, struct SongHeader *);
+void MPlayContinue(struct MusicPlayerInfo *);
+void MPlayStart(struct MusicPlayerInfo *, struct SongHeader *);
 __attribute__((section(".text_8059748")))
-void sub_8059748(unsigned short n) {
+void m4aSongNumContinue(unsigned short n) {
   struct MusicPlayerInfo *info;
   info = g8AFBD0C[g8AFBDE4[n].ms].info;
   if (info->songHeader == g8AFBDE4[n].header)
-    sub_8059588(info);
+    MPlayContinue(info);
 }
 asm(".align 2, 0");
 

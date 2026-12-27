@@ -2,19 +2,19 @@
 
 
 void sub_800A5F0 (u8);
-void sub_801E27C (void);
-void sub_801E66C (void);
+void LoadDeckMenuBackgroundGfx (void);
+void DrawDeckMenuCardList (void);
 void sub_801F060 (void);
 u8 GetDeckMenuDisplayMode (void);
-void sub_801E9EC (void);
-void sub_801EB4C (void);
-void sub_801E928 (void);
+void DrawDeckCardAtkDefDigits (void);
+void DrawDeckCardAttributeTypeIcons (void);
+void FillBlankDeckCardDetailTiles (void);
 u16 GetSelectedCardWithOffset (u8);
 void sub_801F390 (void);
 int ProcessInputDeckSubmenus (void);
 u8 sub_801F0F0 (u16, u16*);
 int GetDeckCardQty (u16);
-void sub_801DF40 (void);
+void LoadDeckSortSubmenuBackground (void);
 void sub_801F320 (void);
 void sub_801F1C0 (void);
 void sub_801F210 (void);
@@ -114,14 +114,14 @@ void sub_801EF30 (u8 arg0) {
       sub_800A5F0(0);
       break;
     case 2:
-      sub_801E27C();
-      sub_801E66C();
+      LoadDeckMenuBackgroundGfx();
+      DrawDeckMenuCardList();
       sub_801F060();
       sub_801EED8(gDeckMenu.sortMode);
       sub_800A5F0(1);
       break;
     case 3:
-      sub_801E66C();
+      DrawDeckMenuCardList();
     case 4:
       sub_801F060();
     case 5:
@@ -129,7 +129,7 @@ void sub_801EF30 (u8 arg0) {
       break;
     case 6:
     case 7:
-      sub_801E66C();
+      DrawDeckMenuCardList();
       sub_801F060();
       sub_801EED8(gDeckMenu.sortMode);
       sub_800A5F0(3);
@@ -162,17 +162,17 @@ void sub_801F01C (u8 arg0, u16* arg1) {
 void sub_801F060 (void) {
   switch (GetDeckMenuDisplayMode()) {
     case 1:
-      sub_801E9EC();
+      DrawDeckCardAtkDefDigits();
       break;
     case 2:
-      sub_801EB4C();
+      DrawDeckCardAttributeTypeIcons();
       break;
     case 3:
       sub_801ED58();
       break;
     case 0:
     default:
-      sub_801E928();
+      FillBlankDeckCardDetailTiles();
       break;
   }
 }
@@ -205,7 +205,7 @@ u8 sub_801F0F0 (u16 cardId, u16* arg1) {
 void sub_801F120 (void) {
   unsigned keepProcessing;
   gDeckMenu.sortCursorState = gDeckMenu.sortMode;
-  sub_801DF40();
+  LoadDeckSortSubmenuBackground();
   sub_801F320();
   LoadCharblock1();
   PlayMusic(SFX_SELECT);

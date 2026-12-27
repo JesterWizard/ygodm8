@@ -682,7 +682,7 @@ static void EffectDarkNecrofear(void)
 }
 
 // TSC BusterBlader? power up perm stage for each dragon on opponent field
-static void sub_8046D38(void)
+static void TSC_EffectBusterBlader(void)
 {
     if (NumEmptyZonesInRow(gTurnZones[1]) != MAX_ZONES_IN_ROW)
     {
@@ -760,7 +760,7 @@ static void EffectPinchHopper(void)
 {
     ClearZoneAndSendMonToGraveyard(gTurnZones[gMonEffect.row][gMonEffect.zone], ACTIVE_DUELIST);
 
-    if (sub_8043584(gTurnZones[4], 10) > 0)
+    if (NumCardsOfTypeInRow(gTurnZones[4], 10) > 0)
     {
         u8 zone = HighestAtkMonOfTypeInRow(gTurnZones[4], TYPE_INSECT);
 
@@ -1873,7 +1873,7 @@ static void EffectIllusionistFacelessMage(void)
 
 static void EffectElectricLizard(void)
 {
-    if (sub_8043548(gTurnZones[1]))
+    if (NumUnlockedCardsInRow(gTurnZones[1]))
         gTurnZones[1][(u8)HighestAtkUnlockedMonInRow(gTurnZones[1])]->isLocked = TRUE;
 
 
@@ -1939,7 +1939,7 @@ static void TSC_EffectMWarrior2(void)
 
 static void EffectRedArcheryGirl(void)
 {
-    if (sub_8043548(gTurnZones[1]))
+    if (NumUnlockedCardsInRow(gTurnZones[1]))
     {
         u8 zone = HighestAtkUnlockedMonInRow(gTurnZones[1]);
         gTurnZones[1][zone]->isLocked = TRUE;
@@ -2271,7 +2271,7 @@ static void EffectRocketWarrior(void)
 }
 
 // TSC master of dragon soldier?
-static void sub_80489F0(void)
+static void TSC_EffectMasterOfDragonSoldier(void)
 {
     u8 i;
 
@@ -2499,7 +2499,7 @@ void (*const gMonEffects[])(void) = {
   EffectGilfordTheLightning,
   EffectMysticalBeastSerket,
   TSC_EffectJinzo,
-  sub_8046D38,
+  TSC_EffectBusterBlader,
   EffectBarrelDragon,
   EffectReflectBounder,
   EffectParasiteParacide,
@@ -2507,7 +2507,7 @@ void (*const gMonEffects[])(void) = {
   EffectPinchHopper,
   EffectRocketWarrior,
   EffectRevivalJam,
-  sub_80489F0,
+  TSC_EffectMasterOfDragonSoldier,
   EffectLegendaryFiend,
   EffectAncientLamp,
   EffectDesVolstgalph,

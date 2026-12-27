@@ -5,32 +5,32 @@ unsigned char g2023E7B; //cursor state: select, confirm, start, exit
 static unsigned short ProcessInput (void); //TODO: there's 3 different ProcessInput funcs in this file
 static void TradeSucceeded (void);
 static void TradeFailed (void);
-static void sub_8035E14 (void);
-static void sub_8035FC0 (void);
-static void sub_8036080 (void);
-static unsigned short sub_8036150 (void);
-static unsigned short sub_8036224 (void);
-static void sub_8036B54 (void);
-static void sub_8036BE8 (void);
-static u32 sub_8036BFC (void);
-static void sub_8036C84 (u16);
-static void sub_8036CB0 (u16);
-static void sub_8036CD4 (void);
-static void sub_8036DBC (u16, u8);
-static int sub_8036E14 (u16);
-static void sub_8036E24 (void);
-static void sub_8036E64 (void);
-static void sub_8036ECC (void);
-static void sub_8036EEC (void);
-static void sub_8036F0C (void);
-static void sub_8036F2C (void);
-static void sub_8036F4C (void);
-static void sub_8036F6C (void);
-static void sub_8036F8C (void);
-static void sub_8036FAC (void);
-static void sub_8036FCC (void);
-static void sub_803769C (void);
-static u32 sub_8037754 (void);
+static void RunTradeCardSelectionLoop (void);
+static void AdjustTradeCardQtyMenu (void);
+static void SelectTradeTrunkSortMode (void);
+static unsigned short ProcessTradeSelectionInputNoRepeat (void);
+static unsigned short ProcessTradeSubmenuInputWithRepeat (void);
+static void BuildTradeTrunkCardList (void);
+static void ResetTradeQtyMenuCursor (void);
+static u32 HasNoCardsToTrade (void);
+static void MoveTradeTrunkCursorDown (u16);
+static void MoveTradeTrunkCursorUp (u16);
+static void ResetTradeTrunkCursor (void);
+static void RemoveTradeTrunkQty (u16, u8);
+static int GetTradeTrunkQty (u16);
+static void SetNextTradeTrunkSortMode (void);
+static void ResortTradeTrunkCardList (void);
+static void MoveUpInTradeQtyMenu (void);
+static void MoveDownInTradeQtyMenu (void);
+static void MoveLeftInTradeQtyMenu (void);
+static void MoveRightInTradeQtyMenu (void);
+static void MoveUpInTradeTrunkSortModeMenu (void);
+static void MoveDownInTradeTrunkSortModeMenu (void);
+static void MoveLeftInTradeTrunkSortModeMenu (void);
+static void MoveRightInTradeTrunkSortModeMenu (void);
+static void CycleTradeTrunkDisplayMode (void);
+static void BuildTradeReceivedCardList (void);
+static u32 HasNoReceivedCards (void);
 
 struct Unk2022EC0 {
   u8 unk0[801];
@@ -120,7 +120,7 @@ void sub_8039B24 (void);
 void sub_8039C68 (void);
 void sub_8039CE8 (void);
 void sub_8039BDC (void);
-u32 sub_8036C3C (unsigned);
+u32 GetTradeTrunkCardIdAtCursorOffset (unsigned);
 u32 sub_80384BC (u16, u8);
 void sub_8038574 (u16, u8);
 void sub_8039D68 (void);
@@ -131,7 +131,7 @@ void sub_8039D9C (void);
 
 void sub_8039B88 (void);
 void sub_8039DDC (void);
-void sub_8036D5C (u16, u8);
+void AddTradeTrunkQty (u16, u8);
 void sub_8039E44 (void);
 void sub_8039EDC (void);
 
@@ -141,7 +141,7 @@ void sub_8039E60 (void);
 void sub_80399C4 (void);
 void sub_8034E1C (void);
 void sub_8034A8C (void);
-u16 sub_8037798 (u8);
+u16 GetTradeReceivedCardIdAtCursorOffset (u8);
 u16 sub_80383E4 (u8);
 void SetCardInfo(); //TODO
 extern u8 gCardTypes[];
@@ -257,8 +257,8 @@ static unsigned short ProcessInput (void) {
 }
 
 static void SelectCardsToBeTraded (void) {
-  sub_8036B54();
-  if (sub_8036BFC()) {
+  BuildTradeTrunkCardList();
+  if (HasNoCardsToTrade()) {
     sub_8038AF8();
     sub_803DFE8();
     while (1) {
@@ -272,7 +272,7 @@ static void SelectCardsToBeTraded (void) {
   }
   else {
     PlayMusic(SFX_SELECT);
-    sub_8035E14();
+    RunTradeCardSelectionLoop();
     sub_8038AF8();
     sub_8038BA0();
     sub_803DB1C();
@@ -305,7 +305,7 @@ static void ConfirmCardsToBeTraded (void) {
 }
 
 // TryStartTrade
-static void sub_8035D18 (void) {
+static void TryStartTrade (void) {
   sub_8038AF8();
   PlayMusic(SFX_SELECT);
   sub_803E35C();
@@ -338,8 +338,8 @@ static void TradeSucceeded (void) {
     sub_8038AC4();
     sub_803E254();
   }
-  sub_803769C();
-  if (!sub_8037754()) {
+  BuildTradeReceivedCardList();
+  if (!HasNoReceivedCards()) {
     PlayMusic(SFX_SELECT);
     sub_803E488();
     sub_80389B4();
@@ -368,38 +368,38 @@ static void TradeFailed (void) {
   sub_803E3FC();
 }
 
-static void sub_8035E14 (void) {
+static void RunTradeCardSelectionLoop (void) {
   unsigned stopProcessing;
   sub_8039B24();
   stopProcessing = 0;
   while (stopProcessing != 1) {
     unsigned short temp2;
-    switch (sub_8036150()) {
+    switch (ProcessTradeSelectionInputNoRepeat()) {
       case NEW_DPAD_UP:
-        sub_8036CB0(1);
+        MoveTradeTrunkCursorUp(1);
         PlayMusic(SFX_MOVE_CURSOR);
         sub_8039C68();
         break;
       case NEW_DPAD_DOWN:
-        sub_8036C84(1);
+        MoveTradeTrunkCursorDown(1);
         PlayMusic(SFX_MOVE_CURSOR);
         sub_8039CE8();
         break;
       case NEW_DPAD_UP | REPEAT_R_BUTTON:
-        sub_8036CB0(0x32);
+        MoveTradeTrunkCursorUp(0x32);
         PlayMusic(SFX_MOVE_CURSOR);
         sub_8039BDC();
         break;
       case NEW_DPAD_DOWN | REPEAT_R_BUTTON:
-        sub_8036C84(0x32);
+        MoveTradeTrunkCursorDown(0x32);
         PlayMusic(SFX_MOVE_CURSOR);
         sub_8039BDC();
         break;
       case NEW_DPAD_LEFT:
-          temp2 = sub_8036C3C(2);
+          temp2 = GetTradeTrunkCardIdAtCursorOffset(2);
           if (!sub_80384BC(temp2, 1)) {
             sub_8038574(temp2, 1);
-            sub_8036D5C(temp2, 1);
+            AddTradeTrunkQty(temp2, 1);
             goto a;
           }
           else {
@@ -411,9 +411,9 @@ static void sub_8035E14 (void) {
         
         break;
       case NEW_DPAD_RIGHT:
-          temp2 = sub_8036C3C(2);
-          if (sub_8036E14(temp2) > 1) {
-            sub_8036DBC(temp2, 1);
+          temp2 = GetTradeTrunkCardIdAtCursorOffset(2);
+          if (GetTradeTrunkQty(temp2) > 1) {
+            RemoveTradeTrunkQty(temp2, 1);
             sub_80384FC(temp2, 1);
             a:
             PlayMusic(SFX_MOVE_CURSOR);
@@ -429,7 +429,7 @@ static void sub_8035E14 (void) {
         
         break;
       case NEW_A_BUTTON:
-        sub_8035FC0();
+        AdjustTradeCardQtyMenu();
         sub_8039D9C();
         break;
       case NEW_B_BUTTON:
@@ -438,18 +438,18 @@ static void sub_8035E14 (void) {
         WaitForVBlank();
         break;
       case NEW_L_BUTTON:
-        sub_8036FCC();
+        CycleTradeTrunkDisplayMode();
         PlayMusic(SFX_MOVE_CURSOR);
         sub_8039B88();
         break;
       case NEW_START_BUTTON:
-        sub_8036080();
+        SelectTradeTrunkSortMode();
         sub_8038CE0();
         break;
       case NEW_SELECT_BUTTON:
-        sub_8036E24();
-        sub_8036E64();
-        sub_8036CD4();
+        SetNextTradeTrunkSortMode();
+        ResortTradeTrunkCardList();
+        ResetTradeTrunkCursor();
         PlayMusic(SFX_MOVE_CURSOR);
         sub_8039BDC();
         break;
@@ -460,31 +460,31 @@ static void sub_8035E14 (void) {
   }
 }
 
-static void sub_8035FC0 (void) {
+static void AdjustTradeCardQtyMenu (void) {
   unsigned keepProcessing;
-  sub_8036BE8();
+  ResetTradeQtyMenuCursor();
   PlayMusic(SFX_SELECT);
   sub_8039DDC();
   keepProcessing = 0;
   while (keepProcessing != 1) {
-    switch (sub_8036224()) {
+    switch (ProcessTradeSubmenuInputWithRepeat()) {
       case REPEAT_DPAD_UP:
-        sub_8036ECC();
+        MoveUpInTradeQtyMenu();
         PlayMusic(SFX_MOVE_CURSOR);
         sub_8039E44();
         break;
       case REPEAT_DPAD_DOWN:
-        sub_8036EEC();
+        MoveDownInTradeQtyMenu();
         PlayMusic(SFX_MOVE_CURSOR);
         sub_8039E44();
         break;
       case REPEAT_DPAD_LEFT:
-        sub_8036F0C();
+        MoveLeftInTradeQtyMenu();
         PlayMusic(SFX_MOVE_CURSOR);
         sub_8039E44();
         break;
       case REPEAT_DPAD_RIGHT:
-        sub_8036F2C();
+        MoveRightInTradeQtyMenu();
         PlayMusic(SFX_MOVE_CURSOR);
         sub_8039E44();
         break;
@@ -499,7 +499,7 @@ static void sub_8035FC0 (void) {
         WaitForVBlank();
         break;
       case NEW_L_BUTTON:
-        sub_8036FCC();
+        CycleTradeTrunkDisplayMode();
         PlayMusic(SFX_MOVE_CURSOR);
         sub_8039B88();
         break;
@@ -510,7 +510,7 @@ static void sub_8035FC0 (void) {
   }
 }
 
-static void sub_8036080 (void) {
+static void SelectTradeTrunkSortMode (void) {
   u8 r6;
   unsigned stopProcessing;
   g2022EC0.unkFA8 = g2022EC0.unkFAA;
@@ -519,9 +519,9 @@ static void sub_8036080 (void) {
   sub_8039EDC();
   stopProcessing = 0;
   while (stopProcessing != 1) {
-    switch (sub_8036224()) {
+    switch (ProcessTradeSubmenuInputWithRepeat()) {
       case REPEAT_DPAD_UP:
-        sub_8036F4C();
+        MoveUpInTradeTrunkSortModeMenu();
         switch (g2022EC0.unkFA8) {
           case 10:
             g2022EC0.unkFAA = r6;
@@ -533,7 +533,7 @@ static void sub_8036080 (void) {
         sub_8039F40();
         break;
       case REPEAT_DPAD_DOWN:
-        sub_8036F6C();
+        MoveDownInTradeTrunkSortModeMenu();
         switch (g2022EC0.unkFA8) {
           case 10:
             g2022EC0.unkFAA = r6;
@@ -545,7 +545,7 @@ static void sub_8036080 (void) {
         sub_8039F40();
         break;
       case REPEAT_DPAD_LEFT:
-        sub_8036F8C();
+        MoveLeftInTradeTrunkSortModeMenu();
         switch (g2022EC0.unkFA8) {
           case 10:
             g2022EC0.unkFAA = r6;
@@ -557,7 +557,7 @@ static void sub_8036080 (void) {
         sub_8039F40();
         break;
       case REPEAT_DPAD_RIGHT:
-        sub_8036FAC();
+        MoveRightInTradeTrunkSortModeMenu();
         switch (g2022EC0.unkFA8) {
           case 10:
             g2022EC0.unkFAA = r6;
@@ -576,8 +576,8 @@ static void sub_8036080 (void) {
           default:
             g2022EC0.unkFAA = g2022EC0.unkFA8;
         }
-        sub_8036E64();
-        sub_8036CD4();
+        ResortTradeTrunkCardList();
+        ResetTradeTrunkCursor();
         PlayMusic(SFX_SELECT);
         WaitForVBlank();
         stopProcessing = 1;
@@ -596,7 +596,7 @@ static void sub_8036080 (void) {
   }
 }
 
-static unsigned short sub_8036150 (void) {
+static unsigned short ProcessTradeSelectionInputNoRepeat (void) {
   UpdateFilteredInput_NoRepeat();
   if (gNewButtons & A_BUTTON)
     return NEW_A_BUTTON;
@@ -623,7 +623,7 @@ static unsigned short sub_8036150 (void) {
   return 0;
 }
 
-static unsigned short sub_8036224 (void) {
+static unsigned short ProcessTradeSubmenuInputWithRepeat (void) {
   UpdateFilteredInput_WithRepeat();
   if (gNewButtons & A_BUTTON)
     return NEW_A_BUTTON;
@@ -644,16 +644,16 @@ static unsigned short sub_8036224 (void) {
   return 0;
 }
 
-static void sub_80362A8 (void) {
+static void ShowSelectedTrunkCardDetail (void) {
   PlayMusic(SFX_SELECT);
-  SetCardInfo(sub_8036C3C(2));
+  SetCardInfo(GetTradeTrunkCardIdAtCursorOffset(2));
   ShowCardDetailView();
   sub_8039E60();
 }
 
-static void sub_80362C8 (void) {
-  u16 r4 = sub_8036C3C(2);
-  if (sub_8036E14(r4) < 2) {
+static void TransferOneTrunkCopyToTradeOffer (void) {
+  u16 r4 = GetTradeTrunkCardIdAtCursorOffset(2);
+  if (GetTradeTrunkQty(r4) < 2) {
     PlayMusic(SFX_FORBIDDEN);
     sub_8039F64();
     while (!(gNewButtons & (A_BUTTON | B_BUTTON)))
@@ -662,16 +662,16 @@ static void sub_80362C8 (void) {
     sub_8039DDC();
   }
   else {
-    sub_8036DBC(r4, 1);
+    RemoveTradeTrunkQty(r4, 1);
     sub_80384FC(r4, 1);
     PlayMusic(SFX_SELECT);
     sub_8039D68();
   }
 }
 
-static void sub_8036338 (void) {
-  u16 r5 = sub_8036C3C(2);
-  u8 temp = sub_8036E14(r5);
+static void TransferAllButOneTrunkCopiesToTradeOffer (void) {
+  u16 r5 = GetTradeTrunkCardIdAtCursorOffset(2);
+  u8 temp = GetTradeTrunkQty(r5);
   if (temp < 2) {
     PlayMusic(SFX_FORBIDDEN);
     sub_8039F64();
@@ -682,18 +682,18 @@ static void sub_8036338 (void) {
   }
   else {
     temp--;
-    sub_8036DBC(r5, temp);
+    RemoveTradeTrunkQty(r5, temp);
     sub_80384FC(r5, temp);
     PlayMusic(SFX_SELECT);
     sub_8039D68();
   }
 }
 
-static void sub_80363B4 (void) {
-  u16 r4 = sub_8036C3C(2);
+static void TransferOneTradeOfferCopyToTrunk (void) {
+  u16 r4 = GetTradeTrunkCardIdAtCursorOffset(2);
   if (!sub_80384BC(r4, 1)) {
     sub_8038574(r4, 1);
-    sub_8036D5C(r4, 1);
+    AddTradeTrunkQty(r4, 1);
     PlayMusic(SFX_SELECT);
     sub_8039D68();
   }
@@ -703,12 +703,12 @@ static void sub_80363B4 (void) {
   }
 }
 
-static void sub_80363F8 (void) {
-  u16 r5 = sub_8036C3C(2);
+static void TransferAllTradeOfferCopiesToTrunk (void) {
+  u16 r5 = GetTradeTrunkCardIdAtCursorOffset(2);
   u8 temp = g2022EC0.unk321[r5];
   if (temp) {
     sub_8038574(r5, temp);
-    sub_8036D5C(r5, temp);
+    AddTradeTrunkQty(r5, temp);
     PlayMusic(SFX_SELECT);
     sub_8039D68();
   }
@@ -718,12 +718,12 @@ static void sub_80363F8 (void) {
   }
 }
 
-static void sub_8036448 (void) {
+static void CancelTradeCardQtyMenu (void) {
   PlayMusic(SFX_CANCEL);
   WaitForVBlank();
 }
 
-static void sub_8036458 (void) {
+static void BuildTradeTrunkSortKeysByCardId (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u16 r1 = g2022EC0.unk964[i];
@@ -734,7 +734,7 @@ static void sub_8036458 (void) {
   }
 }
 
-static void sub_8036500 (void) {
+static void BuildTradeTrunkSortKeysByTotalQty (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -745,7 +745,7 @@ static void sub_8036500 (void) {
   }
 }
 
-static void sub_803658C (void) {
+static void BuildTradeTrunkSortKeysByAtk (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -758,7 +758,7 @@ static void sub_803658C (void) {
   }
 }
 
-static void sub_8036644 (void) {
+static void BuildTradeTrunkSortKeysByDef (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -771,7 +771,7 @@ static void sub_8036644 (void) {
   }
 }
 
-static void sub_80366FC (void) {
+static void BuildTradeTrunkSortKeysByType (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -784,7 +784,7 @@ static void sub_80366FC (void) {
   }
 }
 
-static void sub_80367B0 (void) {
+static void BuildTradeTrunkSortKeysByAttribute (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -797,7 +797,7 @@ static void sub_80367B0 (void) {
   }
 }
 
-static void sub_8036868 (void) {
+static void BuildTradeTrunkSortKeysByName (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u16 r4 = g2022EC0.unk964[i];
@@ -808,7 +808,7 @@ static void sub_8036868 (void) {
   }
 }
 
-static void sub_8036920 (void) {
+static void BuildTradeTrunkSortKeysByLevel (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -821,7 +821,7 @@ static void sub_8036920 (void) {
   }
 }
 
-static void sub_80369D0 (void) {
+static void BuildTradeTrunkSortKeysByCost (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u32 temp;
@@ -834,7 +834,7 @@ static void sub_80369D0 (void) {
   }
 }
 
-static void sub_8036A80 (void) {
+static void BuildTradeTrunkSortKeysByEffect (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u16 r4 = g2022EC0.unk964[i];
@@ -847,7 +847,7 @@ static void sub_8036A80 (void) {
   }
 }
 
-static void sub_8036B54 (void) {
+static void BuildTradeTrunkCardList (void) {
   u32 i, ii;
   g2022EC0.unkFA4 = 0;
   for (i = 0; i < 800; i++) {
@@ -862,11 +862,11 @@ static void sub_8036B54 (void) {
     g2022EC0.unk964[ii] = gSortableEntries[ii].cardId;
 }
 
-static void sub_8036BE8 (void) {
+static void ResetTradeQtyMenuCursor (void) {
   g2022EC0.unkFA8 = 0;
 }
 
-static u32 sub_8036BFC (void) {
+static u32 HasNoCardsToTrade (void) {
   u32 ret = 1;
   u16 i;
   for (i = 1; i < 801; i++)
@@ -877,7 +877,7 @@ static u32 sub_8036BFC (void) {
   return ret;
 }
 
-u32 sub_8036C3C (unsigned arg0) {
+u32 GetTradeTrunkCardIdAtCursorOffset (unsigned arg0) {
   unsigned char arg0_u8 = arg0;
   int temp = arg0_u8 + g2022EC0.unkFA6 - 2;
   if (temp < 0)
@@ -887,21 +887,21 @@ u32 sub_8036C3C (unsigned arg0) {
   return g2022EC0.unk964[(u16)temp];
 }
 
-static void sub_8036C84 (u16 arg0) {
+static void MoveTradeTrunkCursorDown (u16 arg0) {
   int temp = g2022EC0.unkFA6 + arg0;
   if (temp >= 800)
     temp -= 800;
   g2022EC0.unkFA6 = temp;
 }
 
-static void sub_8036CB0 (u16 arg0) {
+static void MoveTradeTrunkCursorUp (u16 arg0) {
   int temp = g2022EC0.unkFA6 - arg0;
   if (temp < 0)
     temp += 800;
   g2022EC0.unkFA6 = temp;
 }
 
-static void sub_8036CD4 (void) {
+static void ResetTradeTrunkCursor (void) {
   g2022EC0.unkFA6 = 0;
 }
 
@@ -918,7 +918,7 @@ static inline u8 sub_8036CE8_inline (u16 arg0, u8 arg1) {
   return 0;
 }
 
-static u8 sub_8036CE8 (u16 arg0, u8 arg1) {
+static u8 WouldExceedTradeTrunkQtyLimit (u16 arg0, u8 arg1) {
   if (!arg0)
     return 1;
   if (arg0 > 800)
@@ -942,7 +942,7 @@ static inline u8 sub_8036D24_inline (u16 arg0, u8 arg1) {
   return 0;
 }
 
-static u8 sub_8036D24 (u16 arg0, u8 arg1) {
+static u8 WouldUnderflowTradeTrunkQty (u16 arg0, u8 arg1) {
   if (!arg0)
     return 1;
   if (arg0 > 800)
@@ -954,7 +954,7 @@ static u8 sub_8036D24 (u16 arg0, u8 arg1) {
   return 0;
 }
 
-void sub_8036D5C (u16 arg0, u8 arg1) {
+void AddTradeTrunkQty (u16 arg0, u8 arg1) {
   if (!arg0)
     return;
   if (arg0 > 800)
@@ -965,7 +965,7 @@ void sub_8036D5C (u16 arg0, u8 arg1) {
     g2022EC0.unk0[arg0] = 250;
 }
 
-static void sub_8036DBC (u16 arg0, u8 arg1) {
+static void RemoveTradeTrunkQty (u16 arg0, u8 arg1) {
   if (!arg0)
     return;
   if (arg0 > 800)
@@ -976,19 +976,19 @@ static void sub_8036DBC (u16 arg0, u8 arg1) {
     g2022EC0.unk0[arg0] = 0;
 }
 
-static int sub_8036E14 (u16 arg0) {
+static int GetTradeTrunkQty (u16 arg0) {
   return g2022EC0.unk0[arg0];
 }
 
-static void sub_8036E24 (void) {
+static void SetNextTradeTrunkSortMode (void) {
   g2022EC0.unkFAA = g80DD6FE[g2022EC0.unkFAA];
 }
 
-static void sub_8036E44 (void) {
+static void SetPreviousTradeTrunkSortMode (void) {
   g2022EC0.unkFAA = g80DD708[g2022EC0.unkFAA];
 }
 
-static void sub_8036E64 (void) {
+static void ResortTradeTrunkCardList (void) {
   u32 i;
   sub_8034E1C();
   gCardSortContext.cardCount = 800;
@@ -998,43 +998,43 @@ static void sub_8036E64 (void) {
     g2022EC0.unk964[i] = gSortableEntries[i].cardId;
 }
 
-static void sub_8036ECC (void) {
+static void MoveUpInTradeQtyMenu (void) {
   g2022EC0.unkFA8 = g80DD744[g2022EC0.unkFA8];
 }
 
-static void sub_8036EEC (void) {
+static void MoveDownInTradeQtyMenu (void) {
   g2022EC0.unkFA8 = g80DD74A[g2022EC0.unkFA8];
 }
 
-static void sub_8036F0C (void) {
+static void MoveLeftInTradeQtyMenu (void) {
   g2022EC0.unkFA8 = g80DD750[g2022EC0.unkFA8];
 }
 
-static void sub_8036F2C (void) {
+static void MoveRightInTradeQtyMenu (void) {
   g2022EC0.unkFA8 = g80DD756[g2022EC0.unkFA8];
 }
 
-static void sub_8036F4C (void) {
+static void MoveUpInTradeTrunkSortModeMenu (void) {
   g2022EC0.unkFA8 = g80DD774[g2022EC0.unkFA8];
 }
 
-static void sub_8036F6C (void) {
+static void MoveDownInTradeTrunkSortModeMenu (void) {
   g2022EC0.unkFA8 = g80DD77F[g2022EC0.unkFA8];
 }
 
-static void sub_8036F8C (void) {
+static void MoveLeftInTradeTrunkSortModeMenu (void) {
   g2022EC0.unkFA8 = g80DD78A[g2022EC0.unkFA8];
 }
 
-static void sub_8036FAC (void) {
+static void MoveRightInTradeTrunkSortModeMenu (void) {
   g2022EC0.unkFA8 = g80DD795[g2022EC0.unkFA8];
 }
 
-static void sub_8036FCC (void) {
+static void CycleTradeTrunkDisplayMode (void) {
   g2022EC0.unkFA9 = g80DD6FA[g2022EC0.unkFA9];
 }
 
-void sub_8036FEC (u16 arg0) {
+void MoveTradeReceivedCursorDown (u16 arg0) {
   int test = g2022EC0.unkFB6 + 1;
   if (test < g2022EC0.unkFB4) {
     test = g2022EC0.unkFB6 + arg0;
@@ -1057,18 +1057,18 @@ static inline void sub_80377D4_inline (u16 arg0) {
     g2022EC0.unkFB6 = g2022EC0.unkFB4 - 1;
 }
 
-static void sub_803702C (void) {
-  if ((u8)sub_8037754())
+static void SkipTradeReceivedCursorToNonZeroQtyCard (void) {
+  if ((u8)HasNoReceivedCards())
     return;
   while (1) {
-    u16 temp = sub_8037798(2);
+    u16 temp = GetTradeReceivedCardIdAtCursorOffset(2);
     if (g2022EC0.unk642[temp])
       break;
     sub_80377D4_inline(1);
   }
 }
 
-static void sub_8037088 (void) {
+static void BuildTradeReceivedSortKeysByCardId (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u16 r1 = g2022EC0.unk964[i];
@@ -1079,7 +1079,7 @@ static void sub_8037088 (void) {
   }
 }
 
-static void sub_8037110 (void) {
+static void BuildTradeReceivedSortKeysByAtk (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -1092,7 +1092,7 @@ static void sub_8037110 (void) {
   }
 }
 
-static void sub_80371C0 (void) {
+static void BuildTradeReceivedSortKeysByDef (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -1105,7 +1105,7 @@ static void sub_80371C0 (void) {
   }
 }
 
-static void sub_8037270 (void) {
+static void BuildTradeReceivedSortKeysByType (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -1118,7 +1118,7 @@ static void sub_8037270 (void) {
   }
 }
 
-static void sub_803731C (void) {
+static void BuildTradeReceivedSortKeysByAttribute (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -1131,7 +1131,7 @@ static void sub_803731C (void) {
   }
 }
 
-static void sub_80373CC (void) {
+static void BuildTradeReceivedSortKeysByName (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u16 r4 = g2022EC0.unk964[i];
@@ -1142,7 +1142,7 @@ static void sub_80373CC (void) {
   }
 }
 
-static void sub_803747C (void) {
+static void BuildTradeReceivedSortKeysByLevel (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -1155,7 +1155,7 @@ static void sub_803747C (void) {
   }
 }
 
-static void sub_8037524 (void) {
+static void BuildTradeReceivedSortKeysByCost (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u32 temp;
@@ -1168,7 +1168,7 @@ static void sub_8037524 (void) {
   }
 }
 
-static void sub_80375CC (void) {
+static void BuildTradeReceivedSortKeysByEffect (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u16 r4 = g2022EC0.unk964[i];
@@ -1181,7 +1181,7 @@ static void sub_80375CC (void) {
   }
 }
 
-static void sub_803769C (void) {
+static void BuildTradeReceivedCardList (void) {
   u32 i, ii;
   g2022EC0.unkFB4 = 0;
   for (i = 0; i < 800; i++) {
@@ -1197,11 +1197,11 @@ static void sub_803769C (void) {
     g2022EC0.unk964[ii] = gSortableEntries[ii].cardId;
 }
 
-void sub_8037740 (void) {
+void ResetTradeReceivedMenuCursor (void) {
   g2022EC0.unkFB8 = 0;
 }
 
-static u32 sub_8037754 (void) {
+static u32 HasNoReceivedCards (void) {
   u32 ret = 1;
   u16 i;
   for (i = 1; i < 801; i++)
@@ -1212,7 +1212,7 @@ static u32 sub_8037754 (void) {
   return ret;
 }
 
-u16 sub_8037798 (u8 arg0) {
+u16 GetTradeReceivedCardIdAtCursorOffset (u8 arg0) {
   int temp = arg0 + g2022EC0.unkFB6 - 2;
   if (temp < 0)
     return 0;
@@ -1221,7 +1221,7 @@ u16 sub_8037798 (u8 arg0) {
   return g2022EC0.unk964[temp];
 }
 
-void sub_80377D4 (u16 arg0) {
+void MoveTradeReceivedCursorUp (u16 arg0) {
   if (g2022EC0.unkFB6)
     if (g2022EC0.unkFB6 < arg0)
       g2022EC0.unkFB6 = 0;
@@ -1231,11 +1231,11 @@ void sub_80377D4 (u16 arg0) {
     g2022EC0.unkFB6 = g2022EC0.unkFB4 - 1;
 }
 
-void sub_8037814 (void) {
+void ResetTradeReceivedCursor (void) {
   g2022EC0.unkFB6 = 0;
 }
 
-u8 sub_8037828 (u16 arg0, u8 arg1) {
+u8 WouldExceedTradeReceivedQtyLimit (u16 arg0, u8 arg1) {
   if (!arg0)
     return 1;
   if (arg0 > 800)
@@ -1247,7 +1247,7 @@ u8 sub_8037828 (u16 arg0, u8 arg1) {
   return 0;
 }
 
-u8 sub_803786C (u16 arg0, u8 arg1) {
+u8 WouldUnderflowTradeReceivedQty (u16 arg0, u8 arg1) {
   if (!arg0)
     return 1;
   if (arg0 > 800)
@@ -1283,7 +1283,7 @@ static inline u8 sub_803786C_inline (u16 arg0, u8 arg1) {
   return 0;
 }
 
-void sub_80378AC (u32 arg0, u32 arg1) {
+void AddTradeReceivedQty (u32 arg0, u32 arg1) {
   u16 arg0_u16 = arg0;
   u8 arg1_u16 = arg1;
   if (!arg0_u16)
@@ -1296,7 +1296,7 @@ void sub_80378AC (u32 arg0, u32 arg1) {
     g2022EC0.unk642[arg0_u16] = 250;
 }
 
-static void sub_8037924 (u16 arg0, u8 arg1) {
+static void RemoveTradeReceivedQty (u16 arg0, u8 arg1) {
   if (!arg0)
     return;
   if (arg0 > 800)
@@ -1307,15 +1307,15 @@ static void sub_8037924 (u16 arg0, u8 arg1) {
     g2022EC0.unk642[arg0] = 0;
 }
 
-void sub_8037998 (void) {
+void SetNextTradeReceivedSortMode (void) {
   g2022EC0.unkFBA = g80DD92E[g2022EC0.unkFBA];
 }
 
-void sub_80379B8 (void) {
+void SetPreviousTradeReceivedSortMode (void) {
   g2022EC0.unkFBA = g80DD938[g2022EC0.unkFBA];
 }
 
-void sub_80379D8 (void) {
+void ResortTradeReceivedCardList (void) {
   u32 i;
   sub_8034E1C();
   gCardSortContext.cardCount = 800;
@@ -1325,7 +1325,7 @@ void sub_80379D8 (void) {
     g2022EC0.unk964[i] = gSortableEntries[i].cardId;
 }
 
-void sub_8037A40 (void) {
+void BuildTradeReceivedSortKeysByQty (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -1336,43 +1336,43 @@ void sub_8037A40 (void) {
   }
 }
 
-void sub_8037ABC (void) {
+void MoveUpInTradeReceivedMenu (void) {
   g2022EC0.unkFB8 = g80DD974[g2022EC0.unkFB8];
 }
 
-void sub_8037ADC (void) {
+void MoveDownInTradeReceivedMenu (void) {
   g2022EC0.unkFB8 = g80DD976[g2022EC0.unkFB8];
 }
 
-void sub_8037AFC (void) {
+void MoveLeftInTradeReceivedMenu (void) {
   g2022EC0.unkFB8 = g80DD978[g2022EC0.unkFB8];
 }
 
-void sub_8037B1C (void) {
+void MoveRightInTradeReceivedMenu (void) {
   g2022EC0.unkFB8 = g80DD97A[g2022EC0.unkFB8];
 }
 
-void sub_8037B3C (void) {
+void MoveUpInTradeReceivedSortModeMenu (void) {
   g2022EC0.unkFB8 = g80DD984[g2022EC0.unkFB8];
 }
 
-void sub_8037B5C (void) {
+void MoveDownInTradeReceivedSortModeMenu (void) {
   g2022EC0.unkFB8 = g80DD98F[g2022EC0.unkFB8];
 }
 
-void sub_8037B7C (void) {
+void MoveLeftInTradeReceivedSortModeMenu (void) {
   g2022EC0.unkFB8 = g80DD99A[g2022EC0.unkFB8];
 }
 
-void sub_8037B9C (void) {
+void MoveRightInTradeReceivedSortModeMenu (void) {
   g2022EC0.unkFB8 = g80DD9A5[g2022EC0.unkFB8];
 }
 
-void sub_8037BBC (void) {
+void CycleTradeReceivedDisplayMode (void) {
   g2022EC0.unkFB9 = g80DD92A[g2022EC0.unkFB9];
 }
 
-void sub_8037BDC (u16 arg0) {
+void MoveTradeOfferCursorDown (u16 arg0) {
   int test = g2022EC0.unkFAE + 1;
   if (test < g2022EC0.unkFAC) {
     test = g2022EC0.unkFAE + arg0;
@@ -1395,7 +1395,7 @@ static inline void sub_8038424_inline (u16 arg0) {
     g2022EC0.unkFAE = g2022EC0.unkFAC - 1;
 }
 
-void sub_8037C1C (void) {
+void SkipTradeOfferCursorToNonZeroQtyCard (void) {
   if ((u8)sub_80383A0())
     return;
   while (1) {
@@ -1406,7 +1406,7 @@ void sub_8037C1C (void) {
   }
 }
 
-void sub_8037C78 (void) {
+void BuildTradeOfferSortKeysByCardId (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u16 r1 = g2022EC0.unk964[i];
@@ -1417,7 +1417,7 @@ void sub_8037C78 (void) {
   }
 }
 
-void sub_8037D00 (void) {
+void BuildTradeOfferSortKeysByAtk (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -1430,7 +1430,7 @@ void sub_8037D00 (void) {
   }
 }
 
-void sub_8037DB0 (void) {
+void BuildTradeOfferSortKeysByDef (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -1443,7 +1443,7 @@ void sub_8037DB0 (void) {
   }
 }
 
-void sub_8037E60 (void) {
+void BuildTradeOfferSortKeysByType (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -1456,7 +1456,7 @@ void sub_8037E60 (void) {
   }
 }
 
-void sub_8037F0C (void) {
+void BuildTradeOfferSortKeysByAttribute (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -1469,7 +1469,7 @@ void sub_8037F0C (void) {
   }
 }
 
-void sub_8037FBC (void) {
+void BuildTradeOfferSortKeysByName (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u16 r4 = g2022EC0.unk964[i];
@@ -1849,7 +1849,7 @@ void sub_8038B3C (void) {
 void sub_8038B50 (void) {
   u32 i;
   for (i = 1; i < 801; i++) {
-    sub_80378AC(i, g3001078[i]);
+    AddTradeReceivedQty(i, g3001078[i]);
     RemoveCardQtyFromTrunk(i, g2022EC0.unk321[i]);
     AddCardQtyToTrunk(i, g2022EC0.unk642[i]);
   }
@@ -1945,7 +1945,7 @@ void sub_803A264 (u8 arg0) {
   offset = (g80DD6E1[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
-  ConvertU16ToDigitBuffer(g2022EC0.unk0[sub_8036C3C(arg0)], 1);
+  ConvertU16ToDigitBuffer(g2022EC0.unk0[GetTradeTrunkCardIdAtCursorOffset(arg0)], 1);
   *ptr = gDigitBufferU16[0] + 7 | 0x5000;
   ptr++;
   *ptr = gDigitBufferU16[1] + 7 | 0x5000;
@@ -1962,7 +1962,7 @@ void sub_803A2D4 (u8 arg0) {
   offset = (g80DD6EB[arg0] << 5) + 0x7C00;
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
-  ConvertU16ToDigitBuffer(g2022EC0.unk321[sub_8036C3C(arg0)], 0);
+  ConvertU16ToDigitBuffer(g2022EC0.unk321[GetTradeTrunkCardIdAtCursorOffset(arg0)], 0);
   *ptr = gDigitBufferU16[2] + 7 | 0x5000;
   ptr++;
   *ptr = gDigitBufferU16[3] + 7 | 0x5000;
@@ -2118,7 +2118,7 @@ void sub_803AC2C (u8 arg0) {
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
   if (g2022EC0.unk642[gCardInfo.id]) {
-    ConvertU16ToDigitBuffer(g2022EC0.unk642[((u32 (*)(u8))sub_8037798)(arg0)], 0);
+    ConvertU16ToDigitBuffer(g2022EC0.unk642[((u32 (*)(u8))GetTradeReceivedCardIdAtCursorOffset)(arg0)], 0);
     *ptr = gDigitBufferU16[2] + 7 | 0x5000;
     ptr++;
     *ptr = gDigitBufferU16[3] + 7 | 0x5000;
@@ -2198,7 +2198,7 @@ extern const u8 g80DE400[];
 extern u16 g8A323D4[][30];
 u16 sub_08007FEC (u8, u8, u16);
 void sub_800800C(u8, u8, u16, u16);
-void sub_8008BF8 (void * dest);
+void CopyCardIconPalette (void * dest);
 extern const u8 g80DE4C4[];
 extern u8 g8DF811C[];
 extern u8 *gAttributeIconTiles[][NUM_LANGUAGES];
@@ -2221,7 +2221,7 @@ void sub_803A10C (void) {
   CpuSet(ptr, ptr + 0x500, 0x280);
   ptr -= 0x500;
   CpuSet(ptr, ptr + 0x500, 0x280);
-  SetCardInfo((u16)sub_8036C3C(0));
+  SetCardInfo((u16)GetTradeTrunkCardIdAtCursorOffset(0));
   sub_803912C(0);
 }
 
@@ -2230,7 +2230,7 @@ void sub_8038CE0 (void) {
   void (**funcTable)(u8) = g8E0CE90;
   u8* ptr = &g2023E69;
   for (; i < 5; i++) {
-    SetCardInfo((u16)sub_8036C3C(i));
+    SetCardInfo((u16)GetTradeTrunkCardIdAtCursorOffset(i));
     sub_80390B8(i);
     sub_803912C(i);
     sub_803A1EC(i);
@@ -2263,7 +2263,7 @@ void sub_8039BDC (void) {
   void (**funcTable)(u8) = g8E0CE90;
   u8 *ptr = &g2023E69;
   do {
-    SetCardInfo((u16)sub_8036C3C(i));
+    SetCardInfo((u16)GetTradeTrunkCardIdAtCursorOffset(i));
     sub_80390B8(i);
     sub_803912C(i);
     sub_803A1EC(i);
@@ -2322,7 +2322,7 @@ void sub_8039C68 (void) {
   void (**funcTable)(u8) = g8E0CE90;
   u8* ptr = &g2023E69;
   for (; i < 5; i++) {
-    SetCardInfo((u16)sub_8036C3C(i));
+    SetCardInfo((u16)GetTradeTrunkCardIdAtCursorOffset(i));
     sub_80390B8(i);
     sub_803A1EC(i);
     sub_803A264(i);
@@ -2362,7 +2362,7 @@ void sub_803A6F8 (void) {
   void (**funcTable)(u8) = g8E0CEA0;
   u8 *ptr = &g2023E79;
   for (; i < 5; i++) {
-    SetCardInfo((u16)((u16 (*)(u32))sub_8037798)(i));
+    SetCardInfo((u16)((u16 (*)(u32))GetTradeReceivedCardIdAtCursorOffset)(i));
     sub_803AA14(i);
     sub_803AAB0(i);
     sub_803BC88(i);
@@ -2430,7 +2430,7 @@ void sub_803A878 (void) {
   do {
     CpuCopy16(gTypeIconTiles[i + 21][gLanguage], gBgVram.cbb0 + 0xD2A0 + i * 256, 256);
   } while (++i <= 2);
-  sub_8008BF8(gPaletteBuffer + 0x50);
+  CopyCardIconPalette(gPaletteBuffer + 0x50);
   CpuFill16(0x5000, gBgVram.cbb0 + 0xF800, 0x800);
   i = 0;
   do {
@@ -2479,7 +2479,7 @@ void sub_803B780 (void) {
   u16 temp;
   do {
     u8 *unk642;
-    temp = sub_8037798(i);
+    temp = GetTradeReceivedCardIdAtCursorOffset(i);
     unk642 = g->unk642;
     if (*(u8 *)((u32)temp + (u32)unk642)) {
       SetCardInfo(temp);
@@ -2613,7 +2613,7 @@ void sub_803BB4C (void) {
   void (**funcTable)(u8) = g8E0CEA0;
   u8* ptr = &g2023E79;
   for (; i < 5; i++) {
-    SetCardInfo((u16)sub_8037798(i));
+    SetCardInfo((u16)GetTradeReceivedCardIdAtCursorOffset(i));
     sub_803AA14(i);
     sub_803AAB0(i);
     sub_803BC88(i);
@@ -2633,7 +2633,7 @@ void sub_803BC18 (void) {
   CpuSet(ptr, ptr - 0x500, 0x280);
   ptr += 0x500;
   CpuSet(ptr, ptr - 0x500, 0x280);
-  SetCardInfo((u16)sub_8037798(4));
+  SetCardInfo((u16)GetTradeReceivedCardIdAtCursorOffset(4));
   sub_803AAB0(4);
 }
 
@@ -2647,7 +2647,7 @@ void sub_803BBA8 (void) {
   CpuSet(ptr, ptr + 0x500, 0x280);
   ptr -= 0x500;
   CpuSet(ptr, ptr + 0x500, 0x280);
-  SetCardInfo((u16)sub_8037798(0));
+  SetCardInfo((u16)GetTradeReceivedCardIdAtCursorOffset(0));
   sub_803AAB0(0);
 }
 
@@ -2736,7 +2736,7 @@ void sub_803C308 (void) {
   do {
     CpuCopy16(gTypeIconTiles[i + 21][gLanguage], gBgVram.cbb0 + 0xD2A0 + i * 256, 256);
   } while (++i <= 2);
-  sub_8008BF8((void *)0x020000A0);
+  CopyCardIconPalette((void *)0x020000A0);
   CpuFill16(0x5000, gBgVram.cbb0 + 0xF800, 0x800);
   {
     u8 j;
@@ -2807,29 +2807,29 @@ void sub_803E488 (void) {
   while (stopProcessing != 1) {
     switch ((u16)sub_803E6F8()) {
       case 0x40:
-        sub_80377D4(1);
+        MoveTradeReceivedCursorUp(1);
         PlayMusic(SFX_MOVE_CURSOR);
         sub_803B7EC();
         break;
       case 0x80:
-        sub_8036FEC(1);
+        MoveTradeReceivedCursorDown(1);
         PlayMusic(SFX_MOVE_CURSOR);
         sub_803B7EC();
         break;
       case 0x140:
-        sub_80377D4(0x32);
+        MoveTradeReceivedCursorUp(0x32);
         PlayMusic(SFX_MOVE_CURSOR);
         sub_803B7EC();
         break;
       case 0x180:
-        sub_8036FEC(0x32);
+        MoveTradeReceivedCursorDown(0x32);
         PlayMusic(SFX_MOVE_CURSOR);
         sub_803B7EC();
         break;
       case 1:
         /* Cast to a u32-returning call: retail adds the return value
            to the base with no u16 zero-extension. */
-        if (*(u8 *)(((u32 (*)(u8))sub_8037798)(2) + (u32)unk642)) {
+        if (*(u8 *)(((u32 (*)(u8))GetTradeReceivedCardIdAtCursorOffset)(2) + (u32)unk642)) {
           sub_803E56C();
           sub_803B924();
         }
@@ -2844,7 +2844,7 @@ void sub_803E488 (void) {
         WaitForVBlank();
         break;
       case 0x200:
-        sub_8037BBC();
+        CycleTradeReceivedDisplayMode();
         PlayMusic(SFX_MOVE_CURSOR);
         sub_803B780();
         break;
@@ -2853,9 +2853,9 @@ void sub_803E488 (void) {
         sub_803A6F8();
         break;
       case 4:
-        sub_8037998();
-        sub_80379D8();
-        sub_8037814();
+        SetNextTradeReceivedSortMode();
+        ResortTradeReceivedCardList();
+        ResetTradeReceivedCursor();
         PlayMusic(SFX_MOVE_CURSOR);
         sub_803B7EC();
         break;
@@ -2872,7 +2872,7 @@ __attribute__((section(".text6_after_803E488_803E56C")))
 void sub_803E56C (void) {
   unsigned stopProcessing;
   u8 *ptr;
-  sub_8037740();
+  ResetTradeReceivedMenuCursor();
   PlayMusic(SFX_SELECT);
   sub_803B964();
   stopProcessing = 0;
@@ -2880,22 +2880,22 @@ void sub_803E56C (void) {
   while (stopProcessing != 1) {
     switch ((u16)sub_803E7CC()) {
       case 0x40:
-        sub_8037ABC();
+        MoveUpInTradeReceivedMenu();
         PlayMusic(SFX_MOVE_CURSOR);
         sub_803B9B8();
         break;
       case 0x80:
-        sub_8037ADC();
+        MoveDownInTradeReceivedMenu();
         PlayMusic(SFX_MOVE_CURSOR);
         sub_803B9B8();
         break;
       case 0x20:
-        sub_8037AFC();
+        MoveLeftInTradeReceivedMenu();
         PlayMusic(SFX_MOVE_CURSOR);
         sub_803B9B8();
         break;
       case 0x10:
-        sub_8037B1C();
+        MoveRightInTradeReceivedMenu();
         PlayMusic(SFX_MOVE_CURSOR);
         sub_803B9B8();
         break;
@@ -2910,7 +2910,7 @@ void sub_803E56C (void) {
         WaitForVBlank();
         break;
       case 0x200:
-        sub_8037BBC();
+        CycleTradeReceivedDisplayMode();
         PlayMusic(SFX_MOVE_CURSOR);
         sub_803B780();
         break;
@@ -2985,7 +2985,7 @@ void sub_803E62C (void) {
   while (stopProcessing != 1) {
     switch ((u16)sub_803E7CC()) {
       case REPEAT_DPAD_UP:
-        sub_8037B3C();
+        MoveUpInTradeReceivedSortModeMenu();
         switch (g2022EC0.unkFB8) {
           case 10:
             g2022EC0.unkFBA = r6;
@@ -2997,7 +2997,7 @@ void sub_803E62C (void) {
         sub_803BAB4();
         break;
       case REPEAT_DPAD_DOWN:
-        sub_8037B5C();
+        MoveDownInTradeReceivedSortModeMenu();
         switch (g2022EC0.unkFB8) {
           case 10:
             g2022EC0.unkFBA = r6;
@@ -3009,7 +3009,7 @@ void sub_803E62C (void) {
         sub_803BAB4();
         break;
       case REPEAT_DPAD_LEFT:
-        sub_8037B7C();
+        MoveLeftInTradeReceivedSortModeMenu();
         switch (g2022EC0.unkFB8) {
           case 10:
             g2022EC0.unkFBA = r6;
@@ -3021,7 +3021,7 @@ void sub_803E62C (void) {
         sub_803BAB4();
         break;
       case REPEAT_DPAD_RIGHT:
-        sub_8037B9C();
+        MoveRightInTradeReceivedSortModeMenu();
         switch (g2022EC0.unkFB8) {
           case 10:
             g2022EC0.unkFBA = r6;
@@ -3040,8 +3040,8 @@ void sub_803E62C (void) {
           default:
             g2022EC0.unkFBA = g2022EC0.unkFB8;
         }
-        sub_80379D8();
-        sub_8037814();
+        ResortTradeReceivedCardList();
+        ResetTradeReceivedCursor();
         PlayMusic(SFX_SELECT);
         WaitForVBlank();
         stopProcessing = 1;
@@ -3093,7 +3093,7 @@ __attribute__((section(".text6c"))) void sub_8039CE8 (void) {
   void (**funcTable)(u8) = g8E0CE90;
   u8* ptr = &g2023E69;
   do {
-    SetCardInfo((u16)sub_8036C3C(i));
+    SetCardInfo((u16)GetTradeTrunkCardIdAtCursorOffset(i));
     sub_80390B8(i);
     sub_803A1EC(i);
     sub_803A264(i);
@@ -3116,7 +3116,7 @@ __attribute__((section(".text6a"))) void sub_803A0AC (void) {
   void (**funcTable)(u8) = g8E0CE90;
   u8 *ptr = &g2023E69;
   for (; i < 5; i++) {
-    SetCardInfo((u16)sub_8036C3C(i));
+    SetCardInfo((u16)GetTradeTrunkCardIdAtCursorOffset(i));
     sub_80390B8(i);
     sub_803912C(i);
     sub_803A1EC(i);
@@ -3136,7 +3136,7 @@ void sub_8038F1C (void) {
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC0E0, g80DDF34, 0x1801);
   for (i = 0; i < 2; i++)
     CpuCopy16(gAttributeIconTiles[i][gLanguage], gBgVram.cbb0 + 0xD2A0 + i * 256, 256);
-  sub_8008BF8(gPaletteBuffer + 0xA0);
+  CopyCardIconPalette(gPaletteBuffer + 0xA0);
   CpuFill16(0x5000, gBgVram.cbb0 + 0xF7A6, 0x800);
   for (i = 0; i < 5; i++) {
     u16 r3 = g80DD6C8[i];
@@ -3275,7 +3275,7 @@ void sub_8039B88 (void) {
   void (**funcTable)(u8) = g8E0CE90;
   u8 *ptr = &g2023E69;
   for (; i < 5; i++) {
-    SetCardInfo((u16)sub_8036C3C(i));
+    SetCardInfo((u16)GetTradeTrunkCardIdAtCursorOffset(i));
     funcTable[*ptr](i);
   }
   SetVBlankCallback(LoadOam);
@@ -3437,7 +3437,7 @@ void sub_803E880 (void) {
         sub_803D274();
         break;
       case NEW_DPAD_DOWN:
-        sub_8037BDC(1);
+        MoveTradeOfferCursorDown(1);
         PlayMusic(SFX_MOVE_CURSOR);
         sub_803D274();
         break;
@@ -3447,7 +3447,7 @@ void sub_803E880 (void) {
         sub_803D274();
         break;
       case NEW_DPAD_DOWN | REPEAT_R_BUTTON:
-        sub_8037BDC(0x32);
+        MoveTradeOfferCursorDown(0x32);
         PlayMusic(SFX_MOVE_CURSOR);
         sub_803D274();
         break;
@@ -3614,7 +3614,7 @@ void sub_803DA78 (void) {
 __attribute__((section(".text6_after_803E7CC")))
 void sub_803E850 (void) {
   PlayMusic(SFX_SELECT);
-  SetCardInfo(((u32 (*)(u8))sub_8037798)(2));
+  SetCardInfo(((u32 (*)(u8))GetTradeReceivedCardIdAtCursorOffset)(2));
   ShowCardDetailView();
   sub_803B9D4();
 }
@@ -3640,11 +3640,11 @@ u8 sub_803ED04 (void) {
   u8 temp = g2022EC0.unk321[idx];
   if (!sub_80384BC(idx, temp)) {
     sub_8038574(idx, temp);
-    sub_8036D5C(idx, temp);
+    AddTradeTrunkQty(idx, temp);
     if (!g2022EC0.unk321[idx]) {
       sub_8038344();
       sub_8038618(1);
-      sub_8037C1C();
+      SkipTradeOfferCursorToNonZeroQtyCard();
       result = 1;
     }
   }
@@ -3766,7 +3766,7 @@ void sub_803DB1C(void) {
     CpuCopy16(g8A4271C[i], gBgVram.cbb0 + 0xD000 + i * 64, 60);
   }
   CpuSet(g8A42BCC, gPaletteBuffer + 0x50, 0x10);
-  sub_803EEFC(0, g8A42BEC, 0x100);
+  CopySpriteTilesToObjCharBuffer(0, g8A42BEC, 0x100);
   CpuSet(g8A44BEC, gPaletteBuffer + 0x100, 0x50);
   sub_803DD68();
   DisableDisplay();
@@ -4530,7 +4530,7 @@ void sub_8039B24 (void) {
 
 __attribute__((section(".text6_8039D68")))
 void sub_8039D68 (void) {
-  SetCardInfo((u16)sub_8036C3C(2));
+  SetCardInfo((u16)GetTradeTrunkCardIdAtCursorOffset(2));
   sub_803A264(2);
   sub_803A2D4(2);
   SetVBlankCallback(LoadOam);
@@ -4601,7 +4601,7 @@ void sub_8038F1C (void) {
     CpuCopy16(gTypeIconTiles[i][gLanguage], gBgVram.cbb0 + 0xC820 + i * 128, 128);
   for (i = 0; i < 3; i++)
     CpuCopy16(gTypeIconTiles[i + 21][gLanguage], gBgVram.cbb0 + 0xD2A0 + i * 256, 256);
-  sub_8008BF8((u8 *)gPaletteBuffer + 0xA0);
+  CopyCardIconPalette((u8 *)gPaletteBuffer + 0xA0);
   CpuFill16(0x5000, gBgVram.cbb0 + 0xF800, 0x800);
   for (i = 0; i < 5; i++) {
     tile = g80DD6C8[i];
@@ -5462,11 +5462,11 @@ u32 sub_803ECA0 (void) {
   u16 temp = sub_80383E4(2);
   if (!sub_80384BC(temp, 1)) {
     sub_8038574(temp, 1);
-    sub_8036D5C(temp, 1);
+    AddTradeTrunkQty(temp, 1);
     if (!g2022EC0.unk321[temp]) {
       sub_8038344();
       sub_8038618(1);
-      sub_8037C1C();
+      SkipTradeOfferCursorToNonZeroQtyCard();
       ret = 1;
     }
   }
@@ -5698,7 +5698,7 @@ void sub_803A17C (void) {
   CpuSet(ptr, ptr - 0x500, 0x280);
   ptr += 0x500;
   CpuSet(ptr, ptr - 0x500, 0x280);
-  SetCardInfo((u16)sub_8036C3C(4));
+  SetCardInfo((u16)GetTradeTrunkCardIdAtCursorOffset(4));
   sub_803912C(4);
 }
 
@@ -5954,7 +5954,7 @@ void sub_803AB94 (u8 arg0) {
   offset += *col;
   ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
   if (g2022EC0.unk642[gCardInfo.id] != 0) {
-    ConvertU16ToDigitBuffer(g2022EC0.unk0[((u32 (*)(u8))sub_8037798)(arg0)], 1);
+    ConvertU16ToDigitBuffer(g2022EC0.unk0[((u32 (*)(u8))GetTradeReceivedCardIdAtCursorOffset)(arg0)], 1);
     *ptr = gDigitBufferU16[0] + 7 | 0x5000;
     ptr++;
     *ptr = gDigitBufferU16[1] + 7 | 0x5000;
@@ -5975,7 +5975,7 @@ void sub_803B820 (void) {
   void (**funcTable)(u8) = g8E0CEA0;
   u8* ptr = &g2023E79;
   for (; i < 5; i++) {
-    SetCardInfo((u16)sub_8037798(i));
+    SetCardInfo((u16)GetTradeReceivedCardIdAtCursorOffset(i));
     funcTable[*ptr](i);
     sub_803AA14(i);
     sub_803BC88(i);
@@ -6001,7 +6001,7 @@ void sub_803B8A8 (void) {
   void (**funcTable)(u8) = g8E0CEA0;
   u8* ptr = &g2023E79;
   for (; i < 5; i++) {
-    SetCardInfo((u16)sub_8037798(i));
+    SetCardInfo((u16)GetTradeReceivedCardIdAtCursorOffset(i));
     sub_803AA14(i);
     sub_803BC88(i);
     sub_803AC2C(i);
@@ -6110,7 +6110,7 @@ void sub_8032830 (void);
  * makes the mode constant reload from its callee-saved pseudo
  * (mov r1, sl) instead of reusing the materialising register. */
 __attribute__((section(".text4_8031880")))
-void sub_8031880 (void) {
+void SendLinkHandshakeMode0 (void) {
   int i; struct Unk3000C38 *g; u8 *status; int ok = 1;
   u16 saved; u16 lo; u32 sendLo; u32 sendHi; u32 hi;
   u32 z;
@@ -6220,7 +6220,7 @@ u32 sub_8032660 (void);
  * movs #0 / mov r8 while the test itself is cross-jumped away
  * after reload. */
 __attribute__((section(".text4_8031C24")))
-void sub_8031C24 (void) {
+void ReceiveLinkHandshakeModeB (void) {
   int i;
   int ok = 1;
   struct Unk3000C38 *g;

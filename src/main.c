@@ -8,7 +8,7 @@ extern u8 gLanguage;
 
 void sub_8057854(void);
 void InitButtonMaps(void);
-void sub_80595C4(void);
+void m4aSoundInit(void);
 void m4aSoundMode(u32);
 void sub_800AEC4(void);
 void sub_800AD24(void);
@@ -31,7 +31,7 @@ int AgbMain (void)
     REG_DISPSTAT = DISPSTAT_VBLANK_INTR;
     REG_IME = 1;
     REG_DISPCNT = DISPCNT_FORCED_BLANK;
-    sub_80595C4();
+    m4aSoundInit();
     m4aSoundMode(0x0097FC00);
     sub_800AEC4();
     sub_800AD24();

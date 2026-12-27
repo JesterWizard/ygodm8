@@ -1,10 +1,10 @@
 #include "global.h"
 
-// Unreferenced empty callback stub (twin of sub_8024324, which is used as
+// Unreferenced empty callback stub (twin of HandleLinkDuelDefaultState, which is used as
 // the default entry in the duel callback table at 0x08E010A4 in data5.s).
 // Retail body is a lone `bx lr` in a 4-byte slot at 0x08024328..0x0802432B
-// (zero padding after it, as for sub_8024324 at 0x08024324).
-void sub_8024328(void)
+// (zero padding after it, as for HandleLinkDuelDefaultState at 0x08024324).
+void nullsub_8024328(void)
 {
 }
 
@@ -22,7 +22,7 @@ extern struct Unk080C19D8Entry g80C19D8[];
 // Placed in its own section so it lands at 0x080243CC between the
 // still-asm helpers in asm/code3.s (see ldscript.ld).
 __attribute__((section(".text_80243CC")))
-void sub_80243CC(void)
+void UnpackReceivedLinkDuelTurnEndPacket(void)
 {
     u8 *src = g3001078;
     s32 i;
@@ -44,9 +44,9 @@ void sub_80324C4(void);
 u16 sub_8032644(u8 *data, u32 len);
 void sub_8030F90(void);
 
-// Placed in .text right after sub_8024328, landing at 0x0802432C between
-// sub_8024328 and sub_8024354.
-void sub_802432C(void)
+// Placed in .text right after nullsub_8024328, landing at 0x0802432C between
+// nullsub_8024328 and ExchangeLinkDuelPacketWithChecksum.
+void StartZeroLengthLinkTransfer(void)
 {
     sub_80325D4();
     g3000C38.unkC = g3000C78;
@@ -57,8 +57,8 @@ void sub_802432C(void)
 
 // Sets up the checksum state at g3000C38 over the 0x200-byte buffer at
 // g3000C78, stores its checksum, then runs sub_8030F90. Placed in .text
-// right after sub_802432C, landing at 0x08024354.
-void sub_8024354(void)
+// right after StartZeroLengthLinkTransfer, landing at 0x08024354.
+void ExchangeLinkDuelPacketWithChecksum(void)
 {
     g3000C38.unkC = g3000C78;
     g3000C38.unk10 = g3001078;
@@ -79,7 +79,7 @@ extern struct Unk80C1A68Entry g80C1A68[];
 // data pointer. Placed in its own section so it lands at 0x08024414
 // between the still-asm helpers in asm/code3.s (see ldscript.ld).
 __attribute__((section(".text2_8024414")))
-void sub_8024414(void)
+void PrepareLinkDuelAttackPacket(void)
 {
   u8 *dst = g3000C78;
   s32 i;
@@ -105,7 +105,7 @@ extern struct Unk80C1BC8Entry g80C1BC8[];
 // data pointer. Placed in its own section so it lands at 0x080244B8
 // between the still-asm helpers in asm/code3.s (see ldscript.ld).
 __attribute__((section(".text2_80244B8")))
-void sub_80244B8(void)
+void PrepareLinkDuelEffectTextPacket(void)
 {
   u8 *dst = g3000C78;
   s32 i;
@@ -128,7 +128,7 @@ struct UnkChunk
 extern struct UnkChunk g80C1948[];
 
 __attribute__((section(".text2sub8024384")))
-void sub_8024384(void)
+void PrepareLinkDuelTurnEndPacket(void)
 {
     u8 *dst = g3000C78;
     s32 i;
@@ -155,7 +155,7 @@ void sub_8043EF4(void);
 void sub_8044160(u8 arg);
 
 __attribute__((section(".text2_802445C")))
-void sub_802445C(void)
+void UnpackReceivedLinkDuelAttackPacket(void)
 {
     u8 *src = g3001078;
     s32 i;
@@ -177,7 +177,7 @@ void sub_802445C(void)
 extern struct Unk080C19D8Entry g80C1C60[];
 
 __attribute__((section(".text2sub8024500")))
-void sub_8024500(void)
+void UnpackReceivedLinkDuelEffectTextPacket(void)
 {
     u8 *src = g3001078;
     s32 i;
@@ -199,13 +199,13 @@ extern void (*gUnk_8E010A4[])(void);
 // state byte g2021D98. Placed in its own section so it lands at 0x08024548
 // between the still-asm helpers in asm/code3.s (see ldscript.ld).
 __attribute__((section(".text2sub8024548")))
-void sub_8024548(void)
+void DispatchLinkDuelSendHandler(void)
 {
     gUnk_8E010A4[g2021D98]();
 }
 
 __attribute__((section(".text2sub8024568")))
-void sub_8024568(void)
+void DispatchReceivedLinkDuelPacketHandler(void)
 {
     void (**tbl)(void) = &gUnk_8E010A4[10];
     tbl[g3001078[0]]();

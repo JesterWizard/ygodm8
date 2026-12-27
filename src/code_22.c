@@ -2,13 +2,13 @@
 
 //this file might be part of main.c
 
-static void sub_8020390 (void);
+static void DrawDebugCounterValue (void);
 
 
-void sub_80201AC (u8);
-void sub_802018C (u8);
-void sub_80201CC (void);
-void sub_80201E4 (void);
+void IncrementIndexedDebugCounterField1 (u8);
+void IncrementIndexedDebugCounterField0 (u8);
+void IncrementFirstDebugCounterField0 (void);
+void IncrementFirstDebugCounterField1 (void);
 
 /*
 struct {unsigned long unk0; unsigned short unk4;} gOamBuffer[];
@@ -50,7 +50,7 @@ extern const u8 g80BE632[];
 extern struct {u16 unk0, unk2;} g2021C90[][1];
 
 
-static u8 sub_8020084 (void) {
+static u8 GetFirstDebugCounterGroupBelowFive (void) {
   u32 i;
   u8 r3 = 0;
   for (i = 0; g80BE630[i] != 0xFF; i++) {
@@ -71,23 +71,23 @@ static u8 sub_8020084 (void) {
   return r3;
 }
 
-static void sub_802012C (u8 arg0, u8 unused, u8 arg2) {
+static void IncrementIndexedDebugCounter (u8 arg0, u8 unused, u8 arg2) {
   if (arg0 > 24)
     return;
   if (arg2 == 1)
-    sub_802018C(arg0);
+    IncrementIndexedDebugCounterField0(arg0);
   else
-    sub_80201AC(arg0);
+    IncrementIndexedDebugCounterField1(arg0);
 }
 
-static void sub_8020150 (u8 arg0) {
+static void IncrementFirstDebugCounter (u8 arg0) {
   if (arg0 == 1)
-    sub_80201CC();
+    IncrementFirstDebugCounterField0();
   else
-    sub_80201E4();
+    IncrementFirstDebugCounterField1();
 }
 
-void sub_8020168 (void) {
+void InitDebugCounters (void) {
   u32 i;
   g2021C90[0][0].unk0 = 0;
   g2021C90[0][0].unk2 = 0;
@@ -97,30 +97,30 @@ void sub_8020168 (void) {
   }
 }
 
-void sub_8020188 (void) {
+void nullsub_8020188 (void) {
 }
 
-void sub_802018C (unsigned char arg0) {
+void IncrementIndexedDebugCounterField0 (unsigned char arg0) {
   if (g2021C90[1][arg0].unk0 < 1000)
     g2021C90[1][arg0].unk0++;
 }
 
-void sub_80201AC (unsigned char arg0) {
+void IncrementIndexedDebugCounterField1 (unsigned char arg0) {
   if (g2021C90[1][arg0].unk2 < 1000)
     g2021C90[1][arg0].unk2++;
 }
 
-void sub_80201CC (void) {
+void IncrementFirstDebugCounterField0 (void) {
   if (g2021C90[0][0].unk0 < 1000)
     g2021C90[0][0].unk0++;
 }
 
-void sub_80201E4 (void) {
+void IncrementFirstDebugCounterField1 (void) {
   if (g2021C90[0][0].unk2 < 1000)
     g2021C90[0][0].unk2++;
 }
 
-void sub_80201FC (void) {
+void LoadDebugScreenTextTiles (void) {
   REG_BG2CNT = 0x5E02;
   CopyStringTilesToVRAMBuffer(gVramBuffer + 0x1E00, gE00E28, 1);
   CopyStringTilesToVRAMBuffer(gVramBuffer + 0x20, gE00DF4, 1);
@@ -142,10 +142,10 @@ void sub_80201FC (void) {
   gPaletteBuffer[0x31] = 0x7FFF;
   gPaletteBuffer[0x100] = 0;
   gPaletteBuffer[0x101] = 0x7FFF;
-  sub_8020390();
+  DrawDebugCounterValue();
 }
 
-static void sub_8020390 (void) {
+static void DrawDebugCounterValue (void) {
   int i;
   //UB: copying past source buffer?
   for (i = 0; i < 20; i++)
@@ -159,7 +159,7 @@ static void sub_8020390 (void) {
   gVr[0x7844] = gDigitBufferU16[4] | 0x30F0;
 }
 
-static void sub_8020404 (void) {
+static void LoadDebugScreenVRAM (void) {
   CpuCopy16(gVramBuffer, (void*)0x6000000, 0x4000);
   CpuCopy16(gVramBuffer + 0x10000, (void*)0x6010000, 0x400);
   CpuCopy16(gVramBuffer + 0xF000, (void*)0x600F000, 0x800);
@@ -167,17 +167,17 @@ static void sub_8020404 (void) {
   LoadOam();
 }
 
-static void sub_8020460 (void) {
+static void FlushDebugScreenStaticTiles (void) {
   CpuCopy16(gVramBuffer, (void*)0x6000000, 0x4000);
   CpuCopy16(gVramBuffer + 0xF000, (void*)0x600F000, 0x800);
 }
 
-static void sub_8020494 (void) {
+static void UpdateDebugSpriteYFromIndexTable (void) {
   gOamBuffer[0] = g8E00DDA[gUnk2021D04] & 0xFF;
   *(unsigned short*)&gOamBuffer[1] = 0x800;
 }
 //debug menu stuff
-static void sub_80204BC (void) {
+static void InitDebugMenuScreen (void) {
   CpuFill16(0, gVramBuffer, 0x2000);
   CpuFill16(0, gVramBuffer + 0xF000, 0x800);
   CpuFill16(0, gOamBuffer, 0x400);
@@ -188,7 +188,7 @@ static void sub_80204BC (void) {
   REG_DISPCNT = DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
   REG_BG2VOFS = 0;
   REG_BG2HOFS = 0;
-  sub_80201FC();
-  sub_8020404();
+  LoadDebugScreenTextTiles();
+  LoadDebugScreenVRAM();
   WaitForVBlank();
 }

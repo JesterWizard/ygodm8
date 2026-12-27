@@ -3,12 +3,12 @@
 // MP2K CgbMain. This function matches only under old_agbcc -O2
 // (see the per-file rule in the Makefile); the rest of the
 // code_80584B4 TU is built with agbcc -O1.
-void sub_805A114 (u8 *track);
-void sub_805A0C4 (u8 index);
+void CgbModVol (u8 *track);
+void CgbOscOff (u8 index);
 extern const u8 gCgb3Vol[];
 
 __attribute__((section(".text_805A17C")))
-void sub_805A17C (void)
+void CgbSound (void)
 {
   s32 ch;
   struct CgbChannel *channels;
@@ -73,7 +73,7 @@ void sub_805A17C (void)
       {
         channels->statusFlags = SOUND_CHANNEL_SF_ENV_ATTACK;
         channels->modify = CGB_CHANNEL_MO_PIT | CGB_CHANNEL_MO_VOL;
-        sub_805A114((u8 *)channels);
+        CgbModVol((u8 *)channels);
         switch (ch)
         {
         case 1:
@@ -131,7 +131,7 @@ void sub_805A17C (void)
       if ((s8)(channels->pseudoEchoLength & mask) <= 0)
       {
       oscillator_off:
-        sub_805A0C4(ch);
+        CgbOscOff(ch);
         channels->statusFlags = 0;
         goto channel_complete;
       }
@@ -160,7 +160,7 @@ void sub_805A17C (void)
       {
         if (ch == 3)
           channels->modify |= CGB_CHANNEL_MO_VOL;
-        sub_805A114((u8 *)channels);
+        CgbModVol((u8 *)channels);
         if ((channels->statusFlags & SOUND_CHANNEL_SF_ENV) == SOUND_CHANNEL_SF_ENV_RELEASE)
         {
           channels->envelopeVolume--;

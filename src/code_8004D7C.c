@@ -19,7 +19,7 @@ extern struct Holder_8FA389C *gUnk_8FA389C;
 // loop big enough that only d2 moves on the first scan and the
 // 0xC00 constant stays in the loop on the second, as in retail.
 __attribute__((section(".text_8004D7C")))
-void sub_8004D7C (void)
+void CopyCutsceneOamEntries15 (void)
 {
   u8 i;
   u16 *d0;

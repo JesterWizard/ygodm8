@@ -61,14 +61,14 @@ void sub_8004B44 (void);
 void sub_8004C30 (void);
 void sub_8004CFC (void);
 void sub_8004D34 (void);
-void sub_8004D7C (void);
-void sub_8004DE0 (void);
+void CopyCutsceneOamEntries15 (void);
+void CopyCutsceneOamEntries39 (void);
 void sub_8004E54 (void);
 
 
 
 
-void sub_8035038 (u16);
+void FadeOutAllMusic (u16);
 void sub_80082E8 (void);
 
 
@@ -597,7 +597,7 @@ void ReshefVisionMain (void) {
         }
         r5++;
         if (g8DF7590->unk3F > 47) {
-          sub_8035038(8);
+          FadeOutAllMusic(8);
           g8DF7590->unk4++;
           r5 = 0;
         }
@@ -723,9 +723,9 @@ static void sub_8000FB0 (void) {
 
 static void sub_8001068 (void) {
   u8 i;
-  sub_803EEFC(0, gUnk_8A4A490, 0x100);
-  sub_803EEFC(2, gUnk_8A4E490, 0x100);
-  sub_803EEFC(3, gUnk_8A50490, 0x100);
+  CopySpriteTilesToObjCharBuffer(0, gUnk_8A4A490, 0x100);
+  CopySpriteTilesToObjCharBuffer(2, gUnk_8A4E490, 0x100);
+  CopySpriteTilesToObjCharBuffer(3, gUnk_8A50490, 0x100);
   CpuCopy16(gUnk_8A52490, gPaletteBuffer + 256, 96);
   for (i = 0; i < 16; i++) {
     // this goes into obj pal, make g02000000 a unified array
@@ -1215,7 +1215,7 @@ static void sub_8001E8C (void) {
       g8DF7594->unk156 = 128;
       g8DF7594->unk158 = 0;
       sub_8003B78();
-      sub_8004D7C();
+      CopyCutsceneOamEntries15();
       sub_80045D4();
       LoadOam();
       LoadPalettes();
@@ -1551,7 +1551,7 @@ static void sub_80027F0 (void) {
       g8DF7594->unk157 = 128;
       g8DF7594->unk158 = 0;
       sub_8003C10();
-      sub_8004DE0();
+      CopyCutsceneOamEntries39();
       sub_80045D4();
       sub_8004678();
       LoadOam();
@@ -1600,7 +1600,7 @@ static void sub_80027F0 (void) {
       sub_8004678();
       LoadPalettes();
       if (!g8DF7594->unk157) {
-        sub_8035038(8);
+        FadeOutAllMusic(8);
         g8DF7594->unk8++;
         g8DF7594->unkA = 0;
       }
@@ -1779,7 +1779,7 @@ static void sub_8002D10 (void) {
       g8DF7594->unk157 = 128;
       g8DF7594->unk158 = 0;
       sub_8003C10();
-      sub_8004DE0();
+      CopyCutsceneOamEntries39();
       sub_80045D4();
       sub_8004678();
       LoadOam();
@@ -1809,7 +1809,7 @@ static void sub_8002D10 (void) {
       sub_8004678();
       LoadPalettes();
       if (!g8DF7594->unk157) {
-        sub_8035038(8);
+        FadeOutAllMusic(8);
         g8DF7594->unk8++;
         g8DF7594->unkA = 0;
       }
@@ -2207,8 +2207,8 @@ static void sub_8003A78 (unsigned char arg0) {
 
 static void sub_8003B78 (void) {
   u8 i;
-  sub_803EEFC(0, gUnk_8A96358, 0x100);
-  sub_803EEFC(1, gUnk_8A98358, 0x100);
+  CopySpriteTilesToObjCharBuffer(0, gUnk_8A96358, 0x100);
+  CopySpriteTilesToObjCharBuffer(1, gUnk_8A98358, 0x100);
   // UB/Bug: copying past palette buffer
   // happens to land 256 bytes into VRAM buffer
   // probably can't exploit
@@ -2222,8 +2222,8 @@ static void sub_8003B78 (void) {
 
 static void sub_8003C10 (void) {
   u8 i;
-  sub_803EEFC(0, gUnk_8A4E490, 0x100);
-  sub_803EEFC(1, gUnk_8A50490, 0x100);
+  CopySpriteTilesToObjCharBuffer(0, gUnk_8A4E490, 0x100);
+  CopySpriteTilesToObjCharBuffer(1, gUnk_8A50490, 0x100);
   // UB/Bug: copying past palette buffer
   // happens to land 256 bytes into VRAM buffer
   // probably can't exploit
@@ -2238,7 +2238,7 @@ static void sub_8003C10 (void) {
 
 static void sub_8003CA8 (void) {
   u8 i;
-  sub_803EEFC(1, gUnk_8AA4358, 0x100);
+  CopySpriteTilesToObjCharBuffer(1, gUnk_8AA4358, 0x100);
   // UB/Bug: copying past palette buffer
   // happens to land 256 bytes into VRAM buffer
   // probably can't exploit
@@ -2418,9 +2418,9 @@ void sub_8004CFC (void) {
 // still-asm helpers in asm/cutscenes.s (see ldscript.ld).
 __attribute__((section(".text_8004D34")))
 void sub_8004D34 (void) {
-  sub_803EEFC(0, gUnk_8A9A358, 0x100);
-  sub_803EEFC(1, gUnk_8A9C358, 0x100);
-  sub_803EEFC(2, gUnk_8A9E358, 0x100);
+  CopySpriteTilesToObjCharBuffer(0, gUnk_8A9A358, 0x100);
+  CopySpriteTilesToObjCharBuffer(1, gUnk_8A9C358, 0x100);
+  CopySpriteTilesToObjCharBuffer(2, gUnk_8A9E358, 0x100);
   CpuSet(gUnk_8AA6758, (void *)0x02000200, 0x100);
 }
 

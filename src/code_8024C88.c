@@ -26,7 +26,7 @@ extern u16 gOamBuffer[];
 
 // Writes two copies of the cursor sprite's OAM entries.
 __attribute__((section(".text_8024C88")))
-void sub_8024C88(struct GameMenuData *menuData) {
+void CopyNewGamePlusCursorOamEntries(struct GameMenuData *menuData) {
   u8 index;
   struct Unk8FC488C *entry;
   struct Unk8FC488C **table;

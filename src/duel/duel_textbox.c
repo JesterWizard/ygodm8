@@ -158,7 +158,7 @@ extern const s16 sin_cos_table[];
 extern u16 g80F2C30[][30];
 
 
-void sub_8041B38 (void);
+void InitTextboxDisplay (void);
 void RunTextRenderTask (struct DuelTextbox*);
 static void ClearTextboxAndAdvance (struct DuelTextbox*);
 
@@ -166,7 +166,7 @@ static void ClearTextboxAndAdvance (struct DuelTextbox*);
 s16 fix_mul (s16, s16);
 s16 fix_inverse (s16);
 
-// must be declared as either int or u32 to match the assignments in sub_8040EF0:
+// must be declared as either int or u32 to match the assignments in UpdateAllDuelGfxAndField:
 // gBG2VOFS = AdjustBackgroundBeforeTurnStart(gDuelCursor.currentY);
 // gBG2VOFS = AdjustBackgroundBeforeTurnStart(1);
 // (most likely due to implicit declarations?)
@@ -179,7 +179,7 @@ void sub_80408FC (void);
 void sub_8041E64 (void);
 void InitDuelCursor (void);
 void UpdateAllDuelGfx (void);
-void sub_80411D4 (void);
+void LoadAllDuelGfxBuffers (void);
 /*
 gFieldTilePtrs:
 080DFDC4 gFieldArenaTiles
@@ -210,10 +210,10 @@ gFieldPalettePtrs
 */
 
 // todo: replace with affine struct
-static void sub_8040C6C (void) {
+static void InitDuelOamAffineParams (void) {
   unsigned char i;
   for (i = 0; i < 128; i++)
-    sub_80411EC(gOamBuffer + i);
+    HideOamSprite(gOamBuffer + i);
 
   gOamBuffer[0].affineParam = fix_mul(sin_cos_table[64], fix_inverse(256));
   gOamBuffer[1].affineParam = fix_mul(sin_cos_table[0], fix_inverse(256));
@@ -249,7 +249,7 @@ static void sub_8040C6C (void) {
   gOamBuffer[19].affineParam = fix_mul(sin_cos_table[256], fix_inverse(256));
 }
 
-void sub_8040EF0 (void) {
+void UpdateAllDuelGfxAndField (void) {
   unsigned char i, field;
   WaitForVBlank();
   DisableDisplay();
@@ -271,7 +271,7 @@ void sub_8040EF0 (void) {
   gBG2VOFS = AdjustBackgroundBeforeTurnStart(1);
   sub_8040B4C();
   DisplayCardInfoBar();
-  sub_8040C6C();
+  InitDuelOamAffineParams();
   sub_80577A4();
   sub_80408FC();
   WaitForVBlank();
@@ -284,7 +284,7 @@ void sub_8040EF0 (void) {
   REG_BLDY = 10;
 }
 
-void sub_8040FDC (void) {
+void FlushDuelBoardGfx (void) {
   LoadOam();
   LoadBgOffsets();
   CpuCopy32(gBgVram.cbb0 + 0x8040, (unsigned char*)BG_VRAM + 0x8040, 0x740);
@@ -292,18 +292,18 @@ void sub_8040FDC (void) {
 }
 
 // flush textbox tiles to VRAM?
-void sub_8041014 (void) {
+void FlushDuelTextboxTiles (void) {
   CpuCopy32(gBgVram.cbb0 + 0x87A0, (unsigned char*)BG_VRAM + 0x87A0, 0x1D00);
   CpuCopy32(gBgVram.cbb0 + 0xE800, (unsigned char*)BG_VRAM + 0xE800, 0x480);
 }
 
-void sub_8041050 (void) {
+void FlushDuelCardDetailGfx (void) {
   LoadBgOffsets();
   CpuCopy32(gBgVram.cbb0 + 0x87A0, (unsigned char*)BG_VRAM + 0x87A0, 0x160);
   CpuCopy32(gBgVram.cbb0 + 0xF000, (unsigned char*)BG_VRAM + 0xF000, 0x1000);
 }
 
-void sub_8041090 (void) {
+void InitDuelDisplay (void) {
   sub_8041E64();
   REG_DISPCNT = 0;
   InitDuelCursor();
@@ -318,11 +318,11 @@ void UpdateAllDuelGfx (void) {
   //below this is same as UpdateDuelGfxExceptField
   sub_8040B4C();
   DisplayCardInfoBar();
-  sub_8040C6C();
+  InitDuelOamAffineParams();
   sub_80577A4();
   sub_80408FC();
   WaitForVBlank();
-  sub_80411D4();
+  LoadAllDuelGfxBuffers();
   REG_DISPCNT = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON;
   REG_BLDCNT = 0xD4;
   REG_BLDY = 10;
@@ -331,11 +331,11 @@ void UpdateAllDuelGfx (void) {
 void UpdateDuelGfxExceptField (void) {
   sub_8040B4C(); // init bg1 for b button menu and card details at the bottom
   DisplayCardInfoBar();
-  sub_8040C6C();
+  InitDuelOamAffineParams();
   sub_80577A4();
   sub_80408FC();
   WaitForVBlank();
-  sub_80411D4();
+  LoadAllDuelGfxBuffers();
   REG_DISPCNT = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON;
   REG_BLDCNT = 0xD4;
   REG_BLDY = 10;
@@ -346,7 +346,7 @@ void SetDuelFieldGfx (unsigned char field) {
   REG_BG2CNT = 0x9B02;
   HuffUnComp(gFieldTilePtrs[field], gBgVram.cbb0);
   CpuCopy16(gFieldPalettePtrs[field], gPaletteBuffer, 96);
-  // copying 64 bytes from 62 byte array? (see sub_8040EF0 comment)
+  // copying 64 bytes from 62 byte array? (see UpdateAllDuelGfxAndField comment)
   // TODO: i < 38; pass size of 62 to CpuCopy16
   for (i = 0; i < 40; i++)
     CpuCopy16(gFieldTileMapPtrs[field][i], gBgVram.cbb0 + 0xD800 + i * 64, 64);
@@ -354,14 +354,14 @@ void SetDuelFieldGfx (unsigned char field) {
   gBG2VOFS = AdjustBackgroundBeforeTurnStart(gDuelCursor.currentY);
 }
 
-void sub_80411D4 (void) {
+void LoadAllDuelGfxBuffers (void) {
   LoadVRAM();
   LoadBgOffsets();
   LoadOam();
   LoadPalettes();
 }
 
-void sub_80411EC (struct OamData* oam) {
+void HideOamSprite (struct OamData* oam) {
   oam->y = 192;
   oam->x = 448;
   oam->shape = 0;
@@ -386,7 +386,7 @@ void DisplayNumRequiredTributesTextbox (unsigned char numTributes) {
   textbox.unk16 = 0;
   textbox.unk18 = 0;
   textbox.unk1A = 0;
-  sub_8041B38();
+  InitTextboxDisplay();
   RunTextRenderTask(&textbox);
   UpdateDuelGfxExceptField();
 }
@@ -479,9 +479,9 @@ void RenderNextTextToken (struct DuelTextbox* textbox) {
                 break;
         }
         if (textbox->tileCursor % 2)
-          sub_8020968(gBgVram.cbb0 + 0x88C0 + textbox->tileCursor / 2 * 128, r3, 0x101);
+          CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x88C0 + textbox->tileCursor / 2 * 128, r3, 0x101);
         else
-          sub_8020968(gBgVram.cbb0 + 0x88A0 + textbox->tileCursor / 2 * 128, r3, 0x101);
+          CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x88A0 + textbox->tileCursor / 2 * 128, r3, 0x101);
         textbox->tileCursor++;
       }
       break;
@@ -502,15 +502,15 @@ void WaitForTextboxAdvanceInput (struct DuelTextbox* textbox) {
     switch (textbox->blinkFrameCounter++) {
       case 0:
         if (textbox->tileCursor % 2)
-          sub_8020968(gBgVram.cbb0 + 0x88C0 + textbox->tileCursor / 2 * 128, 0xA081, 0x101);
+          CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x88C0 + textbox->tileCursor / 2 * 128, 0xA081, 0x101);
         else
-          sub_8020968(gBgVram.cbb0 + 0x88A0 + textbox->tileCursor / 2 * 128, 0xA081, 0x101);
+          CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x88A0 + textbox->tileCursor / 2 * 128, 0xA081, 0x101);
         break;
       case 15:
         if (textbox->tileCursor % 2)
-          sub_8020968(gBgVram.cbb0 + 0x88C0 + textbox->tileCursor / 2 * 128, 0x4081, 0x101);
+          CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x88C0 + textbox->tileCursor / 2 * 128, 0x4081, 0x101);
         else
-          sub_8020968(gBgVram.cbb0 + 0x88A0 + textbox->tileCursor / 2 * 128, 0x4081, 0x101);
+          CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x88A0 + textbox->tileCursor / 2 * 128, 0x4081, 0x101);
         break;
       case 29:
         textbox->blinkFrameCounter = 0;
@@ -583,9 +583,9 @@ void RenderNextCardNameChar (struct DuelTextbox* textbox) {
     textbox->glyphOffset += 2;
   }
   if (textbox->tileCursor % 2)
-    sub_8020968(gBgVram.cbb0 + 0x88C0 + textbox->tileCursor / 2 * 128, r3, 0x101);
+    CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x88C0 + textbox->tileCursor / 2 * 128, r3, 0x101);
   else
-    sub_8020968(gBgVram.cbb0 + 0x88A0 + textbox->tileCursor / 2 * 128, r3, 0x101);
+    CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x88A0 + textbox->tileCursor / 2 * 128, r3, 0x101);
   textbox->tileCursor++;
   if (!gCardNameRenderBuffer[textbox->glyphOffset])
     textbox->mode = 0;
@@ -606,9 +606,9 @@ void RenderNextPlayerNameChar (struct DuelTextbox* textbox) {
     textbox->glyphOffset += 2;
   }
   if (textbox->tileCursor % 2)
-    sub_8020968(gBgVram.cbb0 + 0x88C0 + textbox->tileCursor / 2 * 128, r3, 0x101);
+    CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x88C0 + textbox->tileCursor / 2 * 128, r3, 0x101);
   else
-    sub_8020968(gBgVram.cbb0 + 0x88A0 + textbox->tileCursor / 2 * 128, r3, 0x101);
+    CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x88A0 + textbox->tileCursor / 2 * 128, r3, 0x101);
   textbox->tileCursor++;
   if (!gPlayerName[textbox->glyphOffset])
     textbox->mode = 0;
@@ -621,12 +621,12 @@ void RenderNextCardDescChar (struct DuelTextbox* textbox) {
       textbox->glyphOffset++;
   }
   if (textbox->tileCursor % 2) {
-    sub_8020968(gBgVram.cbb0 + 0x88C0 + textbox->tileCursor / 2 * 128,
+    CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x88C0 + textbox->tileCursor / 2 * 128,
                 sText_Digits[gDigitBufferU16[textbox->glyphOffset] * 2 + 1] << 8 | sText_Digits[gDigitBufferU16[textbox->glyphOffset] * 2],
                 0x101);
   }
   else {
-    sub_8020968(gBgVram.cbb0 + 0x88A0 + textbox->tileCursor / 2 * 128,
+    CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x88A0 + textbox->tileCursor / 2 * 128,
                 sText_Digits[gDigitBufferU16[textbox->glyphOffset] * 2 + 1] << 8 | sText_Digits[gDigitBufferU16[textbox->glyphOffset] * 2],
                 0x101);
   }
@@ -635,7 +635,7 @@ void RenderNextCardDescChar (struct DuelTextbox* textbox) {
     textbox->mode = 0;
 }
 
-//TODO: rename sub_8041B38 to be the same
+//TODO: rename InitTextboxDisplay to be the same
 static inline void InitTextboxDisplay_inline (void) {
   unsigned char i;
   // copying 4 bytes past source buffer g80F2C30?
@@ -648,7 +648,7 @@ static inline void InitTextboxDisplay_inline (void) {
 
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x88A0, gText_Spaces, 0x101); //empty text box
   WaitForVBlank();
-  sub_8041014();
+  FlushDuelTextboxTiles();
   REG_WINOUT = 30;
   REG_WIN1H = 0x3ED;
   REG_WIN1V = 0x438D;
@@ -681,11 +681,11 @@ static inline void RunTextRenderTask_inline (struct DuelTextbox* textbox) {
         break;
     }
     WaitForVBlank();
-    sub_8041014();
+    FlushDuelTextboxTiles();
   }
 }
 
-void sub_80419EC (unsigned char* arg0, u16 arg1, u16 arg2, u16 arg3, u16 arg4) {
+void DisplayLinkDuelTextboxText (unsigned char* arg0, u16 arg1, u16 arg2, u16 arg3, u16 arg4) {
   struct DuelTextbox textbox;
   textbox.textCursor = 0;
   textbox.tileCursor = 0;
@@ -701,7 +701,7 @@ void sub_80419EC (unsigned char* arg0, u16 arg1, u16 arg2, u16 arg3, u16 arg4) {
   RunTextRenderTask_inline(&textbox);
 }
 
-void sub_8041B38 (void) {
+void InitTextboxDisplay (void) {
   unsigned char i;
   // copying 4 bytes past source buffer g80F2C30?
   for (i = 0; i < 18; i++)
@@ -710,7 +710,7 @@ void sub_8041B38 (void) {
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x87A0, gE0D14C, 0x801);
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x88A0, gText_Spaces, 0x101); //empty text box
   WaitForVBlank();
-  sub_8041014();
+  FlushDuelTextboxTiles();
   REG_WINOUT = 30;
   REG_WIN1H = 0x3ED;
   REG_WIN1V = 0x438D;

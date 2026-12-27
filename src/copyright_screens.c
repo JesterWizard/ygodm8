@@ -1,18 +1,18 @@
 #include "global.h"
 
-static void sub_8026A94 (void);
-static void sub_08026BA4 (void);
-static void sub_8026BA8 (void);
-static void sub_8026BE8 (void);
-static void sub_08026C28 (void);
-static void sub_8026C2C (void);
-static void sub_8026CEC (void);
-static void sub_8026D04 (void);
-static void sub_8026D20 (void);
-static void sub_8026D58 (void);
-static void sub_8026D74 (void);
-static void sub_8026E44 (void);
-static void sub_8026E94 (void);
+static void LoadCopyrightScreensGfx (void);
+static void nullsub_8026BA4 (void);
+static void LoadFirstKonamiScreenGfx (void);
+static void LoadSecondKonamiScreenGfx (void);
+static void nullsub_8026C28 (void);
+static void LoadLicensedByNintendoGfx (void);
+static void LoadLicensedByNintendoPalette (void);
+static void LoadFirstKonamiScreenPalette (void);
+static void LoadSecondKonamiScreenPalette (void);
+static void VBlankCbCopyrightScreensBlank (void);
+static void VBlankCbLicensedByNintendoScreen (void);
+static void VBlankCbFirstKonamiScreen (void);
+static void VBlankCbSecondKonamiScreen (void);
 
 extern u8 g201EE60;
 extern u8 g201EE61;
@@ -44,13 +44,13 @@ extern u16 gE04610[];
 
 void CopyrightScreensMain (void) {
   u8 i;
-  sub_8026A94();
-  SetVBlankCallback(sub_8026D74);
+  LoadCopyrightScreensGfx();
+  SetVBlankCallback(VBlankCbLicensedByNintendoScreen);
   WaitForVBlank();
   for (i = 0; i < 120; i++)
     WaitForVBlank();
-  sub_8026D04();
-  SetVBlankCallback(sub_8026E44);
+  LoadFirstKonamiScreenPalette();
+  SetVBlankCallback(VBlankCbFirstKonamiScreen);
   REG_BLDCNT = 0x3FFF;
   g201EE61 = 16; //blend value
   g201EE60 = 0; //blend timer
@@ -77,8 +77,8 @@ void CopyrightScreensMain (void) {
     REG_BLDY = g201EE61;
     WaitForVBlank();
   }
-  sub_8026D20();
-  SetVBlankCallback(sub_8026E94);
+  LoadSecondKonamiScreenPalette();
+  SetVBlankCallback(VBlankCbSecondKonamiScreen);
   REG_BLDCNT = 0x3FFF;
   g201EE61 = 16;
   g201EE60 = 0;
@@ -111,19 +111,19 @@ void CopyrightScreensMain (void) {
   REG_BLDY = g201EE61;
 }
 
-static void sub_8026A94 (void) {
-  sub_08026BA4();
-  SetVBlankCallback(sub_8026D58);
+static void LoadCopyrightScreensGfx (void) {
+  nullsub_8026BA4();
+  SetVBlankCallback(VBlankCbCopyrightScreensBlank);
   WaitForVBlank();
-  sub_8026C2C();
-  sub_8026BA8();
-  sub_8026BE8();
-  sub_08026C28();
+  LoadLicensedByNintendoGfx();
+  LoadFirstKonamiScreenGfx();
+  LoadSecondKonamiScreenGfx();
+  nullsub_8026C28();
   LoadVRAM();
-  sub_8026CEC();
+  LoadLicensedByNintendoPalette();
 }
 
-static void sub_8026AC4 (u8 arg0) { //country flag tilemaps
+static void LoadCountryFlagTilemap (u8 arg0) { //country flag tilemaps
   u32 i;
   arg0--;
   switch (arg0) {
@@ -150,10 +150,10 @@ static void sub_8026AC4 (u8 arg0) { //country flag tilemaps
   }
 }
 
-static void sub_08026BA4 (void) {
+static void nullsub_8026BA4 (void) {
 }
 
-static void sub_8026BA8 (void) {
+static void LoadFirstKonamiScreenGfx (void) {
   u32 i;
   //copying past src buffer?
   CpuCopy16(gE01E50, gBgVram.cbb0, 0x2000); //first Konami screen tiles
@@ -161,24 +161,24 @@ static void sub_8026BA8 (void) {
     CpuCopy16(gE02610[i], gBgVram.sbb1F[i], 64); //tilemap
 }
 
-static void sub_8026BE8 (void) {
+static void LoadSecondKonamiScreenGfx (void) {
   u32 i;
   CpuCopy16(gE02E50, gBgVram.cbb1, 0xFC0); //second Konami screen tils
   for (i = 0; i < 20; i++)
     CpuCopy16(gE03E10[i], gBgVram.sbb1E[i], 64); //tilemap
 }
 
-static void sub_08026C28 (void) {
+static void nullsub_8026C28 (void) {
 }
 
-static void sub_8026C2C (void) {
+static void LoadLicensedByNintendoGfx (void) {
   u32 i;
   CpuCopy16(gE01390, gBgVram.sbb18, 0x3C0); //Licensed by Nintendo tiles
   for (i = 0; i < 20; i++)
     CpuCopy16(gE01750[i], gBgVram.sbb1C[i], 64); //Licensed by Nintendo tilemap
 }
 
-static void sub_8026C6C (void) { //language selection gfx
+static void LoadLanguageSelectionGfx (void) { //language selection gfx
   u32 i;
   CpuCopy16(gE04810, gBgVram.cbb0, 0x2000);
   CpuCopy16(gE06810, &gBgVram.cbb0[0x2000], 0x2000);
@@ -186,36 +186,36 @@ static void sub_8026C6C (void) { //language selection gfx
   CpuCopy16(gE0A810, &gBgVram.cbb1[0x2000], 160);
   for (i = 0; i < 20; i++)
     CpuCopy16(gE0A8B0[i], gBgVram.sbb1E[i], 64);
-  sub_8026AC4(1);
+  LoadCountryFlagTilemap(1);
 }
 
-static void sub_8026CEC (void) {
+static void LoadLicensedByNintendoPalette (void) {
   CpuCopy16(gE01370, gPaletteBuffer, 32); //gPaletteBuffer + (LICENSED_BY_NINTENDO_PAL_INDEX/BANK = 0) * (COLORS_PER_PALETTE = 16)
 }
 
-static void sub_8026D04 (void) {
+static void LoadFirstKonamiScreenPalette (void) {
   CpuCopy16(gE01C50, gPaletteBuffer, 512);
 }
 
-static void sub_8026D20 (void) {
+static void LoadSecondKonamiScreenPalette (void) {
   CpuCopy16(gE02E10, gPaletteBuffer, 64);
 }
 
-static void sub_8026D38 (void) {
+static void nullsub_8026D38 (void) {
 }
 
-static void sub_8026D3C (void) {
+static void LoadLanguageSelectionPalette (void) {
   CpuCopy16(gE04610, gPaletteBuffer, 512);
 }
 
-static void sub_8026D58 (void) {
+static void VBlankCbCopyrightScreensBlank (void) {
   REG_DISPCNT = DISPCNT_FORCED_BLANK;
   REG_BLDCNT = 0;
   REG_BLDALPHA = 0;
   REG_BLDY = 0;
 }
 
-static void sub_8026D74 (void) {
+static void VBlankCbLicensedByNintendoScreen (void) {
   LoadPalettes();
   gBG3VOFS = 0;
   gBG3HOFS = 0;
@@ -226,7 +226,7 @@ static void sub_8026D74 (void) {
   REG_DISPCNT = DISPCNT_BG3_ON;
 }
 
-static void sub_8026DC8 (void) {
+static void VBlankCbLanguageSelectionScreen (void) {
   LoadPalettes();
   gBG2VOFS = 0;
   gBG2HOFS = 0;
@@ -242,7 +242,7 @@ static void sub_8026DC8 (void) {
   REG_DISPCNT = DISPCNT_BG2_ON | DISPCNT_BG3_ON;
 }
 
-static void sub_8026E44 (void) {
+static void VBlankCbFirstKonamiScreen (void) {
   LoadPalettes();
   gBG3VOFS = 0;
   gBG3HOFS = 0;
@@ -253,7 +253,7 @@ static void sub_8026E44 (void) {
   REG_DISPCNT = DISPCNT_BG3_ON;
 }
 
-static void sub_8026E94 (void) {
+static void VBlankCbSecondKonamiScreen (void) {
   LoadPalettes();
   gBG3VOFS = 0;
   gBG3HOFS = 0;
@@ -264,7 +264,7 @@ static void sub_8026E94 (void) {
   REG_DISPCNT = DISPCNT_BG3_ON;
 }
 
-static void sub_8026EE8 (void) {
+static void VBlankCbBg3Screenbase29 (void) {
   LoadPalettes();
   gBG3VOFS = 0;
   gBG3HOFS = 0;

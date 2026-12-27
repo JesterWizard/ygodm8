@@ -783,7 +783,7 @@ static void CopyShopCardBorderTiles (unsigned char* dest, unsigned char* art, un
   for (j = 0; j < 48; j++)
     *dest++ = *src++;
 }
-// same as sub_802FF78 except for arg0 + 0x800, and stat mod
+// same as CopyShopCardAtkTiles except for arg0 + 0x800, and stat mod
 void sub_80572A8 (unsigned char* arg0, struct DuelCard* arg1) {
   gStatMod.card = arg1->id;
   gStatMod.field = gDuel.field;
@@ -981,14 +981,14 @@ void sub_8057808 (void) {
 //new file
 void InitAllRAM (void);
 void InitGfxRAM (void);
-void sub_8034E30 (void);
+void InitDelayTimer (void);
 void sub_800818C (void);
 
 void sub_8057854 (void) {
   REG_WAITCNT = 0x45B6;
   InitAllRAM();
   InitGfxRAM();
-  sub_8034E30();
+  InitDelayTimer();
   sub_800818C();
 }
 

@@ -1,14 +1,14 @@
 #include "global.h"
 
 void sub_800A5F0 (unsigned char);
-void sub_8009228 (void);
-void sub_8009784 (void);
-void sub_8009860 (void);
-void sub_8009A94 (void);
+void CopyTrunkMenuBgGfx (void);
+void DrawTrunkMenuHeader (void);
+void LoadTrunkMenuIcons (void);
+void DrawTrunkCardsOnScreen (void);
 void sub_800A478 (void);
 void sub_800A8D8 (void);
 void sub_800A948 (void);
-void sub_8009448 (void);
+void CopySortingMenuBgGfx (void);
 int TrunkSubmenuProcessInput (void);
 void sub_800A778 (void);
 void sub_800A7C8 (void);
@@ -246,21 +246,21 @@ void sub_800A3D8 (unsigned char arg0) {
       sub_800A5F0(0);
       break;
     case 2:
-      sub_8009228();
-      sub_8009784();
-      sub_8009860();
-      sub_8009A94();
+      CopyTrunkMenuBgGfx();
+      DrawTrunkMenuHeader();
+      LoadTrunkMenuIcons();
+      DrawTrunkCardsOnScreen();
       sub_800A478();
       sub_800A380(gTrunkMenu.sortMode);
       sub_800A5F0(1);
       break;
     case 3:
-      sub_8009A94();
+      DrawTrunkCardsOnScreen();
       sub_800A478();
       sub_800A5F0(3);
       break;
     case 7:
-      sub_8009A94();
+      DrawTrunkCardsOnScreen();
       sub_800A478();
       sub_800A380(gTrunkMenu.sortMode);
       sub_800A5F0(3);
@@ -385,7 +385,7 @@ void sub_0800A6CC (void) {
 void SortingMenuMain (void) {
   unsigned keepProcessing;
   gTrunkMenu.cursorState = gTrunkMenu.sortMode;
-  sub_8009448();
+  CopySortingMenuBgGfx();
   sub_800A8D8();
   LoadCharblock1();
   PlayMusic(0x37);

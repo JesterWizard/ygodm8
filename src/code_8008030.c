@@ -130,7 +130,7 @@ extern u16 gNewButtons;
 extern u16 gRepeatedOrNewButtons;
 void m4aSoundVSync (void);
 void m4aSoundMain (void);
-void sub_8034E48 (void);
+void UpdateDelayTimer (void);
 void sub_80084A4 (void);
 void sub_8008530 (void);
 
@@ -237,7 +237,7 @@ void sub_80083BC (void) {
   REG_IE &= ~1;
   REG_IME = 1;
   m4aSoundVSync();
-  sub_8034E48();
+  UpdateDelayTimer();
   if (g201CB20)
     g201CB20();
   sub_8008208();

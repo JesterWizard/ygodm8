@@ -144,8 +144,8 @@ static void SelectDetailsInTrunkSubmenu (void);
 static void SelectAddToDeckInTrunkSubmenu (void);
 static void SelectRemoveFromDeckInTrunkSubmenu (void);
 static void SetCursorOam (void);
-void sub_8008A48 (void);
-static void sub_8008A5C (void);
+void ClearCursorOam (void);
+static void TrunkSubmenuVBlankCallback (void);
 
 
 void TrunkMenuDefaultSort (void);
@@ -212,7 +212,7 @@ void sub_800ABD0 (void);
 
 void SetCardInfoWithWarning (unsigned short* id);
 void sub_800ABA8 (void);
-void sub_8009364 (void);
+void CopyTrunkSubmenuBgGfx (void);
 
 void SetVBlankCallback (void (*)(void));
 void LoadCharblock1 (void);
@@ -411,10 +411,10 @@ static void InitTrunkMenu (void) {
 static void Trunk_A_Submenu (void) {
   unsigned keepProcessing;
   gTrunkMenu.cursorState = TRUNK_CURSOR_DETAILS;
-  sub_8009364();
+  CopyTrunkSubmenuBgGfx();
   SetCursorOam();
   LoadCharblock1();
-  SetVBlankCallback(sub_8008A5C);
+  SetVBlankCallback(TrunkSubmenuVBlankCallback);
   WaitForVBlank();
   PlayMusic(SFX_SELECT);
   keepProcessing = 1;
@@ -448,7 +448,7 @@ static void Trunk_A_Submenu (void) {
     }
   }
   PlayMusic(SFX_CANCEL);
-  sub_8008A48();
+  ClearCursorOam();
 }
 
 static void MoveCursorUpInTrunkSubmenu (void) {
@@ -478,9 +478,9 @@ static void SelectDetailsInTrunkSubmenu (void) {
   sub_800A3D8(2);
   sub_800AA58(1);
   sub_800ABA8();
-  sub_8009364();
+  CopyTrunkSubmenuBgGfx();
   SetCursorOam();
-  SetVBlankCallback(sub_8008A5C);
+  SetVBlankCallback(TrunkSubmenuVBlankCallback);
   WaitForVBlank();
   LoadCharblock1();
 }
@@ -511,7 +511,7 @@ static void SetCursorOam (void) {
   oam[3] = 0x120;
 }
 
-void sub_8008A48 (void) {
+void ClearCursorOam (void) {
   u32 *oam = (u32*)&gOamBuffer[6 * 4]; //todo
   oam[0] = 0;
   oam[1] = 0;
@@ -519,7 +519,7 @@ void sub_8008A48 (void) {
   oam[3] = 0;
 }
 
-static void sub_8008A5C (void) {
+static void TrunkSubmenuVBlankCallback (void) {
   LoadPalettes();
   LoadOam();
   REG_DISPCNT = DISPCNT_BG_ALL_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_OBJWIN_ON;
@@ -564,7 +564,7 @@ void CopyStarTile (void * dest) {
   CpuCopy16(gStarTile, dest, 32);
 }
 
-void sub_8008BF8 (void * dest) {
+void CopyCardIconPalette (void * dest) {
   CpuCopy16(gUnk_808ECD0, dest, 32);
 }
 
@@ -579,7 +579,7 @@ void CopyShieldTile (void * dest) {
 extern unsigned long long gMoney;
 
 //unused. debug function
-void sub_8008C34(void)
+void DebugHalveMoneyAddTrunkCards(void)
 {
     int i;
     SetMoney(gMoney / 2);
@@ -635,7 +635,7 @@ unsigned char ExceedsTrunkCardLimit (unsigned short id, unsigned char qty)
     return 1;
 }
 
-unsigned char sub_8008D48 (unsigned short id, unsigned char qty) {
+unsigned char HasTrunkCardQty (unsigned short id, unsigned char qty) {
   if (qty > gTrunkCardQty[id])
     return 0;
   return 1;
@@ -811,7 +811,7 @@ static unsigned char GetCurrentSortMode (void) {
   return gTrunkMenu.sortMode;
 }
 
-void sub_800907C (void) {
+void SetTrunkScrollbarPosition (void) {
   gUnk2021AB4.currentPos = gTrunkMenu.currentPos;
   gUnk2021AB4.lastValidIndex = NUM_TRUE_CARDS - 1;
 }
@@ -892,7 +892,7 @@ extern unsigned short gTrunkMenuBgTilemap[][30];
 
 // Same exact function as sub_800C834 (in duel_trunk_menu)
 // regular trunk menu copy background gfx data to vram and pal buffer
-void sub_8009228 (void)
+void CopyTrunkMenuBgGfx (void)
 {
     unsigned char i;
 
@@ -942,7 +942,7 @@ void sub_800800C(unsigned char, unsigned char, unsigned short, unsigned short);
 
 
 
-void sub_8009364 (void) {
+void CopyTrunkSubmenuBgGfx (void) {
   unsigned char i;
   unsigned short r7;
   for (i = 0; i < 20; i++)
@@ -962,7 +962,7 @@ void sub_8009364 (void) {
 extern unsigned short gUnk_808C6F0[][30]; //sort menu tilemap
 
 
-void sub_8009448(void)
+void CopySortingMenuBgGfx(void)
 {
     unsigned char i;
     unsigned short r8, sb;
@@ -1037,7 +1037,7 @@ union {
 }extern gVr;
 unsigned GetDeckCapacity(void);
 
-void sub_8009784 (void) {
+void DrawTrunkMenuHeader (void) {
   unsigned char i;
   CpuFill16(0, gVr.a + 0x8000, 32);
   CpuFill16(0, gVr.b + 0x5C00, 0x800);
@@ -1057,7 +1057,7 @@ extern unsigned short gUnk_808E820[][30];
 extern unsigned short gUnk_808ECF0[];
 
 // same as sub_800CD88?
-void sub_8009860 (void) {
+void LoadTrunkMenuIcons (void) {
   unsigned char i, r4, r7;
   int tileTmp;
   CpuCopy32(gUnk_808ECD0, gPaletteBuffer + 0x50, 32);

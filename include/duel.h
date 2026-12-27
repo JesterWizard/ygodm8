@@ -296,8 +296,8 @@ s32 NumEmptyZonesInRow(struct DuelCard** row);
 s32 NumEmptyZonesAndGodCardsInRow(struct DuelCard** row);
 
 int HighestAtkUnlockedMonInRow(struct DuelCard**);
-s32 sub_8043548(struct DuelCard**);
-s32 sub_8043584(struct DuelCard**, u8);
+s32 NumUnlockedCardsInRow(struct DuelCard**);
+s32 NumCardsOfTypeInRow(struct DuelCard**, u8);
 
 s8 FirstEmptyZoneInRow(struct DuelCard**);  //get empty zone?
 
@@ -506,13 +506,13 @@ void InitTrunkCards(void);
 void InitNewGameDeck(void);
 void InitDeckCapacity(void);
 void InitDuelistLevel(void);
-void sub_8020168(void);
-void sub_802712C(void);
+void InitDebugCounters(void);
+void InitSavedFlagBits(void);
 
 
 void ResetLfsrStateBit(void);
 void InitFlags(void);
-void sub_8055FD0(void);
+void ClearSpecialPasswordFlags1(void);
 void sub_801FB44(u8*);
 
 int GetNumCardsInRow (u8);
@@ -521,7 +521,7 @@ unsigned long GetTotalAtkAndDefInRow (u8);
 
 
 u32 GetNumCardsUnlockedInRow (u8);
-u32 sub_80438A0 (u8);
+u32 GetNumMonstersInRow (u8);
 u32 GetNumCardsDefendingInRow (u8);
 unsigned long GetTotalFaceUpAtkAndDefInRow (u8);
 u32 GetNumFaceUpCardsInRow (u8);
@@ -531,27 +531,27 @@ int HighestAtkFaceUpMonInRow (struct DuelCard**);
 u8 sub_803FBCC (u8, u8);
 u32 CanOpponentSeeCard (u8 y, u8 x);
 bool32 IsCardLocked (struct DuelCard *zone);
-bool32 sub_8043714 (struct DuelCard *zone);
+bool32 ZoneHasUnlockedFaceDownEffectMonster (struct DuelCard *zone);
 bool32 ZoneHasTrapCard (struct DuelCard *zone);
 bool32 ZoneHasEquipSpell (struct DuelCard *zone);
-bool32 sub_8043790 (struct DuelCard *zone);
+bool32 ZoneHasNormalSpell (struct DuelCard *zone);
 bool32 ZoneHasRitualCard (struct DuelCard *zone);
 
 
 
-void sub_80240BC(struct DuelText*);
-void sub_802405C(struct DuelText*);
-void sub_802408C(struct DuelText*);
-void sub_8024548 (void);
+void ResetLinkDuelTextData(struct DuelText*);
+void DisplayLinkDuelText(struct DuelText*);
+void DisplayLinkingDuelText(struct DuelText*);
+void DispatchLinkDuelSendHandler (void);
 extern u8 g2021D98;
-void sub_802432C(void);
-void sub_8024354(void);
-void sub_8024384(void);
+void StartZeroLengthLinkTransfer(void);
+void ExchangeLinkDuelPacketWithChecksum(void);
+void PrepareLinkDuelTurnEndPacket(void);
 extern u8 g3000C6C;
 
-void sub_803EEFC (u8, const unsigned char*, u16);
+void CopySpriteTilesToObjCharBuffer (u8, const unsigned char*, u16);
 extern u8 gDigitBufferU16[];
-void sub_801CF08(void);
+void DispatchCardEffectText(void);
 void sub_8041CCC (u16, u16);
 void sub_8041D14 (u16, u16);
 
@@ -610,11 +610,11 @@ int NumCardsInDeck(u8);
 
 
 bool32 CheckFlag(u32);
-void sub_8044E50 (u16*, u16, u16);
+void ConvertPaletteRangeToTintedGrayscale (u16*, u16, u16);
 void sub_804F2DC (void);
-void sub_8044EC8 (u16*, u16, u16, int);
-void sub_8044F80 (u16*, u16, u16, int);
-void sub_80411EC (struct OamData*);
+void DarkenPaletteRange (u16*, u16, u16, int);
+void BlendPaletteRangeToWhite (u16*, u16, u16, int);
+void HideOamSprite (struct OamData*);
 
 // card with active effect? or cursor?
 extern struct Unk2021DE0 {
@@ -624,7 +624,7 @@ extern struct Unk2021DE0 {
   u8 turn;
 } gActiveEffect;
 
-void sub_802ACC0(void);
+void ShowActiveEffectCursor(void);
 
 struct ShopSelectedCard
 {

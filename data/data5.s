@@ -383,26 +383,26 @@ gUnk_8E010A0:
 
     .global gUnk_8E010A4
 gUnk_8E010A4:
-    .4byte sub_8024324
-    .4byte sub_8024324
-    .4byte sub_8024324
-    .4byte sub_8024384
-    .4byte sub_8024414
-    .4byte sub_80244B8
-    .4byte sub_8024324
-    .4byte sub_8024324
-    .4byte sub_8024324
-    .4byte sub_8024324
-    .4byte sub_8024324
-    .4byte sub_8024324
-    .4byte sub_8024324
-    .4byte sub_80243CC
-    .4byte sub_802445C
-    .4byte sub_8024500
-    .4byte sub_8024324
-    .4byte sub_8024324
-    .4byte sub_8024324
-    .4byte sub_8024324
+    .4byte HandleLinkDuelDefaultState
+    .4byte HandleLinkDuelDefaultState
+    .4byte HandleLinkDuelDefaultState
+    .4byte PrepareLinkDuelTurnEndPacket
+    .4byte PrepareLinkDuelAttackPacket
+    .4byte PrepareLinkDuelEffectTextPacket
+    .4byte HandleLinkDuelDefaultState
+    .4byte HandleLinkDuelDefaultState
+    .4byte HandleLinkDuelDefaultState
+    .4byte HandleLinkDuelDefaultState
+    .4byte HandleLinkDuelDefaultState
+    .4byte HandleLinkDuelDefaultState
+    .4byte HandleLinkDuelDefaultState
+    .4byte UnpackReceivedLinkDuelTurnEndPacket
+    .4byte UnpackReceivedLinkDuelAttackPacket
+    .4byte UnpackReceivedLinkDuelEffectTextPacket
+    .4byte HandleLinkDuelDefaultState
+    .4byte HandleLinkDuelDefaultState
+    .4byte HandleLinkDuelDefaultState
+    .4byte HandleLinkDuelDefaultState
 
 
 // main_menu.s

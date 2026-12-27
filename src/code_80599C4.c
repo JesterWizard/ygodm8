@@ -3,17 +3,17 @@
 // MP2K SoundInit. This matches only at -O2 (the -O1 build of the
 // code_80584B4 TU recomputes the DMA mask/zero constants and allocates
 // the SOUNDBIAS_H byte differently), so it lives in its own TU like
-// sub_805A734; the rest of that TU stays at -O1. sub_8059C4C below
+// ClearModM; the rest of that TU stays at -O1. m4aSoundVSyncOff below
 // likewise matches only at -O2 (at -O1 the DMA enable mask is
 // recomputed into r1 for the second test instead of being kept in r3).
 void sub_8058DA4 (MPlayFunc *);
-void sub_8059ABC (u32);
-void sub_8059CC8 (void);
+void SampleFreqSet (u32);
+void m4aSoundVSyncOn (void);
 void sub_8059290 (u32, struct MusicPlayerInfo *, struct MusicPlayerTrack *);
 extern u16 g8AEA7D0[];
 
 __attribute__((section(".text_80599C4")))
-void sub_80599C4 (struct SoundInfo *soundInfo)
+void SoundInit (struct SoundInfo *soundInfo)
 {
   soundInfo->ident = 0;
   if (REG_DMA1CNT & 0x02000000)
@@ -40,12 +40,12 @@ void sub_80599C4 (struct SoundInfo *soundInfo)
   soundInfo->ExtVolPit = (ExtVolPitFunc)(void *)0x0805AAB5;
   sub_8058DA4((MPlayFunc *)0x02025570);
   soundInfo->MPlayJumpTable = (MPlayFunc *)0x02025570;
-  sub_8059ABC(0x40000);
+  SampleFreqSet(0x40000);
   soundInfo->ident = ID_NUMBER;
 }
 
 __attribute__((section(".text_8059ABC")))
-void sub_8059ABC (u32 freq)
+void SampleFreqSet (u32 freq)
 {
   struct SoundInfo *soundInfo = SOUND_INFO_PTR;
 
@@ -57,14 +57,14 @@ void sub_8059ABC (u32 freq)
   soundInfo->divFreq = (16777216 / soundInfo->pcmFreq + 1) >> 1;
   REG_TM0CNT_H = 0;
   REG_TM0CNT_L = -(280896 / soundInfo->pcmSamplesPerVBlank);
-  sub_8059CC8();
+  m4aSoundVSyncOn();
   while ((*(volatile u8 *)0x04000006) == 0x9F) {}
   while ((*(volatile u8 *)0x04000006) != 0x9F) {}
   REG_TM0CNT_H = 0x80;
 }
 
 __attribute__((section(".text_8059C4C")))
-void sub_8059C4C (void)
+void m4aSoundVSyncOff (void)
 {
   struct SoundInfo *soundInfo = SOUND_INFO_PTR;
   u32 ident = soundInfo->ident;
@@ -133,8 +133,8 @@ void m4aSoundMode(u32 mode)
 
     if (temp)
     {
-        sub_8059C4C();
-        sub_8059ABC(temp);
+        m4aSoundVSyncOff();
+        SampleFreqSet(temp);
     }
 
     soundInfo->ident = ID_NUMBER;
@@ -142,7 +142,7 @@ void m4aSoundMode(u32 mode)
 asm(".align 2, 0");
 
 __attribute__((section(".text_8059BF8")))
-void sub_8059BF8(void)
+void StopAllSoundChannels(void)
 {
     struct SoundInfo *soundInfo = SOUND_INFO_PTR;
     s32 i;

@@ -994,12 +994,12 @@ struct ScriptCtx {
 
 /* Exported for InitiateScript / script interpreter hooks (avoid CallThumb on MyBoy). */
 void SetCurrentScript(struct ScriptCtx *, struct Script *);
-void sub_80527E8(struct ScriptCtx *);
-void sub_8052F60(struct ScriptCtx *);
-void sub_8053040(struct ScriptCtx *);
-void sub_8053138(struct ScriptCtx *);
-void sub_80532A8(struct ScriptCtx *);
-void sub_8053388(struct ScriptCtx *);
+void ExecuteScriptCommand(struct ScriptCtx *);
+void UpdateScriptParagraphWait(struct ScriptCtx *);
+void UpdateScriptChoice(struct ScriptCtx *);
+void ProcessScriptTextBuffer(struct ScriptCtx *);
+void InitScriptTextGraphics(struct ScriptCtx *);
+void ResetScriptTextCursor(struct ScriptCtx *);
 
 //TODO: change terminology from Map to Location? (struct OverworldLocation)
 
@@ -1103,23 +1103,23 @@ extern u16 g8103284[];
 extern u16 g81032A2[];
 extern struct Script* g8F04040;
 
-void sub_8052088(u8);
+void UpdateObjectElevation(u8);
 void sub_804DF5C(int);
 void sub_804EF10 (void);
 void InitiateScript (struct Script *);
-u16 sub_80520E0(u8 x, u8 y);
+u16 GetCollisionTileAtPosition(u8 x, u8 y);
 u32 CheckFlag(u32);
 
 
-void sub_8053388(struct ScriptCtx *script);
-void sub_805339C (void);
-void sub_80533BC (void);
-void sub_8053404 ();  //TODO: implicit declaration
-void sub_8053CF0 (u8 obj, s16 x, s16 y, u16 arg3, struct ScriptCtx* script);
-void sub_8053D50(u8, u8, struct ScriptCtx *script);
-void sub_8053D88(u8, u8, u8, struct ScriptCtx *script);
-void sub_8053E34(u8);
-inline void sub_8053E94(struct ScriptCtx* script);
+void ResetScriptTextCursor(struct ScriptCtx *script);
+void HidePortrait (void);
+void ShowPortraitWindow (void);
+void HidePortraitWindow ();  //TODO: implicit declaration
+void CmdSetObjectPosition (u8 obj, s16 x, s16 y, u16 arg3, struct ScriptCtx* script);
+void CmdSwapObjectSprite(u8, u8, struct ScriptCtx *script);
+void CmdSlideObject(u8, u8, u8, struct ScriptCtx *script);
+void CmdFadeScreen(u8);
+inline void TestDefeatedArkanaThroughStrings(struct ScriptCtx* script);
 
 
 extern const u32 g8E0E4CC[];
@@ -1131,21 +1131,21 @@ void OverworldSetRegDispcnt2(void);
 
 
 
-void sub_805345C(u8, u8, u8, u8, struct ScriptCtx *script);
-void sub_8034FE0(void);
-void sub_8053520(u8, s16, s16, u16, u8, u8, struct ScriptCtx *script);
-void sub_8053984(u8, u8, struct ScriptCtx *script);
-void sub_8053A74(u8, u8, struct ScriptCtx *script);
-void sub_8053884(u16, u8, struct ScriptCtx *script);
-void sub_8054AB0(u8, struct ScriptCtx *script);
+void CmdMoveObject(u8, u8, u8, u8, struct ScriptCtx *script);
+void StopFootstepSound(void);
+void CmdShowObject(u8, s16, s16, u16, u8, u8, struct ScriptCtx *script);
+void CmdWalkObjectX(u8, u8, struct ScriptCtx *script);
+void CmdWalkObjectY(u8, u8, struct ScriptCtx *script);
+void CmdObjectEffect(u16, u8, struct ScriptCtx *script);
+void CmdSpecialCommand(u8, struct ScriptCtx *script);
 void sub_804F218(void);
 
 
-void sub_8053C18(struct ScriptCtx *script, u8);
-unsigned sub_80524A4(u16);
-void sub_805339C(void);
+void CmdConditionCheck(struct ScriptCtx *script, u8);
+unsigned GetConnectedMapId(u16);
+void HidePortrait(void);
 void OverworldSetRegDispcnt(void);
-void sub_8053B40(u8, u16, struct ScriptCtx *script);
+void CmdReaction(u8, u16, struct ScriptCtx *script);
 void sub_80512E0(struct ScriptCtx *script, u8);
 
 void PlayOverworldMusic (void);
@@ -1153,7 +1153,7 @@ void PlayOverworldMusic (void);
 
 void sub_804F750(u8);
 
-void sub_80523EC(u16, u16, u16);
+void SetMapIdAndState(u16, u16, u16);
 void sub_0804F76C(void);
 void SetFlag(u32);
 void SaveGame(void);
@@ -1161,7 +1161,7 @@ void InitiateScript(struct Script *);
 void PlayOverworldMusic(void);
 void sub_804F5D8(void);
 
-void sub_8035038(u16);
+void FadeOutAllMusic(u16);
 
 
 extern u16 g82AD48C[];

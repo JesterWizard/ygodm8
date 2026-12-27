@@ -43,13 +43,13 @@ void FadeToBlack (void);
 
 void UpdateFilteredInput_WithRepeat (void);
 void sub_8024F40 (struct GameMenuData* menuData);
-void sub_8024B94 (struct GameMenuData* menuData);
+void CopyGameMenuOptionOamEntries (struct GameMenuData* menuData);
 void sub_8025340 (struct GameMenuData* menuData);
-void sub_8024C88 (struct GameMenuData* menuData);
+void CopyNewGamePlusCursorOamEntries (struct GameMenuData* menuData);
 void sub_8025460 (struct GameMenuData* menuData);
 void sub_8024F6C (struct GameMenuData* menuData);
 void sub_8024FB8 (struct GameMenuData* menuData);
-void sub_8024D40 (struct GameMenuData* menuData);
+void CopyDifficultyMenuCursorOamEntries (struct GameMenuData* menuData);
 void sub_8025460 (struct GameMenuData* menuData);
 void sub_8025000 (struct GameMenuData* menuData);
 void WaitForVBlank (void);
@@ -461,7 +461,7 @@ static void sub_8024B74 (struct GameMenuData* menuData) {
 static void sub_8024B84 (struct GameMenuData* menuData) {
   menuData->cursorState = g80C1D71[menuData->cursorState];
 }
-/* sub_8024B94 lives in src/code_8024B94.c (split TU). */
+/* CopyGameMenuOptionOamEntries lives in src/code_8024B94.c (split TU). */
 
 extern u8 g8DE02D0[];
 extern u8 g8DE168C[];
@@ -527,7 +527,7 @@ extern u8 *gUnk_8E010F4;
 __attribute__((section(".text_8025228")))
 void sub_8025228(struct GameMenuData *menuData) {
   LZ77UnCompWram((void *)0x08DE200C, gUnk_8E010F4);
-  sub_803EEFC(0, gUnk_8E010F4, 0x100);
+  CopySpriteTilesToObjCharBuffer(0, gUnk_8E010F4, 0x100);
   CpuSet((void *)0x08DE2B98, (void *)0x02000200, 0x50);
 }
 
@@ -652,7 +652,7 @@ void sub_8025460 (struct GameMenuData *menuData) {
 
 __attribute__((section(".text_8024F6C")))
 void sub_8024F6C (struct GameMenuData *menuData) {
-  sub_8024C88(menuData);
+  CopyNewGamePlusCursorOamEntries(menuData);
   sub_8025460(menuData);
   REG_BG2CNT = 0x1E0A;
   SetVBlankCallback(LoadOam);
@@ -666,7 +666,7 @@ asm(".section .text_8024F6C\n\t.byte 0x70, 0x47, 0, 0\n");
 
 __attribute__((section(".text_8024F40")))
 void sub_8024F40 (struct GameMenuData *menuData) {
-  sub_8024B94(menuData);
+  CopyGameMenuOptionOamEntries(menuData);
   sub_8025340(menuData);
   sub_8025424(menuData);
   SetVBlankCallback(LoadOam);
@@ -678,7 +678,7 @@ void sub_8024F40 (struct GameMenuData *menuData) {
 // still-asm helpers in asm/main_menu.s (see ldscript.ld).
 __attribute__((section(".text_8025000")))
 void sub_8025000 (struct GameMenuData *menuData) {
-  sub_8024D40(menuData);
+  CopyDifficultyMenuCursorOamEntries(menuData);
   sub_8025460(menuData);
   REG_BG2CNT = 0x1D0A;
   SetVBlankCallback(LoadOam);
@@ -689,7 +689,7 @@ void sub_8025000 (struct GameMenuData *menuData) {
 
 __attribute__((section(".text_8024FB8")))
 void sub_8024FB8 (struct GameMenuData *menuData) {
-  sub_8024D40(menuData);
+  CopyDifficultyMenuCursorOamEntries(menuData);
   sub_8025460(menuData);
   REG_BG2CNT = 0x1D0A;
   SetVBlankCallback(LoadOam);
@@ -740,7 +740,7 @@ void sub_8024ECC (struct GameMenuData *menuData) {
   sub_80251D8(menuData);
   sub_8025228(menuData);
   sub_80252DC(menuData);
-  sub_8024B94(menuData);
+  CopyGameMenuOptionOamEntries(menuData);
   sub_8025340(menuData);
   sub_80253A4(menuData);
   sub_80253E8(menuData);

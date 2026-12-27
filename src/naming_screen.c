@@ -2,11 +2,11 @@
 
 unsigned char gPlayerName[19]; //TODO: use define for array size
 
-static void sub_800604C (void);
-static void sub_80064F4 (void);
-static void sub_8006764 (void);
-static void sub_800683C (void);
-static void sub_80068C4 (void);
+static void InitNamingScreenState (void);
+static void ProcessNamingKeyboardInput (void);
+static void ScrollNamingScreenText (void);
+static void RedrawNamingScreenText (void);
+static void DeleteLastNameChar (void);
 
 
 
@@ -18,15 +18,15 @@ extern u8 gSharedMem[];
 
 extern u32 gUnk_807A9EC[];
 void ClearGraphicsBuffers (void);
-void sub_80074CC (void);
-void sub_80075B0 (void);
-void sub_8006B40 (void);
-void sub_8006958 (void);
-void sub_8006C60 (void);
-void sub_8006E84 (void);
-void sub_8007068 (void);
-void sub_8007350 (void);
-void sub_80072A8 (void);
+void NamingScreenVBlankCallback (void);
+void RedrawNamingScreen (void);
+void DrawNamingScreenTopOam (void);
+void DrawNamingScreenModeIcons (void);
+void DrawNamingScreenScrollIndicators (void);
+void DrawNamingScreenCursors (void);
+void UpdateNamingScreenModeIconAnimation (void);
+void UpdateNamingScreenAffineMatrices (void);
+void FadeOutNamingScreen (void);
 extern u16 gRepeatedOrNewButtons;
 extern u16 gNewButtons;
 extern u16 gUnk_8081640[][30];
@@ -65,7 +65,7 @@ extern struct Unk8DF8114 {
 void NamingScreenMain (void) {
   u16 i;
   ClearGraphicsBuffers();
-  sub_800604C();
+  InitNamingScreenState();
   PlayMusic(MUSIC_NAMING_SCREEN);
   LZ77UnCompWram(gUnk_807A9EC, gBgVram.cbb0);
   CpuCopy16(gUnk_8081440, gPaletteBuffer, 512);
@@ -74,11 +74,11 @@ void NamingScreenMain (void) {
   CpuCopy16(gUnk_8081F10, gBgVram.cbb0 + 0xF800, 1216);
   CpuCopy16(gUnk_8081AF0, gPaletteBuffer + 256, 512);
   LZ77UnCompWram(gUnk_807F2F0, gBgVram.cbb0 + 0x10000);
-  sub_8020DB8((u32*)(gBgVram.cbb0 + 0x8020), (u8*)gUnk_8DF8114->unkE, 0x901);
-  sub_800683C();
-  SetVBlankCallback(sub_80074CC);
+  CopyZeroTerminatedStringTilesToVRAMBuffer((u32*)(gBgVram.cbb0 + 0x8020), (u8*)gUnk_8DF8114->unkE, 0x901);
+  RedrawNamingScreenText();
+  SetVBlankCallback(NamingScreenVBlankCallback);
   WaitForVBlank();
-  sub_80075B0();
+  RedrawNamingScreen();
 
   while (1) {
     if (gNewButtons & START_BUTTON) {
@@ -89,7 +89,7 @@ void NamingScreenMain (void) {
       else if (gUnk_8DF8114->unkE[0] != 0x4081) {
         PlayMusic(SFX_SELECT);
         gUnk_8DF8114->unk9 = 1;
-        sub_8006B40();
+        DrawNamingScreenTopOam();
         return;
       }
       else
@@ -100,7 +100,7 @@ void NamingScreenMain (void) {
       if (gUnk_8DF8114->unkE[0] != 0x4081) {
         PlayMusic(SFX_SELECT);
         gUnk_8DF8114->unk9 = 1;
-        sub_8006B40();
+        DrawNamingScreenTopOam();
         return;
       }
       else
@@ -118,8 +118,8 @@ void NamingScreenMain (void) {
     }
     switch (gUnk_8DF8114->unk3) {
       case 0:
-        sub_8006764();
-        sub_80064F4();
+        ScrollNamingScreenText();
+        ProcessNamingKeyboardInput();
         break;
       case 1:
         if (gNewButtons & A_BUTTON) {
@@ -137,7 +137,7 @@ void NamingScreenMain (void) {
             gUnk_8DF8114->unk1 = 0;
             gUnk_8DF8114->unk3 = 0;
             gUnk_8DF8114->unk16A = 0;
-            sub_800683C();
+            RedrawNamingScreenText();
           }
           else {
             PlayMusic(SFX_SELECT);
@@ -160,12 +160,12 @@ void NamingScreenMain (void) {
     }
     if (gUnk_8DF8114->unk32 == 5)
       gUnk_8DF8114->unk3 = 1;
-    sub_8006958();
-    sub_8006B40();
-    sub_8006C60();
-    sub_8006E84();
-    sub_8007068();
-    sub_8007350();
+    DrawNamingScreenModeIcons();
+    DrawNamingScreenTopOam();
+    DrawNamingScreenScrollIndicators();
+    DrawNamingScreenCursors();
+    UpdateNamingScreenModeIconAnimation();
+    UpdateNamingScreenAffineMatrices();
     switch (gUnk_8DF8114->unk4) {
       case 0:
         gUnk_8DF8114->unk16C += 16;
@@ -188,7 +188,7 @@ void NamingScreenMain (void) {
   }
 }
 
-static void sub_800604C (void) {
+static void InitNamingScreenState (void) {
   u8 i;
   bzero(gSharedMem, 0x4314);
   strncpy((u8*)gUnk_8DF8114->unkE, gPlayerName, 19);
@@ -201,7 +201,7 @@ static void sub_800604C (void) {
   gUnk_8DF8114->unk16E = 256;
   gUnk_8DF8114->unk32 = 3;
 }
-static void sub_80060BC (void) {
+static void InsertSelectedCharIntoName (void) {
   u16 i;
   if (gUnk_8DF8114->unk32 == 5)
     return;
@@ -294,9 +294,9 @@ static void sub_80060BC (void) {
   }
   for (i = 0; i < 8; i++) {
     if (i % 2)
-      sub_8020968(gBgVram.cbb0 + 0x8000 + (i / 2 * 4 + 2) * 32, gUnk_8DF8114->unkE[i], 0x901);
+      CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x8000 + (i / 2 * 4 + 2) * 32, gUnk_8DF8114->unkE[i], 0x901);
     else
-      sub_8020968(gBgVram.cbb0 + 0x8000 + (i / 2 * 4 + 1) * 32, gUnk_8DF8114->unkE[i], 0x901);
+      CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x8000 + (i / 2 * 4 + 1) * 32, gUnk_8DF8114->unkE[i], 0x901);
   }
   LoadCharblock2();
   if (gUnk_8DF8114->unk2 <= 7)
@@ -306,7 +306,7 @@ static void sub_80060BC (void) {
 }
 
 
-static void sub_80064F4 (void) {
+static void ProcessNamingKeyboardInput (void) {
   if (gRepeatedOrNewButtons & DPAD_UP) {
     PlayMusic(SFX_MOVE_CURSOR);
     if (gUnk_8DF8114->unk1 == 7)
@@ -365,18 +365,18 @@ static void sub_80064F4 (void) {
         gUnk_8DF8114->unk16A = 0;
       }
       else {
-        sub_80060BC();
+        InsertSelectedCharIntoName();
       }
-      sub_800683C();
+      RedrawNamingScreenText();
     }
     else {
-      sub_80060BC();
+      InsertSelectedCharIntoName();
       if (gUnk_8DF8114->unk32 > 5) {
         gUnk_8DF8114->unk32 = 2;
         gUnk_8DF8114->unk0 = gUnk_8DF8114->unkA;
         gUnk_8DF8114->unk1 = gUnk_8DF8114->unkC;
         gUnk_8DF8114->unk16A = 0;
-        sub_800683C();
+        RedrawNamingScreenText();
       }
     }
   }
@@ -386,15 +386,15 @@ static void sub_80064F4 (void) {
       gUnk_8DF8114->unk0 = gUnk_8DF8114->unkA;
       gUnk_8DF8114->unk1 = gUnk_8DF8114->unkC;
       gUnk_8DF8114->unk16A = 0;
-      sub_800683C();
+      RedrawNamingScreenText();
     }
     else
-      sub_80068C4();
+      DeleteLastNameChar();
   }
 }
 
 
-static void sub_8006764 (void) {
+static void ScrollNamingScreenText (void) {
   if (strlen(g8DF8030[gUnk_8DF8114->unk32]) <= 154 * 2)
     return;
   if (gRepeatedOrNewButtons & DPAD_UP && !gUnk_8DF8114->unk1) {
@@ -410,20 +410,20 @@ static void sub_8006764 (void) {
       gUnk_8DF8114->unk16A = strlen(g8DF8030[gUnk_8DF8114->unk32]) / 2 - 154;
   }
   if (gRepeatedOrNewButtons & 0xC0)
-    sub_800683C();
+    RedrawNamingScreenText();
 }
 
-static void sub_800683C (void) {
+static void RedrawNamingScreenText (void) {
   if (!gUnk_8DF8114->unk16A
     && gUnk_8DF8114->unk16A + 154 > strlen(g8DF8030[gUnk_8DF8114->unk32]) / 2
     && gUnk_8DF8114->unk32 != 5)
       bzero(gBgVram.cbb0 + 0x8620, 0x4D00);
   strncpy((u8*)gUnk_8DF8114->unk34, g8DF8030[gUnk_8DF8114->unk32] + gUnk_8DF8114->unk16A * 2, 308);
-  sub_8020DB8((u32*)(gBgVram.cbb0 + 0x8620), (u8*)gUnk_8DF8114->unk34, 0x901);
+  CopyZeroTerminatedStringTilesToVRAMBuffer((u32*)(gBgVram.cbb0 + 0x8620), (u8*)gUnk_8DF8114->unk34, 0x901);
   LoadCharblock2();
 }
 
-static void sub_80068C4 (void) {
+static void DeleteLastNameChar (void) {
   if (gUnk_8DF8114->unk32 == 5)
     return;
   if (gUnk_8DF8114->unk2) {
@@ -432,9 +432,9 @@ static void sub_80068C4 (void) {
   }
   gUnk_8DF8114->unkE[gUnk_8DF8114->unk2] = 0x4081;
   if (gUnk_8DF8114->unk2 & 1) // % 2 doesn't match; it reloads gUnk_8DF8114->unk2
-    sub_8020968(gBgVram.cbb0 + 0x8000 + (gUnk_8DF8114->unk2 / 2 * 4 + 2) * 32, gUnk_8DF8114->unkE[gUnk_8DF8114->unk2], 0x901);
+    CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x8000 + (gUnk_8DF8114->unk2 / 2 * 4 + 2) * 32, gUnk_8DF8114->unkE[gUnk_8DF8114->unk2], 0x901);
   else
-    sub_8020968(gBgVram.cbb0 + 0x8000 + (gUnk_8DF8114->unk2 / 2 * 4 + 1) * 32, gUnk_8DF8114->unkE[gUnk_8DF8114->unk2], 0x901);
+    CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x8000 + (gUnk_8DF8114->unk2 / 2 * 4 + 1) * 32, gUnk_8DF8114->unkE[gUnk_8DF8114->unk2], 0x901);
   LoadCharblock2();
 }
 
@@ -452,7 +452,7 @@ struct Unk8DF7FD4 {
 extern u16 gOamBuffer[];
 
 __attribute__((section(".text_8006B40")))
-void sub_8006B40 (void) {
+void DrawNamingScreenTopOam (void) {
   u16 ip;
   u16 j;
   u16 i;
@@ -469,7 +469,7 @@ void sub_8006B40 (void) {
     for (i = 7; gUnk_8DF8114->unkE[i] == 0x4081 || gUnk_8DF8114->unkE[i] == 0; i--)
       gUnk_8DF8114->unkE[i] = 0;
     strncpy((char *)gPlayerName, (char *)gUnk_8DF8114->unkE, 19);
-    sub_80072A8();
+    FadeOutNamingScreen();
   } else {
     for (j = 0; j < gUnk_8DF7FD4[10]->unk1; j++, ip++) {
       ((u16 (*)[4])gOamBuffer)[ip][0] = gUnk_8DF7FD4[10]->unk4[j].unk0;
@@ -479,7 +479,7 @@ void sub_8006B40 (void) {
   }
 }
 /*
-void sub_8006958 (void) {
+void DrawNamingScreenModeIcons (void) {
   u16 ip = 0;
   if (gUnk_8DF8114->unk32 == 5) {
     u16 i, j;
@@ -517,7 +517,7 @@ void sub_8006958 (void) {
 // Placed in its own section so it lands at 0x080074CC between the
 // still-asm helpers in asm/naming_screen.s (see ldscript.ld).
 __attribute__((section(".text_80074CC")))
-void sub_80074CC (void) {
+void NamingScreenVBlankCallback (void) {
   u16 i;
   for (i = 0; i < 128; i++) {
     gOamBuffer[i * 4] = 0xA0;
@@ -542,7 +542,7 @@ void sub_80074CC (void) {
 }
 
 __attribute__((section(".text_8006E84")))
-void sub_8006E84 (void) {
+void DrawNamingScreenCursors (void) {
   u16 ip = 23;
   u16 j;
   u32 big;
@@ -580,7 +580,7 @@ void sub_8006E84 (void) {
 }
 
 __attribute__((section(".text_8007068")))
-void sub_8007068 (void) {
+void UpdateNamingScreenModeIconAnimation (void) {
   struct Unk8DF8114 *s;
   struct Unk8DF8114 *t;
   struct Unk8DF8114 *h;
@@ -650,7 +650,7 @@ void sub_8007068 (void) {
 }
 
 __attribute__((section(".text_80072A8")))
-void sub_80072A8 (void) {
+void FadeOutNamingScreen (void) {
   u16 i;
   u16 timer = 6;
   u16 step = timer;
@@ -658,7 +658,7 @@ void sub_80072A8 (void) {
   gBLDALPHA = 0xC0A;
   gBLDY = 0;
   gUnk_8DF8114->unk2 = 8;
-  sub_8006E84();
+  DrawNamingScreenCursors();
   LoadOam();
   for (i = 0; i <= 0x1D; i++)
     WaitForVBlank();
@@ -687,7 +687,7 @@ s16 fix_mul (s16, s16);
 s16 fix_inverse (s16);
 
 __attribute__((section(".text_8007350")))
-void sub_8007350 (void) {
+void UpdateNamingScreenAffineMatrices (void) {
   u16 *oam;
   u16 a = fix_mul(sin_cos_table[gUnk_8DF8114->unk170 + 64], fix_inverse((s16)gUnk_8DF8114->unk16C));
   u16 b = fix_mul(sin_cos_table[gUnk_8DF8114->unk170], fix_inverse((s16)gUnk_8DF8114->unk16C));
@@ -713,13 +713,13 @@ void sub_8007350 (void) {
 // Placed in its own section so it lands at 0x080075B0 after the
 // still-asm helpers in asm/naming_screen.s (see ldscript.ld).
 __attribute__((section(".text_80075B0")))
-void sub_80075B0 (void) {
-  sub_8006958();
-  sub_8006B40();
-  sub_8006C60();
-  sub_8006E84();
-  sub_8007068();
-  sub_8007350();
+void RedrawNamingScreen (void) {
+  DrawNamingScreenModeIcons();
+  DrawNamingScreenTopOam();
+  DrawNamingScreenScrollIndicators();
+  DrawNamingScreenCursors();
+  UpdateNamingScreenModeIconAnimation();
+  UpdateNamingScreenAffineMatrices();
   LoadOam();
   LoadVRAM();
   LoadPalettes();
@@ -730,7 +730,7 @@ void sub_80075B0 (void) {
 __attribute__((section(".text_80075B0")))
 const u16 sub_80075B0_padding = 0;
 
-void sub_8006958 (void) {
+void DrawNamingScreenModeIcons (void) {
   u16 ip;
   u16 i;
   u16 j;

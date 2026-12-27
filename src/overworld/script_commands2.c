@@ -38,7 +38,7 @@ void CreditsMain (void);
 
 
 /*
-void sub_8053F30 (struct ScriptCtx* script) {
+void CmdSetPastLifeRandomCardName (struct ScriptCtx* script) {
   const unsigned char* name;
   u32 temp;
   int i, ip;
@@ -97,7 +97,7 @@ void sub_8053F30 (struct ScriptCtx* script) {
   RestoreLfsrState();
 }*/
 
-void sub_8053F30 (struct ScriptCtx* script) {
+void CmdSetPastLifeRandomCardName (struct ScriptCtx* script) {
   const unsigned char* name;
   u32 temp;
   int i;
@@ -168,7 +168,7 @@ void sub_8053F30 (struct ScriptCtx* script) {
   RestoreLfsrState();
 }
 
-void sub_80540B0 (struct ScriptCtx* script) {
+void CmdSetPastLifeRandomPlace (struct ScriptCtx* script) {
   u32 temp;
   const unsigned char* text;
   int r4, r5;
@@ -194,7 +194,7 @@ void sub_80540B0 (struct ScriptCtx* script) {
   RestoreLfsrState();
 }
 
-void sub_8054150 (struct ScriptCtx* script) {
+void CmdSetPastLifeRandomPersonName (struct ScriptCtx* script) {
   u32 temp;
   const unsigned char* text;
   int r4, r5;
@@ -221,7 +221,7 @@ void sub_8054150 (struct ScriptCtx* script) {
   RestoreLfsrState();
 }
 
-void sub_80541F4 (struct ScriptCtx* script) {
+void CmdSetPastLifeRandomActivity (struct ScriptCtx* script) {
   u32 temp;
   const unsigned char* text;
   int r1, r5;
@@ -250,7 +250,7 @@ void sub_80541F4 (struct ScriptCtx* script) {
   RestoreLfsrState();
 }
 
-void sub_805429C (struct ScriptCtx* script) {
+void CmdSetPartnerFirstInitial (struct ScriptCtx* script) {
   u32 temp;
   u8* text;
   int r5;
@@ -276,7 +276,7 @@ void sub_805429C (struct ScriptCtx* script) {
   RestoreLfsrState();
 }
 
-void sub_8054320 (struct ScriptCtx* script) {
+void CmdSetPartnerSecondInitial (struct ScriptCtx* script) {
   u32 temp;
   u8* text;
   int r5;
@@ -302,7 +302,7 @@ void sub_8054320 (struct ScriptCtx* script) {
   RestoreLfsrState();
 }
 
-void sub_80543A4 (struct ScriptCtx* script) {
+void CmdSetFutureRandomTimePhrase (struct ScriptCtx* script) {
   u32 temp;
   const unsigned char* text;
   int r1, r5;
@@ -331,7 +331,7 @@ void sub_80543A4 (struct ScriptCtx* script) {
   RestoreLfsrState();
 }
 
-void sub_805444C (struct ScriptCtx* script) {
+void CmdSetFutureDuelOpponent (struct ScriptCtx* script) {
   u32 temp;
   const unsigned char* text;
   int r1, r5;
@@ -360,7 +360,7 @@ void sub_805444C (struct ScriptCtx* script) {
   RestoreLfsrState();
 }
 
-void sub_80544F4 (struct ScriptCtx* script) {
+void CmdSetPartnerRandomPlace (struct ScriptCtx* script) {
   u32 temp;
   const unsigned char* text;
   int r1, r5;
@@ -389,7 +389,7 @@ void sub_80544F4 (struct ScriptCtx* script) {
   RestoreLfsrState();
 }
 
-void sub_805459C (struct ScriptCtx* script) {
+void CmdSetPartnerRandomActivity (struct ScriptCtx* script) {
   u32 temp;
   const unsigned char* text;
   int r1, r5;
@@ -418,7 +418,7 @@ void sub_805459C (struct ScriptCtx* script) {
   RestoreLfsrState();
 }
 
-void sub_8054644 (struct ScriptCtx* script) {
+void CmdSetFutureRandomCardName (struct ScriptCtx* script) {
   const unsigned char* name;
   u32 temp;
   int i;
@@ -491,7 +491,7 @@ void sub_8054644 (struct ScriptCtx* script) {
   RestoreLfsrState();
 }
 
-void sub_80547D0 (struct ScriptCtx* script) {
+void CmdSetFutureTrainingRandomPlace (struct ScriptCtx* script) {
   u32 temp;
   const unsigned char* text;
   int r1, r5;
@@ -520,7 +520,7 @@ void sub_80547D0 (struct ScriptCtx* script) {
   RestoreLfsrState();
 }
 
-void sub_8054878 (struct ScriptCtx* script) {
+void CmdSetFutureTrainingPartnerName (struct ScriptCtx* script) {
   u32 temp;
   const unsigned char* text;
   int r1, r5;
@@ -549,11 +549,11 @@ void sub_8054878 (struct ScriptCtx* script) {
   RestoreLfsrState();
 }
 
-void sub_8054920 (struct ScriptCtx* script) {
+void CmdShowReshefBackground (struct ScriptCtx* script) {
   int i;
 
   gOverworld.background = OVERWORLD_BACKGROUND_RESHEF;
-  sub_805339C();
+  HidePortrait();
   OverworldSetRegDispcnt();
   REG_BLDCNT = 0xC7;
   for (i = 0; i <= 16; i++) {
@@ -579,11 +579,11 @@ void sub_8054920 (struct ScriptCtx* script) {
   WaitForVBlank();
 }
 
-void sub_80549E8 (struct ScriptCtx* script) {
+void CmdShowGoemonImpactBackground (struct ScriptCtx* script) {
   int i;
 
   gOverworld.background = OVERWORLD_BACKGROUND_GOEMON_IMPACT;
-  sub_805339C();
+  HidePortrait();
   OverworldSetRegDispcnt();
   REG_BLDCNT = 0xC7;
   for (i = 0; i <= 16; i++) {
@@ -609,9 +609,9 @@ void sub_80549E8 (struct ScriptCtx* script) {
   WaitForVBlank();
 }
 
-inline void sub_8054EC8 (void) {
+inline void CmdFadeOutAndIn (void) {
   int i, j;
-  sub_8053404();
+  HidePortraitWindow();
   OverworldSetRegDispcnt();
   REG_BLDCNT = 0x9F;
   for (i = 0; i <= 16; i++) {
@@ -629,9 +629,9 @@ inline void sub_8054EC8 (void) {
   WaitForVBlank();
 }
 
-inline void sub_8054F28 (void) {
+inline void CmdFlashScreen (void) {
   int i;
-  sub_805339C();
+  HidePortrait();
   REG_DISPCNT = DISPCNT_BG_ALL_ON | DISPCNT_OBJ_ON;
   REG_BLDCNT = 0x9F;
   REG_BLDY = 16;
@@ -653,9 +653,9 @@ inline void sub_8054F28 (void) {
   WaitForVBlank();
 }
 
-inline void sub_8054FB0 (void) {
+inline void CmdPulseScreenBrightness (void) {
   int i, j;
-  sub_8053404();
+  HidePortraitWindow();
   OverworldSetRegDispcnt();
   REG_BLDCNT = 0x82;
   for (i = 0; g8E0F618[i] != -1; i += 2) {
@@ -668,9 +668,9 @@ inline void sub_8054FB0 (void) {
   WaitForVBlank();
 }
 
-inline void sub_8055048 (void) {
+inline void CmdPulseThenFadeOutScreenBrightness (void) {
   int i;
-  sub_8053404();
+  HidePortraitWindow();
   OverworldSetRegDispcnt();
   REG_BLDCNT = 0x82;
   for (i = 0; g8E0F65B[i] != -1; i += 2) {
@@ -689,25 +689,25 @@ inline void sub_8055048 (void) {
   WaitForVBlank();
 }
 
-inline void sub_80550C0 (struct ScriptCtx* script) {
+inline void CmdFadeInFromWhitePalette (struct ScriptCtx* script) {
   int i;
-  sub_8053404();
+  HidePortraitWindow();
   OverworldSetRegDispcnt();
   sub_804F5D8();
   sub_8051584();
 
   for (i = 0; g8E0F688[i] != -1; i++) {
     sub_80515A0();
-    sub_8044F80(gPaletteBuffer, 0, 0x1FF, g8E0F688[i]);
+    BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x1FF, g8E0F688[i]);
     WaitForVBlank();
     LoadPalettes();
   }
   script->unk86 = 0;
 }
 
-inline void sub_8055124 (struct ScriptCtx* script) {
+inline void CmdPaletteFadeInFromWhiteDarkening (struct ScriptCtx* script) {
   int i;
-  sub_8053404();
+  HidePortraitWindow();
   OverworldSetRegDispcnt();
   sub_804F580();
   sub_804F598();
@@ -715,60 +715,60 @@ inline void sub_8055124 (struct ScriptCtx* script) {
 
   for (i = 0; g8E0F69A[i] != -1; i++) {
     sub_80515A0();
-    sub_8044F80(gPaletteBuffer, 0x100, 0x1FF, g8E0F69A[i]);
-    sub_8044EC8(gPaletteBuffer, 0x10, 0xFF, g8E0F6AC[i]);
+    BlendPaletteRangeToWhite(gPaletteBuffer, 0x100, 0x1FF, g8E0F69A[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0x10, 0xFF, g8E0F6AC[i]);
     WaitForVBlank();
     LoadPalettes();
   }
   script->unk86 = 0;
 }
 
-void sub_8054AB0 (u8 arg0, struct ScriptCtx* script) {
+void CmdSpecialCommand (u8 arg0, struct ScriptCtx* script) {
   switch (arg0) {
     case 0:
-      sub_8054EC8();
+      CmdFadeOutAndIn();
       break;
     case 1:
-      sub_8054F28();
+      CmdFlashScreen();
       break;
     case 2:
-      sub_8053F30(script);
+      CmdSetPastLifeRandomCardName(script);
       break;
     case 3:
-      sub_80540B0(script);
+      CmdSetPastLifeRandomPlace(script);
       break;
     case 4:
-      sub_8054150(script);
+      CmdSetPastLifeRandomPersonName(script);
       break;
     case 5:
-      sub_80541F4(script);
+      CmdSetPastLifeRandomActivity(script);
       break;
     case 6:
-      sub_805429C(script);
+      CmdSetPartnerFirstInitial(script);
       break;
     case 7:
-      sub_8054320(script);
+      CmdSetPartnerSecondInitial(script);
       break;
     case 8:
-      sub_80543A4(script);
+      CmdSetFutureRandomTimePhrase(script);
       break;
     case 9:
-      sub_805444C(script);
+      CmdSetFutureDuelOpponent(script);
       break;
     case 10:
-      sub_80544F4(script);
+      CmdSetPartnerRandomPlace(script);
       break;
     case 11:
-      sub_805459C(script);
+      CmdSetPartnerRandomActivity(script);
       break;
     case 12:
-      sub_8054644(script);
+      CmdSetFutureRandomCardName(script);
       break;
     case 13:
-      sub_80547D0(script);
+      CmdSetFutureTrainingRandomPlace(script);
       break;
     case 14:
-      sub_8054878(script);
+      CmdSetFutureTrainingPartnerName(script);
       break;
     case 15:
       StartCutscene(0); // RESHEF_VISION
@@ -779,12 +779,12 @@ void sub_8054AB0 (u8 arg0, struct ScriptCtx* script) {
     case 17:
       CardShopBuyMain();
       OverworldLoadGraphics();
-      sub_80533BC();
+      ShowPortraitWindow();
       break;
     case 18:
       CardShopSellMain();
       OverworldLoadGraphics();
-      sub_80533BC();
+      ShowPortraitWindow();
       break;
     case 19:
       CardPasswordMain();
@@ -794,22 +794,22 @@ void sub_8054AB0 (u8 arg0, struct ScriptCtx* script) {
       CreditsMain();
       break;
     case 21:
-      sub_8054FB0();
+      CmdPulseScreenBrightness();
       break;
     case 22:
-      sub_8054920(script);
+      CmdShowReshefBackground(script);
       break;
     case 23:
-      sub_80549E8(script);
+      CmdShowGoemonImpactBackground(script);
       break;
     case 24:
-      sub_8055048();
+      CmdPulseThenFadeOutScreenBrightness();
       break;
     case 25:
-      sub_80550C0(script);
+      CmdFadeInFromWhitePalette(script);
       break;
     case 32:
-      sub_8055124(script);
+      CmdPaletteFadeInFromWhiteDarkening(script);
       break;
     case 33:
       StartCutscene(8); // INTRO_CUTSCENE
@@ -824,7 +824,7 @@ void sub_8054AB0 (u8 arg0, struct ScriptCtx* script) {
 }
 
 // split?
-inline void sub_80551B4 (void) {
+inline void EmptyFunc_80551B4 (void) {
 
 }
 
@@ -835,7 +835,7 @@ extern u16* g8E0FD14[];
 extern int g8E0FD24[];
 extern int g8E0FD34[];
 
-inline void sub_80551B8 (void) {
+inline void UpdateScreenShakeBackgroundOffsets (void) {
   int r5 = -1;
   u16 r8, r2;
 
@@ -917,11 +917,11 @@ static inline void test (s16* r5, s16* r7, int j) {
 
 }
 
-inline void sub_80553F8 (struct ScriptCtx* script, u8 arg1) {
+inline void CmdShakeScreen (struct ScriptCtx* script, u8 arg1) {
   int i, j;
 
   script->unk86 = 0;
-  sub_8053404();
+  HidePortraitWindow();
 
   for (i = 0; i != arg1; i++)
     for (j = 0; j < 10; j++)
@@ -936,13 +936,13 @@ inline void sub_80553F8 (struct ScriptCtx* script, u8 arg1) {
   gBG1HOFS = 8 - gOverworld.unk24E;
 }*/
 
-inline void sub_80553F8 (struct ScriptCtx* script, u8 arg1) {
+inline void CmdShakeScreen (struct ScriptCtx* script, u8 arg1) {
   int i, j;
   s16* vy;
   s16* hx;
   s16 c8;
   script->unk86 = 0;
-  sub_8053404(script);
+  HidePortraitWindow(script);
   for (i = 0; i != arg1; i++) {
     vy = g20244BC;
     hx = vy + 1;
@@ -967,7 +967,7 @@ inline void sub_80553F8 (struct ScriptCtx* script, u8 arg1) {
   gBG1HOFS = 8 - gOverworld.unk24E;
 }
 
-inline void sub_80554C4 (void) {
+inline void ResetScreenShakeState (void) {
   gOverworld.unk244 = 0;
   gOverworld.unk248 = 0;
   gOverworld.unk24C = 0;

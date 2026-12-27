@@ -48,7 +48,7 @@ extern struct Unk8FC488C *g8FC488C[];
 // - *oam++ = *oam in the != branch's first store reproduces retail's
 //   double store (same idiom as sub_8025340).
 __attribute__((section(".text_8024B94")))
-void sub_8024B94 (struct GameMenuData *menuData) {
+void CopyGameMenuOptionOamEntries (struct GameMenuData *menuData) {
   unsigned i;
   unsigned j;
   struct Unk8FC488C *temp;

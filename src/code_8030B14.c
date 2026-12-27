@@ -26,7 +26,7 @@ void sub_8031424 (void);
 void sub_80314E8 (void);
 void sub_8031090 (void);
 void sub_8031130 (void);
-void sub_8031C24 (void);
+void ReceiveLinkHandshakeModeB (void);
 void sub_8031E20 (void);
 void sub_803171C (void);
 void sub_803229C (void);
@@ -746,7 +746,7 @@ void sub_8031130 (void) {
     status = &g->unk34;
     if (*status != 0)
       return;
-    sub_8031C24();
+    ReceiveLinkHandshakeModeB();
     if (*status != 0)
       return;
     sub_8030E10();
@@ -1812,7 +1812,7 @@ void sub_80327C8(void) {
   CpuSet((void *)sub_8030CA8, (void *)0x03001578, 0x04000040);
 }
 
-void sub_8031880 (void);
+void SendLinkHandshakeMode0 (void);
 void sub_8031A44 (void);
 
 __attribute__((section(".text4_8031090")))
@@ -1823,7 +1823,7 @@ void sub_8031090 (void) {
     sub_8031424();
     if (g->unk34 != 0)
       return;
-    sub_8031880();
+    SendLinkHandshakeMode0();
     if (g->unk34 != 0)
       return;
     sub_8030E10();
@@ -1914,7 +1914,7 @@ asm(".align 2, 0");
 
 /* Link handshake step (mode 1): send the two bytes of g3000C38.unk28 with
  * mode bits, expecting the 0x290D..0x2913 reply sequence.  Retries three
- * times; on final failure sets unk34 = 8.  Master-side twin of sub_8031880
+ * times; on final failure sets unk34 = 8.  Master-side twin of SendLinkHandshakeMode0
  * (trade_menu.c).  The mask/z locals, z being assigned only after its first
  * use, the u16 types and the do-while(0) wrappers are all load-bearing for
  * register allocation: initialising z earlier does not match. */

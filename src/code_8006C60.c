@@ -39,7 +39,7 @@ u32 strlen(const char *);
 // in retail. A plain t assignment before the stores is scheduled first
 // and allocates r5 with no spill.
 __attribute__((section(".text_8006C60")))
-void sub_8006C60 (void)
+void DrawNamingScreenScrollIndicators (void)
 {
   struct Unk8DF8114_6C60 *s;
   struct Unk8DF8114_6C60 *t;

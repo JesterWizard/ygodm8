@@ -12,7 +12,7 @@ unsigned char GetTrunkCardQuantity (unsigned short);
 unsigned char GetDeckCardQty (unsigned short);
 unsigned char GetPlayerDeckSize (void);
 unsigned short GetPlayerDeckCost (void);
-void sub_800907C (void);
+void SetTrunkScrollbarPosition (void);
 void sub_800A544 (void);
 unsigned short sub_800A508 (void);
 unsigned short sub_800A528 (void);
@@ -28,7 +28,7 @@ void sub_80573D0 (void *, unsigned short);
 //load-bearing: they order the GCSE spill slots and the setup cluster
 //to match retail.
 __attribute__((section(".text_8009A94")))
-void sub_8009A94 (void) {
+void DrawTrunkCardsOnScreen (void) {
   unsigned char sp[41];
   unsigned char i;
   unsigned char j;
@@ -121,7 +121,7 @@ void sub_8009A94 (void) {
     gVr.b[0x5C36 + j] = gDigitBufferU16[j + 3] + 0x209;
     gVr.b[0x5C36 + j] += qtyPal;
   }
-  sub_800907C();
+  SetTrunkScrollbarPosition();
   sub_800A544();
 }
 

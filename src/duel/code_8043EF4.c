@@ -48,7 +48,7 @@ static const unsigned short * CONST_DATA g8E0D998[] = {
 };
 
 
-void sub_803EE44 (void);
+void ClearCbb4AndCbb5Buffers (void);
 void sub_8044D34 (void);
 void sub_8044DAC (void);
 void sub_8044DC8 (void);
@@ -378,7 +378,7 @@ void sub_8044570 (void) {
       gDuelCursor.state = 0;
       sub_801BC00();
       UpdateAllDuelGfx();
-      sub_8022080();
+      WaitForLinkSync();
     }
     else {
       PlayMusic(SFX_ATTACK_REBUFFED);
@@ -490,7 +490,7 @@ void TryAttackWithMonster (void) {
       SetCursorToCardDest();
       sub_801BC00();
       UpdateAllDuelGfx();
-      sub_8022080();
+      WaitForLinkSync();
     }
     else {
       ActivateTrapEffect();
@@ -692,7 +692,7 @@ void sub_8044B90 (void) {
 }
 
 void sub_8044D00 (void) {
-  sub_803EE44();
+  ClearCbb4AndCbb5Buffers();
   sub_8044D34();
   sub_8044B90();
   SetVBlankCallback(DisableDisplay);

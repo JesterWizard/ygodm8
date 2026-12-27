@@ -16,7 +16,7 @@ extern struct Holder_8FA3770 *gUnk_8FA3770;
 
 // Copies 39 OAM entries from the ROM table (semi-transparent, priority 3).
 __attribute__((section(".text_8004DE0")))
-void sub_8004DE0 (void) {
+void CopyCutsceneOamEntries39 (void) {
   u8 i;
   u16 *d0;
   u16 *d1;

@@ -4,21 +4,21 @@ static unsigned char sA_SubmenuCursorState;
 
 static unsigned short ProcessInput (void);
 static void DeckMenuDefaultSort (void);
-static void sub_801D420 (void);
-static void sub_801D444 (void);
-static void sub_801D458 (void);
-static void sub_801D46C (void);
-static void sub_801D480 (void);
-static void sub_801D490 (void);
-static void sub_801D4A4 (void);
+static void InitDeckMenuDisplay (void);
+static void RefreshDeckMenuAfterMoveUp (void);
+static void RefreshDeckMenuAfterMoveDown (void);
+static void ToggleDeckDisplayModeAndRefresh (void);
+static void ToggleDeckSortModeAndRefresh (void);
+static void RefreshDeckMenuAfterMoveUp10 (void);
+static void RefreshDeckMenuAfterMoveDown10 (void);
 static void A_Submenu_Main (void);
 static void A_Submenu_MoveUp (void);
 static void A_Submenu_MoveDown (void);
-static void sub_801D5B0 (void);
-static void sub_801D600 (void);
-static void sub_801D61C (void);
-static void sub_801D678 (void);
-static void sub_801D68C (void);
+static void ShowCardDetailsFromDeckASubmenu (void);
+static void MoveSelectedCardToTrunkAndRefreshDeckMenu (void);
+static void UpdateDeckASubmenuCursorOam (void);
+static void HideDeckASubmenuCursorOam (void);
+static void VBlankCbDeckASubmenu (void);
 
 enum Deck_A_SubmenuOptions {
   DECK_MENU_CURSOR_DETAILS,
@@ -101,11 +101,11 @@ unsigned char GetPlayerDeckSize (void);
 void DeckMenuSort (void);
 void sub_801F5F0 (void);
 void ToggleDeckSortMode (void);
-void sub_801DE5C (void);
+void LoadDeckASubmenuBackground (void);
 void TryMovePosDownByAmount (unsigned char);
 void TryMovePosUpByAmount (unsigned char);
 void ToggleDeckDisplayMode (void);
-void sub_0801DCEC (void);
+void nullsub_801DCEC (void);
 unsigned char DecreaseDeckCardCount (unsigned char);
 extern unsigned short gStarterDeck[];
 
@@ -128,31 +128,31 @@ void DeckMenuMain (void) {
   if ((unsigned char)IsPlayerDeckNonempty() != 1)
     return;
   DeckMenuDefaultSort();
-  sub_801D420();
+  InitDeckMenuDisplay();
   while (keepProcessing) {
     switch (ProcessInput()) {
       case DPAD_UP:
-        sub_801D444();
+        RefreshDeckMenuAfterMoveUp();
         sub_801F5FC();
         sub_801F4A0(4);
         break;
       case DPAD_UP | R_BUTTON:
-        sub_801D490();
+        RefreshDeckMenuAfterMoveUp10();
         sub_801F5FC();
         sub_801F4A0(4);
         break;
       case DPAD_DOWN:
-        sub_801D458();
+        RefreshDeckMenuAfterMoveDown();
         sub_801F5FC();
         sub_801F4A0(4);
         break;
       case DPAD_DOWN | R_BUTTON:
-        sub_801D4A4();
+        RefreshDeckMenuAfterMoveDown10();
         sub_801F5FC();
         sub_801F4A0(4);
         break;
       case L_BUTTON:
-        sub_801D46C();
+        ToggleDeckDisplayModeAndRefresh();
         sub_801F5FC();
         sub_801F4A0(4);
         break;
@@ -171,7 +171,7 @@ void DeckMenuMain (void) {
         sub_801F644();
         break;
       case NEW_SELECT_BUTTON:
-        sub_801D480();
+        ToggleDeckSortModeAndRefresh();
         sub_801EF30(6);
         PlayMusic(SFX_SELECT);
         sub_801F4A0(8);
@@ -251,7 +251,7 @@ static void DeckMenuDefaultSort (void) {
   DeckMenuSort();
 }
 
-static void sub_801D420 (void) {
+static void InitDeckMenuDisplay (void) {
   sub_801EF30(0);
   sub_801EF30(2);
   sub_801F4A0(1);
@@ -259,32 +259,32 @@ static void sub_801D420 (void) {
   sub_801F4A0(3);
 }
 
-static void sub_801D444 (void) {
+static void RefreshDeckMenuAfterMoveUp (void) {
   RunPlayerDeckTask(3);
   sub_801EF30(3);
 }
 
-static void sub_801D458 (void) {
+static void RefreshDeckMenuAfterMoveDown (void) {
   RunPlayerDeckTask(2);
   sub_801EF30(3);
 }
 
-static void sub_801D46C (void) {
+static void ToggleDeckDisplayModeAndRefresh (void) {
   RunPlayerDeckTask(6);
   sub_801EF30(4);
 }
 
-static void sub_801D480 (void) {
+static void ToggleDeckSortModeAndRefresh (void) {
   ToggleDeckSortMode();
   sub_801EF30(6);
 }
 
-static void sub_801D490 (void) {
+static void RefreshDeckMenuAfterMoveUp10 (void) {
   RunPlayerDeckTask(5);
   sub_801EF30(3);
 }
 
-static void sub_801D4A4 (void) {
+static void RefreshDeckMenuAfterMoveDown10 (void) {
   RunPlayerDeckTask(4);
   sub_801EF30(3);
 }
@@ -293,10 +293,10 @@ static void A_Submenu_Main (void) {
   unsigned keepProcessing;
   sA_SubmenuCursorState = 0;
   PlayMusic(SFX_SELECT);
-  sub_801DE5C();
-  sub_801D61C();
+  LoadDeckASubmenuBackground();
+  UpdateDeckASubmenuCursorOam();
   LoadCharblock1();
-  SetVBlankCallback(sub_801D68C);
+  SetVBlankCallback(VBlankCbDeckASubmenu);
   WaitForVBlank();
   keepProcessing = 1;
   while (keepProcessing) {
@@ -310,10 +310,10 @@ static void A_Submenu_Main (void) {
       case NEW_A_BUTTON:
         switch (sA_SubmenuCursorState) {
           case 0:
-            sub_801D5B0();
+            ShowCardDetailsFromDeckASubmenu();
             break;
           case 1:
-            sub_801D600();
+            MoveSelectedCardToTrunkAndRefreshDeckMenu();
             keepProcessing = 0;
             break;
         }
@@ -327,12 +327,12 @@ static void A_Submenu_Main (void) {
         break;
     }
   }
-  sub_801D678();
+  HideDeckASubmenuCursorOam();
 }
 
 static void A_Submenu_MoveUp (void) {
   sA_SubmenuCursorState = gE00AD4[sA_SubmenuCursorState];
-  sub_801D61C();
+  UpdateDeckASubmenuCursorOam();
   PlayMusic(SFX_MOVE_CURSOR);
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
@@ -340,13 +340,13 @@ static void A_Submenu_MoveUp (void) {
 
 static void A_Submenu_MoveDown (void) {
   sA_SubmenuCursorState = gE00AD6[sA_SubmenuCursorState];
-  sub_801D61C();
+  UpdateDeckASubmenuCursorOam();
   PlayMusic(SFX_MOVE_CURSOR);
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
 }
 
-static void sub_801D5B0 (void) {
+static void ShowCardDetailsFromDeckASubmenu (void) {
   SetCardInfo(GetSelectedCardWithOffset(2));
   PlayMusic(SFX_SELECT);
   ShowCardDetailView();
@@ -354,21 +354,21 @@ static void sub_801D5B0 (void) {
   sub_801EF30(2);
   sub_801F4A0(1);
   sub_801F5F0();
-  sub_801DE5C();
-  sub_801D61C();
-  SetVBlankCallback(sub_801D68C);
+  LoadDeckASubmenuBackground();
+  UpdateDeckASubmenuCursorOam();
+  SetVBlankCallback(VBlankCbDeckASubmenu);
   WaitForVBlank();
   LoadCharblock1();
 }
 
-static void sub_801D600 (void) {
+static void MoveSelectedCardToTrunkAndRefreshDeckMenu (void) {
   RunPlayerDeckTask(7);
   sub_801EF30(3);
   sub_801F614();
   sub_801F4A0(6);
 }
 
-static void sub_801D61C (void) {
+static void UpdateDeckASubmenuCursorOam (void) {
   unsigned *oam = (unsigned*)&gOamBuffer[6 * 4];
   oam[0] = gE00AD8[sA_SubmenuCursorState] |
            gE00ADB[sA_SubmenuCursorState] << 16 | 0x40000000;
@@ -378,7 +378,7 @@ static void sub_801D61C (void) {
   oam[3] = 0x120;
 }
 
-static void sub_801D678 (void) {
+static void HideDeckASubmenuCursorOam (void) {
   unsigned *oam = (unsigned*)&gOamBuffer[6 * 4];
   oam[0] = 0;
   oam[1] = 0;
@@ -386,7 +386,7 @@ static void sub_801D678 (void) {
   oam[3] = 0;
 }
 
-static void sub_801D68C (void) {
+static void VBlankCbDeckASubmenu (void) {
   LoadPalettes();
   LoadOam();
   REG_DISPCNT = DISPCNT_BG_ALL_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_OBJWIN_ON;
@@ -455,7 +455,7 @@ unsigned char ShouldDuelistLevelIncrease (void) {
 }
 
 //unused?
-void sub_801D7A4 (void) {
+void CopyPresetDeckCardsToSecondDeck (void) {
   unsigned char i;
   for (i = 0; i < 40; i++)
     g2024144[i] = g80B9144[i];
@@ -639,7 +639,7 @@ void RunPlayerDeckTask (unsigned char task) {
       TryMoveSelectedCardToTrunk();
       break;
     case 8:
-      sub_0801DCEC();
+      nullsub_801DCEC();
       break;
   }
 }
@@ -658,7 +658,7 @@ unsigned char GetDeckMenuDisplayMode (void) {
   return gDeckMenu.displayMode;
 }
 
-void sub_801DB30 (void) {
+void UpdateDeckMenuScrollbarState (void) {
   gUnk2021AB4.currentPos = gDeckMenu.currentPos;
   gUnk2021AB4.lastValidIndex = gDeckMenu.cardCount - 1;
 }
@@ -736,7 +736,7 @@ void ToggleDeckDisplayMode (void) {
   PlayMusic(SFX_MOVE_CURSOR);
 }
 
-void sub_0801DCEC (void) {
+void nullsub_801DCEC (void) {
 }
 
 void CalculateCurrentDeckCost (void) {
@@ -802,7 +802,7 @@ extern unsigned char g8DF811C[];
 unsigned short sub_08007FEC(unsigned char, unsigned char, unsigned short);
 void sub_800800C(unsigned char, unsigned char, unsigned short, unsigned short);
 
-void sub_801DE5C (void) {
+void LoadDeckASubmenuBackground (void) {
   unsigned char i;
   unsigned short r7;
   for (i = 0; i < 20; i++)
@@ -823,7 +823,7 @@ extern unsigned char g80B92D8[];
 extern unsigned char g80B954C[];
 extern unsigned char g80B9550[];
 
-void sub_801DF40(void)
+void LoadDeckSortSubmenuBackground(void)
 {
     unsigned char i;
     unsigned short r8, sb;
@@ -897,8 +897,8 @@ union {
   unsigned short b[0x2000];
 } extern gVr;
 
-void sub_801E7D4 (unsigned short, unsigned*);
-void sub_801E86C (unsigned short, unsigned char);
+void CopyCardNameTilesToBuffer (unsigned short, unsigned*);
+void DrawDeckMiniCardSprite (unsigned short, unsigned char);
 void sub_801F01C (unsigned char, unsigned short*);
 unsigned short sub_800A508 (void);
 unsigned short sub_800A528 (void);
@@ -921,7 +921,7 @@ extern unsigned char *gTypeIconTiles[][NUM_LANGUAGES];
 extern unsigned short gUnk_808ECD0[];
 extern unsigned short gUnk_808ECF0[];
 extern unsigned short gUnk_808E820[][30];
-void sub_801E27C (void) {
+void LoadDeckMenuBackgroundGfx (void) {
   unsigned char i;
   unsigned char xtra;
   unsigned char o;
@@ -1042,7 +1042,7 @@ void sub_801E27C (void) {
 
 void sub_801EFC0 (unsigned short, unsigned short*);
 
-void sub_801E66C (void) {
+void DrawDeckMenuCardList (void) {
   unsigned char i;
   unsigned char rel;
   unsigned i3;
@@ -1069,9 +1069,9 @@ void sub_801E66C (void) {
     sub_801EFC0(cardId, &gVr.b[row * 32 + 0x7C01]);
     cardId = gCardInfo.id;
     nameOff = i * 0x300 + 0xD00;
-    sub_801E7D4(cardId, (unsigned *)(gVr.b + 0x6000 + nameOff));
+    CopyCardNameTilesToBuffer(cardId, (unsigned *)(gVr.b + 0x6000 + nameOff));
     sub_801F01C(gCardInfo.level, &gVr.b[row * 32 + 0x7C10]);
-    sub_801E86C(gCardInfo.id, i);
+    DrawDeckMiniCardSprite(gCardInfo.id, i);
   }
   ConvertU16ToDigitBuffer(GetPlayerDeckCost(), DIGIT_FLAG_NONE);
   qtyPal = sub_800A508();
@@ -1085,10 +1085,10 @@ void sub_801E66C (void) {
     gVr.b[0x5C36 + i] = gDigitBufferU16[i + 3] + 0x209;
     gVr.b[0x5C36 + i] += qtyPal;
   }
-  sub_801DB30();
+  UpdateDeckMenuScrollbarState();
   sub_800A544();
 }
-void sub_801E7D4 (unsigned short unused_CardId, unsigned* arg1) {
+void CopyCardNameTilesToBuffer (unsigned short unused_CardId, unsigned* arg1) {
   unsigned char buffer[52];
   unsigned char r6, r5, r3;
   const unsigned char* name = gCardInfo.name;
@@ -1116,7 +1116,7 @@ void sub_801E7D4 (unsigned short unused_CardId, unsigned* arg1) {
   CopyStringTilesToVRAMBuffer(arg1, buffer, 0x901);
 }
 
-void sub_801E86C (unsigned short arg0, unsigned char arg1) {
+void DrawDeckMiniCardSprite (unsigned short arg0, unsigned char arg1) {
   struct OamData* oam = (struct OamData*)(gOamBuffer + arg1 * 4);
   if (arg0)
     sub_80573D0(gBgVram.cbb0 + (arg1 % 4 << 8 | (arg1 / 4 << 12) + 0x10400), arg0);
@@ -1137,7 +1137,7 @@ void sub_801E86C (unsigned short arg0, unsigned char arg1) {
 //r4 = j
 //r5 = gBgVram
 
-void sub_801E928 (void) {
+void FillBlankDeckCardDetailTiles (void) {
   unsigned char i;
   unsigned char j;
   int col;
@@ -1189,7 +1189,7 @@ static inline int RowPlus3 (int r) { return r + 3; }
 static inline int RowPlus4 (int r) { return r + 4; }
 
 __attribute__((section(".text_801E9EC")))
-void sub_801E9EC (void) {
+void DrawDeckCardAtkDefDigits (void) {
   unsigned char i, j;
   unsigned char r7;
   int a, b;
@@ -1224,7 +1224,7 @@ void CopyAttributeIconPal (u8, void *);
 void CopyTypeIconPal (u8, void *);
 
 __attribute__((section(".text_801EB4C")))
-void sub_801EB4C (void) {
+void DrawDeckCardAttributeTypeIcons (void) {
   u8 i;
   u8 off;
   u32 t3;

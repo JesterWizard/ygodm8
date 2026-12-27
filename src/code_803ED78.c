@@ -4,13 +4,13 @@ extern unsigned short gVr[];
 extern unsigned short gOamBuffer[];
 
 
-void sub_803ED8C (void);
+void ClearAllCbbBuffers (void);
 void ClearBackgroundCbbs (void);
 void ClearCbb0Buffer (void);
 void ClearCbb1Buffer (void);
 void ClearCbb2Buffer (void);
 void ClearCbb3Buffer (void);
-void sub_803EE44 (void);
+void ClearCbb4AndCbb5Buffers (void);
 void ClearPaletteBuffers (void);
 void ClearBackgroundPaletteBuffer (void);
 void ClearSpritePaletteBuffer (void);
@@ -18,14 +18,14 @@ void ClearOamBuffer (void);
 
 
 void ClearGraphicsBuffers (void) {
-  sub_803ED8C();
+  ClearAllCbbBuffers();
   ClearPaletteBuffers();
   ClearOamBuffer();
 }
 
-void sub_803ED8C (void) {
+void ClearAllCbbBuffers (void) {
   ClearBackgroundCbbs();
-  sub_803EE44();
+  ClearCbb4AndCbb5Buffers();
 }
 
 void ClearBackgroundCbbs (void) {
@@ -51,7 +51,7 @@ void ClearCbb3Buffer (void) {
   CpuFill16(0, gVr + 0x6000, 0x4000);
 }
 
-void sub_803EE44 (void) {
+void ClearCbb4AndCbb5Buffers (void) {
   CpuFill16(0, gVr + 0x8000, 0x4000);
   CpuFill16(0, gVr + 0xA000, 0x4000);
 }
@@ -73,7 +73,7 @@ void ClearOamBuffer (void) {
   CpuFill16(0, gOamBuffer, 1024);
 }
 
-void sub_803EEFC (unsigned char arg0, const unsigned char* arg1, unsigned short arg2) {
+void CopySpriteTilesToObjCharBuffer (unsigned char arg0, const unsigned char* arg1, unsigned short arg2) {
   unsigned char i;
   unsigned short* r5;
   switch (arg0) {

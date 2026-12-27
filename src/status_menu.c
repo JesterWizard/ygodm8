@@ -27,8 +27,8 @@ void DrawStatusDuelistLevel(void);
 void DrawStatusDeckCapacity(void);
 void DrawStatusLifePoints(void);
 void DrawStatusMoney(void);
-void sub_8007DE4(void);
-void sub_8007EA8(void);
+void VBlankCbStatusMenuDisplay(void);
+void VBlankCbStatusMenuLoading(void);
 
 static inline void SetTile(u8 x, u8 y, u16 offset, u16 tile)
 {
@@ -89,14 +89,14 @@ void StatusMenu(void)
   CopyStringTilesToVRAMBuffer(gVr.tileSet + 0xC000 + 108 * 32, gUnk_8088DCC, 0x801);
   CopyStringTilesToVRAMBuffer(gVr.tileSet + 0xC000 + 118 * 32, gUnk_8088E14, 0x801);
 
-  SetVBlankCallback(sub_8007EA8);
+  SetVBlankCallback(VBlankCbStatusMenuLoading);
   DrawStatusDuelistLevel();
   DrawStatusDeckCapacity();
   DrawStatusLifePoints();
   DrawStatusMoney();
   LoadCharblock3();
   LoadPalettes();
-  SetVBlankCallback(sub_8007DE4);
+  SetVBlankCallback(VBlankCbStatusMenuDisplay);
   WaitForVBlank();
   while (1) {
     if (gNewButtons & B_BUTTON) {
@@ -185,7 +185,7 @@ void DrawStatusLifePoints(void) {
 }
 
 __attribute__((section(".text_8007DE4")))
-void sub_8007DE4(void)
+void VBlankCbStatusMenuDisplay(void)
 {
   REG_BG2CNT = 0x1F0E;
   REG_BG3CNT = 0x1E03;
@@ -211,7 +211,7 @@ void sub_8007DE4(void)
 }
 
 __attribute__((section(".text_8007EA8")))
-void sub_8007EA8(void)
+void VBlankCbStatusMenuLoading(void)
 {
   REG_BG2CNT = 0x1F0E;
   REG_BG3CNT = 0x1E03;
