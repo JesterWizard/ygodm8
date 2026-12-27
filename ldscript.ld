@@ -278,6 +278,7 @@ SECTIONS
         src/naming_screen.o(.text);
         asm/naming_screen.o(.text);
         src/naming_screen.o(.text_8006B40);
+        src/code_8006C60.o(.text_8006C60);
         asm/naming_screen.o(.text_after_8006B40);
         src/naming_screen.o(.text_80072A8);
         src/naming_screen.o(.text_8007350);
