@@ -453,61 +453,38 @@ static void StartOpponentLinkTurn (void) {
   AdjustBackgroundBeforeTurnStart(gDuelCursor.currentY);
 }
 
-NAKED
-static void sub_8021F80 (void) { //unused
+static void sub_8021F80(void)
+{
+    struct DuelText duelText;
+    s32 count;
+    u8 *flag;
 
-  asm_unified("\n\
-  push {r4, r5, r6, lr}\n\
-	sub sp, #0xc\n\
-	ldr r0, _08021FA8 @ =0x020241FC\n\
-	ldrb r0, [r0]\n\
-	cmp r0, #6\n\
-	bne _08021FEE\n\
-	mov r0, sp\n\
-	bl sub_80240BC\n\
-	mov r1, sp\n\
-	movs r0, #0x18\n\
-	strb r0, [r1, #8]\n\
-	mov r0, sp\n\
-	bl sub_802408C\n\
-	movs r4, #0x1e\n\
-	ldr r6, _08021FAC @ =0x03000C6C\n\
-	mov r5, sp\n\
-	b _08021FD8\n\
-	.align 2, 0\n\
-_08021FA8: .4byte 0x020241FC\n\
-_08021FAC: .4byte 0x03000C6C\n\
-_08021FB0:\n\
-	subs r4, #1\n\
-	cmp r4, #0\n\
-	bne _08021FD8\n\
-	mov r0, sp\n\
-	bl sub_80240BC\n\
-	movs r0, #0x19\n\
-	strb r0, [r5, #8]\n\
-	mov r0, sp\n\
-	bl sub_802405C\n\
-	mov r0, sp\n\
-	bl sub_80240BC\n\
-	movs r0, #0x18\n\
-	strb r0, [r5, #8]\n\
-	mov r0, sp\n\
-	bl sub_802408C\n\
-	movs r4, #0x1e\n\
-_08021FD8:\n\
-	bl sub_802432C\n\
-	ldrb r0, [r6]\n\
-	cmp r0, #0\n\
-	bne _08021FB0\n\
-	bl WhoseTurn\n\
-	cmp r0, #0\n\
-	bne _08021FEE\n\
-	bl sub_8041D54\n\
-_08021FEE:\n\
-	add sp, #0xc\n\
-	pop {r4, r5, r6}\n\
-	pop {r0}\n\
-	bx r0");
+    if (gDuelType != DUEL_TYPE_LINK)
+        return;
+    sub_80240BC(&duelText);
+    duelText.textId = DUEL_TEXT_LINKING;
+    sub_802408C(&duelText);
+    count = 30;
+    flag = &g3000C6C;
+    for (;;)
+    {
+        sub_802432C();
+        if (!*flag)
+            break;
+        count--;
+        if (count == 0)
+        {
+            sub_80240BC(&duelText);
+            duelText.textId = 25;
+            sub_802405C(&duelText);
+            sub_80240BC(&duelText);
+            duelText.textId = DUEL_TEXT_LINKING;
+            sub_802408C(&duelText);
+            count = 30;
+        }
+    }
+    if (WhoseTurn() == DUEL_PLAYER)
+        sub_8041D54();
 }
 
 static void sub_8021FF8 (void) {

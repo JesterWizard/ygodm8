@@ -1785,75 +1785,26 @@ void sub_802E270 (void) {
   REG_DISPCNT |= DISPCNT_BG0_ON;
 }*/
 
-NAKED
 void sub_802E270 (void) {
-  asm_unified("push {r4, r5, lr}\n\
-	ldr r0, _0802E2EC\n\
-	movs r4, #0\n\
-	movs r3, #0xa0\n\
-	strh r3, [r0, #0x20]\n\
-	movs r2, #0xf0\n\
-	strh r2, [r0, #0x22]\n\
-	movs r1, #0xc0\n\
-	lsls r1, r1, #4\n\
-	strh r1, [r0, #0x24]\n\
-	strh r4, [r0, #0x26]\n\
-	strh r3, [r0, #0x28]\n\
-	strh r2, [r0, #0x2a]\n\
-	strh r1, [r0, #0x2c]\n\
-	strh r4, [r0, #0x2e]\n\
-	ldr r0, _0802E2F0\n\
-	ldr r1, _0802E2F4\n\
-	ldr r2, _0802E2F8\n\
-	bl CopyStringTilesToVRAMBuffer\n\
-	movs r5, #0\n\
-_0802E29A:\n\
-	ldr r0, _0802E2FC\n\
-	adds r0, r5, r0\n\
-	lsls r1, r4, #6\n\
-	ldr r2, _0802E300\n\
-	adds r1, r1, r2\n\
-	movs r2, #0x1e\n\
-	bl CpuSet\n\
-	adds r5, #0x3c\n\
-	adds r4, #1\n\
-	cmp r4, #0x13\n\
-	bls _0802E29A\n\
-	movs r4, #0x80\n\
-	lsls r4, r4, #0x13\n\
-	ldrh r1, [r4]\n\
-	ldr r0, _0802E304\n\
-	ands r0, r1\n\
-	strh r0, [r4]\n\
-	ldr r0, _0802E308\n\
-	bl SetVBlankCallback\n\
-	bl WaitForVBlank\n\
-	bl LoadCharblock2\n\
-	bl LoadCharblock3\n\
-	ldr r1, _0802E30C\n\
-	ldr r2, _0802E310\n\
-	adds r0, r2, #0\n\
-	strh r0, [r1]\n\
-	ldrh r0, [r4]\n\
-	movs r2, #0x80\n\
-	lsls r2, r2, #1\n\
-	adds r1, r2, #0\n\
-	orrs r0, r1\n\
-	strh r0, [r4]\n\
-	pop {r4, r5}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0802E2EC: .4byte gOamBuffer\n\
-_0802E2F0: .4byte 0x0200D400\n\
-_0802E2F4: .4byte 0x080CDA60\n\
-_0802E2F8: .4byte 0x00000901\n\
-_0802E2FC: .4byte 0x080CAF24\n\
-_0802E300: .4byte 0x0200B400\n\
-_0802E304: .4byte 0x0000FEFF\n\
-_0802E308: .4byte LoadOam\n\
-_0802E30C: .4byte 0x04000008\n\
-_0802E310: .4byte 0x0000160C");
+  u32 i;
+  gOamBuffer[16] = 160;
+  gOamBuffer[17] = 240;
+  gOamBuffer[18] = 0xC00;
+  gOamBuffer[19] = 0;
+  gOamBuffer[20] = 160;
+  gOamBuffer[21] = 240;
+  gOamBuffer[22] = 0xC00;
+  gOamBuffer[23] = 0;
+  CopyStringTilesToVRAMBuffer(((struct Cbb*)&gBgVram)->cbb3 + 0x1000, (const u8 *)0x080CDA60, 0x901);
+  for (i = 0; i < 20; i++)
+    CpuSet(g80CAF24[i], ((struct Cbb*)&gBgVram)->cbb2 + 0x3000 + (i << 6), 30);
+  REG_DISPCNT &= ~DISPCNT_BG0_ON;
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadCharblock2();
+  LoadCharblock3();
+  REG_BG0CNT = BGCNT_PRIORITY(0) | BGCNT_CHARBASE(3) | BGCNT_16COLOR | BGCNT_SCREENBASE(22);
+  REG_DISPCNT |= DISPCNT_BG0_ON;
 }
 
 static void sub_802E314 (void) {

@@ -1332,107 +1332,24 @@ _080018E0: .4byte gBG2PC\n\
 _080018E4: .4byte gBG2PD");
 }
 
-NAKED
-static void sub_80018E8 (void) {
-  asm_unified("push {r4, r5, r6, lr}\n\
-	mov r6, sl\n\
-	mov r5, sb\n\
-	mov r4, r8\n\
-	push {r4, r5, r6}\n\
-	ldr r0, _080019B8\n\
-	mov sl, r0\n\
-	ldr r5, _080019BC\n\
-	ldr r0, [r5]\n\
-	adds r0, #0x41\n\
-	ldrb r0, [r0]\n\
-	adds r0, #0x40\n\
-	lsls r0, r0, #1\n\
-	add r0, sl\n\
-	movs r1, #0\n\
-	ldrsh r4, [r0, r1]\n\
-	movs r2, #0x80\n\
-	lsls r2, r2, #1\n\
-	mov sb, r2\n\
-	mov r0, sb\n\
-	bl fix_inverse\n\
-	adds r1, r0, #0\n\
-	lsls r1, r1, #0x10\n\
-	asrs r1, r1, #0x10\n\
-	adds r0, r4, #0\n\
-	bl fix_mul\n\
-	mov r8, r0\n\
-	mov r0, r8\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-	mov r8, r0\n\
-	ldr r0, [r5]\n\
-	adds r0, #0x41\n\
-	ldrb r0, [r0]\n\
-	lsls r0, r0, #1\n\
-	add r0, sl\n\
-	movs r1, #0\n\
-	ldrsh r4, [r0, r1]\n\
-	mov r0, sb\n\
-	bl fix_inverse\n\
-	adds r1, r0, #0\n\
-	lsls r1, r1, #0x10\n\
-	asrs r1, r1, #0x10\n\
-	adds r0, r4, #0\n\
-	bl fix_mul\n\
-	adds r6, r0, #0\n\
-	lsls r6, r6, #0x10\n\
-	lsrs r6, r6, #0x10\n\
-	ldr r0, [r5]\n\
-	adds r0, #0x41\n\
-	ldrb r0, [r0]\n\
-	lsls r0, r0, #1\n\
-	add r0, sl\n\
-	ldrh r4, [r0]\n\
-	rsbs r4, r4, #0\n\
-	lsls r4, r4, #0x10\n\
-	asrs r4, r4, #0x10\n\
-	mov r0, sb\n\
-	bl fix_inverse\n\
-	adds r1, r0, #0\n\
-	lsls r1, r1, #0x10\n\
-	asrs r1, r1, #0x10\n\
-	adds r0, r4, #0\n\
-	bl fix_mul\n\
-	adds r4, r0, #0\n\
-	lsls r4, r4, #0x10\n\
-	lsrs r4, r4, #0x10\n\
-	ldr r0, [r5]\n\
-	adds r0, #0x41\n\
-	ldrb r0, [r0]\n\
-	adds r0, #0x40\n\
-	lsls r0, r0, #1\n\
-	add r0, sl\n\
-	movs r2, #0\n\
-	ldrsh r5, [r0, r2]\n\
-	mov r0, sb\n\
-	bl fix_inverse\n\
-	adds r1, r0, #0\n\
-	lsls r1, r1, #0x10\n\
-	asrs r1, r1, #0x10\n\
-	adds r0, r5, #0\n\
-	bl fix_mul\n\
-	ldr r1, _080019C0\n\
-	mov r2, r8\n\
-	strh r2, [r1]\n\
-	strh r6, [r1, #8]\n\
-	strh r4, [r1, #0x10]\n\
-	strh r0, [r1, #0x18]\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_080019B8: .4byte sin_cos_table\n\
-_080019BC: .4byte g8DF7590\n\
-_080019C0: .4byte gOamBuffer+6");
+static void sub_80018E8 (void)
+{
+    u16 t1, t2, t3;
+    s16 t4;
+    s16 a;
+    u16 *p;
+    a = sin_cos_table[g8DF7590->unk41 + 64];
+    t1 = fix_mul(a, fix_inverse(256));
+    a = sin_cos_table[g8DF7590->unk41];
+    t2 = fix_mul(a, fix_inverse(256));
+    a = -sin_cos_table[g8DF7590->unk41];
+    t3 = fix_mul(a, fix_inverse(256));
+    t4 = fix_mul(sin_cos_table[g8DF7590->unk41 + 64], fix_inverse(256));
+    p = gOamBuffer + 3;
+    p[0] = t1;
+    p[4] = t2;
+    p[8] = t3;
+    p[12] = t4;
 }
 
 static void sub_80019C4 (void) {

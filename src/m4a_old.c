@@ -153,3 +153,68 @@ void sub_8059748(unsigned short n) {
     sub_8059588(info);
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_805A83C")))
+void ply_memacc (struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track) {
+  u32 op;
+  u8 *addr;
+  u8 data;
+  op = *track->cmdPtr;
+  track->cmdPtr++;
+  addr = mplayInfo->memAccArea + *track->cmdPtr;
+  track->cmdPtr++;
+  data = *track->cmdPtr;
+  track->cmdPtr++;
+  switch (op) {
+  case 0:
+    *addr = data;
+    return;
+  case 1:
+    *addr += data;
+    return;
+  case 2:
+    *addr -= data;
+    return;
+  case 3:
+    *addr = mplayInfo->memAccArea[data];
+    return;
+  case 4:
+    *addr += mplayInfo->memAccArea[data];
+    return;
+  case 5:
+    *addr -= mplayInfo->memAccArea[data];
+    return;
+  case 6:
+    if (*addr == data) goto cond_true; else goto cond_false;
+  case 7:
+    if (*addr != data) goto cond_true; else goto cond_false;
+  case 8:
+    if (*addr > data) goto cond_true; else goto cond_false;
+  case 9:
+    if (*addr >= data) goto cond_true; else goto cond_false;
+  case 10:
+    if (*addr <= data) goto cond_true; else goto cond_false;
+  case 11:
+    if (*addr < data) goto cond_true; else goto cond_false;
+  case 12:
+    if (*addr == mplayInfo->memAccArea[data]) goto cond_true; else goto cond_false;
+  case 13:
+    if (*addr != mplayInfo->memAccArea[data]) goto cond_true; else goto cond_false;
+  case 14:
+    if (*addr > mplayInfo->memAccArea[data]) goto cond_true; else goto cond_false;
+  case 15:
+    if (*addr >= mplayInfo->memAccArea[data]) goto cond_true; else goto cond_false;
+  case 16:
+    if (*addr <= mplayInfo->memAccArea[data]) goto cond_true; else goto cond_false;
+  case 17:
+    if (*addr < mplayInfo->memAccArea[data]) goto cond_true; else goto cond_false;
+  default:
+    return;
+  }
+cond_true:
+  ((MPlayFunc *)0x02025570)[1](mplayInfo, track);
+  return;
+cond_false:
+  track->cmdPtr += 4;
+}
+asm(".align 2, 0");

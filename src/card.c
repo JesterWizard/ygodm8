@@ -729,190 +729,48 @@ void sub_800B618(void *r6) //card details screen gfx
 }
 
 //unused?
-NAKED
-static void sub_800B884(void)
-{
-    asm_unified("\n\
-    push {r4, r5, r6, r7, lr}\n\
-	mov r7, r8\n\
-	push {r7}\n\
-	ldr r0, _0800B954\n\
-	ldrh r6, [r0, #0x10]\n\
-	ldr r0, _0800B958\n\
-	cmp r6, r0\n\
-	bne _0800B896\n\
-	b _0800B9F4\n\
-_0800B896:\n\
-	movs r0, #0xc8\n\
-	lsls r0, r0, #2\n\
-	cmp r6, r0\n\
-	bls _0800B8A0\n\
-	adds r6, r0, #0\n\
-_0800B8A0:\n\
-	movs r4, #0xfa\n\
-	lsls r4, r4, #2\n\
-	adds r0, r6, #0\n\
-	adds r1, r4, #0\n\
-	bl __umodsi3\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-	subs r0, r6, r0\n\
-	adds r1, r4, #0\n\
-	bl __divsi3\n\
-	adds r4, r0, #0\n\
-	lsls r4, r4, #0x18\n\
-	lsrs r4, r4, #0x18\n\
-	lsls r0, r4, #5\n\
-	subs r0, r0, r4\n\
-	lsls r0, r0, #2\n\
-	adds r0, r0, r4\n\
-	lsls r0, r0, #3\n\
-	subs r0, r6, r0\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r6, r0, #0x10\n\
-	movs r5, #0x64\n\
-	adds r0, r6, #0\n\
-	movs r1, #0x64\n\
-	bl __umodsi3\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-	subs r0, r6, r0\n\
-	movs r1, #0x64\n\
-	bl __divsi3\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r7, r0, #0x18\n\
-	adds r0, r7, #0\n\
-	muls r0, r5, r0\n\
-	subs r0, r6, r0\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r6, r0, #0x10\n\
-	adds r0, r6, #0\n\
-	movs r1, #0xa\n\
-	bl __umodsi3\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-	subs r0, r6, r0\n\
-	movs r1, #0xa\n\
-	bl __divsi3\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	lsls r0, r5, #2\n\
-	adds r0, r0, r5\n\
-	lsls r0, r0, #1\n\
-	subs r0, r6, r0\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	mov r8, r0\n\
-	movs r6, #4\n\
-	cmp r4, #0\n\
-	bne _0800B92C\n\
-	movs r6, #3\n\
-	cmp r7, #0\n\
-	bne _0800B92C\n\
-	movs r6, #1\n\
-	cmp r5, #0\n\
-	beq _0800B92C\n\
-	movs r6, #2\n\
-_0800B92C:\n\
-	ldr r4, _0800B95C\n\
-	cmp r6, #2\n\
-	bls _0800B968\n\
-	ldr r0, _0800B960\n\
-	adds r1, r7, r0\n\
-	movs r0, #0xff\n\
-	ands r1, r0\n\
-	lsls r1, r1, #8\n\
-	ldr r2, _0800B960\n\
-	adds r0, r7, r2\n\
-	movs r2, #0xff\n\
-	lsls r2, r2, #8\n\
-	ands r0, r2\n\
-	asrs r0, r0, #8\n\
-	orrs r1, r0\n\
-	ldr r2, _0800B964\n\
-	adds r0, r4, #0\n\
-	bl sub_8020968\n\
-	b _0800B974\n\
-	.align 2, 0\n\
-_0800B954: .4byte gCardInfo\n\
-_0800B958: .4byte 0x0000FFFF\n\
-_0800B95C: .4byte 0x02004420\n\
-_0800B960: .4byte 0x0000824F\n\
-_0800B964: .4byte 0x00000901\n\
-_0800B968:\n\
-	ldr r1, _0800B99C\n\
-	movs r2, #0x80\n\
-	lsls r2, r2, #1\n\
-	adds r0, r4, #0\n\
-	bl sub_8020968\n\
-_0800B974:\n\
-	adds r4, #0x20\n\
-	cmp r6, #1\n\
-	bls _0800B9A8\n\
-	ldr r0, _0800B9A0\n\
-	adds r1, r5, r0\n\
-	movs r0, #0xff\n\
-	ands r1, r0\n\
-	lsls r1, r1, #8\n\
-	ldr r2, _0800B9A0\n\
-	adds r0, r5, r2\n\
-	movs r2, #0xff\n\
-	lsls r2, r2, #8\n\
-	ands r0, r2\n\
-	asrs r0, r0, #8\n\
-	orrs r1, r0\n\
-	ldr r2, _0800B9A4\n\
-	adds r0, r4, #0\n\
-	bl sub_8020968\n\
-	b _0800B9B4\n\
-	.align 2, 0\n\
-_0800B99C: .4byte 0x00004081\n\
-_0800B9A0: .4byte 0x0000824F\n\
-_0800B9A4: .4byte 0x00000901\n\
-_0800B9A8:\n\
-	ldr r1, _0800B9DC\n\
-	movs r2, #0x80\n\
-	lsls r2, r2, #1\n\
-	adds r0, r4, #0\n\
-	bl sub_8020968\n\
-_0800B9B4:\n\
-	adds r4, #0x60\n\
-	cmp r6, #0\n\
-	beq _0800B9E8\n\
-	ldr r1, _0800B9E0\n\
-	add r1, r8\n\
-	movs r0, #0xff\n\
-	ands r1, r0\n\
-	lsls r1, r1, #8\n\
-	ldr r0, _0800B9E0\n\
-	add r0, r8\n\
-	movs r2, #0xff\n\
-	lsls r2, r2, #8\n\
-	ands r0, r2\n\
-	asrs r0, r0, #8\n\
-	orrs r1, r0\n\
-	ldr r2, _0800B9E4\n\
-	adds r0, r4, #0\n\
-	bl sub_8020968\n\
-	b _0800B9F4\n\
-	.align 2, 0\n\
-_0800B9DC: .4byte 0x00004081\n\
-_0800B9E0: .4byte 0x0000824F\n\
-_0800B9E4: .4byte 0x00000901\n\
-_0800B9E8:\n\
-	ldr r1, _0800BA00\n\
-	movs r2, #0x80\n\
-	lsls r2, r2, #1\n\
-	adds r0, r4, #0\n\
-	bl sub_8020968\n\
-_0800B9F4:\n\
-	pop {r3}\n\
-	mov r8, r3\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0800BA00: .4byte 0x00004081");
+static void sub_800B884(void) {
+  u16 n;
+  u8 th;
+  u8 h;
+  u8 t;
+  u8 o;
+  u8 f;
+  u32 dst;
+  n = gCardInfo.id;
+  if (n == 0xffff)
+    return;
+  if (n > 800)
+    n = 800;
+  th = (n - n % 1000) / 1000;
+  n = n - th * 1000;
+  h = (n - n % 100) / 100;
+  n = n - h * 100;
+  t = (n - n % 10) / 10;
+  o = n - t * 10;
+  if (th != 0)
+    f = 4;
+  else if (h != 0)
+    f = 3;
+  else if (t != 0)
+    f = 2;
+  else
+    f = 1;
+  dst = 0x2004420;
+  if (f > 2)
+    sub_8020968((void*)dst, (((h + 0x824f) & 0xff) << 8) | (((h + 0x824f) & 0xff00) >> 8), 0x901);
+  else
+    sub_8020968((void*)dst, 0x4081, 0x100);
+  dst += 32;
+  if (f > 1)
+    sub_8020968((void*)dst, (((t + 0x824f) & 0xff) << 8) | (((t + 0x824f) & 0xff00) >> 8), 0x901);
+  else
+    sub_8020968((void*)dst, 0x4081, 0x100);
+  dst += 96;
+  if (f != 0)
+    sub_8020968((void*)dst, (((o + 0x824f) & 0xff) << 8) | (((o + 0x824f) & 0xff00) >> 8), 0x901);
+  else
+    sub_8020968((void*)dst, 0x4081, 0x100);
 }
 
 NAKED
@@ -1295,77 +1153,26 @@ static void sub_800BC24(void)
 
 }*/
 
-NAKED
-static void sub_800BC24(void)
-{
-    asm_unified("\n\
-    push {r4, r5, lr}\n\
-	ldr r0, _0800BC50\n\
-	ldrh r0, [r0, #0xc]\n\
-	movs r1, #0\n\
-	bl ConvertU16ToDigitBuffer\n\
-	ldr r5, _0800BC54\n\
-	movs r4, #0\n\
-_0800BC34:\n\
-	ldr r0, _0800BC58\n\
-	subs r1, r4, #5\n\
-	adds r1, r1, r0\n\
-	ldrb r0, [r1]\n\
-	cmp r0, #0xa\n\
-	beq _0800BC44\n\
-	cmp r4, #4\n\
-	bhi _0800BC64\n\
-_0800BC44:\n\
-	adds r0, r5, #0\n\
-	ldr r1, _0800BC5C\n\
-	ldr r2, _0800BC60\n\
-	bl sub_8020968\n\
-	b _0800BC86\n\
-	.align 2, 0\n\
-_0800BC50: .4byte gCardInfo\n\
-_0800BC54: .4byte 0x02005400\n\
-_0800BC58: .4byte 0x02021BD0\n\
-_0800BC5C: .4byte 0x00004081\n\
-_0800BC60: .4byte 0x00000101\n\
-_0800BC64:\n\
-	ldrb r0, [r1]\n\
-	ldr r2, _0800BC94\n\
-	adds r1, r0, r2\n\
-	movs r2, #0xff\n\
-	ands r1, r2\n\
-	lsls r1, r1, #8\n\
-	ldr r2, _0800BC94\n\
-	adds r0, r0, r2\n\
-	movs r2, #0xff\n\
-	lsls r2, r2, #8\n\
-	ands r0, r2\n\
-	asrs r0, r0, #8\n\
-	orrs r1, r0\n\
-	adds r0, r5, #0\n\
-	ldr r2, _0800BC98\n\
-	bl sub_8020968\n\
-_0800BC86:\n\
-	movs r0, #1\n\
-	ands r0, r4\n\
-	cmp r0, #0\n\
-	beq _0800BC9C\n\
-	adds r5, #0x60\n\
-	b _0800BC9E\n\
-	.align 2, 0\n\
-_0800BC94: .4byte 0x0000824F\n\
-_0800BC98: .4byte 0x00000101\n\
-_0800BC9C:\n\
-	adds r5, #0x20\n\
-_0800BC9E:\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #9\n\
-	bls _0800BC34\n\
-	pop {r4, r5}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.byte 0x00, 0x00");
+static void sub_800BC24(void) {
+  u8 i;
+  u32 dst;
+  s32 k;
+  u8 *p;
+  ConvertU16ToDigitBuffer(gCardInfo.cost, 0);
+  dst = 0x2005400;
+  for (i = 0; i < 10; i++) {
+    p = gDigitBufferU16;
+    k = i - 5;
+    if (p[k] == 10 || i <= 4) {
+      sub_8020968((void*)dst, 0x4081, 0x101);
+    } else {
+      sub_8020968((void*)dst, (((p[k] + 0x824f) & 0xff) << 8) | (((p[k] + 0x824f) & 0xff00) >> 8), 0x101);
+    }
+    if (i & 1)
+      dst += 96;
+    else
+      dst += 32;
+  }
 }
 
 void sub_800BCB0(void *src)  //print card description

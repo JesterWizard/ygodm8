@@ -442,6 +442,8 @@ SECTIONS
         src/code_8024C88.o(.text_8024C88);
         src/code_8024D40.o(.text_8024D40);
         asm/main_menu.o(.text_after_sub_8024D40);
+        src/code_8024D40.o(.text_8024DF8);
+        asm/main_menu.o(.text_after_FadeToBlack);
         src/main_menu.o(.text_8024ECC);
         src/main_menu.o(.text_8024F40);
         src/main_menu.o(.text_8024F6C);
@@ -1112,6 +1114,8 @@ SECTIONS
         asm/code_80584B4.o(.text_after_sub_805A754);
         src/m4a_old.o(.text_805A7C8);
         asm/code_80584B4.o(.text_after_sub_805A7C8);
+        src/m4a_old.o(.text_805A83C);
+        asm/code_80584B4.o(.text_after_ply_memacc);
         src/code_805A994.o(.text_805A994);
         asm/code_80584B4.o(.text_after_805A994);
         src/code_805A994.o(.text_805A9B4);
