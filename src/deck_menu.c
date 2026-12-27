@@ -892,6 +892,18 @@ void sub_801DF40(void)
     CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32], g80B92D8, 0x900);
 }
 
+union {
+  unsigned char a[0x4000];
+  unsigned short b[0x2000];
+} extern gVr;
+
+void sub_801E7D4 (unsigned short, unsigned*);
+void sub_801E86C (unsigned short, unsigned char);
+void sub_801F01C (unsigned char, unsigned short*);
+unsigned short sub_800A508 (void);
+unsigned short sub_800A528 (void);
+void sub_800A544 (void);
+
 extern unsigned gTrunkMenuTileset[];
 extern unsigned char g8DFAA14[];
 extern unsigned char g8DFAEB4[];
@@ -899,37 +911,16 @@ extern unsigned char g8DFB354[];
 extern unsigned char g8DFB494[];
 extern unsigned short gTrunkMenuBgPalette[];
 extern unsigned short gUnk_808BD10[][30];
-/*
-void sub_801E27C (void) {
-  unsigned char i;
-  LZ77UnCompWram(gTrunkMenuTileset, gBgVram.cbb0);
-  switch (gLanguage) {
-    case FRENCH:
-      CpuFastSet(g8DFAA14, &gBgVram.cbb0[320], 0x50);
-      break;
-    case GERMAN:
-      CpuFastSet(g8DFAEB4, &gBgVram.cbb0[320], 0x50);
-      break;
-    case ITALIAN:
-      CpuFastSet(g8DFB354, &gBgVram.cbb0[320], 0x50);
-      break;
-    case SPANISH:
-      CpuFastSet(g8DFB494, &gBgVram.cbb0[320], 0x50);
-      break;
-  }
-  CpuCopy32(gTrunkMenuBgPalette, gPaletteBuffer, 128);
-  for (i = 0; i < 20; i++)
-    CpuCopy32(gUnk_808BD10[i], &((struct Sbb*)&gBgVram)->sbb7[i], 60);
-  CpuFill16(0, &((struct Sbb*)&gBgVram)->sbb10[i], 32);
-  CpuFill16(0, &((struct Sbb*)&gBgVram)->sbb17[i], 32);
-  CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32], g80B954C, 0x801);
-  CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[64], g80B9550, 0x901);
-  gBgVram.cbb1[0x385E] = 0x5001;
-  ConvertU16ToDigitBuffer(GetDeckCapacity(), DIGIT_FLAG_NONE);
-  for (i = 0; i < 5; i++)
-    //see sub_800CCAC
-}*/
-
+extern unsigned char g80B95D8[];
+extern unsigned char g80B9608[];
+extern unsigned char gStarTile[];
+extern unsigned char gSwordTile[];
+extern unsigned char gShieldTile[];
+extern unsigned char *gAttributeIconTiles[][NUM_LANGUAGES];
+extern unsigned char *gTypeIconTiles[][NUM_LANGUAGES];
+extern unsigned short gUnk_808ECD0[];
+extern unsigned short gUnk_808ECF0[];
+extern unsigned short gUnk_808E820[][30];
 NAKED
 void sub_801E27C (void) {
   asm_unified("push {r4, r5, r6, r7, lr}\n\
@@ -1378,195 +1369,53 @@ _0801E668: .4byte 0x02000200");
 }
 
 void sub_801EFC0 (unsigned short, unsigned short*);
-/*
+
 void sub_801E66C (void) {
   unsigned char i;
-  CpuFill32(0, &gBgVram.sbb1B[8], 0x1E00);
-  CpuFill32(0, &gBgVram.cbb4[0x400], 0x2000);
-  for (i = 0; i < 7; i++) {
-    unsigned r5;
-    unsigned r4;
-    unsigned short cardId;
+  unsigned char rel;
+  unsigned i3;
+  unsigned row;
+  unsigned relPlus;
+  unsigned nameOff;
+  unsigned short cardId;
+  unsigned short qtyPal;
+
+  CpuFill32(0, gVr.a + 0xDA00, 0x1E00);
+  CpuFill32(0, gVr.a + 0x10400, 0x2000);
+  for (i = 0; i < 5; i++) {
     SetCardInfo(GetSelectedCardWithOffset(i));
-    r5 = 0;
+    rel = 0;
     if (i > 1) {
-      r5 = 2;
+      rel = 2;
       if (i == 2)
-        r5 = 1;
+        rel = 1;
     }
-
-    //(3 * i + r5 + 2) * 64
-    //sb = vram + F802
-    //sl = vram + F820
-
     cardId = gCardInfo.id;
-    r4 = 3 * i;
-    r5 += 2;
-    r5 += r4;
-    sub_801EFC0(cardId, &gBgVram.sbb1F[r5][2]);
+    i3 = i * 3;
+    relPlus = rel + 2;
+    row = i3 + relPlus;
+    sub_801EFC0(cardId, &gVr.b[row * 32 + 0x7C01]);
+    cardId = gCardInfo.id;
+    nameOff = i * 0x300 + 0xD00;
+    sub_801E7D4(cardId, (unsigned *)(gVr.b + 0x6000 + nameOff));
+    sub_801F01C(gCardInfo.level, &gVr.b[row * 32 + 0x7C10]);
+    sub_801E86C(gCardInfo.id, i);
   }
-}*/
-
-NAKED
-void sub_801E66C (void) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, sl\n\
-	mov r6, sb\n\
-	mov r5, r8\n\
-	push {r5, r6, r7}\n\
-	sub sp, #8\n\
-	movs r5, #0\n\
-	str r5, [sp]\n\
-	ldr r4, _0801E7A4\n\
-	ldr r2, _0801E7A8\n\
-	mov r0, sp\n\
-	adds r1, r4, #0\n\
-	bl CpuSet\n\
-	str r5, [sp, #4]\n\
-	add r0, sp, #4\n\
-	movs r2, #0xa8\n\
-	lsls r2, r2, #6\n\
-	adds r1, r4, r2\n\
-	ldr r2, _0801E7AC\n\
-	bl CpuSet\n\
-	movs r6, #0\n\
-	ldr r7, _0801E7B0\n\
-	ldr r0, _0801E7B4\n\
-	adds r0, r0, r4\n\
-	mov sb, r0\n\
-	movs r1, #0xf1\n\
-	lsls r1, r1, #5\n\
-	adds r1, r1, r4\n\
-	mov sl, r1\n\
-_0801E6AA:\n\
-	adds r0, r6, #0\n\
-	bl GetSelectedCardWithOffset\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-	bl SetCardInfo\n\
-	movs r5, #0\n\
-	cmp r6, #1\n\
-	bls _0801E6C6\n\
-	movs r5, #2\n\
-	cmp r6, #2\n\
-	bne _0801E6C6\n\
-	movs r5, #1\n\
-_0801E6C6:\n\
-	ldrh r0, [r7, #0x10]\n\
-	lsls r4, r6, #1\n\
-	adds r4, r4, r6\n\
-	adds r5, #2\n\
-	adds r5, r4, r5\n\
-	lsls r5, r5, #6\n\
-	mov r2, sb\n\
-	adds r1, r5, r2\n\
-	bl sub_801EFC0\n\
-	ldrh r0, [r7, #0x10]\n\
-	lsls r4, r4, #9\n\
-	movs r1, #0xd0\n\
-	lsls r1, r1, #5\n\
-	adds r4, r4, r1\n\
-	ldr r2, _0801E7B8\n\
-	add r2, sb\n\
-	mov r8, r2\n\
-	add r4, r8\n\
-	adds r1, r4, #0\n\
-	bl sub_801E7D4\n\
-	ldrb r0, [r7, #0x18]\n\
-	add r5, sl\n\
-	adds r1, r5, #0\n\
-	bl sub_801F01C\n\
-	ldrh r0, [r7, #0x10]\n\
-	adds r1, r6, #0\n\
-	bl sub_801E86C\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	cmp r6, #4\n\
-	bls _0801E6AA\n\
-	bl GetPlayerDeckCost\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-	movs r1, #0\n\
-	bl ConvertU16ToDigitBuffer\n\
-	bl sub_800A508\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r2, r0, #0x10\n\
-	movs r6, #0\n\
-	ldr r7, _0801E7BC\n\
-	add r7, r8\n\
-	ldr r5, _0801E7C0\n\
-	ldr r4, _0801E7C4\n\
-	ldr r0, _0801E7C8\n\
-	adds r3, r0, #0\n\
-_0801E732:\n\
-	adds r1, r6, r5\n\
-	lsls r1, r1, #1\n\
-	adds r1, r1, r7\n\
-	adds r0, r6, r4\n\
-	ldrb r0, [r0]\n\
-	adds r0, r3, r0\n\
-	adds r0, r2, r0\n\
-	strh r0, [r1]\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	cmp r6, #4\n\
-	bls _0801E732\n\
-	bl GetPlayerDeckSize\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	movs r1, #0\n\
-	bl ConvertU16ToDigitBuffer\n\
-	bl sub_800A528\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r2, r0, #0x10\n\
-	movs r6, #0\n\
-	ldr r7, _0801E7CC\n\
-	ldr r5, _0801E7D0\n\
-	ldr r4, _0801E7C4\n\
-	ldr r1, _0801E7C8\n\
-	adds r3, r1, #0\n\
-_0801E76E:\n\
-	adds r1, r6, r5\n\
-	lsls r1, r1, #1\n\
-	adds r1, r1, r7\n\
-	adds r0, r6, #3\n\
-	adds r0, r0, r4\n\
-	ldrb r0, [r0]\n\
-	adds r0, r3, r0\n\
-	adds r0, r2, r0\n\
-	strh r0, [r1]\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	cmp r6, #1\n\
-	bls _0801E76E\n\
-	bl sub_801DB30\n\
-	bl sub_800A544\n\
-	add sp, #8\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0801E7A4: .4byte 0x0200DE00\n\
-_0801E7A8: .4byte 0x05000780\n\
-_0801E7AC: .4byte 0x05000800\n\
-_0801E7B0: .4byte gCardInfo\n\
-_0801E7B4: .4byte 0x00001E02\n\
-_0801E7B8: .4byte 0xFFFFC7FE\n\
-_0801E7BC: .4byte 0xFFFF4000\n\
-_0801E7C0: .4byte 0x00005C2A\n\
-_0801E7C4: .4byte 0x02021BD0\n\
-_0801E7C8: .4byte 0x00000209\n\
-_0801E7CC: .4byte 0x02000400\n\
-_0801E7D0: .4byte 0x00005C36");
+  ConvertU16ToDigitBuffer(GetPlayerDeckCost(), DIGIT_FLAG_NONE);
+  qtyPal = sub_800A508();
+  for (i = 0; i < 5; i++) {
+    gVr.b[0x5C2A + i] = gDigitBufferU16[i] + 0x209;
+    gVr.b[0x5C2A + i] += qtyPal;
+  }
+  ConvertU16ToDigitBuffer(GetPlayerDeckSize(), DIGIT_FLAG_NONE);
+  qtyPal = sub_800A528();
+  for (i = 0; i < 2; i++) {
+    gVr.b[0x5C36 + i] = gDigitBufferU16[i + 3] + 0x209;
+    gVr.b[0x5C36 + i] += qtyPal;
+  }
+  sub_801DB30();
+  sub_800A544();
 }
-
 void sub_801E7D4 (unsigned short unused_CardId, unsigned* arg1) {
   unsigned char buffer[52];
   unsigned char r6, r5, r3;
@@ -1616,10 +1465,6 @@ void sub_801E86C (unsigned short arg0, unsigned char arg1) {
 //r4 = j
 //r5 = gBgVram
 
-union {
-  unsigned char a[0x4000];
-  unsigned short b[0x2000]; //3d array?
-} extern gVr;
 void sub_801E928 (void) {
   unsigned char i;
   unsigned char j;
