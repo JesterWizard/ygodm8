@@ -5821,3 +5821,11 @@ void sub_803E338 (void) {
   *oam = 0x100;
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_803EC78")))
+static int sub_803EC78 (void) {
+  PlayMusic(57);
+  WaitForVBlank();
+  return 0;
+}
+asm(".align 2, 0");
