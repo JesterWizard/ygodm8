@@ -494,10 +494,10 @@ static void UpdateFlameAnimationState (unsigned arg0) {
     if (!gE0061C[i].lifeCounter || gE0061C[i].startDelay)
       continue;
     gE0061C[i].animTimer++;
-    if (gE0061C[i].animTimer < g80B0D20[gE0061C[i].animFrame].baseX)
+    if (gE0061C[i].animTimer < g80B0D20[gE0061C[i].animFrame].duration)
       continue;
     gE0061C[i].animTimer = 0;
-    if ((g80B0D20[gE0061C[i].animFrame].offsets->offsets & 0x3ff) == (g80B0D20[gE0061C[i].animFrame + 1].frames->attr2 & 0x3ff))
+    if ((g80B0D20[gE0061C[i].animFrame].frames->attr2 & 0x3ff) == (g80B0D20[gE0061C[i].animFrame + 1].frames->attr2 & 0x3ff))
       gE0061C[i].animFrame = 0;
     else
       gE0061C[i].animFrame++;
