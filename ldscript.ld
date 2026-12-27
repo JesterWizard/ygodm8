@@ -1190,6 +1190,7 @@ SECTIONS
         data/data4.o(.rodata);
         src/ante.o(.rodata);
         data/data4.o(.rodata2);
+        src/duel/code_8043EF4.o(.rodata);
         src/duel/monster_effects.o(.rodata);
         src/duel/spell_effects.o(.rodata);
         data/data4.o(.rodata3);
