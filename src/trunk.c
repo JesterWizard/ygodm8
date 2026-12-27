@@ -576,84 +576,29 @@ void CopyShieldTile (void * dest) {
   CpuCopy16(gShieldTile, dest, 32);
 }
 
-NAKED
+extern unsigned long long gMoney;
+
+//unused. debug function
 void sub_8008C34(void)
 {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, r8\n\
-	push {r7}\n\
-	ldr r0, _08008C84\n\
-	ldr r1, [r0, #4]\n\
-	ldr r0, [r0]\n\
-	lsls r3, r1, #0x1f\n\
-	lsrs r2, r0, #1\n\
-	adds r0, r3, #0\n\
-	orrs r0, r2\n\
-	lsrs r1, r1, #1\n\
-	bl SetMoney\n\
-	movs r4, #0\n\
-	ldr r5, _08008C88\n\
-	ldrh r0, [r5]\n\
-	cmp r0, #0\n\
-	beq _08008CA0\n\
-	mov r8, r5\n\
-	movs r0, #0xc8\n\
-	lsls r0, r0, #2\n\
-	mov ip, r0\n\
-	movs r7, #1\n\
-	ldr r6, _08008C8C\n\
-_08008C64:\n\
-	lsls r0, r4, #1\n\
-	mov r2, r8\n\
-	adds r1, r0, r2\n\
-	ldrh r0, [r1]\n\
-	cmp r0, ip\n\
-	bhi _08008C94\n\
-	ldrh r0, [r1]\n\
-	adds r1, r0, r6\n\
-	ldrb r2, [r1]\n\
-	movs r3, #0xfa\n\
-	subs r0, r3, r2\n\
-	cmp r7, r0\n\
-	ble _08008C90\n\
-	strb r3, [r1]\n\
-	b _08008C94\n\
-	.align 2, 0\n\
-_08008C84: .4byte gMoney\n\
-_08008C88: .4byte gUnk_8090470\n\
-_08008C8C: .4byte gTrunkCardQty\n\
-_08008C90:\n\
-	adds r0, r2, #1\n\
-	strb r0, [r1]\n\
-_08008C94:\n\
-	adds r4, #1\n\
-	lsls r0, r4, #1\n\
-	adds r0, r0, r5\n\
-	ldrh r0, [r0]\n\
-	cmp r0, #0\n\
-	bne _08008C64\n\
-_08008CA0:\n\
-	pop {r3}\n\
-	mov r8, r3\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0");
+    int i;
+    SetMoney(gMoney / 2);
+    i = 0;
+    while (gUnk_8090470[i] != CARD_NONE) {
+        if (gUnk_8090470[i] >= 801) {
+            i++;
+            continue;
+        }
+        {
+            int quantity = 1;
+            if (quantity > TRUNK_CARD_LIMIT - gTrunkCardQty[gUnk_8090470[i]])
+                gTrunkCardQty[gUnk_8090470[i]] = TRUNK_CARD_LIMIT;
+            else
+                gTrunkCardQty[gUnk_8090470[i]]++;
+        }
+        i++;
+    }
 }
-
-//unused. debug function?
-/*
-void sub_8008C34 (void) {
-  int i;
-  SetMoney(gMoney / 2);
-  for (i = 0; gUnk_8090470[i] != CARD_NONE; i++) {
-    int r7 = 1;
-    if (gUnk_8090470[i] < 801)
-      if (r7 > TRUNK_CARD_LIMIT - gTrunkCardQty[gUnk_8090470[i]])
-        gTrunkCardQty[gUnk_8090470[i]] = TRUNK_CARD_LIMIT;
-      else
-        gTrunkCardQty[gUnk_8090470[i]]++;
-  }
-}*/
 
 void InitTrunkCards(void)
 {
@@ -721,44 +666,21 @@ void RemoveCardFromTrunkOrDeck (unsigned short id) {
   sub_8008D88_inline(id, 1);
 }*/
 
-NAKED
 void RemoveCardFromTrunkOrDeck(unsigned id)
 {
-    asm_unified("\n\
-    push {r4, lr}\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-	adds r4, r0, #0\n\
-	ldr r0, _08008DA8\n\
-	adds r1, r4, r0\n\
-	ldrb r0, [r1]\n\
-	adds r2, r0, #0\n\
-	cmp r2, #0\n\
-	beq _08008DB2\n\
-	cmp r2, #1\n\
-	bhs _08008DAC\n\
-	movs r0, #0\n\
-	strb r0, [r1]\n\
-	b _08008DC4\n\
-	.align 2, 0\n\
-_08008DA8: .4byte gTrunkCardQty\n\
-_08008DAC:\n\
-	subs r0, #1\n\
-	strb r0, [r1]\n\
-	b _08008DC4\n\
-_08008DB2:\n\
-	adds r0, r4, #0\n\
-	bl GetDeckCardQty\n\
-	lsls r0, r0, #0x18\n\
-	cmp r0, #0\n\
-	beq _08008DC4\n\
-	adds r0, r4, #0\n\
-	bl RemoveOneCopyOfCardFromDeck\n\
-_08008DC4:\n\
-	pop {r4}\n\
-	pop {r0}\n\
-	bx r0\n\
-	");
+    unsigned short cardId = id;
+    unsigned char quantity = 1;
+    if (gTrunkCardQty[cardId]) {
+        if (gTrunkCardQty[cardId] < quantity)
+            // The do-while wrappers are load-bearing for register allocation
+            // (they give the &gTrunkCardQty[cardId] address enough weight to
+            // take r1, leaving the quantity copy in r2).
+            do { gTrunkCardQty[cardId] = 0; } while (0);
+        else
+            do { gTrunkCardQty[cardId]--; } while (0);
+    }
+    else if (GetDeckCardQty(cardId))
+        RemoveOneCopyOfCardFromDeck(cardId);
 }
 
 void RemoveCardFromDeckAndTrunk (unsigned short id) {

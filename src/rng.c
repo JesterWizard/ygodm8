@@ -66,43 +66,20 @@ int RandRangeU8 (u8 min, u8 max) {
 }*/
 
 // generates u8 in range
-NAKED
 int RandRangeU8 (u8 min, u8 max) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	lsls r1, r1, #0x18\n\
-	lsrs r1, r1, #0x18\n\
-	cmp r6, r1\n\
-	bne _0805626A\n\
-	adds r0, r6, #0\n\
-	b _08056296\n\
-_0805626A:\n\
-	movs r4, #0\n\
-	movs r5, #0\n\
-	subs r7, r1, r6\n\
-_08056270:\n\
-	lsls r0, r4, #0x19\n\
-	lsrs r4, r0, #0x18\n\
-	bl LfsrNextBit\n\
-	orrs r4, r0\n\
-	lsls r0, r4, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	adds r0, r5, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	cmp r5, #7\n\
-	bls _08056270\n\
-	adds r0, r4, #0\n\
-	adds r1, r7, #1\n\
-	bl __modsi3\n\
-	adds r0, r6, r0\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-_08056296:\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r1}\n\
-	bx r1");
+  u8 value, i;
+  int temp;
+  if (min == max)
+    return min;
+  value = 0;
+  i = 0;
+  temp = max - min;
+  for (; i < 8; i++) {
+    value <<= 1;
+    value |= LfsrNextBit();
+  }
+  temp = value;
+  return (u8)(temp % (max - min + 1) + min);
 }
 
 // generates u16 in range
