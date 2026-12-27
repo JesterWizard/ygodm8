@@ -1433,173 +1433,77 @@ static void EffectPuppetMaster(void)
     }
 }
 */
-NAKED
 static void EffectPuppetMaster(void)
 {
-    asm_unified("\n\
-    	push {r4, r5, r6, r7, lr}\n\
-	mov r7, sl\n\
-	mov r6, sb\n\
-	mov r5, r8\n\
-	push {r5, r6, r7}\n\
-	ldr r0, _08047A34\n\
-	bl NumEmptyZonesInRow\n\
-	cmp r0, #0\n\
-	bgt _08047A0E\n\
-	b _08047B3E\n\
-_08047A0E:\n\
-	ldr r0, _08047A38\n\
-	ldr r0, [r0]\n\
-	ldrh r1, [r0]\n\
-	ldr r0, _08047A3C\n\
-	cmp r1, r0\n\
-	beq _08047A1C\n\
-	b _08047B3E\n\
-_08047A1C:\n\
-	bl WhoseTurn\n\
-	cmp r0, #0\n\
-	bne _08047A40\n\
-	movs r0, #0xfa\n\
-	lsls r0, r0, #2\n\
-	bl SetPlayerLifePointsToSubtract\n\
-	bl HandleAtkAndLifePointsAction\n\
-	b _08047A4C\n\
-	.align 2, 0\n\
-_08047A34: .4byte gTurnZones+0x28\n\
-_08047A38: .4byte gDuel+0x100\n\
-_08047A3C: .4byte 0x00000239\n\
-_08047A40:\n\
-	movs r0, #0xfa\n\
-	lsls r0, r0, #2\n\
-	bl SetOpponentLifePointsToSubtract\n\
-	bl HandleAtkAndLifePointsAction\n\
-_08047A4C:\n\
-	bl CheckLoserFlags\n\
-	movs r0, #0\n\
-	bl GetGraveCardAndClearGrave\n\
-	ldr r5, _08047B60\n\
-	adds r0, r5, #0\n\
-	bl FirstEmptyZoneInRow\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x16\n\
-	adds r0, r0, r5\n\
-	ldr r4, [r0]\n\
-	movs r0, #0\n\
-	mov sl, r0\n\
-	movs r0, #0x8a\n\
-	strh r0, [r4]\n\
-	adds r0, r4, #0\n\
-	bl FlipCardFaceUp\n\
-	adds r0, r4, #0\n\
-	bl UnlockCard\n\
-	ldrb r1, [r4, #5]\n\
-	movs r0, #3\n\
-	rsbs r0, r0, #0\n\
-	mov sb, r0\n\
-	ands r0, r1\n\
-	movs r1, #5\n\
-	rsbs r1, r1, #0\n\
-	mov r8, r1\n\
-	ands r0, r1\n\
-	strb r0, [r4, #5]\n\
-	movs r6, #2\n\
-	strb r6, [r4, #4]\n\
-	adds r0, r4, #0\n\
-	bl ResetPermStage\n\
-	adds r0, r4, #0\n\
-	bl ResetTempStage\n\
-	ldrb r1, [r4, #5]\n\
-	movs r7, #0x21\n\
-	rsbs r7, r7, #0\n\
-	adds r0, r7, #0\n\
-	ands r0, r1\n\
-	strb r0, [r4, #5]\n\
-	adds r0, r5, #0\n\
-	bl NumEmptyZonesInRow\n\
-	cmp r0, #0\n\
-	beq _08047B3E\n\
-	adds r0, r5, #0\n\
-	bl FirstEmptyZoneInRow\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x16\n\
-	adds r0, r0, r5\n\
-	ldr r4, [r0]\n\
-	movs r0, #0x6c\n\
-	strh r0, [r4]\n\
-	adds r0, r4, #0\n\
-	bl FlipCardFaceUp\n\
-	adds r0, r4, #0\n\
-	bl UnlockCard\n\
-	ldrb r1, [r4, #5]\n\
-	mov r0, sb\n\
-	ands r0, r1\n\
-	mov r1, r8\n\
-	ands r0, r1\n\
-	strb r0, [r4, #5]\n\
-	strb r6, [r4, #4]\n\
-	adds r0, r4, #0\n\
-	bl ResetPermStage\n\
-	adds r0, r4, #0\n\
-	bl ResetTempStage\n\
-	ldrb r1, [r4, #5]\n\
-	adds r0, r7, #0\n\
-	ands r0, r1\n\
-	strb r0, [r4, #5]\n\
-	adds r0, r5, #0\n\
-	bl NumEmptyZonesInRow\n\
-	cmp r0, #0\n\
-	beq _08047B3E\n\
-	adds r0, r5, #0\n\
-	bl FirstEmptyZoneInRow\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x16\n\
-	adds r0, r0, r5\n\
-	ldr r4, [r0]\n\
-	ldr r0, _08047B64\n\
-	strh r0, [r4]\n\
-	adds r0, r4, #0\n\
-	bl FlipCardFaceUp\n\
-	adds r0, r4, #0\n\
-	bl UnlockCard\n\
-	ldrb r1, [r4, #5]\n\
-	mov r0, sb\n\
-	ands r0, r1\n\
-	mov r1, r8\n\
-	ands r0, r1\n\
-	strb r0, [r4, #5]\n\
-	strb r6, [r4, #4]\n\
-	adds r0, r4, #0\n\
-	bl ResetPermStage\n\
-	adds r0, r4, #0\n\
-	bl ResetTempStage\n\
-	ldrb r1, [r4, #5]\n\
-	adds r0, r7, #0\n\
-	ands r0, r1\n\
-	strb r0, [r4, #5]\n\
-_08047B3E:\n\
-	ldr r0, _08047B68\n\
-	ldrb r0, [r0]\n\
-	cmp r0, #0\n\
-	bne _08047B52\n\
-	ldr r0, _08047B6C\n\
-	ldr r1, _08047B70\n\
-	ldrh r1, [r1]\n\
-	strh r1, [r0]\n\
-	bl ActivateCardEffectText\n\
-_08047B52:\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_08047B60: .4byte gTurnZones+0x28\n\
-_08047B64: .4byte 0x00000239\n\
-_08047B68: .4byte gHideEffectText\n\
-_08047B6C: .4byte gCardEffectTextData\n\
-_08047B70: .4byte 0x02024250");
+    if (NumEmptyZonesInRow(gTurnZones[2]) > 0 && gTurnDuelistBattleState[ACTIVE_DUELIST]->graveyard == GERNIA)
+    {
+        struct DuelCard *card;
+        u8 zone;
+
+        if (WhoseTurn() == DUEL_PLAYER)
+        {
+            SetPlayerLifePointsToSubtract(1000);
+            HandleAtkAndLifePointsAction();
+        }
+        else
+        {
+            SetOpponentLifePointsToSubtract(1000);
+            HandleAtkAndLifePointsAction();
+        }
+        CheckLoserFlags();
+        GetGraveCardAndClearGrave(ACTIVE_DUELIST);
+
+        zone = FirstEmptyZoneInRow(gTurnZones[2]);
+        card = gTurnZones[2][zone];
+        card->id = DARK_NECROFEAR;
+        FlipCardFaceUp(card);
+        UnlockCard(card);
+        card->isDefending = FALSE;
+        card->unkTwo = 0;
+        card->unk4 = 2;
+        ResetPermStage(card);
+        ResetTempStage(card);
+        card->willChangeSides = FALSE;
+
+        if (NumEmptyZonesInRow(gTurnZones[2]) != 0)
+        {
+            // The do-while wrapper only adjusts register allocation priority.
+            do {
+                zone = FirstEmptyZoneInRow(gTurnZones[2]);
+                card = gTurnZones[2][zone];
+                card->id = HEADLESS_KNIGHT;
+                FlipCardFaceUp(card);
+                UnlockCard(card);
+                card->isDefending = FALSE;
+                card->unkTwo = 0;
+                card->unk4 = 2;
+                ResetPermStage(card);
+                ResetTempStage(card);
+                card->willChangeSides = FALSE;
+
+                if (NumEmptyZonesInRow(gTurnZones[2]) != 0)
+                {
+                    zone = FirstEmptyZoneInRow(gTurnZones[2]);
+                    card = gTurnZones[2][zone];
+                    card->id = GERNIA;
+                    FlipCardFaceUp(card);
+                    UnlockCard(card);
+                    card->isDefending = FALSE;
+                    card->unkTwo = 0;
+                    card->unk4 = 2;
+                    ResetPermStage(card);
+                    ResetTempStage(card);
+                    card->willChangeSides = FALSE;
+                }
+            } while (0);
+        }
+    }
+
+    if (!gHideEffectText)
+    {
+        gCardEffectTextData.cardId = gMonEffect.id;
+        ActivateCardEffectText();
+    }
 }
 
 static void EffectPenguinTorpedo(void)
