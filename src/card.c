@@ -1924,26 +1924,12 @@ static void sub_800C4F8(void)
     REG_BLDCNT |= 8; //todo
 }
 
-NAKED
-static void sub_800C530(void)
-{
-    asm_unified("\n\
-    ldr r1, _0800C548\n\
-	ldr r0, _0800C54C\n\
-	str r0, [r1]\n\
-	ldr r0, _0800C550\n\
-	str r0, [r1, #4]\n\
-	ldr r0, _0800C554\n\
-	str r0, [r1, #8]\n\
-	movs r0, #0x90\n\
-	lsls r0, r0, #1\n\
-	str r0, [r1, #0xc]\n\
-	bx lr\n\
-	.align 2, 0\n\
-_0800C548: .4byte 0x02018430\n\
-_0800C54C: .4byte 0x40F000A0\n\
-_0800C550: .4byte 0x0000C120\n\
-_0800C554: .4byte 0x40F008A0");
+static void sub_800C530 (void) {
+  u32 *oam = (u32*)&gOamBuffer[6];
+  oam[0] = 0x40F000A0;
+  oam[1] = 0xC120;
+  oam[2] = 0x40F008A0;
+  oam[3] = 0x120;
 }
 
 static unsigned NoAntePrompt (void) {
