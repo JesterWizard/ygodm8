@@ -45,3 +45,10 @@ void sub_805AA4C(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *tra
   track->cmdPtr++;
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_805AA60")))
+void sub_805AA60(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track) {
+  track->tone.release = *track->cmdPtr;
+  track->cmdPtr++;
+}
+asm(".align 2, 0");
