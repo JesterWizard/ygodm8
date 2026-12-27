@@ -142,3 +142,14 @@ void m4aSongNumStop(unsigned short n) {
     m4aMPlayStop(info);
 }
 asm(".align 2, 0");
+
+void sub_8059588(struct MusicPlayerInfo *);
+void sub_8059D7C(struct MusicPlayerInfo *, struct SongHeader *);
+__attribute__((section(".text_8059748")))
+void sub_8059748(unsigned short n) {
+  struct MusicPlayerInfo *info;
+  info = g8AFBD0C[g8AFBDE4[n].ms].info;
+  if (info->songHeader == g8AFBDE4[n].header)
+    sub_8059588(info);
+}
+asm(".align 2, 0");

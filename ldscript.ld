@@ -1037,6 +1037,8 @@ SECTIONS
         asm/code_80584B4.o(.text_after_sub_80596C0);
         src/m4a_old.o(.text_8059714);
         asm/code_80584B4.o(.text_after_m4aSongNumStop);
+        src/m4a_old.o(.text_8059748);
+        asm/code_80584B4.o(.text_after_sub_8059748);
         src/code_80584B4.o(.text_805977C);
         asm/code_80584B4.o(.text_after_805977C);
         src/m4a_new.o(.text_80597A8);
