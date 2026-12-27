@@ -992,29 +992,7 @@ _0805951C:
 
 	.section .text_after_80595C4
 	.section .text_after_m4aSoundMain
-
-	THUMB_FUNC_START m4aSongNumStart
-m4aSongNumStart: @ 0x08059648
-	push {lr}
-	lsls r0, r0, #0x10
-	ldr r2, _0805966C
-	ldr r1, _08059670
-	lsrs r0, r0, #0xd
-	adds r0, r0, r1
-	ldrh r3, [r0, #4]
-	lsls r1, r3, #1
-	adds r1, r1, r3
-	lsls r1, r1, #2
-	adds r1, r1, r2
-	ldr r2, [r1]
-	ldr r1, [r0]
-	adds r0, r2, #0
-	bl sub_8059D7C
-	pop {r0}
-	bx r0
-	.align 2, 0
-_0805966C: .4byte 0x08AFBD0C
-_08059670: .4byte 0x08AFBDE4
+	.section .text_after_m4aSongNumStart
 
 	THUMB_FUNC_START m4aSongNumStartOrChange
 m4aSongNumStartOrChange: @ 0x08059674
