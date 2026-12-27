@@ -1,37 +1,38 @@
 #include "global.h"
 
-unsigned char g2020DC8; //where the player came from
-unsigned char g2020DCC; //where the player is going
-unsigned char g2020DD0; //world map state (how many places are unlocked)
+unsigned char gWorldMapPrevLocation; //where the player came from
+unsigned char gWorldMapDestLocation; //where the player is going
+unsigned char gWorldMapUnlockStage; //world map state (how many places are unlocked)
 
 static void LoadWorldMapGfx (unsigned char, unsigned char);
 extern unsigned char gWorldMapTiles[];
 extern unsigned short gWorldMapPalette[];
 
 
-extern struct Unk8DF76F8 {
-  unsigned char unk0;
-  struct {u16 a, b, c;}* unk4; // (cursor sprites)
-} * gUnk_8DF76F8[];
+extern struct WorldMapCursorSpriteFrame {
+  unsigned char duration; // ticks per animation frame
+  unsigned char filler1[3];
+  struct {u16 attr0, attr1, attr2;}* sprites; // (cursor sprites)
+} * gWorldMapCursorSpriteTables[];
 
 extern u16 gOamBuffer[];
-void sub_80055D8 (void);
-void sub_8005590 (void);
 
 
 extern u16 gPressedButtons;
 extern u16 gNewButtons;
 
-extern u16 gUnk_8DF79F8[];
-extern unsigned char gUnk_8DF7A18[];
+extern u16 gWorldMapLocationUnlocks[];
+extern unsigned char gWorldMapLocationOrder[];
 
-extern struct Unk_8DF7A28 {
-  u16 unk0;
-  unsigned char unk2;
-  unsigned char filler3[0x20];
-  unsigned char unk23;
-  unsigned char unk24;
-} * gUnk_8DF7A28;
+extern struct WorldMapState {
+  u16 buttons; // effective buttons after repeat filtering
+  unsigned char buttonRepeatTimer;
+  unsigned char locationAnimTimer[13];
+  unsigned char filler16[3];
+  unsigned char locationAnimFrame[16];
+  unsigned char cursorAnimTimer;
+  unsigned char cursorAnimFrame;
+} * gWorldMapState;
 
 extern unsigned char gSharedMem[];
 
@@ -52,35 +53,29 @@ extern unsigned char sText_Dungeon[];
 extern unsigned char sText_PegasusCastle[];
 extern unsigned char sText_HallOfEternity[];
 
-extern unsigned char *gUnk_8DF79B8[];
-extern unsigned char *gUnk_8DF7978[];
+extern unsigned char *gWorldMapLocationTileSets[];
+extern unsigned char *gWorldMapLocationPalettes[];
 extern u16 gUnk_80741B8[];
 extern u16 gUnk_8072EA0[];
 extern u16 gUnk_80741D8[];
 extern u16 gUnk_8074400[];
 
-unsigned char sub_80056CC(unsigned char);
-void sub_80054C4(unsigned char);
-void sub_80056AC (void);
-void sub_80052E4 (unsigned char);
-void sub_800521C (unsigned char);
-void sub_80056F8 (void);
 void ClearGraphicsBuffers (void);
 
 
 void WorldMapMain (void) {
-  unsigned char cursor = sub_80056CC(g2020DC8);
-  unsigned char state = g2020DD0 & 0xF;
+  unsigned char cursor = GetWorldMapCursorIndex(gWorldMapPrevLocation);
+  unsigned char state = gWorldMapUnlockStage & 0xF;
   unsigned char *tbl;
   u16 *avail;
   LoadWorldMapGfx(cursor, state);
   PlayMusic(MUSIC_WORLD_MAP);
   // Form tbl addresses as cursor + tbl: retail adds the index first.
-  tbl = gUnk_8DF7A18;
-  avail = gUnk_8DF79F8;
+  tbl = gWorldMapLocationOrder;
+  avail = gWorldMapLocationUnlocks;
   while (!(gNewButtons & 3)) {
     if (gPressedButtons & 0xF0) {
-      if (gUnk_8DF7A28->unk0 & 0x60)
+      if (gWorldMapState->buttons & 0x60)
         do {
           if (cursor)
             cursor--;
@@ -88,7 +83,7 @@ void WorldMapMain (void) {
             cursor = 12;
           PlayMusic(SFX_MOVE_CURSOR);
         } while (!((avail[state] >> *(unsigned char *)(cursor + (u32)tbl)) & 1));
-      else if (gUnk_8DF7A28->unk0 & 0x90)
+      else if (gWorldMapState->buttons & 0x90)
         do {
           if (cursor < 12)
             cursor++;
@@ -96,24 +91,24 @@ void WorldMapMain (void) {
             cursor = 0;
           PlayMusic(SFX_MOVE_CURSOR);
         } while (!((avail[state] >> *(unsigned char *)(cursor + (u32)tbl)) & 1));
-      sub_80054C4(*(unsigned char *)(cursor + (u32)tbl));
+      LoadWorldMapLocationGfx(*(unsigned char *)(cursor + (u32)tbl));
     }
-    sub_80056AC();
-    sub_800521C(*(unsigned char *)(cursor + (u32)tbl));
-    sub_80052E4(state);
+    DrawWorldMapStaticSprites();
+    DrawWorldMapCursorSprites(*(unsigned char *)(cursor + (u32)tbl));
+    DrawWorldMapLocationSprites(state);
     LoadOam();
     LoadPalettes();
     WaitForVBlank();
-    sub_8005590();
+    UpdateWorldMapRepeatedButtons();
   }
   PlayMusic(SFX_SELECT);
-  sub_80056F8();
+  FadeOutWorldMap();
   ClearGraphicsBuffers();
   LoadOam();
   LoadPalettes();
   LoadVRAM();
   DisableDisplay();
-  g2020DCC = *(unsigned char *)(cursor + (u32)tbl);
+  gWorldMapDestLocation = *(unsigned char *)(cursor + (u32)tbl);
 }
 
 static void LoadWorldMapGfx (unsigned char arg0, unsigned char arg1) {
@@ -154,11 +149,11 @@ static void LoadWorldMapGfx (unsigned char arg0, unsigned char arg1) {
   CpuCopy16(gUnk_80741D8, gPaletteBuffer + 0x180, 0x20);
   CpuCopy16(gUnk_8074400, gPaletteBuffer + 0x190, 0x20);
 
-  SetVBlankCallback(sub_80055D8);
-  sub_80054C4(gUnk_8DF7A18[arg0]);
-  sub_80056AC();
-  sub_800521C(gUnk_8DF7A18[arg0]);
-  sub_80052E4(arg1);
+  SetVBlankCallback(WorldMapVBlankCallback);
+  LoadWorldMapLocationGfx(gWorldMapLocationOrder[arg0]);
+  DrawWorldMapStaticSprites();
+  DrawWorldMapCursorSprites(gWorldMapLocationOrder[arg0]);
+  DrawWorldMapLocationSprites(arg1);
   LoadOam();
   LoadVRAM();
   LoadPalettes();
@@ -166,34 +161,34 @@ static void LoadWorldMapGfx (unsigned char arg0, unsigned char arg1) {
 }
 
 //cursor sprites
-void sub_800521C (unsigned char arg0) {
-  if (gUnk_8DF7A28->unk23 == gUnk_8DF76F8[arg0][gUnk_8DF7A28->unk24].unk0) {
-    gUnk_8DF7A28->unk23 = 0;
-    gUnk_8DF7A28->unk24++;
-    if (gUnk_8DF7A28->unk24 > 3)
-      gUnk_8DF7A28->unk24 = 0;
+void DrawWorldMapCursorSprites (unsigned char arg0) {
+  if (gWorldMapState->cursorAnimTimer == gWorldMapCursorSpriteTables[arg0][gWorldMapState->cursorAnimFrame].duration) {
+    gWorldMapState->cursorAnimTimer = 0;
+    gWorldMapState->cursorAnimFrame++;
+    if (gWorldMapState->cursorAnimFrame > 3)
+      gWorldMapState->cursorAnimFrame = 0;
   }
   else
-    gUnk_8DF7A28->unk23++;
+    gWorldMapState->cursorAnimTimer++;
 
-  ((u32*)(gOamBuffer + 8))[0] = ((gUnk_8DF76F8[arg0][gUnk_8DF7A28->unk24].unk4->b & 0x1FF) << 16) |
-           (gUnk_8DF76F8[arg0][gUnk_8DF7A28->unk24].unk4->a & 0xFF) |
+  ((u32*)(gOamBuffer + 8))[0] = ((gWorldMapCursorSpriteTables[arg0][gWorldMapState->cursorAnimFrame].sprites->attr1 & 0x1FF) << 16) |
+           (gWorldMapCursorSpriteTables[arg0][gWorldMapState->cursorAnimFrame].sprites->attr0 & 0xFF) |
            0x80000000;
-  ((u32*)(gOamBuffer + 8))[1] = gUnk_8DF76F8[arg0][gUnk_8DF7A28->unk24].unk4->c | 0x8200;
-  ((u32*)(gOamBuffer + 8))[2] = ((gUnk_8DF76F8[arg0][gUnk_8DF7A28->unk24].unk4->b & 0x1FF) << 16) |
-           (gUnk_8DF76F8[arg0][gUnk_8DF7A28->unk24].unk4->a & 0xFF) |
+  ((u32*)(gOamBuffer + 8))[1] = gWorldMapCursorSpriteTables[arg0][gWorldMapState->cursorAnimFrame].sprites->attr2 | 0x8200;
+  ((u32*)(gOamBuffer + 8))[2] = ((gWorldMapCursorSpriteTables[arg0][gWorldMapState->cursorAnimFrame].sprites->attr1 & 0x1FF) << 16) |
+           (gWorldMapCursorSpriteTables[arg0][gWorldMapState->cursorAnimFrame].sprites->attr0 & 0xFF) |
            0x80000800;
-  ((u32*)(gOamBuffer + 8))[3] = gUnk_8DF76F8[arg0][gUnk_8DF7A28->unk24].unk4->c | 0x8200;
+  ((u32*)(gOamBuffer + 8))[3] = gWorldMapCursorSpriteTables[arg0][gWorldMapState->cursorAnimFrame].sprites->attr2 | 0x8200;
 }
 
 // Placed in its own section so it lands at 0x080054C4 between the
 // still-asm helpers in asm/world_map.s (see ldscript.ld).
 __attribute__((section(".text_80054C4")))
-void sub_80054C4 (unsigned char arg0) {
+void LoadWorldMapLocationGfx (unsigned char arg0) {
   unsigned char i;
   for (i = 0; i <= 5; i++)
-    CpuSet(gUnk_8DF79B8[arg0] + i * 640, gVramBuffer + 0x10000 + i * 0x400, 0x140);
-  CpuSet(gUnk_8DF7978[arg0], (void *)0x02000200, 0x80);
+    CpuSet(gWorldMapLocationTileSets[arg0] + i * 640, gVramBuffer + 0x10000 + i * 0x400, 0x140);
+  CpuSet(gWorldMapLocationPalettes[arg0], (void *)0x02000200, 0x80);
   for (i = 0; i <= 1; i++)
     DmaCopy16(3, gUnk_8073BA0[i + arg0 * 2], gVramBuffer + 0xA014 + i * 64, 60);
   CpuSet(gVramBuffer + 0xA000, (void *)0x0600A000, 0x40);
@@ -203,16 +198,16 @@ void sub_80054C4 (unsigned char arg0) {
 // Placed in its own section so it lands at 0x08005590 between the
 // still-asm helpers in asm/world_map.s (see ldscript.ld).
 __attribute__((section(".text_8005590")))
-void sub_8005590 (void) {
+void UpdateWorldMapRepeatedButtons (void) {
   if (gNewButtons & ANY_BUTTON) {
-    gUnk_8DF7A28->unk0 = gNewButtons;
-    gUnk_8DF7A28->unk2 = 10;
-  } else if (gUnk_8DF7A28->unk2) {
-    gUnk_8DF7A28->unk0 = gNewButtons & ANY_BUTTON;
-    gUnk_8DF7A28->unk2--;
+    gWorldMapState->buttons = gNewButtons;
+    gWorldMapState->buttonRepeatTimer = 10;
+  } else if (gWorldMapState->buttonRepeatTimer) {
+    gWorldMapState->buttons = gNewButtons & ANY_BUTTON;
+    gWorldMapState->buttonRepeatTimer--;
   } else {
-    gUnk_8DF7A28->unk0 = gPressedButtons;
-    gUnk_8DF7A28->unk2 = 5;
+    gWorldMapState->buttons = gPressedButtons;
+    gWorldMapState->buttonRepeatTimer = 5;
   }
 }
 
@@ -221,7 +216,7 @@ void sub_8005590 (void) {
 // world-map VBlank callback (registered by LoadWorldMapGfx): it hides
 // every OAM entry, then sets up the BG2/BG3 display and blending regs.
 __attribute__((section(".text_80055D8")))
-void sub_80055D8 (void) {
+void WorldMapVBlankCallback (void) {
   u16 i;
   for (i = 0; i < 128; i++) {
     gOamBuffer[i * 4] = 0xA0;
@@ -249,7 +244,7 @@ void sub_80055D8 (void) {
 // still-asm helpers in asm/world_map.s (see ldscript.ld). Writes the
 // first four words (two OAM entries) of gOamBuffer.
 __attribute__((section(".text_80056AC")))
-void sub_80056AC (void) {
+void DrawWorldMapStaticSprites (void) {
   u32 *oam = (u32 *)gOamBuffer;
   oam[0] = 0xC0002070;
   oam[1] = 0;
@@ -260,23 +255,23 @@ void sub_80056AC (void) {
 // Placed in its own section so it lands at 0x080056CC between the
 // still-asm helpers in asm/world_map.s (see ldscript.ld).
 __attribute__((section(".text_80056CC")))
-unsigned char sub_80056CC (unsigned char arg0) {
+unsigned char GetWorldMapCursorIndex (unsigned char arg0) {
   unsigned char key = arg0;
   unsigned char i;
   for (i = 0; i <= 12; i++) {
-    if (gUnk_8DF7A18[i] == key)
+    if (gWorldMapLocationOrder[i] == key)
       return i;
   }
   // No return on this path: retail falls through with arg0 still in r0.
 }
 
 // Placed in its own section so it lands at 0x080056F8 after
-// sub_80056CC in asm/world_map.s (see ldscript.ld). Called when a
+// GetWorldMapCursorIndex in asm/world_map.s (see ldscript.ld). Called when a
 // world-map destination is confirmed: enable brightness blending,
 // fade the music out, darken the screen by stepping gBLDY to 0xF,
 // then wait before the caller clears the graphics buffers.
 __attribute__((section(".text_80056F8")))
-void sub_80056F8 (void) {
+void FadeOutWorldMap (void) {
   u16 i;
   u16 delay = 1;
   u16 interval = 1;

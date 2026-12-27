@@ -3,9 +3,9 @@
 extern u16 gOamBuffer[];
 
 struct OamData_4D7C {
-  u16 unk0;
-  u16 unk2;
-  u16 unk4;
+  u16 attr0;
+  u16 attr1;
+  u16 attr2;
 };
 struct Holder_8FA389C {
   u32 unk0;
@@ -35,11 +35,11 @@ void sub_8004D7C (void)
   src = gUnk_8FA389C->unk4;
   for (; i <= 14; i++) {
     d2 = d0 + 2;
-    d0[i * 4] = (w = src[i].unk0 | 0x400);
+    d0[i * 4] = (w = src[i].attr0 | 0x400);
     d1 = d0 + 1;
-    d1[i * 4] = src[i].unk2;
+    d1[i * 4] = src[i].attr1;
     p = d2 + i * 4;
-    v = src[i].unk4;
+    v = src[i].attr2;
     *p = v | 0xC00;
   }
 }

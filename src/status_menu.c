@@ -23,10 +23,10 @@ void PlayMusic(int);
 void LoadCharblock3(void);
 void LoadPalettes(void);
 void WaitForVBlank(void);
-void sub_80079C4(void);
-void sub_8007AB8(void);
-void sub_8007BB0(void);
-void sub_8007CA0(void);
+void DrawStatusDuelistLevel(void);
+void DrawStatusDeckCapacity(void);
+void DrawStatusLifePoints(void);
+void DrawStatusMoney(void);
 void sub_8007DE4(void);
 void sub_8007EA8(void);
 
@@ -90,10 +90,10 @@ void StatusMenu(void)
   CopyStringTilesToVRAMBuffer(gVr.tileSet + 0xC000 + 118 * 32, gUnk_8088E14, 0x801);
 
   SetVBlankCallback(sub_8007EA8);
-  sub_80079C4();
-  sub_8007AB8();
-  sub_8007BB0();
-  sub_8007CA0();
+  DrawStatusDuelistLevel();
+  DrawStatusDeckCapacity();
+  DrawStatusLifePoints();
+  DrawStatusMoney();
   LoadCharblock3();
   LoadPalettes();
   SetVBlankCallback(sub_8007DE4);
@@ -109,7 +109,7 @@ void StatusMenu(void)
 asm(".align 2, 0"); // zero padding after StatusMenu
 
 __attribute__((section(".text_80079C4")))
-void sub_80079C4(void)
+void DrawStatusDuelistLevel(void)
 {
     u16 divisors[4];
     u8 i;
@@ -135,7 +135,7 @@ void sub_80079C4(void)
 extern u16 gUnk_8088E62[];
 
 __attribute__((section(".text_8007AB8")))
-void sub_8007AB8(void) {
+void DrawStatusDeckCapacity(void) {
   u16 divisors[5];
   u8 i;
   u8 started = 0;
@@ -160,7 +160,7 @@ void sub_8007AB8(void) {
 }
 
 __attribute__((section(".text_8007BB0")))
-void sub_8007BB0(void) {
+void DrawStatusLifePoints(void) {
   u16 divisors[5];
   u8 i;
   u8 started = 0;

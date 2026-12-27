@@ -11,7 +11,7 @@ union {
 
 // Draws a 13-digit number into the status screen's tile map.
 __attribute__((section(".text_8007CA0")))
-void sub_8007CA0(void)
+void DrawStatusMoney(void)
 {
   u64 divisors[13];
   u8 i;
