@@ -8,8 +8,8 @@ struct OamData_4D7C {
   u16 attr2;
 };
 struct Holder_8FA389C {
-  u32 unk0;
-  struct OamData_4D7C *unk4;
+  u32 duration;
+  struct OamData_4D7C *sprites;
 };
 extern struct Holder_8FA389C *gUnk_8FA389C;
 
@@ -32,7 +32,7 @@ void CopyCutsceneOamEntries15 (void)
 
   i = 0;
   d0 = gOamBuffer;
-  src = gUnk_8FA389C->unk4;
+  src = gUnk_8FA389C->sprites;
   for (; i <= 14; i++) {
     d2 = d0 + 2;
     d0[i * 4] = (w = src[i].attr0 | 0x400);

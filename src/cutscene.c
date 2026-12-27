@@ -150,28 +150,28 @@ extern u16 (*gUnk_8FA3B44[])[30];
 struct Credits {
   u32 state;
   u16 frameCounter;
-  u16 unk6;
-  u16 unk8;
+  u16 stateTimer;
+  u16 pageIndex;
   u8 blendWeight;
 };
 
 extern struct Credits* gCreditsData;
-struct UnkFA3630 {
-  u8 unk0;
+struct OamFrameHolder {
+  u8 duration;
   u8 unk1[3];
   struct Oam123 {
-    u16 unk0;
-    u16 unk2;
-    u16 unk4;
-  }* unk4;
+    u16 attr0;
+    u16 attr1;
+    u16 attr2;
+  }* sprites;
 };
 
-extern struct UnkFA3630 * const gUnk_8FA3630[];
-extern struct UnkFA3630 * const gUnk_8FA3770;
-extern struct UnkFA3630 * const gUnk_8FA37E8[];
+extern struct OamFrameHolder * const gUnk_8FA3630[];
+extern struct OamFrameHolder * const gUnk_8FA3770;
+extern struct OamFrameHolder * const gUnk_8FA37E8[];
 extern struct {
-  u32 unk0;
-  u16 (*unk4)[4];
+  u32 filler0;
+  u16 (*oamEntries)[4];
 } *gUnk_8FA3A44;
 extern u16 (*gCreditsTilemaps[])[30];
 extern const u8 g8063FA0[][2];
@@ -187,70 +187,70 @@ void WaitForHBlank (void);
 
 
 
-struct Unk8DF7590 {
-  u32 unk0;
-  u32 unk4;
-  u16 unk8;
-  u8 unkA;
-  u8 unkB;
+struct ReshefVisionState {
+  u32 state;
+  u32 subState;
+  u16 slideTimer;
+  u8 animTimer;
+  u8 animFrame;
   u8 fillerC[2];
-  s8 unkE[16];
-  s8 unk1E[16];
-  s8 unk2E[16];
-  u8 unk3E;
-  u8 unk3F;
-  u8 unk40;
-  u8 unk41;
-  u8 unk42;
+  s8 paletteRed[16];
+  s8 paletteGreen[16];
+  s8 paletteBlue[16];
+  u8 fadeLevel;
+  u8 mainPaletteFade;
+  u8 objectPaletteFade;
+  u8 angle;
+  u8 flameScrollX;
   u8 filler43;
-  u16 unk44;
-  u16 unk46;
-  u8 unk48[14];
-  u8 unk56[14];
-  u8 unk64[14];
-  u8 unk72[14];
-  u16 unk80;
-  u16 unk82;
-  u16 unk84;
+  u16 zoomPhase;
+  u16 zoomStep;
+  u8 particleX[14];
+  u8 particleY[14];
+  u8 particleVelX[14];
+  u8 particleVelY[14];
+  u16 frameCounter;
+  u16 scaleX;
+  u16 scaleY;
 } extern * g8DF7590;
-struct Unk8DF7594 {
-  u32 unk0;
-  u32 unk4;
-  u8 unk8;
+struct IntroCutsceneState {
+  u32 state;
+  u32 altSubState;
+  u8 subState;
   u8 filler9;
-  u16 unkA;
-  u16 unkC[3];
+  u16 frameCounter;
+  u16 layerFlags[3];
   u16 unk12;
-  u8 unk14;
+  u8 bgFrameIndex;
   u8 filler15;
-  u16 unk16[16];
-  s8 unk36[96];
-  s8 unk96[96];
-  s8 unkF6[96];
-  u8 unk156;
-  u8 unk157;
-  u8 unk158;
+  u16 paletteCache[16];
+  s8 paletteRed[96];
+  s8 paletteGreen[96];
+  s8 paletteBlue[96];
+  u8 fadeLevel1;
+  u8 fadeLevel2;
+  u8 fadeInLevel;
   u8 filler159;
-  u16 unk15A[24];
-  u8 unk18A[24];
-  u8 unk1A2;
-  u8 unk1A3;
-  u8 unk1A4;
+  u16 yScrollOffsets[24];
+  u8 xScrollOffsets[24];
+  u8 staggerCounter1;
+  u8 staggerCounter2;
+  u8 staggerCounter3;
   u8 filler1A5;
-  u16 unk1A6;
-  u8 unk1A8;
+  u16 scrollStep;
+  u8 angleAccum;
   u8 filler1A9;
-  u16 unk1AA[9][3];
+  u16 oamWordCache[9][3];
   u8 filler1E0[6];
-  u8 unk1E6[3];
+  u8 grayscaleDone[3];
   u8 filler1E9;
-  u16 unk1EA[3];
-  u16 unk1F0;
-  u16 unk1F2[3];
-  u16 unk1F8;
+  u16 affineScaleX[3];
+  u16 mainScaleX;
+  u16 affineScaleY[3];
+  u16 mainScaleY;
   u8 filler1FA[2];
-  u16 unk1FC;
-  u8 unk1FE;
+  u16 dispatcherFrameCounter;
+  u8 isDone;
 } extern * g8DF7594;
 
 
@@ -271,11 +271,11 @@ void CreditsMain (void) {
   while (1) {
     switch (gCreditsData->state) {
       case 0:
-        if (++gCreditsData->unk6 > 60) {
+        if (++gCreditsData->stateTimer > 60) {
           gCreditsData->blendWeight = 0;
           gBLDALPHA = (16 - gCreditsData->blendWeight) << 8 | gCreditsData->blendWeight;
           LoadBlendingRegs();
-          gCreditsData->unk6 = 0;
+          gCreditsData->stateTimer = 0;
           gCreditsData->state = 1;
         }
         break;
@@ -296,16 +296,16 @@ void CreditsMain (void) {
           LoadBlendingRegs();
         }
         if (gBG0VOFS % 512 == 0) {
-          if (gCreditsData->unk8 < 16)
-            gCreditsData->unk8++;
+          if (gCreditsData->pageIndex < 16)
+            gCreditsData->pageIndex++;
           else
-            gCreditsData->unk8 = 0;
-          if (gCreditsData->unk8 < 15) {
+            gCreditsData->pageIndex = 0;
+          if (gCreditsData->pageIndex < 15) {
             u8 i;
             CpuFastFill(0, gBgVram.sbb1E, 0x800);
-            for (i = 0; i < g8063FA0[gCreditsData->unk8][1]; i++)
-              CpuCopy16(gCreditsTilemaps[gCreditsData->unk8][i], &gBgVram.sbb1E[g8063FA0[gCreditsData->unk8][0] + i], 62);
-            switch (gCreditsData->unk8) {
+            for (i = 0; i < g8063FA0[gCreditsData->pageIndex][1]; i++)
+              CpuCopy16(gCreditsTilemaps[gCreditsData->pageIndex][i], &gBgVram.sbb1E[g8063FA0[gCreditsData->pageIndex][0] + i], 62);
+            switch (gCreditsData->pageIndex) {
               case 10:
                 SetCreditsBackgroundControl(2);
                 break;
@@ -321,15 +321,15 @@ void CreditsMain (void) {
         break;
       case 3:
         LoadBgOffsets();
-        if (++gCreditsData->unk6 > 270) {
-          if (gCreditsData->unk8 < 16) {
+        if (++gCreditsData->stateTimer > 270) {
+          if (gCreditsData->pageIndex < 16) {
             gCreditsData->state = 4;
             gBG1VOFS = 448;
             LoadBgOffsets();
           }
           else
             gCreditsData->state = 9;
-          gCreditsData->unk6 = 0;
+          gCreditsData->stateTimer = 0;
         }
         break;
       case 4:
@@ -345,14 +345,14 @@ void CreditsMain (void) {
         }
         if (gBG1VOFS % 512 == 0) {
           u8 i;
-          if (gCreditsData->unk8 < 16)
-            gCreditsData->unk8++;
+          if (gCreditsData->pageIndex < 16)
+            gCreditsData->pageIndex++;
           else
-            gCreditsData->unk8 = 0;
+            gCreditsData->pageIndex = 0;
           CpuFastFill(0, gBgVram.sbb1F, 0x800);
-          for (i = 0; i < g8063FA0[gCreditsData->unk8][1]; i++)
-            CpuCopy16(gCreditsTilemaps[gCreditsData->unk8][i], &gBgVram.sbb1F[g8063FA0[gCreditsData->unk8][0] + i], 62);
-          switch (gCreditsData->unk8) {
+          for (i = 0; i < g8063FA0[gCreditsData->pageIndex][1]; i++)
+            CpuCopy16(gCreditsTilemaps[gCreditsData->pageIndex][i], &gBgVram.sbb1F[g8063FA0[gCreditsData->pageIndex][0] + i], 62);
+          switch (gCreditsData->pageIndex) {
             case 10:
               SetCreditsBackgroundControl(1);
               break;
@@ -367,15 +367,15 @@ void CreditsMain (void) {
         break;
       case 7:
         LoadBgOffsets();
-        if (++gCreditsData->unk6 > 270) {
-          if (gCreditsData->unk8 < 16) {
+        if (++gCreditsData->stateTimer > 270) {
+          if (gCreditsData->pageIndex < 16) {
             gBG0VOFS = 448;
             LoadBgOffsets();
             gCreditsData->state = 8;
           }
           else
             gCreditsData->state = 9;
-          gCreditsData->unk6 = 0;
+          gCreditsData->stateTimer = 0;
         }
         break;
       case 8:
@@ -390,16 +390,16 @@ void CreditsMain (void) {
           LoadBlendingRegs();
         }
         if (gBG0VOFS % 512 == 0) {
-          if (gCreditsData->unk8 < 16)
-            gCreditsData->unk8++;
+          if (gCreditsData->pageIndex < 16)
+            gCreditsData->pageIndex++;
           else
-            gCreditsData->unk8 = 0;
+            gCreditsData->pageIndex = 0;
           {
             u8 i;
             CpuFastFill(0, gBgVram.sbb1E, 0x800);
-            for (i = 0; i < g8063FA0[gCreditsData->unk8][1]; i++)
-              CpuCopy16(gCreditsTilemaps[gCreditsData->unk8][i], &gBgVram.sbb1E[g8063FA0[gCreditsData->unk8][0] + i], 62);
-            switch (gCreditsData->unk8) {
+            for (i = 0; i < g8063FA0[gCreditsData->pageIndex][1]; i++)
+              CpuCopy16(gCreditsTilemaps[gCreditsData->pageIndex][i], &gBgVram.sbb1E[g8063FA0[gCreditsData->pageIndex][0] + i], 62);
+            switch (gCreditsData->pageIndex) {
               case 10:
                 SetCreditsBackgroundControl(2);
                 break;
@@ -529,88 +529,88 @@ void ReshefVisionMain (void) {
   PlayMusic(MUSIC_353);
   InitReshefVisionGraphics();
   while (1) {
-    switch (g8DF7590->unk4) {
+    switch (g8DF7590->subState) {
       case 0:
-        g8DF7590->unk3E = 128;
+        g8DF7590->fadeLevel = 128;
         ApplyReshefVisionFlamePaletteFade();
         LoadPalettes();
         r5 = 0;
-        g8DF7590->unk4++;
+        g8DF7590->subState++;
         break;
       case 1:
         if (r5 % 3 == 0) {
-          if (g8DF7590->unk3E)
-            g8DF7590->unk3E -= 2;
+          if (g8DF7590->fadeLevel)
+            g8DF7590->fadeLevel -= 2;
           ApplyReshefVisionFlamePaletteFade();
           LoadPalettes();
         }
         r5++;
-        if (!g8DF7590->unk3E) {
+        if (!g8DF7590->fadeLevel) {
           r5 = 0;
-          g8DF7590->unk4++;
+          g8DF7590->subState++;
         }
         break;
       case 2:
         AdvanceReshefVisionAffineZoom();
         if (!(r5 & 0x10)) {
-          if (g8DF7590->unk3E < 128)
-            g8DF7590->unk3E += 2;
+          if (g8DF7590->fadeLevel < 128)
+            g8DF7590->fadeLevel += 2;
           ApplyReshefVisionFlamePaletteFade();
         }
         else {
-          if (g8DF7590->unk3E)
-            g8DF7590->unk3E -= 2;
+          if (g8DF7590->fadeLevel)
+            g8DF7590->fadeLevel -= 2;
           ApplyReshefVisionFlamePaletteFade();
         }
         LoadPalettes();
-        if (g8DF7590->unk82 == 256)
-          g8DF7590->unk4++;
+        if (g8DF7590->scaleX == 256)
+          g8DF7590->subState++;
         r5++;
         break;
       case 3:
         ProcessReshefVisionBackgroundSlideshow();
-        if (g8DF7590->unk3E < 128)
-          g8DF7590->unk3E += 2;
-        if (g8DF7590->unk0 == 5) {
-          g8DF7590->unk4++;
+        if (g8DF7590->fadeLevel < 128)
+          g8DF7590->fadeLevel += 2;
+        if (g8DF7590->state == 5) {
+          g8DF7590->subState++;
           r5 = 0;
         }
         ApplyReshefVisionFlamePaletteFade();
         LoadPalettes();
         break;
       case 4:
-        if (g8DF7590->unk3E < 128)
-          g8DF7590->unk3E += 2;
+        if (g8DF7590->fadeLevel < 128)
+          g8DF7590->fadeLevel += 2;
         ApplyReshefVisionFlamePaletteFade();
         LoadPalettes();
         if (r5 > 60) {
-          g8DF7590->unk4++;
+          g8DF7590->subState++;
           r5 = 0;
         }
         r5++;
         break;
       case 5:
         if (r5 % 4 == 0) {
-          g8DF7590->unk3F++;
+          g8DF7590->mainPaletteFade++;
           ApplyReshefVisionMainPaletteFade();
           LoadPalettes();
         }
         r5++;
-        if (g8DF7590->unk3F > 47) {
+        if (g8DF7590->mainPaletteFade > 47) {
           FadeOutAllMusic(8);
-          g8DF7590->unk4++;
+          g8DF7590->subState++;
           r5 = 0;
         }
         break;
       case 6:
          if (r5 % 4 == 0) {
-          g8DF7590->unk40++;
+          g8DF7590->objectPaletteFade++;
           ApplyReshefVisionObjectPalette2Fade();
           LoadPalettes();
         }
         r5++;
-        if (g8DF7590->unk40 > 47) {
-          g8DF7590->unk4++;
+        if (g8DF7590->objectPaletteFade > 47) {
+          g8DF7590->subState++;
           r5 = 0;
         }
         break;
@@ -618,24 +618,24 @@ void ReshefVisionMain (void) {
         break;
     }
     for (i = 0; i < 14; i++) {
-      g8DF7590->unk48[i] -= g8DF7590->unk64[i];
-      g8DF7590->unk56[i] -= g8DF7590->unk72[i];
+      g8DF7590->particleX[i] -= g8DF7590->particleVelX[i];
+      g8DF7590->particleY[i] -= g8DF7590->particleVelY[i];
     }
-    g8DF7590->unk41++;
+    g8DF7590->angle++;
     UpdateReshefVisionSpriteAffineMatrix();
     UpdateReshefVisionOam();
     LoadOam();
-    if (g8DF7590->unk80 % 9 == 0 && g8DF7590->unk42)
-      g8DF7590->unk42--;
-    if (g8DF7590->unk80 % 8 == 0 && gBG0HOFS)
+    if (g8DF7590->frameCounter % 9 == 0 && g8DF7590->flameScrollX)
+      g8DF7590->flameScrollX--;
+    if (g8DF7590->frameCounter % 8 == 0 && gBG0HOFS)
       gBG0HOFS--;
-    if (g8DF7590->unk4 == 7)
+    if (g8DF7590->subState == 7)
       break;
     LoadBgOffsets();
     gBLDALPHA = r7 << 8 | r6;
     LoadBlendingRegs();
     UpdateButtonRepeatState();
-    g8DF7590->unk80++;
+    g8DF7590->frameCounter++;
     SetVBlankCallback(LoadAffineRegs);
     WaitForVBlank();
   }
@@ -643,24 +643,24 @@ void ReshefVisionMain (void) {
 
 static void InitReshefVisionState (void) {
   u8 i;
-  g8DF7590->unk4 = 0;
-  g8DF7590->unk0 = 0;
-  g8DF7590->unk80 = 0;
-  g8DF7590->unkA = 0;
-  g8DF7590->unkB = 0;
-  g8DF7590->unk42 = 64;
-  g8DF7590->unk3F = 0;
-  g8DF7590->unk40 = 0;
-  g8DF7590->unk44 = 0xFF4C;
-  g8DF7590->unk46 = 0;
-  g8DF7590->unk41 = 0;
-  g8DF7590->unk82 = 128;
-  g8DF7590->unk84 = 128;
+  g8DF7590->subState = 0;
+  g8DF7590->state = 0;
+  g8DF7590->frameCounter = 0;
+  g8DF7590->animTimer = 0;
+  g8DF7590->animFrame = 0;
+  g8DF7590->flameScrollX = 64;
+  g8DF7590->mainPaletteFade = 0;
+  g8DF7590->objectPaletteFade = 0;
+  g8DF7590->zoomPhase = 0xFF4C;
+  g8DF7590->zoomStep = 0;
+  g8DF7590->angle = 0;
+  g8DF7590->scaleX = 128;
+  g8DF7590->scaleY = 128;
   for (i = 0; i < 14; i++) {
-    g8DF7590->unk48[i] = RandRangeU8(0, 240);
-    g8DF7590->unk56[i] = RandRangeU8(0, 160);
-    g8DF7590->unk64[i] = RandRangeU8(1, 4);
-    g8DF7590->unk72[i] = RandRangeU8(1, 4);
+    g8DF7590->particleX[i] = RandRangeU8(0, 240);
+    g8DF7590->particleY[i] = RandRangeU8(0, 160);
+    g8DF7590->particleVelX[i] = RandRangeU8(1, 4);
+    g8DF7590->particleVelY[i] = RandRangeU8(1, 4);
   }
 }
 
@@ -710,7 +710,7 @@ static void ApplyReshefVisionHBlankScroll (void) {
   REG_DISPSTAT |= 0x10;
   while (1) {
     u8 vcount = *(vu8 *)REG_ADDR_VCOUNT;
-    u32 temp = vcount + g8DF7590->unk80 * 2;
+    u32 temp = vcount + g8DF7590->frameCounter * 2;
     REG_BG1HOFS = sin_cos_table[temp % 256] * (8 - i / 25) / 256;
     WaitForHBlank();
     if (vcount == 200)
@@ -730,42 +730,42 @@ static void LoadReshefVisionFlameSpriteGraphics (void) {
   for (i = 0; i < 16; i++) {
     // this goes into obj pal, make g02000000 a unified array
     // for both palettes
-    g8DF7590->unkE[i] = gPaletteBuffer[272 + i] & 0x1F;
-    g8DF7590->unk1E[i] = (gPaletteBuffer[272 + i] & (0x1F << 5)) >> 5;
-    g8DF7590->unk2E[i] = (gPaletteBuffer[272 + i] & (0x1F << 10)) >> 10;
+    g8DF7590->paletteRed[i] = gPaletteBuffer[272 + i] & 0x1F;
+    g8DF7590->paletteGreen[i] = (gPaletteBuffer[272 + i] & (0x1F << 5)) >> 5;
+    g8DF7590->paletteBlue[i] = (gPaletteBuffer[272 + i] & (0x1F << 10)) >> 10;
   }
 }
 
 static void ApplyReshefVisionFlamePaletteFade (void) {
   u8 i;
-  if (g8DF7590->unk3E > 191)
-    g8DF7590->unk3E = 0;
-  else if (g8DF7590->unk3E > 128)
-    g8DF7590->unk3E = 128;
+  if (g8DF7590->fadeLevel > 191)
+    g8DF7590->fadeLevel = 0;
+  else if (g8DF7590->fadeLevel > 128)
+    g8DF7590->fadeLevel = 128;
   for (i = 0; i < 16; i++) {
     // macro?
     gPaletteBuffer[272 + i] =
-      g8DF7590->unkE[i] - g8DF7590->unkE[i] * g8DF7590->unk3E / 128
-    | g8DF7590->unk1E[i] - g8DF7590->unk1E[i] * g8DF7590->unk3E / 128 << 5
-    | g8DF7590->unk2E[i] - g8DF7590->unk2E[i] * g8DF7590->unk3E / 128 << 10;
+      g8DF7590->paletteRed[i] - g8DF7590->paletteRed[i] * g8DF7590->fadeLevel / 128
+    | g8DF7590->paletteGreen[i] - g8DF7590->paletteGreen[i] * g8DF7590->fadeLevel / 128 << 5
+    | g8DF7590->paletteBlue[i] - g8DF7590->paletteBlue[i] * g8DF7590->fadeLevel / 128 << 10;
   }
 }
 
 static void ApplyReshefVisionMainPaletteFade (void) {
   u8 i;
-  if (g8DF7590->unk3F > 191)
-    g8DF7590->unk3F = 0;
-  else if (g8DF7590->unk3F > 128)
-    g8DF7590->unk3F = 128;
+  if (g8DF7590->mainPaletteFade > 191)
+    g8DF7590->mainPaletteFade = 0;
+  else if (g8DF7590->mainPaletteFade > 128)
+    g8DF7590->mainPaletteFade = 128;
   for (i = 0; i < 48; i++) {
     // macro?
     int temp = gPaletteBuffer[i] & 0x1F;
     int temp2 = (gPaletteBuffer[i] & (0x1F << 5)) >> 5;
     int temp3 = (gPaletteBuffer[i] & (0x1F << 10)) >> 10;
     gPaletteBuffer[i] =
-      temp - temp * g8DF7590->unk3F / 128
-    | (temp2 - temp2 * g8DF7590->unk3F / 128) << 5
-    | (temp3 - temp3 * g8DF7590->unk3F / 128) << 10;
+      temp - temp * g8DF7590->mainPaletteFade / 128
+    | (temp2 - temp2 * g8DF7590->mainPaletteFade / 128) << 5
+    | (temp3 - temp3 * g8DF7590->mainPaletteFade / 128) << 10;
   }
   for (i = 0; i < 16; i++) {
     // macro?
@@ -773,69 +773,69 @@ static void ApplyReshefVisionMainPaletteFade (void) {
     int temp2 = (gPaletteBuffer[256 + i] & (0x1F << 5)) >> 5;
     int temp3 = (gPaletteBuffer[256 + i] & (0x1F << 10)) >> 10;
     gPaletteBuffer[256 + i] =
-      temp - temp * g8DF7590->unk3F / 128
-    | (temp2 - temp2 * g8DF7590->unk3F / 128) << 5
-    | (temp3 - temp3 * g8DF7590->unk3F / 128) << 10;
+      temp - temp * g8DF7590->mainPaletteFade / 128
+    | (temp2 - temp2 * g8DF7590->mainPaletteFade / 128) << 5
+    | (temp3 - temp3 * g8DF7590->mainPaletteFade / 128) << 10;
   }
 }
 
 static void ApplyReshefVisionObjectPalette2Fade (void) {
   u8 i;
-  if (g8DF7590->unk40 > 191)
-    g8DF7590->unk40 = 0;
-  else if (g8DF7590->unk40 > 128)
-    g8DF7590->unk40 = 128;
+  if (g8DF7590->objectPaletteFade > 191)
+    g8DF7590->objectPaletteFade = 0;
+  else if (g8DF7590->objectPaletteFade > 128)
+    g8DF7590->objectPaletteFade = 128;
   for (i = 0; i < 16; i++) {
     // macro?
     u16 temp = gPaletteBuffer[288 + i] & 0x1F;
     u16 temp2 = (gPaletteBuffer[288 + i] & (0x1F << 5)) >> 5;
     u16 temp3 = (gPaletteBuffer[288 + i] & (0x1F << 10)) >> 10;
     gPaletteBuffer[288 + i] =
-      temp - temp * g8DF7590->unk40 / 128
-    | (temp2 - temp2 * g8DF7590->unk40 / 128) << 5
-    | (temp3 - temp3 * g8DF7590->unk40 / 128) << 10;
+      temp - temp * g8DF7590->objectPaletteFade / 128
+    | (temp2 - temp2 * g8DF7590->objectPaletteFade / 128) << 5
+    | (temp3 - temp3 * g8DF7590->objectPaletteFade / 128) << 10;
   }
 }
 
 static void AdvanceReshefVisionAffineZoom (void) {
-  if (g8DF7590->unk80 % 2 == 0 && g8DF7590->unk44 < 0xFFF0)
-    g8DF7590->unk44++;
-  if (g8DF7590->unk44 > 0xFFE8) {
-    if (g8DF7590->unk82 < 256) {
-      g8DF7590->unk82 += g8DF7590->unk46;
-      g8DF7590->unk84 += g8DF7590->unk46;
-      g8DF7590->unk46++;
+  if (g8DF7590->frameCounter % 2 == 0 && g8DF7590->zoomPhase < 0xFFF0)
+    g8DF7590->zoomPhase++;
+  if (g8DF7590->zoomPhase > 0xFFE8) {
+    if (g8DF7590->scaleX < 256) {
+      g8DF7590->scaleX += g8DF7590->zoomStep;
+      g8DF7590->scaleY += g8DF7590->zoomStep;
+      g8DF7590->zoomStep++;
     }
     else {
-      g8DF7590->unk82 = 256;
-      g8DF7590->unk84 = 256;
+      g8DF7590->scaleX = 256;
+      g8DF7590->scaleY = 256;
     }
   }
   UpdateReshefVisionBg2AffineMatrix();
 }
 
 static void ProcessReshefVisionBackgroundSlideshow (void) {
-  switch (g8DF7590->unk0) {
+  switch (g8DF7590->state) {
     case 0:
       LoadReshefVisionBackgroundSlide(0);
-      g8DF7590->unk8 = 0;
-      g8DF7590->unk0++;
+      g8DF7590->slideTimer = 0;
+      g8DF7590->state++;
       break;
     case 2:
       LoadReshefVisionBackgroundSlide(1);
-      g8DF7590->unk8 = 0;
-      g8DF7590->unk0++;
+      g8DF7590->slideTimer = 0;
+      g8DF7590->state++;
       break;
     case 1:
     case 3:
-      g8DF7590->unk8++;
-      if (g8DF7590->unk8 % 4 == 0)
-        g8DF7590->unk0++;
+      g8DF7590->slideTimer++;
+      if (g8DF7590->slideTimer % 4 == 0)
+        g8DF7590->state++;
       break;
     case 4:
       LoadReshefVisionBackgroundSlide(2);
-      g8DF7590->unk8 = 0;
-      g8DF7590->unk0++;
+      g8DF7590->slideTimer = 0;
+      g8DF7590->state++;
       break;
     case 5:
       break;
@@ -873,29 +873,29 @@ static void LoadReshefVisionBackgroundSlide (unsigned char arg0) {
 // OAM is written through gOamBuffer + n: indexing the array directly compiles differently.
 static void UpdateReshefVisionOam (void) {
   u8 i, j;
-  if (g8DF7590->unkA == gUnk_8FA3630[0][g8DF7590->unkB].unk0) {
-    g8DF7590->unkA = 0;
-    g8DF7590->unkB++;
+  if (g8DF7590->animTimer == gUnk_8FA3630[0][g8DF7590->animFrame].duration) {
+    g8DF7590->animTimer = 0;
+    g8DF7590->animFrame++;
   }
   else
-    g8DF7590->unkA++;
-  if (gUnk_8FA3630[0][g8DF7590->unkB].unk0 == 0)
-    g8DF7590->unkB = 0;
+    g8DF7590->animTimer++;
+  if (gUnk_8FA3630[0][g8DF7590->animFrame].duration == 0)
+    g8DF7590->animFrame = 0;
   for (i = 0; i < 3; i++)
     for (j = 0; j < 4; j++) {
-      *(gOamBuffer + j * 4 + i * 16) = (gUnk_8FA3630[0][g8DF7590->unkB].unk4[i].unk0 & 0xFF00) | ((gUnk_8FA3630[0][g8DF7590->unkB].unk4[i].unk0 + 80) & 0xFF);
-      *(gOamBuffer + j * 4 + i * 16 + 1) = (gUnk_8FA3630[0][g8DF7590->unkB].unk4[i].unk2 & 0xFE00) | ((gUnk_8FA3630[0][g8DF7590->unkB].unk4[i].unk2 + j * 64) & 0x1FF);
-      *(gOamBuffer + j * 4 + i * 16 + 2) = gUnk_8FA3630[0][g8DF7590->unkB].unk4[i].unk4 | 0x800;
+      *(gOamBuffer + j * 4 + i * 16) = (gUnk_8FA3630[0][g8DF7590->animFrame].sprites[i].attr0 & 0xFF00) | ((gUnk_8FA3630[0][g8DF7590->animFrame].sprites[i].attr0 + 80) & 0xFF);
+      *(gOamBuffer + j * 4 + i * 16 + 1) = (gUnk_8FA3630[0][g8DF7590->animFrame].sprites[i].attr1 & 0xFE00) | ((gUnk_8FA3630[0][g8DF7590->animFrame].sprites[i].attr1 + j * 64) & 0x1FF);
+      *(gOamBuffer + j * 4 + i * 16 + 2) = gUnk_8FA3630[0][g8DF7590->animFrame].sprites[i].attr2 | 0x800;
     }
   for (j = 0; j < 39; j++) {
-    *(gOamBuffer + (j + 12) * 4) = (gUnk_8FA3770->unk4[j].unk0 & 0xFF00) | ((gUnk_8FA3770->unk4[j].unk0 + g8DF7590->unk42) & 0xFF);
-    *(gOamBuffer + (j + 12) * 4 + 1) = gUnk_8FA3770->unk4[j].unk2;
-    *(gOamBuffer + (j + 12) * 4 + 2) = gUnk_8FA3770->unk4[j].unk4 | 0xC10;
+    *(gOamBuffer + (j + 12) * 4) = (gUnk_8FA3770->sprites[j].attr0 & 0xFF00) | ((gUnk_8FA3770->sprites[j].attr0 + g8DF7590->flameScrollX) & 0xFF);
+    *(gOamBuffer + (j + 12) * 4 + 1) = gUnk_8FA3770->sprites[j].attr1;
+    *(gOamBuffer + (j + 12) * 4 + 2) = gUnk_8FA3770->sprites[j].attr2 | 0xC10;
   }
   for (j = 0; j < 14; j++) {
-    *(gOamBuffer + (j + 51) * 4) = (gUnk_8FA37E8[j]->unk4->unk0 & 0xFF00) | g8DF7590->unk56[j] | 0x300;
-    *(gOamBuffer + (j + 51) * 4 + 1) = (gUnk_8FA37E8[j]->unk4->unk2 & 0xFE00) | g8DF7590->unk48[j];
-    *(gOamBuffer + (j + 51) * 4 + 2) = gUnk_8FA37E8[j]->unk4->unk4;
+    *(gOamBuffer + (j + 51) * 4) = (gUnk_8FA37E8[j]->sprites->attr0 & 0xFF00) | g8DF7590->particleY[j] | 0x300;
+    *(gOamBuffer + (j + 51) * 4 + 1) = (gUnk_8FA37E8[j]->sprites->attr1 & 0xFE00) | g8DF7590->particleX[j];
+    *(gOamBuffer + (j + 51) * 4 + 2) = gUnk_8FA37E8[j]->sprites->attr2;
   }
 }
 // The eighty/zero locals are load-bearing: they make the compiler
@@ -908,11 +908,11 @@ static void UpdateReshefVisionBg2AffineMatrix (void) {
   u16 xH, yH;
   eighty = 80;
   zero = 0;
-  center = g8DF7590->unk44;
-  pa = fix_mul(sin_cos_table[64], fix_inverse(g8DF7590->unk82));
-  pb = fix_mul(sin_cos_table[0], fix_inverse(g8DF7590->unk82));
-  pc = fix_mul(-sin_cos_table[0], fix_inverse(g8DF7590->unk84));
-  pd = fix_mul(sin_cos_table[64], fix_inverse(g8DF7590->unk84));
+  center = g8DF7590->zoomPhase;
+  pa = fix_mul(sin_cos_table[64], fix_inverse(g8DF7590->scaleX));
+  pb = fix_mul(sin_cos_table[0], fix_inverse(g8DF7590->scaleX));
+  pc = fix_mul(-sin_cos_table[0], fix_inverse(g8DF7590->scaleY));
+  pd = fix_mul(sin_cos_table[64], fix_inverse(g8DF7590->scaleY));
   t = (center - 120) * pa;
   neg80 = zero - eighty;
   x = t + pb * neg80 + 30720;
@@ -937,13 +937,13 @@ static void UpdateReshefVisionSpriteAffineMatrix (void)
     s16 t4;
     s16 a;
     u16 *p;
-    a = sin_cos_table[g8DF7590->unk41 + 64];
+    a = sin_cos_table[g8DF7590->angle + 64];
     t1 = fix_mul(a, fix_inverse(256));
-    a = sin_cos_table[g8DF7590->unk41];
+    a = sin_cos_table[g8DF7590->angle];
     t2 = fix_mul(a, fix_inverse(256));
-    a = -sin_cos_table[g8DF7590->unk41];
+    a = -sin_cos_table[g8DF7590->angle];
     t3 = fix_mul(a, fix_inverse(256));
-    t4 = fix_mul(sin_cos_table[g8DF7590->unk41 + 64], fix_inverse(256));
+    t4 = fix_mul(sin_cos_table[g8DF7590->angle + 64], fix_inverse(256));
     p = gOamBuffer + 3;
     p[0] = t1;
     p[4] = t2;
@@ -989,12 +989,12 @@ static void SetupReshefVisionDisplayOnVBlank (void) {
 
 void RunFullIntroCutscene (void) {
   InitCommonIntroCutsceneGraphics();
-  g8DF7594->unk0 = 0;
+  g8DF7594->state = 0;
   while (1) {
     UpdateIntroCutsceneAffineMatrices();
-    switch (g8DF7594->unk0) {
+    switch (g8DF7594->state) {
       case 0:
-        g8DF7594->unk0 = 1;
+        g8DF7594->state = 1;
         break;
       case 1:
         ProcessBurningReshef1Scene();
@@ -1009,131 +1009,131 @@ void RunFullIntroCutscene (void) {
         ProcessBurningReshef2AndSolChevalskyScene();
         break;
       case 5:
-        g8DF7594->unk1FE = 1;
+        g8DF7594->isDone = 1;
         break;
       default:
-        g8DF7594->unk0 = 0;
+        g8DF7594->state = 0;
         break;
     }
-    if (g8DF7594->unk1FE == 1)
+    if (g8DF7594->isDone == 1)
       break;
-    g8DF7594->unk1FC++;
+    g8DF7594->dispatcherFrameCounter++;
     WaitForVBlank();
   }
 }
 
 void RunBurningReshef1Cutscene (void) {
   InitCommonIntroCutsceneGraphics();
-  g8DF7594->unk0 = 0;
+  g8DF7594->state = 0;
   while (1) {
     UpdateIntroCutsceneAffineMatrices();
-    switch (g8DF7594->unk0) {
+    switch (g8DF7594->state) {
       case 0:
-        g8DF7594->unk0 = 1;
+        g8DF7594->state = 1;
         break;
       case 1:
         ProcessBurningReshef1Scene();
         break;
       case 2:
-        g8DF7594->unk0 = 5;
+        g8DF7594->state = 5;
         break;
       case 5:
-        g8DF7594->unk1FE = 1;
+        g8DF7594->isDone = 1;
         break;
       default:
-        g8DF7594->unk0 = 0;
+        g8DF7594->state = 0;
         break;
     }
-    if (g8DF7594->unk1FE == 1)
+    if (g8DF7594->isDone == 1)
       break;
-    g8DF7594->unk1FC++;
+    g8DF7594->dispatcherFrameCounter++;
     WaitForVBlank();
   }
 }
 
 void RunGodCardsTurnToStoneCutscene (void) {
   InitCommonIntroCutsceneGraphics();
-  g8DF7594->unk0 = 0;
+  g8DF7594->state = 0;
   while (1) {
     UpdateIntroCutsceneAffineMatrices();
-    switch (g8DF7594->unk0) {
+    switch (g8DF7594->state) {
       case 0:
-        g8DF7594->unk0 = 1;
+        g8DF7594->state = 1;
         break;
       case 1:
         ProcessGodCardsTurnToStoneScene();
         break;
       case 2:
-        g8DF7594->unk0 = 5;
+        g8DF7594->state = 5;
         break;
       case 5:
-        g8DF7594->unk1FE = 1;
+        g8DF7594->isDone = 1;
         break;
       default:
-        g8DF7594->unk0 = 0;
+        g8DF7594->state = 0;
         break;
     }
-    if (g8DF7594->unk1FE == 1)
+    if (g8DF7594->isDone == 1)
       break;
-    g8DF7594->unk1FC++;
+    g8DF7594->dispatcherFrameCounter++;
     WaitForVBlank();
   }
 }
 
 void RunBurningReshef2AndSolChevalskyCutscene (void) {
   InitCommonIntroCutsceneGraphics();
-  g8DF7594->unk0 = 0;
+  g8DF7594->state = 0;
   while (1) {
     UpdateIntroCutsceneAffineMatrices();
-    switch (g8DF7594->unk0) {
+    switch (g8DF7594->state) {
       case 0:
-        g8DF7594->unk0 = 1;
+        g8DF7594->state = 1;
         break;
       case 1:
         ProcessBurningReshef2AndSolChevalskyScene();
         break;
       case 2:
-        g8DF7594->unk0 = 5;
+        g8DF7594->state = 5;
         break;
       case 5:
-        g8DF7594->unk1FE = 1;
+        g8DF7594->isDone = 1;
         break;
       default:
-        g8DF7594->unk0 = 0;
+        g8DF7594->state = 0;
         break;
     }
-    if (g8DF7594->unk1FE == 1)
+    if (g8DF7594->isDone == 1)
       break;
-    g8DF7594->unk1FC++;
+    g8DF7594->dispatcherFrameCounter++;
     WaitForVBlank();
   }
 }
 
 void RunMillenniumItemsScatterCutscene (void) {
   InitCommonIntroCutsceneGraphics();
-  g8DF7594->unk0 = 0;
+  g8DF7594->state = 0;
   while (1) {
     UpdateIntroCutsceneAffineMatrices();
-    switch (g8DF7594->unk0) {
+    switch (g8DF7594->state) {
       case 0:
-        g8DF7594->unk0 = 1;
+        g8DF7594->state = 1;
         break;
       case 1:
         ProcessMillenniumItemsScatterScene();
         break;
       case 2:
-        g8DF7594->unk0 = 5;
+        g8DF7594->state = 5;
         break;
       case 5:
-        g8DF7594->unk1FE = 1;
+        g8DF7594->isDone = 1;
         break;
       default:
-        g8DF7594->unk0 = 0;
+        g8DF7594->state = 0;
         break;
     }
-    if (g8DF7594->unk1FE == 1)
+    if (g8DF7594->isDone == 1)
       break;
-    g8DF7594->unk1FC++;
+    g8DF7594->dispatcherFrameCounter++;
     WaitForVBlank();
   }
 }
@@ -1141,41 +1141,41 @@ void RunMillenniumItemsScatterCutscene (void) {
 void RunPegasusBeforeCreditsCutscene (void) {
   PlayMusic(SOUND_NONE);
   InitCommonIntroCutsceneGraphics();
-  g8DF7594->unk0 = 0;
+  g8DF7594->state = 0;
   while (1) {
     UpdateIntroCutsceneAffineMatrices();
-    switch (g8DF7594->unk0) {
+    switch (g8DF7594->state) {
       case 0:
-        g8DF7594->unk0 = 1;
+        g8DF7594->state = 1;
         break;
       case 1:
         ProcessPegasusBeforeCreditsScene();
         break;
       case 2:
-        g8DF7594->unk0 = 5;
+        g8DF7594->state = 5;
         break;
       case 5:
-        g8DF7594->unk1FE = 1;
+        g8DF7594->isDone = 1;
         break;
       default:
-        g8DF7594->unk0 = 0;
+        g8DF7594->state = 0;
         break;
     }
-    if (g8DF7594->unk1FE == 1)
+    if (g8DF7594->isDone == 1)
       break;
-    g8DF7594->unk1FC++;
+    g8DF7594->dispatcherFrameCounter++;
     WaitForVBlank();
   }
 }
 
 void RunIntroSegmentsThreeFourFiveCutscene (void) {
   InitCommonIntroCutsceneGraphics();
-  g8DF7594->unk0 = 0;
+  g8DF7594->state = 0;
   while (1) {
     UpdateIntroCutsceneAffineMatrices();
-    switch (g8DF7594->unk0) {
+    switch (g8DF7594->state) {
       case 0:
-        g8DF7594->unk0 = 1;
+        g8DF7594->state = 1;
         break;
       case 1:
         ProcessBurningReshef1Scene();
@@ -1187,18 +1187,18 @@ void RunIntroSegmentsThreeFourFiveCutscene (void) {
         ProcessMillenniumItemsScatterScene();
         break;
       case 4:
-        g8DF7594->unk0 = 5;
+        g8DF7594->state = 5;
         break;
       case 5:
-        g8DF7594->unk1FE = 1;
+        g8DF7594->isDone = 1;
         break;
       default:
-        g8DF7594->unk0 = 0;
+        g8DF7594->state = 0;
         break;
     }
-    if (g8DF7594->unk1FE == 1)
+    if (g8DF7594->isDone == 1)
       break;
-    g8DF7594->unk1FC++;
+    g8DF7594->dispatcherFrameCounter++;
     WaitForVBlank();
   }
 }
@@ -1208,27 +1208,27 @@ static void ProcessBurningReshef1Scene (void) {
   int r6 = 1;
   int r8 = 1;
 
-  switch (g8DF7594->unk8) {
+  switch (g8DF7594->subState) {
     case 0:
       PlayMusic(SFX_NEW_GAME_INTRO_CUTSCENE_1);
       InitCommonIntroCutsceneGraphics();
-      g8DF7594->unk156 = 128;
-      g8DF7594->unk158 = 0;
+      g8DF7594->fadeLevel1 = 128;
+      g8DF7594->fadeInLevel = 0;
       LoadBurningReshef1SpriteGraphics();
       CopyCutsceneOamEntries15();
       ApplyStoredIntroSpritePaletteFade();
       LoadOam();
       LoadPalettes();
       LoadVRAM();
-      g8DF7594->unkA = 0;
-      g8DF7594->unk8++;
+      g8DF7594->frameCounter = 0;
+      g8DF7594->subState++;
       break;
     case 1:
-      g8DF7594->unkA++;
-      gBLDALPHA = g8DF7594->unkA / r7;
+      g8DF7594->frameCounter++;
+      gBLDALPHA = g8DF7594->frameCounter / r7;
       LoadBlendingRegs();
-      if (g8DF7594->unkA / r7 >= 16) {
-        g8DF7594->unk8++;
+      if (g8DF7594->frameCounter / r7 >= 16) {
+        g8DF7594->subState++;
         gBLDCNT = 0x3F54;
         gBLDALPHA = 0x1000;
         LoadBlendingRegs();
@@ -1236,60 +1236,60 @@ static void ProcessBurningReshef1Scene (void) {
       }
       break;
     case 2:
-      if (++g8DF7594->unkA >= 60) {
-        g8DF7594->unk8++;
-        g8DF7594->unkA = 0;
+      if (++g8DF7594->frameCounter >= 60) {
+        g8DF7594->subState++;
+        g8DF7594->frameCounter = 0;
       }
       break;
     case 3:
-      g8DF7594->unkA++;
-      gBLDALPHA = g8DF7594->unkA / r6 | 0x1000;
+      g8DF7594->frameCounter++;
+      gBLDALPHA = g8DF7594->frameCounter / r6 | 0x1000;
       LoadBlendingRegs();
-      if (g8DF7594->unkA / r6 >= 16)
-        g8DF7594->unk8++;
+      if (g8DF7594->frameCounter / r6 >= 16)
+        g8DF7594->subState++;
       break;
     case 4:
-      if (++g8DF7594->unkA >= 30) {
-        g8DF7594->unk8++;
-        g8DF7594->unkA = 0;
+      if (++g8DF7594->frameCounter >= 30) {
+        g8DF7594->subState++;
+        g8DF7594->frameCounter = 0;
       }
       break;
     case 5:
-      g8DF7594->unkA++;
-      gBLDALPHA = (16 - g8DF7594->unkA / r8) << 8 | 0x10;
+      g8DF7594->frameCounter++;
+      gBLDALPHA = (16 - g8DF7594->frameCounter / r8) << 8 | 0x10;
       LoadBlendingRegs();
-      if (g8DF7594->unkA / r8 >= 16) {
-        g8DF7594->unk8++;
-        g8DF7594->unkA = 0;
+      if (g8DF7594->frameCounter / r8 >= 16) {
+        g8DF7594->subState++;
+        g8DF7594->frameCounter = 0;
         REG_DISPCNT = DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON;
         gBLDALPHA = 0x1010;
         LoadBlendingRegs();
       }
       break;
     case 6:
-      g8DF7594->unk156 -= 4;
+      g8DF7594->fadeLevel1 -= 4;
       ApplyStoredIntroSpritePaletteFade();
       LoadPalettes();
-      if (!g8DF7594->unk156) {
-        g8DF7594->unk8++;
-        g8DF7594->unkA = 0;
+      if (!g8DF7594->fadeLevel1) {
+        g8DF7594->subState++;
+        g8DF7594->frameCounter = 0;
       }
       break;
     case 7:
-      if (g8DF7594->unkA > 10) {
-        g8DF7594->unk8++;
-        g8DF7594->unkA = 0;
+      if (g8DF7594->frameCounter > 10) {
+        g8DF7594->subState++;
+        g8DF7594->frameCounter = 0;
       }
-      g8DF7594->unkA++;
+      g8DF7594->frameCounter++;
       break;
     case 8:
-      g8DF7594->unk158 += 2;
+      g8DF7594->fadeInLevel += 2;
       ApplyIntroCutsceneFinalPaletteFade();
       LoadPalettes();
-      if (g8DF7594->unk158 >= 128) {
-        g8DF7594->unk0++;
-        g8DF7594->unk8 = 0;
-        g8DF7594->unkA = 0;
+      if (g8DF7594->fadeInLevel >= 128) {
+        g8DF7594->state++;
+        g8DF7594->subState = 0;
+        g8DF7594->frameCounter = 0;
       }
       break;
   }
@@ -1299,92 +1299,92 @@ static void ProcessBurningReshef1Scene (void) {
 static void ProcessGodCardsTurnToStoneScene (void) {
   u8 i;
   u16 temp;
-  switch (g8DF7594->unk8) {
+  switch (g8DF7594->subState) {
     case 0:
       PlayMusic(MUSIC_355);
       InitGodCardsTurnToStoneGraphics();
-      g8DF7594->unkA = 0;
-      g8DF7594->unk8++;
+      g8DF7594->frameCounter = 0;
+      g8DF7594->subState++;
       break;
     case 1:
-      g8DF7594->unkA++;
-      gBLDY = 16 - g8DF7594->unkA / 2;
+      g8DF7594->frameCounter++;
+      gBLDY = 16 - g8DF7594->frameCounter / 2;
       LoadBlendingRegs();
       gBG3VOFS -= 20;
       LoadBgOffsets();
       UpdateGodCardsTurnToStoneOam();
       LoadOam();
-      if (g8DF7594->unkA / 2 >= 16) {
+      if (g8DF7594->frameCounter / 2 >= 16) {
         REG_DISPCNT = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON;
         gBLDCNT = 0x3F40;
         gBLDALPHA = 0x808;
         LoadBlendingRegs();
         for (i = 0; i < 3; i++)
-          g8DF7594->unkC[i] = 1;
-        g8DF7594->unkA = 0;
-        g8DF7594->unk8++;
+          g8DF7594->layerFlags[i] = 1;
+        g8DF7594->frameCounter = 0;
+        g8DF7594->subState++;
       }
       break;
     case 2:
-      if (g8DF7594->unk18A[0] > 48) {
+      if (g8DF7594->xScrollOffsets[0] > 48) {
         gBG1VOFS += 4;
-        g8DF7594->unk18A[0] -= 4;
-        g8DF7594->unk18A[1] -= 4;
+        g8DF7594->xScrollOffsets[0] -= 4;
+        g8DF7594->xScrollOffsets[1] -= 4;
       }
-      else if (g8DF7594->unk18A[0] > 24) {
+      else if (g8DF7594->xScrollOffsets[0] > 24) {
         gBG1VOFS += 2;
-        g8DF7594->unk18A[0] -= 2;
-        g8DF7594->unk18A[1] -= 2;
+        g8DF7594->xScrollOffsets[0] -= 2;
+        g8DF7594->xScrollOffsets[1] -= 2;
         gBG2VOFS += 4;
-        g8DF7594->unk18A[2] -= 4;
+        g8DF7594->xScrollOffsets[2] -= 4;
       }
-      else if (g8DF7594->unk18A[0] > 12) {
+      else if (g8DF7594->xScrollOffsets[0] > 12) {
         gBG1VOFS++;
-        g8DF7594->unk18A[0]--;
-        g8DF7594->unk18A[1]--;
+        g8DF7594->xScrollOffsets[0]--;
+        g8DF7594->xScrollOffsets[1]--;
         gBG2VOFS += 2;
-        g8DF7594->unk18A[2] -= 2;
+        g8DF7594->xScrollOffsets[2] -= 2;
       }
-      else if (g8DF7594->unk18A[0] > 6) {
-        if (g8DF7594->unkA % 2 == 0) {
+      else if (g8DF7594->xScrollOffsets[0] > 6) {
+        if (g8DF7594->frameCounter % 2 == 0) {
           gBG1VOFS++;
-          g8DF7594->unk18A[0]--;
-          g8DF7594->unk18A[1]--;
+          g8DF7594->xScrollOffsets[0]--;
+          g8DF7594->xScrollOffsets[1]--;
         }
         gBG2VOFS++;
-        g8DF7594->unk18A[2]--;
+        g8DF7594->xScrollOffsets[2]--;
       }
-      else if (g8DF7594->unk18A[0]) {
-        if (g8DF7594->unkA % 4 == 0) {
+      else if (g8DF7594->xScrollOffsets[0]) {
+        if (g8DF7594->frameCounter % 4 == 0) {
           gBG1VOFS++;
-          g8DF7594->unk18A[0]--;
-          g8DF7594->unk18A[1]--;
+          g8DF7594->xScrollOffsets[0]--;
+          g8DF7594->xScrollOffsets[1]--;
         }
-        if (g8DF7594->unkA % 2 == 0) {
+        if (g8DF7594->frameCounter % 2 == 0) {
           gBG2VOFS++;
-          g8DF7594->unk18A[2]--;
+          g8DF7594->xScrollOffsets[2]--;
         }
       }
-      else if (g8DF7594->unkA % 4 == 0) {
+      else if (g8DF7594->frameCounter % 4 == 0) {
         gBG2VOFS++;
-        g8DF7594->unk18A[2]--;
+        g8DF7594->xScrollOffsets[2]--;
       }
       //_0800232E
 
-      gBG3VOFS += g8DF7594->unkA / 30 - 20;
+      gBG3VOFS += g8DF7594->frameCounter / 30 - 20;
       LoadBgOffsets();
       UpdateGodCardsTurnToStoneOam();
       LoadOam();
-      g8DF7594->unkA++;
-      if (!g8DF7594->unk18A[2]) {
-        g8DF7594->unk8++;
-        g8DF7594->unkA = 0;
+      g8DF7594->frameCounter++;
+      if (!g8DF7594->xScrollOffsets[2]) {
+        g8DF7594->subState++;
+        g8DF7594->frameCounter = 0;
       }
       break;
     case 3:
-      if (++g8DF7594->unkA <= 16) {
+      if (++g8DF7594->frameCounter <= 16) {
         gBLDCNT = 0x3FC8;
-        gBLDY = g8DF7594->unkA;
+        gBLDY = g8DF7594->frameCounter;
         LoadBlendingRegs();
       }
       else {
@@ -1392,48 +1392,48 @@ static void ProcessGodCardsTurnToStoneScene (void) {
         gBLDCNT = 0x3FBF;
         gBLDY = 0;
         LoadBlendingRegs();
-        g8DF7594->unkA = 0;
-        g8DF7594->unk8++;
+        g8DF7594->frameCounter = 0;
+        g8DF7594->subState++;
       }
       UpdateGodCardsTurnToStoneOam();
       LoadOam();
       break;
     case 4:
-      if (g8DF7594->unkA <= 16) {
+      if (g8DF7594->frameCounter <= 16) {
         gBLDCNT = 0x3FBF;
-        gBLDY = g8DF7594->unkA;
+        gBLDY = g8DF7594->frameCounter;
         LoadBlendingRegs();
-        g8DF7594->unkA++;
+        g8DF7594->frameCounter++;
       }
-      else if (g8DF7594->unkA == 17) {
+      else if (g8DF7594->frameCounter == 17) {
         for (i = 0; i < 96; i++) {
           //rgb macro?
-          gPaletteBuffer[48 + i] = ((g8DF7594->unk36[i] * 77 +
-                                g8DF7594->unk96[i] * 151 +
-                                g8DF7594->unkF6[i] * 28) / 256) |
-                              ((g8DF7594->unk36[i] * 77 +
-                                g8DF7594->unk96[i] * 151 +
-                                g8DF7594->unkF6[i] * 28) / 256) << 5 |
-                              ((g8DF7594->unk36[i] * 77 +
-                                g8DF7594->unk96[i] * 151 +
-                                g8DF7594->unkF6[i] * 28) / 256) << 10;
+          gPaletteBuffer[48 + i] = ((g8DF7594->paletteRed[i] * 77 +
+                                g8DF7594->paletteGreen[i] * 151 +
+                                g8DF7594->paletteBlue[i] * 28) / 256) |
+                              ((g8DF7594->paletteRed[i] * 77 +
+                                g8DF7594->paletteGreen[i] * 151 +
+                                g8DF7594->paletteBlue[i] * 28) / 256) << 5 |
+                              ((g8DF7594->paletteRed[i] * 77 +
+                                g8DF7594->paletteGreen[i] * 151 +
+                                g8DF7594->paletteBlue[i] * 28) / 256) << 10;
 
         }
-        g8DF7594->unk1E6[0] = 1;
-        g8DF7594->unk1E6[1] = 1;
-        g8DF7594->unk1E6[2] = 1;
+        g8DF7594->grayscaleDone[0] = 1;
+        g8DF7594->grayscaleDone[1] = 1;
+        g8DF7594->grayscaleDone[2] = 1;
         LoadPalettes();
-        g8DF7594->unkA++;
+        g8DF7594->frameCounter++;
       }
-      else if (g8DF7594->unkA <= 34) {
+      else if (g8DF7594->frameCounter <= 34) {
         gBLDCNT = 0x3FBF;
-        gBLDY = 34 - g8DF7594->unkA;
+        gBLDY = 34 - g8DF7594->frameCounter;
         LoadBlendingRegs();
-        g8DF7594->unkA++;
+        g8DF7594->frameCounter++;
       }
       else {
-        g8DF7594->unkA = 0;
-        g8DF7594->unk8++;
+        g8DF7594->frameCounter = 0;
+        g8DF7594->subState++;
         gBLDCNT = 0x3F40;
         gBLDY = 16;
         LoadBlendingRegs();
@@ -1444,27 +1444,27 @@ static void ProcessGodCardsTurnToStoneScene (void) {
       LoadOam();
       break;
     case 5:
-      g8DF7594->unkA++;
-      g8DF7594->unk1EA[0] += 4;
-      g8DF7594->unk1F2[0] += 4;
-      g8DF7594->unk1EA[1] += 4;
-      g8DF7594->unk1F2[1] += 4;
-      g8DF7594->unk1EA[2] += 4;
-      g8DF7594->unk1F2[2] += 4;
-      g8DF7594->unk15A[0]--;
-      g8DF7594->unk15A[1]++;
-      g8DF7594->unk18A[2]--;
-      if (g8DF7594->unkA / 5 <= 16) {
+      g8DF7594->frameCounter++;
+      g8DF7594->affineScaleX[0] += 4;
+      g8DF7594->affineScaleY[0] += 4;
+      g8DF7594->affineScaleX[1] += 4;
+      g8DF7594->affineScaleY[1] += 4;
+      g8DF7594->affineScaleX[2] += 4;
+      g8DF7594->affineScaleY[2] += 4;
+      g8DF7594->yScrollOffsets[0]--;
+      g8DF7594->yScrollOffsets[1]++;
+      g8DF7594->xScrollOffsets[2]--;
+      if (g8DF7594->frameCounter / 5 <= 16) {
         gBLDCNT = 0x3F50;
-        gBLDALPHA = (16 - g8DF7594->unkA / 5) | (g8DF7594->unkA / 5 << 8);
+        gBLDALPHA = (16 - g8DF7594->frameCounter / 5) | (g8DF7594->frameCounter / 5 << 8);
         LoadBlendingRegs();
       }
       else {
-        g8DF7594->unk1E6[0] = 3;
-        g8DF7594->unk1E6[1] = 3;
-        g8DF7594->unk1E6[2] = 3;
-        g8DF7594->unk8++;
-        g8DF7594->unkA = 0;
+        g8DF7594->grayscaleDone[0] = 3;
+        g8DF7594->grayscaleDone[1] = 3;
+        g8DF7594->grayscaleDone[2] = 3;
+        g8DF7594->subState++;
+        g8DF7594->frameCounter = 0;
         gBLDCNT = 0x3FC8;
         gBLDALPHA = 0x808;
         gBLDY = 16;
@@ -1476,26 +1476,26 @@ static void ProcessGodCardsTurnToStoneScene (void) {
       LoadOam();
       break;
     case 6:
-      if (g8DF7594->unkA <= 16) {
+      if (g8DF7594->frameCounter <= 16) {
         gBLDCNT = 0x3FC8;
-        gBLDY = 16 - g8DF7594->unkA;
+        gBLDY = 16 - g8DF7594->frameCounter;
         LoadBlendingRegs();
       }
-      gBG3VOFS += g8DF7594->unkA / 10 + 1;
+      gBG3VOFS += g8DF7594->frameCounter / 10 + 1;
       temp = gBG1VOFS - 1;
       if (temp >= 250) {
-        if (g8DF7594->unkA % 4 == 0)
+        if (g8DF7594->frameCounter % 4 == 0)
           gBG1VOFS--;
       }
       else if (gBG1VOFS >= 245) {
-        if (g8DF7594->unkA % 2 == 0)
+        if (g8DF7594->frameCounter % 2 == 0)
           gBG1VOFS--;
-        if (g8DF7594->unkA % 4 == 0)
+        if (g8DF7594->frameCounter % 4 == 0)
           gBG2VOFS--;
       }
       else if (gBG1VOFS > 232) {
         gBG1VOFS--;
-        if (g8DF7594->unkA % 2 == 0)
+        if (g8DF7594->frameCounter % 2 == 0)
           gBG2VOFS--;
       }
       else if (gBG1VOFS > 208) {
@@ -1513,43 +1513,43 @@ static void ProcessGodCardsTurnToStoneScene (void) {
       UpdateGodCardsTurnToStoneOam();
       UpdateIntroCutsceneAffineMatrices();
       LoadOam();
-      g8DF7594->unkA++;
+      g8DF7594->frameCounter++;
       if (gBG2VOFS <= 160) {
-        g8DF7594->unk1AA[0][0] = g8DF7594->unkA;
-        g8DF7594->unkA = 0;
-        g8DF7594->unk8++;
+        g8DF7594->oamWordCache[0][0] = g8DF7594->frameCounter;
+        g8DF7594->frameCounter = 0;
+        g8DF7594->subState++;
       }
       break;
     case 7:
-      g8DF7594->unk1AA[0][0]++;
-      gBG3VOFS += g8DF7594->unk1AA[0][0] / 10 + 1;
+      g8DF7594->oamWordCache[0][0]++;
+      gBG3VOFS += g8DF7594->oamWordCache[0][0] / 10 + 1;
       LoadBgOffsets();
-      if (g8DF7594->unkA <= 16) {
+      if (g8DF7594->frameCounter <= 16) {
         gBLDCNT = 0x3FFF;
-        gBLDY = g8DF7594->unkA;
+        gBLDY = g8DF7594->frameCounter;
         LoadBlendingRegs();
-        g8DF7594->unkA++;
+        g8DF7594->frameCounter++;
       }
       else {
-        g8DF7594->unk0++;
-        g8DF7594->unk8 = 0;
-        g8DF7594->unkA = 0;
+        g8DF7594->state++;
+        g8DF7594->subState = 0;
+        g8DF7594->frameCounter = 0;
       }
       break;
   }
-  g8DF7594->unk1A6 = 24;
-  g8DF7594->unk1A8 += 10;
+  g8DF7594->scrollStep = 24;
+  g8DF7594->angleAccum += 10;
 }
 
 static void ProcessBurningReshef2AndSolChevalskyScene (void) {
   int r6 = 1;
-  switch (g8DF7594->unk8) {
+  switch (g8DF7594->subState) {
     case 0:
       PlayMusic(MUSIC_357);
       InitBurningReshef2AndSolChevalskyGraphics();
-      g8DF7594->unk156 = 128;
-      g8DF7594->unk157 = 128;
-      g8DF7594->unk158 = 0;
+      g8DF7594->fadeLevel1 = 128;
+      g8DF7594->fadeLevel2 = 128;
+      g8DF7594->fadeInLevel = 0;
       LoadBurningReshef2SpriteGraphics();
       CopyCutsceneOamEntries39();
       ApplyStoredIntroSpritePaletteFade();
@@ -1557,62 +1557,62 @@ static void ProcessBurningReshef2AndSolChevalskyScene (void) {
       LoadOam();
       LoadPalettes();
       LoadVRAM();
-      g8DF7594->unk8++;
-      g8DF7594->unkA = 0;
+      g8DF7594->subState++;
+      g8DF7594->frameCounter = 0;
       break;
     case 1:
-      g8DF7594->unkA++;
-      gBLDALPHA = g8DF7594->unkA / r6 | 0x1000;
+      g8DF7594->frameCounter++;
+      gBLDALPHA = g8DF7594->frameCounter / r6 | 0x1000;
       LoadBlendingRegs();
-      if (g8DF7594->unkA / r6 >= 16) {
-        g8DF7594->unk8++;
-        g8DF7594->unkA = 0;
+      if (g8DF7594->frameCounter / r6 >= 16) {
+        g8DF7594->subState++;
+        g8DF7594->frameCounter = 0;
       }
       break;
     case 2:
-      if (++g8DF7594->unkA >= 30) {
-        g8DF7594->unk8++;
-        g8DF7594->unkA = 0;
+      if (++g8DF7594->frameCounter >= 30) {
+        g8DF7594->subState++;
+        g8DF7594->frameCounter = 0;
         REG_DISPCNT = DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON;
       }
       break;
     case 3:
-      g8DF7594->unk156 -= 4;
+      g8DF7594->fadeLevel1 -= 4;
       ApplyStoredIntroSpritePaletteFade();
       LoadPalettes();
-      if (!g8DF7594->unk156) {
-        g8DF7594->unk8++;
-        g8DF7594->unkA = 0;
+      if (!g8DF7594->fadeLevel1) {
+        g8DF7594->subState++;
+        g8DF7594->frameCounter = 0;
       }
       break;
     case 4:
-      g8DF7594->unk156 += 4;
+      g8DF7594->fadeLevel1 += 4;
       ApplyStoredIntroSpritePaletteFade();
       LoadPalettes();
-      if (g8DF7594->unk156 >= 128) {
+      if (g8DF7594->fadeLevel1 >= 128) {
         REG_DISPCNT = DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_WIN0_ON;
-        g8DF7594->unk8++;
-        g8DF7594->unkA = 0;
+        g8DF7594->subState++;
+        g8DF7594->frameCounter = 0;
       }
       break;
     case 5:
-      g8DF7594->unk157--;
+      g8DF7594->fadeLevel2--;
       ApplyIntroCutsceneSecondaryPaletteFade();
       LoadPalettes();
-      if (!g8DF7594->unk157) {
+      if (!g8DF7594->fadeLevel2) {
         FadeOutAllMusic(8);
-        g8DF7594->unk8++;
-        g8DF7594->unkA = 0;
+        g8DF7594->subState++;
+        g8DF7594->frameCounter = 0;
       }
       break;
     case 6:
-      g8DF7594->unk158 += 2;
+      g8DF7594->fadeInLevel += 2;
       ApplyIntroCutsceneFinalPaletteFade();
       LoadPalettes();
-      if (g8DF7594->unk158 >= 128) {
-        g8DF7594->unk0++;
-        g8DF7594->unk8 = 0;
-        g8DF7594->unkA = 0;
+      if (g8DF7594->fadeInLevel >= 128) {
+        g8DF7594->state++;
+        g8DF7594->subState = 0;
+        g8DF7594->frameCounter = 0;
       }
       break;
   }
@@ -1620,128 +1620,128 @@ static void ProcessBurningReshef2AndSolChevalskyScene (void) {
 }
 
 static void ProcessMillenniumItemsScatterScene (void) {
-  switch (g8DF7594->unk8) {
+  switch (g8DF7594->subState) {
     case 0:
       PlayMusic(SFX_NEW_GAME_INTRO_CUTSCENE_2);
       InitMillenniumItemsScatterGraphics();
-      g8DF7594->unk8++;
-      g8DF7594->unkA = 0;
+      g8DF7594->subState++;
+      g8DF7594->frameCounter = 0;
       break;
     case 1:
-      g8DF7594->unkA++;
+      g8DF7594->frameCounter++;
       gBLDCNT = 0x3FD8;
-      gBLDY = 16 - g8DF7594->unkA;
+      gBLDY = 16 - g8DF7594->frameCounter;
       LoadBlendingRegs();
-      if (g8DF7594->unk18A[0] > 48) {
-        g8DF7594->unk18A[0] -= 3;
+      if (g8DF7594->xScrollOffsets[0] > 48) {
+        g8DF7594->xScrollOffsets[0] -= 3;
         gBG3VOFS += 3;
       }
-      else if (g8DF7594->unk18A[0] > 24) {
-        g8DF7594->unk18A[0] -= 2;
+      else if (g8DF7594->xScrollOffsets[0] > 24) {
+        g8DF7594->xScrollOffsets[0] -= 2;
         gBG3VOFS += 2;
       }
-      else if (g8DF7594->unk18A[0] > 12) {
-        g8DF7594->unk18A[0]--;
+      else if (g8DF7594->xScrollOffsets[0] > 12) {
+        g8DF7594->xScrollOffsets[0]--;
         gBG3VOFS++;
       }
-      else if (g8DF7594->unk18A[0] > 6) {
-        if (g8DF7594->unkA % 2 == 0) {
-          g8DF7594->unk18A[0]--;
+      else if (g8DF7594->xScrollOffsets[0] > 6) {
+        if (g8DF7594->frameCounter % 2 == 0) {
+          g8DF7594->xScrollOffsets[0]--;
           gBG3VOFS++;
         }
       }
-      else if (g8DF7594->unk18A[0] > 3) {
-        if (g8DF7594->unkA % 4 == 0) {
-          g8DF7594->unk18A[0]--;
+      else if (g8DF7594->xScrollOffsets[0] > 3) {
+        if (g8DF7594->frameCounter % 4 == 0) {
+          g8DF7594->xScrollOffsets[0]--;
           gBG3VOFS++;
         }
       }
-      else if (g8DF7594->unkA % 8 == 0) {
-        g8DF7594->unk18A[0]--;
+      else if (g8DF7594->frameCounter % 8 == 0) {
+        g8DF7594->xScrollOffsets[0]--;
         gBG3VOFS++;
       }
       RefreshMillenniumItemsScatterOam();
       LoadOam();
       LoadBgOffsets();
-      if (g8DF7594->unkA == 16) {
-        g8DF7594->unk8++;
+      if (g8DF7594->frameCounter == 16) {
+        g8DF7594->subState++;
         gBLDCNT = 0x3F50;
         gBLDALPHA = 0x1010;
         LoadBlendingRegs();
       }
       break;
     case 2:
-      g8DF7594->unkA++;
-      if (g8DF7594->unk18A[0] > 48) {
-        g8DF7594->unk18A[0] -= 3;
+      g8DF7594->frameCounter++;
+      if (g8DF7594->xScrollOffsets[0] > 48) {
+        g8DF7594->xScrollOffsets[0] -= 3;
         gBG3VOFS += 3;
       }
-      else if (g8DF7594->unk18A[0] > 24) {
-        g8DF7594->unk18A[0] -= 2;
+      else if (g8DF7594->xScrollOffsets[0] > 24) {
+        g8DF7594->xScrollOffsets[0] -= 2;
         gBG3VOFS += 2;
       }
-      else if (g8DF7594->unk18A[0] > 12) {
-        g8DF7594->unk18A[0]--;
+      else if (g8DF7594->xScrollOffsets[0] > 12) {
+        g8DF7594->xScrollOffsets[0]--;
         gBG3VOFS++;
       }
-      else if (g8DF7594->unk18A[0] > 6) {
-        if (g8DF7594->unkA % 2 == 0) {
-          g8DF7594->unk18A[0]--;
+      else if (g8DF7594->xScrollOffsets[0] > 6) {
+        if (g8DF7594->frameCounter % 2 == 0) {
+          g8DF7594->xScrollOffsets[0]--;
           gBG3VOFS++;
         }
       }
-      else if (g8DF7594->unk18A[0] > 3) {
-        if (g8DF7594->unkA % 4 == 0) {
-          g8DF7594->unk18A[0]--;
+      else if (g8DF7594->xScrollOffsets[0] > 3) {
+        if (g8DF7594->frameCounter % 4 == 0) {
+          g8DF7594->xScrollOffsets[0]--;
           gBG3VOFS++;
         }
       }
-      else if (g8DF7594->unkA % 8 == 0) {
-        g8DF7594->unk18A[0]--;
+      else if (g8DF7594->frameCounter % 8 == 0) {
+        g8DF7594->xScrollOffsets[0]--;
         gBG3VOFS++;
       }
       RefreshMillenniumItemsScatterOam();
       LoadOam();
       LoadBgOffsets();
-      if (!g8DF7594->unk18A[0]) {
-        g8DF7594->unk8++;
-        g8DF7594->unkA = 0;
+      if (!g8DF7594->xScrollOffsets[0]) {
+        g8DF7594->subState++;
+        g8DF7594->frameCounter = 0;
         gBLDCNT = 0x3FBF;
         gBLDY = 16;
         LoadBlendingRegs();
       }
       break;
     case 3:
-      g8DF7594->unkA++;
+      g8DF7594->frameCounter++;
       UpdateMillenniumItemsScatterBackgroundAnimation();
       gBLDCNT = 0x3FBF;
-      gBLDY = 16 - g8DF7594->unkA * 2;
+      gBLDY = 16 - g8DF7594->frameCounter * 2;
       LoadBlendingRegs();
-      if (g8DF7594->unkA >= 8) {
-        g8DF7594->unk8++;
-        g8DF7594->unkA = 0;
+      if (g8DF7594->frameCounter >= 8) {
+        g8DF7594->subState++;
+        g8DF7594->frameCounter = 0;
         WriteMillenniumItemsScatterOamAffineErase();
         LoadOam();
       }
       break;
     case 4:
-      g8DF7594->unkA++;
+      g8DF7594->frameCounter++;
       UpdateMillenniumItemsScatterBackgroundAnimation();
       ShiftMillenniumItemsScatterPalette();
       LoadPalettes();
-      if (g8DF7594->unkA >= 10) {
-        g8DF7594->unk8++;
+      if (g8DF7594->frameCounter >= 10) {
+        g8DF7594->subState++;
         WriteMillenniumItemsScatterOamAffineErase();
         LoadOam();
       }
       break;
     case 5:
-      g8DF7594->unkA++;
+      g8DF7594->frameCounter++;
       ShiftMillenniumItemsScatterPalette();
       LoadPalettes();
-      if (g8DF7594->unkA >= 32) {
-        g8DF7594->unk8++;
-        g8DF7594->unkA = 0;
+      if (g8DF7594->frameCounter >= 32) {
+        g8DF7594->subState++;
+        g8DF7594->frameCounter = 0;
         gBLDCNT = 0x3FFF;
         gBLDY = 0;
         LoadBlendingRegs();
@@ -1750,21 +1750,21 @@ static void ProcessMillenniumItemsScatterScene (void) {
       }
       break;
     case 6:
-      if (g8DF7594->unkA >= 30) {
-        g8DF7594->unk8++;
-        g8DF7594->unkA = 0;
+      if (g8DF7594->frameCounter >= 30) {
+        g8DF7594->subState++;
+        g8DF7594->frameCounter = 0;
       }
-      g8DF7594->unkA++;
+      g8DF7594->frameCounter++;
       break;
     case 7:
-      g8DF7594->unkA++;
+      g8DF7594->frameCounter++;
       gBLDCNT = 0x3FFF;
-      gBLDY = g8DF7594->unkA / 4;
+      gBLDY = g8DF7594->frameCounter / 4;
       LoadBlendingRegs();
-      if (g8DF7594->unkA >= 64) {
-        g8DF7594->unk0++;
-        g8DF7594->unk8 = 0;
-        g8DF7594->unkA = 0;
+      if (g8DF7594->frameCounter >= 64) {
+        g8DF7594->state++;
+        g8DF7594->subState = 0;
+        g8DF7594->frameCounter = 0;
       }
       break;
   }
@@ -1772,12 +1772,12 @@ static void ProcessMillenniumItemsScatterScene (void) {
 
 static void ProcessPegasusBeforeCreditsScene (void) {
   int r6 = 1;
-  switch (g8DF7594->unk8) {
+  switch (g8DF7594->subState) {
     case 0:
       InitPegasusBeforeCreditsGraphics();
-      g8DF7594->unk156 = 128;
-      g8DF7594->unk157 = 128;
-      g8DF7594->unk158 = 0;
+      g8DF7594->fadeLevel1 = 128;
+      g8DF7594->fadeLevel2 = 128;
+      g8DF7594->fadeInLevel = 0;
       LoadBurningReshef2SpriteGraphics();
       CopyCutsceneOamEntries39();
       ApplyStoredIntroSpritePaletteFade();
@@ -1785,49 +1785,49 @@ static void ProcessPegasusBeforeCreditsScene (void) {
       LoadOam();
       LoadPalettes();
       LoadVRAM();
-      g8DF7594->unk8++;
-      g8DF7594->unkA = 0;
+      g8DF7594->subState++;
+      g8DF7594->frameCounter = 0;
       break;
     case 1:
-      g8DF7594->unkA++;
-      gBLDALPHA = g8DF7594->unkA / r6 | 0x1000;
+      g8DF7594->frameCounter++;
+      gBLDALPHA = g8DF7594->frameCounter / r6 | 0x1000;
       LoadBlendingRegs();
-      if (g8DF7594->unkA / r6 >= 16) {
-        g8DF7594->unk8++;
-        g8DF7594->unkA = 0;
+      if (g8DF7594->frameCounter / r6 >= 16) {
+        g8DF7594->subState++;
+        g8DF7594->frameCounter = 0;
       }
       break;
     case 2:
-      if (++g8DF7594->unkA >= 30) {
-        g8DF7594->unk8++;
-        g8DF7594->unkA = 0;
+      if (++g8DF7594->frameCounter >= 30) {
+        g8DF7594->subState++;
+        g8DF7594->frameCounter = 0;
         REG_DISPCNT = DISPCNT_BG3_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON;
       }
       break;
     case 3:
-      g8DF7594->unk157--;
+      g8DF7594->fadeLevel2--;
       ApplyIntroCutsceneSecondaryPaletteFade();
       LoadPalettes();
-      if (!g8DF7594->unk157) {
+      if (!g8DF7594->fadeLevel2) {
         FadeOutAllMusic(8);
-        g8DF7594->unk8++;
-        g8DF7594->unkA = 0;
+        g8DF7594->subState++;
+        g8DF7594->frameCounter = 0;
       }
       break;
     case 4:
-      if (++g8DF7594->unkA >= 120) {
-        g8DF7594->unk8++;
-        g8DF7594->unkA = 0;
+      if (++g8DF7594->frameCounter >= 120) {
+        g8DF7594->subState++;
+        g8DF7594->frameCounter = 0;
       }
       break;
     case 5:
-      g8DF7594->unk157++;
+      g8DF7594->fadeLevel2++;
       ApplyIntroCutsceneSecondaryPaletteFade();
       LoadPalettes();
-      if (g8DF7594->unk157 >= 128) {
-        g8DF7594->unk0++;
-        g8DF7594->unk8 = 0;
-        g8DF7594->unkA = 0;
+      if (g8DF7594->fadeLevel2 >= 128) {
+        g8DF7594->state++;
+        g8DF7594->subState = 0;
+        g8DF7594->frameCounter = 0;
       }
       break;
   }
@@ -1844,11 +1844,11 @@ static void InitCommonIntroCutsceneGraphics (void) {
   LoadVRAM();
   DisableDisplay();
 
-  temp = g8DF7594->unk0;
+  temp = g8DF7594->state;
   // macro for clearing gSharedMem?
   for (i = 0; i < 0x4314; i++)
     gSharedMem[i] = 0;
-  g8DF7594->unk0 = temp;
+  g8DF7594->state = temp;
 
   LZ77UnCompWram(gUnk_8A52618, gBgVram.cbb0);
   LZ77UnCompWram(gUnk_8A536F4, gBgVram.cbb0 + 0x4000);
@@ -1882,28 +1882,28 @@ static void InitGodCardsTurnToStoneGraphics (void) {
   LoadVRAM();
   DisableDisplay();
 
-  temp = g8DF7594->unk0;
+  temp = g8DF7594->state;
   // macro for clearing gSharedMem?
   for (i = 0; i < 0x4314; i++)
     gSharedMem[i] = 0;
-  g8DF7594->unk0 = temp;
+  g8DF7594->state = temp;
 
-  g8DF7594->unk15A[0] = 0;
-  g8DF7594->unk15A[1] = 0;
-  g8DF7594->unk15A[2] = 0;
-  g8DF7594->unk18A[0] = 96;
-  g8DF7594->unk18A[1] = 96;
-  g8DF7594->unk18A[2] = 96;
-  g8DF7594->unk1A2 = 0;
-  g8DF7594->unk1A3 = 0;
-  g8DF7594->unk1A4 = 0;
-  g8DF7594->unk156 = 128;
+  g8DF7594->yScrollOffsets[0] = 0;
+  g8DF7594->yScrollOffsets[1] = 0;
+  g8DF7594->yScrollOffsets[2] = 0;
+  g8DF7594->xScrollOffsets[0] = 96;
+  g8DF7594->xScrollOffsets[1] = 96;
+  g8DF7594->xScrollOffsets[2] = 96;
+  g8DF7594->staggerCounter1 = 0;
+  g8DF7594->staggerCounter2 = 0;
+  g8DF7594->staggerCounter3 = 0;
+  g8DF7594->fadeLevel1 = 128;
   for (ii = 0; ii < 3; ii++) {
-    g8DF7594->unk1EA[ii] = 256;
-    g8DF7594->unk1F2[ii] = 256;
+    g8DF7594->affineScaleX[ii] = 256;
+    g8DF7594->affineScaleY[ii] = 256;
   }
-  g8DF7594->unk1F0 = 256;
-  g8DF7594->unk1F8 = 256;
+  g8DF7594->mainScaleX = 256;
+  g8DF7594->mainScaleY = 256;
   LZ77UnCompWram(gUnk_8A6F6F4, gBgVram.cbb0);
   LZ77UnCompWram(gUnk_8A71A60, gBgVram.cbb0 + 0x8000);
 
@@ -1923,9 +1923,9 @@ static void InitGodCardsTurnToStoneGraphics (void) {
   LoadPalettes();
 
   for (ii = 0; ii < 96; ii++) {
-    g8DF7594->unk36[ii] = gPaletteBuffer[0x30 + ii] & 0x1F;
-    g8DF7594->unk96[ii] = (gPaletteBuffer[0x30 + ii] & (0x1F << 5)) >> 5;
-    g8DF7594->unkF6[ii] = (gPaletteBuffer[0x30 + ii] & (0x1F << 10)) >> 10;
+    g8DF7594->paletteRed[ii] = gPaletteBuffer[0x30 + ii] & 0x1F;
+    g8DF7594->paletteGreen[ii] = (gPaletteBuffer[0x30 + ii] & (0x1F << 5)) >> 5;
+    g8DF7594->paletteBlue[ii] = (gPaletteBuffer[0x30 + ii] & (0x1F << 10)) >> 10;
   }
   WaitForVBlank();
 }
@@ -1941,29 +1941,29 @@ static void InitBurningReshef2AndSolChevalskyGraphics (void) {
   LoadVRAM();
   DisableDisplay();
 
-  temp = g8DF7594->unk0;
+  temp = g8DF7594->state;
   // macro for clearing gSharedMem?
   for (i = 0; i < 0x4314; i++)
     gSharedMem[i] = 0;
-  g8DF7594->unk0 = temp;
+  g8DF7594->state = temp;
 
-  g8DF7594->unk15A[0] = 32;
-  g8DF7594->unk15A[1] = 160;
-  g8DF7594->unk15A[2] = 96;
-  g8DF7594->unk18A[0] = 144;
-  g8DF7594->unk18A[1] = 144;
-  g8DF7594->unk18A[2] = 144;
-  g8DF7594->unk1A2 = 48;
-  g8DF7594->unk1A3 = 96;
-  g8DF7594->unk1A4 = 144;
-  g8DF7594->unk156 = 128;
+  g8DF7594->yScrollOffsets[0] = 32;
+  g8DF7594->yScrollOffsets[1] = 160;
+  g8DF7594->yScrollOffsets[2] = 96;
+  g8DF7594->xScrollOffsets[0] = 144;
+  g8DF7594->xScrollOffsets[1] = 144;
+  g8DF7594->xScrollOffsets[2] = 144;
+  g8DF7594->staggerCounter1 = 48;
+  g8DF7594->staggerCounter2 = 96;
+  g8DF7594->staggerCounter3 = 144;
+  g8DF7594->fadeLevel1 = 128;
 
   for (ii = 0; ii < 3; ii++) {
-    g8DF7594->unk1EA[ii] = 512;
-    g8DF7594->unk1F2[ii] = 256;
+    g8DF7594->affineScaleX[ii] = 512;
+    g8DF7594->affineScaleY[ii] = 256;
   }
-  g8DF7594->unk1F0 = 256;
-  g8DF7594->unk1F8 = 256;
+  g8DF7594->mainScaleX = 256;
+  g8DF7594->mainScaleY = 256;
   LZ77UnCompWram(gUnk_8A950D4, gBgVram.cbb0 + 0x8000);
   for (ii = 0; ii < 20; ii++)
     DmaCopy16(3, gUnk_8AADBF4[ii], &gBgVram.cbb0[0xF800 + ii * 64], 60);
@@ -1973,9 +1973,9 @@ static void InitBurningReshef2AndSolChevalskyGraphics (void) {
   CpuCopy16(gUnk_8AA6358, gPaletteBuffer, 512);
 
   for (ii = 0; ii < 16; ii++) {
-    g8DF7594->unk36[ii + 0x20] = gPaletteBuffer[0x90 + ii] & 0x1F;
-    g8DF7594->unk96[ii + 0x20] = (gPaletteBuffer[0x90 + ii] & (0x1F << 5)) >> 5;
-    g8DF7594->unkF6[ii + 0x20] = (gPaletteBuffer[0x90 + ii] & (0x1F << 10)) >> 10;
+    g8DF7594->paletteRed[ii + 0x20] = gPaletteBuffer[0x90 + ii] & 0x1F;
+    g8DF7594->paletteGreen[ii + 0x20] = (gPaletteBuffer[0x90 + ii] & (0x1F << 5)) >> 5;
+    g8DF7594->paletteBlue[ii + 0x20] = (gPaletteBuffer[0x90 + ii] & (0x1F << 10)) >> 10;
   }
   LoadPalettes();
   WaitForVBlank();
@@ -1992,11 +1992,11 @@ static void InitMillenniumItemsScatterGraphics (void) {
   LoadVRAM();
   DisableDisplay();
 
-  temp = g8DF7594->unk0;
+  temp = g8DF7594->state;
   // macro for clearing gSharedMem?
   for (i = 0; i < 0x4314; i++)
     gSharedMem[i] = 0;
-  g8DF7594->unk0 = temp;
+  g8DF7594->state = temp;
 
   LZ77UnCompWram(gUnk_8A72DFC, gBgVram.cbb0);
   LZ77UnCompWram(gUnk_8A75548, gBgVram.cbb0 + 0x8000);
@@ -2007,7 +2007,7 @@ static void InitMillenniumItemsScatterGraphics (void) {
     DmaCopy16(3, gUnk_8AAC394[ii], &gBgVram.cbb0[0xF800 + (ii + 2) * 64], 60);
 
   SetVBlankCallback(SetupMillenniumItemsScatterDisplayOnVBlank);
-  g8DF7594->unk18A[0] = 96;
+  g8DF7594->xScrollOffsets[0] = 96;
   LoadMillenniumItemsScatterSpriteGraphics();
   RefreshMillenniumItemsScatterOam();
   LoadOam();
@@ -2028,29 +2028,29 @@ static void InitPegasusBeforeCreditsGraphics (void) {
   LoadVRAM();
   DisableDisplay();
 
-  temp = g8DF7594->unk0;
+  temp = g8DF7594->state;
   // macro for clearing gSharedMem?
   for (i = 0; i < 0x4314; i++)
     gSharedMem[i] = 0;
-  g8DF7594->unk0 = temp;
+  g8DF7594->state = temp;
 
-  g8DF7594->unk15A[0] = 32;
-  g8DF7594->unk15A[1] = 160;
-  g8DF7594->unk15A[2] = 96;
-  g8DF7594->unk18A[0] = 144;
-  g8DF7594->unk18A[1] = 144;
-  g8DF7594->unk18A[2] = 144;
-  g8DF7594->unk1A2 = 48;
-  g8DF7594->unk1A3 = 96;
-  g8DF7594->unk1A4 = 144;
-  g8DF7594->unk156 = 128;
+  g8DF7594->yScrollOffsets[0] = 32;
+  g8DF7594->yScrollOffsets[1] = 160;
+  g8DF7594->yScrollOffsets[2] = 96;
+  g8DF7594->xScrollOffsets[0] = 144;
+  g8DF7594->xScrollOffsets[1] = 144;
+  g8DF7594->xScrollOffsets[2] = 144;
+  g8DF7594->staggerCounter1 = 48;
+  g8DF7594->staggerCounter2 = 96;
+  g8DF7594->staggerCounter3 = 144;
+  g8DF7594->fadeLevel1 = 128;
 
   for (ii = 0; ii < 3; ii++) {
-    g8DF7594->unk1EA[ii] = 512;
-    g8DF7594->unk1F2[ii] = 256;
+    g8DF7594->affineScaleX[ii] = 512;
+    g8DF7594->affineScaleY[ii] = 256;
   }
-  g8DF7594->unk1F0 = 256;
-  g8DF7594->unk1F8 = 256;
+  g8DF7594->mainScaleX = 256;
+  g8DF7594->mainScaleY = 256;
   LZ77UnCompWram(gUnk_8A950D4, gBgVram.cbb0 + 0x8000);
   for (ii = 0; ii < 20; ii++)
     DmaCopy16(3, gUnk_8AADBF4[ii], &gBgVram.cbb0[0xF800 + ii * 64], 60);
@@ -2060,85 +2060,85 @@ static void InitPegasusBeforeCreditsGraphics (void) {
   CpuCopy16(gUnk_8AA6358, gPaletteBuffer, 512);
 
   for (ii = 0; ii < 16; ii++) {
-    g8DF7594->unk36[ii + 0x20] = gPaletteBuffer[0xA0 + ii] & 0x1F;
-    g8DF7594->unk96[ii + 0x20] = (gPaletteBuffer[0xA0 + ii] & (0x1F << 5)) >> 5;
-    g8DF7594->unkF6[ii + 0x20] = (gPaletteBuffer[0xA0 + ii] & (0x1F << 10)) >> 10;
+    g8DF7594->paletteRed[ii + 0x20] = gPaletteBuffer[0xA0 + ii] & 0x1F;
+    g8DF7594->paletteGreen[ii + 0x20] = (gPaletteBuffer[0xA0 + ii] & (0x1F << 5)) >> 5;
+    g8DF7594->paletteBlue[ii + 0x20] = (gPaletteBuffer[0xA0 + ii] & (0x1F << 10)) >> 10;
   }
   LoadPalettes();
   WaitForVBlank();
 }
 
 static void UpdateBurningReshef1BackgroundAnimation (void) {
-  switch (g8DF7594->unk4) {
+  switch (g8DF7594->altSubState) {
     case 0:
-      g8DF7594->unk14 = 0;
-      LoadBurningReshefBackground2Frame(g8DF7594->unk14);
-      LoadBurningReshefBackground3Frame(g8DF7594->unk14);
+      g8DF7594->bgFrameIndex = 0;
+      LoadBurningReshefBackground2Frame(g8DF7594->bgFrameIndex);
+      LoadBurningReshefBackground3Frame(g8DF7594->bgFrameIndex);
       g8DF7594->unk12 = 0;
-      g8DF7594->unk4++;
+      g8DF7594->altSubState++;
       break;
     case 1:
       g8DF7594->unk12++;
-      g8DF7594->unk4++;
+      g8DF7594->altSubState++;
       break;
     case 2:
-      if (g8DF7594->unk14 <= 10)
-        g8DF7594->unk14++;
+      if (g8DF7594->bgFrameIndex <= 10)
+        g8DF7594->bgFrameIndex++;
       else
-        g8DF7594->unk14 = 0;
-      LoadBurningReshefBackground2Frame(g8DF7594->unk14);
-      LoadBurningReshefBackground3Frame(g8DF7594->unk14);
+        g8DF7594->bgFrameIndex = 0;
+      LoadBurningReshefBackground2Frame(g8DF7594->bgFrameIndex);
+      LoadBurningReshefBackground3Frame(g8DF7594->bgFrameIndex);
       g8DF7594->unk12 = 0;
-      g8DF7594->unk4--;
+      g8DF7594->altSubState--;
       break;
   }
 }
 
 static void UpdateBurningReshef2BackgroundAnimation (void) {
-  switch (g8DF7594->unk4) {
+  switch (g8DF7594->altSubState) {
     case 0:
-      g8DF7594->unk14 = 0;
-      LoadBurningReshefBackground2Frame(g8DF7594->unk14);
+      g8DF7594->bgFrameIndex = 0;
+      LoadBurningReshefBackground2Frame(g8DF7594->bgFrameIndex);
       g8DF7594->unk12 = 0;
-      g8DF7594->unk4++;
+      g8DF7594->altSubState++;
       break;
     case 1:
       g8DF7594->unk12++;
-      g8DF7594->unk4++;
+      g8DF7594->altSubState++;
       break;
     case 2:
-      if (g8DF7594->unk14 <= 10)
-        g8DF7594->unk14++;
+      if (g8DF7594->bgFrameIndex <= 10)
+        g8DF7594->bgFrameIndex++;
       else
-        g8DF7594->unk14 = 0;
-      LoadBurningReshefBackground2Frame(g8DF7594->unk14);
+        g8DF7594->bgFrameIndex = 0;
+      LoadBurningReshefBackground2Frame(g8DF7594->bgFrameIndex);
       g8DF7594->unk12 = 0;
-      g8DF7594->unk4--;
+      g8DF7594->altSubState--;
       break;
   }
   WaitForVBlank();
 }
 
 static void UpdateMillenniumItemsScatterBackgroundAnimation (void) {
-  switch (g8DF7594->unk4) {
+  switch (g8DF7594->altSubState) {
     case 0:
-      g8DF7594->unk14 = 0;
-      LoadMillenniumItemsScatterBackgroundFrame(g8DF7594->unk14);
+      g8DF7594->bgFrameIndex = 0;
+      LoadMillenniumItemsScatterBackgroundFrame(g8DF7594->bgFrameIndex);
       g8DF7594->unk12 = 0;
-      g8DF7594->unk4++;
+      g8DF7594->altSubState++;
       break;
     case 1:
       g8DF7594->unk12++;
-      g8DF7594->unk4++;
+      g8DF7594->altSubState++;
       break;
     case 2:
-      if (g8DF7594->unk14 <= 7)
-        g8DF7594->unk14++;
+      if (g8DF7594->bgFrameIndex <= 7)
+        g8DF7594->bgFrameIndex++;
       else
-        g8DF7594->unk14 = 0;
-      LoadMillenniumItemsScatterBackgroundFrame(g8DF7594->unk14);
+        g8DF7594->bgFrameIndex = 0;
+      LoadMillenniumItemsScatterBackgroundFrame(g8DF7594->bgFrameIndex);
       g8DF7594->unk12 = 0;
-      g8DF7594->unk4--;
+      g8DF7594->altSubState--;
       break;
   }
 }
@@ -2214,9 +2214,9 @@ static void LoadBurningReshef1SpriteGraphics (void) {
   // probably can't exploit
   CpuCopy16(gUnk_8AA6758, gPaletteBuffer + 256, 512);
   for (i = 0; i < 32; i++) {
-    g8DF7594->unk36[i] = gPaletteBuffer[256 + i] & 0x1F;
-    g8DF7594->unk96[i] = (gPaletteBuffer[256 + i] & (0x1F << 5)) >> 5;
-    g8DF7594->unkF6[i] = (gPaletteBuffer[256 + i] & (0x1F << 10)) >> 10;
+    g8DF7594->paletteRed[i] = gPaletteBuffer[256 + i] & 0x1F;
+    g8DF7594->paletteGreen[i] = (gPaletteBuffer[256 + i] & (0x1F << 5)) >> 5;
+    g8DF7594->paletteBlue[i] = (gPaletteBuffer[256 + i] & (0x1F << 10)) >> 10;
   }
 }
 
@@ -2230,9 +2230,9 @@ static void LoadBurningReshef2SpriteGraphics (void) {
   // (maybe not UB, since CpuCopy16 is a builtin gba function)
   CpuCopy16(gUnk_8AA6758, gPaletteBuffer + 256, 512);
   for (i = 0; i < 32; i++) {
-    g8DF7594->unk36[i] = gPaletteBuffer[256 + i] & 0x1F;
-    g8DF7594->unk96[i] = (gPaletteBuffer[256 + i] & (0x1F << 5)) >> 5;
-    g8DF7594->unkF6[i] = (gPaletteBuffer[256 + i] & (0x1F << 10)) >> 10;
+    g8DF7594->paletteRed[i] = gPaletteBuffer[256 + i] & 0x1F;
+    g8DF7594->paletteGreen[i] = (gPaletteBuffer[256 + i] & (0x1F << 5)) >> 5;
+    g8DF7594->paletteBlue[i] = (gPaletteBuffer[256 + i] & (0x1F << 10)) >> 10;
   }
 }
 
@@ -2244,68 +2244,68 @@ static void LoadMillenniumItemsScatterSpriteGraphics (void) {
   // probably can't exploit
   CpuCopy16(gUnk_8AA6758, gPaletteBuffer + 256, 512);
   for (i = 0; i < 16; i++) {
-    g8DF7594->unk16[i] = gPaletteBuffer[0x160 + i];
+    g8DF7594->paletteCache[i] = gPaletteBuffer[0x160 + i];
     gPaletteBuffer[0x160 + i] = gPaletteBuffer[0x160];
   }
 }
 
-extern struct UnkFA3630 *gUnk_8FA38AC[], *gUnk_8FA38BC[], *gUnk_8FA38CC[];
-extern struct UnkFA3630 *gUnk_8FA3904[], *gUnk_8FA3950[];
+extern struct OamFrameHolder *gUnk_8FA38AC[], *gUnk_8FA38BC[], *gUnk_8FA38CC[];
+extern struct OamFrameHolder *gUnk_8FA3904[], *gUnk_8FA3950[];
 
 // rng.c returns int; this function was built against a u8-returning prototype
 #define RandU8 ((u8 (*)(u8, u8))RandRangeU8)
 
 static void UpdateGodCardsTurnToStoneOam (void) {
   u8 i, j;
-  int frame = (u16)(g8DF7594->unk1FC % 48) / 8;
+  int frame = (u16)(g8DF7594->dispatcherFrameCounter % 48) / 8;
 
-  g8DF7594->unk1AA[0][0] = gUnk_8FA38AC[0]->unk4->unk0 & 0xFF00 |
-                     (gUnk_8FA38AC[0]->unk4->unk0 + g8DF7594->unk18A[0] - 16) & 0xFF |
+  g8DF7594->oamWordCache[0][0] = gUnk_8FA38AC[0]->sprites->attr0 & 0xFF00 |
+                     (gUnk_8FA38AC[0]->sprites->attr0 + g8DF7594->xScrollOffsets[0] - 16) & 0xFF |
                      0x300;
-  g8DF7594->unk1AA[0][1] = gUnk_8FA38AC[0]->unk4->unk2 & 0xFE00 |
-                     (gUnk_8FA38AC[0]->unk4->unk2 + g8DF7594->unk15A[0] - 32) & 0x1FF;
-  g8DF7594->unk1AA[0][2] = gUnk_8FA38AC[0]->unk4->unk4;
+  g8DF7594->oamWordCache[0][1] = gUnk_8FA38AC[0]->sprites->attr1 & 0xFE00 |
+                     (gUnk_8FA38AC[0]->sprites->attr1 + g8DF7594->yScrollOffsets[0] - 32) & 0x1FF;
+  g8DF7594->oamWordCache[0][2] = gUnk_8FA38AC[0]->sprites->attr2;
 
-  g8DF7594->unk1AA[3][0] = gUnk_8FA38BC[0]->unk4->unk0 & 0xFF00 |
-                     (gUnk_8FA38BC[0]->unk4->unk0 + g8DF7594->unk18A[1] - 16) & 0xFF |
+  g8DF7594->oamWordCache[3][0] = gUnk_8FA38BC[0]->sprites->attr0 & 0xFF00 |
+                     (gUnk_8FA38BC[0]->sprites->attr0 + g8DF7594->xScrollOffsets[1] - 16) & 0xFF |
                      0x300;
-  g8DF7594->unk1AA[3][1] = gUnk_8FA38BC[0]->unk4->unk2 & 0xFE00 |
-                     (gUnk_8FA38BC[0]->unk4->unk2 + g8DF7594->unk15A[1] - 32) & 0x1FF |
+  g8DF7594->oamWordCache[3][1] = gUnk_8FA38BC[0]->sprites->attr1 & 0xFE00 |
+                     (gUnk_8FA38BC[0]->sprites->attr1 + g8DF7594->yScrollOffsets[1] - 32) & 0x1FF |
                      0x600;
-  g8DF7594->unk1AA[3][2] = gUnk_8FA38BC[0]->unk4->unk4;
+  g8DF7594->oamWordCache[3][2] = gUnk_8FA38BC[0]->sprites->attr2;
 
-  g8DF7594->unk1AA[6][0] = gUnk_8FA38CC[0]->unk4->unk0 & 0xFF00 |
-                     (gUnk_8FA38CC[0]->unk4->unk0 + g8DF7594->unk18A[2] - 16) & 0xFF |
+  g8DF7594->oamWordCache[6][0] = gUnk_8FA38CC[0]->sprites->attr0 & 0xFF00 |
+                     (gUnk_8FA38CC[0]->sprites->attr0 + g8DF7594->xScrollOffsets[2] - 16) & 0xFF |
                      0x300;
-  g8DF7594->unk1AA[6][1] = gUnk_8FA38CC[0]->unk4->unk2 & 0xFE00 |
-                     (gUnk_8FA38CC[0]->unk4->unk2 + g8DF7594->unk15A[2] - 32) & 0x1FF |
+  g8DF7594->oamWordCache[6][1] = gUnk_8FA38CC[0]->sprites->attr1 & 0xFE00 |
+                     (gUnk_8FA38CC[0]->sprites->attr1 + g8DF7594->yScrollOffsets[2] - 32) & 0x1FF |
                      0xC00;
-  g8DF7594->unk1AA[6][2] = gUnk_8FA38CC[0]->unk4->unk4;
+  g8DF7594->oamWordCache[6][2] = gUnk_8FA38CC[0]->sprites->attr2;
 
-  if (g8DF7594->unk1FC % 4 == 0) {
-    g8DF7594->unk18A[6 + (u16)(g8DF7594->unk1FC % 24) / 4] = g8DF7594->unk1AA[0][0] + RandU8(64, 80);
-    g8DF7594->unk15A[6 + (u16)(g8DF7594->unk1FC % 24) / 4] = (g8DF7594->unk1AA[0][1] & 0x1FF) + RandU8(40, 80);
-    g8DF7594->unk18A[12 + (u16)(g8DF7594->unk1FC % 24) / 4] = g8DF7594->unk1AA[3][0] + RandU8(64, 80);
-    g8DF7594->unk15A[12 + (u16)(g8DF7594->unk1FC % 24) / 4] = (g8DF7594->unk1AA[3][1] & 0x1FF) + RandU8(40, 80);
-    g8DF7594->unk18A[18 + (u16)(g8DF7594->unk1FC % 24) / 4] = g8DF7594->unk1AA[6][0] + RandU8(64, 80);
-    g8DF7594->unk15A[18 + (u16)(g8DF7594->unk1FC % 24) / 4] = (g8DF7594->unk1AA[6][1] & 0x1FF) + RandU8(40, 80);
+  if (g8DF7594->dispatcherFrameCounter % 4 == 0) {
+    g8DF7594->xScrollOffsets[6 + (u16)(g8DF7594->dispatcherFrameCounter % 24) / 4] = g8DF7594->oamWordCache[0][0] + RandU8(64, 80);
+    g8DF7594->yScrollOffsets[6 + (u16)(g8DF7594->dispatcherFrameCounter % 24) / 4] = (g8DF7594->oamWordCache[0][1] & 0x1FF) + RandU8(40, 80);
+    g8DF7594->xScrollOffsets[12 + (u16)(g8DF7594->dispatcherFrameCounter % 24) / 4] = g8DF7594->oamWordCache[3][0] + RandU8(64, 80);
+    g8DF7594->yScrollOffsets[12 + (u16)(g8DF7594->dispatcherFrameCounter % 24) / 4] = (g8DF7594->oamWordCache[3][1] & 0x1FF) + RandU8(40, 80);
+    g8DF7594->xScrollOffsets[18 + (u16)(g8DF7594->dispatcherFrameCounter % 24) / 4] = g8DF7594->oamWordCache[6][0] + RandU8(64, 80);
+    g8DF7594->yScrollOffsets[18 + (u16)(g8DF7594->dispatcherFrameCounter % 24) / 4] = (g8DF7594->oamWordCache[6][1] & 0x1FF) + RandU8(40, 80);
   }
 
   for (i = 0; i < 3; i++) {
-    if (!g8DF7594->unk1E6[i]) {
+    if (!g8DF7594->grayscaleDone[i]) {
       for (j = 0; j < 6; j += 2) {
         int n = i * 6 + j;
-        (gOamBuffer + 8)[n * 4] = gUnk_8FA3904[0][(frame + n) % 6].unk4->unk0 | g8DF7594->unk18A[n + 6]++;
-        (gOamBuffer + 8)[n * 4 + 1] = gUnk_8FA3904[0][(frame + n) % 6].unk4->unk2 | g8DF7594->unk15A[n + 6] & 0x1FF;
-        (gOamBuffer + 8)[n * 4 + 2] = gUnk_8FA3904[0][(frame + n) % 6].unk4->unk4 & 0xFC00 |
-                                 (gUnk_8FA3904[0][(frame + n) % 6].unk4->unk4 + 0x10) & 0x3FF;
+        (gOamBuffer + 8)[n * 4] = gUnk_8FA3904[0][(frame + n) % 6].sprites->attr0 | g8DF7594->xScrollOffsets[n + 6]++;
+        (gOamBuffer + 8)[n * 4 + 1] = gUnk_8FA3904[0][(frame + n) % 6].sprites->attr1 | g8DF7594->yScrollOffsets[n + 6] & 0x1FF;
+        (gOamBuffer + 8)[n * 4 + 2] = gUnk_8FA3904[0][(frame + n) % 6].sprites->attr2 & 0xFC00 |
+                                 (gUnk_8FA3904[0][(frame + n) % 6].sprites->attr2 + 0x10) & 0x3FF;
       }
       for (j = 1; j < 6; j += 2) {
         int n = i * 6 + j;
-        (gOamBuffer + 8)[n * 4] = gUnk_8FA3950[0][(frame + n) % 6].unk4->unk0 | g8DF7594->unk18A[n + 6]++;
-        (gOamBuffer + 8)[n * 4 + 1] = gUnk_8FA3950[0][(frame + n) % 6].unk4->unk2 | g8DF7594->unk15A[n + 6] & 0x1FF;
-        (gOamBuffer + 8)[n * 4 + 2] = gUnk_8FA3950[0][(frame + n) % 6].unk4->unk4 & 0xFC00 |
-                                 (gUnk_8FA3950[0][(frame + n) % 6].unk4->unk4 + 0x10) & 0x3FF;
+        (gOamBuffer + 8)[n * 4] = gUnk_8FA3950[0][(frame + n) % 6].sprites->attr0 | g8DF7594->xScrollOffsets[n + 6]++;
+        (gOamBuffer + 8)[n * 4 + 1] = gUnk_8FA3950[0][(frame + n) % 6].sprites->attr1 | g8DF7594->yScrollOffsets[n + 6] & 0x1FF;
+        (gOamBuffer + 8)[n * 4 + 2] = gUnk_8FA3950[0][(frame + n) % 6].sprites->attr2 & 0xFC00 |
+                                 (gUnk_8FA3950[0][(frame + n) % 6].sprites->attr2 + 0x10) & 0x3FF;
       }
     }
     else {
@@ -2318,15 +2318,15 @@ static void UpdateGodCardsTurnToStoneOam (void) {
   }
 
   for (j = 0; j < 3; j++) {
-    (gOamBuffer + 80)[j * 4] = g8DF7594->unk1AA[j][0];
-    (gOamBuffer + 80)[j * 4 + 1] = g8DF7594->unk1AA[j][1];
-    (gOamBuffer + 80)[j * 4 + 2] = g8DF7594->unk1AA[j][2];
-    (gOamBuffer + 92)[j * 4] = g8DF7594->unk1AA[j + 3][0];
-    (gOamBuffer + 92)[j * 4 + 1] = g8DF7594->unk1AA[j + 3][1];
-    (gOamBuffer + 92)[j * 4 + 2] = g8DF7594->unk1AA[j + 3][2];
-    (gOamBuffer + 104)[j * 4] = g8DF7594->unk1AA[j + 6][0];
-    (gOamBuffer + 104)[j * 4 + 1] = g8DF7594->unk1AA[j + 6][1];
-    (gOamBuffer + 104)[j * 4 + 2] = g8DF7594->unk1AA[j + 6][2];
+    (gOamBuffer + 80)[j * 4] = g8DF7594->oamWordCache[j][0];
+    (gOamBuffer + 80)[j * 4 + 1] = g8DF7594->oamWordCache[j][1];
+    (gOamBuffer + 80)[j * 4 + 2] = g8DF7594->oamWordCache[j][2];
+    (gOamBuffer + 92)[j * 4] = g8DF7594->oamWordCache[j + 3][0];
+    (gOamBuffer + 92)[j * 4 + 1] = g8DF7594->oamWordCache[j + 3][1];
+    (gOamBuffer + 92)[j * 4 + 2] = g8DF7594->oamWordCache[j + 3][2];
+    (gOamBuffer + 104)[j * 4] = g8DF7594->oamWordCache[j + 6][0];
+    (gOamBuffer + 104)[j * 4 + 1] = g8DF7594->oamWordCache[j + 6][1];
+    (gOamBuffer + 104)[j * 4 + 2] = g8DF7594->oamWordCache[j + 6][2];
   }
 }
 
@@ -2339,7 +2339,7 @@ extern struct {
 void WriteMillenniumItemsScatterOamAffineDouble (void) {
   u8 i;
   for (i = 0; i < 10; i++) {
-    gUnk_8FA3A44->unk4
+    gUnk_8FA3A44->oamEntries
   }
 }*/
 
@@ -2408,10 +2408,10 @@ void ClearIntroCutsceneSharedMemory (void) {
   u16 i;
   u32 temp;
 
-  temp = g8DF7594->unk0;
+  temp = g8DF7594->state;
   for (i = 0; i < 0x4314; i++)
     gSharedMem[i] = 0;
-  g8DF7594->unk0 = temp;
+  g8DF7594->state = temp;
 }
 
 // Placed in its own section so it lands at 0x08004D34 between the
@@ -2448,11 +2448,11 @@ void ShiftMillenniumItemsScatterPalette (void) {
   for (i = 0; i < 15; i++) do {
     gPaletteBuffer[367 - i] = gPaletteBuffer[366 - i];
   } while (0);
-  a = g8DF7594->unkA;
+  a = g8DF7594->frameCounter;
   if ((a & 0x1F) <= 15)
-    gPaletteBuffer[352] = g8DF7594->unk16[0xF & ~a];
+    gPaletteBuffer[352] = g8DF7594->paletteCache[0xF & ~a];
   else
-    gPaletteBuffer[352] = g8DF7594->unk16[0];
+    gPaletteBuffer[352] = g8DF7594->paletteCache[0];
 }
 
 // Placed in its own section so it lands at 0x080045D4 between the
@@ -2460,15 +2460,15 @@ void ShiftMillenniumItemsScatterPalette (void) {
 __attribute__((section(".text_80045D4")))
 void ApplyStoredIntroSpritePaletteFade (void) {
   u8 i;
-  if (g8DF7594->unk156 > 191)
-    g8DF7594->unk156 = 0;
-  else if (g8DF7594->unk156 > 128)
-    g8DF7594->unk156 = 128;
+  if (g8DF7594->fadeLevel1 > 191)
+    g8DF7594->fadeLevel1 = 0;
+  else if (g8DF7594->fadeLevel1 > 128)
+    g8DF7594->fadeLevel1 = 128;
   for (i = 0; i < 32; i++) {
     gPaletteBuffer[256 + i] =
-      g8DF7594->unk36[i] - g8DF7594->unk36[i] * g8DF7594->unk156 / 128
-    | g8DF7594->unk96[i] - g8DF7594->unk96[i] * g8DF7594->unk156 / 128 << 5
-    | g8DF7594->unkF6[i] - g8DF7594->unkF6[i] * g8DF7594->unk156 / 128 << 10;
+      g8DF7594->paletteRed[i] - g8DF7594->paletteRed[i] * g8DF7594->fadeLevel1 / 128
+    | g8DF7594->paletteGreen[i] - g8DF7594->paletteGreen[i] * g8DF7594->fadeLevel1 / 128 << 5
+    | g8DF7594->paletteBlue[i] - g8DF7594->paletteBlue[i] * g8DF7594->fadeLevel1 / 128 << 10;
   }
 }
 
@@ -2559,12 +2559,12 @@ __attribute__((section(".text_8004318")))
 void WriteMillenniumItemsScatterOamAffineErase (void) {
   u8 i;
   u16 (*src)[4];
-  struct Unk8DF7594 *p;
+  struct IntroCutsceneState *p;
   i = 0;
-  src = gUnk_8FA3A44->unk4;
+  src = gUnk_8FA3A44->oamEntries;
   for (; i < 10; i++) {
-    *(u16 *)((u8 *)gOamBuffer + i * 8) = src[i][0] & 0xFF00 | (src[i][0] + (p = g8DF7594)->unk18A[0]) & 0xFF | 0x400;
-    *(u16 *)((u8 *)gOamBuffer + i * 8 + 2) = src[i][1] & 0xFF00 | (src[i][1] + p->unk15A[0]) & 0x1FF;
+    *(u16 *)((u8 *)gOamBuffer + i * 8) = src[i][0] & 0xFF00 | (src[i][0] + (p = g8DF7594)->xScrollOffsets[0]) & 0xFF | 0x400;
+    *(u16 *)((u8 *)gOamBuffer + i * 8 + 2) = src[i][1] & 0xFF00 | (src[i][1] + p->yScrollOffsets[0]) & 0x1FF;
     *(u16 *)((u8 *)gOamBuffer + i * 8 + 4) = src[i][2] & 0xFC00 | (src[i][2] + 0x200) & 0x3FF;
   }
 }
@@ -2574,30 +2574,30 @@ void WriteMillenniumItemsScatterOamAffineErase (void) {
 __attribute__((section(".text_80043D0")))
 void UpdateIntroCutsceneAffineMatrices (void) {
   u16 *oam;
-  u16 a = fix_mul(sin_cos_table[64], fix_inverse((s16)g8DF7594->unk1EA[0]));
-  u16 b = fix_mul(sin_cos_table[0], fix_inverse((s16)g8DF7594->unk1EA[0]));
-  u16 c = fix_mul(-sin_cos_table[0], fix_inverse((s16)g8DF7594->unk1F2[0]));
-  u16 d = fix_mul(sin_cos_table[64], fix_inverse((s16)g8DF7594->unk1F2[0]));
+  u16 a = fix_mul(sin_cos_table[64], fix_inverse((s16)g8DF7594->affineScaleX[0]));
+  u16 b = fix_mul(sin_cos_table[0], fix_inverse((s16)g8DF7594->affineScaleX[0]));
+  u16 c = fix_mul(-sin_cos_table[0], fix_inverse((s16)g8DF7594->affineScaleY[0]));
+  u16 d = fix_mul(sin_cos_table[64], fix_inverse((s16)g8DF7594->affineScaleY[0]));
   oam = (u16 *)((u8 *)gOamBuffer + 6);
   oam[0] = a;
   oam[4] = b;
   oam[8] = c;
   oam[12] = d;
   {
-    u16 e = fix_mul(sin_cos_table[64], fix_inverse((s16)g8DF7594->unk1EA[1]));
-    u16 f = fix_mul(sin_cos_table[0], fix_inverse((s16)g8DF7594->unk1EA[1]));
-    u16 g = fix_mul(-sin_cos_table[0], fix_inverse((s16)g8DF7594->unk1F2[1]));
-    u16 h = fix_mul(sin_cos_table[64], fix_inverse((s16)g8DF7594->unk1F2[1]));
+    u16 e = fix_mul(sin_cos_table[64], fix_inverse((s16)g8DF7594->affineScaleX[1]));
+    u16 f = fix_mul(sin_cos_table[0], fix_inverse((s16)g8DF7594->affineScaleX[1]));
+    u16 g = fix_mul(-sin_cos_table[0], fix_inverse((s16)g8DF7594->affineScaleY[1]));
+    u16 h = fix_mul(sin_cos_table[64], fix_inverse((s16)g8DF7594->affineScaleY[1]));
     oam[48] = e;
     oam[52] = f;
     oam[56] = g;
     oam[60] = h;
   }
   {
-    u16 i = fix_mul(sin_cos_table[64], fix_inverse((s16)g8DF7594->unk1EA[2]));
-    u16 j = fix_mul(sin_cos_table[0], fix_inverse((s16)g8DF7594->unk1EA[2]));
-    u16 k = fix_mul(-sin_cos_table[0], fix_inverse((s16)g8DF7594->unk1F2[2]));
-    u16 l = fix_mul(sin_cos_table[64], fix_inverse((s16)g8DF7594->unk1F2[2]));
+    u16 i = fix_mul(sin_cos_table[64], fix_inverse((s16)g8DF7594->affineScaleX[2]));
+    u16 j = fix_mul(sin_cos_table[0], fix_inverse((s16)g8DF7594->affineScaleX[2]));
+    u16 k = fix_mul(-sin_cos_table[0], fix_inverse((s16)g8DF7594->affineScaleY[2]));
+    u16 l = fix_mul(sin_cos_table[64], fix_inverse((s16)g8DF7594->affineScaleY[2]));
     oam[96] = i;
     oam[100] = j;
     oam[104] = k;
@@ -2610,15 +2610,15 @@ void UpdateIntroCutsceneAffineMatrices (void) {
 __attribute__((section(".text_8004678")))
 void ApplyIntroCutsceneSecondaryPaletteFade (void) {
   u8 i;
-  if (g8DF7594->unk157 > 191)
-    g8DF7594->unk157 = 0;
-  else if (g8DF7594->unk157 > 128)
-    g8DF7594->unk157 = 128;
+  if (g8DF7594->fadeLevel2 > 191)
+    g8DF7594->fadeLevel2 = 0;
+  else if (g8DF7594->fadeLevel2 > 128)
+    g8DF7594->fadeLevel2 = 128;
   for (i = 0; i < 16; i++) {
     gPaletteBuffer[i + 0x90] =
-      g8DF7594->unk36[i + 0x20] - g8DF7594->unk36[i + 0x20] * g8DF7594->unk157 / 128
-    | g8DF7594->unk96[i + 0x20] - g8DF7594->unk96[i + 0x20] * g8DF7594->unk157 / 128 << 5
-    | g8DF7594->unkF6[i + 0x20] - g8DF7594->unkF6[i + 0x20] * g8DF7594->unk157 / 128 << 10;
+      g8DF7594->paletteRed[i + 0x20] - g8DF7594->paletteRed[i + 0x20] * g8DF7594->fadeLevel2 / 128
+    | g8DF7594->paletteGreen[i + 0x20] - g8DF7594->paletteGreen[i + 0x20] * g8DF7594->fadeLevel2 / 128 << 5
+    | g8DF7594->paletteBlue[i + 0x20] - g8DF7594->paletteBlue[i + 0x20] * g8DF7594->fadeLevel2 / 128 << 10;
   }
 }
 
@@ -2630,44 +2630,44 @@ void ApplyIntroCutsceneFinalPaletteFade (void) {
   int temp;
   int temp2;
   int temp3;
-  if (g8DF7594->unk158 > 191)
-    g8DF7594->unk158 = 0;
-  else if (g8DF7594->unk158 > 128)
-    g8DF7594->unk158 = 128;
+  if (g8DF7594->fadeInLevel > 191)
+    g8DF7594->fadeInLevel = 0;
+  else if (g8DF7594->fadeInLevel > 128)
+    g8DF7594->fadeInLevel = 128;
   for (i = 0; i < 32; i++) {
     temp = gPaletteBuffer[i] & 0x1F;
     temp2 = (gPaletteBuffer[i] & (0x1F << 5)) >> 5;
     temp3 = (gPaletteBuffer[i] & (0x1F << 10)) >> 10;
     gPaletteBuffer[i] =
-      temp - temp * g8DF7594->unk158 / 128
-    | (temp2 - temp2 * g8DF7594->unk158 / 128) << 5
-    | (temp3 - temp3 * g8DF7594->unk158 / 128) << 10;
+      temp - temp * g8DF7594->fadeInLevel / 128
+    | (temp2 - temp2 * g8DF7594->fadeInLevel / 128) << 5
+    | (temp3 - temp3 * g8DF7594->fadeInLevel / 128) << 10;
   }
   for (i = 0; i < 16; i++) {
     temp = gPaletteBuffer[0x90 + i] & 0x1F;
     temp2 = (gPaletteBuffer[0x90 + i] & (0x1F << 5)) >> 5;
     temp3 = (gPaletteBuffer[0x90 + i] & (0x1F << 10)) >> 10;
     gPaletteBuffer[0x90 + i] =
-      temp - temp * g8DF7594->unk158 / 128
-    | (temp2 - temp2 * g8DF7594->unk158 / 128) << 5
-    | (temp3 - temp3 * g8DF7594->unk158 / 128) << 10;
+      temp - temp * g8DF7594->fadeInLevel / 128
+    | (temp2 - temp2 * g8DF7594->fadeInLevel / 128) << 5
+    | (temp3 - temp3 * g8DF7594->fadeInLevel / 128) << 10;
   }
   for (i = 0; i < 16; i++) {
     temp = gPaletteBuffer[256 + i] & 0x1F;
     temp2 = (gPaletteBuffer[256 + i] & (0x1F << 5)) >> 5;
     temp3 = (gPaletteBuffer[256 + i] & (0x1F << 10)) >> 10;
     gPaletteBuffer[256 + i] =
-      temp - temp * g8DF7594->unk158 / 128
-    | (temp2 - temp2 * g8DF7594->unk158 / 128) << 5
-    | (temp3 - temp3 * g8DF7594->unk158 / 128) << 10;
+      temp - temp * g8DF7594->fadeInLevel / 128
+    | (temp2 - temp2 * g8DF7594->fadeInLevel / 128) << 5
+    | (temp3 - temp3 * g8DF7594->fadeInLevel / 128) << 10;
   }
 }
 
 struct Oam123_8 {
-  u16 unk0;
-  u16 unk2;
-  u16 unk4;
-  u16 unk6;
+  u16 attr0;
+  u16 attr1;
+  u16 attr2;
+  u16 attr3;
 };
 
 __attribute__((section(".text_8004260")))
@@ -2675,10 +2675,10 @@ void WriteMillenniumItemsScatterOamAffineDouble (void) {
   u8 i;
   struct Oam123_8* src;
   i = 0;
-  src = (struct Oam123_8*)gUnk_8FA3A44->unk4;
+  src = (struct Oam123_8*)gUnk_8FA3A44->oamEntries;
   for (; i < 10; i++) {
-    gOamBuffer[i * 4] = src[i].unk0 & 0xFF00 | (src[i].unk0 + g8DF7594->unk18A[0]) & 0xFF | 0x600;
-    *(u16*)((u8*)gOamBuffer + 2 + i * 8) = src[i].unk2 & 0xFF00 | (src[i].unk2 + g8DF7594->unk15A[0]) & 0x1FF;
-    *(u16*)((u8*)gOamBuffer + 4 + i * 8) = src[i].unk4 & 0xFC00 | (src[i].unk4 + 0x200) & 0x3FF;
+    gOamBuffer[i * 4] = src[i].attr0 & 0xFF00 | (src[i].attr0 + g8DF7594->xScrollOffsets[0]) & 0xFF | 0x600;
+    *(u16*)((u8*)gOamBuffer + 2 + i * 8) = src[i].attr1 & 0xFF00 | (src[i].attr1 + g8DF7594->yScrollOffsets[0]) & 0x1FF;
+    *(u16*)((u8*)gOamBuffer + 4 + i * 8) = src[i].attr2 & 0xFC00 | (src[i].attr2 + 0x200) & 0x3FF;
   }
 }
