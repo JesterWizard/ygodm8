@@ -274,7 +274,7 @@ static void InitOverworld (void)
     gOverworld.objects[0].wander = 1;
     gOverworld.objects[0].x = gMapData[gOverworld.map.id][gOverworld.map.state]->playerInitialState[gOverworld.map.unk4].x;
     gOverworld.objects[0].y = gMapData[gOverworld.map.id][gOverworld.map.state]->playerInitialState[gOverworld.map.unk4].y;
-    sub_8052088(0);
+    ((void (*)(u16))sub_8052088)(0);
 
     j = 13;
     if (sub_804F6C0() & 1)
@@ -288,7 +288,7 @@ static void InitOverworld (void)
         gOverworld.objects[j].wander = 0;
         gOverworld.objects[j].hasShadow = 1;
         gOverworld.objects[j].unk1Dl = 1;
-        sub_8052088(j);
+        ((void (*)(u16))sub_8052088)(j);
         j = 14;
     }
     if (sub_804F6C0() & 2)
@@ -302,7 +302,7 @@ static void InitOverworld (void)
         gOverworld.objects[j].wander = 0;
         gOverworld.objects[j].hasShadow = 1;
         gOverworld.objects[j].unk1Dl = 1;
-        sub_8052088(j);
+        ((void (*)(u16))sub_8052088)(j);
     }
     sub_804F714();
     for (j = 0, i = 1; gMapData[gOverworld.map.id][gOverworld.map.state]->objects[j].spriteId != -1; j++, i++)
@@ -312,7 +312,7 @@ static void InitOverworld (void)
         gOverworld.objects[i].x = gMapData[gOverworld.map.id][gOverworld.map.state]->objects[j].x;
         gOverworld.objects[i].y = gMapData[gOverworld.map.id][gOverworld.map.state]->objects[j].y;
         gOverworld.objects[i].unk8 = gMapData[gOverworld.map.id][gOverworld.map.state]->objects[j].unk11;
-        sub_8052088(i);
+        ((void (*)(u16))sub_8052088)(i);
         gOverworld.objects[i].scriptA = gMapData[gOverworld.map.id][gOverworld.map.state]->objects[j].scriptA;
         gOverworld.objects[i].scriptR = gMapData[gOverworld.map.id][gOverworld.map.state]->objects[j].scriptR;
         gOverworld.objects[i].unkE = 19;
