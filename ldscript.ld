@@ -52,6 +52,8 @@ SECTIONS
     g201EE68 = 0x201EE68;
     gCardNameWorkingBuffer = 0x201EE70;
     gCardNameRenderBuffer = 0x201EEE0;
+    g201EF50 = 0x201EF50;
+    g201EFC0 = 0x201EFC0;
 
     . = 0x02020A00;
     .ewram : {
@@ -1188,6 +1190,7 @@ SECTIONS
         data/data4.o(.rodata);
         src/ante.o(.rodata);
         data/data4.o(.rodata2);
+        src/duel/code_8043EF4.o(.rodata);
         src/duel/monster_effects.o(.rodata);
         src/duel/spell_effects.o(.rodata);
         data/data4.o(.rodata3);
@@ -1473,6 +1476,8 @@ g80DD911 = 0x80DD911;
     g80B95D8 = 0x80B95D8;
     g80B9608 = 0x80B9608;
     g8E0CDF0 = 0x8E0CDF0;
+    g8E0FCDA = 0x8E0FCDA;
+    g8E0FCEE = 0x8E0FCEE;
     g8E0CE00 = 0x8E0CE00;
     gSortableEntries = 0x8E0CC20; /* ROM word holding pointer to 0x02018800 work buffer */
     g80D0444 = 0x80D0444;

@@ -920,133 +920,81 @@ static void EffectDarkPaladin(void)
     }
 }
 
-/*
-static void ReturnFaceDownCardsToHand(struct DuelCard* fieldZone, struct DuelCard* handZone) {
-  u8 j = 0;
-  u8 i = 0;
-  while (i < MAX_ZONES_IN_ROW && j < MAX_ZONES_IN_ROW) {
-    if (fieldZone->id != CARD_NONE && !IsCardFaceUp(fieldZone) && !fieldZone->willChangeSides) {
-      while (j < MAX_ZONES_IN_ROW) {
-        if (handZone->id == CARD_NONE) {
-          CopyCard(handZone, fieldZone);
-          ClearZone(fieldZone);
-          ResetPermStage(handZone);
-          ResetTempStage(handZone);
-          handZone->isDefending = FALSE;
-          handZone->unk4 = 0;
-          handZone->unkTwo = 0;
-          j++;
-          i++;
-          do { do { do { fieldZone++; } while (0); } while (0); } while (0);
-          handZone++;
-          break;
-        }
-        j++;
-        handZone++;
-      }
-    } else {
-      i++;
-      do { fieldZone++; } while (0);
-    }
-  }
-}
-Kept NAKED: best known form above scores normdiff 37 (size 168 vs 172);
-hand/temp-id register priority and copy-block placement still differ.
-*/
-
-
-NAKED
-static void ReturnFaceDownCardsToHand(struct DuelCard* zone, struct DuelCard* zone2)
+static void ReturnFaceDownCardsToHand(struct DuelCard* fieldZone, struct DuelCard* handZone)
 {
-    asm_unified("\n\
-	push {r4, r5, r6, r7, lr}\n\
-	mov r7, r8\n\
-	push {r7}\n\
-	adds r5, r0, #0\n\
-	adds r6, r1, #0\n\
-	movs r7, #0\n\
-	movs r0, #0\n\
-	mov r8, r0\n\
-_08047314:\n\
-	ldrh r0, [r5]\n\
-	cmp r0, #0\n\
-	beq _08047330\n\
-	adds r0, r5, #0\n\
-	bl IsCardFaceUp\n\
-	lsls r0, r0, #0x18\n\
-	cmp r0, #0\n\
-	bne _08047330\n\
-	ldrb r1, [r5, #5]\n\
-	movs r0, #0x20\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	beq _0804737E\n\
-_08047330:\n\
-	adds r0, r7, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r7, r0, #0x18\n\
-	adds r5, #8\n\
-	b _0804739A\n\
-_0804733A:\n\
-	adds r0, r6, #0\n\
-	adds r1, r5, #0\n\
-	bl CopyCard\n\
-	adds r0, r5, #0\n\
-	bl ClearZone\n\
-	adds r0, r6, #0\n\
-	bl ResetPermStage\n\
-	adds r0, r6, #0\n\
-	bl ResetTempStage\n\
-	ldrb r1, [r6, #5]\n\
-	movs r2, #3\n\
-	rsbs r2, r2, #0\n\
-	adds r0, r2, #0\n\
-	ands r1, r0\n\
-	strb r4, [r6, #4]\n\
-	subs r2, #2\n\
-	adds r0, r2, #0\n\
-	ands r1, r0\n\
-	strb r1, [r6, #5]\n\
-	adds r0, r7, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r7, r0, #0x18\n\
-	adds r5, #8\n\
-	mov r0, r8\n\
-	adds r0, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	mov r8, r0\n\
-	adds r6, #8\n\
-	b _0804739A\n\
-_0804737E:\n\
-	mov r0, r8\n\
-	cmp r0, #4\n\
-	bhi _0804739A\n\
-_08047384:\n\
-	ldrh r4, [r6]\n\
-	cmp r4, #0\n\
-	beq _0804733A\n\
-	mov r0, r8\n\
-	adds r0, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	mov r8, r0\n\
-	adds r6, #8\n\
-	cmp r0, #4\n\
-	bls _08047384\n\
-_0804739A:\n\
-	cmp r7, #4\n\
-	bhi _080473A4\n\
-	mov r2, r8\n\
-	cmp r2, #4\n\
-	bls _08047314\n\
-_080473A4:\n\
-	pop {r3}\n\
-	mov r8, r3\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.byte 0x00, 0x00");
+    u8 i = 0;
+    u8 j = 0;
+    u16 id;
+
+    while (i < MAX_ZONES_IN_ROW && j < MAX_ZONES_IN_ROW)
+    {
+        if (fieldZone->id == CARD_NONE || IsCardFaceUp(fieldZone) || fieldZone->willChangeSides)
+        {
+            // The do-while wrappers only adjust register allocation priority.
+            do {
+              do {
+                do {
+                  do {
+                    i++;
+                  } while (0);
+                } while (0);
+              } while (0);
+            } while (0);
+            do {
+              do {
+                do {
+                  do {
+                    do {
+                      do {
+                        do {
+                          do {
+                            fieldZone++;
+                          } while (0);
+                        } while (0);
+                      } while (0);
+                    } while (0);
+                  } while (0);
+                } while (0);
+              } while (0);
+            } while (0);
+        }
+        else
+        {
+            while (j < MAX_ZONES_IN_ROW)
+            {
+                do {
+                  do {
+                    do {
+                      do {
+                        do {
+                          do {
+                            id = handZone->id;
+                          } while (0);
+                        } while (0);
+                      } while (0);
+                    } while (0);
+                  } while (0);
+                } while (0);
+                if (id == CARD_NONE)
+                {
+                    CopyCard(handZone, fieldZone);
+                    ClearZone(fieldZone);
+                    ResetPermStage(handZone);
+                    ResetTempStage(handZone);
+                    handZone->isDefending = FALSE;
+                    handZone->unk4 = 0;
+                    handZone->unkTwo = 0;
+                    i++;
+                    fieldZone++;
+                    j++;
+                    handZone++;
+                    break;
+                }
+                j++;
+                handZone++;
+            }
+        }
+    }
 }
 
 static void EffectKingsKnight(void)

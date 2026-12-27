@@ -242,664 +242,16 @@ void BMenuMain (void) {
   UpdateDuelGfxExceptField();
 }
 
-NAKED
-static void InitBMenu (unsigned char arg0) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, sl\n\
-	mov r6, sb\n\
-	mov r5, r8\n\
-	push {r5, r6, r7}\n\
-	sub sp, #0x2c\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	mov sl, r0\n\
-	movs r6, #0\n\
-_080423AC:\n\
-	lsls r0, r6, #4\n\
-	subs r0, r0, r6\n\
-	lsls r0, r0, #2\n\
-	ldr r1, _0804273C\n\
-	adds r0, r0, r1\n\
-	lsls r1, r6, #6\n\
-	ldr r4, _08042740\n\
-	adds r1, r1, r4\n\
-	ldr r2, _08042744\n\
-	bl CpuSet\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	cmp r6, #0x11\n\
-	bls _080423AC\n\
-	ldr r0, _08042748\n\
-	ldr r2, _0804274C\n\
-	adds r1, r4, r2\n\
-	movs r2, #0x40\n\
-	bl CpuSet\n\
-	ldr r3, _08042750\n\
-	adds r0, r4, r3\n\
-	ldr r1, _08042754\n\
-	ldr r2, _08042758\n\
-	bl CopyStringTilesToVRAMBuffer\n\
-	ldr r1, _0804275C\n\
-	adds r0, r4, r1\n\
-	ldr r1, _08042760\n\
-	ldr r2, _08042764\n\
-	bl CopyStringTilesToVRAMBuffer\n\
-	movs r4, #0xe8\n\
-	lsls r4, r4, #8\n\
-	movs r0, #0\n\
-	movs r1, #0\n\
-	adds r2, r4, #0\n\
-	bl sub_08007FEC\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-	mov sb, r0\n\
-	movs r0, #0x14\n\
-	movs r1, #1\n\
-	adds r2, r4, #0\n\
-	bl sub_08007FEC\n\
-	movs r2, #0xff\n\
-	lsls r2, r2, #8\n\
-	mov r8, r2\n\
-	mov r3, r8\n\
-	ands r3, r0\n\
-	mov r8, r3\n\
-	movs r6, #0\n\
-	adds r7, r4, #0\n\
-_0804241E:\n\
-	adds r5, r6, #4\n\
-	lsls r5, r5, #0x18\n\
-	lsrs r5, r5, #0x18\n\
-	adds r4, r6, #0\n\
-	adds r4, #0x4e\n\
-	mov r0, r8\n\
-	orrs r4, r0\n\
-	lsls r4, r4, #0x10\n\
-	lsrs r4, r4, #0x10\n\
-	adds r0, r5, #0\n\
-	movs r1, #6\n\
-	adds r2, r7, #0\n\
-	adds r3, r4, #0\n\
-	bl sub_800800C\n\
-	adds r0, r5, #0\n\
-	movs r1, #0xc\n\
-	adds r2, r7, #0\n\
-	adds r3, r4, #0\n\
-	bl sub_800800C\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	cmp r6, #3\n\
-	bls _0804241E\n\
-	movs r4, #0xe8\n\
-	lsls r4, r4, #8\n\
-	movs r0, #8\n\
-	movs r1, #6\n\
-	adds r2, r4, #0\n\
-	mov r3, sb\n\
-	bl sub_800800C\n\
-	movs r0, #8\n\
-	movs r1, #0xc\n\
-	adds r2, r4, #0\n\
-	mov r3, sb\n\
-	bl sub_800800C\n\
-	movs r6, #0\n\
-	adds r7, r4, #0\n\
-_08042472:\n\
-	adds r5, r6, #0\n\
-	adds r5, #0xb\n\
-	lsls r5, r5, #0x18\n\
-	lsrs r5, r5, #0x18\n\
-	adds r4, r6, #0\n\
-	adds r4, #0x52\n\
-	mov r1, r8\n\
-	orrs r4, r1\n\
-	lsls r4, r4, #0x10\n\
-	lsrs r4, r4, #0x10\n\
-	adds r0, r5, #0\n\
-	movs r1, #6\n\
-	adds r2, r7, #0\n\
-	adds r3, r4, #0\n\
-	bl sub_800800C\n\
-	adds r0, r5, #0\n\
-	movs r1, #0xc\n\
-	adds r2, r7, #0\n\
-	adds r3, r4, #0\n\
-	bl sub_800800C\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	cmp r6, #5\n\
-	bls _08042472\n\
-	movs r6, #0\n\
-	movs r7, #0xe8\n\
-	lsls r7, r7, #8\n\
-_080424AE:\n\
-	adds r4, r6, #5\n\
-	lsls r4, r4, #0x18\n\
-	lsrs r4, r4, #0x18\n\
-	ldr r5, _08042768\n\
-	adds r5, r6, r5\n\
-	ldrb r3, [r5]\n\
-	adds r3, #0x58\n\
-	mov r2, r8\n\
-	orrs r3, r2\n\
-	adds r0, r4, #0\n\
-	movs r1, #1\n\
-	adds r2, r7, #0\n\
-	bl sub_800800C\n\
-	ldrb r3, [r5]\n\
-	adds r3, #0x5a\n\
-	mov r0, r8\n\
-	orrs r3, r0\n\
-	adds r0, r4, #0\n\
-	movs r1, #2\n\
-	adds r2, r7, #0\n\
-	bl sub_800800C\n\
-	ldrb r3, [r5]\n\
-	adds r3, #0x6c\n\
-	mov r1, r8\n\
-	orrs r3, r1\n\
-	adds r0, r4, #0\n\
-	movs r1, #3\n\
-	adds r2, r7, #0\n\
-	bl sub_800800C\n\
-	ldrb r3, [r5]\n\
-	adds r3, #0x6e\n\
-	mov r2, r8\n\
-	orrs r3, r2\n\
-	adds r0, r4, #0\n\
-	movs r1, #4\n\
-	adds r2, r7, #0\n\
-	bl sub_800800C\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	cmp r6, #9\n\
-	bls _080424AE\n\
-	movs r6, #0\n\
-	movs r5, #0xe8\n\
-	lsls r5, r5, #8\n\
-_08042510:\n\
-	adds r4, r6, #0\n\
-	adds r4, #0xf\n\
-	lsls r4, r4, #0x18\n\
-	lsrs r4, r4, #0x18\n\
-	adds r0, r4, #0\n\
-	movs r1, #3\n\
-	adds r2, r5, #0\n\
-	mov r3, sb\n\
-	bl sub_800800C\n\
-	adds r0, r4, #0\n\
-	movs r1, #4\n\
-	adds r2, r5, #0\n\
-	mov r3, sb\n\
-	bl sub_800800C\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	cmp r6, #1\n\
-	bls _08042510\n\
-	movs r6, #0\n\
-	movs r7, #0xe8\n\
-	lsls r7, r7, #8\n\
-_08042540:\n\
-	adds r5, r6, #0\n\
-	adds r5, #0x11\n\
-	lsls r5, r5, #0x18\n\
-	lsrs r5, r5, #0x18\n\
-	ldr r4, _08042768\n\
-	adds r4, r6, r4\n\
-	ldrb r3, [r4]\n\
-	adds r3, #0x80\n\
-	mov r0, r8\n\
-	orrs r3, r0\n\
-	adds r0, r5, #0\n\
-	movs r1, #1\n\
-	adds r2, r7, #0\n\
-	bl sub_800800C\n\
-	ldrb r3, [r4]\n\
-	adds r3, #0x82\n\
-	mov r1, r8\n\
-	orrs r3, r1\n\
-	adds r0, r5, #0\n\
-	movs r1, #2\n\
-	adds r2, r7, #0\n\
-	bl sub_800800C\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	cmp r6, #9\n\
-	bls _08042540\n\
-	movs r6, #0\n\
-	movs r7, #0xe8\n\
-	lsls r7, r7, #8\n\
-_08042580:\n\
-	adds r4, r6, #5\n\
-	lsls r4, r4, #0x18\n\
-	lsrs r4, r4, #0x18\n\
-	ldr r5, _08042768\n\
-	adds r5, r6, r5\n\
-	ldrb r3, [r5]\n\
-	adds r3, #0x94\n\
-	mov r2, r8\n\
-	orrs r3, r2\n\
-	adds r0, r4, #0\n\
-	movs r1, #9\n\
-	adds r2, r7, #0\n\
-	bl sub_800800C\n\
-	ldrb r3, [r5]\n\
-	adds r3, #0x96\n\
-	mov r0, r8\n\
-	orrs r3, r0\n\
-	adds r0, r4, #0\n\
-	movs r1, #0xa\n\
-	adds r2, r7, #0\n\
-	bl sub_800800C\n\
-	ldrb r3, [r5]\n\
-	adds r3, #0xbc\n\
-	mov r1, r8\n\
-	orrs r3, r1\n\
-	adds r0, r4, #0\n\
-	movs r1, #0xf\n\
-	adds r2, r7, #0\n\
-	bl sub_800800C\n\
-	ldrb r3, [r5]\n\
-	adds r3, #0xbe\n\
-	mov r2, r8\n\
-	orrs r3, r2\n\
-	adds r0, r4, #0\n\
-	movs r1, #0x10\n\
-	adds r2, r7, #0\n\
-	bl sub_800800C\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	cmp r6, #0x13\n\
-	bls _08042580\n\
-  ldr r0, _0804276C\n\
-	adds r0, #0xf4\n\
-	ldrh r0, [r0]\n\
-	bl SetCardInfo\n\
-	movs r6, #0\n\
-	movs r4, #0\n\
-	ldr r0, _08042770\n\
-	ldr r0, [r0]\n\
-	bl GetCurrentLanguageString\n\
-	adds r2, r0, #0\n\
-	ldrb r0, [r2]\n\
-	cmp r0, #0\n\
-	beq _0804263C\n\
-	ldr r5, _08042774\n\
-	cmp r0, #0x24\n\
-	beq _0804263C\n\
-_08042600:\n\
-	ldrb r1, [r2]\n\
-	movs r0, #0\n\
-	ldrsb r0, [r2, r0]\n\
-	cmp r0, #0\n\
-	bge _08042618\n\
-	mov r3, sp\n\
-	adds r0, r3, r6\n\
-	strb r1, [r0]\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	adds r2, #1\n\
-_08042618:\n\
-	mov r0, sp\n\
-	adds r1, r0, r6\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r1]\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	adds r2, #1\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #0x13\n\
-	bhi _08042662\n\
-	ldrb r0, [r2]\n\
-	cmp r0, #0\n\
-	beq _0804263C\n\
-	cmp r0, #0x24\n\
-	bne _08042600\n\
-_0804263C:\n\
-	ldr r5, _08042774\n\
-	cmp r4, #0x13\n\
-	bhi _08042662\n\
-	movs r2, #0x81\n\
-	movs r1, #0x40\n\
-_08042646:\n\
-	mov r3, sp\n\
-	adds r0, r3, r6\n\
-	strb r2, [r0]\n\
-	adds r0, r6, #1\n\
-	add r0, sp\n\
-	strb r1, [r0]\n\
-	adds r0, r6, #2\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #0x13\n\
-	bls _08042646\n\
-_08042662:\n\
-	mov r0, sp\n\
-	adds r1, r0, r6\n\
-	movs r0, #0\n\
-	strb r0, [r1]\n\
-	ldr r2, _08042764\n\
-	adds r0, r5, #0\n\
-	mov r1, sp\n\
-	bl CopyStringTilesToVRAMBuffer\n\
-	ldr r0, _0804276C\n\
-	adds r0, #0xf8\n\
-	ldrh r0, [r0]\n\
-	bl SetCardInfo\n\
-	movs r6, #0\n\
-	movs r4, #0\n\
-	ldr r0, _08042770\n\
-	ldr r0, [r0]\n\
-	bl GetCurrentLanguageString\n\
-	adds r2, r0, #0\n\
-	ldrb r0, [r2]\n\
-	cmp r0, #0\n\
-	beq _080426D6\n\
-	ldr r1, _08042778\n\
-	adds r5, r5, r1\n\
-	cmp r0, #0x24\n\
-	beq _080426D6\n\
-_0804269A:\n\
-	ldrb r1, [r2]\n\
-	movs r0, #0\n\
-	ldrsb r0, [r2, r0]\n\
-	cmp r0, #0\n\
-	bge _080426B2\n\
-	mov r3, sp\n\
-	adds r0, r3, r6\n\
-	strb r1, [r0]\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	adds r2, #1\n\
-_080426B2:\n\
-	mov r0, sp\n\
-	adds r1, r0, r6\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r1]\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	adds r2, #1\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #0x13\n\
-	bhi _080426FC\n\
-	ldrb r0, [r2]\n\
-	cmp r0, #0\n\
-	beq _080426D6\n\
-	cmp r0, #0x24\n\
-	bne _0804269A\n\
-_080426D6:\n\
-	ldr r5, _0804277C\n\
-	cmp r4, #0x13\n\
-	bhi _080426FC\n\
-	movs r2, #0x81\n\
-	movs r1, #0x40\n\
-_080426E0:\n\
-	mov r3, sp\n\
-	adds r0, r3, r6\n\
-	strb r2, [r0]\n\
-	adds r0, r6, #1\n\
-	add r0, sp\n\
-	strb r1, [r0]\n\
-	adds r0, r6, #2\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #0x13\n\
-	bls _080426E0\n\
-_080426FC:\n\
-	mov r0, sp\n\
-	adds r1, r0, r6\n\
-	movs r0, #0\n\
-	strb r0, [r1]\n\
-	ldr r2, _08042764\n\
-	adds r0, r5, #0\n\
-	mov r1, sp\n\
-	bl CopyStringTilesToVRAMBuffer\n\
-  \n\
-  \n\
-	ldr r0, _08042780\n\
-	ldrh r0, [r0]\n\
-	movs r1, #0\n\
-	bl ConvertU16ToDigitBuffer\n\
-	movs r6, #0\n\
-	ldr r1, _08042784\n\
-	adds r7, r5, r1\n\
-	ldr r5, _08042788\n\
-	ldr r4, _0804278C\n\
-	movs r3, #4\n\
-	movs r0, #0xc0\n\
-	lsls r0, r0, #6\n\
-	adds r2, r0, #0\n\
-_0804272A:\n\
-	subs r1, r5, r6\n\
-	lsls r1, r1, #1\n\
-	adds r1, r1, r7\n\
-	subs r0, r3, r6\n\
-	adds r0, r0, r4\n\
-	ldrb r0, [r0]\n\
-	adds r0, #0x41\n\
-	orrs r0, r2\n\
-	b _08042790\n\
-	.align 2, 0\n\
-_0804273C: .4byte 0x080F13D0\n\
-_08042740: .4byte 0x0200EC00\n\
-_08042744: .4byte 0x04000010\n\
-_08042748: .4byte 0x080F30E0\n\
-_0804274C: .4byte 0xFFFF9FA0\n\
-_08042750: .4byte 0xFFFFA020\n\
-_08042754: .4byte gText_Deckcards\n\
-_08042758: .4byte 0x00000801\n\
-_0804275C: .4byte 0xFFFFA300\n\
-_08042760: .4byte 0x08E0D753\n\
-_08042764: .4byte 0x00000901\n\
-_08042768: .4byte g8DF811C\n\
-_0804276C: .4byte gDuel\n\
-_08042770: .4byte gCardInfo\n\
-_08042774: .4byte 0x02009B80\n\
-_08042778: .4byte 0xFFFFFB00\n\
-_0804277C: .4byte 0x02009680\n\
-_08042780: .4byte gDuelLifePoints\n\
-_08042784: .4byte 0xFFFF6D80\n\
-_08042788: .4byte 0x000075AC\n\
-_0804278C: .4byte 0x02021BD0\n\
-_08042790:\n\
-	strh r0, [r1]\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	cmp r6, #4\n\
-	bls _0804272A\n\
-	ldr r0, _080427F4\n\
-	ldrh r0, [r0, #2]\n\
-	movs r1, #0\n\
-	bl ConvertU16ToDigitBuffer\n\
-	movs r6, #0\n\
-	ldr r7, _080427F8\n\
-	ldr r5, _080427FC\n\
-	ldr r4, _08042800\n\
-	movs r3, #4\n\
-	movs r0, #0xc0\n\
-	lsls r0, r0, #6\n\
-	adds r2, r0, #0\n\
-_080427B6:\n\
-	subs r1, r5, r6\n\
-	lsls r1, r1, #1\n\
-	adds r1, r1, r7\n\
-	subs r0, r3, r6\n\
-	adds r0, r0, r4\n\
-	ldrb r0, [r0]\n\
-	adds r0, #0x41\n\
-	orrs r0, r2\n\
-	strh r0, [r1]\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	cmp r6, #4\n\
-	bls _080427B6\n\
-  \n\
-  \n\
-  \n\
-  \n\
-	movs r0, #0\n\
-	bl GetCardsDrawn\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	movs r0, #0\n\
-	bl NumCardsInDeck\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	cmp r0, r4\n\
-	blo _08042804\n\
-	subs r0, r0, r4\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-	b _08042806\n\
-	.align 2, 0\n\
-_080427F4: .4byte gDuelLifePoints\n\
-_080427F8: .4byte 0x02000400\n\
-_080427FC: .4byte 0x000074EC\n\
-_08042800: .4byte 0x02021BD0\n\
-_08042804:\n\
-	movs r0, #0\n\
-_08042806:\n\
-	movs r1, #0\n\
-	bl ConvertU16ToDigitBuffer\n\
-  \n\
-  \n\
-	movs r6, #0\n\
-	ldr r7, _08042858\n\
-	ldr r5, _0804285C\n\
-	ldr r4, _08042860\n\
-	movs r3, #4\n\
-	movs r0, #0xc0\n\
-	lsls r0, r0, #6\n\
-	adds r2, r0, #0\n\
-_0804281C:\n\
-	subs r1, r5, r6\n\
-	lsls r1, r1, #1\n\
-	adds r1, r1, r7\n\
-	subs r0, r3, r6\n\
-	adds r0, r0, r4\n\
-	ldrb r0, [r0]\n\
-	adds r0, #0x41\n\
-	orrs r0, r2\n\
-	strh r0, [r1]\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	cmp r6, #1\n\
-	bls _0804281C\n\
-	movs r0, #1\n\
-	bl GetCardsDrawn\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	movs r0, #1\n\
-	bl NumCardsInDeck\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	cmp r0, r4\n\
-	blo _08042864\n\
-	subs r0, r0, r4\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-	b _08042866\n\
-	.align 2, 0\n\
-_08042858: .4byte 0x02000400\n\
-_0804285C: .4byte 0x0000758A\n\
-_08042860: .4byte 0x02021BD0\n\
-_08042864:\n\
-	movs r0, #0\n\
-_08042866:\n\
-	movs r1, #0\n\
-	bl ConvertU16ToDigitBuffer\n\
-	movs r6, #0\n\
-	ldr r7, _080428E0\n\
-	ldr r5, _080428E4\n\
-	ldr r4, _080428E8\n\
-	movs r3, #4\n\
-	movs r0, #0xc0\n\
-	lsls r0, r0, #6\n\
-	adds r2, r0, #0\n\
-_0804287C:\n\
-	subs r1, r5, r6\n\
-	lsls r1, r1, #1\n\
-	adds r1, r1, r7\n\
-	subs r0, r3, r6\n\
-	adds r0, r0, r4\n\
-	ldrb r0, [r0]\n\
-	adds r0, #0x41\n\
-	orrs r0, r2\n\
-	strh r0, [r1]\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	cmp r6, #1\n\
-	bls _0804287C\n\
-	mov r0, sl\n\
-	bl sub_80428EC\n\
-	bl WaitForVBlank\n\
-	bl sub_8041014\n\
-  \n\
-	movs r1, #0x80\n\
-	lsls r1, r1, #0x13\n\
-	movs r2, #0xec\n\
-	lsls r2, r2, #7\n\
-	adds r0, r2, #0\n\
-	strh r0, [r1]\n\
-	adds r1, #0x42\n\
-	movs r0, #0xf0\n\
-	strh r0, [r1]\n\
-	adds r1, #4\n\
-	movs r0, #0x98\n\
-	strh r0, [r1]\n\
-	adds r1, #3\n\
-	movs r0, #0x36\n\
-	strb r0, [r1]\n\
-	adds r1, #0xb\n\
-	movs r0, #7\n\
-	strh r0, [r1]\n\
-	subs r1, #0xa\n\
-	movs r0, #0x1f\n\
-	strh r0, [r1]\n\
-	add sp, #0x2c\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_080428E0: .4byte 0x02000400\n\
-_080428E4: .4byte 0x000074CA\n\
-_080428E8: .4byte 0x02021BD0");
-}
+union N {
+  unsigned char a[0x4000];
+  u16 b[0x2000];
+}extern gVr;
 
-/*
 static void InitBMenu (unsigned char arg0) {
-  u16 r0;
-  unsigned char i, r4, r4two;
-  u16 sb, r8;
-  unsigned char* name;
+  u16 cardsLeft;
+  unsigned char i, nameCount, drawn;
+  u16 highlightTile, tileBase;
+  const unsigned char* name;
   unsigned char buffer[44];
   for (i = 0; i < 18; i++)
     CpuCopy32(g80F13D0[i], gBgVram.cbb0 + 0xE800 + i * 64, 64);
@@ -907,56 +259,57 @@ static void InitBMenu (unsigned char arg0) {
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x8820, gText_Deckcards, 0x801);
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x8B00, gText_DetailsTurnEndDiscard, 0x901);
 
-  sb = sub_08007FEC(0, 0, 0xE800);
-  r8 = sub_08007FEC(20, 1, 0xE800) & 0xFF00;
+  highlightTile = sub_08007FEC(0, 0, 0xE800);
+  tileBase = sub_08007FEC(20, 1, 0xE800) & 0xFF00;
 
   for (i = 0; i < 4; i++) {
-    sub_800800C(i + 4, 6, 0xE800, i + 78 | r8);
-    sub_800800C(i + 4, 12, 0xE800, i + 78 | r8);
+    sub_800800C(i + 4, 6, 0xE800, i + 78 | tileBase);
+    sub_800800C(i + 4, 12, 0xE800, i + 78 | tileBase);
   }
-  sub_800800C(8, 6, 0xE800, sb);
-  sub_800800C(8, 12, 0xE800, sb);
+  sub_800800C(8, 6, 0xE800, highlightTile);
+  sub_800800C(8, 12, 0xE800, highlightTile);
   for (i = 0; i < 6; i++) {
-    sub_800800C(i + 11, 6, 0xE800, i + 82 | r8);
-    sub_800800C(i + 11, 12, 0xE800, i + 82 | r8);
+    sub_800800C(i + 11, 6, 0xE800, i + 82 | tileBase);
+    sub_800800C(i + 11, 12, 0xE800, i + 82 | tileBase);
   }
   for (i = 0; i < 10; i++) {
-    sub_800800C(i + 5, 1, 0xE800, g8DF811C[i] + 88 | r8);
-    sub_800800C(i + 5, 2, 0xE800, g8DF811C[i] + 90 | r8);
-    sub_800800C(i + 5, 3, 0xE800, g8DF811C[i] + 108 | r8);
-    sub_800800C(i + 5, 4, 0xE800, g8DF811C[i] + 110 | r8);
+    sub_800800C(i + 5, 1, 0xE800, g8DF811C[i] + 88 | tileBase);
+    sub_800800C(i + 5, 2, 0xE800, g8DF811C[i] + 90 | tileBase);
+    sub_800800C(i + 5, 3, 0xE800, g8DF811C[i] + 108 | tileBase);
+    sub_800800C(i + 5, 4, 0xE800, g8DF811C[i] + 110 | tileBase);
   }
   for (i = 0; i < 2; i++) {
-    sub_800800C(i + 15, 3, 0xE800, sb);
-    sub_800800C(i + 15, 4, 0xE800, sb);
+    sub_800800C(i + 15, 3, 0xE800, highlightTile);
+    sub_800800C(i + 15, 4, 0xE800, highlightTile);
   }
   for (i = 0; i < 10; i++) {
-    sub_800800C(i + 17, 1, 0xE800, g8DF811C[i] + 128 | r8);
-    sub_800800C(i + 17, 2, 0xE800, g8DF811C[i] + 130 | r8);
+    sub_800800C(i + 17, 1, 0xE800, g8DF811C[i] + 128 | tileBase);
+    sub_800800C(i + 17, 2, 0xE800, g8DF811C[i] + 130 | tileBase);
   }
   for (i = 0; i < 20; i++) {
-    sub_800800C(i + 5, 9, 0xE800, g8DF811C[i] + 148 | r8);
-    sub_800800C(i + 5, 10, 0xE800, g8DF811C[i] + 150 | r8);
-    sub_800800C(i + 5, 15, 0xE800, g8DF811C[i] + 188 | r8);
-    sub_800800C(i + 5, 16, 0xE800, g8DF811C[i] + 190 | r8);
+    sub_800800C(i + 5, 9, 0xE800, g8DF811C[i] + 148 | tileBase);
+    sub_800800C(i + 5, 10, 0xE800, g8DF811C[i] + 150 | tileBase);
+    sub_800800C(i + 5, 15, 0xE800, g8DF811C[i] + 188 | tileBase);
+    sub_800800C(i + 5, 16, 0xE800, g8DF811C[i] + 190 | tileBase);
   }
 
   SetCardInfo(gDuel.duelistbattleState[ACTIVE_DUELIST].graveyard);
   i = 0;
-  r4 = 0;
+  nameCount = 0;
   name = GetCurrentLanguageString(gCardInfo.name);
-  while (r4 < 20 && *name && *name != '$') {
-    if (*name > 127) {
-      buffer[i] = *name;
+  while (nameCount < 20 && *name && *name != '$') {
+    u8 temp = *name;
+    if (temp > 127) {
+      buffer[i] = temp;
       i++;
       name++;
     }
     buffer[i] = *name;
     i++;
     name++;
-    r4++;
+    nameCount++;
   }
-  for (; r4 < 20; r4++) {
+  for (; nameCount < 20; nameCount++) {
     buffer[i] = 129;
     buffer[i + 1] = 64;
     i += 2;
@@ -964,20 +317,21 @@ static void InitBMenu (unsigned char arg0) {
   buffer[i] = 0;
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x9780, buffer, 0x901);
 
-  SetCardInfo(gDuel.duelistbattleState[1].graveyard);
-  i = 0, r4 = 0, name = GetCurrentLanguageString(gCardInfo.name);
-  while (r4 < 20 && *name && *name != '$') {
-    if (*name > 127) {
-      buffer[i] = *name;
+  SetCardInfo(gDuel.duelistbattleState[INACTIVE_DUELIST].graveyard);
+  i = 0, nameCount = 0, name = GetCurrentLanguageString(gCardInfo.name);
+  while (nameCount < 20 && *name && *name != '$') {
+    u8 temp = *name;
+    if (temp > 127) {
+      buffer[i] = temp;
       i++;
       name++;
     }
     buffer[i] = *name;
     i++;
     name++;
-    r4++;
+    nameCount++;
   }
-  for (; r4 < 20; r4++) {
+  for (; nameCount < 20; nameCount++) {
     buffer[i] = 129;
     buffer[i + 1] = 64;
     i += 2;
@@ -985,34 +339,35 @@ static void InitBMenu (unsigned char arg0) {
   buffer[i] = 0;
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x9280, buffer, 0x901);
 
+  // Write the digit tiles through the VRAM buffer viewed as u16s.
   ConvertU16ToDigitBuffer(gDuelLifePoints[DUEL_PLAYER], DIGIT_FLAG_NONE);
   for (i = 0; i < 5; i++) {
-    *(u16*)(gBgVram.cbb0 + (0x75AC - i) * 2) = gDigitBufferU16[4 - i] + 65 | 0x3000;
+    ((union N*)&gBgVram)->b[0x75AC - i] = gDigitBufferU16[4 - i] + 65 | 0x3000;
   }
   ConvertU16ToDigitBuffer(gDuelLifePoints[DUEL_OPPONENT], DIGIT_FLAG_NONE);
   for (i = 0; i < 5; i++) {
-    *(u16*)(gBgVram.cbb0 + (0x74EC - i) * 2) = gDigitBufferU16[4 - i] + 65 | 0x3000;
+    ((union N*)&gBgVram)->b[0x74EC - i] = gDigitBufferU16[4 - i] + 65 | 0x3000;
   }
-  r4two = GetCardsDrawn(0);
-  r0 = (unsigned char)NumCardsInDeck(0);
-  if (r0 >= r4two)
-    r0 -= r4two;
+  drawn = GetCardsDrawn(0);
+  cardsLeft = (unsigned char)NumCardsInDeck(0);
+  if (cardsLeft >= drawn)
+    cardsLeft -= drawn;
   else
-    r0 = 0;
-  ConvertU16ToDigitBuffer(r0, DIGIT_FLAG_NONE);
+    cardsLeft = 0;
+  ConvertU16ToDigitBuffer(cardsLeft, DIGIT_FLAG_NONE);
 
   for (i = 0; i < 2; i++)
-    *(u16*)(gBgVram.cbb0 + (0x758A - i) * 2) = gDigitBufferU16[4 - i] + 65 | 0x3000;
+    ((union N*)&gBgVram)->b[0x758A - i] = gDigitBufferU16[4 - i] + 65 | 0x3000;
 
-  r4two = GetCardsDrawn(1);
-  r0 = (unsigned char)NumCardsInDeck(1);
-  if (r0 >= r4two)
-    r0 -= r4two;
+  drawn = GetCardsDrawn(1);
+  cardsLeft = (unsigned char)NumCardsInDeck(1);
+  if (cardsLeft >= drawn)
+    cardsLeft -= drawn;
   else
-    r0 = 0;
-  ConvertU16ToDigitBuffer(r0, DIGIT_FLAG_NONE);
+    cardsLeft = 0;
+  ConvertU16ToDigitBuffer(cardsLeft, DIGIT_FLAG_NONE);
   for (i = 0; i < 2; i++)
-    *(u16*)(gBgVram.cbb0 + (0x74CA - i) * 2) = gDigitBufferU16[4 - i] + 65 | 0x3000;
+    ((union N*)&gBgVram)->b[0x74CA - i] = gDigitBufferU16[4 - i] + 65 | 0x3000;
   sub_80428EC(arg0);
   WaitForVBlank();
   sub_8041014();
@@ -1022,12 +377,7 @@ static void InitBMenu (unsigned char arg0) {
   (*(vu8 *)(REG_BASE + 0x49)) = 0x36;
   REG_BLDY = 7;
   REG_WINOUT = 31;
-}*/
-
-union N {
-  unsigned char a[0x4000];
-  u16 b[0x2000];
-}extern gVr;
+}
 
 static void sub_80428EC (unsigned char arg0) {
   unsigned char i;

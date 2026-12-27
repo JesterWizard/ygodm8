@@ -475,14 +475,16 @@ void sub_801F658 (void) {
   REG_BLDALPHA = 0x10;
   REG_BLDY = 4;
 }
-/*
+
 void ShowCardDetailView (void) {
   u8 i;
-  u8* text;
+  u8 j;
+  const u8 *text;
+  u8 *separator;
   u8 buffer[144];
   for (i = 0; i < 2; i++)
     CpuFastFill16(0, g201CB60[i], 4480);
-  text = gCardInfo.unk8;
+  text = gCardInfo.description;
   text += 2;
   text = GetCurrentLanguageString(text);
   if (*text == '^') {
@@ -518,8 +520,6 @@ void ShowCardDetailView (void) {
     }
     text++;
     for (g201CB58 = 0; g201CB58 < g201CB59; g201CB58++) {
-      // j is the number of characters, as opposed to number of bytes
-      // since special characters are 2 bytes.
       for (i = 0, j = 0; *text != '^';) {
         buffer[i] = *text;
         if (*text > 127) {
@@ -534,9 +534,10 @@ void ShowCardDetailView (void) {
           buffer[i] = ' ';
           i++;
           if (g201CB58) {
-            buffer[i] = g80B96B8[0];
+            separator = g80B96B8;
+            buffer[i] = separator[0];
             i++;
-            buffer[i] = g80B96B8[1];
+            buffer[i] = separator[1];
           }
           else {
             buffer[i] = ' ';
@@ -558,13 +559,14 @@ void ShowCardDetailView (void) {
           i++;
           j++;
         }
-        buffer[i] = g80B96BC[0];
+        separator = g80B96BC;
+        buffer[i] = separator[0];
         i++;
-        buffer[i] = g80B96BC[1];
+        buffer[i] = separator[1];
         i++;
       }
       buffer[i] = 0;
-      CopyStringTilesToVRAMBuffer(g201CB60[g201CB58], buffer, 0x901); //TODO: rename function since it's not copied to the regular VRAM buffer?
+      CopyStringTilesToVRAMBuffer(g201CB60[g201CB58], buffer, 0x901);
       text++;
     }
   }
@@ -590,7 +592,6 @@ void ShowCardDetailView (void) {
     CopyStringTilesToVRAMBuffer(g201CB60[0], buffer, 0x901);
     g201CB59 = 0;
   }
-  // _0801F97C
   g201CB58 = 0;
   sub_801FB2C();
   sub_800B618(g201CB60[g201CB58]);
@@ -607,7 +608,7 @@ void ShowCardDetailView (void) {
       sub_800BCB0(g201CB60[g201CB58]);
       LoadCharblock1();
     }
-    if (gNewButtons & DPAD_DOWN && g201CB59 > 1 && g201CB59 < g201CB58 - 1) {
+    if (gNewButtons & DPAD_DOWN && g201CB59 > 1 && g201CB58 < g201CB59 - 1) {
       g201CB58++;
       PlayMusic(SFX_MOVE_CURSOR);
       sub_800BCB0(g201CB60[g201CB58]);
@@ -619,482 +620,6 @@ void ShowCardDetailView (void) {
   }
   PlayMusic(SFX_CANCEL);
   sub_801FB2C();
-}*/
-
-NAKED
-void ShowCardDetailView (void) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, sl\n\
-	mov r6, sb\n\
-	mov r5, r8\n\
-	push {r5, r6, r7}\n\
-	sub sp, #0x94\n\
-	movs r4, #0\n\
-	add r5, sp, #0x90\n\
-_0801F6C0:\n\
-	movs r0, #0\n\
-	str r0, [r5]\n\
-	lsls r1, r4, #3\n\
-	adds r1, r1, r4\n\
-	lsls r1, r1, #2\n\
-	subs r1, r1, r4\n\
-	lsls r1, r1, #7\n\
-	ldr r6, _0801F710\n\
-	adds r1, r1, r6\n\
-	adds r0, r5, #0\n\
-	ldr r2, _0801F714\n\
-	bl CpuFastSet\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #1\n\
-	bls _0801F6C0\n\
-	ldr r0, _0801F718\n\
-	ldr r2, [r0, #8]\n\
-	adds r2, #2\n\
-	adds r0, r2, #0\n\
-	bl GetCurrentLanguageString\n\
-	adds r2, r0, #0\n\
-	ldrb r0, [r2]\n\
-	cmp r0, #0x5e\n\
-	beq _0801F6FA\n\
-	b _0801F904\n\
-_0801F6FA:\n\
-	adds r2, #1\n\
-	ldrb r0, [r2]\n\
-	subs r0, #0x32\n\
-	cmp r0, #7\n\
-	bhi _0801F7A0\n\
-	lsls r0, r0, #2\n\
-	ldr r1, _0801F71C\n\
-	adds r0, r0, r1\n\
-	ldr r0, [r0]\n\
-	mov pc, r0\n\
-	.align 2, 0\n\
-_0801F710: .4byte 0x0201CB60\n\
-_0801F714: .4byte 0x01000460\n\
-_0801F718: .4byte gCardInfo\n\
-_0801F71C: .4byte 0x0801F720\n\
-_0801F720: @ jump table\n\
-	.4byte _0801F740 @ case 0\n\
-	.4byte _0801F74C @ case 1\n\
-	.4byte _0801F758 @ case 2\n\
-	.4byte _0801F764 @ case 3\n\
-	.4byte _0801F770 @ case 4\n\
-	.4byte _0801F77C @ case 5\n\
-	.4byte _0801F788 @ case 6\n\
-	.4byte _0801F794 @ case 7\n\
-_0801F740:\n\
-	ldr r1, _0801F748\n\
-	movs r0, #2\n\
-	b _0801F7A4\n\
-	.align 2, 0\n\
-_0801F748: .4byte 0x0201CB59\n\
-_0801F74C:\n\
-	ldr r1, _0801F754\n\
-	movs r0, #3\n\
-	b _0801F7A4\n\
-	.align 2, 0\n\
-_0801F754: .4byte 0x0201CB59\n\
-_0801F758:\n\
-	ldr r1, _0801F760\n\
-	movs r0, #4\n\
-	b _0801F7A4\n\
-	.align 2, 0\n\
-_0801F760: .4byte 0x0201CB59\n\
-_0801F764:\n\
-	ldr r1, _0801F76C\n\
-	movs r0, #5\n\
-	b _0801F7A4\n\
-	.align 2, 0\n\
-_0801F76C: .4byte 0x0201CB59\n\
-_0801F770:\n\
-	ldr r1, _0801F778\n\
-	movs r0, #6\n\
-	b _0801F7A4\n\
-	.align 2, 0\n\
-_0801F778: .4byte 0x0201CB59\n\
-_0801F77C:\n\
-	ldr r1, _0801F784\n\
-	movs r0, #7\n\
-	b _0801F7A4\n\
-	.align 2, 0\n\
-_0801F784: .4byte 0x0201CB59\n\
-_0801F788:\n\
-	ldr r1, _0801F790\n\
-	movs r0, #8\n\
-	b _0801F7A4\n\
-	.align 2, 0\n\
-_0801F790: .4byte 0x0201CB59\n\
-_0801F794:\n\
-	ldr r1, _0801F79C\n\
-	movs r0, #9\n\
-	b _0801F7A4\n\
-	.align 2, 0\n\
-_0801F79C: .4byte 0x0201CB59\n\
-_0801F7A0:\n\
-	ldr r1, _0801F82C\n\
-	movs r0, #1\n\
-_0801F7A4:\n\
-	strb r0, [r1]\n\
-	mov sl, r1\n\
-	adds r2, #1\n\
-	ldr r1, _0801F830\n\
-	movs r0, #0\n\
-	strb r0, [r1]\n\
-	mov r3, sl\n\
-	ldrb r0, [r3]\n\
-	cmp r0, #0\n\
-	bne _0801F7BA\n\
-	b _0801F97C\n\
-_0801F7BA:\n\
-	ldr r0, _0801F834\n\
-	mov sb, r0\n\
-	adds r7, r1, #0\n\
-	mov r8, r7\n\
-_0801F7C2:\n\
-	movs r4, #0\n\
-	movs r5, #0\n\
-	ldrb r1, [r2]\n\
-	cmp r1, #0x5e\n\
-	beq _0801F854\n\
-	ldr r6, _0801F838\n\
-_0801F7CE:\n\
-	mov r3, sp\n\
-	adds r0, r3, r4\n\
-	strb r1, [r0]\n\
-	movs r0, #0\n\
-	ldrsb r0, [r2, r0]\n\
-	cmp r0, #0\n\
-	bge _0801F7EA\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	adds r2, #1\n\
-	adds r1, r3, r4\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r1]\n\
-_0801F7EA:\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	adds r2, #1\n\
-	adds r0, r5, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	cmp r5, #0xc\n\
-	bne _0801F84E\n\
-	mov r1, sp\n\
-	adds r0, r1, r4\n\
-	movs r1, #0x20\n\
-	strb r1, [r0]\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	mov r3, r8\n\
-	ldrb r0, [r3]\n\
-	cmp r0, #0\n\
-	beq _0801F83C\n\
-	adds r3, r6, #0\n\
-	mov r0, sp\n\
-	adds r1, r0, r4\n\
-	ldrb r0, [r3]\n\
-	strb r0, [r1]\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	mov r0, sp\n\
-	adds r1, r0, r4\n\
-	ldrb r0, [r3, #1]\n\
-	strb r0, [r1]\n\
-	b _0801F842\n\
-	.align 2, 0\n\
-_0801F82C: .4byte 0x0201CB59\n\
-_0801F830: .4byte 0x0201CB58\n\
-_0801F834: .4byte 0x0201CB60\n\
-_0801F838: .4byte 0x080B96B8\n\
-_0801F83C:\n\
-	mov r3, sp\n\
-	adds r0, r3, r4\n\
-	strb r1, [r0]\n\
-_0801F842:\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	adds r0, r5, #2\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-_0801F84E:\n\
-	ldrb r1, [r2]\n\
-	cmp r1, #0x5e\n\
-	bne _0801F7CE\n\
-_0801F854:\n\
-	mov r0, r8\n\
-	ldrb r1, [r0]\n\
-	mov r3, sl\n\
-	ldrb r0, [r3]\n\
-	subs r0, #1\n\
-	cmp r1, r0\n\
-	blt _0801F882\n\
-	adds r6, r2, #1\n\
-	cmp r5, #0x45\n\
-	bhi _0801F8C0\n\
-	movs r1, #0x20\n\
-_0801F86A:\n\
-	mov r2, sp\n\
-	adds r0, r2, r4\n\
-	strb r1, [r0]\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	adds r0, r5, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	cmp r5, #0x45\n\
-	bls _0801F86A\n\
-	b _0801F8C0\n\
-_0801F882:\n\
-	adds r6, r2, #1\n\
-	ldr r2, _0801F8F8\n\
-	cmp r5, #0x44\n\
-	bhi _0801F8A2\n\
-	movs r1, #0x20\n\
-_0801F88C:\n\
-	mov r3, sp\n\
-	adds r0, r3, r4\n\
-	strb r1, [r0]\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	adds r0, r5, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	cmp r5, #0x44\n\
-	bls _0801F88C\n\
-_0801F8A2:\n\
-	adds r3, r2, #0\n\
-	mov r0, sp\n\
-	adds r1, r0, r4\n\
-	ldrb r0, [r3]\n\
-	strb r0, [r1]\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	mov r2, sp\n\
-	adds r1, r2, r4\n\
-	ldrb r0, [r3, #1]\n\
-	strb r0, [r1]\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-_0801F8C0:\n\
-	mov r3, sp\n\
-	adds r1, r3, r4\n\
-	movs r0, #0\n\
-	strb r0, [r1]\n\
-	ldrb r1, [r7]\n\
-	lsls r0, r1, #3\n\
-	adds r0, r0, r1\n\
-	lsls r0, r0, #2\n\
-	subs r0, r0, r1\n\
-	lsls r0, r0, #7\n\
-	add r0, sb\n\
-	mov r1, sp\n\
-	ldr r2, _0801F8FC\n\
-	bl CopyStringTilesToVRAMBuffer\n\
-	adds r2, r6, #0\n\
-	ldrb r0, [r7]\n\
-	adds r0, #1\n\
-	strb r0, [r7]\n\
-	ldr r1, _0801F900\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	ldrb r1, [r1]\n\
-	cmp r0, r1\n\
-	bhs _0801F8F4\n\
-	b _0801F7C2\n\
-_0801F8F4:\n\
-	b _0801F97C\n\
-	.align 2, 0\n\
-_0801F8F8: .4byte 0x080B96BC\n\
-_0801F8FC: .4byte 0x00000901\n\
-_0801F900: .4byte 0x0201CB59\n\
-_0801F904:\n\
-	movs r4, #0\n\
-	movs r5, #0\n\
-	mov sb, r6\n\
-	cmp r0, #0\n\
-	beq _0801F966\n\
-	cmp r0, #0x24\n\
-	beq _0801F966\n\
-	movs r3, #0x20\n\
-_0801F914:\n\
-	mov r1, sp\n\
-	adds r0, r1, r4\n\
-	ldrb r1, [r2]\n\
-	strb r1, [r0]\n\
-	movs r0, #0\n\
-	ldrsb r0, [r2, r0]\n\
-	cmp r0, #0\n\
-	bge _0801F934\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	adds r2, #1\n\
-	mov r0, sp\n\
-	adds r1, r0, r4\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r1]\n\
-_0801F934:\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	adds r2, #1\n\
-	adds r0, r5, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	cmp r5, #0xc\n\
-	bne _0801F95C\n\
-	mov r1, sp\n\
-	adds r0, r1, r4\n\
-	strb r3, [r0]\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	adds r0, r1, r4\n\
-	strb r3, [r0]\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-_0801F95C:\n\
-	ldrb r0, [r2]\n\
-	cmp r0, #0\n\
-	beq _0801F966\n\
-	cmp r0, #0x24\n\
-	bne _0801F914\n\
-_0801F966:\n\
-	mov r2, sp\n\
-	adds r0, r2, r4\n\
-	movs r4, #0\n\
-	strb r4, [r0]\n\
-	ldr r2, _0801FA4C\n\
-	mov r0, sb\n\
-	mov r1, sp\n\
-	bl CopyStringTilesToVRAMBuffer\n\
-	ldr r0, _0801FA50\n\
-	strb r4, [r0]\n\
-_0801F97C:\n\
-	ldr r4, _0801FA54\n\
-	movs r0, #0\n\
-	strb r0, [r4]\n\
-	bl sub_801FB2C\n\
-	ldrb r1, [r4]\n\
-	lsls r0, r1, #3\n\
-	adds r0, r0, r1\n\
-	lsls r0, r0, #2\n\
-	subs r0, r0, r1\n\
-	lsls r0, r0, #7\n\
-	ldr r1, _0801FA58\n\
-	adds r0, r0, r1\n\
-	bl sub_800B618\n\
-	bl sub_801FA84\n\
-	ldr r0, _0801FA5C\n\
-	bl SetVBlankCallback\n\
-	bl WaitForVBlank\n\
-	bl sub_801FB38\n\
-	ldr r0, _0801FA60\n\
-	bl SetVBlankCallback\n\
-	bl WaitForVBlank\n\
-	ldr r5, _0801FA64\n\
-_0801F9B8:\n\
-	ldrh r1, [r5]\n\
-	movs r0, #0x40\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	beq _0801F9F4\n\
-	ldr r0, _0801FA50\n\
-	ldrb r0, [r0]\n\
-	cmp r0, #1\n\
-	bls _0801F9F4\n\
-	ldr r4, _0801FA54\n\
-	ldrb r0, [r4]\n\
-	cmp r0, #0\n\
-	beq _0801F9F4\n\
-	subs r0, #1\n\
-	strb r0, [r4]\n\
-	movs r0, #0x36\n\
-	bl PlayMusic\n\
-	ldrb r1, [r4]\n\
-	lsls r0, r1, #3\n\
-	adds r0, r0, r1\n\
-	lsls r0, r0, #2\n\
-	subs r0, r0, r1\n\
-	lsls r0, r0, #7\n\
-	ldr r1, _0801FA58\n\
-	adds r0, r0, r1\n\
-	bl sub_800BCB0\n\
-	bl LoadCharblock1\n\
-_0801F9F4:\n\
-	ldrh r1, [r5]\n\
-	movs r0, #0x80\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	beq _0801FA32\n\
-	ldr r2, _0801FA50\n\
-	ldrb r0, [r2]\n\
-	cmp r0, #1\n\
-	bls _0801FA32\n\
-	ldr r4, _0801FA54\n\
-	ldrb r1, [r4]\n\
-	subs r0, #1\n\
-	cmp r1, r0\n\
-	bge _0801FA32\n\
-	adds r0, r1, #1\n\
-	strb r0, [r4]\n\
-	movs r0, #0x36\n\
-	bl PlayMusic\n\
-	ldrb r1, [r4]\n\
-	lsls r0, r1, #3\n\
-	adds r0, r0, r1\n\
-	lsls r0, r0, #2\n\
-	subs r0, r0, r1\n\
-	lsls r0, r0, #7\n\
-	ldr r1, _0801FA58\n\
-	adds r0, r0, r1\n\
-	bl sub_800BCB0\n\
-	bl LoadCharblock1\n\
-_0801FA32:\n\
-	ldrh r1, [r5]\n\
-	movs r0, #2\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	bne _0801FA68\n\
-	movs r0, #1\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	bne _0801FA68\n\
-	bl WaitForVBlank\n\
-	b _0801F9B8\n\
-	.align 2, 0\n\
-_0801FA4C: .4byte 0x00000901\n\
-_0801FA50: .4byte 0x0201CB59\n\
-_0801FA54: .4byte 0x0201CB58\n\
-_0801FA58: .4byte 0x0201CB60\n\
-_0801FA5C: .4byte 0x0801FADD\n\
-_0801FA60: .4byte 0x0801FB15\n\
-_0801FA64: .4byte gNewButtons\n\
-_0801FA68:\n\
-	movs r0, #0x38\n\
-	bl PlayMusic\n\
-	bl sub_801FB2C\n\
-	add sp, #0x94\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0");
 }
 
 void sub_801FA84 (void) {

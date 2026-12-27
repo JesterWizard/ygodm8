@@ -16,6 +16,7 @@ extern struct Unk8DF76F8 {
 
 extern u16 gOamBuffer[];
 void sub_80055D8 (void);
+void sub_8005590 (void);
 
 
 extern u16 gPressedButtons;
@@ -67,35 +68,39 @@ void sub_80056F8 (void);
 void ClearGraphicsBuffers (void);
 
 
-/*
 void WorldMapMain (void) {
-  unsigned char r4 = sub_80056CC(g2020DC8);
-  unsigned char r7 = g2020DD0 & 0xF;
-  LoadWorldMapGfx(r4, r7);
+  unsigned char cursor = sub_80056CC(g2020DC8);
+  unsigned char state = g2020DD0 & 0xF;
+  unsigned char *tbl;
+  u16 *avail;
+  LoadWorldMapGfx(cursor, state);
   PlayMusic(MUSIC_WORLD_MAP);
+  // Form tbl addresses as cursor + tbl: retail adds the index first.
+  tbl = gUnk_8DF7A18;
+  avail = gUnk_8DF79F8;
   while (!(gNewButtons & 3)) {
     if (gPressedButtons & 0xF0) {
       if (gUnk_8DF7A28->unk0 & 0x60)
         do {
-          if (r4)
-            r4--;
+          if (cursor)
+            cursor--;
           else
-            r4 = 12;
+            cursor = 12;
           PlayMusic(SFX_MOVE_CURSOR);
-        } while (!(gUnk_8DF79F8[r7] >> gUnk_8DF7A18[r4] & 1));
+        } while (!((avail[state] >> *(unsigned char *)(cursor + (u32)tbl)) & 1));
       else if (gUnk_8DF7A28->unk0 & 0x90)
         do {
-          if (r4 < 12)
-            r4++;
+          if (cursor < 12)
+            cursor++;
           else
-            r4 = 0;
+            cursor = 0;
           PlayMusic(SFX_MOVE_CURSOR);
-        } while (!(gUnk_8DF79F8[r7] >> gUnk_8DF7A18[r4] & 1));
-      sub_80054C4(gUnk_8DF7A18[r4]);
+        } while (!((avail[state] >> *(unsigned char *)(cursor + (u32)tbl)) & 1));
+      sub_80054C4(*(unsigned char *)(cursor + (u32)tbl));
     }
     sub_80056AC();
-    sub_800521C(gUnk_8DF7A18[r4]);
-    sub_80052E4(r7);
+    sub_800521C(*(unsigned char *)(cursor + (u32)tbl));
+    sub_80052E4(state);
     LoadOam();
     LoadPalettes();
     WaitForVBlank();
@@ -108,151 +113,7 @@ void WorldMapMain (void) {
   LoadPalettes();
   LoadVRAM();
   DisableDisplay();
-  g2020DCC = gUnk_8DF7A18[r4];
-}*/
-
-NAKED
-void WorldMapMain (void) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, r8\n\
-	push {r7}\n\
-	ldr r0, _08004E90\n\
-	ldrb r0, [r0]\n\
-	bl sub_80056CC\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	ldr r0, _08004E94\n\
-	ldrb r0, [r0]\n\
-	movs r7, #0xf\n\
-	ands r7, r0\n\
-	adds r0, r4, #0\n\
-	adds r1, r7, #0\n\
-	bl LoadWorldMapGfx\n\
-	movs r0, #3\n\
-	bl PlayMusic\n\
-	ldr r6, _08004E98\n\
-	ldr r0, _08004E9C\n\
-	mov r8, r0\n\
-	b _08004F4A\n\
-	.align 2, 0\n\
-_08004E90: .4byte 0x02020DC8\n\
-_08004E94: .4byte 0x02020DD0\n\
-_08004E98: .4byte gUnk_8DF7A18\n\
-_08004E9C: .4byte gUnk_8DF79F8\n\
-\n\
-\n\
-\n\
-_08004EA0:\n\
-	ldr r0, _08004ECC\n\
-	ldrh r1, [r0]\n\
-	movs r0, #0xf0\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	beq _08004F28\n\
-	ldr r0, _08004ED0\n\
-	ldr r0, [r0]\n\
-	ldrh r1, [r0]\n\
-	movs r0, #0x60\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	beq _08004EEE\n\
-	lsls r0, r7, #1\n\
-	mov r1, r8\n\
-	adds r5, r0, r1\n\
-_08004EC0:\n\
-	cmp r4, #0\n\
-	beq _08004ED4\n\
-	subs r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	b _08004ED6\n\
-	.align 2, 0\n\
-_08004ECC: .4byte gPressedButtons\n\
-_08004ED0: .4byte gUnk_8DF7A28\n\
-_08004ED4:\n\
-	movs r4, #0xc\n\
-_08004ED6:\n\
-	movs r0, #0x36\n\
-	bl PlayMusic\n\
-	ldrh r0, [r5]\n\
-	adds r1, r4, r6\n\
-	ldrb r1, [r1]\n\
-	asrs r0, r1\n\
-	movs r1, #1\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	beq _08004EC0\n\
-	b _08004F20\n\
-_08004EEE:\n\
-	movs r0, #0x90\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	beq _08004F20\n\
-	lsls r0, r7, #1\n\
-	mov r1, r8\n\
-	adds r5, r0, r1\n\
-_08004EFC:\n\
-	cmp r4, #0xb\n\
-	bhi _08004F08\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	b _08004F0A\n\
-_08004F08:\n\
-	movs r4, #0\n\
-_08004F0A:\n\
-	movs r0, #0x36\n\
-	bl PlayMusic\n\
-	ldrh r0, [r5]\n\
-	adds r1, r4, r6\n\
-	ldrb r1, [r1]\n\
-	asrs r0, r1\n\
-	movs r1, #1\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	beq _08004EFC\n\
-_08004F20:\n\
-	adds r0, r4, r6\n\
-	ldrb r0, [r0]\n\
-	bl sub_80054C4\n\
-_08004F28:\n\
-	bl sub_80056AC\n\
-	adds r0, r4, r6\n\
-	ldrb r0, [r0]\n\
-	bl sub_800521C\n\
-	adds r0, r7, #0\n\
-	bl sub_80052E4\n\
-	bl LoadOam\n\
-	bl LoadPalettes\n\
-	bl WaitForVBlank\n\
-	bl sub_8005590\n\
-_08004F4A:\n\
-	ldr r0, _08004F88\n\
-	ldrh r1, [r0]\n\
-	movs r0, #3\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	beq _08004EA0\n\
-	movs r0, #0x37\n\
-	bl PlayMusic\n\
-	bl sub_80056F8\n\
-	bl ClearGraphicsBuffers\n\
-	bl LoadOam\n\
-	bl LoadPalettes\n\
-	bl LoadVRAM\n\
-	bl DisableDisplay\n\
-	ldr r0, _08004F8C\n\
-	adds r1, r4, r6\n\
-	ldrb r1, [r1]\n\
-	strb r1, [r0]\n\
-	pop {r3}\n\
-	mov r8, r3\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_08004F88: .4byte gNewButtons\n\
-_08004F8C: .4byte 0x02020DCC");
+  g2020DCC = *(unsigned char *)(cursor + (u32)tbl);
 }
 
 static void LoadWorldMapGfx (unsigned char arg0, unsigned char arg1) {

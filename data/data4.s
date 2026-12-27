@@ -473,7 +473,7 @@ gFieldYamiPalette:
 
     .global g80F09D0
 g80F09D0:
-    .incbin "baserom.gba", 0xF09D0, 0x1245C
+    .incbin "baserom.gba", 0xF09D0, 0x12454
 
 
 .section .rodata3
