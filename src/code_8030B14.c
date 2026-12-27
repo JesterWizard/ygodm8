@@ -17,6 +17,9 @@ void sub_80326EC (void);
 void sub_80326D4 (void);
 void sub_80311CC (void);
 void sub_8031208 (void);
+void sub_8031278 (void);
+void sub_8031354 (void);
+u32 sub_80327A8 (void);
 void sub_8032518 (void);
 void sub_8030DB0 (void);
 void sub_8031424 (void);
@@ -913,6 +916,64 @@ void sub_8031354 (void) {
     g3000C38.unk34 = 11;
 }
 
+__attribute__((section(".text4_8031208")))
+void sub_8031208 (void) {
+  u8 *mode;
+  u8 *status;
+  int failed;
+  int i;
+  int v;
+  struct Unk3000C38 *g;
+  struct Unk3000C38 *g2;
+  u32 ret;
+  u8 st;
+
+  /* The g reloads after the loop calls and after the final call (via g2,
+     copied into g at err2) give retail's base-in-r1 at the error tail,
+     reached with g holding the base from entry, from the loop, or from
+     the final block. */
+  g = &g3000C38;
+  g->unk33 = 14;
+  if (g->unk31 <= 1) {
+    failed = 1;
+    i = 1;
+    mode = &g->unk31;
+    status = &g->unk34;
+    goto loop_top;
+loop_bottom:
+    i--;
+    if (i == 0)
+      goto post;
+loop_top:
+    if (*mode == 0)
+      sub_8031278();
+    else
+      sub_8031354();
+    st = *status;
+    g = &g3000C38;
+    if (st != 0)
+      goto loop_bottom;
+    failed = 0;
+post:
+    if (failed == 0) {
+      ret = sub_80327A8();
+      g2 = &g3000C38;
+      g2->unk30 = ret;
+      v = g2->unk30;
+      if (v < 0)
+        goto err2;
+      if (v > 1)
+        goto err2;
+      return;
+    }
+  }
+  goto err;
+err2:
+  g = g2;
+err:
+  g->unk34 = 11;
+}
+
 __attribute__((section(".text4_8031278")))
 void sub_8031278 (void) {
   int i = 0x1E;
@@ -1353,6 +1414,55 @@ err:
   g3000C38.unk34 = 7;
 done:
   ;
+}
+
+__attribute__((section(".text4_803171C")))
+void sub_803171C (void) {
+  int i;
+  struct Unk3000C38 *g;
+  u8 *status;
+  u16 expected;
+
+  g3000C38.unk33 = 0xD;
+  i = 1;
+  g = &g3000C38;
+  expected = 0x1F07;
+  do {
+    g->unk24 = 0x2E07;
+    WaitForVBlank();
+    sub_80327FC();
+    if (sub_8030DDC() == 0) {
+      sub_8032830();
+      status = &g->unk34;
+      if (*status == 0) {
+        if (g->unk1E == expected) {
+          g->unk24 = 0x2E08;
+          WaitForVBlank();
+          sub_80327FC();
+          if (sub_8030DDC() == 0) {
+            sub_8032830();
+            if (*status == 0) {
+              /* The `- const == 0` form is load-bearing: it stops agbcc
+                 hoisting the constant into a callee-saved register. */
+              if (g->unk1E - 0x1F08 == 0) {
+                g->unk24 = 0x2E09;
+                WaitForVBlank();
+                sub_80327FC();
+                if (sub_8030DDC() == 0) {
+                  sub_8032830();
+                  if (*status == 0 && g->unk1E - 0x1F09 == 0)
+                    return;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    /* The nested do-while(0) wrappers are load-bearing: they raise i's
+       allocation priority so it takes r4 as in retail. */
+    do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+  } while (i != 0);
 }
 
 __attribute__((section(".text4_80317D4")))

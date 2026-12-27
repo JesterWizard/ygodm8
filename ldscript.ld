@@ -2,6 +2,7 @@ OUTPUT_ARCH(arm)
 
 UNK2C5 = 0x2C5;
 UNK12 = 0x12;
+gMaxLines = 0x00000000;
 
 SECTIONS
 {
@@ -514,6 +515,7 @@ SECTIONS
         src/code_8030B14.o(.text4_8031130);
         src/code_8030B14.o(.text4_80311CC);
         asm/code3.o(.text4_after_80311CC);
+        src/code_8030B14.o(.text4_8031208);
         src/code_8030B14.o(.text4_8031278);
         asm/code3.o(.text4_after_8031278);
         src/code_8030B14.o(.text4_8031354);
@@ -525,6 +527,8 @@ SECTIONS
         asm/code3.o(.text4_after_80315A0);
         src/code_8030B14.o(.text4_8031664);
         asm/code3.o(.text4_after_8031664);
+        src/code_8030B14.o(.text4_803171C);
+        asm/code3.o(.text4_after_803171C);
         src/code_8030B14.o(.text4_80317D4);
         asm/code3.o(.text4_after_80317D4);
         src/code_8030B14.o(.text4_8031FC4);
@@ -568,6 +572,8 @@ SECTIONS
         asm/code3.o(.text5_after_8032F50);
         src/card_sort.o(.text5_8033008);
         asm/code3.o(.text5_after_8033008);
+        src/card_sort.o(.text5_80330C0);
+        asm/code3.o(.text5_after_80330C0);
         src/card_sort.o(.text5_8033158);
         src/card_sort.o(.text5_8033210);
         asm/code3.o(.text5_after_8033210);
@@ -585,6 +591,7 @@ SECTIONS
         asm/code3.o(.text5_after_80332C8);
         src/card_sort.o(.text5_80336E0);
         asm/code3.o(.text5_after_80336E0);
+        src/card_sort.o(.text5_803378C);
         src/card_sort.o(.text5_8033818);
         asm/code3.o(.text5_after_8033818);
         src/card_sort.o(.text5_80338C4);
@@ -603,6 +610,7 @@ SECTIONS
         asm/code3.o(.text5_after_8033D60);
         src/card_sort.o(.text5_8033E0C);
         asm/code3.o(.text5_after_8033E0C);
+        src/card_sort.o(.text5_8033EB8);
         src/card_sort.o(.text5_8033F44);
         src/card_sort.o(.text5_8033FF0);
         src/card_sort.o(.text5_8034078);
@@ -828,6 +836,7 @@ SECTIONS
         asm/code3.o(.text6_after_803D62C);
         src/trade_menu.o(.text6_803D6F8);
         asm/code3.o(.text6_after_803D6F8);
+        src/trade_menu.o(.text6_803D768);
         src/trade_menu.o(.text6_803D7F8);
         asm/code3.o(.text6_after_803D7F8);
         src/trade_menu.o(.text6_803D888);
@@ -954,10 +963,14 @@ SECTIONS
         asm/code_80584B4.o(.text_after_8058E20);
         src/code_8059520.o(.text_8059520);
         asm/code_80584B4.o(.text_after_8059520);
+        src/code_8059588.o(.text_8059588);
+        asm/code_80584B4.o(.text_after_8059588);
         src/code_80584B4.o(.text_80595C4);
         asm/code_80584B4.o(.text_after_80595C4);
         src/code_80584B4.o(.text_805977C);
         asm/code_80584B4.o(.text_after_805977C);
+        src/code_80584B4.o(.text_8059880);
+        asm/code_80584B4.o(.text_after_8059880);
         src/code_80584B4.o(.text_805999C);
         asm/code_80584B4.o(.text_after_805999C);
         src/code_80584B4.o(.text_80599B0);
@@ -968,6 +981,7 @@ SECTIONS
         src/code_80599C4.o(.text_8059C4C);
         src/code_80584B4.o(.text_8059CC8);
         src/code_80584B4.o(.text_8059D04);
+        src/code_8059D7C.o(.text_8059D7C);
         asm/code_80584B4.o(.text_after_8059D04);
         src/code_8059EA0.o(.text_8059EA0);
         src/code_8059F68.o(.text_8059F68);
@@ -977,6 +991,7 @@ SECTIONS
         asm/code_80584B4.o(.text_after_805A01C);
         src/code_805A0C4.o(.text_805A0C4);
         src/code_805A114.o(.text_805A114);
+        src/code_805A17C.o(.text_805A17C);
         asm/code_80584B4.o(.text_after_805A0C4);
         src/code_805A5F0.o(.text_805A5F0);
         asm/code_80584B4.o(.text_after_805A5F0);
@@ -1138,6 +1153,7 @@ SECTIONS
     g8AEA7D0 = 0x8AEA7D0;
     g8AEA7E8 = 0x8AEA7E8;
     g8AEA884 = 0x8AEA884;
+    gCgb3Vol = 0x8AEA8C0;
     g8F04040 = 0x8F04040;
     g8E0D9C4 = 0x8E0D9C4;
     gMapTilesets = 0x8E119F4; /*pointers to lz compressed overworld map tileset*/
@@ -1617,6 +1633,8 @@ SECTIONS
     g80DD7D6 = 0x080DD7D6;
     g80DD7DB = 0x080DD7DB;
     g80DD7E0 = 0x080DD7E0;
+    g80DD7EA = 0x080DD7EA;
+    g80DD7EF = 0x080DD7EF;
     g80DD7FE = 0x080DD7FE;
     g80DD803 = 0x080DD803;
     g80DD808 = 0x080DD808;

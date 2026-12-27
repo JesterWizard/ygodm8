@@ -110,8 +110,19 @@ void sub_8058E20 (struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *tr
 }
 
 void sub_80599C4 (struct SoundInfo *soundInfo);
-void sub_8059880 (void *arg);
+void sub_8059880 (struct CgbChannel *cgbChans);
 void sub_8059D04 (struct MusicPlayerInfo *info, struct MusicPlayerTrack *tracks, u8 trackCount);
+void sub_80594F8 (void);
+void sub_805950C (void);
+void sub_8059490 (void);
+void sub_805921C (void);
+void sub_805A17C (void);
+void sub_8059ABC (u32);
+void sub_8059EA0 (struct MusicPlayerInfo *mplayInfo);
+void sub_8059F68 (struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track);
+void sub_805A994 (struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track);
+void sub_805A0C4 (u8 index);
+s32 sub_805A01C (u8 mode, u8 note, u8 frac);
 extern u8 g3000000[];
 
 __attribute__((section(".text_80595C4")))
@@ -159,6 +170,56 @@ void sub_805977C (void)
       m4aMPlayStop(mplay->info);
       mplay++;
     } while (--i != 0);
+  }
+}
+
+__attribute__((section(".text_8059880")))
+void sub_8059880 (struct CgbChannel *cgbChans)
+{
+  struct SoundInfo *soundInfo;
+  u32 ident;
+  MPlayFunc *jumpTable;
+
+  REG_SOUNDCNT_X = 0x8F;
+  REG_SOUNDCNT_L = 0;
+  REG_NR12 = 8;
+  REG_NR22 = 8;
+  REG_NR42 = 8;
+  REG_NR14 = 0x80;
+  REG_NR24 = 0x80;
+  REG_NR44 = 0x80;
+  REG_NR30 = 0;
+  REG_NR50 = 0x77;
+
+  soundInfo = SOUND_INFO_PTR;
+  ident = soundInfo->ident;
+  if (ident == ID_NUMBER) {
+    soundInfo->ident = ident + 1;
+    jumpTable = (MPlayFunc *)0x02025570;
+    jumpTable[8] = (MPlayFunc)ply_memacc;
+    jumpTable[17] = (MPlayFunc)sub_80594F8;
+    jumpTable[19] = (MPlayFunc)sub_805950C;
+    jumpTable[28] = (MPlayFunc)sub_805A994;
+    jumpTable[29] = (MPlayFunc)sub_8059490;
+    jumpTable[30] = (MPlayFunc)sub_8059ABC;
+    jumpTable[31] = (MPlayFunc)sub_805921C;
+    jumpTable[32] = (MPlayFunc)sub_8059EA0;
+    jumpTable[33] = (MPlayFunc)sub_8059F68;
+    soundInfo->cgbChans = cgbChans;
+    soundInfo->CgbSound = (CgbSoundFunc)sub_805A17C;
+    soundInfo->CgbOscOff = (CgbOscOffFunc)sub_805A0C4;
+    soundInfo->MidiKeyToCgbFreq = (MidiKeyToCgbFreqFunc)sub_805A01C;
+    soundInfo->maxLines = MAX_LINES;
+    CpuFill32(0, cgbChans, sizeof(struct CgbChannel) * 4);
+    cgbChans[0].type = 1;
+    cgbChans[0].panMask = 0x11;
+    cgbChans[1].type = 2;
+    cgbChans[1].panMask = 0x22;
+    cgbChans[2].type = 3;
+    cgbChans[2].panMask = 0x44;
+    cgbChans[3].type = 4;
+    cgbChans[3].panMask = 0x88;
+    soundInfo->ident = ident;
   }
 }
 

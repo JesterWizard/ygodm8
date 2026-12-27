@@ -132,6 +132,45 @@ $(C_BUILDDIR)/code_805A114.o: $(C_SUBDIR)/code_805A114.c include/constants/card_
 	@echo "AS      $@"
 	$(AS) $(ASFLAGS) $(C_BUILDDIR)/code_805A114.s -o $@
 
+# sub_805A17C (MP2K CgbMain) matches only under old_agbcc -O2;
+# split into its own TU for that reason. old_agbcc rejects
+# -fprologue-bugfix. The appended 0000 halfword fills the pad
+# after the 1098-byte body: at .align 2 the assembler would pad
+# with c046, but retail has 0000 there (the following asm blob's
+# leading pad bytes are dropped in asm/code_80584B4.s).
+$(C_BUILDDIR)/code_805A17C.o: $(C_SUBDIR)/code_805A17C.c include/constants/card_ids.h | tools/preproc/preproc
+	@echo "CC      $<"
+	@mkdir -p $(dir $@)
+	$(CPP) $(CPPFLAGS) -MMD -MP -MT $@ -MF $(C_BUILDDIR)/code_805A17C.d $< -o $(C_BUILDDIR)/code_805A17C.i
+	@$(PREPROC) $(C_BUILDDIR)/code_805A17C.i charmap.txt | tools/agbcc/bin/old_agbcc$(EXE) -mthumb-interwork -Wimplicit -Werror -O2 -fhex-asm -fshort-enums -o $(C_BUILDDIR)/code_805A17C.s
+	@echo ".section .text_805A17C" >> $(C_BUILDDIR)/code_805A17C.s
+	@echo "\t.short 0" >> $(C_BUILDDIR)/code_805A17C.s
+	@echo "AS      $@"
+	$(AS) $(ASFLAGS) $(C_BUILDDIR)/code_805A17C.s -o $@
+
+# sub_8059D7C (MP2K sound driver, MPlayStart) matches only under
+# old_agbcc -O2; split into its own TU for that reason. old_agbcc
+# rejects -fprologue-bugfix.
+$(C_BUILDDIR)/code_8059D7C.o: $(C_SUBDIR)/code_8059D7C.c include/constants/card_ids.h | tools/preproc/preproc
+	@echo "CC      $<"
+	@mkdir -p $(dir $@)
+	$(CPP) $(CPPFLAGS) -MMD -MP -MT $@ -MF $(C_BUILDDIR)/code_8059D7C.d $< -o $(C_BUILDDIR)/code_8059D7C.i
+	@$(PREPROC) $(C_BUILDDIR)/code_8059D7C.i charmap.txt | tools/agbcc/bin/old_agbcc$(EXE) -mthumb-interwork -Wimplicit -Werror -O2 -fhex-asm -fshort-enums -o $(C_BUILDDIR)/code_8059D7C.s
+	@echo "AS      $@"
+	$(AS) $(ASFLAGS) $(C_BUILDDIR)/code_8059D7C.s -o $@
+# sub_8059588 (MP2K MPlayContinue) matches only under old_agbcc -O2;
+# split into its own TU for that reason (at -O1 the PAUSE clear folds
+# to a shift pair). old_agbcc rejects -fprologue-bugfix. No align
+# relaxation: the in-function literal pool sits at a 4-byte boundary
+# in retail.
+$(C_BUILDDIR)/code_8059588.o: $(C_SUBDIR)/code_8059588.c include/constants/card_ids.h | tools/preproc/preproc
+	@echo "CC      $<"
+	@mkdir -p $(dir $@)
+	$(CPP) $(CPPFLAGS) -MMD -MP -MT $@ -MF $(C_BUILDDIR)/code_8059588.d $< -o $(C_BUILDDIR)/code_8059588.i
+	@$(PREPROC) $(C_BUILDDIR)/code_8059588.i charmap.txt | tools/agbcc/bin/old_agbcc$(EXE) -mthumb-interwork -Wimplicit -Werror -O2 -fhex-asm -fshort-enums -o $(C_BUILDDIR)/code_8059588.s
+	@echo "AS      $@"
+	$(AS) $(ASFLAGS) $(C_BUILDDIR)/code_8059588.s -o $@
+
 # sub_8059EA0 (MP2K sound driver, FadeOutBody) matches only under
 # old_agbcc -O2; its (u16)/(s16) fadeOV casts reuse a shared 0xFFFF
 # literal where agbcc -O1 folds them to shift pairs. Split into its
