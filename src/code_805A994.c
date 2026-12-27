@@ -38,3 +38,10 @@ void sub_805AA38(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *tra
   track->cmdPtr++;
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_805AA4C")))
+void sub_805AA4C(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track) {
+  track->tone.sustain = *track->cmdPtr;
+  track->cmdPtr++;
+}
+asm(".align 2, 0");
