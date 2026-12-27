@@ -1,5 +1,7 @@
 #include "global.h"
 
+extern struct MusicPlayer gMusicPlayerInfoTable[];
+
 void CopyBytesRamResident (u8 *src, u8 *dst, int size);
 void CopyBytesRomResident (u8 *src, u8 *dst, int len);
 u8 *CompareBytesRamResident (u8 *, u8 *, u32);
@@ -186,7 +188,7 @@ void m4aSoundInit (void)
   m4aSoundMode(0x0097FC00);
   numPlayers = (u16)UNK12;
   if (numPlayers != 0) {
-    mplay = (struct MusicPlayer *)0x08AFBD0C;
+    mplay = (struct MusicPlayer *)gMusicPlayerInfoTable;
     i = numPlayers;
     do {
       info = mplay->info;
@@ -207,7 +209,7 @@ void StopAllMusicPlayerInfos (void)
 
   numPlayers = (u16)UNK12;
   if (numPlayers != 0) {
-    mplay = (struct MusicPlayer *)0x08AFBD0C;
+    mplay = (struct MusicPlayer *)gMusicPlayerInfoTable;
     i = numPlayers;
     do {
       m4aMPlayStop(mplay->info);
