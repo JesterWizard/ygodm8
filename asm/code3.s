@@ -1091,17 +1091,7 @@ _08034DE0:
 	bx lr
 	.align 2, 0
 _08034DE4: .4byte 0x08E0CC24
-
-	THUMB_FUNC_START ClearSortRangeStack
-ClearSortRangeStack: @ 0x08034DE8
-	ldr r0, _08034DF4
-	ldr r0, [r0]
-	adds r0, #0x80
-	movs r1, #0
-	str r1, [r0]
-	bx lr
-	.align 2, 0
-_08034DF4: .4byte 0x08E0CC24
+	.section .text_after_ClearSortRangeStack
 
 
 	.section .text6_after_8039308
