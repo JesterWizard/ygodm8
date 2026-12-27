@@ -68,3 +68,18 @@ void sub_80597F0(struct MusicPlayerInfo *mplayInfo, u16 speed)
     }
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_8059810")))
+void sub_8059810(struct MusicPlayerInfo *mplayInfo, u16 speed)
+{
+    if (mplayInfo->ident == ID_NUMBER)
+    {
+        mplayInfo->ident++;
+        mplayInfo->fadeOC = speed;
+        mplayInfo->fadeOI = speed;
+        mplayInfo->fadeOV = (0 << FADE_VOL_SHIFT) | FADE_IN;
+        mplayInfo->status &= ~MUSICPLAYER_STATUS_PAUSE;
+        mplayInfo->ident = ID_NUMBER;
+    }
+}
+asm(".align 2, 0");
