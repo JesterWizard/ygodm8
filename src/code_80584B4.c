@@ -109,6 +109,31 @@ void sub_8058E20 (struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *tr
   }
 }
 
+// Unlinks chan from its track's channel list and clears chan->track.
+// Retail keeps chan itself in r0 (next in r1, prev in r2, track in r3);
+// pinning the chan alias to r0 makes the natural allocation follow suit.
+__attribute__((section(".text_8058D54")))
+void sub_8058D54 (struct SoundChannel *chan)
+{
+  register struct SoundChannel *c asm("r0") = chan;
+  struct MusicPlayerTrack *track;
+  struct SoundChannel *next;
+  struct SoundChannel *prev;
+
+  track = c->track;
+  if (track != NULL) {
+    next = (struct SoundChannel *)c->nextChannelPointer;
+    prev = (struct SoundChannel *)c->prevChannelPointer;
+    if (prev != NULL)
+      prev->nextChannelPointer = next;
+    else
+      track->chan = next;
+    if (next != NULL)
+      next->prevChannelPointer = prev;
+    c->track = NULL;
+  }
+}
+
 __attribute__((section(".text_80594D0")))
 void sub_80594D0 (struct MusicPlayerInfo *info, struct MusicPlayerTrack *track)
 {

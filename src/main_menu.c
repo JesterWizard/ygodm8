@@ -461,43 +461,7 @@ static void sub_8024B74 (struct GameMenuData* menuData) {
 static void sub_8024B84 (struct GameMenuData* menuData) {
   menuData->cursorState = g80C1D71[menuData->cursorState];
 }
-/*
-void sub_8024B94 (struct GameMenuData* menuData) {
-  unsigned i, j;
-  struct Unk8FC488C *temp;
-  struct OamStuff *oam2 = &gOam[3];
-  u32* oam;
-  u8 r7;
-  for (i = 0; i < 4; i++) {
-    if (i == menuData->cursorState) {
-      r7 = g80C1CFC[i];
-      temp = g8FC488C[r7];
-      oam = oam2;
-      for (j = 0; j < temp->unk1; j++) {
-        *oam = (temp->unk4[j].unk2 << 16) | temp->unk4[j].unk0 & 0xFFFFF3FF;
-        *oam |= 0x400;
-        oam++;
-        *oam = temp->unk4[j].unk2 & 0xFFFFF3FF;
-        *oam |= 0xC00;
-        oam++;
-      }
-    }
-    else {
-      r7 = g80C1CF8[i];
-      temp = g8FC488C[r7];
-      oam = oam2;
-      for (j = 0; j < temp->unk1; j++) {
-        *oam = (temp->unk4[j].unk2 << 16) | temp->unk4[j].unk0 & 0xFFFFF3FF;
-        *oam |= 0x400;
-        oam++;
-        *oam = temp->unk4[j].unk2 & 0xFFFFF3FF;
-        *oam |= 0xC00;
-        oam++;
-      }
-    }
-    oam2 += g8FC488C[r7]->unk1;
-  }
-} */
+/* sub_8024B94 lives in src/code_8024B94.c (split TU). */
 
 extern u8 g8DE02D0[];
 extern u8 g8DE168C[];

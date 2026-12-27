@@ -1,0 +1,45 @@
+#include "global.h"
+
+extern u16 gOamBuffer[];
+
+struct OamData_4D7C {
+  u16 unk0;
+  u16 unk2;
+  u16 unk4;
+};
+struct Holder_8FA389C {
+  u32 unk0;
+  struct OamData_4D7C *unk4;
+};
+extern struct Holder_8FA389C *gUnk_8FA389C;
+
+// The d2/d1 assignments inside the loop and the (w = ...) inline
+// assignment in the first store are load-bearing: they give loop.c
+// the movable set (d2 add, 0x400, d1 add) in this order, with the
+// loop big enough that only d2 moves on the first scan and the
+// 0xC00 constant stays in the loop on the second, as in retail.
+__attribute__((section(".text_8004D7C")))
+void sub_8004D7C (void)
+{
+  u8 i;
+  u16 *d0;
+  u16 *d1;
+  u16 *d2;
+  struct OamData_4D7C *src;
+  u32 v;
+  u32 w;
+  u16 *p;
+
+  i = 0;
+  d0 = gOamBuffer;
+  src = gUnk_8FA389C->unk4;
+  for (; i <= 14; i++) {
+    d2 = d0 + 2;
+    d0[i * 4] = (w = src[i].unk0 | 0x400);
+    d1 = d0 + 1;
+    d1[i * 4] = src[i].unk2;
+    p = d2 + i * 4;
+    v = src[i].unk4;
+    *p = v | 0xC00;
+  }
+}

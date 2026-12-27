@@ -5579,3 +5579,36 @@ void sub_803B5BC (void) {
   oam->paletteNum = 0xB;
   oam->affineParam = 0;
 }
+
+__attribute__((section(".text6_8039534")))
+void sub_8039534 (u8 arg0) {
+  u32 offset;
+  u32 offset2;
+  u16 *ptr;
+  u8 col;
+  u8 row;
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC040, (const u8 *)0x080DDF4C, 0x801);
+  col = g80DD6F0[arg0];
+  row = g80DD6F5[arg0];
+  offset = (row << 5) + 0x7C00;
+  ptr = (u16 *)(gBgVram.cbb0 + ((col + offset) << 1));
+  *ptr++ = 0x5000;
+  { int n = 2;
+    /* pre-increment: the ++n dance is emitted before the folded (++n - 1)
+       value, matching retail's constant order (3 in r2 before 2 in r0) */
+    *ptr++ = 0x5000 | (++n - 1);
+    *ptr++ = 0x5000 | (++n - 1);
+    *ptr++ = 0x5000 | (++n - 1);
+    *ptr++ = 0x5000 | (++n - 1);
+    *ptr = 0x5000 | (++n - 1);
+    ptr[1] = 0x5000; }
+  ConvertU16ToDigitBuffer(gCardInfo.cost, 0);
+  offset2 = ((row + 1) << 5) + 0x7C00;
+  ptr = (u16 *)(gBgVram.cbb0 + ((col + offset2) << 1));
+  *ptr++ = 0x5000;
+  *ptr++ = gDigitBufferU16[0] + 7 | 0x5000;
+  *ptr++ = gDigitBufferU16[1] + 7 | 0x5000;
+  *ptr++ = gDigitBufferU16[2] + 7 | 0x5000;
+  *ptr = gDigitBufferU16[3] + 7 | 0x5000;
+  ptr[1] = gDigitBufferU16[4] + 7 | 0x5000;
+}
