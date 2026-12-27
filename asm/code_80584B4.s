@@ -1024,22 +1024,7 @@ _0805951C:
 	.section .text_after_8059520
 	.byte 0x70, 0x47, 0x00, 0x00
 
-	THUMB_FUNC_START sub_8059588
-sub_8059588: @ 0x08059588
-	adds r2, r0, #0
-	ldr r3, [r2, #0x34]
-	ldr r0, _0805959C
-	cmp r3, r0
-	bne _0805959A
-	ldr r0, [r2, #4]
-	ldr r1, _080595A0
-	ands r0, r1
-	str r0, [r2, #4]
-_0805959A:
-	bx lr
-	.align 2, 0
-_0805959C: .4byte 0x68736D53
-_080595A0: .4byte 0x7FFFFFFF
+	.section .text_after_8059588
 
 	THUMB_FUNC_START MPlayFadeOut
 MPlayFadeOut: @ 0x080595A4
