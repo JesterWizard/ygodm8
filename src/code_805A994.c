@@ -31,3 +31,10 @@ void sub_805AA24(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *tra
   track->cmdPtr++;
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_805AA38")))
+void sub_805AA38(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track) {
+  track->tone.decay = *track->cmdPtr;
+  track->cmdPtr++;
+}
+asm(".align 2, 0");
