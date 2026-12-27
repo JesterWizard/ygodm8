@@ -19,3 +19,67 @@ void m4aSoundMain(void) {
   SoundMain();
 }
 asm(".align 2, 0");
+
+void sub_8059588(struct MusicPlayerInfo *);
+__attribute__((section(".text_80597A8")))
+void sub_80597A8(struct MusicPlayerInfo *p) {
+  sub_8059588(p);
+}
+asm(".align 2, 0");
+
+extern struct MusicPlayer g8AFBD0C[];
+extern struct Song g8AFBDE4[];
+void sub_8059588(struct MusicPlayerInfo *);
+void sub_8059D7C(struct MusicPlayerInfo *, struct SongHeader *);
+__attribute__((section(".text_80597B4")))
+void sub_80597B4(void) {
+  struct MusicPlayer *mplay;
+  u16 numPlayers;
+  u32 i;
+  numPlayers = (u16)UNK12;
+  if (numPlayers != 0) {
+    mplay = g8AFBD0C;
+    i = numPlayers;
+    do {
+      sub_8059588(mplay->info);
+      mplay++;
+    } while (--i != 0);
+  }
+}
+asm(".align 2, 0");
+
+__attribute__((section(".text_80597E0")))
+void m4aMPlayFadeOut(struct MusicPlayerInfo *mplayInfo, u16 speed)
+{
+    MPlayFadeOut(mplayInfo, speed);
+}
+asm(".align 2, 0");
+
+__attribute__((section(".text_80597F0")))
+void sub_80597F0(struct MusicPlayerInfo *mplayInfo, u16 speed)
+{
+    if (mplayInfo->ident == ID_NUMBER)
+    {
+        mplayInfo->ident++;
+        mplayInfo->fadeOC = speed;
+        mplayInfo->fadeOI = speed;
+        mplayInfo->fadeOV = (64 << FADE_VOL_SHIFT) | TEMPORARY_FADE;
+        mplayInfo->ident = ID_NUMBER;
+    }
+}
+asm(".align 2, 0");
+
+__attribute__((section(".text_8059810")))
+void sub_8059810(struct MusicPlayerInfo *mplayInfo, u16 speed)
+{
+    if (mplayInfo->ident == ID_NUMBER)
+    {
+        mplayInfo->ident++;
+        mplayInfo->fadeOC = speed;
+        mplayInfo->fadeOI = speed;
+        mplayInfo->fadeOV = (0 << FADE_VOL_SHIFT) | FADE_IN;
+        mplayInfo->status &= ~MUSICPLAYER_STATUS_PAUSE;
+        mplayInfo->ident = ID_NUMBER;
+    }
+}
+asm(".align 2, 0");

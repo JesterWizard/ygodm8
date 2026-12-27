@@ -11,3 +11,9 @@ void sub_805A994(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *tra
   u8 cmd = *track->cmdPtr++;
   gXcmdTable[cmd](mplayInfo, track);
 }
+
+__attribute__((section(".text_805A9B4")))
+void sub_805A9B4(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track) {
+  ((void (*)(struct MusicPlayerInfo *, struct MusicPlayerTrack *))*(u32 *)0x02025570)(mplayInfo, track);
+}
+asm(".align 2, 0");
