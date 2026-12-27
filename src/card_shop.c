@@ -2293,84 +2293,21 @@ static void sub_802F1B4 (void) {
     *ptr++ &= 0xF000;
 }
 
-NAKED
 static void sub_802F250 (void) {
-  asm_unified("push {r4, r5, lr}\n\
-	ldr r5, _0802F2D0 @ =0x020100C2\n\
-	movs r4, #0\n\
-	ldr r0, _0802F2D4 @ =0x02021AD0\n\
-	ldrh r0, [r0, #0x10]\n\
-	cmp r0, #0\n\
-	beq _0802F2AE\n\
-	ldr r0, _0802F2D8 @ =0x02021AF0\n\
-	ldr r1, [r0, #0xc]\n\
-	ldr r0, [r0, #8]\n\
-	movs r2, #1\n\
-	bl ConvertU64ToDigitBuffer\n\
-	ldr r1, _0802F2DC @ =0x02021BE0\n\
-	ldrb r0, [r1]\n\
-	cmp r0, #0xa\n\
-	beq _0802F298\n\
-	ldr r0, _0802F2E0 @ =0x00000195\n\
-	adds r3, r0, #0\n\
-	ldr r0, _0802F2E4 @ =0xFFFFD000\n\
-	adds r2, r0, #0\n\
-_0802F27A:\n\
-	adds r0, r4, r1\n\
-	ldrb r0, [r0]\n\
-	adds r0, r3, r0\n\
-	orrs r0, r2\n\
-	strh r0, [r5]\n\
-	adds r5, #2\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #0xf\n\
-	bhi _0802F298\n\
-	adds r0, r4, r1\n\
-	ldrb r0, [r0]\n\
-	cmp r0, #0xa\n\
-	bne _0802F27A\n\
-_0802F298:\n\
-	ldr r1, _0802F2E8 @ =0x0000D183\n\
-	adds r0, r1, #0\n\
-	strh r0, [r5]\n\
-	adds r5, #2\n\
-	adds r1, #1\n\
-	adds r0, r1, #0\n\
-	strh r0, [r5]\n\
-	adds r5, #2\n\
-	adds r0, r4, #2\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-_0802F2AE:\n\
-	cmp r4, #0x11\n\
-	bhi _0802F2CA\n\
-	movs r2, #0xf0\n\
-	lsls r2, r2, #8\n\
-_0802F2B6:\n\
-	ldrh r0, [r5]\n\
-	adds r1, r2, #0\n\
-	ands r1, r0\n\
-	strh r1, [r5]\n\
-	adds r5, #2\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #0x11\n\
-	bls _0802F2B6\n\
-_0802F2CA:\n\
-	pop {r4, r5}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0802F2D0: .4byte 0x020100C2\n\
-_0802F2D4: .4byte 0x02021AD0\n\
-_0802F2D8: .4byte 0x02021AF0\n\
-_0802F2DC: .4byte 0x02021BE0\n\
-_0802F2E0: .4byte 0x00000195\n\
-_0802F2E4: .4byte 0xFFFFD000\n\
-_0802F2E8: .4byte 0x0000D183");
+  u16 *ptr = (u16 *)0x20100C2;
+  u8 i = 0;
+  if (gCardInfo.id != 0) {
+    ConvertU64ToDigitBuffer(gShopSelectedCard.sellPrice, DIGIT_FLAG_ALIGN_LEFT);
+    while (i <= 15 && gDigitBufferU64[i] != DIGIT_TERMINATOR) {
+      *ptr++ = -0x3000 | (gDigitBufferU64[i] + 0x195);
+      i++;
+    }
+    *ptr++ = 0xD183;
+    *ptr++ = 0xD184;
+    i += 2;
+  }
+  for (; i < 18; i++)
+    *ptr++ &= 0xF000;
 }
 
 NAKED
