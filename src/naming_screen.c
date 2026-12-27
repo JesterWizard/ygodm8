@@ -1397,6 +1397,44 @@ void sub_80074CC (void) {
   LoadBgOffsets();
 }
 
+__attribute__((section(".text_8006E84")))
+void sub_8006E84 (void) {
+  u16 ip = 23;
+  u16 j;
+  u32 big;
+  u32 d;
+  u32 eight;
+  if (gUnk_8DF8114->unk3 == 0) {
+    for (j = 0; j < gUnk_8DF7FD4[14]->unk1; j++, ip++) {
+      ((u32 *)gOamBuffer)[ip * 2] = gUnk_8DF7FD4[14]->unk4[j].unk0 | 0x300
+        | ((((gUnk_8DF8114->unk0 << 4) + 3) << 16) & 0x01FF0000)
+        | (((gUnk_8DF8114->unk1 << 4) + 0x1F) & 0xFF)
+        | ((u32)gUnk_8DF7FD4[14]->unk4[j].unk2 << 16);
+      ((u16 *)gOamBuffer)[ip * 4 + 2] = gUnk_8DF7FD4[14]->unk4[j].unk4;
+    }
+  } else {
+    for (j = 0; j < gUnk_8DF7FD4[14]->unk1; j++, ip++) {
+      ((u16 *)gOamBuffer)[ip * 4] = 0xA0;
+      ((u16 *)gOamBuffer)[ip * 4 + 1] = 0xF0;
+      ((u16 *)gOamBuffer)[ip * 4 + 2] = 0xC00;
+    }
+  }
+  if (gUnk_8DF8114->unk2 <= 7) {
+    for (j = 0; j < gUnk_8DF7FD4[21]->unk1; j++, ip++) {
+      ((u32 *)gOamBuffer)[ip * 2] = gUnk_8DF7FD4[21]->unk4[j].unk0 | 0x8400
+        | ((((gUnk_8DF8114->unk2 << 19) + 0x400000) & 0x01FF0000) | (big = 0x2000000))
+        | ((d = (((u32)gUnk_8DF7FD4[21]->unk4[j].unk2 & 0x3FFF) << 16)) | (eight = 8));
+      ((u16 *)gOamBuffer)[ip * 4 + 2] = gUnk_8DF7FD4[21]->unk4[j].unk4 | 0x400;
+    }
+  } else {
+    for (j = 0; j < gUnk_8DF7FD4[21]->unk1; j++, ip++) {
+      ((u16 *)gOamBuffer)[ip * 4] = 0xA0;
+      ((u16 *)gOamBuffer)[ip * 4 + 1] = 0xF0;
+      ((u16 *)gOamBuffer)[ip * 4 + 2] = 0xC00;
+    }
+  }
+}
+
 __attribute__((section(".text_80072A8")))
 void sub_80072A8 (void) {
   u16 i;
