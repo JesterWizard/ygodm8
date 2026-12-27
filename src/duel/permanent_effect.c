@@ -363,7 +363,7 @@ static void CheckBoardForPermanentEffects (void) {
   StopSongByNumber(0x177);
 }
 
-static void Jinzo (void) {
+void Jinzo (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[1][gActiveEffect.col]);
@@ -391,7 +391,7 @@ static void Jinzo (void) {
   }
 }
 
-static void SliferTheSkyDragon (void) {
+void SliferTheSkyDragon (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[gActiveEffect.turnRow][gActiveEffect.col]);
@@ -423,7 +423,7 @@ static void SliferTheSkyDragon (void) {
   }
 }
 
-static void DragonCaptureJar (void) {
+void DragonCaptureJar (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 0) {
     FlipCardFaceUp(gTurnZones[0][gActiveEffect.col]);
@@ -457,7 +457,7 @@ static void DragonCaptureJar (void) {
   }
 }
 
-static void PumpkingTheKingOfGhosts (void) {
+void PumpkingTheKingOfGhosts (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[1][gActiveEffect.col]);
@@ -492,7 +492,7 @@ static void PumpkingTheKingOfGhosts (void) {
 }
 
 // effect HarpieLady or CyberHarpie
-static void ActivateHarpieLady (void) {
+void ActivateHarpieLady (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[1][gActiveEffect.col]);
@@ -518,7 +518,7 @@ static void ActivateHarpieLady (void) {
   }
 }
 
-static void HarpieLadySisters (void) {
+void HarpieLadySisters (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[1][gActiveEffect.col]);
@@ -548,7 +548,7 @@ static void HarpieLadySisters (void) {
   }
 }
 
-static void MysticalElf (void) {
+void MysticalElf (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[1][gActiveEffect.col]);
@@ -574,7 +574,7 @@ static void MysticalElf (void) {
   }
 }
 
-static void DungeonTamer (void) {
+void DungeonTamer (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[1][gActiveEffect.col]);
@@ -600,7 +600,7 @@ static void DungeonTamer (void) {
   }
 }
 
-static void MammothGraveyard (void) {
+void MammothGraveyard (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[1][gActiveEffect.col]);
@@ -627,7 +627,7 @@ static void MammothGraveyard (void) {
 }
 
 // effect: DarkMagicianGirl or ToonDarkMagicianGirl
-static void ActivateDarkMagicianGirl (void) {
+void ActivateDarkMagicianGirl (void) {
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[1][gActiveEffect.col]);
     if (gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard == DARK_MAGICIAN)
@@ -660,7 +660,7 @@ static void ActivateDarkMagicianGirl (void) {
   }
 }
 
-static void WodanTheResidentOfTheForest (void) {
+void WodanTheResidentOfTheForest (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[gActiveEffect.turnRow][gActiveEffect.col]);
@@ -692,7 +692,7 @@ static void WodanTheResidentOfTheForest (void) {
   }
 }
 
-static void SwampBattleguard (void) {
+void SwampBattleguard (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[gActiveEffect.turnRow][gActiveEffect.col]);
@@ -720,7 +720,7 @@ static void SwampBattleguard (void) {
   }
 }
 
-static void LavaBattleguard (void) {
+void LavaBattleguard (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[gActiveEffect.turnRow][gActiveEffect.col]);
@@ -748,7 +748,7 @@ static void LavaBattleguard (void) {
   }
 }
 
-static void MWarrior1 (void) {
+void MWarrior1 (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[gActiveEffect.turnRow][gActiveEffect.col]);
@@ -776,7 +776,7 @@ static void MWarrior1 (void) {
   }
 }
 
-static void MWarrior2 (void) {
+void MWarrior2 (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[gActiveEffect.turnRow][gActiveEffect.col]);
@@ -804,7 +804,7 @@ static void MWarrior2 (void) {
   }
 }
 
-static void LabyrinthTank (void) {
+void LabyrinthTank (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[gActiveEffect.turnRow][gActiveEffect.col]);
@@ -832,7 +832,7 @@ static void LabyrinthTank (void) {
   }
 }
 
-static void Hoshiningen (void) {
+void Hoshiningen (void) {
   unsigned char i;
   if (gActiveEffect.turnRow != 1 && gActiveEffect.turnRow != 2)
     return;
@@ -861,7 +861,7 @@ static void Hoshiningen (void) {
   }
 }
 
-static void WitchsApprentice (void) {
+void WitchsApprentice (void) {
   unsigned char i;
   if (gActiveEffect.turnRow != 1 && gActiveEffect.turnRow != 2)
     return;
@@ -890,7 +890,7 @@ static void WitchsApprentice (void) {
   }
 }
 
-static void InsectQueen (void) {
+void InsectQueen (void) {
   unsigned char i;
   if (gActiveEffect.turnRow != 1 && gActiveEffect.turnRow != 2)
     return;
@@ -916,7 +916,7 @@ static void InsectQueen (void) {
 }
 
 // power up for each face-up dragon on opponent field/gy
-static void BusterBlader (void) {
+void BusterBlader (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[gActiveEffect.turnRow][gActiveEffect.col]);
@@ -955,7 +955,7 @@ static void BusterBlader (void) {
 }
 
 // power up for each face-up dragon on own field
-static void MasterOfDragonSoldier (void) {
+void MasterOfDragonSoldier (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[gActiveEffect.turnRow][gActiveEffect.col]);
@@ -988,7 +988,7 @@ static void MasterOfDragonSoldier (void) {
 }
 
 // effect: necross? nyan nyan?
-static void ActivateThunderNyanNyanDestroySelf (void) {
+void ActivateThunderNyanNyanDestroySelf (void) {
   if (gActiveEffect.turnRow == 1) {
     ClearZoneAndSendMonToGraveyard(gTurnZones[gActiveEffect.turnRow][gActiveEffect.col], INACTIVE_DUELIST);
     if (!gHideEffectText) {
@@ -1005,7 +1005,7 @@ static void ActivateThunderNyanNyanDestroySelf (void) {
   }
 }
 
-static void MessengerOfPeace_LockMonsters (void) {
+void MessengerOfPeace_LockMonsters (void) {
   unsigned char i;
   if (gActiveEffect.turnRow && gActiveEffect.turnRow != 3)
     return;
@@ -1036,7 +1036,7 @@ static void MessengerOfPeace_LockMonsters (void) {
   }
 }
 
-static void LavaGolem_Summon (void) {
+void LavaGolem_Summon (void) {
   u32 i;
   unsigned char j, zone;
   if (gActiveEffect.turnRow != 4)
@@ -1058,7 +1058,7 @@ static void LavaGolem_Summon (void) {
   }
 }
 
-static void DarkJeroid (void) {
+void DarkJeroid (void) {
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[1][gActiveEffect.col]);
     DecrementTempStage(gTurnZones[2][(unsigned char)HighestAtkMonInRow(gTurnZones[2])]);
@@ -1077,7 +1077,7 @@ static void DarkJeroid (void) {
   }
 }
 
-static void BladeKnight (void) {
+void BladeKnight (void) {
   if (gActiveEffect.turnRow == 1) {
     if (NumEmptyZonesInRow(gTurnHands[INACTIVE_DUELIST]) < 4)
       return;
@@ -1100,7 +1100,7 @@ static void BladeKnight (void) {
   }
 }
 
-static void DarkPaladin (void) {
+void DarkPaladin (void) {
   unsigned char i;
   if (gActiveEffect.turnRow != 1 && gActiveEffect.turnRow != 2)
     return;
@@ -1127,7 +1127,7 @@ static void DarkPaladin (void) {
   }
 }
 
-static void TheWingedDragonOfRaPhoenixMode_Resurrect (void) {
+void TheWingedDragonOfRaPhoenixMode_Resurrect (void) {
   unsigned char emptyZone;
   if (gActiveEffect.turnRow == 7) {
     if (gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard != THE_WINGED_DRAGON_OF_RA_PHOENIX_MODE)
@@ -1173,7 +1173,7 @@ static void TheWingedDragonOfRaPhoenixMode_Resurrect (void) {
   }
 }
 
-static void MachineKing (void) {
+void MachineKing (void) {
   unsigned char i;
   if (gActiveEffect.turnRow != 1 && gActiveEffect.turnRow != 2)
     return;
@@ -1198,7 +1198,7 @@ static void MachineKing (void) {
   }
 }
 
-static void PerfectMachineKing (void) {
+void PerfectMachineKing (void) {
   unsigned char i;
   if (gActiveEffect.turnRow != 1 && gActiveEffect.turnRow != 2)
     return;
@@ -1227,7 +1227,7 @@ static void PerfectMachineKing (void) {
   }
 }
 
-static void CommandAngel (void) {
+void CommandAngel (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[1][gActiveEffect.col]);
@@ -1261,7 +1261,7 @@ static void CommandAngel (void) {
   }
 }
 
-static void NightmarePenguin (void) {
+void NightmarePenguin (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[1][gActiveEffect.col]);
@@ -1301,7 +1301,7 @@ static void NightmarePenguin (void) {
   }
 }
 
-static void DarkFlareKnight (void) {
+void DarkFlareKnight (void) {
   struct DuelCard* zone;
   u16 graveyard;
   if (gActiveEffect.turnRow == 7) {
@@ -1352,7 +1352,7 @@ static void DarkFlareKnight (void) {
   }
 }
 
-static void ExodiaNecross_DestroySelf (void) {
+void ExodiaNecross_DestroySelf (void) {
   if (gActiveEffect.turnRow == 1) {
     if (!GetExodiaFlag(gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard))
       ClearZoneAndSendMonToGraveyard(gTurnZones[gActiveEffect.turnRow][gActiveEffect.col], INACTIVE_DUELIST);
@@ -1371,7 +1371,7 @@ static void ExodiaNecross_DestroySelf (void) {
   }
 }
 
-static void EffectSpiritMessage_DestroySelf (void) {
+void EffectSpiritMessage_DestroySelf (void) {
   unsigned char i;
   struct DuelCard* zone;
   if (gActiveEffect.turnRow == 0) {
@@ -1569,27 +1569,27 @@ static void TryActivatingPermanentEffect (void) {
   sPermanentEffects[gCardInfo.permanentEffectId]();
 }
 
-static void ActivateNoPermanentEffect (void) {
+void ActivateNoPermanentEffect (void) {
 }
 
-static void ActivateCastleOfDarkIllusions (void) {
+void ActivateCastleOfDarkIllusions (void) {
 }
 
-static void ActivateCyberHarpie (void) {
+void ActivateCyberHarpie (void) {
   ActivateHarpieLady();
 }
 
-static void ActivateToonDarkMagicianGirl (void) {
+void ActivateToonDarkMagicianGirl (void) {
   ActivateDarkMagicianGirl();
 }
 
-static void ActivateDestinyBoard (void) {
+void ActivateDestinyBoard (void) {
 }
 
-static void ActivateHelpoemer (void) {
+void ActivateHelpoemer (void) {
 }
 
-static void JamBreedingMachine_BlockSummoning (void) {
+void JamBreedingMachine_BlockSummoning (void) {
   if (gActiveEffect.turnRow != 3)
     return;
   FlipCardFaceUp(gTurnZones[gActiveEffect.turnRow][gActiveEffect.col]);
@@ -1602,124 +1602,124 @@ static void JamBreedingMachine_BlockSummoning (void) {
   }
 }
 
-static void ActivateViserDes (void) {
+void ActivateViserDes (void) {
 }
 
-static void ActivateNewdoria (void) {
+void ActivateNewdoria (void) {
 }
 
-static void ActivateBerserkDragon (void) {
+void ActivateBerserkDragon (void) {
 }
 
-static void ActivateMirageKnight (void) {
+void ActivateMirageKnight (void) {
 }
 
-static void ActivateVampireLord (void) {
+void ActivateVampireLord (void) {
 }
 
-static void ActivateDifferentDimensionDragon (void) {
+void ActivateDifferentDimensionDragon (void) {
 }
 
-static void ActivateSpiritMessageNDestroySelf (void) {
+void ActivateSpiritMessageNDestroySelf (void) {
   EffectSpiritMessage_DestroySelf();
 }
 
-static void ActivateSpiritMessageADestroySelf (void) {
+void ActivateSpiritMessageADestroySelf (void) {
   EffectSpiritMessage_DestroySelf();
 }
 
-static void ActivateSpiritMessageLDestroySelf (void) {
+void ActivateSpiritMessageLDestroySelf (void) {
   EffectSpiritMessage_DestroySelf();
 }
 
-static void ActivateSatelliteCannon (void) {
+void ActivateSatelliteCannon (void) {
 }
 
-static void EmptyFunc_8029968 (void) {
+void EmptyFunc_8029968 (void) {
 }
 
-static void EmptyFunc_802996C (void) {
+void EmptyFunc_802996C (void) {
 }
 
-static void EmptyFunc_8029970 (void) {
+void EmptyFunc_8029970 (void) {
 }
 
-static void EmptyFunc_8029974 (void) {
+void EmptyFunc_8029974 (void) {
 }
 
-static void EmptyFunc_8029978 (void) {
+void EmptyFunc_8029978 (void) {
 }
 
-static void EmptyFunc_802997C (void) {
+void EmptyFunc_802997C (void) {
 }
 
-static void EmptyFunc_8029980 (void) {
+void EmptyFunc_8029980 (void) {
 }
 
-static void EmptyFunc_8029984 (void) {
+void EmptyFunc_8029984 (void) {
 }
 
-static void EmptyFunc_8029988 (void) {
+void EmptyFunc_8029988 (void) {
 }
 
-static void EmptyFunc_802998C (void) {
+void EmptyFunc_802998C (void) {
 }
 
-static void EmptyFunc_8029990 (void) {
+void EmptyFunc_8029990 (void) {
 }
 
-static void EmptyFunc_8029994 (void) {
+void EmptyFunc_8029994 (void) {
 }
 
-static void EmptyFunc_8029998 (void) {
+void EmptyFunc_8029998 (void) {
 }
 
-static void EmptyFunc_802999C (void) {
+void EmptyFunc_802999C (void) {
 }
 
-static void EmptyFunc_80299A0 (void) {
+void EmptyFunc_80299A0 (void) {
 }
 
-static void EmptyFunc_80299A4 (void) {
+void EmptyFunc_80299A4 (void) {
 }
 
-static void EmptyFunc_80299A8 (void) {
+void EmptyFunc_80299A8 (void) {
 }
 
-static void EmptyFunc_80299AC (void) {
+void EmptyFunc_80299AC (void) {
 }
 
-static void EmptyFunc_80299B0 (void) {
+void EmptyFunc_80299B0 (void) {
 }
 
-static void EmptyFunc_80299B4 (void) {
+void EmptyFunc_80299B4 (void) {
 }
 
-static void EmptyFunc_80299B8 (void) {
+void EmptyFunc_80299B8 (void) {
 }
 
-static void EmptyFunc_80299BC (void) {
+void EmptyFunc_80299BC (void) {
 }
 
-static void EmptyFunc_80299C0 (void) {
+void EmptyFunc_80299C0 (void) {
 }
 
-static void EmptyFunc_80299C4 (void) {
+void EmptyFunc_80299C4 (void) {
 }
 
-static void EmptyFunc_80299C8 (void) {
+void EmptyFunc_80299C8 (void) {
 }
 
-static void EmptyFunc_80299CC (void) {
+void EmptyFunc_80299CC (void) {
 }
 
-static void EmptyFunc_80299D0 (void) {
+void EmptyFunc_80299D0 (void) {
 }
 
-static void EmptyFunc_80299D4 (void) {
+void EmptyFunc_80299D4 (void) {
 }
 
-static unsigned char ConditionJinzo (void) {
+unsigned char ConditionJinzo (void) {
   u32 ret = 0;
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
@@ -1749,7 +1749,7 @@ static unsigned char ConditionJinzo (void) {
   return ret;
 }
 
-static unsigned char ConditionPumpkingTheKingOfGhosts (void) {
+unsigned char ConditionPumpkingTheKingOfGhosts (void) {
   u32 ret = 0;
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
@@ -1787,7 +1787,7 @@ static unsigned char ConditionPumpkingTheKingOfGhosts (void) {
   return ret;
 }
 
-static unsigned char ConditionWodanTheResidentOfTheForest (void) {
+unsigned char ConditionWodanTheResidentOfTheForest (void) {
   u32 ret = 0;
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
@@ -1815,7 +1815,7 @@ static unsigned char ConditionWodanTheResidentOfTheForest (void) {
   return ret;
 }
 
-static unsigned char ConditionSwampBattleguard (void) {
+unsigned char ConditionSwampBattleguard (void) {
   u32 ret = 0;
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
@@ -1841,7 +1841,7 @@ static unsigned char ConditionSwampBattleguard (void) {
   return ret;
 }
 
-static unsigned char ConditionLavaBattleguard (void) {
+unsigned char ConditionLavaBattleguard (void) {
   u32 ret = 0;
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
@@ -1867,7 +1867,7 @@ static unsigned char ConditionLavaBattleguard (void) {
   return ret;
 }
 
-static unsigned char ConditionMWarrior1 (void) {
+unsigned char ConditionMWarrior1 (void) {
   u32 ret = 0;
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
@@ -1893,7 +1893,7 @@ static unsigned char ConditionMWarrior1 (void) {
   return ret;
 }
 
-static unsigned char ConditionMWarrior2 (void) {
+unsigned char ConditionMWarrior2 (void) {
   u32 ret = 0;
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
@@ -1919,7 +1919,7 @@ static unsigned char ConditionMWarrior2 (void) {
   return ret;
 }
 
-static unsigned char ConditionLabyrinthTank (void) {
+unsigned char ConditionLabyrinthTank (void) {
   u32 ret = 0;
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
@@ -1946,7 +1946,7 @@ static unsigned char ConditionLabyrinthTank (void) {
 }
 
 // condition: WitchsApprentice or Hoshiningen
-static unsigned char CheckHoshiningenLightOrShadowMonsterPresent (void) {
+unsigned char CheckHoshiningenLightOrShadowMonsterPresent (void) {
   u32 ret = 0;
   unsigned char i;
   if (gActiveEffect.turnRow == 1 || gActiveEffect.turnRow == 2) {
@@ -1983,7 +1983,7 @@ static unsigned char CheckHoshiningenLightOrShadowMonsterPresent (void) {
 }
 
 // condition: WitchsApprentice or Hoshiningen
-static unsigned char CheckWitchsApprenticeLightOrShadowMonsterPresent (void) {
+unsigned char CheckWitchsApprenticeLightOrShadowMonsterPresent (void) {
   u32 ret = 0;
   unsigned char i;
   if (gActiveEffect.turnRow == 1 || gActiveEffect.turnRow == 2) {
@@ -2019,7 +2019,7 @@ static unsigned char CheckWitchsApprenticeLightOrShadowMonsterPresent (void) {
   return ret;
 }
 
-static unsigned char ConditionBusterBlader (void) {
+unsigned char ConditionBusterBlader (void) {
   u32 ret = 0;
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
@@ -2057,7 +2057,7 @@ static unsigned char ConditionBusterBlader (void) {
   return ret;
 }
 
-static unsigned char ConditionThunderNyanNyan (void) {
+unsigned char ConditionThunderNyanNyan (void) {
   u32 ret = 0;
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
@@ -2085,7 +2085,7 @@ static unsigned char ConditionThunderNyanNyan (void) {
   return ret;
 }
 
-static unsigned char ConditionMessengerOfPeace_LockMonsters (void) {
+unsigned char ConditionMessengerOfPeace_LockMonsters (void) {
   u32 ret = 0;
   unsigned char i;
   if (gActiveEffect.turnRow == 0) {
@@ -2154,7 +2154,7 @@ static unsigned char ConditionMessengerOfPeace_LockMonsters (void) {
 // MasterOfDragonSoldier should only power up for each dragon on the own field, not graveyards or opponent field.
 // But then again, MasterOfDragonSoldier effect always triggers since it itself is a dragon, so the rest of the condition is irrelevant.
 // With that said, not sure if this is actually the Condition fn, or if its unused.
-static unsigned char ConditionMasterOfDragonSoldier (void) {
+unsigned char ConditionMasterOfDragonSoldier (void) {
   u32 count;
   unsigned char i;
   if (gActiveEffect.turnRow != 1 && gActiveEffect.turnRow != 2)
@@ -2181,7 +2181,7 @@ static unsigned char ConditionMasterOfDragonSoldier (void) {
   return 1;
 }
 
-static unsigned char ConditionTheWingedDragonOfRaPhoenixMode_Resurrect (void) {
+unsigned char ConditionTheWingedDragonOfRaPhoenixMode_Resurrect (void) {
   if (gActiveEffect.turnRow == 7) {
     if (gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard != THE_WINGED_DRAGON_OF_RA_PHOENIX_MODE)
       return 0;
@@ -2197,7 +2197,7 @@ static unsigned char ConditionTheWingedDragonOfRaPhoenixMode_Resurrect (void) {
   return 0;
 }
 
-static unsigned char ConditionCommandAngel (void) {
+unsigned char ConditionCommandAngel (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
     for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
@@ -2222,7 +2222,7 @@ static unsigned char ConditionCommandAngel (void) {
   return 0;
 }
 
-static unsigned char ConditionNightmarePenguin (void) {
+unsigned char ConditionNightmarePenguin (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
     for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
@@ -2255,7 +2255,7 @@ unsigned CheckPermanentEffectActivation (void) {
   return gPermanentEffectRetHandlersB[gCardInfo.permanentEffectId]();
 }
 
-static unsigned char CheckNoPermanentEffect (void) {
+unsigned char CheckNoPermanentEffect (void) {
   return 0;
 }
 
@@ -2269,7 +2269,7 @@ static unsigned char CheckNoPermanentEffect (void) {
    face down if it was already face down.
    The fix would be to pass in CARD_NONE (i.e 0) to NumCardMatchesInRow.
 */
-static unsigned char ConditionSliferTheSkyDragon (void) {
+unsigned char ConditionSliferTheSkyDragon (void) {
   u32 ret = 0;
   u16 cardId; // UB, uninitialzed variable is used
   // NOTE: it could also be the case that NumCardMatchesInRow
@@ -2285,7 +2285,7 @@ static unsigned char ConditionSliferTheSkyDragon (void) {
   return ret;
 }
 
-static unsigned char ConditionDragonCaptureJar (void) {
+unsigned char ConditionDragonCaptureJar (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 0) {
     if (gActiveEffect.col == GetFirstCardMatchZoneId(gTurnZones[0], DRAGON_CAPTURE_JAR)) {
@@ -2304,12 +2304,12 @@ static unsigned char ConditionDragonCaptureJar (void) {
   return ret;
 }
 
-static unsigned char CheckCastleOfDarkIllusions (void) {
+unsigned char CheckCastleOfDarkIllusions (void) {
   return 0;
 }
 
 // condition: HarpieLady, CyberHarpie, or HarpieLadySisters
-static unsigned char CheckHarpieLadyHarpyPetDragonPresent (void) {
+unsigned char CheckHarpieLadyHarpyPetDragonPresent (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 1 && NumCardMatchesInRow(gTurnZones[1], HARPIES_PET_DRAGON) > 0)
     ret = 1;
@@ -2319,7 +2319,7 @@ static unsigned char CheckHarpieLadyHarpyPetDragonPresent (void) {
 }
 
 // condition: HarpieLady, CyberHarpie, or HarpieLadySisters
-static unsigned char CheckHarpieLadySistersHarpyPetDragonPresent (void) {
+unsigned char CheckHarpieLadySistersHarpyPetDragonPresent (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 1 && NumCardMatchesInRow(gTurnZones[1], HARPIES_PET_DRAGON) > 0)
     ret = 1;
@@ -2329,7 +2329,7 @@ static unsigned char CheckHarpieLadySistersHarpyPetDragonPresent (void) {
 }
 
 // condition: HarpieLady, CyberHarpie, or HarpieLadySisters
-static unsigned char CheckCyberHarpieHarpyPetDragonPresent (void) {
+unsigned char CheckCyberHarpieHarpyPetDragonPresent (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 1 && NumCardMatchesInRow(gTurnZones[1], HARPIES_PET_DRAGON) > 0)
     ret = 1;
@@ -2338,7 +2338,7 @@ static unsigned char CheckCyberHarpieHarpyPetDragonPresent (void) {
   return ret;
 }
 
-static unsigned char ConditionMysticalElf (void) {
+unsigned char ConditionMysticalElf (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 1) {
     if (NumCardMatchesInRow(gTurnZones[1], BLUE_EYES_WHITE_DRAGON) > 0)
@@ -2350,7 +2350,7 @@ static unsigned char ConditionMysticalElf (void) {
   return ret;
 }
 
-static unsigned char ConditionMonsterTamer (void) {
+unsigned char ConditionMonsterTamer (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 1) {
     if (NumCardMatchesInRow(gTurnZones[1], DUNGEON_WORM) > 0)
@@ -2362,7 +2362,7 @@ static unsigned char ConditionMonsterTamer (void) {
   return ret;
 }
 
-static unsigned char CheckMammothGraveyardOpponentMonsterPresent (void) {
+unsigned char CheckMammothGraveyardOpponentMonsterPresent (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 1) {
     if (NumEmptyZonesInRow(gTurnZones[2]) < MAX_ZONES_IN_ROW)
@@ -2375,7 +2375,7 @@ static unsigned char CheckMammothGraveyardOpponentMonsterPresent (void) {
 }
 
 // condition: DarkMagicianGirl or ToonDarkMagicianGirl
-static unsigned char CheckDarkMagicianGirlGraveyardMagicianPresent (void) {
+unsigned char CheckDarkMagicianGirlGraveyardMagicianPresent (void) {
   u32 ret = 0;
   if (gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard == DARK_MAGICIAN ||
     gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard == MAGICIAN_OF_BLACK_CHAOS)
@@ -2387,7 +2387,7 @@ static unsigned char CheckDarkMagicianGirlGraveyardMagicianPresent (void) {
 }
 
 // condition: DarkMagicianGirl or ToonDarkMagicianGirl
-static unsigned char CheckToonDarkMagicianGirlGraveyardMagicianPresent (void) {
+unsigned char CheckToonDarkMagicianGirlGraveyardMagicianPresent (void) {
   u32 ret = 0;
   if (gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard == DARK_MAGICIAN ||
     gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard == MAGICIAN_OF_BLACK_CHAOS)
@@ -2398,14 +2398,14 @@ static unsigned char CheckToonDarkMagicianGirlGraveyardMagicianPresent (void) {
   return ret;
 }
 
-static unsigned char CheckInsectQueenOnMonsterRow (void) {
+unsigned char CheckInsectQueenOnMonsterRow (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 1 || gActiveEffect.turnRow == 2)
     ret = 1;
   return ret;
 }
 
-static unsigned char CheckMasterOfDragonSoldierOnMonsterRow (void) {
+unsigned char CheckMasterOfDragonSoldierOnMonsterRow (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 1)
     ret = 1;
@@ -2414,15 +2414,15 @@ static unsigned char CheckMasterOfDragonSoldierOnMonsterRow (void) {
   return ret;
 }
 
-static unsigned char CheckDestinyBoard (void) {
+unsigned char CheckDestinyBoard (void) {
   return 0;
 }
 
-static unsigned char CheckHelpoemer (void) {
+unsigned char CheckHelpoemer (void) {
   return 0;
 }
 
-static unsigned char ConditionLavaGolem_Summon (void) {
+unsigned char ConditionLavaGolem_Summon (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 4) {
     unsigned char i;
@@ -2438,7 +2438,7 @@ static unsigned char ConditionLavaGolem_Summon (void) {
   return ret;
 }
 
-static unsigned char CheckDarkJeroidOpponentMonsterPresent (void) {
+unsigned char CheckDarkJeroidOpponentMonsterPresent (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 1) {
     if (NumEmptyZonesInRow(gTurnZones[2]) < MAX_ZONES_IN_ROW)
@@ -2450,7 +2450,7 @@ static unsigned char CheckDarkJeroidOpponentMonsterPresent (void) {
   return ret;
 }
 
-static unsigned char CheckBladeKnightOpponentHandMostlyEmpty (void) {
+unsigned char CheckBladeKnightOpponentHandMostlyEmpty (void) {
   if (gActiveEffect.turnRow == 2) {
     if (NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) > 3)
       return 1;
@@ -2461,7 +2461,7 @@ static unsigned char CheckBladeKnightOpponentHandMostlyEmpty (void) {
   return 0;
 }
 
-static unsigned char ConditionJamBreedingMachine_BlockSummoning (void) {
+unsigned char ConditionJamBreedingMachine_BlockSummoning (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 3) {
     if (gActiveEffect.col == GetFirstCardMatchZoneId(gTurnZones[3], JAM_BREEDING_MACHINE)) {
@@ -2478,37 +2478,37 @@ static unsigned char ConditionJamBreedingMachine_BlockSummoning (void) {
   return ret;
 }
 
-static unsigned char CheckViserDes (void) {
+unsigned char CheckViserDes (void) {
   return 0;
 }
 
-static unsigned char CheckNewdoria (void) {
+unsigned char CheckNewdoria (void) {
   return 0;
 }
 
-static unsigned char CheckMachineKingOnMonsterRow (void) {
+unsigned char CheckMachineKingOnMonsterRow (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 1 || gActiveEffect.turnRow == 2)
     ret = 1;
   return ret;
 }
 
-static unsigned char CheckPerfectMachineKingOnMonsterRow (void) {
+unsigned char CheckPerfectMachineKingOnMonsterRow (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 1 || gActiveEffect.turnRow == 2)
     ret = 1;
   return ret;
 }
 
-static unsigned char CheckBerserkDragon (void) {
+unsigned char CheckBerserkDragon (void) {
   return 0;
 }
 
-static unsigned char CheckMirageKnight (void) {
+unsigned char CheckMirageKnight (void) {
   return 0;
 }
 
-static unsigned char ConditionDarkFlareKnight (void) {
+unsigned char ConditionDarkFlareKnight (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 7) {
     if (gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard == DARK_FLARE_KNIGHT && NumEmptyZonesInRow(gTurnZones[1]) > 0)
@@ -2520,15 +2520,15 @@ static unsigned char ConditionDarkFlareKnight (void) {
   return 0;
 }
 
-static unsigned char CheckVampireLord (void) {
+unsigned char CheckVampireLord (void) {
   return 0;
 }
 
-static unsigned char CheckDifferentDimensionDragon (void) {
+unsigned char CheckDifferentDimensionDragon (void) {
   return 0;
 }
 
-static unsigned char ConditionExodiaNecross_DestroySelf (void) {
+unsigned char ConditionExodiaNecross_DestroySelf (void) {
   if (gActiveEffect.turnRow == 1) {
     if (!GetExodiaFlag(gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard))
       return 1;
@@ -2538,7 +2538,7 @@ static unsigned char ConditionExodiaNecross_DestroySelf (void) {
   return 0;
 }
 
-static unsigned char ConditionSpiritMessage1_DestroySelf (void) {
+unsigned char ConditionSpiritMessage1_DestroySelf (void) {
   if (gActiveEffect.turnRow == 0) {
     if (!NumCardMatchesInRow(gTurnZones[0], DESTINY_BOARD))
       return 1;
@@ -2548,7 +2548,7 @@ static unsigned char ConditionSpiritMessage1_DestroySelf (void) {
   return 0;
 }
 
-static unsigned char ConditionSpiritMessage2_DestroySelf (void) {
+unsigned char ConditionSpiritMessage2_DestroySelf (void) {
   if (gActiveEffect.turnRow == 0) {
     if (!NumCardMatchesInRow(gTurnZones[0], DESTINY_BOARD))
       return 1;
@@ -2558,7 +2558,7 @@ static unsigned char ConditionSpiritMessage2_DestroySelf (void) {
   return 0;
 }
 
-static unsigned char ConditionSpiritMessage3_DestroySelf (void) {
+unsigned char ConditionSpiritMessage3_DestroySelf (void) {
   if (gActiveEffect.turnRow == 0) {
     if (!NumCardMatchesInRow(gTurnZones[0], DESTINY_BOARD))
       return 1;
@@ -2568,7 +2568,7 @@ static unsigned char ConditionSpiritMessage3_DestroySelf (void) {
   return 0;
 }
 
-static unsigned char ConditionSpiritMessage4_DestroySelf (void) {
+unsigned char ConditionSpiritMessage4_DestroySelf (void) {
   if (gActiveEffect.turnRow == 0) {
     if (!NumCardMatchesInRow(gTurnZones[0], DESTINY_BOARD))
       return 1;
@@ -2578,118 +2578,118 @@ static unsigned char ConditionSpiritMessage4_DestroySelf (void) {
   return 0;
 }
 
-static unsigned char CheckSatelliteCannon (void) {
+unsigned char CheckSatelliteCannon (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AA80 (void) {
+unsigned char EmptyFunc_802AA80 (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AA84 (void) {
+unsigned char EmptyFunc_802AA84 (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AA88 (void) {
+unsigned char EmptyFunc_802AA88 (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AA8C (void) {
+unsigned char EmptyFunc_802AA8C (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AA90 (void) {
+unsigned char EmptyFunc_802AA90 (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AA94 (void) {
+unsigned char EmptyFunc_802AA94 (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AA98 (void) {
+unsigned char EmptyFunc_802AA98 (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AA9C (void) {
+unsigned char EmptyFunc_802AA9C (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AAA0 (void) {
+unsigned char EmptyFunc_802AAA0 (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AAA4 (void) {
+unsigned char EmptyFunc_802AAA4 (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AAA8 (void) {
+unsigned char EmptyFunc_802AAA8 (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AAAC (void) {
+unsigned char EmptyFunc_802AAAC (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AAB0 (void) {
+unsigned char EmptyFunc_802AAB0 (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AAB4 (void) {
+unsigned char EmptyFunc_802AAB4 (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AAB8 (void) {
+unsigned char EmptyFunc_802AAB8 (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AABC (void) {
+unsigned char EmptyFunc_802AABC (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AAC0 (void) {
+unsigned char EmptyFunc_802AAC0 (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AAC4 (void) {
+unsigned char EmptyFunc_802AAC4 (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AAC8 (void) {
+unsigned char EmptyFunc_802AAC8 (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AACC (void) {
+unsigned char EmptyFunc_802AACC (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AAD0 (void) {
+unsigned char EmptyFunc_802AAD0 (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AAD4 (void) {
+unsigned char EmptyFunc_802AAD4 (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AAD8 (void) {
+unsigned char EmptyFunc_802AAD8 (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AADC (void) {
+unsigned char EmptyFunc_802AADC (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AAE0 (void) {
+unsigned char EmptyFunc_802AAE0 (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AAE4 (void) {
+unsigned char EmptyFunc_802AAE4 (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AAE8 (void) {
+unsigned char EmptyFunc_802AAE8 (void) {
   return 0;
 }
 
-static unsigned char EmptyFunc_802AAEC (void) {
+unsigned char EmptyFunc_802AAEC (void) {
   return 0;
 }
