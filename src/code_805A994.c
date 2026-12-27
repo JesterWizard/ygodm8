@@ -17,3 +17,10 @@ void sub_805A9B4(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *tra
   ((void (*)(struct MusicPlayerInfo *, struct MusicPlayerTrack *))*(u32 *)0x02025570)(mplayInfo, track);
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_805AA10")))
+void sub_805AA10(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track) {
+  track->tone.type = *track->cmdPtr;
+  track->cmdPtr++;
+}
+asm(".align 2, 0");
