@@ -59,3 +59,10 @@ void sub_805AA74(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *tra
   track->cmdPtr++;
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_805AA80")))
+void sub_805AA80(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track) {
+  track->pseudoEchoLength = *track->cmdPtr;
+  track->cmdPtr++;
+}
+asm(".align 2, 0");
