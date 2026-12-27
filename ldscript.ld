@@ -686,6 +686,8 @@ SECTIONS
         src/card_sort.o(.text5_8034CCC);
         src/card_sort.o(.text5_8034D18);
         asm/code3.o(.text5_after_8034CCC);
+        src/card_sort.o(.text_8034D90);
+        src/card_sort.o(.text_8034DC4);
         src/card_sort.o(.text_8034DE8);
         asm/code3.o(.text_after_ClearSortRangeStack);
         src/card_sort.o(.text_8034DF8);
@@ -1286,6 +1288,10 @@ SECTIONS
     g8DE168C = 0x8DE168C;
     g8DE1B3C = 0x8DE1B3C;
     g80AE544 = 0x80AE544;
+    g8DFAA14 = 0x8DFAA14;
+    g8DFAEB4 = 0x8DFAEB4;
+    g8DFB354 = 0x8DFB354;
+    g8DFB494 = 0x8DFB494;
     g8DFAB54 = 0x8DFAB54;
     g8DFAFF4 = 0x8DFAFF4;
     g8DFA6B4 = 0x8DFA6B4;
@@ -1462,6 +1468,10 @@ g80DD911 = 0x80DD911;
     gStarterDeck = 0x80F3180;
     g80B9194 = 0x80B9194;
     g80B92D8 = 0x80B92D8;
+    g80B954C = 0x80B954C;
+    g80B9550 = 0x80B9550;
+    g80B95D8 = 0x80B95D8;
+    g80B9608 = 0x80B9608;
     g8E0CDF0 = 0x8E0CDF0;
     g8E0CE00 = 0x8E0CE00;
     gSortableEntries = 0x8E0CC20; /* ROM word holding pointer to 0x02018800 work buffer */

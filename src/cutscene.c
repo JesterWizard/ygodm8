@@ -1156,180 +1156,37 @@ _0800177C: .4byte gUnk_8FA3770\n\
 _08001780: .4byte gUnk_8FA37E8\n\
 _08001784: .4byte 0x02018598");
 }
-/*
+// The eighty/zero locals are load-bearing: they make the compiler
+// materialize -80 once (zero - eighty) and reuse it for both muls.
 static void sub_8001788 (void) {
-  s16 r8 = g8DF7590->unk44;
-  s16 sp = fix_mul(sin_cos_table[64], fix_inverse(g8DF7590->unk82));
-  s16 sl = fix_mul(sin_cos_table[0], fix_inverse(g8DF7590->unk82));
-  s16 sb = fix_mul(-sin_cos_table[0], fix_inverse(g8DF7590->unk84));
-  s16 r0 = fix_mul(sin_cos_table[64], fix_inverse(g8DF7590->unk84));
-  (r8 - 120) * sp - (sl * 80)
-
+  s32 eighty, neg80, zero;
+  s16 center;
+  u16 pa, pb, pc, pd;
+  s32 x, y, t;
+  u16 xH, yH;
+  eighty = 80;
+  zero = 0;
+  center = g8DF7590->unk44;
+  pa = fix_mul(sin_cos_table[64], fix_inverse(g8DF7590->unk82));
+  pb = fix_mul(sin_cos_table[0], fix_inverse(g8DF7590->unk82));
+  pc = fix_mul(-sin_cos_table[0], fix_inverse(g8DF7590->unk84));
+  pd = fix_mul(sin_cos_table[64], fix_inverse(g8DF7590->unk84));
+  t = (center - 120) * pa;
+  neg80 = zero - eighty;
+  x = t + pb * neg80 + 30720;
+  xH = (x >> 16) & 0xFFF;
+  y = pc * (center - 120) + pd * neg80 + (eighty << 8);
+  yH = (y >> 16) & 0xFFF;
   REG_IME = 0;
-  gBG2X_L =
-}*/
-
-NAKED
-static void sub_8001788 (void) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, sl\n\
-	mov r6, sb\n\
-	mov r5, r8\n\
-	push {r5, r6, r7}\n\
-	sub sp, #4\n\
-	ldr r6, _080018B8\n\
-	ldr r1, [r6]\n\
-	adds r0, r1, #0\n\
-	adds r0, #0x44\n\
-	ldrh r0, [r0]\n\
-	mov r8, r0\n\
-	ldr r4, _080018BC\n\
-	adds r0, r4, #0\n\
-	adds r0, #0x80\n\
-	movs r2, #0\n\
-	ldrsh r7, [r0, r2]\n\
-	adds r1, #0x82\n\
-	movs r3, #0\n\
-	ldrsh r0, [r1, r3]\n\
-	bl fix_inverse\n\
-	adds r1, r0, #0\n\
-	lsls r1, r1, #0x10\n\
-	asrs r1, r1, #0x10\n\
-	adds r0, r7, #0\n\
-	bl fix_mul\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-	str r0, [sp]\n\
-	movs r0, #0\n\
-	ldrsh r5, [r4, r0]\n\
-	ldr r0, [r6]\n\
-	adds r0, #0x82\n\
-	movs r1, #0\n\
-	ldrsh r0, [r0, r1]\n\
-	bl fix_inverse\n\
-	adds r1, r0, #0\n\
-	lsls r1, r1, #0x10\n\
-	asrs r1, r1, #0x10\n\
-	adds r0, r5, #0\n\
-	bl fix_mul\n\
-	mov sl, r0\n\
-	mov r2, sl\n\
-	lsls r2, r2, #0x10\n\
-	lsrs r2, r2, #0x10\n\
-	mov sl, r2\n\
-	ldrh r4, [r4]\n\
-	rsbs r4, r4, #0\n\
-	lsls r4, r4, #0x10\n\
-	asrs r4, r4, #0x10\n\
-	ldr r0, [r6]\n\
-	adds r0, #0x84\n\
-	movs r3, #0\n\
-	ldrsh r0, [r0, r3]\n\
-	bl fix_inverse\n\
-	adds r1, r0, #0\n\
-	lsls r1, r1, #0x10\n\
-	asrs r1, r1, #0x10\n\
-	adds r0, r4, #0\n\
-	bl fix_mul\n\
-	mov sb, r0\n\
-	mov r4, sb\n\
-	lsls r4, r4, #0x10\n\
-	lsrs r4, r4, #0x10\n\
-	mov sb, r4\n\
-	ldr r0, [r6]\n\
-	adds r0, #0x84\n\
-	movs r1, #0\n\
-	ldrsh r0, [r0, r1]\n\
-	bl fix_inverse\n\
-	adds r1, r0, #0\n\
-	lsls r1, r1, #0x10\n\
-	asrs r1, r1, #0x10\n\
-	adds r0, r7, #0\n\
-	bl fix_mul\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-\n\
-\n\
-  mov r2, r8\n\
-	lsls r2, r2, #0x10\n\
-	asrs r2, r2, #0x10\n\
-	mov r8, r2\n\
-	movs r3, #0x78\n\
-	rsbs r3, r3, #0\n\
-	add r8, r3\n\
-	ldr r4, [sp]\n\
-	mov r3, r8\n\
-	muls r3, r4, r3\n\
-	movs r1, #0\n\
-	movs r2, #0x50\n\
-	subs r4, r1, r2\n\
-	mov r1, sl\n\
-	muls r1, r4, r1\n\
-	adds r3, r3, r1\n\
-	movs r1, #0xf0\n\
-	lsls r1, r1, #7\n\
-	adds r3, r3, r1\n\
-	asrs r5, r3, #0x10\n\
-	ldr r2, _080018C0\n\
-	adds r6, r2, #0\n\
-	ands r5, r6\n\
-	mov r1, r8\n\
-	mov r2, sb\n\
-	muls r2, r1, r2\n\
-	adds r1, r0, #0\n\
-	muls r1, r4, r1\n\
-	adds r2, r2, r1\n\
-	movs r4, #0x50\n\
-	lsls r1, r4, #8\n\
-	adds r2, r2, r1\n\
-	asrs r4, r2, #0x10\n\
-	ands r4, r6\n\
-	ldr r6, _080018C4\n\
-	movs r1, #0\n\
-	strh r1, [r6]\n\
-	ldr r1, _080018C8\n\
-	strh r3, [r1]\n\
-	ldr r1, _080018CC\n\
-	strh r5, [r1]\n\
-	ldr r1, _080018D0\n\
-	strh r2, [r1]\n\
-	ldr r1, _080018D4\n\
-	strh r4, [r1]\n\
-	ldr r1, _080018D8\n\
-	mov r2, sp\n\
-	ldrh r2, [r2]\n\
-	strh r2, [r1]\n\
-	ldr r1, _080018DC\n\
-	mov r3, sl\n\
-	strh r3, [r1]\n\
-	ldr r1, _080018E0\n\
-	mov r4, sb\n\
-	strh r4, [r1]\n\
-	ldr r1, _080018E4\n\
-	strh r0, [r1]\n\
-	movs r0, #1\n\
-	strh r0, [r6]\n\
-	add sp, #4\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_080018B8: .4byte g8DF7590\n\
-_080018BC: .4byte sin_cos_table\n\
-_080018C0: .4byte 0x00000FFF\n\
-_080018C4: .4byte 0x04000208\n\
-_080018C8: .4byte gBG2X_L\n\
-_080018CC: .4byte gBG2X_H\n\
-_080018D0: .4byte gBG2Y_L\n\
-_080018D4: .4byte gBG2Y_H\n\
-_080018D8: .4byte gBG2PA\n\
-_080018DC: .4byte gBG2PB\n\
-_080018E0: .4byte gBG2PC\n\
-_080018E4: .4byte gBG2PD");
+  gBG2X_L = x;
+  gBG2X_H = xH;
+  gBG2Y_L = y;
+  gBG2Y_H = yH;
+  gBG2PA = pa;
+  gBG2PB = pb;
+  gBG2PC = pc;
+  gBG2PD = pd;
+  REG_IME = 1;
 }
 
 static void sub_80018E8 (void)
@@ -1371,8 +1228,15 @@ static void sub_80019C4 (void) {
   REG_WIN0V = 0x1078;
   *((vu8*)REG_ADDR_WININ) = 0x3F;
   *((vu8*)REG_ADDR_WINOUT) = 2;
-  gBG0HOFS = 0x78;
-  gBG0VOFS = 0;
+  // The do-while wrappers are load-bearing: their loop-depth ref
+  // weighting raises the gBG0HOFS/gBG0VOFS address pseudos' global-alloc
+  // priority (refs 2->3) so they take r7/ip ahead of the gBG1 pair,
+  // matching retail. (Converting sub_8001788 to C shifted the TU-global
+  // *.LC constant numbering, which permuted GCSE PRE's reaching-reg
+  // numbering for these hoisted address loads; the weighting restores
+  // the retail allocation order regardless of pseudo numbers.)
+  do { gBG0HOFS = 0x78; } while (0);
+  do { gBG0VOFS = 0; } while (0);
   gBG1HOFS = 0;
   gBG1VOFS = 0;
   LoadBgOffsets();
@@ -3576,10 +3440,15 @@ void sub_8004A18 (void) {
   gBG0HOFS = 0;
   // The do-while wrappers are load-bearing: their loop-depth ref
   // weighting gives gBG0VOFS's and gBG1HOFS's address pseudos
-  // priority for r7 and ip respectively, matching retail.
-  do {
+  // priority for r7 and ip respectively, matching retail. gBG0VOFS
+  // needs the extra nesting level (refs 3->4) to stay ahead of
+  // gBG1HOFS: converting sub_8001788 to C shifted the TU-global
+  // *.LC constant numbering, which permuted GCSE PRE's reaching-reg
+  // numbering for these hoisted address loads so the plain
+  // same-depth weighting allocated them in the wrong order.
+  do { do {
     gBG0VOFS = 0;
-  } while (0);
+  } while (0); } while (0);
   do {
     gBG1HOFS = 0;
   } while (0);

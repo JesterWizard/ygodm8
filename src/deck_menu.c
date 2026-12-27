@@ -921,451 +921,123 @@ extern unsigned char *gTypeIconTiles[][NUM_LANGUAGES];
 extern unsigned short gUnk_808ECD0[];
 extern unsigned short gUnk_808ECF0[];
 extern unsigned short gUnk_808E820[][30];
-NAKED
 void sub_801E27C (void) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, sl\n\
-	mov r6, sb\n\
-	mov r5, r8\n\
-	push {r5, r6, r7}\n\
-	sub sp, #0x14\n\
-	ldr r0, _0801E2A4\n\
-	ldr r4, _0801E2A8\n\
-	adds r1, r4, #0\n\
-	bl LZ77UnCompWram\n\
-	ldr r0, _0801E2AC\n\
-	ldrb r0, [r0]\n\
-	cmp r0, #2\n\
-	beq _0801E2C8\n\
-	cmp r0, #2\n\
-	bgt _0801E2B0\n\
-	cmp r0, #1\n\
-	beq _0801E2BA\n\
-	b _0801E2FA\n\
-	.align 2, 0\n\
-_0801E2A4: .4byte gTrunkMenuTileset\n\
-_0801E2A8: .4byte 0x02000400\n\
-_0801E2AC: .4byte gLanguage\n\
-_0801E2B0:\n\
-	cmp r0, #3\n\
-	beq _0801E2D8\n\
-	cmp r0, #4\n\
-	beq _0801E2EC\n\
-	b _0801E2FA\n\
-_0801E2BA:\n\
-	ldr r0, _0801E2C4\n\
-	movs r2, #0xa0\n\
-	lsls r2, r2, #1\n\
-	adds r1, r4, r2\n\
-	b _0801E2E0\n\
-	.align 2, 0\n\
-_0801E2C4: .4byte 0x08DFAA14\n\
-_0801E2C8:\n\
-	ldr r0, _0801E2D4\n\
-	movs r3, #0xa0\n\
-	lsls r3, r3, #1\n\
-	adds r1, r4, r3\n\
-	b _0801E2E0\n\
-	.align 2, 0\n\
-_0801E2D4: .4byte 0x08DFAEB4\n\
-_0801E2D8:\n\
-	ldr r0, _0801E2E8\n\
-	movs r5, #0xa0\n\
-	lsls r5, r5, #1\n\
-	adds r1, r4, r5\n\
-_0801E2E0:\n\
-	movs r2, #0x50\n\
-	bl CpuFastSet\n\
-	b _0801E2FA\n\
-	.align 2, 0\n\
-_0801E2E8: .4byte 0x08DFB354\n\
-_0801E2EC:\n\
-	ldr r0, _0801E474\n\
-	movs r6, #0xa0\n\
-	lsls r6, r6, #1\n\
-	adds r1, r4, r6\n\
-	movs r2, #0x50\n\
-	bl CpuFastSet\n\
-_0801E2FA:\n\
-	ldr r0, _0801E478\n\
-	ldr r1, _0801E47C\n\
-	ldr r2, _0801E480\n\
-	bl CpuSet\n\
-	movs r4, #0\n\
-	mov r6, sp\n\
-	adds r6, #2\n\
-	add r7, sp, #4\n\
-	mov r8, r7\n\
-_0801E30E:\n\
-	lsls r0, r4, #4\n\
-	subs r0, r0, r4\n\
-	lsls r0, r0, #2\n\
-	ldr r1, _0801E484\n\
-	adds r0, r0, r1\n\
-	lsls r1, r4, #6\n\
-	ldr r5, _0801E488\n\
-	adds r1, r1, r5\n\
-	ldr r2, _0801E48C\n\
-	bl CpuSet\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #0x13\n\
-	bls _0801E30E\n\
-	mov r0, sp\n\
-	movs r4, #0\n\
-	strh r4, [r0]\n\
-	movs r0, #0x90\n\
-	lsls r0, r0, #7\n\
-	adds r1, r5, r0\n\
-	ldr r2, _0801E490\n\
-	mov r0, sp\n\
-	bl CpuSet\n\
-	strh r4, [r6]\n\
-	movs r2, #0x80\n\
-	lsls r2, r2, #8\n\
-	adds r1, r5, r2\n\
-	ldr r2, _0801E494\n\
-	adds r0, r6, #0\n\
-	bl CpuSet\n\
-  \n\
-	ldr r3, _0801E498\n\
-	adds r0, r5, r3\n\
-	ldr r1, _0801E49C\n\
-	ldr r2, _0801E4A0\n\
-	bl CopyStringTilesToVRAMBuffer\n\
-	ldr r6, _0801E4A4\n\
-	adds r0, r5, r6\n\
-	ldr r1, _0801E4A8\n\
-	ldr r2, _0801E4AC\n\
-	bl CopyStringTilesToVRAMBuffer\n\
-	ldr r7, _0801E4B0\n\
-	adds r1, r5, r7\n\
-	ldr r0, _0801E4B4\n\
-	strh r0, [r1]\n\
-	bl GetDeckCapacity\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-	movs r1, #0\n\
-	bl ConvertU16ToDigitBuffer\n\
-  \n\
-	movs r4, #0\n\
-	ldr r0, _0801E4B8\n\
-	adds r2, r5, r0\n\
-	ldr r7, _0801E4BC\n\
-	ldr r6, _0801E4C0\n\
-	ldr r1, _0801E4C4\n\
-	adds r3, r1, #0\n\
-	adds r5, r2, #0\n\
-_0801E390:\n\
-	adds r1, r4, r7\n\
-	lsls r1, r1, #1\n\
-	adds r1, r1, r2\n\
-	adds r0, r4, r6\n\
-	ldrb r0, [r0]\n\
-	adds r0, r3, r0\n\
-	strh r0, [r1]\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #4\n\
-	bls _0801E390\n\
-	ldr r2, _0801E4C8\n\
-	adds r1, r5, r2\n\
-	movs r2, #0\n\
-	ldr r0, _0801E4B4\n\
-	strh r0, [r1]\n\
-	ldr r3, _0801E4CC\n\
-	adds r1, r5, r3\n\
-	ldr r0, _0801E4D0\n\
-	strh r0, [r1]\n\
-	ldr r6, _0801E4D4\n\
-	adds r1, r5, r6\n\
-	subs r0, #4\n\
-	strh r0, [r1]\n\
-	mov r7, r8\n\
-	strh r2, [r7]\n\
-	movs r0, #0xc0\n\
-	lsls r0, r0, #8\n\
-	adds r1, r5, r0\n\
-	ldr r2, _0801E490\n\
-	mov r0, r8\n\
-	bl CpuSet\n\
-	ldr r0, _0801E4D8\n\
-	ldr r2, _0801E4DC\n\
-	adds r1, r5, r2\n\
-	ldr r4, _0801E4E0\n\
-	adds r2, r4, #0\n\
-	bl CpuSet\n\
-	ldr r0, _0801E4E4\n\
-	ldr r3, _0801E4E8\n\
-	adds r1, r5, r3\n\
-	adds r2, r4, #0\n\
-	bl CpuSet\n\
-	ldr r0, _0801E4EC\n\
-	ldr r6, _0801E4F0\n\
-	adds r1, r5, r6\n\
-	adds r2, r4, #0\n\
-	bl CpuSet\n\
-	ldr r7, _0801E4F4\n\
-	adds r0, r5, r7\n\
-	ldr r1, _0801E4F8\n\
-	ldr r2, _0801E4A0\n\
-	bl CopyStringTilesToVRAMBuffer\n\
-	ldr r1, _0801E4FC\n\
-	adds r0, r5, r1\n\
-	ldr r1, _0801E500\n\
-	ldr r2, _0801E504\n\
-	bl CopyStringTilesToVRAMBuffer\n\
-	movs r4, #0\n\
-	ldr r5, _0801E508\n\
-_0801E416:\n\
-	ldr r6, _0801E50C\n\
-	lsls r1, r4, #2\n\
-	adds r0, r1, r4\n\
-	ldrb r2, [r6]\n\
-	adds r0, r0, r2\n\
-	lsls r0, r0, #2\n\
-	adds r0, r0, r5\n\
-	ldr r0, [r0]\n\
-	adds r1, #0x13\n\
-	lsls r1, r1, #5\n\
-	ldr r2, _0801E510\n\
-	adds r1, r1, r2\n\
-	ldr r2, _0801E480\n\
-	bl CpuSet\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #0xb\n\
-	bls _0801E416\n\
-	movs r5, #0\n\
-	movs r4, #0\n\
-	ldr r7, _0801E514\n\
-_0801E444:\n\
-	adds r0, r4, #0\n\
-	subs r0, #0x15\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	cmp r0, #2\n\
-	bhi _0801E51C\n\
-	lsls r0, r4, #2\n\
-	adds r0, r0, r4\n\
-	ldrb r3, [r6]\n\
-	adds r0, r0, r3\n\
-	lsls r0, r0, #2\n\
-	adds r0, r0, r7\n\
-	ldr r0, [r0]\n\
-	adds r1, r5, #0\n\
-	adds r1, #0x43\n\
-	lsls r1, r1, #5\n\
-	ldr r2, _0801E510\n\
-	adds r1, r1, r2\n\
-	ldr r2, _0801E518\n\
-	bl CpuSet\n\
-	adds r0, r5, #0\n\
-	adds r0, #8\n\
-	b _0801E53C\n\
-	.align 2, 0\n\
-_0801E474: .4byte 0x08DFB494\n\
-_0801E478: .4byte gTrunkMenuBgPalette\n\
-_0801E47C: .4byte 0x02000000\n\
-_0801E480: .4byte 0x04000020\n\
-_0801E484: .4byte gUnk_808BD10\n\
-_0801E488: .4byte 0x02003C00\n\
-_0801E48C: .4byte 0x0400000F\n\
-_0801E490: .4byte 0x01000010\n\
-_0801E494: .4byte 0x01000400\n\
-_0801E498: .4byte 0x00004820\n\
-_0801E49C: .4byte 0x080B954C\n\
-_0801E4A0: .4byte 0x00000801\n\
-_0801E4A4: .4byte 0x00004840\n\
-_0801E4A8: .4byte 0x080B9550\n\
-_0801E4AC: .4byte 0x00000901\n\
-_0801E4B0: .4byte 0x0000805E\n\
-_0801E4B4: .4byte 0x00005001\n\
-_0801E4B8: .4byte 0xFFFFC800\n\
-_0801E4BC: .4byte 0x00005C30\n\
-_0801E4C0: .4byte 0x02021BD0\n\
-_0801E4C4: .4byte 0x00005209\n\
-_0801E4C8: .4byte 0x0000B870\n\
-_0801E4CC: .4byte 0x0000B872\n\
-_0801E4D0: .4byte 0x0000520D\n\
-_0801E4D4: .4byte 0x0000B874\n\
-_0801E4D8: .4byte gStarTile\n\
-_0801E4DC: .4byte 0x0000C020\n\
-_0801E4E0: .4byte 0x04000008\n\
-_0801E4E4: .4byte gSwordTile\n\
-_0801E4E8: .4byte 0x0000C040\n\
-_0801E4EC: .4byte gShieldTile\n\
-_0801E4F0: .4byte 0x0000C060\n\
-_0801E4F4: .4byte 0x0000C080\n\
-_0801E4F8: .4byte 0x080B95D8\n\
-_0801E4FC: .4byte 0x0000C120\n\
-_0801E500: .4byte 0x080B9608\n\
-_0801E504: .4byte 0x00001801\n\
-_0801E508: .4byte gAttributeIconTiles\n\
-_0801E50C: .4byte gLanguage\n\
-_0801E510: .4byte 0x0200C400\n\
-_0801E514: .4byte gTypeIconTiles\n\
-_0801E518: .4byte 0x04000040\n\
-_0801E51C:\n\
-	lsls r0, r4, #2\n\
-	adds r0, r0, r4\n\
-	ldrb r1, [r6]\n\
-	adds r0, r0, r1\n\
-	lsls r0, r0, #2\n\
-	adds r0, r0, r7\n\
-	ldr r0, [r0]\n\
-	adds r1, r5, #0\n\
-	adds r1, #0x43\n\
-	lsls r1, r1, #5\n\
-	ldr r2, _0801E634\n\
-	adds r1, r1, r2\n\
-	ldr r2, _0801E638\n\
-	bl CpuSet\n\
-	adds r0, r5, #4\n\
-_0801E53C:\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #0x17\n\
-	bhi _0801E54C\n\
-	b _0801E444\n\
-_0801E54C:\n\
-	ldr r0, _0801E63C\n\
-	ldr r4, _0801E640\n\
-	ldr r5, _0801E644\n\
-	adds r1, r4, #0\n\
-	adds r2, r5, #0\n\
-	bl CpuSet\n\
-	ldr r0, _0801E648\n\
-	subs r4, #0x20\n\
-	adds r1, r4, #0\n\
-	adds r2, r5, #0\n\
-	bl CpuSet\n\
-	movs r4, #0\n\
-_0801E568:\n\
-	lsls r0, r4, #4\n\
-	subs r0, r0, r4\n\
-	lsls r0, r0, #2\n\
-	ldr r1, _0801E64C\n\
-	adds r0, r0, r1\n\
-	lsls r1, r4, #6\n\
-	ldr r2, _0801E650\n\
-	adds r1, r1, r2\n\
-	ldr r2, _0801E654\n\
-	bl CpuSet\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #0x13\n\
-	bls _0801E568\n\
-	movs r3, #0\n\
-_0801E58A:\n\
-	movs r2, #0\n\
-	cmp r3, #1\n\
-	bls _0801E598\n\
-	movs r2, #2\n\
-	cmp r3, #2\n\
-	bne _0801E598\n\
-	movs r2, #1\n\
-_0801E598:\n\
-	movs r4, #0\n\
-	lsls r0, r3, #1\n\
-	adds r1, r2, #3\n\
-	adds r2, #4\n\
-	adds r5, r3, #1\n\
-	str r5, [sp, #0xc]\n\
-	ldr r5, _0801E658\n\
-	adds r0, r0, r3\n\
-	adds r1, r0, r1\n\
-	lsls r1, r1, #5\n\
-	mov ip, r1\n\
-	ldr r6, _0801E65C\n\
-	mov sb, r6\n\
-	ldr r1, _0801E660\n\
-	mov r7, ip\n\
-	adds r7, r7, r1\n\
-	str r7, [sp, #8]\n\
-	lsls r3, r0, #4\n\
-	str r3, [sp, #0x10]\n\
-	ldr r6, _0801E664\n\
-	adds r6, r6, r3\n\
-	mov sl, r6\n\
-	adds r0, r0, r2\n\
-	lsls r6, r0, #5\n\
-	adds r1, r1, r6\n\
-	mov r8, r1\n\
-_0801E5CC:\n\
-	lsls r2, r4, #1\n\
-	mov r1, ip\n\
-	add r1, sb\n\
-	adds r1, r2, r1\n\
-	lsls r1, r1, #1\n\
-	adds r1, r1, r5\n\
-	lsls r3, r4, #2\n\
-	ldr r7, _0801E664\n\
-	adds r0, r3, r7\n\
-	ldr r7, [sp, #0x10]\n\
-	adds r0, r0, r7\n\
-	strh r0, [r1]\n\
-	ldr r1, [sp, #8]\n\
-	adds r0, r2, r1\n\
-	lsls r0, r0, #1\n\
-	adds r0, r0, r5\n\
-	add r3, sl\n\
-	adds r1, r3, #1\n\
-	strh r1, [r0]\n\
-	mov r7, sb\n\
-	adds r0, r6, r7\n\
-	adds r0, r2, r0\n\
-	lsls r0, r0, #1\n\
-	adds r0, r0, r5\n\
-	adds r1, r3, #2\n\
-	strh r1, [r0]\n\
-	add r2, r8\n\
-	lsls r2, r2, #1\n\
-	adds r2, r2, r5\n\
-	adds r3, #3\n\
-	strh r3, [r2]\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #8\n\
-	bls _0801E5CC\n\
-	ldr r1, [sp, #0xc]\n\
-	lsls r0, r1, #0x18\n\
-	lsrs r3, r0, #0x18\n\
-	cmp r3, #4\n\
-	bls _0801E58A\n\
-	ldr r0, _0801E668\n\
-	bl CopyMiniCardPalette\n\
-	add sp, #0x14\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0801E634: .4byte 0x0200C400\n\
-_0801E638: .4byte 0x04000020\n\
-_0801E63C: .4byte gUnk_808ECD0\n\
-_0801E640: .4byte 0x020000A0\n\
-_0801E644: .4byte 0x04000008\n\
-_0801E648: .4byte gUnk_808ECF0\n\
-_0801E64C: .4byte gUnk_808E820\n\
-_0801E650: .4byte 0x0200FC00\n\
-_0801E654: .4byte 0x0400000F\n\
-_0801E658: .4byte 0x02000400\n\
-_0801E65C: .4byte 0x00007C02\n\
-_0801E660: .4byte 0x00007C03\n\
-_0801E664: .4byte 0x000050D0\n\
-_0801E668: .4byte 0x02000200");
+  unsigned char i;
+  unsigned char xtra;
+  unsigned char o;
+  unsigned char j;
+  int rel;
+  int idx1;
+  int idx1b;
+  int baseOff;
+  int tilePos;
+  int tile;
+  int idx2;
+  int idx2b;
+  unsigned short *vram;
+  struct Sbb *sbb;
+  unsigned char *base;
+  unsigned short *v;
+  unsigned short w;
+  unsigned short *dst;
+  unsigned char *d;
+  int off;
+  unsigned short t;
+  int i3;
+  int rel3;
+  int inext;
+  int c03;
+
+  LZ77UnCompWram(gTrunkMenuTileset, gVr.a);
+  switch (gLanguage) {
+    case FRENCH:
+      CpuFastSet(g8DFAA14, gVr.a + 320, 0x50);
+      break;
+    case GERMAN:
+      CpuFastSet(g8DFAEB4, gVr.a + 320, 0x50);
+      break;
+    case ITALIAN:
+      CpuFastSet(g8DFB354, gVr.a + 320, 0x50);
+      break;
+    case SPANISH:
+      CpuFastSet(g8DFB494, gVr.a + 320, 0x50);
+      break;
+  }
+  CpuCopy32(gTrunkMenuBgPalette, gPaletteBuffer, 128);
+  for (i = 0; i < 20; i++)
+    CpuCopy32(gUnk_808BD10[i], gVr.a + 0x3800 + i * 64, 60);
+  CpuFill16(0, gVr.a + 0x8000, 32);
+  CpuFill16(0, gVr.a + 0xB800, 0x800);
+  CopyStringTilesToVRAMBuffer(gVr.a + 0x8020, g80B954C, 0x801);
+  CopyStringTilesToVRAMBuffer(gVr.a + 0x8040, g80B9550, 0x901);
+  base = gVr.a + 0x3800;
+  dst = ((unsigned short *)base) + 0x402F;
+  w = 0x5001;
+  *dst = w;
+  ConvertU16ToDigitBuffer(GetDeckCapacity(), DIGIT_FLAG_NONE);
+  i = 0;
+  v = (unsigned short *)(base - 0x3800);
+  off = 0x5C30;
+  d = gDigitBufferU16;
+  for (i = 0; i < 5; i++) {
+    v[i + off] = *(unsigned char *)(i + (int)d) + 0x5209;
+    sbb = (struct Sbb *)(base - 0x3800);
+  }
+  sbb->sbb17[1][24] = 0x5001;
+  sbb->sbb17[1][25] = 0x520D;
+  sbb->sbb17[1][26] = 0x5209;
+  CpuFill16(0, &sbb->sbb18[0][0], 32);
+  CpuCopy32(gStarTile, &sbb->sbb18[0][16], 32);
+  CpuCopy32(gSwordTile, &sbb->sbb18[1][0], 32);
+  CpuCopy32(gShieldTile, &sbb->sbb18[1][16], 32);
+  CopyStringTilesToVRAMBuffer(&sbb->sbb18[2][0], g80B95D8, 0x801);
+  CopyStringTilesToVRAMBuffer(&sbb->sbb18[4][16], g80B9608, 0x1801);
+  for (i = 0; i < 12; i++)
+    CpuCopy32(gAttributeIconTiles[i][gLanguage], gVr.a + 0xC000 + (i * 4 + 19) * 32, 128);
+  xtra = 0;
+  for (i = 0; i < 24; i++) {
+    if ((unsigned char)(i - 21) <= 2) {
+      CpuCopy32(gTypeIconTiles[i][gLanguage], gVr.a + 0xC000 + (xtra + 67) * 32, 256);
+      xtra += 8;
+    } else {
+      CpuCopy32(gTypeIconTiles[i][gLanguage], gVr.a + 0xC000 + (xtra + 67) * 32, 128);
+      xtra += 4;
+    }
+  }
+  CpuCopy32(gUnk_808ECD0, gPaletteBuffer + 0x50, 32);
+  CpuCopy32(gUnk_808ECF0, gPaletteBuffer + 0x40, 32);
+  for (i = 0; i < 20; i++)
+    CpuCopy32(gUnk_808E820[i], gVr.b + 0x7C00 + i * 32, 60);
+  for (o = 0; o < 5; o = inext) {
+    rel = 0;
+    if (o > 1) {
+      rel = 2;
+      if (o == 2)
+        rel = 1;
+    }
+    j = 0;
+    i3 = o * 2;
+    do { rel3 = rel + 3; rel += 4; } while (0);
+    inext = o + 1;
+    vram = (unsigned short *)&gBgVram;
+    i3 += o;
+    idx1 = (i3 + rel3) * 32;
+    baseOff = 0x7C02;
+    c03 = (0x7C03 ^ i3) ^ i3;
+    idx1b = idx1;
+    idx1b += c03;
+    tilePos = i3 << 4;
+    tile = tilePos + 0x50D0;
+    idx2 = (i3 + rel) * 32;
+    idx2b = idx2 + c03;
+    for (; j < 9; j++) {
+      vram[idx1 + baseOff + j * 2] = j * 4 + 0x50D0 + tilePos;
+      vram[idx1b + j * 2] = j * 4 + tile + 1;
+      vram[idx2 + baseOff + j * 2] = j * 4 + tile + 2;
+      vram[idx2b + j * 2] = j * 4 + tile + 3;
+    }
+  }
+  CopyMiniCardPalette(gPaletteBuffer + 0x100);
 }
 
 void sub_801EFC0 (unsigned short, unsigned short*);

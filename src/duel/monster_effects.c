@@ -922,31 +922,37 @@ static void EffectDarkPaladin(void)
 
 /*
 static void ReturnFaceDownCardsToHand(struct DuelCard* fieldZone, struct DuelCard* handZone) {
-  u8 r7 = 0, r8 = 0;
-  while (r7 < MAX_ZONES_IN_ROW && r8 < MAX_ZONES_IN_ROW) {
-    if (fieldZone->id == CARD_NONE || IsCardFaceUp(fieldZone) || fieldZone->willChangeSides) {
-      r7++;
-      fieldZone++;
-      continue;
-    }
-    for (; r8 < MAX_ZONES_IN_ROW; r8++, handZone++) {
-      if (handZone->id == CARD_NONE) {
-        CopyCard(handZone, fieldZone);
-        ClearZone(fieldZone);
-        ResetPermStage(handZone);
-        ResetTempStage(handZone);
-        handZone->isDefending = FALSE;
-        handZone->unk4 = 0;
-        handZone->unkTwo = 0;
-        r7++;
-        fieldZone++;
-        r8++;
+  u8 j = 0;
+  u8 i = 0;
+  while (i < MAX_ZONES_IN_ROW && j < MAX_ZONES_IN_ROW) {
+    if (fieldZone->id != CARD_NONE && !IsCardFaceUp(fieldZone) && !fieldZone->willChangeSides) {
+      while (j < MAX_ZONES_IN_ROW) {
+        if (handZone->id == CARD_NONE) {
+          CopyCard(handZone, fieldZone);
+          ClearZone(fieldZone);
+          ResetPermStage(handZone);
+          ResetTempStage(handZone);
+          handZone->isDefending = FALSE;
+          handZone->unk4 = 0;
+          handZone->unkTwo = 0;
+          j++;
+          i++;
+          do { do { do { fieldZone++; } while (0); } while (0); } while (0);
+          handZone++;
+          break;
+        }
+        j++;
         handZone++;
-        break;
       }
+    } else {
+      i++;
+      do { fieldZone++; } while (0);
     }
   }
-}*/
+}
+Kept NAKED: best known form above scores normdiff 37 (size 168 vs 172);
+hand/temp-id register priority and copy-block placement still differ.
+*/
 
 
 NAKED
@@ -1117,397 +1123,99 @@ static void EffectXHeadCannon(void)
     }
 } */
 
-NAKED
 static void EffectXHeadCannon(void)
 {
-    asm_unified("\n\
-	push {r4, r5, r6, r7, lr}\n\
-	mov r7, r8\n\
-	push {r7}\n\
-	ldr r5, _0804748C\n\
-	ldr r7, _08047490\n\
-	adds r0, r5, #0\n\
-	adds r1, r7, #0\n\
-	bl NumCardMatchesInRow\n\
-	adds r4, r0, #0\n\
-	lsls r4, r4, #0x18\n\
-	lsrs r4, r4, #0x18\n\
-	ldr r6, _08047494\n\
-	adds r0, r5, #0\n\
-	adds r1, r6, #0\n\
-	bl NumCardMatchesInRow\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	cmp r4, #0\n\
-	beq _08047538\n\
-	cmp r0, #0\n\
-	beq _08047528\n\
-	b _080474F0\n\
-	.align 2, 0\n\
-_0804748C: .4byte gTurnZones+0x28\n\
-_08047490: .4byte 0x0000023F\n\
-_08047494: .4byte 0x0000024E\n\
-_08047498:\n\
-	ldr r1, _080474E8\n\
-	ldr r0, _080474EC\n\
-	ldrb r0, [r0, #3]\n\
-	lsls r0, r0, #2\n\
-	adds r1, #0x28\n\
-	adds r0, r0, r1\n\
-	ldr r4, [r0]\n\
-	movs r5, #0\n\
-	mov r0, r8\n\
-	strh r0, [r4]\n\
-	adds r0, r4, #0\n\
-	bl FlipCardFaceUp\n\
-	adds r0, r4, #0\n\
-	bl LockCard\n\
-	ldrb r1, [r4, #5]\n\
-	movs r0, #3\n\
-	rsbs r0, r0, #0\n\
-	ands r0, r1\n\
-	movs r1, #5\n\
-	rsbs r1, r1, #0\n\
-	ands r0, r1\n\
-	subs r1, #4\n\
-	ands r0, r1\n\
-	strb r0, [r4, #5]\n\
-	adds r0, r4, #0\n\
-	bl ResetPermStage\n\
-	adds r0, r4, #0\n\
-	bl ResetTempStage\n\
-	strb r5, [r4, #4]\n\
-	ldrb r1, [r4, #5]\n\
-	movs r0, #0x21\n\
-	rsbs r0, r0, #0\n\
-	ands r0, r1\n\
-	strb r0, [r4, #5]\n\
-	b _08047558\n\
-	.align 2, 0\n\
-_080474E8: .4byte gTurnZones\n\
-_080474EC: .4byte 0x02024250\n\
-_080474F0:\n\
-	movs r0, #0x76\n\
-	mov r8, r0\n\
-	ldr r4, _0804751C\n\
-	ldr r1, _08047520\n\
-	adds r0, r4, #0\n\
-	bl GetFirstCardMatchZoneId\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x16\n\
-	adds r0, r0, r4\n\
-	ldr r0, [r0]\n\
-	bl ClearZone\n\
-	ldr r1, _08047524\n\
-	adds r0, r4, #0\n\
-	bl GetFirstCardMatchZoneId\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x16\n\
-	adds r0, r0, r4\n\
-	b _08047550\n\
-	.align 2, 0\n\
-_0804751C: .4byte gTurnZones+0x28\n\
-_08047520: .4byte 0x0000023F\n\
-_08047524: .4byte 0x0000024E\n\
-_08047528:\n\
-	ldr r0, _08047534\n\
-	mov r8, r0\n\
-	adds r0, r5, #0\n\
-	adds r1, r7, #0\n\
-	b _08047546\n\
-	.align 2, 0\n\
-_08047534: .4byte 0x00000251\n\
-_08047538:\n\
-	cmp r0, #0\n\
-	beq _08047558\n\
-	movs r0, #0x95\n\
-	lsls r0, r0, #2\n\
-	mov r8, r0\n\
-	adds r0, r5, #0\n\
-	adds r1, r6, #0\n\
-_08047546:\n\
-	bl GetFirstCardMatchZoneId\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x16\n\
-	adds r0, r0, r5\n\
-_08047550:\n\
-	ldr r0, [r0]\n\
-	bl ClearZone\n\
-	b _08047498\n\
-_08047558:\n\
-	ldr r0, _08047574\n\
-	ldrb r0, [r0]\n\
-	cmp r0, #0\n\
-	bne _0804756A\n\
-	ldr r1, _08047578\n\
-	movs r0, #0x95\n\
-	strh r0, [r1]\n\
-	bl ActivateCardEffectText\n\
-_0804756A:\n\
-	pop {r3}\n\
-	mov r8, r3\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_08047574: .4byte gHideEffectText\n\
-_08047578: .4byte gCardEffectTextData");
+    u8 yQty = NumCardMatchesInRow(gTurnZones[2], Y_DRAGON_HEAD);
+    u8 zQty = NumCardMatchesInRow(gTurnZones[2], Z_METAL_TANK);
+    u16 newMon;
+    struct DuelCard *card;
+    u16 zone;
+
+    while (yQty != 0 ? (zQty != 0 ? (newMon = XYZ_DRAGON_CANNON, zone = GetFirstCardMatchZoneId(gTurnZones[2], Y_DRAGON_HEAD), ClearZone(gTurnZones[2][(u8)zone]), ClearZone(gTurnZones[2][(u8)GetFirstCardMatchZoneId(gTurnZones[2], Z_METAL_TANK)]), TRUE) : (newMon = XY_DRAGON_CANNON, ClearZone(gTurnZones[2][(u8)GetFirstCardMatchZoneId(gTurnZones[2], Y_DRAGON_HEAD)]), TRUE)) : (zQty != 0 ? (newMon = XZ_TANK_CANNON, ClearZone(gTurnZones[2][(u8)GetFirstCardMatchZoneId(gTurnZones[2], Z_METAL_TANK)]), TRUE) : FALSE))
+    {
+        card = gTurnZones[2][gMonEffect.zone];
+        card->id = newMon;
+        FlipCardFaceUp(card);
+        LockCard(card);
+        card->isDefending = FALSE;
+        card->unkTwo = 0;
+        card->unkThree = 0;
+        ResetPermStage(card);
+        ResetTempStage(card);
+        card->unk4 = 0;
+        card->willChangeSides = FALSE;
+        break;
+    }
+
+    if (!gHideEffectText)
+    {
+        gCardEffectTextData.cardId = X_HEAD_CANNON;
+        ActivateCardEffectText();
+    }
 }
 
-NAKED
 static void EffectYDragonHead(void)
 {
-    asm_unified("\n\
-	push {r4, r5, r6, r7, lr}\n\
-	ldr r5, _080475A8\n\
-	adds r0, r5, #0\n\
-	movs r1, #0x95\n\
-	bl NumCardMatchesInRow\n\
-	adds r4, r0, #0\n\
-	lsls r4, r4, #0x18\n\
-	lsrs r4, r4, #0x18\n\
-	ldr r6, _080475AC\n\
-	adds r0, r5, #0\n\
-	adds r1, r6, #0\n\
-	bl NumCardMatchesInRow\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	cmp r4, #0\n\
-	beq _08047640\n\
-	cmp r0, #0\n\
-	beq _08047634\n\
-	b _08047604\n\
-	.align 2, 0\n\
-_080475A8: .4byte gTurnZones+0x28\n\
-_080475AC: .4byte 0x0000024E\n\
-_080475B0:\n\
-	ldr r1, _080475FC\n\
-	ldr r0, _08047600\n\
-	ldrb r0, [r0, #3]\n\
-	lsls r0, r0, #2\n\
-	adds r1, #0x28\n\
-	adds r0, r0, r1\n\
-	ldr r4, [r0]\n\
-	movs r5, #0\n\
-	strh r7, [r4]\n\
-	adds r0, r4, #0\n\
-	bl FlipCardFaceUp\n\
-	adds r0, r4, #0\n\
-	bl LockCard\n\
-	ldrb r1, [r4, #5]\n\
-	movs r0, #3\n\
-	rsbs r0, r0, #0\n\
-	ands r0, r1\n\
-	movs r1, #5\n\
-	rsbs r1, r1, #0\n\
-	ands r0, r1\n\
-	subs r1, #4\n\
-	ands r0, r1\n\
-	strb r0, [r4, #5]\n\
-	adds r0, r4, #0\n\
-	bl ResetPermStage\n\
-	adds r0, r4, #0\n\
-	bl ResetTempStage\n\
-	strb r5, [r4, #4]\n\
-	ldrb r1, [r4, #5]\n\
-	movs r0, #0x21\n\
-	rsbs r0, r0, #0\n\
-	ands r0, r1\n\
-	strb r0, [r4, #5]\n\
-	b _08047660\n\
-	.align 2, 0\n\
-_080475FC: .4byte gTurnZones\n\
-_08047600: .4byte 0x02024250\n\
-_08047604:\n\
-	movs r7, #0x76\n\
-	ldr r4, _0804762C\n\
-	adds r0, r4, #0\n\
-	movs r1, #0x95\n\
-	bl GetFirstCardMatchZoneId\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x16\n\
-	adds r0, r0, r4\n\
-	ldr r0, [r0]\n\
-	bl ClearZone\n\
-	ldr r1, _08047630\n\
-	adds r0, r4, #0\n\
-	bl GetFirstCardMatchZoneId\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x16\n\
-	adds r0, r0, r4\n\
-	b _08047654\n\
-	.align 2, 0\n\
-_0804762C: .4byte gTurnZones+0x28\n\
-_08047630: .4byte 0x0000024E\n\
-_08047634:\n\
-	ldr r7, _0804763C\n\
-	adds r0, r5, #0\n\
-	movs r1, #0x95\n\
-	b _0804764A\n\
-	.align 2, 0\n\
-_0804763C: .4byte 0x00000251\n\
-_08047640:\n\
-	cmp r0, #0\n\
-	beq _08047660\n\
-	ldr r7, _0804765C\n\
-	adds r0, r5, #0\n\
-	adds r1, r6, #0\n\
-_0804764A:\n\
-	bl GetFirstCardMatchZoneId\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x16\n\
-	adds r0, r0, r5\n\
-_08047654:\n\
-	ldr r0, [r0]\n\
-	bl ClearZone\n\
-	b _080475B0\n\
-	.align 2, 0\n\
-_0804765C: .4byte 0x00000255\n\
-_08047660:\n\
-	ldr r0, _08047678\n\
-	ldrb r0, [r0]\n\
-	cmp r0, #0\n\
-	bne _08047672\n\
-	ldr r1, _0804767C\n\
-	ldr r0, _08047680\n\
-	strh r0, [r1]\n\
-	bl ActivateCardEffectText\n\
-_08047672:\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_08047678: .4byte gHideEffectText\n\
-_0804767C: .4byte gCardEffectTextData\n\
-_08047680: .4byte 0x0000023F");
+    u8 xQty = NumCardMatchesInRow(gTurnZones[2], X_HEAD_CANNON);
+    u8 zQty = NumCardMatchesInRow(gTurnZones[2], Z_METAL_TANK);
+    u16 newMon;
+    struct DuelCard *card;
+    u16 zone;
+
+    while (xQty != 0 ? (zQty != 0 ? (newMon = XYZ_DRAGON_CANNON, zone = GetFirstCardMatchZoneId(gTurnZones[2], X_HEAD_CANNON), ClearZone(gTurnZones[2][(u8)zone]), ClearZone(gTurnZones[2][(u8)GetFirstCardMatchZoneId(gTurnZones[2], Z_METAL_TANK)]), TRUE) : (newMon = XY_DRAGON_CANNON, ClearZone(gTurnZones[2][(u8)GetFirstCardMatchZoneId(gTurnZones[2], X_HEAD_CANNON)]), TRUE)) : (zQty != 0 ? (newMon = YZ_TANK_DRAGON, ClearZone(gTurnZones[2][(u8)GetFirstCardMatchZoneId(gTurnZones[2], Z_METAL_TANK)]), TRUE) : FALSE))
+    {
+        card = gTurnZones[2][gMonEffect.zone];
+        card->id = newMon;
+        FlipCardFaceUp(card);
+        LockCard(card);
+        card->isDefending = FALSE;
+        card->unkTwo = 0;
+        card->unkThree = 0;
+        ResetPermStage(card);
+        ResetTempStage(card);
+        card->unk4 = 0;
+        card->willChangeSides = FALSE;
+        break;
+    }
+
+    if (!gHideEffectText)
+    {
+        gCardEffectTextData.cardId = Y_DRAGON_HEAD;
+        ActivateCardEffectText();
+    }
 }
 
-NAKED
 static void EffectZMetalTank(void)
 {
-    asm_unified("\n\
-    push {r4, r5, r6, r7, lr}\n\
-	ldr r5, _080476B0\n\
-	adds r0, r5, #0\n\
-	movs r1, #0x95\n\
-	bl NumCardMatchesInRow\n\
-	adds r4, r0, #0\n\
-	lsls r4, r4, #0x18\n\
-	lsrs r4, r4, #0x18\n\
-	ldr r6, _080476B4\n\
-	adds r0, r5, #0\n\
-	adds r1, r6, #0\n\
-	bl NumCardMatchesInRow\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	cmp r4, #0\n\
-	beq _08047746\n\
-	cmp r0, #0\n\
-	beq _0804773C\n\
-	b _0804770C\n\
-	.align 2, 0\n\
-_080476B0: .4byte gTurnZones+0x28\n\
-_080476B4: .4byte 0x0000023F\n\
-_080476B8:\n\
-	ldr r1, _08047704\n\
-	ldr r0, _08047708\n\
-	ldrb r0, [r0, #3]\n\
-	lsls r0, r0, #2\n\
-	adds r1, #0x28\n\
-	adds r0, r0, r1\n\
-	ldr r4, [r0]\n\
-	movs r5, #0\n\
-	strh r7, [r4]\n\
-	adds r0, r4, #0\n\
-	bl FlipCardFaceUp\n\
-	adds r0, r4, #0\n\
-	bl LockCard\n\
-	ldrb r1, [r4, #5]\n\
-	movs r0, #3\n\
-	rsbs r0, r0, #0\n\
-	ands r0, r1\n\
-	movs r1, #5\n\
-	rsbs r1, r1, #0\n\
-	ands r0, r1\n\
-	subs r1, #4\n\
-	ands r0, r1\n\
-	strb r0, [r4, #5]\n\
-	adds r0, r4, #0\n\
-	bl ResetPermStage\n\
-	adds r0, r4, #0\n\
-	bl ResetTempStage\n\
-	strb r5, [r4, #4]\n\
-	ldrb r1, [r4, #5]\n\
-	movs r0, #0x21\n\
-	rsbs r0, r0, #0\n\
-	ands r0, r1\n\
-	strb r0, [r4, #5]\n\
-	b _08047768\n\
-	.align 2, 0\n\
-_08047704: .4byte gTurnZones\n\
-_08047708: .4byte 0x02024250\n\
-_0804770C:\n\
-	movs r7, #0x76\n\
-	ldr r4, _08047734\n\
-	adds r0, r4, #0\n\
-	movs r1, #0x95\n\
-	bl GetFirstCardMatchZoneId\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x16\n\
-	adds r0, r0, r4\n\
-	ldr r0, [r0]\n\
-	bl ClearZone\n\
-	ldr r1, _08047738\n\
-	adds r0, r4, #0\n\
-	bl GetFirstCardMatchZoneId\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x16\n\
-	adds r0, r0, r4\n\
-	b _0804775A\n\
-	.align 2, 0\n\
-_08047734: .4byte gTurnZones+0x28\n\
-_08047738: .4byte 0x0000023F\n\
-_0804773C:\n\
-	movs r7, #0x95\n\
-	lsls r7, r7, #2\n\
-	adds r0, r5, #0\n\
-	movs r1, #0x95\n\
-	b _08047750\n\
-_08047746:\n\
-	cmp r0, #0\n\
-	beq _08047768\n\
-	ldr r7, _08047764\n\
-	adds r0, r5, #0\n\
-	adds r1, r6, #0\n\
-_08047750:\n\
-	bl GetFirstCardMatchZoneId\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x16\n\
-	adds r0, r0, r5\n\
-_0804775A:\n\
-	ldr r0, [r0]\n\
-	bl ClearZone\n\
-	b _080476B8\n\
-	.align 2, 0\n\
-_08047764: .4byte 0x00000255\n\
-_08047768:\n\
-	ldr r0, _08047780\n\
-	ldrb r0, [r0]\n\
-	cmp r0, #0\n\
-	bne _0804777A\n\
-	ldr r1, _08047784\n\
-	ldr r0, _08047788\n\
-	strh r0, [r1]\n\
-	bl ActivateCardEffectText\n\
-_0804777A:\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_08047780: .4byte gHideEffectText\n\
-_08047784: .4byte gCardEffectTextData\n\
-_08047788: .4byte 0x0000024E");
+    u8 xQty = NumCardMatchesInRow(gTurnZones[2], X_HEAD_CANNON);
+    u8 yQty = NumCardMatchesInRow(gTurnZones[2], Y_DRAGON_HEAD);
+    u16 newMon;
+    struct DuelCard *card;
+    u16 zone;
+
+    while (xQty != 0 ? (yQty != 0 ? (newMon = XYZ_DRAGON_CANNON, zone = GetFirstCardMatchZoneId(gTurnZones[2], X_HEAD_CANNON), ClearZone(gTurnZones[2][(u8)zone]), ClearZone(gTurnZones[2][(u8)GetFirstCardMatchZoneId(gTurnZones[2], Y_DRAGON_HEAD)]), TRUE) : (newMon = XZ_TANK_CANNON, ClearZone(gTurnZones[2][(u8)GetFirstCardMatchZoneId(gTurnZones[2], X_HEAD_CANNON)]), TRUE)) : (yQty != 0 ? (newMon = YZ_TANK_DRAGON, ClearZone(gTurnZones[2][(u8)GetFirstCardMatchZoneId(gTurnZones[2], Y_DRAGON_HEAD)]), TRUE) : FALSE))
+    {
+        card = gTurnZones[2][gMonEffect.zone];
+        card->id = newMon;
+        FlipCardFaceUp(card);
+        LockCard(card);
+        card->isDefending = FALSE;
+        card->unkTwo = 0;
+        card->unkThree = 0;
+        ResetPermStage(card);
+        ResetTempStage(card);
+        card->unk4 = 0;
+        card->willChangeSides = FALSE;
+        break;
+    }
+
+    if (!gHideEffectText)
+    {
+        gCardEffectTextData.cardId = Z_METAL_TANK;
+        ActivateCardEffectText();
+    }
 }
+
 /*
 static void EffectXYDragonCannon(void)
 {

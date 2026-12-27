@@ -993,56 +993,6 @@ _08031FC0: .4byte 0x00002913
 .section .text5_after_8034C00
 
 .section .text5_after_8034CCC
-	THUMB_FUNC_START PushSortRange
-PushSortRange: @ 0x08034D90
-	push {r4, lr}
-	adds r4, r0, #0
-	ldr r0, _08034DA4
-	ldr r1, [r0]
-	adds r1, #0x80
-	ldr r1, [r1]
-	cmp r1, #0x1f
-	bls _08034DA8
-_08034DA0:
-	b _08034DA0
-	.align 2, 0
-_08034DA4: .4byte 0x08E0CC24
-_08034DA8:
-	ldr r1, [r0]
-	adds r3, r1, #0
-	adds r3, #0x80
-	ldr r2, [r3]
-	lsls r0, r2, #2
-	adds r1, r1, r0
-	ldr r0, [r4]
-	str r0, [r1]
-	adds r2, #1
-	str r2, [r3]
-	pop {r4}
-	pop {r0}
-	bx r0
-	.byte 0x00, 0x00
-
-	THUMB_FUNC_START PopSortRange
-PopSortRange: @ 0x08034DC4
-	adds r3, r0, #0
-	ldr r0, _08034DE4
-	ldr r2, [r0]
-	adds r1, r2, #0
-	adds r1, #0x80
-	ldr r0, [r1]
-	cmp r0, #0
-	beq _08034DE0
-	subs r0, #1
-	str r0, [r1]
-	lsls r0, r0, #2
-	adds r0, r2, r0
-	ldr r0, [r0]
-	str r0, [r3]
-_08034DE0:
-	bx lr
-	.align 2, 0
-_08034DE4: .4byte 0x08E0CC24
 	.section .text_after_ClearSortRangeStack
 
 

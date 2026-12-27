@@ -1053,22 +1053,20 @@ void sub_8009784 (void) {
 }
 
 
-extern const unsigned char gUnk_80AEB00[];
-extern const unsigned char gUnk_80AEB30[];
 extern unsigned short gUnk_808E820[][30];
 extern unsigned short gUnk_808ECF0[];
 
 // same as sub_800CD88?
-/*
 void sub_8009860 (void) {
   unsigned char i, r4, r7;
+  int tileTmp;
   CpuCopy32(gUnk_808ECD0, gPaletteBuffer + 0x50, 32);
   CpuCopy32(gUnk_808ECF0, gPaletteBuffer + 0x40, 32);
   CpuCopy32(gStarTile, gVr.a + 0xC020, 32);
   CpuCopy32(gSwordTile, gVr.a + 0xC040, 32);
   CpuCopy32(gShieldTile, gVr.a + 0xC060, 32);
-  CopyStringTilesToVRAMBuffer(gVr.a + 0xC080, gUnk_80AEB00, 0x801);
-  CopyStringTilesToVRAMBuffer(gVr.a + 0xC120, gUnk_80AEB30, 0x1801);
+  CopyStringTilesToVRAMBuffer(gVr.a + 0xC080, g8090C20, 0x801);
+  CopyStringTilesToVRAMBuffer(gVr.a + 0xC120, g8090C50, 0x1801);
   for (i = 0; i < 12; i++)
     CpuCopy32(gAttributeIconTiles[i][gLanguage], gVr.a + 0xC000 + (i * 4 + 19) * 32, 128);
   for (r4 = 0, i = 0; i < 24; i++) {
@@ -1077,292 +1075,32 @@ void sub_8009860 (void) {
       r4 += 8;
     }
     else {
-      CpuCopy32(gTypeIconTiles[i][gLanguage], gVr.a + 0xC000 + (r4 + 67) * 32, 256);
+      CpuCopy32(gTypeIconTiles[i][gLanguage], gVr.a + 0xC000 + (r4 + 67) * 32, 128);
       r4 += 4;
     }
   }
-  CpuFill16(0, gVr.b + 0x7C00, 0x800);
   for (i = 0; i < 20; i++)
     CpuCopy32(gUnk_808E820[i], gVr.b + 0x7C00 + i * 32, 60);
-  //r8 = gVr.b
-  for (r7 = 0; r7 < 5; r7++) {
-    //sp4 = r7 + 1 (r7++)
-    //ip = r7 * 3
-    //sb = r7 * 40
-    //sl = r7 * 40 + 0x50F8
-    for (i = 0; i < 7; i++) {
-      unsigned char r6 = 0;
-      int r3;
-      if (r7 > 1) {
-        r6 = 2;
-        if (r7 == 2)
-          r6 = 1;
+  {
+    unsigned int relPlus3, relPlus4;
+    for (r7 = 0; r7 < 5; r7++) {
+      for (i = 0; i < 7; i++) {
+        unsigned char rel = 0;
+        if (r7 > 1) {
+          rel = 2;
+          if (r7 == 2)
+            rel = 1;
+        }
+        gVr.b[(0x7C02 + i * 2) + (r7 * 3 + (relPlus3 = rel + 3)) * 32] = i * 4 + 0x50F8 + r7 * 40;
+        gVr.b[(0x7C03 + i * 2) + (r7 * 3 + relPlus3) * 32] = i * 4 + (tileTmp = r7 * 40 + 0x50F8) + 1;
+        gVr.b[(0x7C02 + i * 2) + (r7 * 3 + (relPlus4 = rel + 4)) * 32] = i * 4 + tileTmp + 2;
+        gVr.b[(0x7C03 + i * 2) + (r7 * 3 + relPlus4) * 32] = i * 4 + tileTmp + 3;
       }
-      //r3 = i * 2
-      //r2 = (r6 + 3 + ip) * 32
-      //sp8 = r2 + 0x7C02 + r3
-      gVr.b[0x7C02 + (r6 + 3 + r7 * 3) * 32 + i * 2] = i * 4 + 0x50F8 + r7 * 40;
-      gVr.b[0x7C03 + (r6 + 3 + r7 * 3) * 32 + i * 2] = i * 4 + 0x50F8 + r7 * 40 +1;
-      gVr.b[0x7C02 + (r6 + 4 + r7 * 3) * 32 + i * 2] = i * 4 + 0x50F8 + r7 * 40 +2;
-      gVr.b[0x7C03 + (r6 + 4 + r7 * 3) * 32 + i * 2] = i * 4 + 0x50F8 + r7 * 40 +3;
     }
   }
-}*/
-
-NAKED
-void sub_8009860 (void) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, sl\n\
-	mov r6, sb\n\
-	mov r5, r8\n\
-	push {r5, r6, r7}\n\
-	sub sp, #8\n\
-	ldr r0, _08009928\n\
-	ldr r4, _0800992C\n\
-	ldr r5, _08009930\n\
-	adds r1, r4, #0\n\
-	adds r2, r5, #0\n\
-	bl CpuSet\n\
-	ldr r0, _08009934\n\
-	subs r4, #0x20\n\
-	adds r1, r4, #0\n\
-	adds r2, r5, #0\n\
-	bl CpuSet\n\
-	ldr r0, _08009938\n\
-	ldr r4, _0800993C\n\
-	adds r1, r4, #0\n\
-	adds r2, r5, #0\n\
-	bl CpuSet\n\
-	ldr r0, _08009940\n\
-	adds r1, r4, #0\n\
-	adds r1, #0x20\n\
-	adds r2, r5, #0\n\
-	bl CpuSet\n\
-	ldr r0, _08009944\n\
-	adds r1, r4, #0\n\
-	adds r1, #0x40\n\
-	adds r2, r5, #0\n\
-	bl CpuSet\n\
-	adds r0, r4, #0\n\
-	adds r0, #0x60\n\
-	ldr r1, _08009948\n\
-	ldr r2, _0800994C\n\
-	bl CopyStringTilesToVRAMBuffer\n\
-	movs r1, #0x80\n\
-	lsls r1, r1, #1\n\
-	adds r0, r4, r1\n\
-	ldr r1, _08009950\n\
-	ldr r2, _08009954\n\
-	bl CopyStringTilesToVRAMBuffer\n\
-	movs r5, #0\n\
-	ldr r4, _08009958\n\
-_080098C8:\n\
-	ldr r6, _0800995C\n\
-	lsls r1, r5, #2\n\
-	adds r0, r1, r5\n\
-	ldrb r2, [r6]\n\
-	adds r0, r0, r2\n\
-	lsls r0, r0, #2\n\
-	adds r0, r0, r4\n\
-	ldr r0, [r0]\n\
-	adds r1, #0x13\n\
-	lsls r1, r1, #5\n\
-	ldr r2, _08009960\n\
-	adds r1, r1, r2\n\
-	ldr r2, _08009964\n\
-	bl CpuSet\n\
-	adds r0, r5, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	cmp r5, #0xb\n\
-	bls _080098C8\n\
-	movs r4, #0\n\
-	movs r5, #0\n\
-	ldr r7, _08009968\n\
-_080098F6:\n\
-	adds r0, r5, #0\n\
-	subs r0, #0x15\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	cmp r0, #2\n\
-	bhi _08009970\n\
-	lsls r0, r5, #2\n\
-	adds r0, r0, r5\n\
-	ldrb r1, [r6]\n\
-	adds r0, r0, r1\n\
-	lsls r0, r0, #2\n\
-	adds r0, r0, r7\n\
-	ldr r0, [r0]\n\
-	adds r1, r4, #0\n\
-	adds r1, #0x43\n\
-	lsls r1, r1, #5\n\
-	ldr r2, _08009960\n\
-	adds r1, r1, r2\n\
-	ldr r2, _0800996C\n\
-	bl CpuSet\n\
-	adds r0, r4, #0\n\
-	adds r0, #8\n\
-	b _08009990\n\
-	.align 2, 0\n\
-_08009928: .4byte gUnk_808ECD0\n\
-_0800992C: .4byte 0x020000A0\n\
-_08009930: .4byte 0x04000008\n\
-_08009934: .4byte gUnk_808ECF0\n\
-_08009938: .4byte gStarTile\n\
-_0800993C: .4byte 0x0200C420\n\
-_08009940: .4byte gSwordTile\n\
-_08009944: .4byte gShieldTile\n\
-_08009948: .4byte 0x08090C20\n\
-_0800994C: .4byte 0x00000801\n\
-_08009950: .4byte 0x08090C50 @small digits\n\
-_08009954: .4byte 0x00001801\n\
-_08009958: .4byte 0x08DFA5B8\n\
-_0800995C: .4byte gLanguage\n\
-_08009960: .4byte 0x0200C400\n\
-_08009964: .4byte 0x04000020\n\
-_08009968: .4byte gTypeIconTiles\n\
-_0800996C: .4byte 0x04000040\n\
-_08009970:\n\
-	lsls r0, r5, #2\n\
-	adds r0, r0, r5\n\
-	ldrb r2, [r6]\n\
-	adds r0, r0, r2\n\
-	lsls r0, r0, #2\n\
-	adds r0, r0, r7\n\
-	ldr r0, [r0]\n\
-	adds r1, r4, #0\n\
-	adds r1, #0x43\n\
-	lsls r1, r1, #5\n\
-	ldr r2, _08009A6C\n\
-	adds r1, r1, r2\n\
-	ldr r2, _08009A70\n\
-	bl CpuSet\n\
-	adds r0, r4, #4\n\
-_08009990:\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	adds r0, r5, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	cmp r5, #0x17\n\
-	bls _080098F6\n\
-	movs r5, #0\n\
-_080099A0:\n\
-	lsls r0, r5, #4\n\
-	subs r0, r0, r5\n\
-	lsls r0, r0, #2\n\
-	ldr r1, _08009A74\n\
-	adds r0, r0, r1\n\
-	lsls r1, r5, #6\n\
-	ldr r4, _08009A78\n\
-	adds r1, r1, r4\n\
-	ldr r2, _08009A7C\n\
-	bl CpuSet\n\
-	adds r0, r5, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	cmp r5, #0x13\n\
-	bls _080099A0\n\
-	movs r7, #0\n\
-	ldr r0, _08009A80\n\
-	adds r0, r0, r4\n\
-	mov r8, r0\n\
-_080099C8:\n\
-	movs r5, #0\n\
-	lsls r1, r7, #1\n\
-	lsls r0, r7, #2\n\
-	adds r2, r7, #1\n\
-	str r2, [sp]\n\
-	adds r1, r1, r7\n\
-	mov ip, r1\n\
-	adds r0, r0, r7\n\
-	lsls r0, r0, #3\n\
-	mov sb, r0\n\
-	ldr r0, _08009A84\n\
-	add r0, sb\n\
-	mov sl, r0\n\
-_080099E2:\n\
-	movs r6, #0\n\
-	cmp r7, #1\n\
-	bls _080099F0\n\
-	movs r6, #2\n\
-	cmp r7, #2\n\
-	bne _080099F0\n\
-	movs r6, #1\n\
-_080099F0:\n\
-	lsls r3, r5, #1\n\
-	adds r2, r6, #3\n\
-	add r2, ip\n\
-	lsls r2, r2, #5\n\
-	ldr r0, _08009A88\n\
-	adds r1, r2, r0\n\
-	adds r1, r3, r1\n\
-	lsls r1, r1, #1\n\
-	add r1, r8\n\
-	str r1, [sp, #4]\n\
-	lsls r4, r5, #2\n\
-	ldr r1, _08009A84\n\
-	adds r0, r4, r1\n\
-	add r0, sb\n\
-	ldr r1, [sp, #4]\n\
-	strh r0, [r1]\n\
-	ldr r0, _08009A8C\n\
-	adds r2, r2, r0\n\
-	adds r2, r3, r2\n\
-	lsls r2, r2, #1\n\
-	add r2, r8\n\
-	add r4, sl\n\
-	adds r0, r4, #1\n\
-	strh r0, [r2]\n\
-	adds r2, r6, #4\n\
-	add r2, ip\n\
-	lsls r2, r2, #5\n\
-	ldr r1, _08009A88\n\
-	adds r0, r2, r1\n\
-	adds r0, r3, r0\n\
-	lsls r0, r0, #1\n\
-	add r0, r8\n\
-	adds r1, r4, #2\n\
-	strh r1, [r0]\n\
-	ldr r0, _08009A8C\n\
-	adds r2, r2, r0\n\
-	adds r3, r3, r2\n\
-	lsls r3, r3, #1\n\
-	add r3, r8\n\
-	adds r4, #3\n\
-	strh r4, [r3]\n\
-	adds r0, r5, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	cmp r5, #6\n\
-	bls _080099E2\n\
-	ldr r1, [sp]\n\
-	lsls r0, r1, #0x18\n\
-	lsrs r7, r0, #0x18\n\
-	cmp r7, #4\n\
-	bls _080099C8\n\
-	ldr r0, _08009A90\n\
-	bl CopyMiniCardPalette\n\
-	add sp, #8\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_08009A6C: .4byte 0x0200C400\n\
-_08009A70: .4byte 0x04000020\n\
-_08009A74: .4byte gUnk_808E820\n\
-_08009A78: .4byte 0x0200FC00\n\
-_08009A7C: .4byte 0x0400000F\n\
-_08009A80: .4byte 0xFFFF0800\n\
-_08009A84: .4byte 0x000050F8\n\
-_08009A88: .4byte 0x00007C02\n\
-_08009A8C: .4byte 0x00007C03\n\
-_08009A90: .4byte 0x02000200");
+  CopyMiniCardPalette(gPaletteBuffer + 256);
 }
+
 
 unsigned short sub_800DA48 (unsigned short);
 unsigned short GetPlayerDeckCost (void);
