@@ -118,6 +118,15 @@ $(C_BUILDDIR)/duel/trap_effects.o: $(C_SUBDIR)/duel/trap_effects.c include/const
 	$(AS) $(ASFLAGS) $(C_BUILDDIR)/duel/trap_effects.s -o $@
 	$(OBJCOPY) --globalize-symbols=tools/trap_effects_exports.sym $@
 
+# MP2K functions that match only under old_agbcc -O2.
+$(C_BUILDDIR)/m4a_old.o: $(C_SUBDIR)/m4a_old.c include/constants/card_ids.h | tools/preproc/preproc
+	@echo "CC      $<"
+	@mkdir -p $(dir $@)
+	$(CPP) $(CPPFLAGS) -MMD -MP -MT $@ -MF $(C_BUILDDIR)/m4a_old.d $< -o $(C_BUILDDIR)/m4a_old.i
+	@$(PREPROC) $(C_BUILDDIR)/m4a_old.i charmap.txt | tools/agbcc/bin/old_agbcc$(EXE) -mthumb-interwork -Wimplicit -Werror -O2 -fhex-asm -fshort-enums -o $(C_BUILDDIR)/m4a_old.s
+	@echo ".text\n\t.align\t2, 0\n" >> $(C_BUILDDIR)/m4a_old.s
+	$(AS) $(ASFLAGS) $(C_BUILDDIR)/m4a_old.s -o $@
+
 # sub_805882C's TU was built at -O1 (see CFLAGS_O1 above).
 # sub_80594D0 is a 26-byte body: relax only its section alignment to
 # 2 bytes so the assembler does not pad it with a c046 halfword;

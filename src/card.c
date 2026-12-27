@@ -1794,98 +1794,29 @@ static void SelectDetailsWhenChoosingCard (void)
 }
 
 //same as in trunk.c?
-NAKED
-static void sub_800C208 (void)
-{
-    asm_unified("\n\
-    push {r4, r5, lr}\n\
-	ldr r3, _0800C24C\n\
-	ldr r2, _0800C250\n\
-	ldr r5, _0800C254\n\
-	ldrb r0, [r5, #4]\n\
-	adds r1, r0, r2\n\
-	ldrb r1, [r1]\n\
-	ldr r4, _0800C258\n\
-	adds r0, r0, r4\n\
-	ldrb r0, [r0]\n\
-	lsls r0, r0, #0x10\n\
-	orrs r1, r0\n\
-	movs r0, #0x80\n\
-	lsls r0, r0, #0x17\n\
-	orrs r1, r0\n\
-	str r1, [r3]\n\
-	ldr r0, _0800C25C\n\
-	str r0, [r3, #4]\n\
-	ldrb r0, [r5, #4]\n\
-	adds r2, r0, r2\n\
-	ldrb r1, [r2]\n\
-	adds r0, r0, r4\n\
-	ldrb r0, [r0]\n\
-	lsls r0, r0, #0x10\n\
-	orrs r1, r0\n\
-	ldr r0, _0800C260\n\
-	orrs r1, r0\n\
-	str r1, [r3, #8]\n\
-	movs r0, #0x90\n\
-	lsls r0, r0, #1\n\
-	str r0, [r3, #0xc]\n\
-	pop {r4, r5}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0800C24C: .4byte 0x02018430 @oambuff + i (cursor icon?)\n\
-_0800C250: .4byte g8DFF49E\n\
-_0800C254: .4byte gTrunkMenu\n\
-_0800C258: .4byte g8DFF4A1\n\
-_0800C25C: .4byte 0x0000C120\n\
-_0800C260: .4byte 0x40000800");
+extern struct OamData gOamBuffer[];
+static void sub_800C208 (void) {
+  u32 *oam = (u32*)&gOamBuffer[6];
+  oam[0] = g8DFF49E[gTrunkMenu.cursorState] |
+           g8DFF4A1[gTrunkMenu.cursorState] << 16 |
+           0x40000000;
+  oam[1] = 0xC120;
+  oam[2] = g8DFF49E[gTrunkMenu.cursorState] |
+           g8DFF4A1[gTrunkMenu.cursorState] << 16 |
+           0x40000800;
+  oam[3] = 0x120;
 }
 
-NAKED
-static void sub_800C264 (void)
-{
-    asm_unified("\n\
-    push {r4, r5, lr}\n\
-	ldr r3, _0800C2A8\n\
-	ldr r2, _0800C2AC\n\
-	ldr r5, _0800C2B0\n\
-	ldrb r0, [r5, #4]\n\
-	adds r1, r0, r2\n\
-	ldrb r1, [r1]\n\
-	ldr r4, _0800C2B4\n\
-	adds r0, r0, r4\n\
-	ldrb r0, [r0]\n\
-	lsls r0, r0, #0x10\n\
-	orrs r1, r0\n\
-	movs r0, #0x80\n\
-	lsls r0, r0, #0x17\n\
-	orrs r1, r0\n\
-	str r1, [r3]\n\
-	ldr r0, _0800C2B8\n\
-	str r0, [r3, #4]\n\
-	ldrb r0, [r5, #4]\n\
-	adds r2, r0, r2\n\
-	ldrb r1, [r2]\n\
-	adds r0, r0, r4\n\
-	ldrb r0, [r0]\n\
-	lsls r0, r0, #0x10\n\
-	orrs r1, r0\n\
-	ldr r0, _0800C2BC\n\
-	orrs r1, r0\n\
-	str r1, [r3, #8]\n\
-	movs r0, #0x90\n\
-	lsls r0, r0, #1\n\
-	str r0, [r3, #0xc]\n\
-	pop {r4, r5}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0800C2A8: .4byte 0x02018430\n\
-_0800C2AC: .4byte g8DFF4A8\n\
-_0800C2B0: .4byte gTrunkMenu\n\
-_0800C2B4: .4byte 0x08DFF4AA\n\
-_0800C2B8: .4byte 0x0000C120\n\
-_0800C2BC: .4byte 0x40000800");
+static void sub_800C264 (void) {
+  u32 *oam = (u32*)&gOamBuffer[6];
+  oam[0] = g8DFF4A8[gTrunkMenu.cursorState] |
+           g8DFF4AA[gTrunkMenu.cursorState] << 16 |
+           0x40000000;
+  oam[1] = 0xC120;
+  oam[2] = g8DFF4A8[gTrunkMenu.cursorState] |
+           g8DFF4AA[gTrunkMenu.cursorState] << 16 |
+           0x40000800;
+  oam[3] = 0x120;
 }
 
 unsigned char TrySelectingAnte (void) {
@@ -1993,26 +1924,12 @@ static void sub_800C4F8(void)
     REG_BLDCNT |= 8; //todo
 }
 
-NAKED
-static void sub_800C530(void)
-{
-    asm_unified("\n\
-    ldr r1, _0800C548\n\
-	ldr r0, _0800C54C\n\
-	str r0, [r1]\n\
-	ldr r0, _0800C550\n\
-	str r0, [r1, #4]\n\
-	ldr r0, _0800C554\n\
-	str r0, [r1, #8]\n\
-	movs r0, #0x90\n\
-	lsls r0, r0, #1\n\
-	str r0, [r1, #0xc]\n\
-	bx lr\n\
-	.align 2, 0\n\
-_0800C548: .4byte 0x02018430\n\
-_0800C54C: .4byte 0x40F000A0\n\
-_0800C550: .4byte 0x0000C120\n\
-_0800C554: .4byte 0x40F008A0");
+static void sub_800C530 (void) {
+  u32 *oam = (u32*)&gOamBuffer[6];
+  oam[0] = 0x40F000A0;
+  oam[1] = 0xC120;
+  oam[2] = 0x40F008A0;
+  oam[3] = 0x120;
 }
 
 static unsigned NoAntePrompt (void) {
@@ -2108,51 +2025,16 @@ static void sub_800C608 (void)
     CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32]/*fix*/, g80AE544, 0x900);
 }
 
-NAKED
-static void sub_800C7A0 (void)
-{
-    asm_unified("\n\
-    push {r4, r5, lr}\n\
-	ldr r3, _0800C7E4\n\
-	ldr r2, _0800C7E8\n\
-	ldr r5, _0800C7EC\n\
-	ldrb r0, [r5, #4]\n\
-	adds r1, r0, r2\n\
-	ldrb r1, [r1]\n\
-	ldr r4, _0800C7F0\n\
-	adds r0, r0, r4\n\
-	ldrb r0, [r0]\n\
-	lsls r0, r0, #0x10\n\
-	orrs r1, r0\n\
-	movs r0, #0x80\n\
-	lsls r0, r0, #0x17\n\
-	orrs r1, r0\n\
-	str r1, [r3]\n\
-	ldr r0, _0800C7F4\n\
-	str r0, [r3, #4]\n\
-	ldrb r0, [r5, #4]\n\
-	adds r2, r0, r2\n\
-	ldrb r1, [r2]\n\
-	adds r0, r0, r4\n\
-	ldrb r0, [r0]\n\
-	lsls r0, r0, #0x10\n\
-	orrs r1, r0\n\
-	ldr r0, _0800C7F8\n\
-	orrs r1, r0\n\
-	str r1, [r3, #8]\n\
-	movs r0, #0x90\n\
-	lsls r0, r0, #1\n\
-	str r0, [r3, #0xc]\n\
-	pop {r4, r5}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0800C7E4: .4byte 0x02018430\n\
-_0800C7E8: .4byte g8DFF4B0\n\
-_0800C7EC: .4byte gTrunkMenu\n\
-_0800C7F0: .4byte g8DFF4B2\n\
-_0800C7F4: .4byte 0x0000C120\n\
-_0800C7F8: .4byte 0x40000800");
+static void sub_800C7A0 (void) {
+  u32 *oam = (u32*)&gOamBuffer[6];
+  oam[0] = g8DFF4B0[gTrunkMenu.cursorState] |
+           g8DFF4B2[gTrunkMenu.cursorState] << 16 |
+           0x40000000;
+  oam[1] = 0xC120;
+  oam[2] = g8DFF4B0[gTrunkMenu.cursorState] |
+           g8DFF4B2[gTrunkMenu.cursorState] << 16 |
+           0x40000800;
+  oam[3] = 0x120;
 }
 
 static void sub_800C7FC (void)

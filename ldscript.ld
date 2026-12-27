@@ -1028,6 +1028,12 @@ SECTIONS
         asm/code_80584B4.o(.text_after_80595C4);
         src/m4a_new.o(.text_805963C);
         asm/code_80584B4.o(.text_after_m4aSoundMain);
+        src/m4a_old.o(.text_8059648);
+        asm/code_80584B4.o(.text_after_m4aSongNumStart);
+        src/m4a_old.o(.text_8059674);
+        asm/code_80584B4.o(.text_after_m4aSongNumStartOrChange);
+        src/m4a_old.o(.text_80596C0);
+        asm/code_80584B4.o(.text_after_sub_80596C0);
         src/code_80584B4.o(.text_805977C);
         asm/code_80584B4.o(.text_after_805977C);
         src/m4a_new.o(.text_80597A8);
@@ -1058,6 +1064,8 @@ SECTIONS
         src/code_80584B4.o(.text_8059D04);
         src/code_8059D7C.o(.text_8059D7C);
         asm/code_80584B4.o(.text_after_8059D04);
+        src/m4a_new.o(.text_8059E60);
+        asm/code_80584B4.o(.text_after_m4aMPlayStop);
         src/code_8059EA0.o(.text_8059EA0);
         src/code_8059F68.o(.text_8059F68);
         asm/code_80584B4.o(.text_after_8059EA0);
@@ -1076,6 +1084,10 @@ SECTIONS
         asm/code_80584B4.o(.text_after_sub_805A6CC);
         src/code_805A734.o(.text_805A734);
         asm/code_80584B4.o(.text_after_805A734);
+        src/m4a_old.o(.text_805A754);
+        asm/code_80584B4.o(.text_after_sub_805A754);
+        src/m4a_old.o(.text_805A7C8);
+        asm/code_80584B4.o(.text_after_sub_805A7C8);
         src/code_805A994.o(.text_805A994);
         asm/code_80584B4.o(.text_after_805A994);
         src/code_805A994.o(.text_805A9B4);
