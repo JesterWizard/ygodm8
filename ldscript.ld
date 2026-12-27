@@ -2,6 +2,7 @@ OUTPUT_ARCH(arm)
 
 UNK2C5 = 0x2C5;
 UNK12 = 0x12;
+gMaxLines = 0x00000000;
 
 SECTIONS
 {
@@ -966,6 +967,8 @@ SECTIONS
         asm/code_80584B4.o(.text_after_80595C4);
         src/code_80584B4.o(.text_805977C);
         asm/code_80584B4.o(.text_after_805977C);
+        src/code_80584B4.o(.text_8059880);
+        asm/code_80584B4.o(.text_after_8059880);
         src/code_80584B4.o(.text_805999C);
         asm/code_80584B4.o(.text_after_805999C);
         src/code_80584B4.o(.text_80599B0);
