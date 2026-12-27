@@ -1684,15 +1684,19 @@ void sub_8031090 (void) {
    linker fills the alignment gap before the following asm function
    with a Thumb NOP (c0 46) instead. */
 asm(".section .text4_8031090\n\t.byte 0, 0\n");
-/* BLOCKED after ~40 variants: allocation matches retail exactly
-   (hi r4, sendHi r5, i r6, g r7, status r8, sendLo2 r9, base sl;
-   saved/sendLo spilled [sp]/[sp+4]) and sendHi |= z survives via
-   the z local, but 6 insns differ: prologue &FF dest + |=0x2700
-   reload (retail: ands r0,r1; str [sp,4]; 2700 synth in r1 ->
-   adds r0,r1; ldr r1,[sp,4]), sendLo2 |= z folded in entry block,
-   stage2 FF/sl-copy scratch rotation (r1 retail vs r0 ours, z
-   likewise swapped), stage6 sl copy in r1 + stray movs r5,#0.
-   Asm/ldscript untouched (unwired, duplicate symbol at link). */
+/* BLOCKED (fn4, ~250 variants + permuter): allocation exact (hi r4,
+   sendHi r5, i r6, g r7, status r8, sendLo2 r9, base sl; saved/sendLo
+   spilled [sp]/[sp+4]); u16 sendLo gives retail store+reload for
+   |=0x2700, u32 sendHi fixes stage2/stage6 scratch, z-or materializes
+   at loop top. Remaining 4-byte diff (448 vs 452): (1) prologue &FF
+   dest -- retail ands r0,r1 / str r0,[sp,4], ours ands r1,r0 / str r1
+   (regmove/local-alloc ties AND result to mask qty; tested direct,
+   via-temp, sep, inline helpers, mask variables, statement/decl
+   reorder -- all tie to mask); (2) loop-head copy mov r0,r9 missing
+   because sendLo2|=z stays in-loop (not hoisted: loop-carried operand;
+   prologue form folds |0, L1/L2 hoisted forms break allocation/reload).
+   Missing copy shifts reload-scratch rotation: status addr and stage2
+   base/z scratches swap r0/r1. Asm/ldscript untouched (unwired). */
 
 __attribute__((section(".text4_8031880")))
 void sub_8031880 (void) {
@@ -1702,8 +1706,8 @@ void sub_8031880 (void) {
   int ok = 1;
   u16 sendLo2;
   u32 saved;
-  u32 sendLo;
-  u16 sendHi;
+  u16 sendLo;
+  u32 sendHi;
   u32 hi;
   u32 base;
   u32 z;
@@ -1712,12 +1716,13 @@ void sub_8031880 (void) {
   saved = g3000C38.unk28;
   i = 3;
   g = &g3000C38;
-  sendLo = saved & 0xFF;
+  hi = saved & 0xFF;
+  sendLo = hi;
   sendLo |= 0x2700;
   z = 0;
   sendLo2 = sendLo;
-  sendLo2 |= z;
   do {
+    sendLo2 |= z;
     g->unk24 = sendLo2;
     WaitForVBlank();
           sub_80327FC();
@@ -1738,7 +1743,7 @@ void sub_8031880 (void) {
             sub_8032830();
             if (*status == 0) {
               if (g->unk1E == 0x1910) {
-                do { do { do { do { do { do { do { do { do { do { do { do { g->unk24 = sendLo2; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+                do { do { do { do { do { do { do { g->unk24 = sendLo2; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
                 WaitForVBlank();
           sub_80327FC();
                 if (sub_8030DDC() == 0) {
@@ -1759,8 +1764,7 @@ void sub_8031880 (void) {
                               sub_8032830();
                               if (*status == 0) {
                                 if (g->unk1E == 0x190F) {
-                                  do { do { do { do { do { do { do { do { do { do { hi = (hi & 0xFF) | base; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
-                                  g->unk24 = hi;
+                                  do { do { do { do { do { do { do { do { do { do { hi = (hi & 0xFF) | base; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); g->unk24 = hi; } while (0);
                                   WaitForVBlank();
           sub_80327FC();
                                   if (sub_8030DDC() == 0) {
