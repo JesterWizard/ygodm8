@@ -1821,3 +1821,22 @@ void sub_8032558 (void) {
   }
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_8032598")))
+void sub_8032598 (void) {
+  int i;
+  for (i = 1; i != 0; i--) {
+    switch (g3000C38.unk31) {
+      case 0:
+        sub_80315A0();
+        break;
+      case 1:
+        sub_8031664();
+        break;
+      default:
+        g3000C38.unk34 = 3;
+        break;
+    }
+  }
+}
+asm(".align 2, 0");
