@@ -22,7 +22,6 @@ void sub_800A934 (void);
 unsigned char GetTrunkMenuDisplayMode (void);
 void sub_8009F58(void);
 void sub_800A054(void);
-void sub_8009E3C(void);
 void sub_800A260(void);
 
 void sub_800A634 (void);
@@ -43,47 +42,46 @@ extern unsigned short g8091D28[]; //sub menu cursor palette
 extern unsigned char g8090C68[]; //scroll-bar tiles? there seem to be some unused scrollbar tiles (specifically scrolltrack)
 extern unsigned char g8091CA8[];
 
-/*
+__attribute__((section(".text_8009E3C")))
 void sub_8009E3C (void) {
-  //r8 = 0x5000
-  unsigned char i, j;
-  unsigned r1;
+  unsigned char i;
+  unsigned char j;
+  unsigned char rel;
   for (i = 0; i < 5; i++) {
-    r1 = 0;
+    /* Block-scoped offsets with inline assignments: load-bearing for matching
+       (loop-local pseudos are moved by loop opt in first-use order). */
+    unsigned int relPlus3;
+    unsigned int relPlus4;
+    rel = 0;
     if (i > 1) {
-      r1 = 2;
+      rel = 2;
       if (i == 2)
-        r1 = 1;
+        rel = 1;
     }
-    //r3 = 0x7C10 + (i * 3 + r1 + 3) * 32
-    //r1 = 0x7C10 + (i * 3 + r1 + 4) * 32
-    for (j = 0; j < 6; j++) {
-      gVr[0x7C10 + j + (i * 96 + (r1 + 3) * 32)] = 0x5000;
-      gVr[0x7C10 + j + (i * 96 + (r1 + 4) * 32)] = 0x5000;
+    j = 0;
+    for (; j < 6; j++) {
+      gVr[(0x7C10 + j) + (i * 3 + (relPlus3 = rel + 3)) * 32] = 0x5000;
+      gVr[(0x7C10 + j) + (i * 3 + (relPlus4 = rel + 4)) * 32] = 0x5000;
     }
   }
   for (i = 0; i < 5; i++) {
-    r1 = 0;
+    unsigned int relPlus3;
+    unsigned int relPlus4;
+    rel = 0;
     if (i > 1) {
-      r1 = 2;
+      rel = 2;
       if (i == 2)
-        r1 = 1;
+        rel = 1;
     }
-    for (j = 0; j < 3; j++) {
-      //r8 = (i * 3 + r1 + 3) * 32
-      //sb = 7c10
-      //sp = 7c11 + (i * 3 + r1 + 3) * 32
-      //ip = i * 40
-      //sl = i * 40 + 0x5114
-      //sp8 = (i * 3 + r1 + 4) * 32
-      //r4 =
-      gVr[0x7C10 + j * 2 + (i * 96 + (r1 + 3) * 32)] = 0x5114 + j * 4 + i * 40;
-      gVr[0x7C11 + j * 2 + (i * 96 + (r1 + 3) * 32)] = 0x5114 + j * 4 + i * 40 + 1;
-      gVr[0x7C10 + j * 2 + (i * 96 + (r1 + 4) * 32)] = 0x5114 + j * 4 + i * 40 + 2;
-      gVr[0x7C11 + j * 2 + (i * 96 + (r1 + 4) * 32)] = 0x5114 + j * 4 + i * 40 + 3;
+    j = 0;
+    for (; j < 3; j++) {
+      gVr[(0x7C10 + j * 2) + (i * 3 + (relPlus3 = rel + 3)) * 32] = 0x5114 + j * 4 + i * 40;
+      gVr[(0x7C11 + j * 2) + (i * 3 + relPlus3) * 32] = 0x5114 + j * 4 + i * 40 + 1;
+      gVr[(0x7C10 + j * 2) + (i * 3 + (relPlus4 = rel + 4)) * 32] = 0x5114 + j * 4 + i * 40 + 2;
+      gVr[(0x7C11 + j * 2) + (i * 3 + relPlus4) * 32] = 0x5114 + j * 4 + i * 40 + 3;
     }
   }
-}*/
+}
 
 unsigned GetNthCardOnScreen (unsigned char);
 void CopyAttributeIconPal (unsigned char, void *);
