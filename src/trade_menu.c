@@ -4779,28 +4779,33 @@ void sub_8039534 (u8 arg0) {
   u32 offset;
   u32 offset2;
   u16 *ptr;
-  u16 tile;
   u8 col;
   u8 row;
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC040, (const u8 *)0x080DDF4C, 0x801);
   col = g80DD6F0[arg0];
-  /* do-while nesting is load-bearing: it weights row's pseudo so global alloc gives it r5/col r6 (retail order) */
-  do { do { row = g80DD6F5[arg0]; } while (0); } while (0);
+  row = g80DD6F5[arg0];
   offset = (row << 5) + 0x7C00;
   ptr = (u16 *)(gBgVram.cbb0 + ((col + offset) << 1));
-  /* do-while nesting is load-bearing: it weights tile's pseudo so global alloc gives it r4/row r5 (retail order) */
-  do { do { tile = 0x5000; } while (0); } while (0);
-  *ptr++ = tile;
-  { s16 n = 2; *ptr++ = tile | n++; *ptr++ = tile | n++; *ptr++ = tile | n++; *ptr++ = tile | n++; *ptr = tile | n++; ptr[1] = tile; }
+  *ptr++ = 0x5000;
+  { s16 n = 2; *ptr++ = 0x5000 | n++;
+    /* do-while nesting is load-bearing: it keeps the cast operands as subreg
+       temps (tile-copy dest form, ptr in r3) instead of folded HI consts */
+    do { do {
+      *ptr++ = 0x5000 | (u16)n++;
+      *ptr++ = 0x5000 | (u16)n++;
+      *ptr++ = 0x5000 | (u16)n++;
+      *ptr = 0x5000 | (u16)n++;
+    } while (0); } while (0);
+    ptr[1] = 0x5000; }
   ConvertU16ToDigitBuffer(gCardInfo.cost, 0);
   offset2 = ((row + 1) << 5) + 0x7C00;
   ptr = (u16 *)(gBgVram.cbb0 + ((col + offset2) << 1));
-  *ptr++ = tile;
-  *ptr++ = gDigitBufferU16[0] + 7 | tile;
-  *ptr++ = gDigitBufferU16[1] + 7 | tile;
-  *ptr++ = gDigitBufferU16[2] + 7 | tile;
-  *ptr = gDigitBufferU16[3] + 7 | tile;
-  ptr[1] = gDigitBufferU16[4] + 7 | tile;
+  *ptr++ = 0x5000;
+  *ptr++ = gDigitBufferU16[0] + 7 | 0x5000;
+  *ptr++ = gDigitBufferU16[1] + 7 | 0x5000;
+  *ptr++ = gDigitBufferU16[2] + 7 | 0x5000;
+  *ptr = gDigitBufferU16[3] + 7 | 0x5000;
+  ptr[1] = gDigitBufferU16[4] + 7 | 0x5000;
 }
 
 __attribute__((section(".text6_8039624")))
