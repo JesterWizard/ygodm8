@@ -55,8 +55,8 @@ static unsigned char sub_803FA94 (void);
 static unsigned char sub_803FAFC (void);
 static unsigned char sub_803FB64 (void);
 static unsigned char sub_803FC10 (void);
-static unsigned char sub_803FC24 (void);
-static unsigned char sub_803FC64 (void);
+unsigned char sub_803FC24 (void);
+unsigned char sub_803FC64 (void);
 static unsigned char sub_803FCA8 (void);
 
 
@@ -647,100 +647,34 @@ static unsigned char sub_803FC10 (void) {
   gUnk2023EA0.unk18 = 16;
   SetFlagOpponentGraveyard();
 }
-/*
-static unsigned char sub_803FC24 (void) {
-  gUnk2023EA0.unk18 = 17;
-  SetFlagPlayerGraveyard();
-  if (sActionData.playerCardAtkOrLifePointsMod >= sActionData.opponentCardDefense)
-    return;
-  if (sActionData.playerLifePoints <= sActionData.opponentCardDefense - sActionData.playerCardAtkOrLifePointsMod) {
-    sActionData.playerLifePoints = 0;
-    SetLoserFlag(sActionData.unk1A);
-  }
-  else
-    sActionData.playerLifePoints -= sActionData.opponentCardDefense - sActionData.playerCardAtkOrLifePointsMod;
-}
+// sub_803FC24/64 only match if the flag setter is seen as returning a value
+// at the call site (it keeps r0 reserved across the comparison that follows).
+#define SET_GRAVEYARD_FLAG(setter) ((unsigned char (*)(void))setter)()
 
-static unsigned char sub_803FC64 (void) {
-  gUnk2023EA0.unk18 = 16;
-  SetFlagOpponentGraveyard();
-  if (sActionData.playerCardDefense <= sActionData.opponentCardAtkOrLifePointsMod)
-    return;
-  if (sActionData.opponentLifePoints <= sActionData.playerCardDefense - sActionData.opponentCardAtkOrLifePointsMod) {
-    sActionData.opponentLifePoints = 0;
-    SetLoserFlag(sActionData.unk1B);
-  }
-  else
-    sActionData.opponentLifePoints -= sActionData.opponentCardDefense - sActionData.playerCardAtkOrLifePointsMod;
-}*/
-
-NAKED
 unsigned char sub_803FC24 (void) {
-  asm_unified("push {r4, lr}\n\
-	ldr r0, _0803FC50\n\
-	movs r1, #0x11\n\
-	strb r1, [r0, #0x18]\n\
-	bl SetFlagPlayerGraveyard\n\
-	ldr r3, _0803FC54\n\
-	ldrh r1, [r3, #2]\n\
-	ldrh r2, [r3, #0x10]\n\
-	cmp r1, r2\n\
-	bhs _0803FC5C\n\
-	ldrh r4, [r3, #6]\n\
-	ldrh r2, [r3, #0x10]\n\
-	subs r1, r2, r1\n\
-	cmp r4, r1\n\
-	bgt _0803FC58\n\
-	movs r0, #0\n\
-	strh r0, [r3, #6]\n\
-	ldrb r0, [r3, #0x1a]\n\
-	bl SetLoserFlag\n\
-	b _0803FC5C\n\
-	.align 2, 0\n\
-_0803FC50: .4byte 0x02023EA0\n\
-_0803FC54: .4byte sActionData\n\
-_0803FC58:\n\
-	subs r1, r4, r1\n\
-	strh r1, [r3, #6]\n\
-_0803FC5C:\n\
-	pop {r4}\n\
-	pop {r1}\n\
-	bx r1");
+  gUnk2023EA0.unk18 = 17;
+  SET_GRAVEYARD_FLAG(SetFlagPlayerGraveyard);
+  if (sActionData.playerCardAtkOrLifePointsMod < sActionData.opponentCardDefense) {
+    if (sActionData.playerLifePoints <= sActionData.opponentCardDefense - sActionData.playerCardAtkOrLifePointsMod) {
+      sActionData.playerLifePoints = 0;
+      SetLoserFlag(sActionData.unk1A);
+    }
+    else
+      sActionData.playerLifePoints -= sActionData.opponentCardDefense - sActionData.playerCardAtkOrLifePointsMod;
+  }
 }
 
-NAKED
 unsigned char sub_803FC64 (void) {
-  asm_unified("push {r4, lr}\n\
-	ldr r0, _0803FC94\n\
-	movs r1, #0x10\n\
-	strb r1, [r0, #0x18]\n\
-	bl SetFlagOpponentGraveyard\n\
-	ldr r3, _0803FC98\n\
-	ldrh r1, [r3, #4]\n\
-	ldrh r2, [r3, #0xe]\n\
-	cmp r1, r2\n\
-	bls _0803FCA0\n\
-	ldrh r4, [r3, #0x12]\n\
-	adds r2, r1, #0\n\
-	ldrh r1, [r3, #0xe]\n\
-	subs r1, r2, r1\n\
-	cmp r4, r1\n\
-	bgt _0803FC9C\n\
-	movs r0, #0\n\
-	strh r0, [r3, #0x12]\n\
-	ldrb r0, [r3, #0x1b]\n\
-	bl SetLoserFlag\n\
-	b _0803FCA0\n\
-	.align 2, 0\n\
-_0803FC94: .4byte 0x02023EA0\n\
-_0803FC98: .4byte sActionData\n\
-_0803FC9C:\n\
-	subs r1, r4, r1\n\
-	strh r1, [r3, #0x12]\n\
-_0803FCA0:\n\
-	pop {r4}\n\
-	pop {r1}\n\
-	bx r1");
+  gUnk2023EA0.unk18 = 16;
+  SET_GRAVEYARD_FLAG(SetFlagOpponentGraveyard);
+  if (sActionData.playerCardDefense > sActionData.opponentCardAtkOrLifePointsMod) {
+    if (sActionData.opponentLifePoints <= sActionData.playerCardDefense - sActionData.opponentCardAtkOrLifePointsMod) {
+      sActionData.opponentLifePoints = 0;
+      SetLoserFlag(sActionData.unk1B);
+    }
+    else
+      sActionData.opponentLifePoints -= sActionData.playerCardDefense - sActionData.opponentCardAtkOrLifePointsMod;
+  }
 }
 
 static unsigned char sub_803FCA8 (void) {

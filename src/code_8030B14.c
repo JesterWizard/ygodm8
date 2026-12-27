@@ -1911,3 +1911,70 @@ void sub_8032598 (void) {
   }
 }
 asm(".align 2, 0");
+
+/* NONMATCHING draft of sub_8031E20 (still asm in asm/code3.s): 57 asm lines differ,
+// mostly which of the retry counter and `lo` gets a register. `z` and `ok` are
+// matching devices with no known meaning, so tidy them up once it matches.
+void sub_8031E20 (void) {
+  u32 val;
+  u32 c0, c1;
+  u32 lo, hi;
+  int i;
+  int ok = 1;
+  u32 z = 0;
+  g3000C38.unk33 = 10;
+  val = g3000C38.unk28;
+  i = 3;
+  do {
+    lo = val & 0xFF; lo |= 0x1700;
+      c0 = lo; c0 |= z;
+      g3000C38.unk24 = c0;
+      sub_803281C();
+      if (sub_8030DDC() == 0) {
+      sub_8032830();
+      if (g3000C38.unk34 == 0 && g3000C38.unk1C == 0x290D) {
+      c1 = ((val >> 8) & 0xFF); c1 |= 0x1800; c1 |= z;
+      g3000C38.unk24 = c1;
+      sub_803281C();
+      if (sub_8030DDC() == 0) {
+      sub_8032830();
+      if (g3000C38.unk34 == 0 && g3000C38.unk1C == 0x2910) {
+      g3000C38.unk24 = c0;
+      sub_803281C();
+      if (sub_8030DDC() == 0) {
+      sub_8032830();
+      if (g3000C38.unk34 == 0 && g3000C38.unk1C == 0x290E) {
+      g3000C38.unk24 = c1;
+      sub_803281C();
+      if (sub_8030DDC() == 0) {
+      sub_8032830();
+      if (g3000C38.unk34 == 0 && g3000C38.unk1C == 0x2911) {
+      g3000C38.unk24 = lo;
+      sub_803281C();
+      if (sub_8030DDC() == 0) {
+      sub_8032830();
+      if (g3000C38.unk34 == 0 && g3000C38.unk1C == 0x290F) {
+      g3000C38.unk24 = ((val >> 8) & 0xFF) | 0x1800;
+      sub_803281C();
+      if (sub_8030DDC() == 0) {
+      sub_8032830();
+      if (g3000C38.unk34 == 0 && g3000C38.unk1C == 0x2912) {
+      g3000C38.unk24 = 0x1913;
+      sub_803281C();
+      if (sub_8030DDC() == 0) {
+      sub_8032830();
+      if (g3000C38.unk34 == 0 && g3000C38.unk1C == 0x2913) {
+      return;
+}}
+}}
+}}
+}}
+}}
+}}
+}}
+    i--;
+  } while (i != 0);
+  if (ok)
+    g3000C38.unk34 = 8;
+}
+*/
