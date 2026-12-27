@@ -5811,3 +5811,13 @@ void sub_803DAB8 (void) {
   gBLDY = 8;
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_803E338")))
+void sub_803E338 (void) {
+  u16 *oam = gOamBuffer;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
+asm(".align 2, 0");
