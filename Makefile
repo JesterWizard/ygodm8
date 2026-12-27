@@ -179,6 +179,17 @@ $(C_BUILDDIR)/code_8059D7C.o: $(C_SUBDIR)/code_8059D7C.c include/constants/card_
 	@$(PREPROC) $(C_BUILDDIR)/code_8059D7C.i charmap.txt | tools/agbcc/bin/old_agbcc$(EXE) -mthumb-interwork -Wimplicit -Werror -O2 -fhex-asm -fshort-enums -o $(C_BUILDDIR)/code_8059D7C.s
 	@echo "AS      $@"
 	$(AS) $(ASFLAGS) $(C_BUILDDIR)/code_8059D7C.s -o $@
+# code_805A994 TU (MP2K sound driver): sub_0805A9C8 (union word build)
+# matches only under old_agbcc -O2; neighbours verified under both
+# compilers. old_agbcc rejects -fprologue-bugfix.
+$(C_BUILDDIR)/code_805A994.o: $(C_SUBDIR)/code_805A994.c | tools/preproc/preproc
+	@echo "CC      $<"
+	@mkdir -p $(dir $@)
+	$(CPP) $(CPPFLAGS) -MMD -MP -MT $@ -MF $(C_BUILDDIR)/code_805A994.d $< -o $(C_BUILDDIR)/code_805A994.i
+	@$(PREPROC) $(C_BUILDDIR)/code_805A994.i charmap.txt | tools/agbcc/bin/old_agbcc$(EXE) -mthumb-interwork -Wimplicit -Werror -O2 -fhex-asm -fshort-enums -o $(C_BUILDDIR)/code_805A994.s
+	@echo "AS      $@"
+	$(AS) $(ASFLAGS) $(C_BUILDDIR)/code_805A994.s -o $@
+
 # sub_8059588 (MP2K MPlayContinue) matches only under old_agbcc -O2;
 # split into its own TU for that reason (at -O1 the PAUSE clear folds
 # to a shift pair). old_agbcc rejects -fprologue-bugfix. No align

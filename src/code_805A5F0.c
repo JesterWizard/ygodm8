@@ -1,5 +1,23 @@
 #include "global.h"
 
+// Retail keeps ident in r3 across the compare and tempoD in r4
+// across the multiply; agbcc allocates those temps to r1 and r0,
+// so pin them (cf. sub_8059588). The remaining allocation (this
+// in r2, tempo in r1, ID_NUMBER in r0) then follows naturally.
+__attribute__((section(".text_805A5C8")))
+void sub_805A5C8(struct MusicPlayerInfo *mplayInfo, u16 tempo)
+{
+  register u32 ident asm("r3");
+  register u16 tempoD asm("r4");
+
+  ident = mplayInfo->ident;
+  if (ident != ID_NUMBER)
+    return;
+  mplayInfo->tempoU = tempo;
+  tempoD = mplayInfo->tempoD;
+  mplayInfo->tempoI = (tempo * tempoD) >> 8;
+}
+
 // This MP2K sound-driver helper matches only under agbcc -O2 (the
 // default for a standalone TU); the rest of the code_80584B4 TU is
 // built with agbcc -O1.

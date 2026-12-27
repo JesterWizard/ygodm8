@@ -403,6 +403,7 @@ SECTIONS
         src/duel/duel_main.o(.textsub8023D7C);
         src/duel/duel_main.o(.textsub8023DD8);
         src/duel/duel_main.o(.textsub8023E28);
+        src/duel/duel_main.o(.textsub8023E60);
         asm/code3.o(.text_after_8023DD8);
         src/duel/duel_main.o(.textsub8023EB8);
         src/duel/duel_main.o(.textsub8023EDC);
@@ -469,6 +470,7 @@ SECTIONS
         src/main_menu.o(.text_80251D8);
         asm/main_menu.o(.text_after_80251D8);
         src/main_menu.o(.text_8025228);
+        src/main_menu.o(.text_8025260);
         asm/main_menu.o(.text_after_8025228);
         src/main_menu.o(.text_80252B8);
         src/main_menu.o(.text_80252DC);
@@ -563,7 +565,11 @@ SECTIONS
         src/code_8030B14.o(.text4_803171C);
         asm/code3.o(.text4_after_803171C);
         src/code_8030B14.o(.text4_80317D4);
+        src/trade_menu.o(.text4_8031880);
         asm/code3.o(.text4_after_80317D4);
+        src/code_8030B14.o(.text4_8031A44);
+        src/trade_menu.o(.text4_8031C24);
+        asm/code3.o(.text4_after_8031C24);
         src/code_8030B14.o(.text4_8031FC4);
         asm/code3.o(.text4_after_8031FC4);
         src/code_8030B14.o(.text4_803204C);
@@ -943,6 +949,9 @@ SECTIONS
         src/trade_menu.o(.text6_803E214);
         asm/code3.o(.text6_after_803E214);
         src/trade_menu.o(.text6_803E254);
+        src/trade_menu.o(.text6_803E290);
+        src/trade_menu.o(.text6_803E2C0);
+        src/trade_menu.o(.text6_803E2F4);
         asm/code3.o(.text6_after_803E254);
         src/trade_menu.o(.text_803E338);
         asm/code3.o(.text_after_sub_803E338);
@@ -1107,6 +1116,7 @@ SECTIONS
         src/code_805A114.o(.text_805A114);
         src/code_805A17C.o(.text_805A17C);
         asm/code_80584B4.o(.text_after_805A0C4);
+        src/code_805A5F0.o(.text_805A5C8);
         src/code_805A5F0.o(.text_805A5F0);
         asm/code_80584B4.o(.text_after_805A5F0);
         src/code_805A5F0.o(.text_805A658);
@@ -1125,6 +1135,7 @@ SECTIONS
         asm/code_80584B4.o(.text_after_805A994);
         src/code_805A994.o(.text_805A9B4);
         asm/code_80584B4.o(.text_after_sub_805A9B4);
+        src/code_805A994.o(.text_805A9C8);
         src/code_805A994.o(.text_805AA10);
         asm/code_80584B4.o(.text_after_sub_805AA10);
         src/code_805A994.o(.text_805AA24);

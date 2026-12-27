@@ -1435,6 +1435,19 @@ void sub_8023E28(void) {
   CpuSet((void *)0x08DF1430, (void *)0x02000200, 0x50);
 }
 
+// Placed in its own section so it lands at 0x08023E60 between the
+// still-asm helpers in asm/code3.s (see ldscript.ld).
+__attribute__((section(".textsub8023E60")))
+void sub_8023E60(struct Unk8f *entry, u32 *dest, u8 second, u8 first) {
+  u32 i;
+  for (i = 0; i < entry->unk1; i++) {
+    *dest = ((entry->unk4[i].unk2 << 16) | entry->unk4[i].unk0) & 0xFFFFF3FF;
+    *dest++ = *dest | ((first << 10) & 0xC00);
+    *dest = entry->unk4[i].unk4 & 0xFFFFF3FF;
+    *dest++ = *dest | ((second << 10) & 0xC00);
+  }
+}
+
 __attribute__((section(".textsub8023EB8")))
 void sub_8023EB8 (struct Unk8f* arg0, unsigned long* arg1) {
   unsigned i;
