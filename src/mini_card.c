@@ -144,907 +144,327 @@ static void sub_80565F0 (unsigned char* dest, unsigned char* r7, unsigned char* 
   }
 }*/
 
-NAKED
-static void sub_80565F0 (unsigned char* dest, unsigned char* r7, unsigned char* src) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, r8\n\
-	push {r7}\n\
-	adds r3, r0, #0\n\
-	adds r7, r1, #0\n\
-	movs r0, #0\n\
-	mov r8, r0\n\
-	movs r1, #0\n\
-_08056600:\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r3]\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	cmp r1, #0xf\n\
-	bls _08056600\n\
-	movs r6, #0\n\
-_08056610:\n\
-	movs r1, #4\n\
-	lsls r5, r6, #3\n\
-	adds r6, #1\n\
-_08056616:\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r3]\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _08056616\n\
-	movs r1, #0\n\
-	mov r4, r8\n\
-	adds r0, r5, r4\n\
-	adds r4, r0, r7\n\
-_0805662C:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _0805662C\n\
-	cmp r6, #5\n\
-	bls _08056610\n\
-	movs r0, #0\n\
-	mov ip, r0\n\
-	movs r4, #0x40\n\
-	mov r8, r4\n\
-	movs r1, #0\n\
-_0805664A:\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r3]\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	cmp r1, #0xf\n\
-	bls _0805664A\n\
-	movs r6, #0\n\
-_0805665A:\n\
-	movs r1, #4\n\
-	lsls r5, r6, #3\n\
-	adds r6, #1\n\
-	mov r4, ip\n\
-	adds r0, r5, r4\n\
-	adds r0, r0, r7\n\
-	adds r4, r0, #4\n\
-_08056668:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _08056668\n\
-	movs r1, #0\n\
-	mov r4, r8\n\
-	adds r0, r5, r4\n\
-	adds r4, r0, r7\n\
-_08056680:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _08056680\n\
-	cmp r6, #5\n\
-	bls _0805665A\n\
-	movs r0, #0x40\n\
-	mov ip, r0\n\
-	movs r4, #0x80\n\
-	mov r8, r4\n\
-	movs r1, #0\n\
-_0805669E:\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r3]\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	cmp r1, #0xf\n\
-	bls _0805669E\n\
-	movs r6, #0\n\
-_080566AE:\n\
-	movs r1, #4\n\
-	lsls r5, r6, #3\n\
-	adds r6, #1\n\
-	mov r4, ip\n\
-	adds r0, r5, r4\n\
-	adds r0, r0, r7\n\
-	adds r4, r0, #4\n\
-_080566BC:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _080566BC\n\
-	movs r1, #0\n\
-	mov r4, r8\n\
-	adds r0, r5, r4\n\
-	adds r4, r0, r7\n\
-_080566D4:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _080566D4\n\
-	cmp r6, #5\n\
-	bls _080566AE\n\
-	movs r0, #0x80\n\
-	mov ip, r0\n\
-	movs r1, #0\n\
-_080566EE:\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r3]\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	cmp r1, #0xf\n\
-	bls _080566EE\n\
-	movs r6, #0\n\
-	mov r4, ip\n\
-	adds r5, r4, r7\n\
-_08056702:\n\
-	movs r1, #4\n\
-	adds r4, r5, #4\n\
-_08056706:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _08056706\n\
-	movs r1, #0\n\
-_08056718:\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r3]\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _08056718\n\
-	adds r5, #8\n\
-	adds r6, #1\n\
-	cmp r6, #5\n\
-	bls _08056702\n\
-	movs r0, #0xc0\n\
-	lsls r0, r0, #2\n\
-	adds r3, r3, r0\n\
-	movs r6, #6\n\
-	movs r5, #0x30\n\
-_08056738:\n\
-	movs r1, #4\n\
-_0805673A:\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r3]\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _0805673A\n\
-	movs r1, #0\n\
-	adds r4, r5, r7\n\
-_0805674C:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _0805674C\n\
-	adds r5, #8\n\
-	adds r6, #1\n\
-	cmp r6, #7\n\
-	bls _08056738\n\
-	movs r6, #0\n\
-	movs r5, #0xc0\n\
-_08056768:\n\
-	movs r1, #4\n\
-_0805676A:\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r3]\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _0805676A\n\
-	movs r1, #0\n\
-	adds r4, r5, r7\n\
-_0805677C:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _0805677C\n\
-	adds r5, #8\n\
-	adds r6, #1\n\
-	cmp r6, #5\n\
-	bls _08056768\n\
-	movs r4, #0x40\n\
-	mov r8, r4\n\
-	movs r6, #6\n\
-	movs r0, #0x30\n\
-	mov ip, r0\n\
-	adds r5, r7, #0\n\
-	adds r5, #0x30\n\
-_080567A2:\n\
-	movs r1, #4\n\
-	adds r4, r5, #4\n\
-_080567A6:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _080567A6\n\
-	movs r1, #0\n\
-	mov r0, ip\n\
-	add r0, r8\n\
-	adds r4, r0, r7\n\
-_080567BE:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _080567BE\n\
-	adds r5, #8\n\
-	movs r4, #8\n\
-	add ip, r4\n\
-	adds r6, #1\n\
-	cmp r6, #7\n\
-	bls _080567A2\n\
-	movs r0, #0x80\n\
-	lsls r0, r0, #1\n\
-	mov r8, r0\n\
-	movs r6, #0\n\
-	mov ip, r6\n\
-	adds r5, r7, #0\n\
-	adds r5, #0xc0\n\
-_080567E8:\n\
-	movs r1, #4\n\
-	adds r4, r5, #4\n\
-_080567EC:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _080567EC\n\
-	movs r1, #0\n\
-	mov r0, ip\n\
-	add r0, r8\n\
-	adds r4, r0, r7\n\
-_08056804:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _08056804\n\
-	adds r5, #8\n\
-	movs r4, #8\n\
-	add ip, r4\n\
-	adds r6, #1\n\
-	cmp r6, #5\n\
-	bls _080567E8\n\
-	movs r0, #0x80\n\
-	mov r8, r0\n\
-	movs r6, #6\n\
-	movs r4, #0x30\n\
-	mov ip, r4\n\
-	adds r5, r7, #0\n\
-	adds r5, #0x70\n\
-_0805682E:\n\
-	movs r1, #4\n\
-	adds r4, r5, #4\n\
-_08056832:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _08056832\n\
-	movs r1, #0\n\
-	mov r0, ip\n\
-	add r0, r8\n\
-	adds r4, r0, r7\n\
-_0805684A:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _0805684A\n\
-	adds r5, #8\n\
-	movs r0, #8\n\
-	add ip, r0\n\
-	adds r6, #1\n\
-	cmp r6, #7\n\
-	bls _0805682E\n\
-	movs r4, #0xa0\n\
-	lsls r4, r4, #1\n\
-	mov r8, r4\n\
-	movs r6, #0\n\
-	mov ip, r6\n\
-	adds r0, #0xf8\n\
-	adds r5, r7, r0\n\
-_08056874:\n\
-	movs r1, #4\n\
-	adds r4, r5, #4\n\
-_08056878:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _08056878\n\
-	movs r1, #0\n\
-	mov r0, ip\n\
-	add r0, r8\n\
-	adds r4, r0, r7\n\
-_08056890:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _08056890\n\
-	adds r5, #8\n\
-	movs r4, #8\n\
-	add ip, r4\n\
-	adds r6, #1\n\
-	cmp r6, #5\n\
-	bls _08056874\n\
-	movs r6, #6\n\
-	adds r5, r7, #0\n\
-	adds r5, #0xb0\n\
-_080568B2:\n\
-	movs r1, #4\n\
-	adds r4, r5, #4\n\
-_080568B6:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _080568B6\n\
-	movs r1, #0\n\
-_080568C8:\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r3]\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _080568C8\n\
-	adds r5, #8\n\
-	adds r6, #1\n\
-	cmp r6, #7\n\
-	bls _080568B2\n\
-	movs r6, #0\n\
-	movs r0, #0xa0\n\
-	lsls r0, r0, #1\n\
-	adds r5, r7, r0\n\
-_080568E6:\n\
-	movs r1, #4\n\
-	adds r4, r5, #4\n\
-_080568EA:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _080568EA\n\
-	movs r1, #0\n\
-_080568FC:\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r3]\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _080568FC\n\
-	adds r5, #8\n\
-	adds r6, #1\n\
-	cmp r6, #5\n\
-	bls _080568E6\n\
-	movs r4, #0xc0\n\
-	lsls r4, r4, #2\n\
-	adds r3, r3, r4\n\
-	movs r6, #6\n\
-	movs r5, #0xf0\n\
-_0805691C:\n\
-	movs r1, #4\n\
-_0805691E:\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r3]\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _0805691E\n\
-	movs r1, #0\n\
-	adds r4, r5, r7\n\
-_08056930:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _08056930\n\
-	adds r5, #8\n\
-	adds r6, #1\n\
-	cmp r6, #7\n\
-	bls _0805691C\n\
-	movs r6, #0\n\
-	movs r5, #0xc0\n\
-	lsls r5, r5, #1\n\
-_0805694E:\n\
-	movs r1, #4\n\
-_08056950:\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r3]\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _08056950\n\
-	movs r1, #0\n\
-	adds r4, r5, r7\n\
-_08056962:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _08056962\n\
-	adds r5, #8\n\
-	adds r6, #1\n\
-	cmp r6, #5\n\
-	bls _0805694E\n\
-	movs r0, #0x80\n\
-	lsls r0, r0, #1\n\
-	mov r8, r0\n\
-	movs r6, #6\n\
-	movs r4, #0x30\n\
-	mov ip, r4\n\
-	adds r5, r7, #0\n\
-	adds r5, #0xf0\n\
-_0805698A:\n\
-	movs r1, #4\n\
-	adds r4, r5, #4\n\
-_0805698E:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _0805698E\n\
-	movs r1, #0\n\
-	mov r0, ip\n\
-	add r0, r8\n\
-	adds r4, r0, r7\n\
-_080569A6:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _080569A6\n\
-	adds r5, #8\n\
-	movs r0, #8\n\
-	add ip, r0\n\
-	adds r6, #1\n\
-	cmp r6, #7\n\
-	bls _0805698A\n\
-	movs r4, #0xe0\n\
-	lsls r4, r4, #1\n\
-	mov r8, r4\n\
-	movs r6, #0\n\
-	mov ip, r6\n\
-	movs r0, #0xc0\n\
-	lsls r0, r0, #1\n\
-	adds r5, r7, r0\n\
-_080569D2:\n\
-	movs r1, #4\n\
-	adds r4, r5, #4\n\
-_080569D6:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _080569D6\n\
-	movs r1, #0\n\
-	mov r0, ip\n\
-	add r0, r8\n\
-	adds r4, r0, r7\n\
-_080569EE:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _080569EE\n\
-	adds r5, #8\n\
-	movs r4, #8\n\
-	add ip, r4\n\
-	adds r6, #1\n\
-	cmp r6, #5\n\
-	bls _080569D2\n\
-	movs r0, #0xa0\n\
-	lsls r0, r0, #1\n\
-	mov r8, r0\n\
-	movs r6, #6\n\
-	movs r4, #0x30\n\
-	mov ip, r4\n\
-	subs r0, #0x10\n\
-	adds r5, r7, r0\n\
-_08056A1A:\n\
-	movs r1, #4\n\
-	adds r4, r5, #4\n\
-_08056A1E:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _08056A1E\n\
-	movs r1, #0\n\
-	mov r0, ip\n\
-	add r0, r8\n\
-	adds r4, r0, r7\n\
-_08056A36:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _08056A36\n\
-	adds r5, #8\n\
-	movs r4, #8\n\
-	add ip, r4\n\
-	adds r6, #1\n\
-	cmp r6, #7\n\
-	bls _08056A1A\n\
-	movs r0, #0x80\n\
-	lsls r0, r0, #2\n\
-	mov r8, r0\n\
-	movs r6, #0\n\
-	mov ip, r6\n\
-	movs r4, #0xe0\n\
-	lsls r4, r4, #1\n\
-	adds r5, r7, r4\n\
-_08056A62:\n\
-	movs r1, #4\n\
-	adds r4, r5, #4\n\
-_08056A66:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _08056A66\n\
-	movs r1, #0\n\
-	mov r0, ip\n\
-	add r0, r8\n\
-	adds r4, r0, r7\n\
-_08056A7E:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _08056A7E\n\
-	adds r5, #8\n\
-	movs r0, #8\n\
-	add ip, r0\n\
-	adds r6, #1\n\
-	cmp r6, #5\n\
-	bls _08056A62\n\
-	movs r6, #6\n\
-	movs r4, #0xb8\n\
-	lsls r4, r4, #1\n\
-	adds r5, r7, r4\n\
-_08056AA2:\n\
-	movs r1, #4\n\
-	adds r4, r5, #4\n\
-_08056AA6:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _08056AA6\n\
-	movs r1, #0\n\
-_08056AB8:\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r3]\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _08056AB8\n\
-	adds r5, #8\n\
-	adds r6, #1\n\
-	cmp r6, #7\n\
-	bls _08056AA2\n\
-	movs r6, #0\n\
-	movs r0, #0x80\n\
-	lsls r0, r0, #2\n\
-	adds r5, r7, r0\n\
-_08056AD6:\n\
-	movs r1, #4\n\
-	adds r4, r5, #4\n\
-_08056ADA:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _08056ADA\n\
-	movs r1, #0\n\
-_08056AEC:\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r3]\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _08056AEC\n\
-	adds r5, #8\n\
-	adds r6, #1\n\
-	cmp r6, #5\n\
-	bls _08056AD6\n\
-	movs r4, #0xc0\n\
-	lsls r4, r4, #2\n\
-	adds r3, r3, r4\n\
-	movs r0, #0xc0\n\
-	lsls r0, r0, #1\n\
-	mov r8, r0\n\
-	movs r6, #6\n\
-_08056B10:\n\
-	movs r1, #4\n\
-	lsls r5, r6, #3\n\
-	adds r6, #1\n\
-_08056B16:\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r3]\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _08056B16\n\
-	movs r1, #0\n\
-	mov r4, r8\n\
-	adds r0, r5, r4\n\
-	adds r4, r0, r7\n\
-_08056B2C:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _08056B2C\n\
-	cmp r6, #7\n\
-	bls _08056B10\n\
-	movs r1, #0\n\
-_08056B42:\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r3]\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	cmp r1, #0x2f\n\
-	bls _08056B42\n\
-	movs r0, #0xc0\n\
-	lsls r0, r0, #1\n\
-	mov ip, r0\n\
-	movs r4, #0xe0\n\
-	lsls r4, r4, #1\n\
-	mov r8, r4\n\
-	movs r6, #6\n\
-_08056B5E:\n\
-	movs r1, #4\n\
-	lsls r5, r6, #3\n\
-	adds r6, #1\n\
-	mov r4, ip\n\
-	adds r0, r5, r4\n\
-	adds r0, r0, r7\n\
-	adds r4, r0, #4\n\
-_08056B6C:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _08056B6C\n\
-	movs r1, #0\n\
-	mov r4, r8\n\
-	adds r0, r5, r4\n\
-	adds r4, r0, r7\n\
-_08056B84:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _08056B84\n\
-	cmp r6, #7\n\
-	bls _08056B5E\n\
-	movs r1, #0\n\
-_08056B9A:\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r3]\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	cmp r1, #0x2f\n\
-	bls _08056B9A\n\
-	movs r0, #0xe0\n\
-	lsls r0, r0, #1\n\
-	mov ip, r0\n\
-	movs r4, #0x80\n\
-	lsls r4, r4, #2\n\
-	mov r8, r4\n\
-	movs r6, #6\n\
-_08056BB6:\n\
-	movs r1, #4\n\
-	lsls r5, r6, #3\n\
-	adds r6, #1\n\
-	mov r4, ip\n\
-	adds r0, r5, r4\n\
-	adds r0, r0, r7\n\
-	adds r4, r0, #4\n\
-_08056BC4:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _08056BC4\n\
-	movs r1, #0\n\
-	mov r4, r8\n\
-	adds r0, r5, r4\n\
-	adds r4, r0, r7\n\
-_08056BDC:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _08056BDC\n\
-	cmp r6, #7\n\
-	bls _08056BB6\n\
-	movs r1, #0\n\
-_08056BF2:\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r3]\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	cmp r1, #0x2f\n\
-	bls _08056BF2\n\
-	movs r0, #0x80\n\
-	lsls r0, r0, #2\n\
-	mov ip, r0\n\
-	movs r6, #6\n\
-_08056C08:\n\
-	movs r1, #4\n\
-	lsls r5, r6, #3\n\
-	adds r6, #1\n\
-	mov r4, ip\n\
-	adds r0, r5, r4\n\
-	adds r0, r0, r7\n\
-	adds r4, r0, #4\n\
-_08056C16:\n\
-	ldrb r0, [r4]\n\
-	strb r0, [r3]\n\
-	adds r3, #1\n\
-	adds r2, #1\n\
-	adds r4, #1\n\
-	adds r1, #1\n\
-	cmp r1, #7\n\
-	bls _08056C16\n\
-	movs r1, #0\n\
-_08056C28:\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r3]\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	cmp r1, #3\n\
-	bls _08056C28\n\
-	cmp r6, #7\n\
-	bls _08056C08\n\
-	movs r1, #0\n\
-_08056C3C:\n\
-	ldrb r0, [r2]\n\
-	strb r0, [r3]\n\
-	adds r2, #1\n\
-	adds r3, #1\n\
-	adds r1, #1\n\
-	cmp r1, #0x2f\n\
-	bls _08056C3C\n\
-	pop {r3}\n\
-	mov r8, r3\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0");
+static void sub_80565F0 (unsigned char* dest, unsigned char* art, unsigned char* src) {
+  unsigned i, j, b0 = 0, b1, b2, a, o1, o2, o1b, o2b;
+  unsigned char *q0, *q1, *q2, *q3, *q4, *q5, *q6, *q7, *q8, *q9, *q10, *q11, *q12, *q13, *q14, *q15, *q16, *q17, *q18, *q19, *q20, *q21, *q22, *q23, *q24, *q25, *q26, *q27, *q28, *q29;
+  unsigned t0, t1, t2, t3, t4, t5, t6, t7;
+  for (j = 0; j < 16; j++)
+    *dest++ = *src++;
+  for (i = 0; i <= 5; i++) {
+    for (j = 4; j < 8; j++)
+      *dest++ = *src++;
+    for (j = 0; j < 4; j++) {
+      *dest = art[i * 8 + b0 + j];
+      dest++;
+      src++;
+    }
+  }
+  a = 0;
+  b0 = 0x40;
+  for (j = 0; j < 16; j++)
+    *dest++ = *src++;
+  for (i = 0; i <= 5; i++) {
+    for (j = 4; j < 8; j++) {
+      *dest = art[i * 8 + a + j];
+      dest++;
+      src++;
+    }
+    for (j = 0; j < 4; j++) {
+      *dest = art[i * 8 + b0 + j];
+      dest++;
+      src++;
+    }
+  }
+  a = 0x40;
+  b0 = 0x80;
+  for (j = 0; j < 16; j++)
+    *dest++ = *src++;
+  for (i = 0; i <= 5; i++) {
+    for (j = 4; j < 8; j++) {
+      *dest = art[i * 8 + a + j];
+      dest++;
+      src++;
+    }
+    for (j = 0; j < 4; j++) {
+      *dest = art[i * 8 + b0 + j];
+      dest++;
+      src++;
+    }
+  }
+  a = 0x80;
+  for (j = 0; j < 16; j++)
+    *dest++ = *src++;
+  for (i = 0; i <= 5; i++) {
+    for (j = 4; j < 8; j++) {
+      *dest = art[i * 8 + a + j];
+      dest++;
+      src++;
+    }
+    for (j = 0; j < 4; j++)
+      *dest++ = *src++;
+  }
+  dest += 0x300;
+  i = 6;
+  o1 = 0x30;
+  for (; i <= 7; i++) {
+    for (j = 4; j < 8; j++)
+      *dest++ = *src++;
+    for (j = 0; j < 4; j++) {
+      *dest = art[o1 + j];
+      dest++;
+      src++;
+    }
+    o1 = o1 + j - j;
+    o1 += 8;
+  }
+  i = 0;
+  o1b = 0xc0;
+  for (; i <= 5; i++) {
+    for (j = 4; j < 8; j++)
+      *dest++ = *src++;
+    for (j = 0; j < 4; j++) {
+      *dest = art[o1b + j];
+      dest++;
+      src++;
+    }
+    o1b = o1b + j - j;
+    o1b += 8;
+  }
+  b0 = 0x40;
+  for (i = 6; i <= 7; i++) {
+    for (j = 4; j < 8; j++) {
+      q0 = art + b0 + (i * 8 - 64) + 4+ j - 4;
+      *dest = *q0;
+      dest++;
+      src++;
+    }
+    for (j = 0; j < 4; j++) {
+      *dest = art[i * 8 + b0 + j];
+      dest++;
+      src++;
+    }
+  }
+  b0 = 0x100;
+  for (i = 0; i <= 5; i++) {
+    for (j = 4; j < 8; j++) {
+      q1 = art + 0xc0 + i * 8 + 4+ j - 4;
+      *dest = *q1;
+      dest++;
+      src++;
+    }
+    for (j = 0; j < 4; j++) {
+      *dest = art[i * 8 + b0 + j];
+      dest++;
+      src++;
+    }
+  }
+  b1 = 0x80;
+  for (i = 6; i <= 7; i++) {
+    for (j = 4; j < 8; j++) {
+      q2 = art + 0x40 + i * 8 + 4+ j - 4;
+      *dest = *q2;
+      dest++;
+      src++;
+    }
+    for (j = 0; j < 4; j++) {
+      *dest = art[i * 8 + b1 + j];
+      dest++;
+      src++;
+    }
+  }
+  b1 = 0x140;
+  for (i = 0; i <= 5; i++) {
+    for (j = 4; j < 8; j++) {
+      q3 = art + b1 + (i * 8 - 64) + 4+ j - 4;
+      *dest = *q3;
+      dest++;
+      src++;
+    }
+    for (j = 0; j < 4; j++) {
+      *dest = art[i * 8 + b1 + j];
+      dest++;
+      src++;
+    }
+  }
+  for (i = 6; i <= 7; i++) {
+    for (j = 4; j < 8; j++) {
+      q4 = art + 0x80 + i * 8 + 4+ j - 4;
+      *dest = *q4;
+      dest++;
+      src++;
+    }
+    for (j = 0; j < 4; j++)
+      *dest++ = *src++;
+  }
+  for (i = 0; i <= 5; i++) {
+    for (j = 4; j < 8; j++) {
+      *dest = art[0x140 + i * 8 + j];
+      dest++;
+      src++;
+    }
+    for (j = 0; j < 4; j++)
+      *dest++ = *src++;
+  }
+  dest += 0x300;
+  i = 6;
+  o2 = 0xf0;
+  for (; i <= 7; i++) {
+    for (j = 4; j < 8; j++)
+      *dest++ = *src++;
+    for (j = 0; j < 4; j++) {
+      *dest = art[o2 + j];
+      dest++;
+      src++;
+    }
+    o2 = o2 + j - j;
+    o2 += 8;
+  }
+  i = 0;
+  o2b = 0x180;
+  for (; i <= 5; i++) {
+    for (j = 4; j < 8; j++)
+      *dest++ = *src++;
+    for (j = 0; j < 4; j++) {
+      *dest = art[o2b + j];
+      dest++;
+      src++;
+    }
+    o2b = o2b + j - j;
+    o2b += 8;
+  }
+  b1 = 0x100;
+  for (i = 6; i <= 7; i++) {
+    for (j = 4; j < 8; j++) {
+      q5 = art + 0xc0 + i * 8 + 4+ j - 4;
+      *dest = *q5;
+      dest++;
+      src++;
+    }
+    for (j = 0; j < 4; j++) {
+      *dest = art[i * 8 + b1 + j];
+      dest++;
+      src++;
+    }
+  }
+  b1 = 0x1c0;
+  for (i = 0; i <= 5; i++) {
+    for (j = 4; j < 8; j++) {
+      q6 = art + b1 + (i * 8 - 64) + 4+ j - 4;
+      *dest = *q6;
+      dest++;
+      src++;
+    }
+    for (j = 0; j < 4; j++) {
+      *dest = art[i * 8 + b1 + j];
+      dest++;
+      src++;
+    }
+  }
+  b2 = 0x140;
+  for (i = 6; i <= 7; i++) {
+    for (j = 4; j < 8; j++) {
+      q7 = art + b2 + (i * 8 - 64) + 4+ j - 4;
+      *dest = *q7;
+      dest++;
+      src++;
+    }
+    for (j = 0; j < 4; j++) {
+      *dest = art[i * 8 + b2 + j];
+      dest++;
+      src++;
+    }
+  }
+  b2 = 0x200;
+  for (i = 0; i <= 5; i++) {
+    for (j = 4; j < 8; j++) {
+      q8 = art + b2 + (i * 8 - 64) + 4+ j - 4;
+      *dest = *q8;
+      dest++;
+      src++;
+    }
+    for (j = 0; j < 4; j++) {
+      *dest = art[i * 8 + b2 + j];
+      dest++;
+      src++;
+    }
+  }
+  for (i = 6; i <= 7; i++) {
+    for (j = 4; j < 8; j++) {
+      *dest = art[0x140 + i * 8 + j];
+      dest++;
+      src++;
+    }
+    for (j = 0; j < 4; j++)
+      *dest++ = *src++;
+  }
+  for (i = 0; i <= 5; i++) {
+    for (j = 4; j < 8; j++) {
+      *dest = art[0x200 + i * 8 + j];
+      dest++;
+      src++;
+    }
+    for (j = 0; j < 4; j++)
+      *dest++ = *src++;
+  }
+  dest += 0x300;
+  b2 = 0x180;
+  for (i = 6; i <= 7; i++) {
+    for (j = 4; j < 8; j++)
+      *dest++ = *src++;
+    for (j = 0; j < 4; j++) {
+      *dest = art[i * 8 + b2 + j];
+      dest++;
+      src++;
+    }
+  }
+  for (j = 0; j < 48; j++)
+    *dest++ = *src++;
+  a = 0x180;
+  b2 = 0x1c0;
+  for (i = 6; i <= 7; i++) {
+    for (j = 4; j < 8; j++) {
+      *dest = art[i * 8 + a + j];
+      dest++;
+      src++;
+    }
+    for (j = 0; j < 4; j++) {
+      *dest = art[i * 8 + b2 + j];
+      dest++;
+      src++;
+    }
+  }
+  for (j = 0; j < 48; j++)
+    *dest++ = *src++;
+  a = 0x1c0;
+  b2 = 0x200;
+  for (i = 6; i <= 7; i++) {
+    for (j = 4; j < 8; j++) {
+      *dest = art[i * 8 + a + j];
+      dest++;
+      src++;
+    }
+    for (j = 0; j < 4; j++) {
+      *dest = art[i * 8 + b2 + j];
+      dest++;
+      src++;
+    }
+  }
+  for (j = 0; j < 48; j++)
+    *dest++ = *src++;
+  a = 0x200;
+  for (i = 6; i <= 7; i++) {
+    for (j = 4; j < 8; j++) {
+      *dest = art[i * 8 + a + j];
+      dest++;
+      src++;
+    }
+    for (j = 0; j < 4; j++)
+      *dest++ = *src++;
+  }
+  for (j = 0; j < 48; j++)
+    *dest++ = *src++;
 }
+
 
 NAKED
 static void CopyShopCardBorderTiles (unsigned char* dest, unsigned char* r7, unsigned char* src) {
