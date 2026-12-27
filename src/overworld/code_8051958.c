@@ -535,73 +535,17 @@ u16 sub_80520E0 (u8 x, u8 y) {
   return gOverworld.unk23C[y * 120 + x];
 }
 
-/*
 static void sub_8052108 (u8* arg0, u8* arg1) {
   s8 sp[2];
+  int yModifier;
   sub_804EEAC(gOamBuffer + 0, gOverworld.objects[0].unkC);
-  sp[0] = (arg1[0] - arg0[0]) * 2; 
-  
-  //arg1[1] is the top byte of new x coord (which is always 0); did they intend to use new y coord instead?
-  //implementation defined behavior: when arg0[1] (old y) is > 64 since it results in a value
-  //that doesn't fit in signed char (a value less than 128)
-  sp[1] = (arg1[1] - arg0[1]) * 2; 
-  sp[1] -= gOverworld.objects[0].unk8;
+  sp[0] = (arg1[0] - arg0[0]) * 2;
+  // arg1[1] is the top byte of new x coord (which is always 0); did they intend to use new y coord instead?
+  sp[1] = (arg1[1] - arg0[1]) * 2;
+  // Load-bearing chained assignment: keeps the sp[1] address live across the
+  // ldrsh of unk8, so agbcc does not narrow it to an ldrb of the low byte.
+  sp[1] -= (yModifier = gOverworld.objects[0].unk8);
   sub_804EE84(gOamBuffer + 0, arg0[0] * 2 + sp[0], arg0[1] * 2 + sp[1]);
-}*/
-
-NAKED
-static void sub_8052108 (u8* arg0, u8* arg1) {
-  asm_unified("push {r4, r5, r6, lr}\n\
-	mov r6, r8\n\
-	push {r6}\n\
-	sub sp, #4\n\
-	adds r4, r0, #0\n\
-	adds r5, r1, #0\n\
-	ldr r0, _0805216C\n\
-	mov r8, r0\n\
-	ldr r6, _08052170\n\
-	ldrh r1, [r6, #0x1c]\n\
-	bl sub_804EEAC\n\
-	mov r2, sp\n\
-	ldrb r0, [r5]\n\
-	ldrb r1, [r4]\n\
-	subs r0, r0, r1\n\
-	lsls r0, r0, #1\n\
-	strb r0, [r2]\n\
-	ldrb r0, [r5, #1]\n\
-	ldrb r1, [r4, #1]\n\
-	subs r0, r0, r1\n\
-	lsls r0, r0, #1\n\
-	strb r0, [r2, #1]\n\
-	movs r3, #0x18\n\
-	ldrsh r1, [r6, r3]\n\
-	subs r0, r0, r1\n\
-	strb r0, [r2, #1]\n\
-	ldrb r1, [r4]\n\
-	lsls r1, r1, #1\n\
-	mov r0, sp\n\
-	ldrb r0, [r0]\n\
-	lsls r0, r0, #0x18\n\
-	asrs r0, r0, #0x18\n\
-	adds r1, r1, r0\n\
-	ldrb r2, [r4, #1]\n\
-	lsls r2, r2, #1\n\
-	mov r0, sp\n\
-	ldrb r0, [r0, #1]\n\
-	lsls r0, r0, #0x18\n\
-	asrs r0, r0, #0x18\n\
-	adds r2, r2, r0\n\
-	mov r0, r8\n\
-	bl sub_804EE84\n\
-	add sp, #4\n\
-	pop {r3}\n\
-	mov r8, r3\n\
-	pop {r4, r5, r6}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0805216C: .4byte gOamBuffer\n\
-_08052170: .4byte gOverworld");
 }
 
 #define COLLISION_IMPASSABLE 1
