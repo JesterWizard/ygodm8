@@ -166,11 +166,11 @@ void SetCursorToCardDest (void) {
   gDuelCursor.currentY = gDuelCursor.destY;
 }
 
-void ResetCursorUnk5ToZero (void) {
+void ResetCursorPhaseToZero (void) {
   gDuelCursor.phase = 0;
 }
 
-void MapCursorUnk5ThroughTable (void) {
+void MapCursorPhaseThroughTable (void) {
   gDuelCursor.phase = g8E0D95C[gDuelCursor.phase];
 }
 
