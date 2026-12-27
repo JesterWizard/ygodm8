@@ -320,6 +320,8 @@ void sub_800CFD0 (void) {
   unsigned short trunkFlag;
   unsigned char dst;
   unsigned char rel;
+  unsigned int i2;
+  unsigned int rel2;
 
   CpuFill32(0, gVr + 0xDF00 / 2, 0x1900);
   for (i = 0; i < 5; i++) {
@@ -332,8 +334,10 @@ void sub_800CFD0 (void) {
         rel = 1;
     }
     ConvertU16ToDigitBuffer(gCardInfo.id, 1);
+    i2 = i * 2;
+    rel2 = rel + 2;
     for (j = 0; j < 4; j++)
-      gVr[0x7C01 + j + (i * 96 + (rel + 2) * 32)] = gDigitBufferU16[j] + 9 | 0x5000;
+      gVr[0x7C01 + j + (i2 + i + rel2) * 32] = gDigitBufferU16[j] + 9 | 0x5000;
     cardName = gCardInfo.name;
     cardName = GetCurrentLanguageString(cardName);
     count = 0;
