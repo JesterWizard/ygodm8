@@ -4284,7 +4284,62 @@ void sub_8039918 (void) {
 }
 
 extern u16 g80DD688[];
-void sub_803DD68 (void);
+extern u8 g80DD6A8[];
+
+struct Unk8FA3558Frame80 {
+  u8 unk0;
+  u8 filler1[3];
+  u16 *unk4;
+};
+
+__attribute__((section(".text6_803DD68")))
+void sub_803DD68 (void) {
+  u32 *oam = (u32 *)gOamBuffer + 2;
+  u32 i = 0;
+  struct Unk2022EC0 *g = &g2022EC0;
+  for (; i <= 3; i++) {
+    if (g2022EC0.unkFBB == i) {
+      u16 *src = ((struct Unk8FA3558Frame80 *)g8FA3558[g80DD6A8[i + 4]])->unk4;
+      u32 v400;
+      *oam = ((src[1] << 16) | src[0]) & 0xFFFFF3FF;
+      v400 = 0x400;
+      *oam |= v400;
+      oam++;
+      *oam = src[2] & 0xFFFFF3FF;
+      do { do { *oam |= 0xC00; } while (0); } while (0);
+      oam++;
+      *oam = ((src[5] << 16) | src[4]) & 0xFFFFF3FF;
+      *oam |= v400;
+      oam++;
+      *oam = src[6] & 0xFFFFF3FF;
+      *oam |= 0xC00;
+      oam++;
+    } else {
+      u16 *src = ((struct Unk8FA3558Frame80 *)g8FA3558[g80DD6A8[i]])->unk4;
+      *oam = (src[1] << 16) | src[0];
+      *oam &= 0xFFFFF3FF;
+      oam++;
+      *oam = src[2] & 0xFFFFF3FF;
+      do { do { *oam |= 0xC00; } while (0); } while (0);
+      oam++;
+      *oam = (src[5] << 16) | src[4];
+      *oam &= 0xFFFFF3FF;
+      oam++;
+      *oam = src[6] & 0xFFFFF3FF;
+      *oam |= 0xC00;
+      oam++;
+    }
+  }
+  {
+    u32 temp = g->unkFBB;
+    u16 *src;
+    temp = g80DD6B0[temp];
+    src = ((struct Unk8FA3558Frame80 *)g8FA3558[temp])[g->unkFBE].unk4;
+    *oam = (src[1] << 16) | src[0];
+    oam++;
+    *oam = (((struct Unk8FA3558Frame80 *)g8FA3558[temp])[g->unkFBE].unk4[2] & 0xFFFFF3FF) | 0xC00;
+  }
+}
 
 __attribute__((section(".text6_after_803E094")))
 void sub_803E140 (void) {

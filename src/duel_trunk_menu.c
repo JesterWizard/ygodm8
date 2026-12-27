@@ -60,6 +60,47 @@ unsigned short GetNthCardOnScreen (unsigned char);
 void CopyAttributeIconPal (unsigned char, void *);
 void CopyTypeIconPal (unsigned char, void *);
 
+__attribute__((section(".text_800D368")))
+void sub_800D368 (void) {
+  unsigned char i;
+  unsigned char j;
+  unsigned char rel;
+  for (i = 0; i < 5; i++) {
+    /* Block-scoped offsets with inline assignments: load-bearing for matching
+       (loop-local pseudos are moved by loop opt in first-use order). */
+    unsigned int relPlus3;
+    unsigned int relPlus4;
+    rel = 0;
+    if (i > 1) {
+      rel = 2;
+      if (i == 2)
+        rel = 1;
+    }
+    j = 0;
+    for (; j < 6; j++) {
+      gVr[(0x7C10 + j) + (i * 3 + (relPlus3 = rel + 3)) * 32] = 0x5000;
+      gVr[(0x7C10 + j) + (i * 3 + (relPlus4 = rel + 4)) * 32] = 0x5000;
+    }
+  }
+  for (i = 0; i < 5; i++) {
+    unsigned int relPlus3;
+    unsigned int relPlus4;
+    rel = 0;
+    if (i > 1) {
+      rel = 2;
+      if (i == 2)
+        rel = 1;
+    }
+    j = 0;
+    for (; j < 3; j++) {
+      gVr[(0x7C10 + j * 2) + (i * 3 + (relPlus3 = rel + 3)) * 32] = 0x5114 + j * 4 + i * 40;
+      gVr[(0x7C11 + j * 2) + (i * 3 + relPlus3) * 32] = 0x5114 + j * 4 + i * 40 + 1;
+      gVr[(0x7C10 + j * 2) + (i * 3 + (relPlus4 = rel + 4)) * 32] = 0x5114 + j * 4 + i * 40 + 2;
+      gVr[(0x7C11 + j * 2) + (i * 3 + relPlus4) * 32] = 0x5114 + j * 4 + i * 40 + 3;
+    }
+  }
+}
+
 // Draws ATK/DEF digits for the 5 visible trunk cards (display mode 1).
 // Placed in its own section so it lands at 0x0800D484 between the
 // still-asm helpers in asm/code1.s (see ldscript.ld).
@@ -394,4 +435,101 @@ void sub_800D78C (void) {
     for (j = 0; j < 5; j++)
       gVr[(0x7C11 + j) + (i * 3 + relPlus4) * 32] = gDigitBufferU16[j] + 0x5009;
   }
+}
+
+void sub_800907C (void);
+void sub_800A544 (void);
+
+unsigned char GetTrunkCardQuantity (unsigned short);
+unsigned char GetDeckCardQty (unsigned short);
+
+__attribute__((section(".text_800CFD0")))
+void sub_800CFD0 (void) {
+  unsigned char buf[41];
+  unsigned char i;
+  unsigned char j;
+  struct OamData *oam;
+  unsigned char count;
+  unsigned int nameOffset;
+  const unsigned char *cardName;
+  unsigned short trunkFlag;
+  unsigned char dst;
+  unsigned char rel;
+  unsigned int i2;
+  unsigned int rel2;
+
+  CpuFill32(0, gVr + 0xDF00 / 2, 0x1900);
+  for (i = 0; i < 5; i++) {
+    trunkFlag = sub_800DA48(GetNthCardOnScreen(i));
+    SetCardInfo((unsigned short)GetNthCardOnScreen(i));
+    rel = 0;
+    if (i > 1) {
+      rel = 2;
+      if (i == 2)
+        rel = 1;
+    }
+    ConvertU16ToDigitBuffer(gCardInfo.id, 1);
+    i2 = i * 2;
+    rel2 = rel + 2;
+    for (j = 0; j < 4; j++)
+      gVr[0x7C01 + j + (i2 + i + rel2) * 32] = gDigitBufferU16[j] + 9 | 0x5000;
+    cardName = gCardInfo.name;
+    cardName = GetCurrentLanguageString(cardName);
+    count = 0;
+    j = 0;
+    dst = 0;
+    while (cardName[j] != 0 && cardName[j] != 0x24) {
+      if (cardName[j] <= 127) {
+        if (count < 20) {
+          buf[dst] = cardName[j];
+          dst++;
+        }
+        j++;
+      } else {
+        if (count < 20) {
+          buf[dst] = cardName[j];
+          buf[dst + 1] = cardName[j + 1];
+          dst += 2;
+        }
+        j += 2;
+      }
+      count++;
+    }
+    buf[dst] = 0;
+    nameOffset = i * 0x280 + 0xF80;
+    CopyStringTilesToVRAMBuffer(gVr + 0x6000 + nameOffset, buf, 0x901);
+    for (j = 0; j < 12; j++) {
+      if (j < gCardInfo.level)
+        gVr[0x7C10 - j + ((rel + 2) * 32 + i * 96)] = 0x5001;
+      else
+        gVr[0x7C10 - j + ((rel + 2) * 32 + i * 96)] = 0x5000;
+    }
+    ConvertU16ToDigitBuffer(GetTrunkCardQuantity(gCardInfo.id), 1);
+    for (j = 0; j < 3; j++)
+      gVr[0x7C17 + j + ((rel + 3) * 32 + i * 96)] = gDigitBufferU16[j] + 9 | trunkFlag;
+    ConvertU16ToDigitBuffer(GetDeckCardQty(gCardInfo.id), 0);
+    for (j = 0; j < 3; j++)
+      gVr[0x7C17 + j + ((rel + 4) * 32 + i * 96)] = gDigitBufferU16[j + 2] + 9 | 0x5000;
+    sub_80573D0((unsigned char *)gVr + (((i & 3) << 8) | ((i / 4 << 12) + 0x10400)), gCardInfo.id);
+    oam = (struct OamData *)gOamBuffer + i;
+    oam->shape = 0;
+    oam->size = 2;
+    if (i == 2)
+      oam->objMode = 1;
+    else
+      oam->objMode = 0;
+    oam->bpp = 1;
+    oam->priority = 2;
+    oam->y = i * 32 + 12;
+    oam->x = 210;
+    oam->tileNum = i % 4 * 8 + 32 + i / 4 * 128;
+  }
+  ConvertU16ToDigitBuffer(GetPlayerDeckCost(), 0);
+  for (j = 0; j < 5; j++)
+    gVr[0x5C2A + j] = gDigitBufferU16[j] + 0x5209;
+  ConvertU16ToDigitBuffer(GetPlayerDeckSize(), 0);
+  for (j = 0; j < 2; j++)
+    gVr[0x5C36 + j] = gDigitBufferU16[j + 3] + 0x5209;
+  sub_800907C();
+  sub_800A544();
 }

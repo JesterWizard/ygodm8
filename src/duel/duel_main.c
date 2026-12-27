@@ -2457,6 +2457,57 @@ void sub_8023720 (void) {
   }
 }
 
+__attribute__((section(".textsub802382C")))
+void sub_802382C (void) {
+  u32 *oam;
+  u32 *oam2;
+  u32 *start;
+  u32 *nextOam;
+  struct Unk8f **gptr;
+  struct Unk8f **tbl;
+  struct Unk8f *temp;
+  unsigned i;
+  start = gOamBuffer + 6;
+  tbl = gFC4A8C;
+  temp = tbl[16];
+  /* The intermediate nextOam assignments are load-bearing for
+     byte-matching: they keep the oam copy from start (and the oam2
+     computation from oam) from being folded away, matching retail's
+     register allocation (gptr in r8, oam2 in ip). */
+  nextOam = start + 2;
+  oam = start;
+  i = 0;
+  gptr = tbl;
+  nextOam = oam + 2;
+  oam2 = nextOam;
+  {
+    u32 v;
+    for (i = 0; i < temp->unk1; i++) {
+      v = ((temp->unk4[i].unk2 << 16) | temp->unk4[i].unk0) & 0xFFFFF3FF;
+      *oam = v;
+      *oam = v;
+      oam++;
+      *oam = temp->unk4[i].unk4 & 0xFFFFF3FF;
+      *oam |= 0xC00;
+      oam++;
+    }
+  }
+  temp = gptr[17];
+  oam = oam2;
+  {
+    u32 v;
+    for (i = 0; i < temp->unk1; i++) {
+      v = ((temp->unk4[i].unk2 << 16) | temp->unk4[i].unk0) & 0xFFFFF3FF;
+      *oam = v;
+      *oam = v;
+      oam++;
+      *oam = temp->unk4[i].unk4 & 0xFFFFF3FF;
+      *oam |= 0xC00;
+      oam++;
+    }
+  }
+}
+
 __attribute__((section(".textsub8023EF8")))
 void sub_8023EF8 (unsigned char arg0) {
   struct Unk8f *temp = gFC4A8C[arg0];
@@ -2677,6 +2728,58 @@ void sub_8023F90 (void) {
 extern u8 g80C187A[];
 extern u16 g80C1882[];
 
+extern unsigned char g80C184B[];
+extern unsigned char g80C1844[];
+
+__attribute__((section(".textsub8023544")))
+void sub_8023544(void)
+{
+  unsigned char *idxArrB;
+  unsigned char *idxArrA;
+  u16 alt = 0xC00;
+  u32 *oam = gOamBuffer + 20;
+  unsigned i;
+  unsigned char idx;
+  for (i = 0; i < 7; i++) {
+    idxArrB = g80C184B;
+    idxArrA = g80C1844;
+    if (i == gLinkDuelMenuData.unkA) {
+      struct Unk8f *temp;
+      u32 *dst;
+      unsigned j;
+      idx = idxArrB[i];
+      temp = gFC4A8C[idx];
+      dst = oam;
+      for (j = 0; j < temp->unk1; j++) {
+        *dst = ((temp->unk4[j].unk2 << 16) | temp->unk4[j].unk0) & 0xFFFFF3FF;
+        *dst |= 0x400;
+        dst++;
+        *dst = temp->unk4[j].unk4 & 0xFFFFF3FF;
+        *dst |= alt;
+        dst++;
+      }
+    } else {
+      struct Unk8f *temp;
+      u32 *dst;
+      unsigned j;
+      u32 v;
+      idx = idxArrA[i];
+      temp = gFC4A8C[idx];
+      dst = oam;
+      for (j = 0; j < temp->unk1; j++) {
+        v = ((temp->unk4[j].unk2 << 16) | temp->unk4[j].unk0) & 0xFFFFF3FF;
+        *dst = v;
+        *dst = v;
+        dst++;
+        *dst = temp->unk4[j].unk4 & 0xFFFFF3FF;
+        *dst |= 0xC00;
+        dst++;
+      }
+    }
+    oam += gFC4A8C[idx]->unk1 * 2;
+  }
+}
+
 __attribute__((section(".textsub8024018")))
 void sub_8024018(void) {
   gBLDCNT = 0xEDC;
@@ -2698,7 +2801,42 @@ void sub_802408C (struct DuelText* arg0) {
     sub_80419EC(gDuelTextStrings[arg0->textId], arg0->unk0, arg0->unk2, arg0->rewardAmount, 0);
 }
 
-void sub_8023634(void);
+__attribute__((section(".textsub8023634")))
+void sub_8023634(void) {
+  u32 *oam2 = gOamBuffer + 20;
+  u32 i;
+  for (i = 0; i <= 6; i++) {
+    unsigned char idx;
+    struct Unk8f *entry;
+    u32 *oam;
+    u32 j;
+    if (i == gLinkDuelMenuData.unkA) {
+      idx = ((unsigned char *)0x080C184B)[i];
+      entry = gFC4A8C[idx];
+      oam = oam2;
+      for (j = 0; j < entry->unk1; j++) {
+        *oam = *oam = ((entry->unk4[j].unk2 << 16) | entry->unk4[j].unk0) & 0xFFFFF3FF;
+        oam++;
+        *oam = entry->unk4[j].unk4 & 0xFFFFF3FF;
+        *oam |= 0xC00;
+        oam++;
+      }
+    } else {
+      idx = ((unsigned char *)0x080C1844)[i];
+      entry = gFC4A8C[idx];
+      oam = oam2;
+      for (j = 0; j < entry->unk1; j++) {
+        *oam = *oam = ((entry->unk4[j].unk2 << 16) | entry->unk4[j].unk0) & 0xFFFFF3FF;
+        oam++;
+        *oam = entry->unk4[j].unk4 & 0xFFFFF3FF;
+        *oam |= 0xC00;
+        oam++;
+      }
+    }
+    oam2 += gFC4A8C[idx]->unk1 * 2;
+  }
+}
+
 void sub_802382C(void);
 
 void sub_8023544(void);
