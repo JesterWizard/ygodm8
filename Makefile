@@ -61,6 +61,12 @@ ELF          := $(ROM:.gba=.elf)
 MAP          := $(ROM:.gba=.map)
 LDSCRIPT     := ldscript.ld
 
+# ROM origin (retail 0x08000000). A different origin links a shifted image; the
+# image is padded to ROM_BASE + 16 MiB so retail stays the default.
+ROM_BASE     ?= 0x08000000
+ROM_PAD_TO   := $(shell printf '0x%X' $$(( $(ROM_BASE) + 0x1000000 )))
+ROM_BASE_STAMP := $(BUILD_DIR)/rom_base.txt
+
 C_SRCS := $(wildcard $(C_SUBDIR)/*.c $(C_SUBDIR)/*/*.c $(C_SUBDIR)/*/*/*.c)
 C_OBJS := $(patsubst $(C_SUBDIR)/%.c,$(C_BUILDDIR)/%.o,$(C_SRCS))
 
@@ -81,6 +87,12 @@ $(shell mkdir -p $(SUBDIRS))
 
 all: $(ROM)
 
+# Records the last ROM_BASE so that changing it relinks the ELF.
+.PHONY: FORCE
+FORCE:
+$(ROM_BASE_STAMP): FORCE
+	@echo $(ROM_BASE) | cmp -s - $@ || echo $(ROM_BASE) > $@
+
 baserom.gba:
 	@test -f $@ || (echo "error: baserom.gba is required — place a clean retail ROM dump in the project root" >&2; exit 1)
 
@@ -92,11 +104,11 @@ include graphics.mk
 
 $(ROM): $(ELF) | tools-rules
 	@echo "OBJCOPY $@"
-	$(OBJCOPY) -O binary --pad-to 0x9000000 $< $@
+	$(OBJCOPY) -O binary --pad-to $(ROM_PAD_TO) $< $@
 
-$(ELF): $(ALL_OBJS) $(LDSCRIPT) generated/card_counts.ld
+$(ELF): $(ALL_OBJS) $(LDSCRIPT) generated/card_counts.ld $(ROM_BASE_STAMP)
 	@echo "LINK    $@"
-	cd $(BUILD_DIR) && $(LD) -T ../$(LDSCRIPT) -T ../generated/card_counts.ld -Map ../$(MAP) -o ../$@ $(patsubst $(BUILD_DIR)/%,%,$(ALL_OBJS)) $(LIB)
+	cd $(BUILD_DIR) && $(LD) --defsym=ROM_BASE=$(ROM_BASE) -T ../$(LDSCRIPT) -T ../generated/card_counts.ld -Map ../$(MAP) -o ../$@ $(patsubst $(BUILD_DIR)/%,%,$(ALL_OBJS)) $(LIB)
 
 $(C_BUILDDIR)/%.o: $(C_SUBDIR)/%.c include/constants/card_ids.h | tools/preproc/preproc
 	@echo "CC      $<"

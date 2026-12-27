@@ -1,5 +1,9 @@
 OUTPUT_ARCH(arm)
 
+/* ROM origin. Retail is 0x08000000; override with --defsym=ROM_BASE=... to
+   build a shifted image (see tools/decomp/shift_check.py). */
+ROM_BASE = DEFINED(ROM_BASE) ? ROM_BASE : 0x08000000;
+
 UNK2C5 = 0x2C5;
 UNK12 = 0x12;
 gMaxLines = 0x00000000;
@@ -233,7 +237,7 @@ SECTIONS
     gLinkSendBuffer = 0x03000C78;
     gLinkRecvBuffer = 0x03001078;
 
-    . = 0x08000000;
+    . = ROM_BASE;
     .text :
     {
         asm/crt0.o(.text);
