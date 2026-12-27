@@ -1703,5 +1703,53 @@ void sub_801E9EC (void) {
   }
 }
 
+void CopyAttributeIconPal (u8, void *);
+void CopyTypeIconPal (u8, void *);
 
-
+__attribute__((section(".text_801EB4C")))
+void sub_801EB4C (void) {
+  u8 i;
+  u8 off;
+  u32 t3;
+  u32 t4;
+  for (i = 0; i < 5; i++) {
+    SetCardInfo(GetSelectedCardWithOffset(i));
+    off = 0;
+    if (i > 1) {
+      off = 2;
+      if (i == 2)
+        off = 1;
+    }
+    gVr.b[(i * 3 + (t3 = off + 3)) * 32 + 0x7C14] = 0x5000;
+    gVr.b[(i * 3 + t3) * 32 + 0x7C19] = 0x5000;
+    t4 = off + 4;
+    gVr.b[(i * 3 + t4) * 32 + 0x7C14] = 0x5000;
+    gVr.b[(i * 3 + t4) * 32 + 0x7C19] = 0x5000;
+    CopyAttributeIconPal(gCardInfo.attribute, (u8 *)gPaletteBuffer + ((i + 11) << 5));
+    gVr.b[(i * 3 + t3) * 32 + 0x7C17] = ((i + 11) << 12) | ((gCardInfo.attribute << 2) + 0x13);
+    gVr.b[(i * 3 + t3) * 32 + 0x7C18] = ((i + 11) << 12) | ((gCardInfo.attribute << 2) + 0x14);
+    gVr.b[(i * 3 + t4) * 32 + 0x7C17] = ((i + 11) << 12) | ((gCardInfo.attribute << 2) + 0x15);
+    gVr.b[(i * 3 + t4) * 32 + 0x7C18] = ((i + 11) << 12) | ((gCardInfo.attribute << 2) + 0x16);
+    CopyTypeIconPal(gCardInfo.type, (u8 *)gPaletteBuffer + ((i + 6) << 5));
+    if ((u8)(gCardInfo.type - 21) <= 2) {
+      gVr.b[(i * 3 + t3) * 32 + 0x7C15] = ((i + 6) << 12) | ((gCardInfo.type << 3) - 0x11);
+      gVr.b[(i * 3 + t3) * 32 + 0x7C16] = ((i + 6) << 12) | ((gCardInfo.type << 3) - 0x10);
+      gVr.b[(i * 3 + t3) * 32 + 0x7C17] = ((i + 6) << 12) | ((gCardInfo.type << 3) - 0x0F);
+      gVr.b[(i * 3 + t3) * 32 + 0x7C18] = ((i + 6) << 12) | ((gCardInfo.type << 3) - 0x0E);
+      gVr.b[(i * 3 + t4) * 32 + 0x7C15] = ((i + 6) << 12) | ((gCardInfo.type << 3) - 0x0D);
+      gVr.b[(i * 3 + t4) * 32 + 0x7C16] = ((i + 6) << 12) | ((gCardInfo.type << 3) - 0x0C);
+      gVr.b[(i * 3 + t4) * 32 + 0x7C17] = ((i + 6) << 12) | ((gCardInfo.type << 3) - 0x0B);
+      gVr.b[(i * 3 + t4) * 32 + 0x7C18] = ((i + 6) << 12) | ((gCardInfo.type << 3) - 0x0A);
+    } else {
+      // The nested do-while wrappers are load-bearing for register allocation (matching):
+      // they raise the row-offset pseudo's priority past &gCardInfo's, giving retail's
+      // rowA=r5 / &gCardInfo=r6 assignment (same shape as twin sub_800A054).
+      do { do {
+        gVr.b[(i * 3 + t3) * 32 + 0x7C15] = ((i + 6) << 12) | ((gCardInfo.type << 2) + 0x43);
+        gVr.b[(i * 3 + t3) * 32 + 0x7C16] = ((i + 6) << 12) | ((gCardInfo.type << 2) + 0x44);
+        gVr.b[(i * 3 + t4) * 32 + 0x7C15] = ((i + 6) << 12) | ((gCardInfo.type << 2) + 0x45);
+        gVr.b[(i * 3 + t4) * 32 + 0x7C16] = ((i + 6) << 12) | ((gCardInfo.type << 2) + 0x46);
+      } while (0); } while (0);
+    }
+  }
+}
