@@ -585,7 +585,6 @@ void sub_80532A8 (struct ScriptCtx* unused) {
   WaitForVBlank();
 }
 
-/*
 static void sub_80532E8 (struct ScriptCtx *script) {
   int i = 0;
   if (gPlayerName[0] != 0) {
@@ -599,49 +598,6 @@ static void sub_80532E8 (struct ScriptCtx *script) {
   script->unk22[i] = 0;
   script->unk78 = 0;
   script->unkC = 2;
-}*/
-
-NAKED
-static void sub_80532E8 (struct ScriptCtx* script) {
-  asm_unified("push {r4, r5, r6, lr}\n\
-	adds r3, r0, #0\n\
-	movs r2, #0\n\
-	ldr r0, _08053330\n\
-	ldrb r1, [r0]\n\
-	adds r4, r0, #0\n\
-	cmp r1, #0\n\
-	beq _08053314\n\
-	adds r5, r3, #0\n\
-	adds r5, #0x22\n\
-	adds r6, r4, #0\n\
-_080532FE:\n\
-	adds r0, r5, r2\n\
-	adds r1, r2, r6\n\
-	ldrb r1, [r1]\n\
-	strb r1, [r0]\n\
-	adds r2, #1\n\
-	cmp r2, #0x4f\n\
-	bgt _08053314\n\
-	adds r0, r2, r4\n\
-	ldrb r0, [r0]\n\
-	cmp r0, #0\n\
-	bne _080532FE\n\
-_08053314:\n\
-	adds r0, r3, #0\n\
-	adds r0, #0x22\n\
-	adds r0, r0, r2\n\
-	movs r1, #0\n\
-	strb r1, [r0]\n\
-	adds r0, r3, #0\n\
-	adds r0, #0x78\n\
-	strb r1, [r0]\n\
-	movs r0, #2\n\
-	strb r0, [r3, #0xc]\n\
-	pop {r4, r5, r6}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_08053330: .4byte gPlayerName");
 }
 
 //unused (most likely inline, as the same exact code is part of sub_80526D0)
