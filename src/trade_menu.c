@@ -4694,39 +4694,35 @@ void sub_803B0E4 (u8 arg0) {
   t = y << 5;
   t += 0x7C00;
   offset = x + t;
+  offset <<= 1;
   base = buf - 0xC040;
-  ptr = (u16 *)(buf - 0xC040);
-  ptr = (u16 *)((u8 *)ptr + (offset << 1));
-  card = &gCardInfo;
-  if (g2022EC0.unk642[card->id]) {
-    u16 tile = 0x5000;
-    *ptr = tile;
-    ptr++;
-    *ptr = tile | 2;
-    ptr++;
-    *ptr = tile | 3;
-    ptr++;
-    *ptr = tile | 4;
-    ptr++;
-    *ptr = tile | 5;
-    ptr++;
-    *ptr = tile | 6;
-    ptr[1] = tile;
-    ConvertU16ToDigitBuffer(card->cost, 0);
+  ptr = (u16 *)(base + offset);
+  if (g2022EC0.unk642[gCardInfo.id]) {
+    *ptr++ = 0x5000;
+    { int n = 2;
+      /* pre-increment: the ++n dance is emitted before the folded (++n - 1)
+         value, matching retail's constant order (3 in r2 before 2 in r0) */
+      *ptr++ = 0x5000 | (++n - 1);
+      *ptr++ = 0x5000 | (++n - 1);
+      *ptr++ = 0x5000 | (++n - 1);
+      *ptr++ = 0x5000 | (++n - 1);
+      *ptr = 0x5000 | (++n - 1);
+      ptr[1] = 0x5000; }
+    ConvertU16ToDigitBuffer(gCardInfo.cost, 0);
     t = y << 5;
     t += 0x7C20;
     offset = x + t;
     ptr = (u16 *)(base + (offset << 1));
-    *ptr = tile;
+    *ptr = 0x5000;
     ptr++;
-    *ptr = gDigitBufferU16[0] + 7 | tile;
+    *ptr = gDigitBufferU16[0] + 7 | 0x5000;
     ptr++;
-    *ptr = gDigitBufferU16[1] + 7 | tile;
+    *ptr = gDigitBufferU16[1] + 7 | 0x5000;
     ptr++;
-    *ptr = gDigitBufferU16[2] + 7 | tile;
+    *ptr = gDigitBufferU16[2] + 7 | 0x5000;
     ptr++;
-    *ptr = gDigitBufferU16[3] + 7 | tile;
-    ptr[1] = gDigitBufferU16[4] + 7 | tile;
+    *ptr = gDigitBufferU16[3] + 7 | 0x5000;
+    ptr[1] = gDigitBufferU16[4] + 7 | 0x5000;
   } else {
     *ptr = 0x5000;
     ptr++;
