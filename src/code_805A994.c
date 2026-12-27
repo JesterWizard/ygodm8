@@ -18,6 +18,23 @@ void sub_805A9B4(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *tra
 }
 asm(".align 2, 0");
 
+__attribute__((section(".text_805A9C8")))
+void sub_805A9C8(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track)
+{
+  union {
+    u8 byte[4];
+    struct WaveData *wav;
+  } v;
+
+  v.byte[0] = track->cmdPtr[0];
+  v.byte[1] = track->cmdPtr[1];
+  v.byte[2] = track->cmdPtr[2];
+  v.byte[3] = track->cmdPtr[3];
+  track->tone.wav = v.wav;
+  track->cmdPtr += 4;
+}
+asm(".align 2, 0");
+
 __attribute__((section(".text_805AA10")))
 void sub_805AA10(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track) {
   track->tone.type = *track->cmdPtr;
