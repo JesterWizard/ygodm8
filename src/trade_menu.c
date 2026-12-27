@@ -5738,7 +5738,7 @@ void sub_8039534 (u8 arg0) {
 
 __attribute__((section(".text_803A520")))
 void sub_803A520 (void) {
-  u16 *oam = (u16 *)0x2018460;
+  u16 *oam = gOamBuffer + 48;
   *oam++ = 0x200;
   *oam++ = 0;
   *oam++ = 0;
@@ -5747,7 +5747,7 @@ void sub_803A520 (void) {
 
 __attribute__((section(".text_803A544")))
 void sub_803A544 (void) {
-  u16 *oam = (u16 *)0x2018468;
+  u16 *oam = gOamBuffer + 52;
   *oam++ = 0x200;
   *oam++ = 0;
   *oam++ = 0;
@@ -5756,7 +5756,7 @@ void sub_803A544 (void) {
 
 __attribute__((section(".text_803BF50")))
 void sub_803BF50 (void) {
-  u16 *oam = (u16 *)0x2018460;
+  u16 *oam = gOamBuffer + 48;
   *oam++ = 0x200;
   *oam++ = 0;
   *oam++ = 0;
@@ -5766,7 +5766,7 @@ asm(".align 2, 0");
 
 __attribute__((section(".text_803BF74")))
 void sub_803BF74 (void) {
-  u16 *oam = (u16 *)0x2018468;
+  u16 *oam = gOamBuffer + 52;
   *oam++ = 0x200;
   *oam++ = 0;
   *oam++ = 0;
@@ -5786,7 +5786,7 @@ asm(".align 2, 0");
 
 __attribute__((section(".text_803DA30")))
 void sub_803DA30 (void) {
-  u16 *oam = (u16 *)0x2018460;
+  u16 *oam = gOamBuffer + 48;
   *oam++ = 0x200;
   *oam++ = 0;
   *oam++ = 0;
@@ -5796,7 +5796,7 @@ asm(".align 2, 0");
 
 __attribute__((section(".text_803DA54")))
 void sub_803DA54 (void) {
-  u16 *oam = (u16 *)0x2018468;
+  u16 *oam = gOamBuffer + 52;
   *oam++ = 0x200;
   *oam++ = 0;
   *oam++ = 0;
