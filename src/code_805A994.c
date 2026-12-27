@@ -80,3 +80,7 @@ void sub_805AAA0(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *tra
   track->cmdPtr++;
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_805AAB4")))
+void sub_805AAB4(void) {}
+asm(".align 2, 0");

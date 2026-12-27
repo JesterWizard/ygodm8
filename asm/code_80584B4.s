@@ -1381,6 +1381,6 @@ _0805A98E:
 	.section .text_after_sub_805AA80
 	.section .text_after_sub_805AA8C
 	.section .text_after_sub_805AAA0
-	.byte 0x70, 0x47, 0x00, 0x00
+	.section .text_after_sub_805AAB4
 
     .align 2, 0
