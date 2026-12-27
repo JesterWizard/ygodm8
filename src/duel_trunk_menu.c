@@ -60,6 +60,47 @@ unsigned short GetNthCardOnScreen (unsigned char);
 void CopyAttributeIconPal (unsigned char, void *);
 void CopyTypeIconPal (unsigned char, void *);
 
+__attribute__((section(".text_800D368")))
+void sub_800D368 (void) {
+  unsigned char i;
+  unsigned char j;
+  unsigned char rel;
+  for (i = 0; i < 5; i++) {
+    /* Block-scoped offsets with inline assignments: load-bearing for matching
+       (loop-local pseudos are moved by loop opt in first-use order). */
+    unsigned int relPlus3;
+    unsigned int relPlus4;
+    rel = 0;
+    if (i > 1) {
+      rel = 2;
+      if (i == 2)
+        rel = 1;
+    }
+    j = 0;
+    for (; j < 6; j++) {
+      gVr[(0x7C10 + j) + (i * 3 + (relPlus3 = rel + 3)) * 32] = 0x5000;
+      gVr[(0x7C10 + j) + (i * 3 + (relPlus4 = rel + 4)) * 32] = 0x5000;
+    }
+  }
+  for (i = 0; i < 5; i++) {
+    unsigned int relPlus3;
+    unsigned int relPlus4;
+    rel = 0;
+    if (i > 1) {
+      rel = 2;
+      if (i == 2)
+        rel = 1;
+    }
+    j = 0;
+    for (; j < 3; j++) {
+      gVr[(0x7C10 + j * 2) + (i * 3 + (relPlus3 = rel + 3)) * 32] = 0x5114 + j * 4 + i * 40;
+      gVr[(0x7C11 + j * 2) + (i * 3 + relPlus3) * 32] = 0x5114 + j * 4 + i * 40 + 1;
+      gVr[(0x7C10 + j * 2) + (i * 3 + (relPlus4 = rel + 4)) * 32] = 0x5114 + j * 4 + i * 40 + 2;
+      gVr[(0x7C11 + j * 2) + (i * 3 + relPlus4) * 32] = 0x5114 + j * 4 + i * 40 + 3;
+    }
+  }
+}
+
 // Draws ATK/DEF digits for the 5 visible trunk cards (display mode 1).
 // Placed in its own section so it lands at 0x0800D484 between the
 // still-asm helpers in asm/code1.s (see ldscript.ld).
