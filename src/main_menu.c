@@ -531,6 +531,19 @@ void sub_8025228(struct GameMenuData *menuData) {
   CpuSet((void *)0x08DE2B98, (void *)0x02000200, 0x50);
 }
 
+// Placed in its own section so it lands at 0x08025260 between the
+// still-asm helpers in asm/main_menu.s (see ldscript.ld).
+__attribute__((section(".text_8025260")))
+void sub_8025260(struct Unk8FC488C *entry, u32 *dest, struct GameMenuData *menuData, u8 second, u8 first) {
+  u32 i;
+  for (i = 0; i < entry->unk1; i++) {
+    *dest = ((entry->unk4[i].unk2 << 16) | entry->unk4[i].unk0) & 0xFFFFF3FF;
+    *dest++ = *dest | ((first << 10) & 0xC00);
+    *dest = entry->unk4[i].unk4 & 0xFFFFF3FF;
+    *dest++ = *dest | ((second << 10) & 0xC00);
+  }
+}
+
 // Placed in its own section so it lands at 0x080252B8 between the
 // still-asm helpers in asm/main_menu.s (see ldscript.ld).
 __attribute__((section(".text_80252B8")))
