@@ -175,28 +175,8 @@ _8058D36:
 	.byte 0x00, 0x22, 0x00, 0x23, 0x00, 0x24, 0x1E, 0xC0, 0x1E, 0xC0, 0x1E, 0xC0, 0x1E, 0xC0, 0x64, 0x46
 	.byte 0x70, 0x47, 0x00, 0x00
 
-	THUMB_FUNC_START sub_8058D54
-sub_8058D54: @ 0x08058D54
-	ldr r3, [r0, #0x2c]
-	cmp r3, #0
-	beq _08058D72
-	ldr r1, [r0, #0x34]
-	ldr r2, [r0, #0x30]
-	cmp r2, #0
-	beq _08058D66
-	str r1, [r2, #0x34]
-	b _08058D68
-_08058D66:
-	str r1, [r3, #0x20]
-_08058D68:
-	cmp r1, #0
-	beq _08058D6E
-	str r2, [r1, #0x30]
-_08058D6E:
-	movs r1, #0
-	str r1, [r0, #0x2c]
-_08058D72:
-	bx lr
+	.section .text_after_8058D54
+
 sub_8058D74:
 	push {r4, r5, lr}
 	adds r5, r1, #0
