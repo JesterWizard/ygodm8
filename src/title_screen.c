@@ -5,56 +5,56 @@
 
 // TODO: this struct is likely used elsewhere too, or at least the substruct.
 const struct Unk8E0CD80{
-  unsigned char unk0;
-  unsigned char unk1; // number of hardware sprites (subsprites) that make up meta-sprite?
+  unsigned char groupFlags;
+  unsigned char spriteCount; // number of hardware sprites (subsprites) that make up meta-sprite?
   unsigned char filler2[2];
-  struct {unsigned short a, b, c;} * unk4;
-} extern * g8E0CD80[];
+  struct {unsigned short a, b, c;} * subSprites;
+} extern * gTitleSpriteGroups[];
 
 static unsigned char TryStartNewGame (void);
-static void sub_80353B0 (void);
+static void FadeOutTitleScreen (void);
 static void CopyGfxAndInitGfxRegs (void);
-void sub_80354A8 (void);
+void ClearTitleScreenGraphics (void);
 unsigned char TitleScreenChooseOption (void);
 unsigned char TitleScreenNewGameOnly (void);
 void CopySpriteTilesAndPalette (void);
-void sub_80357C0 (void);
+void ClearTitleScreenOamBuffer (void);
 void VBlankCbInitGfxRegs (void);
 static unsigned char SwitchOption (unsigned char);
 static unsigned char SwitchToOptionContinue (void);
 static unsigned short ProcessInput (void);
 static void CopyBgGfx (void);
-static void sub_80357F8 (void);
-static void sub_803584C (void);
-static void sub_8035894 (void);
-static void sub_80358F8 (void);
-static void sub_8035988 (void);
-static void sub_8035994 (unsigned char, const struct Unk8E0CD80*, unsigned short*); //TODO change oam type?
+static void UpdateTitleScreenBlendCycle (void);
+static void BuildTitleScreenNewGameOnlyOam (void);
+static void BuildTitleScreenContinueOptionOam (void);
+static void BuildTitleScreenNewGameOptionOam (void);
+static void ClearTitleScreenGraphicsBuffers (void);
+static void AppendTitleMetaSpriteOamEntries (unsigned char, const struct Unk8E0CD80*, unsigned short*); //TODO change oam type?
 static void SetArrowTilemapToYes (void);
 static void SetArrowTilemapToNo (void);
 static void VBlankCbTitleScreen (void);
 static void VBlankCbOptionSwitch (void);
 static void VBlankCbNoInput (void);
-static void sub_8035AD8 (void);
+static void VBlankCbTitleScreenExit (void);
 static void VBlankCbTryStartNewGame (void);
 static void VBlankCbTryStartNewGameEnd (void);
 static void LoadVramAndOam (void);
-static void sub_8035B3C (void);
+static void LoadTitleScreenOam (void);
 
 void UpdateFilteredInput_NoRepeat (void);
-unsigned char sub_800AC64 (void);
-void sub_800ACE8 (unsigned char);
-void sub_800AF68 (void);
-void sub_800ADC4 (void);
+unsigned char EvaluateSaveCopyStatus (void);
+void RepairOrFormatSaveData (unsigned char);
+void EraseSaveDataForNewGame (void);
+void LoadFirstSaveCopyFromSram (void);
 
 unsigned char LfsrNextByte (void);
 void ClearGraphicsBuffers (void);
 extern unsigned short gNewButtons;
-extern unsigned* g8E0CD9C;
+extern unsigned* gTitleSpriteTiles;
 extern unsigned char gText_ReplaceSaveData[];// = "〉No  Yes Saving will  replace the  saved data.               Is that okay?");
                                                
-extern unsigned short (*g8E0CDA4)[][30];
-extern unsigned* g8E0CDA0;
+extern unsigned short (*gTitleTileRows)[][30];
+extern unsigned* gTitlePalette;
 union {
   u8 a[0x4000];
   u16 b[0x2000];
@@ -62,19 +62,19 @@ union {
 
 extern u16 gOamBuffer[];
 struct {
-  unsigned short unk0;
-  unsigned short unk2;
-}extern * g8E0CDB0;
-extern unsigned short g8E0CDB4[];
-extern unsigned char* g8E0CDA8; // array of 1 element? only english is present? (NEW GAME sprite tiles)
-extern unsigned short* g8E0CDAC; // ^ (NEW GAME sprite palette) 
+  unsigned short scrollIndex;
+  unsigned short scrollPhase;
+}extern * gTitleScrollPos;
+extern unsigned short gTitleBldAlphaTable[];
+extern unsigned char* gTitleTilesEnglish; // array of 1 element? only english is present? (NEW GAME sprite tiles)
+extern unsigned short* gTitlePaletteNewGame; // ^ (NEW GAME sprite palette) 
 
 unsigned char TitleScreenChooseOption (void) {
   unsigned char option = OPTION_CONTINUE;
   unsigned keepProcessing;
   unsigned short newButton;
   CopyGfxAndInitGfxRegs();
-  sub_8035894();
+  BuildTitleScreenContinueOptionOam();
   LoadVramAndOam();
   SetVBlankCallback(VBlankCbTitleScreen);
   PlayMusic(MUSIC_TITLE_SCREEN);
@@ -92,28 +92,28 @@ unsigned char TitleScreenChooseOption (void) {
     else if (newButton == B_BUTTON) {
       PlayMusic(SFX_MOVE_CURSOR);
       option = SwitchToOptionContinue();
-      sub_8035B3C();
+      LoadTitleScreenOam();
       SetVBlankCallback(VBlankCbOptionSwitch);
       WaitForVBlank();
     }
     else if (newButton == SELECT_BUTTON) {
       PlayMusic(SFX_MOVE_CURSOR);
       option = SwitchOption(option);
-      sub_8035B3C();
+      LoadTitleScreenOam();
       SetVBlankCallback(VBlankCbOptionSwitch);
       WaitForVBlank();
     }
     else {
-      sub_80357F8();
+      UpdateTitleScreenBlendCycle();
       SetVBlankCallback(VBlankCbNoInput);
       WaitForVBlank();
     }
   }
-  sub_80357F8();
+  UpdateTitleScreenBlendCycle();
   SetVBlankCallback(VBlankCbNoInput);
   WaitForVBlank();
   PlayMusic(SFX_TITLE_SCREEN_SELECT);
-  sub_80353B0();
+  FadeOutTitleScreen();
   return option;
 }
 
@@ -162,7 +162,7 @@ static unsigned char TryStartNewGame (void) {
   return choseNo;
 }
 
-static void sub_80353B0 (void) {
+static void FadeOutTitleScreen (void) {
   unsigned short r7 = gBLDALPHA & 0x1F;
   unsigned short r4 = (gBLDALPHA & 0x1F00) >> 8;
   unsigned short r6 = 0;
@@ -188,18 +188,18 @@ static void sub_80353B0 (void) {
 
 void TitleScreenMain (void) {
   unsigned char option;
-  if (!sub_800AC64())
+  if (!EvaluateSaveCopyStatus())
     option = TitleScreenNewGameOnly();
   else
     option = TitleScreenChooseOption();
   if (option == OPTION_NEW_GAME) {
-    sub_800AF68();
-    sub_80354A8();
+    EraseSaveDataForNewGame();
+    ClearTitleScreenGraphics();
   }
   else {
-    sub_800ACE8(sub_800AC64());
-    sub_800ADC4();
-    sub_80354A8();
+    RepairOrFormatSaveData(EvaluateSaveCopyStatus());
+    LoadFirstSaveCopyFromSram();
+    ClearTitleScreenGraphics();
     GameMenuMain();
   }
 }
@@ -207,20 +207,20 @@ void TitleScreenMain (void) {
 static void CopyGfxAndInitGfxRegs (void) {
   CopyBgGfx();
   CopySpriteTilesAndPalette();
-  sub_80357C0();
+  ClearTitleScreenOamBuffer();
   SetVBlankCallback(VBlankCbInitGfxRegs);
   WaitForVBlank();
 }
 
-void sub_80354A8 (void) {
-  sub_8035988();
-  SetVBlankCallback(sub_8035AD8);
+void ClearTitleScreenGraphics (void) {
+  ClearTitleScreenGraphicsBuffers();
+  SetVBlankCallback(VBlankCbTitleScreenExit);
   WaitForVBlank();
 }
 
 unsigned char TitleScreenNewGameOnly (void) {
   CopyGfxAndInitGfxRegs();
-  sub_803584C();
+  BuildTitleScreenNewGameOnlyOam();
   LoadVramAndOam();
   SetVBlankCallback(VBlankCbTitleScreen);
   PlayMusic(MUSIC_TITLE_SCREEN);
@@ -229,33 +229,33 @@ unsigned char TitleScreenNewGameOnly (void) {
     LfsrNextByte();
     if (ProcessInput() == 1)
       break;
-    sub_80357F8();
+    UpdateTitleScreenBlendCycle();
     SetVBlankCallback(VBlankCbNoInput);
     WaitForVBlank();
   }
   FadeOutMusic(1);
-  sub_80357F8();
+  UpdateTitleScreenBlendCycle();
   SetVBlankCallback(VBlankCbNoInput);
   WaitForVBlank();
   PlayMusic(SFX_TITLE_SCREEN_SELECT);
-  sub_80353B0();
+  FadeOutTitleScreen();
   return OPTION_NEW_GAME;
 }
 
 static unsigned char SwitchOption (unsigned char option) {
   if (option == OPTION_CONTINUE) {
     option = OPTION_NEW_GAME;
-    sub_80358F8();
+    BuildTitleScreenNewGameOptionOam();
   }
   else {
     option = OPTION_CONTINUE;
-    sub_8035894();
+    BuildTitleScreenContinueOptionOam();
   }
   return option;
 }
 
 static unsigned char SwitchToOptionContinue (void) {
-  sub_8035894();
+  BuildTitleScreenContinueOptionOam();
   return OPTION_CONTINUE;
 }
 
@@ -278,28 +278,28 @@ static unsigned short ProcessInput (void) {
 static void CopyBgGfx (void) {
   unsigned i;
   unsigned char* lang = &gLanguage; //TODO: fakematch?
-  LZ77UnCompWram(g8E0CD9C, gVr.b);
+  LZ77UnCompWram(gTitleSpriteTiles, gVr.b);
   CopyStringTilesToVRAMBuffer(gVr.a + 0xC000, gText_ReplaceSaveData, 0x4FF);
   switch (*lang) {
     case 1:
       for (i = 0; i < 20; i++)
-        CpuCopy32((*g8E0CDA4)[i], gVr.a + 0xF800 + i * 64, 60);
+        CpuCopy32((*gTitleTileRows)[i], gVr.a + 0xF800 + i * 64, 60);
       break;
     case 2:
       for (i = 0; i < 20; i++)
-        CpuCopy32((*g8E0CDA4)[i], gVr.a + 0xF800 + i * 64, 60);
+        CpuCopy32((*gTitleTileRows)[i], gVr.a + 0xF800 + i * 64, 60);
       break;
     case 3:
       for (i = 0; i < 20; i++)
-        CpuCopy32((*g8E0CDA4)[i], gVr.a + 0xF800 + i * 64, 60);
+        CpuCopy32((*gTitleTileRows)[i], gVr.a + 0xF800 + i * 64, 60);
       break;
     case 4:
       for (i = 0; i < 20; i++)
-        CpuCopy32((*g8E0CDA4)[i], gVr.a + 0xF800 + i * 64, 60);
+        CpuCopy32((*gTitleTileRows)[i], gVr.a + 0xF800 + i * 64, 60);
       break;
     default:
       for (i = 0; i < 20; i++)
-        CpuCopy32((*g8E0CDA4)[i], gVr.a + 0xF800 + i * 64, 60);
+        CpuCopy32((*gTitleTileRows)[i], gVr.a + 0xF800 + i * 64, 60);
       break;
   }
   for (i = 0; i < 20; i++)
@@ -317,24 +317,24 @@ static void CopyBgGfx (void) {
   }
   switch (gLanguage) {
     case 1:
-      CpuCopy32(g8E0CDA0, gPaletteBuffer, 512);
+      CpuCopy32(gTitlePalette, gPaletteBuffer, 512);
       break;
     case 2:
-      CpuCopy32(g8E0CDA0, gPaletteBuffer, 512);
+      CpuCopy32(gTitlePalette, gPaletteBuffer, 512);
       break;
     case 3:
-      CpuCopy32(g8E0CDA0, gPaletteBuffer, 512);
+      CpuCopy32(gTitlePalette, gPaletteBuffer, 512);
       break;
     case 4:
-      CpuCopy32(g8E0CDA0, gPaletteBuffer, 512);
+      CpuCopy32(gTitlePalette, gPaletteBuffer, 512);
       break;
     default:
-      CpuCopy32(g8E0CDA0, gPaletteBuffer, 512);
+      CpuCopy32(gTitlePalette, gPaletteBuffer, 512);
       break;
   }
 }
 
-void sub_80357C0 (void) {
+void ClearTitleScreenOamBuffer (void) {
   unsigned i;
   for (i = 0; i < 128; i++) {
     gOamBuffer[i * 4] = 0xA0;
@@ -342,83 +342,83 @@ void sub_80357C0 (void) {
     gOamBuffer[i * 4 + 2] = 0xC00;
     gOamBuffer[i * 4 + 3] = 0;
   }
-  g8E0CDB0->unk0 = 0;
-  g8E0CDB0->unk2 = 0;
+  gTitleScrollPos->scrollIndex = 0;
+  gTitleScrollPos->scrollPhase = 0;
 }
 
-static void sub_80357F8 (void) {
-  if (!g8E0CDB0->unk2) {
-    if (g8E0CDB0->unk0 > 29)
-      g8E0CDB0->unk0 = 0;
-    gBLDALPHA = (g8E0CDB4[g8E0CDB0->unk0] & 0xF) | 0x1000;
-    g8E0CDB0->unk2 = 0;
-    g8E0CDB0->unk0++;
+static void UpdateTitleScreenBlendCycle (void) {
+  if (!gTitleScrollPos->scrollPhase) {
+    if (gTitleScrollPos->scrollIndex > 29)
+      gTitleScrollPos->scrollIndex = 0;
+    gBLDALPHA = (gTitleBldAlphaTable[gTitleScrollPos->scrollIndex] & 0xF) | 0x1000;
+    gTitleScrollPos->scrollPhase = 0;
+    gTitleScrollPos->scrollIndex++;
   }
   else
-    g8E0CDB0->unk2++;
+    gTitleScrollPos->scrollPhase++;
 }
 
-static void sub_803584C (void) {
+static void BuildTitleScreenNewGameOnlyOam (void) {
   unsigned i;
   unsigned short* oam = gOamBuffer;
-  unsigned char r4 = g8E0CD80[0]->unk1;
-  sub_8035994(r4, g8E0CD80[0], oam);
+  unsigned char r4 = gTitleSpriteGroups[0]->spriteCount;
+  AppendTitleMetaSpriteOamEntries(r4, gTitleSpriteGroups[0], oam);
   for (i = 0; i < r4; i++)
     oam += 4;
-  r4 = g8E0CD80[4]->unk1;
-  sub_8035994(r4, g8E0CD80[4], oam);
+  r4 = gTitleSpriteGroups[4]->spriteCount;
+  AppendTitleMetaSpriteOamEntries(r4, gTitleSpriteGroups[4], oam);
   *(unsigned long*)oam |= 0x400;
 }
 
-static void sub_8035894 (void) {
+static void BuildTitleScreenContinueOptionOam (void) {
   unsigned i;
   unsigned short* oam = gOamBuffer;
-  unsigned char r4 = g8E0CD80[2]->unk1;
-  sub_8035994(r4, g8E0CD80[2], oam);
+  unsigned char r4 = gTitleSpriteGroups[2]->spriteCount;
+  AppendTitleMetaSpriteOamEntries(r4, gTitleSpriteGroups[2], oam);
   for (i = 0; i < r4; i++)
     oam += 4;
-  r4 = g8E0CD80[1]->unk1;
-  sub_8035994(r4, g8E0CD80[1], oam);
+  r4 = gTitleSpriteGroups[1]->spriteCount;
+  AppendTitleMetaSpriteOamEntries(r4, gTitleSpriteGroups[1], oam);
   for (i = 0; i < r4; i++)
     oam += 4;
-  r4 = g8E0CD80[5]->unk1;
-  sub_8035994(r4, g8E0CD80[5], oam);
+  r4 = gTitleSpriteGroups[5]->spriteCount;
+  AppendTitleMetaSpriteOamEntries(r4, gTitleSpriteGroups[5], oam);
   *(unsigned long*)oam |= 0x400;
 }
 
-static void sub_80358F8 (void) {
+static void BuildTitleScreenNewGameOptionOam (void) {
   unsigned i;
-  const struct Unk8E0CD80* unk8e0CD = g8E0CD80[0];
+  const struct Unk8E0CD80* spriteGroup = gTitleSpriteGroups[0];
   unsigned short* oam = gOamBuffer;
-  unsigned char r4 = unk8e0CD->unk1;
-  sub_8035994(r4, unk8e0CD, oam);
-  unk8e0CD = g8E0CD80[3];
+  unsigned char r4 = spriteGroup->spriteCount;
+  AppendTitleMetaSpriteOamEntries(r4, spriteGroup, oam);
+  spriteGroup = gTitleSpriteGroups[3];
   for (i = 0; i < r4; i++)
     oam += 4;
-  r4 = unk8e0CD->unk1;
-  sub_8035994(r4, unk8e0CD, oam);
+  r4 = spriteGroup->spriteCount;
+  AppendTitleMetaSpriteOamEntries(r4, spriteGroup, oam);
   for (i = 0; i < r4; i++)
     oam += 4;
-  r4 = g8E0CD80[4]->unk1;
-  sub_8035994(r4, g8E0CD80[4], oam);
+  r4 = gTitleSpriteGroups[4]->spriteCount;
+  AppendTitleMetaSpriteOamEntries(r4, gTitleSpriteGroups[4], oam);
   *(unsigned long*)oam |= 0x400;
 }
 
 void CopySpriteTilesAndPalette (void) {
-  sub_803EEFC(0, g8E0CDA8, 0x100);
-  CpuCopy32(g8E0CDAC, gPaletteBuffer + 256, 96);
+  CopySpriteTilesToObjCharBuffer(0, gTitleTilesEnglish, 0x100);
+  CpuCopy32(gTitlePaletteNewGame, gPaletteBuffer + 256, 96);
 }
 
-static void sub_8035988 (void) {
+static void ClearTitleScreenGraphicsBuffers (void) {
   ClearGraphicsBuffers();
 }
 
-static void sub_8035994 (unsigned char arg0, const struct Unk8E0CD80* arg1, unsigned short* arg2) {
+static void AppendTitleMetaSpriteOamEntries (unsigned char arg0, const struct Unk8E0CD80* arg1, unsigned short* arg2) {
   unsigned i;
   for (i = 0; i < arg0; i++) {
-    *arg2++ = arg1->unk4[i].a;
-    *arg2++ = arg1->unk4[i].b;
-    *arg2++ = arg1->unk4[i].c | 0x400;
+    *arg2++ = arg1->subSprites[i].a;
+    *arg2++ = arg1->subSprites[i].b;
+    *arg2++ = arg1->subSprites[i].c | 0x400;
     *arg2++ = 0;
   }
 }
@@ -465,7 +465,7 @@ static void VBlankCbNoInput (void) {
   LoadBlendingRegs();
 }
 
-static void sub_8035AD8 (void) {
+static void VBlankCbTitleScreenExit (void) {
   LoadPalettes();
 }
 
@@ -486,6 +486,6 @@ static void LoadVramAndOam (void) {
   LoadOam();
 }
 
-static void sub_8035B3C (void) {
+static void LoadTitleScreenOam (void) {
   LoadOam();
 }

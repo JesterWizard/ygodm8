@@ -171,7 +171,7 @@ const unsigned char ReactionBubbleTiles[] = INCBIN_U8("src/overworld/entities/re
 const unsigned short gOverworldEntityPalettes[] = INCBIN_U16("src/overworld/entities/palette.gbapal");
 static const unsigned short sFiller[] = {0, 0x7FFF, 0x7EB0, 0x6528, 0x43FF, 0x029F, 0x577, 0x8AA, 0, 0, 0, 0, 0, 0, 0, 0}; // TODO: is this part of palette^ ? (it's not used)
 
-const unsigned char g82AD20C[] = {
+const unsigned char gSpritePaletteNums[] = {
   [SPRITE_YUGI_UNUSED] = 0,
   [SPRITE_YUGI] = 0,
   [SPRITE_ATEM] = 0,
@@ -330,7 +330,7 @@ const unsigned char g82AD20C[] = {
 static const unsigned char sFiller2[17] = {0};
 
 // TODO: create enum for reaction bubbles
-const unsigned char g82AD2B6[] = {
+const unsigned char gReactionBubblePaletteNums[] = {
   0,
   0,
   0,

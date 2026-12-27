@@ -12,23 +12,23 @@ unsigned char GetTrunkCardQuantity (unsigned short);
 unsigned char GetDeckCardQty (unsigned short);
 unsigned char GetPlayerDeckSize (void);
 unsigned short GetPlayerDeckCost (void);
-void sub_800907C (void);
-void sub_800A544 (void);
-unsigned short sub_800A508 (void);
-unsigned short sub_800A528 (void);
-unsigned short sub_800A4B0 (unsigned short);
-void sub_80573D0 (void *, unsigned short);
+void SetTrunkScrollbarPosition (void);
+void UpdateListScrollbarThumbOam (void);
+unsigned short GetDeckCostValidityPaletteBank (void);
+unsigned short GetDeckSizeCompletenessPaletteBank (void);
+unsigned short GetCardAddValidityPaletteBank (unsigned short);
+void CopyMiniCardTiles (void *, unsigned short);
 
-//almost same as sub_800CFD0 (copied from that func, minor differences)
+//almost same as DrawDuelTrunkCardList (copied from that func, minor differences)
 //many stack swaps
 //relPlus3/relPlus4 inline assignments in the LoopC/LoopD stores are
 //load-bearing (loop.c giv-ifies them into the setup cluster, as in
-//sub_8009E3C/sub_800D368). The declaration order (rel before count)
+//DrawTrunkCardNameTiles/DrawDuelTrunkNoDetailTiles). The declaration order (rel before count)
 //and the inline relPlus2 assignment in the first loop are also
 //load-bearing: they order the GCSE spill slots and the setup cluster
 //to match retail.
 __attribute__((section(".text_8009A94")))
-void sub_8009A94 (void) {
+void DrawTrunkCardsOnScreen (void) {
   unsigned char sp[41];
   unsigned char i;
   unsigned char j;
@@ -88,14 +88,14 @@ void sub_8009A94 (void) {
       else
         gVr.b[0x7C10 - j + (i * 3 + relPlus2) * 32] = 0x5000;
     }
-    qtyPal = sub_800A4B0(GetNthCardOnScreen(i));
+    qtyPal = GetCardAddValidityPaletteBank(GetNthCardOnScreen(i));
     ConvertU16ToDigitBuffer(GetTrunkCardQuantity(gCardInfo.id), 1);
     for (j = 0; j < 3; j++)
       gVr.b[(0x7C17 + j) + (i * 3 + (relPlus3 = rel + 3)) * 32] = gDigitBufferU16[j] + 9 | qtyPal;
     ConvertU16ToDigitBuffer(GetDeckCardQty(gCardInfo.id), 0);
     for (j = 0; j < 3; j++)
       gVr.b[(0x7C17 + j) + (i * 3 + (relPlus4 = rel + 4)) * 32] = gDigitBufferU16[j + 2] + 9 | 0x5000;
-    sub_80573D0(gVr.b + ((i % 4 * 256) | (i / 4 * 4096) + 0x10400) / 2, gCardInfo.id);
+    CopyMiniCardTiles(gVr.b + ((i % 4 * 256) | (i / 4 * 4096) + 0x10400) / 2, gCardInfo.id);
     oam = (struct OamData *)gOamBuffer + i;
     oam->shape = 0;
     oam->size = 2;
@@ -109,19 +109,19 @@ void sub_8009A94 (void) {
     oam->x = 210;
     oam->tileNum = i % 4 * 8 + 32 + i / 4 * 128;
   }
-  qtyPal = sub_800A508();
+  qtyPal = GetDeckCostValidityPaletteBank();
   ConvertU16ToDigitBuffer(GetPlayerDeckCost(), 0);
   for (j = 0; j < 5; j++) {
     gVr.b[0x5C2A + j] = gDigitBufferU16[j] + 0x209;
     gVr.b[0x5C2A + j] += qtyPal;
   }
-  qtyPal = sub_800A528();
+  qtyPal = GetDeckSizeCompletenessPaletteBank();
   ConvertU16ToDigitBuffer(GetPlayerDeckSize(), 0);
   for (j = 0; j < 2; j++) {
     gVr.b[0x5C36 + j] = gDigitBufferU16[j + 3] + 0x209;
     gVr.b[0x5C36 + j] += qtyPal;
   }
-  sub_800907C();
-  sub_800A544();
+  SetTrunkScrollbarPosition();
+  UpdateListScrollbarThumbOam();
 }
 

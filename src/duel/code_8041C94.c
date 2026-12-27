@@ -1,6 +1,6 @@
 #include "global.h"
 
-static CONST_DATA unsigned char gE0D428[] = _(
+static CONST_DATA unsigned char gTrapTextA[] = _(
   "{ENG}"
     "{CARD_1}\n"
     "was the trap.\p"
@@ -36,17 +36,17 @@ static CONST_DATA unsigned char gE0D428[] = _(
   "{TEXT_END}"
   "\p"
 );
-static CONST_DATA unsigned char * CONST_DATA gText_TrapHadNoEffect = gE0D428;
-static CONST_DATA unsigned char g8E0D588[][5] = {
+static CONST_DATA unsigned char * CONST_DATA gText_TrapHadNoEffect = gTrapTextA;
+static CONST_DATA unsigned char gBoardActionTable[][5] = {
   {0, 2, 2, 2, 2},
   {1, 0, 2, 2, 2},
   {1, 1, 0, 2, 2},
   {1, 1, 1, 0, 2},
   {1, 1, 1, 1, 0}
 };
-static CONST_DATA unsigned char g8E0D5A1[] = {76, 92, 92, 92, 138};
-static CONST_DATA signed short g8E0D5A6[] = {76, 92, 92, 92, 138};
-static CONST_DATA unsigned char g8E0D5B0[] = _("0123456789　");
+static CONST_DATA unsigned char gBg2OffsetThresholdsB[] = {76, 92, 92, 92, 138};
+static CONST_DATA signed short gBg2OffsetThresholds[] = {76, 92, 92, 92, 138};
+static CONST_DATA unsigned char gDigitCharStrings[] = _("0123456789　");
 static CONST_DATA unsigned char gText_Facedown[] = _(
   "{ENG}"
     "    facedown"
@@ -62,7 +62,7 @@ static CONST_DATA unsigned char gText_Facedown[] = _(
     "ふせ"
   "{TEXT_END}"
 );
-static CONST_DATA unsigned char g8E0D617[] = _(
+static CONST_DATA unsigned char gStringTilesB[] = _(
   "{ENG}"
     "            "
   "{FRE}"
@@ -79,20 +79,20 @@ static CONST_DATA unsigned char g8E0D617[] = _(
 );
 
 
-extern u8* g8F1B80C[];
+extern u8* gCardTextPtrTable[];
 
 
 
 
 
-extern u8 g20240E4;
+extern u8 gDuelBackgroundRow;
 
-void sub_8041B38 (void);
+void InitTextboxDisplay (void);
 void RunTextRenderTask (struct DuelTextbox*);
 void UpdateDuelGfxExceptField (void);
 void WaitForVBlank (void);
-void sub_8040FDC (void);
-void sub_804078C (void);
+void FlushDuelBoardGfx (void);
+void UpdateBoardCursorOam (void);
 u32 CanPlayerSeeCard (u8 y, u8 x);
 void DisplayCardNameInInfoBar (void);
 void DisplayCardLevelInInfoBar (void);
@@ -107,10 +107,10 @@ void CopyAttributeIconPal (u8, u16*);
 void CopyTypeIconTiles (u8, u8*);
 void CopyTypeIconPal (u8, u16*);
 u32 CanOpponentSeeCard (u8, u8);
-void sub_80428EC(u8);
+void UpdateBMenuHighlight(u8);
 
 
-void sub_8041C94 (u8* textPtr, u16 arg1, u16 arg2, u16 arg3, u16 arg4) {
+void DisplayDuelTextStringWithCards (u8* textPtr, u16 arg1, u16 arg2, u16 arg3, u16 arg4) {
   struct DuelTextbox textbox;
   textbox.textCursor = 0;
   textbox.tileCursor = 0;
@@ -118,34 +118,34 @@ void sub_8041C94 (u8* textPtr, u16 arg1, u16 arg2, u16 arg3, u16 arg4) {
   textbox.textBuffer = textPtr;
   textbox.blinkFrameCounter = 0;
   textbox.glyphOffset = 0;
-  textbox.unk14 = arg1;
-  textbox.unk16 = arg2;
-  textbox.unk18 = arg3;
-  textbox.unk1A = arg4;
-  sub_8041B38();
+  textbox.cardArg1 = arg1;
+  textbox.cardArg2 = arg2;
+  textbox.cardArg3 = arg3;
+  textbox.cardArg4 = arg4;
+  InitTextboxDisplay();
   RunTextRenderTask(&textbox);
   UpdateDuelGfxExceptField();
 }
 
-void sub_8041CCC (u16 arg0, u16 arg1) {
+void ShowCardEffectTextForCard (u16 arg0, u16 arg1) {
   struct DuelTextbox textbox;
-  u8* temp = g8F1B80C[arg0];
+  u8* temp = gCardTextPtrTable[arg0];
   textbox.textCursor = 0;
   textbox.tileCursor = 0;
   textbox.mode = 0;
   textbox.textBuffer = temp;
   textbox.blinkFrameCounter = 0;
   textbox.glyphOffset = 0;
-  textbox.unk14 = arg0;
-  textbox.unk16 = arg1;
-  textbox.unk18 = 0;
-  textbox.unk1A = 0;
-  sub_8041B38();
+  textbox.cardArg1 = arg0;
+  textbox.cardArg2 = arg1;
+  textbox.cardArg3 = 0;
+  textbox.cardArg4 = 0;
+  InitTextboxDisplay();
   RunTextRenderTask(&textbox);
   UpdateDuelGfxExceptField();
 }
 
-void sub_8041D14 (u16 arg0, u16 arg1) {
+void DisplayTrapHadNoEffectText (u16 arg0, u16 arg1) {
   struct DuelTextbox textbox;
   u8* temp = gText_TrapHadNoEffect;
   textbox.textCursor = 0;
@@ -154,118 +154,118 @@ void sub_8041D14 (u16 arg0, u16 arg1) {
   textbox.textBuffer = temp;
   textbox.blinkFrameCounter = 0;
   textbox.glyphOffset = 0;
-  textbox.unk14 = arg0;
-  textbox.unk16 = arg1;
-  textbox.unk18 = 0;
-  textbox.unk1A = 0;
-  sub_8041B38();
+  textbox.cardArg1 = arg0;
+  textbox.cardArg2 = arg1;
+  textbox.cardArg3 = 0;
+  textbox.cardArg4 = 0;
+  InitTextboxDisplay();
   RunTextRenderTask(&textbox);
   UpdateDuelGfxExceptField();
 }
 
-void sub_8041D54 (void) {
+void RedrawDuelGfxExceptField (void) {
   UpdateDuelGfxExceptField();
 }
 
 u32 AdjustBackgroundBeforeTurnStart (u8 arg0) {
-  return gBG2VOFS = g8E0D5A1[arg0];
+  return gBG2VOFS = gBg2OffsetThresholdsB[arg0];
 }
 
-void sub_8041D78 (u8 arg0) {
-  while (gBG2VOFS > g8E0D5A6[arg0] + 256) {
+void DecreaseBg2VofsToCursorRow (u8 arg0) {
+  while (gBG2VOFS > gBg2OffsetThresholds[arg0] + 256) {
     gBG2VOFS -= 256;
-    sub_8057808();
+    UpdateAllFieldMiniCardOamPositions();
     WaitForVBlank();
-    sub_8040FDC();
+    FlushDuelBoardGfx();
   }
-  gBG2VOFS = g8E0D5A6[arg0];
-  sub_8057808();
-  sub_804078C();
+  gBG2VOFS = gBg2OffsetThresholds[arg0];
+  UpdateAllFieldMiniCardOamPositions();
+  UpdateBoardCursorOam();
   WaitForVBlank();
-  sub_8040FDC();
+  FlushDuelBoardGfx();
 }
 
-void sub_8041DF0 (u8 arg0) {
-  while (gBG2VOFS < g8E0D5A6[arg0] - 256) {
+void IncreaseBg2VofsToCursorRow (u8 arg0) {
+  while (gBG2VOFS < gBg2OffsetThresholds[arg0] - 256) {
     gBG2VOFS += 256;
-    sub_8057808();
+    UpdateAllFieldMiniCardOamPositions();
     WaitForVBlank();
-    sub_8040FDC();
+    FlushDuelBoardGfx();
   }
-  gBG2VOFS = g8E0D5A6[arg0];
-  sub_8057808();
-  sub_804078C();
+  gBG2VOFS = gBg2OffsetThresholds[arg0];
+  UpdateAllFieldMiniCardOamPositions();
+  UpdateBoardCursorOam();
   WaitForVBlank();
-  sub_8040FDC();
+  FlushDuelBoardGfx();
 }
 
-void sub_8041E64 (void) {
-  g20240E4 = 4;
+void ResetBackgroundRowToHandRow (void) {
+  gDuelBackgroundRow = 4;
 }
 
-void sub_8041E70 (u8 arg0, u8 arg1) {
-  g20240E4 = arg1;
-  switch (g8E0D588[arg0][arg1]) {
+void AdjustBackgroundForCursorRowChange (u8 arg0, u8 arg1) {
+  gDuelBackgroundRow = arg1;
+  switch (gBoardActionTable[arg0][arg1]) {
     case 0:
-      sub_804078C();
+      UpdateBoardCursorOam();
       WaitForVBlank();
-      sub_8040FDC();
+      FlushDuelBoardGfx();
       break;
     case 1:
-      sub_8041D78(arg1);
+      DecreaseBg2VofsToCursorRow(arg1);
       break;
     case 2:
-      sub_8041DF0(arg1);
+      IncreaseBg2VofsToCursorRow(arg1);
       break;
   }
 }
 
-// LYN_REPLACEMENT(sub_8041D78)
-// void sub_8041D78__Replacement (u8 arg0) {
+// LYN_REPLACEMENT(DecreaseBg2VofsToCursorRow)
+// void DecreaseBg2VofsToCursorRow__Replacement (u8 arg0) {
 //   if (gRuntimeConfig.turn_off_visual_scanner == TRUE) {
-//     gBG2VOFS = g8E0D5A6[arg0];
-//     sub_8057808();
-//     sub_804078C();
+//     gBG2VOFS = gBg2OffsetThresholds[arg0];
+//     UpdateAllFieldMiniCardOamPositions();
+//     UpdateBoardCursorOam();
 //     WaitForVBlank();
-//     sub_8040FDC();
+//     FlushDuelBoardGfx();
 //     return;
 //   }
 
-//   while (gBG2VOFS > g8E0D5A6[arg0] + 256) {
+//   while (gBG2VOFS > gBg2OffsetThresholds[arg0] + 256) {
 //     gBG2VOFS -= 256;
-//     sub_8057808();
+//     UpdateAllFieldMiniCardOamPositions();
 //     WaitForVBlank();
-//     sub_8040FDC();
+//     FlushDuelBoardGfx();
 //   }
-//   gBG2VOFS = g8E0D5A6[arg0];
-//   sub_8057808();
-//   sub_804078C();
+//   gBG2VOFS = gBg2OffsetThresholds[arg0];
+//   UpdateAllFieldMiniCardOamPositions();
+//   UpdateBoardCursorOam();
 //   WaitForVBlank();
-//   sub_8040FDC();
+//   FlushDuelBoardGfx();
 // }
 
-// LYN_REPLACEMENT(sub_8041DF0)
-// void sub_8041DF0__Replacement (u8 arg0) {
+// LYN_REPLACEMENT(IncreaseBg2VofsToCursorRow)
+// void IncreaseBg2VofsToCursorRow__Replacement (u8 arg0) {
 //   if (gRuntimeConfig.turn_off_visual_scanner == TRUE) {
-//     gBG2VOFS = g8E0D5A6[arg0];
-//     sub_8057808();
-//     sub_804078C();
+//     gBG2VOFS = gBg2OffsetThresholds[arg0];
+//     UpdateAllFieldMiniCardOamPositions();
+//     UpdateBoardCursorOam();
 //     WaitForVBlank();
-//     sub_8040FDC();
+//     FlushDuelBoardGfx();
 //     return;
 //   }
 
-//   while (gBG2VOFS < g8E0D5A6[arg0] - 256) {
+//   while (gBG2VOFS < gBg2OffsetThresholds[arg0] - 256) {
 //     gBG2VOFS += 256;
-//     sub_8057808();
+//     UpdateAllFieldMiniCardOamPositions();
 //     WaitForVBlank();
-//     sub_8040FDC();
+//     FlushDuelBoardGfx();
 //   }
-//   gBG2VOFS = g8E0D5A6[arg0];
-//   sub_8057808();
-//   sub_804078C();
+//   gBG2VOFS = gBg2OffsetThresholds[arg0];
+//   UpdateAllFieldMiniCardOamPositions();
+//   UpdateBoardCursorOam();
 //   WaitForVBlank();
-//   sub_8040FDC();
+//   FlushDuelBoardGfx();
 // }
 
 void DisplayCardInfoBar (void) {
@@ -320,10 +320,10 @@ void DisplayCardAtkDefInInfoBar (void) {
     i = 1;
     CopySwordTile(gBgVram.cbb0 + 0x83C0);
   }
-  // UB: pointer (g8E0D5B0) converted from unsigned char* to unsigned short*
+  // UB: pointer (gDigitCharStrings) converted from unsigned char* to unsigned short*
   // There's a possibility that text data was defined in assembly files, and the symbols externed in C
   for (; i < MAX_U16_DIGITS; i++) {
-    sub_8020968(gBgVram.cbb0 + 0x83C0 + i * 32, ((u16*)g8E0D5B0)[gDigitBufferU16[i]], 0x801);
+    CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x83C0 + i * 32, ((u16*)gDigitCharStrings)[gDigitBufferU16[i]], 0x801);
   }
   i = 0;
   ConvertU16ToDigitBuffer(gCardInfo.def, DIGIT_FLAG_NONE);
@@ -332,7 +332,7 @@ void DisplayCardAtkDefInInfoBar (void) {
     CopyShieldTile(gBgVram.cbb0 + 0x8460);
   }
   for (; i < MAX_U16_DIGITS; i++)
-    sub_8020968(gBgVram.cbb0 + 0x8460 + i * 32, ((u16*)g8E0D5B0)[gDigitBufferU16[i]], 0x801);
+    CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x8460 + i * 32, ((u16*)gDigitCharStrings)[gDigitBufferU16[i]], 0x801);
 }
 
 void DisplayCardLevelInInfoBar (void) {
@@ -341,7 +341,7 @@ void DisplayCardLevelInInfoBar (void) {
     CopyStarTile(gBgVram.cbb0 + 0x8040);
     ConvertU16ToDigitBuffer(gCardInfo.level, DIGIT_FLAG_ALIGN_LEFT);
     for (i = 0; i < 2; i++)
-      sub_8020968(gBgVram.cbb0 + 0x8040 + (i + 1) * 32, ((u16*)g8E0D5B0)[gDigitBufferU16[i]], 0x801);
+      CopyCharTilesToVRAMBuffer(gBgVram.cbb0 + 0x8040 + (i + 1) * 32, ((u16*)gDigitCharStrings)[gDigitBufferU16[i]], 0x801);
   }
   else {
     CpuCopy16(gBgVram.cbb0 + 0x8000, gBgVram.cbb0 + 0x8040, 32);
@@ -361,5 +361,5 @@ void DisplayCardFacedownIndicatorInInfoBar (void) {
   if (!CanOpponentSeeCard(gDuelCursor.currentY, gDuelCursor.currentX))
     CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x8600, gText_Facedown, 0x801);
   else
-    CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x8600, g8E0D617, 0x801);
+    CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x8600, gStringTilesB, 0x801);
 }

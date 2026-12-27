@@ -35,11 +35,11 @@ struct DuelCard
     u16 id; //TODO: cardId because it can be accessed indirectly via a pointer, so it helps to clarify
     s8 permStage;
     s8 tempStage;
-    u8 unk4; // something to do with special summoning? CoH/BC/Ra=2, otherwise mostly 0
+    u8 specialSummon; // something to do with special summoning? CoH/BC/Ra=2, otherwise mostly 0
     u8 isLocked : 1;
     u8 isDefending : 1;
-    u8 unkTwo : 1;
-    u8 unkThree : 1;
+    u8 reservedFlag2 : 1;
+    u8 reservedFlag3 : 1;
     u8 isFaceUp : 1;
     u8 willChangeSides : 1;  //give back to opponent at the end of the turn (used by brain control)
     u8 effectExhausted : 1;
@@ -185,10 +185,10 @@ struct CardEffectTextData
 {
     u16 cardId;
     u16 cardId2;
-    u16 unk4;
-    u16 unk6;
+    u16 displayCardId1;
+    u16 displayCardId2;
     u16 textId;
-    u8 unkA; // card effect text type?
+    u8 effectTextType; // card effect text type?
 };
 extern struct CardEffectTextData gCardEffectTextData;
 
@@ -296,8 +296,8 @@ s32 NumEmptyZonesInRow(struct DuelCard** row);
 s32 NumEmptyZonesAndGodCardsInRow(struct DuelCard** row);
 
 int HighestAtkUnlockedMonInRow(struct DuelCard**);
-s32 sub_8043548(struct DuelCard**);
-s32 sub_8043584(struct DuelCard**, u8);
+s32 NumUnlockedCardsInRow(struct DuelCard**);
+s32 NumCardsOfTypeInRow(struct DuelCard**, u8);
 
 s8 FirstEmptyZoneInRow(struct DuelCard**);  //get empty zone?
 
@@ -327,7 +327,7 @@ u16 GetGraveCardAndClearGrave2(u8);
 
 
 
-struct Unk2023EA0 {
+struct BattleResultData {
   struct {
     unsigned short cardId;
     unsigned short initialLifePoints;
@@ -335,11 +335,11 @@ struct Unk2023EA0 {
     unsigned short cardAttack;
     unsigned short cardDefense;
     unsigned char cardAttribute;
-  } unk0[2];
-  u8 unk18;
+  } duelists[2];
+  u8 resultCode;
 };
 
-extern struct Unk2023EA0 gUnk2023EA0;
+extern struct BattleResultData gBattleResultData;
 
 
 struct CardDrop {
@@ -360,12 +360,12 @@ struct Duelist
     u32 capacityYield;          //0x18
     u16 minDomino;              //0x1C
     u16 maxDomino;              //0x1E
-    u8 unk20;                   //0x20
+    u8 moneyRewardExponent;                   //0x20
     u8 filler21[3];             //
     u16 duelMusic;              //0x24
     u16 winMusic;               //0x26
     u16 lossMusic;              //0x28
-    u16 unk2A;                  //0x2A
+    u16 padding2A;                  //0x2A
 };
 
 // duel metadata, external?
@@ -377,13 +377,13 @@ struct DuelData
     u16 winMusic;
     u16 lossMusic;
     u16 opponent;
-    u16 unk14[10]; //reward cards
+    u16 rewardCards[10]; //reward cards
     u16 ante;
-    u8 unk2A; //max num reward cards?
+    u8 numRewardCards; //max num reward cards?
     unsigned char winner;
     /*2C-2F bitfields?*/
-    u8 unk2c : 1; // duelist level should increase?
-    u8 unk2d : 1; // duel over flag?
+    u8 duelistLevelUpPending : 1; // duelist level should increase?
+    u8 isDuelOver : 1; // duel over flag?
     u8 filler2D[3];
     struct Duelist duelist; //duelistData?
 };
@@ -491,7 +491,7 @@ struct Sbb
 extern struct BgVram gBgVram;
 extern unsigned short gPaletteBuffer[];
 
-extern u16 g2021BF8;
+extern u16 gAICommandIndex;
 
 bool32 ZoneHasUnlockedMonsterCard(struct DuelCard*);
 
@@ -506,14 +506,14 @@ void InitTrunkCards(void);
 void InitNewGameDeck(void);
 void InitDeckCapacity(void);
 void InitDuelistLevel(void);
-void sub_8020168(void);
-void sub_802712C(void);
+void InitDebugCounters(void);
+void InitSavedFlagBits(void);
 
 
 void ResetLfsrStateBit(void);
 void InitFlags(void);
-void sub_8055FD0(void);
-void sub_801FB44(u8*);
+void ClearSpecialPasswordFlags1(void);
+void ClearPointedByteToZero(u8*);
 
 int GetNumCardsInRow (u8);
 unsigned long GetTotalAtkAndDefInRow (u8);
@@ -521,73 +521,73 @@ unsigned long GetTotalAtkAndDefInRow (u8);
 
 
 u32 GetNumCardsUnlockedInRow (u8);
-u32 sub_80438A0 (u8);
+u32 GetNumMonstersInRow (u8);
 u32 GetNumCardsDefendingInRow (u8);
 unsigned long GetTotalFaceUpAtkAndDefInRow (u8);
 u32 GetNumFaceUpCardsInRow (u8);
 u32 NumFaceUpMatchingTypeInRow (u8, u8);
 u32 NumFaceUpMatchingAttributeInRow (u8, u8);
 int HighestAtkFaceUpMonInRow (struct DuelCard**);
-u8 sub_803FBCC (u8, u8);
+u8 GetAttributeAdvantageResult (u8, u8);
 u32 CanOpponentSeeCard (u8 y, u8 x);
 bool32 IsCardLocked (struct DuelCard *zone);
-bool32 sub_8043714 (struct DuelCard *zone);
+bool32 ZoneHasUnlockedFaceDownEffectMonster (struct DuelCard *zone);
 bool32 ZoneHasTrapCard (struct DuelCard *zone);
 bool32 ZoneHasEquipSpell (struct DuelCard *zone);
-bool32 sub_8043790 (struct DuelCard *zone);
+bool32 ZoneHasNormalSpell (struct DuelCard *zone);
 bool32 ZoneHasRitualCard (struct DuelCard *zone);
 
 
 
-void sub_80240BC(struct DuelText*);
-void sub_802405C(struct DuelText*);
-void sub_802408C(struct DuelText*);
-void sub_8024548 (void);
-extern u8 g2021D98;
-void sub_802432C(void);
-void sub_8024354(void);
-void sub_8024384(void);
-extern u8 g3000C6C;
+void ResetLinkDuelTextData(struct DuelText*);
+void DisplayLinkDuelText(struct DuelText*);
+void DisplayLinkingDuelText(struct DuelText*);
+void DispatchLinkDuelSendHandler (void);
+extern u8 gLinkSendState;
+void StartZeroLengthLinkTransfer(void);
+void ExchangeLinkDuelPacketWithChecksum(void);
+void PrepareLinkDuelTurnEndPacket(void);
+extern u8 gLinkSyncByte;
 
-void sub_803EEFC (u8, const unsigned char*, u16);
+void CopySpriteTilesToObjCharBuffer (u8, const unsigned char*, u16);
 extern u8 gDigitBufferU16[];
-void sub_801CF08(void);
-void sub_8041CCC (u16, u16);
-void sub_8041D14 (u16, u16);
+void DispatchCardEffectText(void);
+void ShowCardEffectTextForCard (u16, u16);
+void DisplayTrapHadNoEffectText (u16, u16);
 
-void sub_8041C94(u8*, u16, u16, u16, u16);
+void DisplayDuelTextStringWithCards(u8*, u16, u16, u16, u16);
 
 extern u8* gDuelTextStrings[];
 extern u8* gMyTurnStrings[];
-extern u8* g8F9E35C[];
-extern u8* g8FA0964[];
+extern u8* gCardEffectTextB[];
+extern u8* gCardEffectTextA[];
 
-struct Unk3000C38 {
-  u32 unk0;
-  u32 unk4;
-  u8 unk8[4];
-  u8* unkC;
-  u8* unk10;
-  u8* unk14;
-  u8* unk18;
-  u16 unk1C;
-  u16 unk1E;
-  u32 unk20;
-  u16 unk24;
-  u16 unk26;
-  u16 unk28;
-  u16 unk2A;
-  u16 unk2C;
-  u16 unk2E;
-  u8 unk30;
-  u8 unk31;
-  u8 unk32;
-  u8 unk33;
-  u8 unk34;
-  u8 unk35;
+struct LinkState {
+  u32 transferWordLimit;
+  u32 transferCounter;
+  u8 transferAccumulator[4];
+  u8* sendBufferBase;
+  u8* recvBufferBase;
+  u8* sendPtr;
+  u8* recvPtr;
+  u16 recvWord1;
+  u16 recvWord2;
+  u32 recvWord3;
+  u16 sendWord;
+  u16 recvChecksum;
+  u16 dataChecksum;
+  u16 handshakeRecvWord1;
+  u16 handshakeRecvWord2;
+  u16 handshakeRecvWord3;
+  u8 serialMode;
+  u8 handshakeMode;
+  u8 turnFlag;
+  u8 protocolStage;
+  u8 status;
+  u8 reservedByte;
 };
 
-extern struct Unk3000C38 g3000C38;
+extern struct LinkState gLinkState;
 
 void IncrementTempStage (struct DuelCard*);
 void DecrementTempStage (struct DuelCard*);
@@ -600,7 +600,7 @@ struct DuelCursor {
   u8 destX;    //targetRow?
   u8 destY;    //targetColumn?
   u8 state;    // 0 = default, 1 = ?, 2 = selecting equip target, 4 = ?
-  u8 unk5; //seems to be unused?
+  u8 phase; //seems to be unused?
   u8 filler6;
 };
 
@@ -610,11 +610,11 @@ int NumCardsInDeck(u8);
 
 
 bool32 CheckFlag(u32);
-void sub_8044E50 (u16*, u16, u16);
-void sub_804F2DC (void);
-void sub_8044EC8 (u16*, u16, u16, int);
-void sub_8044F80 (u16*, u16, u16, int);
-void sub_80411EC (struct OamData*);
+void ConvertPaletteRangeToTintedGrayscale (u16*, u16, u16);
+void LoadEffectCharblock5PalettesAndBlending (void);
+void DarkenPaletteRange (u16*, u16, u16, int);
+void BlendPaletteRangeToWhite (u16*, u16, u16, int);
+void HideOamSprite (struct OamData*);
 
 // card with active effect? or cursor?
 extern struct Unk2021DE0 {
@@ -624,7 +624,7 @@ extern struct Unk2021DE0 {
   u8 turn;
 } gActiveEffect;
 
-void sub_802ACC0(void);
+void ShowActiveEffectCursor(void);
 
 struct ShopSelectedCard
 {

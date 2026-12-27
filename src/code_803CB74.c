@@ -1,16 +1,16 @@
 #include "global.h"
 
-struct Unk2022EC0_803CB74 {
+struct TradeState {
   u8 filler0[0x321];
-  u8 unk321[801];
+  u8 offerQty[801];
 };
 
-extern struct Unk2022EC0_803CB74 g2022EC0;
-extern u8 g80DD808[];
-extern u8 g80DD80D[];
-extern const u8 g80DEA6C[];
+extern struct TradeState gTradeState;
+extern u8 gTradeColOffsets[];
+extern u8 gTradeRowOffsets[];
+extern const u8 gTradeTextTilesA[];
 
-/* Split TU for sub_803CB74 (pseudo renumbering is load-bearing).
+/* Split TU for DrawTradeMenuCardCost (pseudo renumbering is load-bearing).
    The tile/k3..k6 register variables pin the block-1 quantities whose
    allocation otherwise collapses card/ptr/base to r3/r2/r5: tile must
    stay in r4 (assigned via wide so the copy from r0 is kept), the
@@ -18,7 +18,7 @@ extern const u8 g80DEA6C[];
    offset is built in two steps so row stays unshifted in its register
    and is re-shifted for the second row. */
 __attribute__((section(".text6_803CB74")))
-void sub_803CB74 (u8 arg0) {
+void DrawTradeMenuCardCost (u8 arg0) {
   u16 *ptr;
   u32 offset;
   struct CardInfo *card;
@@ -31,13 +31,13 @@ void sub_803CB74 (u8 arg0) {
   register u16 k6 asm("r1");
   u8 col;
   u8 row;
-  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC040, g80DEA6C, 0x801);
-  col = g80DD808[arg0];
-  row = g80DD80D[arg0];
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0xC040, gTradeTextTilesA, 0x801);
+  col = gTradeColOffsets[arg0];
+  row = gTradeRowOffsets[arg0];
   offset = row << 5;
   offset += 0x7C00;
   ptr = &((u16 *)gBgVram.cbb0)[col + offset];
-  if (g2022EC0.unk321[gCardInfo.id] != 0) {
+  if (gTradeState.offerQty[gCardInfo.id] != 0) {
     card = &gCardInfo;
     wide = 0x5000;
     tile = wide;

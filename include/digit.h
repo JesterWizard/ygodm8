@@ -13,7 +13,7 @@ enum DigitFlags {
 };
 
 
-void sub_800DD4C (void);
+void MergeTileBuffers (void);
 void ConvertU16ToDigitBuffer (unsigned short, unsigned char);
 void ConvertU64ToDigitBuffer (unsigned long long, unsigned char);
 

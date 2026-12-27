@@ -26,3 +26,4 @@ build/
 *.tilemap.c
 .env
 tools/emu_shot/emu_shot
+__pycache__/

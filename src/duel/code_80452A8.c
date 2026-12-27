@@ -1,15 +1,15 @@
 #include "global.h"
 
-void sub_80452B4 (void);
+void InitDuelBoardAndLifePoints (void);
 void SetWhoseTurnToPlayer (void);
 void InitBoard (void);
 
 
-void sub_80452A8 (void) {
-  sub_80452B4();
+void StartDuelAsPlayer (void) {
+  InitDuelBoardAndLifePoints();
 }
 
-void sub_80452B4 (void) {
+void InitDuelBoardAndLifePoints (void) {
   SetWhoseTurnToPlayer();
   InitBoard();
   InitDuelLifePoints();

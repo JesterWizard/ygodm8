@@ -1,60 +1,60 @@
 #include "global.h"
 
-static CONST_DATA signed char g8E0D954[] = {
+static CONST_DATA signed char gCardXTable[] = {
   [BOARD_CURSOR_TOP_LEFT] = - 17,
   [BOARD_CURSOR_TOP_RIGHT] = 17,
   [BOARD_CURSOR_BOTTOM_LEFT] = - 17,
   [BOARD_CURSOR_BOTTOM_RIGHT] = 17
 };
 
-static CONST_DATA signed char g8E0D958[] = {
+static CONST_DATA signed char gCardScrollYTable[] = {
   [BOARD_CURSOR_TOP_LEFT] = -16,
   [BOARD_CURSOR_TOP_RIGHT] = -16,
   [BOARD_CURSOR_BOTTOM_LEFT] = 16,
   [BOARD_CURSOR_BOTTOM_RIGHT] = 16
 };
 
-static CONST_DATA unsigned char g8E0D95C[] = {1, 1, 0, 0};
+static CONST_DATA unsigned char gDuelCursorPhaseNext[] = {1, 1, 0, 0};
 
 // opponent hand field graphics (R button screen)
-static const unsigned char* CONST_DATA g8E0D960[] = {
-  [FIELD_ARENA] = g80F31D0,
-  [FIELD_FOREST] = g80F543C,
-  [FIELD_WASTELAND] = g80F7AE8,
-  [FIELD_MOUNTAIN] = g80FA27C,
-  [FIELD_SOGEN] = g80FC7FC,
-  [FIELD_UMI] = g80FE9D8,
-  [FIELD_YAMI] = g8100C88
+static const unsigned char* CONST_DATA gFieldTilesets[] = {
+  [FIELD_ARENA] = gFieldArenaTileset,
+  [FIELD_FOREST] = gFieldForestTileset,
+  [FIELD_WASTELAND] = gFieldWastelandTileset,
+  [FIELD_MOUNTAIN] = gFieldMountainTileset,
+  [FIELD_SOGEN] = gFieldSogenTileset,
+  [FIELD_UMI] = gFieldUmiTileset,
+  [FIELD_YAMI] = gFieldYamiTileset
 };
 
-static const unsigned short (* CONST_DATA g8E0D97C[])[31] = {
-  [FIELD_ARENA] = g80F4B08,
-  [FIELD_FOREST] = g80F71B4,
-  [FIELD_WASTELAND] = g80F9948,
-  [FIELD_MOUNTAIN] = g80FBEC8,
-  [FIELD_SOGEN] = g80FE0A4,
-  [FIELD_UMI] = g8100354,
-  [FIELD_YAMI] = g81024F0
+static const unsigned short (* CONST_DATA gFieldTilemaps[])[31] = {
+  [FIELD_ARENA] = gFieldArenaTilemapRows,
+  [FIELD_FOREST] = gFieldForestTilemapRows,
+  [FIELD_WASTELAND] = gFieldWastelandTilemapRows,
+  [FIELD_MOUNTAIN] = gFieldMountainTilemapRows,
+  [FIELD_SOGEN] = gFieldSogenTilemapRows,
+  [FIELD_UMI] = gFieldUmiTilemapRows,
+  [FIELD_YAMI] = gFieldYamiTilemapRows
 };
 
-static const unsigned short * CONST_DATA g8E0D998[] = {
-  [FIELD_ARENA] = g80F4AA8,
-  [FIELD_FOREST] = g80F7154,
-  [FIELD_WASTELAND] = g80F98E8,
-  [FIELD_MOUNTAIN] = g80FBE68,
-  [FIELD_SOGEN] = g80FE044,
-  [FIELD_UMI] = g81002F4,
-  [FIELD_YAMI] = g8102490
+static const unsigned short * CONST_DATA gFieldPalettes[] = {
+  [FIELD_ARENA] = gFieldArenaBoardPalette,
+  [FIELD_FOREST] = gFieldForestBoardPalette,
+  [FIELD_WASTELAND] = gFieldWastelandBoardPalette,
+  [FIELD_MOUNTAIN] = gFieldMountainBoardPalette,
+  [FIELD_SOGEN] = gFieldSogenBoardPalette,
+  [FIELD_UMI] = gFieldUmiBoardPalette,
+  [FIELD_YAMI] = gFieldYamiBoardPalette
 };
 
 
-void sub_803EE44 (void);
-void sub_8044D34 (void);
-void sub_8044DAC (void);
-void sub_8044DC8 (void);
+void ClearCbb4AndCbb5Buffers (void);
+void LoadOpponentHandFieldGfx (void);
+void LoadOpponentHandCharblocksAndPalettes (void);
+void RunOpponentHandVBlankCallback (void);
 
 
-void sub_8043EF4 (void) {
+void MirrorDuelCursorCoordinates (void) {
   gDuelCursor.currentX = 4 - gDuelCursor.currentX;
   switch (gDuelCursor.currentY) {
     case 0:
@@ -115,10 +115,10 @@ void MoveCursorLeft (void) {
 }
 
 unsigned short GetBoardCursorCornerXCoord (enum CursorCorner corner) {
-  return sub_80575E0(gDuelCursor.currentX, gDuelCursor.currentY) + g8E0D954[corner];
+  return GetFieldCardXCoord(gDuelCursor.currentX, gDuelCursor.currentY) + gCardXTable[corner];
 }
 unsigned char GetBoardCursorCornerYCoord (enum CursorCorner corner) {
-  return sub_8057600(gDuelCursor.currentX, gDuelCursor.currentY) + g8E0D958[corner];
+  return GetFieldCardScrolledYCoord(gDuelCursor.currentX, gDuelCursor.currentY) + gCardScrollYTable[corner];
 }
 
 // TODO/UB?: doesn't return a value; only way to match? (might be UB only if return value is used?)
@@ -166,15 +166,15 @@ void SetCursorToCardDest (void) {
   gDuelCursor.currentY = gDuelCursor.destY;
 }
 
-void sub_804413C (void) {
-  gDuelCursor.unk5 = 0;
+void ResetCursorPhaseToZero (void) {
+  gDuelCursor.phase = 0;
 }
 
-void sub_8044148 (void) {
-  gDuelCursor.unk5 = g8E0D95C[gDuelCursor.unk5];
+void MapCursorPhaseThroughTable (void) {
+  gDuelCursor.phase = gDuelCursorPhaseNext[gDuelCursor.phase];
 }
 
-void sub_8044160 (unsigned char arg0) {
+void SetCursorToDestForBattleResultCodes (unsigned char arg0) {
   switch (arg0) {
     case 0:
       break;
@@ -198,28 +198,28 @@ void sub_8044160 (unsigned char arg0) {
 void MonsterActionMenu (void);
 void HandlePlayerBackrowAction (void);
 void DisplayNumRequiredTributesTextbox (unsigned char);
-void sub_80442AC (void);
+void SelectHandCardForPlacement (void);
 void SelectZone (struct DuelCard *zone);
 void CopySelectedCardToZone (struct DuelCard *zone);
 void DisplayCardInfoBar (void);
-void sub_8041E70 (unsigned char, unsigned char);
+void AdjustBackgroundForCursorRowChange (unsigned char, unsigned char);
 void CheckWinConditionExodia (void);
 u32 HandlePlayerMonsterAction (void);
-void sub_8044570 (void);
+void InitiateMonsterAttack (void);
 void UpdateDuelGfxExceptField (void);
-void sub_801BC00 (void);
+void RunMonsterAttackScreenWithLinkText (void);
 void UpdateAllDuelGfx (void);
 void ActivateTrapEffect ();
 s8 GetLastNonEmptyMonZoneId (struct DuelCard** zonePtr);
 s8 GetFirstNonEmptyMonZoneId (struct DuelCard** zonePtr);
-void sub_80449D8 (void);
-u16 sub_8044B68(void);
+void PlaceSelectedCardAtCursor (void);
+u16 PollOpponentHandExitButtons(void);
 void BMenuMain (void);
-void sub_8044D00 (void);
+void InitOpponentHandScreen (void);
 
 extern u16 gNewButtons;
 
-void sub_80441D0 (void) {
+void HandleAButtonDefaultAction (void) {
   switch (gDuelCursor.currentY) {
     case 2:
       if (gFixedZones[2][gDuelCursor.currentX]->id != CARD_NONE && !gFixedZones[2][gDuelCursor.currentX]->isLocked) {
@@ -259,7 +259,7 @@ void sub_80441D0 (void) {
         }
         else {
           PlayMusic(SFX_SELECT);
-          sub_80442AC();
+          SelectHandCardForPlacement();
         }
       }
       break;
@@ -269,7 +269,7 @@ void sub_80441D0 (void) {
   }
 }
 
-void sub_80442AC (void) {
+void SelectHandCardForPlacement (void) {
   u16 id = gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id;
   SelectZone(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
   gDuelCursor.state = 1;
@@ -289,13 +289,13 @@ void sub_80442AC (void) {
       break;
   }
   DisplayCardInfoBar();
-  sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
+  AdjustBackgroundForCursorRowChange(gDuelCursor.destY, gDuelCursor.currentY);
 }
 
 void MonsterActionMenu (void) {
   switch (HandlePlayerMonsterAction()) {
     case 1:
-      sub_8044570();
+      InitiateMonsterAttack();
       break;
     case 2:
       if (!gTurnDuelistBattleState[ACTIVE_DUELIST]->defenseBlocked) {
@@ -356,7 +356,7 @@ void MonsterActionMenu (void) {
 }
 
 
-void sub_8044570 (void) {
+void InitiateMonsterAttack (void) {
   unsigned char turn = WhoseTurn();
   if (GetDuelistStatus(turn) == DUELIST_STATUS_CANNOT_ATTACK || gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) { // attacking forbidden
     PlayMusic(SFX_FORBIDDEN);
@@ -376,9 +376,9 @@ void sub_8044570 (void) {
       HandleAtkAndLifePointsAction();
       CheckGraveyardAndLoserFlags();
       gDuelCursor.state = 0;
-      sub_801BC00();
+      RunMonsterAttackScreenWithLinkText();
       UpdateAllDuelGfx();
-      sub_8022080();
+      WaitForLinkSync();
     }
     else {
       PlayMusic(SFX_ATTACK_REBUFFED);
@@ -395,7 +395,7 @@ void sub_8044570 (void) {
     gDuelCursor.currentX = GetLastNonEmptyMonZoneId(&gFixedZones[1][4]);
     gDuelCursor.currentY = 1;
     DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
+    AdjustBackgroundForCursorRowChange(gDuelCursor.destY, gDuelCursor.currentY);
     UpdateDuelGfxExceptField();
   }
 }
@@ -430,7 +430,7 @@ void HandlePlayerBackrowAction (void) {
       break;
   }
   DisplayCardInfoBar();
-  sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
+  AdjustBackgroundForCursorRowChange(gDuelCursor.destY, gDuelCursor.currentY);
 }
 
 // equip spells (and Elegant Egotist, Metalmorph, etc.) must target a monster to activate
@@ -488,9 +488,9 @@ void TryAttackWithMonster (void) {
       CheckGraveyardAndLoserFlags();
       gDuelCursor.state = 0;
       SetCursorToCardDest();
-      sub_801BC00();
+      RunMonsterAttackScreenWithLinkText();
       UpdateAllDuelGfx();
-      sub_8022080();
+      WaitForLinkSync();
     }
     else {
       ActivateTrapEffect();
@@ -510,7 +510,7 @@ static void TryPlaceSelectedCardOnField (void) {
     case TYPE_GROUP_RITUAL:
       if (gDuelCursor.currentY == 3) {
         PlayMusic(SFX_PLACE_CARD);
-        sub_80449D8();
+        PlaceSelectedCardAtCursor();
         CheckWinConditionFINAL();
         TryActivatingPermanentEffects();
       }
@@ -529,13 +529,13 @@ static void TryPlaceSelectedCardOnField (void) {
         BlockTurnSummoning(ACTIVE_DUELIST);
         LockMonsterCardsInRow(4);
         ResetNumTributes();
-        sub_80449D8();
+        PlaceSelectedCardAtCursor();
         TryActivatingPermanentEffects();
       }
   }
 }
 
-void sub_80449D8 (void) {
+void PlaceSelectedCardAtCursor (void) {
   ClearZone(gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
   CopySelectedCardToZone(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
   gDuelCursor.state = 0;
@@ -548,40 +548,40 @@ void OpenBMenu (void) {
   BMenuMain();
 }
 
-void sub_8044A30 (void) {
+void CancelHandCardSelection (void) {
   unsigned char currY;
   PlayMusic(SFX_CANCEL);
   currY = gDuelCursor.currentY;
   gDuelCursor.state = 0;
   SetCursorToCardDest();
   DisplayCardInfoBar();
-  sub_8041E70(currY, gDuelCursor.currentY);
+  AdjustBackgroundForCursorRowChange(currY, gDuelCursor.currentY);
 }
 
-void sub_8044A5C (void) {
+void CancelEquipSpellSelection (void) {
   unsigned char currY;
   PlayMusic(SFX_CANCEL);
   currY = gDuelCursor.currentY;
   gDuelCursor.state = 0;
   SetCursorToCardDest();
   DisplayCardInfoBar();
-  sub_8041E70(currY, gDuelCursor.currentY);
+  AdjustBackgroundForCursorRowChange(currY, gDuelCursor.currentY);
 }
 
-void sub_8044A88 (void) {
+void CancelAttackTargetSelection (void) {
   unsigned char currY;
   PlayMusic(SFX_CANCEL);
   currY = gDuelCursor.currentY;
   gDuelCursor.state = 0;
   SetCursorToCardDest();
   DisplayCardInfoBar();
-  sub_8041E70(currY, gDuelCursor.currentY);
+  AdjustBackgroundForCursorRowChange(currY, gDuelCursor.currentY);
 }
 
 void HandleAButtonAction (void) {
   switch (gDuelCursor.state) {
     case 0:
-      sub_80441D0();
+      HandleAButtonDefaultAction();
       break;
     case 1: //HAND_CARD_SELECTED
       TryPlaceSelectedCardOnField();
@@ -601,24 +601,24 @@ void HandleBButtonAction (void) {
       OpenBMenu();
       break;
     case 1:
-      sub_8044A30();
+      CancelHandCardSelection();
       break;
     case 2:
-      sub_8044A5C();
+      CancelEquipSpellSelection();
       break;
     case 4:
-      sub_8044A88();
+      CancelAttackTargetSelection();
       break;
   }
 }
 
-void sub_8044B2C (void) {
+void ShowOpponentHandScreen (void) {
   unsigned char r4;
   PlayMusic(SFX_SELECT);
-  sub_8044D00();
+  InitOpponentHandScreen();
   r4 = 1;
   while (r4) {
-    switch (sub_8044B68()) {
+    switch (PollOpponentHandExitButtons()) {
       case 2:
         r4 = 0;
         break;
@@ -634,7 +634,7 @@ void sub_8044B2C (void) {
   PlayMusic(SFX_CANCEL);
 }
 
-u16 sub_8044B68 (void) {
+u16 PollOpponentHandExitButtons (void) {
   if (gNewButtons & R_BUTTON)
     return 0x100;
   if (gNewButtons & B_BUTTON)
@@ -644,7 +644,7 @@ u16 sub_8044B68 (void) {
 
 extern u16 gOamBuffer[];
 
-void sub_8044B90 (void) {
+void RenderOpponentHandCardsToVram (void) {
   const unsigned char arr[] = {0x10, 0x3C, 0x68, 0x94, 0xC0};
   unsigned char i;
   unsigned char *ptr;
@@ -656,11 +656,11 @@ void sub_8044B90 (void) {
       continue;
     ptr = &gBgVram.cbb0[(i % 4 * 256) | ((i / 4 << 12) + (0x10 << 12))];
     if (gTurnHands[INACTIVE_DUELIST][4 - i]->isFaceUp) {
-      sub_80573D0(ptr, cardId);
-      sub_80576B4(ptr, cardId);
-      sub_80576EC(ptr, cardId);
-      sub_80572A8(ptr, gTurnHands[INACTIVE_DUELIST][4 - i]);
-      sub_805733C(ptr, gTurnHands[INACTIVE_DUELIST][4 - i]);
+      CopyMiniCardTiles(ptr, cardId);
+      CopyFieldMiniCardAttributeIconTile(ptr, cardId);
+      CopyFieldMiniCardNumTributesTile(ptr, cardId);
+      CopyMiniCardAtkOverlayTiles(ptr, gTurnHands[INACTIVE_DUELIST][4 - i]);
+      CopyMiniCardDefOverlayTiles(ptr, gTurnHands[INACTIVE_DUELIST][4 - i]);
     }
     else {
       CopyFaceDownCardTiles(ptr);
@@ -691,26 +691,26 @@ void sub_8044B90 (void) {
   oam[3].affineParam = -257;
 }
 
-void sub_8044D00 (void) {
-  sub_803EE44();
-  sub_8044D34();
-  sub_8044B90();
+void InitOpponentHandScreen (void) {
+  ClearCbb4AndCbb5Buffers();
+  LoadOpponentHandFieldGfx();
+  RenderOpponentHandCardsToVram();
   SetVBlankCallback(DisableDisplay);
   WaitForVBlank();
-  sub_8044DAC();
-  SetVBlankCallback(sub_8044DC8);
+  LoadOpponentHandCharblocksAndPalettes();
+  SetVBlankCallback(RunOpponentHandVBlankCallback);
   WaitForVBlank();
 }
 
-void sub_8044D34 (void) {
+void LoadOpponentHandFieldGfx (void) {
   unsigned char i;
-  HuffUnComp(g8E0D960[gDuel.field], gBgVram.cbb0);
+  HuffUnComp(gFieldTilesets[gDuel.field], gBgVram.cbb0);
   for (i = 0; i < 20; i++)
-    CpuCopy16(g8E0D97C[gDuel.field][i], gBgVram.cbb0 + 0xF800 + i * 64, 62);
-  CpuCopy16(g8E0D998[gDuel.field], gPaletteBuffer, 96);
+    CpuCopy16(gFieldTilemaps[gDuel.field][i], gBgVram.cbb0 + 0xF800 + i * 64, 62);
+  CpuCopy16(gFieldPalettes[gDuel.field], gPaletteBuffer, 96);
 }
 
-void sub_8044DAC (void) {
+void LoadOpponentHandCharblocksAndPalettes (void) {
   LoadCharblock0();
   LoadCharblock3();
   LoadCharblock4();
@@ -718,7 +718,7 @@ void sub_8044DAC (void) {
   LoadPalettes();
 }
 
-void sub_8044DC8 (void) {
+void RunOpponentHandVBlankCallback (void) {
   LoadOam();
   gBG0HOFS = 0;
   gBG0VOFS = 0;

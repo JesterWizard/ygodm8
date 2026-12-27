@@ -1,7 +1,7 @@
 #include "global.h"
 
-static unsigned char gUnk201CB38;
-static signed char gUnk201CB39;
+static unsigned char sUnusedByteA;
+static signed char sUnusedSignedByteA;
 static signed char sFiller201CB3A[2];
 struct StatMod gStatMod;
 struct CardInfo gCardInfo;
@@ -57,67 +57,67 @@ static CONST_DATA unsigned char TypeGermanRitualTiles[] = INCBIN_U8("graphics/ca
 static CONST_DATA unsigned char TypeItalianRitualTiles[] = INCBIN_U8("graphics/cards/types/italian_ritual.4bpp");
 static CONST_DATA unsigned char TypeSpanishRitualTiles[] = INCBIN_U8("graphics/cards/types/spanish_ritual.4bpp");
 
-static const unsigned char g808FA10[] = INCBIN_U8("graphics/cards/attributes/english_shadow.4bpp");
+static const unsigned char gCardAttributeIconK[] = INCBIN_U8("graphics/cards/attributes/english_shadow.4bpp");
 static CONST_DATA unsigned char gAttributeShadowFrenchTiles[] = INCBIN_U8("graphics/cards/attributes/french_shadow.4bpp");
 static CONST_DATA unsigned char gAttributeShadowGermanTiles[] = INCBIN_U8("graphics/cards/attributes/german_shadow.4bpp");
 static CONST_DATA unsigned char gAttributeShadowItalianTiles[] = INCBIN_U8("graphics/cards/attributes/italian_shadow.4bpp");
 static CONST_DATA unsigned char gAttributeShadowSpanishTiles[] = INCBIN_U8("graphics/cards/attributes/spanish_shadow.4bpp");
 
-static const unsigned char g808FA90[] = INCBIN_U8("graphics/cards/attributes/english_light.4bpp");
+static const unsigned char gCardAttributeIconJ[] = INCBIN_U8("graphics/cards/attributes/english_light.4bpp");
 static CONST_DATA unsigned char gAttributeLightFrenchTiles[] = INCBIN_U8("graphics/cards/attributes/french_light.4bpp");
 static CONST_DATA unsigned char gAttributeLightGermanTiles[] = INCBIN_U8("graphics/cards/attributes/german_light.4bpp");
 static CONST_DATA unsigned char gAttributeLightItalianTiles[] = INCBIN_U8("graphics/cards/attributes/italian_light.4bpp");
 static CONST_DATA unsigned char gAttributeLightSpanishTiles[] = INCBIN_U8("graphics/cards/attributes/spanish_light.4bpp");
 
-static const unsigned char g808FB10[] = INCBIN_U8("graphics/cards/attributes/english_fiend.4bpp");
+static const unsigned char gCardAttributeIconI[] = INCBIN_U8("graphics/cards/attributes/english_fiend.4bpp");
 static CONST_DATA unsigned char gAttributeFiendFrenchTiles[] = INCBIN_U8("graphics/cards/attributes/french_fiend.4bpp");
 static CONST_DATA unsigned char gAttributeFiendGermanTiles[] = INCBIN_U8("graphics/cards/attributes/german_fiend.4bpp");
 static CONST_DATA unsigned char gAttributeFiendItalianTiles[] = INCBIN_U8("graphics/cards/attributes/italian_fiend.4bpp");
 static CONST_DATA unsigned char gAttributeFiendSpanishTiles[] = INCBIN_U8("graphics/cards/attributes/spanish_fiend.4bpp");
 
-static const unsigned char g808FB90[] = INCBIN_U8("graphics/cards/attributes/english_dream.4bpp");
+static const unsigned char gCardAttributeIconH[] = INCBIN_U8("graphics/cards/attributes/english_dream.4bpp");
 static CONST_DATA unsigned char gAttributeDreamFrenchTiles[] = INCBIN_U8("graphics/cards/attributes/french_dream.4bpp");
 static CONST_DATA unsigned char gAttributeDreamGermanTiles[] = INCBIN_U8("graphics/cards/attributes/german_dream.4bpp");
 static CONST_DATA unsigned char gAttributeDreamItalianTiles[] = INCBIN_U8("graphics/cards/attributes/italian_dream.4bpp");
 static CONST_DATA unsigned char gAttributeDreamSpanishTiles[] = INCBIN_U8("graphics/cards/attributes/spanish_dream.4bpp");
 
-static const unsigned char g808FC10[] = INCBIN_U8("graphics/cards/attributes/english_pyro.4bpp");
+static const unsigned char gCardAttributeIconG[] = INCBIN_U8("graphics/cards/attributes/english_pyro.4bpp");
 static CONST_DATA unsigned char gAttributePyroFrenchTiles[] = INCBIN_U8("graphics/cards/attributes/french_pyro.4bpp");
 static CONST_DATA unsigned char gAttributePyroGermanTiles[] = INCBIN_U8("graphics/cards/attributes/german_pyro.4bpp");
 static CONST_DATA unsigned char gAttributePyroItalianTiles[] = INCBIN_U8("graphics/cards/attributes/italian_pyro.4bpp");
 static CONST_DATA unsigned char gAttributePyroSpanishTiles[] = INCBIN_U8("graphics/cards/attributes/spanish_pyro.4bpp");
 
-static const unsigned char g808FC90[] = INCBIN_U8("graphics/cards/attributes/english_forest.4bpp");
+static const unsigned char gCardAttributeIconF[] = INCBIN_U8("graphics/cards/attributes/english_forest.4bpp");
 static CONST_DATA unsigned char gAttributeForestFrenchTiles[] = INCBIN_U8("graphics/cards/attributes/french_forest.4bpp");
 static CONST_DATA unsigned char gAttributeForestGermanTiles[] = INCBIN_U8("graphics/cards/attributes/german_forest.4bpp");
 static CONST_DATA unsigned char gAttributeForestItalianTiles[] = INCBIN_U8("graphics/cards/attributes/italian_forest.4bpp");
 static CONST_DATA unsigned char gAttributeForestSpanishTiles[] = INCBIN_U8("graphics/cards/attributes/spanish_forest.4bpp");
 
-static const unsigned char g808FD10[] = INCBIN_U8("graphics/cards/attributes/english_wind.4bpp");
+static const unsigned char gCardAttributeIconE[] = INCBIN_U8("graphics/cards/attributes/english_wind.4bpp");
 static CONST_DATA unsigned char gAttributeWindFrenchTiles[] = INCBIN_U8("graphics/cards/attributes/french_wind.4bpp");
 static CONST_DATA unsigned char gAttributeWindGermanTiles[] = INCBIN_U8("graphics/cards/attributes/german_wind.4bpp");
 static CONST_DATA unsigned char gAttributeWindItalianTiles[] = INCBIN_U8("graphics/cards/attributes/italian_wind.4bpp");
 static CONST_DATA unsigned char gAttributeWindSpanishTiles[] = INCBIN_U8("graphics/cards/attributes/spanish_wind.4bpp");
 
-static const unsigned char g808FD90[] = INCBIN_U8("graphics/cards/attributes/english_earth.4bpp");
+static const unsigned char gCardAttributeIconD[] = INCBIN_U8("graphics/cards/attributes/english_earth.4bpp");
 static CONST_DATA unsigned char gAttributeEarthFrenchTiles[] = INCBIN_U8("graphics/cards/attributes/french_earth.4bpp");
 static CONST_DATA unsigned char gAttributeEarthGermanTiles[] = INCBIN_U8("graphics/cards/attributes/german_earth.4bpp");
 static CONST_DATA unsigned char gAttributeEarthItalianTiles[] = INCBIN_U8("graphics/cards/attributes/italian_earth.4bpp");
 static CONST_DATA unsigned char gAttributeEarthSpanishTiles[] = INCBIN_U8("graphics/cards/attributes/spanish_earth.4bpp");
 
-static const unsigned char g808FE10[] = INCBIN_U8("graphics/cards/attributes/english_thunder.4bpp");
+static const unsigned char gCardAttributeIconC[] = INCBIN_U8("graphics/cards/attributes/english_thunder.4bpp");
 static CONST_DATA unsigned char gAttributeThunderFrenchTiles[] = INCBIN_U8("graphics/cards/attributes/french_thunder.4bpp");
 static CONST_DATA unsigned char gAttributeThunderGermanTiles[] = INCBIN_U8("graphics/cards/attributes/german_thunder.4bpp");
 static CONST_DATA unsigned char gAttributeThunderItalianTiles[] = INCBIN_U8("graphics/cards/attributes/italian_thunder.4bpp");
 static CONST_DATA unsigned char gAttributeThunderSpanishTiles[] = INCBIN_U8("graphics/cards/attributes/spanish_thunder.4bpp");
 
-static const unsigned char g808FE90[] = INCBIN_U8("graphics/cards/attributes/english_aqua.4bpp");
+static const unsigned char gCardAttributeIconB[] = INCBIN_U8("graphics/cards/attributes/english_aqua.4bpp");
 static CONST_DATA unsigned char gAttributeAquaFrenchTiles[] = INCBIN_U8("graphics/cards/attributes/french_aqua.4bpp");
 static CONST_DATA unsigned char gAttributeAquaGermanTiles[] = INCBIN_U8("graphics/cards/attributes/german_aqua.4bpp");
 static CONST_DATA unsigned char gAttributeAquaItalianTiles[] = INCBIN_U8("graphics/cards/attributes/italian_aqua.4bpp");
 static CONST_DATA unsigned char gAttributeAquaSpanishTiles[] = INCBIN_U8("graphics/cards/attributes/spanish_aqua.4bpp");
 
-static const unsigned char g808FF10[] = INCBIN_U8("graphics/cards/attributes/english_divine.4bpp");
+static const unsigned char gCardAttributeIconA[] = INCBIN_U8("graphics/cards/attributes/english_divine.4bpp");
 static CONST_DATA unsigned char gAttributeDivineFrenchTiles[] = INCBIN_U8("graphics/cards/attributes/french_divine.4bpp");
 static CONST_DATA unsigned char gAttributeDivineGermanTiles[] = INCBIN_U8("graphics/cards/attributes/german_divine.4bpp");
 static CONST_DATA unsigned char gAttributeDivineItalianTiles[] = INCBIN_U8("graphics/cards/attributes/italian_divine.4bpp");
@@ -161,11 +161,11 @@ static const unsigned short AttributeAquaPalette[] = INCBIN_U16("graphics/cards/
 static const unsigned short AttributeDivinePalette[] = INCBIN_U16("graphics/cards/attributes/english_divine.gbapal");
 
 
-extern const unsigned short g80903D0[]; //black palette (used for both type and attribute)
-extern const unsigned char g80903F0[]; //black tile (used for both type and attribute)
+extern const unsigned short gBlackPalette[]; //black palette (used for both type and attribute)
+extern const unsigned char gBlackTileGfx[]; //black tile (used for both type and attribute)
 
 const unsigned short * CONST_DATA gTypeIconPalettes[] = {
-  [TYPE_NONE] = g80903D0,
+  [TYPE_NONE] = gBlackPalette,
   [TYPE_DRAGON] = TypeDragonPalette,
   [TYPE_MAGICIAN] = TypeMagicianPalette,
   [TYPE_ZOMBIE] = TypeZombiePalette,
@@ -193,11 +193,11 @@ const unsigned short * CONST_DATA gTypeIconPalettes[] = {
 
 const unsigned char * CONST_DATA gTypeIconTiles[][NUM_LANGUAGES] = {
   [TYPE_NONE] = {
-    [ENGLISH] = g80903F0,
-    [FRENCH] = g80903F0,
-    [GERMAN] = g80903F0,
-    [ITALIAN] = g80903F0,
-    [SPANISH] = g80903F0
+    [ENGLISH] = gBlackTileGfx,
+    [FRENCH] = gBlackTileGfx,
+    [GERMAN] = gBlackTileGfx,
+    [ITALIAN] = gBlackTileGfx,
+    [SPANISH] = gBlackTileGfx
   },
   [TYPE_DRAGON] = {
     [ENGLISH] = TypeDragonTiles,
@@ -363,7 +363,7 @@ const unsigned char * CONST_DATA gTypeIconTiles[][NUM_LANGUAGES] = {
 };
 
 const unsigned short * CONST_DATA gAttributeIconPalettes[] = {
-  [ATTRIBUTE_NONE] = g80903D0,
+  [ATTRIBUTE_NONE] = gBlackPalette,
   [ATTRIBUTE_SHADOW] = AttributeShadowPalette,
   [ATTRIBUTE_LIGHT] = AttributeLightPalette,
   [ATTRIBUTE_FIEND] = AttributeFiendPalette,
@@ -379,84 +379,84 @@ const unsigned short * CONST_DATA gAttributeIconPalettes[] = {
 
 const unsigned char * CONST_DATA gAttributeIconTiles[][NUM_LANGUAGES] = {
   [ATTRIBUTE_NONE] = {
-    [ENGLISH] = g80903F0,
-    [FRENCH] = g80903F0,
-    [GERMAN] = g80903F0,
-    [ITALIAN] = g80903F0,
-    [SPANISH] = g80903F0
+    [ENGLISH] = gBlackTileGfx,
+    [FRENCH] = gBlackTileGfx,
+    [GERMAN] = gBlackTileGfx,
+    [ITALIAN] = gBlackTileGfx,
+    [SPANISH] = gBlackTileGfx
   },
   [ATTRIBUTE_SHADOW] = {
-    [ENGLISH] = g808FA10,
+    [ENGLISH] = gCardAttributeIconK,
     [FRENCH] = gAttributeShadowFrenchTiles,
     [GERMAN] = gAttributeShadowGermanTiles,
     [ITALIAN] = gAttributeShadowItalianTiles,
     [SPANISH] = gAttributeShadowSpanishTiles
   },
   [ATTRIBUTE_LIGHT] = {
-    [ENGLISH] = g808FA90,
+    [ENGLISH] = gCardAttributeIconJ,
     [FRENCH] = gAttributeLightFrenchTiles,
     [GERMAN] = gAttributeLightGermanTiles,
     [ITALIAN] = gAttributeLightItalianTiles,
     [SPANISH] = gAttributeLightSpanishTiles
   },
   [ATTRIBUTE_FIEND] = {
-    [ENGLISH] = g808FB10,
+    [ENGLISH] = gCardAttributeIconI,
     [FRENCH] = gAttributeFiendFrenchTiles,
     [GERMAN] = gAttributeFiendGermanTiles,
     [ITALIAN] = gAttributeFiendItalianTiles,
     [SPANISH] = gAttributeFiendSpanishTiles
   },
   [ATTRIBUTE_DREAM] = {
-    [ENGLISH] = g808FB90,
+    [ENGLISH] = gCardAttributeIconH,
     [FRENCH] = gAttributeDreamFrenchTiles,
     [GERMAN] = gAttributeDreamGermanTiles,
     [ITALIAN] = gAttributeDreamItalianTiles,
     [SPANISH] = gAttributeDreamSpanishTiles
   },
   [ATTRIBUTE_PYRO] = {
-    [ENGLISH] = g808FC10,
+    [ENGLISH] = gCardAttributeIconG,
     [FRENCH] = gAttributePyroFrenchTiles,
     [GERMAN] = gAttributePyroGermanTiles,
     [ITALIAN] = gAttributePyroItalianTiles,
     [SPANISH] = gAttributePyroSpanishTiles
   },
   [ATTRIBUTE_FOREST] = {
-    [ENGLISH] = g808FC90,
+    [ENGLISH] = gCardAttributeIconF,
     [FRENCH] = gAttributeForestFrenchTiles,
     [GERMAN] = gAttributeForestGermanTiles,
     [ITALIAN] = gAttributeForestItalianTiles,
     [SPANISH] = gAttributeForestSpanishTiles
   },
   [ATTRIBUTE_WIND] = {
-    [ENGLISH] = g808FD10,
+    [ENGLISH] = gCardAttributeIconE,
     [FRENCH] = gAttributeWindFrenchTiles,
     [GERMAN] = gAttributeWindGermanTiles,
     [ITALIAN] = gAttributeWindItalianTiles,
     [SPANISH] = gAttributeWindSpanishTiles
   },
   [ATTRIBUTE_EARTH] = {
-    [ENGLISH] = g808FD90,
+    [ENGLISH] = gCardAttributeIconD,
     [FRENCH] = gAttributeEarthFrenchTiles,
     [GERMAN] = gAttributeEarthGermanTiles,
     [ITALIAN] = gAttributeEarthItalianTiles,
     [SPANISH] = gAttributeEarthSpanishTiles
   },
   [ATTRIBUTE_THUNDER] = {
-    [ENGLISH] = g808FE10,
+    [ENGLISH] = gCardAttributeIconC,
     [FRENCH] = gAttributeThunderFrenchTiles,
     [GERMAN] = gAttributeThunderGermanTiles,
     [ITALIAN] = gAttributeThunderItalianTiles,
     [SPANISH] = gAttributeThunderSpanishTiles
   },
   [ATTRIBUTE_AQUA] = {
-    [ENGLISH] = g808FE90,
+    [ENGLISH] = gCardAttributeIconB,
     [FRENCH] = gAttributeAquaFrenchTiles,
     [GERMAN] = gAttributeAquaGermanTiles,
     [ITALIAN] = gAttributeAquaItalianTiles,
     [SPANISH] = gAttributeAquaSpanishTiles
   },
   [ATTRIBUTE_DIVINE] = {
-    [ENGLISH] = g808FF10,
+    [ENGLISH] = gCardAttributeIconA,
     [FRENCH] = gAttributeDivineFrenchTiles,
     [GERMAN] = gAttributeDivineGermanTiles,
     [ITALIAN] = gAttributeDivineItalianTiles,
@@ -464,24 +464,24 @@ const unsigned char * CONST_DATA gAttributeIconTiles[][NUM_LANGUAGES] = {
   }
 };
 
-static void sub_800B2B0 (void);
+static void CopyPlayerCardGfxToVram (void);
 static unsigned short GetStageModifiedStat(unsigned short stat, s8 stageMod);
 static unsigned short GetFieldModifiedStat(unsigned short stat, u8 fieldMod);
-static void sub_800BA04 (void);
-static void sub_800BC24 (void);
-static void sub_800BCC4 (void);
-static void sub_800BCEC (void);
+static void PrintCardNameOnDetailScreen (void);
+static void PrintCardCostOnDetailScreen (void);
+static void PrintCardAttributeOnDetailScreen (void);
+static void PrintCardTypeOnDetailScreen (void);
 static unsigned char* GetCardName (unsigned short);
 
 
-extern unsigned short g08097C94[];
-extern unsigned short (*gUnk_8E0136C)[][14];
-extern unsigned short *gUnk_8E01368;
-extern u8 *gUnk_8E01364;
-extern u8 gUnk8094C37[];
-extern u8 gUnk8094CC3[];
-extern u8 gUnk8094FE4[NUM_FIELDS][NUM_CARD_TYPES];
-extern u8* gUnk8F985E0[];
+extern unsigned short gUiTextPalettes[];
+extern unsigned short (*gTileBufferC)[][14];
+extern unsigned short *gTileBufferB;
+extern u8 *gTileBufferA;
+extern u8 gRomData_002[];
+extern u8 gMonsterEffectFlags[];
+extern u8 gFieldStatModifiers[NUM_FIELDS][NUM_CARD_TYPES];
+extern u8* gCardDescriptionTable[];
 extern u32 gCardCosts[];
 extern u8 gCardAttributes[];
 extern u8 gCardLevels[];
@@ -491,26 +491,26 @@ extern u8 gCardMagicEffect[];
 extern u8 gCardMonsterEffects[];
 extern u8 gCardTrapEffect[];
 extern u8 gDuelistLevelTooLowText[];
-extern unsigned short gUnk_808ECD0[];
-extern unsigned short gUnk_808ECF0[];
+extern unsigned short gTrunkCharPalette[];
+extern unsigned short gTrunkPalette2[];
 
 
 extern u8 gStarTile[];
 extern u8 gSwordTile[];
 extern u8 gShieldTile[];
 
-extern unsigned short gUnk_808E820[][30];
-extern u8 gUnk8DFB8A8[]; //french summon/cost tiles
-extern u8 gUnk8DFBAE8[]; //german type/summon/cost tiles
-extern u8 gUnk8DFBDE8[]; //italian and spanish type/summon/cost tiles (Type is spelled the same for both)
+extern unsigned short gTrunkBgRowsA[][30];
+extern u8 gTypeSummonCostTilesFrench[]; //french summon/cost tiles
+extern u8 gTypeSummonCostTilesGerman[]; //german type/summon/cost tiles
+extern u8 gTypeSummonCostTilesItalian[]; //italian and spanish type/summon/cost tiles (Type is spelled the same for both)
 void *GetCardAttributeString(u8 attribute);
 void *GetCardTypeString(u8 type);
 
 extern u8* gCardNames[];
-extern u8* g8DFCF0C[];
-extern unsigned short gUnk8097D94[][31]; //248x160p (31x20t) tilemap
-extern u32 g0809553C[]; //tileset
-extern unsigned short g809508C[][30];
+extern u8* gCardDescriptionPtrs[];
+extern unsigned short gRomTileRows_001[][31]; //248x160p (31x20t) tilemap
+extern u32 gCardBgTileset[]; //tileset
+extern unsigned short gMenuSbbRows[][30];
 
 
 
@@ -518,33 +518,33 @@ extern unsigned short g809508C[][30];
 //functions that display the big cards during an attack in a duel?
 
 //copy opponent card gfx
-static void sub_800B200 (void) {
+static void CopyOpponentCardGfxToVram (void) {
   unsigned short i;
   PrintCard();
   for (i = 0; i < 19; i++)
-    CpuCopy32((*gUnk_8E0136C)[i], gBgVram.cbb0 + 0xF862 + i * 64, 28);
+    CpuCopy32((*gTileBufferC)[i], gBgVram.cbb0 + 0xF862 + i * 64, 28);
   for (i = 64; i < 0x4000; i++)
-    gUnk_8E01364[i] |= 0x80;
-  CpuCopy16(gUnk_8E01368, gPaletteBuffer + 0x80, 256);
-  CpuCopy16(gUnk_8E01364, gBgVram.cbb1, 0x4000);
+    gTileBufferA[i] |= 0x80;
+  CpuCopy16(gTileBufferB, gPaletteBuffer + 0x80, 256);
+  CpuCopy16(gTileBufferA, gBgVram.cbb1, 0x4000);
 }
 
 //arg0: 0 = copy opponent card gfx, 1 = copy player's, 2 = copy both
-void sub_800B288 (unsigned char arg0) {
+void CopyCardGfxForAttackScreen (unsigned char arg0) {
   if (arg0 == 0 || arg0 == 2)
-    sub_800B200();
+    CopyOpponentCardGfxToVram();
   if (arg0 == 1 || arg0 == 2)
-    sub_800B2B0();
+    CopyPlayerCardGfxToVram();
 }
 
 //copy player card gfx
-static void sub_800B2B0 (void) {
+static void CopyPlayerCardGfxToVram (void) {
   unsigned char i;
   PrintCard();
   for (i = 0; i < 19; i++)
-    CpuCopy32((*gUnk_8E0136C)[i], gBgVram.cbb0 + 0xF040 + i * 64, 28);
-  CpuCopy16(gUnk_8E01368, gPaletteBuffer, 256);
-  CpuCopy16(gUnk_8E01364, gBgVram.cbb0, 0x4000);
+    CpuCopy32((*gTileBufferC)[i], gBgVram.cbb0 + 0xF040 + i * 64, 28);
+  CpuCopy16(gTileBufferB, gPaletteBuffer, 256);
+  CpuCopy16(gTileBufferA, gBgVram.cbb0, 0x4000);
 }
 
 void SetFinalStat(struct StatMod* ptr)
@@ -552,19 +552,19 @@ void SetFinalStat(struct StatMod* ptr)
     SetCardInfo(ptr->card);
     if (gCardInfo.spellEffect == 2)
     {
-        gCardInfo.atk = GetFieldModifiedStat(gCardInfo.atk, gUnk8094FE4[ptr->field][gCardInfo.type]);
-        gCardInfo.def = GetFieldModifiedStat(gCardInfo.def, gUnk8094FE4[ptr->field][gCardInfo.type]);
+        gCardInfo.atk = GetFieldModifiedStat(gCardInfo.atk, gFieldStatModifiers[ptr->field][gCardInfo.type]);
+        gCardInfo.def = GetFieldModifiedStat(gCardInfo.def, gFieldStatModifiers[ptr->field][gCardInfo.type]);
         gCardInfo.atk = GetStageModifiedStat(gCardInfo.atk, ptr->stage);
         gCardInfo.def = GetStageModifiedStat(gCardInfo.def, ptr->stage);
     }
 }
 
 //unused?
-static void sub_800B384(void)
+static void ClearCardInfoToNoneCard(void)
 {
     gCardInfo.name = GetCardName(CARD_NONE);
     gCardInfo.nameUnused = GetCardName(CARD_NONE);
-    gCardInfo.description = gUnk8F985E0[CARD_NONE];
+    gCardInfo.description = gCardDescriptionTable[CARD_NONE];
     gCardInfo.cost = 0;
     gCardInfo.id = CARD_NONE;
     gCardInfo.atk = 0xFFFF;
@@ -577,9 +577,9 @@ static void sub_800B384(void)
     gCardInfo.monsterEffect = 0;
     gCardInfo.trapEffect = 0;
     gCardInfo.ritualEffect = 0;
-    gCardInfo.unk1E = 0;
-    gUnk201CB38 = 0;
-    gUnk201CB39 = 0;
+    gCardInfo.permanentEffectId = 0;
+    sUnusedByteA = 0;
+    sUnusedSignedByteA = 0;
 }
 
 void SetCardInfo(unsigned short id)
@@ -595,31 +595,31 @@ void SetCardInfo(unsigned short id)
     gCardInfo.spellEffect = gCardMagicEffect[id];
     gCardInfo.monsterEffect = gCardMonsterEffects[id];
     gCardInfo.trapEffect = gCardTrapEffect[id];
-    gCardInfo.ritualEffect = gUnk8094C37[gCardInfo.spellEffect];
-    gCardInfo.unk1E = gUnk8094CC3[id];
+    gCardInfo.ritualEffect = gRomData_002[gCardInfo.spellEffect];
+    gCardInfo.permanentEffectId = gMonsterEffectFlags[id];
     gCardInfo.name = GetCardName(id);
     gCardInfo.nameUnused = GetCardName(id);
-    gCardInfo.description = gUnk8F985E0[id];
+    gCardInfo.description = gCardDescriptionTable[id];
 }
 
 //unused?
-static void sub_800B4AC (unsigned short id)
+static void SetCardInfoWithGlobalStatMods (unsigned short id)
 {
     SetCardInfo(id);
     if (gCardInfo.spellEffect == 2)
     {
-        gCardInfo.atk = GetFieldModifiedStat(gCardInfo.atk, gUnk8094FE4[gUnk201CB38][gCardInfo.type]);
-        gCardInfo.def = GetFieldModifiedStat(gCardInfo.def, gUnk8094FE4[gUnk201CB38][gCardInfo.type]);
-        gCardInfo.atk = GetStageModifiedStat(gCardInfo.atk, gUnk201CB39);
-        gCardInfo.def = GetStageModifiedStat(gCardInfo.def, gUnk201CB39);
+        gCardInfo.atk = GetFieldModifiedStat(gCardInfo.atk, gFieldStatModifiers[sUnusedByteA][gCardInfo.type]);
+        gCardInfo.def = GetFieldModifiedStat(gCardInfo.def, gFieldStatModifiers[sUnusedByteA][gCardInfo.type]);
+        gCardInfo.atk = GetStageModifiedStat(gCardInfo.atk, sUnusedSignedByteA);
+        gCardInfo.def = GetStageModifiedStat(gCardInfo.def, sUnusedSignedByteA);
     }
 }
 
 //unused?
-static void sub_800B524 (u8 val, s8 val2)
+static void SetGlobalCardFieldAndStage (u8 val, s8 val2)
 {
-    gUnk201CB38 = val;
-    gUnk201CB39 = val2;
+    sUnusedByteA = val;
+    sUnusedSignedByteA = val2;
 }
 
 void SetCardInfoWithWarning (unsigned short* id)
@@ -662,74 +662,74 @@ static unsigned short GetFieldModifiedStat(unsigned short stat, u8 fieldMod)
     return stat;
 }
 
-void sub_800B618(void *r6) //card details screen gfx
+void LoadCardDetailScreenGraphics(void *r6) //card details screen gfx
 {
     u8 i;
 
     //copy each row of the tile map
     for (i = 0; i < 20; i++)
-        CpuCopy16(gUnk8097D94[i], gBgVram.sbb1F[i], 62);
+        CpuCopy16(gRomTileRows_001[i], gBgVram.sbb1F[i], 62);
     //copy tileset
-    LZ77UnCompWram(g0809553C, gBgVram.cbb2);
+    LZ77UnCompWram(gCardBgTileset, gBgVram.cbb2);
 
     //change type/summon/cost tiles depending on selected language
     //french doesn't copy 'Type' since it's spelled the same as English
     switch (gLanguage)
     {
     case FRENCH:
-        CpuFastSet(gUnk8DFB8A8, &gBgVram.cbb2[171*32], (6*32)/4);
-        CpuFastSet(&gUnk8DFB8A8[6*32], &gBgVram.cbb2[202*32], (6*32)/4);
-        CpuFastSet(&gUnk8DFB8A8[12*32], &gBgVram.cbb2[233*32], (3*32)/4);
-        CpuFastSet(&gUnk8DFB8A8[15*32], &gBgVram.cbb2[264*32], (3*32)/4);
+        CpuFastSet(gTypeSummonCostTilesFrench, &gBgVram.cbb2[171*32], (6*32)/4);
+        CpuFastSet(&gTypeSummonCostTilesFrench[6*32], &gBgVram.cbb2[202*32], (6*32)/4);
+        CpuFastSet(&gTypeSummonCostTilesFrench[12*32], &gBgVram.cbb2[233*32], (3*32)/4);
+        CpuFastSet(&gTypeSummonCostTilesFrench[15*32], &gBgVram.cbb2[264*32], (3*32)/4);
         break;
     case GERMAN:
-        CpuFastSet(gUnk8DFBAE8, &gBgVram.cbb2[109*32], (3*32)/4);
-        CpuFastSet(&gUnk8DFBAE8[3*32], &gBgVram.cbb2[140*32], (3*32)/4);
-        CpuFastSet(&gUnk8DFBAE8[6*32], &gBgVram.cbb2[171*32], (6*32)/4);
-        CpuFastSet(&gUnk8DFBAE8[12*32], &gBgVram.cbb2[202*32], (6*32)/4);
-        CpuFastSet(&gUnk8DFBAE8[18*32], &gBgVram.cbb2[233*32], (3*32)/4);
-        CpuFastSet(&gUnk8DFBAE8[21*32], &gBgVram.cbb2[264*32], (3*32)/4);
+        CpuFastSet(gTypeSummonCostTilesGerman, &gBgVram.cbb2[109*32], (3*32)/4);
+        CpuFastSet(&gTypeSummonCostTilesGerman[3*32], &gBgVram.cbb2[140*32], (3*32)/4);
+        CpuFastSet(&gTypeSummonCostTilesGerman[6*32], &gBgVram.cbb2[171*32], (6*32)/4);
+        CpuFastSet(&gTypeSummonCostTilesGerman[12*32], &gBgVram.cbb2[202*32], (6*32)/4);
+        CpuFastSet(&gTypeSummonCostTilesGerman[18*32], &gBgVram.cbb2[233*32], (3*32)/4);
+        CpuFastSet(&gTypeSummonCostTilesGerman[21*32], &gBgVram.cbb2[264*32], (3*32)/4);
         break;
     case ITALIAN:
-        CpuFastSet(gUnk8DFBDE8, &gBgVram.cbb2[109*32], (3*32)/4);
-        CpuFastSet(&gUnk8DFBDE8[3*32], &gBgVram.cbb2[140*32], (3*32)/4);
-        CpuFastSet(&gUnk8DFBDE8[6*32], &gBgVram.cbb2[171*32], (6*32)/4);
-        CpuFastSet(&gUnk8DFBDE8[12*32], &gBgVram.cbb2[202*32], (6*32)/4);
-        CpuFastSet(&gUnk8DFBDE8[18*32], &gBgVram.cbb2[233*32], (3*32)/4);
-        CpuFastSet(&gUnk8DFBDE8[21*32], &gBgVram.cbb2[264*32], (3*32)/4);
+        CpuFastSet(gTypeSummonCostTilesItalian, &gBgVram.cbb2[109*32], (3*32)/4);
+        CpuFastSet(&gTypeSummonCostTilesItalian[3*32], &gBgVram.cbb2[140*32], (3*32)/4);
+        CpuFastSet(&gTypeSummonCostTilesItalian[6*32], &gBgVram.cbb2[171*32], (6*32)/4);
+        CpuFastSet(&gTypeSummonCostTilesItalian[12*32], &gBgVram.cbb2[202*32], (6*32)/4);
+        CpuFastSet(&gTypeSummonCostTilesItalian[18*32], &gBgVram.cbb2[233*32], (3*32)/4);
+        CpuFastSet(&gTypeSummonCostTilesItalian[21*32], &gBgVram.cbb2[264*32], (3*32)/4);
         break;
     case SPANISH:
-        CpuFastSet(gUnk8DFBDE8, &gBgVram.cbb2[109*32], (3*32)/4);
-        CpuFastSet(&gUnk8DFBDE8[3*32], &gBgVram.cbb2[140*32], (3*32)/4);
-        CpuFastSet(&gUnk8DFBDE8[24*32], &gBgVram.cbb2[171*32], (6*32)/4);
-        CpuFastSet(&gUnk8DFBDE8[30*32], &gBgVram.cbb2[202*32], (6*32)/4);
-        CpuFastSet(&gUnk8DFBDE8[18*32], &gBgVram.cbb2[233*32], (3*32)/4);
-        CpuFastSet(&gUnk8DFBDE8[21*32], &gBgVram.cbb2[264*32], (2*32)/4);
-        CpuFastSet(&gUnk8DFBDE8[36*32], &gBgVram.cbb2[266*32], (1*32)/4);
+        CpuFastSet(gTypeSummonCostTilesItalian, &gBgVram.cbb2[109*32], (3*32)/4);
+        CpuFastSet(&gTypeSummonCostTilesItalian[3*32], &gBgVram.cbb2[140*32], (3*32)/4);
+        CpuFastSet(&gTypeSummonCostTilesItalian[24*32], &gBgVram.cbb2[171*32], (6*32)/4);
+        CpuFastSet(&gTypeSummonCostTilesItalian[30*32], &gBgVram.cbb2[202*32], (6*32)/4);
+        CpuFastSet(&gTypeSummonCostTilesItalian[18*32], &gBgVram.cbb2[233*32], (3*32)/4);
+        CpuFastSet(&gTypeSummonCostTilesItalian[21*32], &gBgVram.cbb2[264*32], (2*32)/4);
+        CpuFastSet(&gTypeSummonCostTilesItalian[36*32], &gBgVram.cbb2[266*32], (1*32)/4);
         break;
     }
 
-    CpuCopy32(g08097C94, &gPaletteBuffer[8 * 16], 256); // copy UI/text palette banks
+    CpuCopy32(gUiTextPalettes, &gPaletteBuffer[8 * 16], 256); // copy UI/text palette banks
 
     for (i = 0; i < 20; i++)
-        CpuCopy32(g809508C[i], gBgVram.sbb1E[i], 60);
+        CpuCopy32(gMenuSbbRows[i], gBgVram.sbb1E[i], 60);
 
-    sub_800BA04();         //print name on top
-    sub_800BC24();         //print cost
-    sub_800BCEC();         //print type
-    sub_800BCC4();         //print summon
-    sub_800BCB0(r6);       //print description
+    PrintCardNameOnDetailScreen();         //print name on top
+    PrintCardCostOnDetailScreen();         //print cost
+    PrintCardTypeOnDetailScreen();         //print type
+    PrintCardAttributeOnDetailScreen();         //print summon
+    CopyCardDescriptionTilesToVram(r6);       //print description
     PrintCard();
 
     for (i = 0; i < 19; i++)
-        CpuCopy16((*gUnk_8E0136C)[i], &gBgVram.sbb1D[i][32], 28);
+        CpuCopy16((*gTileBufferC)[i], &gBgVram.sbb1D[i][32], 28);
 
-    CpuCopy16(gUnk_8E01368, gPaletteBuffer, 256); //copy palette
-    CpuCopy16(gUnk_8E01364, gBgVram.cbb0, 0x4000);
+    CpuCopy16(gTileBufferB, gPaletteBuffer, 256); //copy palette
+    CpuCopy16(gTileBufferA, gBgVram.cbb0, 0x4000);
 }
 
 //unused?
-static void sub_800B884(void) {
+static void PrintCardIdDigitsToVramBuffer(void) {
   u16 n;
   u8 th;
   u8 h;
@@ -758,22 +758,22 @@ static void sub_800B884(void) {
     f = 1;
   dst = 0x2004420;
   if (f > 2)
-    sub_8020968((void*)dst, (((h + 0x824f) & 0xff) << 8) | (((h + 0x824f) & 0xff00) >> 8), 0x901);
+    CopyCharTilesToVRAMBuffer((void*)dst, (((h + 0x824f) & 0xff) << 8) | (((h + 0x824f) & 0xff00) >> 8), 0x901);
   else
-    sub_8020968((void*)dst, 0x4081, 0x100);
+    CopyCharTilesToVRAMBuffer((void*)dst, 0x4081, 0x100);
   dst += 32;
   if (f > 1)
-    sub_8020968((void*)dst, (((t + 0x824f) & 0xff) << 8) | (((t + 0x824f) & 0xff00) >> 8), 0x901);
+    CopyCharTilesToVRAMBuffer((void*)dst, (((t + 0x824f) & 0xff) << 8) | (((t + 0x824f) & 0xff00) >> 8), 0x901);
   else
-    sub_8020968((void*)dst, 0x4081, 0x100);
+    CopyCharTilesToVRAMBuffer((void*)dst, 0x4081, 0x100);
   dst += 96;
   if (f != 0)
-    sub_8020968((void*)dst, (((o + 0x824f) & 0xff) << 8) | (((o + 0x824f) & 0xff00) >> 8), 0x901);
+    CopyCharTilesToVRAMBuffer((void*)dst, (((o + 0x824f) & 0xff) << 8) | (((o + 0x824f) & 0xff00) >> 8), 0x901);
   else
-    sub_8020968((void*)dst, 0x4081, 0x100);
+    CopyCharTilesToVRAMBuffer((void*)dst, 0x4081, 0x100);
 }
 
-static void sub_800BA04(void)
+static void PrintCardNameOnDetailScreen(void)
 {
     u8 buf[124];
     const u8 *name;
@@ -902,7 +902,7 @@ static void sub_800BA04(void)
         CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32], buf, 0x901);
 }
 /*
-static void sub_800BA04(void)
+static void PrintCardNameOnDetailScreen(void)
 {
     u8 *name, *r3;
     u8 r2, r5, ip, sl, r7;
@@ -957,7 +957,7 @@ static void sub_800BA04(void)
 }*/
 
 /*
-static void sub_800BC24(void)
+static void PrintCardCostOnDetailScreen(void)
 {
     u8 i;
     u8* vram;
@@ -968,11 +968,11 @@ static void sub_800BC24(void)
     for (i = 0; i < 10; i++)
     {
         if (gDigitBufferU16[i - 5] == DIGIT_TERMINATOR || i < 5)
-            sub_8020968(vram, 0x4081, 0x101);
+            CopyCharTilesToVRAMBuffer(vram, 0x4081, 0x101);
         else
         {
             s32 arg1 = ((gDigitBufferU16[i - 5] + 0x824F) & 0xFF << 8) | ((gDigitBufferU16[i - 5] + 0x824F) & 0xFF00 >> 8);
-            sub_8020968(vram, arg1, 0x101);
+            CopyCharTilesToVRAMBuffer(vram, arg1, 0x101);
         }
 
         if (i & 1)
@@ -983,7 +983,7 @@ static void sub_800BC24(void)
 
 }*/
 
-static void sub_800BC24(void) {
+static void PrintCardCostOnDetailScreen(void) {
   u8 i;
   u32 dst;
   s32 k;
@@ -994,9 +994,9 @@ static void sub_800BC24(void) {
     p = gDigitBufferU16;
     k = i - 5;
     if (p[k] == 10 || i <= 4) {
-      sub_8020968((void*)dst, 0x4081, 0x101);
+      CopyCharTilesToVRAMBuffer((void*)dst, 0x4081, 0x101);
     } else {
-      sub_8020968((void*)dst, (((p[k] + 0x824f) & 0xff) << 8) | (((p[k] + 0x824f) & 0xff00) >> 8), 0x101);
+      CopyCharTilesToVRAMBuffer((void*)dst, (((p[k] + 0x824f) & 0xff) << 8) | (((p[k] + 0x824f) & 0xff00) >> 8), 0x101);
     }
     if (i & 1)
       dst += 96;
@@ -1005,17 +1005,17 @@ static void sub_800BC24(void) {
   }
 }
 
-void sub_800BCB0(void *src)  //print card description
+void CopyCardDescriptionTilesToVram(void *src)  //print card description
 {
     CpuFastSet(src, &gBgVram.cbb1[148*32], 140*32/4);
 }
 
-static void sub_800BCC4(void)   //print summon (attribute) name
+static void PrintCardAttributeOnDetailScreen(void)   //print summon (attribute) name
 {
     CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[96*32], GetCardAttributeString(gCardInfo.attribute), 0x901);
 }
 
-static void sub_800BCEC(void)  //print type name
+static void PrintCardTypeOnDetailScreen(void)  //print type name
 {
     CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[68*32], GetCardTypeString(gCardInfo.type), 0x901);
 }
@@ -1026,35 +1026,35 @@ static u8 *GetCardName(unsigned short cardId)
 }
 
 //unused? Japanese card names?
-static u8* sub_800BD24(unsigned short cardId)
+static u8* GetJapaneseCardName(unsigned short cardId)
 {
-    return g8DFCF0C[cardId];
+    return gCardDescriptionPtrs[cardId];
 }
 
 
 
 //********split?*************
-void sub_800BD44(void);
-void sub_800BDA0(void);
+void ScaleBuyPriceToQty(void);
+void ScaleSellPriceToQty(void);
 
 void ScalePriceToQty(void)
 {
-    sub_800BD44();
-    sub_800BDA0();
+    ScaleBuyPriceToQty();
+    ScaleSellPriceToQty();
 }
 
-extern u64 g8DFDB90[]; //base card prices
+extern u64 gCardBasePrices[]; //base card prices
 
 // TODO: rename to ScaleBuyPriceToQty -- dependency in code3.s
 // the more of a card the shop has, the lower the buying price
-void sub_800BD44(void)
+void ScaleBuyPriceToQty(void)
 {
     //TODO: mess around with equivalent arithmetic to see if it matches?
     u8 val = gShopSelectedCard.shopQty - 1;
 
     if (val < 250)
     {
-        gShopSelectedCard.buyPrice = g8DFDB90[gShopSelectedCard.cardId] * (251 - gShopSelectedCard.shopQty) / 250;
+        gShopSelectedCard.buyPrice = gCardBasePrices[gShopSelectedCard.cardId] * (251 - gShopSelectedCard.shopQty) / 250;
         if (!gShopSelectedCard.buyPrice)
             gShopSelectedCard.buyPrice = 1;
     }
@@ -1064,12 +1064,12 @@ void sub_800BD44(void)
 
 // TODO: rename to ScaleSellPriceToQty -- dependency in code3.s
 // the less of a card the shop has, the higher the selling price
-void sub_800BDA0(void)
+void ScaleSellPriceToQty(void)
 {
     if (gShopSelectedCard.shopQty < 250)
-        gShopSelectedCard.sellPrice = g8DFDB90[gShopSelectedCard.cardId] * (250 - gShopSelectedCard.shopQty) / 5000;
+        gShopSelectedCard.sellPrice = gCardBasePrices[gShopSelectedCard.cardId] * (250 - gShopSelectedCard.shopQty) / 5000;
     else
-        gShopSelectedCard.sellPrice = g8DFDB90[gShopSelectedCard.cardId] / 5000;
+        gShopSelectedCard.sellPrice = gCardBasePrices[gShopSelectedCard.cardId] / 5000;
     if (!gShopSelectedCard.sellPrice)
         gShopSelectedCard.sellPrice = 1;
 }
@@ -1082,7 +1082,7 @@ void sub_800BDA0(void)
 
 // split? duel_trunk_menu.c
 __attribute__((section(".rodata2"))) //todo: remove
-const unsigned char gUnk_80AEB00[] = __(
+const unsigned char gRomStringTiles_019[] = __(
   "{ENG}"
     "Cost "
   "{FRE}"
@@ -1098,73 +1098,73 @@ const unsigned char gUnk_80AEB00[] = __(
 );
 //static const unsigned char sFiller_80AEB2D[3] = {0};
 __attribute__((section(".rodata2"))) //todo: remove
-static const unsigned char gUnk_80AEB30[] = __("0123456789");
+static const unsigned char gRomStringTiles_020[] = __("0123456789");
 
 //TODO: delete after moving this code to duel_trunk_menu.c
-extern unsigned char g8DFF498[];
-extern unsigned char g8DFF49B[];
-extern unsigned char g8DFF49E[];
-extern unsigned char g8DFF4A1[];
+extern unsigned char gCursorStepsB[];
+extern unsigned char gCursorStepsA[];
+extern unsigned char gCursorCoordYB[];
+extern unsigned char gCursorCoordXB[];
 extern unsigned char gNextUpOptionLowLevelAnteWarningPrompt[];
 extern unsigned char gNextDownOptionLowLevelAnteWarningPrompt[];
-extern unsigned char g8DFF4A8[];
-extern unsigned char g8DFF4AA[];
-extern unsigned char g8DFF4AC[];
-extern unsigned char g8DFF4AE[];
-extern unsigned char g8DFF4B0[];
-extern unsigned char g8DFF4B2[];
+extern unsigned char gCursorCoordYA[];
+extern unsigned char gCursorCoordXA[];
+extern unsigned char gNoAntePromptCursorUp[];
+extern unsigned char gNoAntePromptCursorDown[];
+extern unsigned char gTrunkCursorTileX[];
+extern unsigned char gTrunkCursorTileY[];
 
 
 
 
-static void sub_800BF28 (void);
+static void InitDuelTrunkMenu (void);
 static unsigned SelectionMenu (void);
-static void sub_800C0D8 (void);
+static void CopyDuelTrunkSubmenuBgGfx (void);
 static void SelectDetailsWhenChoosingCard (void);
-static void sub_800C208 (void);
-static void sub_800C264 (void);
+static void SetSelectionMenuCursorOam (void);
+static void SetLowLevelAntePromptCursorOam (void);
 unsigned char TrySelectingAnte (void);
-void sub_800C32C (void);
-void sub_800C378 (void);
-static void sub_800C3C4 (void);
-static void sub_800C430 (void);
-static void sub_800C494 (void);
-static void sub_800C4F8 (void);
-static void sub_800C530 (void);
+void ShowSingleCardAnteForbiddenMessage (void);
+void ShowGodCardAnteForbiddenMessage (void);
+static void CopyLowLevelAnteWarningBgGfx (void);
+static void CopyOneOfKindAnteErrorBgGfx (void);
+static void CopyGodCardAnteErrorBgGfx (void);
+static void RefreshDuelTrunkSubmenuOnVBlank (void);
+static void SetAnteErrorMessageCursorOam (void);
 static unsigned NoAntePrompt (void);
-static void sub_800C608 (void);
-static void sub_800C7A0 (void);
-static void sub_800C7FC (void);
+static void CopyNoAntePromptBgGfx (void);
+static void SetNoAntePromptCursorOam (void);
+static void RefreshNoAntePromptOnVBlank (void);
 
 extern u32 gTrunkMenuTileset[];
 extern u8 gTrunkMenuBgPalette[];
-extern u8 g8DFA6B4[];
-extern u8 g8DFAB54[];
-extern u8 g8DFAFF4[];
+extern u8 gTrunkTileGfxFrench[];
+extern u8 gTrunkTileGfxGerman[];
+extern u8 gTrunkTileGfxItalianSpanish[];
 extern unsigned short gTrunkMenuBgTilemap[][30];
-extern u8 g80AE544[];
+extern u8 gMenuTextTilesK[];
 
 void LoadPalettes(void);
 void LoadCharblock1(void);
-extern unsigned short gUnk_808D050[][30];
-extern u8 g80AE02C[];
-extern u8 g80AE1A8[];
-extern u8 g80AE370[];
+extern unsigned short gTrunkBgRowsB[][30];
+extern u8 gMenuTextTilesN[];
+extern u8 gMenuTextTilesM[];
+extern u8 gMenuTextTilesL[];
 unsigned short GetNthCardOnScreen(u8);
-void sub_800ABA8(void);
-void sub_8035038(unsigned short);
+void LoadVRAMForTrunkMenu(void);
+void FadeOutAllMusic(unsigned short);
 void InitTrunkData(void);
 void InitDeckData(void);
 void TrunkMenuDefaultSort(void);
 s32 TrunkProcessInput(void);
 void RunTrunkTask(u8);
-void sub_800D904(); //TODO
-void sub_800ABB4(void);
-void sub_800AA58(u8);
+void RefreshDuelTrunkMenu(); //TODO
+void LoadTrunkCharblocks234PalettesAndOam(void);
+void SetTrunkMenuVBlankCallbackForMode(u8);
 
-void sub_800DAA4(void);
-void sub_800ABE4(void);
-void sub_0800ABE0(void);
+void RunDuelTrunkSortingMenu(void);
+void ReloadTrunkCharblocksAfterSortToggle(void);
+void EmptyFunc_800ABE0(void);
 
 
 
@@ -1172,12 +1172,12 @@ int GetTrunkCardQty(unsigned short);
 void SetVBlankCallback(void (*)(void));
 void WaitForVBlank(void);
 int TrunkSubmenuProcessInput(void);
-void sub_8008A48(void);
-extern unsigned short gUnk_808CBA0[][30];
-extern u8 g8DF811C[];
-extern u8 g80ADEFC[];
-unsigned short sub_08007FEC(u8, u8, unsigned short);
-void sub_800800C(u8, u8, unsigned short, unsigned short);
+void ClearCursorOam(void);
+extern unsigned short gRomTileRows_012[][30];
+extern u8 gTrunkTileIndexTable[];
+extern u8 gMenuTextTilesO[];
+unsigned short GetTileFromTileMapBuffer(u8, u8, unsigned short);
+void SetTileInTileMapBuffer(u8, u8, unsigned short, unsigned short);
 void LoadOam(void);
 
 
@@ -1185,14 +1185,14 @@ void DuelTrunkMenu (void)
 {
     unsigned keepProcessing;
 
-    sub_8035038(2);
+    FadeOutAllMusic(2);
     PlayMusic(SFX_TRANSITION_OVERWORLD_TO_ANTE);
     MosaicEffect();
     InitTrunkData();
     InitDeckData();
     TrunkMenuDefaultSort();
     PlayMusic(MUSIC_143);
-    sub_800BF28();
+    InitDuelTrunkMenu();
 
     keepProcessing = 1;
     while (keepProcessing)
@@ -1201,75 +1201,75 @@ void DuelTrunkMenu (void)
         {
         case 0x40:
             RunTrunkTask(3);
-            sub_800D904(3);
-            sub_800ABB4();
-            sub_800AA58(4);
+            RefreshDuelTrunkMenu(3);
+            LoadTrunkCharblocks234PalettesAndOam();
+            SetTrunkMenuVBlankCallbackForMode(4);
             break;
         case 0x140:
             RunTrunkTask(5);
-            sub_800D904(3);
-            sub_800ABB4();
-            sub_800AA58(4);
+            RefreshDuelTrunkMenu(3);
+            LoadTrunkCharblocks234PalettesAndOam();
+            SetTrunkMenuVBlankCallbackForMode(4);
             break;
         case 0x80:
             RunTrunkTask(2);
-            sub_800D904(3);
-            sub_800ABB4();
-            sub_800AA58(4);
+            RefreshDuelTrunkMenu(3);
+            LoadTrunkCharblocks234PalettesAndOam();
+            SetTrunkMenuVBlankCallbackForMode(4);
             break;
         case 0x180:
             RunTrunkTask(4);
-            sub_800D904(3);
-            sub_800ABB4();
-            sub_800AA58(4);
+            RefreshDuelTrunkMenu(3);
+            LoadTrunkCharblocks234PalettesAndOam();
+            SetTrunkMenuVBlankCallbackForMode(4);
             break;
         case 1:
             if (!SelectionMenu())
                 keepProcessing = 0;
-            sub_800AA58(7);
+            SetTrunkMenuVBlankCallbackForMode(7);
             break;
         case 2:
             if (!NoAntePrompt())
                 keepProcessing = 0;
-            sub_800AA58(7);
+            SetTrunkMenuVBlankCallbackForMode(7);
             break;
         case 0x200:
             RunTrunkTask(6);
-            sub_800D904(4);
-            sub_800ABB4();
-            sub_800AA58(4);
+            RefreshDuelTrunkMenu(4);
+            LoadTrunkCharblocks234PalettesAndOam();
+            SetTrunkMenuVBlankCallbackForMode(4);
             break;
         case 8:
-            sub_800DAA4(); // SortingMenu
-            sub_800D904(8);
-            sub_800AA58(8);
+            RunDuelTrunkSortingMenu(); // SortingMenu
+            RefreshDuelTrunkMenu(8);
+            SetTrunkMenuVBlankCallbackForMode(8);
             break;
         case 4:
             RunTrunkTask(10);
-            sub_800D904(7);
-            sub_800AA58(9);
-            sub_800ABE4();
+            RefreshDuelTrunkMenu(7);
+            SetTrunkMenuVBlankCallbackForMode(9);
+            ReloadTrunkCharblocksAfterSortToggle();
             break;
         default:
-            sub_0800ABE0();
-            sub_800AA58(5); //Set and execute vblank function (graphics function?)
+            EmptyFunc_800ABE0();
+            SetTrunkMenuVBlankCallbackForMode(5); //Set and execute vblank function (graphics function?)
         }
     }
     FadeOutMusic(2);
 }
 
 //unused?
-static void sub_800BF1C (void) {
+static void ClearAnteCard (void) {
   gAnte = CARD_NONE;
 }
 
-static void sub_800BF28 (void) {
+static void InitDuelTrunkMenu (void) {
   gAnte = CARD_NONE;
-  sub_800D904(); //TODO
-  sub_800D904(2);
-  sub_800AA58(1);
-  sub_800ABA8();
-  sub_800AA58(3);
+  RefreshDuelTrunkMenu(); //TODO
+  RefreshDuelTrunkMenu(2);
+  SetTrunkMenuVBlankCallbackForMode(1);
+  LoadVRAMForTrunkMenu();
+  SetTrunkMenuVBlankCallbackForMode(3);
 }
 
 static unsigned SelectionMenu (void)
@@ -1277,10 +1277,10 @@ static unsigned SelectionMenu (void)
     unsigned keepProcessing, r5 = 1;
     gTrunkMenu.cursorState = 0;
 
-    sub_800C0D8();
-    sub_800C208();
+    CopyDuelTrunkSubmenuBgGfx();
+    SetSelectionMenuCursorOam();
     PlayMusic(SFX_SELECT);
-    SetVBlankCallback(sub_800C4F8);
+    SetVBlankCallback(RefreshDuelTrunkSubmenuOnVBlank);
     WaitForVBlank();
 
     keepProcessing = 1;
@@ -1289,15 +1289,15 @@ static unsigned SelectionMenu (void)
         switch (TrunkSubmenuProcessInput())
         {
         case REPEAT_DPAD_UP:
-            gTrunkMenu.cursorState = g8DFF498[gTrunkMenu.cursorState];
-            sub_800C208();
+            gTrunkMenu.cursorState = gCursorStepsB[gTrunkMenu.cursorState];
+            SetSelectionMenuCursorOam();
             PlayMusic(SFX_MOVE_CURSOR);
             SetVBlankCallback(LoadOam);
             WaitForVBlank();
             break;
         case REPEAT_DPAD_DOWN:
-            gTrunkMenu.cursorState = g8DFF49B[gTrunkMenu.cursorState];
-            sub_800C208();
+            gTrunkMenu.cursorState = gCursorStepsA[gTrunkMenu.cursorState];
+            SetSelectionMenuCursorOam();
             PlayMusic(SFX_MOVE_CURSOR);
             SetVBlankCallback(LoadOam);
             WaitForVBlank();
@@ -1331,7 +1331,7 @@ static unsigned SelectionMenu (void)
             break;
         }
     }
-    sub_8008A48();
+    ClearCursorOam();
     return r5;
 }
 
@@ -1340,10 +1340,10 @@ unsigned char LowLevelAntePrompt (void)
     unsigned keepProcessing, selectNo = 1;
     gTrunkMenu.cursorState = 0;
 
-    sub_800C3C4();
-    sub_800C264();
+    CopyLowLevelAnteWarningBgGfx();
+    SetLowLevelAntePromptCursorOam();
     PlayMusic(SFX_SELECT);
-    SetVBlankCallback(sub_800C4F8);
+    SetVBlankCallback(RefreshDuelTrunkSubmenuOnVBlank);
     WaitForVBlank();
 
     keepProcessing = 1;
@@ -1353,14 +1353,14 @@ unsigned char LowLevelAntePrompt (void)
         {
         case REPEAT_DPAD_UP:
             gTrunkMenu.cursorState = gNextUpOptionLowLevelAnteWarningPrompt[gTrunkMenu.cursorState];
-            sub_800C264();
+            SetLowLevelAntePromptCursorOam();
             PlayMusic(SFX_MOVE_CURSOR);
             SetVBlankCallback(LoadOam);
             WaitForVBlank();
             break;
         case REPEAT_DPAD_DOWN:
             gTrunkMenu.cursorState = gNextDownOptionLowLevelAnteWarningPrompt[gTrunkMenu.cursorState];
-            sub_800C264();
+            SetLowLevelAntePromptCursorOam();
             PlayMusic(SFX_MOVE_CURSOR);
             SetVBlankCallback(LoadOam);
             WaitForVBlank();
@@ -1394,25 +1394,25 @@ unsigned char LowLevelAntePrompt (void)
     return selectNo;
 }
 
-static void sub_800C0D8(void)
+static void CopyDuelTrunkSubmenuBgGfx(void)
 {
     u8 i;
     unsigned short r7;
 
     for (i = 0; i < 20; i++)
-        CpuCopy32(gUnk_808CBA0[i], &(((struct Sbb*)&gBgVram)->sbbF[i])/*fix*/, 60);
+        CpuCopy32(gRomTileRows_012[i], &(((struct Sbb*)&gBgVram)->sbbF[i])/*fix*/, 60);
 
     CpuFill16(0, gBgVram.cbb1, 32);
-    r7 = sub_08007FEC(9, 9, 0x7800) & 0xFF00;
+    r7 = GetTileFromTileMapBuffer(9, 9, 0x7800) & 0xFF00;
 
     for (i = 0; i < 20; i++)
     {
-        sub_800800C(i + 9, 11, 0x7800, (g8DF811C[i] + 21) | r7);
-        sub_800800C(i + 9, 12, 0x7800, (g8DF811C[i] + 23) | r7);
-        sub_800800C(i + 9, 13, 0x7800, (g8DF811C[i] + 61) | r7);
-        sub_800800C(i + 9, 14, 0x7800, (g8DF811C[i] + 63) | r7);
+        SetTileInTileMapBuffer(i + 9, 11, 0x7800, (gTrunkTileIndexTable[i] + 21) | r7);
+        SetTileInTileMapBuffer(i + 9, 12, 0x7800, (gTrunkTileIndexTable[i] + 23) | r7);
+        SetTileInTileMapBuffer(i + 9, 13, 0x7800, (gTrunkTileIndexTable[i] + 61) | r7);
+        SetTileInTileMapBuffer(i + 9, 14, 0x7800, (gTrunkTileIndexTable[i] + 63) | r7);
     }
-    CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32]/*fix*/, g80ADEFC, 0x900);
+    CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32]/*fix*/, gMenuTextTilesO, 0x900);
 }
 
 static void SelectDetailsWhenChoosingCard (void)
@@ -1420,38 +1420,38 @@ static void SelectDetailsWhenChoosingCard (void)
     SetCardInfo(GetNthCardOnScreen(2));
     PlayMusic(SFX_SELECT);
     ShowCardDetailView();
-    sub_800D904(0);
-    sub_800D904(2);
-    sub_800AA58(1);
-    sub_800ABA8();
-    sub_800C0D8();
-    sub_800C208();
-    SetVBlankCallback(sub_800C4F8);
+    RefreshDuelTrunkMenu(0);
+    RefreshDuelTrunkMenu(2);
+    SetTrunkMenuVBlankCallbackForMode(1);
+    LoadVRAMForTrunkMenu();
+    CopyDuelTrunkSubmenuBgGfx();
+    SetSelectionMenuCursorOam();
+    SetVBlankCallback(RefreshDuelTrunkSubmenuOnVBlank);
     WaitForVBlank();
 }
 
 //same as in trunk.c?
 extern struct OamData gOamBuffer[];
-static void sub_800C208 (void) {
+static void SetSelectionMenuCursorOam (void) {
   u32 *oam = (u32*)&gOamBuffer[6];
-  oam[0] = g8DFF49E[gTrunkMenu.cursorState] |
-           g8DFF4A1[gTrunkMenu.cursorState] << 16 |
+  oam[0] = gCursorCoordYB[gTrunkMenu.cursorState] |
+           gCursorCoordXB[gTrunkMenu.cursorState] << 16 |
            0x40000000;
   oam[1] = 0xC120;
-  oam[2] = g8DFF49E[gTrunkMenu.cursorState] |
-           g8DFF4A1[gTrunkMenu.cursorState] << 16 |
+  oam[2] = gCursorCoordYB[gTrunkMenu.cursorState] |
+           gCursorCoordXB[gTrunkMenu.cursorState] << 16 |
            0x40000800;
   oam[3] = 0x120;
 }
 
-static void sub_800C264 (void) {
+static void SetLowLevelAntePromptCursorOam (void) {
   u32 *oam = (u32*)&gOamBuffer[6];
-  oam[0] = g8DFF4A8[gTrunkMenu.cursorState] |
-           g8DFF4AA[gTrunkMenu.cursorState] << 16 |
+  oam[0] = gCursorCoordYA[gTrunkMenu.cursorState] |
+           gCursorCoordXA[gTrunkMenu.cursorState] << 16 |
            0x40000000;
   oam[1] = 0xC120;
-  oam[2] = g8DFF4A8[gTrunkMenu.cursorState] |
-           g8DFF4AA[gTrunkMenu.cursorState] << 16 |
+  oam[2] = gCursorCoordYA[gTrunkMenu.cursorState] |
+           gCursorCoordXA[gTrunkMenu.cursorState] << 16 |
            0x40000800;
   oam[3] = 0x120;
 }
@@ -1460,9 +1460,9 @@ unsigned char TrySelectingAnte (void) {
   unsigned selectionFailed = 1;
   unsigned short cardId = GetNthCardOnScreen(2);
   if (GetTrunkCardQty(cardId) < 2)
-    sub_800C32C(); // one of a kind card can't be made an ante
+    ShowSingleCardAnteForbiddenMessage(); // one of a kind card can't be made an ante
   else if (IsGodCard(cardId) == 1)
-    sub_800C378();
+    ShowGodCardAnteForbiddenMessage();
   else if (!IsNormalAnte(cardId)) {
     if (!LowLevelAntePrompt()) {
       selectionFailed = 0;
@@ -1478,13 +1478,13 @@ unsigned char TrySelectingAnte (void) {
   return selectionFailed;
 }
 
-void sub_800C32C (void)
+void ShowSingleCardAnteForbiddenMessage (void)
 {
     gTrunkMenu.cursorState = 0;
-    sub_800C430();
+    CopyOneOfKindAnteErrorBgGfx();
     PlayMusic(SFX_FORBIDDEN);
-    sub_800C530();
-    SetVBlankCallback(sub_800C4F8);
+    SetAnteErrorMessageCursorOam();
+    SetVBlankCallback(RefreshDuelTrunkSubmenuOnVBlank);
     WaitForVBlank();
     {
         unsigned v, r;
@@ -1497,14 +1497,14 @@ void sub_800C32C (void)
     PlayMusic(SFX_CANCEL);
 }
 
-void sub_800C378(void)
+void ShowGodCardAnteForbiddenMessage(void)
 {
 
     gTrunkMenu.cursorState = 0;
-    sub_800C494();
+    CopyGodCardAnteErrorBgGfx();
     PlayMusic(SFX_FORBIDDEN);
-    sub_800C530();
-    SetVBlankCallback(sub_800C4F8);
+    SetAnteErrorMessageCursorOam();
+    SetVBlankCallback(RefreshDuelTrunkSubmenuOnVBlank);
     WaitForVBlank();
     {
         unsigned v, r;
@@ -1517,40 +1517,40 @@ void sub_800C378(void)
     PlayMusic(SFX_CANCEL);
 }
 
-static void sub_800C3C4(void)
+static void CopyLowLevelAnteWarningBgGfx(void)
 {
     u8 i;
 
     for (i = 0; i < 20; i++)
-      CpuCopy32(gUnk_808D050[i], &(((struct Sbb*)&gBgVram)->sbbF[i])/*fix*/, 60);
+      CpuCopy32(gTrunkBgRowsB[i], &(((struct Sbb*)&gBgVram)->sbbF[i])/*fix*/, 60);
 
     CpuFill16(0, gBgVram.cbb1, 32);
-    CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32]/*fix*/, g80AE02C, 0x900);
+    CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32]/*fix*/, gMenuTextTilesN, 0x900);
 }
 
-static void sub_800C430(void)
+static void CopyOneOfKindAnteErrorBgGfx(void)
 {
     u32 i;
 
     for (i = 0; i < 20; i++)
-      CpuCopy32(gUnk_808D050[i], &(((struct Sbb*)&gBgVram)->sbbF[i])/*fix*/, 60);
+      CpuCopy32(gTrunkBgRowsB[i], &(((struct Sbb*)&gBgVram)->sbbF[i])/*fix*/, 60);
 
     CpuFill16(0, gBgVram.cbb1, 32);
-    CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32]/*fix*/, g80AE1A8, 0x900);
+    CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32]/*fix*/, gMenuTextTilesM, 0x900);
 }
 
-static void sub_800C494(void)
+static void CopyGodCardAnteErrorBgGfx(void)
 {
     u32 i;
 
     for (i = 0; i < 20; i++)
-        CpuCopy32(gUnk_808D050[i], &(((struct Sbb*)&gBgVram)->sbbF[i])/*fix*/, 60);
+        CpuCopy32(gTrunkBgRowsB[i], &(((struct Sbb*)&gBgVram)->sbbF[i])/*fix*/, 60);
 
     CpuFill16(0, gBgVram.cbb1, 32);
-    CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32]/*fix*/, g80AE370, 0x900);
+    CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32]/*fix*/, gMenuTextTilesL, 0x900);
 }
 
-static void sub_800C4F8(void)
+static void RefreshDuelTrunkSubmenuOnVBlank(void)
 {
     LoadPalettes();
     LoadOam();
@@ -1561,7 +1561,7 @@ static void sub_800C4F8(void)
     REG_BLDCNT |= 8; //todo
 }
 
-static void sub_800C530 (void) {
+static void SetAnteErrorMessageCursorOam (void) {
   u32 *oam = (u32*)&gOamBuffer[6];
   oam[0] = 0x40F000A0;
   oam[1] = 0xC120;
@@ -1573,10 +1573,10 @@ static unsigned NoAntePrompt (void) {
   unsigned noAnte, keepProcessing;
   gTrunkMenu.cursorState = DUEL_TRUNK_ANTE_NO;
   noAnte = 1;
-  sub_800C608();
-  sub_800C7A0();
+  CopyNoAntePromptBgGfx();
+  SetNoAntePromptCursorOam();
   PlayMusic(SFX_SELECT);
-  SetVBlankCallback(sub_800C7FC);
+  SetVBlankCallback(RefreshNoAntePromptOnVBlank);
   WaitForVBlank();
 
   keepProcessing = 1;
@@ -1585,16 +1585,16 @@ static unsigned NoAntePrompt (void) {
       switch (TrunkSubmenuProcessInput())
       {
       case 0x40:
-          gTrunkMenu.cursorState = g8DFF4AC[gTrunkMenu.cursorState];
+          gTrunkMenu.cursorState = gNoAntePromptCursorUp[gTrunkMenu.cursorState];
           PlayMusic(SFX_MOVE_CURSOR);
-          sub_800C7A0();
+          SetNoAntePromptCursorOam();
           SetVBlankCallback(LoadOam);
           WaitForVBlank();
           break;
       case 0x80:
-          gTrunkMenu.cursorState = g8DFF4AE[gTrunkMenu.cursorState];
+          gTrunkMenu.cursorState = gNoAntePromptCursorDown[gTrunkMenu.cursorState];
           PlayMusic(SFX_MOVE_CURSOR);
-          sub_800C7A0();
+          SetNoAntePromptCursorOam();
           SetVBlankCallback(LoadOam);
           WaitForVBlank();
           break;
@@ -1620,61 +1620,61 @@ static unsigned NoAntePrompt (void) {
           break;
       }
   }
-  sub_8008A48();
+  ClearCursorOam();
   return noAnte;
 }
 
-static void sub_800C608 (void)
+static void CopyNoAntePromptBgGfx (void)
 {
     u8 i;
     unsigned short sb, r7;
 
     for (i = 0; i < 20; i++)
-        CpuCopy32(gUnk_808D050[i], &(((struct Sbb*)&gBgVram)->sbbF[i])/*fix*/, 60);
+        CpuCopy32(gTrunkBgRowsB[i], &(((struct Sbb*)&gBgVram)->sbbF[i])/*fix*/, 60);
 
     CpuFill16(0, gBgVram.cbb1, 32);
-    sb = sub_08007FEC(0, 3, 0x7800);
-    r7 = sub_08007FEC(3, 7, 0x7800) & 0xFF00;
+    sb = GetTileFromTileMapBuffer(0, 3, 0x7800);
+    r7 = GetTileFromTileMapBuffer(3, 7, 0x7800) & 0xFF00;
 
     for (i = 0; i < 28; i++)
     {
-        sub_800800C(i + 1, 7, 0x7800, (g8DF811C[i] + 1) | r7);
-        sub_800800C(i + 1, 8, 0x7800, (g8DF811C[i] + 3) | r7);
-        sub_800800C(i + 1, 9, 0x7800, (g8DF811C[i] + 57) | r7);
-        sub_800800C(i + 1, 10, 0x7800, (g8DF811C[i] + 59) | r7);
+        SetTileInTileMapBuffer(i + 1, 7, 0x7800, (gTrunkTileIndexTable[i] + 1) | r7);
+        SetTileInTileMapBuffer(i + 1, 8, 0x7800, (gTrunkTileIndexTable[i] + 3) | r7);
+        SetTileInTileMapBuffer(i + 1, 9, 0x7800, (gTrunkTileIndexTable[i] + 57) | r7);
+        SetTileInTileMapBuffer(i + 1, 10, 0x7800, (gTrunkTileIndexTable[i] + 59) | r7);
     }
 
     for (i = 0; i < 4; i++)
     {
-        sub_800800C(i + 12, 12, 0x7800, (g8DF811C[i] + 113) | r7);
-        sub_800800C(i + 12, 13, 0x7800, (g8DF811C[i] + 115) | r7);
-        sub_800800C(i + 12, 14, 0x7800, (g8DF811C[i] + 121) | r7);
-        sub_800800C(i + 12, 15, 0x7800, (g8DF811C[i] + 123) | r7);
+        SetTileInTileMapBuffer(i + 12, 12, 0x7800, (gTrunkTileIndexTable[i] + 113) | r7);
+        SetTileInTileMapBuffer(i + 12, 13, 0x7800, (gTrunkTileIndexTable[i] + 115) | r7);
+        SetTileInTileMapBuffer(i + 12, 14, 0x7800, (gTrunkTileIndexTable[i] + 121) | r7);
+        SetTileInTileMapBuffer(i + 12, 15, 0x7800, (gTrunkTileIndexTable[i] + 123) | r7);
     }
 
     for (i = 0; i < 2; i++)
     {
-        sub_800800C(i + 16, 12, 0x7800, sb);
-        sub_800800C(i + 16, 13, 0x7800, sb);
-        sub_800800C(i + 16, 14, 0x7800, sb);
-        sub_800800C(i + 16, 15, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 16, 12, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 16, 13, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 16, 14, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 16, 15, 0x7800, sb);
     }
-    CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32]/*fix*/, g80AE544, 0x900);
+    CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32]/*fix*/, gMenuTextTilesK, 0x900);
 }
 
-static void sub_800C7A0 (void) {
+static void SetNoAntePromptCursorOam (void) {
   u32 *oam = (u32*)&gOamBuffer[6];
-  oam[0] = g8DFF4B0[gTrunkMenu.cursorState] |
-           g8DFF4B2[gTrunkMenu.cursorState] << 16 |
+  oam[0] = gTrunkCursorTileX[gTrunkMenu.cursorState] |
+           gTrunkCursorTileY[gTrunkMenu.cursorState] << 16 |
            0x40000000;
   oam[1] = 0xC120;
-  oam[2] = g8DFF4B0[gTrunkMenu.cursorState] |
-           g8DFF4B2[gTrunkMenu.cursorState] << 16 |
+  oam[2] = gTrunkCursorTileX[gTrunkMenu.cursorState] |
+           gTrunkCursorTileY[gTrunkMenu.cursorState] << 16 |
            0x40000800;
   oam[3] = 0x120;
 }
 
-static void sub_800C7FC (void)
+static void RefreshNoAntePromptOnVBlank (void)
 {
     LoadPalettes();
     LoadOam();
@@ -1685,8 +1685,8 @@ static void sub_800C7FC (void)
     REG_BLDCNT |= 8; //todo
 }
 
-//same function as sub_8009228
-void sub_800C834 (void)
+//same function as CopyTrunkMenuBgGfx
+void CopyDuelTrunkMenuBgGfx (void)
 {
     u8 i;
 
@@ -1695,28 +1695,28 @@ void sub_800C834 (void)
     switch (gLanguage)
     {
     case FRENCH:
-        CpuFastSet(g8DFA6B4, gBgVram.cbb0, 0x48);
-        CpuFastSet(&g8DFA6B4[32*9], &gBgVram.cbb0[32*30], 0x48);
-        CpuFastSet(&g8DFA6B4[32*18], &gBgVram.cbb0[32*60], 0x48);
-        CpuFastSet(&g8DFA6B4[32*27], &gBgVram.cbb0[32*10], 0x50);
+        CpuFastSet(gTrunkTileGfxFrench, gBgVram.cbb0, 0x48);
+        CpuFastSet(&gTrunkTileGfxFrench[32*9], &gBgVram.cbb0[32*30], 0x48);
+        CpuFastSet(&gTrunkTileGfxFrench[32*18], &gBgVram.cbb0[32*60], 0x48);
+        CpuFastSet(&gTrunkTileGfxFrench[32*27], &gBgVram.cbb0[32*10], 0x50);
         break;
     case GERMAN:
-        CpuFastSet(g8DFAB54, gBgVram.cbb0, 0x48);
-        CpuFastSet(&g8DFAB54[32*9], &gBgVram.cbb0[32*30], 0x48);
-        CpuFastSet(&g8DFAB54[32*18], &gBgVram.cbb0[32*60], 0x48);
-        CpuFastSet(&g8DFAB54[32*27], &gBgVram.cbb0[32*10], 0x50);
+        CpuFastSet(gTrunkTileGfxGerman, gBgVram.cbb0, 0x48);
+        CpuFastSet(&gTrunkTileGfxGerman[32*9], &gBgVram.cbb0[32*30], 0x48);
+        CpuFastSet(&gTrunkTileGfxGerman[32*18], &gBgVram.cbb0[32*60], 0x48);
+        CpuFastSet(&gTrunkTileGfxGerman[32*27], &gBgVram.cbb0[32*10], 0x50);
         break;
     case ITALIAN:
-        CpuFastSet(g8DFAFF4, gBgVram.cbb0, 0x48);
-        CpuFastSet(&g8DFAFF4[32*9], &gBgVram.cbb0[32*30], 0x48);
-        CpuFastSet(&g8DFAFF4[32*18], &gBgVram.cbb0[32*60], 0x48);
-        CpuFastSet(&g8DFAFF4[32*27], &gBgVram.cbb0[32*10], 0x50);
+        CpuFastSet(gTrunkTileGfxItalianSpanish, gBgVram.cbb0, 0x48);
+        CpuFastSet(&gTrunkTileGfxItalianSpanish[32*9], &gBgVram.cbb0[32*30], 0x48);
+        CpuFastSet(&gTrunkTileGfxItalianSpanish[32*18], &gBgVram.cbb0[32*60], 0x48);
+        CpuFastSet(&gTrunkTileGfxItalianSpanish[32*27], &gBgVram.cbb0[32*10], 0x50);
         break;
     case SPANISH:
-        CpuFastSet(g8DFAFF4, gBgVram.cbb0, 0x48);
-        CpuFastSet(&g8DFAFF4[32*9], &gBgVram.cbb0[32*30], 0x48);
-        CpuFastSet(&g8DFAFF4[32*18], &gBgVram.cbb0[32*60], 0x48);
-        CpuFastSet(&g8DFAFF4[32*37], &gBgVram.cbb0[32*10], 0x50);
+        CpuFastSet(gTrunkTileGfxItalianSpanish, gBgVram.cbb0, 0x48);
+        CpuFastSet(&gTrunkTileGfxItalianSpanish[32*9], &gBgVram.cbb0[32*30], 0x48);
+        CpuFastSet(&gTrunkTileGfxItalianSpanish[32*18], &gBgVram.cbb0[32*60], 0x48);
+        CpuFastSet(&gTrunkTileGfxItalianSpanish[32*37], &gBgVram.cbb0[32*10], 0x50);
         break;
     }
 
@@ -1727,80 +1727,80 @@ void sub_800C834 (void)
     CpuFill16(0, gBgVram.sbb18, 32);
 }
 
-extern unsigned short gUnk_808C6F0[][30];
-extern u8 g80AE800[];
+extern unsigned short gSortMenuTilemap[][30];
+extern u8 gMenuTextTilesI[];
 
-void sub_800C970(void)
+void CopyDuelSortingMenuBgGfx(void)
 {
     u8 i;
     unsigned short r8, sb;
 
     for (i = 0; i < 20; i++)
-        CpuCopy32(gUnk_808C6F0[i], &(((struct Sbb*)&gBgVram)->sbbF[i])/*fix*/, 60);
+        CpuCopy32(gSortMenuTilemap[i], &(((struct Sbb*)&gBgVram)->sbbF[i])/*fix*/, 60);
 
     CpuFill16(0, gBgVram.cbb1, 32);
 
-    sb = sub_08007FEC(0, 2, 0x7800);
-    r8 = sub_08007FEC(2, 2, 0x7800) & 0xFF00;
+    sb = GetTileFromTileMapBuffer(0, 2, 0x7800);
+    r8 = GetTileFromTileMapBuffer(2, 2, 0x7800) & 0xFF00;
 
     for (i = 0; i < 6; i++)
     {
-        sub_800800C(i + 4, 6, 0x7800, (g8DF811C[i] + 29) | r8);
-        sub_800800C(i + 4, 7, 0x7800, (g8DF811C[i] + 31) | r8);
-        sub_800800C(i + 4, 8, 0x7800, (g8DF811C[i] + 61) | r8);
-        sub_800800C(i + 4, 9, 0x7800, (g8DF811C[i] + 63) | r8);
-        sub_800800C(i + 4, 10, 0x7800, (g8DF811C[i] + 93) | r8);
-        sub_800800C(i + 4, 11, 0x7800, (g8DF811C[i] + 95) | r8);
+        SetTileInTileMapBuffer(i + 4, 6, 0x7800, (gTrunkTileIndexTable[i] + 29) | r8);
+        SetTileInTileMapBuffer(i + 4, 7, 0x7800, (gTrunkTileIndexTable[i] + 31) | r8);
+        SetTileInTileMapBuffer(i + 4, 8, 0x7800, (gTrunkTileIndexTable[i] + 61) | r8);
+        SetTileInTileMapBuffer(i + 4, 9, 0x7800, (gTrunkTileIndexTable[i] + 63) | r8);
+        SetTileInTileMapBuffer(i + 4, 10, 0x7800, (gTrunkTileIndexTable[i] + 93) | r8);
+        SetTileInTileMapBuffer(i + 4, 11, 0x7800, (gTrunkTileIndexTable[i] + 95) | r8);
     }
 
     for (i = 0; i < 8; i++)
     {
-        sub_800800C(i + 4, 12, 0x7800, (g8DF811C[i] + 125) | r8);
-        sub_800800C(i + 4, 13, 0x7800, (g8DF811C[i] + 127) | r8);
-        sub_800800C(i + 16, 12, 0x7800, (g8DF811C[i] + 141) | r8);
-        sub_800800C(i + 16, 13, 0x7800, (g8DF811C[i] + 143) | r8);
-        sub_800800C(i + 4, 17, 0x7800, (g8DF811C[i] + 177) | r8);
-        sub_800800C(i + 4, 18, 0x7800, (g8DF811C[i] + 179) | r8);
+        SetTileInTileMapBuffer(i + 4, 12, 0x7800, (gTrunkTileIndexTable[i] + 125) | r8);
+        SetTileInTileMapBuffer(i + 4, 13, 0x7800, (gTrunkTileIndexTable[i] + 127) | r8);
+        SetTileInTileMapBuffer(i + 16, 12, 0x7800, (gTrunkTileIndexTable[i] + 141) | r8);
+        SetTileInTileMapBuffer(i + 16, 13, 0x7800, (gTrunkTileIndexTable[i] + 143) | r8);
+        SetTileInTileMapBuffer(i + 4, 17, 0x7800, (gTrunkTileIndexTable[i] + 177) | r8);
+        SetTileInTileMapBuffer(i + 4, 18, 0x7800, (gTrunkTileIndexTable[i] + 179) | r8);
     }
 
     for (i = 0; i < 4; i++)
     {
-        sub_800800C(i + 10, 6, 0x7800, sb);
-        sub_800800C(i + 10, 7, 0x7800, sb);
-        sub_800800C(i + 10, 8, 0x7800, sb);
-        sub_800800C(i + 10, 9, 0x7800, sb);
-        sub_800800C(i + 10, 10, 0x7800, sb);
-        sub_800800C(i + 10, 11, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 10, 6, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 10, 7, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 10, 8, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 10, 9, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 10, 10, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 10, 11, 0x7800, sb);
     }
 
     for (i = 0; i < 2; i++)
     {
-        sub_800800C(i + 12, 12, 0x7800, sb);
-        sub_800800C(i + 12, 13, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 12, 12, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 12, 13, 0x7800, sb);
     }
 
     for (i = 0; i < 10; i++)
     {
-        sub_800800C(i + 16, 6, 0x7800, (g8DF811C[i] + 41) | r8);
-        sub_800800C(i + 16, 7, 0x7800, (g8DF811C[i] + 43) | r8);
-        sub_800800C(i + 16, 8, 0x7800, (g8DF811C[i] + 73) | r8);
-        sub_800800C(i + 16, 9, 0x7800, (g8DF811C[i] + 75) | r8);
-        sub_800800C(i + 16, 10, 0x7800, (g8DF811C[i] + 105) | r8);
-        sub_800800C(i + 16, 11, 0x7800, (g8DF811C[i] + 107) | r8);
+        SetTileInTileMapBuffer(i + 16, 6, 0x7800, (gTrunkTileIndexTable[i] + 41) | r8);
+        SetTileInTileMapBuffer(i + 16, 7, 0x7800, (gTrunkTileIndexTable[i] + 43) | r8);
+        SetTileInTileMapBuffer(i + 16, 8, 0x7800, (gTrunkTileIndexTable[i] + 73) | r8);
+        SetTileInTileMapBuffer(i + 16, 9, 0x7800, (gTrunkTileIndexTable[i] + 75) | r8);
+        SetTileInTileMapBuffer(i + 16, 10, 0x7800, (gTrunkTileIndexTable[i] + 105) | r8);
+        SetTileInTileMapBuffer(i + 16, 11, 0x7800, (gTrunkTileIndexTable[i] + 107) | r8);
     }
 
     for (i = 0; i < 10; i++)
     {
-        sub_800800C(i + 16, 14, 0x7800, (g8DF811C[i] + 193) | r8);
-        sub_800800C(i + 16, 15, 0x7800, (g8DF811C[i] + 195) | r8);
-        sub_800800C(i + 4, 14, 0x7800, (g8DF811C[i] + 157) | r8);
-        sub_800800C(i + 4, 15, 0x7800, (g8DF811C[i] + 159) | r8);
+        SetTileInTileMapBuffer(i + 16, 14, 0x7800, (gTrunkTileIndexTable[i] + 193) | r8);
+        SetTileInTileMapBuffer(i + 16, 15, 0x7800, (gTrunkTileIndexTable[i] + 195) | r8);
+        SetTileInTileMapBuffer(i + 4, 14, 0x7800, (gTrunkTileIndexTable[i] + 157) | r8);
+        SetTileInTileMapBuffer(i + 4, 15, 0x7800, (gTrunkTileIndexTable[i] + 159) | r8);
     }
-    CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32]/*fix*/, g80AE800, 0x900);
+    CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32]/*fix*/, gMenuTextTilesI, 0x900);
 }
 
-extern u8 g80AEA74[];
-extern u8 g80AEA78[];
+extern u8 gMenuTextTilesH[];
+extern u8 gMenuTextTilesG[];
 u32 GetDeckCapacity(void);
 
 
@@ -1809,14 +1809,14 @@ union N {
   unsigned short b[0x2000]; //3d array?
 }extern gVr;
 
-void sub_800CCAC(void)
+void DrawDuelTrunkMenuHeader(void)
 {
     u8 i;
 
     CpuFill16(0, gVr.a + 0x8000, 32);
     CpuFill16(0, gVr.a + 0xB800, 0x800);
-    CopyStringTilesToVRAMBuffer(gVr.a + 0x8020, g80AEA74, 0x801);
-    CopyStringTilesToVRAMBuffer(gVr.a + 0x8040, g80AEA78, 0x901);
+    CopyStringTilesToVRAMBuffer(gVr.a + 0x8020, gMenuTextTilesH, 0x801);
+    CopyStringTilesToVRAMBuffer(gVr.a + 0x8040, gMenuTextTilesG, 0x901);
     gVr.b[0x5C2F] = 0x5001; //slash
     ConvertU16ToDigitBuffer(GetDeckCapacity(), DIGIT_FLAG_NONE);
 
@@ -1827,15 +1827,15 @@ void sub_800CCAC(void)
     gVr.b[0x5C3A] = 0x5209; //0
 }
 /*
-void sub_800CD88 (void) {
+void LoadDuelTrunkMenuIcons (void) {
   unsigned char i, r4, r7;
-  CpuCopy32(gUnk_808ECD0, gPaletteBuffer + 0x50, 32);
-  CpuCopy32(gUnk_808ECF0, gPaletteBuffer + 0x40, 32);
+  CpuCopy32(gTrunkCharPalette, gPaletteBuffer + 0x50, 32);
+  CpuCopy32(gTrunkPalette2, gPaletteBuffer + 0x40, 32);
   CpuCopy32(gStarTile, gVr.a + 0xC020, 32);
   CpuCopy32(gSwordTile, gVr.a + 0xC040, 32);
   CpuCopy32(gShieldTile, gVr.a + 0xC060, 32);
-  CopyStringTilesToVRAMBuffer(gVr.a + 0xC080, gUnk_80AEB00, 0x801);
-  CopyStringTilesToVRAMBuffer(gVr.a + 0xC120, gUnk_80AEB30, 0x1801);
+  CopyStringTilesToVRAMBuffer(gVr.a + 0xC080, gRomStringTiles_019, 0x801);
+  CopyStringTilesToVRAMBuffer(gVr.a + 0xC120, gRomStringTiles_020, 0x1801);
   for (i = 0; i < 12; i++)
     CpuCopy32(gAttributeIconTiles[i][gLanguage], gVr.a + 0xC000 + (i * 4 + 19) * 32, 128);
   for (r4 = 0, i = 0; i < 24; i++) {
@@ -1850,7 +1850,7 @@ void sub_800CD88 (void) {
   }
   CpuFill16(0, gVr.b + 0x7C00, 0x800);
   for (i = 0; i < 20; i++)
-    CpuCopy32(gUnk_808E820[i], gVr.b + 0x7C00 + i * 32, 60);
+    CpuCopy32(gTrunkBgRowsA[i], gVr.b + 0x7C00 + i * 32, 60);
   //r8 = gVr.b
   for (r7 = 0; r7 < 5; r7++) {
     //sp4 = r7 + 1 (r7++)
@@ -1876,17 +1876,17 @@ void sub_800CD88 (void) {
   }
 }*/
 
-void sub_800CD88(void)
+void LoadDuelTrunkMenuIcons(void)
 {
     unsigned char i, r4, r7;
     int tileTmp;
-    CpuCopy32(gUnk_808ECD0, gPaletteBuffer + 0x50, 32);
-    CpuCopy32(gUnk_808ECF0, gPaletteBuffer + 0x40, 32);
+    CpuCopy32(gTrunkCharPalette, gPaletteBuffer + 0x50, 32);
+    CpuCopy32(gTrunkPalette2, gPaletteBuffer + 0x40, 32);
     CpuCopy32(gStarTile, gVr.a + 0xC020, 32);
     CpuCopy32(gSwordTile, gVr.a + 0xC040, 32);
     CpuCopy32(gShieldTile, gVr.a + 0xC060, 32);
-    CopyStringTilesToVRAMBuffer(gVr.a + 0xC080, gUnk_80AEB00, 0x801);
-    CopyStringTilesToVRAMBuffer(gVr.a + 0xC120, gUnk_80AEB30, 0x1801);
+    CopyStringTilesToVRAMBuffer(gVr.a + 0xC080, gRomStringTiles_019, 0x801);
+    CopyStringTilesToVRAMBuffer(gVr.a + 0xC120, gRomStringTiles_020, 0x1801);
     for (i = 0; i < 12; i++)
         CpuCopy32(gAttributeIconTiles[i][gLanguage], gVr.a + 0xC000 + (i * 4 + 19) * 32, 128);
     for (r4 = 0, i = 0; i < 24; i++) {
@@ -1900,7 +1900,7 @@ void sub_800CD88(void)
     }
     CpuFill16(0, gVr.b + 0x7C00, 0x800);
     for (i = 0; i < 20; i++)
-        CpuCopy32(gUnk_808E820[i], gVr.b + 0x7C00 + i * 32, 60);
+        CpuCopy32(gTrunkBgRowsA[i], gVr.b + 0x7C00 + i * 32, 60);
     {
         unsigned int relPlus3, relPlus4;
         for (r7 = 0; r7 < 5; r7++) {
@@ -1921,18 +1921,18 @@ void sub_800CD88(void)
     CopyMiniCardPalette(gPaletteBuffer + 0x100);
 }
 
-unsigned short sub_800DA48 (unsigned short);
+unsigned short GetDuelTrunkCardQtyTileAttribute (unsigned short);
 unsigned char GetTrunkCardQuantity (unsigned short);
 unsigned char GetDeckCardQty (unsigned short);
 unsigned short GetPlayerDeckCost (void);
 unsigned char GetPlayerDeckSize (void);
-void sub_800907C (void);
-void sub_800A544 (void);
+void SetTrunkScrollbarPosition (void);
+void UpdateListScrollbarThumbOam (void);
 extern struct OamData gOamBuffer[];
 
 /*
 // only need to fix a regswap to match
-void sub_800CFD0 (void) {
+void DrawDuelTrunkCardList (void) {
   unsigned char sp[41]; //(20 actual characters * 2 bytes + null terminator)
   unsigned char i; //r7
   unsigned char r3;
@@ -1946,7 +1946,7 @@ void sub_800CFD0 (void) {
 
   CpuFill32(0, gVr.b + 0xDF00 / 2, 0x1900);
   for (i = 0; i < 5; i++) {
-    sp30 = sub_800DA48(GetNthCardOnScreen(i));
+    sp30 = GetDuelTrunkCardQtyTileAttribute(GetNthCardOnScreen(i));
     SetCardInfo(GetNthCardOnScreen(i));
     r4 = 0; //above current (selected) card
     if (i > 1) {
@@ -2014,7 +2014,7 @@ void sub_800CFD0 (void) {
     //r2 = (i * 3 + r4 + 4) * 32;
     for (r3 = 0; r3 < 3; r3++)
       gVr.b[0x7C17 + r3 + ((r4 + 4) * 32 + i * 96)] = gDigitBufferU16[r3 + 2] + 9 | 0x5000;
-    sub_80573D0(gVr.b + ((i % 4 * 256) | (i / 4 * 4096) + 0x10400) / 2, gCardInfo.id);
+    CopyMiniCardTiles(gVr.b + ((i % 4 * 256) | (i / 4 * 4096) + 0x10400) / 2, gCardInfo.id);
     oam = gOamBuffer + i;
     oam->shape = 0; //TODO: use define
     oam->size = 2; //^
@@ -2035,8 +2035,8 @@ void sub_800CFD0 (void) {
   ConvertU16ToDigitBuffer(GetPlayerDeckSize(), 0);
   for (r3 = 0; r3 < 2; r3++)
     gVr.b[0x5C36 + r3] = gDigitBufferU16[r3 + 3] + 0x5209;
-  sub_800907C();
-  sub_800A544();
+  SetTrunkScrollbarPosition();
+  UpdateListScrollbarThumbOam();
 }
 
 

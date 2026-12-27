@@ -3,21 +3,21 @@
 // This MP2K sound-driver helper (MPlayStart) matches only under
 // old_agbcc -O2 (see the per-file rule in the Makefile); the rest
 // of the code_80584B4 TU is built with agbcc -O1.
-void sub_805921C(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track);
+void TrackStop(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track);
 
 __attribute__((section(".text_8059D7C")))
-void sub_8059D7C(struct MusicPlayerInfo *mplayInfo, struct SongHeader *songHeader)
+void MPlayStart(struct MusicPlayerInfo *mplayInfo, struct SongHeader *songHeader)
 {
   s32 i;
   struct MusicPlayerTrack *track;
   u8 priority;
-  u8 unkB;
+  u8 unkFlag;
 
   if (mplayInfo->ident != ID_NUMBER)
     return;
-  unkB = mplayInfo->unk_B;
+  unkFlag = mplayInfo->unk_B;
   priority = songHeader->priority;
-  if (unkB != 0) {
+  if (unkFlag != 0) {
     if (mplayInfo->songHeader == NULL || (mplayInfo->tracks[0].flags & MPT_FLG_START) == 0) {
       if ((u16)mplayInfo->status == 0)
         goto start;
@@ -45,7 +45,7 @@ start:
   i = 0;
   track = mplayInfo->tracks;
   while (i < songHeader->trackCount && i < mplayInfo->trackCount) {
-    sub_805921C(mplayInfo, track);
+    TrackStop(mplayInfo, track);
     track->flags = MPT_FLG_START | MPT_FLG_EXIST;
     track->chan = 0;
     track->cmdPtr = songHeader->part[i];
@@ -53,7 +53,7 @@ start:
     track++;
   }
   while (i < mplayInfo->trackCount) {
-    sub_805921C(mplayInfo, track);
+    TrackStop(mplayInfo, track);
     track->flags = 0;
     i++;
     track++;

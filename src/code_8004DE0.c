@@ -9,14 +9,14 @@ struct OamData_4DE0 {
   u16 padding;
 };
 struct Holder_8FA3770 {
-  u32 unk0;
-  struct OamData_4DE0 *unk4;
+  u32 duration;
+  struct OamData_4DE0 *sprites;
 };
-extern struct Holder_8FA3770 *gUnk_8FA3770;
+extern struct Holder_8FA3770 *gCutsceneOamFramesB;
 
 // Copies 39 OAM entries from the ROM table (semi-transparent, priority 3).
 __attribute__((section(".text_8004DE0")))
-void sub_8004DE0 (void) {
+void CopyCutsceneOamEntries39 (void) {
   u8 i;
   u16 *d0;
   u16 *d1;
@@ -26,7 +26,7 @@ void sub_8004DE0 (void) {
 
   i = 0;
   d0 = gOamBuffer;
-  src = gUnk_8FA3770->unk4;
+  src = gCutsceneOamFramesB->sprites;
   for (; i <= 38; i++) {
     d2 = d0 + 2;
     d0[i * 4] = src[i].attr0 | 0x400;

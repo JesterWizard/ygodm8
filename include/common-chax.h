@@ -13,8 +13,8 @@
 #include "constants/spell_effects.h"
 
 extern unsigned char LowLevelAntePrompt (void);
-extern void sub_800C32C (void);
-extern void sub_800C378 (void);
+extern void ShowSingleCardAnteForbiddenMessage (void);
+extern void ShowGodCardAnteForbiddenMessage (void);
 extern unsigned char TrySelectingAnte (void);
 
 

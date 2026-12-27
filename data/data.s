@@ -6,68 +6,68 @@
 gCreditsTileset:
     .incbin "baserom.gba", 0x5D2B0, 0x4AB0
 
-    .global gUnk_8061D60
-gUnk_8061D60:
+    .global gDataBlock_0003
+gDataBlock_0003:
     .incbin "baserom.gba", 0x61D60, 0x140
 
-    .global gUnk_8061EA0
-gUnk_8061EA0:
+    .global gDataBlock_0004
+gDataBlock_0004:
     .incbin "baserom.gba", 0x61EA0, 0x100
 
-    .global gUnk_8061FA0
-gUnk_8061FA0:
+    .global gDataBlock_0005
+gDataBlock_0005:
     .incbin "baserom.gba", 0x61FA0, 0x280
 
-    .global gUnk_8062220
-gUnk_8062220:
+    .global gDataBlock_0006
+gDataBlock_0006:
     .incbin "baserom.gba", 0x62220, 0x200
 
-    .global gUnk_8062420
-gUnk_8062420:
+    .global gDataBlock_0007
+gDataBlock_0007:
     .incbin "baserom.gba", 0x62420, 0x280
 
-    .global gUnk_80626A0
-gUnk_80626A0:
+    .global gDataBlock_0008
+gDataBlock_0008:
     .incbin "baserom.gba", 0x626A0, 0x280
 
-    .global gUnk_8062920
-gUnk_8062920:
+    .global gDataBlock_0009
+gDataBlock_0009:
     .incbin "baserom.gba", 0x62920, 0x280
 
-    .global gUnk_8062BA0
-gUnk_8062BA0:
+    .global gDataBlock_0010
+gDataBlock_0010:
     .incbin "baserom.gba", 0x62BA0, 0x300
 
-    .global gUnk_8062EA0
-gUnk_8062EA0:
+    .global gDataBlock_0011
+gDataBlock_0011:
     .incbin "baserom.gba", 0x62EA0, 0x200
 
-    .global gUnk_80630A0
-gUnk_80630A0:
+    .global gDataBlock_0012
+gDataBlock_0012:
     .incbin "baserom.gba", 0x630A0, 0x2C0
 
-    .global gUnk_8063360
-gUnk_8063360:
+    .global gDataBlock_0013
+gDataBlock_0013:
     .incbin "baserom.gba", 0x63360, 0x380
 
-    .global gUnk_80636E0
-gUnk_80636E0:
+    .global gDataBlock_0014
+gDataBlock_0014:
     .incbin "baserom.gba", 0x636E0, 0x2C0
 
-    .global gUnk_80639A0
-gUnk_80639A0:
+    .global gDataBlock_0015
+gDataBlock_0015:
     .incbin "baserom.gba", 0x639A0, 0x180
 
-    .global gUnk_8063B20
-gUnk_8063B20:
+    .global gDataBlock_0016
+gDataBlock_0016:
     .incbin "baserom.gba", 0x63B20, 0x100
 
-    .global gUnk_8063C20
-gUnk_8063C20:
+    .global gDataBlock_0017
+gDataBlock_0017:
     .incbin "baserom.gba", 0x63C20, 0x100
 
-    .global gUnk_8063D20
-gUnk_8063D20:
+    .global gDataBlock_0018
+gDataBlock_0018:
     .incbin "baserom.gba", 0x63D20, 0x80
 
 @credits tilemaps end
@@ -76,16 +76,16 @@ gUnk_8063D20:
 gCreditsPalette:
     .incbin "baserom.gba", 0x63DA0, 0x200
 
-    .global g8063FA0
-g8063FA0:
+    .global gCreditsPageTable
+gCreditsPageTable:
     .incbin "baserom.gba", 0x63FA0, 0x20
 
-    .global gUnk_8063FC0
-gUnk_8063FC0:
+    .global gRomTileRows_002
+gRomTileRows_002:
     .incbin "baserom.gba", 0x63FC0, 0x78
 
-    .global gUnk_8064038 @unk palette
-gUnk_8064038:
+    .global gRomPalette_001 @unk palette
+gRomPalette_001:
     .incbin "baserom.gba", 0x64038, 0x20
 
 // cutscenes.c end
@@ -107,232 +107,232 @@ gWorldMapPalette:
 gWorldMapTilemap:
     .incbin "baserom.gba", 0x666F0, 0x4B0
 
-    .global gUnk_8066BA0
-gUnk_8066BA0:
+    .global gVramRowsA
+gVramRowsA:
     .incbin "baserom.gba", 0x66BA0, 0xF00
 
-    .global gUnk_8067AA0
-gUnk_8067AA0:
+    .global gDataBlock_0019
+gDataBlock_0019:
     .incbin "baserom.gba", 0x67AA0, 0xF00
 
-    .global gUnk_80689A0
-gUnk_80689A0:
+    .global gDataBlock_0020
+gDataBlock_0020:
     .incbin "baserom.gba", 0x689A0, 0xF00
 
-    .global gUnk_80698A0
-gUnk_80698A0:
+    .global gDataBlock_0021
+gDataBlock_0021:
     .incbin "baserom.gba", 0x698A0, 0xF00
 
-    .global gUnk_806A7A0
-gUnk_806A7A0:
+    .global gDataBlock_0022
+gDataBlock_0022:
     .incbin "baserom.gba", 0x6A7A0, 0xF00
 
-    .global gUnk_806B6A0
-gUnk_806B6A0:
+    .global gDataBlock_0023
+gDataBlock_0023:
     .incbin "baserom.gba", 0x6B6A0, 0xF00
 
-    .global gUnk_806C5A0
-gUnk_806C5A0:
+    .global gDataBlock_0024
+gDataBlock_0024:
     .incbin "baserom.gba", 0x6C5A0, 0xF00
 
-    .global gUnk_806D4A0
-gUnk_806D4A0:
+    .global gDataBlock_0025
+gDataBlock_0025:
     .incbin "baserom.gba", 0x6D4A0, 0xF00
 
-    .global gUnk_806E3A0
-gUnk_806E3A0:
+    .global gDataBlock_0026
+gDataBlock_0026:
     .incbin "baserom.gba", 0x6E3A0, 0xF00
 
-    .global gUnk_806F2A0
-gUnk_806F2A0:
+    .global gDataBlock_0027
+gDataBlock_0027:
     .incbin "baserom.gba", 0x6F2A0, 0xF00
 
-    .global gUnk_80701A0
-gUnk_80701A0:
+    .global gDataBlock_0028
+gDataBlock_0028:
     .incbin "baserom.gba", 0x701A0, 0xF00
 
-    .global gUnk_80710A0
-gUnk_80710A0:
+    .global gDataBlock_0029
+gDataBlock_0029:
     .incbin "baserom.gba", 0x710A0, 0xF00
 
-    .global gUnk_8071FA0
-gUnk_8071FA0:
+    .global gDataBlock_0030
+gDataBlock_0030:
     .incbin "baserom.gba", 0x71FA0, 0xF00
 
-    .global gUnk_8072EA0
-gUnk_8072EA0:
+    .global gDuelPaletteB
+gDuelPaletteB:
     .incbin "baserom.gba", 0x72EA0, 0x100
 
-    .global gUnk_8072FA0
-gUnk_8072FA0:
+    .global gDataBlock_0031
+gDataBlock_0031:
     .incbin "baserom.gba", 0x72FA0, 0x100
 
-    .global gUnk_80730A0
-gUnk_80730A0:
+    .global gDataBlock_0032
+gDataBlock_0032:
     .incbin "baserom.gba", 0x730A0, 0x100
 
-    .global gUnk_80731A0
-gUnk_80731A0:
+    .global gDataBlock_0033
+gDataBlock_0033:
     .incbin "baserom.gba", 0x731A0, 0x100
 
-    .global gUnk_80732A0
-gUnk_80732A0:
+    .global gDataBlock_0034
+gDataBlock_0034:
     .incbin "baserom.gba", 0x732A0, 0x100
 
-    .global gUnk_80733A0
-gUnk_80733A0:
+    .global gDataBlock_0035
+gDataBlock_0035:
     .incbin "baserom.gba", 0x733A0, 0x100
 
-    .global gUnk_80734A0
-gUnk_80734A0:
+    .global gDataBlock_0036
+gDataBlock_0036:
     .incbin "baserom.gba", 0x734A0, 0x100
 
-    .global gUnk_80735A0
-gUnk_80735A0:
+    .global gDataBlock_0037
+gDataBlock_0037:
     .incbin "baserom.gba", 0x735A0, 0x100
 
-    .global gUnk_80736A0
-gUnk_80736A0:
+    .global gDataBlock_0038
+gDataBlock_0038:
     .incbin "baserom.gba", 0x736A0, 0x100
 
-    .global gUnk_80737A0
-gUnk_80737A0:
+    .global gDataBlock_0039
+gDataBlock_0039:
     .incbin "baserom.gba", 0x737A0, 0x100
 
-    .global gUnk_80738A0
-gUnk_80738A0:
+    .global gDataBlock_0040
+gDataBlock_0040:
     .incbin "baserom.gba", 0x738A0, 0x100
 
-    .global gUnk_80739A0
-gUnk_80739A0:
+    .global gDataBlock_0041
+gDataBlock_0041:
     .incbin "baserom.gba", 0x739A0, 0x100
 
-    .global gUnk_8073AA0
-gUnk_8073AA0:
+    .global gDataBlock_0042
+gDataBlock_0042:
     .incbin "baserom.gba", 0x73AA0, 0x100
 
-    .global gUnk_8073BA0
-gUnk_8073BA0:
+    .global gVramRowsB
+gVramRowsB:
     .incbin "baserom.gba", 0x73BA0, 0x618
 
-    .global gUnk_80741B8
-gUnk_80741B8:
+    .global gRomPalette_002
+gRomPalette_002:
     .incbin "baserom.gba", 0x741B8, 0x20
 
-    .global gUnk_80741D8
-gUnk_80741D8:
+    .global gRomPalette_003
+gRomPalette_003:
     .incbin "baserom.gba", 0x741D8, 0x20
 
-    .global gUnk_80741F8
-gUnk_80741F8:
+    .global gDataBlock_0043
+gDataBlock_0043:
     .incbin "baserom.gba", 0x741F8, 0x28
 
-    .global gUnk_8074220
-gUnk_8074220:
+    .global gDataBlock_0044
+gDataBlock_0044:
     .incbin "baserom.gba", 0x74220, 0x28
 
-    .global gUnk_8074248
-gUnk_8074248:
+    .global gDataBlock_0045
+gDataBlock_0045:
     .incbin "baserom.gba", 0x74248, 0x28
 
-    .global gUnk_8074270
-gUnk_8074270:
+    .global gDataBlock_0046
+gDataBlock_0046:
     .incbin "baserom.gba", 0x74270, 0x28
 
-    .global gUnk_8074298
-gUnk_8074298:
+    .global gDataBlock_0047
+gDataBlock_0047:
     .incbin "baserom.gba", 0x74298, 0x28
 
-    .global gUnk_80742C0
-gUnk_80742C0:
+    .global gDataBlock_0048
+gDataBlock_0048:
     .incbin "baserom.gba", 0x742C0, 0x28
 
-    .global gUnk_80742E8
-gUnk_80742E8:
+    .global gDataBlock_0049
+gDataBlock_0049:
     .incbin "baserom.gba", 0x742E8, 0x28
 
-    .global gUnk_8074310
-gUnk_8074310:
+    .global gDataBlock_0050
+gDataBlock_0050:
     .incbin "baserom.gba", 0x74310, 0x28
 
-    .global gUnk_8074338
-gUnk_8074338:
+    .global gDataBlock_0051
+gDataBlock_0051:
     .incbin "baserom.gba", 0x74338, 0x28
 
-    .global gUnk_8074360
-gUnk_8074360:
+    .global gDataBlock_0052
+gDataBlock_0052:
     .incbin "baserom.gba", 0x74360, 0x28
 
-    .global gUnk_8074388
-gUnk_8074388:
+    .global gDataBlock_0053
+gDataBlock_0053:
     .incbin "baserom.gba", 0x74388, 0x28
 
-    .global gUnk_80743B0
-gUnk_80743B0:
+    .global gDataBlock_0054
+gDataBlock_0054:
     .incbin "baserom.gba", 0x743B0, 0x28
 
-    .global gUnk_80743D8
-gUnk_80743D8:
+    .global gDataBlock_0055
+gDataBlock_0055:
     .incbin "baserom.gba", 0x743D8, 0x28
 
-    .global gUnk_8074400
-gUnk_8074400:
+    .global gRomPalette_004
+gRomPalette_004:
     .incbin "baserom.gba", 0x74400, 0x20
 
-    .global gUnk_8074420
-gUnk_8074420:
+    .global gDataBlock_0056
+gDataBlock_0056:
     .incbin "baserom.gba", 0x74420, 0x38
 
-    .global gUnk_8074458
-gUnk_8074458:
+    .global gDataBlock_0057
+gDataBlock_0057:
     .incbin "baserom.gba", 0x74458, 0x38
 
-    .global gUnk_8074490
-gUnk_8074490:
+    .global gDataBlock_0058
+gDataBlock_0058:
     .incbin "baserom.gba", 0x74490, 0x38
 
-    .global gUnk_80744C8
-gUnk_80744C8:
+    .global gDataBlock_0059
+gDataBlock_0059:
     .incbin "baserom.gba", 0x744C8, 0x38
 
-    .global gUnk_8074500
-gUnk_8074500:
+    .global gDataBlock_0060
+gDataBlock_0060:
     .incbin "baserom.gba", 0x74500, 0x38
 
-    .global gUnk_8074538
-gUnk_8074538:
+    .global gDataBlock_0061
+gDataBlock_0061:
     .incbin "baserom.gba", 0x74538, 0x38
 
-    .global gUnk_8074570
-gUnk_8074570:
+    .global gDataBlock_0062
+gDataBlock_0062:
     .incbin "baserom.gba", 0x74570, 0x38
 
-    .global gUnk_80745A8
-gUnk_80745A8:
+    .global gDataBlock_0063
+gDataBlock_0063:
     .incbin "baserom.gba", 0x745A8, 0x38
 
-    .global gUnk_80745E0
-gUnk_80745E0:
+    .global gDataBlock_0064
+gDataBlock_0064:
     .incbin "baserom.gba", 0x745E0, 0x38
 
-    .global gUnk_8074618
-gUnk_8074618:
+    .global gDataBlock_0065
+gDataBlock_0065:
     .incbin "baserom.gba", 0x74618, 0x38
 
-    .global gUnk_8074650
-gUnk_8074650:
+    .global gDataBlock_0066
+gDataBlock_0066:
     .incbin "baserom.gba", 0x74650, 0x38
 
-    .global gUnk_8074688
-gUnk_8074688:
+    .global gDataBlock_0067
+gDataBlock_0067:
     .incbin "baserom.gba", 0x74688, 0x38
 
-    .global gUnk_80746C0
-gUnk_80746C0:
+    .global gDataBlock_0068
+gDataBlock_0068:
     .incbin "baserom.gba", 0x746C0, 0x38
 
-    .global gUnk_80746F8
-gUnk_80746F8:
+    .global gRomLz_001
+gRomLz_001:
     .incbin "baserom.gba", 0x746F8, 0xC38
 
     .global sText_ClockTowerSquare
@@ -405,24 +405,24 @@ gStartMenuBgPalette:
 gStartMenuCursorPalette:
     .incbin "baserom.gba", 0x79404, 0x20
 
-    .global gUnk_8079424
-gUnk_8079424:
+    .global gRomPalette_005
+gRomPalette_005:
     .incbin "baserom.gba", 0x79424, 0x20
 
-    .global gUnk_8079444
-gUnk_8079444:
+    .global gRomTileRows_003
+gRomTileRows_003:
     .incbin "baserom.gba", 0x79444, 0x4B0
 
-    .global gUnk_80798F4
-gUnk_80798F4:
+    .global gRomTileRows_004
+gRomTileRows_004:
     .incbin "baserom.gba", 0x798F4, 0x3C0
 
-    .global gUnk_8079CB4
-gUnk_8079CB4:
+    .global gRomTileRows_005
+gRomTileRows_005:
     .incbin "baserom.gba", 0x79CB4, 0x4B0
 
-    .global gUnk_807A164
-gUnk_807A164:
+    .global gRomTileRows_006
+gRomTileRows_006:
     .incbin "baserom.gba", 0x7A164, 0x4B0
 
     .global gText_DeckMustHave40Cards
@@ -450,316 +450,316 @@ sText_Deck:
 
 
 //naming_screen.c start
-    .global gUnk_807A9EC
-gUnk_807A9EC:
+    .global gRomLz_002
+gRomLz_002:
     .incbin "baserom.gba", 0x7A9EC, 0x4904
 
-    .global gUnk_807F2F0
-gUnk_807F2F0:
+    .global gRomLz_003
+gRomLz_003:
     .incbin "baserom.gba", 0x7F2F0, 0x2150
 
-    .global gUnk_8081440
-gUnk_8081440:
+    .global gRomPalette_006
+gRomPalette_006:
     .incbin "baserom.gba", 0x81440, 0x200
 
-    .global gUnk_8081640
-gUnk_8081640:
+    .global gRomTileRows_007
+gRomTileRows_007:
     .incbin "baserom.gba", 0x81640, 0x4B0
 
-    .global gUnk_8081AF0
-gUnk_8081AF0:
+    .global gRomPalette_007
+gRomPalette_007:
     .incbin "baserom.gba", 0x81AF0, 0x200
 
-    .global gUnk_8081CF0
-gUnk_8081CF0:
+    .global gDataBlock_0069
+gDataBlock_0069:
     .incbin "baserom.gba", 0x81CF0, 0x10
 
-    .global gUnk_8081D00
-gUnk_8081D00:
+    .global gDataBlock_0070
+gDataBlock_0070:
     .incbin "baserom.gba", 0x81D00, 0x10
 
-    .global gUnk_8081D10
-gUnk_8081D10:
+    .global gDataBlock_0071
+gDataBlock_0071:
     .incbin "baserom.gba", 0x81D10, 0x10
 
-    .global gUnk_8081D20
-gUnk_8081D20:
+    .global gDataBlock_0072
+gDataBlock_0072:
     .incbin "baserom.gba", 0x81D20, 0x10
 
-    .global gUnk_8081D30
-gUnk_8081D30:
+    .global gDataBlock_0073
+gDataBlock_0073:
     .incbin "baserom.gba", 0x81D30, 0x10
 
-    .global gUnk_8081D40
-gUnk_8081D40:
+    .global gDataBlock_0074
+gDataBlock_0074:
     .incbin "baserom.gba", 0x81D40, 0x10
 
-    .global gUnk_8081D50
-gUnk_8081D50:
+    .global gDataBlock_0075
+gDataBlock_0075:
     .incbin "baserom.gba", 0x81D50, 0x10
 
-    .global gUnk_8081D60
-gUnk_8081D60:
+    .global gDataBlock_0076
+gDataBlock_0076:
     .incbin "baserom.gba", 0x81D60, 0x10
 
-    .global gUnk_8081D70
-gUnk_8081D70:
+    .global gDataBlock_0077
+gDataBlock_0077:
     .incbin "baserom.gba", 0x81D70, 0x10
 
-    .global gUnk_8081D80
-gUnk_8081D80:
+    .global gDataBlock_0078
+gDataBlock_0078:
     .incbin "baserom.gba", 0x81D80, 0x10
 
-    .global gUnk_8081D90
-gUnk_8081D90:
+    .global gDataBlock_0079
+gDataBlock_0079:
     .incbin "baserom.gba", 0x81D90, 0x10
 
-    .global gUnk_8081DA0
-gUnk_8081DA0:
+    .global gDataBlock_0080
+gDataBlock_0080:
     .incbin "baserom.gba", 0x81DA0, 0x10
 
-    .global gUnk_8081DB0
-gUnk_8081DB0:
+    .global gDataBlock_0081
+gDataBlock_0081:
     .incbin "baserom.gba", 0x81DB0, 0x28
 
-    .global gUnk_8081DD8
-gUnk_8081DD8:
+    .global gDataBlock_0082
+gDataBlock_0082:
     .incbin "baserom.gba", 0x81DD8, 0x28
 
-    .global gUnk_8081E00
-gUnk_8081E00:
+    .global gDataBlock_0083
+gDataBlock_0083:
     .incbin "baserom.gba", 0x81E00, 0x10
 
-    .global gUnk_8081E10
-gUnk_8081E10:
+    .global gDataBlock_0084
+gDataBlock_0084:
     .incbin "baserom.gba", 0x81E10, 0x28
 
-    .global gUnk_8081E38
-gUnk_8081E38:
+    .global gDataBlock_0085
+gDataBlock_0085:
     .incbin "baserom.gba", 0x81E38, 0x28
 
-    .global gUnk_8081E60
-gUnk_8081E60:
+    .global gDataBlock_0086
+gDataBlock_0086:
     .incbin "baserom.gba", 0x81E60, 0x28
 
-    .global gUnk_8081E88
-gUnk_8081E88:
+    .global gDataBlock_0087
+gDataBlock_0087:
     .incbin "baserom.gba", 0x81E88, 0x28
 
-    .global gUnk_8081EB0
-gUnk_8081EB0:
+    .global gDataBlock_0088
+gDataBlock_0088:
     .incbin "baserom.gba", 0x81EB0, 0x28
 
-    .global gUnk_8081ED8
-gUnk_8081ED8:
+    .global gDataBlock_0089
+gDataBlock_0089:
     .incbin "baserom.gba", 0x81ED8, 0x28
 
-    .global gUnk_8081F00
-gUnk_8081F00:
+    .global gDataBlock_0090
+gDataBlock_0090:
     .incbin "baserom.gba", 0x81F00, 0x10
 
-    .global gUnk_8081F10
-gUnk_8081F10:
+    .global gRomTileRows_008
+gRomTileRows_008:
     .incbin "baserom.gba", 0x81F10, 0x4C0
 
-    .global gUnk_80823D0
-gUnk_80823D0:
+    .global gDataBlock_0091
+gDataBlock_0091:
     .incbin "baserom.gba", 0x823D0, 0x9C
 
-    .global gUnk_808246C
-gUnk_808246C:
+    .global gDataBlock_0092
+gDataBlock_0092:
     .incbin "baserom.gba", 0x8246C, 0x9C
 
-    .global gUnk_8082508
-gUnk_8082508:
+    .global gDataBlock_0093
+gDataBlock_0093:
     .incbin "baserom.gba", 0x82508, 0x9C
 
-    .global gUnk_80825A4
-gUnk_80825A4:
+    .global gDataBlock_0094
+gDataBlock_0094:
     .incbin "baserom.gba", 0x825A4, 0x9C
 
-    .global gUnk_8082640
-gUnk_8082640:
+    .global gDataBlock_0095
+gDataBlock_0095:
     .incbin "baserom.gba", 0x82640, 0x9C
 
-    .global gUnk_80826DC
-gUnk_80826DC:
+    .global gDataBlock_0096
+gDataBlock_0096:
     .incbin "baserom.gba", 0x826DC, 0x9C
 
-    .global gUnk_8082778
-gUnk_8082778:
+    .global gDataBlock_0097
+gDataBlock_0097:
     .incbin "baserom.gba", 0x82778, 0x9C
 
-    .global gUnk_8082814
-gUnk_8082814:
+    .global gDataBlock_0098
+gDataBlock_0098:
     .incbin "baserom.gba", 0x82814, 0x9C
 
-    .global gUnk_80828B0
-gUnk_80828B0:
+    .global gDataBlock_0099
+gDataBlock_0099:
     .incbin "baserom.gba", 0x828B0, 0x9C
 
-    .global gUnk_808294C
-gUnk_808294C:
+    .global gDataBlock_0100
+gDataBlock_0100:
     .incbin "baserom.gba", 0x8294C, 0x9C
 
-    .global gUnk_80829E8
-gUnk_80829E8:
+    .global gDataBlock_0101
+gDataBlock_0101:
     .incbin "baserom.gba", 0x829E8, 0x9C
 
-    .global gUnk_8082A84
-gUnk_8082A84:
+    .global gDataBlock_0102
+gDataBlock_0102:
     .incbin "baserom.gba", 0x82A84, 0xF4
 
-    .global gUnk_8082B78
-gUnk_8082B78:
+    .global gDataBlock_0103
+gDataBlock_0103:
     .incbin "baserom.gba", 0x82B78, 0x9C
 
-    .global gUnk_8082C14
-gUnk_8082C14:
+    .global gDataBlock_0104
+gDataBlock_0104:
     .incbin "baserom.gba", 0x82C14, 0x9C
 
-    .global gUnk_8082CB0
-gUnk_8082CB0:
+    .global gDataBlock_0105
+gDataBlock_0105:
     .incbin "baserom.gba", 0x82CB0, 0xB0
 
-    .global gUnk_8082D60
-gUnk_8082D60:
+    .global gDataBlock_0106
+gDataBlock_0106:
     .incbin "baserom.gba", 0x82D60, 0xDC
 
-    .global gUnk_8082E3C
-gUnk_8082E3C:
+    .global gDataBlock_0107
+gDataBlock_0107:
     .incbin "baserom.gba", 0x82E3C, 0x9C
 
-    .global gUnk_8082ED8
-gUnk_8082ED8:
+    .global gDataBlock_0108
+gDataBlock_0108:
     .incbin "baserom.gba", 0x82ED8, 0x9C
 
-    .global gUnk_8082F74
-gUnk_8082F74:
+    .global gDataBlock_0109
+gDataBlock_0109:
     .incbin "baserom.gba", 0x82F74, 0x9C
 
-    .global gUnk_8083010
-gUnk_8083010:
+    .global gDataBlock_0110
+gDataBlock_0110:
     .incbin "baserom.gba", 0x83010, 0xCC
 
-    .global gUnk_80830DC
-gUnk_80830DC:
+    .global gDataBlock_0111
+gDataBlock_0111:
     .incbin "baserom.gba", 0x830DC, 0xE8
 
-    .global gUnk_80831C4
-gUnk_80831C4:
+    .global gDataBlock_0112
+gDataBlock_0112:
     .incbin "baserom.gba", 0x831C4, 0x9C
 
-    .global gUnk_8083260
-gUnk_8083260:
+    .global gDataBlock_0113
+gDataBlock_0113:
     .incbin "baserom.gba", 0x83260, 0x330
 
-    .global gUnk_8083590
-gUnk_8083590:
+    .global gDataBlock_0114
+gDataBlock_0114:
     .incbin "baserom.gba", 0x83590, 0xE4
 
-    .global gUnk_8083674
-gUnk_8083674:
+    .global gDataBlock_0115
+gDataBlock_0115:
     .incbin "baserom.gba", 0x83674, 0x9C
 
-    .global gUnk_8083710
-gUnk_8083710:
+    .global gDataBlock_0116
+gDataBlock_0116:
     .incbin "baserom.gba", 0x83710, 0xA0
 
-    .global gUnk_80837B0
-gUnk_80837B0:
+    .global gDataBlock_0117
+gDataBlock_0117:
     .incbin "baserom.gba", 0x837B0, 0x9C
 
-    .global gUnk_808384C
-gUnk_808384C:
+    .global gDataBlock_0118
+gDataBlock_0118:
     .incbin "baserom.gba", 0x8384C, 0x9C
 
-    .global gUnk_80838E8
-gUnk_80838E8:
+    .global gDataBlock_0119
+gDataBlock_0119:
     .incbin "baserom.gba", 0x838E8, 0x9C
 
-    .global gUnk_8083984
-gUnk_8083984:
+    .global gDataBlock_0120
+gDataBlock_0120:
     .incbin "baserom.gba", 0x83984, 0x160
 
-    .global gUnk_8083AE4
-gUnk_8083AE4:
+    .global gDataBlock_0121
+gDataBlock_0121:
     .incbin "baserom.gba", 0x83AE4, 0xE0
 
-    .global gUnk_8083BC4
-gUnk_8083BC4:
+    .global gDataBlock_0122
+gDataBlock_0122:
     .incbin "baserom.gba", 0x83BC4, 0x9C
 
-    .global gUnk_8083C60
-gUnk_8083C60:
+    .global gDataBlock_0123
+gDataBlock_0123:
     .incbin "baserom.gba", 0x83C60, 0x17C
 
-    .global gUnk_8083DDC
-gUnk_8083DDC:
+    .global gDataBlock_0124
+gDataBlock_0124:
     .incbin "baserom.gba", 0x83DDC, 0x1E0
 
-    .global gUnk_8083FBC
-gUnk_8083FBC:
+    .global gDataBlock_0125
+gDataBlock_0125:
     .incbin "baserom.gba", 0x83FBC, 0xC8
 
-    .global gUnk_8084084
-gUnk_8084084:
+    .global gDataBlock_0126
+gDataBlock_0126:
     .incbin "baserom.gba", 0x84084, 0x9C
 
-    .global gUnk_8084120
-gUnk_8084120:
+    .global gDataBlock_0127
+gDataBlock_0127:
     .incbin "baserom.gba", 0x84120, 0x9C
 
-    .global gUnk_80841BC
-gUnk_80841BC:
+    .global gDataBlock_0128
+gDataBlock_0128:
     .incbin "baserom.gba", 0x841BC, 0xB0
 
-    .global gUnk_808426C
-gUnk_808426C:
+    .global gDataBlock_0129
+gDataBlock_0129:
     .incbin "baserom.gba", 0x8426C, 0xF0
 
-    .global gUnk_808435C
-gUnk_808435C:
+    .global gDataBlock_0130
+gDataBlock_0130:
     .incbin "baserom.gba", 0x8435C, 0x9C
 
-    .global gUnk_80843F8
-gUnk_80843F8:
+    .global gDataBlock_0131
+gDataBlock_0131:
     .incbin "baserom.gba", 0x843F8, 0x9C
 
-    .global gUnk_8084494
-gUnk_8084494:
+    .global gDataBlock_0132
+gDataBlock_0132:
     .incbin "baserom.gba", 0x84494, 0x9C
 
-    .global gUnk_8084530
-gUnk_8084530:
+    .global gDataBlock_0133
+gDataBlock_0133:
     .incbin "baserom.gba", 0x84530, 0x9C
 
-    .global gUnk_80845CC
-gUnk_80845CC:
+    .global gDataBlock_0134
+gDataBlock_0134:
     .incbin "baserom.gba", 0x845CC, 0x9C
 
-    .global gUnk_8084668
-gUnk_8084668:
+    .global gDataBlock_0135
+gDataBlock_0135:
     .4byte 0
 
-    .global gUnk_808466C
-gUnk_808466C:
+    .global gDataBlock_0136
+gDataBlock_0136:
     .incbin "baserom.gba", 0x8466C, 0x21C
 
-    .global gUnk_8084888
-gUnk_8084888:
+    .global gDataBlock_0137
+gDataBlock_0137:
     .incbin "baserom.gba", 0x84888, 0x138
 
-    .global gUnk_80849C0
-gUnk_80849C0:
+    .global gDataBlock_0138
+gDataBlock_0138:
     .incbin "baserom.gba", 0x849C0, 0x9C
 
-    .global gUnk_8084A5C
-gUnk_8084A5C:
+    .global gDataBlock_0139
+gDataBlock_0139:
     .incbin "baserom.gba", 0x84A5C, 0x9C
 
-    .global gUnk_8084AF8
-gUnk_8084AF8:
+    .global gDataBlock_0140
+gDataBlock_0140:
     .incbin "baserom.gba", 0x84AF8, 0x3790
 //naming_screen.c end
 
@@ -767,96 +767,96 @@ gUnk_8084AF8:
 
 
 // status_menu.c start
-    .global gUnk_8088288
-gUnk_8088288:
+    .global gRomPalette_008
+gRomPalette_008:
     .incbin "baserom.gba", 0x88288, 0x4F0
 
-    .global gUnk_8088778
-gUnk_8088778:
+    .global gRomTileRows_009
+gRomTileRows_009:
     .incbin "baserom.gba", 0x88778, 0x4B0
 
-    .global gUnk_8088C28
-gUnk_8088C28:
+    .global gRomStringTiles_001
+gRomStringTiles_001:
     .incbin "baserom.gba", 0x88C28, 0x4
 
-    .global gUnk_8088C2C
-gUnk_8088C2C:
+    .global gRomStringTiles_002
+gRomStringTiles_002:
     .incbin "baserom.gba", 0x88C2C, 0x4
 
-    .global gUnk_8088C30
-gUnk_8088C30:
+    .global gRomStringTiles_003
+gRomStringTiles_003:
     .incbin "baserom.gba", 0x88C30, 0x4
 
-    .global gUnk_8088C34
-gUnk_8088C34:
+    .global gRomStringTiles_004
+gRomStringTiles_004:
     .incbin "baserom.gba", 0x88C34, 0x4
 
-    .global gUnk_8088C38
-gUnk_8088C38:
+    .global gRomStringTiles_005
+gRomStringTiles_005:
     .incbin "baserom.gba", 0x88C38, 0x4
 
-    .global gUnk_8088C3C
-gUnk_8088C3C:
+    .global gRomStringTiles_006
+gRomStringTiles_006:
     .incbin "baserom.gba", 0x88C3C, 0x4
 
-    .global gUnk_8088C40
-gUnk_8088C40:
+    .global gRomStringTiles_007
+gRomStringTiles_007:
     .incbin "baserom.gba", 0x88C40, 0x4
 
-    .global gUnk_8088C44
-gUnk_8088C44:
+    .global gRomStringTiles_008
+gRomStringTiles_008:
     .incbin "baserom.gba", 0x88C44, 0x4
 
-    .global gUnk_8088C48
-gUnk_8088C48:
+    .global gRomStringTiles_009
+gRomStringTiles_009:
     .incbin "baserom.gba", 0x88C48, 0x4
 
-    .global gUnk_8088C4C
-gUnk_8088C4C:
+    .global gRomStringTiles_010
+gRomStringTiles_010:
     .incbin "baserom.gba", 0x88C4C, 0x4
 
-    .global gUnk_8088C50
-gUnk_8088C50:
+    .global gRomStringTiles_011
+gRomStringTiles_011:
     .incbin "baserom.gba", 0x88C50, 0x4
 
-    .global gUnk_8088C54
-gUnk_8088C54:
+    .global gRomStringTiles_012
+gRomStringTiles_012:
     .incbin "baserom.gba", 0x88C54, 0x4
 
-    .global gUnk_8088C58
-gUnk_8088C58:
+    .global gRomStringTiles_013
+gRomStringTiles_013:
     .incbin "baserom.gba", 0x88C58, 0x38
 
-    .global gUnk_8088C90
-gUnk_8088C90:
+    .global gRomStringTiles_014
+gRomStringTiles_014:
     .incbin "baserom.gba", 0x88C90, 0x84
 
-    .global gUnk_8088D14
-gUnk_8088D14:
+    .global gRomStringTiles_015
+gRomStringTiles_015:
     .incbin "baserom.gba", 0x88D14, 0x88
 
-    .global gUnk_8088D9C
-gUnk_8088D9C:
+    .global gRomStringTiles_016
+gRomStringTiles_016:
     .incbin "baserom.gba", 0x88D9C, 0x30
 
-    .global gUnk_8088DCC
-gUnk_8088DCC:
+    .global gRomStringTiles_017
+gRomStringTiles_017:
     .incbin "baserom.gba", 0x88DCC, 0x48
 
-    .global gUnk_8088E14
-gUnk_8088E14:
+    .global gRomStringTiles_018
+gRomStringTiles_018:
     .incbin "baserom.gba", 0x88E14, 0x46
 
-    .global gUnk_8088E5A
-gUnk_8088E5A:
+    .global gDivisorTableC
+gDivisorTableC:
     .incbin "baserom.gba", 0x88E5A, 0x8
 
-    .global gUnk_8088E62
-gUnk_8088E62:
+    .global gDivisorTableA
+gDivisorTableA:
     .incbin "baserom.gba", 0x88E62, 0xA
 
-    .global gUnk_8088E6C
-gUnk_8088E6C:
+    .global gDivisorTableB
+gDivisorTableB:
     .incbin "baserom.gba", 0x88E6C, 0x68
 // status_menu.c end
 
@@ -869,8 +869,8 @@ gUnk_8088E6C:
 sin_cos_table:
     .incbin "baserom.gba", 0x88ED4, 0x280
 
-    .global gUnk_8089154
-gUnk_8089154:
+    .global gRomTileRows_010
+gRomTileRows_010:
     .incbin "baserom.gba", 0x89154, 0x38
 
 //code_8008030.c end
@@ -891,40 +891,40 @@ gTrunkMenuTileset:
 gTrunkMenuBgTilemap:
     .incbin "baserom.gba", 0x8B860, 0x4B0
 
-    .global gUnk_808BD10
-gUnk_808BD10:
+    .global gRomTileRows_011
+gRomTileRows_011:
     .incbin "baserom.gba", 0x8BD10, 0x4B0
 
     .global gTrunkMenuBgPalette
 gTrunkMenuBgPalette:
     .incbin "baserom.gba", 0x8C1C0, 0x80
 
-    .global gUnk_808C240
-gUnk_808C240:
+    .global gAMenuTilemap
+gAMenuTilemap:
     .incbin "baserom.gba", 0x8C240, 0x4B0
 
-    .global gUnk_808C6F0
-gUnk_808C6F0:
+    .global gSortMenuTilemap
+gSortMenuTilemap:
     .incbin "baserom.gba", 0x8C6F0, 0x4B0
 
-    .global gUnk_808CBA0
-gUnk_808CBA0:
+    .global gRomTileRows_012
+gRomTileRows_012:
     .incbin "baserom.gba", 0x8CBA0, 0x4B0
 
-    .global gUnk_808D050
-gUnk_808D050:
+    .global gTrunkBgRowsB
+gTrunkBgRowsB:
     .incbin "baserom.gba", 0x8D050, 0x4B0
 
-    .global gUnk_808D500
-gUnk_808D500:
+    .global gDataBlock_0141
+gDataBlock_0141:
     .incbin "baserom.gba", 0x8D500, 0x4B0
 
-    .global gUnk_808D9B0
-gUnk_808D9B0:
+    .global gRomTileRows_013
+gRomTileRows_013:
     .incbin "baserom.gba", 0x8D9B0, 0x4B0
 
-    .global gUnk_808DE60
-gUnk_808DE60:
+    .global gRomTileRows_014
+gRomTileRows_014:
     .incbin "baserom.gba", 0x8DE60, 0x4B0
 
     .global gStarTile
@@ -939,31 +939,31 @@ gSwordTile:
 gShieldTile:
     .incbin "baserom.gba", 0x8E350, 0x20
 
-    .global gUnk_808E370
-gUnk_808E370:
+    .global gDataBlock_0142
+gDataBlock_0142:
     .incbin "baserom.gba", 0x8E370, 0x4B0
 
-    .global gUnk_808E820
-gUnk_808E820:
+    .global gTrunkBgRowsA
+gTrunkBgRowsA:
     .incbin "baserom.gba", 0x8E820, 0x4B0
 
-    .global gUnk_808ECD0
-gUnk_808ECD0:
+    .global gTrunkCharPalette
+gTrunkCharPalette:
     .incbin "baserom.gba", 0x8ECD0, 0x20
 
-    .global gUnk_808ECF0
-gUnk_808ECF0:
+    .global gTrunkPalette2
+gTrunkPalette2:
     .incbin "baserom.gba", 0x8ECF0, 0x20
 
 
 
 .section .rodata2
 
-  .global g80903D0
-g80903D0:
+  .global gBlackPalette
+gBlackPalette:
   .incbin "baserom.gba", 0x903D0, 0x20
   
-  .global g80903F0
-g80903F0:
+  .global gBlackTileGfx
+gBlackTileGfx:
   .incbin "baserom.gba", 0x903F0, 0x80
 @90470

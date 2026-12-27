@@ -1,6 +1,6 @@
 #include "global.h"
 
-// sub_8059588 (MP2K MPlayContinue) matches only in its own TU under
+// MPlayContinue (MP2K MPlayContinue) matches only in its own TU under
 // old_agbcc -O2 (see the per-file rule in the Makefile); the rest of
 // the code_80584B4 TU is built with agbcc -O1, where clearing the
 // PAUSE bit folds to a shift pair instead of the pooled mask load.
@@ -10,9 +10,9 @@
 // allocate the ident temporary to r1, so pin it to r3. The remaining
 // allocation (this in r2, ID_NUMBER in r0, mask in r1) then follows
 // naturally, as it does for the register-pinned locals in
-// sub_8058E20 in code_80584B4.c.
+// ply_pend in code_80584B4.c.
 __attribute__((section(".text_8059588")))
-void sub_8059588 (struct MusicPlayerInfo *mplayInfo)
+void MPlayContinue (struct MusicPlayerInfo *mplayInfo)
 {
   register u32 ident asm("r3");
 

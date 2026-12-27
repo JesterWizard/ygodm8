@@ -9,10 +9,10 @@ struct DuelTextbox {
   u8* textBuffer; // ptr to text data
   u16 blinkFrameCounter; // indicator blinks when dialogue can be advanced
   u16 cardId;
-  u16 unk14;
-  u16 unk16;
-  u16 unk18;
-  u16 unk1A;
+  u16 cardArg1;
+  u16 cardArg2;
+  u16 cardArg3;
+  u16 cardArg4;
   u8 glyphOffset; // used to iterate substrings?
 };
 

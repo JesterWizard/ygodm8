@@ -1,11 +1,11 @@
 #include "global.h"
 
-void sub_8058760 (u8 *src, u8 *dst, int size);
-void sub_80587A0 (u8 *src, u8 *dst, int len);
-u8 *sub_80587E0 (u8 *, u8 *, u32);
-void sub_805882C (void);
+void CopyBytesRamResident (u8 *src, u8 *dst, int size);
+void CopyBytesRomResident (u8 *src, u8 *dst, int len);
+u8 *CompareBytesRamResident (u8 *, u8 *, u32);
+void InstallRamResidentByteHelpers (void);
 
-u8 *sub_80587E0 (u8 *src, u8 *dst, u32 len)
+u8 *CompareBytesRamResident (u8 *src, u8 *dst, u32 len)
 {
   *(u16 *)0x04000204 = (*(u16 *)0x04000204 & 0xFFFC) | 3;
   while (len-- != 0) {
@@ -14,30 +14,30 @@ u8 *sub_80587E0 (u8 *src, u8 *dst, u32 len)
   return NULL;
 }
 
-// Copies the two small RAM-resident sound helpers (sub_8058760 and
-// sub_80587E0) into EWRAM and installs their Thumb pointers at
+// Copies the two small RAM-resident sound helpers (CopyBytesRamResident and
+// CompareBytesRamResident) into EWRAM and installs their Thumb pointers at
 // 0x020245AC / 0x020245B0, then sets WAITCNT SRAM/ROM access bits.
 // Function addresses carry the Thumb bit, so ^ 1 gives the even
 // address to copy from. This TU is built at -O1 (see Makefile).
-void sub_805882C (void) {
+void InstallRamResidentByteHelpers (void) {
   u16 *src;
   u16 *dst;
   u16 i;
 
-  src = (u16 *)sub_8058760;
+  src = (u16 *)CopyBytesRamResident;
   src = (u16 *)((u32)src ^ 1);
   dst = (u16 *)0x0201F0D0;
-  i = ((u32)sub_80587A0 - (u32)sub_8058760) >> 1;
+  i = ((u32)CopyBytesRomResident - (u32)CopyBytesRamResident) >> 1;
   while (i) {
     *dst++ = *src++;
     i--;
   }
   *(u32 *)0x020245AC = 0x0201F0D1;
 
-  src = (u16 *)sub_80587E0;
+  src = (u16 *)CompareBytesRamResident;
   src = (u16 *)((u32)src ^ 1);
   dst = (u16 *)0x0201F030;
-  i = ((u32)sub_805882C - (u32)sub_80587E0) >> 1;
+  i = ((u32)InstallRamResidentByteHelpers - (u32)CompareBytesRamResident) >> 1;
   while (i) {
     *dst++ = *src++;
     i--;
@@ -49,13 +49,13 @@ void sub_805882C (void) {
 
 // Copies src to dst, then verifies via the RAM-resident compare helper
 // installed at 0x020245B0, retrying up to three times on mismatch.
-u8 *sub_80588C4 (u8 *src, u8 *dst, int len)
+u8 *WriteBytesToSramVerified (u8 *src, u8 *dst, int len)
 {
   u8 i;
   u8 *ret;
 
   for (i = 0; i < 3; i++) {
-    sub_80587A0(src, dst, len);
+    CopyBytesRomResident(src, dst, len);
     ret = ((u8 *(*)(u8 *, u8 *, int))*(u32 *)0x020245B0)(src, dst, len);
     if (ret == NULL) break;
   }
@@ -63,7 +63,7 @@ u8 *sub_80588C4 (u8 *src, u8 *dst, int len)
 }
 
 __attribute__((section(".text_80587A0")))
-void sub_80587A0 (u8 *src, u8 *dst, int len)
+void CopyBytesRomResident (u8 *src, u8 *dst, int len)
 {
   *(u16 *)0x04000204 = (*(u16 *)0x04000204 & 0xFFFC) | 3;
   while (len--)
@@ -71,7 +71,7 @@ void sub_80587A0 (u8 *src, u8 *dst, int len)
 }
 
 __attribute__((section(".text_8058760")))
-void sub_8058760 (u8 *src, u8 *dst, int size) {
+void CopyBytesRamResident (u8 *src, u8 *dst, int size) {
   REG_WAITCNT = (REG_WAITCNT & 0xFFFC) | 3;
   while (size-- != 0) {
     *dst++ = *src++;
@@ -79,7 +79,7 @@ void sub_8058760 (u8 *src, u8 *dst, int size) {
 }
 
 __attribute__((section(".text_8059CC8")))
-void sub_8059CC8 (void)
+void m4aSoundVSyncOn (void)
 {
   struct SoundInfo *soundInfo = SOUND_INFO_PTR;
   u32 ident = soundInfo->ident;
@@ -93,7 +93,7 @@ void sub_8059CC8 (void)
 }
 
 __attribute__((section(".text_8058E20")))
-void sub_8058E20 (struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track)
+void ply_pend (struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track)
 {
   register u32 level asm("r2");
   register u8 **stack asm("r3");
@@ -113,7 +113,7 @@ void sub_8058E20 (struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *tr
 // Retail keeps chan itself in r0 (next in r1, prev in r2, track in r3);
 // pinning the chan alias to r0 makes the natural allocation follow suit.
 __attribute__((section(".text_8058D54")))
-void sub_8058D54 (struct SoundChannel *chan)
+void RealClearChain (struct SoundChannel *chan)
 {
   register struct SoundChannel *c asm("r0") = chan;
   struct MusicPlayerTrack *track;
@@ -135,7 +135,7 @@ void sub_8058D54 (struct SoundChannel *chan)
 }
 
 __attribute__((section(".text_80594D0")))
-void sub_80594D0 (struct MusicPlayerInfo *info, struct MusicPlayerTrack *track)
+void ClearPlyTrackModulation (struct MusicPlayerInfo *info, struct MusicPlayerTrack *track)
 {
   register u32 v asm("r2");
   register u32 f asm("r3");
@@ -152,24 +152,24 @@ void sub_80594D0 (struct MusicPlayerInfo *info, struct MusicPlayerTrack *track)
   track->flags = f | v;
 }
 
-void sub_80599C4 (struct SoundInfo *soundInfo);
-void sub_8059880 (struct CgbChannel *cgbChans);
-void sub_8059D04 (struct MusicPlayerInfo *info, struct MusicPlayerTrack *tracks, u8 trackCount);
-void sub_80594F8 (void);
-void sub_805950C (void);
-void sub_8059490 (void);
-void sub_805921C (void);
-void sub_805A17C (void);
-void sub_8059ABC (u32);
-void sub_8059EA0 (struct MusicPlayerInfo *mplayInfo);
-void sub_8059F68 (struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track);
-void sub_805A994 (struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track);
-void sub_805A0C4 (u8 index);
-s32 sub_805A01C (u8 mode, u8 note, u8 frac);
-extern u8 g3000000[];
+void SoundInit (struct SoundInfo *soundInfo);
+void MPlayExtender (struct CgbChannel *cgbChans);
+void MPlayOpen (struct MusicPlayerInfo *info, struct MusicPlayerTrack *tracks, u8 trackCount);
+void ply_lfos (struct MusicPlayerInfo *, struct MusicPlayerTrack *);
+void ply_mod (struct MusicPlayerInfo *, struct MusicPlayerTrack *);
+void ply_endtie (struct MusicPlayerInfo *, struct MusicPlayerTrack *);
+void TrackStop (struct MusicPlayerInfo *, struct MusicPlayerTrack *);
+void CgbSound (void);
+void SampleFreqSet (u32);
+void FadeOutBody (struct MusicPlayerInfo *mplayInfo);
+void TrkVolPitSet (struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track);
+void ply_xcmd (struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track);
+void CgbOscOff (u8 index);
+s32 MidiKeyToCgbFreq (u8 mode, u8 note, u8 frac);
+extern u8 gSoundMainIwramCopy[];
 
 __attribute__((section(".text_80595C4")))
-void sub_80595C4 (void)
+void m4aSoundInit (void)
 {
   struct MusicPlayer *mplay;
   struct MusicPlayerInfo *info;
@@ -180,9 +180,9 @@ void sub_80595C4 (void)
 
   src = (u32)SoundMainRAM;
   mask = -2;
-  CpuSet((const void *)(src & mask), (void *)g3000000, 0x04000100);
-  sub_80599C4((void *)0x020245C0);
-  sub_8059880((void *)0x02025600);
+  CpuSet((const void *)(src & mask), (void *)gSoundMainIwramCopy, 0x04000100);
+  SoundInit((void *)0x020245C0);
+  MPlayExtender((void *)0x02025600);
   m4aSoundMode(0x0097FC00);
   numPlayers = (u16)UNK12;
   if (numPlayers != 0) {
@@ -190,7 +190,7 @@ void sub_80595C4 (void)
     i = numPlayers;
     do {
       info = mplay->info;
-      sub_8059D04(info, mplay->track, mplay->numTracks);
+      MPlayOpen(info, mplay->track, mplay->numTracks);
       info->unk_B = mplay->unk_A;
       info->memAccArea = (u8 *)0x02025AC0;
       mplay++;
@@ -199,7 +199,7 @@ void sub_80595C4 (void)
 }
 
 __attribute__((section(".text_805977C")))
-void sub_805977C (void)
+void StopAllMusicPlayerInfos (void)
 {
   struct MusicPlayer *mplay;
   u16 numPlayers;
@@ -217,7 +217,7 @@ void sub_805977C (void)
 }
 
 __attribute__((section(".text_8059880")))
-void sub_8059880 (struct CgbChannel *cgbChans)
+void MPlayExtender (struct CgbChannel *cgbChans)
 {
   struct SoundInfo *soundInfo;
   u32 ident;
@@ -240,18 +240,18 @@ void sub_8059880 (struct CgbChannel *cgbChans)
     soundInfo->ident = ident + 1;
     jumpTable = (MPlayFunc *)0x02025570;
     jumpTable[8] = (MPlayFunc)ply_memacc;
-    jumpTable[17] = (MPlayFunc)sub_80594F8;
-    jumpTable[19] = (MPlayFunc)sub_805950C;
-    jumpTable[28] = (MPlayFunc)sub_805A994;
-    jumpTable[29] = (MPlayFunc)sub_8059490;
-    jumpTable[30] = (MPlayFunc)sub_8059ABC;
-    jumpTable[31] = (MPlayFunc)sub_805921C;
-    jumpTable[32] = (MPlayFunc)sub_8059EA0;
-    jumpTable[33] = (MPlayFunc)sub_8059F68;
+    jumpTable[17] = (MPlayFunc)ply_lfos;
+    jumpTable[19] = (MPlayFunc)ply_mod;
+    jumpTable[28] = (MPlayFunc)ply_xcmd;
+    jumpTable[29] = (MPlayFunc)ply_endtie;
+    jumpTable[30] = (MPlayFunc)SampleFreqSet;
+    jumpTable[31] = (MPlayFunc)TrackStop;
+    jumpTable[32] = (MPlayFunc)FadeOutBody;
+    jumpTable[33] = (MPlayFunc)TrkVolPitSet;
     soundInfo->cgbChans = cgbChans;
-    soundInfo->CgbSound = (CgbSoundFunc)sub_805A17C;
-    soundInfo->CgbOscOff = (CgbOscOffFunc)sub_805A0C4;
-    soundInfo->MidiKeyToCgbFreq = (MidiKeyToCgbFreqFunc)sub_805A01C;
+    soundInfo->CgbSound = (CgbSoundFunc)CgbSound;
+    soundInfo->CgbOscOff = (CgbOscOffFunc)CgbOscOff;
+    soundInfo->MidiKeyToCgbFreq = (MidiKeyToCgbFreqFunc)MidiKeyToCgbFreq;
     soundInfo->maxLines = MAX_LINES;
     CpuFill32(0, cgbChans, sizeof(struct CgbChannel) * 4);
     cgbChans[0].type = 1;
@@ -267,15 +267,15 @@ void sub_8059880 (struct CgbChannel *cgbChans)
 }
 
 __attribute__((section(".text_805999C")))
-void sub_805999C (struct MusicPlayerTrack *track)
+void ClearChain (struct MusicPlayerTrack *track)
 {
   ((void (*)(struct MusicPlayerTrack *))*(u32 *)0x020255F8)(track);
 }
 
-void sub_80599B0 (struct MusicPlayerInfo *info);
+void Clear64byte (struct MusicPlayerInfo *info);
 
 __attribute__((section(".text_8059D04")))
-void sub_8059D04 (struct MusicPlayerInfo *info, struct MusicPlayerTrack *tracks, u8 trackCount)
+void MPlayOpen (struct MusicPlayerInfo *info, struct MusicPlayerTrack *tracks, u8 trackCount)
 {
   struct SoundInfo *soundInfo;
 
@@ -287,7 +287,7 @@ void sub_8059D04 (struct MusicPlayerInfo *info, struct MusicPlayerTrack *tracks,
   if (soundInfo->ident != ID_NUMBER)
     return;
   soundInfo->ident++;
-  sub_80599B0(info);
+  Clear64byte(info);
   info->tracks = tracks;
   info->trackCount = trackCount;
   info->status = MUSICPLAYER_STATUS_PAUSE;
@@ -308,17 +308,17 @@ void sub_8059D04 (struct MusicPlayerInfo *info, struct MusicPlayerTrack *tracks,
 }
 
 __attribute__((section(".text_80599B0")))
-void sub_80599B0 (struct MusicPlayerInfo *info)
+void Clear64byte (struct MusicPlayerInfo *info)
 {
   (*(MPlayMainFunc *)0x020255FC)(info);
 }
 
-extern u8 g8AEA7E8[];
-extern s16 g8AEA86C[];
-extern u8 g8AEA884[];
+extern u8 gSoundNoteTable[];
+extern s16 gSoundPitchTable[];
+extern u8 gSoundNoteTableB[];
 
 __attribute__((section(".text_805A01C")))
-s32 sub_805A01C (u8 mode, u8 note, u8 frac)
+s32 MidiKeyToCgbFreq (u8 mode, u8 note, u8 frac)
 {
   s32 v;
   s32 d;
@@ -332,7 +332,7 @@ s32 sub_805A01C (u8 mode, u8 note, u8 frac)
       if (note > 0x3B)
         note = 0x3B;
     }
-    return g8AEA884[note];
+    return gSoundNoteTableB[note];
   }
   if (note <= 0x23) {
     frac = 0;
@@ -344,9 +344,9 @@ s32 sub_805A01C (u8 mode, u8 note, u8 frac)
       frac = 0xFF;
     }
   }
-  v = g8AEA7E8[note];
-  v = g8AEA86C[v & 0xF] >> (v >> 4);
-  b1 = g8AEA7E8[note + 1];
-  d = frac * ((g8AEA86C[b1 & 0xF] >> (b1 >> 4)) - v);
+  v = gSoundNoteTable[note];
+  v = gSoundPitchTable[v & 0xF] >> (v >> 4);
+  b1 = gSoundNoteTable[note + 1];
+  d = frac * ((gSoundPitchTable[b1 & 0xF] >> (b1 >> 4)) - v);
   return v + (d >> 8) + 0x800;
 }

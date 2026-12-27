@@ -5,23 +5,23 @@ union {
   u16 tileMap[0x4000];
 } extern gVr;
 
-extern u8 g8DF811C[];
+extern u8 gTrunkTileIndexTable[];
 
 //unused?
-void sub_8007F6C (u8 arg0, u8 arg1, u16 arg2) {
-  gVr.tileMap[0x7C00 + arg1 * 32 + arg0] |= g8DF811C[arg2] + 1;
-  gVr.tileMap[0x7C00 + (arg1 + 1) * 32 + arg0] |= g8DF811C[arg2] + 3;
+void OrVerticalTilePairIntoTileMap (u8 arg0, u8 arg1, u16 arg2) {
+  gVr.tileMap[0x7C00 + arg1 * 32 + arg0] |= gTrunkTileIndexTable[arg2] + 1;
+  gVr.tileMap[0x7C00 + (arg1 + 1) * 32 + arg0] |= gTrunkTileIndexTable[arg2] + 3;
 }
 
-void sub_8007FBC (u8 arg0, u8 arg1, u16 arg2) {
+void OrSingleTileIntoTileMap (u8 arg0, u8 arg1, u16 arg2) {
   gVr.tileMap[0x7C00 + arg1 * 32 + arg0] |= arg2 + 0x76;
 }
 
-u16 sub_08007FEC (u8 arg0, u8 arg1, u16 arg2) {
+u16 GetTileFromTileMapBuffer (u8 arg0, u8 arg1, u16 arg2) {
   return gVr.tileMap[arg2 / 2 + arg1 * 32 + arg0];
 }
 
-void sub_800800C (u8 arg0, u8 arg1, u16 arg2, u16 arg3) {
+void SetTileInTileMapBuffer (u8 arg0, u8 arg1, u16 arg2, u16 arg3) {
   gVr.tileMap[arg2 / 2 + arg1 * 32 + arg0] = arg3;
 }
 
@@ -111,78 +111,78 @@ s16 fix_inverse (s16 arg0) {
   return tmp;
 }
 
-void sub_80081F4 (void);
-void sub_800842C (void);
+void ClearVBlankInterruptFlag (void);
+void DoNothingCallback (void);
 void IntrMain (void);
-void sub_80082E8 (void);
+void UpdateButtonRepeatState (void);
 
-extern void (*gUnk_8089154[])(void);
-extern void (*g3000C00[])(void);
-extern void (*g201CB20)(void);
-extern void (*g201CB24)(void);
-extern void (*g201CB28)(void);
-extern void (*g201CB2C)(void);
-extern u32 g3000400[0x200];
-extern vu16 g2020E00;
+extern void (*gRomTileRows_010[])(void);
+extern void (*gInterruptHandlerTable[])(void);
+extern void (*gVBlankCallback)(void);
+extern void (*gHBlankCallback)(void);
+extern void (*gSerialInterruptCallback)(void);
+extern void (*gTimer3InterruptCallback)(void);
+extern u32 gIntrMainBuffer[0x200];
+extern vu16 gSerialStatus;
 extern vu8 gRepeatedButtonsCounter; //vu8?
 extern vu16 gPressedButtons;
 extern u16 gNewButtons;
 extern u16 gRepeatedOrNewButtons;
 void m4aSoundVSync (void);
 void m4aSoundMain (void);
-void sub_8034E48 (void);
-void sub_80084A4 (void);
-void sub_8008530 (void);
+void UpdateDelayTimer (void);
+void AcknowledgeSerialInterrupt (void);
+void AcknowledgeTimer3Interrupt (void);
 
 
-void sub_800818C (void) {
-  CpuCopy32(gUnk_8089154, g3000C00, 56);
-  sub_80081F4();
-  g201CB20 = sub_800842C;
-  CpuCopy32(IntrMain, g3000400, sizeof(g3000400));
-  *(vu32*)0x3007FFC = (vu32)g3000400; // (u32)?
+void InitializeInterruptHandlers (void) {
+  CpuCopy32(gRomTileRows_010, gInterruptHandlerTable, 56);
+  ClearVBlankInterruptFlag();
+  gVBlankCallback = DoNothingCallback;
+  CpuCopy32(IntrMain, gIntrMainBuffer, sizeof(gIntrMainBuffer));
+  *(vu32*)0x3007FFC = (vu32)gIntrMainBuffer; // (u32)?
 }
 
 void SetVBlankCallback(void (*func)(void)) {
-  g201CB20 = func ? func : sub_800842C;
+  gVBlankCallback = func ? func : DoNothingCallback;
 }
 
-void sub_80081F4 (void) {
-  g2020E00 &= 0xFFFE;
+void ClearVBlankInterruptFlag (void) {
+  gSerialStatus &= 0xFFFE;
 }
 
-void sub_8008208 (void) {
+void AcknowledgeVBlankInterrupt (void) {
   REG_IF = 1;
-  g2020E00 |= 1;
+  gSerialStatus |= 1;
 }
 
 void WaitForVBlank (void) {
-  g2020E00 &= 0xFFFE;
+  gSerialStatus &= 0xFFFE;
   while (1) {
     // Halt()?
-    if (g2020E00 & 1)
+    if (gSerialStatus & 1)
       break;
   }
-  g201CB20 = sub_800842C;
-  sub_80082E8();
+  gVBlankCallback = DoNothingCallback;
+  UpdateButtonRepeatState();
 }
 
-void sub_800825C (void) {
-  g2020E00 &= 0xFFFD;
+void ClearHBlankInterruptFlag (void) {
+  gSerialStatus &= 0xFFFD;
 }
 
-void sub_8008270 (void) {
+void AcknowledgeHBlankInterrupt (void) {
   REG_IF = 2;
-  g2020E00 |= 2;
+  gSerialStatus |= 2;
 }
 
-void sub_8008288 (void) {
-  g2020E00 &= 0xFFFD;
+void WaitForHBlank (void) {
+  gSerialStatus &= 0xFFFD;
   while (1) {
-    if (g2020E00 & 2)
+    if (gSerialStatus & 2)
       break;
   }
-  g201CB24 = sub_800842C;
+  gHBlankCallback = DoNothingCallback;
 }
 
 void InitButtonMaps (void) {
@@ -192,7 +192,7 @@ void InitButtonMaps (void) {
   gRepeatedButtonsCounter = 10;
 }
 
-void sub_80082E8 (void) {
+void UpdateButtonRepeatState (void) {
   unsigned short currentInputs = ~REG_KEYINPUT;
   gNewButtons = currentInputs & ~gPressedButtons;
   if (gPressedButtons == currentInputs) {
@@ -232,80 +232,80 @@ s32 MathUtil_Div32(s32 x, s32 y)
     return _x / y;
 }
 
-void sub_80083BC (void) {
+void HandleVBlankInterrupt (void) {
   REG_IME = 0;
   REG_IE &= ~1;
   REG_IME = 1;
   m4aSoundVSync();
-  sub_8034E48();
-  if (g201CB20)
-    g201CB20();
-  sub_8008208();
+  UpdateDelayTimer();
+  if (gVBlankCallback)
+    gVBlankCallback();
+  AcknowledgeVBlankInterrupt();
   m4aSoundMain();
   REG_IME = 0;
   REG_IE |= 1;
   REG_IME = 1;
 }
 
-void sub_8008410 (void) {
-  if (g201CB24)
-    g201CB24();
-  sub_8008270();
+void HandleHBlankInterrupt (void) {
+  if (gHBlankCallback)
+    gHBlankCallback();
+  AcknowledgeHBlankInterrupt();
 }
 
-void sub_800842C (void) {
+void DoNothingCallback (void) {
 }
 
-void sub_8008430 (void) {
+void HandleSerialInterrupt (void) {
   REG_IME = 0;
   REG_IE &= ~128;
   REG_IME = 1;
-  if (g201CB28)
-    g201CB28();
-  sub_80084A4();
+  if (gSerialInterruptCallback)
+    gSerialInterruptCallback();
+  AcknowledgeSerialInterrupt();
   REG_IME = 0;
   REG_IE |= 128;
   REG_IME = 1;
 }
 
-void sub_8008478 (void (*func)(void)) {
-  g201CB28 = func;
+void SetSerialInterruptCallback (void (*func)(void)) {
+  gSerialInterruptCallback = func;
   if (!func)
-    g201CB28 = sub_800842C;
+    gSerialInterruptCallback = DoNothingCallback;
 }
 
-void sub_8008490 (void) {
-  g2020E00 &= ~128;
+void ClearSerialInterruptFlag (void) {
+  gSerialStatus &= ~128;
 }
 
-void sub_80084A4 (void) {
+void AcknowledgeSerialInterrupt (void) {
   REG_IF = 128;
-  g2020E00 |= 128;
+  gSerialStatus |= 128;
 }
 
-void sub_80084BC (void) {
+void HandleTimer3Interrupt (void) {
   REG_IME = 0;
   REG_IE &= ~64;
   REG_IME = 1;
-  if (g201CB2C)
-    g201CB2C();
-  sub_8008530();
+  if (gTimer3InterruptCallback)
+    gTimer3InterruptCallback();
+  AcknowledgeTimer3Interrupt();
   REG_IME = 0;
   REG_IE |= 64;
   REG_IME = 1;
 }
 
-void sub_8008504 (void (*func)(void)) {
-  g201CB2C = func;
+void SetTimer3InterruptCallback (void (*func)(void)) {
+  gTimer3InterruptCallback = func;
   if (!func)
-    g201CB2C = sub_800842C;
+    gTimer3InterruptCallback = DoNothingCallback;
 }
 
-void sub_800851C (void) {
-  g2020E00 &= ~64;
+void ClearTimer3InterruptFlag (void) {
+  gSerialStatus &= ~64;
 }
 
-void sub_8008530 (void) {
+void AcknowledgeTimer3Interrupt (void) {
   REG_IF = 64;
-  g2020E00 |= 64;
+  gSerialStatus |= 64;
 }

@@ -1,14 +1,14 @@
 #include "global.h"
 
 //palette effects (palette_util.c)?
-//see sub_80020D8
+//see ProcessGodCardsTurnToStoneScene
 // Retail callers here pass/return full-width values: there is no s16
 // narrowing around the fix_mul/fix_div calls in this TU.
 int fix_mul (int, int);
 int fix_div (int, int);
 
 
-void sub_8044E50 (unsigned short* arg0, unsigned short arg1, unsigned short arg2) {
+void ConvertPaletteRangeToTintedGrayscale (unsigned short* arg0, unsigned short arg1, unsigned short arg2) {
   unsigned short b = arg2;
   unsigned short c = arg1;
   arg0 += c;
@@ -24,10 +24,10 @@ void sub_8044E50 (unsigned short* arg0, unsigned short arg1, unsigned short arg2
 // per component. Declaration order is load-bearing: it puts the
 // spilled copies at [sp] (b) and [sp, #4] (fade) as in retail.
 // Placed in its own section so it lands at 0x08044EC8 after
-// sub_8044E50's .text and before the still-asm helpers in
+// ConvertPaletteRangeToTintedGrayscale's .text and before the still-asm helpers in
 // asm/code_803F02C.s (see ldscript.ld).
 __attribute__((section(".text_8044EC8")))
-void sub_8044EC8 (unsigned short* arg0, unsigned short arg1, unsigned short arg2, int arg3) {
+void DarkenPaletteRange (unsigned short* arg0, unsigned short arg1, unsigned short arg2, int arg3) {
   unsigned short b = arg2;
   unsigned char fade = arg3;
   unsigned short c = arg1;
@@ -43,13 +43,13 @@ void sub_8044EC8 (unsigned short* arg0, unsigned short arg1, unsigned short arg2
 /* Retail pads this function to the next 4-byte boundary with 0x0000
    rather than the assembler's default Thumb nop padding. */
 __attribute__((section(".text_8044EC8")))
-const unsigned short sub_8044EC8_padding = 0;
+const unsigned short Padding8044EC8 = 0;
 __attribute__((section(".text_804505C")))
-unsigned short sub_804505C (unsigned char arg0, unsigned char arg1, unsigned char arg2) {
+unsigned short GetRgbLuminance (unsigned char arg0, unsigned char arg1, unsigned char arg2) {
   return (unsigned)(arg0 * 77 + arg1 * 151 + arg2 * 28) / 256;
 }
 __attribute__((section(".text_8045080")))
-unsigned short sub_8045080 (unsigned char arg0, unsigned char arg1, unsigned char arg2) {
+unsigned short GetGrayscaleColorFromRgb (unsigned char arg0, unsigned char arg1, unsigned char arg2) {
   unsigned short a = (unsigned)(arg0 * 77 + arg1 * 151 + arg2 * 28) / 256;
   return a |
          a << 5 |
@@ -57,7 +57,7 @@ unsigned short sub_8045080 (unsigned char arg0, unsigned char arg1, unsigned cha
 }
 
 __attribute__((section(".text2_80451D8")))
-unsigned short sub_80451D8 (unsigned char arg0, unsigned char arg1, unsigned char arg2) {
+unsigned short GetTintedGrayscaleColor (unsigned char arg0, unsigned char arg1, unsigned char arg2) {
   unsigned short a = (unsigned)(arg0 * 77 + arg1 * 151 + arg2 * 28) / 256;
   return (a * 15 >> 4) | (a * 200 >> 8) << 5 | (a * 145 >> 8) << 10;
 }
@@ -65,15 +65,15 @@ unsigned short sub_80451D8 (unsigned char arg0, unsigned char arg1, unsigned cha
 /* Retail pads this function to the next 4-byte boundary with 0x0000
    rather than the assembler's default Thumb nop padding. */
 __attribute__((section(".text2_80451D8")))
-const unsigned short sub_80451D8_padding = 0;
+const unsigned short Padding80451D8 = 0;
 
 // Replaces each palette entry in arg1..arg2 (inclusive) with the
 // grayscale colour computed from its own RGB components. Placed in
 // its own section so it lands at 0x08045220 after the still-asm
 // palette helpers in asm/code_803F02C.s (.text2), before
-// sub_8045284 (see ldscript.ld).
+// ClearPaletteRange (see ldscript.ld).
 __attribute__((section(".text2_8045220")))
-void sub_8045220 (unsigned short* arg0, unsigned short arg1, unsigned short arg2) {
+void ConvertPaletteRangeToGrayscale (unsigned short* arg0, unsigned short arg1, unsigned short arg2) {
   unsigned short b = arg2;
   unsigned short c = arg1;
   arg0 += c;
@@ -89,19 +89,19 @@ void sub_8045220 (unsigned short* arg0, unsigned short arg1, unsigned short arg2
 /* Retail pads this function to the next 4-byte boundary with 0x0000
    rather than the assembler's default Thumb nop padding. */
 __attribute__((section(".text2_8045220")))
-const unsigned short sub_8045220_padding = 0;
+const unsigned short Padding8045220 = 0;
 
 // Placed in its own section so it lands at 0x0804513C between the
 // still-asm palette helpers in asm/code_803F02C.s (see ldscript.ld).
 __attribute__((section(".text2")))
-unsigned short sub_804513C (void) {
+unsigned short GetBlackColor (void) {
   return 0;
 }
 
 // Blends each 5-bit component toward 31 by arg3/16 (full white at
-// arg3 == 16). Placed after sub_804513C in .text2 (see ldscript.ld).
+// arg3 == 16). Placed after GetBlackColor in .text2 (see ldscript.ld).
 __attribute__((section(".text2")))
-unsigned short sub_8045140 (unsigned char arg0, unsigned char arg1, unsigned char arg2, unsigned char arg3) {
+unsigned short BlendColorToWhite (unsigned char arg0, unsigned char arg1, unsigned char arg2, unsigned char arg3) {
   if (arg3 == 16)
     return 0x7FFF;
   return (unsigned char)(arg0 + fix_mul(31 - arg0, fix_div(arg3, 16))) |
@@ -114,7 +114,7 @@ unsigned short sub_8045140 (unsigned char arg0, unsigned char arg1, unsigned cha
 // helpers in asm/code_803F02C.s (.text2), before src/duel/code_80452A8.o
 // (see ldscript.ld).
 __attribute__((section(".text2_8045284")))
-void sub_8045284 (unsigned short* arg0, unsigned short arg1, unsigned short arg2) {
+void ClearPaletteRange (unsigned short* arg0, unsigned short arg1, unsigned short arg2) {
   unsigned short b = arg2;
   unsigned short c = arg1;
   arg0 += c;
@@ -127,7 +127,7 @@ void sub_8045284 (unsigned short* arg0, unsigned short arg1, unsigned short arg2
 }
 
 __attribute__((section(".text_80450B0")))
-unsigned short sub_80450B0 (unsigned char arg0, unsigned char arg1, unsigned char arg2, unsigned char arg3) {
+unsigned short DarkenRgbColor (unsigned char arg0, unsigned char arg1, unsigned char arg2, unsigned char arg3) {
   return (unsigned char)(arg0 - fix_mul(arg0, fix_div(arg3, 16))) |
          (unsigned char)(arg1 - fix_mul(arg1, fix_div(arg3, 16))) << 5 |
          (unsigned char)(arg2 - fix_mul(arg2, fix_div(arg3, 16))) << 10;
@@ -136,10 +136,10 @@ unsigned short sub_80450B0 (unsigned char arg0, unsigned char arg1, unsigned cha
 /* Retail pads this function to the next 4-byte boundary with 0x0000
    rather than the assembler's default Thumb nop padding. */
 __attribute__((section(".text_80450B0")))
-const unsigned short sub_80450B0_padding = 0;
+const unsigned short Padding80450B0 = 0;
 
 __attribute__((section(".text_8044F80")))
-void sub_8044F80 (unsigned short* arg0, unsigned short arg1, unsigned short arg2, int arg3) {
+void BlendPaletteRangeToWhite (unsigned short* arg0, unsigned short arg1, unsigned short arg2, int arg3) {
   unsigned short b = arg2;
   unsigned char fade = arg3;
   unsigned short c = arg1;

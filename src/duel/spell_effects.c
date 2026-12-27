@@ -1228,13 +1228,13 @@ static void LeftoverRitualFromSacredCards_804B058 (void) {
   u8 zones[3];
   u8 ritualId;
 
-  if ((unsigned char)sub_804B144(zones, gRitualComponents[29]) == 1)
+  if ((unsigned char)FindRitualComponentZones(zones, gRitualComponents[29]) == 1)
     ritualId = 29;
-  else if ((unsigned char)sub_804B144(zones, gRitualComponents[28]) == 1)
+  else if ((unsigned char)FindRitualComponentZones(zones, gRitualComponents[28]) == 1)
     ritualId = 28;
-  else if ((unsigned char)sub_804B144(zones, gRitualComponents[27]) == 1)
+  else if ((unsigned char)FindRitualComponentZones(zones, gRitualComponents[27]) == 1)
     ritualId = 27;
-  else if ((unsigned char)sub_804B144(zones, gRitualComponents[5]) == 1)
+  else if ((unsigned char)FindRitualComponentZones(zones, gRitualComponents[5]) == 1)
     ritualId = 5;
   else
     return;
@@ -1254,7 +1254,7 @@ static void LeftoverRitualFromSacredCards_804B058 (void) {
   }
 }
 
-unsigned sub_804B144 (u8* zones, u16* ritualArr)
+unsigned FindRitualComponentZones (u8* zones, u16* ritualArr)
 {
   u8 i;
 
@@ -2088,8 +2088,8 @@ static void EffectMultiply (void) {
         gTurnZones[2][i]->isFaceUp = 1;
         gTurnZones[2][i]->isLocked = 1;
         gTurnZones[2][i]->isDefending = 0;
-        gTurnZones[2][i]->unkTwo = 0;
-        gTurnZones[2][i]->unk4 = 0;
+        gTurnZones[2][i]->reservedFlag2 = 0;
+        gTurnZones[2][i]->specialSummon = 0;
         ResetPermStage(gTurnZones[2][i]);
         ResetTempStage(gTurnZones[2][i]);
         gTurnZones[2][i]->willChangeSides = 0;
@@ -2122,8 +2122,8 @@ static void EffectChangeOfHeart (void) {
     gTurnZones[2][emptyZone]->isFaceUp = 1;
     gTurnZones[2][emptyZone]->isLocked = 0;
     gTurnZones[2][emptyZone]->isDefending = 0;
-    gTurnZones[2][emptyZone]->unkTwo = gTurnZones[1][highestAtkZone]->unkTwo;
-    gTurnZones[2][emptyZone]->unk4 = 2;
+    gTurnZones[2][emptyZone]->reservedFlag2 = gTurnZones[1][highestAtkZone]->reservedFlag2;
+    gTurnZones[2][emptyZone]->specialSummon = 2;
 
     SetPermStage(gTurnZones[2][emptyZone], PermStage(gTurnZones[1][highestAtkZone]));
     gTurnZones[2][emptyZone]->willChangeSides = 0;
@@ -2167,8 +2167,8 @@ static void EffectBrainControl (void) {
     gTurnZones[2][emptyZone]->isFaceUp = 1;
     gTurnZones[2][emptyZone]->isLocked = 0;
     gTurnZones[2][emptyZone]->isDefending = 0;
-    gTurnZones[2][emptyZone]->unkTwo = gTurnZones[1][highestAtkZone]->unkTwo;
-    gTurnZones[2][emptyZone]->unk4 = 2;
+    gTurnZones[2][emptyZone]->reservedFlag2 = gTurnZones[1][highestAtkZone]->reservedFlag2;
+    gTurnZones[2][emptyZone]->specialSummon = 2;
 
     SetPermStage(gTurnZones[2][emptyZone], PermStage(gTurnZones[1][highestAtkZone]));
     gTurnZones[2][emptyZone]->willChangeSides = 1;
@@ -2196,8 +2196,8 @@ static void EffectMonsterReborn (void) {
       gTurnZones[2][emptyZone]->isFaceUp = 1;
       gTurnZones[2][emptyZone]->isLocked = 0;
       gTurnZones[2][emptyZone]->isDefending = 0;
-      gTurnZones[2][emptyZone]->unkTwo = 0;
-      gTurnZones[2][emptyZone]->unk4 = 2;
+      gTurnZones[2][emptyZone]->reservedFlag2 = 0;
+      gTurnZones[2][emptyZone]->specialSummon = 2;
       ResetPermStage(gTurnZones[2][emptyZone]);
       ResetTempStage(gTurnZones[2][emptyZone]);
       gTurnZones[2][emptyZone]->willChangeSides = 0;
@@ -2673,8 +2673,8 @@ static void SetRitualMonsterInZone(struct DuelCard* zone, u16 id) {
   zone->isFaceUp = 0;
   zone->isLocked = 0;
   zone->isDefending = 0;
-  zone->unkTwo = 0;
-  zone->unk4 = 0;
+  zone->reservedFlag2 = 0;
+  zone->specialSummon = 0;
   ResetPermStage(zone);
   ResetTempStage(zone);
   zone->willChangeSides = 0;

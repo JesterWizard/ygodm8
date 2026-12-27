@@ -1,35 +1,35 @@
 #include "global.h"
 
-extern u8* gUnk_8E0CD14;
-extern u8 g201EF50[];
-extern u8 g201EFC0[];
-extern u8* g8E0F4F4[];
-extern u8* g8E0F504[];
-extern u8* g8E0F528[];
-extern u8* g8E0F540[];
-extern u8* g8E0F594[];
-extern u8* g8E0F5E8[];
-extern u8* g8E0F600[];
+extern u8* gStringTilePtrs;
+extern u8 gScriptNameBuffer[];
+extern u8 gScriptNameBackup[];
+extern u8* gRandomTextPtrs[];
+extern u8* gRandomTextPtrsC[];
+extern u8* gRandomTextPtrsB[];
+extern u8* gRandomTextPtrsG[];
+extern u8* gRandomTextPtrsF[];
+extern u8* gRandomTextPtrsE[];
+extern u8* gRandomTextPtrsD[];
 
-extern s8 g8E0F618[]; // pairs
-extern s8 g8E0F65B[]; // pairs
+extern s8 gBlendPairsB[]; // pairs
+extern s8 gBlendPairsA[]; // pairs
 
-extern s8 g8E0F688[];
-extern s8 g8E0F69A[];
-extern s8 g8E0F6AC[];
+extern s8 gPaletteIndexListB[];
+extern s8 gPaletteIndexListA[];
+extern s8 gPaletteIndexListG[];
 
 
 u16 RandRangeU16 (u16, u16);
 void RestoreLfsrState (void);
 void LfsrNextByte (void);
 int RandRangeU8 (u8, u8);
-void sub_805787C (int);
+void WaitMultipleVBlanks (int);
 
 
-void sub_8051584 (void);
-void sub_80515A0 (void);
-void sub_804F580 (void);
-void sub_804F598 (void);
+void SavePaletteBufferToSharedMemory (void);
+void RestorePaletteBufferFromSharedMemory (void);
+void CopyOverworldEntityPalettesToBuffer (void);
+void CopyTextboxFontPaletteToBuffer (void);
 
 void CardShopBuyMain (void);
 void CardShopSellMain (void);
@@ -38,66 +38,66 @@ void CreditsMain (void);
 
 
 /*
-void sub_8053F30 (struct ScriptCtx* script) {
+void CmdSetPastLifeRandomCardName (struct ScriptCtx* script) {
   const unsigned char* name;
   u32 temp;
   int i, ip;
   int r7, r6, r3;
   int sb;
 
-  temp = gUnk_8E0CD14[0] << 24;
-  temp |= gUnk_8E0CD14[1] << 16;
-  temp |= gUnk_8E0CD14[2] << 8;
-  temp |= gUnk_8E0CD14[3];
+  temp = gStringTilePtrs[0] << 24;
+  temp |= gStringTilePtrs[1] << 16;
+  temp |= gStringTilePtrs[2] << 8;
+  temp |= gStringTilePtrs[3];
   SaveLfsrState(temp);
   SetCardInfo(RandRangeU16(1, 800));
   name = gCardInfo.name;
   name = GetCurrentLanguageString(name);
   for (i = 0; i < 112; i++) {
-    g201EF50[i] = 0;
-    g201EFC0[i] = 0;
+    gScriptNameBuffer[i] = 0;
+    gScriptNameBackup[i] = 0;
   }
 
   r7 = 0, r6 = 0, r3 = 0;
   while (name[r6] && name[r6] != '$') {
     if (name[r6] > 127) {
-      g201EF50[r6] = name[r6];
+      gScriptNameBuffer[r6] = name[r6];
       r6++;
     }
     else if (name[r6] == ' ' && r3 <= 27) {
       r7 = r6;
       sb = r3;
     }
-    g201EF50[r6] = name[r6];
+    gScriptNameBuffer[r6] = name[r6];
     r6++;
     r3++;
   }
 
   if (r3 >= 27) {
-    g201EF50[r7] = '\0';
+    gScriptNameBuffer[r7] = '\0';
     r6 = r7 + 1;
-    strcpy(g201EF50, g201EFC0);
+    strcpy(gScriptNameBuffer, gScriptNameBackup);
     for (; sb <= 27; r7++, sb++)
-      g201EFC0[r7] = ' ';
-    strcpy(g201EFC0 + r7, g201EF50 + r6);
+      gScriptNameBackup[r7] = ' ';
+    strcpy(gScriptNameBackup + r7, gScriptNameBuffer + r6);
   }
   else
-    strcpy(g201EFC0, g201EF50);
+    strcpy(gScriptNameBackup, gScriptNameBuffer);
 
-  for (i = 0, ip = 0; ip < 80 && g201EFC0[ip]; i++, ip++) {
-    if (g201EFC0[i] > 127) {
-      script->unk22[i] = g201EFC0[i];
+  for (i = 0, ip = 0; ip < 80 && gScriptNameBackup[ip]; i++, ip++) {
+    if (gScriptNameBackup[i] > 127) {
+      script->textBuffer[i] = gScriptNameBackup[i];
       i++;
     }
-    script->unk22[i] = g201EFC0[i];
+    script->textBuffer[i] = gScriptNameBackup[i];
   }
-  script->unk22[i] = '\0';
-  script->unk78 = 0;
-  script->unkC = 0;
+  script->textBuffer[i] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 0;
   RestoreLfsrState();
 }*/
 
-void sub_8053F30 (struct ScriptCtx* script) {
+void CmdSetPastLifeRandomCardName (struct ScriptCtx* script) {
   const unsigned char* name;
   u32 temp;
   int i;
@@ -110,17 +110,17 @@ void sub_8053F30 (struct ScriptCtx* script) {
   unsigned char *b;
   int dstIdx;
   int srcIdx;
-  temp = gUnk_8E0CD14[0] << 24;
-  temp |= gUnk_8E0CD14[1] << 16;
-  temp |= gUnk_8E0CD14[2] << 8;
-  temp |= gUnk_8E0CD14[3];
+  temp = gStringTilePtrs[0] << 24;
+  temp |= gStringTilePtrs[1] << 16;
+  temp |= gStringTilePtrs[2] << 8;
+  temp |= gStringTilePtrs[3];
   SaveLfsrState(temp);
   SetCardInfo(RandRangeU16(1, 800));
   name = gCardInfo.name;
   name = GetCurrentLanguageString(name);
   for (i = 0; i < 112; i++) {
-    b = &g201EF50[i];
-    a = &g201EFC0[i];
+    b = &gScriptNameBuffer[i];
+    a = &gScriptNameBackup[i];
     *a = 0;
     *b = 0;
   }
@@ -128,7 +128,7 @@ void sub_8053F30 (struct ScriptCtx* script) {
   r7 = 0, r6 = 0, r3 = 0, dstIdx = 0, srcIdx = 0;
   while (name[srcIdx] && name[srcIdx] != '$') {
     if (name[srcIdx] > 127) {
-      g201EF50[dstIdx] = name[srcIdx];
+      gScriptNameBuffer[dstIdx] = name[srcIdx];
       dstIdx++;
       r6++;
       srcIdx++;
@@ -137,288 +137,288 @@ void sub_8053F30 (struct ScriptCtx* script) {
       r7 = r6;
       sb = r3;
     }
-    g201EF50[dstIdx] = name[srcIdx];
+    gScriptNameBuffer[dstIdx] = name[srcIdx];
     dstIdx++;
     r6++;
     srcIdx++;
     r3++;
   }
   if (r3 > ip) {
-    g201EF50[r7] = '\0';
+    gScriptNameBuffer[r7] = '\0';
     r6 = r7 + 1;
-    strcpy(g201EFC0, g201EF50);
+    strcpy(gScriptNameBackup, gScriptNameBuffer);
     r3 = sb;
-    for (; r3 <= 27; r7++, r3++) g201EFC0[r7] = ' ';
-    strcpy(g201EFC0 + r7, g201EF50 + r6);
+    for (; r3 <= 27; r7++, r3++) gScriptNameBackup[r7] = ' ';
+    strcpy(gScriptNameBackup + r7, gScriptNameBuffer + r6);
   }
   else
-    strcpy(g201EFC0, g201EF50);
+    strcpy(gScriptNameBackup, gScriptNameBuffer);
   i = 0;
   ip = 0;
-  for (; ip < 80 && g201EFC0[i]; i++, ip++) {
-    if (g201EFC0[i] > 127) {
-      script->unk22[i] = g201EFC0[i];
+  for (; ip < 80 && gScriptNameBackup[i]; i++, ip++) {
+    if (gScriptNameBackup[i] > 127) {
+      script->textBuffer[i] = gScriptNameBackup[i];
       i++;
     }
-    script->unk22[i] = g201EFC0[i];
+    script->textBuffer[i] = gScriptNameBackup[i];
   }
-  script->unk22[i] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[i] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
-void sub_80540B0 (struct ScriptCtx* script) {
+void CmdSetPastLifeRandomPlace (struct ScriptCtx* script) {
   u32 temp;
   const unsigned char* text;
   int r4, r5;
 
-  temp = gUnk_8E0CD14[0] << 24;
-  temp |= gUnk_8E0CD14[1] << 16;
-  temp |= gUnk_8E0CD14[2] << 8;
-  temp |= gUnk_8E0CD14[3];
+  temp = gStringTilePtrs[0] << 24;
+  temp |= gStringTilePtrs[1] << 16;
+  temp |= gStringTilePtrs[2] << 8;
+  temp |= gStringTilePtrs[3];
   SaveLfsrState(temp);
   LfsrNextByte();
-  text = GetCurrentLanguageString(g8E0F4F4[RandRangeU8(0, 3)]);
+  text = GetCurrentLanguageString(gRandomTextPtrs[RandRangeU8(0, 3)]);
 
   for (r4 = 0, r5 = 0; r5 < 80 && text[r4] && text[r4] != '$'; r4++, r5++) {
     if (text[r4] > 127) {
-      script->unk22[r4] = text[r4];
+      script->textBuffer[r4] = text[r4];
       r4++;
     }
-    script->unk22[r4] = text[r4];
+    script->textBuffer[r4] = text[r4];
   }
-  script->unk22[r4] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r4] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
-void sub_8054150 (struct ScriptCtx* script) {
+void CmdSetPastLifeRandomPersonName (struct ScriptCtx* script) {
   u32 temp;
   const unsigned char* text;
   int r4, r5;
 
-  temp = gUnk_8E0CD14[0] << 24;
-  temp |= gUnk_8E0CD14[1] << 16;
-  temp |= gUnk_8E0CD14[2] << 8;
-  temp |= gUnk_8E0CD14[3];
+  temp = gStringTilePtrs[0] << 24;
+  temp |= gStringTilePtrs[1] << 16;
+  temp |= gStringTilePtrs[2] << 8;
+  temp |= gStringTilePtrs[3];
   SaveLfsrState(temp);
   LfsrNextByte();
   LfsrNextByte();
-  text = GetCurrentLanguageString(g8E0F504[RandRangeU8(0, 8)]);
+  text = GetCurrentLanguageString(gRandomTextPtrsC[RandRangeU8(0, 8)]);
 
   for (r4 = 0, r5 = 0; r5 < 80 && text[r4] && text[r4] != '$'; r4++, r5++) {
     if (text[r4] > 127) {
-      script->unk22[r4] = text[r4];
+      script->textBuffer[r4] = text[r4];
       r4++;
     }
-    script->unk22[r4] = text[r4];
+    script->textBuffer[r4] = text[r4];
   }
-  script->unk22[r4] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r4] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
-void sub_80541F4 (struct ScriptCtx* script) {
+void CmdSetPastLifeRandomActivity (struct ScriptCtx* script) {
   u32 temp;
   const unsigned char* text;
   int r1, r5;
 
-  temp = gUnk_8E0CD14[0] << 24;
-  temp |= gUnk_8E0CD14[1] << 16;
-  temp |= gUnk_8E0CD14[2] << 8;
-  temp |= gUnk_8E0CD14[3];
+  temp = gStringTilePtrs[0] << 24;
+  temp |= gStringTilePtrs[1] << 16;
+  temp |= gStringTilePtrs[2] << 8;
+  temp |= gStringTilePtrs[3];
   SaveLfsrState(temp);
 
   for (r5 = 0; r5 < 3; r5++)
     LfsrNextByte();
 
-  text = GetCurrentLanguageString(g8E0F528[RandRangeU8(0, 5)]);
+  text = GetCurrentLanguageString(gRandomTextPtrsB[RandRangeU8(0, 5)]);
 
   for (r5 = 0, r1 = 0; r1 < 80 && text[r5] && text[r5] != '$'; r5++, r1++) {
     if (text[r5] > 127) {
-      script->unk22[r5] = text[r5];
+      script->textBuffer[r5] = text[r5];
       r5++;
     }
-    script->unk22[r5] = text[r5];
+    script->textBuffer[r5] = text[r5];
   }
-  script->unk22[r5] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r5] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
-void sub_805429C (struct ScriptCtx* script) {
+void CmdSetPartnerFirstInitial (struct ScriptCtx* script) {
   u32 temp;
   u8* text;
   int r5;
 
-  temp = gUnk_8E0CD14[0] << 24;
-  temp |= gUnk_8E0CD14[1] << 16;
-  temp |= gUnk_8E0CD14[2] << 8;
-  temp |= gUnk_8E0CD14[3];
+  temp = gStringTilePtrs[0] << 24;
+  temp |= gStringTilePtrs[1] << 16;
+  temp |= gStringTilePtrs[2] << 8;
+  temp |= gStringTilePtrs[3];
   SaveLfsrState(temp);
 
   for (r5 = 0; r5 < 4; r5++)
     LfsrNextByte();
 
-  text = g8E0F540[RandRangeU8(0, 20)];
+  text = gRandomTextPtrsG[RandRangeU8(0, 20)];
 
   for (r5 = 0; r5 < 80 && text[r5]; r5 +=2) {
-    script->unk22[r5] = text[r5];
-    script->unk22[r5 + 1] = text[r5 + 1];
+    script->textBuffer[r5] = text[r5];
+    script->textBuffer[r5 + 1] = text[r5 + 1];
   }
-  script->unk22[r5] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r5] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
-void sub_8054320 (struct ScriptCtx* script) {
+void CmdSetPartnerSecondInitial (struct ScriptCtx* script) {
   u32 temp;
   u8* text;
   int r5;
 
-  temp = gUnk_8E0CD14[0] << 24;
-  temp |= gUnk_8E0CD14[1] << 16;
-  temp |= gUnk_8E0CD14[2] << 8;
-  temp |= gUnk_8E0CD14[3];
+  temp = gStringTilePtrs[0] << 24;
+  temp |= gStringTilePtrs[1] << 16;
+  temp |= gStringTilePtrs[2] << 8;
+  temp |= gStringTilePtrs[3];
   SaveLfsrState(temp);
 
   for (r5 = 0; r5 < 5; r5++)
     LfsrNextByte();
 
-  text = g8E0F594[RandRangeU8(0, 20)];
+  text = gRandomTextPtrsF[RandRangeU8(0, 20)];
 
   for (r5 = 0; r5< 80 && text[r5]; r5 +=2) {
-    script->unk22[r5] = text[r5];
-    script->unk22[r5 + 1] = text[r5 + 1];
+    script->textBuffer[r5] = text[r5];
+    script->textBuffer[r5 + 1] = text[r5 + 1];
   }
-  script->unk22[r5] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r5] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
-void sub_80543A4 (struct ScriptCtx* script) {
+void CmdSetFutureRandomTimePhrase (struct ScriptCtx* script) {
   u32 temp;
   const unsigned char* text;
   int r1, r5;
 
-  temp = gUnk_8E0CD14[0] << 24;
-  temp |= gUnk_8E0CD14[1] << 16;
-  temp |= gUnk_8E0CD14[2] << 8;
-  temp |= gUnk_8E0CD14[3];
+  temp = gStringTilePtrs[0] << 24;
+  temp |= gStringTilePtrs[1] << 16;
+  temp |= gStringTilePtrs[2] << 8;
+  temp |= gStringTilePtrs[3];
   SaveLfsrState(temp);
 
   for (r5 = 0; r5 < 6; r5++)
     LfsrNextByte();
 
-  text = GetCurrentLanguageString(g8E0F5E8[RandRangeU8(0, 5)]);
+  text = GetCurrentLanguageString(gRandomTextPtrsE[RandRangeU8(0, 5)]);
 
   for (r5 = 0, r1 = 0; r1 < 80 && text[r5] && text[r5] != '$'; r5++, r1++) {
     if (text[r5] > 127) {
-      script->unk22[r5] = text[r5];
+      script->textBuffer[r5] = text[r5];
       r5++;
     }
-    script->unk22[r5] = text[r5];
+    script->textBuffer[r5] = text[r5];
   }
-  script->unk22[r5] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r5] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
-void sub_805444C (struct ScriptCtx* script) {
+void CmdSetFutureDuelOpponent (struct ScriptCtx* script) {
   u32 temp;
   const unsigned char* text;
   int r1, r5;
 
-  temp = gUnk_8E0CD14[0] << 24;
-  temp |= gUnk_8E0CD14[1] << 16;
-  temp |= gUnk_8E0CD14[2] << 8;
-  temp |= gUnk_8E0CD14[3];
+  temp = gStringTilePtrs[0] << 24;
+  temp |= gStringTilePtrs[1] << 16;
+  temp |= gStringTilePtrs[2] << 8;
+  temp |= gStringTilePtrs[3];
   SaveLfsrState(temp);
 
   for (r5 = 0; r5 < 7; r5++)
     LfsrNextByte();
 
-  text = GetCurrentLanguageString(g8E0F600[RandRangeU8(0, 5)]);
+  text = GetCurrentLanguageString(gRandomTextPtrsD[RandRangeU8(0, 5)]);
 
   for (r5 = 0, r1 = 0; r1 < 80 && text[r5] && text[r5] != '$'; r5++, r1++) {
     if (text[r5] > 127) {
-      script->unk22[r5] = text[r5];
+      script->textBuffer[r5] = text[r5];
       r5++;
     }
-    script->unk22[r5] = text[r5];
+    script->textBuffer[r5] = text[r5];
   }
-  script->unk22[r5] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r5] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
-void sub_80544F4 (struct ScriptCtx* script) {
+void CmdSetPartnerRandomPlace (struct ScriptCtx* script) {
   u32 temp;
   const unsigned char* text;
   int r1, r5;
 
-  temp = gUnk_8E0CD14[0] << 24;
-  temp |= gUnk_8E0CD14[1] << 16;
-  temp |= gUnk_8E0CD14[2] << 8;
-  temp |= gUnk_8E0CD14[3];
+  temp = gStringTilePtrs[0] << 24;
+  temp |= gStringTilePtrs[1] << 16;
+  temp |= gStringTilePtrs[2] << 8;
+  temp |= gStringTilePtrs[3];
   SaveLfsrState(temp);
 
   for (r5 = 0; r5 < 8; r5++)
     LfsrNextByte();
 
-  text = GetCurrentLanguageString(g8E0F4F4[RandRangeU8(0, 3)]);
+  text = GetCurrentLanguageString(gRandomTextPtrs[RandRangeU8(0, 3)]);
 
   for (r5 = 0, r1 = 0; r1 < 80 && text[r5] && text[r5] != '$'; r5++, r1++) {
     if (text[r5] > 127) {
-      script->unk22[r5] = text[r5];
+      script->textBuffer[r5] = text[r5];
       r5++;
     }
-    script->unk22[r5] = text[r5];
+    script->textBuffer[r5] = text[r5];
   }
-  script->unk22[r5] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r5] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
-void sub_805459C (struct ScriptCtx* script) {
+void CmdSetPartnerRandomActivity (struct ScriptCtx* script) {
   u32 temp;
   const unsigned char* text;
   int r1, r5;
 
-  temp = gUnk_8E0CD14[0] << 24;
-  temp |= gUnk_8E0CD14[1] << 16;
-  temp |= gUnk_8E0CD14[2] << 8;
-  temp |= gUnk_8E0CD14[3];
+  temp = gStringTilePtrs[0] << 24;
+  temp |= gStringTilePtrs[1] << 16;
+  temp |= gStringTilePtrs[2] << 8;
+  temp |= gStringTilePtrs[3];
   SaveLfsrState(temp);
 
   for (r5 = 0; r5 < 9; r5++)
     LfsrNextByte();
 
-  text = GetCurrentLanguageString(g8E0F528[RandRangeU8(0, 5)]);
+  text = GetCurrentLanguageString(gRandomTextPtrsB[RandRangeU8(0, 5)]);
 
   for (r5 = 0, r1 = 0; r1 < 80 && text[r5] && text[r5] != '$'; r5++, r1++) {
     if (text[r5] > 127) {
-      script->unk22[r5] = text[r5];
+      script->textBuffer[r5] = text[r5];
       r5++;
     }
-    script->unk22[r5] = text[r5];
+    script->textBuffer[r5] = text[r5];
   }
-  script->unk22[r5] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r5] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
-void sub_8054644 (struct ScriptCtx* script) {
+void CmdSetFutureRandomCardName (struct ScriptCtx* script) {
   const unsigned char* name;
   u32 temp;
   int i;
@@ -431,10 +431,10 @@ void sub_8054644 (struct ScriptCtx* script) {
   unsigned char *b;
   int dstIdx;
   int srcIdx;
-  temp = gUnk_8E0CD14[0] << 24;
-  temp |= gUnk_8E0CD14[1] << 16;
-  temp |= gUnk_8E0CD14[2] << 8;
-  temp |= gUnk_8E0CD14[3];
+  temp = gStringTilePtrs[0] << 24;
+  temp |= gStringTilePtrs[1] << 16;
+  temp |= gStringTilePtrs[2] << 8;
+  temp |= gStringTilePtrs[3];
   SaveLfsrState(temp);
   for (i = 0; i < 10; i++)
     LfsrNextByte();
@@ -442,8 +442,8 @@ void sub_8054644 (struct ScriptCtx* script) {
   name = gCardInfo.name;
   name = GetCurrentLanguageString(name);
   for (i = 0; i < 112; i++) {
-    b = &g201EF50[i];
-    a = &g201EFC0[i];
+    b = &gScriptNameBuffer[i];
+    a = &gScriptNameBackup[i];
     *a = 0;
     *b = 0;
   }
@@ -451,7 +451,7 @@ void sub_8054644 (struct ScriptCtx* script) {
   r7 = 0, r6 = 0, r3 = 0, dstIdx = 0, srcIdx = 0;
   while (name[srcIdx] && name[srcIdx] != '$') {
     if (name[srcIdx] > 127) {
-      g201EF50[dstIdx] = name[srcIdx];
+      gScriptNameBuffer[dstIdx] = name[srcIdx];
       dstIdx++;
       r6++;
       srcIdx++;
@@ -460,158 +460,158 @@ void sub_8054644 (struct ScriptCtx* script) {
       r7 = r6;
       sb = r3;
     }
-    g201EF50[dstIdx] = name[srcIdx];
+    gScriptNameBuffer[dstIdx] = name[srcIdx];
     dstIdx++;
     r6++;
     srcIdx++;
     r3++;
   }
   if (r3 > ip) {
-    g201EF50[r7] = '\0';
+    gScriptNameBuffer[r7] = '\0';
     r6 = r7 + 1;
-    strcpy(g201EFC0, g201EF50);
+    strcpy(gScriptNameBackup, gScriptNameBuffer);
     r3 = sb;
-    for (; r3 <= 27; r7++, r3++) g201EFC0[r7] = ' ';
-    strcpy(g201EFC0 + r7, g201EF50 + r6);
+    for (; r3 <= 27; r7++, r3++) gScriptNameBackup[r7] = ' ';
+    strcpy(gScriptNameBackup + r7, gScriptNameBuffer + r6);
   }
   else
-    strcpy(g201EFC0, g201EF50);
+    strcpy(gScriptNameBackup, gScriptNameBuffer);
   i = 0;
   ip = 0;
-  for (; ip < 80 && g201EFC0[i]; i++, ip++) {
-    if (g201EFC0[i] > 127) {
-      script->unk22[i] = g201EFC0[i];
+  for (; ip < 80 && gScriptNameBackup[i]; i++, ip++) {
+    if (gScriptNameBackup[i] > 127) {
+      script->textBuffer[i] = gScriptNameBackup[i];
       i++;
     }
-    script->unk22[i] = g201EFC0[i];
+    script->textBuffer[i] = gScriptNameBackup[i];
   }
-  script->unk22[i] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[i] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
-void sub_80547D0 (struct ScriptCtx* script) {
+void CmdSetFutureTrainingRandomPlace (struct ScriptCtx* script) {
   u32 temp;
   const unsigned char* text;
   int r1, r5;
 
-  temp = gUnk_8E0CD14[0] << 24;
-  temp |= gUnk_8E0CD14[1] << 16;
-  temp |= gUnk_8E0CD14[2] << 8;
-  temp |= gUnk_8E0CD14[3];
+  temp = gStringTilePtrs[0] << 24;
+  temp |= gStringTilePtrs[1] << 16;
+  temp |= gStringTilePtrs[2] << 8;
+  temp |= gStringTilePtrs[3];
   SaveLfsrState(temp);
 
   for (r5 = 0; r5 < 11; r5++)
     LfsrNextByte();
 
-  text = GetCurrentLanguageString(g8E0F4F4[RandRangeU8(0, 3)]);
+  text = GetCurrentLanguageString(gRandomTextPtrs[RandRangeU8(0, 3)]);
 
   for (r5 = 0, r1 = 0; r1 < 80 && text[r5] && text[r5] != '$'; r5++, r1++) {
     if (text[r5] > 127) {
-      script->unk22[r5] = text[r5];
+      script->textBuffer[r5] = text[r5];
       r5++;
     }
-    script->unk22[r5] = text[r5];
+    script->textBuffer[r5] = text[r5];
   }
-  script->unk22[r5] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r5] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
-void sub_8054878 (struct ScriptCtx* script) {
+void CmdSetFutureTrainingPartnerName (struct ScriptCtx* script) {
   u32 temp;
   const unsigned char* text;
   int r1, r5;
 
-  temp = gUnk_8E0CD14[0] << 24;
-  temp |= gUnk_8E0CD14[1] << 16;
-  temp |= gUnk_8E0CD14[2] << 8;
-  temp |= gUnk_8E0CD14[3];
+  temp = gStringTilePtrs[0] << 24;
+  temp |= gStringTilePtrs[1] << 16;
+  temp |= gStringTilePtrs[2] << 8;
+  temp |= gStringTilePtrs[3];
   SaveLfsrState(temp);
 
   for (r5 = 0; r5 < 12; r5++)
     LfsrNextByte();
 
-  text = GetCurrentLanguageString(g8E0F504[RandRangeU8(0, 8)]);
+  text = GetCurrentLanguageString(gRandomTextPtrsC[RandRangeU8(0, 8)]);
 
   for (r5 = 0, r1 = 0; r1 < 80 && text[r5] && text[r5] != '$'; r5++, r1++) {
     if (text[r5] > 127) {
-      script->unk22[r5] = text[r5];
+      script->textBuffer[r5] = text[r5];
       r5++;
     }
-    script->unk22[r5] = text[r5];
+    script->textBuffer[r5] = text[r5];
   }
-  script->unk22[r5] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[r5] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
   RestoreLfsrState();
 }
 
-void sub_8054920 (struct ScriptCtx* script) {
+void CmdShowReshefBackground (struct ScriptCtx* script) {
   int i;
 
   gOverworld.background = OVERWORLD_BACKGROUND_RESHEF;
-  sub_805339C();
+  HidePortrait();
   OverworldSetRegDispcnt();
   REG_BLDCNT = 0xC7;
   for (i = 0; i <= 16; i++) {
     REG_BLDY = i;
-    sub_805787C(8);
+    WaitMultipleVBlanks(8);
   }
-  sub_805787C(10);
+  WaitMultipleVBlanks(10);
   REG_BLDY = 16;
   WaitForVBlank();
-  LZ77UnCompWram(g84C9FBC, gBgVram.cbb0);
-  CpuCopy16(g84D0CE0, gPaletteBuffer + 16, 0x1E0);
-  CpuCopy16(g84CFCE0, gBgVram.sbb1F, 0x800);
-  CpuCopy16(g84D04E0, gBgVram.sbb1E, 0x800);
+  LZ77UnCompWram(gBgTilesB, gBgVram.cbb0);
+  CpuCopy16(gBgPaletteB, gPaletteBuffer + 16, 0x1E0);
+  CpuCopy16(gBgTilemapD, gBgVram.sbb1F, 0x800);
+  CpuCopy16(gBgTilemapC, gBgVram.sbb1E, 0x800);
   WaitForVBlank();
-  sub_804EC4C();
+  UploadOverworldGraphicsBuffers();
 
   for (i = 16; i >= 0; i--) {
     REG_BLDY = i;
-    sub_805787C(8);
+    WaitMultipleVBlanks(8);
   }
-  sub_805787C(100);
+  WaitMultipleVBlanks(100);
   REG_BLDY = 0;
   WaitForVBlank();
 }
 
-void sub_80549E8 (struct ScriptCtx* script) {
+void CmdShowGoemonImpactBackground (struct ScriptCtx* script) {
   int i;
 
   gOverworld.background = OVERWORLD_BACKGROUND_GOEMON_IMPACT;
-  sub_805339C();
+  HidePortrait();
   OverworldSetRegDispcnt();
   REG_BLDCNT = 0xC7;
   for (i = 0; i <= 16; i++) {
     REG_BLDY = i;
-    sub_805787C(8);
+    WaitMultipleVBlanks(8);
   }
-  sub_805787C(10);
+  WaitMultipleVBlanks(10);
   REG_BLDY = 16;
   WaitForVBlank();
-  LZ77UnCompWram(g84D0EC0, gBgVram.cbb0);
-  CpuCopy16(g84D69D0, gPaletteBuffer + 16, 0x1E0);
-  CpuCopy16(g84D59D0, gBgVram.sbb1F, 0x800);
-  CpuCopy16(g84D61D0, gBgVram.sbb1E, 0x800);
+  LZ77UnCompWram(gBgTilesA, gBgVram.cbb0);
+  CpuCopy16(gBgPaletteA, gPaletteBuffer + 16, 0x1E0);
+  CpuCopy16(gBgTilemapB, gBgVram.sbb1F, 0x800);
+  CpuCopy16(gBgTilemapA, gBgVram.sbb1E, 0x800);
   WaitForVBlank();
-  sub_804EC4C();
+  UploadOverworldGraphicsBuffers();
 
   for (i = 16; i >= 0; i--) {
     REG_BLDY = i;
-    sub_805787C(8);
+    WaitMultipleVBlanks(8);
   }
-  sub_805787C(100);
+  WaitMultipleVBlanks(100);
   REG_BLDY = 0;
   WaitForVBlank();
 }
 
-inline void sub_8054EC8 (void) {
+inline void CmdFadeOutAndIn (void) {
   int i, j;
-  sub_8053404();
+  HidePortraitWindow();
   OverworldSetRegDispcnt();
   REG_BLDCNT = 0x9F;
   for (i = 0; i <= 16; i++) {
@@ -629,9 +629,9 @@ inline void sub_8054EC8 (void) {
   WaitForVBlank();
 }
 
-inline void sub_8054F28 (void) {
+inline void CmdFlashScreen (void) {
   int i;
-  sub_805339C();
+  HidePortrait();
   REG_DISPCNT = DISPCNT_BG_ALL_ON | DISPCNT_OBJ_ON;
   REG_BLDCNT = 0x9F;
   REG_BLDY = 16;
@@ -653,14 +653,14 @@ inline void sub_8054F28 (void) {
   WaitForVBlank();
 }
 
-inline void sub_8054FB0 (void) {
+inline void CmdPulseScreenBrightness (void) {
   int i, j;
-  sub_8053404();
+  HidePortraitWindow();
   OverworldSetRegDispcnt();
   REG_BLDCNT = 0x82;
-  for (i = 0; g8E0F618[i] != -1; i += 2) {
-    REG_BLDY = g8E0F618[i];
-    j = g8E0F618[i + 1];
+  for (i = 0; gBlendPairsB[i] != -1; i += 2) {
+    REG_BLDY = gBlendPairsB[i];
+    j = gBlendPairsB[i + 1];
     while (--j != -1)
       WaitForVBlank();
   }
@@ -668,107 +668,107 @@ inline void sub_8054FB0 (void) {
   WaitForVBlank();
 }
 
-inline void sub_8055048 (void) {
+inline void CmdPulseThenFadeOutScreenBrightness (void) {
   int i;
-  sub_8053404();
+  HidePortraitWindow();
   OverworldSetRegDispcnt();
   REG_BLDCNT = 0x82;
-  for (i = 0; g8E0F65B[i] != -1; i += 2) {
-    REG_BLDY = g8E0F65B[i];
-    sub_805787C(g8E0F65B[i + 1]);
+  for (i = 0; gBlendPairsA[i] != -1; i += 2) {
+    REG_BLDY = gBlendPairsA[i];
+    WaitMultipleVBlanks(gBlendPairsA[i + 1]);
   }
 
   REG_BLDCNT = 0xBF;
 
   for (i = 0; i <= 16; i++) {
     REG_BLDY = i;
-    sub_805787C(4);
+    WaitMultipleVBlanks(4);
   }
-  sub_805787C(10);
+  WaitMultipleVBlanks(10);
   REG_BLDY = 0;
   WaitForVBlank();
 }
 
-inline void sub_80550C0 (struct ScriptCtx* script) {
+inline void CmdFadeInFromWhitePalette (struct ScriptCtx* script) {
   int i;
-  sub_8053404();
+  HidePortraitWindow();
   OverworldSetRegDispcnt();
-  sub_804F5D8();
-  sub_8051584();
+  CopyAllOverworldPalettesToBuffer();
+  SavePaletteBufferToSharedMemory();
 
-  for (i = 0; g8E0F688[i] != -1; i++) {
-    sub_80515A0();
-    sub_8044F80(gPaletteBuffer, 0, 0x1FF, g8E0F688[i]);
+  for (i = 0; gPaletteIndexListB[i] != -1; i++) {
+    RestorePaletteBufferFromSharedMemory();
+    BlendPaletteRangeToWhite(gPaletteBuffer, 0, 0x1FF, gPaletteIndexListB[i]);
     WaitForVBlank();
     LoadPalettes();
   }
-  script->unk86 = 0;
+  script->portraitShown = 0;
 }
 
-inline void sub_8055124 (struct ScriptCtx* script) {
+inline void CmdPaletteFadeInFromWhiteDarkening (struct ScriptCtx* script) {
   int i;
-  sub_8053404();
+  HidePortraitWindow();
   OverworldSetRegDispcnt();
-  sub_804F580();
-  sub_804F598();
-  sub_8051584();
+  CopyOverworldEntityPalettesToBuffer();
+  CopyTextboxFontPaletteToBuffer();
+  SavePaletteBufferToSharedMemory();
 
-  for (i = 0; g8E0F69A[i] != -1; i++) {
-    sub_80515A0();
-    sub_8044F80(gPaletteBuffer, 0x100, 0x1FF, g8E0F69A[i]);
-    sub_8044EC8(gPaletteBuffer, 0x10, 0xFF, g8E0F6AC[i]);
+  for (i = 0; gPaletteIndexListA[i] != -1; i++) {
+    RestorePaletteBufferFromSharedMemory();
+    BlendPaletteRangeToWhite(gPaletteBuffer, 0x100, 0x1FF, gPaletteIndexListA[i]);
+    DarkenPaletteRange(gPaletteBuffer, 0x10, 0xFF, gPaletteIndexListG[i]);
     WaitForVBlank();
     LoadPalettes();
   }
-  script->unk86 = 0;
+  script->portraitShown = 0;
 }
 
-void sub_8054AB0 (u8 arg0, struct ScriptCtx* script) {
+void CmdSpecialCommand (u8 arg0, struct ScriptCtx* script) {
   switch (arg0) {
     case 0:
-      sub_8054EC8();
+      CmdFadeOutAndIn();
       break;
     case 1:
-      sub_8054F28();
+      CmdFlashScreen();
       break;
     case 2:
-      sub_8053F30(script);
+      CmdSetPastLifeRandomCardName(script);
       break;
     case 3:
-      sub_80540B0(script);
+      CmdSetPastLifeRandomPlace(script);
       break;
     case 4:
-      sub_8054150(script);
+      CmdSetPastLifeRandomPersonName(script);
       break;
     case 5:
-      sub_80541F4(script);
+      CmdSetPastLifeRandomActivity(script);
       break;
     case 6:
-      sub_805429C(script);
+      CmdSetPartnerFirstInitial(script);
       break;
     case 7:
-      sub_8054320(script);
+      CmdSetPartnerSecondInitial(script);
       break;
     case 8:
-      sub_80543A4(script);
+      CmdSetFutureRandomTimePhrase(script);
       break;
     case 9:
-      sub_805444C(script);
+      CmdSetFutureDuelOpponent(script);
       break;
     case 10:
-      sub_80544F4(script);
+      CmdSetPartnerRandomPlace(script);
       break;
     case 11:
-      sub_805459C(script);
+      CmdSetPartnerRandomActivity(script);
       break;
     case 12:
-      sub_8054644(script);
+      CmdSetFutureRandomCardName(script);
       break;
     case 13:
-      sub_80547D0(script);
+      CmdSetFutureTrainingRandomPlace(script);
       break;
     case 14:
-      sub_8054878(script);
+      CmdSetFutureTrainingPartnerName(script);
       break;
     case 15:
       StartCutscene(0); // RESHEF_VISION
@@ -779,12 +779,12 @@ void sub_8054AB0 (u8 arg0, struct ScriptCtx* script) {
     case 17:
       CardShopBuyMain();
       OverworldLoadGraphics();
-      sub_80533BC();
+      ShowPortraitWindow();
       break;
     case 18:
       CardShopSellMain();
       OverworldLoadGraphics();
-      sub_80533BC();
+      ShowPortraitWindow();
       break;
     case 19:
       CardPasswordMain();
@@ -794,22 +794,22 @@ void sub_8054AB0 (u8 arg0, struct ScriptCtx* script) {
       CreditsMain();
       break;
     case 21:
-      sub_8054FB0();
+      CmdPulseScreenBrightness();
       break;
     case 22:
-      sub_8054920(script);
+      CmdShowReshefBackground(script);
       break;
     case 23:
-      sub_80549E8(script);
+      CmdShowGoemonImpactBackground(script);
       break;
     case 24:
-      sub_8055048();
+      CmdPulseThenFadeOutScreenBrightness();
       break;
     case 25:
-      sub_80550C0(script);
+      CmdFadeInFromWhitePalette(script);
       break;
     case 32:
-      sub_8055124(script);
+      CmdPaletteFadeInFromWhiteDarkening(script);
       break;
     case 33:
       StartCutscene(8); // INTRO_CUTSCENE
@@ -824,18 +824,18 @@ void sub_8054AB0 (u8 arg0, struct ScriptCtx* script) {
 }
 
 // split?
-inline void sub_80551B4 (void) {
+inline void EmptyFunc_80551B4 (void) {
 
 }
 
 // split?
 
-extern u16* g8E0FD04[];
-extern u16* g8E0FD14[];
-extern int g8E0FD24[];
-extern int g8E0FD34[];
+extern u16* gShakePatternA[];
+extern u16* gShakePatternB[];
+extern int gShakeCountA[];
+extern int gShakeCountB[];
 
-inline void sub_80551B8 (void) {
+inline void UpdateScreenShakeBackgroundOffsets (void) {
   int r5 = -1;
   u16 r8, r2;
 
@@ -867,49 +867,49 @@ inline void sub_80551B8 (void) {
     return;
 
   if (r5 == 0) {
-    if (gOverworld.unk244 >= 0xFFFF)
-      gOverworld.unk244 = -1;
-    gOverworld.unk244++;
-    if ((gOverworld.unk244 % 4) == 0)
+    if (gOverworld.shakeFrameCounter >= 0xFFFF)
+      gOverworld.shakeFrameCounter = -1;
+    gOverworld.shakeFrameCounter++;
+    if ((gOverworld.shakeFrameCounter % 4) == 0)
       gBG3HOFS += 0xFFFF;
-    if ((gOverworld.unk244 % 16) == 0)
+    if ((gOverworld.shakeFrameCounter % 16) == 0)
       gBG3VOFS += 0xFFFF;
   }
   if (r5 == 2) {
-    if (gOverworld.unk244 <= 0)
-      gOverworld.unk244 = 0xFFFF;
-    gOverworld.unk244--;
-    if ((gOverworld.unk244 % 4) == 0)
+    if (gOverworld.shakeFrameCounter <= 0)
+      gOverworld.shakeFrameCounter = 0xFFFF;
+    gOverworld.shakeFrameCounter--;
+    if ((gOverworld.shakeFrameCounter % 4) == 0)
       gBG3HOFS++;
-    if ((gOverworld.unk244 % 16) == 0)
+    if ((gOverworld.shakeFrameCounter % 16) == 0)
       gBG3VOFS++;
   }
-  if (gOverworld.unk248 >= 0xFFFF)
-    gOverworld.unk248 = -1;
-  gOverworld.unk248++;
-  r8 = g8E0FD04[r5][gOverworld.unk248 % g8E0FD24[r5]];
-  gOverworld.unk24E = r8;
-  r2 = g8E0FD14[r5][gOverworld.unk248 % g8E0FD34[r5]];
-  gOverworld.unk24C = r2;
+  if (gOverworld.shakePatternIndex >= 0xFFFF)
+    gOverworld.shakePatternIndex = -1;
+  gOverworld.shakePatternIndex++;
+  r8 = gShakePatternA[r5][gOverworld.shakePatternIndex % gShakeCountA[r5]];
+  gOverworld.shakeOffsetX = r8;
+  r2 = gShakePatternB[r5][gOverworld.shakePatternIndex % gShakeCountB[r5]];
+  gOverworld.shakeOffsetY = r2;
   gBG2VOFS = -r2;
   gBG2HOFS = 8 - r8;
   gBG1VOFS = -r2;
   gBG1HOFS = 8 - r8;
 }
 
-extern s16 g20244BC[];
+extern s16 gScriptPositionBuffer[];
 
-extern s16 g8E0FCEE[];
-extern s16 g8E0FCDA[];
+extern s16 gOamOffsetTableB[];
+extern s16 gOamOffsetTableA[];
 
-void sub_804EEE0 (void);
+void RefreshOverworldSpritesWithoutAnimation (void);
 
 /*
 static inline void test (s16* r5, s16* r7, int j) {
 
-    *r5 = g8E0FCEE[j];
-    *r7 = g8E0FCDA[j];
-    sub_804EEE0();
+    *r5 = gOamOffsetTableB[j];
+    *r7 = gOamOffsetTableA[j];
+    RefreshOverworldSpritesWithoutAnimation();
     gBG2VOFS = -*r5;
     gBG2HOFS = 8 - *r7;
     gBG1VOFS = -*r5;
@@ -917,40 +917,40 @@ static inline void test (s16* r5, s16* r7, int j) {
 
 }
 
-inline void sub_80553F8 (struct ScriptCtx* script, u8 arg1) {
+inline void CmdShakeScreen (struct ScriptCtx* script, u8 arg1) {
   int i, j;
 
-  script->unk86 = 0;
-  sub_8053404();
+  script->portraitShown = 0;
+  HidePortraitWindow();
 
   for (i = 0; i != arg1; i++)
     for (j = 0; j < 10; j++)
-      test(g20244BC, g20244BC + 1, j);
+      test(gScriptPositionBuffer, gScriptPositionBuffer + 1, j);
 
-  gOverworld.unk24C = 0;
-  gOverworld.unk24E = 0;
-  sub_804EEE0();
-  gBG2VOFS = -gOverworld.unk24C;
-  gBG2HOFS = 8 - gOverworld.unk24E;
-  gBG1VOFS = -gOverworld.unk24C;
-  gBG1HOFS = 8 - gOverworld.unk24E;
+  gOverworld.shakeOffsetY = 0;
+  gOverworld.shakeOffsetX = 0;
+  RefreshOverworldSpritesWithoutAnimation();
+  gBG2VOFS = -gOverworld.shakeOffsetY;
+  gBG2HOFS = 8 - gOverworld.shakeOffsetX;
+  gBG1VOFS = -gOverworld.shakeOffsetY;
+  gBG1HOFS = 8 - gOverworld.shakeOffsetX;
 }*/
 
-inline void sub_80553F8 (struct ScriptCtx* script, u8 arg1) {
+inline void CmdShakeScreen (struct ScriptCtx* script, u8 arg1) {
   int i, j;
   s16* vy;
   s16* hx;
   s16 c8;
-  script->unk86 = 0;
-  sub_8053404(script);
+  script->portraitShown = 0;
+  HidePortraitWindow(script);
   for (i = 0; i != arg1; i++) {
-    vy = g20244BC;
+    vy = gScriptPositionBuffer;
     hx = vy + 1;
     for (j = 0; j <= 9; j++) {
       u16 *a2 = &gBG1HOFS;
-      *vy = g8E0FCEE[j];
-      *hx = g8E0FCDA[j];
-      sub_804EEE0();
+      *vy = gOamOffsetTableB[j];
+      *hx = gOamOffsetTableA[j];
+      RefreshOverworldSpritesWithoutAnimation();
       c8 = 8;
       gBG2VOFS = -*vy;
       gBG2HOFS = c8 - *hx;
@@ -958,18 +958,18 @@ inline void sub_80553F8 (struct ScriptCtx* script, u8 arg1) {
       *a2 = c8 - *hx;
     }
   }
-  gOverworld.unk24C = 0;
-  gOverworld.unk24E = 0;
-  sub_804EEE0();
-  gBG2VOFS = -gOverworld.unk24C;
-  gBG2HOFS = 8 - gOverworld.unk24E;
-  gBG1VOFS = -gOverworld.unk24C;
-  gBG1HOFS = 8 - gOverworld.unk24E;
+  gOverworld.shakeOffsetY = 0;
+  gOverworld.shakeOffsetX = 0;
+  RefreshOverworldSpritesWithoutAnimation();
+  gBG2VOFS = -gOverworld.shakeOffsetY;
+  gBG2HOFS = 8 - gOverworld.shakeOffsetX;
+  gBG1VOFS = -gOverworld.shakeOffsetY;
+  gBG1HOFS = 8 - gOverworld.shakeOffsetX;
 }
 
-inline void sub_80554C4 (void) {
-  gOverworld.unk244 = 0;
-  gOverworld.unk248 = 0;
-  gOverworld.unk24C = 0;
-  gOverworld.unk24E = 0;
+inline void ResetScreenShakeState (void) {
+  gOverworld.shakeFrameCounter = 0;
+  gOverworld.shakePatternIndex = 0;
+  gOverworld.shakeOffsetY = 0;
+  gOverworld.shakeOffsetX = 0;
 }

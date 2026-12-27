@@ -8,10 +8,10 @@ struct OamData_4D7C {
   u16 attr2;
 };
 struct Holder_8FA389C {
-  u32 unk0;
-  struct OamData_4D7C *unk4;
+  u32 duration;
+  struct OamData_4D7C *sprites;
 };
-extern struct Holder_8FA389C *gUnk_8FA389C;
+extern struct Holder_8FA389C *gCutsceneSpriteHolder;
 
 // The d2/d1 assignments inside the loop and the (w = ...) inline
 // assignment in the first store are load-bearing: they give loop.c
@@ -19,7 +19,7 @@ extern struct Holder_8FA389C *gUnk_8FA389C;
 // loop big enough that only d2 moves on the first scan and the
 // 0xC00 constant stays in the loop on the second, as in retail.
 __attribute__((section(".text_8004D7C")))
-void sub_8004D7C (void)
+void CopyCutsceneOamEntries15 (void)
 {
   u8 i;
   u16 *d0;
@@ -32,7 +32,7 @@ void sub_8004D7C (void)
 
   i = 0;
   d0 = gOamBuffer;
-  src = gUnk_8FA389C->unk4;
+  src = gCutsceneSpriteHolder->sprites;
   for (; i <= 14; i++) {
     d2 = d0 + 2;
     d0[i * 4] = (w = src[i].attr0 | 0x400);

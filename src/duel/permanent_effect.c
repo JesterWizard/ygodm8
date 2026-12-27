@@ -10,40 +10,30 @@ enum MothEvolution {
   NUM_MOTH_EVO
 };
 
-CONST_DATA unsigned short sMothsAbleToEvolve[NUM_MOTH_EVO] = {
-  [MOTH_EVO_PETIT_MOTH] = PETIT_MOTH,
-  [MOTH_EVO_LARVAE_MOTH] = LARVAE_MOTH,
-  [MOTH_EVO_COCOON_OF_EVOLUTION] = COCOON_OF_EVOLUTION,
-  [MOTH_EVO_GREAT_MOTH] = GREAT_MOTH
-};
+extern CONST_DATA unsigned short sMothsAbleToEvolve[NUM_MOTH_EVO];
 
-CONST_DATA unsigned short sNextMothEvolution[NUM_MOTH_EVO] = {
-  [MOTH_EVO_PETIT_MOTH] = LARVAE_MOTH,
-  [MOTH_EVO_LARVAE_MOTH] = COCOON_OF_EVOLUTION,
-  [MOTH_EVO_COCOON_OF_EVOLUTION] = GREAT_MOTH,
-  [MOTH_EVO_GREAT_MOTH] = PERFECTLY_ULTIMATE_GREAT_MOTH
-};
+extern CONST_DATA unsigned short sNextMothEvolution[NUM_MOTH_EVO];
 
 extern void (*sPermanentEffects[]) (void);
-extern unsigned char (*g8E0C800[]) (void);
-extern unsigned char g2021DD8;
-extern u16 g80C7FDC[];
-extern u16 g80C800E[];
-void sub_802ADCC (u8 *arg);
-void sub_802ADF4 (void);
-void sub_80408BC (void);
-void sub_802ADA4 (void);
+extern unsigned char (*gPermanentEffectRetHandlersB[]) (void);
+extern unsigned char gSavedFlags;
+extern u16 gBgOffsetTableB[];
+extern u16 gBgOffsetTableA[];
+void ShowEffectCursorAtCoords (u8 *arg);
+void HideSweepingCursorSpritesAndLoadOam (void);
+void HideBoardCursorOam (void);
+void InitializeSweepingCursorGfx (void);
 void ResetTempStagesForAllCards (void);
-void sub_802AE44 (void);
+void HideSweepingCursorAndRestoreBoardCursor (void);
 void UpdateDuelGfxExceptField (void);
 
 __attribute__((section(".text3_802AAF0")))
-void sub_802AAF0 (u8 *arg) {
+void DrawEffectCursorCorners (u8 *arg) {
   struct OamData *oam;
   u8 x;
   u8 y;
-  x = g80C7FDC[arg[1] * 5 + arg[0]];
-  y = g80C800E[arg[1]] - (u8)gBG2VOFS;
+  x = gBgOffsetTableB[arg[1] * 5 + arg[0]];
+  y = gBgOffsetTableA[arg[1]] - (u8)gBG2VOFS;
   oam = (struct OamData *)0x02018710;
   oam->y = y + 0xF3;
   oam->affineMode = 0;
@@ -107,10 +97,10 @@ void sub_802AAF0 (u8 *arg) {
 }
 
 __attribute__((section(".text3_802ACC0")))
-void sub_802ACC0 (void) {
+void ShowActiveEffectCursor (void) {
   struct Unk2021DE0 *p = &gActiveEffect;
   union Local {
-    struct Cursor { u8 x; u8 y; u8 unk2; u8 unk3; } c;
+    struct Cursor { u8 x; u8 y; u8 filler2; u8 filler3; } c;
     u32 w;
   } local;
   if (p->turn == 0) {
@@ -122,7 +112,7 @@ void sub_802ACC0 (void) {
       local.w = (local.w & 0xFFFFFF00) | v;
       rv = ((volatile u8 *)p)[2] << 8;
       local.w = (local.w & 0xFFFF00FF) | rv;
-      sub_802ADCC((u8 *)&local);
+      ShowEffectCursorAtCoords((u8 *)&local);
       return;
     }
     case 2:
@@ -130,7 +120,7 @@ void sub_802ACC0 (void) {
     case 4:
       local.c.x = gActiveEffect.col;
       local.c.y = gActiveEffect.turnRow;
-      sub_802ADCC((u8 *)&local);
+      ShowEffectCursorAtCoords((u8 *)&local);
       return;
     }
   } else if (p->turn == 1) {
@@ -138,29 +128,29 @@ void sub_802ACC0 (void) {
     case 0:
       local.c.x = gActiveEffect.col;
       local.c.y = 3;
-      sub_802ADCC((u8 *)&local);
+      ShowEffectCursorAtCoords((u8 *)&local);
       break;
     case 1:
       local.c.x = gActiveEffect.col;
       local.c.y = 2;
-      sub_802ADCC((u8 *)&local);
+      ShowEffectCursorAtCoords((u8 *)&local);
       break;
     case 2:
       local.c.x = 4 - gActiveEffect.col;
       local.c.y = 1;
-      sub_802ADCC((u8 *)&local);
+      ShowEffectCursorAtCoords((u8 *)&local);
       break;
     case 3:
       local.c.x = 4 - gActiveEffect.col;
       local.c.y = 0;
-      sub_802ADCC((u8 *)&local);
+      ShowEffectCursorAtCoords((u8 *)&local);
       break;
     case 4:
       break;
     case 5:
       local.c.x = gActiveEffect.col;
       local.c.y = 4;
-      sub_802ADCC((u8 *)&local);
+      ShowEffectCursorAtCoords((u8 *)&local);
       break;
     }
   }
@@ -168,9 +158,9 @@ void sub_802ACC0 (void) {
 
 
 __attribute__((section(".text3_802ADCC")))
-void sub_802ADCC (u8 *arg) {
-  sub_80408BC();
-  sub_802AAF0(arg);
+void ShowEffectCursorAtCoords (u8 *arg) {
+  HideBoardCursorOam();
+  DrawEffectCursorCorners(arg);
   SetVBlankCallback(LoadOam);
   LoadCharblock4();
   WaitForVBlank();
@@ -201,12 +191,12 @@ static enum MothEvolution CheckForMothEvolution (u16 cardId) {
   return mothEvo;
 }
 
-static void sub_80270E0 (unsigned char arg0) {
-  g2021DD8 |= arg0 & 63;
+static void SetSavedFlagBits (unsigned char arg0) {
+  gSavedFlags |= arg0 & 63;
 }
 
-static unsigned char sub_80270F8 (void) {
-  unsigned char temp = g2021DD8;
+static unsigned char CountSavedFlagBits (void) {
+  unsigned char temp = gSavedFlags;
   unsigned char r3 = 0, r2 = 0;
   for (; r2 < 6; temp >>= 1, r2++)
     if (temp & 1)
@@ -214,8 +204,8 @@ static unsigned char sub_80270F8 (void) {
   return r3;
 }
 
-void sub_802712C (void) {
-  g2021DD8 = 1;
+void InitSavedFlagBits (void) {
+  gSavedFlags = 1;
 }
 
 
@@ -225,7 +215,7 @@ void sub_802712C (void) {
 //split
 
 static void TryActivatingPermanentEffect (void);
-static unsigned sub_802A478 (void);
+static unsigned CheckPermanentEffectActivation (void);
 static void CheckBoardForPermanentEffects__Replacement (void);
 
 static void CheckBoardForPermanentEffects (void) {
@@ -235,15 +225,15 @@ static void CheckBoardForPermanentEffects (void) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnHands[ACTIVE_DUELIST][gActiveEffect.col]->id;
     if (!gHideEffectText)
-      sub_802ACC0();
-    if (sub_802A478() == 1) {
-      sub_8034FEC(0x177);
+      ShowActiveEffectCursor();
+    if (CheckPermanentEffectActivation() == 1) {
+      StopSongByNumber(0x177);
       TryActivatingPermanentEffect();
       if (!gHideEffectText)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
-      sub_8034FEC(0x177);
+      StopSongByNumber(0x177);
       return;
     }
   }
@@ -253,15 +243,15 @@ static void CheckBoardForPermanentEffects (void) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnHands[INACTIVE_DUELIST][gActiveEffect.col]->id;
     if (!gHideEffectText)
-      sub_802ADF4();
-    if (sub_802A478() == 1) {
-      sub_8034FEC(0x177);
+      HideSweepingCursorSpritesAndLoadOam();
+    if (CheckPermanentEffectActivation() == 1) {
+      StopSongByNumber(0x177);
       TryActivatingPermanentEffect();
       if (!gHideEffectText)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
-      sub_8034FEC(0x177);
+      StopSongByNumber(0x177);
       return;
     }
   }
@@ -272,15 +262,15 @@ static void CheckBoardForPermanentEffects (void) {
   gActiveEffect.col = 0;
   gActiveEffect.cardId = gTurnDuelistBattleState[ACTIVE_DUELIST]->graveyard;
   if (!gHideEffectText)
-    sub_802ADF4();
-  if (sub_802A478() == 1) {
-    sub_8034FEC(0x177);
+    HideSweepingCursorSpritesAndLoadOam();
+  if (CheckPermanentEffectActivation() == 1) {
+    StopSongByNumber(0x177);
     TryActivatingPermanentEffect();
     if (!gHideEffectText)
       PlayMusic(MUSIC_375);
   }
   if (IsDuelOver() == 1) {
-    sub_8034FEC(0x177);
+    StopSongByNumber(0x177);
     return;
   }
 
@@ -288,14 +278,14 @@ static void CheckBoardForPermanentEffects (void) {
   gActiveEffect.col = 0;
   gActiveEffect.cardId = gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard;
   if (!gHideEffectText)
-    sub_802ADF4();
-  if (sub_802A478() == 1) {
-    sub_8034FEC(0x177);
+    HideSweepingCursorSpritesAndLoadOam();
+  if (CheckPermanentEffectActivation() == 1) {
+    StopSongByNumber(0x177);
     TryActivatingPermanentEffect();
     PlayMusic(MUSIC_375);
   }
   if (IsDuelOver() == 1) {
-    sub_8034FEC(0x177);
+    StopSongByNumber(0x177);
     return;
   }
 
@@ -304,15 +294,15 @@ static void CheckBoardForPermanentEffects (void) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
     if (!gHideEffectText)
-      sub_802ACC0();
-    if (sub_802A478() == 1) {
-      sub_8034FEC(0x177);
+      ShowActiveEffectCursor();
+    if (CheckPermanentEffectActivation() == 1) {
+      StopSongByNumber(0x177);
       TryActivatingPermanentEffect();
       if (!gHideEffectText)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
-      sub_8034FEC(0x177);
+      StopSongByNumber(0x177);
       return;
     }
   }
@@ -322,15 +312,15 @@ static void CheckBoardForPermanentEffects (void) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
     if (!gHideEffectText)
-      sub_802ACC0();
-    if (sub_802A478() == 1) {
-      sub_8034FEC(0x177);
+      ShowActiveEffectCursor();
+    if (CheckPermanentEffectActivation() == 1) {
+      StopSongByNumber(0x177);
       TryActivatingPermanentEffect();
       if (!gHideEffectText)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
-      sub_8034FEC(0x177);
+      StopSongByNumber(0x177);
       return;
     }
   }
@@ -340,15 +330,15 @@ static void CheckBoardForPermanentEffects (void) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
     if (!gHideEffectText)
-      sub_802ACC0();
-    if (sub_802A478() == 1) {
-      sub_8034FEC(0x177);
+      ShowActiveEffectCursor();
+    if (CheckPermanentEffectActivation() == 1) {
+      StopSongByNumber(0x177);
       TryActivatingPermanentEffect();
       if (!gHideEffectText)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
-      sub_8034FEC(0x177);
+      StopSongByNumber(0x177);
       return;
     }
   }
@@ -358,19 +348,19 @@ static void CheckBoardForPermanentEffects (void) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
     if (!gHideEffectText)
-      sub_802ACC0();
-    if (sub_802A478() == 1) {
-      sub_8034FEC(0x177);
+      ShowActiveEffectCursor();
+    if (CheckPermanentEffectActivation() == 1) {
+      StopSongByNumber(0x177);
       TryActivatingPermanentEffect();
       if (!gHideEffectText)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
-      sub_8034FEC(0x177);
+      StopSongByNumber(0x177);
       return;
     }
   }
-  sub_8034FEC(0x177);
+  StopSongByNumber(0x177);
 }
 
 static void Jinzo (void) {
@@ -502,7 +492,7 @@ static void PumpkingTheKingOfGhosts (void) {
 }
 
 // effect HarpieLady or CyberHarpie
-static void sub_80278A4 (void) {
+static void ActivateHarpieLady (void) {
   unsigned char i;
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[1][gActiveEffect.col]);
@@ -637,7 +627,7 @@ static void MammothGraveyard (void) {
 }
 
 // effect: DarkMagicianGirl or ToonDarkMagicianGirl
-static void sub_8027D2C (void) {
+static void ActivateDarkMagicianGirl (void) {
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[1][gActiveEffect.col]);
     if (gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard == DARK_MAGICIAN)
@@ -998,7 +988,7 @@ static void MasterOfDragonSoldier (void) {
 }
 
 // effect: necross? nyan nyan?
-static void sub_8028B10 (void) {
+static void ActivateThunderNyanNyanDestroySelf (void) {
   if (gActiveEffect.turnRow == 1) {
     ClearZoneAndSendMonToGraveyard(gTurnZones[gActiveEffect.turnRow][gActiveEffect.col], INACTIVE_DUELIST);
     if (!gHideEffectText) {
@@ -1149,8 +1139,8 @@ static void TheWingedDragonOfRaPhoenixMode_Resurrect (void) {
     gTurnZones[1][emptyZone]->id = THE_WINGED_DRAGON_OF_RA_BATTLE_MODE;
     gTurnZones[1][emptyZone]->isLocked = FALSE;
     gTurnZones[1][emptyZone]->isDefending = FALSE;
-    gTurnZones[1][emptyZone]->unkTwo = FALSE;
-    gTurnZones[1][emptyZone]->unk4 = 2;
+    gTurnZones[1][emptyZone]->reservedFlag2 = FALSE;
+    gTurnZones[1][emptyZone]->specialSummon = 2;
     gTurnZones[1][emptyZone]->willChangeSides = FALSE;
     FlipCardFaceDown(gTurnZones[1][emptyZone]);
     ResetPermStage(gTurnZones[1][emptyZone]);
@@ -1170,8 +1160,8 @@ static void TheWingedDragonOfRaPhoenixMode_Resurrect (void) {
     gTurnZones[2][emptyZone]->id = THE_WINGED_DRAGON_OF_RA_BATTLE_MODE;
     gTurnZones[2][emptyZone]->isLocked = FALSE;
     gTurnZones[2][emptyZone]->isDefending = FALSE;
-    gTurnZones[2][emptyZone]->unkTwo = FALSE;
-    gTurnZones[2][emptyZone]->unk4 = 2;
+    gTurnZones[2][emptyZone]->reservedFlag2 = FALSE;
+    gTurnZones[2][emptyZone]->specialSummon = 2;
     gTurnZones[2][emptyZone]->willChangeSides = FALSE;
     FlipCardFaceDown(gTurnZones[2][emptyZone]);
     ResetPermStage(gTurnZones[2][emptyZone]);
@@ -1324,11 +1314,11 @@ static void DarkFlareKnight (void) {
       zone->id = MIRAGE_KNIGHT;
       ResetPermStage(zone);
       ResetTempStage(zone);
-      zone->unk4 = 0;
+      zone->specialSummon = 0;
       UnlockCard(zone);
       zone->isDefending = FALSE;
-      zone->unkTwo = FALSE;
-      zone->unkThree = FALSE;
+      zone->reservedFlag2 = FALSE;
+      zone->reservedFlag3 = FALSE;
       FlipCardFaceUp(zone);
       zone->willChangeSides = FALSE;
     }
@@ -1347,11 +1337,11 @@ static void DarkFlareKnight (void) {
       zone->id = MIRAGE_KNIGHT;
       ResetPermStage(zone);
       ResetTempStage(zone);
-      zone->unk4 = 0;
+      zone->specialSummon = 0;
       UnlockCard(zone);
       zone->isDefending = FALSE;
-      zone->unkTwo = FALSE;
-      zone->unkThree = FALSE;
+      zone->reservedFlag2 = FALSE;
+      zone->reservedFlag3 = FALSE;
       FlipCardFaceUp(zone);
       zone->willChangeSides = FALSE;
     }
@@ -1413,15 +1403,15 @@ static void EffectSpiritMessage_DestroySelf (void) {
 void TryActivatingPermanentEffects (void) {
   gActiveEffect.turn = WhoseTurn();
   if (!gHideEffectText) {
-    sub_80408BC();
-    sub_802ADA4();
+    HideBoardCursorOam();
+    InitializeSweepingCursorGfx();
   }
   ResetTempStagesForAllCards();
   if (!gHideEffectText)
     UpdateDuelGfxExceptField();
   CheckBoardForPermanentEffects();
   if (!gHideEffectText)
-    sub_802AE44();
+    HideSweepingCursorAndRestoreBoardCursor();
 }
 
 // static void CheckBoardForPermanentEffects__Replacement (void) {
@@ -1431,14 +1421,14 @@ void TryActivatingPermanentEffects (void) {
 //   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
 //     gActiveEffect.col = i;
 //     gActiveEffect.cardId = gTurnHands[ACTIVE_DUELIST][gActiveEffect.col]->id;
-//     if (sub_802A478() == 1) {
-//       sub_8034FEC(0x177);
+//     if (CheckPermanentEffectActivation() == 1) {
+//       StopSongByNumber(0x177);
 //       TryActivatingPermanentEffect();
 //       if (!gHideEffectText)
 //         PlayMusic(MUSIC_375);
 //     }
 //     if (IsDuelOver() == 1) {
-//       sub_8034FEC(0x177);
+//       StopSongByNumber(0x177);
 //       return;
 //     }
 //   }
@@ -1447,14 +1437,14 @@ void TryActivatingPermanentEffects (void) {
 //   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
 //     gActiveEffect.col = i;
 //     gActiveEffect.cardId = gTurnHands[INACTIVE_DUELIST][gActiveEffect.col]->id;
-//     if (sub_802A478() == 1) {
-//       sub_8034FEC(0x177);
+//     if (CheckPermanentEffectActivation() == 1) {
+//       StopSongByNumber(0x177);
 //       TryActivatingPermanentEffect();
 //       if (!gHideEffectText)
 //         PlayMusic(MUSIC_375);
 //     }
 //     if (IsDuelOver() == 1) {
-//       sub_8034FEC(0x177);
+//       StopSongByNumber(0x177);
 //       return;
 //     }
 //   }
@@ -1464,27 +1454,27 @@ void TryActivatingPermanentEffects (void) {
 //   gActiveEffect.turnRow = 6;
 //   gActiveEffect.col = 0;
 //   gActiveEffect.cardId = gTurnDuelistBattleState[ACTIVE_DUELIST]->graveyard;
-//   if (sub_802A478() == 1) {
-//     sub_8034FEC(0x177);
+//   if (CheckPermanentEffectActivation() == 1) {
+//     StopSongByNumber(0x177);
 //     TryActivatingPermanentEffect();
 //     if (!gHideEffectText)
 //       PlayMusic(MUSIC_375);
 //   }
 //   if (IsDuelOver() == 1) {
-//     sub_8034FEC(0x177);
+//     StopSongByNumber(0x177);
 //     return;
 //   }
 
 //   gActiveEffect.turnRow = 7;
 //   gActiveEffect.col = 0;
 //   gActiveEffect.cardId = gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard;
-//   if (sub_802A478() == 1) {
-//     sub_8034FEC(0x177);
+//   if (CheckPermanentEffectActivation() == 1) {
+//     StopSongByNumber(0x177);
 //     TryActivatingPermanentEffect();
 //     PlayMusic(MUSIC_375);
 //   }
 //   if (IsDuelOver() == 1) {
-//     sub_8034FEC(0x177);
+//     StopSongByNumber(0x177);
 //     return;
 //   }
 
@@ -1492,14 +1482,14 @@ void TryActivatingPermanentEffects (void) {
 //   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
 //     gActiveEffect.col = i;
 //     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
-//     if (sub_802A478() == 1) {
-//       sub_8034FEC(0x177);
+//     if (CheckPermanentEffectActivation() == 1) {
+//       StopSongByNumber(0x177);
 //       TryActivatingPermanentEffect();
 //       if (!gHideEffectText)
 //         PlayMusic(MUSIC_375);
 //     }
 //     if (IsDuelOver() == 1) {
-//       sub_8034FEC(0x177);
+//       StopSongByNumber(0x177);
 //       return;
 //     }
 //   }
@@ -1508,14 +1498,14 @@ void TryActivatingPermanentEffects (void) {
 //   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
 //     gActiveEffect.col = i;
 //     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
-//     if (sub_802A478() == 1) {
-//       sub_8034FEC(0x177);
+//     if (CheckPermanentEffectActivation() == 1) {
+//       StopSongByNumber(0x177);
 //       TryActivatingPermanentEffect();
 //       if (!gHideEffectText)
 //         PlayMusic(MUSIC_375);
 //     }
 //     if (IsDuelOver() == 1) {
-//       sub_8034FEC(0x177);
+//       StopSongByNumber(0x177);
 //       return;
 //     }
 //   }
@@ -1524,14 +1514,14 @@ void TryActivatingPermanentEffects (void) {
 //   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
 //     gActiveEffect.col = i;
 //     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
-//     if (sub_802A478() == 1) {
-//       sub_8034FEC(0x177);
+//     if (CheckPermanentEffectActivation() == 1) {
+//       StopSongByNumber(0x177);
 //       TryActivatingPermanentEffect();
 //       if (!gHideEffectText)
 //         PlayMusic(MUSIC_375);
 //     }
 //     if (IsDuelOver() == 1) {
-//       sub_8034FEC(0x177);
+//       StopSongByNumber(0x177);
 //       return;
 //     }
 //   }
@@ -1540,26 +1530,26 @@ void TryActivatingPermanentEffects (void) {
 //   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
 //     gActiveEffect.col = i;
 //     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
-//     if (sub_802A478() == 1) {
-//       sub_8034FEC(0x177);
+//     if (CheckPermanentEffectActivation() == 1) {
+//       StopSongByNumber(0x177);
 //       TryActivatingPermanentEffect();
 //       if (!gHideEffectText)
 //         PlayMusic(MUSIC_375);
 //     }
 //     if (IsDuelOver() == 1) {
-//       sub_8034FEC(0x177);
+//       StopSongByNumber(0x177);
 //       return;
 //     }
 //   }
-//   sub_8034FEC(0x177);
+//   StopSongByNumber(0x177);
 // }
 
 // LYN_REPLACEMENT(TryActivatingPermanentEffects)
 // void TryActivatingPermanentEffects__Replacement (void) {
 //   gActiveEffect.turn = WhoseTurn();
 //   if (!gHideEffectText && !gRuntimeConfig.turn_off_visual_scanner) {
-//     sub_80408BC();
-//     sub_802ADA4();
+//     HideBoardCursorOam();
+//     InitializeSweepingCursorGfx();
 //   }
 //   ResetTempStagesForAllCards();
 //   if (!gHideEffectText)
@@ -1569,34 +1559,34 @@ void TryActivatingPermanentEffects (void) {
 //   else
 //     CheckBoardForPermanentEffects();
 //   if (!gHideEffectText)
-//     sub_802AE44();
+//     HideSweepingCursorAndRestoreBoardCursor();
 // }
 
 static void TryActivatingPermanentEffect (void) {
   ResetCardEffectTextData();
   SetCardEffectTextType(8);
   SetCardInfo(gActiveEffect.cardId);
-  sPermanentEffects[gCardInfo.unk1E]();
+  sPermanentEffects[gCardInfo.permanentEffectId]();
 }
 
-static void sub_8029898 (void) {
+static void ActivateNoPermanentEffect (void) {
 }
 
-static void sub_802989C (void) {
+static void ActivateCastleOfDarkIllusions (void) {
 }
 
-static void sub_80298A0 (void) {
-  sub_80278A4();
+static void ActivateCyberHarpie (void) {
+  ActivateHarpieLady();
 }
 
-static void sub_80298AC (void) {
-  sub_8027D2C();
+static void ActivateToonDarkMagicianGirl (void) {
+  ActivateDarkMagicianGirl();
 }
 
-static void sub_80298B8 (void) {
+static void ActivateDestinyBoard (void) {
 }
 
-static void sub_80298BC (void) {
+static void ActivateHelpoemer (void) {
 }
 
 static void JamBreedingMachine_BlockSummoning (void) {
@@ -1612,121 +1602,121 @@ static void JamBreedingMachine_BlockSummoning (void) {
   }
 }
 
-static void sub_8029928 (void) {
+static void ActivateViserDes (void) {
 }
 
-static void sub_802992C (void) {
+static void ActivateNewdoria (void) {
 }
 
-static void sub_8029930 (void) {
+static void ActivateBerserkDragon (void) {
 }
 
-static void sub_8029934 (void) {
+static void ActivateMirageKnight (void) {
 }
 
-static void sub_8029938 (void) {
+static void ActivateVampireLord (void) {
 }
 
-static void sub_802993C (void) {
+static void ActivateDifferentDimensionDragon (void) {
 }
 
-static void sub_8029940 (void) {
+static void ActivateSpiritMessageNDestroySelf (void) {
   EffectSpiritMessage_DestroySelf();
 }
 
-static void sub_802994C (void) {
+static void ActivateSpiritMessageADestroySelf (void) {
   EffectSpiritMessage_DestroySelf();
 }
 
-static void sub_8029958 (void) {
+static void ActivateSpiritMessageLDestroySelf (void) {
   EffectSpiritMessage_DestroySelf();
 }
 
-static void sub_8029964 (void) {
+static void ActivateSatelliteCannon (void) {
 }
 
-static void sub_8029968 (void) {
+static void EmptyFunc_8029968 (void) {
 }
 
-static void sub_802996C (void) {
+static void EmptyFunc_802996C (void) {
 }
 
-static void sub_8029970 (void) {
+static void EmptyFunc_8029970 (void) {
 }
 
-static void sub_8029974 (void) {
+static void EmptyFunc_8029974 (void) {
 }
 
-static void sub_8029978 (void) {
+static void EmptyFunc_8029978 (void) {
 }
 
-static void sub_802997C (void) {
+static void EmptyFunc_802997C (void) {
 }
 
-static void sub_8029980 (void) {
+static void EmptyFunc_8029980 (void) {
 }
 
-static void sub_8029984 (void) {
+static void EmptyFunc_8029984 (void) {
 }
 
-static void sub_8029988 (void) {
+static void EmptyFunc_8029988 (void) {
 }
 
-static void sub_802998C (void) {
+static void EmptyFunc_802998C (void) {
 }
 
-static void sub_8029990 (void) {
+static void EmptyFunc_8029990 (void) {
 }
 
-static void sub_8029994 (void) {
+static void EmptyFunc_8029994 (void) {
 }
 
-static void sub_8029998 (void) {
+static void EmptyFunc_8029998 (void) {
 }
 
-static void sub_802999C (void) {
+static void EmptyFunc_802999C (void) {
 }
 
-static void sub_80299A0 (void) {
+static void EmptyFunc_80299A0 (void) {
 }
 
-static void sub_80299A4 (void) {
+static void EmptyFunc_80299A4 (void) {
 }
 
-static void sub_80299A8 (void) {
+static void EmptyFunc_80299A8 (void) {
 }
 
-static void sub_80299AC (void) {
+static void EmptyFunc_80299AC (void) {
 }
 
-static void sub_80299B0 (void) {
+static void EmptyFunc_80299B0 (void) {
 }
 
-static void sub_80299B4 (void) {
+static void EmptyFunc_80299B4 (void) {
 }
 
-static void sub_80299B8 (void) {
+static void EmptyFunc_80299B8 (void) {
 }
 
-static void sub_80299BC (void) {
+static void EmptyFunc_80299BC (void) {
 }
 
-static void sub_80299C0 (void) {
+static void EmptyFunc_80299C0 (void) {
 }
 
-static void sub_80299C4 (void) {
+static void EmptyFunc_80299C4 (void) {
 }
 
-static void sub_80299C8 (void) {
+static void EmptyFunc_80299C8 (void) {
 }
 
-static void sub_80299CC (void) {
+static void EmptyFunc_80299CC (void) {
 }
 
-static void sub_80299D0 (void) {
+static void EmptyFunc_80299D0 (void) {
 }
 
-static void sub_80299D4 (void) {
+static void EmptyFunc_80299D4 (void) {
 }
 
 static unsigned char ConditionJinzo (void) {
@@ -1956,7 +1946,7 @@ static unsigned char ConditionLabyrinthTank (void) {
 }
 
 // condition: WitchsApprentice or Hoshiningen
-static unsigned char sub_8029E34 (void) {
+static unsigned char CheckHoshiningenLightOrShadowMonsterPresent (void) {
   u32 ret = 0;
   unsigned char i;
   if (gActiveEffect.turnRow == 1 || gActiveEffect.turnRow == 2) {
@@ -1993,7 +1983,7 @@ static unsigned char sub_8029E34 (void) {
 }
 
 // condition: WitchsApprentice or Hoshiningen
-static unsigned char sub_8029EBC (void) {
+static unsigned char CheckWitchsApprenticeLightOrShadowMonsterPresent (void) {
   u32 ret = 0;
   unsigned char i;
   if (gActiveEffect.turnRow == 1 || gActiveEffect.turnRow == 2) {
@@ -2260,12 +2250,12 @@ static unsigned char ConditionNightmarePenguin (void) {
 }
 
 // Check whether to activate a permanent effect
-unsigned sub_802A478 (void) {
+unsigned CheckPermanentEffectActivation (void) {
   SetCardInfo(gActiveEffect.cardId);
-  return g8E0C800[gCardInfo.unk1E]();
+  return gPermanentEffectRetHandlersB[gCardInfo.permanentEffectId]();
 }
 
-static unsigned char sub_802A48 (void) {
+static unsigned char CheckNoPermanentEffect (void) {
   return 0;
 }
 
@@ -2314,12 +2304,12 @@ static unsigned char ConditionDragonCaptureJar (void) {
   return ret;
 }
 
-static unsigned char sub_802A548 (void) {
+static unsigned char CheckCastleOfDarkIllusions (void) {
   return 0;
 }
 
 // condition: HarpieLady, CyberHarpie, or HarpieLadySisters
-static unsigned char sub_802A54C (void) {
+static unsigned char CheckHarpieLadyHarpyPetDragonPresent (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 1 && NumCardMatchesInRow(gTurnZones[1], HARPIES_PET_DRAGON) > 0)
     ret = 1;
@@ -2329,7 +2319,7 @@ static unsigned char sub_802A54C (void) {
 }
 
 // condition: HarpieLady, CyberHarpie, or HarpieLadySisters
-static unsigned char sub_802A594 (void) {
+static unsigned char CheckHarpieLadySistersHarpyPetDragonPresent (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 1 && NumCardMatchesInRow(gTurnZones[1], HARPIES_PET_DRAGON) > 0)
     ret = 1;
@@ -2339,7 +2329,7 @@ static unsigned char sub_802A594 (void) {
 }
 
 // condition: HarpieLady, CyberHarpie, or HarpieLadySisters
-static unsigned char sub_802A5DC (void) {
+static unsigned char CheckCyberHarpieHarpyPetDragonPresent (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 1 && NumCardMatchesInRow(gTurnZones[1], HARPIES_PET_DRAGON) > 0)
     ret = 1;
@@ -2372,7 +2362,7 @@ static unsigned char ConditionMonsterTamer (void) {
   return ret;
 }
 
-static unsigned char sub_802A6A4 (void) {
+static unsigned char CheckMammothGraveyardOpponentMonsterPresent (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 1) {
     if (NumEmptyZonesInRow(gTurnZones[2]) < MAX_ZONES_IN_ROW)
@@ -2385,7 +2375,7 @@ static unsigned char sub_802A6A4 (void) {
 }
 
 // condition: DarkMagicianGirl or ToonDarkMagicianGirl
-static unsigned char sub_802A6D8 (void) {
+static unsigned char CheckDarkMagicianGirlGraveyardMagicianPresent (void) {
   u32 ret = 0;
   if (gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard == DARK_MAGICIAN ||
     gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard == MAGICIAN_OF_BLACK_CHAOS)
@@ -2397,7 +2387,7 @@ static unsigned char sub_802A6D8 (void) {
 }
 
 // condition: DarkMagicianGirl or ToonDarkMagicianGirl
-static unsigned char sub_802A704 (void) {
+static unsigned char CheckToonDarkMagicianGirlGraveyardMagicianPresent (void) {
   u32 ret = 0;
   if (gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard == DARK_MAGICIAN ||
     gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard == MAGICIAN_OF_BLACK_CHAOS)
@@ -2408,14 +2398,14 @@ static unsigned char sub_802A704 (void) {
   return ret;
 }
 
-static unsigned char sub_802A730 (void) {
+static unsigned char CheckInsectQueenOnMonsterRow (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 1 || gActiveEffect.turnRow == 2)
     ret = 1;
   return ret;
 }
 
-static unsigned char sub_802A74C (void) {
+static unsigned char CheckMasterOfDragonSoldierOnMonsterRow (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 1)
     ret = 1;
@@ -2424,11 +2414,11 @@ static unsigned char sub_802A74C (void) {
   return ret;
 }
 
-static unsigned char sub_802A764 (void) {
+static unsigned char CheckDestinyBoard (void) {
   return 0;
 }
 
-static unsigned char sub_802A768 (void) {
+static unsigned char CheckHelpoemer (void) {
   return 0;
 }
 
@@ -2448,7 +2438,7 @@ static unsigned char ConditionLavaGolem_Summon (void) {
   return ret;
 }
 
-static unsigned char sub_802A7D4 (void) {
+static unsigned char CheckDarkJeroidOpponentMonsterPresent (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 1) {
     if (NumEmptyZonesInRow(gTurnZones[2]) < MAX_ZONES_IN_ROW)
@@ -2460,7 +2450,7 @@ static unsigned char sub_802A7D4 (void) {
   return ret;
 }
 
-static unsigned char sub_802A808 (void) {
+static unsigned char CheckBladeKnightOpponentHandMostlyEmpty (void) {
   if (gActiveEffect.turnRow == 2) {
     if (NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) > 3)
       return 1;
@@ -2488,33 +2478,33 @@ static unsigned char ConditionJamBreedingMachine_BlockSummoning (void) {
   return ret;
 }
 
-static unsigned char sub_802A8A0 (void) {
+static unsigned char CheckViserDes (void) {
   return 0;
 }
 
-static unsigned char sub_802A8A4 (void) {
+static unsigned char CheckNewdoria (void) {
   return 0;
 }
 
-static unsigned char sub_802A8A8 (void) {
+static unsigned char CheckMachineKingOnMonsterRow (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 1 || gActiveEffect.turnRow == 2)
     ret = 1;
   return ret;
 }
 
-static unsigned char sub_802A8C4 (void) {
+static unsigned char CheckPerfectMachineKingOnMonsterRow (void) {
   u32 ret = 0;
   if (gActiveEffect.turnRow == 1 || gActiveEffect.turnRow == 2)
     ret = 1;
   return ret;
 }
 
-static unsigned char sub_802A8E0 (void) {
+static unsigned char CheckBerserkDragon (void) {
   return 0;
 }
 
-static unsigned char sub_802A8E4 (void) {
+static unsigned char CheckMirageKnight (void) {
   return 0;
 }
 
@@ -2530,11 +2520,11 @@ static unsigned char ConditionDarkFlareKnight (void) {
   return 0;
 }
 
-static unsigned char sub_802A948 (void) {
+static unsigned char CheckVampireLord (void) {
   return 0;
 }
 
-static unsigned char sub_802A94C (void) {
+static unsigned char CheckDifferentDimensionDragon (void) {
   return 0;
 }
 
@@ -2588,118 +2578,118 @@ static unsigned char ConditionSpiritMessage4_DestroySelf (void) {
   return 0;
 }
 
-static unsigned char sub_802AA7C (void) {
+static unsigned char CheckSatelliteCannon (void) {
   return 0;
 }
 
-static unsigned char sub_802AA80 (void) {
+static unsigned char EmptyFunc_802AA80 (void) {
   return 0;
 }
 
-static unsigned char sub_802AA84 (void) {
+static unsigned char EmptyFunc_802AA84 (void) {
   return 0;
 }
 
-static unsigned char sub_802AA88 (void) {
+static unsigned char EmptyFunc_802AA88 (void) {
   return 0;
 }
 
-static unsigned char sub_802AA8C (void) {
+static unsigned char EmptyFunc_802AA8C (void) {
   return 0;
 }
 
-static unsigned char sub_802AA90 (void) {
+static unsigned char EmptyFunc_802AA90 (void) {
   return 0;
 }
 
-static unsigned char sub_802AA94 (void) {
+static unsigned char EmptyFunc_802AA94 (void) {
   return 0;
 }
 
-static unsigned char sub_802AA98 (void) {
+static unsigned char EmptyFunc_802AA98 (void) {
   return 0;
 }
 
-static unsigned char sub_802AA9C (void) {
+static unsigned char EmptyFunc_802AA9C (void) {
   return 0;
 }
 
-static unsigned char sub_802AAA0 (void) {
+static unsigned char EmptyFunc_802AAA0 (void) {
   return 0;
 }
 
-static unsigned char sub_802AAA4 (void) {
+static unsigned char EmptyFunc_802AAA4 (void) {
   return 0;
 }
 
-static unsigned char sub_802AAA8 (void) {
+static unsigned char EmptyFunc_802AAA8 (void) {
   return 0;
 }
 
-static unsigned char sub_802AAAC (void) {
+static unsigned char EmptyFunc_802AAAC (void) {
   return 0;
 }
 
-static unsigned char sub_802AAB0 (void) {
+static unsigned char EmptyFunc_802AAB0 (void) {
   return 0;
 }
 
-static unsigned char sub_802AAB4 (void) {
+static unsigned char EmptyFunc_802AAB4 (void) {
   return 0;
 }
 
-static unsigned char sub_802AAB8 (void) {
+static unsigned char EmptyFunc_802AAB8 (void) {
   return 0;
 }
 
-static unsigned char sub_802AABC (void) {
+static unsigned char EmptyFunc_802AABC (void) {
   return 0;
 }
 
-static unsigned char sub_802AAC0 (void) {
+static unsigned char EmptyFunc_802AAC0 (void) {
   return 0;
 }
 
-static unsigned char sub_802AAC4 (void) {
+static unsigned char EmptyFunc_802AAC4 (void) {
   return 0;
 }
 
-static unsigned char sub_802AAC8 (void) {
+static unsigned char EmptyFunc_802AAC8 (void) {
   return 0;
 }
 
-static unsigned char sub_802AACC (void) {
+static unsigned char EmptyFunc_802AACC (void) {
   return 0;
 }
 
-static unsigned char sub_802AAD0 (void) {
+static unsigned char EmptyFunc_802AAD0 (void) {
   return 0;
 }
 
-static unsigned char sub_802AAD4 (void) {
+static unsigned char EmptyFunc_802AAD4 (void) {
   return 0;
 }
 
-static unsigned char sub_802AAD8 (void) {
+static unsigned char EmptyFunc_802AAD8 (void) {
   return 0;
 }
 
-static unsigned char sub_802AADC (void) {
+static unsigned char EmptyFunc_802AADC (void) {
   return 0;
 }
 
-static unsigned char sub_802AAE0 (void) {
+static unsigned char EmptyFunc_802AAE0 (void) {
   return 0;
 }
 
-static unsigned char sub_802AAE4 (void) {
+static unsigned char EmptyFunc_802AAE4 (void) {
   return 0;
 }
 
-static unsigned char sub_802AAE8 (void) {
+static unsigned char EmptyFunc_802AAE8 (void) {
   return 0;
 }
 
-static unsigned char sub_802AAEC (void) {
+static unsigned char EmptyFunc_802AAEC (void) {
   return 0;
 }

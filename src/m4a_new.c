@@ -20,28 +20,28 @@ void m4aSoundMain(void) {
 }
 asm(".align 2, 0");
 
-void sub_8059588(struct MusicPlayerInfo *);
+void MPlayContinue(struct MusicPlayerInfo *);
 __attribute__((section(".text_80597A8")))
-void sub_80597A8(struct MusicPlayerInfo *p) {
-  sub_8059588(p);
+void m4aMPlayContinue(struct MusicPlayerInfo *p) {
+  MPlayContinue(p);
 }
 asm(".align 2, 0");
 
-extern struct MusicPlayer g8AFBD0C[];
-extern struct Song g8AFBDE4[];
-void sub_8059588(struct MusicPlayerInfo *);
-void sub_8059D7C(struct MusicPlayerInfo *, struct SongHeader *);
+extern struct MusicPlayer gMusicPlayerInfoTable[];
+extern struct Song gSongInfoTable[];
+void MPlayContinue(struct MusicPlayerInfo *);
+void MPlayStart(struct MusicPlayerInfo *, struct SongHeader *);
 __attribute__((section(".text_80597B4")))
-void sub_80597B4(void) {
+void ContinueAllMusicPlayers(void) {
   struct MusicPlayer *mplay;
   u16 numPlayers;
   u32 i;
   numPlayers = (u16)UNK12;
   if (numPlayers != 0) {
-    mplay = g8AFBD0C;
+    mplay = gMusicPlayerInfoTable;
     i = numPlayers;
     do {
-      sub_8059588(mplay->info);
+      MPlayContinue(mplay->info);
       mplay++;
     } while (--i != 0);
   }
@@ -56,7 +56,7 @@ void m4aMPlayFadeOut(struct MusicPlayerInfo *mplayInfo, u16 speed)
 asm(".align 2, 0");
 
 __attribute__((section(".text_80597F0")))
-void sub_80597F0(struct MusicPlayerInfo *mplayInfo, u16 speed)
+void MPlayTemporaryFadeOut(struct MusicPlayerInfo *mplayInfo, u16 speed)
 {
     if (mplayInfo->ident == ID_NUMBER)
     {
@@ -70,7 +70,7 @@ void sub_80597F0(struct MusicPlayerInfo *mplayInfo, u16 speed)
 asm(".align 2, 0");
 
 __attribute__((section(".text_8059810")))
-void sub_8059810(struct MusicPlayerInfo *mplayInfo, u16 speed)
+void MPlayFadeIn(struct MusicPlayerInfo *mplayInfo, u16 speed)
 {
     if (mplayInfo->ident == ID_NUMBER)
     {
@@ -84,7 +84,7 @@ void sub_8059810(struct MusicPlayerInfo *mplayInfo, u16 speed)
 }
 asm(".align 2, 0");
 
-void sub_805921C(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track);
+void TrackStop(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track);
 __attribute__((section(".text_8059E60")))
 void m4aMPlayStop(struct MusicPlayerInfo *mplayInfo)
 {
@@ -102,7 +102,7 @@ void m4aMPlayStop(struct MusicPlayerInfo *mplayInfo)
 
     while (i > 0)
     {
-        sub_805921C(mplayInfo, track);
+        TrackStop(mplayInfo, track);
         i--;
         track++;
     }
@@ -111,9 +111,9 @@ void m4aMPlayStop(struct MusicPlayerInfo *mplayInfo)
 }
 asm(".align 2, 0");
 
-void sub_80599B0 (struct MusicPlayerInfo *info);
+void Clear64byte (struct MusicPlayerInfo *info);
 __attribute__((section(".text_8059838")))
-void sub_8059838(struct MusicPlayerInfo *mplayInfo)
+void ResetStartedMusicTracks(struct MusicPlayerInfo *mplayInfo)
 {
     s32 trackCount = mplayInfo->trackCount;
     struct MusicPlayerTrack *track = mplayInfo->tracks;
@@ -124,7 +124,7 @@ void sub_8059838(struct MusicPlayerInfo *mplayInfo)
         {
             if (track->flags & MPT_FLG_START)
             {
-                sub_80599B0((void *)track);
+                Clear64byte((void *)track);
                 track->flags = MPT_FLG_EXIST;
                 track->bendRange = 2;
                 track->volX = 64;

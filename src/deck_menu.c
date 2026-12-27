@@ -4,46 +4,46 @@ static unsigned char sA_SubmenuCursorState;
 
 static unsigned short ProcessInput (void);
 static void DeckMenuDefaultSort (void);
-static void sub_801D420 (void);
-static void sub_801D444 (void);
-static void sub_801D458 (void);
-static void sub_801D46C (void);
-static void sub_801D480 (void);
-static void sub_801D490 (void);
-static void sub_801D4A4 (void);
+static void InitDeckMenuDisplay (void);
+static void RefreshDeckMenuAfterMoveUp (void);
+static void RefreshDeckMenuAfterMoveDown (void);
+static void ToggleDeckDisplayModeAndRefresh (void);
+static void ToggleDeckSortModeAndRefresh (void);
+static void RefreshDeckMenuAfterMoveUp10 (void);
+static void RefreshDeckMenuAfterMoveDown10 (void);
 static void A_Submenu_Main (void);
 static void A_Submenu_MoveUp (void);
 static void A_Submenu_MoveDown (void);
-static void sub_801D5B0 (void);
-static void sub_801D600 (void);
-static void sub_801D61C (void);
-static void sub_801D678 (void);
-static void sub_801D68C (void);
+static void ShowCardDetailsFromDeckASubmenu (void);
+static void MoveSelectedCardToTrunkAndRefreshDeckMenu (void);
+static void UpdateDeckASubmenuCursorOam (void);
+static void HideDeckASubmenuCursorOam (void);
+static void VBlankCbDeckASubmenu (void);
 
 enum Deck_A_SubmenuOptions {
   DECK_MENU_CURSOR_DETAILS,
   DECK_MENU_CURSOR_MOVE_TO_TRUNK
 };
 
-static CONST_DATA enum Deck_A_SubmenuOptions gE00AD4[] = {
+static CONST_DATA enum Deck_A_SubmenuOptions gDeckSubmenuCursorB[] = {
   [DECK_MENU_CURSOR_DETAILS] = DECK_MENU_CURSOR_DETAILS,
   [DECK_MENU_CURSOR_MOVE_TO_TRUNK] = DECK_MENU_CURSOR_DETAILS
 };
 
-static CONST_DATA enum Deck_A_SubmenuOptions gE00AD6[] = {
+static CONST_DATA enum Deck_A_SubmenuOptions gDeckSubmenuCursorA[] = {
   [DECK_MENU_CURSOR_DETAILS] = DECK_MENU_CURSOR_MOVE_TO_TRUNK,
   [DECK_MENU_CURSOR_MOVE_TO_TRUNK] = DECK_MENU_CURSOR_MOVE_TO_TRUNK
 };
 
 //cursor y pos
-static CONST_DATA unsigned char gE00AD8[3] = {
+static CONST_DATA unsigned char gSubmenuCursorOamB[3] = {
   [DECK_MENU_CURSOR_DETAILS] = 72,
   [DECK_MENU_CURSOR_MOVE_TO_TRUNK] = 88,
   104 //unused (probably copied from the trunk A submenu
 }; 
 
 //cursor x pos
-static CONST_DATA unsigned char gE00ADB[3] = {
+static CONST_DATA unsigned char gSubmenuCursorOamA[3] = {
   [DECK_MENU_CURSOR_DETAILS] = 56,
   [DECK_MENU_CURSOR_MOVE_TO_TRUNK] = 56,
   56 //unused (probably copied from the trunk A submenu
@@ -52,64 +52,64 @@ static CONST_DATA unsigned char gE00ADB[3] = {
 static CONST_DATA unsigned char sFiller_E00ADE[2] = {0};
 
 //TODO: use enum
-static CONST_DATA unsigned char gE00AE0[] = {
+static CONST_DATA unsigned char gCardSortModeTableC[] = {
   0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x37,
   0, 0//filler bytes? does this suggest a file split?
 }; 
 
 //TODO: use sorting enum
-static CONST_DATA unsigned char g8E00AEC[] = {
+CONST_DATA unsigned char gDeckSortCursorNextD[] = {
   10, 10, 0, 1, 2, 3, 4, 5, 6, 7, 8
 };
 
-static CONST_DATA unsigned char g8E00AF7[] = {
+CONST_DATA unsigned char gDeckSortCursorNextC[] = {
   2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 0
 };
 
-static CONST_DATA unsigned char g8E00B02[] = {
+CONST_DATA unsigned char gDeckSortCursorNextB[] = {
   1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 10
 };
 
-static CONST_DATA unsigned char g8E00B0D[] = {
+CONST_DATA unsigned char gDeckSortCursorNextA[] = {
   1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 10
 };
 
 //y pos
-static CONST_DATA unsigned char g8E00B18[] = {
+CONST_DATA unsigned char gDeckSortCursorTileA[] = {
   0x30, 0x30, 0x40, 0x40, 0x50, 0x50, 0x60, 0x60, 0x70, 0x70, 0x88
 };
 
 //x pos
-static CONST_DATA unsigned char g8E00B23[] = {
+CONST_DATA unsigned char gDeckSortCursorTileB[] = {
   0x10, 0x70, 0x10, 0x70, 0x10, 0x70, 0x10, 0x70, 0x10, 0x70, 0x10
 };
 
 
 unsigned IsPlayerDeckNonempty (void);
-void sub_801F5FC (void);
-void sub_801F4A0 (unsigned char);
-void sub_801F120 (void);
-void sub_801EF30 (unsigned char);
-void sub_801F644 (void);
-void sub_801F630 (void);
-void sub_0801F62C (void);
+void RefreshDeckMenuGraphicsAfterCursorMove (void);
+void SetDeckMenuVBlankCallbackForMode (unsigned char);
+void RunDeckSortingMenu (void);
+void RefreshDeckMenuDisplay (unsigned char);
+void ReloadDeckCharblocksAfterSortMenu (void);
+void ReloadDeckCharblocksAfterSortToggle (void);
+void EmptyFunc_801F62C (void);
 void RunPlayerDeckTask (unsigned char);
 void RunTrunkTask (unsigned char);
-void sub_0801F5EC (void);
+void EmptyFunc_801F5EC (void);
 void UpdateFilteredInput_NoRepeat (void);
 unsigned char GetPlayerDeckSize (void);
 void DeckMenuSort (void);
-void sub_801F5F0 (void);
+void LoadVRAMForDeckMenu (void);
 void ToggleDeckSortMode (void);
-void sub_801DE5C (void);
+void LoadDeckASubmenuBackground (void);
 void TryMovePosDownByAmount (unsigned char);
 void TryMovePosUpByAmount (unsigned char);
 void ToggleDeckDisplayMode (void);
-void sub_0801DCEC (void);
+void EmptyFunc_801DCEC (void);
 unsigned char DecreaseDeckCardCount (unsigned char);
 extern unsigned short gStarterDeck[];
 
-void sub_801F614 (void);
+void LoadCharblocks234AndPalettesForDeckMenu (void);
 unsigned short GetSelectedCardWithOffset (unsigned char);
 
 extern unsigned short gNewButtons;
@@ -119,8 +119,8 @@ extern unsigned short gRepeatedOrNewButtons;
 
 extern unsigned short gOamBuffer[];
 
-extern unsigned short g2024144[];
-extern unsigned short g80B9144[];
+extern unsigned short gDeckMenuCardBuffer[];
+extern unsigned short gDeckMenuCardSource[];
 
 
 void DeckMenuMain (void) {
@@ -128,70 +128,70 @@ void DeckMenuMain (void) {
   if ((unsigned char)IsPlayerDeckNonempty() != 1)
     return;
   DeckMenuDefaultSort();
-  sub_801D420();
+  InitDeckMenuDisplay();
   while (keepProcessing) {
     switch (ProcessInput()) {
       case DPAD_UP:
-        sub_801D444();
-        sub_801F5FC();
-        sub_801F4A0(4);
+        RefreshDeckMenuAfterMoveUp();
+        RefreshDeckMenuGraphicsAfterCursorMove();
+        SetDeckMenuVBlankCallbackForMode(4);
         break;
       case DPAD_UP | R_BUTTON:
-        sub_801D490();
-        sub_801F5FC();
-        sub_801F4A0(4);
+        RefreshDeckMenuAfterMoveUp10();
+        RefreshDeckMenuGraphicsAfterCursorMove();
+        SetDeckMenuVBlankCallbackForMode(4);
         break;
       case DPAD_DOWN:
-        sub_801D458();
-        sub_801F5FC();
-        sub_801F4A0(4);
+        RefreshDeckMenuAfterMoveDown();
+        RefreshDeckMenuGraphicsAfterCursorMove();
+        SetDeckMenuVBlankCallbackForMode(4);
         break;
       case DPAD_DOWN | R_BUTTON:
-        sub_801D4A4();
-        sub_801F5FC();
-        sub_801F4A0(4);
+        RefreshDeckMenuAfterMoveDown10();
+        RefreshDeckMenuGraphicsAfterCursorMove();
+        SetDeckMenuVBlankCallbackForMode(4);
         break;
       case L_BUTTON:
-        sub_801D46C();
-        sub_801F5FC();
-        sub_801F4A0(4);
+        ToggleDeckDisplayModeAndRefresh();
+        RefreshDeckMenuGraphicsAfterCursorMove();
+        SetDeckMenuVBlankCallbackForMode(4);
         break;
       case NEW_A_BUTTON:
         A_Submenu_Main();
-        sub_801F4A0(7);
+        SetDeckMenuVBlankCallbackForMode(7);
         break;
       case NEW_B_BUTTON:
         keepProcessing = 0;
         PlayMusic(SFX_CANCEL);
         break;
       case NEW_START_BUTTON:
-        sub_801F120();
-        sub_801EF30(7);
-        sub_801F4A0(9);
-        sub_801F644();
+        RunDeckSortingMenu();
+        RefreshDeckMenuDisplay(7);
+        SetDeckMenuVBlankCallbackForMode(9);
+        ReloadDeckCharblocksAfterSortMenu();
         break;
       case NEW_SELECT_BUTTON:
-        sub_801D480();
-        sub_801EF30(6);
+        ToggleDeckSortModeAndRefresh();
+        RefreshDeckMenuDisplay(6);
         PlayMusic(SFX_SELECT);
-        sub_801F4A0(8);
-        sub_801F630();
+        SetDeckMenuVBlankCallbackForMode(8);
+        ReloadDeckCharblocksAfterSortToggle();
         break;
       case 0:
       default:
-        sub_801EF30(5);
-        sub_0801F62C();
-        sub_801F4A0(5);
+        RefreshDeckMenuDisplay(5);
+        EmptyFunc_801F62C();
+        SetDeckMenuVBlankCallbackForMode(5);
         break;
     }
     if (!(unsigned char)IsPlayerDeckNonempty())
       keepProcessing = 0;
   }
   RunPlayerDeckTask(8);
-  sub_801EF30(1);
+  RefreshDeckMenuDisplay(1);
   RunTrunkTask(9);
-  sub_0801F5EC();
-  sub_801F4A0(2);
+  EmptyFunc_801F5EC();
+  SetDeckMenuVBlankCallbackForMode(2);
 }
 
 static unsigned short ProcessInput (void) {
@@ -251,52 +251,52 @@ static void DeckMenuDefaultSort (void) {
   DeckMenuSort();
 }
 
-static void sub_801D420 (void) {
-  sub_801EF30(0);
-  sub_801EF30(2);
-  sub_801F4A0(1);
-  sub_801F5F0();
-  sub_801F4A0(3);
+static void InitDeckMenuDisplay (void) {
+  RefreshDeckMenuDisplay(0);
+  RefreshDeckMenuDisplay(2);
+  SetDeckMenuVBlankCallbackForMode(1);
+  LoadVRAMForDeckMenu();
+  SetDeckMenuVBlankCallbackForMode(3);
 }
 
-static void sub_801D444 (void) {
+static void RefreshDeckMenuAfterMoveUp (void) {
   RunPlayerDeckTask(3);
-  sub_801EF30(3);
+  RefreshDeckMenuDisplay(3);
 }
 
-static void sub_801D458 (void) {
+static void RefreshDeckMenuAfterMoveDown (void) {
   RunPlayerDeckTask(2);
-  sub_801EF30(3);
+  RefreshDeckMenuDisplay(3);
 }
 
-static void sub_801D46C (void) {
+static void ToggleDeckDisplayModeAndRefresh (void) {
   RunPlayerDeckTask(6);
-  sub_801EF30(4);
+  RefreshDeckMenuDisplay(4);
 }
 
-static void sub_801D480 (void) {
+static void ToggleDeckSortModeAndRefresh (void) {
   ToggleDeckSortMode();
-  sub_801EF30(6);
+  RefreshDeckMenuDisplay(6);
 }
 
-static void sub_801D490 (void) {
+static void RefreshDeckMenuAfterMoveUp10 (void) {
   RunPlayerDeckTask(5);
-  sub_801EF30(3);
+  RefreshDeckMenuDisplay(3);
 }
 
-static void sub_801D4A4 (void) {
+static void RefreshDeckMenuAfterMoveDown10 (void) {
   RunPlayerDeckTask(4);
-  sub_801EF30(3);
+  RefreshDeckMenuDisplay(3);
 }
 
 static void A_Submenu_Main (void) {
   unsigned keepProcessing;
   sA_SubmenuCursorState = 0;
   PlayMusic(SFX_SELECT);
-  sub_801DE5C();
-  sub_801D61C();
+  LoadDeckASubmenuBackground();
+  UpdateDeckASubmenuCursorOam();
   LoadCharblock1();
-  SetVBlankCallback(sub_801D68C);
+  SetVBlankCallback(VBlankCbDeckASubmenu);
   WaitForVBlank();
   keepProcessing = 1;
   while (keepProcessing) {
@@ -310,10 +310,10 @@ static void A_Submenu_Main (void) {
       case NEW_A_BUTTON:
         switch (sA_SubmenuCursorState) {
           case 0:
-            sub_801D5B0();
+            ShowCardDetailsFromDeckASubmenu();
             break;
           case 1:
-            sub_801D600();
+            MoveSelectedCardToTrunkAndRefreshDeckMenu();
             keepProcessing = 0;
             break;
         }
@@ -327,58 +327,58 @@ static void A_Submenu_Main (void) {
         break;
     }
   }
-  sub_801D678();
+  HideDeckASubmenuCursorOam();
 }
 
 static void A_Submenu_MoveUp (void) {
-  sA_SubmenuCursorState = gE00AD4[sA_SubmenuCursorState];
-  sub_801D61C();
+  sA_SubmenuCursorState = gDeckSubmenuCursorB[sA_SubmenuCursorState];
+  UpdateDeckASubmenuCursorOam();
   PlayMusic(SFX_MOVE_CURSOR);
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
 }
 
 static void A_Submenu_MoveDown (void) {
-  sA_SubmenuCursorState = gE00AD6[sA_SubmenuCursorState];
-  sub_801D61C();
+  sA_SubmenuCursorState = gDeckSubmenuCursorA[sA_SubmenuCursorState];
+  UpdateDeckASubmenuCursorOam();
   PlayMusic(SFX_MOVE_CURSOR);
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
 }
 
-static void sub_801D5B0 (void) {
+static void ShowCardDetailsFromDeckASubmenu (void) {
   SetCardInfo(GetSelectedCardWithOffset(2));
   PlayMusic(SFX_SELECT);
   ShowCardDetailView();
-  sub_801EF30(0);
-  sub_801EF30(2);
-  sub_801F4A0(1);
-  sub_801F5F0();
-  sub_801DE5C();
-  sub_801D61C();
-  SetVBlankCallback(sub_801D68C);
+  RefreshDeckMenuDisplay(0);
+  RefreshDeckMenuDisplay(2);
+  SetDeckMenuVBlankCallbackForMode(1);
+  LoadVRAMForDeckMenu();
+  LoadDeckASubmenuBackground();
+  UpdateDeckASubmenuCursorOam();
+  SetVBlankCallback(VBlankCbDeckASubmenu);
   WaitForVBlank();
   LoadCharblock1();
 }
 
-static void sub_801D600 (void) {
+static void MoveSelectedCardToTrunkAndRefreshDeckMenu (void) {
   RunPlayerDeckTask(7);
-  sub_801EF30(3);
-  sub_801F614();
-  sub_801F4A0(6);
+  RefreshDeckMenuDisplay(3);
+  LoadCharblocks234AndPalettesForDeckMenu();
+  SetDeckMenuVBlankCallbackForMode(6);
 }
 
-static void sub_801D61C (void) {
+static void UpdateDeckASubmenuCursorOam (void) {
   unsigned *oam = (unsigned*)&gOamBuffer[6 * 4];
-  oam[0] = gE00AD8[sA_SubmenuCursorState] |
-           gE00ADB[sA_SubmenuCursorState] << 16 | 0x40000000;
+  oam[0] = gSubmenuCursorOamB[sA_SubmenuCursorState] |
+           gSubmenuCursorOamA[sA_SubmenuCursorState] << 16 | 0x40000000;
   oam[1] = 0xC120;
-  oam[2] = gE00AD8[sA_SubmenuCursorState] |
-           gE00ADB[sA_SubmenuCursorState] << 16 | 0x40000800;
+  oam[2] = gSubmenuCursorOamB[sA_SubmenuCursorState] |
+           gSubmenuCursorOamA[sA_SubmenuCursorState] << 16 | 0x40000800;
   oam[3] = 0x120;
 }
 
-static void sub_801D678 (void) {
+static void HideDeckASubmenuCursorOam (void) {
   unsigned *oam = (unsigned*)&gOamBuffer[6 * 4];
   oam[0] = 0;
   oam[1] = 0;
@@ -386,7 +386,7 @@ static void sub_801D678 (void) {
   oam[3] = 0;
 }
 
-static void sub_801D68C (void) {
+static void VBlankCbDeckASubmenu (void) {
   LoadPalettes();
   LoadOam();
   REG_DISPCNT = DISPCNT_BG_ALL_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_OBJWIN_ON;
@@ -447,7 +447,7 @@ unsigned char ShouldDuelistLevelIncrease (void) {
   if (gDuelistLevel < 999) {
     unsigned short temp = gDeckCapacityUpperLimitForDuelistLevel[gDuelistLevel + 1];
     if (gDeckCapacity >= temp) {
-      gDuelData.unk2c = 1;
+      gDuelData.duelistLevelUpPending = 1;
       return 1;
     }
   }
@@ -455,10 +455,10 @@ unsigned char ShouldDuelistLevelIncrease (void) {
 }
 
 //unused?
-void sub_801D7A4 (void) {
+void CopyPresetDeckCardsToSecondDeck (void) {
   unsigned char i;
   for (i = 0; i < 40; i++)
-    g2024144[i] = g80B9144[i];
+    gDeckMenuCardBuffer[i] = gDeckMenuCardSource[i];
 }
 
 void RemoveCardFromDeckAtIndex (unsigned char);
@@ -532,7 +532,7 @@ void ToggleDeckSortMode (void) {
   temp = gDeckMenu.sortMode;
   gCardSortContext.cards = gDeckMenu.cards;
   gCardSortContext.cardCount = gDeckMenu.cardCount;
-  gCardSortContext.sortMode = gE00AE0[temp];
+  gCardSortContext.sortMode = gCardSortModeTableC[temp];
   SortCardsAccordingToContext();
   gDeckMenu.currentPos = 0;
 }
@@ -639,7 +639,7 @@ void RunPlayerDeckTask (unsigned char task) {
       TryMoveSelectedCardToTrunk();
       break;
     case 8:
-      sub_0801DCEC();
+      EmptyFunc_801DCEC();
       break;
   }
 }
@@ -658,9 +658,9 @@ unsigned char GetDeckMenuDisplayMode (void) {
   return gDeckMenu.displayMode;
 }
 
-void sub_801DB30 (void) {
-  gUnk2021AB4.currentPos = gDeckMenu.currentPos;
-  gUnk2021AB4.lastValidIndex = gDeckMenu.cardCount - 1;
+void UpdateDeckMenuScrollbarState (void) {
+  gTrunkMenuSnapshot.currentPos = gDeckMenu.currentPos;
+  gTrunkMenuSnapshot.lastValidIndex = gDeckMenu.cardCount - 1;
 }
 
 //TODO: GetPlayerDeckCount?
@@ -736,7 +736,7 @@ void ToggleDeckDisplayMode (void) {
   PlayMusic(SFX_MOVE_CURSOR);
 }
 
-void sub_0801DCEC (void) {
+void EmptyFunc_801DCEC (void) {
 }
 
 void CalculateCurrentDeckCost (void) {
@@ -773,7 +773,7 @@ void RemoveCardFromDeckAtIndex (unsigned char i) {
 void DeckMenuSortBy (unsigned char arg0) {
   gCardSortContext.cards = gDeckMenu.cards;
   gCardSortContext.cardCount = gDeckMenu.cardCount;
-  gCardSortContext.sortMode = gE00AE0[arg0];
+  gCardSortContext.sortMode = gCardSortModeTableC[arg0];
   SortCardsAccordingToContext();
   gDeckMenu.currentPos = 0;
 }
@@ -781,7 +781,7 @@ void DeckMenuSortBy (unsigned char arg0) {
 void DeckMenuSort (void) {
   gCardSortContext.cards = gDeckMenu.cards;
   gCardSortContext.cardCount = gDeckMenu.cardCount;
-  gCardSortContext.sortMode = gE00AE0[gDeckMenu.sortMode];
+  gCardSortContext.sortMode = gCardSortModeTableC[gDeckMenu.sortMode];
   SortCardsAccordingToContext();
 }
 
@@ -795,101 +795,101 @@ unsigned char DecreaseDeckCardCount (unsigned char amt) {
   return amt;
 }
 
-extern unsigned short gUnk_808D9B0[][30];
-extern unsigned char g80B9194[];
-extern unsigned char g8DF811C[];
+extern unsigned short gRomTileRows_013[][30];
+extern unsigned char gMenuTextTilesF[];
+extern unsigned char gTrunkTileIndexTable[];
 
-unsigned short sub_08007FEC(unsigned char, unsigned char, unsigned short);
-void sub_800800C(unsigned char, unsigned char, unsigned short, unsigned short);
+unsigned short GetTileFromTileMapBuffer(unsigned char, unsigned char, unsigned short);
+void SetTileInTileMapBuffer(unsigned char, unsigned char, unsigned short, unsigned short);
 
-void sub_801DE5C (void) {
+void LoadDeckASubmenuBackground (void) {
   unsigned char i;
   unsigned short r7;
   for (i = 0; i < 20; i++)
-    CpuCopy32(gUnk_808D9B0[i],  &(((struct Sbb*)&gBgVram)->sbbF[i]), 60);
+    CpuCopy32(gRomTileRows_013[i],  &(((struct Sbb*)&gBgVram)->sbbF[i]), 60);
   CpuFill16(0, gBgVram.cbb1, 32);
-  r7 = sub_08007FEC(9, 9, 0x7800) & 0xFF00;
+  r7 = GetTileFromTileMapBuffer(9, 9, 0x7800) & 0xFF00;
   for (i = 0; i < 20; i++) {
-    sub_800800C(i + 9, 11, 0x7800, (g8DF811C[i] + 21) | r7);
-    sub_800800C(i + 9, 12, 0x7800, (g8DF811C[i] + 23) | r7);
-    sub_800800C(i + 9, 13, 0x7800, (g8DF811C[i] + 61) | r7);
-    sub_800800C(i + 9, 14, 0x7800, (g8DF811C[i] + 63) | r7);
+    SetTileInTileMapBuffer(i + 9, 11, 0x7800, (gTrunkTileIndexTable[i] + 21) | r7);
+    SetTileInTileMapBuffer(i + 9, 12, 0x7800, (gTrunkTileIndexTable[i] + 23) | r7);
+    SetTileInTileMapBuffer(i + 9, 13, 0x7800, (gTrunkTileIndexTable[i] + 61) | r7);
+    SetTileInTileMapBuffer(i + 9, 14, 0x7800, (gTrunkTileIndexTable[i] + 63) | r7);
   }
-  CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32], g80B9194, 0x900);
+  CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32], gMenuTextTilesF, 0x900);
 }
 
-extern unsigned short gUnk_808DE60[][30];
-extern unsigned char g80B92D8[];
-extern unsigned char g80B954C[];
-extern unsigned char g80B9550[];
+extern unsigned short gRomTileRows_014[][30];
+extern unsigned char gMenuTextTilesE[];
+extern unsigned char gMenuTextTilesD[];
+extern unsigned char gMenuTextTilesC[];
 
-void sub_801DF40(void)
+void LoadDeckSortSubmenuBackground(void)
 {
     unsigned char i;
     unsigned short r8, sb;
 
     for (i = 0; i < 20; i++)
-        CpuCopy32(gUnk_808DE60[i], &(((struct Sbb*)&gBgVram)->sbbF[i])/*fix*/, 60);
+        CpuCopy32(gRomTileRows_014[i], &(((struct Sbb*)&gBgVram)->sbbF[i])/*fix*/, 60);
 
     CpuFill16(0, gBgVram.cbb1, 32);
 
-    sb = sub_08007FEC(0, 2, 0x7800);
-    r8 = sub_08007FEC(2, 2, 0x7800) & 0xFF00;
+    sb = GetTileFromTileMapBuffer(0, 2, 0x7800);
+    r8 = GetTileFromTileMapBuffer(2, 2, 0x7800) & 0xFF00;
 
     for (i = 0; i < 6; i++)
     {
-        sub_800800C(i + 4, 6, 0x7800, (g8DF811C[i] + 29) | r8);
-        sub_800800C(i + 4, 7, 0x7800, (g8DF811C[i] + 31) | r8);
-        sub_800800C(i + 4, 8, 0x7800, (g8DF811C[i] + 61) | r8);
-        sub_800800C(i + 4, 9, 0x7800, (g8DF811C[i] + 63) | r8);
-        sub_800800C(i + 4, 10, 0x7800, (g8DF811C[i] + 93) | r8);
-        sub_800800C(i + 4, 11, 0x7800, (g8DF811C[i] + 95) | r8);
+        SetTileInTileMapBuffer(i + 4, 6, 0x7800, (gTrunkTileIndexTable[i] + 29) | r8);
+        SetTileInTileMapBuffer(i + 4, 7, 0x7800, (gTrunkTileIndexTable[i] + 31) | r8);
+        SetTileInTileMapBuffer(i + 4, 8, 0x7800, (gTrunkTileIndexTable[i] + 61) | r8);
+        SetTileInTileMapBuffer(i + 4, 9, 0x7800, (gTrunkTileIndexTable[i] + 63) | r8);
+        SetTileInTileMapBuffer(i + 4, 10, 0x7800, (gTrunkTileIndexTable[i] + 93) | r8);
+        SetTileInTileMapBuffer(i + 4, 11, 0x7800, (gTrunkTileIndexTable[i] + 95) | r8);
     }
 
     for (i = 0; i < 8; i++)
     {
-        sub_800800C(i + 4, 12, 0x7800, (g8DF811C[i] + 125) | r8);
-        sub_800800C(i + 4, 13, 0x7800, (g8DF811C[i] + 127) | r8);
-        sub_800800C(i + 16, 12, 0x7800, (g8DF811C[i] + 141) | r8);
-        sub_800800C(i + 16, 13, 0x7800, (g8DF811C[i] + 143) | r8);
-        sub_800800C(i + 4, 17, 0x7800, (g8DF811C[i] + 177) | r8);
-        sub_800800C(i + 4, 18, 0x7800, (g8DF811C[i] + 179) | r8);
+        SetTileInTileMapBuffer(i + 4, 12, 0x7800, (gTrunkTileIndexTable[i] + 125) | r8);
+        SetTileInTileMapBuffer(i + 4, 13, 0x7800, (gTrunkTileIndexTable[i] + 127) | r8);
+        SetTileInTileMapBuffer(i + 16, 12, 0x7800, (gTrunkTileIndexTable[i] + 141) | r8);
+        SetTileInTileMapBuffer(i + 16, 13, 0x7800, (gTrunkTileIndexTable[i] + 143) | r8);
+        SetTileInTileMapBuffer(i + 4, 17, 0x7800, (gTrunkTileIndexTable[i] + 177) | r8);
+        SetTileInTileMapBuffer(i + 4, 18, 0x7800, (gTrunkTileIndexTable[i] + 179) | r8);
     }
 
     for (i = 0; i < 4; i++)
     {
-        sub_800800C(i + 10, 6, 0x7800, sb);
-        sub_800800C(i + 10, 7, 0x7800, sb);
-        sub_800800C(i + 10, 8, 0x7800, sb);
-        sub_800800C(i + 10, 9, 0x7800, sb);
-        sub_800800C(i + 10, 10, 0x7800, sb);
-        sub_800800C(i + 10, 11, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 10, 6, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 10, 7, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 10, 8, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 10, 9, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 10, 10, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 10, 11, 0x7800, sb);
     }
 
     for (i = 0; i < 2; i++)
     {
-        sub_800800C(i + 12, 12, 0x7800, sb);
-        sub_800800C(i + 12, 13, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 12, 12, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 12, 13, 0x7800, sb);
     }
 
     for (i = 0; i < 10; i++)
     {
-        sub_800800C(i + 16, 6, 0x7800, (g8DF811C[i] + 41) | r8);
-        sub_800800C(i + 16, 7, 0x7800, (g8DF811C[i] + 43) | r8);
-        sub_800800C(i + 16, 8, 0x7800, (g8DF811C[i] + 73) | r8);
-        sub_800800C(i + 16, 9, 0x7800, (g8DF811C[i] + 75) | r8);
-        sub_800800C(i + 16, 10, 0x7800, (g8DF811C[i] + 105) | r8);
-        sub_800800C(i + 16, 11, 0x7800, (g8DF811C[i] + 107) | r8);
+        SetTileInTileMapBuffer(i + 16, 6, 0x7800, (gTrunkTileIndexTable[i] + 41) | r8);
+        SetTileInTileMapBuffer(i + 16, 7, 0x7800, (gTrunkTileIndexTable[i] + 43) | r8);
+        SetTileInTileMapBuffer(i + 16, 8, 0x7800, (gTrunkTileIndexTable[i] + 73) | r8);
+        SetTileInTileMapBuffer(i + 16, 9, 0x7800, (gTrunkTileIndexTable[i] + 75) | r8);
+        SetTileInTileMapBuffer(i + 16, 10, 0x7800, (gTrunkTileIndexTable[i] + 105) | r8);
+        SetTileInTileMapBuffer(i + 16, 11, 0x7800, (gTrunkTileIndexTable[i] + 107) | r8);
     }
 
     for (i = 0; i < 10; i++)
     {
-        sub_800800C(i + 16, 14, 0x7800, (g8DF811C[i] + 193) | r8);
-        sub_800800C(i + 16, 15, 0x7800, (g8DF811C[i] + 195) | r8);
-        sub_800800C(i + 4, 14, 0x7800, (g8DF811C[i] + 157) | r8);
-        sub_800800C(i + 4, 15, 0x7800, (g8DF811C[i] + 159) | r8);
+        SetTileInTileMapBuffer(i + 16, 14, 0x7800, (gTrunkTileIndexTable[i] + 193) | r8);
+        SetTileInTileMapBuffer(i + 16, 15, 0x7800, (gTrunkTileIndexTable[i] + 195) | r8);
+        SetTileInTileMapBuffer(i + 4, 14, 0x7800, (gTrunkTileIndexTable[i] + 157) | r8);
+        SetTileInTileMapBuffer(i + 4, 15, 0x7800, (gTrunkTileIndexTable[i] + 159) | r8);
     }
-    CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32], g80B92D8, 0x900);
+    CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32], gMenuTextTilesE, 0x900);
 }
 
 union {
@@ -897,31 +897,31 @@ union {
   unsigned short b[0x2000];
 } extern gVr;
 
-void sub_801E7D4 (unsigned short, unsigned*);
-void sub_801E86C (unsigned short, unsigned char);
-void sub_801F01C (unsigned char, unsigned short*);
-unsigned short sub_800A508 (void);
-unsigned short sub_800A528 (void);
-void sub_800A544 (void);
+void CopyCardNameTilesToBuffer (unsigned short, unsigned*);
+void DrawDeckMiniCardSprite (unsigned short, unsigned char);
+void WriteCardLevelTiles (unsigned char, unsigned short*);
+unsigned short GetDeckCostValidityPaletteBank (void);
+unsigned short GetDeckSizeCompletenessPaletteBank (void);
+void UpdateListScrollbarThumbOam (void);
 
 extern unsigned gTrunkMenuTileset[];
-extern unsigned char g8DFAA14[];
-extern unsigned char g8DFAEB4[];
-extern unsigned char g8DFB354[];
-extern unsigned char g8DFB494[];
+extern unsigned char gTitleTileBlockD[];
+extern unsigned char gTitleTileBlockC[];
+extern unsigned char gTitleTileBlockB[];
+extern unsigned char gTitleTileBlockA[];
 extern unsigned short gTrunkMenuBgPalette[];
-extern unsigned short gUnk_808BD10[][30];
-extern unsigned char g80B95D8[];
-extern unsigned char g80B9608[];
+extern unsigned short gRomTileRows_011[][30];
+extern unsigned char gMenuTextTilesB[];
+extern unsigned char gMenuTextTilesA[];
 extern unsigned char gStarTile[];
 extern unsigned char gSwordTile[];
 extern unsigned char gShieldTile[];
 extern unsigned char *gAttributeIconTiles[][NUM_LANGUAGES];
 extern unsigned char *gTypeIconTiles[][NUM_LANGUAGES];
-extern unsigned short gUnk_808ECD0[];
-extern unsigned short gUnk_808ECF0[];
-extern unsigned short gUnk_808E820[][30];
-void sub_801E27C (void) {
+extern unsigned short gTrunkCharPalette[];
+extern unsigned short gTrunkPalette2[];
+extern unsigned short gTrunkBgRowsA[][30];
+void LoadDeckMenuBackgroundGfx (void) {
   unsigned char i;
   unsigned char xtra;
   unsigned char o;
@@ -951,25 +951,25 @@ void sub_801E27C (void) {
   LZ77UnCompWram(gTrunkMenuTileset, gVr.a);
   switch (gLanguage) {
     case FRENCH:
-      CpuFastSet(g8DFAA14, gVr.a + 320, 0x50);
+      CpuFastSet(gTitleTileBlockD, gVr.a + 320, 0x50);
       break;
     case GERMAN:
-      CpuFastSet(g8DFAEB4, gVr.a + 320, 0x50);
+      CpuFastSet(gTitleTileBlockC, gVr.a + 320, 0x50);
       break;
     case ITALIAN:
-      CpuFastSet(g8DFB354, gVr.a + 320, 0x50);
+      CpuFastSet(gTitleTileBlockB, gVr.a + 320, 0x50);
       break;
     case SPANISH:
-      CpuFastSet(g8DFB494, gVr.a + 320, 0x50);
+      CpuFastSet(gTitleTileBlockA, gVr.a + 320, 0x50);
       break;
   }
   CpuCopy32(gTrunkMenuBgPalette, gPaletteBuffer, 128);
   for (i = 0; i < 20; i++)
-    CpuCopy32(gUnk_808BD10[i], gVr.a + 0x3800 + i * 64, 60);
+    CpuCopy32(gRomTileRows_011[i], gVr.a + 0x3800 + i * 64, 60);
   CpuFill16(0, gVr.a + 0x8000, 32);
   CpuFill16(0, gVr.a + 0xB800, 0x800);
-  CopyStringTilesToVRAMBuffer(gVr.a + 0x8020, g80B954C, 0x801);
-  CopyStringTilesToVRAMBuffer(gVr.a + 0x8040, g80B9550, 0x901);
+  CopyStringTilesToVRAMBuffer(gVr.a + 0x8020, gMenuTextTilesD, 0x801);
+  CopyStringTilesToVRAMBuffer(gVr.a + 0x8040, gMenuTextTilesC, 0x901);
   base = gVr.a + 0x3800;
   dst = ((unsigned short *)base) + 0x402F;
   w = 0x5001;
@@ -990,8 +990,8 @@ void sub_801E27C (void) {
   CpuCopy32(gStarTile, &sbb->sbb18[0][16], 32);
   CpuCopy32(gSwordTile, &sbb->sbb18[1][0], 32);
   CpuCopy32(gShieldTile, &sbb->sbb18[1][16], 32);
-  CopyStringTilesToVRAMBuffer(&sbb->sbb18[2][0], g80B95D8, 0x801);
-  CopyStringTilesToVRAMBuffer(&sbb->sbb18[4][16], g80B9608, 0x1801);
+  CopyStringTilesToVRAMBuffer(&sbb->sbb18[2][0], gMenuTextTilesB, 0x801);
+  CopyStringTilesToVRAMBuffer(&sbb->sbb18[4][16], gMenuTextTilesA, 0x1801);
   for (i = 0; i < 12; i++)
     CpuCopy32(gAttributeIconTiles[i][gLanguage], gVr.a + 0xC000 + (i * 4 + 19) * 32, 128);
   xtra = 0;
@@ -1004,10 +1004,10 @@ void sub_801E27C (void) {
       xtra += 4;
     }
   }
-  CpuCopy32(gUnk_808ECD0, gPaletteBuffer + 0x50, 32);
-  CpuCopy32(gUnk_808ECF0, gPaletteBuffer + 0x40, 32);
+  CpuCopy32(gTrunkCharPalette, gPaletteBuffer + 0x50, 32);
+  CpuCopy32(gTrunkPalette2, gPaletteBuffer + 0x40, 32);
   for (i = 0; i < 20; i++)
-    CpuCopy32(gUnk_808E820[i], gVr.b + 0x7C00 + i * 32, 60);
+    CpuCopy32(gTrunkBgRowsA[i], gVr.b + 0x7C00 + i * 32, 60);
   for (o = 0; o < 5; o = inext) {
     rel = 0;
     if (o > 1) {
@@ -1040,9 +1040,9 @@ void sub_801E27C (void) {
   CopyMiniCardPalette(gPaletteBuffer + 0x100);
 }
 
-void sub_801EFC0 (unsigned short, unsigned short*);
+void WriteCardIdDigitsToTilemap (unsigned short, unsigned short*);
 
-void sub_801E66C (void) {
+void DrawDeckMenuCardList (void) {
   unsigned char i;
   unsigned char rel;
   unsigned i3;
@@ -1066,29 +1066,29 @@ void sub_801E66C (void) {
     i3 = i * 3;
     relPlus = rel + 2;
     row = i3 + relPlus;
-    sub_801EFC0(cardId, &gVr.b[row * 32 + 0x7C01]);
+    WriteCardIdDigitsToTilemap(cardId, &gVr.b[row * 32 + 0x7C01]);
     cardId = gCardInfo.id;
     nameOff = i * 0x300 + 0xD00;
-    sub_801E7D4(cardId, (unsigned *)(gVr.b + 0x6000 + nameOff));
-    sub_801F01C(gCardInfo.level, &gVr.b[row * 32 + 0x7C10]);
-    sub_801E86C(gCardInfo.id, i);
+    CopyCardNameTilesToBuffer(cardId, (unsigned *)(gVr.b + 0x6000 + nameOff));
+    WriteCardLevelTiles(gCardInfo.level, &gVr.b[row * 32 + 0x7C10]);
+    DrawDeckMiniCardSprite(gCardInfo.id, i);
   }
   ConvertU16ToDigitBuffer(GetPlayerDeckCost(), DIGIT_FLAG_NONE);
-  qtyPal = sub_800A508();
+  qtyPal = GetDeckCostValidityPaletteBank();
   for (i = 0; i < 5; i++) {
     gVr.b[0x5C2A + i] = gDigitBufferU16[i] + 0x209;
     gVr.b[0x5C2A + i] += qtyPal;
   }
   ConvertU16ToDigitBuffer(GetPlayerDeckSize(), DIGIT_FLAG_NONE);
-  qtyPal = sub_800A528();
+  qtyPal = GetDeckSizeCompletenessPaletteBank();
   for (i = 0; i < 2; i++) {
     gVr.b[0x5C36 + i] = gDigitBufferU16[i + 3] + 0x209;
     gVr.b[0x5C36 + i] += qtyPal;
   }
-  sub_801DB30();
-  sub_800A544();
+  UpdateDeckMenuScrollbarState();
+  UpdateListScrollbarThumbOam();
 }
-void sub_801E7D4 (unsigned short unused_CardId, unsigned* arg1) {
+void CopyCardNameTilesToBuffer (unsigned short unused_CardId, unsigned* arg1) {
   unsigned char buffer[52];
   unsigned char r6, r5, r3;
   const unsigned char* name = gCardInfo.name;
@@ -1116,10 +1116,10 @@ void sub_801E7D4 (unsigned short unused_CardId, unsigned* arg1) {
   CopyStringTilesToVRAMBuffer(arg1, buffer, 0x901);
 }
 
-void sub_801E86C (unsigned short arg0, unsigned char arg1) {
+void DrawDeckMiniCardSprite (unsigned short arg0, unsigned char arg1) {
   struct OamData* oam = (struct OamData*)(gOamBuffer + arg1 * 4);
   if (arg0)
-    sub_80573D0(gBgVram.cbb0 + (arg1 % 4 << 8 | (arg1 / 4 << 12) + 0x10400), arg0);
+    CopyMiniCardTiles(gBgVram.cbb0 + (arg1 % 4 << 8 | (arg1 / 4 << 12) + 0x10400), arg0);
   oam->shape = 0;
   oam->size = 2;
   if (arg1 == 2)
@@ -1137,7 +1137,7 @@ void sub_801E86C (unsigned short arg0, unsigned char arg1) {
 //r4 = j
 //r5 = gBgVram
 
-void sub_801E928 (void) {
+void FillBlankDeckCardDetailTiles (void) {
   unsigned char i;
   unsigned char j;
   int col;
@@ -1189,7 +1189,7 @@ static inline int RowPlus3 (int r) { return r + 3; }
 static inline int RowPlus4 (int r) { return r + 4; }
 
 __attribute__((section(".text_801E9EC")))
-void sub_801E9EC (void) {
+void DrawDeckCardAtkDefDigits (void) {
   unsigned char i, j;
   unsigned char r7;
   int a, b;
@@ -1224,7 +1224,7 @@ void CopyAttributeIconPal (u8, void *);
 void CopyTypeIconPal (u8, void *);
 
 __attribute__((section(".text_801EB4C")))
-void sub_801EB4C (void) {
+void DrawDeckCardAttributeTypeIcons (void) {
   u8 i;
   u8 off;
   u32 t3;
@@ -1260,7 +1260,7 @@ void sub_801EB4C (void) {
     } else {
       // The nested do-while wrappers are load-bearing for register allocation (matching):
       // they raise the row-offset pseudo's priority past &gCardInfo's, giving retail's
-      // rowA=r5 / &gCardInfo=r6 assignment (same shape as twin sub_800A054).
+      // rowA=r5 / &gCardInfo=r6 assignment (same shape as twin DrawTrunkCardAttributeTypeIcons).
       do { do {
         gVr.b[(i * 3 + t3) * 32 + 0x7C15] = ((i + 6) << 12) | ((gCardInfo.type << 2) + 0x43);
         gVr.b[(i * 3 + t3) * 32 + 0x7C16] = ((i + 6) << 12) | ((gCardInfo.type << 2) + 0x44);

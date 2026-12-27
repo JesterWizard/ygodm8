@@ -2,10 +2,10 @@
 #define GUARD_DUEL_MAIN_H
 
 struct DuelText {
-  unsigned short unk0;
-  unsigned short unk2;
+  unsigned short cardId;
+  unsigned short cardId2;
   unsigned short rewardAmount; // used for capacity/money yield
-  unsigned short unk6;
+  unsigned short cardId3;
   unsigned char textId;
 };
 
@@ -16,6 +16,6 @@ void MosaicEffect (void);
 unsigned char GetRitualNumTributes (unsigned short);
 
 void LinkDuelMain (void);
-void sub_8022080 (void);
+void WaitForLinkSync (void);
 
 #endif // GUARD_DUEL_MAIN_H

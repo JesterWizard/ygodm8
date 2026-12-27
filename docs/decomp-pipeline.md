@@ -36,7 +36,7 @@ ygodm8's existing layout instead of its day-zero bootstrap layout.
      never materializes the zero argument).
    - Digit cases removed from `RenderNextTextToken`'s switch (retail digits
      fall through to `default`).
-   - `gUnk2021AB4` ldscript value corrected 0x02021AB8 → 0x02021AB4;
+   - `gTrunkMenuSnapshot` ldscript value corrected 0x02021AB8 → 0x02021AB4;
      `TYPE_FISH`/`TYPE_REPTILE` un-swapped in `card_enums.h`;
      `SetBg3Regs` BG3CNT restored to retail 0x1783;
      `InitStartMenuData()` custom call in `StartMenuMain` reverted to retail

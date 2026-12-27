@@ -2,10 +2,10 @@
 
 // Retail keeps ident in r3 across the compare and tempoD in r4
 // across the multiply; agbcc allocates those temps to r1 and r0,
-// so pin them (cf. sub_8059588). The remaining allocation (this
+// so pin them (cf. MPlayContinue). The remaining allocation (this
 // in r2, tempo in r1, ID_NUMBER in r0) then follows naturally.
 __attribute__((section(".text_805A5C8")))
-void sub_805A5C8(struct MusicPlayerInfo *mplayInfo, u16 tempo)
+void m4aMPlayTempoControl(struct MusicPlayerInfo *mplayInfo, u16 tempo)
 {
   register u32 ident asm("r3");
   register u16 tempoD asm("r4");
@@ -22,7 +22,7 @@ void sub_805A5C8(struct MusicPlayerInfo *mplayInfo, u16 tempo)
 // default for a standalone TU); the rest of the code_80584B4 TU is
 // built with agbcc -O1.
 __attribute__((section(".text_805A5F0")))
-void sub_805A5F0(struct MusicPlayerInfo *mplayInfo, u16 trackBits, u16 volume)
+void m4aMPlayVolumeControl(struct MusicPlayerInfo *mplayInfo, u16 trackBits, u16 volume)
 {
   int count;
   int mask;
@@ -47,7 +47,7 @@ void sub_805A5F0(struct MusicPlayerInfo *mplayInfo, u16 trackBits, u16 volume)
 }
 
 __attribute__((section(".text_805A658")))
-void sub_805A658(struct MusicPlayerInfo *mplayInfo, u16 trackBits, s16 pitch)
+void m4aMPlayPitchControl(struct MusicPlayerInfo *mplayInfo, u16 trackBits, s16 pitch)
 {
     s32 i;
     u32 bit;
@@ -84,7 +84,7 @@ void sub_805A658(struct MusicPlayerInfo *mplayInfo, u16 trackBits, s16 pitch)
 asm(".align 2, 0");
 
 __attribute__((section(".text_805A6CC")))
-void sub_805A6CC(struct MusicPlayerInfo *mplayInfo, u16 trackBits, u8 pan)
+void m4aMPlayPanpotControl(struct MusicPlayerInfo *mplayInfo, u16 trackBits, u8 pan)
 {
     s32 i;
     u32 bit;

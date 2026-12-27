@@ -1,24 +1,24 @@
 #include "global.h"
 #include "common-chax.h"
 
-static void sub_80526D0 (struct ScriptCtx*);
-void sub_80527E8 (struct ScriptCtx *);
-void sub_8052F60 (struct ScriptCtx *);
-void sub_8053040 (struct ScriptCtx *);
-void sub_8053138 (struct ScriptCtx *);
+static void RunScriptLoop (struct ScriptCtx*);
+void ExecuteScriptCommand (struct ScriptCtx *);
+void UpdateScriptParagraphWait (struct ScriptCtx *);
+void UpdateScriptChoice (struct ScriptCtx *);
+void ProcessScriptTextBuffer (struct ScriptCtx *);
 void SetCurrentScript(struct ScriptCtx *, struct Script *);
-static void sub_8053284 (struct ScriptCtx *);
-void sub_80532A8 (struct ScriptCtx *);
-static void sub_80532E8 (struct ScriptCtx *);
+static void AdvanceScriptTextCursor (struct ScriptCtx *);
+void InitScriptTextGraphics (struct ScriptCtx *);
+static void CopyPlayerNameToScriptBuffer (struct ScriptCtx *);
 
 
 void OverworldSetRegDispcnt2 (void);
-void sub_804ECA8 (void);
-void sub_80553F8(struct ScriptCtx *script, u8);
+void UploadScriptTextboxGraphicsOnVBlank (void);
+void CmdShakeScreen(struct ScriptCtx *script, u8);
 
 
-extern u32** g8FA31C0[];
-extern u16** g8FA3360[];
+extern u32** gPortraitTileTable[];
+extern u16** gPortraitPaletteTable[];
 extern u8 gSharedMem[];
 extern struct OamData gOamBuffer[];
 extern u16 gNewButtons;
@@ -29,32 +29,32 @@ void InitiateScript (struct Script *script) {
   struct ScriptCtx scriptCtx;
   scriptCtx.portraitId = PORTRAIT_NONE;
   scriptCtx.pointer = 0;
-  scriptCtx.unk1E = 0;
-  scriptCtx.unk8 = 0;
-  scriptCtx.unkC = 0;
-  scriptCtx.unkD = 1;
-  scriptCtx.unk1C = 0;
-  scriptCtx.unk78 = 0;
-  scriptCtx.unk74 = 0;
-  scriptCtx.unk76 = 0;
-  scriptCtx.unk7A = 0x1D;
-  scriptCtx.unk7C = 1;
-  scriptCtx.unk7E = 3;
-  scriptCtx.unk80 = 1;
-  scriptCtx.unk82 = 0;
-  scriptCtx.unk86 = 0;
+  scriptCtx.choiceSelection = 0;
+  scriptCtx.textCursorTile = 0;
+  scriptCtx.textState = 0;
+  scriptCtx.textLayout = 1;
+  scriptCtx.blinkFrameCounter = 0;
+  scriptCtx.glyphIndex = 0;
+  scriptCtx.textScrollX = 0;
+  scriptCtx.textScrollY = 0;
+  scriptCtx.blinkPeriod = 0x1D;
+  scriptCtx.textPageFlag = 1;
+  scriptCtx.textCursorKind = 3;
+  scriptCtx.textEnabledFlag = 1;
+  scriptCtx.textboxUpdatedFlag = 0;
+  scriptCtx.portraitShown = 0;
   SetCurrentScript(&scriptCtx, script);
-  sub_80532A8(&scriptCtx); //argument doesn't get used
-  sub_80526D0(&scriptCtx);
+  InitScriptTextGraphics(&scriptCtx); //argument doesn't get used
+  RunScriptLoop(&scriptCtx);
   scriptCtx.portraitId = PORTRAIT_NONE;
   scriptCtx.pointer = 0;
-  scriptCtx.unk8 = 0;
+  scriptCtx.textCursorTile = 0;
 }
 
 
 
 
-static inline void sub_805342C_inline (u8* dest, u8* src) {
+static inline void CopyPortraitTilesToVRAMInline (u8* dest, u8* src) {
   int i, j;
   for (i = 0; i < 8; dest += 512, i++)
     for (j = 0; j < 512; j++)
@@ -63,7 +63,7 @@ static inline void sub_805342C_inline (u8* dest, u8* src) {
 
 void DisplayPortrait (struct ScriptCtx* scriptCtx) {
   struct OamData* oam = gOamBuffer;
-  if (scriptCtx->unk86 == 1) {
+  if (scriptCtx->portraitShown == 1) {
     REG_WIN1H = 0x03ED;
     REG_WIN1V = 0x739D;
     (*(vu8 *)(REG_BASE + 0x49)) = 0x3F;
@@ -72,54 +72,54 @@ void DisplayPortrait (struct ScriptCtx* scriptCtx) {
     REG_BLDCNT = 0xDE;
     REG_BLDY = 7;
   }
-  sub_804EB04(oam, 2);
+  SetPortraitOam(oam, 2);
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
-  sub_804EB04(oam, scriptCtx->unk85);
-  LZ77UnCompWram(g8FA31C0[scriptCtx->portraitId][scriptCtx->unk84], gSharedMem);
-  sub_805342C_inline(gBgVram.cbb4 + 0x2000, gSharedMem);
-  CpuCopy16(*g8FA3360[scriptCtx->portraitId], gPaletteBuffer + 256 + 0xC0, 128);
+  SetPortraitOam(oam, scriptCtx->portraitVariant);
+  LZ77UnCompWram(gPortraitTileTable[scriptCtx->portraitId][scriptCtx->portraitFrame], gSharedMem);
+  CopyPortraitTilesToVRAMInline(gBgVram.cbb4 + 0x2000, gSharedMem);
+  CpuCopy16(*gPortraitPaletteTable[scriptCtx->portraitId], gPaletteBuffer + 256 + 0xC0, 128);
   if (CheckFlag(0xF3))
-    sub_8044E50(gPaletteBuffer, 0x1C0, 0x1FF);
+    ConvertPaletteRangeToTintedGrayscale(gPaletteBuffer, 0x1C0, 0x1FF);
   WaitForVBlank();
-  sub_804EC64();
+  UploadPortraitAndTextboxGraphics();
 }
 
-static void sub_80526D0 (struct ScriptCtx* scriptCtx) {
+static void RunScriptLoop (struct ScriptCtx* scriptCtx) {
   while (1) {
     if (scriptCtx->currentScript.start[scriptCtx->pointer] == 0)
     {
         struct Script *chooseScript;
-        if (!scriptCtx->unk1E)
-            chooseScript = scriptCtx->currentScript.unk4;
+        if (!scriptCtx->choiceSelection)
+            chooseScript = scriptCtx->currentScript.scriptFlagClear;
         else
-            chooseScript = scriptCtx->currentScript.unk8;
+            chooseScript = scriptCtx->currentScript.scriptFlagSet;
 
         scriptCtx->currentScript.start = chooseScript->start;
-        scriptCtx->currentScript.unk4 = chooseScript->unk4;
-        scriptCtx->currentScript.unk8 = chooseScript->unk8;
+        scriptCtx->currentScript.scriptFlagClear = chooseScript->scriptFlagClear;
+        scriptCtx->currentScript.scriptFlagSet = chooseScript->scriptFlagSet;
         scriptCtx->pointer = 0;
-        scriptCtx->unk1E = 0;
-        sub_8053388(scriptCtx);
+        scriptCtx->choiceSelection = 0;
+        ResetScriptTextCursor(scriptCtx);
     }
     if (scriptCtx->currentScript.start[0] == 0x5D)
         break;
-    switch (scriptCtx->unkC)
+    switch (scriptCtx->textState)
     {
     case 0:
-        sub_80527E8(scriptCtx); //handle scripting commands? including text?
+        ExecuteScriptCommand(scriptCtx); //handle scripting commands? including text?
         break;
     case 1:
-        sub_8052F60(scriptCtx); //new paragraph?
+        UpdateScriptParagraphWait(scriptCtx); //new paragraph?
         break;
     case 2:
-        sub_8053138(scriptCtx); //displays whatever is on unk22 buffer
+        ProcessScriptTextBuffer(scriptCtx); //displays whatever is on textBuffer
         break;
     case 3:
-        sub_8053040(scriptCtx); //handle option command
+        UpdateScriptChoice(scriptCtx); //handle option command
         break;
     }
-    if (scriptCtx->unk86 == 1) {
+    if (scriptCtx->portraitShown == 1) {
       REG_WIN1H = 0x03ED;
       REG_WIN1V = 0x739D;
       (*(vu8 *)(REG_BASE + 0x49)) = 0x3F;
@@ -128,22 +128,22 @@ static void sub_80526D0 (struct ScriptCtx* scriptCtx) {
       REG_BLDCNT = 0xDE;
       REG_BLDY = 7;
     }
-    sub_804F218();
+    RefreshOverworldObjectsAndTextboxForScript();
   }
   
-  // sub_8053334 inline
+  // RestoreDisplayAfterScript inline
   if (gOverworld.flags & OVERWORLD_FLAG_MAP_TRANSITION)
     return;
   PlayOverworldMusic(); // doesn't restart if it's already playing
   scriptCtx->portraitId = PORTRAIT_NONE;
-  scriptCtx->unk84 = 0;
+  scriptCtx->portraitFrame = 0;
   DisplayPortrait(scriptCtx);
   REG_WINOUT = 0x3D3E;
   OverworldSetRegDispcnt();
   REG_BLDCNT = 0;
 }
 
-void sub_80527E8(struct ScriptCtx *script)
+void ExecuteScriptCommand(struct ScriptCtx *script)
 {
     u16 var;
     int i;
@@ -155,40 +155,40 @@ void sub_80527E8(struct ScriptCtx *script)
         {
         case '0': //new line
             script->pointer++;
-            if (script->unkD == 1)
+            if (script->textLayout == 1)
             {
-                if (script->unk8 > 0x1B)
-                    script->unk8 = 0x1B;
-                script->unk8 = g8E0E4CC[script->unk8];
+                if (script->textCursorTile > 0x1B)
+                    script->textCursorTile = 0x1B;
+                script->textCursorTile = gTextCursorTileMapB[script->textCursorTile];
             }
             else
-                script->unk8 = g8E0E53C[script->unk8];
+                script->textCursorTile = gTextCursorTileMapA[script->textCursorTile];
             break;
         case '1': //new paragraph
-            script->unk82 = 0;
-            script->unkC = 1;
+            script->textboxUpdatedFlag = 0;
+            script->textState = 1;
             break;
         case '2':
-            script->unkD = 0;
-            script->unk1E = 0;
+            script->textLayout = 0;
+            script->choiceSelection = 0;
             script->pointer++;
-            script->unk8 = 1;
+            script->textCursorTile = 1;
             break;
         case '3': //choose option (arrow)
-            script->unk82 = 0;
-            script->unkD = 1;
-            script->unkC = 3;
+            script->textboxUpdatedFlag = 0;
+            script->textLayout = 1;
+            script->textState = 3;
             script->pointer++;
             break;
         case '4':
             script->portraitId = script->currentScript.start[script->pointer + 1];
-            script->unk84 = script->currentScript.start[script->pointer + 2];
-            script->unk85 = script->currentScript.start[script->pointer + 3];
+            script->portraitFrame = script->currentScript.start[script->pointer + 2];
+            script->portraitVariant = script->currentScript.start[script->pointer + 3];
             DisplayPortrait(script);
             script->pointer += 4;
             break;
         case '5': //print player name
-            sub_80532E8(script);
+            CopyPlayerNameToScriptBuffer(script);
             script->pointer++;
             break;
         case '6': //set flag
@@ -196,7 +196,7 @@ void sub_80527E8(struct ScriptCtx *script)
             script->pointer += 2;
             break;
         case '7': //check flag
-            script->unk1E = CheckFlag(script->currentScript.start[script->pointer + 1]);
+            script->choiceSelection = CheckFlag(script->currentScript.start[script->pointer + 1]);
             script->pointer += 2;
             break;
         case '8': // clear flag
@@ -221,7 +221,7 @@ void sub_80527E8(struct ScriptCtx *script)
             DuelMain();
             if (gDuelData.winner == DUEL_WINNER_PLAYER)
             {
-                script->unk1E = 0;
+                script->choiceSelection = 0;
                 OverworldLoadGraphics();
                 REG_WIN1H = 0x03ED;
                 REG_WIN1V = 0x739D;
@@ -232,7 +232,7 @@ void sub_80527E8(struct ScriptCtx *script)
                 REG_BLDY = 7;
             }
             else
-                script->unk1E = 1;
+                script->choiceSelection = 1;
             script->pointer += 2;
             script->portraitId = PORTRAIT_NONE;
             break;
@@ -256,7 +256,7 @@ void sub_80527E8(struct ScriptCtx *script)
             script->pointer += 3;
             break;
         case '5': //stop music?
-            sub_8034FEC(script->currentScript.start[script->pointer + 1] +
+            StopSongByNumber(script->currentScript.start[script->pointer + 1] +
                        (script->currentScript.start[script->pointer + 2] << 8));
             script->pointer += 3;
             break;
@@ -266,7 +266,7 @@ void sub_80527E8(struct ScriptCtx *script)
             script->pointer += 3;
             break;
         case '7': //move_object (arg0 = obj_id, arg1 = direction(DLUR), arg2 = distance, arg3 = wander)
-            sub_805345C(script->currentScript.start[script->pointer + 1],
+            CmdMoveObject(script->currentScript.start[script->pointer + 1],
                         script->currentScript.start[script->pointer + 2],
                         script->currentScript.start[script->pointer + 3],
                         script->currentScript.start[script->pointer + 4],
@@ -274,11 +274,11 @@ void sub_80527E8(struct ScriptCtx *script)
             script->pointer += 5;
             break;
         case '8':
-            sub_8034FE0(); //stop sound # 0xD6 (footsteps?)
+            StopFootstepSound(); //stop sound # 0xD6 (footsteps?)
             script->pointer++;
             break;
         case '9':  //move_object(instantaneous, set_object?) arg0 = obj_id, arg1 = x, arg2 = y, arg3 = frame of the sprite
-            sub_8053CF0(script->currentScript.start[script->pointer + 1],
+            CmdSetObjectPosition(script->currentScript.start[script->pointer + 1],
                         script->currentScript.start[script->pointer + 2],
                         script->currentScript.start[script->pointer + 3],
                         script->currentScript.start[script->pointer + 4],
@@ -293,7 +293,7 @@ void sub_80527E8(struct ScriptCtx *script)
         case '0': //show_object (obj_id, x, y, frame, arg4, unused)
                   //arg4 = 0: instant, 1: blend, 2:drop/fall, 3:instant with shadow, 4: instant no shadow?
                   //how is 0 different from 4?
-            sub_8053520(script->currentScript.start[script->pointer + 1],
+            CmdShowObject(script->currentScript.start[script->pointer + 1],
                         script->currentScript.start[script->pointer + 2],
                         script->currentScript.start[script->pointer + 3],
                         script->currentScript.start[script->pointer + 4],
@@ -303,19 +303,19 @@ void sub_80527E8(struct ScriptCtx *script)
             script->pointer += 7;
             break;
         case '1':  //move_object_horizontal(walk) (arg0 = obj id, arg1 = horizontal position)
-            sub_8053984(script->currentScript.start[script->pointer + 1],
+            CmdWalkObjectX(script->currentScript.start[script->pointer + 1],
                         script->currentScript.start[script->pointer + 2],
                         script);
             script->pointer += 3;
             break;
         case '2': //move_object_vertical(walk) (arg0 = obj id, arg1 = vertical position)
-            sub_8053A74(script->currentScript.start[script->pointer + 1],
+            CmdWalkObjectY(script->currentScript.start[script->pointer + 1],
                         script->currentScript.start[script->pointer + 2],
                         script);
             script->pointer += 3;
             break;
         case '3': //slide
-            sub_8053D88(script->currentScript.start[script->pointer + 1],
+            CmdSlideObject(script->currentScript.start[script->pointer + 1],
                         script->currentScript.start[script->pointer + 2],
                         script->currentScript.start[script->pointer + 3],
                         script);
@@ -324,18 +324,18 @@ void sub_80527E8(struct ScriptCtx *script)
         case '4':
             i = (script->currentScript.start[script->pointer + 1] << 8) |
                         script->currentScript.start[script->pointer + 2];
-            sub_8053884(i,
+            CmdObjectEffect(i,
                         script->currentScript.start[script->pointer + 3],
                         script);
             script->pointer += 4;
             break;
         case '5': //various commands
-            sub_8054AB0(script->currentScript.start[script->pointer + 1], script);
+            CmdSpecialCommand(script->currentScript.start[script->pointer + 1], script);
             script->pointer += 2;
             break;
         case '6': //delay
             for (i = script->currentScript.start[script->pointer + 1]; i; i--)
-                sub_804F218();
+                RefreshOverworldObjectsAndTextboxForScript();
             script->pointer += 2;
             break;
         case '7':
@@ -350,7 +350,7 @@ void sub_80527E8(struct ScriptCtx *script)
             script->pointer += 3;
             break;
         case '9':
-            sub_8053C18(script, script->currentScript.start[script->pointer + 1]);
+            CmdConditionCheck(script, script->currentScript.start[script->pointer + 1]);
             script->pointer += 2;
             break;
         }
@@ -359,39 +359,39 @@ void sub_80527E8(struct ScriptCtx *script)
         switch (script->currentScript.start[++script->pointer])
         {
         case '0':
-            var = sub_80520E0(gOverworld.objects[0].x, gOverworld.objects[0].y);
-            var = sub_80524A4(var);
-            script->unk1E = 1;
+            var = GetCollisionTileAtPosition(gOverworld.objects[0].x, gOverworld.objects[0].y);
+            var = GetConnectedMapId(var);
+            script->choiceSelection = 1;
             if (var == script->currentScript.start[script->pointer + 1] >> 2)
-                script->unk1E = 0;
+                script->choiceSelection = 0;
             script->pointer += 2;
             break;
         case '1':
-            sub_8053E34(script->currentScript.start[script->pointer + 1]);
-            script->unk86 = 0;
+            CmdFadeScreen(script->currentScript.start[script->pointer + 1]);
+            script->portraitShown = 0;
             script->pointer += 2;
             break;
         case '2': // music fade out?
-            sub_8035038(script->currentScript.start[script->pointer + 1]);
+            FadeOutAllMusic(script->currentScript.start[script->pointer + 1]);
             script->pointer += 2;
             break;
         case '3': //hide_portrait (and textbox?); also does an additional thing in marik's room
-            script->unk86 = 0;
-            sub_805339C();
+            script->portraitShown = 0;
+            HidePortrait();
             REG_WINOUT = 0x3D3E;
             OverworldSetRegDispcnt();
             REG_BLDCNT = 0;
             script->pointer++;
             break;
         case '4': //change object sprite?
-            sub_8053D50(script->currentScript.start[script->pointer + 1],
+            CmdSwapObjectSprite(script->currentScript.start[script->pointer + 1],
                         script->currentScript.start[script->pointer + 2],
                         script);
             script->pointer += 3;
             break;
         case '5': //warp to another map (arg0 = map, arg1 = state, arg2 = connection, arg3 unused)
             gOverworld.flags |= OVERWORLD_FLAG_MAP_TRANSITION;
-            sub_80523EC(script->currentScript.start[script->pointer + 1],
+            SetMapIdAndState(script->currentScript.start[script->pointer + 1],
                         script->currentScript.start[script->pointer + 2],
                         script->currentScript.start[script->pointer + 3]);
             script->pointer += 5;
@@ -400,17 +400,17 @@ void sub_80527E8(struct ScriptCtx *script)
             temp = script->currentScript.start[script->pointer + 1];
             i = (script->currentScript.start[script->pointer + 2] << 8) +
                  script->currentScript.start[script->pointer + 3];
-            sub_8053B40(temp,
+            CmdReaction(temp,
                         i,
                         script);
             script->pointer += 4;
             break;
         case '7':
-            sub_80553F8(script, script->currentScript.start[script->pointer + 1]);
+            CmdShakeScreen(script, script->currentScript.start[script->pointer + 1]);
             script->pointer += 2;
             break;
         case '8':
-            sub_80512E0(script, script->currentScript.start[script->pointer + 1]);
+            RunScriptGfxEffect(script, script->currentScript.start[script->pointer + 1]);
             script->pointer += 2;
             break;
         }
@@ -418,7 +418,7 @@ void sub_80527E8(struct ScriptCtx *script)
     default:
         if (script->currentScript.start[script->pointer] & 0x80) //special chars
         {
-            script->unk86 = 1;
+            script->portraitShown = 1;
             var = script->currentScript.start[script->pointer + 1] << 8 | script->currentScript.start[script->pointer];
             script->pointer += 2;
         }
@@ -429,204 +429,204 @@ void sub_80527E8(struct ScriptCtx *script)
             case ',': case '-': case '.': case ':': case ';': case '?':
             case 'A' ... 'Z': case 'a' ... 'z':
                 i = 1;
-                script->unk86 = i;
-                var = gUnk_8E00E30[script->currentScript.start[script->pointer] - ' '][1];
+                script->portraitShown = i;
+                var = gCharWidthTable[script->currentScript.start[script->pointer] - ' '][1];
                 var <<= 8;
-                var |= gUnk_8E00E30[script->currentScript.start[script->pointer] - ' '][0];
+                var |= gCharWidthTable[script->currentScript.start[script->pointer] - ' '][0];
 
                 script->pointer++;
                 break;
             default:
-                script->unk86 = 1;
+                script->portraitShown = 1;
 
-                var = gUnk_8E00E30[0][1];
+                var = gCharWidthTable[0][1];
                 var <<= 8;
-                var |= gUnk_8E00E30[0][0];
+                var |= gCharWidthTable[0][0];
                 script->pointer++;
                 break;
             }
         }
 
-        script->unk82 = 1;
-        if (script->unk8 & 1)
-            sub_8020968(gVramBuffer + 0xD840 + script->unk8 / 2 * 128, var, 0x101);
+        script->textboxUpdatedFlag = 1;
+        if (script->textCursorTile & 1)
+            CopyCharTilesToVRAMBuffer(gVramBuffer + 0xD840 + script->textCursorTile / 2 * 128, var, 0x101);
         else
-            sub_8020968(gVramBuffer + 0xD820 + script->unk8 / 2 * 128, var, 0x101);
-        sub_8053284(script);
+            CopyCharTilesToVRAMBuffer(gVramBuffer + 0xD820 + script->textCursorTile / 2 * 128, var, 0x101);
+        AdvanceScriptTextCursor(script);
     }
 }
 
 //waiting for player to press A, B, or R to close text box.
-void sub_8052F60 (struct ScriptCtx *script) {
+void UpdateScriptParagraphWait (struct ScriptCtx *script) {
   if (gNewButtons & (A_BUTTON | B_BUTTON | R_BUTTON)) {
     PlayMusic(SFX_DIALOGUE);
     script->pointer++;
-    if (script->unkD == 1)
-      script->unk8 = 0;
+    if (script->textLayout == 1)
+      script->textCursorTile = 0;
     else
-      script->unk8 = 1;
-    script->unk1C = 0;
-    script->unkC = 0;
-    LZ77UnCompWram(g82AD2D0, gVramBuffer + 0xD800);
+      script->textCursorTile = 1;
+    script->blinkFrameCounter = 0;
+    script->textState = 0;
+    LZ77UnCompWram(gEmptyTextboxTiles, gVramBuffer + 0xD800);
     return;
   }
-  switch (script->unk1C++) {
+  switch (script->blinkFrameCounter++) {
     case 0:
-      if (script->unk8 & 1)
-        sub_8020968(gVramBuffer + 0xD840 + script->unk8 / 2 * 128, 0xA081, 0x101);
+      if (script->textCursorTile & 1)
+        CopyCharTilesToVRAMBuffer(gVramBuffer + 0xD840 + script->textCursorTile / 2 * 128, 0xA081, 0x101);
       else
-        sub_8020968(gVramBuffer + 0xD820 + script->unk8 / 2 * 128, 0xA081, 0x101);
+        CopyCharTilesToVRAMBuffer(gVramBuffer + 0xD820 + script->textCursorTile / 2 * 128, 0xA081, 0x101);
       break;
     case 15:
-      if (script->unk8 & 1)
-        sub_8020968(gVramBuffer + 0xD840 + script->unk8 / 2 * 128, 0x4081, 0x101);
+      if (script->textCursorTile & 1)
+        CopyCharTilesToVRAMBuffer(gVramBuffer + 0xD840 + script->textCursorTile / 2 * 128, 0x4081, 0x101);
       else
-        sub_8020968(gVramBuffer + 0xD820 + script->unk8 / 2 * 128, 0x4081, 0x101);
+        CopyCharTilesToVRAMBuffer(gVramBuffer + 0xD820 + script->textCursorTile / 2 * 128, 0x4081, 0x101);
       break;
     case 29:
-      script->unk1C = 0;
+      script->blinkFrameCounter = 0;
       break;
   }
 }
 
 //waiting for player to press DPAD buttons to move curosr or A, B, or R to close text box. (option text box)
-void sub_8053040 (struct ScriptCtx *script) {
+void UpdateScriptChoice (struct ScriptCtx *script) {
   if (gNewButtons & (A_BUTTON | B_BUTTON | R_BUTTON)) {
     PlayMusic(SFX_SELECT);
     script->pointer += 2;
-    if (script->unkD == 1)
-      script->unk8 = 0;
+    if (script->textLayout == 1)
+      script->textCursorTile = 0;
     else
-      script->unk8 = 1;
-    script->unk1C = 0;
-    script->unkC = 0;
-    LZ77UnCompWram(g82AD2D0, gVramBuffer + 0xD800);
+      script->textCursorTile = 1;
+    script->blinkFrameCounter = 0;
+    script->textState = 0;
+    LZ77UnCompWram(gEmptyTextboxTiles, gVramBuffer + 0xD800);
     return;
   }
-  if (gNewButtons & (DPAD_LEFT | DPAD_UP) && script->unk1E == 1) {
+  if (gNewButtons & (DPAD_LEFT | DPAD_UP) && script->choiceSelection == 1) {
     PlayMusic(SFX_MOVE_CURSOR);
-    script->unk1E = 0;
+    script->choiceSelection = 0;
   }
-  if (gNewButtons & (DPAD_RIGHT | DPAD_DOWN) && !script->unk1E) {
+  if (gNewButtons & (DPAD_RIGHT | DPAD_DOWN) && !script->choiceSelection) {
     PlayMusic(SFX_MOVE_CURSOR);
-    script->unk1E = 1;
+    script->choiceSelection = 1;
   }
-  switch (script->unk1E) {
+  switch (script->choiceSelection) {
     case 0:
-      sub_8020968(gVramBuffer + 0xD820, 0x7281, 0x101);
-      sub_8020968(gVramBuffer + 0xD800 + 0x720, 0x4081, 0x101);
+      CopyCharTilesToVRAMBuffer(gVramBuffer + 0xD820, 0x7281, 0x101);
+      CopyCharTilesToVRAMBuffer(gVramBuffer + 0xD800 + 0x720, 0x4081, 0x101);
       break;
     case 1:
-      sub_8020968(gVramBuffer + 0xD820, 0x4081, 0x101);
-      sub_8020968(gVramBuffer + 0xD800 + 0x720, 0x7281, 0x101);
+      CopyCharTilesToVRAMBuffer(gVramBuffer + 0xD820, 0x4081, 0x101);
+      CopyCharTilesToVRAMBuffer(gVramBuffer + 0xD800 + 0x720, 0x7281, 0x101);
       break;
   }
 }
 
-void sub_8053138 (struct ScriptCtx *script) {
+void ProcessScriptTextBuffer (struct ScriptCtx *script) {
   u16 var;
-  script->unk86 = 1;
-  if (script->unk22[script->unk78] <= 127) {
-    var = gUnk_8E00E30[script->unk22[script->unk78] - 32][1];
+  script->portraitShown = 1;
+  if (script->textBuffer[script->glyphIndex] <= 127) {
+    var = gCharWidthTable[script->textBuffer[script->glyphIndex] - 32][1];
     var <<= 8;
-    var |= gUnk_8E00E30[script->unk22[script->unk78] - 32][0];
-    script->unk78++;
+    var |= gCharWidthTable[script->textBuffer[script->glyphIndex] - 32][0];
+    script->glyphIndex++;
   }
   else {
-    var = script->unk22[script->unk78 + 1];
+    var = script->textBuffer[script->glyphIndex + 1];
     var <<= 8;
-    var |= script->unk22[script->unk78];
-    script->unk78 += 2;
+    var |= script->textBuffer[script->glyphIndex];
+    script->glyphIndex += 2;
   }
-  if (script->unk8 & 1)
-    sub_8020968(gVramBuffer + 0xD840 + script->unk8 / 2 * 128, var, 0x101);
+  if (script->textCursorTile & 1)
+    CopyCharTilesToVRAMBuffer(gVramBuffer + 0xD840 + script->textCursorTile / 2 * 128, var, 0x101);
   else
-    sub_8020968(gVramBuffer + 0xD820 + script->unk8 / 2 * 128, var, 0x101);
-  if (script->unkD == 1)
-    script->unk8 = gE0E674[script->unk8];
+    CopyCharTilesToVRAMBuffer(gVramBuffer + 0xD820 + script->textCursorTile / 2 * 128, var, 0x101);
+  if (script->textLayout == 1)
+    script->textCursorTile = gTextCursorTileMapD[script->textCursorTile];
   else
-    script->unk8 = gE0E754[script->unk8];
-  if (!script->unk22[script->unk78])
-    script->unkC = 0;
+    script->textCursorTile = gTextCursorTileMapC[script->textCursorTile];
+  if (!script->textBuffer[script->glyphIndex])
+    script->textState = 0;
 }
 
 //unused?
-static void sub_80531FC (struct ScriptCtx* script) {
+static void CopyCardNameToScriptBuffer (struct ScriptCtx* script) {
   int i;
-  SetCardInfo(script->unk20);
-  script->unk78 = 0;
-  script->unk78 += GetCurrentLanguageStringOffset(gCardInfo.name);
+  SetCardInfo(script->cardId);
+  script->glyphIndex = 0;
+  script->glyphIndex += GetCurrentLanguageStringOffset(gCardInfo.name);
   for (i = 0; i < 80 && gCardInfo.name[i] && gCardInfo.name[i] != '$'; i++) {
-    script->unk22[i] = gCardInfo.name[script->unk78];
-    script->unk78++;
+    script->textBuffer[i] = gCardInfo.name[script->glyphIndex];
+    script->glyphIndex++;
   }
-  script->unk22[i] = '\0';
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[i] = '\0';
+  script->glyphIndex = 0;
+  script->textState = 2;
 }
 
 void SetCurrentScript (struct ScriptCtx *scriptCtxPtr, struct Script *script) {
   scriptCtxPtr->currentScript.start = script->start;
-  scriptCtxPtr->currentScript.unk4 = script->unk4;
-  scriptCtxPtr->currentScript.unk8 = script->unk8;
+  scriptCtxPtr->currentScript.scriptFlagClear = script->scriptFlagClear;
+  scriptCtxPtr->currentScript.scriptFlagSet = script->scriptFlagSet;
 }
 
-static void sub_8053284 (struct ScriptCtx *script) {
-  if (script->unkD == 1)
-    script->unk8 = gE0E674[script->unk8];
+static void AdvanceScriptTextCursor (struct ScriptCtx *script) {
+  if (script->textLayout == 1)
+    script->textCursorTile = gTextCursorTileMapD[script->textCursorTile];
   else
-    script->unk8 = gE0E754[script->unk8];
+    script->textCursorTile = gTextCursorTileMapC[script->textCursorTile];
 }
 
-void sub_80532A8 (struct ScriptCtx* unused) {
-  LZ77UnCompWram(g82AD2D0, gVramBuffer + 0xD800);
-  CpuCopy16(g82AD48C, gVramBuffer + 0xE800, 0x500);
-  SetVBlankCallback(sub_804ECA8);
+void InitScriptTextGraphics (struct ScriptCtx* unused) {
+  LZ77UnCompWram(gEmptyTextboxTiles, gVramBuffer + 0xD800);
+  CpuCopy16(gTextboxTilemap, gVramBuffer + 0xE800, 0x500);
+  SetVBlankCallback(UploadScriptTextboxGraphicsOnVBlank);
   WaitForVBlank();
 }
 
-static void sub_80532E8 (struct ScriptCtx *script) {
+static void CopyPlayerNameToScriptBuffer (struct ScriptCtx *script) {
   int i = 0;
   if (gPlayerName[0] != 0) {
     do {
-      script->unk22[i] = gPlayerName[i];
+      script->textBuffer[i] = gPlayerName[i];
       i++;
       if (i > 79)
         break;
     } while (gPlayerName[i] != 0);
   }
-  script->unk22[i] = 0;
-  script->unk78 = 0;
-  script->unkC = 2;
+  script->textBuffer[i] = 0;
+  script->glyphIndex = 0;
+  script->textState = 2;
 }
 
-//unused (most likely inline, as the same exact code is part of sub_80526D0)
-static void sub_8053334 (struct ScriptCtx* scriptCtx) {
+//unused (most likely inline, as the same exact code is part of RunScriptLoop)
+static void RestoreDisplayAfterScript (struct ScriptCtx* scriptCtx) {
   if (gOverworld.flags & OVERWORLD_FLAG_MAP_TRANSITION)
     return;
   PlayOverworldMusic();
   scriptCtx->portraitId = PORTRAIT_NONE;
-  scriptCtx->unk84 = 0;
+  scriptCtx->portraitFrame = 0;
   DisplayPortrait(scriptCtx);
   REG_WINOUT = 0x3D3E;
   OverworldSetRegDispcnt();
   REG_BLDCNT = 0;
 }
 
-void sub_8053388 (struct ScriptCtx *script) {
-  if (script->unkD == 1)
-    script->unk8 = 0;
+void ResetScriptTextCursor (struct ScriptCtx *script) {
+  if (script->textLayout == 1)
+    script->textCursorTile = 0;
   else
-    script->unk8 = 1;
+    script->textCursorTile = 1;
 }
 
-void sub_805339C (void) {
-  sub_804EB04(gOamBuffer, 2);
+void HidePortrait (void) {
+  SetPortraitOam(gOamBuffer, 2);
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
 }
 
-void sub_80533BC (void) {
+void ShowPortraitWindow (void) {
   REG_WIN1H = 0x03ED;
   REG_WIN1V = 0x739D;
   (*(vu8 *)(REG_BASE + 0x49)) = 0x3F;
@@ -636,14 +636,14 @@ void sub_80533BC (void) {
   REG_BLDY = 7;
 }
 
-void sub_8053404 () {
-  sub_805339C();
+void HidePortraitWindow () {
+  HidePortrait();
   REG_WINOUT = 0x3D3E;
   OverworldSetRegDispcnt();
   REG_BLDCNT = 0;
 }
 
-static void sub_805342C (u8* dest, u8* src) {
+static void CopyPortraitTilesToVRAM (u8* dest, u8* src) {
   int i, j;
   for (i = 0; i < 8; dest += 512, i++)
     for (j = 0; j < 512; j++)

@@ -119,6 +119,6 @@ void DisableDisplay (void) {
 }
 
 //unused?
-static void sub_8045728 (void) {
+static void LoadOamTail (void) {
   CpuFastCopy(&gOamBuffer[0x290], (void*)(OAM + 0x290), 0x168);
 }

@@ -1,43 +1,43 @@
 #include "global.h"
 
 
-extern u16 gUnk2021D00;
-extern u8 gUnk2021D04;
+extern u16 gDigitValue;
+extern u8 gOamTileIndex;
 extern u8 gLanguage;
 
 
-void sub_8057854(void);
+void InitSystemRamAndGfx(void);
 void InitButtonMaps(void);
-void sub_80595C4(void);
+void m4aSoundInit(void);
 void m4aSoundMode(u32);
-void sub_800AEC4(void);
-void sub_800AD24(void);
+void InitializeSramAccessHelpers(void);
+void RepairSaveDataIfCorrupt(void);
 void ResetLfsrStateBit(void);
-void sub_80327C8(void);
-void sub_803276C(void);
+void CopyLinkInterruptHandlersToIwram(void);
+void InitLinkSerialHardware(void);
 void TitleScreenMain(void);
 void OverworldMain(void);
 
 //TODO: no return value
 int AgbMain (void)
 {
-    gUnk2021D04 = 0;
-    gUnk2021D00 = 0;
+    gOamTileIndex = 0;
+    gDigitValue = 0;
     gLanguage = 0;
-    sub_8057854();
+    InitSystemRamAndGfx();
     InitButtonMaps();
     REG_IME = 0;
     REG_IE = INTR_FLAG_VBLANK | INTR_FLAG_GAMEPAK;
     REG_DISPSTAT = DISPSTAT_VBLANK_INTR;
     REG_IME = 1;
     REG_DISPCNT = DISPCNT_FORCED_BLANK;
-    sub_80595C4();
+    m4aSoundInit();
     m4aSoundMode(0x0097FC00);
-    sub_800AEC4();
-    sub_800AD24();
+    InitializeSramAccessHelpers();
+    RepairSaveDataIfCorrupt();
     ResetLfsrStateBit();
-    sub_80327C8();
-    sub_803276C();
+    CopyLinkInterruptHandlersToIwram();
+    InitLinkSerialHardware();
     CopyrightScreensMain();
     TitleScreenMain();
     OverworldMain();

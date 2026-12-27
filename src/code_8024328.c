@@ -1,91 +1,91 @@
 #include "global.h"
 
-// Unreferenced empty callback stub (twin of sub_8024324, which is used as
+// Unreferenced empty callback stub (twin of HandleLinkDuelDefaultState, which is used as
 // the default entry in the duel callback table at 0x08E010A4 in data5.s).
 // Retail body is a lone `bx lr` in a 4-byte slot at 0x08024328..0x0802432B
-// (zero padding after it, as for sub_8024324 at 0x08024324).
-void sub_8024328(void)
+// (zero padding after it, as for HandleLinkDuelDefaultState at 0x08024324).
+void EmptyFunc_8024328(void)
 {
 }
 
-extern u8 g3001078[];
+extern u8 gLinkRecvBuffer[];
 
-struct Unk080C19D8Entry {
+struct LinkPacketSegment {
     u8 *ptr;
     u32 len;
 };
-extern struct Unk080C19D8Entry g80C19D8[];
+extern struct LinkPacketSegment gLinkPacketSegmentsA[];
 
-// Copies bytes from the sequential IWRAM buffer at g3001078 out through
+// Copies bytes from the sequential IWRAM buffer at gLinkRecvBuffer out through
 // each destination pointer in the NULL-terminated segment table at
 // 0x080C19D8, advancing through the buffer by each segment's length.
 // Placed in its own section so it lands at 0x080243CC between the
 // still-asm helpers in asm/code3.s (see ldscript.ld).
 __attribute__((section(".text_80243CC")))
-void sub_80243CC(void)
+void UnpackReceivedLinkDuelTurnEndPacket(void)
 {
-    u8 *src = g3001078;
+    u8 *src = gLinkRecvBuffer;
     s32 i;
     u8 *dst;
     u32 len;
-    for (i = 0; g80C19D8[i].ptr != 0; i++) {
-        dst = g80C19D8[i].ptr;
-        len = g80C19D8[i].len;
+    for (i = 0; gLinkPacketSegmentsA[i].ptr != 0; i++) {
+        dst = gLinkPacketSegmentsA[i].ptr;
+        len = gLinkPacketSegmentsA[i].len;
         while (len != 0) {
             *dst++ = *src++;
             len--;
         }
     }
 }
-extern u8 g3000C78[];
+extern u8 gLinkSendBuffer[];
 
-void sub_80325D4(void);
-void sub_80324C4(void);
-u16 sub_8032644(u8 *data, u32 len);
-void sub_8030F90(void);
+void InitializeLinkTransferState(void);
+void PerformLinkHandshakeWithRetries(void);
+u16 ComputeLinkDataChecksum(u8 *data, u32 len);
+void ExchangeLinkDataForLinkRoles(void);
 
-// Placed in .text right after sub_8024328, landing at 0x0802432C between
-// sub_8024328 and sub_8024354.
-void sub_802432C(void)
+// Placed in .text right after EmptyFunc_8024328, landing at 0x0802432C between
+// EmptyFunc_8024328 and ExchangeLinkDuelPacketWithChecksum.
+void StartZeroLengthLinkTransfer(void)
 {
-    sub_80325D4();
-    g3000C38.unkC = g3000C78;
-    g3000C38.unk10 = g3001078;
-    g3000C38.unk0 = 0;
-    sub_80324C4();
+    InitializeLinkTransferState();
+    gLinkState.sendBufferBase = gLinkSendBuffer;
+    gLinkState.recvBufferBase = gLinkRecvBuffer;
+    gLinkState.transferWordLimit = 0;
+    PerformLinkHandshakeWithRetries();
 }
 
-// Sets up the checksum state at g3000C38 over the 0x200-byte buffer at
-// g3000C78, stores its checksum, then runs sub_8030F90. Placed in .text
-// right after sub_802432C, landing at 0x08024354.
-void sub_8024354(void)
+// Sets up the checksum state at gLinkState over the 0x200-byte buffer at
+// gLinkSendBuffer, stores its checksum, then runs ExchangeLinkDataForLinkRoles. Placed in .text
+// right after StartZeroLengthLinkTransfer, landing at 0x08024354.
+void ExchangeLinkDuelPacketWithChecksum(void)
 {
-    g3000C38.unkC = g3000C78;
-    g3000C38.unk10 = g3001078;
-    g3000C38.unk0 = 0x200;
-    g3000C38.unk28 = sub_8032644(g3000C78, 0x200);
-    sub_8030F90();
+    gLinkState.sendBufferBase = gLinkSendBuffer;
+    gLinkState.recvBufferBase = gLinkRecvBuffer;
+    gLinkState.transferWordLimit = 0x200;
+    gLinkState.dataChecksum = ComputeLinkDataChecksum(gLinkSendBuffer, 0x200);
+    ExchangeLinkDataForLinkRoles();
 }
 
-struct Unk80C1A68Entry {
+struct LinkPacketChunk {
   u8 *data;
   u32 size;
 };
 
-extern struct Unk80C1A68Entry g80C1A68[];
+extern struct LinkPacketChunk gLinkPacketChunksA[];
 
 // Copies each entry's bytes from the ROM table at 0x080C1A68 into the
 // IWRAM buffer at 0x03000C78, stopping at the first entry with a NULL
 // data pointer. Placed in its own section so it lands at 0x08024414
 // between the still-asm helpers in asm/code3.s (see ldscript.ld).
 __attribute__((section(".text2_8024414")))
-void sub_8024414(void)
+void PrepareLinkDuelAttackPacket(void)
 {
-  u8 *dst = g3000C78;
+  u8 *dst = gLinkSendBuffer;
   s32 i;
-  for (i = 0; g80C1A68[i].data != 0; i++) {
-    u8 *src = g80C1A68[i].data;
-    u32 len = g80C1A68[i].size;
+  for (i = 0; gLinkPacketChunksA[i].data != 0; i++) {
+    u8 *src = gLinkPacketChunksA[i].data;
+    u32 len = gLinkPacketChunksA[i].size;
     while (len != 0) {
       *dst++ = *src++;
       len--;
@@ -93,25 +93,20 @@ void sub_8024414(void)
   }
 }
 
-struct Unk80C1BC8Entry {
-  u8 *data;
-  u32 size;
-};
-
-extern struct Unk80C1BC8Entry g80C1BC8[];
+extern struct LinkPacketChunk gLinkPacketChunksB[];
 
 // Copies each entry's bytes from the ROM table at 0x080C1BC8 into the
 // IWRAM buffer at 0x03000C78, stopping at the first entry with a NULL
 // data pointer. Placed in its own section so it lands at 0x080244B8
 // between the still-asm helpers in asm/code3.s (see ldscript.ld).
 __attribute__((section(".text2_80244B8")))
-void sub_80244B8(void)
+void PrepareLinkDuelEffectTextPacket(void)
 {
-  u8 *dst = g3000C78;
+  u8 *dst = gLinkSendBuffer;
   s32 i;
-  for (i = 0; g80C1BC8[i].data != 0; i++) {
-    u8 *src = g80C1BC8[i].data;
-    u32 len = g80C1BC8[i].size;
+  for (i = 0; gLinkPacketChunksB[i].data != 0; i++) {
+    u8 *src = gLinkPacketChunksB[i].data;
+    u32 len = gLinkPacketChunksB[i].size;
     while (len != 0) {
       *dst++ = *src++;
       len--;
@@ -125,17 +120,17 @@ struct UnkChunk
     u32 len;
 };
 
-extern struct UnkChunk g80C1948[];
+extern struct UnkChunk gLinkPacketChunksC[];
 
 __attribute__((section(".text2sub8024384")))
-void sub_8024384(void)
+void PrepareLinkDuelTurnEndPacket(void)
 {
-    u8 *dst = g3000C78;
+    u8 *dst = gLinkSendBuffer;
     s32 i;
 
-    for (i = 0; g80C1948[i].data != NULL; i++) {
-        u8 *src = g80C1948[i].data;
-        u32 len = g80C1948[i].len;
+    for (i = 0; gLinkPacketChunksC[i].data != NULL; i++) {
+        u8 *src = gLinkPacketChunksC[i].data;
+        u32 len = gLinkPacketChunksC[i].len;
 
         while (len != 0) {
             *dst++ = *src++;
@@ -149,43 +144,43 @@ struct Unk080C1B18Entry {
     u32 len;
 };
 
-extern struct Unk080C1B18Entry g80C1B18[];
-void sub_803FD48(void);
-void sub_8043EF4(void);
-void sub_8044160(u8 arg);
+extern struct Unk080C1B18Entry gLinkPacketTableC[];
+void MirrorBattleResultCode(void);
+void MirrorDuelCursorCoordinates(void);
+void SetCursorToDestForBattleResultCodes(u8 arg);
 
 __attribute__((section(".text2_802445C")))
-void sub_802445C(void)
+void UnpackReceivedLinkDuelAttackPacket(void)
 {
-    u8 *src = g3001078;
+    u8 *src = gLinkRecvBuffer;
     s32 i;
     u8 *dst;
     u32 len;
-    for (i = 0; g80C1B18[i].ptr != 0; i++) {
-        dst = g80C1B18[i].ptr;
-        len = g80C1B18[i].len;
+    for (i = 0; gLinkPacketTableC[i].ptr != 0; i++) {
+        dst = gLinkPacketTableC[i].ptr;
+        len = gLinkPacketTableC[i].len;
         while (len != 0) {
             *dst++ = *src++;
             len--;
         }
     }
-    sub_803FD48();
-    sub_8043EF4();
-    sub_8044160(gUnk2023EA0.unk18);
+    MirrorBattleResultCode();
+    MirrorDuelCursorCoordinates();
+    SetCursorToDestForBattleResultCodes(gBattleResultData.resultCode);
 }
 
-extern struct Unk080C19D8Entry g80C1C60[];
+extern struct LinkPacketSegment gLinkPacketSegmentsB[];
 
 __attribute__((section(".text2sub8024500")))
-void sub_8024500(void)
+void UnpackReceivedLinkDuelEffectTextPacket(void)
 {
-    u8 *src = g3001078;
+    u8 *src = gLinkRecvBuffer;
     s32 i;
     u8 *dst;
     u32 len;
-    for (i = 0; g80C1C60[i].ptr != 0; i++) {
-        dst = g80C1C60[i].ptr;
-        len = g80C1C60[i].len;
+    for (i = 0; gLinkPacketSegmentsB[i].ptr != 0; i++) {
+        dst = gLinkPacketSegmentsB[i].ptr;
+        len = gLinkPacketSegmentsB[i].len;
         while (len != 0) {
             *dst++ = *src++;
             len--;
@@ -193,20 +188,20 @@ void sub_8024500(void)
     }
 }
 
-extern void (*gUnk_8E010A4[])(void);
+extern void (*gLinkDuelStateHandlers[])(void);
 
 // Dispatches through the link-duel state table at 0x08E010A4 using the
-// state byte g2021D98. Placed in its own section so it lands at 0x08024548
+// state byte gLinkSendState. Placed in its own section so it lands at 0x08024548
 // between the still-asm helpers in asm/code3.s (see ldscript.ld).
 __attribute__((section(".text2sub8024548")))
-void sub_8024548(void)
+void DispatchLinkDuelSendHandler(void)
 {
-    gUnk_8E010A4[g2021D98]();
+    gLinkDuelStateHandlers[gLinkSendState]();
 }
 
 __attribute__((section(".text2sub8024568")))
-void sub_8024568(void)
+void DispatchReceivedLinkDuelPacketHandler(void)
 {
-    void (**tbl)(void) = &gUnk_8E010A4[10];
-    tbl[g3001078[0]]();
+    void (**tbl)(void) = &gLinkDuelStateHandlers[10];
+    tbl[gLinkRecvBuffer[0]]();
 }

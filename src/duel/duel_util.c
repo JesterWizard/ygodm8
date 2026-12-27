@@ -197,7 +197,7 @@ int NumCardMatchesInRow (struct DuelCard** zonePtr, unsigned short cardId) {
 // The fn seems at first to count the non-god cards in a row, but it does this by pretending god cards are empty zones.
 // So if you pass cardId=0 (empty zone), as the code does at 0x8043538, now the god cards DO get counted.
 // Basically, it only counts non-god card matches if you pass a card id, but it INCLUDES god cards as matches if you ask for an empty zone.
-int sub_8043418 (struct DuelCard** zonePtr, unsigned short cardId) {
+int NumCardMatchesInRowExcludingGodCards (struct DuelCard** zonePtr, unsigned short cardId) {
   signed char count = 0;
   unsigned char i;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
@@ -229,7 +229,7 @@ int LastNonEmptyZoneInRow (struct DuelCard** zonePtr) {
 // first card in row except god cards
 // unused
 // bug?: it increments the zone pointer before calling IsGodCard
-int sub_80434B8 (struct DuelCard** zonePtr) {
+int FirstNonEmptyZoneInRowExceptGodCards (struct DuelCard** zonePtr) {
   signed char i;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++)
     if ((*zonePtr++)->id != CARD_NONE && IsGodCard((*zonePtr++)->id) != 1)
@@ -240,7 +240,7 @@ int sub_80434B8 (struct DuelCard** zonePtr) {
 // last card in row except god cards
 // unused
 // bug?: it decrements the zone pointer before calling IsGodCard
-int sub_80434F0 (struct DuelCard** zonePtr) {
+int LastNonEmptyZoneInRowExceptGodCards (struct DuelCard** zonePtr) {
   signed char i;
   for (i = 4; i >= 0; i--)
     if ((*zonePtr--)->id != CARD_NONE && IsGodCard((*zonePtr++)->id) != 1)
@@ -253,10 +253,10 @@ int NumEmptyZonesInRow (struct DuelCard** zonePtr) {
 }
 
 int NumEmptyZonesAndGodCardsInRow (struct DuelCard** zonePtr) {
-  return (signed char)sub_8043418(zonePtr, CARD_NONE);
+  return (signed char)NumCardMatchesInRowExcludingGodCards(zonePtr, CARD_NONE);
 }
 
-int sub_8043548 (struct DuelCard** zonePtr) {
+int NumUnlockedCardsInRow (struct DuelCard** zonePtr) {
   unsigned char i;
   signed char count = 0;
   for (i = 0; i < 5; zonePtr++, i++)
@@ -265,7 +265,7 @@ int sub_8043548 (struct DuelCard** zonePtr) {
   return count;
 }
 
-int sub_8043584 (struct DuelCard** zonePtr, unsigned char type) {
+int NumCardsOfTypeInRow (struct DuelCard** zonePtr, unsigned char type) {
   unsigned char i;
   signed char count = 0;
   for (i = 0; i < 5; zonePtr++, i++)
@@ -339,7 +339,7 @@ unsigned ZoneHasUnlockedMonsterCard (struct DuelCard* zone) {
 
 //TODO: (name is greater than 31 chars, should be fine since all we have to do is make sure the first 31 chars don't match any other func name)
 //ZoneHasUnlockedFaceDownEffectMonster 
-unsigned sub_8043714 (struct DuelCard* zone) {
+unsigned ZoneHasUnlockedFaceDownEffectMonster (struct DuelCard* zone) {
   unsigned ret = 0;
   if (zone->id != CARD_NONE) {
     SetCardInfo(zone->id);
@@ -359,7 +359,7 @@ unsigned ZoneHasEquipSpell (struct DuelCard* zone) {
 }
 
 //TODO: normal as in non-equip and non-ritual; can it be continous such as Jam breeding machine?
-unsigned sub_8043790 (struct DuelCard* zone) {
+unsigned ZoneHasNormalSpell (struct DuelCard* zone) {
   return GetTypeGroup(zone->id) == TYPE_GROUP_SPELL && GetSpellType(zone->id) == SPELL_TYPE_NORMAL;
 }
 
@@ -392,7 +392,7 @@ unsigned GetNumFaceDownCardsInRow (unsigned char turnRow) {
   return count;
 }
 
-unsigned sub_80438A0 (unsigned char turnRow) {
+unsigned GetNumMonstersInRow (unsigned char turnRow) {
   unsigned char i, count = 0;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     SetCardInfo(gTurnZones[turnRow][i]->id);
@@ -461,46 +461,46 @@ unsigned GetNumCardsUnlockedInRow (unsigned char turnRow) {
 static CONST_DATA unsigned char s8E0D94C[] = __("＞");
 static CONST_DATA unsigned char s8E0D950[] = __("　");
 
-void sub_8041B38 (void);
-void sub_8041D54 (void);
+void InitTextboxDisplay (void);
+void RedrawDuelGfxExceptField (void);
 
-struct Temp {
-  unsigned short unk0;
-  unsigned short unk2;
+struct DebugCardChoice {
+  unsigned short tileOffset;
+  unsigned short cardId;
 };
 
 
 // called by unused function?
 extern u16 gNewButtons;
 extern u16 gRepeatedOrNewButtons;
-void sub_8041014 (void);
+void FlushDuelTextboxTiles (void);
 
-void sub_8043AA4 (struct Temp* arg0) {
+void DebugChooseCard (struct DebugCardChoice* arg0) {
   int i;
   int j;
   while (1) {
     for (i = 0; i <= 3; i++) {
-      SetCardInfo(arg0->unk2 + i - 1);
-      arg0->unk0 = i * 14 + 1;
+      SetCardInfo(arg0->cardId + i - 1);
+      arg0->tileOffset = i * 14 + 1;
       for (j = 0; j <= 12 && gCardInfo.name[j * 2]; j++) {
-        sub_8020968((void *)(0x02008CA0 + ((arg0->unk0 + j) << 7)), gCardInfo.name[j * 2 + 1] << 8 | gCardInfo.name[j * 2], 0x101);
+        CopyCharTilesToVRAMBuffer((void *)(0x02008CA0 + ((arg0->tileOffset + j) << 7)), gCardInfo.name[j * 2 + 1] << 8 | gCardInfo.name[j * 2], 0x101);
       }
       for (; j <= 12; j++) {
-        sub_8020968((void *)(0x02008CA0 + ((arg0->unk0 + j) << 7)), s8E0D950[1] << 8 | s8E0D950[0], 0x101);
+        CopyCharTilesToVRAMBuffer((void *)(0x02008CA0 + ((arg0->tileOffset + j) << 7)), s8E0D950[1] << 8 | s8E0D950[0], 0x101);
       }
     }
-    sub_8020968((void *)0x020093A0, s8E0D94C[1] << 8 | s8E0D94C[0], 0x101);
+    CopyCharTilesToVRAMBuffer((void *)0x020093A0, s8E0D94C[1] << 8 | s8E0D94C[0], 0x101);
     WaitForVBlank();
-    sub_8041014();
+    FlushDuelTextboxTiles();
     if (gRepeatedOrNewButtons & DPAD_UP) {
-      if (arg0->unk2 == 1)
-        arg0->unk2 = 901;
-      arg0->unk2--;
+      if (arg0->cardId == 1)
+        arg0->cardId = 901;
+      arg0->cardId--;
     }
     if (gRepeatedOrNewButtons & DPAD_DOWN) {
-      if (arg0->unk2 == 900)
-        arg0->unk2 = 0;
-      arg0->unk2++;
+      if (arg0->cardId == 900)
+        arg0->cardId = 0;
+      arg0->cardId++;
     }
     if (gNewButtons & A_BUTTON) {
       WaitForVBlank();
@@ -509,31 +509,31 @@ void sub_8043AA4 (struct Temp* arg0) {
   }
 }
 //Debug_
-void sub_8043BC8 (struct Temp* arg0) {
-  gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->id = arg0->unk2;
+void DebugPlaceCardAtCursor (struct DebugCardChoice* arg0) {
+  gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->id = arg0->cardId;
   gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->isFaceUp = 1;
   gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->isLocked = 0;
   gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->isDefending = 0;
-  gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->unkTwo = 0;
-  gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->unk4 = 0;
+  gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->reservedFlag2 = 0;
+  gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->specialSummon = 0;
   ResetPermStage(gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]);
   ResetTempStage(gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]);
   gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->willChangeSides = 0;
 }
 
-void sub_8043CAC (void) {
-  sub_8041B38();
+void InitDuelTextboxDisplay (void) {
+  InitTextboxDisplay();
 }
 
-void sub_8043CB8 (void) {}
+void EmptyFunc_8043CB8 (void) {}
 
 //debug menu that lets you place any card anywhere on the board
-void sub_8043CBC (void) {
-  struct Temp temp = {1, 1};
-  sub_8041B38();
-  sub_8043AA4(&temp);
-  sub_8043BC8(&temp);
-  sub_8041D54();
+void DebugCardPlacementMenu (void) {
+  struct DebugCardChoice temp = {1, 1};
+  InitTextboxDisplay();
+  DebugChooseCard(&temp);
+  DebugPlaceCardAtCursor(&temp);
+  RedrawDuelGfxExceptField();
 }
 
 inline unsigned short DrawTopDeckCard (unsigned char turn) {

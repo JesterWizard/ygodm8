@@ -55,7 +55,7 @@ extern unsigned short gFilteredInput;
 extern unsigned short gOamBuffer[];
 
 struct Oam {
-  unsigned short unk0;
+  unsigned short duration;
   unsigned short *oam;
 };
 
@@ -63,12 +63,12 @@ extern struct Oam *gCursorSpritesStaticFrames[];
 extern struct Oam *gCursorSpritesAnimatedFrames[];
 extern struct Oam *gCardPasswordDigitSprites[];
 
-extern unsigned char g80C1DD4[]; // ptr to compressed graphics data?
-extern unsigned short g80C5840[]; // palette chunk?
-extern unsigned g80C61B8[]; // ptr to compressed graphics data?
-extern unsigned short g80C58C0[][30]; // tilemap/layers?
-extern unsigned short g80C5EF0[]; // palette data?
-extern unsigned short g80C5D70[]; // palette data?
+extern unsigned char gCompressedGfxB[]; // ptr to compressed graphics data?
+extern unsigned short gPaletteChunkA[]; // palette chunk?
+extern unsigned gCompressedGfxA[]; // ptr to compressed graphics data?
+extern unsigned short gTilemapRowsA[][30]; // tilemap/layers?
+extern unsigned short gPaletteDataA[]; // palette data?
+extern unsigned short gPaletteDataB[]; // palette data?
 
 
 unsigned PasswordTerminalMain (void) {
@@ -454,7 +454,7 @@ static void InitPasswordTerminalData (void) {
   sTerminal->numpadDigitAnimationCounter = 0;
 }
 
-static void sub_8025BA0 (void) {
+static void EmptyFunc_8025BA0 (void) {
 }
 
 static void MoveCurrentDisplayDigitLeft (void) {
@@ -629,13 +629,13 @@ static void InitOAMBuffer (void) {
 
 static void LoadTerminalGraphics (void) {
   unsigned i;
-  HuffUnCompAndDeltaDecode(g80C1DD4, gBgVram.cbb0, 0x4000);
-  CpuCopy32(g80C5840, gPaletteBuffer, 0x80);
+  HuffUnCompAndDeltaDecode(gCompressedGfxB, gBgVram.cbb0, 0x4000);
+  CpuCopy32(gPaletteChunkA, gPaletteBuffer, 0x80);
   for (i = 0; i < 20; i++)
-    CpuCopy32(g80C58C0[i], gBgVram.sbb1F[i], 60);
-  LZ77UnCompWram(g80C61B8, gBgVram.cbb4);
-  CpuCopy32(g80C5EF0, gPaletteBuffer + 256, 96);
-  CpuCopy32(g80C5D70, gPaletteBuffer + 256 + 48, 64);
+    CpuCopy32(gTilemapRowsA[i], gBgVram.sbb1F[i], 60);
+  LZ77UnCompWram(gCompressedGfxA, gBgVram.cbb4);
+  CpuCopy32(gPaletteDataA, gPaletteBuffer + 256, 96);
+  CpuCopy32(gPaletteDataB, gPaletteBuffer + 256 + 48, 64);
 }
 
 static void EnableTerminalDisplay (void) {
@@ -646,7 +646,7 @@ static void EnableTerminalDisplay (void) {
 static void EmptyFunc_8026014 (void) {
 }
 
-static void sub_8026018 (void) {
+static void EmptyFunc_8026018 (void) {
 }
 
 static void InitializeTerminalDisplay (void) {
@@ -660,7 +660,7 @@ static void InitializeTerminalDisplay (void) {
   LoadBgOffsets();
 }
 
-static void sub_802605C (void) {
+static void EmptyFunc_802605C (void) {
 }
 
 static void RefreshGraphicsAndSprites (void) {

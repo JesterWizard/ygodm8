@@ -3,7 +3,7 @@
 
 
 
-	.section .text_after_sub_8024D40
+	.section .text_after_8024D40
 	.section .text_after_FadeToBlack
 
 	.section .text_after_8024F40
@@ -12,11 +12,11 @@
 	.section .text_after_8025000
 
 	.section .text_after_8025048
-	.section .text_after_sub_80250A8
+	.section .text_after_80250A8
 
 	.section .text_after_8025108
-	.section .text_after_sub_8025168
-	.section .text_after_sub_802516C
+	.section .text_after_8025168
+	.section .text_after_802516C
 
 	.section .text_after_8025170
 

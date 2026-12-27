@@ -1,18 +1,18 @@
 #include "global.h"
 
-extern const u8* gUnk_8E00E30[];
-extern u8 g8DF1C2A[];
-extern u8 g8DF3C00[];
+extern const u8* gCharWidthTable[];
+extern u8 gFont1bpp[];
+extern u8 gLargeFont1bpp[];
 
-static void sub_80214BC (u32*, u16, u16);
-static void sub_80214F4 (u32*, u16, u16);
+static void CopySmallFontGlyphTo4bpp (u32*, u16, u16);
+static void CopySmallFontGlyphTo8bpp (u32*, u16, u16);
 static void Convert1bppTo4bpp (u8*, u32*, u16);
-static void sub_8021584 (u32*, u16, u16);
-static void sub_80215BC (u32*, u16, u16);
-static void sub_80215F4 (u8*, u32*, u16);
-static void sub_8021664 (u32*, u16);
-static void sub_8021688 (u32*, u16);
-static void sub_80216D0 (u32* arg0);
+static void CopyLargeFontGlyphTo4bpp (u32*, u16, u16);
+static void ClearLargeFontGlyphTiles (u32*, u16, u16);
+static void ConvertLargeFont1bppTo4bpp (u8*, u32*, u16);
+static void AddSmallGlyphShadow (u32*, u16);
+static void AddLargeGlyphShadow (u32*, u16);
+static void MakeSmallGlyphBold (u32* arg0);
 
 unsigned short GetCurrentLanguageStringOffset (const unsigned char* name)
 {
@@ -265,7 +265,7 @@ const unsigned char* GetCurrentLanguageString (const unsigned char* name)
     return name;
 }
 
-void sub_8020968 (void* arg00, u16 arg1, u16 arg2)
+void CopyCharTilesToVRAMBuffer (void* arg00, u16 arg1, u16 arg2)
 {
     u32* arg0 = arg00; //TODO: figure out a way to make vram buffer a type that can be converted to u32* in a non-UB way.
     u16 r2 = (arg1 & 0xFF) << 8 | (arg1 & 0xFF00) >> 8;
@@ -273,29 +273,29 @@ void sub_8020968 (void* arg00, u16 arg1, u16 arg2)
     switch (arg2 & 0x1F00)
     {
     case 0:
-        sub_80214BC(arg0, r2, arg2);
+        CopySmallFontGlyphTo4bpp(arg0, r2, arg2);
         break;
     case 0x800:
-        sub_80214BC(arg0, r2, arg2);
-        sub_8021664(arg0, arg2);
+        CopySmallFontGlyphTo4bpp(arg0, r2, arg2);
+        AddSmallGlyphShadow(arg0, arg2);
         break;
     case 0x1800:
-        sub_80214BC(arg0, r2, arg2);
-        sub_80216D0(arg0);
-        sub_8021664(arg0, arg2);
+        CopySmallFontGlyphTo4bpp(arg0, r2, arg2);
+        MakeSmallGlyphBold(arg0);
+        AddSmallGlyphShadow(arg0, arg2);
         break;
     case 0x400:
-        sub_80214F4(arg0, r2, arg2);
+        CopySmallFontGlyphTo8bpp(arg0, r2, arg2);
         break;
     case 0x100:
-        sub_8021584(arg0, r2, arg2);
+        CopyLargeFontGlyphTo4bpp(arg0, r2, arg2);
         break;
     case 0x900:
-        sub_8021584(arg0, r2, arg2);
-        sub_8021688(arg0, arg2);
+        CopyLargeFontGlyphTo4bpp(arg0, r2, arg2);
+        AddLargeGlyphShadow(arg0, arg2);
         break;
     case 0x500:
-        sub_80215BC(arg0, r2, arg2);
+        ClearLargeFontGlyphTiles(arg0, r2, arg2);
         break;
     }
 }
@@ -318,9 +318,9 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
         {
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -328,7 +328,7 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
                 r1 = name[0] << 8 | name[1];
                 name += 2;
             }
-            sub_80214BC(arg0, r1, arg2);
+            CopySmallFontGlyphTo4bpp(arg0, r1, arg2);
             arg0 += 8;
         }
         break;
@@ -337,9 +337,9 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
         {
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -347,8 +347,8 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
                 r1 = name[0] << 8 | name[1];
                 name += 2;
             }
-            sub_80214BC(arg0, r1, arg2);
-            sub_8021664(arg0, arg2);
+            CopySmallFontGlyphTo4bpp(arg0, r1, arg2);
+            AddSmallGlyphShadow(arg0, arg2);
             arg0 += 8;
         }
         break;
@@ -357,9 +357,9 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
         {
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -367,9 +367,9 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
                 r1 = name[0] << 8 | name[1];
                 name += 2;
             }
-            sub_80214BC(arg0, r1, arg2);
-            sub_80216D0(arg0);
-            sub_8021664(arg0, arg2);
+            CopySmallFontGlyphTo4bpp(arg0, r1, arg2);
+            MakeSmallGlyphBold(arg0);
+            AddSmallGlyphShadow(arg0, arg2);
             arg0 += 8;
         }
         break;
@@ -378,9 +378,9 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
         {
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -388,8 +388,8 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
                 r1 = name[0] << 8 | name[1];
                 name += 2;
             }
-            sub_80214BC(arg0, r1, arg2);
-            sub_80216D0(arg0);
+            CopySmallFontGlyphTo4bpp(arg0, r1, arg2);
+            MakeSmallGlyphBold(arg0);
             arg0 += 8;
         }
         break;
@@ -398,9 +398,9 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
         {
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -408,7 +408,7 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
                 r1 = name[0] << 8 | name[1];
                 name += 2;
             }
-            sub_80214F4(arg0, r1, arg2);
+            CopySmallFontGlyphTo8bpp(arg0, r1, arg2);
             arg0 += 16;
         }
         break;
@@ -417,9 +417,9 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
         {
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -427,7 +427,7 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
                 r1 = name[0] << 8 | name[1];
                 name += 2;
             }
-            sub_8021584(arg0, r1, arg2);
+            CopyLargeFontGlyphTo4bpp(arg0, r1, arg2);
             if (r7)
                 arg0 += 24;
             else
@@ -440,9 +440,9 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
         {
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -450,8 +450,8 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
                 r1 = name[0] << 8 | name[1];
                 name += 2;
             }
-            sub_8021584(arg0, r1, arg2);
-            sub_8021688(arg0, arg2);
+            CopyLargeFontGlyphTo4bpp(arg0, r1, arg2);
+            AddLargeGlyphShadow(arg0, arg2);
             if (r7)
                 arg0 += 24;
             else
@@ -464,9 +464,9 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
         {
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -474,7 +474,7 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
                 r1 = name[0] << 8 | name[1];
                 name += 2;
             }
-            sub_80215BC(arg0, r1, arg2);
+            ClearLargeFontGlyphTiles(arg0, r1, arg2);
             if (r7)
                 arg0 += 48;
             else
@@ -485,7 +485,7 @@ void CopyStringTilesToVRAMBuffer(void* arg00, const u8* namee, unsigned arg22)
     }
 }
 
-void sub_8020DB8 (u32* arg0, const u8* name, u16 arg2)
+void CopyZeroTerminatedStringTilesToVRAMBuffer (u32* arg0, const u8* name, u16 arg2)
 {
     u16 r1;
     bool32 r7;
@@ -499,9 +499,9 @@ void sub_8020DB8 (u32* arg0, const u8* name, u16 arg2)
         {
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -509,7 +509,7 @@ void sub_8020DB8 (u32* arg0, const u8* name, u16 arg2)
                 r1 = name[0] << 8 | name[1];
                 name += 2;
             }
-            sub_80214BC(arg0, r1, arg2);
+            CopySmallFontGlyphTo4bpp(arg0, r1, arg2);
             arg0 += 8;
         }
         break;
@@ -519,9 +519,9 @@ void sub_8020DB8 (u32* arg0, const u8* name, u16 arg2)
             u16 r1;
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -529,8 +529,8 @@ void sub_8020DB8 (u32* arg0, const u8* name, u16 arg2)
                 r1 = name[0] << 8 | name[1];
                 name += 2;
             }
-            sub_80214BC(arg0, r1, arg2);
-            sub_8021664(arg0, arg2);
+            CopySmallFontGlyphTo4bpp(arg0, r1, arg2);
+            AddSmallGlyphShadow(arg0, arg2);
             arg0 += 8;
         }
         break;
@@ -540,9 +540,9 @@ void sub_8020DB8 (u32* arg0, const u8* name, u16 arg2)
             u16 r1;
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -550,9 +550,9 @@ void sub_8020DB8 (u32* arg0, const u8* name, u16 arg2)
                 r1 = name[0] << 8 | name[1];
                 name += 2;
             }
-            sub_80214BC(arg0, r1, arg2);
-            sub_80216D0(arg0);
-            sub_8021664(arg0, arg2);
+            CopySmallFontGlyphTo4bpp(arg0, r1, arg2);
+            MakeSmallGlyphBold(arg0);
+            AddSmallGlyphShadow(arg0, arg2);
             arg0 += 8;
         }
         break;
@@ -562,9 +562,9 @@ void sub_8020DB8 (u32* arg0, const u8* name, u16 arg2)
             u16 r1;
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -572,8 +572,8 @@ void sub_8020DB8 (u32* arg0, const u8* name, u16 arg2)
                 r1 = name[0] << 8 | name[1];
                 name += 2;
             }
-            sub_80214BC(arg0, r1, arg2);
-            sub_80216D0(arg0);
+            CopySmallFontGlyphTo4bpp(arg0, r1, arg2);
+            MakeSmallGlyphBold(arg0);
             arg0 += 8;
         }
         break;
@@ -583,9 +583,9 @@ void sub_8020DB8 (u32* arg0, const u8* name, u16 arg2)
             u16 r1;
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -593,7 +593,7 @@ void sub_8020DB8 (u32* arg0, const u8* name, u16 arg2)
                 r1 = name[0] << 8 | name[1];
                 name += 2;
             }
-            sub_80214F4(arg0, r1, arg2);
+            CopySmallFontGlyphTo8bpp(arg0, r1, arg2);
             arg0 += 16;
         }
         break;
@@ -603,9 +603,9 @@ void sub_8020DB8 (u32* arg0, const u8* name, u16 arg2)
             u16 r1;
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -613,7 +613,7 @@ void sub_8020DB8 (u32* arg0, const u8* name, u16 arg2)
                 r1 = name[0] << 8 | name[1];
                 name += 2;
             }
-            sub_8021584(arg0, r1, arg2);
+            CopyLargeFontGlyphTo4bpp(arg0, r1, arg2);
             if (r7)
                 arg0 += 24;
             else
@@ -627,9 +627,9 @@ void sub_8020DB8 (u32* arg0, const u8* name, u16 arg2)
             u16 r1;
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -637,8 +637,8 @@ void sub_8020DB8 (u32* arg0, const u8* name, u16 arg2)
                 r1 = name[0] << 8 | name[1];
                 name += 2;
             }
-            sub_8021584(arg0, r1, arg2);
-            sub_8021688(arg0, arg2);
+            CopyLargeFontGlyphTo4bpp(arg0, r1, arg2);
+            AddLargeGlyphShadow(arg0, arg2);
             if (r7)
                 arg0 += 24;
             else
@@ -652,9 +652,9 @@ void sub_8020DB8 (u32* arg0, const u8* name, u16 arg2)
             u16 r1;
             if (*name <= 127)
             {
-                r1 = gUnk_8E00E30[*name - 32][0];
+                r1 = gCharWidthTable[*name - 32][0];
                 r1 <<= 8;
-                r1 |= gUnk_8E00E30[*name - 32][1];
+                r1 |= gCharWidthTable[*name - 32][1];
                 name++;
             }
             else
@@ -662,7 +662,7 @@ void sub_8020DB8 (u32* arg0, const u8* name, u16 arg2)
                 r1 = name[0] << 8 | name[1];
                 name += 2;
             }
-            sub_80215BC(arg0, r1, arg2);
+            ClearLargeFontGlyphTiles(arg0, r1, arg2);
             if (r7)
                 arg0 += 48;
             else
@@ -673,7 +673,7 @@ void sub_8020DB8 (u32* arg0, const u8* name, u16 arg2)
     }
 }
 
-static u16 sub_80210B8 (u16 arg0)
+static u16 ConvertCharCodeToGlyphIndex (u16 arg0)
 {
     u16 r2;
 
@@ -700,7 +700,7 @@ static u16 sub_80210B8 (u16 arg0)
     return arg0;
 }
 
-static void sub_8021138 (u8* r7, u32* r8, u16 r6)
+static void Convert1bppTo8bpp (u8* r7, u32* r8, u16 r6)
 {
     u8 i, j, r2;
     u32 r4;
@@ -731,7 +731,7 @@ static void sub_8021138 (u8* r7, u32* r8, u16 r6)
 }
 
 /*
-static void sub_80211D4 (u8* unused0, u32* arg1, u16 ok)
+static void ClearGlyphTiles (u8* unused0, u32* arg1, u16 ok)
 {
   u8 i, j, k;
   for (i = 0; i < 2; i++) {
@@ -750,7 +750,7 @@ static void sub_80211D4 (u8* unused0, u32* arg1, u16 ok)
   }
 }*/
 //Fakematch
-static void sub_80211D4 (u8* unused0, u32* arg1, u16 unused2)
+static void ClearGlyphTiles (u8* unused0, u32* arg1, u16 unused2)
 {
   u8 i, j, k;
   register u32 v asm("r1");
@@ -779,7 +779,7 @@ static void sub_80211D4 (u8* unused0, u32* arg1, u16 unused2)
   }
 }
 
-static void sub_8021234 (u8* arg0, u32* arg1, u16 arg2, u16* arg3) {
+static void ConvertWideGlyph1bppTo4bpp (u8* arg0, u32* arg1, u16 arg2, u16* arg3) {
   u8 i, j;
   u16 r2;
   u32 r4;
@@ -867,12 +867,12 @@ static void sub_8021234 (u8* arg0, u32* arg1, u16 arg2, u16* arg3) {
   }
 }
 
-static void sub_80214BC (u32* arg0, u16 arg1, u16 arg2) {
-  Convert1bppTo4bpp(&g8DF1C2A[sub_80210B8(arg1) * 10], arg0, arg2);
+static void CopySmallFontGlyphTo4bpp (u32* arg0, u16 arg1, u16 arg2) {
+  Convert1bppTo4bpp(&gFont1bpp[ConvertCharCodeToGlyphIndex(arg1) * 10], arg0, arg2);
 }
 
-static void sub_80214F4 (u32* arg0, u16 arg1, u16 arg2) {
-  sub_8021138(&g8DF1C2A[sub_80210B8(arg1) * 10], arg0, arg2);
+static void CopySmallFontGlyphTo8bpp (u32* arg0, u16 arg1, u16 arg2) {
+  Convert1bppTo8bpp(&gFont1bpp[ConvertCharCodeToGlyphIndex(arg1) * 10], arg0, arg2);
 }
 
 static void Convert1bppTo4bpp (u8* arg0, u32* arg1, u16 unused2) {
@@ -891,15 +891,15 @@ static void Convert1bppTo4bpp (u8* arg0, u32* arg1, u16 unused2) {
   }
 }
 
-static void sub_8021584 (u32* arg0, u16 arg1, u16 arg2) {
-  sub_80215F4(&g8DF3C00[sub_80210B8(arg1) * 18], arg0, arg2);
+static void CopyLargeFontGlyphTo4bpp (u32* arg0, u16 arg1, u16 arg2) {
+  ConvertLargeFont1bppTo4bpp(&gLargeFont1bpp[ConvertCharCodeToGlyphIndex(arg1) * 18], arg0, arg2);
 }
 
-static void sub_80215BC (u32* arg0, u16 arg1, u16 arg2) {
-  sub_80211D4(&g8DF3C00[sub_80210B8(arg1) * 18], arg0, arg2);
+static void ClearLargeFontGlyphTiles (u32* arg0, u16 arg1, u16 arg2) {
+  ClearGlyphTiles(&gLargeFont1bpp[ConvertCharCodeToGlyphIndex(arg1) * 18], arg0, arg2);
 }
 
-static void sub_80215F4 (u8* arg0, u32* arg1, u16 unused2) {
+static void ConvertLargeFont1bppTo4bpp (u8* arg0, u32* arg1, u16 unused2) {
   u8 i, j, k;
   for (i = 0; i < 2; i++) {
     for (j = 0; j < 8; j++) {
@@ -919,7 +919,7 @@ static void sub_80215F4 (u8* arg0, u32* arg1, u16 unused2) {
   }
 }
 
-static void sub_8021664 (u32* arg0, u16 unused1) {
+static void AddSmallGlyphShadow (u32* arg0, u16 unused1) {
   u8 i;
   u32 r1 = arg0[0];
   for (i = 0; i < 7; i++) {
@@ -932,7 +932,7 @@ static void sub_8021664 (u32* arg0, u16 unused1) {
   }
 }
 
-static void sub_8021688 (u32* arg0, u16 unused1) {
+static void AddLargeGlyphShadow (u32* arg0, u16 unused1) {
   u8 i;
   u32 r2 = arg0[0];
   u32 r1;
@@ -955,7 +955,7 @@ static void sub_8021688 (u32* arg0, u16 unused1) {
   }
 }
 
-static void sub_80216D0 (u32* arg0) {
+static void MakeSmallGlyphBold (u32* arg0) {
   u8 i;
   for (i = 0; i < 7; i++) {
     *arg0 |= *arg0 << 4;
@@ -964,8 +964,8 @@ static void sub_80216D0 (u32* arg0) {
 }
 
 //unused
-static void sub_80216E8 (u32* arg0, u16 arg1, u16 arg2, u16* arg3) {
+static void CopyWideFontGlyph (u32* arg0, u16 arg1, u16 arg2, u16* arg3) {
   u8* temp; //uninitialized var
-  sub_80210B8((arg1 & 0xFF) << 8 | (arg1 & 0xFF00) >> 8);
-  sub_8021234(temp, arg0, arg2, arg3);
+  ConvertCharCodeToGlyphIndex((arg1 & 0xFF) << 8 | (arg1 & 0xFF00) >> 8);
+  ConvertWideGlyph1bppTo4bpp(temp, arg0, arg2, arg3);
 }

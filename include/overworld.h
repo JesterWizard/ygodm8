@@ -940,12 +940,12 @@ enum OverworldBackground {
 };
 
 void OverworldMain (void);
-void sub_804DF5C (int objectId);
-void sub_804EB04 (struct OamData* arg0, u8 arg1);
+void LoadObjectCurrentSpriteFrame (int objectId);
+void SetPortraitOam (struct OamData* arg0, u8 arg1);
 void LoadPortraitGfx (u8 portraitId, u8 expression);
-void sub_804EC4C (void);
-void sub_804EC64 (void);
-void sub_804ECA8 (void);
+void UploadOverworldGraphicsBuffers (void);
+void UploadPortraitAndTextboxGraphics (void);
+void UploadScriptTextboxGraphicsOnVBlank (void);
 void OverworldLoadGraphics (void);
 void CopyOverworldBgGraphics (void);
 void SetBg3Regs (void);
@@ -953,53 +953,53 @@ void SetBg2Regs (void);
 void SetBg1Regs (void);
 void SetBg0Data (void);
 void LoadSpriteGraphics (void);
-void sub_804E518 (u8 arg0);
-void sub_804E618 (void);
-void sub_804EBE4 (void);
-void sub_804F580 (void);
-void sub_804F598 (void);
+void UpdateObjectSpriteAnimationFrame (u8 arg0);
+void SortOverworldObjectsByY (void);
+void WriteAllObjectSpriteAndShadowOam (void);
+void CopyOverworldEntityPalettesToBuffer (void);
+void CopyTextboxFontPaletteToBuffer (void);
 
 //script structs
 struct Script
 {
     u8* start;
-    struct Script* unk4; // script to execute when flag is cleared/selected yes/duel won...
-    struct Script* unk8; // script to execute when flag is set/selected no/duel lost...
+    struct Script* scriptFlagClear; // script to execute when flag is cleared/selected yes/duel won...
+    struct Script* scriptFlagSet; // script to execute when flag is set/selected no/duel lost...
 };
 
 //TODO: rename to ScriptContext?
 struct ScriptCtx {
   unsigned short portraitId;
   u32 pointer; // rename to offset?
-  u32 unk8; //current glyph offset?
-  u8 unkC;
-  u8 unkD;
+  u32 textCursorTile; //current glyph offset?
+  u8 textState;
+  u8 textLayout;
   struct Script currentScript;
-  u16 unk1C; //frame counter for text cursor when waiting for user input
-  u8 unk1E; //decides the next script to be executed based on certain outcomes
-  u16 unk20;
-  u8 unk22[0x52];
-  u16 unk74;
-  u16 unk76;
-  u8 unk78;
-  u16 unk7A;
-  u16 unk7C;
-  u16 unk7E;
-  u16 unk80;
-  u16 unk82;
-  u8 unk84;
-  u8 unk85;
-  u8 unk86;
+  u16 blinkFrameCounter; //frame counter for text cursor when waiting for user input
+  u8 choiceSelection; //decides the next script to be executed based on certain outcomes
+  u16 cardId;
+  u8 textBuffer[0x52];
+  u16 textScrollX;
+  u16 textScrollY;
+  u8 glyphIndex;
+  u16 blinkPeriod;
+  u16 textPageFlag;
+  u16 textCursorKind;
+  u16 textEnabledFlag;
+  u16 textboxUpdatedFlag;
+  u8 portraitFrame;
+  u8 portraitVariant;
+  u8 portraitShown;
 };
 
 /* Exported for InitiateScript / script interpreter hooks (avoid CallThumb on MyBoy). */
 void SetCurrentScript(struct ScriptCtx *, struct Script *);
-void sub_80527E8(struct ScriptCtx *);
-void sub_8052F60(struct ScriptCtx *);
-void sub_8053040(struct ScriptCtx *);
-void sub_8053138(struct ScriptCtx *);
-void sub_80532A8(struct ScriptCtx *);
-void sub_8053388(struct ScriptCtx *);
+void ExecuteScriptCommand(struct ScriptCtx *);
+void UpdateScriptParagraphWait(struct ScriptCtx *);
+void UpdateScriptChoice(struct ScriptCtx *);
+void ProcessScriptTextBuffer(struct ScriptCtx *);
+void InitScriptTextGraphics(struct ScriptCtx *);
+void ResetScriptTextCursor(struct ScriptCtx *);
 
 //TODO: change terminology from Map to Location? (struct OverworldLocation)
 
@@ -1008,11 +1008,11 @@ struct Map //MapHeader?
 {
     u16 id;
     u16 state;
-    u16 unk4; //which connection the player came from?
-    u8 unk6;
-    u16 unk8;
-    u16 unkA;
-    u16 unkC;
+    u16 entryConnection; //which connection the player came from?
+    u8 connectionIndex;
+    u16 nextMapId;
+    u16 nextMapState;
+    u16 nextConnection;
 };
 
 //struct OverworldObject
@@ -1022,43 +1022,43 @@ struct Object
     u8 direction; //facing D L U R
     s16 x; //pos[0]?
     s16 y; //pos[1]?
-    s16 unk8;
-    u8 unkA;
-    u16 unkC;
-    u8 unkE;
-    u8 unkF;
+    s16 elevation;
+    u8 scriptYOffset;
+    u16 collisionTile;
+    u8 animFrame;
+    u8 fillerF;
     struct Script *scriptA;
     struct Script *scriptR;
     unsigned char motionState;
-    s16 unk1A;
-    u8 unk1C;
+    s16 wanderTimer;
+    u8 reactionBubbleType;
     u8 hasShadow : 1;
     u8 facePlayer : 1;
     u8 wander : 1;
-    u8 unk1Dl : 1;
+    u8 isFollower : 1;
     u8 enableBlending : 1;
-    u8 unk1E;
+    u8 filler1E;
 };
 
 struct Overworld
 {
     struct Map map; //inline instead?
     struct Object objects[15];
-    unsigned char unk1F0;
-    unsigned char unk1F1;
-    unsigned char unk1F2;
-    unsigned char unk1F3;
-    struct Script *unk1F4[5];
-    struct Script *unk208[5];
-    signed short unk21C[15];
-    unsigned char unk23A;
-    u16 *unk23C; //collision data
+    unsigned char followerPresenceFlags;
+    unsigned char filler1F1;
+    unsigned char filler1F2;
+    unsigned char filler1F3;
+    struct Script *entryScripts[5];
+    struct Script *exitScripts[5];
+    signed short objectSortOrder[15];
+    unsigned char playerDrawOrderIndex;
+    u16 *collisionData; //collision data
     unsigned char flags;
     unsigned short music;
-    long unk244;
-    long unk248;
-    s16 unk24C; // used when the screen shakes due to earthquake effect; it modifies the background and sprite y position
-    s16 unk24E; // ^same but x position
+    long shakeFrameCounter;
+    long shakePatternIndex;
+    s16 shakeOffsetY; // used when the screen shakes due to earthquake effect; it modifies the background and sprite y position
+    s16 shakeOffsetX; // ^same but x position
     enum OverworldBackground background;
 };
 
@@ -1072,25 +1072,25 @@ struct ObjectData {
   unsigned char hasShadow : 1;
   unsigned char facePlayer : 1;
   unsigned char wander : 1;
-  unsigned char unk11; //elevation? modifies y coord of sprite (y -= unk11)
+  unsigned char elevation; //elevation? modifies y coord of sprite (y -= elevation)
                        //(the higher the value, the higher the sprite is on the screen)
 };
 
 struct MapScript
 {
-    struct Script *unk0;
-    unsigned char unk4;  //unused?? //mapid, map connection
-    unsigned char unk5;  //unused??
+    struct Script *script;
+    unsigned char connectedMapId;  //unused?? //mapid, map connection
+    unsigned char connectedMapConnection;  //unused??
 };
 
 struct MapData
 {
     struct ObjectData objects[16];  //terminated by a -1 (0xFFFF) spriteId
-    struct MapScript unk140[5];
-    struct MapScript unk168[5];
+    struct MapScript entryScripts[5];
+    struct MapScript exitScripts[5];
     struct ObjectData playerInitialState[5]; //TODO: playerInitialStates? // num_connections (including world map)
     u16 music;
-    u8 unk1F6; //bitfield?
+    u8 followerFlags; //bitfield?
 };
 
 extern struct Overworld gOverworld;
@@ -1098,32 +1098,32 @@ extern u16* gMapCollisions[]; //gMapCollisionData
 extern struct MapData** gMapData[]; //0xE19274
 
 extern unsigned char * gOverworldEntitySprites[];
-extern u16 gUnk08103264[];
-extern u16 g8103284[];
-extern u16 g81032A2[];
-extern struct Script* g8F04040;
+extern u16 gBgTileOffsetTable[];
+extern u16 gEntityTileOffsets[];
+extern u16 gReactionBubbleOffsets[];
+extern struct Script* gNullScript;
 
-void sub_8052088(u8);
-void sub_804DF5C(int);
-void sub_804EF10 (void);
+void UpdateObjectElevation(u8);
+void LoadObjectCurrentSpriteFrame(int);
+void RefreshOverworldSpritesAfterMovement (void);
 void InitiateScript (struct Script *);
-u16 sub_80520E0(u8 x, u8 y);
+u16 GetCollisionTileAtPosition(u8 x, u8 y);
 u32 CheckFlag(u32);
 
 
-void sub_8053388(struct ScriptCtx *script);
-void sub_805339C (void);
-void sub_80533BC (void);
-void sub_8053404 ();  //TODO: implicit declaration
-void sub_8053CF0 (u8 obj, s16 x, s16 y, u16 arg3, struct ScriptCtx* script);
-void sub_8053D50(u8, u8, struct ScriptCtx *script);
-void sub_8053D88(u8, u8, u8, struct ScriptCtx *script);
-void sub_8053E34(u8);
-inline void sub_8053E94(struct ScriptCtx* script);
+void ResetScriptTextCursor(struct ScriptCtx *script);
+void HidePortrait (void);
+void ShowPortraitWindow (void);
+void HidePortraitWindow ();  //TODO: implicit declaration
+void CmdSetObjectPosition (u8 obj, s16 x, s16 y, u16 arg3, struct ScriptCtx* script);
+void CmdSwapObjectSprite(u8, u8, struct ScriptCtx *script);
+void CmdSlideObject(u8, u8, u8, struct ScriptCtx *script);
+void CmdFadeScreen(u8);
+inline void TestDefeatedArkanaThroughStrings(struct ScriptCtx* script);
 
 
-extern const u32 g8E0E4CC[];
-extern const u32 g8E0E53C[];
+extern const u32 gTextCursorTileMapB[];
+extern const u32 gTextCursorTileMapA[];
 
 void ClearFlag(u32);
 void DuelTrunkMenu(void);
@@ -1131,64 +1131,63 @@ void OverworldSetRegDispcnt2(void);
 
 
 
-void sub_805345C(u8, u8, u8, u8, struct ScriptCtx *script);
-void sub_8034FE0(void);
-void sub_8053520(u8, s16, s16, u16, u8, u8, struct ScriptCtx *script);
-void sub_8053984(u8, u8, struct ScriptCtx *script);
-void sub_8053A74(u8, u8, struct ScriptCtx *script);
-void sub_8053884(u16, u8, struct ScriptCtx *script);
-void sub_8054AB0(u8, struct ScriptCtx *script);
-void sub_804F218(void);
+void CmdMoveObject(u8, u8, u8, u8, struct ScriptCtx *script);
+void StopFootstepSound(void);
+void CmdShowObject(u8, s16, s16, u16, u8, u8, struct ScriptCtx *script);
+void CmdWalkObjectX(u8, u8, struct ScriptCtx *script);
+void CmdWalkObjectY(u8, u8, struct ScriptCtx *script);
+void CmdObjectEffect(u16, u8, struct ScriptCtx *script);
+void CmdSpecialCommand(u8, struct ScriptCtx *script);
+void RefreshOverworldObjectsAndTextboxForScript(void);
 
 
-void sub_8053C18(struct ScriptCtx *script, u8);
-unsigned sub_80524A4(u16);
-void sub_805339C(void);
+void CmdConditionCheck(struct ScriptCtx *script, u8);
+unsigned GetConnectedMapId(u16);
+void HidePortrait(void);
 void OverworldSetRegDispcnt(void);
-void sub_8053B40(u8, u16, struct ScriptCtx *script);
-void sub_80512E0(struct ScriptCtx *script, u8);
+void CmdReaction(u8, u16, struct ScriptCtx *script);
+void RunScriptGfxEffect(struct ScriptCtx *script, u8);
 
 void PlayOverworldMusic (void);
 
 
-void sub_804F750(u8);
+void FadeOutMusicAndScreen(u8);
 
-void sub_80523EC(u16, u16, u16);
-void sub_0804F76C(void);
+void SetMapIdAndState(u16, u16, u16);
+void EmptyFunc_804F76C(void);
 void SetFlag(u32);
 void SaveGame(void);
 void InitiateScript(struct Script *);
 void PlayOverworldMusic(void);
-void sub_804F5D8(void);
+void CopyAllOverworldPalettesToBuffer(void);
 
-void sub_8035038(u16);
-
-
-extern u16 g82AD48C[];
-extern const u32 g82AD2D0[];
-
-extern u32 gE0E674[];
-extern u32 gE0E754[];
-
-s8 sub_8051E48 (u8, u8, u8);
-void sub_804F19C (int);
+void FadeOutAllMusic(u16);
 
 
+extern u16 gTextboxTilemap[];
+extern const u32 gEmptyTextboxTiles[];
 
-void sub_804F124 (u8 objectId);
-void sub_804F254 (void);
-void sub_804F054 (int spriteId, int arg1, u8* dest);
-void sub_804F1F4 (void);
+extern u32 gTextCursorTileMapD[];
+extern u32 gTextCursorTileMapC[];
+
+void ResetObjectAnimationToIdleFrame (int);
+
+
+
+void DecrementObjectWalkAnimationCounter (u8 objectId);
+void RefreshOverworldObjectsAfterScriptMove (void);
+void CopyOverworldSpriteFrameTiles (int spriteId, int arg1, u8* dest);
+void UploadChangedObjectSpriteTiles (void);
 void SaveLfsrState (u32);
 
-extern u32 g84C9FBC[];
-extern u16 g84D0CE0[];
-extern u16 g84CFCE0[];
-extern u16 g84D04E0[];
-extern u32 g84D0EC0[];
-extern u16 g84D69D0[];
-extern u16 g84D59D0[];
-extern u16 g84D61D0[];
+extern u32 gBgTilesB[];
+extern u16 gBgPaletteB[];
+extern u16 gBgTilemapD[];
+extern u16 gBgTilemapC[];
+extern u32 gBgTilesA[];
+extern u16 gBgPaletteA[];
+extern u16 gBgTilemapB[];
+extern u16 gBgTilemapA[];
 
 extern const unsigned char ShadowTiles[];
 extern const unsigned char ReactionBubbleTiles[];

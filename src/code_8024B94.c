@@ -1,16 +1,16 @@
 #include "global.h"
 
 struct OamStuff {
-  u16 unk0;
-  u16 unk2;
-  u16 unk4;
-  u16 unk6;
+  u16 attr0;
+  u16 attr1;
+  u16 attr2;
+  u16 attr3;
 };
 
-struct Unk8FC488C {
-  u8 unk0;
-  u8 unk1;
-  struct OamStuff *unk4;
+struct SpriteAnimGroup {
+  u8 duration;
+  u8 spriteCount;
+  struct OamStuff *sprites;
 };
 
 struct GameMenuData {
@@ -23,9 +23,9 @@ struct GameMenuData {
 };
 
 extern unsigned short gOamBuffer[];
-extern u8 g80C1CF8[];
-extern u8 g80C1CFC[];
-extern struct Unk8FC488C *g8FC488C[];
+extern u8 gTabTableB[];
+extern u8 gTabTableA[];
+extern struct SpriteAnimGroup *gSpriteAnimGroupTable[];
 
 // Split into its own TU so the pseudo numbering of this function alone
 // decides the allocation (in src/main_menu.c the same body loses sl
@@ -46,32 +46,32 @@ extern struct Unk8FC488C *g8FC488C[];
 //   follows from them; the i-first add also matches retail's operand
 //   order. Direct tabA[i] indexing loses both effects.
 // - *oam++ = *oam in the != branch's first store reproduces retail's
-//   double store (same idiom as sub_8025340).
+//   double store (same idiom as DrawSelectedGameMenuCursorOam).
 __attribute__((section(".text_8024B94")))
-void sub_8024B94 (struct GameMenuData *menuData) {
+void CopyGameMenuOptionOamEntries (struct GameMenuData *menuData) {
   unsigned i;
   unsigned j;
-  struct Unk8FC488C *temp;
+  struct SpriteAnimGroup *temp;
   u32 *oam;
   u8 id;
-  struct Unk8FC488C **tbl;
-  u32 tabA = (u32)g80C1CFC;
-  u32 tabB = (u32)g80C1CF8;
+  struct SpriteAnimGroup **tbl;
+  u32 tabA = (u32)gTabTableA;
+  u32 tabB = (u32)gTabTableB;
   u32 c2 = 0xC00;
   struct OamStuff *oam2 = ((struct OamStuff *)gOamBuffer) + 3;
 
   i = 0;
-  tbl = g8FC488C;
+  tbl = gSpriteAnimGroupTable;
   do {
     if (i == menuData->cursorState) {
       id = *(u8 *)(i + tabA);
       temp = tbl[id];
       oam = (u32 *)oam2;
-      for (j = 0; j < temp->unk1; j++) {
-        *oam = ((temp->unk4[j].unk2 << 16) | temp->unk4[j].unk0) & 0xFFFFF3FF;
+      for (j = 0; j < temp->spriteCount; j++) {
+        *oam = ((temp->sprites[j].attr1 << 16) | temp->sprites[j].attr0) & 0xFFFFF3FF;
         *oam |= 0x400;
         oam++;
-        *oam = temp->unk4[j].unk4 & 0xFFFFF3FF;
+        *oam = temp->sprites[j].attr2 & 0xFFFFF3FF;
         *oam |= c2;
         oam++;
       }
@@ -79,14 +79,14 @@ void sub_8024B94 (struct GameMenuData *menuData) {
       id = *(u8 *)(i + tabB);
       temp = tbl[id];
       oam = (u32 *)oam2;
-      for (j = 0; j < temp->unk1; j++) {
-        *oam = ((temp->unk4[j].unk2 << 16) | temp->unk4[j].unk0) & 0xFFFFF3FF;
+      for (j = 0; j < temp->spriteCount; j++) {
+        *oam = ((temp->sprites[j].attr1 << 16) | temp->sprites[j].attr0) & 0xFFFFF3FF;
         *oam++ = *oam;
-        *oam = temp->unk4[j].unk4 & 0xFFFFF3FF;
+        *oam = temp->sprites[j].attr2 & 0xFFFFF3FF;
         *oam |= 0xC00;
         oam++;
       }
     }
-    oam2 += tbl[id]->unk1;
+    oam2 += tbl[id]->spriteCount;
   } while (++i <= 3);
 }

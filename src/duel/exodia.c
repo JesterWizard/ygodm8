@@ -13,12 +13,12 @@
 
 
 static unsigned char GetExodiaFlags(void);
-static void sub_8020664 (void);
+static void DeclareExodiaLoser (void);
 
 // TODO: there is an instance of this being implicitly declared and called with an argument
 void CheckWinConditionExodia (void) {
   if ((GetExodiaFlags() & FLAG_EXODIA_ALL) == FLAG_EXODIA_ALL)
-    sub_8020664();
+    DeclareExodiaLoser();
 }
 
 static unsigned char GetExodiaFlags (void) {
@@ -50,7 +50,7 @@ unsigned GetExodiaFlag (unsigned short cardId) {
   return flag;
 }
 
-static void sub_8020664 (void) {
+static void DeclareExodiaLoser (void) {
   unsigned char unused[12];
   unsigned char loser;
   if (WhoseTurn() == DUEL_PLAYER)

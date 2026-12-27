@@ -13,8 +13,8 @@ static void EffectRelinquished(void)
         gTurnZones[gMonEffect.row][gMonEffect.zone]->isFaceUp = TRUE;
         gTurnZones[gMonEffect.row][gMonEffect.zone]->isLocked = FALSE;
         gTurnZones[gMonEffect.row][gMonEffect.zone]->isDefending = FALSE;
-        gTurnZones[gMonEffect.row][gMonEffect.zone]->unkTwo = 0;
-        gTurnZones[gMonEffect.row][gMonEffect.zone]->unk4 = 0;
+        gTurnZones[gMonEffect.row][gMonEffect.zone]->reservedFlag2 = 0;
+        gTurnZones[gMonEffect.row][gMonEffect.zone]->specialSummon = 0;
         gTurnZones[gMonEffect.row][gMonEffect.zone]->willChangeSides = FALSE;
 
         ClearZone(gTurnZones[1][zone]);
@@ -38,8 +38,8 @@ static void EffectThousandEyesRestrict(void)
         gTurnZones[gMonEffect.row][gMonEffect.zone]->isFaceUp = TRUE;
         gTurnZones[gMonEffect.row][gMonEffect.zone]->isLocked = FALSE;
         gTurnZones[gMonEffect.row][gMonEffect.zone]->isDefending = FALSE;
-        gTurnZones[gMonEffect.row][gMonEffect.zone]->unkTwo = 0;
-        gTurnZones[gMonEffect.row][gMonEffect.zone]->unk4 = 0;
+        gTurnZones[gMonEffect.row][gMonEffect.zone]->reservedFlag2 = 0;
+        gTurnZones[gMonEffect.row][gMonEffect.zone]->specialSummon = 0;
         gTurnZones[gMonEffect.row][gMonEffect.zone]->willChangeSides = FALSE;
         IncrementPermStage(gTurnZones[gMonEffect.row][gMonEffect.zone]);
         IncrementPermStage(gTurnZones[gMonEffect.row][gMonEffect.zone]);
@@ -160,8 +160,8 @@ static void EffectTrapMaster(void)
         gTurnZones[3][zone]->isFaceUp = FALSE;
         gTurnZones[3][zone]->isLocked = FALSE;
         gTurnZones[3][zone]->isDefending = FALSE;
-        gTurnZones[3][zone]->unkTwo = 0;
-        gTurnZones[3][zone]->unk4 = 0;
+        gTurnZones[3][zone]->reservedFlag2 = 0;
+        gTurnZones[3][zone]->specialSummon = 0;
         ResetPermStage(gTurnZones[3][zone]);
         ResetTempStage(gTurnZones[3][zone]);
         gTurnZones[3][zone]->willChangeSides = FALSE;
@@ -259,8 +259,8 @@ static void EffectSpiritOfTheBooks(void)
         gTurnZones[gMonEffect.row][zone]->isFaceUp = TRUE;
         gTurnZones[gMonEffect.row][zone]->isLocked = FALSE;
         gTurnZones[gMonEffect.row][zone]->isDefending = FALSE;
-        gTurnZones[gMonEffect.row][zone]->unkTwo = 0;
-        gTurnZones[gMonEffect.row][zone]->unk4 = 0;
+        gTurnZones[gMonEffect.row][zone]->reservedFlag2 = 0;
+        gTurnZones[gMonEffect.row][zone]->specialSummon = 0;
         ResetPermStage(gTurnZones[gMonEffect.row][zone]);
         ResetTempStage(gTurnZones[gMonEffect.row][zone]);
         gTurnZones[gMonEffect.row][zone]->willChangeSides = FALSE;
@@ -325,8 +325,8 @@ static void EffectToadMaster(void)
         gTurnZones[gMonEffect.row][zone]->isFaceUp = TRUE;
         gTurnZones[gMonEffect.row][zone]->isLocked = FALSE;
         gTurnZones[gMonEffect.row][zone]->isDefending = FALSE;
-        gTurnZones[gMonEffect.row][zone]->unkTwo = 0;
-        gTurnZones[gMonEffect.row][zone]->unk4 = 0;
+        gTurnZones[gMonEffect.row][zone]->reservedFlag2 = 0;
+        gTurnZones[gMonEffect.row][zone]->specialSummon = 0;
         ResetPermStage(gTurnZones[gMonEffect.row][zone]);
         ResetTempStage(gTurnZones[gMonEffect.row][zone]);
         gTurnZones[gMonEffect.row][zone]->willChangeSides = FALSE;
@@ -523,7 +523,7 @@ static void EffectAlphaTheMagnetWarrior(void)
            gTurnZones[gMonEffect.row][gMonEffect.zone]->isFaceUp = TRUE;
            gTurnZones[gMonEffect.row][gMonEffect.zone]->isLocked = TRUE;
            gTurnZones[gMonEffect.row][gMonEffect.zone]->isDefending = FALSE;
-           gTurnZones[gMonEffect.row][gMonEffect.zone]->unkTwo = 0;
+           gTurnZones[gMonEffect.row][gMonEffect.zone]->reservedFlag2 = 0;
            ResetPermStage(gTurnZones[gMonEffect.row][gMonEffect.zone]);
            ResetTempStage(gTurnZones[gMonEffect.row][gMonEffect.zone]);
            gTurnZones[gMonEffect.row][gMonEffect.zone]->willChangeSides = FALSE;
@@ -550,7 +550,7 @@ static void EffectBetaTheMagnetWarrior(void)
            gTurnZones[gMonEffect.row][gMonEffect.zone]->isFaceUp = TRUE;
            gTurnZones[gMonEffect.row][gMonEffect.zone]->isLocked = TRUE;
            gTurnZones[gMonEffect.row][gMonEffect.zone]->isDefending = FALSE;
-           gTurnZones[gMonEffect.row][gMonEffect.zone]->unkTwo = 0;
+           gTurnZones[gMonEffect.row][gMonEffect.zone]->reservedFlag2 = 0;
            ResetPermStage(gTurnZones[gMonEffect.row][gMonEffect.zone]);
            ResetTempStage(gTurnZones[gMonEffect.row][gMonEffect.zone]);
            gTurnZones[gMonEffect.row][gMonEffect.zone]->willChangeSides = FALSE;
@@ -577,7 +577,7 @@ static void EffectGammaTheMagnetWarrior(void)
            gTurnZones[gMonEffect.row][gMonEffect.zone]->isFaceUp = TRUE;
            gTurnZones[gMonEffect.row][gMonEffect.zone]->isLocked = TRUE;
            gTurnZones[gMonEffect.row][gMonEffect.zone]->isDefending = FALSE;
-           gTurnZones[gMonEffect.row][gMonEffect.zone]->unkTwo = 0;
+           gTurnZones[gMonEffect.row][gMonEffect.zone]->reservedFlag2 = 0;
            ResetPermStage(gTurnZones[gMonEffect.row][gMonEffect.zone]);
            ResetTempStage(gTurnZones[gMonEffect.row][gMonEffect.zone]);
            gTurnZones[gMonEffect.row][gMonEffect.zone]->willChangeSides = FALSE;
@@ -604,7 +604,7 @@ static void EffectValkyrionTheMagnaWarrior(void)
         gTurnZones[gMonEffect.row][gMonEffect.zone]->isFaceUp = TRUE;
         gTurnZones[gMonEffect.row][gMonEffect.zone]->isLocked = TRUE;
         gTurnZones[gMonEffect.row][gMonEffect.zone]->isDefending = FALSE;
-        gTurnZones[gMonEffect.row][gMonEffect.zone]->unkTwo = 0;
+        gTurnZones[gMonEffect.row][gMonEffect.zone]->reservedFlag2 = 0;
         ResetPermStage(gTurnZones[gMonEffect.row][gMonEffect.zone]);
         ResetTempStage(gTurnZones[gMonEffect.row][gMonEffect.zone]);
         gTurnZones[gMonEffect.row][gMonEffect.zone]->willChangeSides = FALSE;
@@ -614,7 +614,7 @@ static void EffectValkyrionTheMagnaWarrior(void)
         gTurnZones[gMonEffect.row][zone]->isFaceUp = TRUE;
         gTurnZones[gMonEffect.row][zone]->isLocked = TRUE;
         gTurnZones[gMonEffect.row][zone]->isDefending = FALSE;
-        gTurnZones[gMonEffect.row][zone]->unkTwo = 0;
+        gTurnZones[gMonEffect.row][zone]->reservedFlag2 = 0;
         ResetPermStage(gTurnZones[gMonEffect.row][zone]);
         ResetTempStage(gTurnZones[gMonEffect.row][zone]);
         gTurnZones[gMonEffect.row][zone]->willChangeSides = FALSE;
@@ -624,7 +624,7 @@ static void EffectValkyrionTheMagnaWarrior(void)
         gTurnZones[gMonEffect.row][zone]->isFaceUp = TRUE;
         gTurnZones[gMonEffect.row][zone]->isLocked = TRUE;
         gTurnZones[gMonEffect.row][zone]->isDefending = FALSE;
-        gTurnZones[gMonEffect.row][zone]->unkTwo = 0;
+        gTurnZones[gMonEffect.row][zone]->reservedFlag2 = 0;
         ResetPermStage(gTurnZones[gMonEffect.row][zone]);
         ResetTempStage(gTurnZones[gMonEffect.row][zone]);
         gTurnZones[gMonEffect.row][zone]->willChangeSides = FALSE;
@@ -667,8 +667,8 @@ static void EffectDarkNecrofear(void)
         gTurnZones[gMonEffect.row][emptyZone]->isFaceUp = TRUE;
         gTurnZones[gMonEffect.row][emptyZone]->isLocked = FALSE;
         gTurnZones[gMonEffect.row][emptyZone]->isDefending = FALSE;
-        gTurnZones[gMonEffect.row][emptyZone]->unkTwo = 0;
-        gTurnZones[gMonEffect.row][emptyZone]->unk4 = 0;
+        gTurnZones[gMonEffect.row][emptyZone]->reservedFlag2 = 0;
+        gTurnZones[gMonEffect.row][emptyZone]->specialSummon = 0;
         gTurnZones[gMonEffect.row][emptyZone]->willChangeSides = FALSE;
 
         ClearZone(gTurnZones[1][highestAtkZone]);
@@ -682,7 +682,7 @@ static void EffectDarkNecrofear(void)
 }
 
 // TSC BusterBlader? power up perm stage for each dragon on opponent field
-static void sub_8046D38(void)
+static void TSC_EffectBusterBlader(void)
 {
     if (NumEmptyZonesInRow(gTurnZones[1]) != MAX_ZONES_IN_ROW)
     {
@@ -742,8 +742,8 @@ static void EffectParasiteParacide(void)
         gTurnZones[1][zone]->isFaceUp = TRUE;
         gTurnZones[1][zone]->isLocked = FALSE;
         gTurnZones[1][zone]->isDefending = FALSE;
-        gTurnZones[1][zone]->unkTwo = 0;
-        gTurnZones[1][zone]->unk4 = 0;
+        gTurnZones[1][zone]->reservedFlag2 = 0;
+        gTurnZones[1][zone]->specialSummon = 0;
         gTurnZones[1][zone]->willChangeSides = FALSE;
 
         ClearZone(gTurnZones[gMonEffect.row][gMonEffect.zone]);
@@ -760,7 +760,7 @@ static void EffectPinchHopper(void)
 {
     ClearZoneAndSendMonToGraveyard(gTurnZones[gMonEffect.row][gMonEffect.zone], ACTIVE_DUELIST);
 
-    if (sub_8043584(gTurnZones[4], 10) > 0)
+    if (NumCardsOfTypeInRow(gTurnZones[4], 10) > 0)
     {
         u8 zone = HighestAtkMonOfTypeInRow(gTurnZones[4], TYPE_INSECT);
 
@@ -770,8 +770,8 @@ static void EffectPinchHopper(void)
             gTurnZones[gMonEffect.row][gMonEffect.zone]->isFaceUp = TRUE;
             gTurnZones[gMonEffect.row][gMonEffect.zone]->isLocked = FALSE;
             gTurnZones[gMonEffect.row][gMonEffect.zone]->isDefending = FALSE;
-            gTurnZones[gMonEffect.row][gMonEffect.zone]->unkTwo = 0;
-            gTurnZones[gMonEffect.row][gMonEffect.zone]->unk4 = 0;
+            gTurnZones[gMonEffect.row][gMonEffect.zone]->reservedFlag2 = 0;
+            gTurnZones[gMonEffect.row][gMonEffect.zone]->specialSummon = 0;
             gTurnZones[gMonEffect.row][gMonEffect.zone]->willChangeSides = FALSE;
             ClearZone(gTurnZones[4][zone]);
         }
@@ -811,8 +811,8 @@ static void EffectAncientLamp(void)
         gTurnZones[gMonEffect.row][zone]->isFaceUp = TRUE;
         gTurnZones[gMonEffect.row][zone]->isLocked = FALSE;
         gTurnZones[gMonEffect.row][zone]->isDefending = FALSE;
-        gTurnZones[gMonEffect.row][zone]->unkTwo = 0;
-        gTurnZones[gMonEffect.row][zone]->unk4 = 0;
+        gTurnZones[gMonEffect.row][zone]->reservedFlag2 = 0;
+        gTurnZones[gMonEffect.row][zone]->specialSummon = 0;
         ResetPermStage(gTurnZones[gMonEffect.row][zone]);
         ResetTempStage(gTurnZones[gMonEffect.row][zone]);
         gTurnZones[gMonEffect.row][zone]->willChangeSides = FALSE;
@@ -982,8 +982,8 @@ static void ReturnFaceDownCardsToHand(struct DuelCard* fieldZone, struct DuelCar
                     ResetPermStage(handZone);
                     ResetTempStage(handZone);
                     handZone->isDefending = FALSE;
-                    handZone->unk4 = 0;
-                    handZone->unkTwo = 0;
+                    handZone->specialSummon = 0;
+                    handZone->reservedFlag2 = 0;
                     i++;
                     fieldZone++;
                     j++;
@@ -1007,11 +1007,11 @@ static void EffectKingsKnight(void)
         FlipCardFaceUp(gTurnZones[2][zone]);
         UnlockCard(gTurnZones[2][zone]);
         gTurnZones[2][zone]->isDefending = FALSE;
-        gTurnZones[2][zone]->unkTwo = 0;
-        gTurnZones[2][zone]->unkThree = 0;
+        gTurnZones[2][zone]->reservedFlag2 = 0;
+        gTurnZones[2][zone]->reservedFlag3 = 0;
         ResetPermStage(gTurnZones[2][zone]);
         ResetTempStage(gTurnZones[2][zone]);
-        gTurnZones[2][zone]->unk4 = 0;
+        gTurnZones[2][zone]->specialSummon = 0;
         gTurnZones[2][zone]->willChangeSides = FALSE;
     }
 
@@ -1046,7 +1046,7 @@ static void EffectXHeadCannon(void)
             gTurnZones[2][gMonEffect.zone]->unkThree = 0;
             ResetPermStage(gTurnZones[2][gMonEffect.zone]);
             ResetTempStage(gTurnZones[2][gMonEffect.zone]);
-            gTurnZones[2][gMonEffect.zone]->unk4 = 0;
+            gTurnZones[2][gMonEffect.zone]->specialSummon = 0;
             gTurnZones[2][gMonEffect.zone]->willChangeSides = FALSE;
         }
     }
@@ -1086,11 +1086,11 @@ static void EffectXHeadCannon(void)
         FlipCardFaceUp(card);
         LockCard(card);
         card->isDefending = FALSE;
-        card->unkTwo = 0;
-        card->unkThree = 0;
+        card->reservedFlag2 = 0;
+        card->reservedFlag3 = 0;
         ResetPermStage(card);
         ResetTempStage(card);
-        card->unk4 = 0;
+        card->specialSummon = 0;
         card->willChangeSides = FALSE;
         break;
     }
@@ -1117,11 +1117,11 @@ static void EffectYDragonHead(void)
         FlipCardFaceUp(card);
         LockCard(card);
         card->isDefending = FALSE;
-        card->unkTwo = 0;
-        card->unkThree = 0;
+        card->reservedFlag2 = 0;
+        card->reservedFlag3 = 0;
         ResetPermStage(card);
         ResetTempStage(card);
-        card->unk4 = 0;
+        card->specialSummon = 0;
         card->willChangeSides = FALSE;
         break;
     }
@@ -1148,11 +1148,11 @@ static void EffectZMetalTank(void)
         FlipCardFaceUp(card);
         LockCard(card);
         card->isDefending = FALSE;
-        card->unkTwo = 0;
-        card->unkThree = 0;
+        card->reservedFlag2 = 0;
+        card->reservedFlag3 = 0;
         ResetPermStage(card);
         ResetTempStage(card);
-        card->unk4 = 0;
+        card->specialSummon = 0;
         card->willChangeSides = FALSE;
         break;
     }
@@ -1390,7 +1390,7 @@ static void EffectPuppetMaster(void)
         UnlockCard(gTurnZones[2][zone]);
         gTurnZones[2][zone]->isDefending = FALSE;
         gTurnZones[2][zone]->unkTwo = 0;
-        gTurnZones[2][zone]->unk4 = 2;
+        gTurnZones[2][zone]->specialSummon = 2;
         ResetPermStage(gTurnZones[2][zone]);
         ResetTempStage(gTurnZones[2][zone]);
         gTurnZones[2][zone]->willChangeSides = FALSE;
@@ -1404,7 +1404,7 @@ static void EffectPuppetMaster(void)
             UnlockCard(gTurnZones[2][zone]);
             gTurnZones[2][zone]->isDefending = FALSE;
             gTurnZones[2][zone]->unkTwo = 0;
-            gTurnZones[2][zone]->unk4 = 2;
+            gTurnZones[2][zone]->specialSummon = 2;
             ResetPermStage(gTurnZones[2][zone]);
             ResetTempStage(gTurnZones[2][zone]);
             gTurnZones[2][zone]->willChangeSides = FALSE;
@@ -1418,7 +1418,7 @@ static void EffectPuppetMaster(void)
                 UnlockCard(gTurnZones[2][zone]);
                 gTurnZones[2][zone]->isDefending = FALSE;
                 gTurnZones[2][zone]->unkTwo = 0;
-                gTurnZones[2][zone]->unk4 = 2;
+                gTurnZones[2][zone]->specialSummon = 2;
                 ResetPermStage(gTurnZones[2][zone]);
                 ResetTempStage(gTurnZones[2][zone]);
                 gTurnZones[2][zone]->willChangeSides = FALSE;
@@ -1459,8 +1459,8 @@ static void EffectPuppetMaster(void)
         FlipCardFaceUp(card);
         UnlockCard(card);
         card->isDefending = FALSE;
-        card->unkTwo = 0;
-        card->unk4 = 2;
+        card->reservedFlag2 = 0;
+        card->specialSummon = 2;
         ResetPermStage(card);
         ResetTempStage(card);
         card->willChangeSides = FALSE;
@@ -1475,8 +1475,8 @@ static void EffectPuppetMaster(void)
                 FlipCardFaceUp(card);
                 UnlockCard(card);
                 card->isDefending = FALSE;
-                card->unkTwo = 0;
-                card->unk4 = 2;
+                card->reservedFlag2 = 0;
+                card->specialSummon = 2;
                 ResetPermStage(card);
                 ResetTempStage(card);
                 card->willChangeSides = FALSE;
@@ -1489,8 +1489,8 @@ static void EffectPuppetMaster(void)
                     FlipCardFaceUp(card);
                     UnlockCard(card);
                     card->isDefending = FALSE;
-                    card->unkTwo = 0;
-                    card->unk4 = 2;
+                    card->reservedFlag2 = 0;
+                    card->specialSummon = 2;
                     ResetPermStage(card);
                     ResetTempStage(card);
                     card->willChangeSides = FALSE;
@@ -1550,7 +1550,7 @@ static void EffectBerserkDragon_AttackAll(void)
             HandleAtkAndLifePointsAction();
             CheckGraveyardAndLoserFlags();
             if (turn != DUEL_PLAYER)
-                gUnk2023EA0.unk18 = 0;
+                gBattleResultData.resultCode = 0;
         }
     }
 
@@ -1873,7 +1873,7 @@ static void EffectIllusionistFacelessMage(void)
 
 static void EffectElectricLizard(void)
 {
-    if (sub_8043548(gTurnZones[1]))
+    if (NumUnlockedCardsInRow(gTurnZones[1]))
         gTurnZones[1][(u8)HighestAtkUnlockedMonInRow(gTurnZones[1])]->isLocked = TRUE;
 
 
@@ -1939,7 +1939,7 @@ static void TSC_EffectMWarrior2(void)
 
 static void EffectRedArcheryGirl(void)
 {
-    if (sub_8043548(gTurnZones[1]))
+    if (NumUnlockedCardsInRow(gTurnZones[1]))
     {
         u8 zone = HighestAtkUnlockedMonInRow(gTurnZones[1]);
         gTurnZones[1][zone]->isLocked = TRUE;
@@ -2271,7 +2271,7 @@ static void EffectRocketWarrior(void)
 }
 
 // TSC master of dragon soldier?
-static void sub_80489F0(void)
+static void TSC_EffectMasterOfDragonSoldier(void)
 {
     u8 i;
 
@@ -2499,7 +2499,7 @@ void (*const gMonEffects[])(void) = {
   EffectGilfordTheLightning,
   EffectMysticalBeastSerket,
   TSC_EffectJinzo,
-  sub_8046D38,
+  TSC_EffectBusterBlader,
   EffectBarrelDragon,
   EffectReflectBounder,
   EffectParasiteParacide,
@@ -2507,7 +2507,7 @@ void (*const gMonEffects[])(void) = {
   EffectPinchHopper,
   EffectRocketWarrior,
   EffectRevivalJam,
-  sub_80489F0,
+  TSC_EffectMasterOfDragonSoldier,
   EffectLegendaryFiend,
   EffectAncientLamp,
   EffectDesVolstgalph,

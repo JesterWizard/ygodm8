@@ -4,7 +4,7 @@
 // default for a standalone TU); the rest of the code_80584B4 TU is
 // built with agbcc -O1, which drops the copy kept for the >2 check.
 __attribute__((section(".text_805A0C4")))
-void sub_805A0C4(u8 index)
+void CgbOscOff(u8 index)
 {
   switch (index) {
     case 1:

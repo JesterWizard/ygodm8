@@ -58,10 +58,10 @@ static bool8 ConditionSpiritMessageL (void);
 static bool8 ConditionDragonCaptureJar (void);
 
 
-extern s16 gUnk_8E1172C[];
-extern s16 gUnk_8E11738[];
-extern s16 gUnk_8E11744[];
-extern s16 gUnk_8E11788[];
+extern s16 gSpriteCoordListD[];
+extern s16 gSpriteCoordListC[];
+extern s16 gSpriteCoordListB[];
+extern s16 gSpriteCoordListA[];
 
 static signed char CheckTrapActivationConditions (u16 id) {
     unsigned char ret;
@@ -632,9 +632,9 @@ static bool8 ConditionGoblinFan(void)
         u32 i;
 
         SetCardInfo(gTrapEffectData.originCardId);
-        for (i = 0; gUnk_8E1172C[i] != -1; i++)
+        for (i = 0; gSpriteCoordListD[i] != -1; i++)
         {
-            if (gUnk_8E1172C[i] == gCardInfo.spellEffect)
+            if (gSpriteCoordListD[i] == gCardInfo.spellEffect)
             {
                 gTrapEffectData.trapCardId = TRAP_GOBLIN_FAN;
                 return TRUE;
@@ -652,9 +652,9 @@ static bool8 ConditionBadReactionToSimochi(void)
         u32 i;
 
         SetCardInfo(gTrapEffectData.originCardId);
-        for (i = 0; gUnk_8E11738[i] != -1; i++)
+        for (i = 0; gSpriteCoordListC[i] != -1; i++)
         {
-            if (gUnk_8E11738[i] == gCardInfo.spellEffect)
+            if (gSpriteCoordListC[i] == gCardInfo.spellEffect)
             {
                 gTrapEffectData.trapCardId = TRAP_BAD_REACTION_TO_SIMOCHI;
                 return TRUE;
@@ -670,9 +670,9 @@ static bool8 ConditionReverseTrap(void)
     u32 i;
 
     SetCardInfo(gTrapEffectData.originCardId);
-    for (i = 0; gUnk_8E11744[i] != -1; i++)
+    for (i = 0; gSpriteCoordListB[i] != -1; i++)
     {
-        if (gUnk_8E11744[i] == gCardInfo.spellEffect)
+        if (gSpriteCoordListB[i] == gCardInfo.spellEffect)
         {
             gTrapEffectData.trapCardId = TRAP_REVERSE_TRAP;
             return TRUE;
@@ -695,9 +695,9 @@ static bool8 ConditionAntiRaigeki(void)
         u32 i;
 
         SetCardInfo(gTrapEffectData.originCardId);
-        for (i = 0; gUnk_8E11788[i] != -1; i++)
+        for (i = 0; gSpriteCoordListA[i] != -1; i++)
         {
-            if (gUnk_8E11788[i] == gCardInfo.spellEffect)
+            if (gSpriteCoordListA[i] == gCardInfo.spellEffect)
             {
                 gTrapEffectData.trapCardId = TRAP_ANTI_RAIGEKI;
                 return TRUE;

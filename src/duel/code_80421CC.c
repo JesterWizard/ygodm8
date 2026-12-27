@@ -14,11 +14,11 @@ enum MonsterAction {
   MONSTER_ACTION_EFFECT
 };
 
-extern unsigned short g80F13D0[][30];
-extern unsigned short g80F1880[][30];
-extern unsigned short g80F1D30[][30];
-extern unsigned short g80F30E0[];
-extern unsigned char g8DF811C[];
+extern unsigned short gDuelBgRowsC[][30];
+extern unsigned short gDuelBgRowsB[][30];
+extern unsigned short gDuelBgRowsA[][30];
+extern unsigned short gFixedTileGfx[];
+extern unsigned char gTrunkTileIndexTable[];
 
 
 static CONST_DATA unsigned char gText_Deckcards[] = _(
@@ -51,7 +51,7 @@ static CONST_DATA unsigned char gText_DetailsTurnEndDiscard[] = _(
     "ディテール" "ターン終わり" "すてる"
 );
 
-static CONST_DATA unsigned short g8E0D814[] = {0xE844, 0xE8C4, 0xE85C};
+static CONST_DATA unsigned short gTileClearOffsetsB[] = {0xE844, 0xE8C4, 0xE85C};
 
 static CONST_DATA enum B_MenuOption gNextUpB_MenuOption[] = {
   [B_MENU_DETAILS] = B_MENU_DETAILS,
@@ -92,7 +92,7 @@ static CONST_DATA unsigned char gText_AttackDefendTributeEffect[] = __(
     "こうげき" "守備　" "生けにえ" "効果　"
 );
 
-static CONST_DATA unsigned short g8E0D91A[] = {0xE8C4, 0xE944, 0xE8D8, 0xE958};
+static CONST_DATA unsigned short gTileClearOffsetsA[] = {0xE8C4, 0xE944, 0xE8D8, 0xE958};
 
 static CONST_DATA enum MonsterAction gNextUpMonsterAction[] = {
   [MONSTER_ACTION_ATTACK] = MONSTER_ACTION_ATTACK,
@@ -122,12 +122,12 @@ static CONST_DATA enum MonsterAction gNextLeftMonsterAction[] = {
   [MONSTER_ACTION_EFFECT] = MONSTER_ACTION_DEFEND
 };
 
-static CONST_DATA unsigned char g8E0D934[] = __("0123456789　"); //digits for L Button screen (atk/def stat screen)
+static CONST_DATA unsigned char gDigitCharStringsB[] = __("0123456789　"); //digits for L Button screen (atk/def stat screen)
 
 static void InitBMenu (unsigned char);
-static void sub_80428EC (unsigned char);
-static void sub_8042ADC (unsigned char);
-static void sub_8042C64 (unsigned char);
+static void UpdateBMenuHighlight (unsigned char);
+static void InitMonsterActionMenu (unsigned char);
+static void UpdateMonsterActionMenuHighlight (unsigned char);
 
 
 extern u16 gRepeatedOrNewButtons;
@@ -139,8 +139,8 @@ extern unsigned char gIsPlayerTurnOver;
 
 
 
-void sub_8041050 (void);
-void sub_8041014 (void);
+void FlushDuelCardDetailGfx (void);
+void FlushDuelTextboxTiles (void);
 u32 CanPlayerSeeCard (unsigned char y, unsigned char x);
 
 extern u16 gNewButtons;
@@ -151,8 +151,8 @@ void UpdateDuelGfxExceptField (void);
 
 extern unsigned char gText_Deckcards[];
 
-u16 sub_08007FEC(unsigned char, unsigned char, u16);
-void sub_800800C(unsigned char, unsigned char, u16, u16);
+u16 GetTileFromTileMapBuffer(unsigned char, unsigned char, u16);
+void SetTileInTileMapBuffer(unsigned char, unsigned char, u16, u16);
 s32 GetCardsDrawn(unsigned char);
 
 
@@ -166,30 +166,30 @@ void BMenuMain (void) {
     if (gRepeatedOrNewButtons & DPAD_UP) {
       PlayMusic(SFX_MOVE_CURSOR);
       cursorState = gNextUpB_MenuOption[cursorState];
-      sub_80428EC(cursorState);
+      UpdateBMenuHighlight(cursorState);
       WaitForVBlank();
-      sub_8041014();
+      FlushDuelTextboxTiles();
     }
     else if (gRepeatedOrNewButtons & DPAD_DOWN) {
       PlayMusic(SFX_MOVE_CURSOR);
       cursorState = gNextDownB_MenuOption[cursorState];
-      sub_80428EC(cursorState);
+      UpdateBMenuHighlight(cursorState);
       WaitForVBlank();
-      sub_8041014();
+      FlushDuelTextboxTiles();
     }
     else if (gRepeatedOrNewButtons & DPAD_RIGHT) {
       PlayMusic(SFX_MOVE_CURSOR);
       cursorState = gNextRightB_MenuOption[cursorState];
-      sub_80428EC(cursorState);
+      UpdateBMenuHighlight(cursorState);
       WaitForVBlank();
-      sub_8041014();
+      FlushDuelTextboxTiles();
     }
     else if (gRepeatedOrNewButtons & DPAD_LEFT) {
       PlayMusic(SFX_MOVE_CURSOR);
       cursorState = gNextLeftB_MenuOption[cursorState];
-      sub_80428EC(cursorState);
+      UpdateBMenuHighlight(cursorState);
       WaitForVBlank();
-      sub_8041014();
+      FlushDuelTextboxTiles();
     }
     else if (gNewButtons & A_BUTTON) {
       switch (cursorState) {
@@ -254,43 +254,43 @@ static void InitBMenu (unsigned char arg0) {
   const unsigned char* name;
   unsigned char buffer[44];
   for (i = 0; i < 18; i++)
-    CpuCopy32(g80F13D0[i], gBgVram.cbb0 + 0xE800 + i * 64, 64);
-  CpuCopy16(g80F30E0, gBgVram.cbb0 + 0x87A0, 128);
+    CpuCopy32(gDuelBgRowsC[i], gBgVram.cbb0 + 0xE800 + i * 64, 64);
+  CpuCopy16(gFixedTileGfx, gBgVram.cbb0 + 0x87A0, 128);
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x8820, gText_Deckcards, 0x801);
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x8B00, gText_DetailsTurnEndDiscard, 0x901);
 
-  highlightTile = sub_08007FEC(0, 0, 0xE800);
-  tileBase = sub_08007FEC(20, 1, 0xE800) & 0xFF00;
+  highlightTile = GetTileFromTileMapBuffer(0, 0, 0xE800);
+  tileBase = GetTileFromTileMapBuffer(20, 1, 0xE800) & 0xFF00;
 
   for (i = 0; i < 4; i++) {
-    sub_800800C(i + 4, 6, 0xE800, i + 78 | tileBase);
-    sub_800800C(i + 4, 12, 0xE800, i + 78 | tileBase);
+    SetTileInTileMapBuffer(i + 4, 6, 0xE800, i + 78 | tileBase);
+    SetTileInTileMapBuffer(i + 4, 12, 0xE800, i + 78 | tileBase);
   }
-  sub_800800C(8, 6, 0xE800, highlightTile);
-  sub_800800C(8, 12, 0xE800, highlightTile);
+  SetTileInTileMapBuffer(8, 6, 0xE800, highlightTile);
+  SetTileInTileMapBuffer(8, 12, 0xE800, highlightTile);
   for (i = 0; i < 6; i++) {
-    sub_800800C(i + 11, 6, 0xE800, i + 82 | tileBase);
-    sub_800800C(i + 11, 12, 0xE800, i + 82 | tileBase);
+    SetTileInTileMapBuffer(i + 11, 6, 0xE800, i + 82 | tileBase);
+    SetTileInTileMapBuffer(i + 11, 12, 0xE800, i + 82 | tileBase);
   }
   for (i = 0; i < 10; i++) {
-    sub_800800C(i + 5, 1, 0xE800, g8DF811C[i] + 88 | tileBase);
-    sub_800800C(i + 5, 2, 0xE800, g8DF811C[i] + 90 | tileBase);
-    sub_800800C(i + 5, 3, 0xE800, g8DF811C[i] + 108 | tileBase);
-    sub_800800C(i + 5, 4, 0xE800, g8DF811C[i] + 110 | tileBase);
+    SetTileInTileMapBuffer(i + 5, 1, 0xE800, gTrunkTileIndexTable[i] + 88 | tileBase);
+    SetTileInTileMapBuffer(i + 5, 2, 0xE800, gTrunkTileIndexTable[i] + 90 | tileBase);
+    SetTileInTileMapBuffer(i + 5, 3, 0xE800, gTrunkTileIndexTable[i] + 108 | tileBase);
+    SetTileInTileMapBuffer(i + 5, 4, 0xE800, gTrunkTileIndexTable[i] + 110 | tileBase);
   }
   for (i = 0; i < 2; i++) {
-    sub_800800C(i + 15, 3, 0xE800, highlightTile);
-    sub_800800C(i + 15, 4, 0xE800, highlightTile);
+    SetTileInTileMapBuffer(i + 15, 3, 0xE800, highlightTile);
+    SetTileInTileMapBuffer(i + 15, 4, 0xE800, highlightTile);
   }
   for (i = 0; i < 10; i++) {
-    sub_800800C(i + 17, 1, 0xE800, g8DF811C[i] + 128 | tileBase);
-    sub_800800C(i + 17, 2, 0xE800, g8DF811C[i] + 130 | tileBase);
+    SetTileInTileMapBuffer(i + 17, 1, 0xE800, gTrunkTileIndexTable[i] + 128 | tileBase);
+    SetTileInTileMapBuffer(i + 17, 2, 0xE800, gTrunkTileIndexTable[i] + 130 | tileBase);
   }
   for (i = 0; i < 20; i++) {
-    sub_800800C(i + 5, 9, 0xE800, g8DF811C[i] + 148 | tileBase);
-    sub_800800C(i + 5, 10, 0xE800, g8DF811C[i] + 150 | tileBase);
-    sub_800800C(i + 5, 15, 0xE800, g8DF811C[i] + 188 | tileBase);
-    sub_800800C(i + 5, 16, 0xE800, g8DF811C[i] + 190 | tileBase);
+    SetTileInTileMapBuffer(i + 5, 9, 0xE800, gTrunkTileIndexTable[i] + 148 | tileBase);
+    SetTileInTileMapBuffer(i + 5, 10, 0xE800, gTrunkTileIndexTable[i] + 150 | tileBase);
+    SetTileInTileMapBuffer(i + 5, 15, 0xE800, gTrunkTileIndexTable[i] + 188 | tileBase);
+    SetTileInTileMapBuffer(i + 5, 16, 0xE800, gTrunkTileIndexTable[i] + 190 | tileBase);
   }
 
   SetCardInfo(gDuel.duelistbattleState[ACTIVE_DUELIST].graveyard);
@@ -368,9 +368,9 @@ static void InitBMenu (unsigned char arg0) {
   ConvertU16ToDigitBuffer(cardsLeft, DIGIT_FLAG_NONE);
   for (i = 0; i < 2; i++)
     ((union N*)&gBgVram)->b[0x74CA - i] = gDigitBufferU16[4 - i] + 65 | 0x3000;
-  sub_80428EC(arg0);
+  UpdateBMenuHighlight(arg0);
   WaitForVBlank();
-  sub_8041014();
+  FlushDuelTextboxTiles();
   REG_DISPCNT = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
   REG_WIN1H = 0xF0;
   REG_WIN1V = 0x98;
@@ -379,32 +379,32 @@ static void InitBMenu (unsigned char arg0) {
   REG_WINOUT = 31;
 }
 
-static void sub_80428EC (unsigned char arg0) {
+static void UpdateBMenuHighlight (unsigned char arg0) {
   unsigned char i;
   for (i = 0; i < 3; i++) {
     if (arg0 != i) {
-      gVr.b[g8E0D814[i] / 2 + 1] = 0x7000;
-      gVr.b[g8E0D814[i] / 2 + 2] = 0x7000;
-      gVr.b[g8E0D814[i] / 2 + 33] = 0x7000;
-      gVr.b[g8E0D814[i] / 2 + 34] = 0x7000;
+      gVr.b[gTileClearOffsetsB[i] / 2 + 1] = 0x7000;
+      gVr.b[gTileClearOffsetsB[i] / 2 + 2] = 0x7000;
+      gVr.b[gTileClearOffsetsB[i] / 2 + 33] = 0x7000;
+      gVr.b[gTileClearOffsetsB[i] / 2 + 34] = 0x7000;
     }
     else {
-      gVr.b[g8E0D814[i] / 2 + 1] = 0x703D;
-      gVr.b[g8E0D814[i] / 2 + 2] = 0x703E;
-      gVr.b[g8E0D814[i] / 2 + 33] = 0x703F;
-      gVr.b[g8E0D814[i] / 2 + 34] = 0x7040;
+      gVr.b[gTileClearOffsetsB[i] / 2 + 1] = 0x703D;
+      gVr.b[gTileClearOffsetsB[i] / 2 + 2] = 0x703E;
+      gVr.b[gTileClearOffsetsB[i] / 2 + 33] = 0x703F;
+      gVr.b[gTileClearOffsetsB[i] / 2 + 34] = 0x7040;
     }
   }
 }
 
 //unused?
-static unsigned sub_80429A0 (void) {
+static unsigned ReturnTrueStub80429A0 (void) {
   return 1;
 }
 
 unsigned HandlePlayerMonsterAction (void) {
   enum MonsterAction cursorState = MONSTER_ACTION_ATTACK;
-  sub_8042ADC(0);
+  InitMonsterActionMenu(0);
   while (1) {
     while (1) {
       if (gRepeatedOrNewButtons & DPAD_UP) {
@@ -425,9 +425,9 @@ unsigned HandlePlayerMonsterAction (void) {
       }
       else
         break;
-      sub_8042C64(cursorState);
+      UpdateMonsterActionMenuHighlight(cursorState);
       WaitForVBlank();
-      sub_8041014();
+      FlushDuelTextboxTiles();
     }
     if (gNewButtons & A_BUTTON) {
       switch (cursorState) {
@@ -450,69 +450,69 @@ unsigned HandlePlayerMonsterAction (void) {
         gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->isDefending = 0;
       else
         gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX]->isDefending = 1;
-      sub_80574A8(gDuelCursor.currentX, gDuelCursor.currentY);
+      SetFieldMiniCardOam(gDuelCursor.currentX, gDuelCursor.currentY);
       SetVBlankCallback(LoadOam);
     }
     WaitForVBlank();
   }
 }
 
-static void sub_8042ADC (unsigned char arg0) {
+static void InitMonsterActionMenu (unsigned char arg0) {
   unsigned char i;
   unsigned short r7;
   for (i = 0; i < 18; i++)
-    CpuCopy16(g80F1880[i], gVr.a + 0xE800 + i * 64, 64);
-  CpuCopy16(g80F30E0, gVr.a + 0x87A0, 128);
-  r7 = sub_08007FEC(4, 3, 0xE800) & 0xFF00;
+    CpuCopy16(gDuelBgRowsB[i], gVr.a + 0xE800 + i * 64, 64);
+  CpuCopy16(gFixedTileGfx, gVr.a + 0x87A0, 128);
+  r7 = GetTileFromTileMapBuffer(4, 3, 0xE800) & 0xFF00;
   for (i = 0; i < 8; i++) {
-    sub_800800C(i + 4, 3, 0xE800, (g8DF811C[i] + 65) | r7);
-    sub_800800C(i + 4, 4, 0xE800, (g8DF811C[i] + 67) | r7);
-    sub_800800C(i + 4, 5, 0xE800, (g8DF811C[i] + 81) | r7);
-    sub_800800C(i + 4, 6, 0xE800, (g8DF811C[i] + 83) | r7);
+    SetTileInTileMapBuffer(i + 4, 3, 0xE800, (gTrunkTileIndexTable[i] + 65) | r7);
+    SetTileInTileMapBuffer(i + 4, 4, 0xE800, (gTrunkTileIndexTable[i] + 67) | r7);
+    SetTileInTileMapBuffer(i + 4, 5, 0xE800, (gTrunkTileIndexTable[i] + 81) | r7);
+    SetTileInTileMapBuffer(i + 4, 6, 0xE800, (gTrunkTileIndexTable[i] + 83) | r7);
   }
   for (i = 0; i < 12; i++) {
-    sub_800800C(i + 14, 3, 0xE800, (g8DF811C[i] + 97) | r7);
-    sub_800800C(i + 14, 4, 0xE800, (g8DF811C[i] + 99) | r7);
-    sub_800800C(i + 14, 5, 0xE800, (g8DF811C[i] + 121) | r7);
-    sub_800800C(i + 14, 6, 0xE800, (g8DF811C[i] + 123) | r7);
+    SetTileInTileMapBuffer(i + 14, 3, 0xE800, (gTrunkTileIndexTable[i] + 97) | r7);
+    SetTileInTileMapBuffer(i + 14, 4, 0xE800, (gTrunkTileIndexTable[i] + 99) | r7);
+    SetTileInTileMapBuffer(i + 14, 5, 0xE800, (gTrunkTileIndexTable[i] + 121) | r7);
+    SetTileInTileMapBuffer(i + 14, 6, 0xE800, (gTrunkTileIndexTable[i] + 123) | r7);
   }
   CopyStringTilesToVRAMBuffer(gVr.a + 0x8820, gText_AttackDefendTributeEffect, 0x901);
-  sub_8042C64(arg0);
+  UpdateMonsterActionMenuHighlight(arg0);
   WaitForVBlank();
   REG_WIN1H = 0xCD4;
   REG_WIN1V = 0x143C;
   *(vu8*)(0x4000049) = 54;
-  sub_8041014();
+  FlushDuelTextboxTiles();
   REG_BLDY = 10;
   REG_WINOUT = 31;
   REG_DISPCNT = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
 }
 
-static void sub_8042C64 (unsigned char arg0) {
+static void UpdateMonsterActionMenuHighlight (unsigned char arg0) {
   unsigned char i;
   for (i = 0; i < 4; i++) {
     if (arg0 != i) {
-      gVr.b[g8E0D91A[i] / 2 ] = 0x7000;
-      gVr.b[g8E0D91A[i] / 2 + 1] = 0x7000;
-      gVr.b[g8E0D91A[i] / 2 + 32] = 0x7000;
-      gVr.b[g8E0D91A[i] / 2 + 33] = 0x7000;
+      gVr.b[gTileClearOffsetsA[i] / 2 ] = 0x7000;
+      gVr.b[gTileClearOffsetsA[i] / 2 + 1] = 0x7000;
+      gVr.b[gTileClearOffsetsA[i] / 2 + 32] = 0x7000;
+      gVr.b[gTileClearOffsetsA[i] / 2 + 33] = 0x7000;
     }
     else {
-      gVr.b[g8E0D91A[i] / 2] = 0x703D;
-      gVr.b[g8E0D91A[i] / 2 + 1] = 0x703E;
-      gVr.b[g8E0D91A[i] / 2 + 32] = 0x703F;
-      gVr.b[g8E0D91A[i] / 2 + 33] = 0x7040;
+      gVr.b[gTileClearOffsetsA[i] / 2] = 0x703D;
+      gVr.b[gTileClearOffsetsA[i] / 2 + 1] = 0x703E;
+      gVr.b[gTileClearOffsetsA[i] / 2 + 32] = 0x703F;
+      gVr.b[gTileClearOffsetsA[i] / 2 + 33] = 0x7040;
     }
   }
 }
 
-static void sub_8042D14 (void) {
+static void WriteAtkDefStatsForAllCards (void) {
   unsigned char i, j;
   for (i = 0; i < 64; i++)
-    CpuCopy32(g80F1D30[i], gVr.a + 0xF000 + i * 64, 64);
+    CpuCopy32(gDuelBgRowsA[i], gVr.a + 0xF000 + i * 64, 64);
   for (i = 0; i < 5; i++) {
     for (j = 0; j < 5; j++) {
-      u16* r4 = gVr.b + ((((((sub_8057790(j, i) + 24) * 8) & 0xFC0) + sub_80575E0(j, i) / 4)) + 0xF000) / 2;
+      u16* r4 = gVr.b + ((((((GetFieldCardBaseYCoord(j, i) + 24) * 8) & 0xFC0) + GetFieldCardXCoord(j, i) / 4)) + 0xF000) / 2;
       if (CanPlayerSeeCard(i, j) == 1) {
         gStatMod.card = gFixedZones[i][j]->id;
         gStatMod.field = gDuel.field;
@@ -538,14 +538,14 @@ static void sub_8042D14 (void) {
   }
 }
 
-static void sub_8042E80 (void) {
-  sub_8042D14();
-  CopyStringTilesToVRAMBuffer(gVr.a + 0x87A0, g8E0D934, 0x801);
+static void InitAtkDefStatScreen (void) {
+  WriteAtkDefStatsForAllCards();
+  CopyStringTilesToVRAMBuffer(gVr.a + 0x87A0, gDigitCharStringsB, 0x801);
   REG_BG0CNT = 0x9E08;
   gBG0HOFS = gBG2HOFS;
   gBG0VOFS = gBG2VOFS;
   WaitForVBlank();
-  sub_8041050();
+  FlushDuelCardDetailGfx();
   REG_DISPCNT = DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
   REG_WIN1H = 0xF0;
   REG_WIN1V = 0x98;
@@ -554,8 +554,8 @@ static void sub_8042E80 (void) {
   REG_WINOUT = 0x1E;
 }
 
-void sub_8042F04 (void) {
-  sub_8042E80();
+void ShowAtkDefStatScreenUntilLReleased (void) {
+  InitAtkDefStatScreen();
   while (gPressedButtons & L_BUTTON)
     WaitForVBlank();
   REG_DISPCNT = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON;

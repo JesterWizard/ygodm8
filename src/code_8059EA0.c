@@ -3,10 +3,10 @@
 // This MP2K sound-driver helper (FadeOutBody) matches only under
 // old_agbcc -O2 (see the per-file rule in the Makefile); the rest
 // of the code_80584B4 TU is built with agbcc -O1.
-void sub_805921C (struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track);
+void TrackStop (struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track);
 
 __attribute__((section(".text_8059EA0")))
-void sub_8059EA0 (struct MusicPlayerInfo *mplayInfo)
+void FadeOutBody (struct MusicPlayerInfo *mplayInfo)
 {
   s32 i;
   struct MusicPlayerTrack *track;
@@ -31,7 +31,7 @@ void sub_8059EA0 (struct MusicPlayerInfo *mplayInfo)
       while (i > 0) {
         u32 val;
 
-        sub_805921C(mplayInfo, track);
+        TrackStop(mplayInfo, track);
         val = TEMPORARY_FADE;
         fadeOV = mplayInfo->fadeOV;
         val &= fadeOV;

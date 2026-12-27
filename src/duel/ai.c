@@ -51,11 +51,11 @@ enum AI_Action {
 
 //TODO: rename file to duel_ai or just ai.c and move to duel/ directory
 
-static unsigned char g201CB3C; //sCurrentSpellEffectId
+static unsigned char sCurrentSpellEffectId;
 static unsigned char sFiller201CB3D[2];
-static unsigned char g201CB40; //same as above but seems to be unused?
+static unsigned char sUnusedSpellEffectId; //same as above but seems to be unused?
 static unsigned char sFiller201CB41[2];
-static unsigned char g201CB44; //sCurrentMonsterEffectId
+static unsigned char sCurrentMonsterEffectId;
 
 static const unsigned char sCurrentTurnOpponent[] = {1, 0}; //TODO: use enum
 
@@ -5339,17 +5339,17 @@ static const struct AI_Command gAED58[] = {
 };
 
 
-static u8 sub_801B5BC (u8, u16*);
+static u8 CheckRitualComponentInMonsterRowAtColumn (u8, u16*);
 
-void sub_803FD14(void);
-static void sub_800F830(void);
-static u32 sub_8019CE4 (void);
+void ClearBattleResultData(void);
+static void SetAiPriorityFor0TributeSummonExodiaCase(void);
+static u32 GetAiMonsterCountTableScore (void);
 u32 GetExodiaFlag(u16);
 
-struct Bruhh
+struct AiPriorityEntry
 {
-    unsigned short a;
-    unsigned long c; //priority
+    unsigned short actionId;
+    unsigned long priority; //priority
 };
 
 struct AI_Data {
@@ -5358,16 +5358,16 @@ struct AI_Data {
   u16 lifePoints[2];
   u8 duelistStatus[2];
   u8 filler1A8[0x35A];
-  struct Bruhh unk504[0x3B2]; // ARRAY_COUNT(gAED58)
-  u16 unk2294;
+  struct AiPriorityEntry priorityActions[0x3B2]; // ARRAY_COUNT(gAED58)
+  u16 priorityActionCount;
 
   //priority
   //also stores the value of certain stats such as life points atk/def before an action is executed
   //and is updated with the actual priority value after the action is executed
-  unsigned long unk2298;
+  unsigned long currentPriority;
 
-  unsigned long unk229C;
-  struct Bruhh unk22A0[2][2]; //unused? (used by unused functions)
+  unsigned long savedTargetCardId;
+  struct AiPriorityEntry topPriorityActions[2][2]; //unused? (used by unused functions)
 };
 
 // The "before" functions usually perform initial checks
@@ -5380,30 +5380,30 @@ struct AI_Data {
 // Some effects only have a "before" function (e.g. heavy storm)
 // (their "after" functions are empty)
 
-extern void (*g8DFF55C[])(void); // execute action as a test
-extern void (*g8DFF600[])(void); // actually execute action (the highest priority function after all checks have been performed)
+extern void (*gActionTestFuncs[])(void); // execute action as a test
+extern void (*gActionExecuteFuncs[])(void); // actually execute action (the highest priority function after all checks have been performed)
 
 union {struct AI_Data ai_data;} gSharedMem; //TODO: move to share.h? (or a similar file)
-extern struct AI_Data *gUnk_8DFF6A4;
+extern struct AI_Data *gAiData;
 
-extern void (*gUnk_8DFF6A8[])(void); //Setting priority before performing action
-extern void (*gUnk_8DFF74C[])(void); //Priority update after performing the action
+extern void (*gRomData_006[])(void); //Setting priority before performing action
+extern void (*gAIPriorityUpdateFuncs[])(void); //Priority update after performing the action
 
 /*spell effect funcs*/
-extern void (*g8DFF7F0[])(void); // Before spell activation funcs
-extern void (*g8DFFA48[])(void); // After spell activation funcs
+extern void (*gSpellPreActivationEffects[])(void); // Before spell activation funcs
+extern void (*gSpellAfterActivationEffects[])(void); // After spell activation funcs
 
 /*monster effect funcs*/
-extern void (*g8E00150[])(void); // before monster activation
-extern void (*g8E00330[])(void); // priority update after executing action
+extern void (*gMonsterPreActivationEffects[])(void); // before monster activation
+extern void (*gMonsterPostActionEffects[])(void); // priority update after executing action
 
-extern unsigned char gE00510[][6];
-extern unsigned char gE00534[];
-extern unsigned char gE00538[];
-extern unsigned char gE0053F[];
-extern unsigned char gE00546[];
+extern unsigned char gAiZoneScoreTable[][6];
+extern unsigned char gAiCheckTableD[];
+extern unsigned char gAiCheckTableC[];
+extern unsigned char gAiCheckTableB[];
+extern unsigned char gAiCheckTableA[];
 
-extern unsigned char (*gE00550[])(void); // initial action check functions
+extern unsigned char (*gAiInitialCheckFuncs[])(void); // initial action check functions
 
 
 
@@ -5411,32 +5411,19 @@ static inline u16 foo2 (void) {
   return sAI_Command.zone1Position & 0xF;
 }
 
-static void sub_800E0D4(void)
+static void ExecuteHighestPriorityAiAction(void)
 {
-    sub_803FD14();
-    g8DFF600[sAI_Command.action]();
+    ClearBattleResultData();
+    gActionExecuteFuncs[sAI_Command.action]();
 }
 
-static void sub_800E0F8(void)
+static void TestExecuteAiAction(void)
 {
-    sub_803FD14();
-    g8DFF55C[sAI_Command.action]();
+    ClearBattleResultData();
+    gActionTestFuncs[sAI_Command.action]();
 }
 
-static void sub_800E11C(void)
-{
-    u8 row2 = sAI_Command.zone1Position >> 4;
-    u8 col2 = sAI_Command.zone1Position & 0xF;
-    u8 row3 = sAI_Command.zone2Position >> 4;
-    u8 col3 = sAI_Command.zone2Position & 0xF;
-
-    CopyCard(gTurnZones[row3][col3], gTurnZones[row2][col2]);
-    ClearZone(gTurnZones[row2][col2]);
-    BlockTurnSummoning(ACTIVE_DUELIST);
-    LockMonsterCardsInRow(ACTIVE_DUELIST_HAND);
-}
-
-static void sub_800E170(void)
+static void ExecuteAi0TributeSummon(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5449,21 +5436,20 @@ static void sub_800E170(void)
     LockMonsterCardsInRow(ACTIVE_DUELIST_HAND);
 }
 
-static void sub_800E1C4(void)
+static void ExecuteAiPermCard0TributeSummon(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
     u8 row3 = sAI_Command.zone2Position >> 4;
     u8 col3 = sAI_Command.zone2Position & 0xF;
 
-    ClearZoneAndSendMonToGraveyard(gTurnZones[row3][col3], ACTIVE_DUELIST);
     CopyCard(gTurnZones[row3][col3], gTurnZones[row2][col2]);
     ClearZone(gTurnZones[row2][col2]);
     BlockTurnSummoning(ACTIVE_DUELIST);
     LockMonsterCardsInRow(ACTIVE_DUELIST_HAND);
 }
 
-static void sub_800E22C(void)
+static void ExecuteAi1TributeSummon(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5477,7 +5463,21 @@ static void sub_800E22C(void)
     LockMonsterCardsInRow(ACTIVE_DUELIST_HAND);
 }
 
-static void sub_800E294(void)
+static void ExecuteAiPermCard1TributeSummon(void)
+{
+    u8 row2 = sAI_Command.zone1Position >> 4;
+    u8 col2 = sAI_Command.zone1Position & 0xF;
+    u8 row3 = sAI_Command.zone2Position >> 4;
+    u8 col3 = sAI_Command.zone2Position & 0xF;
+
+    ClearZoneAndSendMonToGraveyard(gTurnZones[row3][col3], ACTIVE_DUELIST);
+    CopyCard(gTurnZones[row3][col3], gTurnZones[row2][col2]);
+    ClearZone(gTurnZones[row2][col2]);
+    BlockTurnSummoning(ACTIVE_DUELIST);
+    LockMonsterCardsInRow(ACTIVE_DUELIST_HAND);
+}
+
+static void ExecuteAi2TributeSummon(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5494,7 +5494,7 @@ static void sub_800E294(void)
     LockMonsterCardsInRow(ACTIVE_DUELIST_HAND);
 }
 
-static void sub_800E324(void)
+static void ExecuteAiPermCard2TributeSummon(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5511,27 +5511,7 @@ static void sub_800E324(void)
     LockMonsterCardsInRow(ACTIVE_DUELIST_HAND);
 }
 
-static void sub_800E3B4(void)
-{
-    u8 row2 = sAI_Command.zone1Position >> 4;
-    u8 col2 = sAI_Command.zone1Position & 0xF;
-    u8 row3 = sAI_Command.zone2Position >> 4;
-    u8 col3 = sAI_Command.zone2Position & 0xF;
-    u8 row4 = sAI_Command.zone3Position >> 4;
-    u8 col4 = sAI_Command.zone3Position & 0xF;
-    u8 row5 = sAI_Command.zone4Position >> 4;
-    u8 col5 = sAI_Command.zone4Position & 0xF;
-
-    ClearZoneAndSendMonToGraveyard(gTurnZones[row5][col5], ACTIVE_DUELIST);
-    ClearZoneAndSendMonToGraveyard(gTurnZones[row4][col4], ACTIVE_DUELIST);
-    ClearZoneAndSendMonToGraveyard(gTurnZones[row3][col3], ACTIVE_DUELIST);
-    CopyCard(gTurnZones[row3][col3], gTurnZones[row2][col2]);
-    ClearZone(gTurnZones[row2][col2]);
-    BlockTurnSummoning(ACTIVE_DUELIST);
-    LockMonsterCardsInRow(ACTIVE_DUELIST_HAND);
-}
-
-static void sub_800E460(void)
+static void ExecuteAi3TributeSummon(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5551,7 +5531,27 @@ static void sub_800E460(void)
     LockMonsterCardsInRow(ACTIVE_DUELIST_HAND);
 }
 
-static void sub_800E50C(void)
+static void ExecuteAiPermCard3TributeSummon(void)
+{
+    u8 row2 = sAI_Command.zone1Position >> 4;
+    u8 col2 = sAI_Command.zone1Position & 0xF;
+    u8 row3 = sAI_Command.zone2Position >> 4;
+    u8 col3 = sAI_Command.zone2Position & 0xF;
+    u8 row4 = sAI_Command.zone3Position >> 4;
+    u8 col4 = sAI_Command.zone3Position & 0xF;
+    u8 row5 = sAI_Command.zone4Position >> 4;
+    u8 col5 = sAI_Command.zone4Position & 0xF;
+
+    ClearZoneAndSendMonToGraveyard(gTurnZones[row5][col5], ACTIVE_DUELIST);
+    ClearZoneAndSendMonToGraveyard(gTurnZones[row4][col4], ACTIVE_DUELIST);
+    ClearZoneAndSendMonToGraveyard(gTurnZones[row3][col3], ACTIVE_DUELIST);
+    CopyCard(gTurnZones[row3][col3], gTurnZones[row2][col2]);
+    ClearZone(gTurnZones[row2][col2]);
+    BlockTurnSummoning(ACTIVE_DUELIST);
+    LockMonsterCardsInRow(ACTIVE_DUELIST_HAND);
+}
+
+static void ExecuteAiAttackPosition(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5561,7 +5561,7 @@ static void sub_800E50C(void)
     gTurnZones[row2][col2]->isLocked = TRUE;
 }
 
-static void sub_800E54C(void)
+static void ExecuteAiPermCardAttackPosition(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5571,7 +5571,7 @@ static void sub_800E54C(void)
     gTurnZones[row2][col2]->isLocked = TRUE;
 }
 //7
-static void sub_800E58C(void)
+static void ExecuteAiDirectAttackNoTrap(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5584,7 +5584,7 @@ static void sub_800E58C(void)
     CheckGraveyardAndLoserFlags();
 }
 
-static void sub_800E5E4(void)
+static void ExecuteAiPermCardDirectAttackNoTrap(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5597,7 +5597,7 @@ static void sub_800E5E4(void)
     CheckGraveyardAndLoserFlags();
 }
 
-static void sub_800E63C(void)
+static void ExecuteAiAttackFaceUpNoTrap(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5613,7 +5613,7 @@ static void sub_800E63C(void)
     CheckGraveyardAndLoserFlags();
 }
 
-static void sub_800E6B8(void)
+static void ExecuteAiPermCardAttackFaceUpNoTrap(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5629,7 +5629,7 @@ static void sub_800E6B8(void)
     CheckGraveyardAndLoserFlags();
 }
 
-static void sub_800E734(void)
+static void ExecuteAiDirectAttackWithTrap(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5644,7 +5644,7 @@ static void sub_800E734(void)
     ActivateTrapEffect();
 }
 
-static void sub_800E794(void)
+static void ExecuteAiPermCardDirectAttackWithTrap(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5659,7 +5659,7 @@ static void sub_800E794(void)
     ActivateTrapEffect();
 }
 
-static void sub_800E7F4(void)
+static void ExecuteAiAttackFaceUpWithTrap(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5674,7 +5674,7 @@ static void sub_800E7F4(void)
     ActivateTrapEffect();
 }
 
-static void sub_800E854(void)
+static void ExecuteAiPermCardAttackFaceUpWithTrap(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5689,7 +5689,7 @@ static void sub_800E854(void)
     ActivateTrapEffect();
 }
 
-static void sub_800E8B4(void)
+static void ExecuteAiMonsterEffect(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5705,11 +5705,11 @@ static void sub_800E8B4(void)
         LockMonsterCardsInRow(ACTIVE_DUELIST_HAND);
 }
 
-static void sub_800E928(void) {
+static void ExecuteAiNoneAction(void) {
 }
 
 //discard card
-static void sub_800E92C(void)
+static void ExecuteAiDiscard(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5717,7 +5717,7 @@ static void sub_800E92C(void)
     ClearZoneAndSendMonToGraveyard(gTurnZones[row2][col2], ACTIVE_DUELIST);
 }
 
-static void sub_800E958(void)
+static void ExecuteAiDefensePosition(void)
 {
 
     u8 row2 = sAI_Command.zone1Position >> 4;
@@ -5727,17 +5727,17 @@ static void sub_800E958(void)
     gTurnZones[row2][col2]->isLocked = TRUE;
 }
 
-static void sub_800E98C(void)
+static void ExecuteAiAttackFaceDownNoTrap(void)
 {
-    sub_800E63C();
+    ExecuteAiAttackFaceUpNoTrap();
 }
 
-static void sub_800E998(void)
+static void ExecuteAiAttackFaceDownWithTrap(void)
 {
-    sub_800E7F4();
+    ExecuteAiAttackFaceUpWithTrap();
 }
 
-static void sub_800E9A4(void)
+static void ExecuteAiPermCardDiscard(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5745,7 +5745,7 @@ static void sub_800E9A4(void)
     ClearZoneAndSendMonToGraveyard(gTurnZones[row2][col2], ACTIVE_DUELIST);
 }
 
-static void sub_800E9D0(void)
+static void ExecuteAiPermCardDefensePosition(void)
 {
 
     u8 row2 = sAI_Command.zone1Position >> 4;
@@ -5755,30 +5755,19 @@ static void sub_800E9D0(void)
     gTurnZones[row2][col2]->isLocked = TRUE;
 }
 
-static void sub_800EA04(void)
+static void ExecuteAiPermCardAttackFaceDownNoTrap(void)
 {
-    sub_800E6B8();
+    ExecuteAiPermCardAttackFaceUpNoTrap();
 }
 
-static void sub_800EA10(void)
+static void ExecuteAiPermCardAttackFaceDownWithTrap(void)
 {
-    sub_800E854();
+    ExecuteAiPermCardAttackFaceUpWithTrap();
 }
 
-static void sub_800EA1C(void){}
+static void EmptyFunc_800EA1C(void){}
 
-static void sub_800EA20(void)
-{
-    u8 row2 = sAI_Command.zone1Position >> 4;
-    u8 col2 = sAI_Command.zone1Position & 0xF;
-    u8 row3 = sAI_Command.zone2Position >> 4;
-    u8 col3 = sAI_Command.zone2Position & 0xF;
-
-    CopyCard(gTurnZones[row3][col3], gTurnZones[row2][col2]);
-    ClearZone(gTurnZones[row2][col2]);
-}
-
-static void sub_800EA68(void)
+static void ExecuteAiPlaceNonDestinyBoardTrap(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5789,7 +5778,7 @@ static void sub_800EA68(void)
     ClearZone(gTurnZones[row2][col2]);
 }
 
-static void sub_800EAB0(void)
+static void ExecuteAiPlaceDestinyBoardTrap(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5800,7 +5789,7 @@ static void sub_800EAB0(void)
     ClearZone(gTurnZones[row2][col2]);
 }
 
-static void sub_800EAF8(void)
+static void ExecuteAiPlacePermCardTrap(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5811,7 +5800,18 @@ static void sub_800EAF8(void)
     ClearZone(gTurnZones[row2][col2]);
 }
 
-static void sub_800EB40(void)
+static void ExecuteAiPlaceEquipSpell(void)
+{
+    u8 row2 = sAI_Command.zone1Position >> 4;
+    u8 col2 = sAI_Command.zone1Position & 0xF;
+    u8 row3 = sAI_Command.zone2Position >> 4;
+    u8 col3 = sAI_Command.zone2Position & 0xF;
+
+    CopyCard(gTurnZones[row3][col3], gTurnZones[row2][col2]);
+    ClearZone(gTurnZones[row2][col2]);
+}
+
+static void ExecuteAiActivateEquipSpellNoTrap(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5827,7 +5827,7 @@ static void sub_800EB40(void)
     ClearZone(gTurnZones[row2][col2]);
 }
 
-static void sub_800EB8C(void)
+static void ExecuteAiActivateEquipSpellWithTrap(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5843,7 +5843,7 @@ static void sub_800EB8C(void)
     ClearZone(gTurnZones[row2][col2]);
 }
 
-static void sub_800EBD8(void)
+static void ExecuteAiPlaceNormalSpell(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5854,7 +5854,7 @@ static void sub_800EBD8(void)
     ClearZone(gTurnZones[row2][col2]);
 }
 
-static void sub_800EC20(void)
+static void ExecuteAiPlacePermCardSpell(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5865,7 +5865,7 @@ static void sub_800EC20(void)
     ClearZone(gTurnZones[row2][col2]);
 }
 
-static void sub_800EC68(void)
+static void ExecuteAiActivateNormalSpellNoTrap(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5879,7 +5879,7 @@ static void sub_800EC68(void)
     ClearZone(gTurnZones[row2][col2]);
 }
 
-static void sub_800ECC0(void)
+static void ExecuteAiActivateNormalSpellWithTrap(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5891,7 +5891,7 @@ static void sub_800ECC0(void)
     ClearZone(gTurnZones[row2][col2]);
 }
 
-static void sub_800ED00(void)
+static void ExecuteAiPlaceRitualSpell(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5902,7 +5902,7 @@ static void sub_800ED00(void)
     ClearZone(gTurnZones[row2][col2]);
 }
 
-static void sub_800ED48(void)
+static void ExecuteAiActivateRitualSpell(void)
 {
     u8 row2;
     u8 col2;
@@ -5930,7 +5930,7 @@ static void sub_800ED48(void)
     ClearZone(gTurnZones[row2][col2]);
 }
 
-static void sub_800EDF8(void)
+static void ExecuteAiAction40SendBackrowCardToGraveyard(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -5938,112 +5938,112 @@ static void sub_800EDF8(void)
     ClearZoneAndSendMonToGraveyard(gTurnZones[row2][col2], ACTIVE_DUELIST);
 }
 
-static void sub_800EE24(void)
+static void SaveDuelDataForAiTestExecution(void)
 {
     u8 i;
 
-    gUnk_8DFF6A4->duel = gDuel;
+    gAiData->duel = gDuel;
     for (i = 0; i < 2; i++)
     {
-        gUnk_8DFF6A4->duelDecks[i].cardsDrawn = gDuelDecks[i].cardsDrawn;
-        gUnk_8DFF6A4->lifePoints[i] = gDuelLifePoints[i];
-        gUnk_8DFF6A4->duelistStatus[i] = gDuelistStatus[i];
+        gAiData->duelDecks[i].cardsDrawn = gDuelDecks[i].cardsDrawn;
+        gAiData->lifePoints[i] = gDuelLifePoints[i];
+        gAiData->duelistStatus[i] = gDuelistStatus[i];
     }
 }
 
-static void sub_800EE94(void)
+static void RestoreDuelDataAfterAiTestExecution(void)
 {
     u8 i;
 
-    gDuel = gUnk_8DFF6A4->duel;
+    gDuel = gAiData->duel;
     for (i = 0; i < 2; i++)
     {
-        gDuelDecks[i].cardsDrawn = gUnk_8DFF6A4->duelDecks[i].cardsDrawn;
-        gDuelLifePoints[i] = gUnk_8DFF6A4->lifePoints[i];
-        gDuelistStatus[i] = gUnk_8DFF6A4->duelistStatus[i];
+        gDuelDecks[i].cardsDrawn = gAiData->duelDecks[i].cardsDrawn;
+        gDuelLifePoints[i] = gAiData->lifePoints[i];
+        gDuelistStatus[i] = gAiData->duelistStatus[i];
     }
 }
 
 //Get highest priority action
-static u16 sub_800EF0C(void)
+static u16 GetHighestPriorityAiAction(void)
 {
     u16 i;
-    struct Bruhh r2;
+    struct AiPriorityEntry r2;
 
-    r2.a = 0;
-    r2.c = 0;
+    r2.actionId = 0;
+    r2.priority = 0;
 
-    for (i = 0; i < gUnk_8DFF6A4->unk2294; i++)
+    for (i = 0; i < gAiData->priorityActionCount; i++)
     {
-        if (gUnk_8DFF6A4->unk504[i].c > r2.c)
+        if (gAiData->priorityActions[i].priority > r2.priority)
         {
-            r2.c = gUnk_8DFF6A4->unk504[i].c;
-            r2.a = gUnk_8DFF6A4->unk504[i].a;
+            r2.priority = gAiData->priorityActions[i].priority;
+            r2.actionId = gAiData->priorityActions[i].actionId;
         }
     }
-    return r2.a;
+    return r2.actionId;
 }
 
 //unused?
-static void sub_800EF7C(u8 sb)
+static void StoreHighestPriorityAiAction(u8 sb)
 {
     u16 i;
-    struct Bruhh r2;
+    struct AiPriorityEntry r2;
 
-    r2.a = 0;
-    r2.c = 0;
+    r2.actionId = 0;
+    r2.priority = 0;
 
-    for (i = 0; i < gUnk_8DFF6A4->unk2294; i++)
+    for (i = 0; i < gAiData->priorityActionCount; i++)
     {
-        if (gUnk_8DFF6A4->unk504[i].c > r2.c)
+        if (gAiData->priorityActions[i].priority > r2.priority)
         {
-            r2.c = gUnk_8DFF6A4->unk504[i].c;
-            r2.a = gUnk_8DFF6A4->unk504[i].a;
+            r2.priority = gAiData->priorityActions[i].priority;
+            r2.actionId = gAiData->priorityActions[i].actionId;
         }
     }
-    gUnk_8DFF6A4->unk22A0[sb][1].a = r2.a;
-    gUnk_8DFF6A4->unk22A0[sb][1].c = r2.c;
+    gAiData->topPriorityActions[sb][1].actionId = r2.actionId;
+    gAiData->topPriorityActions[sb][1].priority = r2.priority;
 }
 //unused?
-static void sub_800F014(void)
+static void ComputeTopThreeAiPriorityActions(void)
 {
     u16 i;
     u32 j;
     u32 k;
 
-    for (i = 0; i < gUnk_8DFF6A4->unk2294; i++)
+    for (i = 0; i < gAiData->priorityActionCount; i++)
     {
         for (j = 0; j < 3; j++)
         {
-            if (gUnk_8DFF6A4->unk504[i].c > gUnk_8DFF6A4->unk22A0[j][0].c)
+            if (gAiData->priorityActions[i].priority > gAiData->topPriorityActions[j][0].priority)
             {
                 for (k = 2; k > j; k--)
                 {
-                    gUnk_8DFF6A4->unk22A0[k][0].a = gUnk_8DFF6A4->unk22A0[k - 1][0].a;
-                    gUnk_8DFF6A4->unk22A0[k][0].c = gUnk_8DFF6A4->unk22A0[k - 1][0].c;
+                    gAiData->topPriorityActions[k][0].actionId = gAiData->topPriorityActions[k - 1][0].actionId;
+                    gAiData->topPriorityActions[k][0].priority = gAiData->topPriorityActions[k - 1][0].priority;
                 }
-                gUnk_8DFF6A4->unk22A0[j][0].a = gUnk_8DFF6A4->unk504[i].a;
-                gUnk_8DFF6A4->unk22A0[j][0].c = gUnk_8DFF6A4->unk504[i].c;
+                gAiData->topPriorityActions[j][0].actionId = gAiData->priorityActions[i].actionId;
+                gAiData->topPriorityActions[j][0].priority = gAiData->priorityActions[i].priority;
                 break;
             }
-            if (gUnk_8DFF6A4->unk504[i].c == gUnk_8DFF6A4->unk22A0[j][0].c)
+            if (gAiData->priorityActions[i].priority == gAiData->topPriorityActions[j][0].priority)
                 break;
         }
     }
 }
 
-static void sub_800F108(void)
+static void ClearAiActionPriorities(void)
 {
     u16 i;
 
-    gUnk_8DFF6A4->unk2294 = 0;
+    gAiData->priorityActionCount = 0;
     for (i = 0; i < 0x3B2; i++) //todo: use ARRAY_COUNT
     {
-        gUnk_8DFF6A4->unk504[i].a = 0;
-        gUnk_8DFF6A4->unk504[i].c = 0;
+        gAiData->priorityActions[i].actionId = 0;
+        gAiData->priorityActions[i].priority = 0;
     }
 }
-static void sub_800F158(void)
+static void ClearAiPriorityTopThreeSlots(void)
 {
     u32 i;
     u32 j;
@@ -6052,47 +6052,47 @@ static void sub_800F158(void)
     {
         for (j = 0; j < 2; j++)
         {
-            gUnk_8DFF6A4->unk22A0[i][j].a = 0;
-            gUnk_8DFF6A4->unk22A0[i][j].c = 0;
+            gAiData->topPriorityActions[i][j].actionId = 0;
+            gAiData->topPriorityActions[i][j].priority = 0;
         }
     }
 }
 
-static u16 sub_800F19C(void)
+static u16 GetHighestPriorityAiActionFromSavedSlots(void)
 {
     u32 i;
-    struct Bruhh r2;
+    struct AiPriorityEntry r2;
 
-    r2.a = 0;
-    r2.c = 0;
+    r2.actionId = 0;
+    r2.priority = 0;
     for (i = 0; i < 3; i++)
     {
-        if (gUnk_8DFF6A4->unk22A0[i][1].c > r2.c)
+        if (gAiData->topPriorityActions[i][1].priority > r2.priority)
         {
-            r2.c = gUnk_8DFF6A4->unk22A0[i][1].c;
-            r2.a = gUnk_8DFF6A4->unk22A0[i][0].a;
+            r2.priority = gAiData->topPriorityActions[i][1].priority;
+            r2.actionId = gAiData->topPriorityActions[i][0].actionId;
         }
     }
-    return r2.a;
+    return r2.actionId;
 }
 
-static void sub_800F1EC(void)
+static void SetInitialAiPriorityForCurrentAction(void)
 {
-    gUnk_8DFF6A4->unk2298 = 0;
-    gUnk_8DFF6A4->unk229C = 0;
-    gUnk_8DFF6A4->unk504[gUnk_8DFF6A4->unk2294].a = g2021BF8;
-    gUnk_8DFF6A8[sAI_Command.action]();
+    gAiData->currentPriority = 0;
+    gAiData->savedTargetCardId = 0;
+    gAiData->priorityActions[gAiData->priorityActionCount].actionId = gAICommandIndex;
+    gRomData_006[sAI_Command.action]();
 }
 
-static void sub_800F248(void)
+static void UpdateAiPriorityAfterCurrentAction(void)
 {
-    gUnk_8DFF74C[sAI_Command.action]();
-    gUnk_8DFF6A4->unk504[gUnk_8DFF6A4->unk2294].c = gUnk_8DFF6A4->unk2298;
-    gUnk_8DFF6A4->unk2294++;
+    gAIPriorityUpdateFuncs[sAI_Command.action]();
+    gAiData->priorityActions[gAiData->priorityActionCount].priority = gAiData->currentPriority;
+    gAiData->priorityActionCount++;
 }
 
 // priority of discard action
-static void sub_800F298(void)
+static void SetAiPriorityForDiscard(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = foo2();
@@ -6105,39 +6105,39 @@ static void sub_800F298(void)
         {
         case 0:
             if (GetExodiaFlag(cardId) && NumCardMatchesInRow(&gTurnZones[row2][col2], cardId) < 2)
-                gUnk_8DFF6A4->unk2298 = 0x7EDE89FE;
+                gAiData->currentPriority = 0x7EDE89FE;
             else
-                gUnk_8DFF6A4->unk2298 = 0x7EE0ACDF;
+                gAiData->currentPriority = 0x7EE0ACDF;
             break;
         case 1:
-            gUnk_8DFF6A4->unk2298 = 0x7EE4F29F;
+            gAiData->currentPriority = 0x7EE4F29F;
             break;
         case 2:
-            gUnk_8DFF6A4->unk2298 = 0x7EE7157F;
+            gAiData->currentPriority = 0x7EE7157F;
             break;
         case 3:
             if (IsGodCard(cardId) == TRUE)
-                gUnk_8DFF6A4->unk2298 = 0x7EDE89FF;
+                gAiData->currentPriority = 0x7EDE89FF;
             else
-                gUnk_8DFF6A4->unk2298 = 0x7EE9385F;
+                gAiData->currentPriority = 0x7EE9385F;
             break;
         default:
-            gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+            gAiData->currentPriority = AI_PRIORITY_DISABLE;
             return;
         }
         gStatMod.card = gTurnZones[row2][col2]->id;
         gStatMod.field = gDuel.field;
         gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
         SetFinalStat(&gStatMod);
-        gUnk_8DFF6A4->unk2298 += 0xFFFE - gCardInfo.atk;
-        gUnk_8DFF6A4->unk2298 += 0xFFFE - gCardInfo.def;
+        gAiData->currentPriority += 0xFFFE - gCardInfo.atk;
+        gAiData->currentPriority += 0xFFFE - gCardInfo.def;
     }
     else
-        gUnk_8DFF6A4->unk2298 = 0x7EE2CFBF;
+        gAiData->currentPriority = 0x7EE2CFBF;
 
 }
 
-static void sub_800F46C(void)
+static void SetAiPriorityForPermCardDiscard(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = foo2();
@@ -6150,38 +6150,38 @@ static void sub_800F46C(void)
         {
         case 0:
             if (GetExodiaFlag(cardId) && NumCardMatchesInRow(&gTurnZones[row2][col2], cardId) < 2)
-                gUnk_8DFF6A4->unk2298 = 0x7EDE89FE;
+                gAiData->currentPriority = 0x7EDE89FE;
             else
-                gUnk_8DFF6A4->unk2298 = 0x7EE0ACDF;
+                gAiData->currentPriority = 0x7EE0ACDF;
             break;
         case 1:
-            gUnk_8DFF6A4->unk2298 = 0x7EE4F29F;
+            gAiData->currentPriority = 0x7EE4F29F;
             break;
         case 2:
-            gUnk_8DFF6A4->unk2298 = 0x7EE7157F;
+            gAiData->currentPriority = 0x7EE7157F;
             break;
         case 3:
             if (IsGodCard(cardId) == TRUE)
-                gUnk_8DFF6A4->unk2298 = 0x7EDE89FF;
+                gAiData->currentPriority = 0x7EDE89FF;
             else
-                gUnk_8DFF6A4->unk2298 = 0x7EE9385F;
+                gAiData->currentPriority = 0x7EE9385F;
             break;
         default:
-            gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+            gAiData->currentPriority = AI_PRIORITY_DISABLE;
             return;
         }
         gStatMod.card = gTurnZones[row2][col2]->id;
         gStatMod.field = gDuel.field;
         gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
         SetFinalStat(&gStatMod);
-        gUnk_8DFF6A4->unk2298 += 0xFFFE - gCardInfo.atk;
-        gUnk_8DFF6A4->unk2298 += 0xFFFE - gCardInfo.def;
+        gAiData->currentPriority += 0xFFFE - gCardInfo.atk;
+        gAiData->currentPriority += 0xFFFE - gCardInfo.def;
     }
     else
-        gUnk_8DFF6A4->unk2298 = 0x7EE2CFBF;
+        gAiData->currentPriority = 0x7EE2CFBF;
 }
 
-static void sub_800F640(void)
+static void SetAiPriorityFor0TributeSummon(void)
 {
     u8 row2 = sAI_Command.zone1Position >> 4;
     u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -6189,20 +6189,20 @@ static void sub_800F640(void)
     u8 col3 = sAI_Command.zone2Position & 0xF;
 
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (gCardInfo.unk1E)
-        gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    if (gCardInfo.permanentEffectId)
+        gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
-        gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+        gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else if (GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) != 0)
-        gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+        gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else if (GetExodiaFlag(gTurnZones[row2][col2]->id) && NumCardMatchesInRow(gTurnZones[row2], gTurnZones[row2][col2]->id) < 2)
-        sub_800F830();
+        SetAiPriorityFor0TributeSummonExodiaCase();
     else if (gTurnZones[row3][col3]->id == CARD_NONE)
-        gUnk_8DFF6A4->unk2298 = 0x7F3D9A1C;
+        gAiData->currentPriority = 0x7F3D9A1C;
     else if (gTurnZones[row3][col3]->isLocked)
-        gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+        gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else if (GetTypeGroup(gTurnZones[row3][col3]->id) != TYPE_GROUP_MONSTER)
-        gUnk_8DFF6A4->unk2298 = 0x7F3D9A1C;
+        gAiData->currentPriority = 0x7F3D9A1C;
     else
     {
         u16 atk;
@@ -6216,23 +6216,23 @@ static void sub_800F640(void)
         gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
         SetFinalStat(&gStatMod);
         if (atk <= gCardInfo.atk)
-            gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+            gAiData->currentPriority = AI_PRIORITY_DISABLE;
         else
-            gUnk_8DFF6A4->unk2298 = 0x7F32EBBC;
+            gAiData->currentPriority = 0x7F32EBBC;
     }
 }
 
-static void sub_800F830 (void) {
+static void SetAiPriorityFor0TributeSummonExodiaCase (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (gTurnZones[row3][col3]->id == CARD_NONE)
-    gUnk_8DFF6A4->unk2298 = 0x7F1D8EFC;
+    gAiData->currentPriority = 0x7F1D8EFC;
   else if (gTurnZones[row3][col3]->isLocked)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (GetTypeGroup(gTurnZones[row3][col3]->id) != TYPE_GROUP_MONSTER)
-    gUnk_8DFF6A4->unk2298 = 0x7F1D8EFC;
+    gAiData->currentPriority = 0x7F1D8EFC;
   else {
     u16 atk;
     gStatMod.card = gTurnZones[row2][col2]->id;
@@ -6245,30 +6245,30 @@ static void sub_800F830 (void) {
     gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
     SetFinalStat(&gStatMod);
     if (atk <= gCardInfo.atk)
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else
-      gUnk_8DFF6A4->unk2298 = 0x7F12E09C;
+      gAiData->currentPriority = 0x7F12E09C;
   }
 }
 
-static void sub_800F95C (void) {
+static void SetAiPriorityForPermCard0TributeSummon (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (!gCardInfo.permanentEffectId)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (gTurnZones[row3][col3]->id == CARD_NONE)
-    gUnk_8DFF6A4->unk2298 = 0x7F3D9A1C;
+    gAiData->currentPriority = 0x7F3D9A1C;
   else if (gTurnZones[row3][col3]->isLocked)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (GetTypeGroup(gTurnZones[row3][col3]->id) != TYPE_GROUP_MONSTER)
-    gUnk_8DFF6A4->unk2298 = 0x7F3D9A1C;
+    gAiData->currentPriority = 0x7F3D9A1C;
   else {
     u16 atk;
     gStatMod.card = gTurnZones[row2][col2]->id;
@@ -6281,13 +6281,13 @@ static void sub_800F95C (void) {
     gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
     SetFinalStat(&gStatMod);
     if (atk <= gCardInfo.atk)
-        gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+        gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else
-        gUnk_8DFF6A4->unk2298 = 0x7F32EBBC;
+        gAiData->currentPriority = 0x7F32EBBC;
   }
 }
 
-static void sub_800FB00(void)
+static void SetAiPriorityFor1TributeSummon(void)
 {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -6295,14 +6295,14 @@ static void sub_800FB00(void)
   u8 col3 = sAI_Command.zone2Position & 0xF;
 
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (gCardInfo.permanentEffectId)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) != 1)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) != 1)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     u16 atk;
     gStatMod.card = gTurnZones[row2][col2]->id;
@@ -6315,26 +6315,26 @@ static void sub_800FB00(void)
     gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
     SetFinalStat(&gStatMod);
     if (atk <= gCardInfo.atk)
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else
-      gUnk_8DFF6A4->unk2298 = 0x7F5DA53C;
+      gAiData->currentPriority = 0x7F5DA53C;
   }
 }
 
-static void sub_800FC64 (void) {
+static void SetAiPriorityForPermCard1TributeSummon (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (!gCardInfo.permanentEffectId)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) != 1)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) != 1)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     u16 atk;
     gStatMod.card = gTurnZones[row2][col2]->id;
@@ -6347,13 +6347,13 @@ static void sub_800FC64 (void) {
     gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
     SetFinalStat(&gStatMod);
     if (atk <= gCardInfo.atk)
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else
-      gUnk_8DFF6A4->unk2298 = 0x7F5DA53C;
+      gAiData->currentPriority = 0x7F5DA53C;
   }
 }
 
-static void sub_800FDC8 (void) {
+static void SetAiPriorityFor2TributeSummon (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
@@ -6362,16 +6362,16 @@ static void sub_800FDC8 (void) {
   u8 col4 = sAI_Command.zone3Position & 0xF;
 
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (gCardInfo.permanentEffectId)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) != 2)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) != 1)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row4][col4]) != 1)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     u16 atk;
     gStatMod.card = gTurnZones[row2][col2]->id;
@@ -6384,21 +6384,21 @@ static void sub_800FDC8 (void) {
     gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
     SetFinalStat(&gStatMod);
     if (atk <= gCardInfo.atk)
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else {
       gStatMod.card = gTurnZones[row4][col4]->id;
       gStatMod.field = gDuel.field;
       gStatMod.stage = GetFinalStage(gTurnZones[row4][col4]);
       SetFinalStat(&gStatMod);
       if (atk <= gCardInfo.atk)
-        gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+        gAiData->currentPriority = AI_PRIORITY_DISABLE;
       else
-        gUnk_8DFF6A4->unk2298 = 0x7F7DB05C;
+        gAiData->currentPriority = 0x7F7DB05C;
     }
   }
 }
 
-static void sub_800FFB0 (void) {
+static void SetAiPriorityForPermCard2TributeSummon (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
@@ -6407,16 +6407,16 @@ static void sub_800FFB0 (void) {
   u8 col4 = sAI_Command.zone3Position & 0xF;
 
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (!gCardInfo.permanentEffectId)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) != 2)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) != 1)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row4][col4]) != 1)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     u16 atk;
     gStatMod.card = gTurnZones[row2][col2]->id;
@@ -6429,21 +6429,21 @@ static void sub_800FFB0 (void) {
     gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
     SetFinalStat(&gStatMod);
     if (atk <= gCardInfo.atk)
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else {
       gStatMod.card = gTurnZones[row4][col4]->id;
       gStatMod.field = gDuel.field;
       gStatMod.stage = GetFinalStage(gTurnZones[row4][col4]);
       SetFinalStat(&gStatMod);
       if (atk <= gCardInfo.atk)
-        gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+        gAiData->currentPriority = AI_PRIORITY_DISABLE;
       else
-        gUnk_8DFF6A4->unk2298 = 0x7F7DB05C;
+        gAiData->currentPriority = 0x7F7DB05C;
     }
   }
 }
 
-static void sub_8010198 (void) {
+static void SetAiPriorityFor3TributeSummon (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
@@ -6454,16 +6454,16 @@ static void sub_8010198 (void) {
   u8 col5 = sAI_Command.zone4Position & 0xF;
 
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (gCardInfo.permanentEffectId)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) != 3)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) != 1)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row4][col4]) != 1)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     u16 atk;
     gStatMod.card = gTurnZones[row2][col2]->id;
@@ -6476,29 +6476,29 @@ static void sub_8010198 (void) {
     gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
     SetFinalStat(&gStatMod);
     if (atk <= gCardInfo.atk)
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else {
       gStatMod.card = gTurnZones[row4][col4]->id;
       gStatMod.field = gDuel.field;
       gStatMod.stage = GetFinalStage(gTurnZones[row4][col4]);
       SetFinalStat(&gStatMod);
       if (atk <= gCardInfo.atk)
-        gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+        gAiData->currentPriority = AI_PRIORITY_DISABLE;
       else {
         gStatMod.card = gTurnZones[row5][col5]->id;
         gStatMod.field = gDuel.field;
         gStatMod.stage = GetFinalStage(gTurnZones[row5][col5]);
         SetFinalStat(&gStatMod);
         if (atk <= gCardInfo.atk)
-          gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+          gAiData->currentPriority = AI_PRIORITY_DISABLE;
         else
-          gUnk_8DFF6A4->unk2298 = 0x7F7DB05C;
+          gAiData->currentPriority = 0x7F7DB05C;
       }
     }
   }
 }
 
-static void sub_80103DC (void) {
+static void SetAiPriorityForPermCard3TributeSummon (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
@@ -6509,16 +6509,16 @@ static void sub_80103DC (void) {
   u8 col5 = sAI_Command.zone4Position & 0xF;
 
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (!gCardInfo.permanentEffectId)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) != 3)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) != 1)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (ZoneHasUnlockedMonsterCard(gTurnZones[row4][col4]) != 1)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     u16 atk;
     gStatMod.card = gTurnZones[row2][col2]->id;
@@ -6531,29 +6531,29 @@ static void sub_80103DC (void) {
     gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
     SetFinalStat(&gStatMod);
     if (atk <= gCardInfo.atk)
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else {
       gStatMod.card = gTurnZones[row4][col4]->id;
       gStatMod.field = gDuel.field;
       gStatMod.stage = GetFinalStage(gTurnZones[row4][col4]);
       SetFinalStat(&gStatMod);
       if (atk <= gCardInfo.atk)
-        gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+        gAiData->currentPriority = AI_PRIORITY_DISABLE;
       else {
         gStatMod.card = gTurnZones[row5][col5]->id;
         gStatMod.field = gDuel.field;
         gStatMod.stage = GetFinalStage(gTurnZones[row5][col5]);
         SetFinalStat(&gStatMod);
         if (atk <= gCardInfo.atk)
-          gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+          gAiData->currentPriority = AI_PRIORITY_DISABLE;
         else
-          gUnk_8DFF6A4->unk2298 = 0x7F7DB05C;
+          gAiData->currentPriority = 0x7F7DB05C;
       }
     }
   }
 }
 
-static void sub_8010620 (void) {
+static void SetAiPriorityForAttackPosition (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u16 atk;
@@ -6563,23 +6563,23 @@ static void sub_8010620 (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
 
-  if (gCardInfo.unk1E) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (gCardInfo.permanentEffectId) {
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   else {
     atk = gCardInfo.atk;
     def = gCardInfo.def;
     if (!atk) {
-      gUnk_8DFF6A4->unk2298 = 0x7EDE89FB;
+      gAiData->currentPriority = 0x7EDE89FB;
       return;
     }
   }
   if (!GetNumCardsInRow(1)) {
     if (atk > def)
-      gUnk_8DFF6A4->unk2298 = 0x7EDE89FD;
+      gAiData->currentPriority = 0x7EDE89FD;
     else
-      gUnk_8DFF6A4->unk2298 = 0x7EDE89FB;
+      gAiData->currentPriority = 0x7EDE89FB;
   }
   else {
     u8 i;
@@ -6591,25 +6591,25 @@ static void sub_8010620 (void) {
           gStatMod.stage = GetFinalStage(gTurnZones[1][i]);
           SetFinalStat(&gStatMod);
           if (atk <= gCardInfo.atk) {
-            gUnk_8DFF6A4->unk2298 = 0x7EDE89FB;
+            gAiData->currentPriority = 0x7EDE89FB;
             return;
           }
           else if (def >= gCardInfo.atk) {
-            gUnk_8DFF6A4->unk2298 = 0x7EDE89FB;
+            gAiData->currentPriority = 0x7EDE89FB;
             return;
           }
         }
         else {
-          gUnk_8DFF6A4->unk2298 = 0x7EDE89FB;
+          gAiData->currentPriority = 0x7EDE89FB;
           return;
         }
       }
     }
-    gUnk_8DFF6A4->unk2298 = 0x7EDE89FD;
+    gAiData->currentPriority = 0x7EDE89FD;
   }
 }
 
-static void sub_8010798 (void) {
+static void SetAiPriorityForPermCardAttackPosition (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u16 atk;
@@ -6619,23 +6619,23 @@ static void sub_8010798 (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
 
-  if (!gCardInfo.unk1E) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (!gCardInfo.permanentEffectId) {
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   else {
     atk = gCardInfo.atk;
     def = gCardInfo.def;
     if (!atk) {
-      gUnk_8DFF6A4->unk2298 = 0x7EDE89FB;
+      gAiData->currentPriority = 0x7EDE89FB;
       return;
     }
   }
   if (!GetNumCardsInRow(1)) {
     if (atk > def)
-      gUnk_8DFF6A4->unk2298 = 0x7EDE89FD;
+      gAiData->currentPriority = 0x7EDE89FD;
     else
-      gUnk_8DFF6A4->unk2298 = 0x7EDE89FB;
+      gAiData->currentPriority = 0x7EDE89FB;
   }
   else {
     u8 i;
@@ -6647,73 +6647,73 @@ static void sub_8010798 (void) {
           gStatMod.stage = GetFinalStage(gTurnZones[1][i]);
           SetFinalStat(&gStatMod);
           if (atk <= gCardInfo.atk) {
-            gUnk_8DFF6A4->unk2298 = 0x7EDE89FB;
+            gAiData->currentPriority = 0x7EDE89FB;
             return;
           }
           else if (def >= gCardInfo.atk) {
-            gUnk_8DFF6A4->unk2298 = 0x7EDE89FB;
+            gAiData->currentPriority = 0x7EDE89FB;
             return;
           }
         }
         else {
-          gUnk_8DFF6A4->unk2298 = 0x7EDE89FB;
+          gAiData->currentPriority = 0x7EDE89FB;
           return;
         }
       }
     }
-    gUnk_8DFF6A4->unk2298 = 0x7EDE89FD;
+    gAiData->currentPriority = 0x7EDE89FD;
   }
 }
 
-static void sub_8010910 (void) {
+static void SetAiPriorityForDirectAttackNoTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   gStatMod.card = gTurnZones[row2][col2]->id;
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
-  if (gCardInfo.unk1E || !gCardInfo.atk)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (gCardInfo.permanentEffectId || !gCardInfo.atk)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
-    gUnk_8DFF6A4->unk2298 = 0x7EF1C3F6;
-    gUnk_8DFF6A4->unk2298 += gCardInfo.atk;
+    gAiData->currentPriority = 0x7EF1C3F6;
+    gAiData->currentPriority += gCardInfo.atk;
   }
 }
 
-static void sub_80109A8 (void) {
+static void SetAiPriorityForPermCardDirectAttackNoTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   gStatMod.card = gTurnZones[row2][col2]->id;
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
-  if (!gCardInfo.unk1E || !gCardInfo.atk)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (!gCardInfo.permanentEffectId || !gCardInfo.atk)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
-    gUnk_8DFF6A4->unk2298 = 0x7EF1C3F6;
-    gUnk_8DFF6A4->unk2298 += gCardInfo.atk;
+    gAiData->currentPriority = 0x7EF1C3F6;
+    gAiData->currentPriority += gCardInfo.atk;
   }
 }
 
-static void sub_8010A40 (void) {
+static void SetAiPriorityForAttackFaceUpNoTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (gCardInfo.permanentEffectId)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     gStatMod.card = gTurnZones[row3][col3]->id;
     gStatMod.field = gDuel.field;
     gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
     SetFinalStat(&gStatMod);
-    gUnk_8DFF6A4->unk2298 = gCardInfo.atk + gCardInfo.def;
-    gUnk_8DFF6A4->unk229C = gTurnZones[row3][col3]->id;
+    gAiData->currentPriority = gCardInfo.atk + gCardInfo.def;
+    gAiData->savedTargetCardId = gTurnZones[row3][col3]->id;
   }
 }
 
-static void sub_8010B08 (void) {
+static void UpdateAiPriorityAfterAttackFaceUpNoTrap (void) {
   u8 col2;
   u8 row2;
   u8 row3;
@@ -6722,27 +6722,27 @@ static void sub_8010B08 (void) {
   col2 = sAI_Command.zone1Position & 0xF;
   row3 = sAI_Command.zone2Position >> 4;
   col3 = sAI_Command.zone2Position & 0xF;
-  if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
   if (IsDuelOver() == 1) {
     if (GetDuelistStatus(WhoseTurn()) == 2)
-      gUnk_8DFF6A4->unk2298 = 0;
+      gAiData->currentPriority = 0;
     else
-      gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+      gAiData->currentPriority = 0x7FFFFFFF;
   }
   else if (gTurnZones[row3][col3]->id != CARD_NONE) { //_08010B94
-    if (gUnk_8DFF6A4->unk229C == gTurnZones[row3][col3]->id)
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    if (gAiData->savedTargetCardId == gTurnZones[row3][col3]->id)
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else {
       u32 temp;
       gStatMod.card = gTurnZones[row2][col2]->id;
       gStatMod.field = gDuel.field;
       gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
       SetFinalStat(&gStatMod);
-      temp = gUnk_8DFF6A4->unk2298;
+      temp = gAiData->currentPriority;
       temp -= gCardInfo.atk;
       temp += 0x7EF0A113;
-      gUnk_8DFF6A4->unk2298 = temp;
+      gAiData->currentPriority = temp;
     }
   }
   else if (gTurnZones[row2][col2]->id != CARD_NONE) { //_08010BE0
@@ -6751,39 +6751,39 @@ static void sub_8010B08 (void) {
     gStatMod.field = gDuel.field;
     gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
     SetFinalStat(&gStatMod);
-    temp = gUnk_8DFF6A4->unk2298;
+    temp = gAiData->currentPriority;
     temp -= gCardInfo.atk;
     temp += 0x7EF0A113;
-    gUnk_8DFF6A4->unk2298 = temp;
+    gAiData->currentPriority = temp;
   }
   else {
     int a = GetNumCardsInRow(row2);
     if (a > GetNumCardsInRow(row3))
-      gUnk_8DFF6A4->unk2298 += 0x7EEE8FA5;
+      gAiData->currentPriority += 0x7EEE8FA5;
     else
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
   }
 }
 
-static void sub_8010C78 (void) {
+static void SetAiPriorityForPermCardAttackFaceUpNoTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (!gCardInfo.permanentEffectId)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     gStatMod.card = gTurnZones[row3][col3]->id;
     gStatMod.field = gDuel.field;
     gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
     SetFinalStat(&gStatMod);
-    gUnk_8DFF6A4->unk2298 = gCardInfo.atk + gCardInfo.def;
-    gUnk_8DFF6A4->unk229C = gTurnZones[row3][col3]->id;
+    gAiData->currentPriority = gCardInfo.atk + gCardInfo.def;
+    gAiData->savedTargetCardId = gTurnZones[row3][col3]->id;
   }
 }
 
-static void sub_8010D40 (void) {
+static void UpdateAiPriorityAfterPermCardAttackFaceUpNoTrap (void) {
   u8 col2;
   u8 row2;
   u8 row3;
@@ -6792,27 +6792,27 @@ static void sub_8010D40 (void) {
   col2 = sAI_Command.zone1Position & 0xF;
   row3 = sAI_Command.zone2Position >> 4;
   col3 = sAI_Command.zone2Position & 0xF;
-  if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
   if (IsDuelOver() == 1) {
     if (GetDuelistStatus(WhoseTurn()) == 2)
-      gUnk_8DFF6A4->unk2298 = 0;
+      gAiData->currentPriority = 0;
     else
-      gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+      gAiData->currentPriority = 0x7FFFFFFF;
   }
   else if (gTurnZones[row3][col3]->id != CARD_NONE) { //_08010B94
-    if (gUnk_8DFF6A4->unk229C == gTurnZones[row3][col3]->id)
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    if (gAiData->savedTargetCardId == gTurnZones[row3][col3]->id)
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else {
       u32 temp;
       gStatMod.card = gTurnZones[row2][col2]->id;
       gStatMod.field = gDuel.field;
       gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
       SetFinalStat(&gStatMod);
-      temp = gUnk_8DFF6A4->unk2298;
+      temp = gAiData->currentPriority;
       temp -= gCardInfo.atk;
       temp += 0x7EF0A113;
-      gUnk_8DFF6A4->unk2298 = temp;
+      gAiData->currentPriority = temp;
     }
   }
   else if (gTurnZones[row2][col2]->id != CARD_NONE) { //_08010BE0
@@ -6821,330 +6821,330 @@ static void sub_8010D40 (void) {
     gStatMod.field = gDuel.field;
     gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
     SetFinalStat(&gStatMod);
-    temp = gUnk_8DFF6A4->unk2298;
+    temp = gAiData->currentPriority;
     temp -= gCardInfo.atk;
     temp += 0x7EF0A113;
-    gUnk_8DFF6A4->unk2298 = temp;
+    gAiData->currentPriority = temp;
   }
   else {
     int a = GetNumCardsInRow(row2);
     if (a > GetNumCardsInRow(row3))
-      gUnk_8DFF6A4->unk2298 += 0x7EEE8FA5;
+      gAiData->currentPriority += 0x7EEE8FA5;
     else
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
   }
 }
 
-static void sub_8010EB0 (void) {
+static void SetAiPriorityForAttackFaceDownNoTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   gStatMod.card = gTurnZones[row2][col2]->id;
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
-  if (gCardInfo.unk1E)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (gCardInfo.permanentEffectId)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (!gCardInfo.atk)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = gCardInfo.atk + 0x7EEB5B4A;
+    gAiData->currentPriority = gCardInfo.atk + 0x7EEB5B4A;
 }
 
-static void sub_8010F58 (void) {
+static void SetAiPriorityForPermCardAttackFaceDownNoTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   gStatMod.card = gTurnZones[row2][col2]->id;
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
-  if (!gCardInfo.unk1E)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (!gCardInfo.permanentEffectId)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (!gCardInfo.atk)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = gCardInfo.atk + 0x7EEB5B4A;
+    gAiData->currentPriority = gCardInfo.atk + 0x7EEB5B4A;
 }
 
-static void sub_8011000 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableAiPriority (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801101C (void) {
-  gUnk_8DFF6A4->unk2298 = 0x7EDE89FA;
+static void SetAiPriorityForNoneAction (void) {
+  gAiData->currentPriority = 0x7EDE89FA;
 }
 
-static void sub_8011038 (void) {}
-static void sub_801103C (void) {}
+static void UpdateAiPriorityAfterNoneAction (void) {}
+static void UpdateAiPriorityAfterDiscard (void) {}
 
-static void sub_8011040 (void) {
-  if (gUnk_8DFF6A4->unk2298 != AI_PRIORITY_DISABLE)
-    gUnk_8DFF6A4->unk2298 += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+static void UpdateAiPriorityAfter0TributeSummon (void) {
+  if (gAiData->currentPriority != AI_PRIORITY_DISABLE)
+    gAiData->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_8011078 (void) {
-  if (gUnk_8DFF6A4->unk2298 != AI_PRIORITY_DISABLE)
-    gUnk_8DFF6A4->unk2298 += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+static void UpdateAiPriorityAfter1TributeSummon (void) {
+  if (gAiData->currentPriority != AI_PRIORITY_DISABLE)
+    gAiData->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_80110B0 (void) {
-  if (gUnk_8DFF6A4->unk2298 != AI_PRIORITY_DISABLE)
-    gUnk_8DFF6A4->unk2298 += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+static void UpdateAiPriorityAfter2TributeSummon (void) {
+  if (gAiData->currentPriority != AI_PRIORITY_DISABLE)
+    gAiData->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_80110E8 (void) {
-  if (gUnk_8DFF6A4->unk2298 != AI_PRIORITY_DISABLE)
-    gUnk_8DFF6A4->unk2298 += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+static void UpdateAiPriorityAfter3TributeSummon (void) {
+  if (gAiData->currentPriority != AI_PRIORITY_DISABLE)
+    gAiData->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_8011120 (void) {
+static void SetAiPriorityForDefensePosition (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (gCardInfo.permanentEffectId)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EDE89FC;
+    gAiData->currentPriority = 0x7EDE89FC;
 }
 
-static void sub_8011188 (void) {}
-static void sub_801118C (void) {}
+static void UpdateAiPriorityAfterDefensePosition (void) {}
+static void UpdateAiPriorityAfterAttackPosition (void) {}
 
 //7, +1C
-static void sub_8011190 (void) {
-  if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE || IsDuelOver() != 1)
+static void UpdateAiPriorityAfterDirectAttackNoTrap (void) {
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE || IsDuelOver() != 1)
     return;
   if (GetDuelistStatus(WhoseTurn()) == 2)
-    gUnk_8DFF6A4->unk2298 = 0;
+    gAiData->currentPriority = 0;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
 }
 
-static void sub_80111EC (void) {}
+static void UpdateAiPriorityAfterAttackFaceDownNoTrap (void) {}
 
-static void sub_80111F0 (void) {
-  sub_8010910();
+static void SetAiPriorityForDirectAttackWithTrap (void) {
+  SetAiPriorityForDirectAttackNoTrap();
 }
 
-static inline void sub_80111FC_inline (void) {
-  if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE || IsDuelOver() != 1)
+static inline void UpdateAiPriorityAfterDirectAttackWithTrapInline (void) {
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE || IsDuelOver() != 1)
     return;
   if (GetDuelistStatus(WhoseTurn()) == 2)
-    gUnk_8DFF6A4->unk2298 = 0;
+    gAiData->currentPriority = 0;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
 }
 
-static void sub_80111FC (void) {
-  sub_80111FC_inline();
+static void UpdateAiPriorityAfterDirectAttackWithTrap (void) {
+  UpdateAiPriorityAfterDirectAttackWithTrapInline();
 }
 
-static void sub_801125C (void) {
-  sub_8010A40();
+static void SetAiPriorityForAttackFaceUpWithTrap (void) {
+  SetAiPriorityForAttackFaceUpNoTrap();
 }
 
-static void sub_8011268 (void) {
-  sub_8010B08();
+static void UpdateAiPriorityAfterAttackFaceUpWithTrap (void) {
+  UpdateAiPriorityAfterAttackFaceUpNoTrap();
 }
 
-static void sub_8011274 (void) {
-  sub_8010EB0();
+static void SetAiPriorityForAttackFaceDownWithTrap (void) {
+  SetAiPriorityForAttackFaceDownNoTrap();
 }
 
-static void sub_8011280 (void) {}
-static void sub_8011284 (void) {}
+static void UpdateAiPriorityAfterAttackFaceDownWithTrap (void) {}
+static void UpdateAiPriorityAfterPermCardDiscard (void) {}
 
-static void sub_8011288 (void) {
-  if (gUnk_8DFF6A4->unk2298 != AI_PRIORITY_DISABLE)
-    gUnk_8DFF6A4->unk2298 += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+static void UpdateAiPriorityAfterPermCard0TributeSummon (void) {
+  if (gAiData->currentPriority != AI_PRIORITY_DISABLE)
+    gAiData->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_80112C0 (void) {
-  if (gUnk_8DFF6A4->unk2298 != AI_PRIORITY_DISABLE)
-    gUnk_8DFF6A4->unk2298 += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+static void UpdateAiPriorityAfterPermCard1TributeSummon (void) {
+  if (gAiData->currentPriority != AI_PRIORITY_DISABLE)
+    gAiData->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_80112F8 (void) {
-  if (gUnk_8DFF6A4->unk2298 != AI_PRIORITY_DISABLE)
-    gUnk_8DFF6A4->unk2298 += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+static void UpdateAiPriorityAfterPermCard2TributeSummon (void) {
+  if (gAiData->currentPriority != AI_PRIORITY_DISABLE)
+    gAiData->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_8011330 (void) {
-  if (gUnk_8DFF6A4->unk2298 != AI_PRIORITY_DISABLE)
-    gUnk_8DFF6A4->unk2298 += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+static void UpdateAiPriorityAfterPermCard3TributeSummon (void) {
+  if (gAiData->currentPriority != AI_PRIORITY_DISABLE)
+    gAiData->currentPriority += GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_8011368 (void) {
+static void SetAiPriorityForPermCardDefensePosition (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (!gCardInfo.permanentEffectId)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EDE89FC;
+    gAiData->currentPriority = 0x7EDE89FC;
 }
 
-static void sub_80113D0 (void) {}
-static void sub_80113D4 (void) {}
+static void UpdateAiPriorityAfterPermCardDefensePosition (void) {}
+static void UpdateAiPriorityAfterPermCardAttackPosition (void) {}
 
-static void sub_80113D8 (void) {
-  if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE || IsDuelOver() != 1)
+static void UpdateAiPriorityAfterPermCardDirectAttackNoTrap (void) {
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE || IsDuelOver() != 1)
     return;
   if (GetDuelistStatus(WhoseTurn()) == 2)
-    gUnk_8DFF6A4->unk2298 = 0;
+    gAiData->currentPriority = 0;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
 }
 
-static void sub_8011434 (void) {
-  sub_80109A8();
+static void SetAiPriorityForPermCardDirectAttackWithTrap (void) {
+  SetAiPriorityForPermCardDirectAttackNoTrap();
 }
 
-static void sub_8011440 (void) {
-  sub_80111FC_inline();
+static void UpdateAiPriorityAfterPermCardDirectAttackWithTrap (void) {
+  UpdateAiPriorityAfterDirectAttackWithTrapInline();
 }
 
-static void sub_80114A0 (void) {
-  sub_8010C78();
+static void SetAiPriorityForPermCardAttackFaceUpWithTrap (void) {
+  SetAiPriorityForPermCardAttackFaceUpNoTrap();
 }
 
-static void sub_80114AC (void) {
-  sub_8010D40();
+static void UpdateAiPriorityAfterPermCardAttackFaceUpWithTrap (void) {
+  UpdateAiPriorityAfterPermCardAttackFaceUpNoTrap();
 }
 
-static void sub_80114B8 (void) {}
+static void UpdateAiPriorityAfterPermCardAttackFaceDownNoTrap (void) {}
 
-static void sub_80114BC (void) {
-  sub_8010F58();
+static void SetAiPriorityForPermCardAttackFaceDownWithTrap (void) {
+  SetAiPriorityForPermCardAttackFaceDownNoTrap();
 }
 
-static void sub_80114C8 (void) {}
+static void UpdateAiPriorityAfterPermCardAttackFaceDownWithTrap (void) {}
 
-static void sub_80114CC (void) {
+static void SetAiPriorityForPlaceNonDestinyBoardTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   // ^these 2 aren't used, but they cause an instruction swap
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (gTurnZones[row3][col3]->id == CARD_NONE)
-    gUnk_8DFF6A4->unk2298 = 0x7EEB5B3F;
+    gAiData->currentPriority = 0x7EEB5B3F;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8011528 (void) {
+static void SetAiPriorityForPlaceDestinyBoardTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (gTurnZones[row2][col2]->id != DESTINY_BOARD && !NumCardMatchesInRow(gTurnZones[3], DESTINY_BOARD))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (NumCardMatchesInRow(gTurnZones[3], gTurnZones[row2][col2]->id) > 0)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (gTurnZones[row3][col3]->id == CARD_NONE)
-    gUnk_8DFF6A4->unk2298 = 0x7EEB5B43;
+    gAiData->currentPriority = 0x7EEB5B43;
   else if (GetFINAL_Flag(gTurnZones[row3][col3]->id) > 0)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EEB5B42;
+    gAiData->currentPriority = 0x7EEB5B42;
 }
 
-static void sub_8011638 (void) {
+static void SetAiPriorityForPlacePermCardTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   // ^these 2 aren't used, but they cause an instruction swap
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (gTurnZones[row3][col3]->id == CARD_NONE)
-    gUnk_8DFF6A4->unk2298 = 0x7EEB5B3F;
+    gAiData->currentPriority = 0x7EEB5B3F;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8011694 (void) {
+static void SetAiPriorityForPlaceEquipSpell (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   // ^these 2 aren't used, but they cause an instruction swap
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (gTurnZones[row3][col3]->id == CARD_NONE)
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFF8;
+    gAiData->currentPriority = 0x7FFFFFF8;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80116F0 (void) {
+static void SetAiPriorityForPlaceNormalSpell (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E && gTurnZones[row3][col3]->id == CARD_NONE)
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFF7;
+  if (!gCardInfo.permanentEffectId && gTurnZones[row3][col3]->id == CARD_NONE)
+    gAiData->currentPriority = 0x7FFFFFF7;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8011778 (void) {
+static void SetAiPriorityForPlacePermCardSpell (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (!gCardInfo.permanentEffectId)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (gTurnZones[row3][col3]->id != CARD_NONE)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFF7;
+    gAiData->currentPriority = 0x7FFFFFF7;
 }
 
-static void sub_801181C (void) {
+static void SetAiPriorityForPlaceRitualSpell (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   // ^these 2 aren't used, but they cause an instruction swap
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (gTurnZones[row3][col3]->id == CARD_NONE)
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFF6;
+    gAiData->currentPriority = 0x7FFFFFF6;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8011878 (void) {
+static void SetAiPriorityForAction40 (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (gCardInfo.permanentEffectId)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   if (gTurnZones[row2][col2]->id == JAM_BREEDING_MACHINE) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   if (gTurnZones[row2][col2]->id == MESSENGER_OF_PEACE) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80118E4 (void) {}
+static void UpdateAiPriorityAfterPlaceNonDestinyBoardTrap (void) {}
 
-static void sub_80118E8 (void) {
+static void UpdateAiPriorityAfterPlaceDestinyBoardTrap (void) {
   if (GetFINAL_Flags() == FLAG_FINAL_ALL)
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
 }
 
-static void sub_8011910 (void) {}
-static void sub_8011914 (void) {}
-static void sub_8011918 (void) {}
-static void sub_801191C (void) {}
-static void sub_8011920 (void) {}
+static void UpdateAiPriorityAfterPlaceEquipSpell (void) {}
+static void UpdateAiPriorityAfterPlaceNormalSpell (void) {}
+static void UpdateAiPriorityAfterPlaceRitualSpell (void) {}
+static void UpdateAiPriorityAfterPlacePermCardSpell (void) {}
+static void UpdateAiPriorityAfterPlacePermCardTrap (void) {}
 
-static void sub_8011924 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateAiPriorityAfterAction40 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8011940 (void) {
+static void CheckLegendarySwordBeforeSpellActivation (void) {
   //not used but causes difference
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -7155,10 +7155,10 @@ static void sub_8011940 (void) {
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
   SetFinalStat(&gStatMod);
-  gUnk_8DFF6A4->unk2298 = gCardInfo.atk + gCardInfo.def;
+  gAiData->currentPriority = gCardInfo.atk + gCardInfo.def;
 }
 
-static void sub_80119AC (void) {
+static void UpdateLegendarySwordAfterSpellActivation (void) {
   //not used but causes difference
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
@@ -7169,25 +7169,25 @@ static void sub_80119AC (void) {
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
   SetFinalStat(&gStatMod);
-  if (gUnk_8DFF6A4->unk2298 < gCardInfo.atk + gCardInfo.def)
-    gUnk_8DFF6A4->unk2298 += 0x7F08323B;
+  if (gAiData->currentPriority < gCardInfo.atk + gCardInfo.def)
+    gAiData->currentPriority += 0x7F08323B;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8011A30 (void) {
+static void CheckElegantEgotistBeforeSpellActivation (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (gTurnZones[row3][col3]->id == HARPIE_LADY)
-    gUnk_8DFF6A4->unk2298 = 0x7FF55169;
+    gAiData->currentPriority = 0x7FF55169;
   else if (gTurnZones[row3][col3]->id == CYBER_HARPIE)
-    gUnk_8DFF6A4->unk2298 = 0x7FF55169;
+    gAiData->currentPriority = 0x7FF55169;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 // check whether to ritual summon a monster (only if attack is higher than components?)
-static void sub_8011AB0 (void) {
+static void CheckBlackLusterRitualBeforeSpellActivation (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row4 = sAI_Command.zone3Position >> 4;
@@ -7209,39 +7209,39 @@ static void sub_8011AB0 (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row4][col4]);
   SetFinalStat(&gStatMod);
   if (ritualAtk <= gCardInfo.atk)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     u32 temp;
-    gUnk_8DFF6A4->unk2298 = 0xFFFE - gCardInfo.atk;
+    gAiData->currentPriority = 0xFFFE - gCardInfo.atk;
     gStatMod.card = gTurnZones[row5][col5]->id;
     gStatMod.field = gDuel.field;
     gStatMod.stage = GetFinalStage(gTurnZones[row5][col5]);
     SetFinalStat(&gStatMod);
     if (ritualAtk <= gCardInfo.atk)
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else {
-      u32 temp = gUnk_8DFF6A4->unk2298;
+      u32 temp = gAiData->currentPriority;
       temp -= gCardInfo.atk;
       temp += 0x7FF42E87;
-      gUnk_8DFF6A4->unk2298 = temp;
+      gAiData->currentPriority = temp;
     }
   }
 }
 
-static void sub_8011C04 (void) {
+static void CheckSpellEffect69BeforeSpellActivation (void) {
   u8 zones[3];
   u8 ritualId;
   u16 ritualAtk;
-  if (sub_804B144(zones, gRitualComponents[29]) == TRUE)
+  if (FindRitualComponentZones(zones, gRitualComponents[29]) == TRUE)
     ritualId = 29;
-  else if (sub_804B144(zones, gRitualComponents[28]) == TRUE)
+  else if (FindRitualComponentZones(zones, gRitualComponents[28]) == TRUE)
     ritualId = 28;
-  else if (sub_804B144(zones, gRitualComponents[27]) == TRUE)
+  else if (FindRitualComponentZones(zones, gRitualComponents[27]) == TRUE)
     ritualId = 27;
-  else if (sub_804B144(zones, gRitualComponents[5]) == TRUE)
+  else if (FindRitualComponentZones(zones, gRitualComponents[5]) == TRUE)
     ritualId = 5;
   else {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   gStatMod.card = gRitualComponents[ritualId][1];
@@ -7255,27 +7255,27 @@ static void sub_8011C04 (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[2][zones[1]]);
   SetFinalStat(&gStatMod);
   if (ritualAtk <= gCardInfo.atk)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     u32 temp;
-    gUnk_8DFF6A4->unk2298 = 0xFFFE - gCardInfo.atk;
+    gAiData->currentPriority = 0xFFFE - gCardInfo.atk;
     gStatMod.card = gTurnZones[2][zones[2]]->id;
     gStatMod.field = gDuel.field;
     gStatMod.stage = GetFinalStage(gTurnZones[2][zones[2]]);
     SetFinalStat(&gStatMod);
     if (ritualAtk < gCardInfo.atk)
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else {
-      u32 temp = gUnk_8DFF6A4->unk2298;
+      u32 temp = gAiData->currentPriority;
       temp -= gCardInfo.atk;
       temp += 0x7FF42E87;
-      gUnk_8DFF6A4->unk2298 = temp;
+      gAiData->currentPriority = temp;
     }
   }
 }
 
 // check whether to activate crush card
-static void sub_8011D80 (void) {
+static void CheckCrushCardBeforeSpellActivation (void) {
   u32 numCards = 0;
   u8 i;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
@@ -7294,11 +7294,11 @@ static void sub_8011D80 (void) {
       numCards++;
   }
   if (!numCards)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF9973C;
+    gAiData->currentPriority = 0x7FF9973C;
 }
-static void sub_8011E44 (void) {
+static void CheckSpellEffect94BeforeSpellActivation (void) {
   u8 row2;
   u8 col2;
   u8 row4;
@@ -7321,16 +7321,16 @@ static void sub_8011E44 (void) {
   ritualEffect = gCardInfo.ritualEffect;
   if (gTurnZones[row4][col4]->id != gRitualComponents[ritualEffect][2]) {
     if (gTurnZones[row4][col4]->id != gRitualComponents[ritualEffect][3]) {
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
       return;
     }
     else if (gTurnZones[row5][col5]->id != gRitualComponents[ritualEffect][2]) {
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
       return;
     }
   }
   else if (gTurnZones[row5][col5]->id != gRitualComponents[ritualEffect][3]) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   gStatMod.card = gRitualComponents[ritualEffect][1];
@@ -7344,25 +7344,25 @@ static void sub_8011E44 (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row4][col4]);
   SetFinalStat(&gStatMod);
   if (ritualAtk < gCardInfo.atk)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
-    gUnk_8DFF6A4->unk2298 = 0xFFFE - gCardInfo.atk;
+    gAiData->currentPriority = 0xFFFE - gCardInfo.atk;
     gStatMod.card = gTurnZones[row5][col5]->id;
     gStatMod.field = gDuel.field;
     gStatMod.stage = GetFinalStage(gTurnZones[row5][col5]);
     SetFinalStat(&gStatMod);
     if (ritualAtk < gCardInfo.atk)
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else {
-      u32 temp = gUnk_8DFF6A4->unk2298;
+      u32 temp = gAiData->currentPriority;
       temp -= gCardInfo.atk;
       temp += 0x7FF42E87;
-      gUnk_8DFF6A4->unk2298 = temp;
+      gAiData->currentPriority = temp;
     }
   }
 }
 
-static void sub_8012060 (void) {
+static void CheckWarriorEliminationBeforeSpellActivation (void) {
   u32 numCards = 0;
   u8 i;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
@@ -7378,36 +7378,36 @@ static void sub_8012060 (void) {
       numCards++;
   }
   if (!numCards)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF9973C;
+    gAiData->currentPriority = 0x7FF9973C;
 }
 
-static void sub_80120E8 (void) {
+static void CheckMetalmorphBeforeSpellActivation (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (gTurnZones[row3][col3]->id == ZOA)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801212C (void) {
+static void UpdateMetalmorphAfterSpellActivation (void) {
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
-  if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE)
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
   gStatMod.card = gTurnZones[row3][col3]->id;
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(gTurnZones[row3][col3]);
   SetFinalStat(&gStatMod);
-  if (gUnk_8DFF6A4->unk2298 < gCardInfo.atk + gCardInfo.def)
-    gUnk_8DFF6A4->unk2298 = 0x7FF55169;
+  if (gAiData->currentPriority < gCardInfo.atk + gCardInfo.def)
+    gAiData->currentPriority = 0x7FF55169;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80121B8 (void) {
+static void CheckStainStormBeforeSpellActivation (void) {
   u32 numCards = 0;
   u8 i;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
@@ -7423,12 +7423,12 @@ static void sub_80121B8 (void) {
       numCards++;
   }
   if (!numCards)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF9973C;
+    gAiData->currentPriority = 0x7FF9973C;
 }
 
-static void sub_8012240 (void) {
+static void CheckDarkMagicRitualBeforeSpellActivation (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
@@ -7457,27 +7457,27 @@ static void sub_8012240 (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row4][col4]);
   SetFinalStat(&gStatMod);
   if (ritualAtk <= gCardInfo.atk)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else {
     u32 temp;
-    gUnk_8DFF6A4->unk2298 = 0xFFFE - gCardInfo.atk;
+    gAiData->currentPriority = 0xFFFE - gCardInfo.atk;
     gStatMod.card = gTurnZones[row5][col5]->id;
     gStatMod.field = gDuel.field;
     gStatMod.stage = GetFinalStage(gTurnZones[row5][col5]);
     SetFinalStat(&gStatMod);
     if (ritualAtk <= gCardInfo.atk)
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else {
-      u32 temp = gUnk_8DFF6A4->unk2298;
+      u32 temp = gAiData->currentPriority;
       temp -= gCardInfo.atk;
       temp += 0x7FF42E87;
-      gUnk_8DFF6A4->unk2298 = temp;
+      gAiData->currentPriority = temp;
     }
   }
 }
 
 // messenger of peace or crush card?
-static void sub_80123BC (void) {
+static void CheckMessengerOfPeaceBeforeSpellActivation (void) {
   u8 i;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     if (gTurnZones[1][i]->id == CARD_NONE)
@@ -7489,15 +7489,15 @@ static void sub_80123BC (void) {
     gStatMod.stage = GetFinalStage(gTurnZones[1][i]);
     SetFinalStat(&gStatMod);
     if (gCardInfo.atk >= 1500) {
-      gUnk_8DFF6A4->unk2298 = 0x7EEB5B47;
+      gAiData->currentPriority = 0x7EEB5B47;
       return;
     }
   }
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 //darkness approaches
-static void sub_801245C (void) {
+static void CheckDarknessApproachesBeforeSpellActivation (void) {
   u8 i;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     if (gTurnZones[2][i]->id == CARD_NONE)
@@ -7508,2460 +7508,2460 @@ static void sub_801245C (void) {
       continue;
     SetCardInfo(gTurnZones[2][i]->id);
     if (gCardInfo.monsterEffect) {
-      gUnk_8DFF6A4->unk2298 = 0x7FFFFFF5;
+      gAiData->currentPriority = 0x7FFFFFF5;
       return;
     }
   }
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80124D8 (void) {
-  g8DFFA48[g201CB3C]();
+static void UpdateAiPriorityAfterSpellActivationNoTrap (void) {
+  gSpellAfterActivationEffects[sCurrentSpellEffectId]();
 }
 
-static void sub_80124F8 (void) {
+static void SetAiPriorityForSpellActivationNoTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  g201CB3C = gCardInfo.spellEffect;
-  g8DFF7F0[gCardInfo.spellEffect]();
+  sCurrentSpellEffectId = gCardInfo.spellEffect;
+  gSpellPreActivationEffects[gCardInfo.spellEffect]();
 }
 
 static void Check_SpellEffectNone (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8012564 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpellEffectNoneAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8012580 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpellEffectNone2BeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801259C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpellEffectNone2AfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80125B8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpellEffectMonsterBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80125D4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpellEffectMonsterAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 static void Check_Forest (void) {
-  gUnk_8DFF6A4->unk2298 = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+  gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_8012610 (void) {
+static void UpdateForestAfterSpellActivation (void) {
   u32 temp = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
-  if (temp <= gUnk_8DFF6A4->unk2298)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (temp <= gAiData->currentPriority)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = temp + 0x7FC874FF;
+    gAiData->currentPriority = temp + 0x7FC874FF;
 }
 
-static void sub_8012648 (void) {
-  gUnk_8DFF6A4->unk2298 = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+static void CheckWastelandBeforeSpellActivation (void) {
+  gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_8012668 (void) {
+static void UpdateWastelandAfterSpellActivation (void) {
   u32 temp = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
-  if (temp <= gUnk_8DFF6A4->unk2298)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (temp <= gAiData->currentPriority)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = temp + 0x7FC874FF;
+    gAiData->currentPriority = temp + 0x7FC874FF;
 }
 
-static void sub_80126A0 (void) {
-  gUnk_8DFF6A4->unk2298 = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+static void CheckMountainBeforeSpellActivation (void) {
+  gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_80126C0 (void) {
+static void UpdateMountainAfterSpellActivation (void) {
   u32 temp = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
-  if (temp <= gUnk_8DFF6A4->unk2298)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (temp <= gAiData->currentPriority)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = temp + 0x7FC874FF;
+    gAiData->currentPriority = temp + 0x7FC874FF;
 }
 
-static void sub_80126F8 (void) {
-  gUnk_8DFF6A4->unk2298 = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+static void CheckSogenBeforeSpellActivation (void) {
+  gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_8012718 (void) {
+static void UpdateSogenAfterSpellActivation (void) {
   u32 temp = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
-  if (temp <= gUnk_8DFF6A4->unk2298)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (temp <= gAiData->currentPriority)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = temp + 0x7FC874FF;
+    gAiData->currentPriority = temp + 0x7FC874FF;
 }
 
-static void sub_8012750 (void) {
-  gUnk_8DFF6A4->unk2298 = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+static void CheckUmiBeforeSpellActivation (void) {
+  gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_8012770 (void) {
+static void UpdateUmiAfterSpellActivation (void) {
   u32 temp = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
-  if (temp <= gUnk_8DFF6A4->unk2298)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (temp <= gAiData->currentPriority)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = temp + 0x7FC874FF;
+    gAiData->currentPriority = temp + 0x7FC874FF;
 }
 
-static void sub_80127A8 (void) {
-  gUnk_8DFF6A4->unk2298 = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+static void CheckYamiBeforeSpellActivation (void) {
+  gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_80127C8 (void) {
+static void UpdateYamiAfterSpellActivation (void) {
   u32 temp = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
-  if (temp <= gUnk_8DFF6A4->unk2298)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (temp <= gAiData->currentPriority)
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = temp + 0x7FC874FF;
+    gAiData->currentPriority = temp + 0x7FC874FF;
 }
 
-static void sub_8012800 (void) {
-  gUnk_8DFF6A4->unk2298 = gDuelLifePoints[WhoseTurn()];
+static void CheckMooyanCurryBeforeSpellActivation (void) {
+  gAiData->currentPriority = gDuelLifePoints[WhoseTurn()];
 }
 
-static void sub_8012828 (void) {
-  if (gUnk_8DFF6A4->unk2298 >= gDuelLifePoints[WhoseTurn()])
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateMooyanCurryAfterSpellActivation (void) {
+  if (gAiData->currentPriority >= gDuelLifePoints[WhoseTurn()])
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF99742;
+    gAiData->currentPriority = 0x7FF99742;
 }
 
-static void sub_8012878 (void) {
-  gUnk_8DFF6A4->unk2298 = gDuelLifePoints[WhoseTurn()];
+static void CheckRedMedicineBeforeSpellActivation (void) {
+  gAiData->currentPriority = gDuelLifePoints[WhoseTurn()];
 }
 
-static void sub_80128A0 (void) {
-  if (gUnk_8DFF6A4->unk2298 >= gDuelLifePoints[WhoseTurn()])
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateRedMedicineAfterSpellActivation (void) {
+  if (gAiData->currentPriority >= gDuelLifePoints[WhoseTurn()])
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF99742;
+    gAiData->currentPriority = 0x7FF99742;
 }
 
-static void sub_80128F0 (void) {
-  gUnk_8DFF6A4->unk2298 = gDuelLifePoints[WhoseTurn()];
+static void CheckGoblinsSecretRemedyBeforeSpellActivation (void) {
+  gAiData->currentPriority = gDuelLifePoints[WhoseTurn()];
 }
 
-static void sub_8012918 (void) {
-  if (gUnk_8DFF6A4->unk2298 >= gDuelLifePoints[WhoseTurn()])
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateGoblinsSecretRemedyAfterSpellActivation (void) {
+  if (gAiData->currentPriority >= gDuelLifePoints[WhoseTurn()])
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF99742;
+    gAiData->currentPriority = 0x7FF99742;
 }
 
-static void sub_8012968 (void) {
-  gUnk_8DFF6A4->unk2298 = gDuelLifePoints[WhoseTurn()];
+static void CheckSoulOfThePureBeforeSpellActivation (void) {
+  gAiData->currentPriority = gDuelLifePoints[WhoseTurn()];
 }
 
-static void sub_8012990 (void) {
-  if (gUnk_8DFF6A4->unk2298 >= gDuelLifePoints[WhoseTurn()])
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSoulOfThePureAfterSpellActivation (void) {
+  if (gAiData->currentPriority >= gDuelLifePoints[WhoseTurn()])
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF99742;
+    gAiData->currentPriority = 0x7FF99742;
 }
 
-static void sub_80129E0 (void) {
-  gUnk_8DFF6A4->unk2298 = gDuelLifePoints[WhoseTurn()];
+static void CheckDianKetoTheCureMasterBeforeSpellActivation (void) {
+  gAiData->currentPriority = gDuelLifePoints[WhoseTurn()];
 }
 
-static void sub_8012A08 (void) {
-  if (gUnk_8DFF6A4->unk2298 >= gDuelLifePoints[WhoseTurn()])
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateDianKetoTheCureMasterAfterSpellActivation (void) {
+  if (gAiData->currentPriority >= gDuelLifePoints[WhoseTurn()])
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF99742;
+    gAiData->currentPriority = 0x7FF99742;
 }
 
-static void sub_8012A58 (void) {
+static void CheckSparksBeforeSpellActivation (void) {
   if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= 50)
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF99743;
+    gAiData->currentPriority = 0x7FF99743;
 }
 
-static void sub_8012AB0 (void) {}
+static void UpdateSparksAfterSpellActivation (void) {}
 
-static void sub_8012AB4 (void) {
+static void CheckHinotamaBeforeSpellActivation (void) {
   if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= 100)
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF99743;
+    gAiData->currentPriority = 0x7FF99743;
 }
 
-static void sub_8012B0C (void) {}
+static void UpdateHinotamaAfterSpellActivation (void) {}
 
-static void sub_8012B10 (void) {
+static void CheckFinalFlameBeforeSpellActivation (void) {
   if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= 200)
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF99743;
+    gAiData->currentPriority = 0x7FF99743;
 }
 
-static void sub_8012B68 (void) {}
+static void UpdateFinalFlameAfterSpellActivation (void) {}
 
-static void sub_8012B6C (void) {
+static void CheckOokaziBeforeSpellActivation (void) {
   if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= 500)
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF99743;
+    gAiData->currentPriority = 0x7FF99743;
 }
 
-static void sub_8012BC8 (void) {}
+static void UpdateOokaziAfterSpellActivation (void) {}
 
-static void sub_8012BCC (void) {
+static void CheckTremendousFireBeforeSpellActivation (void) {
   if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= 1000)
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF99743;
+    gAiData->currentPriority = 0x7FF99743;
 }
 
-static void sub_8012C28 (void) {}
+static void UpdateTremendousFireAfterSpellActivation (void) {}
 
 //Check whether to use Dark Hole
-static void sub_8012C2C (void) {
+static void CheckDarkHoleBeforeSpellActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[2]) != MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF9973F;
+    gAiData->currentPriority = 0x7FF9973F;
 }
 
-static void sub_8012C9C (void) {}
+static void UpdateDarkHoleAfterSpellActivation (void) {}
 
 //Check whether to use Raigeki
-static void sub_8012CA0 (void) {
+static void CheckRaigekiBeforeSpellActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF9973E;
+    gAiData->currentPriority = 0x7FF9973E;
 }
 
-static void sub_8012CE4 (void) {}
+static void UpdateRaigekiAfterSpellActivation (void) {}
 
-static void sub_8012CE8 (void) {
-  sub_8011940();
+static void CheckSwordOfDarkDestructionBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012CF4 (void) {
-  sub_80119AC();
+static void UpdateSwordOfDarkDestructionAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012D00 (void) {
-  sub_8011940();
+static void CheckDarkEnergyBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012D0C (void) {
-  sub_80119AC();
+static void UpdateDarkEnergyAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012D18 (void) {
-  sub_8011940();
+static void CheckAxeOfDespairBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012D24 (void) {
-  sub_80119AC();
+static void UpdateAxeOfDespairAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012D30 (void) {
-  sub_8011940();
+static void CheckLaserCannonArmorBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012D3C (void) {
-  sub_80119AC();
+static void UpdateLaserCannonArmorAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012D48 (void) {
-  sub_8011940();
+static void CheckInsectArmorWithLaserCannonBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012D54 (void) {
-  sub_80119AC();
+static void UpdateInsectArmorWithLaserCannonAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012D60 (void) {
-  sub_8011940();
+static void CheckElfsLightBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012D6C (void) {
-  sub_80119AC();
+static void UpdateElfsLightAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012D78 (void) {
-  sub_8011940();
+static void CheckBeastFangsBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012D84 (void) {
-  sub_80119AC();
+static void UpdateBeastFangsAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012D90 (void) {
-  sub_8011940();
+static void CheckSteelShellBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012D9C (void) {
-  sub_80119AC();
+static void UpdateSteelShellAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012DA8 (void) {
-  sub_8011940();
+static void CheckVileGermsBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012DB4 (void) {
-  sub_80119AC();
+static void UpdateVileGermsAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012DC0 (void) {
-  sub_8011940();
+static void CheckBlackPendantBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012DCC (void) {
-  sub_80119AC();
+static void UpdateBlackPendantAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012DD8 (void) {
-  sub_8011940();
+static void CheckSilverBowAndArrowBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012DE4 (void) {
-  sub_80119AC();
+static void UpdateSilverBowAndArrowAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012DF0 (void) {
-  sub_8011940();
+static void CheckHornOfLightBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012DFC (void) {
-  sub_80119AC();
+static void UpdateHornOfLightAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012E08 (void) {
-  sub_8011940();
+static void CheckHornOfTheUnicornBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012E14 (void) {
-  sub_80119AC();
+static void UpdateHornOfTheUnicornAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012E20 (void) {
-  sub_8011940();
+static void CheckDragonTreasureBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012E2C (void) {
-  sub_80119AC();
+static void UpdateDragonTreasureAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012E38 (void) {
-  sub_8011940();
+static void CheckElectroWhipBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012E44 (void) {
-  sub_80119AC();
+static void UpdateElectroWhipAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012E50 (void) {
-  sub_8011940();
+static void CheckCyberShieldBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012E5C (void) {
-  sub_80119AC();
+static void UpdateCyberShieldAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012E68 (void) {
-  sub_8011940();
+static void CheckMysticalMoonBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012E74 (void) {
-  sub_80119AC();
+static void UpdateMysticalMoonAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012E80 (void) {
-  sub_8011940();
+static void CheckMalevolentNuzzlerBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012E8C (void) {
-  sub_80119AC();
+static void UpdateMalevolentNuzzlerAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012E98 (void) {
-  sub_8011940();
+static void CheckVioletCrystalBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012EA4 (void) {
-  sub_80119AC();
+static void UpdateVioletCrystalAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012EB0 (void) {
-  sub_8011940();
+static void CheckBookOfSecretArtsBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012EBC (void) {
-  sub_80119AC();
+static void UpdateBookOfSecretArtsAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012EC8 (void) {
-  sub_8011940();
+static void CheckInvigorationBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012ED4 (void) {
-  sub_80119AC();
+static void UpdateInvigorationAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012EE0 (void) {
-  sub_8011940();
+static void CheckMachineConversionFactoryBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012EEC (void) {
-  sub_80119AC();
+static void UpdateMachineConversionFactoryAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012EF8 (void) {
-  sub_8011940();
+static void CheckRaiseBodyHeatBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012F04 (void) {
-  sub_80119AC();
+static void UpdateRaiseBodyHeatAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012F10 (void) {
-  sub_8011940();
+static void CheckFollowWindBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012F1C (void) {
-  sub_80119AC();
+static void UpdateFollowWindAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012F28 (void) {
-  sub_8011940();
+static void CheckPowerOfKaishinBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8012F34 (void) {
-  sub_80119AC();
+static void UpdatePowerOfKaishinAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8012F40 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpellEffectNone47BeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8012F5C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpellEffectNone47AfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 //stop defense
-static void sub_8012F78 (void) {
+static void CheckStopDefenseBeforeSpellActivation (void) {
   if (!GetNumCardsDefendingInRow(1))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FB3183E;
+    gAiData->currentPriority = 0x7FB3183E;
 }
 
-static void sub_8012FB8 (void) {}
+static void UpdateStopDefenseAfterSpellActivation (void) {}
 
-static void sub_8012FBC (void) {
+static void CheckDragonCaptureJarBeforeSpellActivation (void) {
   if (!NumFaceUpMatchingTypeInRow(1, TYPE_DRAGON))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF9973C;
+    gAiData->currentPriority = 0x7FF9973C;
 }
 
-static void sub_8013000 (void) {}
+static void UpdateDragonCaptureJarAfterSpellActivation (void) {}
 
-static void sub_8013004 (void) {
+static void CheckSwordsOfRevealingLightBeforeSpellActivation (void) {
   if (gTurnDuelistBattleState[INACTIVE_DUELIST]->sorlTurns)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EEB5B46;
+    gAiData->currentPriority = 0x7EEB5B46;
 }
 
-static void sub_801304C (void) {}
+static void UpdateSwordsOfRevealingLightAfterSpellActivation (void) {}
 
 // Dark-Piercing Light?
-static void sub_8013050 (void) {
+static void CheckDarkPiercingLightBeforeSpellActivation (void) {
   u8 i;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++)
     if (gTurnZones[1][i]->id != CARD_NONE && !gTurnZones[1][i]->isFaceUp) {
-      gUnk_8DFF6A4->unk2298 = 0x7FFFFFF1;
+      gAiData->currentPriority = 0x7FFFFFF1;
       return;
     }
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80130AC (void) {}
+static void UpdateDarkPiercingLightAfterSpellActivation (void) {}
 
-static void sub_80130B0 (void) {
+static void CheckSpellbindingCircleBeforeSpellActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = GetTotalFaceUpAtkAndDefInRow(INACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalFaceUpAtkAndDefInRow(INACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_80130F8 (void) {
-  if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE)
+static void UpdateSpellbindingCircleAfterSpellActivation (void) {
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->unk2298 <= GetTotalFaceUpAtkAndDefInRow(INACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (gAiData->currentPriority <= GetTotalFaceUpAtkAndDefInRow(INACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF5516C;
+    gAiData->currentPriority = 0x7FF5516C;
 }
 
-static void sub_8013140 (void) {}
+static void UpdateElegantEgotistAfterSpellActivation (void) {}
 
-static void sub_8013144 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckElegant54BeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013160 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateElegant54AfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801317C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckWidespreadRuinBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013198 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateWidespreadRuinAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80131B4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckHouseOfAdhesiveTapeBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80131D0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateHouseOfAdhesiveTapeAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80131EC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckEatgaboonBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013208 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateEatgaboonAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013224 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckBearTrapBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013240 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateBearTrapAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801325C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckInvisibleWireBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013278 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateInvisibleWireAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013294 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckAcidTrapHoleBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80132B0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateAcidTrapHoleAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80132CC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckGoblinFanBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80132E8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateGoblinFanAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013304 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckBadReactionToSimochiBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013320 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateBadReactionToSimochiAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801333C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckReverseTrapBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013358 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateReverseTrapAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013374 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckFakeTrapBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013390 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateFakeTrapAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80133AC (void) {}
+static void UpdateBlackLusterRitualAfterSpellActivation (void) {}
 
-static void sub_80133B0 (void) {
-  sub_8011AB0();
+static void CheckSpellEffect66BeforeSpellActivation (void) {
+  CheckBlackLusterRitualBeforeSpellActivation();
 }
 
-static void sub_80133BC (void) {}
+static void UpdateSpellEffect66AfterSpellActivation (void) {}
 
-static void sub_80133C0 (void) {
-  sub_8011AB0();
+static void CheckSpellEffect67BeforeSpellActivation (void) {
+  CheckBlackLusterRitualBeforeSpellActivation();
 }
 
-static void sub_80133CC (void) {}
+static void UpdateSpellEffect67AfterSpellActivation (void) {}
 
-static void sub_80133D0 (void) {
-  sub_8011AB0();
+static void CheckSpellEffect68BeforeSpellActivation (void) {
+  CheckBlackLusterRitualBeforeSpellActivation();
 }
 
-static void sub_80133DC (void) {}
-static void sub_80133E0 (void) {}
+static void UpdateSpellEffect68AfterSpellActivation (void) {}
+static void UpdateSpellEffect69AfterSpellActivation (void) {}
 
-static void sub_80133E4 (void) {
-  sub_8011AB0();
+static void CheckSpellEffect70BeforeSpellActivation (void) {
+  CheckBlackLusterRitualBeforeSpellActivation();
 }
 
-static void sub_80133F0 (void) {}
+static void UpdateSpellEffect70AfterSpellActivation (void) {}
 
-static void sub_80133F4 (void) {
-  sub_8011AB0();
+static void CheckSpellEffect71BeforeSpellActivation (void) {
+  CheckBlackLusterRitualBeforeSpellActivation();
 }
 
-static void sub_8013400 (void) {}
+static void UpdateSpellEffect71AfterSpellActivation (void) {}
 
-static void sub_8013404 (void) {
-  sub_8011AB0();
+static void CheckSpellEffect72BeforeSpellActivation (void) {
+  CheckBlackLusterRitualBeforeSpellActivation();
 }
 
-static void sub_8013410 (void) {}
+static void UpdateSpellEffect72AfterSpellActivation (void) {}
 
-static void sub_8013414 (void) {
-  sub_8011AB0();
+static void CheckSpellEffect73BeforeSpellActivation (void) {
+  CheckBlackLusterRitualBeforeSpellActivation();
 }
 
-static void sub_8013420 (void) {}
+static void UpdateSpellEffect73AfterSpellActivation (void) {}
 
-static void sub_8013424 (void) {
-  sub_8011AB0();
+static void CheckSpellEffect74BeforeSpellActivation (void) {
+  CheckBlackLusterRitualBeforeSpellActivation();
 }
 
-static void sub_8013430 (void) {}
+static void UpdateSpellEffect74AfterSpellActivation (void) {}
 
-static void sub_8013434 (void) {
-  sub_8011AB0();
+static void CheckSpellEffect75BeforeSpellActivation (void) {
+  CheckBlackLusterRitualBeforeSpellActivation();
 }
 
-static void sub_8013440 (void) {}
+static void UpdateSpellEffect75AfterSpellActivation (void) {}
 
 // Feather duster?
-static void sub_8013444 (void) {
+static void CheckHarpiesFeatherDusterBeforeSpellActivation (void) {
   u8 i;
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     if (gTurnZones[0][i]->id != CARD_NONE) {
-      gUnk_8DFF6A4->unk2298 = 0x7FF99744;
+      gAiData->currentPriority = 0x7FF99744;
       break;
     }
   }
 }
 
-static void sub_80134A8 (void) {}
+static void UpdateHarpiesFeatherDusterAfterSpellActivation (void) {}
 
-static void sub_80134AC (void) {
-  sub_8011940();
+static void CheckMagicalLabyrinthBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_80134B8 (void) {
-  sub_80119AC();
+static void UpdateMagicalLabyrinthAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_80134C4 (void) {
-  sub_8011940();
+static void CheckSalamandraBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_80134D0 (void) {
-  sub_80119AC();
+static void UpdateSalamandraAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_80134DC (void) {
-  sub_8011940();
+static void CheckKunaiWithChainBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_80134E8 (void) {
-  sub_80119AC();
+static void UpdateKunaiWithChainAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_80134F4 (void) {
-  sub_8011940();
+static void CheckBrightCastleBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8013500 (void) {
-  sub_80119AC();
+static void UpdateBrightCastleAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_801350C (void) {}
+static void UpdateCrushCardAfterSpellActivation (void) {}
 
-static void sub_8013510 (void) {
+static void CheckShadowSpellBeforeSpellActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = GetTotalFaceUpAtkAndDefInRow(INACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalFaceUpAtkAndDefInRow(INACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static inline void sub_8013558_inline (void) {
-  if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE)
+static inline void UpdateShadowSpellAfterSpellActivationInline (void) {
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->unk2298 <= GetTotalFaceUpAtkAndDefInRow(INACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (gAiData->currentPriority <= GetTotalFaceUpAtkAndDefInRow(INACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF5516C;
+    gAiData->currentPriority = 0x7FF5516C;
 }
 
-static void sub_8013558 (void) {
-  sub_8013558_inline();
+static void UpdateShadowSpellAfterSpellActivation (void) {
+  UpdateShadowSpellAfterSpellActivationInline();
 }
 
-static void sub_80135A4 (void) {
-  sub_8011AB0();
+static void CheckSpellEffect83BeforeSpellActivation (void) {
+  CheckBlackLusterRitualBeforeSpellActivation();
 }
 
-static void sub_80135B0 (void) {}
+static void UpdateSpellEffect83AfterSpellActivation (void) {}
 
-static void sub_80135B4 (void) {
-  sub_8011AB0();
+static void CheckSpellEffect84BeforeSpellActivation (void) {
+  CheckBlackLusterRitualBeforeSpellActivation();
 }
 
-static void sub_80135C0 (void) {}
+static void UpdateSpellEffect84AfterSpellActivation (void) {}
 
-static void sub_80135C4 (void) {
-  sub_8011AB0();
+static void CheckSpellEffect85BeforeSpellActivation (void) {
+  CheckBlackLusterRitualBeforeSpellActivation();
 }
 
-static void sub_80135D0 (void) {}
+static void UpdateSpellEffect85AfterSpellActivation (void) {}
 
-static void sub_80135D4 (void) {
-  sub_8011AB0();
+static void CheckSpellEffect86BeforeSpellActivation (void) {
+  CheckBlackLusterRitualBeforeSpellActivation();
 }
 
-static void sub_80135E0 (void) {}
+static void UpdateSpellEffect86AfterSpellActivation (void) {}
 
-static void sub_80135E4 (void) {
-  sub_8011AB0();
+static void CheckSpellEffect87BeforeSpellActivation (void) {
+  CheckBlackLusterRitualBeforeSpellActivation();
 }
 
-static void sub_80135F0 (void) {}
+static void UpdateSpellEffect87AfterSpellActivation (void) {}
 
-static void sub_80135F4 (void) {
-  sub_8011AB0();
+static void CheckSpellEffect88BeforeSpellActivation (void) {
+  CheckBlackLusterRitualBeforeSpellActivation();
 }
 
-static void sub_8013600 (void) {}
+static void UpdateSpellEffect88AfterSpellActivation (void) {}
 
-static void sub_8013604 (void) {
-  sub_8011AB0();
+static void CheckSpellEffect89BeforeSpellActivation (void) {
+  CheckBlackLusterRitualBeforeSpellActivation();
 }
 
-static void sub_8013610 (void) {}
+static void UpdateSpellEffect89AfterSpellActivation (void) {}
 
-static void sub_8013614 (void) {
-  sub_8011AB0();
+static void CheckSpellEffect90BeforeSpellActivation (void) {
+  CheckBlackLusterRitualBeforeSpellActivation();
 }
 
-static void sub_8013620 (void) {}
+static void UpdateSpellEffect90AfterSpellActivation (void) {}
 
-static void sub_8013624 (void) {
-  sub_8011AB0();
+static void CheckSpellEffect91BeforeSpellActivation (void) {
+  CheckBlackLusterRitualBeforeSpellActivation();
 }
 
-static void sub_8013630 (void) {}
+static void UpdateSpellEffect91AfterSpellActivation (void) {}
 
-static void sub_8013634 (void) {
-  sub_8011AB0();
+static void CheckSpellEffect92BeforeSpellActivation (void) {
+  CheckBlackLusterRitualBeforeSpellActivation();
 }
 
-static void sub_8013640 (void) {}
+static void UpdateSpellEffect92AfterSpellActivation (void) {}
 
-static void sub_8013644 (void) {
-  sub_8011AB0();
+static void CheckSpellEffect93BeforeSpellActivation (void) {
+  CheckBlackLusterRitualBeforeSpellActivation();
 }
 
-static void sub_8013650 (void) {}
-static void sub_8013654 (void) {}
-static void sub_8013658 (void) {}
+static void UpdateSpellEffect93AfterSpellActivation (void) {}
+static void UpdateSpellEffect94AfterSpellActivation (void) {}
+static void UpdateWarriorEliminationAfterSpellActivation (void) {}
 
-static void sub_801365C (void) {
+static void CheckCursebreakerBeforeSpellActivation (void) {
   u8 i;
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     if (gTurnZones[2][i]->id != CARD_NONE && PermStage(gTurnZones[2][i]) < 0) {
-      gUnk_8DFF6A4->unk2298 = 0x7FF5516A;
+      gAiData->currentPriority = 0x7FF5516A;
       break;
     }
   }
 }
 
-static void sub_80136B8 (void) {}
+static void UpdateCursebreakerAfterSpellActivation (void) {}
 
-static void sub_80136BC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckEternalRestBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
   if (!NumFaceUpMatchingTypeInRow(1, TYPE_ZOMBIE))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF9973C;
+    gAiData->currentPriority = 0x7FF9973C;
 }
 
-static void sub_8013704 (void) {}
+static void UpdateEternalRestAfterSpellActivation (void) {}
 
-static void sub_8013708 (void) {
-  sub_8011940();
+static void CheckMegamorphBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8013714 (void) {
-  sub_80119AC();
+static void UpdateMegamorphAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8013720 (void) {
-  sub_8011940();
+static void CheckWingedTrumpeterBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_801372C (void) {
-  sub_80119AC();
+static void UpdateWingedTrumpeterAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8013738 (void) {}
+static void UpdateStainStormAfterSpellActivation (void) {}
 
-static void sub_801373C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckEradicatingAerosolBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
   if (!NumFaceUpMatchingTypeInRow(1, TYPE_INSECT))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF9973C;
+    gAiData->currentPriority = 0x7FF9973C;
 }
 
-static void sub_8013784 (void) {}
+static void UpdateEradicatingAerosolAfterSpellActivation (void) {}
 
-static void sub_8013788 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckBreathOfLightBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
   if (!NumFaceUpMatchingTypeInRow(1, TYPE_ROCK))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF9973C;
+    gAiData->currentPriority = 0x7FF9973C;
 }
 
-static void sub_80137D0 (void) {}
+static void UpdateBreathOfLightAfterSpellActivation (void) {}
 
-static void sub_80137D4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckEternalDroughtBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
   if (!NumFaceUpMatchingTypeInRow(1, TYPE_FISH))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF9973C;
+    gAiData->currentPriority = 0x7FF9973C;
 }
 
-static void sub_801381C (void) {}
+static void UpdateEternalDroughtAfterSpellActivation (void) {}
 
 // Inexperienced spy
-static void sub_8013820 (void) {
+static void CheckTheInexperiencedSpyBeforeSpellActivation (void) {
   u8 i;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++)
     if (gTurnHands[INACTIVE_DUELIST][i]->id != CARD_NONE && !gTurnHands[INACTIVE_DUELIST][i]->isFaceUp) {
-      gUnk_8DFF6A4->unk2298 = 0x7FFFFFF0;
+      gAiData->currentPriority = 0x7FFFFFF0;
       return;
     }
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801387C (void) {}
-static void sub_8013880 (void) {}
+static void UpdateTheInexperiencedSpyAfterSpellActivation (void) {}
+static void UpdateDarkMagicRitualAfterSpellActivation (void) {}
 
 // pot of greed?
-static void sub_8013884 (void) {
+static void CheckPotOfGreedBeforeSpellActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[4]) < 2)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EEB5B44;
+    gAiData->currentPriority = 0x7EEB5B44;
 }
 
-static void sub_80138C8 (void) {}
+static void UpdatePotOfGreedAfterSpellActivation (void) {}
 
 //restructer revolution
-static void sub_80138CC (void) {
+static void CheckRestructerRevolutionBeforeSpellActivation (void) {
   u8 numNonEmptyZones = 5 - NumEmptyZonesInRow(gTurnHands[INACTIVE_DUELIST]);
   if (!numNonEmptyZones)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= numNonEmptyZones * 200)
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFEF;
+    gAiData->currentPriority = 0x7FFFFFEF;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
 }
 
-static void sub_8013958 (void) {}
+static void UpdateRestructerRevolutionAfterSpellActivation (void) {}
 
-static void sub_801395C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckLastDayOfWitchBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
   if (!NumFaceUpMatchingTypeInRow(1, TYPE_MAGICIAN))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF9973C;
+    gAiData->currentPriority = 0x7FF9973C;
 }
 
-static void sub_80139A4 (void) {}
+static void UpdateLastDayOfWitchAfterSpellActivation (void) {}
 
-static void sub_80139A8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckExileOfTheWickedBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
   if (!NumFaceUpMatchingTypeInRow(1, TYPE_FIEND))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF9973C;
+    gAiData->currentPriority = 0x7FF9973C;
 }
 
-static void sub_80139F0 (void) {}
+static void UpdateExileOfTheWickedAfterSpellActivation (void) {}
 
 // Multiply
-static void sub_80139F4 (void) {
+static void CheckMultiplyBeforeSpellActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], KURIBOH))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF32E7F;
+    gAiData->currentPriority = 0x7FF32E7F;
 }
 
-static void sub_8013A64 (void) {}
+static void UpdateMultiplyAfterSpellActivation (void) {}
 
-static void sub_8013A68 (void) {
+static void CheckChangeOfHeartBeforeSpellActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF99746;
+    gAiData->currentPriority = 0x7FF99746;
 }
 
-static void sub_8013AD8 (void) {}
+static void UpdateChangeOfHeartAfterSpellActivation (void) {}
 
-static void sub_8013ADC (void) {
-  sub_8011AB0();
+static void CheckBlackIllusionRitualBeforeSpellActivation (void) {
+  CheckBlackLusterRitualBeforeSpellActivation();
 }
 
-static void sub_8013AE8 (void) {}
+static void UpdateBlackIllusionRitualAfterSpellActivation (void) {}
 
-static void sub_8013AEC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckAntiRaigekiBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013B08 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateAntiRaigekiAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013B24 (void) {
+static void CheckBrainControlBeforeSpellActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF99746;
+    gAiData->currentPriority = 0x7FF99746;
 }
 
-static void sub_8013B94 (void) {}
+static void UpdateBrainControlAfterSpellActivation (void) {}
 
 // monster reborn?
-static void sub_8013B98 (void) {
+static void CheckMonsterRebornBeforeSpellActivation (void) {
   if (gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard == CARD_NONE)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FB3183D;
+    gAiData->currentPriority = 0x7FB3183D;
 }
 
-static void sub_8013C04 (void) {}
+static void UpdateMonsterRebornAfterSpellActivation (void) {}
 
-static void sub_8013C08 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckInfiniteDismissalBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013C24 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateInfiniteDismissalAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013C40 (void) {
-  sub_8011940();
+static void CheckSevenCompletedBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8013C4C (void) {
-  sub_80119AC();
+static void UpdateSevenCompletedAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8013C58 (void) {
+static void CheckBeckonToDarknessBeforeSpellActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF7745C;
+    gAiData->currentPriority = 0x7FF7745C;
 }
 
-static void sub_8013C9C (void) {}
+static void UpdateBeckonToDarknessAfterSpellActivation (void) {}
 
-static void sub_8013CA0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckTorrentialTributeBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013CBC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateTorrentialTributeAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013CD8 (void) {
+static void CheckGravediggerGhoulBeforeSpellActivation (void) {
   if (gTurnDuelistBattleState[ACTIVE_DUELIST]->graveyard == CARD_NONE)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EEB5B45;
+    gAiData->currentPriority = 0x7EEB5B45;
 }
 
-static void sub_8013D1C (void) {}
+static void UpdateGravediggerGhoulAfterSpellActivation (void) {}
 //heavy storm
-static void sub_8013D20 (void) {
+static void CheckHeavyStormBeforeSpellActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[2]) != MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW && NumEmptyZonesInRow(gTurnZones[0]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFD;
+    gAiData->currentPriority = 0x7FFFFFFD;
 }
 
-static void sub_8013D9C (void) {}
+static void UpdateHeavyStormAfterSpellActivation (void) {}
 
 //final destiny
 //It has a higher priority than heavy storm, but activating heavy storm first would be more optimal
 //There are cases where final destiny is the safer choice
 //(for example when the player has a non-empty hand, and the AI is low on life points and has no monsters)
 //but given such a simplistic check, activating heavy storm is always better
-static void sub_8013DA0 (void) {
+static void CheckFinalDestinyBeforeSpellActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[2]) != MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW && NumEmptyZonesInRow(gTurnZones[0]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFE;
+    gAiData->currentPriority = 0x7FFFFFFE;
 }
 
-static void sub_8013E1C (void) {}
-static void sub_8013E20 (void) {}
-static void sub_8013E24 (void) {}
+static void UpdateFinalDestinyAfterSpellActivation (void) {}
+static void UpdateMessengerOfPeaceAfterSpellActivation (void) {}
+static void UpdateDarknessApproachesAfterSpellActivation (void) {}
 
-static void sub_8013E28 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckAmazonArchersBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013E44 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateAmazonArchersAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013E60 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckDestinyBoardBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013E7C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateDestinyBoardAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013E98 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpiritMessageIBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013EB4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpiritMessageIAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013ED0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpiritMessageNBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013EEC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpiritMessageNAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013F08 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpiritMessageABeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013F24 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpiritMessageAAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013F40 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpiritMessageLBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013F5C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpiritMessageLAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013F78 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckJamBreedingMachineBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013F94 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateJamBreedingMachineAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013FB0 (void) {
-  sub_8011940();
+static void CheckCyclonLaserBeforeSpellActivation (void) {
+  CheckLegendarySwordBeforeSpellActivation();
 }
 
-static void sub_8013FBC (void) {
-  sub_80119AC();
+static void UpdateCyclonLaserAfterSpellActivation (void) {
+  UpdateLegendarySwordAfterSpellActivation();
 }
 
-static void sub_8013FC8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpellEffect134BeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8013FE4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpellEffect134AfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014000 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpellEffect135BeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801401C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpellEffect135AfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014038 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpellEffect136BeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014054 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpellEffect136AfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014070 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpellEffect137BeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801408C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpellEffect137AfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80140A8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpellEffect138BeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80140C4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpellEffect138AfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80140E0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpellEffect139BeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80140FC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpellEffect139AfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014118 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpellEffect140BeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014134 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpellEffect140AfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014150 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpellEffect141BeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801416C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpellEffect141AfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014188 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpellEffect142BeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80141A4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpellEffect142AfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80141C0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpellEffect143BeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80141DC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpellEffect143AfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80141F8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpellEffect144BeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014214 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpellEffect144AfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014230 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpellEffect145BeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801424C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpellEffect145AfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014268 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpellEffect146BeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014284 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpellEffect146AfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80142A0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpellEffect147BeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80142BC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpellEffect147AfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80142D8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpellEffect148BeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80142F4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpellEffect148AfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014310 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSpellEffect149BeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801432C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSpellEffect149AfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014348 (void) {
-  sub_80124D8();
+static void UpdateAiPriorityAfterSpellActivationWithTrap (void) {
+  UpdateAiPriorityAfterSpellActivationNoTrap();
 }
 
-static void sub_8014354 (void) {
+static void SetAiPriorityForSpellActivationWithTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  g201CB40 = gCardInfo.spellEffect;
-  sub_80124F8();
+  sUnusedSpellEffectId = gCardInfo.spellEffect;
+  SetAiPriorityForSpellActivationNoTrap();
 }
 
-static void sub_8014394 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry0 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80143B0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry150 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80143CC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry1 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80143E8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry151 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014404 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry2 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014420 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry152 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801443C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry3 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014458 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry153 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014474 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry4 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014490 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry154 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80144AC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry5 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80144C8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry155 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80144E4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry6 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014500 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry156 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801451C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry7 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014538 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry157 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014554 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry8 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014570 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry158 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801458C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry9 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80145A8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry159 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80145C4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry10 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80145E0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry160 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80145FC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry11 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014618 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry161 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014634 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry12 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014650 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry162 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801466C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry13 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014688 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry163 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80146A4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry14 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80146C0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry164 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80146DC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry15 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80146F8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry165 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014714 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry16 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014730 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry166 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801474C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry17 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014768 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry167 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014784 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry18 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80147A0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry168 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80147BC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry19 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80147D8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry169 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80147F4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry20 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014810 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry170 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801482C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry21 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014848 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry171 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014864 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry22 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014880 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry172 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801489C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry23 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80148B8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry173 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80148D4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry24 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80148F0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry174 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801490C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry25 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014928 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry175 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014944 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry26 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014960 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry176 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801497C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry27 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014998 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry177 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80149B4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry28 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80149D0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry178 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80149EC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry29 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014A08 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry179 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014A24 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry30 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014A40 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry180 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014A5C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry31 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014A78 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry181 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014A94 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry32 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014AB0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry182 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014ACC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry33 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014AE8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry183 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014B04 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry34 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014B20 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry184 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014B3C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry35 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014B58 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry185 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014B74 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry36 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014B90 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry186 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014BAC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry37 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014BC8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry187 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014BE4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry38 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014C00 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry188 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014C1C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry39 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014C38 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry189 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014C54 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry40 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014C70 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry190 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014C8C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry41 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014CA8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry191 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014CC4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry42 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014CE0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry192 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014CFC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry43 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014D18 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry193 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014D34 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry44 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014D50 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry194 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014D6C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry45 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014D88 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry195 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014DA4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry46 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014DC0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry196 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014DDC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry47 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014DF8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry197 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014E14 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry48 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014E30 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry198 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014E4C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry49 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014E68 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry199 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014E84 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry50 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014EA0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry200 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014EBC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry51 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014ED8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry201 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014EF4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry52 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014F10 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry202 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014F2C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry53 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014F48 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry203 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014F64 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry54 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014F80 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry204 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014F9C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry55 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014FB8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry205 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014FD4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry56 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8014FF0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry206 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801500C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry57 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015028 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry207 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015044 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry58 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015060 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry208 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801507C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry59 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015098 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry209 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80150B4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry60 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80150D0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry210 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80150EC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry61 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015108 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry211 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015124 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry62 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015140 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry212 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801515C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry63 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015178 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry213 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015194 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry64 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80151B0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry214 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80151CC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry65 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80151E8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry215 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015204 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry66 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015220 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry216 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801523C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry67 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015258 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry217 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015274 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry68 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015290 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry218 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80152AC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry69 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80152C8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry219 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80152E4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry70 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015300 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry220 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801531C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry71 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015338 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry221 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015354 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry72 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015370 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry222 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801538C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry73 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80153A8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry223 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80153C4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry74 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80153E0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry224 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80153FC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry75 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015418 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry225 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015434 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry76 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015450 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry226 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801546C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry77 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015488 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry227 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80154A4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry78 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80154C0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry228 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80154DC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry79 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80154F8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry229 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015514 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry80 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015530 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry230 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801554C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry81 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015568 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry231 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015584 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry82 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80155A0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry232 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80155BC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry83 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80155D8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry233 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80155F4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry84 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015610 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry234 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801562C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry85 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015648 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry235 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015664 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry86 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015680 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry236 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801569C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry87 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80156B8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry237 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80156D4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry88 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80156F0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry238 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801570C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry89 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015728 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry239 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015744 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry90 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015760 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry240 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801577C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry91 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015798 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry241 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80157B4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry92 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80157D0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry242 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80157EC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry93 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015808 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry243 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015824 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry94 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015840 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry244 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801585C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry95 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015878 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry245 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015894 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry96 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80158B0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry246 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80158CC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry97 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80158E8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry247 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015904 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry98 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015920 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry248 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801593C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry99 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015958 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry249 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015974 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry100 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015990 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry250 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80159AC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry101 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80159C8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry251 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80159E4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry102 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015A00 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry252 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015A1C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry103 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015A38 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry253 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015A54 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry104 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015A70 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry254 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015A8C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry105 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015AA8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry255 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015AC4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry106 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015AE0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry256 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015AFC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry107 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015B18 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry257 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015B34 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry108 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015B50 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry258 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015B6C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry109 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015B88 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry259 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015BA4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry110 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015BC0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry260 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015BDC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry111 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015BF8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry261 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015C14 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry112 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015C30 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry262 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015C4C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry113 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015C68 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry263 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015C84 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry114 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015CA0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry264 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015CBC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry115 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015CD8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry265 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015CF4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry116 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015D10 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry266 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015D2C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry117 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015D48 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry267 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015D64 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry118 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015D80 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry268 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015D9C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry119 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015DB8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry269 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015DD4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry120 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015DF0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry270 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015E0C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry121 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015E28 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry271 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015E44 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry122 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015E60 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry272 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015E7C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry123 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015E98 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry273 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015EB4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry124 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015ED0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry274 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015EEC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry125 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015F08 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry275 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015F24 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry126 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015F40 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry276 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015F5C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry127 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015F78 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry277 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015F94 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry128 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015FB0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry278 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015FCC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry129 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8015FE8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry279 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8016004 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry130 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8016020 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry280 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801603C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry131 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8016058 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry281 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8016074 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry132 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8016090 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry282 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80160AC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry133 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80160C8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry283 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80160E4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry134 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8016100 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry284 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801611C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry135 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8016138 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry285 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8016154 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry136 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8016170 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry286 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801618C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry137 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80161A8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry287 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80161C4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry138 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80161E0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry288 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80161FC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry139 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8016218 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry289 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8016234 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry140 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8016250 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry290 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801626C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry141 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8016288 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry291 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80162A4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry142 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80162C0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry292 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80162DC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry143 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80162F8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry293 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8016314 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry144 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8016330 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry294 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801634C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry145 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8016368 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry295 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8016384 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry146 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80163A0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry296 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80163BC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry147 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80163D8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry297 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80163F4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry148 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8016410 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry298 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801642C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry149 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8016448 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void DisableUnusedAiPriorityEntry299 (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8016464 (void) {
+static void CheckRelinquishedBeforeMonsterActivation (void) {
   u32 numNonEmptyZones = 5 - NumEmptyZonesInRow(gTurnZones[1]);
   u32 numCards;
   u8 i;
   if (!numNonEmptyZones) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   numCards = 0;
@@ -9969,17 +9969,17 @@ static void sub_8016464 (void) {
     if (gTurnZones[1][i]->id != CARD_NONE && IsGodCard(gTurnZones[1][i]->id) == 1)
       numCards++;
   if (numNonEmptyZones == numCards)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FFBBA26;
+    gAiData->currentPriority = 0x7FFBBA26;
 }
 
-static void sub_80164F4 (void) {
+static void CheckThousandEyesRestrictBeforeMonsterActivation (void) {
   u32 numNonEmptyZones = 5 - NumEmptyZonesInRow(gTurnZones[1]);
   u32 numCards;
   u8 i;
   if (!numNonEmptyZones) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   numCards = 0;
@@ -9987,12 +9987,12 @@ static void sub_80164F4 (void) {
     if (gTurnZones[1][i]->id != CARD_NONE && IsGodCard(gTurnZones[1][i]->id) == 1)
       numCards++;
   if (numNonEmptyZones == numCards)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FFDDD06;
+    gAiData->currentPriority = 0x7FFDDD06;
 }
 
-static void sub_8016584 (void) {
+static void CheckCastleOfDarkIllusionsBeforeMonsterActivation (void) {
   u8 i;
   u8 numCards = 0;
   if (gDuel.field == FIELD_YAMI) {
@@ -10000,15 +10000,15 @@ static void sub_8016584 (void) {
       if (gTurnZones[2][i]->id == CARD_NONE && gTurnZones[2][i]->isFaceUp)
         numCards++;
     if (!numCards) {
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
       return;
     }
   }
-  gUnk_8DFF6A4->unk2298 = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+  gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
 // catapult turtle
-static void sub_8016604 (void) {
+static void CheckCatapultTurtleBeforeMonsterActivation (void) {
   u8 i;
   u8 numCards = 0;
   u32 totalAtk;
@@ -10017,7 +10017,7 @@ static void sub_8016604 (void) {
       gTurnZones[2][i]->id != CATAPULT_TURTLE && !gTurnZones[2][i]->isLocked)
         numCards++;
   if (!numCards) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   totalAtk = 0;
@@ -10031,16 +10031,16 @@ static void sub_8016604 (void) {
     totalAtk += gCardInfo.atk;
   }
   if (!totalAtk) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= totalAtk)
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFEE;
+    gAiData->currentPriority = 0x7FFFFFEE;
 }
 
-static void sub_8016734 (void) {
+static void CheckGyakutennoMegamiBeforeMonsterActivation (void) {
   u8 numCards = 0;
   u8 i;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
@@ -10054,12 +10054,12 @@ static void sub_8016734 (void) {
       numCards++;
   }
   if (!numCards)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D56F;
+    gAiData->currentPriority = 0x7EF2D56F;
 }
 
-static void sub_80167DC (void) {
+static void CheckMysticLampBeforeMonsterActivation (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   gStatMod.card = gTurnZones[row2][col2]->id;
@@ -10067,14 +10067,14 @@ static void sub_80167DC (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
   if (!gCardInfo.atk)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= gCardInfo.atk)
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFEB;
+    gAiData->currentPriority = 0x7FFFFFEB;
 }
 
-static void sub_80168A0 (void) {
+static void CheckLeghulBeforeMonsterActivation (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   gStatMod.card = gTurnZones[row2][col2]->id;
@@ -10082,26 +10082,26 @@ static void sub_80168A0 (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
   if (!gCardInfo.atk)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= gCardInfo.atk)
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFEA;
+    gAiData->currentPriority = 0x7FFFFFEA;
 }
 
 // Ra battle mode?
-static void sub_8016964 (void) {
+static void CheckTheWingedDragonOfRaBattleModeBeforeMonsterActivation (void) {
   if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] < gDuelLifePoints[WhoseTurn()])
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] == gDuelLifePoints[WhoseTurn()])
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFE7;
+    gAiData->currentPriority = 0x7FFFFFE7;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80169FC (void) {
+static void CheckReflectBounderBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   if (GetNumFaceUpCardsInRow(1)) {
@@ -10111,22 +10111,22 @@ static void sub_80169FC (void) {
     gStatMod.stage = GetFinalStage(gTurnZones[1][zone]);
     SetFinalStat(&gStatMod);
     if (!gCardInfo.atk) {
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
       return;
     }
     if (gCardInfo.atk >= gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]]) {
-      gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+      gAiData->currentPriority = 0x7FFFFFFF;
       return;
     }
   }
-  gUnk_8DFF6A4->unk2298 = 0x7FFFFFE9;
+  gAiData->currentPriority = 0x7FFFFFE9;
 }
 
-static void sub_8016AE0 (void) {
+static void CheckParasiteParacideBeforeMonsterActivation (void) {
   u16 atk;
   u8 highestAtkZone;
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   highestAtkZone = HighestAtkMonInRowExceptGodCards(gTurnZones[1]);
@@ -10144,20 +10144,20 @@ static void sub_8016AE0 (void) {
     gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
     SetFinalStat(&gStatMod);
     if (atk <= gCardInfo.atk) {
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
       return;
     }
   }
-  gUnk_8DFF6A4->unk2298 = 0x7FF55170;
+  gAiData->currentPriority = 0x7FF55170;
 }
 
 // Pinch Hopper?
-static void sub_8016BCC (void) {
+static void CheckPinchHopperBeforeMonsterActivation (void) {
   u8 insectMonZone;
   u8 row2, col2;
   u16 atk;
-  if (!sub_8043584(gTurnZones[4], TYPE_INSECT)) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  if (!NumCardsOfTypeInRow(gTurnZones[4], TYPE_INSECT)) {
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   insectMonZone = HighestAtkMonOfTypeInRow(gTurnZones[4], TYPE_INSECT);
@@ -10173,12 +10173,12 @@ static void sub_8016BCC (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
   if (atk <= gCardInfo.atk)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FB3183C;
+    gAiData->currentPriority = 0x7FB3183C;
 }
 
-static void sub_8016CB8 (void) {
+static void CheckExarionUniverseBeforeMonsterActivation (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   gStatMod.card = gTurnZones[row2][col2]->id;
@@ -10186,19 +10186,19 @@ static void sub_8016CB8 (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
   if (!gCardInfo.atk)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= gCardInfo.atk)
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFED;
+    gAiData->currentPriority = 0x7FFFFFED;
 }
 
 //Byser Shock?
-static void sub_8016D7C (void) {
+static void CheckByserShockBeforeMonsterActivation (void) {
   u8 i, col2;
   u32 numCards;
   if (!NumEmptyZonesInRow(gTurnHands[INACTIVE_DUELIST])) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   numCards = 0;
@@ -10209,7 +10209,7 @@ static void sub_8016D7C (void) {
     if (gTurnZones[0][i]->id != CARD_NONE && !IsCardFaceUp(gTurnZones[0][i]))
       numCards++;
   if (!numCards) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   col2 = sAI_Command.zone1Position & 0xF;
@@ -10218,17 +10218,17 @@ static void sub_8016D7C (void) {
     if (i != col2 && gTurnZones[2][i]->id != CARD_NONE && !IsCardFaceUp(gTurnZones[2][i]))
       numCards++;
   if (numCards) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
-  gUnk_8DFF6A4->unk2298 = 0x7FF5516D;
+  gAiData->currentPriority = 0x7FF5516D;
 }
 
 //XY_DRAGON Cannon?
-static void sub_8016E98 (void) {
+static void CheckXyDragonCannonBeforeMonsterActivation (void) {
   u8 i, numCards;
   if (NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) == MAX_ZONES_IN_ROW) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   numCards = 0;
@@ -10236,16 +10236,16 @@ static void sub_8016E98 (void) {
     if (gTurnZones[0][i]->id != CARD_NONE && IsCardFaceUp(gTurnZones[0][i]) == TRUE)
       numCards++;
   if (!numCards)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFF3;
+    gAiData->currentPriority = 0x7FFFFFF3;
 }
 
 //XZ_Tank Cannon?
-static void sub_8016F30 (void) {
+static void CheckXzTankCannonBeforeMonsterActivation (void) {
   u8 i, numCards;
   if (NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) == MAX_ZONES_IN_ROW) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   numCards = 0;
@@ -10253,15 +10253,15 @@ static void sub_8016F30 (void) {
     if (gTurnZones[0][i]->id != CARD_NONE && !IsCardFaceUp(gTurnZones[0][i]))
       numCards++;
   if (!numCards)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFF2;
+    gAiData->currentPriority = 0x7FFFFFF2;
 }
 
-static void sub_8016FC8 (void) {
+static void CheckYzTankDragonBeforeMonsterActivation (void) {
   u8 i, numCards;
   if (NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) == MAX_ZONES_IN_ROW) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   numCards = 0;
@@ -10269,15 +10269,15 @@ static void sub_8016FC8 (void) {
     if (gTurnZones[1][i]->id != CARD_NONE && !IsCardFaceUp(gTurnZones[1][i]))
       numCards++;
   if (!numCards)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF5516E;
+    gAiData->currentPriority = 0x7FF5516E;
 }
 
-static void sub_8017060 (void) {
+static void CheckXyzDragonCannonBeforeMonsterActivation (void) {
   u8 i, numCards;
   if (NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) == MAX_ZONES_IN_ROW) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   numCards = 0;
@@ -10289,34 +10289,34 @@ static void sub_8017060 (void) {
       numCards++;
   }
   if (!numCards)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF5516F;
+    gAiData->currentPriority = 0x7FF5516F;
 }
 
 // Puppet master
-static void sub_8017104 (void) {
+static void CheckPuppetMasterBeforeMonsterActivation (void) {
   if (gTurnDuelistBattleState[ACTIVE_DUELIST]->graveyard != GERNIA) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   if (WhoseTurn() == 0) {
     if (gDuelLifePoints[DUEL_PLAYER] < 1000) {
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
       return;
     }
   }
   else if (gDuelLifePoints[DUEL_OPPONENT] < 1000) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   if (NumEmptyZonesInRow(gTurnZones[2]) < 1)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF32E86;
+    gAiData->currentPriority = 0x7FF32E86;
 }
 
-static void sub_80171D8 (void) {
+static void CheckPenguinTorpedoBeforeMonsterActivation (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   gStatMod.card = gTurnZones[row2][col2]->id;
@@ -10324,15 +10324,15 @@ static void sub_80171D8 (void) {
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
   if (!gCardInfo.atk)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= gCardInfo.atk)
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFEC;
+    gAiData->currentPriority = 0x7FFFFFEC;
 }
 
 // berserk dragon
-static void sub_801729C (void) {
+static void CheckBerserkDragonBeforeMonsterActivation (void) {
   u8 row2, col2;
   u8 dragonAttribute;
   int curPlayerLP, curEnemyLP;
@@ -10340,7 +10340,7 @@ static void sub_801729C (void) {
   u16 dragonAtk;
   u8 numCards, activate;
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   if (WhoseTurn() == 0) {
@@ -10373,7 +10373,7 @@ static void sub_801729C (void) {
     SetFinalStat(&gStatMod);
     enemyAtk = gCardInfo.atk;
     enemyDef = gCardInfo.def;
-    attributeResult = sub_803FBCC(gCardInfo.attribute, dragonAttribute);
+    attributeResult = GetAttributeAdvantageResult(gCardInfo.attribute, dragonAttribute);
     if (attributeResult == 2) {
       activate = 0;
       continue;
@@ -10397,18 +10397,18 @@ static void sub_801729C (void) {
       curPlayerLP -= enemyDef - dragonAtk;
   }
   if (curEnemyLP <= 0)
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else if (curPlayerLP <= 0)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (!activate)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (!numCards)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EF1C3F5;
+    gAiData->currentPriority = 0x7EF1C3F5;
 }
 
-static void sub_80174D8 (void) {
+static void CheckFGDBeforeMonsterActivation (void) {
   u8 temp = 0;
   u8 i;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
@@ -10420,267 +10420,267 @@ static void sub_80174D8 (void) {
   }
   temp -= NumEmptyZonesInRow(gTurnZones[0]) - 5;
   if (!temp)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF99745;
+    gAiData->currentPriority = 0x7FF99745;
 }
 
-static void sub_8017568 (void) {
-  g8E00330[g201CB44]();
+static void UpdateAiPriorityAfterMonsterEffect (void) {
+  gMonsterPostActionEffects[sCurrentMonsterEffectId]();
 }
 
-static void sub_8017588 (void) {
+static void SetAiPriorityForMonsterEffect (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  g201CB44 = gCardInfo.monsterEffect;
-  g8E00150[gCardInfo.monsterEffect]();
+  sCurrentMonsterEffectId = gCardInfo.monsterEffect;
+  gMonsterPreActivationEffects[gCardInfo.monsterEffect]();
 }
 
-static void sub_80175D8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckMonsterEffectNoneBeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80175F4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateMonsterEffectNoneAfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8017610 (void) {
+static void CheckReaperOfTheCardsBeforeMonsterActivation (void) {
   u8 i;
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     if (gTurnZones[0][i]->id != CARD_NONE) {
-      gUnk_8DFF6A4->unk2298 = 0x7FFFFFF4;
+      gAiData->currentPriority = 0x7FFFFFF4;
       break;
     }
   }
 }
 
-static void sub_8017674 (void) {}
+static void UpdateReaperOfTheCardsAfterMonsterActivation (void) {}
 
-static void sub_8017678 (void) {
+static void CheckFairysGiftBeforeMonsterActivation (void) {
   u8 turn = WhoseTurn();
   if (65000 - gDuelLifePoints[turn] < 1000) //TODO: MAX_LIFE_POINTS
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EEE8FA3;
+    gAiData->currentPriority = 0x7EEE8FA3;
 }
 
-static void sub_80176D4 (void) {}
+static void UpdateFairysGiftAfterMonsterActivation (void) {}
 
-static void sub_80176D8 (void) {}
+static void UpdateRelinquishedAfterMonsterActivation (void) {}
 
-static void sub_80176DC (void) {}
+static void UpdateThousandEyesRestrictAfterMonsterActivation (void) {}
 
-static void sub_80176E0 (void) {
+static void CheckSkelengelBeforeMonsterActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[4]))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EEE8FA1;
+    gAiData->currentPriority = 0x7EEE8FA1;
 }
 
-static void sub_8017724 (void) {}
+static void UpdateSkelengelAfterMonsterActivation (void) {}
 
-static void sub_8017728 (void) {
+static void CheckHarpieLadyBeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], HARPIES_PET_DRAGON))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_8017774 (void) {
-  if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE)
+static void UpdateHarpieLadyAfterMonsterActivation (void) {
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->unk2298 < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->unk2298 = 0x7EFD83DA;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7EFD83DA;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80177B8 (void) {
+static void CheckHarpieLadySistersBeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], HARPIES_PET_DRAGON))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_8017804 (void) {
-  if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE)
+static void UpdateHarpieLadySistersAfterMonsterActivation (void) {
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->unk2298 < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D578;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7EF2D578;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 // Time Wizard
-static void sub_8017848 (void) {
+static void CheckTimeWizardBeforeMonsterActivation (void) {
   if (NumCardMatchesInRow(gTurnZones[2], BABY_DRAGON) > 0)
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D567;
+    gAiData->currentPriority = 0x7EF2D567;
   else if (NumCardMatchesInRow(gTurnZones[2], DARK_MAGICIAN) > 0)
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D567;
+    gAiData->currentPriority = 0x7EF2D567;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80178B8 (void) {}
+static void UpdateTimeWizardAfterMonsterActivation (void) {}
 
-static void sub_80178BC (void) {
-  if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE)
+static void UpdateCastleOfDarkIllusionsAfterMonsterActivation (void) {
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->unk2298 < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->unk2298 = 0x7FDDD1BF;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7FDDD1BF;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8017900 (void) {
+static void CheckMysticalElfBeforeMonsterActivation (void) {
   if (NumCardMatchesInRow(gTurnZones[2], BLUE_EYES_WHITE_DRAGON) > 0)
-    gUnk_8DFF6A4->unk2298 = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8017948 (void) {
-  if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE)
+static void UpdateMysticalElfAfterMonsterActivation (void) {
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->unk2298 < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D579;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7EF2D579;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801798C (void) {
+static void CheckCurseOfDragonBeforeMonsterActivation (void) {
   if (gDuel.field == FIELD_WASTELAND)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_80179D4 (void) {
-  if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE)
+static void UpdateCurseOfDragonAfterMonsterActivation (void) {
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->unk2298 < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->unk2298 = 0x7FB3183F;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7FB3183F;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8017A18 (void) {
+static void CheckFlameSwordsmanBeforeMonsterActivation (void) {
   if (!NumFaceUpMatchingTypeInRow(1, TYPE_DINOSAUR))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF77455;
+    gAiData->currentPriority = 0x7FF77455;
 }
 
-static void sub_8017A5C (void) {}
+static void UpdateFlameSwordsmanAfterMonsterActivation (void) {}
 
-static void sub_8017A60 (void) {
+static void CheckGiantSoldierOfStoneBeforeMonsterActivation (void) {
   if (gDuel.field == FIELD_ARENA)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_8017AA8 (void) {
-  if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE)
+static void UpdateGiantSoldierOfStoneAfterMonsterActivation (void) {
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->unk2298 < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->unk2298 = 0x7FB3183F;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7FB3183F;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8017AEC (void) {
+static void CheckBattleOxBeforeMonsterActivation (void) {
   if (!NumFaceUpMatchingAttributeInRow(1, ATTRIBUTE_PYRO))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF77454;
+    gAiData->currentPriority = 0x7FF77454;
 }
 
-static void sub_8017B30 (void) {}
+static void UpdateBattleOxAfterMonsterActivation (void) {}
 
-static void sub_8017B34 (void) {
+static void CheckMonsterTamerBeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], DUNGEON_WORM))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_8017B80 (void) {
-  if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE)
+static void UpdateMonsterTamerAfterMonsterActivation (void) {
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->unk2298 < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D577;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7EF2D577;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8017BC4 (void) {
+static void CheckPumpkingTheKingOfGhostsBeforeMonsterActivation (void) {
   u8 numArmoredZombie = NumCardMatchesInRow(gTurnZones[2], ARMORED_ZOMBIE);
   u8 numDragonZombie = NumCardMatchesInRow(gTurnZones[2], DRAGON_ZOMBIE);
   u8 numClownZombie = NumCardMatchesInRow(gTurnZones[2], CLOWN_ZOMBIE);
   if (!numArmoredZombie && !numDragonZombie && !numClownZombie)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_8017C38 (void) {
-  if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE)
+static void UpdatePumpkingTheKingOfGhostsAfterMonsterActivation (void) {
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->unk2298 < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D576;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7EF2D576;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8017C7C (void) {
+static void CheckMammothGraveyardBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF5516B;
+    gAiData->currentPriority = 0x7FF5516B;
 }
 
-static void sub_8017CC0 (void) {}
-static void sub_8017CC4 (void) {}
+static void UpdateMammothGraveyardAfterMonsterActivation (void) {}
+static void UpdateCatapultTurtleAfterMonsterActivation (void) {}
 
-static void sub_8017CC8 (void) {
+static void CheckGoddessOfWhimBeforeMonsterActivation (void) {
   u32 numNonEmptyZones; //TODO: rename
   u32 numNonEmptyZones2; // ^
   if (!NumEmptyZonesInRow(gTurnZones[4])) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   numNonEmptyZones = 5 - NumEmptyZonesInRow(gTurnZones[1]);
   numNonEmptyZones2 = 5 - NumEmptyZonesInRow(gTurnZones[2]);
   if (numNonEmptyZones2 < 2)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (numNonEmptyZones >= numNonEmptyZones2)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EEE8FA0;
+    gAiData->currentPriority = 0x7EEE8FA0;
 }
 
-static void sub_8017D64 (void) {}
+static void UpdateGoddessOfWhimAfterMonsterActivation (void) {}
 
-static void sub_8017D68 (void) {
+static void CheckSpiritOfTheMountainBeforeMonsterActivation (void) {
   if (gDuel.field == FIELD_MOUNTAIN)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_8017DB0 (void) {
-  if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE)
+static void UpdateSpiritOfTheMountainAfterMonsterActivation (void) {
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->unk2298 < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->unk2298 = 0x7FB3183F;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7FB3183F;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8017DF4 (void) {
+static void CheckDragonSeekerBeforeMonsterActivation (void) {
   u8 i;
   u32 numCards = 0;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
@@ -10692,731 +10692,731 @@ static void sub_8017DF4 (void) {
       numCards++;
   }
   if (!numCards)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF77453;
+    gAiData->currentPriority = 0x7FF77453;
 }
 
-static void sub_8017E70 (void) {}
+static void UpdateDragonSeekerAfterMonsterActivation (void) {}
 
-static void sub_8017E74 (void) {
+static void CheckTrapMasterBeforeMonsterActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[0]))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D566;
+    gAiData->currentPriority = 0x7EF2D566;
 }
 
-static void sub_8017EB8 (void) {}
+static void UpdateTrapMasterAfterMonsterActivation (void) {}
 
-static void sub_8017EBC (void) {
+static void CheckFiendsHandBeforeMonsterActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF55173;
+    gAiData->currentPriority = 0x7FF55173;
 }
 
-static void sub_8017F00 (void) {}
+static void UpdateFiendsHandAfterMonsterActivation (void) {}
 
-static void sub_8017F04 (void) {
+static void CheckIllusionistFacelessMageBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EEE8F9B;
+    gAiData->currentPriority = 0x7EEE8F9B;
 }
 
-static void sub_8017F48 (void) {}
+static void UpdateIllusionistFacelessMageAfterMonsterActivation (void) {}
 
-static void sub_8017F4C (void) {
+static void CheckElectricLizardBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EEC6CBB;
+    gAiData->currentPriority = 0x7EEC6CBB;
 }
 
-static void sub_8017F90 (void) {}
+static void UpdateElectricLizardAfterMonsterActivation (void) {}
 
-static void sub_8017F94 (void) {
+static void CheckDarkMagicianGirlBeforeMonsterActivation (void) {
   bool8 darkMagicianInGrave = 0;
   if (gTurnDuelistBattleState[ACTIVE_DUELIST]->graveyard == DARK_MAGICIAN)
     darkMagicianInGrave = TRUE;
   if (gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard == DARK_MAGICIAN)
     darkMagicianInGrave = TRUE;
   if (darkMagicianInGrave == TRUE)
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D575;
+    gAiData->currentPriority = 0x7EF2D575;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8017FE8 (void) {}
+static void UpdateDarkMagicianGirlAfterMonsterActivation (void) {}
 
-static void sub_8017FEC (void) {
+static void CheckWodanTheResidentOfTheForestBeforeMonsterActivation (void) {
   if (!NumMatchingTypeInRow(2, TYPE_PLANT))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D573;
+    gAiData->currentPriority = 0x7EF2D573;
 }
 
-static void sub_8018030 (void) {}
+static void UpdateWodanTheResidentOfTheForestAfterMonsterActivation (void) {}
 
-static void sub_8018034 (void) {
+static void CheckMWarrior1BeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], M_WARRIOR_2))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D571;
+    gAiData->currentPriority = 0x7EF2D571;
 }
 
-static void sub_801807C (void) {}
+static void UpdateMWarrior1AfterMonsterActivation (void) {}
 
-static void sub_8018080 (void) {
+static void CheckMWarrior2BeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], M_WARRIOR_1))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D570;
+    gAiData->currentPriority = 0x7EF2D570;
 }
 
-static void sub_80180C8 (void) {}
+static void UpdateMWarrior2AfterMonsterActivation (void) {}
 
-static void sub_80180CC (void) {
+static void CheckRedArcheryGirlBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EEE8F9D;
+    gAiData->currentPriority = 0x7EEE8F9D;
 }
 
-static void sub_8018110 (void) {}
+static void UpdateRedArcheryGirlAfterMonsterActivation (void) {}
 
-static void sub_8018114 (void) {
+static void CheckLadyOfFaithBeforeMonsterActivation (void) {
   u8 turn = WhoseTurn();
   if (65000 - gDuelLifePoints[turn] < 500)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EEE8FA2;
+    gAiData->currentPriority = 0x7EEE8FA2;
 }
 
-static void sub_8018170 (void) {}
+static void UpdateLadyOfFaithAfterMonsterActivation (void) {}
 
-static void sub_8018174 (void) {
+static void CheckFireReaperBeforeMonsterActivation (void) {
   if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= 50)
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EEC6CBA;
+    gAiData->currentPriority = 0x7EEC6CBA;
 }
 
-static void sub_80181CC (void) {}
+static void UpdateFireReaperAfterMonsterActivation (void) {}
 
-static void sub_80181D0 (void) {
+static void CheckKairyuShinBeforeMonsterActivation (void) {
   if (gDuel.field == FIELD_UMI)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_8018218 (void) {
-  if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE)
+static void UpdateKairyuShinAfterMonsterActivation (void) {
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->unk2298 < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->unk2298 = 0x7FB3183F;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7FB3183F;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801825C (void) {}
+static void UpdateGyakutennoMegamiAfterMonsterActivation (void) {}
 
 //Monster eye
 //Improvement: this checks all cards, count face down cards only instead
-static void sub_8018260 (void) {
+static void CheckMonsterEyeBeforeMonsterActivation (void) {
   u8 i, numCards = 0;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++)
     if (gTurnHands[INACTIVE_DUELIST][i]->id != CARD_NONE)
       numCards++;
   if (!numCards)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EEB5B48;
+    gAiData->currentPriority = 0x7EEB5B48;
 }
 
-static void sub_80182BC (void) {}
+static void UpdateMonsterEyeAfterMonsterActivation (void) {}
 
-static void sub_80182C0 (void) {
+static void CheckDoronBeforeMonsterActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF32E81;
+    gAiData->currentPriority = 0x7FF32E81;
 }
 
-static void sub_8018304 (void) {}
+static void UpdateDoronAfterMonsterActivation (void) {}
 
-static void sub_8018308 (void) {
+static void CheckSwampBattleGuardBeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], LAVA_BATTLEGUARD))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D56E;
+    gAiData->currentPriority = 0x7EF2D56E;
 }
 
-static void sub_8018354 (void) {}
+static void UpdateSwampBattleGuardAfterMonsterActivation (void) {}
 
-static void sub_8018358 (void) {
+static void CheckLavaBattleGuardBeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], SWAMP_BATTLEGUARD))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D56D;
+    gAiData->currentPriority = 0x7EF2D56D;
 }
 
-static void sub_80183A0 (void) {}
+static void UpdateLavaBattleGuardAfterMonsterActivation (void) {}
 
-static void sub_80183A4 (void) {
+static void CheckTrentBeforeMonsterActivation (void) {
   if (gDuel.field == FIELD_FOREST)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_80183EC (void) {
-  if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE)
+static void UpdateTrentAfterMonsterActivation (void) {
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->unk2298 < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->unk2298 = 0x7FB3183F;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7FB3183F;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8018430 (void) {
+static void CheckLabyrinthTankBeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], LABYRINTH_WALL))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D56D;
+    gAiData->currentPriority = 0x7EF2D56D;
 }
 
-static void sub_8018478 (void) {}
+static void UpdateLabyrinthTankAfterMonsterActivation (void) {}
 
-static void sub_801847C (void) {
+static void CheckSpiritOfTheBooksBeforeMonsterActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF32E85;
+    gAiData->currentPriority = 0x7FF32E85;
 }
 
-static void sub_80184C0 (void) {}
+static void UpdateSpiritOfTheBooksAfterMonsterActivation (void) {}
 
 // hourglass?
-static void sub_80184C4 (void) {
+static void CheckHourglassOfLifeBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[2]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (gDuelLifePoints[WhoseTurn()] <= 1000)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D56C;
+    gAiData->currentPriority = 0x7EF2D56C;
 }
 
-static void sub_801853C (void) {}
+static void UpdateHourglassOfLifeAfterMonsterActivation (void) {}
 
-static void sub_8018540 (void) {
+static void CheckBeastKingOfTheSwampsBeforeMonsterActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[2]) < 4)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF55172;
+    gAiData->currentPriority = 0x7FF55172;
 }
 
-static void sub_80185B0 (void) {}
+static void UpdateBeastKingOfTheSwampsAfterMonsterActivation (void) {}
 
-static void sub_80185B4 (void) {
+static void CheckNemurikoBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (GetNumCardsUnlockedInRow(2) != 1)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EEE8F9C;
+    gAiData->currentPriority = 0x7EEE8F9C;
 }
 
-static void sub_801861C (void) {}
+static void UpdateNemurikoAfterMonsterActivation (void) {}
 
-static void sub_8018620 (void) {
+static void CheckToadMasterBeforeMonsterActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF32E84;
+    gAiData->currentPriority = 0x7FF32E84;
 }
 
-static void sub_8018664 (void) {}
+static void UpdateToadMasterAfterMonsterActivation (void) {}
 
 // Witch's apprentice?
 //TODO: this actually appears to be mapped to Hoshiningen effect
 // Check Sacred Cards behavior to see if there's a bug
-static void sub_8018668 (void) {
+static void CheckHoshiningenBeforeMonsterActivation (void) {
   u8 i, numCards = 0;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     SetCardInfo(gTurnZones[2][i]->id);
     if (gCardInfo.attribute == ATTRIBUTE_LIGHT) {
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
       return;
     }
     if (gCardInfo.attribute == ATTRIBUTE_SHADOW)
       numCards++;
   }
   if (!numCards)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D56B;
+    gAiData->currentPriority = 0x7EF2D56B;
 }
 
-static void sub_80186F4 (void) {}
+static void UpdateHoshiningenAfterMonsterActivation (void) {}
 
-static void sub_80186F8 (void) {
+static void CheckInvitationToADarkSleepBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EEE8F9B;
+    gAiData->currentPriority = 0x7EEE8F9B;
 }
 
-static void sub_801873C (void) {}
+static void UpdateInvitationToADarkSleepAfterMonsterActivation (void) {}
 
-static void sub_8018740 (void) {
+static void CheckWitchsApprenticeBeforeMonsterActivation (void) {
   u8 i, numCards = 0;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     SetCardInfo(gTurnZones[2][i]->id);
     if (gCardInfo.attribute == ATTRIBUTE_SHADOW) {
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
       return;
     }
     if (gCardInfo.attribute == ATTRIBUTE_LIGHT)
       numCards++;
   }
   if (!numCards)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D56B;
+    gAiData->currentPriority = 0x7EF2D56B;
 }
 
-static void sub_80187CC (void) {}
+static void UpdateWitchsApprenticeAfterMonsterActivation (void) {}
 
-static void sub_80187D0 (void) {}
+static void UpdateMysticLampAfterMonsterActivation (void) {}
 
-static void sub_80187D4 (void) {}
+static void UpdateLeghulAfterMonsterActivation (void) {}
 
 // power up for each insect on opp field?
-static void sub_80187D8 (void) {
+static void CheckInsectQueenBeforeMonsterActivation (void) {
   u8 temp = NumMatchingTypeInRow(2, TYPE_INSECT);
   temp += NumFaceUpMatchingTypeInRow(1, TYPE_INSECT);
   if (!temp)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D569;
+    gAiData->currentPriority = 0x7EF2D569;
 }
 
-static void sub_8018830 (void) {}
+static void UpdateInsectQueenAfterMonsterActivation (void) {}
 
 // Obelisk?
-static void sub_8018834 (void) {
+static void CheckObeliskTheTormentorBeforeMonsterActivation (void) {
   if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= 4000)
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF99741;
+    gAiData->currentPriority = 0x7FF99741;
 }
 
-static void sub_8018890 (void) {}
+static void UpdateObeliskTheTormentorAfterMonsterActivation (void) {}
 
-static void sub_8018894 (void) {
-  if (!sub_80438A0(4))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSliferTheSkyDragonBeforeMonsterActivation (void) {
+  if (!GetNumMonstersInRow(4))
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7F08323A;
+    gAiData->currentPriority = 0x7F08323A;
 }
 
-static void sub_80188D4 (void) {}
+static void UpdateSliferTheSkyDragonAfterMonsterActivation (void) {}
 
-static void sub_80188D8 (void) {}
+static void UpdateTheWingedDragonOfRaBattleModeAfterMonsterActivation (void) {}
 
-static void sub_80188DC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckMonsterEffect55BeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80188F8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateMonsterEffect55AfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8018914 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckMonsterEffect56BeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8018930 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateMonsterEffect56AfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801894C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckMonsterEffect57BeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8018968 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateMonsterEffect57AfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8018984 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckMonsterEffect58BeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80189A0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateMonsterEffect58AfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80189BC (void) {
+static void CheckMonsterEffect59BeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], HARPIES_PET_DRAGON))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
+    gAiData->currentPriority = GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW);
 }
 
-static void sub_8018A08 (void) {
-  if (gUnk_8DFF6A4->unk2298 == AI_PRIORITY_DISABLE)
+static void UpdateMonsterEffect59AfterMonsterActivation (void) {
+  if (gAiData->currentPriority == AI_PRIORITY_DISABLE)
     return;
-  if (gUnk_8DFF6A4->unk2298 < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D57A;
+  if (gAiData->currentPriority < GetTotalAtkAndDefInRow(ACTIVE_DUELIST_MONSTER_ROW))
+    gAiData->currentPriority = 0x7EF2D57A;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8018A4C (void) {
+static void CheckDarkMagicianGirl2BeforeMonsterActivation (void) {
   bool8 darkMagicianInGrave = 0;
   if (gTurnDuelistBattleState[ACTIVE_DUELIST]->graveyard == DARK_MAGICIAN)
     darkMagicianInGrave = 1;
   if (gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard == DARK_MAGICIAN)
     darkMagicianInGrave = 1;
   if (darkMagicianInGrave == 1)
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D574;
+    gAiData->currentPriority = 0x7EF2D574;
   else
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8018AA0 (void) {}
+static void UpdateDarkMagicianGirl2AfterMonsterActivation (void) {}
 
-static void sub_8018AA4 (void) {
+static void CheckAlphaTheMagnetWarriorBeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], BETA_THE_MAGNET_WARRIOR))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (!NumCardMatchesInRow(gTurnZones[2], GAMMA_THE_MAGNET_WARRIOR))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7F12E09B;
+    gAiData->currentPriority = 0x7F12E09B;
 }
 
-static void sub_8018B1C (void) {}
+static void UpdateAlphaTheMagnetWarriorAfterMonsterActivation (void) {}
 
-static void sub_8018B20 (void) {
+static void CheckBetaTheMagnetWarriorBeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], ALPHA_THE_MAGNET_WARRIOR))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (!NumCardMatchesInRow(gTurnZones[2], GAMMA_THE_MAGNET_WARRIOR))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7F12E09B;
+    gAiData->currentPriority = 0x7F12E09B;
 }
 
-static void sub_8018B98 (void) {}
+static void UpdateBetaTheMagnetWarriorAfterMonsterActivation (void) {}
 
-static void sub_8018B9C (void) {
+static void CheckGammaTheMagnetWarriorBeforeMonsterActivation (void) {
   if (!NumCardMatchesInRow(gTurnZones[2], ALPHA_THE_MAGNET_WARRIOR))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (!NumCardMatchesInRow(gTurnZones[2], BETA_THE_MAGNET_WARRIOR))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7F12E09B;
+    gAiData->currentPriority = 0x7F12E09B;
 }
 
-static void sub_8018C14 (void) {}
+static void UpdateGammaTheMagnetWarriorAfterMonsterActivation (void) {}
 
-static void sub_8018C18 (void) {
+static void CheckValkyrionTheMagnaWarriorBeforeMonsterActivation (void) {
   if (((s32 (*)(struct DuelCard **, s32))NumEmptyZonesInRow)(gTurnZones[2], 0) < 2)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EEB5B49;
+    gAiData->currentPriority = 0x7EEB5B49;
 }
 
-static void sub_8018C60 (void) {}
+static void UpdateValkyrionTheMagnaWarriorAfterMonsterActivation (void) {}
 
-static void sub_8018C64 (void) {
+static void CheckBeastOfGilferBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EEE8F9F;
+    gAiData->currentPriority = 0x7EEE8F9F;
 }
 
-static void sub_8018CA8 (void) {}
+static void UpdateBeastOfGilferAfterMonsterActivation (void) {}
 
-static void sub_8018CAC (void) {
+static void CheckDarkNecrofearBeforeMonsterActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFE6;
+    gAiData->currentPriority = 0x7FFFFFE6;
 }
 
-static void sub_8018D1C (void) {}
+static void UpdateDarkNecrofearAfterMonsterActivation (void) {}
 
-static void sub_8018D20 (void) {
+static void CheckZombyraTheDarkBeforeMonsterActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF55171;
+    gAiData->currentPriority = 0x7FF55171;
 }
 
-static void sub_8018D64 (void) {}
+static void UpdateZombyraTheDarkAfterMonsterActivation (void) {}
 
-static void sub_8018D68 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckMonsterEffect68BeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8018D84 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateMonsterEffect68AfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8018DA0 (void) {
+static void CheckGilfordTheLightningBeforeMonsterActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF99740;
+    gAiData->currentPriority = 0x7FF99740;
 }
 
-static void sub_8018DE4 (void) {}
+static void UpdateGilfordTheLightningAfterMonsterActivation (void) {}
 
-static void sub_8018DE8 (void) {
+static void CheckMysticalBeastSerketBeforeMonsterActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF9973D;
+    gAiData->currentPriority = 0x7FF9973D;
 }
 
-static void sub_8018E2C (void) {}
+static void UpdateMysticalBeastSerketAfterMonsterActivation (void) {}
 
-static void sub_8018E30 (void) {
+static void CheckJinzoBeforeMonsterActivation (void) {
   u8 i;
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     if (gTurnZones[0][i]->id != CARD_NONE) {
-      gUnk_8DFF6A4->unk2298 = 0x7FFFFFF4;
+      gAiData->currentPriority = 0x7FFFFFF4;
       break;
     }
   }
 }
 
-static void sub_8018E94 (void) {}
+static void UpdateJinzoAfterMonsterActivation (void) {}
 
-static void sub_8018E98 (void) {
+static void CheckBusterBladerBeforeMonsterActivation (void) {
   if (!NumFaceUpMatchingTypeInRow(1, TYPE_DRAGON))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D568;
+    gAiData->currentPriority = 0x7EF2D568;
 }
 
-static void sub_8018EDC (void) {}
+static void UpdateBusterBladerAfterMonsterActivation (void) {}
 
-static void sub_8018EE0 (void) {
+static void CheckBarrelDragonBeforeMonsterActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF77457;
+    gAiData->currentPriority = 0x7FF77457;
 }
 
-static void sub_8018F24 (void) {}
+static void UpdateBarrelDragonAfterMonsterActivation (void) {}
 
-static void sub_8018F28 (void) {}
+static void UpdateReflectBounderAfterMonsterActivation (void) {}
 
-static void sub_8018F2C (void) {}
+static void UpdateParasiteParacideAfterMonsterActivation (void) {}
 
-static void sub_8018F30 (void) {
+static void CheckSkullMarkLadyBugBeforeMonsterActivation (void) {
   u32 numNonEmptyZones; //TODO: rename
   u32 numNonEmptyZones2; // ^
   if (65000 - gDuelLifePoints[WhoseTurn()] < 500) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   numNonEmptyZones = 5 - NumEmptyZonesInRow(gTurnZones[1]);
   numNonEmptyZones2 = 5 - NumEmptyZonesInRow(gTurnZones[2]);
   if (numNonEmptyZones2 < 2)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (numNonEmptyZones >= numNonEmptyZones2)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFE8;
+    gAiData->currentPriority = 0x7FFFFFE8;
 }
 
-static void sub_8018FE0 (void) {}
+static void UpdateSkullMarkLadyBugAfterMonsterActivation (void) {}
 
-static void sub_8018FE4 (void) {}
+static void UpdatePinchHopperAfterMonsterActivation (void) {}
 
-static void sub_8018FE8 (void) {
+static void CheckRocketWarriorBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EEE8F9E;
+    gAiData->currentPriority = 0x7EEE8F9E;
 }
 
-static void sub_801902C (void) {}
+static void UpdateRocketWarriorAfterMonsterActivation (void) {}
 
-static void sub_8019030 (void) {
+static void CheckRevivalJamBeforeMonsterActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF32E80;
+    gAiData->currentPriority = 0x7FF32E80;
 }
 
-static void sub_8019074 (void) {}
+static void UpdateRevivalJamAfterMonsterActivation (void) {}
 
-static void sub_8019078 (void) {
-  if (!sub_8043584(gTurnZones[2], TYPE_DRAGON))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckMasterOfDragonSoldierBeforeMonsterActivation (void) {
+  if (!NumCardsOfTypeInRow(gTurnZones[2], TYPE_DRAGON))
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7EF2D572;
+    gAiData->currentPriority = 0x7EF2D572;
 }
 
-static void sub_80190C0 (void) {}
+static void UpdateMasterOfDragonSoldierAfterMonsterActivation (void) {}
 
-static void sub_80190C4 (void) {
-  gUnk_8DFF6A4->unk2298 = 0x7EEE8FA4;
+static void CheckLegendaryFiendBeforeMonsterActivation (void) {
+  gAiData->currentPriority = 0x7EEE8FA4;
 }
 
-static void sub_80190E0 (void) {}
+static void UpdateLegendaryFiendAfterMonsterActivation (void) {}
 
-static void sub_80190E4 (void) {
+static void CheckAncientLampBeforeMonsterActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF32E83;
+    gAiData->currentPriority = 0x7FF32E83;
 }
 
-static void sub_8019128 (void) {}
+static void UpdateAncientLampAfterMonsterActivation (void) {}
 
-static void sub_801912C (void) {
+static void CheckDesVolstgalphBeforeMonsterActivation (void) {
   if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= 500)
-    gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
+    gAiData->currentPriority = 0x7FFFFFFF;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF77458;
+    gAiData->currentPriority = 0x7FF77458;
 }
 
-static void sub_80191B0 (void) {}
+static void UpdateDesVolstgalphAfterMonsterActivation (void) {}
 
-static void sub_80191B4 (void) {}
+static void UpdateExarionUniverseAfterMonsterActivation (void) {}
 
-static void sub_80191B8 (void) {
+static void CheckDarkPaladinBeforeMonsterActivation (void) {
   if (NumEmptyZonesInRow(gTurnZones[4]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
-  else if (!sub_8043584(gTurnZones[0], 0x15))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
+  else if (!NumCardsOfTypeInRow(gTurnZones[0], 0x15))
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF7745A;
+    gAiData->currentPriority = 0x7FF7745A;
 }
 
-static void sub_801922C (void) {}
+static void UpdateDarkPaladinAfterMonsterActivation (void) {}
 
-static void sub_8019230 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckMonsterEffect86BeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801924C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateMonsterEffect86AfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8019268 (void) {}
+static void UpdateByserShockAfterMonsterActivation (void) {}
 
-static void sub_801926C (void) {
+static void CheckKingsKnightBeforeMonsterActivation (void) {
   if (!NumEmptyZonesInRow(gTurnZones[2]))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (!NumCardMatchesInRow(gTurnZones[2], QUEENS_KNIGHT))
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF32E82;
+    gAiData->currentPriority = 0x7FF32E82;
 }
 
-static void sub_80192E0 (void) {}
+static void UpdateKingsKnightAfterMonsterActivation (void) {}
 
-static void sub_80192E4 (void) {
+static void CheckXHeadCannonBeforeMonsterActivation (void) {
   u8 numYDragonHeads = NumCardMatchesInRow(gTurnZones[2], Y_DRAGON_HEAD);
   u8 numZMetalTanks = NumCardMatchesInRow(gTurnZones[2], Z_METAL_TANK);
   if (!numYDragonHeads) {
     if (!numZMetalTanks)
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else
-      gUnk_8DFF6A4->unk2298 = 0x7FF32E87;
+      gAiData->currentPriority = 0x7FF32E87;
   }
   else if (numZMetalTanks)
-    gUnk_8DFF6A4->unk2298 = 0x7FF32E88;
+    gAiData->currentPriority = 0x7FF32E88;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF32E87;
+    gAiData->currentPriority = 0x7FF32E87;
 }
 
-static void sub_801936C (void) {}
+static void UpdateXHeadCannonAfterMonsterActivation (void) {}
 
-static void sub_8019370 (void) {
+static void CheckYDragonheadBeforeMonsterActivation (void) {
   u8 numXHeadCannons = NumCardMatchesInRow(gTurnZones[2], X_HEAD_CANNON);
   u8 numZMetalTanks = NumCardMatchesInRow(gTurnZones[2], Z_METAL_TANK);
   if (!numXHeadCannons) {
     if (!numZMetalTanks)
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else
-      gUnk_8DFF6A4->unk2298 = 0x7FF32E87;
+      gAiData->currentPriority = 0x7FF32E87;
   }
   else if (numZMetalTanks)
-    gUnk_8DFF6A4->unk2298 = 0x7FF32E88;
+    gAiData->currentPriority = 0x7FF32E88;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF32E87;
+    gAiData->currentPriority = 0x7FF32E87;
 }
 
-static void sub_80193F4 (void) {}
+static void UpdateYDragonheadAfterMonsterActivation (void) {}
 
-static void sub_80193F8 (void) {
+static void CheckZMetalTankBeforeMonsterActivation (void) {
   u8 numXHeadCannons = NumCardMatchesInRow(gTurnZones[2], X_HEAD_CANNON);
   u8 numYDragonHeads = NumCardMatchesInRow(gTurnZones[2], Y_DRAGON_HEAD);
   if (!numXHeadCannons) {
     if (!numYDragonHeads)
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
     else
-      gUnk_8DFF6A4->unk2298 = 0x7FF32E87;
+      gAiData->currentPriority = 0x7FF32E87;
   }
   else if (numYDragonHeads)
-    gUnk_8DFF6A4->unk2298 = 0x7FF32E88;
+    gAiData->currentPriority = 0x7FF32E88;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF32E87;
+    gAiData->currentPriority = 0x7FF32E87;
 }
 
-static void sub_801947C (void) {}
+static void UpdateZMetalTankAfterMonsterActivation (void) {}
 
-static void sub_8019480 (void) {}
+static void UpdateXyDragonCannonAfterMonsterActivation (void) {}
 
-static void sub_8019484 (void) {}
+static void UpdateXzTankCannonAfterMonsterActivation (void) {}
 
-static void sub_8019488 (void) {}
+static void UpdateYzTankDragonAfterMonsterActivation (void) {}
 
-static void sub_801948C (void) {}
+static void UpdateXyzDragonCannonAfterMonsterActivation (void) {}
 
-static void sub_8019490 (void) {}
+static void UpdatePuppetMasterAfterMonsterActivation (void) {}
 
-static void sub_8019494 (void) {
+static void CheckTheWingedDragonOfRaPhoenixModeBeforeMonsterActivation (void) {
   if (WhoseTurn() == 0) {
     if (gDuelLifePoints[DUEL_PLAYER] < 1000) {
-      gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+      gAiData->currentPriority = AI_PRIORITY_DISABLE;
       return;
     }
   }
   else if (gDuelLifePoints[DUEL_OPPONENT] < 1000) {
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF77459;
+    gAiData->currentPriority = 0x7FF77459;
 }
 
-static void sub_8019538 (void) {}
+static void UpdateTheWingedDragonOfRaPhoenixModeAfterMonsterActivation (void) {}
 
-static void sub_801953C (void) {}
+static void UpdatePenguinTorpedoAfterMonsterActivation (void) {}
 
-static void sub_8019540 (void) {}
+static void UpdateBerserkDragonAfterMonsterActivation (void) {}
 
-static void sub_8019544 (void) {}
+static void UpdateFGDAfterMonsterActivation (void) {}
 
-static void sub_8019548 (void) {
+static void CheckChironTheMageBeforeMonsterActivation (void) {
   u8 numCards = 0, i;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     struct DuelCard* zone = gTurnZones[1][i];
@@ -11426,159 +11426,159 @@ static void sub_8019548 (void) {
       numCards++;
   }
   if (!numCards)
-    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+    gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else
-    gUnk_8DFF6A4->unk2298 = 0x7FF99745;
+    gAiData->currentPriority = 0x7FF99745;
 }
 
-static void sub_80195C4 (void) {}
+static void UpdateChironTheMageAfterMonsterActivation (void) {}
 
-static void sub_80195C8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckInjectionFairyLilyBeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80195E4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateInjectionFairyLilyAfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8019600 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckCyberJarBeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801961C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateCyberJarAfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8019638 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckCyberSteinBeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8019654 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateCyberSteinAfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8019670 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckPrincessOfTsurugiBeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801968C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdatePrincessOfTsurugiAfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80196A8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckNeedleBallBeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80196C4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateNeedleBallAfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80196E0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckAmazonChainMasterBeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80196FC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateAmazonChainMasterAfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8019718 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckPenguinSoldierBeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8019734 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdatePenguinSoldierAfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8019750 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckKarateManBeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801976C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateKarateManAfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8019788 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckUnusedCopycatBeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80197A4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateUnusedCopycatAfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80197C0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckKaibamanBeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80197DC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateKaibamanAfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80197F8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckNeedleWormBeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8019814 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateNeedleWormAfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8019830 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckCannonSoldierBeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801984C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateCannonSoldierAfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8019868 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckDesKoalaBeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8019884 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateDesKoalaAfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80198A0 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckWeatherReportBeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80198BC (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateWeatherReportAfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80198D8 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckTheAgentOfCreationVenusBeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_80198F4 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateTheAgentOfCreationVenusAfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8019910 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckStealthBirdBeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801992C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateStealthBirdAfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8019948 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckUnusedMagicalMerchantBeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8019964 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateUnusedMagicalMerchantAfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_8019980 (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void CheckSasukeSamurai2BeforeMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
-static void sub_801999C (void) {
-  gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+static void UpdateSasukeSamurai2AfterMonsterActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
 
 // called by unused func
-static u32 sub_80199B8 (void) {
+static u32 ComputeAiMonsterMatchupScore (void) {
   u8 i;
   u32 ret = 0;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
@@ -11602,7 +11602,7 @@ static u32 sub_80199B8 (void) {
       if (opponentMonZone->id == CARD_NONE)
         continue;
       if (!IsCardFaceUp(opponentMonZone))
-        ret += gE00534[2];
+        ret += gAiCheckTableD[2];
       else {
         //TODO: this is GNU C
         opponentMonAtk = ({gStatMod.card = opponentMonZone->id;
@@ -11611,21 +11611,21 @@ static u32 sub_80199B8 (void) {
         SetFinalStat(&gStatMod);
         gCardInfo.atk;
         });
-        sub_803FBCC(gCardInfo.attribute, playerMonAttribute);
+        GetAttributeAdvantageResult(gCardInfo.attribute, playerMonAttribute);
         if (!playerMonZone->isDefending) {
           if (playerMonAtk == opponentMonAtk)
-            ret += gE00534[1];
+            ret += gAiCheckTableD[1];
           else if (playerMonAtk < opponentMonAtk)
-            ret += gE00534[3];
+            ret += gAiCheckTableD[3];
           else
-            ret += gE00534[0];
+            ret += gAiCheckTableD[0];
         }
         else if (playerMonDef == opponentMonAtk)
-          ret += gE00534[1];
+          ret += gAiCheckTableD[1];
         else if (playerMonDef < opponentMonAtk)
-          ret += gE00534[3];
+          ret += gAiCheckTableD[3];
         else
-          ret += gE00534[0];
+          ret += gAiCheckTableD[0];
       }
     }
   }
@@ -11633,11 +11633,11 @@ static u32 sub_80199B8 (void) {
 }
 
 // unused?
-static u8 sub_8019AD4 (struct DuelCard* duelCardPtr, struct DuelCard* duelCardPtr2) {
+static u8 GetAiAttackRankScoreAgainstRow (struct DuelCard* duelCardPtr, struct DuelCard* duelCardPtr2) {
   u16 atk;
   u8 i, index;
   if (duelCardPtr2->id == CARD_NONE)
-    return gE00538[6];
+    return gAiCheckTableC[6];
   gStatMod.card = duelCardPtr2->id;
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(duelCardPtr2);
@@ -11654,15 +11654,15 @@ static u8 sub_8019AD4 (struct DuelCard* duelCardPtr, struct DuelCard* duelCardPt
     if (gCardInfo.spellEffect == 2 && atk < gCardInfo.atk)
       index++;
   }
-  return gE00538[index];
+  return gAiCheckTableC[index];
 }
 
 // unused?
-static u8 sub_8019B78 (struct DuelCard* duelCardPtr, struct DuelCard* duelCardPtr2) {
+static u8 GetAiDefenseRankScoreAgainstRow (struct DuelCard* duelCardPtr, struct DuelCard* duelCardPtr2) {
   u16 def;
   u8 i, index;
   if (duelCardPtr2->id == CARD_NONE)
-    return gE0053F[6];
+    return gAiCheckTableB[6];
   gStatMod.card = duelCardPtr2->id;
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(duelCardPtr2);
@@ -11679,15 +11679,15 @@ static u8 sub_8019B78 (struct DuelCard* duelCardPtr, struct DuelCard* duelCardPt
     if (gCardInfo.spellEffect == 2 && def < gCardInfo.def)
       index++;
   }
-  return gE0053F[index];
+  return gAiCheckTableB[index];
 }
 
 // unused?
-static u8 sub_8019C1C (struct DuelCard* duelCardPtr, struct DuelCard* duelCardPtr2) {
+static u8 GetAiCombinedAtkDefRankScoreAgainstRow (struct DuelCard* duelCardPtr, struct DuelCard* duelCardPtr2) {
   u32 combined;
   u8 i, index;
   if (duelCardPtr2->id == CARD_NONE)
-    return gE00546[6];
+    return gAiCheckTableA[6];
   gStatMod.card = duelCardPtr2->id;
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(duelCardPtr2);
@@ -11704,24 +11704,24 @@ static u8 sub_8019C1C (struct DuelCard* duelCardPtr, struct DuelCard* duelCardPt
     if (gCardInfo.spellEffect == 2 && combined < gCardInfo.atk + gCardInfo.def)
       index++;
   }
-  return gE00546[index];
+  return gAiCheckTableA[index];
 }
 
 //unused?
-static u32 sub_8019CC8 (void) {
-  u32 temp = sub_8019CE4();
+static u32 ComputeAiCombinedFieldScore (void) {
+  u32 temp = GetAiMonsterCountTableScore();
   temp *= 101;
-  return temp + sub_80199B8();
+  return temp + ComputeAiMonsterMatchupScore();
 }
 //called by unused func
-static u32 sub_8019CE4 (void) {
+static u32 GetAiMonsterCountTableScore (void) {
   u8 r5 = 5 - NumEmptyZonesInRow(gTurnZones[2]);
   u8 r4 = 5 - NumEmptyZonesInRow(gTurnZones[1]);
-  return gE00510[r5][r4];
+  return gAiZoneScoreTable[r5][r4];
 }
 
 static void InitAICommandData (u16 arg0) {
-  g2021BF8 = arg0;
+  gAICommandIndex = arg0;
   sAI_Command.action = gAED58[arg0].action;
   sAI_Command.zone1Position = gAED58[arg0].zone1Position;
   sAI_Command.zone2Position = gAED58[arg0].zone2Position;
@@ -11732,7 +11732,7 @@ static void InitAICommandData (u16 arg0) {
 }
 
 static void ClearAICommandData (void) {
-  g2021BF8 = 0;
+  gAICommandIndex = 0;
   sAI_Command.action = 0;
   sAI_Command.zone1Position = 0;
   sAI_Command.zone2Position = 0;
@@ -11742,10 +11742,10 @@ static void ClearAICommandData (void) {
   sAI_Command.zone6Position = 0;
 }
 
-static u8 sub_801A08C (void);
+static u8 CheckInitialAiActionForCurrentAction (void);
 void TryAttackVoicing (void);
-void sub_801B66C (void);
-void sub_8040EF0 (void);
+void RunMonsterAttackScreen (void);
+void UpdateAllDuelGfxAndField (void);
 void UpdateDuelGfxExceptField (void);
 void PlayActionSoundEffect (void);
 void CheckWinConditionExodia (void);
@@ -11763,29 +11763,29 @@ void AI_Main (void) {
     u16 i;
     u16 temp;
     ClearAICommandData();
-    sub_800F108();
+    ClearAiActionPriorities();
     for (i = 0, gHideEffectText = 1; i < 0x3B2; i++) {
       InitAICommandData(i);
-      if (sub_801A08C() == 1) {
-        sub_800EE24(); // save duel data
-        sub_800F1EC(); // initial prioritization of action
-        sub_800E0F8(); // execute action to test the state of the duel (this is temporary and is reverted by the restore duel data function below)
+      if (CheckInitialAiActionForCurrentAction() == 1) {
+        SaveDuelDataForAiTestExecution(); // save duel data
+        SetInitialAiPriorityForCurrentAction(); // initial prioritization of action
+        TestExecuteAiAction(); // execute action to test the state of the duel (this is temporary and is reverted by the restore duel data function below)
         TryActivatingPermanentEffects(); // activate permanent effects
-        sub_800F248(); // update priority one final time after the action has been performed and permanent effects have been activated
-                       // and store it in the action priority array (unk504)
-        sub_800EE94(); // restore duel data
+        UpdateAiPriorityAfterCurrentAction(); // update priority one final time after the action has been performed and permanent effects have been activated
+                       // and store it in the action priority array (priorityActions)
+        RestoreDuelDataAfterAiTestExecution(); // restore duel data
       }
     }
     gHideEffectText = 0;
-    temp = sub_800EF0C(); //get highest priority action
+    temp = GetHighestPriorityAiAction(); //get highest priority action
     if (temp == 0) // end AI's turn
       break;
     InitAICommandData(temp);
     TryAttackVoicing();
-    sub_800E0D4(); // actually execute highest priority action
-    if (gUnk2023EA0.unk18) {
-      sub_801B66C();
-      sub_8040EF0();
+    ExecuteHighestPriorityAiAction(); // actually execute highest priority action
+    if (gBattleResultData.resultCode) {
+      RunMonsterAttackScreen();
+      UpdateAllDuelGfxAndField();
     }
     else
       UpdateDuelGfxExceptField();
@@ -11817,9 +11817,9 @@ static const struct AttackVoicing gB0B18[] = {
   {.duelistId = AI_DUELIST_NONE, .cardId = CARD_NONE, .soundId = SOUND_NONE}
 };
 
-static void sub_801A008 (struct AttackVoicing*);
-static void sub_801A028 (struct AttackVoicing*);
-static u8 sub_801A048 (struct AttackVoicing*, const struct AttackVoicing*);
+static void PlayMatchingAttackVoicing (struct AttackVoicing*);
+static void PlayMatchingMonsterEffectVoicing (struct AttackVoicing*);
+static u8 FindVoicingSoundForDuelistAndCard (struct AttackVoicing*, const struct AttackVoicing*);
 
 // Voicing an attack (Kaiba: Go BEWD! etc.)
 // TODO: TryActionVoicing (not just attack. in the Japanese version, Pegasus has a voice clip when he activates
@@ -11840,12 +11840,12 @@ void TryAttackVoicing (void) {
     case AI_ACTION_ATTACK_FACE_DOWN_WITH_TRAP:
       attackVoicing.duelistId = gDuelData.duelist.id;
       attackVoicing.cardId = gTurnZones[row2][col2]->id;
-      sub_801A008(&attackVoicing);
+      PlayMatchingAttackVoicing(&attackVoicing);
       break;
     case 23:
       attackVoicing.duelistId = gDuelData.duelist.id;
       attackVoicing.cardId = gTurnZones[row2][col2]->id;
-      sub_801A028(&attackVoicing);
+      PlayMatchingMonsterEffectVoicing(&attackVoicing);
       break;
   }
 }
@@ -11877,21 +11877,21 @@ void PlayActionSoundEffect (void) {
   }
 }
 
-static void sub_8019FFC (void) {
+static void PlayTributeSoundEffect (void) {
   PlayMusic(SFX_TRIBUTE);
 }
 
-static void sub_801A008 (struct AttackVoicing* attackVoicing) {
-  if (sub_801A048(attackVoicing, gB0AE8))
+static void PlayMatchingAttackVoicing (struct AttackVoicing* attackVoicing) {
+  if (FindVoicingSoundForDuelistAndCard(attackVoicing, gB0AE8))
     PlayMusic(attackVoicing->soundId);
 }
 
-static void sub_801A028 (struct AttackVoicing* attackVoicing) {
-  if (sub_801A048(attackVoicing, gB0B18))
+static void PlayMatchingMonsterEffectVoicing (struct AttackVoicing* attackVoicing) {
+  if (FindVoicingSoundForDuelistAndCard(attackVoicing, gB0B18))
     PlayMusic(attackVoicing->soundId);
 }
 
-static u8 sub_801A048 (struct AttackVoicing* attackVoicing, const struct AttackVoicing* arr) {
+static u8 FindVoicingSoundForDuelistAndCard (struct AttackVoicing* attackVoicing, const struct AttackVoicing* arr) {
   u8 i;
   for (i = 0; arr[i].duelistId; i++)
     if (arr[i].duelistId == attackVoicing->duelistId)
@@ -11903,28 +11903,28 @@ static u8 sub_801A048 (struct AttackVoicing* attackVoicing, const struct AttackV
   return 0;
 }
 
-static u8 sub_801A08C (void) {
-  return gE00550[sAI_Command.action]();
+static u8 CheckInitialAiActionForCurrentAction (void) {
+  return gAiInitialCheckFuncs[sAI_Command.action]();
 }
 
 //discard check
-static u8 sub_801A0B0 (void) {
+static u8 CheckInitialAiActionForDiscard (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   if (gTurnZones[row2][col2]->id != CARD_NONE && !NumEmptyZonesInRow(gTurnZones[4])) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (!gCardInfo.unk1E)
+    if (!gCardInfo.permanentEffectId)
       return 1;
   }
   return 0;
 }
 
-static u8 sub_801A104 (void) {
+static u8 CheckInitialAiActionForPermCardDiscard (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   if (gTurnZones[row2][col2]->id != CARD_NONE && !NumEmptyZonesInRow(gTurnZones[4])) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (gCardInfo.unk1E)
+    if (gCardInfo.permanentEffectId)
       return 1;
   }
   return 0;
@@ -11932,57 +11932,57 @@ static u8 sub_801A104 (void) {
 
 //tributeless summon (tribute summons are also considered normal summons, so Normal Summon would be confusing here)
 //0 tribute summon?
-static u8 sub_801A158 (void) {
+static u8 CheckInitialAiActionFor0TributeSummon (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E || ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1
+  if (gCardInfo.permanentEffectId || ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1
    || GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id)
    || (gTurnZones[row3][col3]->id != CARD_NONE && IsCardLocked(gTurnZones[row3][col3])))
       return 0;
   return 1;
 }
 
-static u8 sub_801A1D4 (void) {
+static u8 CheckInitialAiActionForPermCard0TributeSummon (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E || ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1
+  if (!gCardInfo.permanentEffectId || ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) != 1
    || GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id)
    || (gTurnZones[row3][col3]->id != CARD_NONE && IsCardLocked(gTurnZones[row3][col3])))
       return 0;
   return 1;
 }
 //1 tribute summon
-static u8 sub_801A250 (void) {
+static u8 CheckInitialAiActionFor1TributeSummon (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
+  if (!gCardInfo.permanentEffectId && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
    && GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) == 1 && ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) == 1)
       return 1;
   return 0;
 }
 
-static u8 sub_801A2C4 (void) {
+static u8 CheckInitialAiActionForPermCard1TributeSummon (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
+  if (gCardInfo.permanentEffectId && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
    && GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) == 1 && ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) == TRUE)
       return 1;
   return 0;
 }
 //2 tribute summon
-static u8 sub_801A338 (void) {
+static u8 CheckInitialAiActionFor2TributeSummon (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
@@ -11990,14 +11990,14 @@ static u8 sub_801A338 (void) {
   u8 row4 = sAI_Command.zone3Position >> 4;
   u8 col4 = sAI_Command.zone3Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
+  if (!gCardInfo.permanentEffectId && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
    && GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) == 2 && ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) == TRUE
    && ZoneHasUnlockedMonsterCard(gTurnZones[row4][col4]) == 1)
       return 1;
   return 0;
 }
 
-static u8 sub_801A3E0 (void) {
+static u8 CheckInitialAiActionForPermCard2TributeSummon (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
@@ -12005,14 +12005,14 @@ static u8 sub_801A3E0 (void) {
   u8 row4 = sAI_Command.zone3Position >> 4;
   u8 col4 = sAI_Command.zone3Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
+  if (gCardInfo.permanentEffectId && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
    && GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) == 2 && ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) == TRUE
    && ZoneHasUnlockedMonsterCard(gTurnZones[row4][col4]) == 1)
       return 1;
   return 0;
 }
 //3 tribute summon
-static u8 sub_801A488 (void) {
+static u8 CheckInitialAiActionFor3TributeSummon (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
@@ -12022,14 +12022,14 @@ static u8 sub_801A488 (void) {
   u8 row5 = sAI_Command.zone4Position >> 4;
   u8 col5 = sAI_Command.zone4Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
+  if (!gCardInfo.permanentEffectId && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
    && GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) == 3 && ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) == 1
    && ZoneHasUnlockedMonsterCard(gTurnZones[row4][col4]) == 1 && ZoneHasUnlockedMonsterCard(gTurnZones[row5][col5]) == 1)
       return 1;
   return 0;
 }
 
-static u8 sub_801A55C (void) {
+static u8 CheckInitialAiActionForPermCard3TributeSummon (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
@@ -12039,14 +12039,14 @@ static u8 sub_801A55C (void) {
   u8 row5 = sAI_Command.zone4Position >> 4;
   u8 col5 = sAI_Command.zone4Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
+  if (gCardInfo.permanentEffectId && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE
    && GetMonsterNumRequiredTributes(gTurnZones[row2][col2]->id) == 3 && ZoneHasUnlockedMonsterCard(gTurnZones[row3][col3]) == 1
    && ZoneHasUnlockedMonsterCard(gTurnZones[row4][col4]) == 1 && ZoneHasUnlockedMonsterCard(gTurnZones[row5][col5]) == 1)
       return 1;
   return 0;
 }
 //switch to defense pos
-static u8 sub_801A630 (void) {
+static u8 CheckInitialAiActionForDefensePosition (void) {
   u8 r5 = 0;
   u8 row2;
   u8 col2;
@@ -12055,14 +12055,14 @@ static u8 sub_801A630 (void) {
   row2 = sAI_Command.zone1Position >> 4;
   col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E)
+  if (gCardInfo.permanentEffectId)
     return 0;
   if (ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE)
     r5 = 1;
   return r5;
 }
 
-static u8 sub_801A690 (void) {
+static u8 CheckInitialAiActionForPermCardDefensePosition (void) {
   u8 row2;
   u8 col2;
   if (gTurnDuelistBattleState[ACTIVE_DUELIST]->defenseBlocked)
@@ -12070,35 +12070,35 @@ static u8 sub_801A690 (void) {
   row2 = sAI_Command.zone1Position >> 4;
   col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE)
+  if (gCardInfo.permanentEffectId && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE)
     return 1;
   return 0;
 }
 
-static u8 sub_801A6EC (void) {
+static u8 CheckInitialAiActionForAttackPosition (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE)
+  if (!gCardInfo.permanentEffectId && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE)
     return 1;
   return 0;
 }
 
-static u8 sub_801A738 (void) {
+static u8 CheckInitialAiActionForPermCardAttackPosition (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE)
+  if (gCardInfo.permanentEffectId && ZoneHasUnlockedMonsterCard(gTurnZones[row2][col2]) == TRUE)
     return 1;
   return 0;
 }
 //direct attack (trap not triggered)
-static u8 sub_801A784 (void) {
+static u8 CheckInitialAiActionForDirectAttackNoTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   if (GetDuelistStatus(WhoseTurn()) != DUELIST_STATUS_CANNOT_ATTACK && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (!gCardInfo.unk1E) {
+    if (!gCardInfo.permanentEffectId) {
       gTrapEffectData.originRow = row2;
       gTrapEffectData.originCol = col2;
       gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
@@ -12110,12 +12110,12 @@ static u8 sub_801A784 (void) {
   return 0;
 }
 
-static u8 sub_801A814 (void) {
+static u8 CheckInitialAiActionForPermCardDirectAttackNoTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   if (GetDuelistStatus(WhoseTurn()) != DUELIST_STATUS_CANNOT_ATTACK && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (gCardInfo.unk1E) {
+    if (gCardInfo.permanentEffectId) {
       gTrapEffectData.originRow = row2;
       gTrapEffectData.originCol = col2;
       gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
@@ -12127,14 +12127,14 @@ static u8 sub_801A814 (void) {
   return 0;
 }
 //targeted face up attack (trap not triggered)
-static u8 sub_801A8A4 (void) {
+static u8 CheckInitialAiActionForAttackFaceUpNoTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (!gCardInfo.unk1E) {
+    if (!gCardInfo.permanentEffectId) {
       gTrapEffectData.originRow = row2;
       gTrapEffectData.originCol = col2;
       gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
@@ -12147,14 +12147,14 @@ static u8 sub_801A8A4 (void) {
   return 0;
 }
 
-static u8 sub_801A974 (void) {
+static u8 CheckInitialAiActionForPermCardAttackFaceUpNoTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (gCardInfo.unk1E) {
+    if (gCardInfo.permanentEffectId) {
       gTrapEffectData.originRow = row2;
       gTrapEffectData.originCol = col2;
       gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
@@ -12168,13 +12168,13 @@ static u8 sub_801A974 (void) {
 }
 
 //targeted face down attack (trap not triggered)
-static u8 sub_801AA44 (void) {
+static u8 CheckInitialAiActionForAttackFaceDownNoTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E && GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
+  if (!gCardInfo.permanentEffectId && GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     gTrapEffectData.originRow = row2;
     gTrapEffectData.originCol = col2;
     do { gTrapEffectData.originCardId = gTurnZones[row2][col2]->id; } while (0); // load-bearing do-while: raises alloc priority, see docs/lessons/agbcc-matching-tricks.md
@@ -12185,13 +12185,13 @@ static u8 sub_801AA44 (void) {
   }
   return 0;
 }
-static u8 sub_801AB14 (void) {
+static u8 CheckInitialAiActionForPermCardAttackFaceDownNoTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E && GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
+  if (gCardInfo.permanentEffectId && GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     gTrapEffectData.originRow = row2;
     gTrapEffectData.originCol = col2;
     do { gTrapEffectData.originCardId = gTurnZones[row2][col2]->id; } while (0); // load-bearing do-while: raises alloc priority, see docs/lessons/agbcc-matching-tricks.md
@@ -12204,12 +12204,12 @@ static u8 sub_801AB14 (void) {
 }
 
 //direct attack (trap triggered)
-static u8 sub_801ABE4 (void) {
+static u8 CheckInitialAiActionForDirectAttackWithTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   if (GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (!gCardInfo.unk1E) {
+    if (!gCardInfo.permanentEffectId) {
       gTrapEffectData.originRow = row2;
       gTrapEffectData.originCol = col2;
       gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
@@ -12221,12 +12221,12 @@ static u8 sub_801ABE4 (void) {
   return 0;
 }
 
-static u8 sub_801AC74 (void) {
+static u8 CheckInitialAiActionForPermCardDirectAttackWithTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   if (GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (gCardInfo.unk1E) {
+    if (gCardInfo.permanentEffectId) {
       gTrapEffectData.originRow = row2;
       gTrapEffectData.originCol = col2;
       gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
@@ -12238,14 +12238,14 @@ static u8 sub_801AC74 (void) {
   return 0;
 }
 //targeted face up attack (trap triggered)
-static u8 sub_801AD04 (void) {
+static u8 CheckInitialAiActionForAttackFaceUpWithTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (!gCardInfo.unk1E) {
+    if (!gCardInfo.permanentEffectId) {
       gTrapEffectData.originRow = row2;
       gTrapEffectData.originCol = col2;
       gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
@@ -12258,14 +12258,14 @@ static u8 sub_801AD04 (void) {
   return 0;
 }
 
-static u8 sub_801ADD4 (void) {
+static u8 CheckInitialAiActionForPermCardAttackFaceUpWithTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   if (GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (gCardInfo.unk1E) {
+    if (gCardInfo.permanentEffectId) {
       gTrapEffectData.originRow = row2;
       gTrapEffectData.originCol = col2;
       gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
@@ -12278,13 +12278,13 @@ static u8 sub_801ADD4 (void) {
   return 0;
 }
 //targeted face down attack (trap triggered)
-static u8 sub_801AEA4 (void) {
+static u8 CheckInitialAiActionForAttackFaceDownWithTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E && GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
+  if (!gCardInfo.permanentEffectId && GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     gTrapEffectData.originRow = row2;
     gTrapEffectData.originCol = col2;
     do { gTrapEffectData.originCardId = gTurnZones[row2][col2]->id; } while (0); // load-bearing do-while: raises alloc priority, see docs/lessons/agbcc-matching-tricks.md
@@ -12296,13 +12296,13 @@ static u8 sub_801AEA4 (void) {
   return 0;
 }
 
-static u8 sub_801AF74 (void) {
+static u8 CheckInitialAiActionForPermCardAttackFaceDownWithTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
   u8 col3 = sAI_Command.zone2Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E && GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
+  if (gCardInfo.permanentEffectId && GetDuelistStatus(WhoseTurn()) && !gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) {
     gTrapEffectData.originRow = row2;
     gTrapEffectData.originCol = col2;
     do { gTrapEffectData.originCardId = gTurnZones[row2][col2]->id; } while (0); // load-bearing do-while: raises alloc priority, see docs/lessons/agbcc-matching-tricks.md
@@ -12314,33 +12314,33 @@ static u8 sub_801AF74 (void) {
   return 0;
 }
 
-static u8 sub_801B044 (void) {
+static u8 EmptyFunc_801B044 (void) {
   return 0;
 }
 
-static u8 sub_801B048 (void) {
+static u8 CheckInitialAiActionForNoneAction (void) {
   return 1;
 }
 //activate monster effect
-static u8 sub_801B04C (void) {
+static u8 CheckInitialAiActionForMonsterEffect (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
-  if (sub_8043714(gTurnZones[row2][col2]) != 1)
+  if (ZoneHasUnlockedFaceDownEffectMonster(gTurnZones[row2][col2]) != 1)
     return 0;
   return 1;
 }
 
-static u8 sub_801B084 (void) {
+static u8 CheckInitialAiActionForPlaceNonDestinyBoardTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (!gCardInfo.unk1E && ZoneHasTrapCard(gTurnZones[row2][col2]) == TRUE &&
+  if (!gCardInfo.permanentEffectId && ZoneHasTrapCard(gTurnZones[row2][col2]) == TRUE &&
       GetFINAL_Flag(gTurnZones[row2][col2]->id) < 1)
     return 1;
   return 0;
 }
 
-static u8 sub_801B0DC (void) {
+static u8 CheckInitialAiActionForPlaceDestinyBoardTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   if (ZoneHasTrapCard(gTurnZones[row2][col2]) != TRUE || GetFINAL_Flag(gTurnZones[row2][col2]->id) < 1)
@@ -12348,17 +12348,17 @@ static u8 sub_801B0DC (void) {
   return 1;
 }
 
-static u8 sub_801B120 (void) {
+static u8 CheckInitialAiActionForPlacePermCardTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E && ZoneHasTrapCard(gTurnZones[row2][col2]) == 1 &&
+  if (gCardInfo.permanentEffectId && ZoneHasTrapCard(gTurnZones[row2][col2]) == 1 &&
       GetFINAL_Flag(gTurnZones[row2][col2]->id) < 1)
     return 1;
   return 0;
 }
 //place equip spell
-static u8 sub_801B178 (void) {
+static u8 CheckInitialAiActionForPlaceEquipSpell (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   if (ZoneHasEquipSpell(gTurnZones[row2][col2]) != 1)
@@ -12366,7 +12366,7 @@ static u8 sub_801B178 (void) {
   return 1;
 }
 
-static u8 sub_801B1B0 (void) {
+static u8 CheckInitialAiActionForActivateEquipSpellNoTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
@@ -12383,7 +12383,7 @@ static u8 sub_801B1B0 (void) {
   return 1;
 }
 
-static u8 sub_801B234 (void) {
+static u8 CheckInitialAiActionForActivateEquipSpellWithTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
@@ -12400,33 +12400,33 @@ static u8 sub_801B234 (void) {
   return 1;
 }
 
-static u8 sub_801B2B8 (void) {
+static u8 CheckInitialAiActionForPlaceNormalSpell (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
-  if (sub_8043790(gTurnZones[row2][col2]) == 1) {
+  if (ZoneHasNormalSpell(gTurnZones[row2][col2]) == 1) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (!gCardInfo.unk1E)
+    if (!gCardInfo.permanentEffectId)
       return 1;
   }
   return 0;
 }
 
-static u8 sub_801B304 (void) {
+static u8 CheckInitialAiActionForPlacePermCardSpell (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   if (GetTypeGroup(gTurnZones[row2][col2]->id) == TYPE_GROUP_SPELL
   && GetSpellType(gTurnZones[row2][col2]->id) == SPELL_TYPE_INVALID) {
     SetCardInfo(gTurnZones[row2][col2]->id);
-    if (gCardInfo.unk1E)
+    if (gCardInfo.permanentEffectId)
       return 1;
   }
   return 0;
 }
 
-static u8 sub_801B35C (void) {
+static u8 CheckInitialAiActionForActivateNormalSpellNoTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
-  if (sub_8043790(gTurnZones[row2][col2]) == 1) {
+  if (ZoneHasNormalSpell(gTurnZones[row2][col2]) == 1) {
     gTrapEffectData.originRow = row2;
     gTrapEffectData.originCol = col2;
     gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
@@ -12436,10 +12436,10 @@ static u8 sub_801B35C (void) {
   return 0;
 }
 
-static u8 sub_801B3AC (void) {
+static u8 CheckInitialAiActionForActivateNormalSpellWithTrap (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
-  if (sub_8043790(gTurnZones[row2][col2]) == 1) {
+  if (ZoneHasNormalSpell(gTurnZones[row2][col2]) == 1) {
     gTrapEffectData.originRow = row2;
     gTrapEffectData.originCol = col2;
     gTrapEffectData.originCardId = gTurnZones[row2][col2]->id;
@@ -12449,7 +12449,7 @@ static u8 sub_801B3AC (void) {
   return 0;
 }
 
-static u8 sub_801B3FC (void) {
+static u8 CheckInitialAiActionForPlaceRitualSpell (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   if (ZoneHasRitualCard(gTurnZones[row2][col2]) != 1)
@@ -12457,7 +12457,7 @@ static u8 sub_801B3FC (void) {
   return 1;
 }
 
-static u8 sub_801B434 (void) {
+static u8 CheckInitialAiActionForActivateRitualSpell (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   u8 row3 = sAI_Command.zone2Position >> 4;
@@ -12473,1087 +12473,1087 @@ static u8 sub_801B434 (void) {
   SetCardInfo(gTurnZones[row2][col2]->id);
   switch (gCardInfo.ritualEffect) {
     case 5:
-      if (sub_804B144(zones, gRitualComponents[29]) != TRUE && sub_804B144(zones, gRitualComponents[28]) != TRUE &&
-          sub_804B144(zones, gRitualComponents[27]) != TRUE && sub_804B144(zones, gRitualComponents[5]) != TRUE)
+      if (FindRitualComponentZones(zones, gRitualComponents[29]) != TRUE && FindRitualComponentZones(zones, gRitualComponents[28]) != TRUE &&
+          FindRitualComponentZones(zones, gRitualComponents[27]) != TRUE && FindRitualComponentZones(zones, gRitualComponents[5]) != TRUE)
         return 0;
       break;
     case 0x18:
-      if (!sub_801B5BC(col3, gRitualComponents[26]) && !sub_801B5BC(col3, gRitualComponents[24]))
+      if (!CheckRitualComponentInMonsterRowAtColumn(col3, gRitualComponents[26]) && !CheckRitualComponentInMonsterRowAtColumn(col3, gRitualComponents[24]))
         return 0;
       break;
     default:
-      if (!sub_801B5BC(col3, gRitualComponents[gCardInfo.ritualEffect]))
+      if (!CheckRitualComponentInMonsterRowAtColumn(col3, gRitualComponents[gCardInfo.ritualEffect]))
         return 0;
       break;
   }
   return 1;
 }
 
-static u8 sub_801B56C (void) {
+static u8 CheckInitialAiActionForAction40AlwaysFalse (void) {
   u8 row2 = sAI_Command.zone1Position >> 4;
   u8 col2 = sAI_Command.zone1Position & 0xF;
   SetCardInfo(gTurnZones[row2][col2]->id);
-  if (gCardInfo.unk1E && GetTypeGroup(gTurnZones[row2][col2]->id) == TYPE_GROUP_SPELL)
+  if (gCardInfo.permanentEffectId && GetTypeGroup(gTurnZones[row2][col2]->id) == TYPE_GROUP_SPELL)
     GetSpellType(gTurnZones[row2][col2]->id);
   //TODO: replace with ?
   /*
-  if (gCardInfo.unk1E && GetTypeGroup(gZones[row2][col2]->id) == TYPE_GROUP_SPELL && GetSpellType(gZones[row2][col2]->id) == SOMETHING)
+  if (gCardInfo.permanentEffectId && GetTypeGroup(gZones[row2][col2]->id) == TYPE_GROUP_SPELL && GetSpellType(gZones[row2][col2]->id) == SOMETHING)
     ;
   */
   return 0;
 }
 
-static u8 sub_801B5BC (u8 arg0, u16* cardId) {
+static u8 CheckRitualComponentInMonsterRowAtColumn (u8 arg0, u16* cardId) {
   if (RowHasCardMatch(gTurnZones[2], *cardId) == TRUE && GetFirstCardMatchZoneId(gTurnZones[2], *cardId) == arg0)
     return 1;
   return 0;
 }
 
-void (*g8DFF55C[])(void) = {
-  [AI_ACTION_NONE] = sub_800E928,
-  [AI_ACTION_DISCARD] = sub_800E92C,
-  [AI_ACTION_0_TRIBUTE_SUMMON] = sub_800E11C,
-  [AI_ACTION_1_TRIBUTE_SUMMON] = sub_800E1C4,
-  [AI_ACTION_2_TRIBUTE_SUMMON] = sub_800E294,
-  [AI_ACTION_DEFENSE_POSITION] = sub_800E958,
-  [AI_ACTION_ATTACK_POSITION] = sub_800E50C,
-  [AI_ACTION_DIRECT_ATTACK_NO_TRAP] = sub_800E58C,
-  [AI_ACTION_ATTACK_FACE_UP_NO_TRAP] = sub_800E63C,
-  [AI_ACTION_DIRECT_ATTACK_WITH_TRAP] = sub_800E58C,
-  [AI_ACTION_ATTACK_FACE_UP_WITH_TRAP] = sub_800E63C,
-  [AI_ACTION_3_TRIBUTE_SUMMON] = sub_800E3B4,
-  [AI_ACTION_ATTACK_FACE_DOWN_NO_TRAP] = sub_800E98C,
-  [AI_ACTION_ATTACK_FACE_DOWN_WITH_TRAP] = sub_800E98C,
-  [AI_ACTION_PLACE_NON_DESTINY_BOARD_TRAP] = sub_800EA20,
-  [AI_ACTION_PLACE_EQUIP_SPELL] = sub_800EAF8,
-  [AI_ACTION_ACTIVATE_EQUIP_SPELL_NO_TRAP] = sub_800EB40,
-  [AI_ACTION_ACTIVATE_EQUIP_SPELL_WITH_TRAP] = sub_800EB40,
-  [AI_ACTION_PLACE_NORMAL_SPELL] = sub_800EBD8,
-  [AI_ACTION_ACTIVATE_NORMAL_SPELL_NO_TRAP] = sub_800EC68,
-  [AI_ACTION_ACTIVATE_NORMAL_SPELL_WITH_TRAP] = sub_800EC68,
-  [AI_ACTION_PLACE_RITUAL_SPELL] = sub_800ED00,
-  [AI_ACTION_ACTIVATE_RITUAL_SPELL] = sub_800ED48,
-  [AI_ACTION_MONSTER_EFFECT] = sub_800E8B4,
-  [AI_ACTION_PLACE_DESTINY_BOARD_TRAP] = sub_800EA68,
-  [AI_ACTION_PERM_CARD_DISCARD] = sub_800E9A4,
-  [AI_ACTION_PERM_CARD_0_TRIBUTE_SUMMON] = sub_800E170,
-  [AI_ACTION_PERM_CARD_1_TRIBUTE_SUMMON] = sub_800E22C,
-  [AI_ACTION_PERM_CARD_2_TRIBUTE_SUMMON] = sub_800E324,
-  [AI_ACTION_PERM_CARD_3_TRIBUTE_SUMMON] = sub_800E460,
-  [AI_ACTION_PERM_CARD_DEFENSE_POSITION] = sub_800E9D0,
-  [AI_ACTION_PERM_CARD_ATTACK_POSITION] = sub_800E54C,
-  [AI_ACTION_PERM_CARD_DIRECT_ATTACK_NO_TRAP] = sub_800E5E4,
-  [AI_ACTION_PERM_CARD_ATTACK_FACE_UP_NO_TRAP] = sub_800E6B8,
-  [AI_ACTION_PERM_CARD_DIRECT_ATTACK_WITH_TRAP] = sub_800E5E4,
-  [AI_ACTION_PERM_CARD_ATTACK_FACE_UP_WITH_TRAP] = sub_800E6B8,
-  sub_800EA04,
-  sub_800EA04,
-  sub_800EC20,
-  sub_800EAB0,
-  sub_800EDF8
+void (*gActionTestFuncs[])(void) = {
+  [AI_ACTION_NONE] = ExecuteAiNoneAction,
+  [AI_ACTION_DISCARD] = ExecuteAiDiscard,
+  [AI_ACTION_0_TRIBUTE_SUMMON] = ExecuteAi0TributeSummon,
+  [AI_ACTION_1_TRIBUTE_SUMMON] = ExecuteAi1TributeSummon,
+  [AI_ACTION_2_TRIBUTE_SUMMON] = ExecuteAi2TributeSummon,
+  [AI_ACTION_DEFENSE_POSITION] = ExecuteAiDefensePosition,
+  [AI_ACTION_ATTACK_POSITION] = ExecuteAiAttackPosition,
+  [AI_ACTION_DIRECT_ATTACK_NO_TRAP] = ExecuteAiDirectAttackNoTrap,
+  [AI_ACTION_ATTACK_FACE_UP_NO_TRAP] = ExecuteAiAttackFaceUpNoTrap,
+  [AI_ACTION_DIRECT_ATTACK_WITH_TRAP] = ExecuteAiDirectAttackNoTrap,
+  [AI_ACTION_ATTACK_FACE_UP_WITH_TRAP] = ExecuteAiAttackFaceUpNoTrap,
+  [AI_ACTION_3_TRIBUTE_SUMMON] = ExecuteAi3TributeSummon,
+  [AI_ACTION_ATTACK_FACE_DOWN_NO_TRAP] = ExecuteAiAttackFaceDownNoTrap,
+  [AI_ACTION_ATTACK_FACE_DOWN_WITH_TRAP] = ExecuteAiAttackFaceDownNoTrap,
+  [AI_ACTION_PLACE_NON_DESTINY_BOARD_TRAP] = ExecuteAiPlaceNonDestinyBoardTrap,
+  [AI_ACTION_PLACE_EQUIP_SPELL] = ExecuteAiPlaceEquipSpell,
+  [AI_ACTION_ACTIVATE_EQUIP_SPELL_NO_TRAP] = ExecuteAiActivateEquipSpellNoTrap,
+  [AI_ACTION_ACTIVATE_EQUIP_SPELL_WITH_TRAP] = ExecuteAiActivateEquipSpellNoTrap,
+  [AI_ACTION_PLACE_NORMAL_SPELL] = ExecuteAiPlaceNormalSpell,
+  [AI_ACTION_ACTIVATE_NORMAL_SPELL_NO_TRAP] = ExecuteAiActivateNormalSpellNoTrap,
+  [AI_ACTION_ACTIVATE_NORMAL_SPELL_WITH_TRAP] = ExecuteAiActivateNormalSpellNoTrap,
+  [AI_ACTION_PLACE_RITUAL_SPELL] = ExecuteAiPlaceRitualSpell,
+  [AI_ACTION_ACTIVATE_RITUAL_SPELL] = ExecuteAiActivateRitualSpell,
+  [AI_ACTION_MONSTER_EFFECT] = ExecuteAiMonsterEffect,
+  [AI_ACTION_PLACE_DESTINY_BOARD_TRAP] = ExecuteAiPlaceDestinyBoardTrap,
+  [AI_ACTION_PERM_CARD_DISCARD] = ExecuteAiPermCardDiscard,
+  [AI_ACTION_PERM_CARD_0_TRIBUTE_SUMMON] = ExecuteAiPermCard0TributeSummon,
+  [AI_ACTION_PERM_CARD_1_TRIBUTE_SUMMON] = ExecuteAiPermCard1TributeSummon,
+  [AI_ACTION_PERM_CARD_2_TRIBUTE_SUMMON] = ExecuteAiPermCard2TributeSummon,
+  [AI_ACTION_PERM_CARD_3_TRIBUTE_SUMMON] = ExecuteAiPermCard3TributeSummon,
+  [AI_ACTION_PERM_CARD_DEFENSE_POSITION] = ExecuteAiPermCardDefensePosition,
+  [AI_ACTION_PERM_CARD_ATTACK_POSITION] = ExecuteAiPermCardAttackPosition,
+  [AI_ACTION_PERM_CARD_DIRECT_ATTACK_NO_TRAP] = ExecuteAiPermCardDirectAttackNoTrap,
+  [AI_ACTION_PERM_CARD_ATTACK_FACE_UP_NO_TRAP] = ExecuteAiPermCardAttackFaceUpNoTrap,
+  [AI_ACTION_PERM_CARD_DIRECT_ATTACK_WITH_TRAP] = ExecuteAiPermCardDirectAttackNoTrap,
+  [AI_ACTION_PERM_CARD_ATTACK_FACE_UP_WITH_TRAP] = ExecuteAiPermCardAttackFaceUpNoTrap,
+  ExecuteAiPermCardAttackFaceDownNoTrap,
+  ExecuteAiPermCardAttackFaceDownNoTrap,
+  ExecuteAiPlacePermCardSpell,
+  ExecuteAiPlacePermCardTrap,
+  ExecuteAiAction40SendBackrowCardToGraveyard
 };
 
-void (*g8DFF600[])(void) = {
-  [AI_ACTION_NONE] = sub_800E928,
-  [AI_ACTION_DISCARD] = sub_800E92C,
-  [AI_ACTION_0_TRIBUTE_SUMMON] = sub_800E11C,
-  [AI_ACTION_1_TRIBUTE_SUMMON] = sub_800E1C4,
-  [AI_ACTION_2_TRIBUTE_SUMMON] = sub_800E294,
-  [AI_ACTION_DEFENSE_POSITION] = sub_800E958,
-  [AI_ACTION_ATTACK_POSITION] = sub_800E50C,
-  [AI_ACTION_DIRECT_ATTACK_NO_TRAP] = sub_800E58C,
-  [AI_ACTION_ATTACK_FACE_UP_NO_TRAP] = sub_800E63C,
-  [AI_ACTION_DIRECT_ATTACK_WITH_TRAP] = sub_800E734,
-  [AI_ACTION_ATTACK_FACE_UP_WITH_TRAP] = sub_800E7F4,
-  [AI_ACTION_3_TRIBUTE_SUMMON] = sub_800E3B4,
-  [AI_ACTION_ATTACK_FACE_DOWN_NO_TRAP] = sub_800E98C,
-  [AI_ACTION_ATTACK_FACE_DOWN_WITH_TRAP] = sub_800E998,
-  [AI_ACTION_PLACE_NON_DESTINY_BOARD_TRAP] = sub_800EA20,
-  [AI_ACTION_PLACE_EQUIP_SPELL] = sub_800EAF8,
-  [AI_ACTION_ACTIVATE_EQUIP_SPELL_NO_TRAP] = sub_800EB40,
-  [AI_ACTION_ACTIVATE_EQUIP_SPELL_WITH_TRAP] = sub_800EB8C,
-  [AI_ACTION_PLACE_NORMAL_SPELL] = sub_800EBD8,
-  [AI_ACTION_ACTIVATE_NORMAL_SPELL_NO_TRAP] = sub_800EC68,
-  [AI_ACTION_ACTIVATE_NORMAL_SPELL_WITH_TRAP] = sub_800ECC0,
-  [AI_ACTION_PLACE_RITUAL_SPELL] = sub_800ED00,
-  [AI_ACTION_ACTIVATE_RITUAL_SPELL] = sub_800ED48,
-  [AI_ACTION_MONSTER_EFFECT] = sub_800E8B4,
-  [AI_ACTION_PLACE_DESTINY_BOARD_TRAP] = sub_800EA68,
-  [AI_ACTION_PERM_CARD_DISCARD] = sub_800E9A4,
-  [AI_ACTION_PERM_CARD_0_TRIBUTE_SUMMON] = sub_800E170,
-  [AI_ACTION_PERM_CARD_1_TRIBUTE_SUMMON] = sub_800E22C,
-  [AI_ACTION_PERM_CARD_2_TRIBUTE_SUMMON] = sub_800E324,
-  [AI_ACTION_PERM_CARD_3_TRIBUTE_SUMMON] = sub_800E460,
-  [AI_ACTION_PERM_CARD_DEFENSE_POSITION] = sub_800E9D0,
-  [AI_ACTION_PERM_CARD_ATTACK_POSITION] = sub_800E54C,
-  [AI_ACTION_PERM_CARD_DIRECT_ATTACK_NO_TRAP] = sub_800E5E4,
-  [AI_ACTION_PERM_CARD_ATTACK_FACE_UP_NO_TRAP] = sub_800E6B8,
-  [AI_ACTION_PERM_CARD_DIRECT_ATTACK_WITH_TRAP] = sub_800E794,
-  [AI_ACTION_PERM_CARD_ATTACK_FACE_UP_WITH_TRAP] = sub_800E854,
-  sub_800EA04,
-  sub_800EA10,
-  sub_800EC20,
-  sub_800EAB0,
-  sub_800EDF8
+void (*gActionExecuteFuncs[])(void) = {
+  [AI_ACTION_NONE] = ExecuteAiNoneAction,
+  [AI_ACTION_DISCARD] = ExecuteAiDiscard,
+  [AI_ACTION_0_TRIBUTE_SUMMON] = ExecuteAi0TributeSummon,
+  [AI_ACTION_1_TRIBUTE_SUMMON] = ExecuteAi1TributeSummon,
+  [AI_ACTION_2_TRIBUTE_SUMMON] = ExecuteAi2TributeSummon,
+  [AI_ACTION_DEFENSE_POSITION] = ExecuteAiDefensePosition,
+  [AI_ACTION_ATTACK_POSITION] = ExecuteAiAttackPosition,
+  [AI_ACTION_DIRECT_ATTACK_NO_TRAP] = ExecuteAiDirectAttackNoTrap,
+  [AI_ACTION_ATTACK_FACE_UP_NO_TRAP] = ExecuteAiAttackFaceUpNoTrap,
+  [AI_ACTION_DIRECT_ATTACK_WITH_TRAP] = ExecuteAiDirectAttackWithTrap,
+  [AI_ACTION_ATTACK_FACE_UP_WITH_TRAP] = ExecuteAiAttackFaceUpWithTrap,
+  [AI_ACTION_3_TRIBUTE_SUMMON] = ExecuteAi3TributeSummon,
+  [AI_ACTION_ATTACK_FACE_DOWN_NO_TRAP] = ExecuteAiAttackFaceDownNoTrap,
+  [AI_ACTION_ATTACK_FACE_DOWN_WITH_TRAP] = ExecuteAiAttackFaceDownWithTrap,
+  [AI_ACTION_PLACE_NON_DESTINY_BOARD_TRAP] = ExecuteAiPlaceNonDestinyBoardTrap,
+  [AI_ACTION_PLACE_EQUIP_SPELL] = ExecuteAiPlaceEquipSpell,
+  [AI_ACTION_ACTIVATE_EQUIP_SPELL_NO_TRAP] = ExecuteAiActivateEquipSpellNoTrap,
+  [AI_ACTION_ACTIVATE_EQUIP_SPELL_WITH_TRAP] = ExecuteAiActivateEquipSpellWithTrap,
+  [AI_ACTION_PLACE_NORMAL_SPELL] = ExecuteAiPlaceNormalSpell,
+  [AI_ACTION_ACTIVATE_NORMAL_SPELL_NO_TRAP] = ExecuteAiActivateNormalSpellNoTrap,
+  [AI_ACTION_ACTIVATE_NORMAL_SPELL_WITH_TRAP] = ExecuteAiActivateNormalSpellWithTrap,
+  [AI_ACTION_PLACE_RITUAL_SPELL] = ExecuteAiPlaceRitualSpell,
+  [AI_ACTION_ACTIVATE_RITUAL_SPELL] = ExecuteAiActivateRitualSpell,
+  [AI_ACTION_MONSTER_EFFECT] = ExecuteAiMonsterEffect,
+  [AI_ACTION_PLACE_DESTINY_BOARD_TRAP] = ExecuteAiPlaceDestinyBoardTrap,
+  [AI_ACTION_PERM_CARD_DISCARD] = ExecuteAiPermCardDiscard,
+  [AI_ACTION_PERM_CARD_0_TRIBUTE_SUMMON] = ExecuteAiPermCard0TributeSummon,
+  [AI_ACTION_PERM_CARD_1_TRIBUTE_SUMMON] = ExecuteAiPermCard1TributeSummon,
+  [AI_ACTION_PERM_CARD_2_TRIBUTE_SUMMON] = ExecuteAiPermCard2TributeSummon,
+  [AI_ACTION_PERM_CARD_3_TRIBUTE_SUMMON] = ExecuteAiPermCard3TributeSummon,
+  [AI_ACTION_PERM_CARD_DEFENSE_POSITION] = ExecuteAiPermCardDefensePosition,
+  [AI_ACTION_PERM_CARD_ATTACK_POSITION] = ExecuteAiPermCardAttackPosition,
+  [AI_ACTION_PERM_CARD_DIRECT_ATTACK_NO_TRAP] = ExecuteAiPermCardDirectAttackNoTrap,
+  [AI_ACTION_PERM_CARD_ATTACK_FACE_UP_NO_TRAP] = ExecuteAiPermCardAttackFaceUpNoTrap,
+  [AI_ACTION_PERM_CARD_DIRECT_ATTACK_WITH_TRAP] = ExecuteAiPermCardDirectAttackWithTrap,
+  [AI_ACTION_PERM_CARD_ATTACK_FACE_UP_WITH_TRAP] = ExecuteAiPermCardAttackFaceUpWithTrap,
+  ExecuteAiPermCardAttackFaceDownNoTrap,
+  ExecuteAiPermCardAttackFaceDownWithTrap,
+  ExecuteAiPlacePermCardSpell,
+  ExecuteAiPlacePermCardTrap,
+  ExecuteAiAction40SendBackrowCardToGraveyard
 };
 
-struct AI_Data *gUnk_8DFF6A4 = &gSharedMem.ai_data;
+struct AI_Data *gAiData = &gSharedMem.ai_data;
 
-void (*gUnk_8DFF6A8[])(void) = {
-  [AI_ACTION_NONE] = sub_801101C,
-  [AI_ACTION_DISCARD] = sub_800F298,
-  [AI_ACTION_0_TRIBUTE_SUMMON] = sub_800F640,
-  [AI_ACTION_1_TRIBUTE_SUMMON] = sub_800FB00,
-  [AI_ACTION_2_TRIBUTE_SUMMON] = sub_800FDC8,
-  [AI_ACTION_DEFENSE_POSITION] = sub_8011120,
-  [AI_ACTION_ATTACK_POSITION] = sub_8010620,
-  [AI_ACTION_DIRECT_ATTACK_NO_TRAP] = sub_8010910,
-  [AI_ACTION_ATTACK_FACE_UP_NO_TRAP] = sub_8010A40,
-  [AI_ACTION_DIRECT_ATTACK_WITH_TRAP] = sub_80111F0,
-  [AI_ACTION_ATTACK_FACE_UP_WITH_TRAP] = sub_801125C,
-  [AI_ACTION_3_TRIBUTE_SUMMON] = sub_8010198,
-  [AI_ACTION_ATTACK_FACE_DOWN_NO_TRAP] = sub_8010EB0,
-  [AI_ACTION_ATTACK_FACE_DOWN_WITH_TRAP] = sub_8011274,
-  [AI_ACTION_PLACE_NON_DESTINY_BOARD_TRAP] = sub_80114CC,
-  [AI_ACTION_PLACE_EQUIP_SPELL] = sub_8011694,
-  [AI_ACTION_ACTIVATE_EQUIP_SPELL_NO_TRAP] = sub_80124F8,
-  [AI_ACTION_ACTIVATE_EQUIP_SPELL_WITH_TRAP] = sub_8014354,
-  [AI_ACTION_PLACE_NORMAL_SPELL] = sub_80116F0,
-  [AI_ACTION_ACTIVATE_NORMAL_SPELL_NO_TRAP] = sub_80124F8,
-  [AI_ACTION_ACTIVATE_NORMAL_SPELL_WITH_TRAP] = sub_8014354,
-  [AI_ACTION_PLACE_RITUAL_SPELL] = sub_801181C,
-  [AI_ACTION_ACTIVATE_RITUAL_SPELL] = sub_80124F8,
-  [AI_ACTION_MONSTER_EFFECT] = sub_8017588,
-  [AI_ACTION_PLACE_DESTINY_BOARD_TRAP] = sub_8011528,
-  [AI_ACTION_PERM_CARD_DISCARD] = sub_800F46C,
-  [AI_ACTION_PERM_CARD_0_TRIBUTE_SUMMON] = sub_800F95C,
-  [AI_ACTION_PERM_CARD_1_TRIBUTE_SUMMON] = sub_800FC64,
-  [AI_ACTION_PERM_CARD_2_TRIBUTE_SUMMON] = sub_800FFB0,
-  [AI_ACTION_PERM_CARD_3_TRIBUTE_SUMMON] = sub_80103DC,
-  [AI_ACTION_PERM_CARD_DEFENSE_POSITION] = sub_8011368,
-  [AI_ACTION_PERM_CARD_ATTACK_POSITION] = sub_8010798,
-  [AI_ACTION_PERM_CARD_DIRECT_ATTACK_NO_TRAP] = sub_80109A8,
-  [AI_ACTION_PERM_CARD_ATTACK_FACE_UP_NO_TRAP] = sub_8010C78,
-  [AI_ACTION_PERM_CARD_DIRECT_ATTACK_WITH_TRAP] = sub_8011434,
-  [AI_ACTION_PERM_CARD_ATTACK_FACE_UP_WITH_TRAP] = sub_80114A0,
-  sub_8010F58,
-  sub_80114BC,
-  sub_8011778,
-  sub_8011638,
-  sub_8011878
+void (*gRomData_006[])(void) = {
+  [AI_ACTION_NONE] = SetAiPriorityForNoneAction,
+  [AI_ACTION_DISCARD] = SetAiPriorityForDiscard,
+  [AI_ACTION_0_TRIBUTE_SUMMON] = SetAiPriorityFor0TributeSummon,
+  [AI_ACTION_1_TRIBUTE_SUMMON] = SetAiPriorityFor1TributeSummon,
+  [AI_ACTION_2_TRIBUTE_SUMMON] = SetAiPriorityFor2TributeSummon,
+  [AI_ACTION_DEFENSE_POSITION] = SetAiPriorityForDefensePosition,
+  [AI_ACTION_ATTACK_POSITION] = SetAiPriorityForAttackPosition,
+  [AI_ACTION_DIRECT_ATTACK_NO_TRAP] = SetAiPriorityForDirectAttackNoTrap,
+  [AI_ACTION_ATTACK_FACE_UP_NO_TRAP] = SetAiPriorityForAttackFaceUpNoTrap,
+  [AI_ACTION_DIRECT_ATTACK_WITH_TRAP] = SetAiPriorityForDirectAttackWithTrap,
+  [AI_ACTION_ATTACK_FACE_UP_WITH_TRAP] = SetAiPriorityForAttackFaceUpWithTrap,
+  [AI_ACTION_3_TRIBUTE_SUMMON] = SetAiPriorityFor3TributeSummon,
+  [AI_ACTION_ATTACK_FACE_DOWN_NO_TRAP] = SetAiPriorityForAttackFaceDownNoTrap,
+  [AI_ACTION_ATTACK_FACE_DOWN_WITH_TRAP] = SetAiPriorityForAttackFaceDownWithTrap,
+  [AI_ACTION_PLACE_NON_DESTINY_BOARD_TRAP] = SetAiPriorityForPlaceNonDestinyBoardTrap,
+  [AI_ACTION_PLACE_EQUIP_SPELL] = SetAiPriorityForPlaceEquipSpell,
+  [AI_ACTION_ACTIVATE_EQUIP_SPELL_NO_TRAP] = SetAiPriorityForSpellActivationNoTrap,
+  [AI_ACTION_ACTIVATE_EQUIP_SPELL_WITH_TRAP] = SetAiPriorityForSpellActivationWithTrap,
+  [AI_ACTION_PLACE_NORMAL_SPELL] = SetAiPriorityForPlaceNormalSpell,
+  [AI_ACTION_ACTIVATE_NORMAL_SPELL_NO_TRAP] = SetAiPriorityForSpellActivationNoTrap,
+  [AI_ACTION_ACTIVATE_NORMAL_SPELL_WITH_TRAP] = SetAiPriorityForSpellActivationWithTrap,
+  [AI_ACTION_PLACE_RITUAL_SPELL] = SetAiPriorityForPlaceRitualSpell,
+  [AI_ACTION_ACTIVATE_RITUAL_SPELL] = SetAiPriorityForSpellActivationNoTrap,
+  [AI_ACTION_MONSTER_EFFECT] = SetAiPriorityForMonsterEffect,
+  [AI_ACTION_PLACE_DESTINY_BOARD_TRAP] = SetAiPriorityForPlaceDestinyBoardTrap,
+  [AI_ACTION_PERM_CARD_DISCARD] = SetAiPriorityForPermCardDiscard,
+  [AI_ACTION_PERM_CARD_0_TRIBUTE_SUMMON] = SetAiPriorityForPermCard0TributeSummon,
+  [AI_ACTION_PERM_CARD_1_TRIBUTE_SUMMON] = SetAiPriorityForPermCard1TributeSummon,
+  [AI_ACTION_PERM_CARD_2_TRIBUTE_SUMMON] = SetAiPriorityForPermCard2TributeSummon,
+  [AI_ACTION_PERM_CARD_3_TRIBUTE_SUMMON] = SetAiPriorityForPermCard3TributeSummon,
+  [AI_ACTION_PERM_CARD_DEFENSE_POSITION] = SetAiPriorityForPermCardDefensePosition,
+  [AI_ACTION_PERM_CARD_ATTACK_POSITION] = SetAiPriorityForPermCardAttackPosition,
+  [AI_ACTION_PERM_CARD_DIRECT_ATTACK_NO_TRAP] = SetAiPriorityForPermCardDirectAttackNoTrap,
+  [AI_ACTION_PERM_CARD_ATTACK_FACE_UP_NO_TRAP] = SetAiPriorityForPermCardAttackFaceUpNoTrap,
+  [AI_ACTION_PERM_CARD_DIRECT_ATTACK_WITH_TRAP] = SetAiPriorityForPermCardDirectAttackWithTrap,
+  [AI_ACTION_PERM_CARD_ATTACK_FACE_UP_WITH_TRAP] = SetAiPriorityForPermCardAttackFaceUpWithTrap,
+  SetAiPriorityForPermCardAttackFaceDownNoTrap,
+  SetAiPriorityForPermCardAttackFaceDownWithTrap,
+  SetAiPriorityForPlacePermCardSpell,
+  SetAiPriorityForPlacePermCardTrap,
+  SetAiPriorityForAction40
 };
 
-void (*gUnk_8DFF74C[])(void) = {
-  [AI_ACTION_NONE] = sub_8011038,
-  [AI_ACTION_DISCARD] = sub_801103C,
-  [AI_ACTION_0_TRIBUTE_SUMMON] = sub_8011040,
-  [AI_ACTION_1_TRIBUTE_SUMMON] = sub_8011078,
-  [AI_ACTION_2_TRIBUTE_SUMMON] = sub_80110B0,
-  [AI_ACTION_DEFENSE_POSITION] = sub_8011188,
-  [AI_ACTION_ATTACK_POSITION] = sub_801118C,
-  [AI_ACTION_DIRECT_ATTACK_NO_TRAP] = sub_8011190,
-  [AI_ACTION_ATTACK_FACE_UP_NO_TRAP] = sub_8010B08,
-  [AI_ACTION_DIRECT_ATTACK_WITH_TRAP] = sub_80111FC,
-  [AI_ACTION_ATTACK_FACE_UP_WITH_TRAP] = sub_8011268,
-  [AI_ACTION_3_TRIBUTE_SUMMON] = sub_80110E8,
-  [AI_ACTION_ATTACK_FACE_DOWN_NO_TRAP] = sub_80111EC,
-  [AI_ACTION_ATTACK_FACE_DOWN_WITH_TRAP] = sub_8011280,
-  [AI_ACTION_PLACE_NON_DESTINY_BOARD_TRAP] = sub_80118E4,
-  [AI_ACTION_PLACE_EQUIP_SPELL] = sub_8011910,
-  [AI_ACTION_ACTIVATE_EQUIP_SPELL_NO_TRAP] = sub_80124D8,
-  [AI_ACTION_ACTIVATE_EQUIP_SPELL_WITH_TRAP] = sub_8014348,
-  [AI_ACTION_PLACE_NORMAL_SPELL] = sub_8011914,
-  [AI_ACTION_ACTIVATE_NORMAL_SPELL_NO_TRAP] = sub_80124D8,
-  [AI_ACTION_ACTIVATE_NORMAL_SPELL_WITH_TRAP] = sub_8014348,
-  [AI_ACTION_PLACE_RITUAL_SPELL] = sub_8011918,
-  [AI_ACTION_ACTIVATE_RITUAL_SPELL] = sub_80124D8,
-  [AI_ACTION_MONSTER_EFFECT] = sub_8017568,
-  [AI_ACTION_PLACE_DESTINY_BOARD_TRAP] = sub_80118E8,
-  [AI_ACTION_PERM_CARD_DISCARD] = sub_8011284,
-  [AI_ACTION_PERM_CARD_0_TRIBUTE_SUMMON] = sub_8011288,
-  [AI_ACTION_PERM_CARD_1_TRIBUTE_SUMMON] = sub_80112C0,
-  [AI_ACTION_PERM_CARD_2_TRIBUTE_SUMMON] = sub_80112F8,
-  [AI_ACTION_PERM_CARD_3_TRIBUTE_SUMMON] = sub_8011330,
-  [AI_ACTION_PERM_CARD_DEFENSE_POSITION] = sub_80113D0,
-  [AI_ACTION_PERM_CARD_ATTACK_POSITION] = sub_80113D4,
-  [AI_ACTION_PERM_CARD_DIRECT_ATTACK_NO_TRAP] = sub_80113D8,
-  [AI_ACTION_PERM_CARD_ATTACK_FACE_UP_NO_TRAP] = sub_8010D40,
-  [AI_ACTION_PERM_CARD_DIRECT_ATTACK_WITH_TRAP] = sub_8011440,
-  [AI_ACTION_PERM_CARD_ATTACK_FACE_UP_WITH_TRAP] = sub_80114AC,
-  sub_80114B8,
-  sub_80114C8,
-  sub_801191C,
-  sub_8011920,
-  sub_8011924
+void (*gAIPriorityUpdateFuncs[])(void) = {
+  [AI_ACTION_NONE] = UpdateAiPriorityAfterNoneAction,
+  [AI_ACTION_DISCARD] = UpdateAiPriorityAfterDiscard,
+  [AI_ACTION_0_TRIBUTE_SUMMON] = UpdateAiPriorityAfter0TributeSummon,
+  [AI_ACTION_1_TRIBUTE_SUMMON] = UpdateAiPriorityAfter1TributeSummon,
+  [AI_ACTION_2_TRIBUTE_SUMMON] = UpdateAiPriorityAfter2TributeSummon,
+  [AI_ACTION_DEFENSE_POSITION] = UpdateAiPriorityAfterDefensePosition,
+  [AI_ACTION_ATTACK_POSITION] = UpdateAiPriorityAfterAttackPosition,
+  [AI_ACTION_DIRECT_ATTACK_NO_TRAP] = UpdateAiPriorityAfterDirectAttackNoTrap,
+  [AI_ACTION_ATTACK_FACE_UP_NO_TRAP] = UpdateAiPriorityAfterAttackFaceUpNoTrap,
+  [AI_ACTION_DIRECT_ATTACK_WITH_TRAP] = UpdateAiPriorityAfterDirectAttackWithTrap,
+  [AI_ACTION_ATTACK_FACE_UP_WITH_TRAP] = UpdateAiPriorityAfterAttackFaceUpWithTrap,
+  [AI_ACTION_3_TRIBUTE_SUMMON] = UpdateAiPriorityAfter3TributeSummon,
+  [AI_ACTION_ATTACK_FACE_DOWN_NO_TRAP] = UpdateAiPriorityAfterAttackFaceDownNoTrap,
+  [AI_ACTION_ATTACK_FACE_DOWN_WITH_TRAP] = UpdateAiPriorityAfterAttackFaceDownWithTrap,
+  [AI_ACTION_PLACE_NON_DESTINY_BOARD_TRAP] = UpdateAiPriorityAfterPlaceNonDestinyBoardTrap,
+  [AI_ACTION_PLACE_EQUIP_SPELL] = UpdateAiPriorityAfterPlaceEquipSpell,
+  [AI_ACTION_ACTIVATE_EQUIP_SPELL_NO_TRAP] = UpdateAiPriorityAfterSpellActivationNoTrap,
+  [AI_ACTION_ACTIVATE_EQUIP_SPELL_WITH_TRAP] = UpdateAiPriorityAfterSpellActivationWithTrap,
+  [AI_ACTION_PLACE_NORMAL_SPELL] = UpdateAiPriorityAfterPlaceNormalSpell,
+  [AI_ACTION_ACTIVATE_NORMAL_SPELL_NO_TRAP] = UpdateAiPriorityAfterSpellActivationNoTrap,
+  [AI_ACTION_ACTIVATE_NORMAL_SPELL_WITH_TRAP] = UpdateAiPriorityAfterSpellActivationWithTrap,
+  [AI_ACTION_PLACE_RITUAL_SPELL] = UpdateAiPriorityAfterPlaceRitualSpell,
+  [AI_ACTION_ACTIVATE_RITUAL_SPELL] = UpdateAiPriorityAfterSpellActivationNoTrap,
+  [AI_ACTION_MONSTER_EFFECT] = UpdateAiPriorityAfterMonsterEffect,
+  [AI_ACTION_PLACE_DESTINY_BOARD_TRAP] = UpdateAiPriorityAfterPlaceDestinyBoardTrap,
+  [AI_ACTION_PERM_CARD_DISCARD] = UpdateAiPriorityAfterPermCardDiscard,
+  [AI_ACTION_PERM_CARD_0_TRIBUTE_SUMMON] = UpdateAiPriorityAfterPermCard0TributeSummon,
+  [AI_ACTION_PERM_CARD_1_TRIBUTE_SUMMON] = UpdateAiPriorityAfterPermCard1TributeSummon,
+  [AI_ACTION_PERM_CARD_2_TRIBUTE_SUMMON] = UpdateAiPriorityAfterPermCard2TributeSummon,
+  [AI_ACTION_PERM_CARD_3_TRIBUTE_SUMMON] = UpdateAiPriorityAfterPermCard3TributeSummon,
+  [AI_ACTION_PERM_CARD_DEFENSE_POSITION] = UpdateAiPriorityAfterPermCardDefensePosition,
+  [AI_ACTION_PERM_CARD_ATTACK_POSITION] = UpdateAiPriorityAfterPermCardAttackPosition,
+  [AI_ACTION_PERM_CARD_DIRECT_ATTACK_NO_TRAP] = UpdateAiPriorityAfterPermCardDirectAttackNoTrap,
+  [AI_ACTION_PERM_CARD_ATTACK_FACE_UP_NO_TRAP] = UpdateAiPriorityAfterPermCardAttackFaceUpNoTrap,
+  [AI_ACTION_PERM_CARD_DIRECT_ATTACK_WITH_TRAP] = UpdateAiPriorityAfterPermCardDirectAttackWithTrap,
+  [AI_ACTION_PERM_CARD_ATTACK_FACE_UP_WITH_TRAP] = UpdateAiPriorityAfterPermCardAttackFaceUpWithTrap,
+  UpdateAiPriorityAfterPermCardAttackFaceDownNoTrap,
+  UpdateAiPriorityAfterPermCardAttackFaceDownWithTrap,
+  UpdateAiPriorityAfterPlacePermCardSpell,
+  UpdateAiPriorityAfterPlacePermCardTrap,
+  UpdateAiPriorityAfterAction40
 };
 
 
 //Before spell activation funcs
-//Priority struct member (unk2298) is set to current life points, attack, defense etc...
+//Priority struct member (currentPriority) is set to current life points, attack, defense etc...
 //depending on the effect
 //For example, for life point healing effects, it sets it to current lifepoints
 //Then the corresponding function that gets executed after the effect is (temporarily) activated
 //sets the priority to the corresponding AI_PRIORITY value
 //Effects that don't deal with life points etc. have their own unique AI_PRIORITY value
 //e.g. Heavy Storm
-void (*g8DFF7F0[])(void) = {
+void (*gSpellPreActivationEffects[])(void) = {
   [SPELL_EFFECT_NONE] = Check_SpellEffectNone,
-  [SPELL_EFFECT_NONE2] = sub_8012580,
-  [SPELL_EFFECT_MONSTER] = sub_80125B8,
+  [SPELL_EFFECT_NONE2] = CheckSpellEffectNone2BeforeSpellActivation,
+  [SPELL_EFFECT_MONSTER] = CheckSpellEffectMonsterBeforeSpellActivation,
   [SPELL_EFFECT_FOREST] = Check_Forest,
-  [SPELL_EFFECT_WASTELAND] = sub_8012648,
-  [SPELL_EFFECT_MOUNTAIN] = sub_80126A0,
-  [SPELL_EFFECT_SOGEN] = sub_80126F8,
-  [SPELL_EFFECT_UMI] = sub_8012750,
-  [SPELL_EFFECT_YAMI] = sub_80127A8,
-  [SPELL_EFFECT_MOOYAN_CURRY] = sub_8012800,
-  [SPELL_EFFECT_RED_MEDICINE] = sub_8012878,
-  [SPELL_EFFECT_GOBLINS_SECRET_REMEDY] = sub_80128F0,
-  [SPELL_EFFECT_SOUL_OF_THE_PURE] = sub_8012968,
-  [SPELL_EFFECT_DIAN_KETO_THE_CURE_MASTER] = sub_80129E0,
-  [SPELL_EFFECT_SPARKS] = sub_8012A58,
-  [SPELL_EFFECT_HINOTAMA] = sub_8012AB4,
-  [SPELL_EFFECT_FINAL_FLAME] = sub_8012B10,
-  [SPELL_EFFECT_OOKAZI] = sub_8012B6C,
-  [SPELL_EFFECT_TREMENDOUS_FIRE] = sub_8012BCC,
-  [SPELL_EFFECT_DARK_HOLE] = sub_8012C2C,
-  [SPELL_EFFECT_RAIGEKI] = sub_8012CA0,
-  [SPELL_EFFECT_LEGENDARY_SWORD] = sub_8011940,
-  [SPELL_EFFECT_SWORD_OF_DARK_DESTRUCTION] = sub_8012CE8,
-  [SPELL_EFFECT_DARK_ENERGY] = sub_8012D00,
-  [SPELL_EFFECT_AXE_OF_DESPAIR] = sub_8012D18,
-  [SPELL_EFFECT_LASER_CANNON_ARMOR] = sub_8012D30,
-  [SPELL_EFFECT_INSECT_ARMOR_WITH_LASER_CANNON] = sub_8012D48,
-  [SPELL_EFFECT_ELFS_LIGHT] = sub_8012D60,
-  [SPELL_EFFECT_BEAST_FANGS] = sub_8012D78,
-  [SPELL_EFFECT_STEEL_SHELL] = sub_8012D90,
-  [SPELL_EFFECT_VILE_GERMS] = sub_8012DA8,
-  [SPELL_EFFECT_BLACK_PENDANT] = sub_8012DC0,
-  [SPELL_EFFECT_SILVER_BOW_AND_ARROW] = sub_8012DD8,
-  [SPELL_EFFECT_HORN_OF_LIGHT] = sub_8012DF0,
-  [SPELL_EFFECT_HORN_OF_THE_UNICORN] = sub_8012E08,
-  [SPELL_EFFECT_DRAGON_TREASURE] = sub_8012E20,
-  [SPELL_EFFECT_ELECTRO_WHIP] = sub_8012E38,
-  [SPELL_EFFECT_CYBER_SHIELD] = sub_8012E50,
-  [SPELL_EFFECT_MYSTICAL_MOON] = sub_8012E68,
-  [SPELL_EFFECT_MALEVOLENT_NUZZLER] = sub_8012E80,
-  [SPELL_EFFECT_VIOLET_CRYSTAL] = sub_8012E98,
-  [SPELL_EFFECT_BOOK_OF_SECRET_ARTS] = sub_8012EB0,
-  [SPELL_EFFECT_INVIGORATION] = sub_8012EC8,
-  [SPELL_EFFECT_MACHINE_CONVERSION_FACTORY] = sub_8012EE0,
-  [SPELL_EFFECT_RAISE_BODY_HEAT] = sub_8012EF8,
-  [SPELL_EFFECT_FOLLOW_WIND] = sub_8012F10,
-  [SPELL_EFFECT_POWER_OF_KAISHIN] = sub_8012F28,
-  [SPELL_EFFECT_NONE_47] = sub_8012F40,
-  [SPELL_EFFECT_STOP_DEFENSE] = sub_8012F78,
-  [SPELL_EFFECT_DRAGON_CAPTURE_JAR] = sub_8012FBC,
-  [SPELL_EFFECT_SWORDS_OF_REVEALING_LIGHT] = sub_8013004,
-  [SPELL_EFFECT_DARK_PIERCING_LIGHT] = sub_8013050,
-  [SPELL_EFFECT_SPELLBINDING_CIRCLE] = sub_80130B0,
-  [SPELL_EFFECT_ELEGANT_EGOTIST] = sub_8011A30,
-  [SPELL_EFFECT_ELEGANT_54] = sub_8013144,
-  [SPELL_EFFECT_WIDESPREAD_RUIN] = sub_801317C,
-  [SPELL_EFFECT_HOUSE_OF_ADHESIVE_TAPE] = sub_80131B4,
-  [SPELL_EFFECT_EATGABOON] = sub_80131EC,
-  [SPELL_EFFECT_BEAR_TRAP] = sub_8013224,
-  [SPELL_EFFECT_INVISIBLE_WIRE] = sub_801325C,
-  [SPELL_EFFECT_ACID_TRAP_HOLE] = sub_8013294,
-  [SPELL_EFFECT_GOBLIN_FAN] = sub_80132CC,
-  [SPELL_EFFECT_BAD_REACTION_TO_SIMOCHI] = sub_8013304,
-  [SPELL_EFFECT_REVERSE_TRAP] = sub_801333C,
-  [SPELL_EFFECT_FAKE_TRAP] = sub_8013374,
-  [SPELL_EFFECT_BLACK_LUSTER_RITUAL] = sub_8011AB0,
+  [SPELL_EFFECT_WASTELAND] = CheckWastelandBeforeSpellActivation,
+  [SPELL_EFFECT_MOUNTAIN] = CheckMountainBeforeSpellActivation,
+  [SPELL_EFFECT_SOGEN] = CheckSogenBeforeSpellActivation,
+  [SPELL_EFFECT_UMI] = CheckUmiBeforeSpellActivation,
+  [SPELL_EFFECT_YAMI] = CheckYamiBeforeSpellActivation,
+  [SPELL_EFFECT_MOOYAN_CURRY] = CheckMooyanCurryBeforeSpellActivation,
+  [SPELL_EFFECT_RED_MEDICINE] = CheckRedMedicineBeforeSpellActivation,
+  [SPELL_EFFECT_GOBLINS_SECRET_REMEDY] = CheckGoblinsSecretRemedyBeforeSpellActivation,
+  [SPELL_EFFECT_SOUL_OF_THE_PURE] = CheckSoulOfThePureBeforeSpellActivation,
+  [SPELL_EFFECT_DIAN_KETO_THE_CURE_MASTER] = CheckDianKetoTheCureMasterBeforeSpellActivation,
+  [SPELL_EFFECT_SPARKS] = CheckSparksBeforeSpellActivation,
+  [SPELL_EFFECT_HINOTAMA] = CheckHinotamaBeforeSpellActivation,
+  [SPELL_EFFECT_FINAL_FLAME] = CheckFinalFlameBeforeSpellActivation,
+  [SPELL_EFFECT_OOKAZI] = CheckOokaziBeforeSpellActivation,
+  [SPELL_EFFECT_TREMENDOUS_FIRE] = CheckTremendousFireBeforeSpellActivation,
+  [SPELL_EFFECT_DARK_HOLE] = CheckDarkHoleBeforeSpellActivation,
+  [SPELL_EFFECT_RAIGEKI] = CheckRaigekiBeforeSpellActivation,
+  [SPELL_EFFECT_LEGENDARY_SWORD] = CheckLegendarySwordBeforeSpellActivation,
+  [SPELL_EFFECT_SWORD_OF_DARK_DESTRUCTION] = CheckSwordOfDarkDestructionBeforeSpellActivation,
+  [SPELL_EFFECT_DARK_ENERGY] = CheckDarkEnergyBeforeSpellActivation,
+  [SPELL_EFFECT_AXE_OF_DESPAIR] = CheckAxeOfDespairBeforeSpellActivation,
+  [SPELL_EFFECT_LASER_CANNON_ARMOR] = CheckLaserCannonArmorBeforeSpellActivation,
+  [SPELL_EFFECT_INSECT_ARMOR_WITH_LASER_CANNON] = CheckInsectArmorWithLaserCannonBeforeSpellActivation,
+  [SPELL_EFFECT_ELFS_LIGHT] = CheckElfsLightBeforeSpellActivation,
+  [SPELL_EFFECT_BEAST_FANGS] = CheckBeastFangsBeforeSpellActivation,
+  [SPELL_EFFECT_STEEL_SHELL] = CheckSteelShellBeforeSpellActivation,
+  [SPELL_EFFECT_VILE_GERMS] = CheckVileGermsBeforeSpellActivation,
+  [SPELL_EFFECT_BLACK_PENDANT] = CheckBlackPendantBeforeSpellActivation,
+  [SPELL_EFFECT_SILVER_BOW_AND_ARROW] = CheckSilverBowAndArrowBeforeSpellActivation,
+  [SPELL_EFFECT_HORN_OF_LIGHT] = CheckHornOfLightBeforeSpellActivation,
+  [SPELL_EFFECT_HORN_OF_THE_UNICORN] = CheckHornOfTheUnicornBeforeSpellActivation,
+  [SPELL_EFFECT_DRAGON_TREASURE] = CheckDragonTreasureBeforeSpellActivation,
+  [SPELL_EFFECT_ELECTRO_WHIP] = CheckElectroWhipBeforeSpellActivation,
+  [SPELL_EFFECT_CYBER_SHIELD] = CheckCyberShieldBeforeSpellActivation,
+  [SPELL_EFFECT_MYSTICAL_MOON] = CheckMysticalMoonBeforeSpellActivation,
+  [SPELL_EFFECT_MALEVOLENT_NUZZLER] = CheckMalevolentNuzzlerBeforeSpellActivation,
+  [SPELL_EFFECT_VIOLET_CRYSTAL] = CheckVioletCrystalBeforeSpellActivation,
+  [SPELL_EFFECT_BOOK_OF_SECRET_ARTS] = CheckBookOfSecretArtsBeforeSpellActivation,
+  [SPELL_EFFECT_INVIGORATION] = CheckInvigorationBeforeSpellActivation,
+  [SPELL_EFFECT_MACHINE_CONVERSION_FACTORY] = CheckMachineConversionFactoryBeforeSpellActivation,
+  [SPELL_EFFECT_RAISE_BODY_HEAT] = CheckRaiseBodyHeatBeforeSpellActivation,
+  [SPELL_EFFECT_FOLLOW_WIND] = CheckFollowWindBeforeSpellActivation,
+  [SPELL_EFFECT_POWER_OF_KAISHIN] = CheckPowerOfKaishinBeforeSpellActivation,
+  [SPELL_EFFECT_NONE_47] = CheckSpellEffectNone47BeforeSpellActivation,
+  [SPELL_EFFECT_STOP_DEFENSE] = CheckStopDefenseBeforeSpellActivation,
+  [SPELL_EFFECT_DRAGON_CAPTURE_JAR] = CheckDragonCaptureJarBeforeSpellActivation,
+  [SPELL_EFFECT_SWORDS_OF_REVEALING_LIGHT] = CheckSwordsOfRevealingLightBeforeSpellActivation,
+  [SPELL_EFFECT_DARK_PIERCING_LIGHT] = CheckDarkPiercingLightBeforeSpellActivation,
+  [SPELL_EFFECT_SPELLBINDING_CIRCLE] = CheckSpellbindingCircleBeforeSpellActivation,
+  [SPELL_EFFECT_ELEGANT_EGOTIST] = CheckElegantEgotistBeforeSpellActivation,
+  [SPELL_EFFECT_ELEGANT_54] = CheckElegant54BeforeSpellActivation,
+  [SPELL_EFFECT_WIDESPREAD_RUIN] = CheckWidespreadRuinBeforeSpellActivation,
+  [SPELL_EFFECT_HOUSE_OF_ADHESIVE_TAPE] = CheckHouseOfAdhesiveTapeBeforeSpellActivation,
+  [SPELL_EFFECT_EATGABOON] = CheckEatgaboonBeforeSpellActivation,
+  [SPELL_EFFECT_BEAR_TRAP] = CheckBearTrapBeforeSpellActivation,
+  [SPELL_EFFECT_INVISIBLE_WIRE] = CheckInvisibleWireBeforeSpellActivation,
+  [SPELL_EFFECT_ACID_TRAP_HOLE] = CheckAcidTrapHoleBeforeSpellActivation,
+  [SPELL_EFFECT_GOBLIN_FAN] = CheckGoblinFanBeforeSpellActivation,
+  [SPELL_EFFECT_BAD_REACTION_TO_SIMOCHI] = CheckBadReactionToSimochiBeforeSpellActivation,
+  [SPELL_EFFECT_REVERSE_TRAP] = CheckReverseTrapBeforeSpellActivation,
+  [SPELL_EFFECT_FAKE_TRAP] = CheckFakeTrapBeforeSpellActivation,
+  [SPELL_EFFECT_BLACK_LUSTER_RITUAL] = CheckBlackLusterRitualBeforeSpellActivation,
   //these seem to be ritual spells from TSC
-  [SPELL_EFFECT_66] = sub_80133B0,
-  [SPELL_EFFECT_67] = sub_80133C0,
-  [SPELL_EFFECT_68] = sub_80133D0,
-  [SPELL_EFFECT_69] = sub_8011C04,
-  [SPELL_EFFECT_70] = sub_80133E4,
-  [SPELL_EFFECT_71] = sub_80133F4,
-  [SPELL_EFFECT_72] = sub_8013404,
-  [SPELL_EFFECT_73] = sub_8013414,
-  [SPELL_EFFECT_74] = sub_8013424,
-  [SPELL_EFFECT_75] = sub_8013434,
-  [SPELL_EFFECT_HARPIES_FEATHER_DUSTER] = sub_8013444,
-  [SPELL_EFFECT_MAGICAL_LABYRINTH] = sub_80134AC,
-  [SPELL_EFFECT_SALAMANDRA] = sub_80134C4,
-  [SPELL_EFFECT_KUNAI_WITH_CHAIN] = sub_80134DC,
-  [SPELL_EFFECT_BRIGHT_CASTLE] = sub_80134F4,
-  [SPELL_EFFECT_CRUSH_CARD] = sub_8011D80,
-  [SPELL_EFFECT_SHADOW_SPELL] = sub_8013510,
-  [SPELL_EFFECT_83] = sub_80135A4,
-  [SPELL_EFFECT_84] = sub_80135B4,
-  [SPELL_EFFECT_85] = sub_80135C4,
-  [SPELL_EFFECT_86] = sub_80135D4,
-  [SPELL_EFFECT_87] = sub_80135E4,
-  [SPELL_EFFECT_88] = sub_80135F4,
-  [SPELL_EFFECT_89] = sub_8013604,
-  [SPELL_EFFECT_90] = sub_8013614,
-  [SPELL_EFFECT_91] = sub_8013624,
-  [SPELL_EFFECT_92] = sub_8013634,
-  [SPELL_EFFECT_93] = sub_8013644,
-  [SPELL_EFFECT_94] = sub_8011E44,
-  [SPELL_EFFECT_WARRIOR_ELIMINATION] = sub_8012060,
-  [SPELL_EFFECT_CURSEBREAKER] = sub_801365C,
-  [SPELL_EFFECT_ETERNAL_REST] = sub_80136BC,
-  [SPELL_EFFECT_MEGAMORPH] = sub_8013708,
-  [SPELL_EFFECT_METALMORPH] = sub_80120E8,
-  [SPELL_EFFECT_WINGED_TRUMPETER] = sub_8013720,
-  [SPELL_EFFECT_STAIN_STORM] = sub_80121B8,
-  [SPELL_EFFECT_ERADICATING_AEROSOL] = sub_801373C,
-  [SPELL_EFFECT_BREATH_OF_LIGHT] = sub_8013788,
-  [SPELL_EFFECT_ETERNAL_DROUGHT] = sub_80137D4,
-  [SPELL_EFFECT_THE_INEXPERIENCED_SPY] = sub_8013820,
-  [SPELL_EFFECT_DARK_MAGIC_RITUAL] = sub_8012240,
-  [SPELL_EFFECT_POT_OF_GREED] = sub_8013884,
-  [SPELL_EFFECT_RESTRUCTER_REVOLUTION] = sub_80138CC,
-  [SPELL_EFFECT_LAST_DAY_OF_WITCH] = sub_801395C,
-  [SPELL_EFFECT_EXILE_OF_THE_WICKED] = sub_80139A8,
-  [SPELL_EFFECT_MULTIPLY] = sub_80139F4,
-  [SPELL_EFFECT_CHANGE_OF_HEART] = sub_8013A68,
-  [SPELL_EFFECT_BLACK_ILLUSION_RITUAL] = sub_8013ADC,
-  [SPELL_EFFECT_ANTI_RAIGEKI] = sub_8013AEC,
-  [SPELL_EFFECT_BRAIN_CONTROL] = sub_8013B24,
-  [SPELL_EFFECT_MONSTER_REBORN] = sub_8013B98,
-  [SPELL_EFFECT_INFINITE_DISMISSAL] = sub_8013C08,
-  [SPELL_EFFECT_SEVEN_COMPLETED] = sub_8013C40,
-  [SPELL_EFFECT_BECKON_TO_DARKNESS] = sub_8013C58,
-  [SPELL_EFFECT_TORRENTIAL_TRIBUTE] = sub_8013CA0,
-  [SPELL_EFFECT_GRAVEDIGGER_GHOUL] = sub_8013CD8,
-  [SPELL_EFFECT_HEAVY_STORM] = sub_8013D20,
-  [SPELL_EFFECT_FINAL_DESTINY] = sub_8013DA0,
-  [SPELL_EFFECT_MESSENGER_OF_PEACE] = sub_80123BC,
-  [SPELL_EFFECT_DARKNESS_APPROACHES] = sub_801245C,
-  [SPELL_EFFECT_AMAZON_ARCHERS] = sub_8013E28,
-  [SPELL_EFFECT_DESTINY_BOARD] = sub_8013E60,
-  [SPELL_EFFECT_SPIRIT_MESSAGE_I] = sub_8013E98,
-  [SPELL_EFFECT_SPIRIT_MESSAGE_N] = sub_8013ED0,
-  [SPELL_EFFECT_SPIRIT_MESSAGE_A] = sub_8013F08,
-  [SPELL_EFFECT_SPIRIT_MESSAGE_L] = sub_8013F40,
-  [SPELL_EFFECT_JAM_BREEDING_MACHINE] = sub_8013F78,
-  [SPELL_EFFECT_CYCLON_LASER] = sub_8013FB0,
-  sub_8013FC8,
-  sub_8014000,
-  sub_8014038,
-  sub_8014070,
-  sub_80140A8,
-  sub_80140E0,
-  sub_8014118,
-  sub_8014150,
-  sub_8014188,
-  sub_80141C0,
-  sub_80141F8,
-  sub_8014230,
-  sub_8014268,
-  sub_80142A0,
-  sub_80142D8,
-  sub_8014310
+  [SPELL_EFFECT_66] = CheckSpellEffect66BeforeSpellActivation,
+  [SPELL_EFFECT_67] = CheckSpellEffect67BeforeSpellActivation,
+  [SPELL_EFFECT_68] = CheckSpellEffect68BeforeSpellActivation,
+  [SPELL_EFFECT_69] = CheckSpellEffect69BeforeSpellActivation,
+  [SPELL_EFFECT_70] = CheckSpellEffect70BeforeSpellActivation,
+  [SPELL_EFFECT_71] = CheckSpellEffect71BeforeSpellActivation,
+  [SPELL_EFFECT_72] = CheckSpellEffect72BeforeSpellActivation,
+  [SPELL_EFFECT_73] = CheckSpellEffect73BeforeSpellActivation,
+  [SPELL_EFFECT_74] = CheckSpellEffect74BeforeSpellActivation,
+  [SPELL_EFFECT_75] = CheckSpellEffect75BeforeSpellActivation,
+  [SPELL_EFFECT_HARPIES_FEATHER_DUSTER] = CheckHarpiesFeatherDusterBeforeSpellActivation,
+  [SPELL_EFFECT_MAGICAL_LABYRINTH] = CheckMagicalLabyrinthBeforeSpellActivation,
+  [SPELL_EFFECT_SALAMANDRA] = CheckSalamandraBeforeSpellActivation,
+  [SPELL_EFFECT_KUNAI_WITH_CHAIN] = CheckKunaiWithChainBeforeSpellActivation,
+  [SPELL_EFFECT_BRIGHT_CASTLE] = CheckBrightCastleBeforeSpellActivation,
+  [SPELL_EFFECT_CRUSH_CARD] = CheckCrushCardBeforeSpellActivation,
+  [SPELL_EFFECT_SHADOW_SPELL] = CheckShadowSpellBeforeSpellActivation,
+  [SPELL_EFFECT_83] = CheckSpellEffect83BeforeSpellActivation,
+  [SPELL_EFFECT_84] = CheckSpellEffect84BeforeSpellActivation,
+  [SPELL_EFFECT_85] = CheckSpellEffect85BeforeSpellActivation,
+  [SPELL_EFFECT_86] = CheckSpellEffect86BeforeSpellActivation,
+  [SPELL_EFFECT_87] = CheckSpellEffect87BeforeSpellActivation,
+  [SPELL_EFFECT_88] = CheckSpellEffect88BeforeSpellActivation,
+  [SPELL_EFFECT_89] = CheckSpellEffect89BeforeSpellActivation,
+  [SPELL_EFFECT_90] = CheckSpellEffect90BeforeSpellActivation,
+  [SPELL_EFFECT_91] = CheckSpellEffect91BeforeSpellActivation,
+  [SPELL_EFFECT_92] = CheckSpellEffect92BeforeSpellActivation,
+  [SPELL_EFFECT_93] = CheckSpellEffect93BeforeSpellActivation,
+  [SPELL_EFFECT_94] = CheckSpellEffect94BeforeSpellActivation,
+  [SPELL_EFFECT_WARRIOR_ELIMINATION] = CheckWarriorEliminationBeforeSpellActivation,
+  [SPELL_EFFECT_CURSEBREAKER] = CheckCursebreakerBeforeSpellActivation,
+  [SPELL_EFFECT_ETERNAL_REST] = CheckEternalRestBeforeSpellActivation,
+  [SPELL_EFFECT_MEGAMORPH] = CheckMegamorphBeforeSpellActivation,
+  [SPELL_EFFECT_METALMORPH] = CheckMetalmorphBeforeSpellActivation,
+  [SPELL_EFFECT_WINGED_TRUMPETER] = CheckWingedTrumpeterBeforeSpellActivation,
+  [SPELL_EFFECT_STAIN_STORM] = CheckStainStormBeforeSpellActivation,
+  [SPELL_EFFECT_ERADICATING_AEROSOL] = CheckEradicatingAerosolBeforeSpellActivation,
+  [SPELL_EFFECT_BREATH_OF_LIGHT] = CheckBreathOfLightBeforeSpellActivation,
+  [SPELL_EFFECT_ETERNAL_DROUGHT] = CheckEternalDroughtBeforeSpellActivation,
+  [SPELL_EFFECT_THE_INEXPERIENCED_SPY] = CheckTheInexperiencedSpyBeforeSpellActivation,
+  [SPELL_EFFECT_DARK_MAGIC_RITUAL] = CheckDarkMagicRitualBeforeSpellActivation,
+  [SPELL_EFFECT_POT_OF_GREED] = CheckPotOfGreedBeforeSpellActivation,
+  [SPELL_EFFECT_RESTRUCTER_REVOLUTION] = CheckRestructerRevolutionBeforeSpellActivation,
+  [SPELL_EFFECT_LAST_DAY_OF_WITCH] = CheckLastDayOfWitchBeforeSpellActivation,
+  [SPELL_EFFECT_EXILE_OF_THE_WICKED] = CheckExileOfTheWickedBeforeSpellActivation,
+  [SPELL_EFFECT_MULTIPLY] = CheckMultiplyBeforeSpellActivation,
+  [SPELL_EFFECT_CHANGE_OF_HEART] = CheckChangeOfHeartBeforeSpellActivation,
+  [SPELL_EFFECT_BLACK_ILLUSION_RITUAL] = CheckBlackIllusionRitualBeforeSpellActivation,
+  [SPELL_EFFECT_ANTI_RAIGEKI] = CheckAntiRaigekiBeforeSpellActivation,
+  [SPELL_EFFECT_BRAIN_CONTROL] = CheckBrainControlBeforeSpellActivation,
+  [SPELL_EFFECT_MONSTER_REBORN] = CheckMonsterRebornBeforeSpellActivation,
+  [SPELL_EFFECT_INFINITE_DISMISSAL] = CheckInfiniteDismissalBeforeSpellActivation,
+  [SPELL_EFFECT_SEVEN_COMPLETED] = CheckSevenCompletedBeforeSpellActivation,
+  [SPELL_EFFECT_BECKON_TO_DARKNESS] = CheckBeckonToDarknessBeforeSpellActivation,
+  [SPELL_EFFECT_TORRENTIAL_TRIBUTE] = CheckTorrentialTributeBeforeSpellActivation,
+  [SPELL_EFFECT_GRAVEDIGGER_GHOUL] = CheckGravediggerGhoulBeforeSpellActivation,
+  [SPELL_EFFECT_HEAVY_STORM] = CheckHeavyStormBeforeSpellActivation,
+  [SPELL_EFFECT_FINAL_DESTINY] = CheckFinalDestinyBeforeSpellActivation,
+  [SPELL_EFFECT_MESSENGER_OF_PEACE] = CheckMessengerOfPeaceBeforeSpellActivation,
+  [SPELL_EFFECT_DARKNESS_APPROACHES] = CheckDarknessApproachesBeforeSpellActivation,
+  [SPELL_EFFECT_AMAZON_ARCHERS] = CheckAmazonArchersBeforeSpellActivation,
+  [SPELL_EFFECT_DESTINY_BOARD] = CheckDestinyBoardBeforeSpellActivation,
+  [SPELL_EFFECT_SPIRIT_MESSAGE_I] = CheckSpiritMessageIBeforeSpellActivation,
+  [SPELL_EFFECT_SPIRIT_MESSAGE_N] = CheckSpiritMessageNBeforeSpellActivation,
+  [SPELL_EFFECT_SPIRIT_MESSAGE_A] = CheckSpiritMessageABeforeSpellActivation,
+  [SPELL_EFFECT_SPIRIT_MESSAGE_L] = CheckSpiritMessageLBeforeSpellActivation,
+  [SPELL_EFFECT_JAM_BREEDING_MACHINE] = CheckJamBreedingMachineBeforeSpellActivation,
+  [SPELL_EFFECT_CYCLON_LASER] = CheckCyclonLaserBeforeSpellActivation,
+  CheckSpellEffect134BeforeSpellActivation,
+  CheckSpellEffect135BeforeSpellActivation,
+  CheckSpellEffect136BeforeSpellActivation,
+  CheckSpellEffect137BeforeSpellActivation,
+  CheckSpellEffect138BeforeSpellActivation,
+  CheckSpellEffect139BeforeSpellActivation,
+  CheckSpellEffect140BeforeSpellActivation,
+  CheckSpellEffect141BeforeSpellActivation,
+  CheckSpellEffect142BeforeSpellActivation,
+  CheckSpellEffect143BeforeSpellActivation,
+  CheckSpellEffect144BeforeSpellActivation,
+  CheckSpellEffect145BeforeSpellActivation,
+  CheckSpellEffect146BeforeSpellActivation,
+  CheckSpellEffect147BeforeSpellActivation,
+  CheckSpellEffect148BeforeSpellActivation,
+  CheckSpellEffect149BeforeSpellActivation
 };
 
-void (*g8DFFA48[])(void) = {
-  [SPELL_EFFECT_NONE] = sub_8012564,
-  [SPELL_EFFECT_NONE2] = sub_801259C,
-  [SPELL_EFFECT_MONSTER] = sub_80125D4,
-  [SPELL_EFFECT_FOREST] = sub_8012610,
-  [SPELL_EFFECT_WASTELAND] = sub_8012668,
-  [SPELL_EFFECT_MOUNTAIN] = sub_80126C0,
-  [SPELL_EFFECT_SOGEN] = sub_8012718,
-  [SPELL_EFFECT_UMI] = sub_8012770,
-  [SPELL_EFFECT_YAMI] = sub_80127C8,
-  [SPELL_EFFECT_MOOYAN_CURRY] = sub_8012828,
-  [SPELL_EFFECT_RED_MEDICINE] = sub_80128A0,
-  [SPELL_EFFECT_GOBLINS_SECRET_REMEDY] = sub_8012918,
-  [SPELL_EFFECT_SOUL_OF_THE_PURE] = sub_8012990,
-  [SPELL_EFFECT_DIAN_KETO_THE_CURE_MASTER] = sub_8012A08,
-  [SPELL_EFFECT_SPARKS] = sub_8012AB0,
-  [SPELL_EFFECT_HINOTAMA] = sub_8012B0C,
-  [SPELL_EFFECT_FINAL_FLAME] = sub_8012B68,
-  [SPELL_EFFECT_OOKAZI] = sub_8012BC8,
-  [SPELL_EFFECT_TREMENDOUS_FIRE] = sub_8012C28,
-  [SPELL_EFFECT_DARK_HOLE] = sub_8012C9C,
-  [SPELL_EFFECT_RAIGEKI] = sub_8012CE4,
-  [SPELL_EFFECT_LEGENDARY_SWORD] = sub_80119AC,
-  [SPELL_EFFECT_SWORD_OF_DARK_DESTRUCTION] = sub_8012CF4,
-  [SPELL_EFFECT_DARK_ENERGY] = sub_8012D0C,
-  [SPELL_EFFECT_AXE_OF_DESPAIR] = sub_8012D24,
-  [SPELL_EFFECT_LASER_CANNON_ARMOR] = sub_8012D3C,
-  [SPELL_EFFECT_INSECT_ARMOR_WITH_LASER_CANNON] = sub_8012D54,
-  [SPELL_EFFECT_ELFS_LIGHT] = sub_8012D6C,
-  [SPELL_EFFECT_BEAST_FANGS] = sub_8012D84,
-  [SPELL_EFFECT_STEEL_SHELL] = sub_8012D9C,
-  [SPELL_EFFECT_VILE_GERMS] = sub_8012DB4,
-  [SPELL_EFFECT_BLACK_PENDANT] = sub_8012DCC,
-  [SPELL_EFFECT_SILVER_BOW_AND_ARROW] = sub_8012DE4,
-  [SPELL_EFFECT_HORN_OF_LIGHT] = sub_8012DFC,
-  [SPELL_EFFECT_HORN_OF_THE_UNICORN] = sub_8012E14,
-  [SPELL_EFFECT_DRAGON_TREASURE] = sub_8012E2C,
-  [SPELL_EFFECT_ELECTRO_WHIP] = sub_8012E44,
-  [SPELL_EFFECT_CYBER_SHIELD] = sub_8012E5C,
-  [SPELL_EFFECT_MYSTICAL_MOON] = sub_8012E74,
-  [SPELL_EFFECT_MALEVOLENT_NUZZLER] = sub_8012E8C,
-  [SPELL_EFFECT_VIOLET_CRYSTAL] = sub_8012EA4,
-  [SPELL_EFFECT_BOOK_OF_SECRET_ARTS] = sub_8012EBC,
-  [SPELL_EFFECT_INVIGORATION] = sub_8012ED4,
-  [SPELL_EFFECT_MACHINE_CONVERSION_FACTORY] = sub_8012EEC,
-  [SPELL_EFFECT_RAISE_BODY_HEAT] = sub_8012F04,
-  [SPELL_EFFECT_FOLLOW_WIND] = sub_8012F1C,
-  [SPELL_EFFECT_POWER_OF_KAISHIN] = sub_8012F34,
-  [SPELL_EFFECT_NONE_47] = sub_8012F5C,
-  [SPELL_EFFECT_STOP_DEFENSE] = sub_8012FB8,
-  [SPELL_EFFECT_DRAGON_CAPTURE_JAR] = sub_8013000,
-  [SPELL_EFFECT_SWORDS_OF_REVEALING_LIGHT] = sub_801304C,
-  [SPELL_EFFECT_DARK_PIERCING_LIGHT] = sub_80130AC,
-  [SPELL_EFFECT_SPELLBINDING_CIRCLE] = sub_80130F8,
-  [SPELL_EFFECT_ELEGANT_EGOTIST] = sub_8013140,
-  [SPELL_EFFECT_ELEGANT_54] = sub_8013160,
-  [SPELL_EFFECT_WIDESPREAD_RUIN] = sub_8013198,
-  [SPELL_EFFECT_HOUSE_OF_ADHESIVE_TAPE] = sub_80131D0,
-  [SPELL_EFFECT_EATGABOON] = sub_8013208,
-  [SPELL_EFFECT_BEAR_TRAP] = sub_8013240,
-  [SPELL_EFFECT_INVISIBLE_WIRE] = sub_8013278,
-  [SPELL_EFFECT_ACID_TRAP_HOLE] = sub_80132B0,
-  [SPELL_EFFECT_GOBLIN_FAN] = sub_80132E8,
-  [SPELL_EFFECT_BAD_REACTION_TO_SIMOCHI] = sub_8013320,
-  [SPELL_EFFECT_REVERSE_TRAP] = sub_8013358,
-  [SPELL_EFFECT_FAKE_TRAP] = sub_8013390,
-  [SPELL_EFFECT_BLACK_LUSTER_RITUAL] = sub_80133AC,
-  [SPELL_EFFECT_66] = sub_80133BC,
-  [SPELL_EFFECT_67] = sub_80133CC,
-  [SPELL_EFFECT_68] = sub_80133DC,
-  [SPELL_EFFECT_69] = sub_80133E0,
-  [SPELL_EFFECT_70] = sub_80133F0,
-  [SPELL_EFFECT_71] = sub_8013400,
-  [SPELL_EFFECT_72] = sub_8013410,
-  [SPELL_EFFECT_73] = sub_8013420,
-  [SPELL_EFFECT_74] = sub_8013430,
-  [SPELL_EFFECT_75] = sub_8013440,
-  [SPELL_EFFECT_HARPIES_FEATHER_DUSTER] = sub_80134A8,
-  [SPELL_EFFECT_MAGICAL_LABYRINTH] = sub_80134B8,
-  [SPELL_EFFECT_SALAMANDRA] = sub_80134D0,
-  [SPELL_EFFECT_KUNAI_WITH_CHAIN] = sub_80134E8,
-  [SPELL_EFFECT_BRIGHT_CASTLE] = sub_8013500,
-  [SPELL_EFFECT_CRUSH_CARD] = sub_801350C,
-  [SPELL_EFFECT_SHADOW_SPELL] = sub_8013558,
-  [SPELL_EFFECT_83] = sub_80135B0,
-  [SPELL_EFFECT_84] = sub_80135C0,
-  [SPELL_EFFECT_85] = sub_80135D0,
-  [SPELL_EFFECT_86] = sub_80135E0,
-  [SPELL_EFFECT_87] = sub_80135F0,
-  [SPELL_EFFECT_88] = sub_8013600,
-  [SPELL_EFFECT_89] = sub_8013610,
-  [SPELL_EFFECT_90] = sub_8013620,
-  [SPELL_EFFECT_91] = sub_8013630,
-  [SPELL_EFFECT_92] = sub_8013640,
-  [SPELL_EFFECT_93] = sub_8013650,
-  [SPELL_EFFECT_94] = sub_8013654,
-  [SPELL_EFFECT_WARRIOR_ELIMINATION] = sub_8013658,
-  [SPELL_EFFECT_CURSEBREAKER] = sub_80136B8,
-  [SPELL_EFFECT_ETERNAL_REST] = sub_8013704,
-  [SPELL_EFFECT_MEGAMORPH] = sub_8013714,
-  [SPELL_EFFECT_METALMORPH] = sub_801212C,
-  [SPELL_EFFECT_WINGED_TRUMPETER] = sub_801372C,
-  [SPELL_EFFECT_STAIN_STORM] = sub_8013738,
-  [SPELL_EFFECT_ERADICATING_AEROSOL] = sub_8013784,
-  [SPELL_EFFECT_BREATH_OF_LIGHT] = sub_80137D0,
-  [SPELL_EFFECT_ETERNAL_DROUGHT] = sub_801381C,
-  [SPELL_EFFECT_THE_INEXPERIENCED_SPY] = sub_801387C,
-  [SPELL_EFFECT_DARK_MAGIC_RITUAL] = sub_8013880,
-  [SPELL_EFFECT_POT_OF_GREED] = sub_80138C8,
-  [SPELL_EFFECT_RESTRUCTER_REVOLUTION] = sub_8013958,
-  [SPELL_EFFECT_LAST_DAY_OF_WITCH] = sub_80139A4,
-  [SPELL_EFFECT_EXILE_OF_THE_WICKED] = sub_80139F0,
-  [SPELL_EFFECT_MULTIPLY] = sub_8013A64,
-  [SPELL_EFFECT_CHANGE_OF_HEART] = sub_8013AD8,
-  [SPELL_EFFECT_BLACK_ILLUSION_RITUAL] = sub_8013AE8,
-  [SPELL_EFFECT_ANTI_RAIGEKI] = sub_8013B08,
-  [SPELL_EFFECT_BRAIN_CONTROL] = sub_8013B94,
-  [SPELL_EFFECT_MONSTER_REBORN] = sub_8013C04,
-  [SPELL_EFFECT_INFINITE_DISMISSAL] = sub_8013C24,
-  [SPELL_EFFECT_SEVEN_COMPLETED] = sub_8013C4C,
-  [SPELL_EFFECT_BECKON_TO_DARKNESS] = sub_8013C9C,
-  [SPELL_EFFECT_TORRENTIAL_TRIBUTE] = sub_8013CBC,
-  [SPELL_EFFECT_GRAVEDIGGER_GHOUL] = sub_8013D1C,
-  [SPELL_EFFECT_HEAVY_STORM] = sub_8013D9C,
-  [SPELL_EFFECT_FINAL_DESTINY] = sub_8013E1C,
-  [SPELL_EFFECT_MESSENGER_OF_PEACE] = sub_8013E20,
-  [SPELL_EFFECT_DARKNESS_APPROACHES] = sub_8013E24,
-  [SPELL_EFFECT_AMAZON_ARCHERS] = sub_8013E44,
-  [SPELL_EFFECT_DESTINY_BOARD] = sub_8013E7C,
-  [SPELL_EFFECT_SPIRIT_MESSAGE_I] = sub_8013EB4,
-  [SPELL_EFFECT_SPIRIT_MESSAGE_N] = sub_8013EEC,
-  [SPELL_EFFECT_SPIRIT_MESSAGE_A] = sub_8013F24,
-  [SPELL_EFFECT_SPIRIT_MESSAGE_L] = sub_8013F5C,
-  [SPELL_EFFECT_JAM_BREEDING_MACHINE] = sub_8013F94,
-  [SPELL_EFFECT_CYCLON_LASER] = sub_8013FBC,
-  sub_8013FE4,
-  sub_801401C,
-  sub_8014054,
-  sub_801408C,
-  sub_80140C4,
-  sub_80140FC,
-  sub_8014134,
-  sub_801416C,
-  sub_80141A4,
-  sub_80141DC,
-  sub_8014214,
-  sub_801424C,
-  sub_8014284,
-  sub_80142BC,
-  sub_80142F4,
-  sub_801432C
+void (*gSpellAfterActivationEffects[])(void) = {
+  [SPELL_EFFECT_NONE] = UpdateSpellEffectNoneAfterSpellActivation,
+  [SPELL_EFFECT_NONE2] = UpdateSpellEffectNone2AfterSpellActivation,
+  [SPELL_EFFECT_MONSTER] = UpdateSpellEffectMonsterAfterSpellActivation,
+  [SPELL_EFFECT_FOREST] = UpdateForestAfterSpellActivation,
+  [SPELL_EFFECT_WASTELAND] = UpdateWastelandAfterSpellActivation,
+  [SPELL_EFFECT_MOUNTAIN] = UpdateMountainAfterSpellActivation,
+  [SPELL_EFFECT_SOGEN] = UpdateSogenAfterSpellActivation,
+  [SPELL_EFFECT_UMI] = UpdateUmiAfterSpellActivation,
+  [SPELL_EFFECT_YAMI] = UpdateYamiAfterSpellActivation,
+  [SPELL_EFFECT_MOOYAN_CURRY] = UpdateMooyanCurryAfterSpellActivation,
+  [SPELL_EFFECT_RED_MEDICINE] = UpdateRedMedicineAfterSpellActivation,
+  [SPELL_EFFECT_GOBLINS_SECRET_REMEDY] = UpdateGoblinsSecretRemedyAfterSpellActivation,
+  [SPELL_EFFECT_SOUL_OF_THE_PURE] = UpdateSoulOfThePureAfterSpellActivation,
+  [SPELL_EFFECT_DIAN_KETO_THE_CURE_MASTER] = UpdateDianKetoTheCureMasterAfterSpellActivation,
+  [SPELL_EFFECT_SPARKS] = UpdateSparksAfterSpellActivation,
+  [SPELL_EFFECT_HINOTAMA] = UpdateHinotamaAfterSpellActivation,
+  [SPELL_EFFECT_FINAL_FLAME] = UpdateFinalFlameAfterSpellActivation,
+  [SPELL_EFFECT_OOKAZI] = UpdateOokaziAfterSpellActivation,
+  [SPELL_EFFECT_TREMENDOUS_FIRE] = UpdateTremendousFireAfterSpellActivation,
+  [SPELL_EFFECT_DARK_HOLE] = UpdateDarkHoleAfterSpellActivation,
+  [SPELL_EFFECT_RAIGEKI] = UpdateRaigekiAfterSpellActivation,
+  [SPELL_EFFECT_LEGENDARY_SWORD] = UpdateLegendarySwordAfterSpellActivation,
+  [SPELL_EFFECT_SWORD_OF_DARK_DESTRUCTION] = UpdateSwordOfDarkDestructionAfterSpellActivation,
+  [SPELL_EFFECT_DARK_ENERGY] = UpdateDarkEnergyAfterSpellActivation,
+  [SPELL_EFFECT_AXE_OF_DESPAIR] = UpdateAxeOfDespairAfterSpellActivation,
+  [SPELL_EFFECT_LASER_CANNON_ARMOR] = UpdateLaserCannonArmorAfterSpellActivation,
+  [SPELL_EFFECT_INSECT_ARMOR_WITH_LASER_CANNON] = UpdateInsectArmorWithLaserCannonAfterSpellActivation,
+  [SPELL_EFFECT_ELFS_LIGHT] = UpdateElfsLightAfterSpellActivation,
+  [SPELL_EFFECT_BEAST_FANGS] = UpdateBeastFangsAfterSpellActivation,
+  [SPELL_EFFECT_STEEL_SHELL] = UpdateSteelShellAfterSpellActivation,
+  [SPELL_EFFECT_VILE_GERMS] = UpdateVileGermsAfterSpellActivation,
+  [SPELL_EFFECT_BLACK_PENDANT] = UpdateBlackPendantAfterSpellActivation,
+  [SPELL_EFFECT_SILVER_BOW_AND_ARROW] = UpdateSilverBowAndArrowAfterSpellActivation,
+  [SPELL_EFFECT_HORN_OF_LIGHT] = UpdateHornOfLightAfterSpellActivation,
+  [SPELL_EFFECT_HORN_OF_THE_UNICORN] = UpdateHornOfTheUnicornAfterSpellActivation,
+  [SPELL_EFFECT_DRAGON_TREASURE] = UpdateDragonTreasureAfterSpellActivation,
+  [SPELL_EFFECT_ELECTRO_WHIP] = UpdateElectroWhipAfterSpellActivation,
+  [SPELL_EFFECT_CYBER_SHIELD] = UpdateCyberShieldAfterSpellActivation,
+  [SPELL_EFFECT_MYSTICAL_MOON] = UpdateMysticalMoonAfterSpellActivation,
+  [SPELL_EFFECT_MALEVOLENT_NUZZLER] = UpdateMalevolentNuzzlerAfterSpellActivation,
+  [SPELL_EFFECT_VIOLET_CRYSTAL] = UpdateVioletCrystalAfterSpellActivation,
+  [SPELL_EFFECT_BOOK_OF_SECRET_ARTS] = UpdateBookOfSecretArtsAfterSpellActivation,
+  [SPELL_EFFECT_INVIGORATION] = UpdateInvigorationAfterSpellActivation,
+  [SPELL_EFFECT_MACHINE_CONVERSION_FACTORY] = UpdateMachineConversionFactoryAfterSpellActivation,
+  [SPELL_EFFECT_RAISE_BODY_HEAT] = UpdateRaiseBodyHeatAfterSpellActivation,
+  [SPELL_EFFECT_FOLLOW_WIND] = UpdateFollowWindAfterSpellActivation,
+  [SPELL_EFFECT_POWER_OF_KAISHIN] = UpdatePowerOfKaishinAfterSpellActivation,
+  [SPELL_EFFECT_NONE_47] = UpdateSpellEffectNone47AfterSpellActivation,
+  [SPELL_EFFECT_STOP_DEFENSE] = UpdateStopDefenseAfterSpellActivation,
+  [SPELL_EFFECT_DRAGON_CAPTURE_JAR] = UpdateDragonCaptureJarAfterSpellActivation,
+  [SPELL_EFFECT_SWORDS_OF_REVEALING_LIGHT] = UpdateSwordsOfRevealingLightAfterSpellActivation,
+  [SPELL_EFFECT_DARK_PIERCING_LIGHT] = UpdateDarkPiercingLightAfterSpellActivation,
+  [SPELL_EFFECT_SPELLBINDING_CIRCLE] = UpdateSpellbindingCircleAfterSpellActivation,
+  [SPELL_EFFECT_ELEGANT_EGOTIST] = UpdateElegantEgotistAfterSpellActivation,
+  [SPELL_EFFECT_ELEGANT_54] = UpdateElegant54AfterSpellActivation,
+  [SPELL_EFFECT_WIDESPREAD_RUIN] = UpdateWidespreadRuinAfterSpellActivation,
+  [SPELL_EFFECT_HOUSE_OF_ADHESIVE_TAPE] = UpdateHouseOfAdhesiveTapeAfterSpellActivation,
+  [SPELL_EFFECT_EATGABOON] = UpdateEatgaboonAfterSpellActivation,
+  [SPELL_EFFECT_BEAR_TRAP] = UpdateBearTrapAfterSpellActivation,
+  [SPELL_EFFECT_INVISIBLE_WIRE] = UpdateInvisibleWireAfterSpellActivation,
+  [SPELL_EFFECT_ACID_TRAP_HOLE] = UpdateAcidTrapHoleAfterSpellActivation,
+  [SPELL_EFFECT_GOBLIN_FAN] = UpdateGoblinFanAfterSpellActivation,
+  [SPELL_EFFECT_BAD_REACTION_TO_SIMOCHI] = UpdateBadReactionToSimochiAfterSpellActivation,
+  [SPELL_EFFECT_REVERSE_TRAP] = UpdateReverseTrapAfterSpellActivation,
+  [SPELL_EFFECT_FAKE_TRAP] = UpdateFakeTrapAfterSpellActivation,
+  [SPELL_EFFECT_BLACK_LUSTER_RITUAL] = UpdateBlackLusterRitualAfterSpellActivation,
+  [SPELL_EFFECT_66] = UpdateSpellEffect66AfterSpellActivation,
+  [SPELL_EFFECT_67] = UpdateSpellEffect67AfterSpellActivation,
+  [SPELL_EFFECT_68] = UpdateSpellEffect68AfterSpellActivation,
+  [SPELL_EFFECT_69] = UpdateSpellEffect69AfterSpellActivation,
+  [SPELL_EFFECT_70] = UpdateSpellEffect70AfterSpellActivation,
+  [SPELL_EFFECT_71] = UpdateSpellEffect71AfterSpellActivation,
+  [SPELL_EFFECT_72] = UpdateSpellEffect72AfterSpellActivation,
+  [SPELL_EFFECT_73] = UpdateSpellEffect73AfterSpellActivation,
+  [SPELL_EFFECT_74] = UpdateSpellEffect74AfterSpellActivation,
+  [SPELL_EFFECT_75] = UpdateSpellEffect75AfterSpellActivation,
+  [SPELL_EFFECT_HARPIES_FEATHER_DUSTER] = UpdateHarpiesFeatherDusterAfterSpellActivation,
+  [SPELL_EFFECT_MAGICAL_LABYRINTH] = UpdateMagicalLabyrinthAfterSpellActivation,
+  [SPELL_EFFECT_SALAMANDRA] = UpdateSalamandraAfterSpellActivation,
+  [SPELL_EFFECT_KUNAI_WITH_CHAIN] = UpdateKunaiWithChainAfterSpellActivation,
+  [SPELL_EFFECT_BRIGHT_CASTLE] = UpdateBrightCastleAfterSpellActivation,
+  [SPELL_EFFECT_CRUSH_CARD] = UpdateCrushCardAfterSpellActivation,
+  [SPELL_EFFECT_SHADOW_SPELL] = UpdateShadowSpellAfterSpellActivation,
+  [SPELL_EFFECT_83] = UpdateSpellEffect83AfterSpellActivation,
+  [SPELL_EFFECT_84] = UpdateSpellEffect84AfterSpellActivation,
+  [SPELL_EFFECT_85] = UpdateSpellEffect85AfterSpellActivation,
+  [SPELL_EFFECT_86] = UpdateSpellEffect86AfterSpellActivation,
+  [SPELL_EFFECT_87] = UpdateSpellEffect87AfterSpellActivation,
+  [SPELL_EFFECT_88] = UpdateSpellEffect88AfterSpellActivation,
+  [SPELL_EFFECT_89] = UpdateSpellEffect89AfterSpellActivation,
+  [SPELL_EFFECT_90] = UpdateSpellEffect90AfterSpellActivation,
+  [SPELL_EFFECT_91] = UpdateSpellEffect91AfterSpellActivation,
+  [SPELL_EFFECT_92] = UpdateSpellEffect92AfterSpellActivation,
+  [SPELL_EFFECT_93] = UpdateSpellEffect93AfterSpellActivation,
+  [SPELL_EFFECT_94] = UpdateSpellEffect94AfterSpellActivation,
+  [SPELL_EFFECT_WARRIOR_ELIMINATION] = UpdateWarriorEliminationAfterSpellActivation,
+  [SPELL_EFFECT_CURSEBREAKER] = UpdateCursebreakerAfterSpellActivation,
+  [SPELL_EFFECT_ETERNAL_REST] = UpdateEternalRestAfterSpellActivation,
+  [SPELL_EFFECT_MEGAMORPH] = UpdateMegamorphAfterSpellActivation,
+  [SPELL_EFFECT_METALMORPH] = UpdateMetalmorphAfterSpellActivation,
+  [SPELL_EFFECT_WINGED_TRUMPETER] = UpdateWingedTrumpeterAfterSpellActivation,
+  [SPELL_EFFECT_STAIN_STORM] = UpdateStainStormAfterSpellActivation,
+  [SPELL_EFFECT_ERADICATING_AEROSOL] = UpdateEradicatingAerosolAfterSpellActivation,
+  [SPELL_EFFECT_BREATH_OF_LIGHT] = UpdateBreathOfLightAfterSpellActivation,
+  [SPELL_EFFECT_ETERNAL_DROUGHT] = UpdateEternalDroughtAfterSpellActivation,
+  [SPELL_EFFECT_THE_INEXPERIENCED_SPY] = UpdateTheInexperiencedSpyAfterSpellActivation,
+  [SPELL_EFFECT_DARK_MAGIC_RITUAL] = UpdateDarkMagicRitualAfterSpellActivation,
+  [SPELL_EFFECT_POT_OF_GREED] = UpdatePotOfGreedAfterSpellActivation,
+  [SPELL_EFFECT_RESTRUCTER_REVOLUTION] = UpdateRestructerRevolutionAfterSpellActivation,
+  [SPELL_EFFECT_LAST_DAY_OF_WITCH] = UpdateLastDayOfWitchAfterSpellActivation,
+  [SPELL_EFFECT_EXILE_OF_THE_WICKED] = UpdateExileOfTheWickedAfterSpellActivation,
+  [SPELL_EFFECT_MULTIPLY] = UpdateMultiplyAfterSpellActivation,
+  [SPELL_EFFECT_CHANGE_OF_HEART] = UpdateChangeOfHeartAfterSpellActivation,
+  [SPELL_EFFECT_BLACK_ILLUSION_RITUAL] = UpdateBlackIllusionRitualAfterSpellActivation,
+  [SPELL_EFFECT_ANTI_RAIGEKI] = UpdateAntiRaigekiAfterSpellActivation,
+  [SPELL_EFFECT_BRAIN_CONTROL] = UpdateBrainControlAfterSpellActivation,
+  [SPELL_EFFECT_MONSTER_REBORN] = UpdateMonsterRebornAfterSpellActivation,
+  [SPELL_EFFECT_INFINITE_DISMISSAL] = UpdateInfiniteDismissalAfterSpellActivation,
+  [SPELL_EFFECT_SEVEN_COMPLETED] = UpdateSevenCompletedAfterSpellActivation,
+  [SPELL_EFFECT_BECKON_TO_DARKNESS] = UpdateBeckonToDarknessAfterSpellActivation,
+  [SPELL_EFFECT_TORRENTIAL_TRIBUTE] = UpdateTorrentialTributeAfterSpellActivation,
+  [SPELL_EFFECT_GRAVEDIGGER_GHOUL] = UpdateGravediggerGhoulAfterSpellActivation,
+  [SPELL_EFFECT_HEAVY_STORM] = UpdateHeavyStormAfterSpellActivation,
+  [SPELL_EFFECT_FINAL_DESTINY] = UpdateFinalDestinyAfterSpellActivation,
+  [SPELL_EFFECT_MESSENGER_OF_PEACE] = UpdateMessengerOfPeaceAfterSpellActivation,
+  [SPELL_EFFECT_DARKNESS_APPROACHES] = UpdateDarknessApproachesAfterSpellActivation,
+  [SPELL_EFFECT_AMAZON_ARCHERS] = UpdateAmazonArchersAfterSpellActivation,
+  [SPELL_EFFECT_DESTINY_BOARD] = UpdateDestinyBoardAfterSpellActivation,
+  [SPELL_EFFECT_SPIRIT_MESSAGE_I] = UpdateSpiritMessageIAfterSpellActivation,
+  [SPELL_EFFECT_SPIRIT_MESSAGE_N] = UpdateSpiritMessageNAfterSpellActivation,
+  [SPELL_EFFECT_SPIRIT_MESSAGE_A] = UpdateSpiritMessageAAfterSpellActivation,
+  [SPELL_EFFECT_SPIRIT_MESSAGE_L] = UpdateSpiritMessageLAfterSpellActivation,
+  [SPELL_EFFECT_JAM_BREEDING_MACHINE] = UpdateJamBreedingMachineAfterSpellActivation,
+  [SPELL_EFFECT_CYCLON_LASER] = UpdateCyclonLaserAfterSpellActivation,
+  UpdateSpellEffect134AfterSpellActivation,
+  UpdateSpellEffect135AfterSpellActivation,
+  UpdateSpellEffect136AfterSpellActivation,
+  UpdateSpellEffect137AfterSpellActivation,
+  UpdateSpellEffect138AfterSpellActivation,
+  UpdateSpellEffect139AfterSpellActivation,
+  UpdateSpellEffect140AfterSpellActivation,
+  UpdateSpellEffect141AfterSpellActivation,
+  UpdateSpellEffect142AfterSpellActivation,
+  UpdateSpellEffect143AfterSpellActivation,
+  UpdateSpellEffect144AfterSpellActivation,
+  UpdateSpellEffect145AfterSpellActivation,
+  UpdateSpellEffect146AfterSpellActivation,
+  UpdateSpellEffect147AfterSpellActivation,
+  UpdateSpellEffect148AfterSpellActivation,
+  UpdateSpellEffect149AfterSpellActivation
 };
 
 // seem to be unused; (wonder what they were for) TODO: check the sacred cards
-static void (*g8DFFCA0[])(void) = {
-  sub_8014394,
-  sub_80143CC,
-  sub_8014404,
-  sub_801443C,
-  sub_8014474,
-  sub_80144AC,
-  sub_80144E4,
-  sub_801451C,
-  sub_8014554,
-  sub_801458C,
-  sub_80145C4,
-  sub_80145FC,
-  sub_8014634,
-  sub_801466C,
-  sub_80146A4,
-  sub_80146DC,
-  sub_8014714,
-  sub_801474C,
-  sub_8014784,
-  sub_80147BC,
-  sub_80147F4,
-  sub_801482C,
-  sub_8014864,
-  sub_801489C,
-  sub_80148D4,
-  sub_801490C,
-  sub_8014944,
-  sub_801497C,
-  sub_80149B4,
-  sub_80149EC,
-  sub_8014A24,
-  sub_8014A5C,
-  sub_8014A94,
-  sub_8014ACC,
-  sub_8014B04,
-  sub_8014B3C,
-  sub_8014B74,
-  sub_8014BAC,
-  sub_8014BE4,
-  sub_8014C1C,
-  sub_8014C54,
-  sub_8014C8C,
-  sub_8014CC4,
-  sub_8014CFC,
-  sub_8014D34,
-  sub_8014D6C,
-  sub_8014DA4,
-  sub_8014DDC,
-  sub_8014E14,
-  sub_8014E4C,
-  sub_8014E84,
-  sub_8014EBC,
-  sub_8014EF4,
-  sub_8014F2C,
-  sub_8014F64,
-  sub_8014F9C,
-  sub_8014FD4,
-  sub_801500C,
-  sub_8015044,
-  sub_801507C,
-  sub_80150B4,
-  sub_80150EC,
-  sub_8015124,
-  sub_801515C,
-  sub_8015194,
-  sub_80151CC,
-  sub_8015204,
-  sub_801523C,
-  sub_8015274,
-  sub_80152AC,
-  sub_80152E4,
-  sub_801531C,
-  sub_8015354,
-  sub_801538C,
-  sub_80153C4,
-  sub_80153FC,
-  sub_8015434,
-  sub_801546C,
-  sub_80154A4,
-  sub_80154DC,
-  sub_8015514,
-  sub_801554C,
-  sub_8015584,
-  sub_80155BC,
-  sub_80155F4,
-  sub_801562C,
-  sub_8015664,
-  sub_801569C,
-  sub_80156D4,
-  sub_801570C,
-  sub_8015744,
-  sub_801577C,
-  sub_80157B4,
-  sub_80157EC,
-  sub_8015824,
-  sub_801585C,
-  sub_8015894,
-  sub_80158CC,
-  sub_8015904,
-  sub_801593C,
-  sub_8015974,
-  sub_80159AC,
-  sub_80159E4,
-  sub_8015A1C,
-  sub_8015A54,
-  sub_8015A8C,
-  sub_8015AC4,
-  sub_8015AFC,
-  sub_8015B34,
-  sub_8015B6C,
-  sub_8015BA4,
-  sub_8015BDC,
-  sub_8015C14,
-  sub_8015C4C,
-  sub_8015C84,
-  sub_8015CBC,
-  sub_8015CF4,
-  sub_8015D2C,
-  sub_8015D64,
-  sub_8015D9C,
-  sub_8015DD4,
-  sub_8015E0C,
-  sub_8015E44,
-  sub_8015E7C,
-  sub_8015EB4,
-  sub_8015EEC,
-  sub_8015F24,
-  sub_8015F5C,
-  sub_8015F94,
-  sub_8015FCC,
-  sub_8016004,
-  sub_801603C,
-  sub_8016074,
-  sub_80160AC,
-  sub_80160E4,
-  sub_801611C,
-  sub_8016154,
-  sub_801618C,
-  sub_80161C4,
-  sub_80161FC,
-  sub_8016234,
-  sub_801626C,
-  sub_80162A4,
-  sub_80162DC,
-  sub_8016314,
-  sub_801634C,
-  sub_8016384,
-  sub_80163BC,
-  sub_80163F4,
-  sub_801642C,
-  sub_80143B0,
-  sub_80143E8,
-  sub_8014420,
-  sub_8014458,
-  sub_8014490,
-  sub_80144C8,
-  sub_8014500,
-  sub_8014538,
-  sub_8014570,
-  sub_80145A8,
-  sub_80145E0,
-  sub_8014618,
-  sub_8014650,
-  sub_8014688,
-  sub_80146C0,
-  sub_80146F8,
-  sub_8014730,
-  sub_8014768,
-  sub_80147A0,
-  sub_80147D8,
-  sub_8014810,
-  sub_8014848,
-  sub_8014880,
-  sub_80148B8,
-  sub_80148F0,
-  sub_8014928,
-  sub_8014960,
-  sub_8014998,
-  sub_80149D0,
-  sub_8014A08,
-  sub_8014A40,
-  sub_8014A78,
-  sub_8014AB0,
-  sub_8014AE8,
-  sub_8014B20,
-  sub_8014B58,
-  sub_8014B90,
-  sub_8014BC8,
-  sub_8014C00,
-  sub_8014C38,
-  sub_8014C70,
-  sub_8014CA8,
-  sub_8014CE0,
-  sub_8014D18,
-  sub_8014D50,
-  sub_8014D88,
-  sub_8014DC0,
-  sub_8014DF8,
-  sub_8014E30,
-  sub_8014E68,
-  sub_8014EA0,
-  sub_8014ED8,
-  sub_8014F10,
-  sub_8014F48,
-  sub_8014F80,
-  sub_8014FB8,
-  sub_8014FF0,
-  sub_8015028,
-  sub_8015060,
-  sub_8015098,
-  sub_80150D0,
-  sub_8015108,
-  sub_8015140,
-  sub_8015178,
-  sub_80151B0,
-  sub_80151E8,
-  sub_8015220,
-  sub_8015258,
-  sub_8015290,
-  sub_80152C8,
-  sub_8015300,
-  sub_8015338,
-  sub_8015370,
-  sub_80153A8,
-  sub_80153E0,
-  sub_8015418,
-  sub_8015450,
-  sub_8015488,
-  sub_80154C0,
-  sub_80154F8,
-  sub_8015530,
-  sub_8015568,
-  sub_80155A0,
-  sub_80155D8,
-  sub_8015610,
-  sub_8015648,
-  sub_8015680,
-  sub_80156B8,
-  sub_80156F0,
-  sub_8015728,
-  sub_8015760,
-  sub_8015798,
-  sub_80157D0,
-  sub_8015808,
-  sub_8015840,
-  sub_8015878,
-  sub_80158B0,
-  sub_80158E8,
-  sub_8015920,
-  sub_8015958,
-  sub_8015990,
-  sub_80159C8,
-  sub_8015A00,
-  sub_8015A38,
-  sub_8015A70,
-  sub_8015AA8,
-  sub_8015AE0,
-  sub_8015B18,
-  sub_8015B50,
-  sub_8015B88,
-  sub_8015BC0,
-  sub_8015BF8,
-  sub_8015C30,
-  sub_8015C68,
-  sub_8015CA0,
-  sub_8015CD8,
-  sub_8015D10,
-  sub_8015D48,
-  sub_8015D80,
-  sub_8015DB8,
-  sub_8015DF0,
-  sub_8015E28,
-  sub_8015E60,
-  sub_8015E98,
-  sub_8015ED0,
-  sub_8015F08,
-  sub_8015F40,
-  sub_8015F78,
-  sub_8015FB0,
-  sub_8015FE8,
-  sub_8016020,
-  sub_8016058,
-  sub_8016090,
-  sub_80160C8,
-  sub_8016100,
-  sub_8016138,
-  sub_8016170,
-  sub_80161A8,
-  sub_80161E0,
-  sub_8016218,
-  sub_8016250,
-  sub_8016288,
-  sub_80162C0,
-  sub_80162F8,
-  sub_8016330,
-  sub_8016368,
-  sub_80163A0,
-  sub_80163D8,
-  sub_8016410,
-  sub_8016448
+static void (*gUnusedFuncTableA[])(void) = {
+  DisableUnusedAiPriorityEntry0,
+  DisableUnusedAiPriorityEntry1,
+  DisableUnusedAiPriorityEntry2,
+  DisableUnusedAiPriorityEntry3,
+  DisableUnusedAiPriorityEntry4,
+  DisableUnusedAiPriorityEntry5,
+  DisableUnusedAiPriorityEntry6,
+  DisableUnusedAiPriorityEntry7,
+  DisableUnusedAiPriorityEntry8,
+  DisableUnusedAiPriorityEntry9,
+  DisableUnusedAiPriorityEntry10,
+  DisableUnusedAiPriorityEntry11,
+  DisableUnusedAiPriorityEntry12,
+  DisableUnusedAiPriorityEntry13,
+  DisableUnusedAiPriorityEntry14,
+  DisableUnusedAiPriorityEntry15,
+  DisableUnusedAiPriorityEntry16,
+  DisableUnusedAiPriorityEntry17,
+  DisableUnusedAiPriorityEntry18,
+  DisableUnusedAiPriorityEntry19,
+  DisableUnusedAiPriorityEntry20,
+  DisableUnusedAiPriorityEntry21,
+  DisableUnusedAiPriorityEntry22,
+  DisableUnusedAiPriorityEntry23,
+  DisableUnusedAiPriorityEntry24,
+  DisableUnusedAiPriorityEntry25,
+  DisableUnusedAiPriorityEntry26,
+  DisableUnusedAiPriorityEntry27,
+  DisableUnusedAiPriorityEntry28,
+  DisableUnusedAiPriorityEntry29,
+  DisableUnusedAiPriorityEntry30,
+  DisableUnusedAiPriorityEntry31,
+  DisableUnusedAiPriorityEntry32,
+  DisableUnusedAiPriorityEntry33,
+  DisableUnusedAiPriorityEntry34,
+  DisableUnusedAiPriorityEntry35,
+  DisableUnusedAiPriorityEntry36,
+  DisableUnusedAiPriorityEntry37,
+  DisableUnusedAiPriorityEntry38,
+  DisableUnusedAiPriorityEntry39,
+  DisableUnusedAiPriorityEntry40,
+  DisableUnusedAiPriorityEntry41,
+  DisableUnusedAiPriorityEntry42,
+  DisableUnusedAiPriorityEntry43,
+  DisableUnusedAiPriorityEntry44,
+  DisableUnusedAiPriorityEntry45,
+  DisableUnusedAiPriorityEntry46,
+  DisableUnusedAiPriorityEntry47,
+  DisableUnusedAiPriorityEntry48,
+  DisableUnusedAiPriorityEntry49,
+  DisableUnusedAiPriorityEntry50,
+  DisableUnusedAiPriorityEntry51,
+  DisableUnusedAiPriorityEntry52,
+  DisableUnusedAiPriorityEntry53,
+  DisableUnusedAiPriorityEntry54,
+  DisableUnusedAiPriorityEntry55,
+  DisableUnusedAiPriorityEntry56,
+  DisableUnusedAiPriorityEntry57,
+  DisableUnusedAiPriorityEntry58,
+  DisableUnusedAiPriorityEntry59,
+  DisableUnusedAiPriorityEntry60,
+  DisableUnusedAiPriorityEntry61,
+  DisableUnusedAiPriorityEntry62,
+  DisableUnusedAiPriorityEntry63,
+  DisableUnusedAiPriorityEntry64,
+  DisableUnusedAiPriorityEntry65,
+  DisableUnusedAiPriorityEntry66,
+  DisableUnusedAiPriorityEntry67,
+  DisableUnusedAiPriorityEntry68,
+  DisableUnusedAiPriorityEntry69,
+  DisableUnusedAiPriorityEntry70,
+  DisableUnusedAiPriorityEntry71,
+  DisableUnusedAiPriorityEntry72,
+  DisableUnusedAiPriorityEntry73,
+  DisableUnusedAiPriorityEntry74,
+  DisableUnusedAiPriorityEntry75,
+  DisableUnusedAiPriorityEntry76,
+  DisableUnusedAiPriorityEntry77,
+  DisableUnusedAiPriorityEntry78,
+  DisableUnusedAiPriorityEntry79,
+  DisableUnusedAiPriorityEntry80,
+  DisableUnusedAiPriorityEntry81,
+  DisableUnusedAiPriorityEntry82,
+  DisableUnusedAiPriorityEntry83,
+  DisableUnusedAiPriorityEntry84,
+  DisableUnusedAiPriorityEntry85,
+  DisableUnusedAiPriorityEntry86,
+  DisableUnusedAiPriorityEntry87,
+  DisableUnusedAiPriorityEntry88,
+  DisableUnusedAiPriorityEntry89,
+  DisableUnusedAiPriorityEntry90,
+  DisableUnusedAiPriorityEntry91,
+  DisableUnusedAiPriorityEntry92,
+  DisableUnusedAiPriorityEntry93,
+  DisableUnusedAiPriorityEntry94,
+  DisableUnusedAiPriorityEntry95,
+  DisableUnusedAiPriorityEntry96,
+  DisableUnusedAiPriorityEntry97,
+  DisableUnusedAiPriorityEntry98,
+  DisableUnusedAiPriorityEntry99,
+  DisableUnusedAiPriorityEntry100,
+  DisableUnusedAiPriorityEntry101,
+  DisableUnusedAiPriorityEntry102,
+  DisableUnusedAiPriorityEntry103,
+  DisableUnusedAiPriorityEntry104,
+  DisableUnusedAiPriorityEntry105,
+  DisableUnusedAiPriorityEntry106,
+  DisableUnusedAiPriorityEntry107,
+  DisableUnusedAiPriorityEntry108,
+  DisableUnusedAiPriorityEntry109,
+  DisableUnusedAiPriorityEntry110,
+  DisableUnusedAiPriorityEntry111,
+  DisableUnusedAiPriorityEntry112,
+  DisableUnusedAiPriorityEntry113,
+  DisableUnusedAiPriorityEntry114,
+  DisableUnusedAiPriorityEntry115,
+  DisableUnusedAiPriorityEntry116,
+  DisableUnusedAiPriorityEntry117,
+  DisableUnusedAiPriorityEntry118,
+  DisableUnusedAiPriorityEntry119,
+  DisableUnusedAiPriorityEntry120,
+  DisableUnusedAiPriorityEntry121,
+  DisableUnusedAiPriorityEntry122,
+  DisableUnusedAiPriorityEntry123,
+  DisableUnusedAiPriorityEntry124,
+  DisableUnusedAiPriorityEntry125,
+  DisableUnusedAiPriorityEntry126,
+  DisableUnusedAiPriorityEntry127,
+  DisableUnusedAiPriorityEntry128,
+  DisableUnusedAiPriorityEntry129,
+  DisableUnusedAiPriorityEntry130,
+  DisableUnusedAiPriorityEntry131,
+  DisableUnusedAiPriorityEntry132,
+  DisableUnusedAiPriorityEntry133,
+  DisableUnusedAiPriorityEntry134,
+  DisableUnusedAiPriorityEntry135,
+  DisableUnusedAiPriorityEntry136,
+  DisableUnusedAiPriorityEntry137,
+  DisableUnusedAiPriorityEntry138,
+  DisableUnusedAiPriorityEntry139,
+  DisableUnusedAiPriorityEntry140,
+  DisableUnusedAiPriorityEntry141,
+  DisableUnusedAiPriorityEntry142,
+  DisableUnusedAiPriorityEntry143,
+  DisableUnusedAiPriorityEntry144,
+  DisableUnusedAiPriorityEntry145,
+  DisableUnusedAiPriorityEntry146,
+  DisableUnusedAiPriorityEntry147,
+  DisableUnusedAiPriorityEntry148,
+  DisableUnusedAiPriorityEntry149,
+  DisableUnusedAiPriorityEntry150,
+  DisableUnusedAiPriorityEntry151,
+  DisableUnusedAiPriorityEntry152,
+  DisableUnusedAiPriorityEntry153,
+  DisableUnusedAiPriorityEntry154,
+  DisableUnusedAiPriorityEntry155,
+  DisableUnusedAiPriorityEntry156,
+  DisableUnusedAiPriorityEntry157,
+  DisableUnusedAiPriorityEntry158,
+  DisableUnusedAiPriorityEntry159,
+  DisableUnusedAiPriorityEntry160,
+  DisableUnusedAiPriorityEntry161,
+  DisableUnusedAiPriorityEntry162,
+  DisableUnusedAiPriorityEntry163,
+  DisableUnusedAiPriorityEntry164,
+  DisableUnusedAiPriorityEntry165,
+  DisableUnusedAiPriorityEntry166,
+  DisableUnusedAiPriorityEntry167,
+  DisableUnusedAiPriorityEntry168,
+  DisableUnusedAiPriorityEntry169,
+  DisableUnusedAiPriorityEntry170,
+  DisableUnusedAiPriorityEntry171,
+  DisableUnusedAiPriorityEntry172,
+  DisableUnusedAiPriorityEntry173,
+  DisableUnusedAiPriorityEntry174,
+  DisableUnusedAiPriorityEntry175,
+  DisableUnusedAiPriorityEntry176,
+  DisableUnusedAiPriorityEntry177,
+  DisableUnusedAiPriorityEntry178,
+  DisableUnusedAiPriorityEntry179,
+  DisableUnusedAiPriorityEntry180,
+  DisableUnusedAiPriorityEntry181,
+  DisableUnusedAiPriorityEntry182,
+  DisableUnusedAiPriorityEntry183,
+  DisableUnusedAiPriorityEntry184,
+  DisableUnusedAiPriorityEntry185,
+  DisableUnusedAiPriorityEntry186,
+  DisableUnusedAiPriorityEntry187,
+  DisableUnusedAiPriorityEntry188,
+  DisableUnusedAiPriorityEntry189,
+  DisableUnusedAiPriorityEntry190,
+  DisableUnusedAiPriorityEntry191,
+  DisableUnusedAiPriorityEntry192,
+  DisableUnusedAiPriorityEntry193,
+  DisableUnusedAiPriorityEntry194,
+  DisableUnusedAiPriorityEntry195,
+  DisableUnusedAiPriorityEntry196,
+  DisableUnusedAiPriorityEntry197,
+  DisableUnusedAiPriorityEntry198,
+  DisableUnusedAiPriorityEntry199,
+  DisableUnusedAiPriorityEntry200,
+  DisableUnusedAiPriorityEntry201,
+  DisableUnusedAiPriorityEntry202,
+  DisableUnusedAiPriorityEntry203,
+  DisableUnusedAiPriorityEntry204,
+  DisableUnusedAiPriorityEntry205,
+  DisableUnusedAiPriorityEntry206,
+  DisableUnusedAiPriorityEntry207,
+  DisableUnusedAiPriorityEntry208,
+  DisableUnusedAiPriorityEntry209,
+  DisableUnusedAiPriorityEntry210,
+  DisableUnusedAiPriorityEntry211,
+  DisableUnusedAiPriorityEntry212,
+  DisableUnusedAiPriorityEntry213,
+  DisableUnusedAiPriorityEntry214,
+  DisableUnusedAiPriorityEntry215,
+  DisableUnusedAiPriorityEntry216,
+  DisableUnusedAiPriorityEntry217,
+  DisableUnusedAiPriorityEntry218,
+  DisableUnusedAiPriorityEntry219,
+  DisableUnusedAiPriorityEntry220,
+  DisableUnusedAiPriorityEntry221,
+  DisableUnusedAiPriorityEntry222,
+  DisableUnusedAiPriorityEntry223,
+  DisableUnusedAiPriorityEntry224,
+  DisableUnusedAiPriorityEntry225,
+  DisableUnusedAiPriorityEntry226,
+  DisableUnusedAiPriorityEntry227,
+  DisableUnusedAiPriorityEntry228,
+  DisableUnusedAiPriorityEntry229,
+  DisableUnusedAiPriorityEntry230,
+  DisableUnusedAiPriorityEntry231,
+  DisableUnusedAiPriorityEntry232,
+  DisableUnusedAiPriorityEntry233,
+  DisableUnusedAiPriorityEntry234,
+  DisableUnusedAiPriorityEntry235,
+  DisableUnusedAiPriorityEntry236,
+  DisableUnusedAiPriorityEntry237,
+  DisableUnusedAiPriorityEntry238,
+  DisableUnusedAiPriorityEntry239,
+  DisableUnusedAiPriorityEntry240,
+  DisableUnusedAiPriorityEntry241,
+  DisableUnusedAiPriorityEntry242,
+  DisableUnusedAiPriorityEntry243,
+  DisableUnusedAiPriorityEntry244,
+  DisableUnusedAiPriorityEntry245,
+  DisableUnusedAiPriorityEntry246,
+  DisableUnusedAiPriorityEntry247,
+  DisableUnusedAiPriorityEntry248,
+  DisableUnusedAiPriorityEntry249,
+  DisableUnusedAiPriorityEntry250,
+  DisableUnusedAiPriorityEntry251,
+  DisableUnusedAiPriorityEntry252,
+  DisableUnusedAiPriorityEntry253,
+  DisableUnusedAiPriorityEntry254,
+  DisableUnusedAiPriorityEntry255,
+  DisableUnusedAiPriorityEntry256,
+  DisableUnusedAiPriorityEntry257,
+  DisableUnusedAiPriorityEntry258,
+  DisableUnusedAiPriorityEntry259,
+  DisableUnusedAiPriorityEntry260,
+  DisableUnusedAiPriorityEntry261,
+  DisableUnusedAiPriorityEntry262,
+  DisableUnusedAiPriorityEntry263,
+  DisableUnusedAiPriorityEntry264,
+  DisableUnusedAiPriorityEntry265,
+  DisableUnusedAiPriorityEntry266,
+  DisableUnusedAiPriorityEntry267,
+  DisableUnusedAiPriorityEntry268,
+  DisableUnusedAiPriorityEntry269,
+  DisableUnusedAiPriorityEntry270,
+  DisableUnusedAiPriorityEntry271,
+  DisableUnusedAiPriorityEntry272,
+  DisableUnusedAiPriorityEntry273,
+  DisableUnusedAiPriorityEntry274,
+  DisableUnusedAiPriorityEntry275,
+  DisableUnusedAiPriorityEntry276,
+  DisableUnusedAiPriorityEntry277,
+  DisableUnusedAiPriorityEntry278,
+  DisableUnusedAiPriorityEntry279,
+  DisableUnusedAiPriorityEntry280,
+  DisableUnusedAiPriorityEntry281,
+  DisableUnusedAiPriorityEntry282,
+  DisableUnusedAiPriorityEntry283,
+  DisableUnusedAiPriorityEntry284,
+  DisableUnusedAiPriorityEntry285,
+  DisableUnusedAiPriorityEntry286,
+  DisableUnusedAiPriorityEntry287,
+  DisableUnusedAiPriorityEntry288,
+  DisableUnusedAiPriorityEntry289,
+  DisableUnusedAiPriorityEntry290,
+  DisableUnusedAiPriorityEntry291,
+  DisableUnusedAiPriorityEntry292,
+  DisableUnusedAiPriorityEntry293,
+  DisableUnusedAiPriorityEntry294,
+  DisableUnusedAiPriorityEntry295,
+  DisableUnusedAiPriorityEntry296,
+  DisableUnusedAiPriorityEntry297,
+  DisableUnusedAiPriorityEntry298,
+  DisableUnusedAiPriorityEntry299
 };
 
-void (*g8E00150[])(void) = {
-  [MONSTER_EFFECT_NONE] = sub_80175D8,
-  [MONSTER_EFFECT_REAPER_OF_THE_CARDS] = sub_8017610,
-  [MONSTER_EFFECT_FAIRYS_GIFT] = sub_8017678,
-  [MONSTER_EFFECT_RELINQUISHED] = sub_8016464,
-  [MONSTER_EFFECT_THOUSAND_EYES_RESTRICT] = sub_80164F4,
-  [MONSTER_EFFECT_SKELENGEL] = sub_80176E0,
-  [MONSTER_EFFECT_HARPIE_LADY] = sub_8017728,
-  [MONSTER_EFFECT_HARPIE_LADY_SISTERS] = sub_80177B8,
-  [MONSTER_EFFECT_TIME_WIZARD] = sub_8017848,
-  [MONSTER_EFFECT_CASTLE_OF_DARK_ILLUSIONS] = sub_8016584,
-  [MONSTER_EFFECT_MYSTICAL_ELF] = sub_8017900,
-  [MONSTER_EFFECT_CURSE_OF_DRAGON] = sub_801798C,
-  [MONSTER_EFFECT_FLAME_SWORDSMAN] = sub_8017A18,
-  [MONSTER_EFFECT_GIANT_SOLDIER_OF_STONE] = sub_8017A60,
-  [MONSTER_EFFECT_BATTLE_OX] = sub_8017AEC,
-  [MONSTER_EFFECT_MONSTER_TAMER] = sub_8017B34,
-  [MONSTER_EFFECT_PUMPKING_THE_KING_OF_GHOSTS] = sub_8017BC4,
-  [MONSTER_EFFECT_MAMMOTH_GRAVEYARD] = sub_8017C7C,
-  [MONSTER_EFFECT_CATAPULT_TURTLE] = sub_8016604,
-  [MONSTER_EFFECT_GODDESS_OF_WHIM] = sub_8017CC8,
-  [MONSTER_EFFECT_SPIRIT_OF_THE_MOUNTAIN] = sub_8017D68,
-  [MONSTER_EFFECT_DRAGON_SEEKER] = sub_8017DF4,
-  [MONSTER_EFFECT_TRAP_MASTER] = sub_8017E74,
-  [MONSTER_EFFECT_FIENDS_HAND] = sub_8017EBC,
-  [MONSTER_EFFECT_ILLUSIONIST_FACELESS_MAGE] = sub_8017F04,
-  [MONSTER_EFFECT_ELECTRIC_LIZARD] = sub_8017F4C,
-  [MONSTER_EFFECT_DARK_MAGICIAN_GIRL] = sub_8017F94,
-  [MONSTER_EFFECT_WODAN_THE_RESIDENT_OF_THE_FOREST] = sub_8017FEC,
-  [MONSTER_EFFECT_M_WARRIOR1] = sub_8018034,
-  [MONSTER_EFFECT_M_WARRIOR2] = sub_8018080,
-  [MONSTER_EFFECT_RED_ARCHERY_GIRL] = sub_80180CC,
-  [MONSTER_EFFECT_LADY_OF_FAITH] = sub_8018114,
-  [MONSTER_EFFECT_FIRE_REAPER] = sub_8018174,
-  [MONSTER_EFFECT_KAIRYU_SHIN] = sub_80181D0,
-  [MONSTER_EFFECT_GYAKUTENNO_MEGAMI] = sub_8016734,
-  [MONSTER_EFFECT_MONSTER_EYE] = sub_8018260,
-  [MONSTER_EFFECT_DORON] = sub_80182C0,
-  [MONSTER_EFFECT_SWAMP_BATTLE_GUARD] = sub_8018308,
-  [MONSTER_EFFECT_LAVA_BATTLE_GUARD] = sub_8018358,
-  [MONSTER_EFFECT_TRENT] = sub_80183A4,
-  [MONSTER_EFFECT_LABYRINTH_TANK] = sub_8018430,
-  [MONSTER_EFFECT_SPIRIT_OF_THE_BOOKS] = sub_801847C,
-  [MONSTER_EFFECT_HOURGLASS_OF_LIFE] = sub_80184C4,
-  [MONSTER_EFFECT_BEAST_KING_OF_THE_SWAMPS] = sub_8018540,
-  [MONSTER_EFFECT_NEMURIKO] = sub_80185B4,
-  [MONSTER_EFFECT_TOAD_MASTER] = sub_8018620,
-  [MONSTER_EFFECT_HOSHININGEN] = sub_8018668,
-  [MONSTER_EFFECT_INVITATION_TO_A_DARK_SLEEP] = sub_80186F8,
-  [MONSTER_EFFECT_WITCHS_APPRENTICE] = sub_8018740,
-  [MONSTER_EFFECT_MYSTIC_LAMP] = sub_80167DC,
-  [MONSTER_EFFECT_LEGHUL] = sub_80168A0,
-  [MONSTER_EFFECT_INSECT_QUEEN] = sub_80187D8,
-  [MONSTER_EFFECT_OBELISK_THE_TORMENTOR] = sub_8018834,
-  [MONSTER_EFFECT_SLIFER_THE_SKY_DRAGON] = sub_8018894,
-  [MONSTER_EFFECT_THE_WINGED_DRAGON_OF_RA_BATTLE_MODE] = sub_8016964,
-  [MONSTER_EFFECT_sub_80486EC] = sub_80188DC,
-  [MONSTER_EFFECT_sub_80486F0] = sub_8018914,
-  [MONSTER_EFFECT_sub_80486F4] = sub_801894C,
-  [MONSTER_EFFECT_sub_80486F8] = sub_8018984,
-  [MONSTER_EFFECT_sub_80486FC] = sub_80189BC,
-  [MONSTER_EFFECT_DARK_MAGICIAN_GIRL2] = sub_8018A4C,
-  [MONSTER_EFFECT_ALPHA_THE_MAGNET_WARRIOR] = sub_8018AA4,
-  [MONSTER_EFFECT_BETA_THE_MAGNET_WARRIOR] = sub_8018B20,
-  [MONSTER_EFFECT_GAMMA_THE_MAGNET_WARRIOR] = sub_8018B9C,
-  [MONSTER_EFFECT_VALKYRION_THE_MAGNA_WARRIOR] = sub_8018C18,
-  [MONSTER_EFFECT_BEAST_OF_GILFER] = sub_8018C64,
-  [MONSTER_EFFECT_DARK_NECROFEAR] = sub_8018CAC,
-  [MONSTER_EFFECT_ZOMBYRA_THE_DARK] = sub_8018D20,
-  [MONSTER_EFFECT_sub_80487BC] = sub_8018D68,
-  [MONSTER_EFFECT_GILFORD_THE_LIGHTNING] = sub_8018DA0,
-  [MONSTER_EFFECT_MYSTICAL_BEAST_SERKET] = sub_8018DE8,
-  [MONSTER_EFFECT_JINZO] = sub_8018E30,
-  [MONSTER_EFFECT_BUSTER_BLADER] = sub_8018E98,
-  [MONSTER_EFFECT_BARREL_DRAGON] = sub_8018EE0,
-  [MONSTER_EFFECT_REFLECT_BOUNDER] = sub_80169FC,
-  [MONSTER_EFFECT_PARASITE_PARACIDE] = sub_8016AE0,
-  [MONSTER_EFFECT_SKULL_MARK_LADY_BUG] = sub_8018F30,
-  [MONSTER_EFFECT_PINCH_HOPPER] = sub_8016BCC,
-  [MONSTER_EFFECT_ROCKET_WARRIOR] = sub_8018FE8,
-  [MONSTER_EFFECT_REVIVAL_JAM] = sub_8019030,
-  [MONSTER_EFFECT_MASTER_OF_DRAGON_SOLDIER] = sub_8019078,
-  [MONSTER_EFFECT_LEGENDARY_FIEND] = sub_80190C4,
-  [MONSTER_EFFECT_ANCIENT_LAMP] = sub_80190E4,
-  [MONSTER_EFFECT_DES_VOLSTGALPH] = sub_801912C,
-  [MONSTER_EFFECT_EXARION_UNIVERSE] = sub_8016CB8,
-  [MONSTER_EFFECT_DARK_PALADIN] = sub_80191B8,
-  [MONSTER_EFFECT_sub_8048B10] = sub_8019230,
-  [MONSTER_EFFECT_BYSER_SHOCK] = sub_8016D7C,
-  [MONSTER_EFFECT_KINGS_KNIGHT] = sub_801926C,
-  [MONSTER_EFFECT_X_HEAD_CANNON] = sub_80192E4,
-  [MONSTER_EFFECT_Y_DRAGONHEAD] = sub_8019370,
-  [MONSTER_EFFECT_Z_METAL_TANK] = sub_80193F8,
-  [MONSTER_EFFECT_XY_DRAGON_CANNON] = sub_8016E98,
-  [MONSTER_EFFECT_XZ_TANK_CANNON] = sub_8016F30,
-  [MONSTER_EFFECT_YZ_TANK_DRAGON] = sub_8016FC8,
-  [MONSTER_EFFECT_XYZ_DRAGON_CANNON] = sub_8017060,
-  [MONSTER_EFFECT_PUPPET_MASTER] = sub_8017104,
-  [MONSTER_EFFECT_THE_WINGED_DRAGON_OF_RA_PHOENIX_MODE] = sub_8019494,
-  [MONSTER_EFFECT_PENGUIN_TORPEDO] = sub_80171D8,
-  [MONSTER_EFFECT_BERSERK_DRAGON] = sub_801729C,
-  [MONSTER_EFFECT_F_G_D] = sub_80174D8,
-  [MONSTER_EFFECT_CHIRON_THE_MAGE] = sub_8019548,
-  sub_80195C8,
-  sub_8019600,
-  sub_8019638,
-  sub_8019670,
-  sub_80196A8,
-  sub_80196E0,
-  sub_8019718,
-  sub_8019750,
-  sub_8019788,
-  sub_80197C0,
-  sub_80197F8,
-  sub_8019830,
-  sub_8019868,
-  sub_80198A0,
-  sub_80198D8,
-  sub_8019910,
-  sub_8019948,
-  sub_8019980
+void (*gMonsterPreActivationEffects[])(void) = {
+  [MONSTER_EFFECT_NONE] = CheckMonsterEffectNoneBeforeMonsterActivation,
+  [MONSTER_EFFECT_REAPER_OF_THE_CARDS] = CheckReaperOfTheCardsBeforeMonsterActivation,
+  [MONSTER_EFFECT_FAIRYS_GIFT] = CheckFairysGiftBeforeMonsterActivation,
+  [MONSTER_EFFECT_RELINQUISHED] = CheckRelinquishedBeforeMonsterActivation,
+  [MONSTER_EFFECT_THOUSAND_EYES_RESTRICT] = CheckThousandEyesRestrictBeforeMonsterActivation,
+  [MONSTER_EFFECT_SKELENGEL] = CheckSkelengelBeforeMonsterActivation,
+  [MONSTER_EFFECT_HARPIE_LADY] = CheckHarpieLadyBeforeMonsterActivation,
+  [MONSTER_EFFECT_HARPIE_LADY_SISTERS] = CheckHarpieLadySistersBeforeMonsterActivation,
+  [MONSTER_EFFECT_TIME_WIZARD] = CheckTimeWizardBeforeMonsterActivation,
+  [MONSTER_EFFECT_CASTLE_OF_DARK_ILLUSIONS] = CheckCastleOfDarkIllusionsBeforeMonsterActivation,
+  [MONSTER_EFFECT_MYSTICAL_ELF] = CheckMysticalElfBeforeMonsterActivation,
+  [MONSTER_EFFECT_CURSE_OF_DRAGON] = CheckCurseOfDragonBeforeMonsterActivation,
+  [MONSTER_EFFECT_FLAME_SWORDSMAN] = CheckFlameSwordsmanBeforeMonsterActivation,
+  [MONSTER_EFFECT_GIANT_SOLDIER_OF_STONE] = CheckGiantSoldierOfStoneBeforeMonsterActivation,
+  [MONSTER_EFFECT_BATTLE_OX] = CheckBattleOxBeforeMonsterActivation,
+  [MONSTER_EFFECT_MONSTER_TAMER] = CheckMonsterTamerBeforeMonsterActivation,
+  [MONSTER_EFFECT_PUMPKING_THE_KING_OF_GHOSTS] = CheckPumpkingTheKingOfGhostsBeforeMonsterActivation,
+  [MONSTER_EFFECT_MAMMOTH_GRAVEYARD] = CheckMammothGraveyardBeforeMonsterActivation,
+  [MONSTER_EFFECT_CATAPULT_TURTLE] = CheckCatapultTurtleBeforeMonsterActivation,
+  [MONSTER_EFFECT_GODDESS_OF_WHIM] = CheckGoddessOfWhimBeforeMonsterActivation,
+  [MONSTER_EFFECT_SPIRIT_OF_THE_MOUNTAIN] = CheckSpiritOfTheMountainBeforeMonsterActivation,
+  [MONSTER_EFFECT_DRAGON_SEEKER] = CheckDragonSeekerBeforeMonsterActivation,
+  [MONSTER_EFFECT_TRAP_MASTER] = CheckTrapMasterBeforeMonsterActivation,
+  [MONSTER_EFFECT_FIENDS_HAND] = CheckFiendsHandBeforeMonsterActivation,
+  [MONSTER_EFFECT_ILLUSIONIST_FACELESS_MAGE] = CheckIllusionistFacelessMageBeforeMonsterActivation,
+  [MONSTER_EFFECT_ELECTRIC_LIZARD] = CheckElectricLizardBeforeMonsterActivation,
+  [MONSTER_EFFECT_DARK_MAGICIAN_GIRL] = CheckDarkMagicianGirlBeforeMonsterActivation,
+  [MONSTER_EFFECT_WODAN_THE_RESIDENT_OF_THE_FOREST] = CheckWodanTheResidentOfTheForestBeforeMonsterActivation,
+  [MONSTER_EFFECT_M_WARRIOR1] = CheckMWarrior1BeforeMonsterActivation,
+  [MONSTER_EFFECT_M_WARRIOR2] = CheckMWarrior2BeforeMonsterActivation,
+  [MONSTER_EFFECT_RED_ARCHERY_GIRL] = CheckRedArcheryGirlBeforeMonsterActivation,
+  [MONSTER_EFFECT_LADY_OF_FAITH] = CheckLadyOfFaithBeforeMonsterActivation,
+  [MONSTER_EFFECT_FIRE_REAPER] = CheckFireReaperBeforeMonsterActivation,
+  [MONSTER_EFFECT_KAIRYU_SHIN] = CheckKairyuShinBeforeMonsterActivation,
+  [MONSTER_EFFECT_GYAKUTENNO_MEGAMI] = CheckGyakutennoMegamiBeforeMonsterActivation,
+  [MONSTER_EFFECT_MONSTER_EYE] = CheckMonsterEyeBeforeMonsterActivation,
+  [MONSTER_EFFECT_DORON] = CheckDoronBeforeMonsterActivation,
+  [MONSTER_EFFECT_SWAMP_BATTLE_GUARD] = CheckSwampBattleGuardBeforeMonsterActivation,
+  [MONSTER_EFFECT_LAVA_BATTLE_GUARD] = CheckLavaBattleGuardBeforeMonsterActivation,
+  [MONSTER_EFFECT_TRENT] = CheckTrentBeforeMonsterActivation,
+  [MONSTER_EFFECT_LABYRINTH_TANK] = CheckLabyrinthTankBeforeMonsterActivation,
+  [MONSTER_EFFECT_SPIRIT_OF_THE_BOOKS] = CheckSpiritOfTheBooksBeforeMonsterActivation,
+  [MONSTER_EFFECT_HOURGLASS_OF_LIFE] = CheckHourglassOfLifeBeforeMonsterActivation,
+  [MONSTER_EFFECT_BEAST_KING_OF_THE_SWAMPS] = CheckBeastKingOfTheSwampsBeforeMonsterActivation,
+  [MONSTER_EFFECT_NEMURIKO] = CheckNemurikoBeforeMonsterActivation,
+  [MONSTER_EFFECT_TOAD_MASTER] = CheckToadMasterBeforeMonsterActivation,
+  [MONSTER_EFFECT_HOSHININGEN] = CheckHoshiningenBeforeMonsterActivation,
+  [MONSTER_EFFECT_INVITATION_TO_A_DARK_SLEEP] = CheckInvitationToADarkSleepBeforeMonsterActivation,
+  [MONSTER_EFFECT_WITCHS_APPRENTICE] = CheckWitchsApprenticeBeforeMonsterActivation,
+  [MONSTER_EFFECT_MYSTIC_LAMP] = CheckMysticLampBeforeMonsterActivation,
+  [MONSTER_EFFECT_LEGHUL] = CheckLeghulBeforeMonsterActivation,
+  [MONSTER_EFFECT_INSECT_QUEEN] = CheckInsectQueenBeforeMonsterActivation,
+  [MONSTER_EFFECT_OBELISK_THE_TORMENTOR] = CheckObeliskTheTormentorBeforeMonsterActivation,
+  [MONSTER_EFFECT_SLIFER_THE_SKY_DRAGON] = CheckSliferTheSkyDragonBeforeMonsterActivation,
+  [MONSTER_EFFECT_THE_WINGED_DRAGON_OF_RA_BATTLE_MODE] = CheckTheWingedDragonOfRaBattleModeBeforeMonsterActivation,
+  [MONSTER_EFFECT_55] = CheckMonsterEffect55BeforeMonsterActivation,
+  [MONSTER_EFFECT_56] = CheckMonsterEffect56BeforeMonsterActivation,
+  [MONSTER_EFFECT_57] = CheckMonsterEffect57BeforeMonsterActivation,
+  [MONSTER_EFFECT_58] = CheckMonsterEffect58BeforeMonsterActivation,
+  [MONSTER_EFFECT_59] = CheckMonsterEffect59BeforeMonsterActivation,
+  [MONSTER_EFFECT_DARK_MAGICIAN_GIRL2] = CheckDarkMagicianGirl2BeforeMonsterActivation,
+  [MONSTER_EFFECT_ALPHA_THE_MAGNET_WARRIOR] = CheckAlphaTheMagnetWarriorBeforeMonsterActivation,
+  [MONSTER_EFFECT_BETA_THE_MAGNET_WARRIOR] = CheckBetaTheMagnetWarriorBeforeMonsterActivation,
+  [MONSTER_EFFECT_GAMMA_THE_MAGNET_WARRIOR] = CheckGammaTheMagnetWarriorBeforeMonsterActivation,
+  [MONSTER_EFFECT_VALKYRION_THE_MAGNA_WARRIOR] = CheckValkyrionTheMagnaWarriorBeforeMonsterActivation,
+  [MONSTER_EFFECT_BEAST_OF_GILFER] = CheckBeastOfGilferBeforeMonsterActivation,
+  [MONSTER_EFFECT_DARK_NECROFEAR] = CheckDarkNecrofearBeforeMonsterActivation,
+  [MONSTER_EFFECT_ZOMBYRA_THE_DARK] = CheckZombyraTheDarkBeforeMonsterActivation,
+  [MONSTER_EFFECT_68] = CheckMonsterEffect68BeforeMonsterActivation,
+  [MONSTER_EFFECT_GILFORD_THE_LIGHTNING] = CheckGilfordTheLightningBeforeMonsterActivation,
+  [MONSTER_EFFECT_MYSTICAL_BEAST_SERKET] = CheckMysticalBeastSerketBeforeMonsterActivation,
+  [MONSTER_EFFECT_JINZO] = CheckJinzoBeforeMonsterActivation,
+  [MONSTER_EFFECT_BUSTER_BLADER] = CheckBusterBladerBeforeMonsterActivation,
+  [MONSTER_EFFECT_BARREL_DRAGON] = CheckBarrelDragonBeforeMonsterActivation,
+  [MONSTER_EFFECT_REFLECT_BOUNDER] = CheckReflectBounderBeforeMonsterActivation,
+  [MONSTER_EFFECT_PARASITE_PARACIDE] = CheckParasiteParacideBeforeMonsterActivation,
+  [MONSTER_EFFECT_SKULL_MARK_LADY_BUG] = CheckSkullMarkLadyBugBeforeMonsterActivation,
+  [MONSTER_EFFECT_PINCH_HOPPER] = CheckPinchHopperBeforeMonsterActivation,
+  [MONSTER_EFFECT_ROCKET_WARRIOR] = CheckRocketWarriorBeforeMonsterActivation,
+  [MONSTER_EFFECT_REVIVAL_JAM] = CheckRevivalJamBeforeMonsterActivation,
+  [MONSTER_EFFECT_MASTER_OF_DRAGON_SOLDIER] = CheckMasterOfDragonSoldierBeforeMonsterActivation,
+  [MONSTER_EFFECT_LEGENDARY_FIEND] = CheckLegendaryFiendBeforeMonsterActivation,
+  [MONSTER_EFFECT_ANCIENT_LAMP] = CheckAncientLampBeforeMonsterActivation,
+  [MONSTER_EFFECT_DES_VOLSTGALPH] = CheckDesVolstgalphBeforeMonsterActivation,
+  [MONSTER_EFFECT_EXARION_UNIVERSE] = CheckExarionUniverseBeforeMonsterActivation,
+  [MONSTER_EFFECT_DARK_PALADIN] = CheckDarkPaladinBeforeMonsterActivation,
+  [MONSTER_EFFECT_86] = CheckMonsterEffect86BeforeMonsterActivation,
+  [MONSTER_EFFECT_BYSER_SHOCK] = CheckByserShockBeforeMonsterActivation,
+  [MONSTER_EFFECT_KINGS_KNIGHT] = CheckKingsKnightBeforeMonsterActivation,
+  [MONSTER_EFFECT_X_HEAD_CANNON] = CheckXHeadCannonBeforeMonsterActivation,
+  [MONSTER_EFFECT_Y_DRAGONHEAD] = CheckYDragonheadBeforeMonsterActivation,
+  [MONSTER_EFFECT_Z_METAL_TANK] = CheckZMetalTankBeforeMonsterActivation,
+  [MONSTER_EFFECT_XY_DRAGON_CANNON] = CheckXyDragonCannonBeforeMonsterActivation,
+  [MONSTER_EFFECT_XZ_TANK_CANNON] = CheckXzTankCannonBeforeMonsterActivation,
+  [MONSTER_EFFECT_YZ_TANK_DRAGON] = CheckYzTankDragonBeforeMonsterActivation,
+  [MONSTER_EFFECT_XYZ_DRAGON_CANNON] = CheckXyzDragonCannonBeforeMonsterActivation,
+  [MONSTER_EFFECT_PUPPET_MASTER] = CheckPuppetMasterBeforeMonsterActivation,
+  [MONSTER_EFFECT_THE_WINGED_DRAGON_OF_RA_PHOENIX_MODE] = CheckTheWingedDragonOfRaPhoenixModeBeforeMonsterActivation,
+  [MONSTER_EFFECT_PENGUIN_TORPEDO] = CheckPenguinTorpedoBeforeMonsterActivation,
+  [MONSTER_EFFECT_BERSERK_DRAGON] = CheckBerserkDragonBeforeMonsterActivation,
+  [MONSTER_EFFECT_F_G_D] = CheckFGDBeforeMonsterActivation,
+  [MONSTER_EFFECT_CHIRON_THE_MAGE] = CheckChironTheMageBeforeMonsterActivation,
+  CheckInjectionFairyLilyBeforeMonsterActivation,
+  CheckCyberJarBeforeMonsterActivation,
+  CheckCyberSteinBeforeMonsterActivation,
+  CheckPrincessOfTsurugiBeforeMonsterActivation,
+  CheckNeedleBallBeforeMonsterActivation,
+  CheckAmazonChainMasterBeforeMonsterActivation,
+  CheckPenguinSoldierBeforeMonsterActivation,
+  CheckKarateManBeforeMonsterActivation,
+  CheckUnusedCopycatBeforeMonsterActivation,
+  CheckKaibamanBeforeMonsterActivation,
+  CheckNeedleWormBeforeMonsterActivation,
+  CheckCannonSoldierBeforeMonsterActivation,
+  CheckDesKoalaBeforeMonsterActivation,
+  CheckWeatherReportBeforeMonsterActivation,
+  CheckTheAgentOfCreationVenusBeforeMonsterActivation,
+  CheckStealthBirdBeforeMonsterActivation,
+  CheckUnusedMagicalMerchantBeforeMonsterActivation,
+  CheckSasukeSamurai2BeforeMonsterActivation
 };
 
-void (*g8E00330[])(void) = {
-  [MONSTER_EFFECT_NONE] = sub_80175F4,
-  [MONSTER_EFFECT_REAPER_OF_THE_CARDS] = sub_8017674,
-  [MONSTER_EFFECT_FAIRYS_GIFT] = sub_80176D4,
-  [MONSTER_EFFECT_RELINQUISHED] = sub_80176D8,
-  [MONSTER_EFFECT_THOUSAND_EYES_RESTRICT] = sub_80176DC,
-  [MONSTER_EFFECT_SKELENGEL] = sub_8017724,
-  [MONSTER_EFFECT_HARPIE_LADY] = sub_8017774,
-  [MONSTER_EFFECT_HARPIE_LADY_SISTERS] = sub_8017804,
-  [MONSTER_EFFECT_TIME_WIZARD] = sub_80178B8,
-  [MONSTER_EFFECT_CASTLE_OF_DARK_ILLUSIONS] = sub_80178BC,
-  [MONSTER_EFFECT_MYSTICAL_ELF] = sub_8017948,
-  [MONSTER_EFFECT_CURSE_OF_DRAGON] = sub_80179D4,
-  [MONSTER_EFFECT_FLAME_SWORDSMAN] = sub_8017A5C,
-  [MONSTER_EFFECT_GIANT_SOLDIER_OF_STONE] = sub_8017AA8,
-  [MONSTER_EFFECT_BATTLE_OX] = sub_8017B30,
-  [MONSTER_EFFECT_MONSTER_TAMER] = sub_8017B80,
-  [MONSTER_EFFECT_PUMPKING_THE_KING_OF_GHOSTS] = sub_8017C38,
-  [MONSTER_EFFECT_MAMMOTH_GRAVEYARD] = sub_8017CC0,
-  [MONSTER_EFFECT_CATAPULT_TURTLE] = sub_8017CC4,
-  [MONSTER_EFFECT_GODDESS_OF_WHIM] = sub_8017D64,
-  [MONSTER_EFFECT_SPIRIT_OF_THE_MOUNTAIN] = sub_8017DB0,
-  [MONSTER_EFFECT_DRAGON_SEEKER] = sub_8017E70,
-  [MONSTER_EFFECT_TRAP_MASTER] = sub_8017EB8,
-  [MONSTER_EFFECT_FIENDS_HAND] = sub_8017F00,
-  [MONSTER_EFFECT_ILLUSIONIST_FACELESS_MAGE] = sub_8017F48,
-  [MONSTER_EFFECT_ELECTRIC_LIZARD] = sub_8017F90,
-  [MONSTER_EFFECT_DARK_MAGICIAN_GIRL] = sub_8017FE8,
-  [MONSTER_EFFECT_WODAN_THE_RESIDENT_OF_THE_FOREST] = sub_8018030,
-  [MONSTER_EFFECT_M_WARRIOR1] = sub_801807C,
-  [MONSTER_EFFECT_M_WARRIOR2] = sub_80180C8,
-  [MONSTER_EFFECT_RED_ARCHERY_GIRL] = sub_8018110,
-  [MONSTER_EFFECT_LADY_OF_FAITH] = sub_8018170,
-  [MONSTER_EFFECT_FIRE_REAPER] = sub_80181CC,
-  [MONSTER_EFFECT_KAIRYU_SHIN] = sub_8018218,
-  [MONSTER_EFFECT_GYAKUTENNO_MEGAMI] = sub_801825C,
-  [MONSTER_EFFECT_MONSTER_EYE] = sub_80182BC,
-  [MONSTER_EFFECT_DORON] = sub_8018304,
-  [MONSTER_EFFECT_SWAMP_BATTLE_GUARD] = sub_8018354,
-  [MONSTER_EFFECT_LAVA_BATTLE_GUARD] = sub_80183A0,
-  [MONSTER_EFFECT_TRENT] = sub_80183EC,
-  [MONSTER_EFFECT_LABYRINTH_TANK] = sub_8018478,
-  [MONSTER_EFFECT_SPIRIT_OF_THE_BOOKS] = sub_80184C0,
-  [MONSTER_EFFECT_HOURGLASS_OF_LIFE] = sub_801853C,
-  [MONSTER_EFFECT_BEAST_KING_OF_THE_SWAMPS] = sub_80185B0,
-  [MONSTER_EFFECT_NEMURIKO] = sub_801861C,
-  [MONSTER_EFFECT_TOAD_MASTER] = sub_8018664,
-  [MONSTER_EFFECT_HOSHININGEN] = sub_80186F4,
-  [MONSTER_EFFECT_INVITATION_TO_A_DARK_SLEEP] = sub_801873C,
-  [MONSTER_EFFECT_WITCHS_APPRENTICE] = sub_80187CC,
-  [MONSTER_EFFECT_MYSTIC_LAMP] = sub_80187D0,
-  [MONSTER_EFFECT_LEGHUL] = sub_80187D4,
-  [MONSTER_EFFECT_INSECT_QUEEN] = sub_8018830,
-  [MONSTER_EFFECT_OBELISK_THE_TORMENTOR] = sub_8018890,
-  [MONSTER_EFFECT_SLIFER_THE_SKY_DRAGON] = sub_80188D4,
-  [MONSTER_EFFECT_THE_WINGED_DRAGON_OF_RA_BATTLE_MODE] = sub_80188D8,
-  [MONSTER_EFFECT_sub_80486EC] = sub_80188F8,
-  [MONSTER_EFFECT_sub_80486F0] = sub_8018930,
-  [MONSTER_EFFECT_sub_80486F4] = sub_8018968,
-  [MONSTER_EFFECT_sub_80486F8] = sub_80189A0,
-  [MONSTER_EFFECT_sub_80486FC] = sub_8018A08,
-  [MONSTER_EFFECT_DARK_MAGICIAN_GIRL2] = sub_8018AA0,
-  [MONSTER_EFFECT_ALPHA_THE_MAGNET_WARRIOR] = sub_8018B1C,
-  [MONSTER_EFFECT_BETA_THE_MAGNET_WARRIOR] = sub_8018B98,
-  [MONSTER_EFFECT_GAMMA_THE_MAGNET_WARRIOR] = sub_8018C14,
-  [MONSTER_EFFECT_VALKYRION_THE_MAGNA_WARRIOR] = sub_8018C60,
-  [MONSTER_EFFECT_BEAST_OF_GILFER] = sub_8018CA8,
-  [MONSTER_EFFECT_DARK_NECROFEAR] = sub_8018D1C,
-  [MONSTER_EFFECT_ZOMBYRA_THE_DARK] = sub_8018D64,
-  [MONSTER_EFFECT_sub_80487BC] = sub_8018D84,
-  [MONSTER_EFFECT_GILFORD_THE_LIGHTNING] = sub_8018DE4,
-  [MONSTER_EFFECT_MYSTICAL_BEAST_SERKET] = sub_8018E2C,
-  [MONSTER_EFFECT_JINZO] = sub_8018E94,
-  [MONSTER_EFFECT_BUSTER_BLADER] = sub_8018EDC,
-  [MONSTER_EFFECT_BARREL_DRAGON] = sub_8018F24,
-  [MONSTER_EFFECT_REFLECT_BOUNDER] = sub_8018F28,
-  [MONSTER_EFFECT_PARASITE_PARACIDE] = sub_8018F2C,
-  [MONSTER_EFFECT_SKULL_MARK_LADY_BUG] = sub_8018FE0,
-  [MONSTER_EFFECT_PINCH_HOPPER] = sub_8018FE4,
-  [MONSTER_EFFECT_ROCKET_WARRIOR] = sub_801902C,
-  [MONSTER_EFFECT_REVIVAL_JAM] = sub_8019074,
-  [MONSTER_EFFECT_MASTER_OF_DRAGON_SOLDIER] = sub_80190C0,
-  [MONSTER_EFFECT_LEGENDARY_FIEND] = sub_80190E0,
-  [MONSTER_EFFECT_ANCIENT_LAMP] = sub_8019128,
-  [MONSTER_EFFECT_DES_VOLSTGALPH] = sub_80191B0,
-  [MONSTER_EFFECT_EXARION_UNIVERSE] = sub_80191B4,
-  [MONSTER_EFFECT_DARK_PALADIN] = sub_801922C,
-  [MONSTER_EFFECT_sub_8048B10] = sub_801924C,
-  [MONSTER_EFFECT_BYSER_SHOCK] = sub_8019268,
-  [MONSTER_EFFECT_KINGS_KNIGHT] = sub_80192E0,
-  [MONSTER_EFFECT_X_HEAD_CANNON] = sub_801936C,
-  [MONSTER_EFFECT_Y_DRAGONHEAD] = sub_80193F4,
-  [MONSTER_EFFECT_Z_METAL_TANK] = sub_801947C,
-  [MONSTER_EFFECT_XY_DRAGON_CANNON] = sub_8019480,
-  [MONSTER_EFFECT_XZ_TANK_CANNON] = sub_8019484,
-  [MONSTER_EFFECT_YZ_TANK_DRAGON] = sub_8019488,
-  [MONSTER_EFFECT_XYZ_DRAGON_CANNON] = sub_801948C,
-  [MONSTER_EFFECT_PUPPET_MASTER] = sub_8019490,
-  [MONSTER_EFFECT_THE_WINGED_DRAGON_OF_RA_PHOENIX_MODE] = sub_8019538,
-  [MONSTER_EFFECT_PENGUIN_TORPEDO] = sub_801953C,
-  [MONSTER_EFFECT_BERSERK_DRAGON] = sub_8019540,
-  [MONSTER_EFFECT_F_G_D] = sub_8019544,
-  [MONSTER_EFFECT_CHIRON_THE_MAGE] = sub_80195C4,
-  sub_80195E4,
-  sub_801961C,
-  sub_8019654,
-  sub_801968C,
-  sub_80196C4,
-  sub_80196FC,
-  sub_8019734,
-  sub_801976C,
-  sub_80197A4,
-  sub_80197DC,
-  sub_8019814,
-  sub_801984C,
-  sub_8019884,
-  sub_80198BC,
-  sub_80198F4,
-  sub_801992C,
-  sub_8019964,
-  sub_801999C
+void (*gMonsterPostActionEffects[])(void) = {
+  [MONSTER_EFFECT_NONE] = UpdateMonsterEffectNoneAfterMonsterActivation,
+  [MONSTER_EFFECT_REAPER_OF_THE_CARDS] = UpdateReaperOfTheCardsAfterMonsterActivation,
+  [MONSTER_EFFECT_FAIRYS_GIFT] = UpdateFairysGiftAfterMonsterActivation,
+  [MONSTER_EFFECT_RELINQUISHED] = UpdateRelinquishedAfterMonsterActivation,
+  [MONSTER_EFFECT_THOUSAND_EYES_RESTRICT] = UpdateThousandEyesRestrictAfterMonsterActivation,
+  [MONSTER_EFFECT_SKELENGEL] = UpdateSkelengelAfterMonsterActivation,
+  [MONSTER_EFFECT_HARPIE_LADY] = UpdateHarpieLadyAfterMonsterActivation,
+  [MONSTER_EFFECT_HARPIE_LADY_SISTERS] = UpdateHarpieLadySistersAfterMonsterActivation,
+  [MONSTER_EFFECT_TIME_WIZARD] = UpdateTimeWizardAfterMonsterActivation,
+  [MONSTER_EFFECT_CASTLE_OF_DARK_ILLUSIONS] = UpdateCastleOfDarkIllusionsAfterMonsterActivation,
+  [MONSTER_EFFECT_MYSTICAL_ELF] = UpdateMysticalElfAfterMonsterActivation,
+  [MONSTER_EFFECT_CURSE_OF_DRAGON] = UpdateCurseOfDragonAfterMonsterActivation,
+  [MONSTER_EFFECT_FLAME_SWORDSMAN] = UpdateFlameSwordsmanAfterMonsterActivation,
+  [MONSTER_EFFECT_GIANT_SOLDIER_OF_STONE] = UpdateGiantSoldierOfStoneAfterMonsterActivation,
+  [MONSTER_EFFECT_BATTLE_OX] = UpdateBattleOxAfterMonsterActivation,
+  [MONSTER_EFFECT_MONSTER_TAMER] = UpdateMonsterTamerAfterMonsterActivation,
+  [MONSTER_EFFECT_PUMPKING_THE_KING_OF_GHOSTS] = UpdatePumpkingTheKingOfGhostsAfterMonsterActivation,
+  [MONSTER_EFFECT_MAMMOTH_GRAVEYARD] = UpdateMammothGraveyardAfterMonsterActivation,
+  [MONSTER_EFFECT_CATAPULT_TURTLE] = UpdateCatapultTurtleAfterMonsterActivation,
+  [MONSTER_EFFECT_GODDESS_OF_WHIM] = UpdateGoddessOfWhimAfterMonsterActivation,
+  [MONSTER_EFFECT_SPIRIT_OF_THE_MOUNTAIN] = UpdateSpiritOfTheMountainAfterMonsterActivation,
+  [MONSTER_EFFECT_DRAGON_SEEKER] = UpdateDragonSeekerAfterMonsterActivation,
+  [MONSTER_EFFECT_TRAP_MASTER] = UpdateTrapMasterAfterMonsterActivation,
+  [MONSTER_EFFECT_FIENDS_HAND] = UpdateFiendsHandAfterMonsterActivation,
+  [MONSTER_EFFECT_ILLUSIONIST_FACELESS_MAGE] = UpdateIllusionistFacelessMageAfterMonsterActivation,
+  [MONSTER_EFFECT_ELECTRIC_LIZARD] = UpdateElectricLizardAfterMonsterActivation,
+  [MONSTER_EFFECT_DARK_MAGICIAN_GIRL] = UpdateDarkMagicianGirlAfterMonsterActivation,
+  [MONSTER_EFFECT_WODAN_THE_RESIDENT_OF_THE_FOREST] = UpdateWodanTheResidentOfTheForestAfterMonsterActivation,
+  [MONSTER_EFFECT_M_WARRIOR1] = UpdateMWarrior1AfterMonsterActivation,
+  [MONSTER_EFFECT_M_WARRIOR2] = UpdateMWarrior2AfterMonsterActivation,
+  [MONSTER_EFFECT_RED_ARCHERY_GIRL] = UpdateRedArcheryGirlAfterMonsterActivation,
+  [MONSTER_EFFECT_LADY_OF_FAITH] = UpdateLadyOfFaithAfterMonsterActivation,
+  [MONSTER_EFFECT_FIRE_REAPER] = UpdateFireReaperAfterMonsterActivation,
+  [MONSTER_EFFECT_KAIRYU_SHIN] = UpdateKairyuShinAfterMonsterActivation,
+  [MONSTER_EFFECT_GYAKUTENNO_MEGAMI] = UpdateGyakutennoMegamiAfterMonsterActivation,
+  [MONSTER_EFFECT_MONSTER_EYE] = UpdateMonsterEyeAfterMonsterActivation,
+  [MONSTER_EFFECT_DORON] = UpdateDoronAfterMonsterActivation,
+  [MONSTER_EFFECT_SWAMP_BATTLE_GUARD] = UpdateSwampBattleGuardAfterMonsterActivation,
+  [MONSTER_EFFECT_LAVA_BATTLE_GUARD] = UpdateLavaBattleGuardAfterMonsterActivation,
+  [MONSTER_EFFECT_TRENT] = UpdateTrentAfterMonsterActivation,
+  [MONSTER_EFFECT_LABYRINTH_TANK] = UpdateLabyrinthTankAfterMonsterActivation,
+  [MONSTER_EFFECT_SPIRIT_OF_THE_BOOKS] = UpdateSpiritOfTheBooksAfterMonsterActivation,
+  [MONSTER_EFFECT_HOURGLASS_OF_LIFE] = UpdateHourglassOfLifeAfterMonsterActivation,
+  [MONSTER_EFFECT_BEAST_KING_OF_THE_SWAMPS] = UpdateBeastKingOfTheSwampsAfterMonsterActivation,
+  [MONSTER_EFFECT_NEMURIKO] = UpdateNemurikoAfterMonsterActivation,
+  [MONSTER_EFFECT_TOAD_MASTER] = UpdateToadMasterAfterMonsterActivation,
+  [MONSTER_EFFECT_HOSHININGEN] = UpdateHoshiningenAfterMonsterActivation,
+  [MONSTER_EFFECT_INVITATION_TO_A_DARK_SLEEP] = UpdateInvitationToADarkSleepAfterMonsterActivation,
+  [MONSTER_EFFECT_WITCHS_APPRENTICE] = UpdateWitchsApprenticeAfterMonsterActivation,
+  [MONSTER_EFFECT_MYSTIC_LAMP] = UpdateMysticLampAfterMonsterActivation,
+  [MONSTER_EFFECT_LEGHUL] = UpdateLeghulAfterMonsterActivation,
+  [MONSTER_EFFECT_INSECT_QUEEN] = UpdateInsectQueenAfterMonsterActivation,
+  [MONSTER_EFFECT_OBELISK_THE_TORMENTOR] = UpdateObeliskTheTormentorAfterMonsterActivation,
+  [MONSTER_EFFECT_SLIFER_THE_SKY_DRAGON] = UpdateSliferTheSkyDragonAfterMonsterActivation,
+  [MONSTER_EFFECT_THE_WINGED_DRAGON_OF_RA_BATTLE_MODE] = UpdateTheWingedDragonOfRaBattleModeAfterMonsterActivation,
+  [MONSTER_EFFECT_55] = UpdateMonsterEffect55AfterMonsterActivation,
+  [MONSTER_EFFECT_56] = UpdateMonsterEffect56AfterMonsterActivation,
+  [MONSTER_EFFECT_57] = UpdateMonsterEffect57AfterMonsterActivation,
+  [MONSTER_EFFECT_58] = UpdateMonsterEffect58AfterMonsterActivation,
+  [MONSTER_EFFECT_59] = UpdateMonsterEffect59AfterMonsterActivation,
+  [MONSTER_EFFECT_DARK_MAGICIAN_GIRL2] = UpdateDarkMagicianGirl2AfterMonsterActivation,
+  [MONSTER_EFFECT_ALPHA_THE_MAGNET_WARRIOR] = UpdateAlphaTheMagnetWarriorAfterMonsterActivation,
+  [MONSTER_EFFECT_BETA_THE_MAGNET_WARRIOR] = UpdateBetaTheMagnetWarriorAfterMonsterActivation,
+  [MONSTER_EFFECT_GAMMA_THE_MAGNET_WARRIOR] = UpdateGammaTheMagnetWarriorAfterMonsterActivation,
+  [MONSTER_EFFECT_VALKYRION_THE_MAGNA_WARRIOR] = UpdateValkyrionTheMagnaWarriorAfterMonsterActivation,
+  [MONSTER_EFFECT_BEAST_OF_GILFER] = UpdateBeastOfGilferAfterMonsterActivation,
+  [MONSTER_EFFECT_DARK_NECROFEAR] = UpdateDarkNecrofearAfterMonsterActivation,
+  [MONSTER_EFFECT_ZOMBYRA_THE_DARK] = UpdateZombyraTheDarkAfterMonsterActivation,
+  [MONSTER_EFFECT_68] = UpdateMonsterEffect68AfterMonsterActivation,
+  [MONSTER_EFFECT_GILFORD_THE_LIGHTNING] = UpdateGilfordTheLightningAfterMonsterActivation,
+  [MONSTER_EFFECT_MYSTICAL_BEAST_SERKET] = UpdateMysticalBeastSerketAfterMonsterActivation,
+  [MONSTER_EFFECT_JINZO] = UpdateJinzoAfterMonsterActivation,
+  [MONSTER_EFFECT_BUSTER_BLADER] = UpdateBusterBladerAfterMonsterActivation,
+  [MONSTER_EFFECT_BARREL_DRAGON] = UpdateBarrelDragonAfterMonsterActivation,
+  [MONSTER_EFFECT_REFLECT_BOUNDER] = UpdateReflectBounderAfterMonsterActivation,
+  [MONSTER_EFFECT_PARASITE_PARACIDE] = UpdateParasiteParacideAfterMonsterActivation,
+  [MONSTER_EFFECT_SKULL_MARK_LADY_BUG] = UpdateSkullMarkLadyBugAfterMonsterActivation,
+  [MONSTER_EFFECT_PINCH_HOPPER] = UpdatePinchHopperAfterMonsterActivation,
+  [MONSTER_EFFECT_ROCKET_WARRIOR] = UpdateRocketWarriorAfterMonsterActivation,
+  [MONSTER_EFFECT_REVIVAL_JAM] = UpdateRevivalJamAfterMonsterActivation,
+  [MONSTER_EFFECT_MASTER_OF_DRAGON_SOLDIER] = UpdateMasterOfDragonSoldierAfterMonsterActivation,
+  [MONSTER_EFFECT_LEGENDARY_FIEND] = UpdateLegendaryFiendAfterMonsterActivation,
+  [MONSTER_EFFECT_ANCIENT_LAMP] = UpdateAncientLampAfterMonsterActivation,
+  [MONSTER_EFFECT_DES_VOLSTGALPH] = UpdateDesVolstgalphAfterMonsterActivation,
+  [MONSTER_EFFECT_EXARION_UNIVERSE] = UpdateExarionUniverseAfterMonsterActivation,
+  [MONSTER_EFFECT_DARK_PALADIN] = UpdateDarkPaladinAfterMonsterActivation,
+  [MONSTER_EFFECT_86] = UpdateMonsterEffect86AfterMonsterActivation,
+  [MONSTER_EFFECT_BYSER_SHOCK] = UpdateByserShockAfterMonsterActivation,
+  [MONSTER_EFFECT_KINGS_KNIGHT] = UpdateKingsKnightAfterMonsterActivation,
+  [MONSTER_EFFECT_X_HEAD_CANNON] = UpdateXHeadCannonAfterMonsterActivation,
+  [MONSTER_EFFECT_Y_DRAGONHEAD] = UpdateYDragonheadAfterMonsterActivation,
+  [MONSTER_EFFECT_Z_METAL_TANK] = UpdateZMetalTankAfterMonsterActivation,
+  [MONSTER_EFFECT_XY_DRAGON_CANNON] = UpdateXyDragonCannonAfterMonsterActivation,
+  [MONSTER_EFFECT_XZ_TANK_CANNON] = UpdateXzTankCannonAfterMonsterActivation,
+  [MONSTER_EFFECT_YZ_TANK_DRAGON] = UpdateYzTankDragonAfterMonsterActivation,
+  [MONSTER_EFFECT_XYZ_DRAGON_CANNON] = UpdateXyzDragonCannonAfterMonsterActivation,
+  [MONSTER_EFFECT_PUPPET_MASTER] = UpdatePuppetMasterAfterMonsterActivation,
+  [MONSTER_EFFECT_THE_WINGED_DRAGON_OF_RA_PHOENIX_MODE] = UpdateTheWingedDragonOfRaPhoenixModeAfterMonsterActivation,
+  [MONSTER_EFFECT_PENGUIN_TORPEDO] = UpdatePenguinTorpedoAfterMonsterActivation,
+  [MONSTER_EFFECT_BERSERK_DRAGON] = UpdateBerserkDragonAfterMonsterActivation,
+  [MONSTER_EFFECT_F_G_D] = UpdateFGDAfterMonsterActivation,
+  [MONSTER_EFFECT_CHIRON_THE_MAGE] = UpdateChironTheMageAfterMonsterActivation,
+  UpdateInjectionFairyLilyAfterMonsterActivation,
+  UpdateCyberJarAfterMonsterActivation,
+  UpdateCyberSteinAfterMonsterActivation,
+  UpdatePrincessOfTsurugiAfterMonsterActivation,
+  UpdateNeedleBallAfterMonsterActivation,
+  UpdateAmazonChainMasterAfterMonsterActivation,
+  UpdatePenguinSoldierAfterMonsterActivation,
+  UpdateKarateManAfterMonsterActivation,
+  UpdateUnusedCopycatAfterMonsterActivation,
+  UpdateKaibamanAfterMonsterActivation,
+  UpdateNeedleWormAfterMonsterActivation,
+  UpdateCannonSoldierAfterMonsterActivation,
+  UpdateDesKoalaAfterMonsterActivation,
+  UpdateWeatherReportAfterMonsterActivation,
+  UpdateTheAgentOfCreationVenusAfterMonsterActivation,
+  UpdateStealthBirdAfterMonsterActivation,
+  UpdateUnusedMagicalMerchantAfterMonsterActivation,
+  UpdateSasukeSamurai2AfterMonsterActivation
 };
 
-unsigned char gE00510[][6] = {
+unsigned char gAiZoneScoreTable[][6] = {
   {16, 11, 7, 4, 2, 1},
   {22, 17, 12, 8, 5, 3},
   {27, 23, 18, 13, 9, 6},
@@ -13562,63 +13562,63 @@ unsigned char gE00510[][6] = {
   {36, 35, 33, 30, 26, 21}
 };
 
-unsigned char gE00534[] = {4, 3, 2, 1};
+unsigned char gAiCheckTableD[] = {4, 3, 2, 1};
 
-unsigned char gE00538[] = {6, 5, 4, 3, 2, 1, 0};
+unsigned char gAiCheckTableC[] = {6, 5, 4, 3, 2, 1, 0};
 
-unsigned char gE0053F[] = {6, 5, 4, 3, 2, 1, 0};
+unsigned char gAiCheckTableB[] = {6, 5, 4, 3, 2, 1, 0};
 
-unsigned char gE00546[] = {6, 5, 4, 3, 2, 1, 0};
+unsigned char gAiCheckTableA[] = {6, 5, 4, 3, 2, 1, 0};
 
-unsigned char (*gE00550[]) (void) = {
-  [AI_ACTION_NONE] = sub_801B048,
-  [AI_ACTION_DISCARD] = sub_801A0B0,
-  [AI_ACTION_0_TRIBUTE_SUMMON] = sub_801A158,
-  [AI_ACTION_1_TRIBUTE_SUMMON] = sub_801A250,
-  [AI_ACTION_2_TRIBUTE_SUMMON] = sub_801A338,
-  [AI_ACTION_DEFENSE_POSITION] = sub_801A630,
-  [AI_ACTION_ATTACK_POSITION] = sub_801A6EC,
-  [AI_ACTION_DIRECT_ATTACK_NO_TRAP] = sub_801A784,
-  [AI_ACTION_ATTACK_FACE_UP_NO_TRAP] = sub_801A8A4,
-  [AI_ACTION_DIRECT_ATTACK_WITH_TRAP] = sub_801ABE4,
-  [AI_ACTION_ATTACK_FACE_UP_WITH_TRAP] = sub_801AD04,
-  [AI_ACTION_3_TRIBUTE_SUMMON] = sub_801A488,
-  [AI_ACTION_ATTACK_FACE_DOWN_NO_TRAP] = sub_801AA44,
-  [AI_ACTION_ATTACK_FACE_DOWN_WITH_TRAP] = sub_801AEA4,
-  [AI_ACTION_PLACE_NON_DESTINY_BOARD_TRAP] = sub_801B084,
-  [AI_ACTION_PLACE_EQUIP_SPELL] = sub_801B178,
-  [AI_ACTION_ACTIVATE_EQUIP_SPELL_NO_TRAP] = sub_801B1B0,
-  [AI_ACTION_ACTIVATE_EQUIP_SPELL_WITH_TRAP] = sub_801B234,
-  [AI_ACTION_PLACE_NORMAL_SPELL] = sub_801B2B8,
-  [AI_ACTION_ACTIVATE_NORMAL_SPELL_NO_TRAP] = sub_801B35C,
-  [AI_ACTION_ACTIVATE_NORMAL_SPELL_WITH_TRAP] = sub_801B3AC,
-  [AI_ACTION_PLACE_RITUAL_SPELL] = sub_801B3FC,
-  [AI_ACTION_ACTIVATE_RITUAL_SPELL] = sub_801B434,
-  [AI_ACTION_MONSTER_EFFECT] = sub_801B04C,
-  [AI_ACTION_PLACE_DESTINY_BOARD_TRAP] = sub_801B0DC,
-  [AI_ACTION_PERM_CARD_DISCARD] = sub_801A104,
-  [AI_ACTION_PERM_CARD_0_TRIBUTE_SUMMON] = sub_801A1D4,
-  [AI_ACTION_PERM_CARD_1_TRIBUTE_SUMMON] = sub_801A2C4,
-  [AI_ACTION_PERM_CARD_2_TRIBUTE_SUMMON] = sub_801A3E0,
-  [AI_ACTION_PERM_CARD_3_TRIBUTE_SUMMON] = sub_801A55C,
-  [AI_ACTION_PERM_CARD_DEFENSE_POSITION] = sub_801A690,
-  [AI_ACTION_PERM_CARD_ATTACK_POSITION] = sub_801A738,
-  [AI_ACTION_PERM_CARD_DIRECT_ATTACK_NO_TRAP] = sub_801A814,
-  [AI_ACTION_PERM_CARD_ATTACK_FACE_UP_NO_TRAP] = sub_801A974,
-  [AI_ACTION_PERM_CARD_DIRECT_ATTACK_WITH_TRAP] = sub_801AC74,
-  [AI_ACTION_PERM_CARD_ATTACK_FACE_UP_WITH_TRAP] = sub_801ADD4,
-  sub_801AB14,
-  sub_801AF74,
-  sub_801B304,
-  sub_801B120,
-  sub_801B56C
+unsigned char (*gAiInitialCheckFuncs[]) (void) = {
+  [AI_ACTION_NONE] = CheckInitialAiActionForNoneAction,
+  [AI_ACTION_DISCARD] = CheckInitialAiActionForDiscard,
+  [AI_ACTION_0_TRIBUTE_SUMMON] = CheckInitialAiActionFor0TributeSummon,
+  [AI_ACTION_1_TRIBUTE_SUMMON] = CheckInitialAiActionFor1TributeSummon,
+  [AI_ACTION_2_TRIBUTE_SUMMON] = CheckInitialAiActionFor2TributeSummon,
+  [AI_ACTION_DEFENSE_POSITION] = CheckInitialAiActionForDefensePosition,
+  [AI_ACTION_ATTACK_POSITION] = CheckInitialAiActionForAttackPosition,
+  [AI_ACTION_DIRECT_ATTACK_NO_TRAP] = CheckInitialAiActionForDirectAttackNoTrap,
+  [AI_ACTION_ATTACK_FACE_UP_NO_TRAP] = CheckInitialAiActionForAttackFaceUpNoTrap,
+  [AI_ACTION_DIRECT_ATTACK_WITH_TRAP] = CheckInitialAiActionForDirectAttackWithTrap,
+  [AI_ACTION_ATTACK_FACE_UP_WITH_TRAP] = CheckInitialAiActionForAttackFaceUpWithTrap,
+  [AI_ACTION_3_TRIBUTE_SUMMON] = CheckInitialAiActionFor3TributeSummon,
+  [AI_ACTION_ATTACK_FACE_DOWN_NO_TRAP] = CheckInitialAiActionForAttackFaceDownNoTrap,
+  [AI_ACTION_ATTACK_FACE_DOWN_WITH_TRAP] = CheckInitialAiActionForAttackFaceDownWithTrap,
+  [AI_ACTION_PLACE_NON_DESTINY_BOARD_TRAP] = CheckInitialAiActionForPlaceNonDestinyBoardTrap,
+  [AI_ACTION_PLACE_EQUIP_SPELL] = CheckInitialAiActionForPlaceEquipSpell,
+  [AI_ACTION_ACTIVATE_EQUIP_SPELL_NO_TRAP] = CheckInitialAiActionForActivateEquipSpellNoTrap,
+  [AI_ACTION_ACTIVATE_EQUIP_SPELL_WITH_TRAP] = CheckInitialAiActionForActivateEquipSpellWithTrap,
+  [AI_ACTION_PLACE_NORMAL_SPELL] = CheckInitialAiActionForPlaceNormalSpell,
+  [AI_ACTION_ACTIVATE_NORMAL_SPELL_NO_TRAP] = CheckInitialAiActionForActivateNormalSpellNoTrap,
+  [AI_ACTION_ACTIVATE_NORMAL_SPELL_WITH_TRAP] = CheckInitialAiActionForActivateNormalSpellWithTrap,
+  [AI_ACTION_PLACE_RITUAL_SPELL] = CheckInitialAiActionForPlaceRitualSpell,
+  [AI_ACTION_ACTIVATE_RITUAL_SPELL] = CheckInitialAiActionForActivateRitualSpell,
+  [AI_ACTION_MONSTER_EFFECT] = CheckInitialAiActionForMonsterEffect,
+  [AI_ACTION_PLACE_DESTINY_BOARD_TRAP] = CheckInitialAiActionForPlaceDestinyBoardTrap,
+  [AI_ACTION_PERM_CARD_DISCARD] = CheckInitialAiActionForPermCardDiscard,
+  [AI_ACTION_PERM_CARD_0_TRIBUTE_SUMMON] = CheckInitialAiActionForPermCard0TributeSummon,
+  [AI_ACTION_PERM_CARD_1_TRIBUTE_SUMMON] = CheckInitialAiActionForPermCard1TributeSummon,
+  [AI_ACTION_PERM_CARD_2_TRIBUTE_SUMMON] = CheckInitialAiActionForPermCard2TributeSummon,
+  [AI_ACTION_PERM_CARD_3_TRIBUTE_SUMMON] = CheckInitialAiActionForPermCard3TributeSummon,
+  [AI_ACTION_PERM_CARD_DEFENSE_POSITION] = CheckInitialAiActionForPermCardDefensePosition,
+  [AI_ACTION_PERM_CARD_ATTACK_POSITION] = CheckInitialAiActionForPermCardAttackPosition,
+  [AI_ACTION_PERM_CARD_DIRECT_ATTACK_NO_TRAP] = CheckInitialAiActionForPermCardDirectAttackNoTrap,
+  [AI_ACTION_PERM_CARD_ATTACK_FACE_UP_NO_TRAP] = CheckInitialAiActionForPermCardAttackFaceUpNoTrap,
+  [AI_ACTION_PERM_CARD_DIRECT_ATTACK_WITH_TRAP] = CheckInitialAiActionForPermCardDirectAttackWithTrap,
+  [AI_ACTION_PERM_CARD_ATTACK_FACE_UP_WITH_TRAP] = CheckInitialAiActionForPermCardAttackFaceUpWithTrap,
+  CheckInitialAiActionForPermCardAttackFaceDownNoTrap,
+  CheckInitialAiActionForPermCardAttackFaceDownWithTrap,
+  CheckInitialAiActionForPlacePermCardSpell,
+  CheckInitialAiActionForPlacePermCardTrap,
+  CheckInitialAiActionForAction40AlwaysFalse
 };
 
 
 
 
 // ***********split?**************
-static const unsigned char g80B0B20[] = {
+static const unsigned char gChecksumTableB[] = {
   0x00, 0x21, 0x42, 0x63, 0x84, 0xA5, 0xC6, 0xE7, 0x08, 0x29, 0x4A, 0x6B, 0x8C, 0xAD, 0xCE, 0xEF,
   0x31, 0x10, 0x73, 0x52, 0xB5, 0x94, 0xF7, 0xD6, 0x39, 0x18, 0x7B, 0x5A, 0xBD, 0x9C, 0xFF, 0xDE,
   0x62, 0x43, 0x20, 0x01, 0xE6, 0xC7, 0xA4, 0x85, 0x6A, 0x4B, 0x28, 0x09, 0xEE, 0xCF, 0xAC, 0x8D,
@@ -13636,7 +13636,7 @@ static const unsigned char g80B0B20[] = {
   0x2E, 0x0F, 0x6C, 0x4D, 0xAA, 0x8B, 0xE8, 0xC9, 0x26, 0x07, 0x64, 0x45, 0xA2, 0x83, 0xE0, 0xC1,
   0x1F, 0x3E, 0x5D, 0x7C, 0x9B, 0xBA, 0xD9, 0xF8, 0x17, 0x36, 0x55, 0x74, 0x93, 0xB2, 0xD1, 0xF0
 };
-static const unsigned char g80B0C20[] = {
+static const unsigned char gChecksumTableA[] = {
   0x00, 0x89, 0x12, 0x9B, 0x24, 0xAD, 0x36, 0xBF, 0x48, 0xC1, 0x5A, 0xD3, 0x6C, 0xE5, 0x7E, 0xF7,
   0x81, 0x08, 0x93, 0x1A, 0xA5, 0x2C, 0xB7, 0x3E, 0xC9, 0x40, 0xDB, 0x52, 0xED, 0x64, 0xFF, 0x76,
   0x02, 0x8B, 0x10, 0x99, 0x26, 0xAF, 0x34, 0xBD, 0x4A, 0xC3, 0x58, 0xD1, 0x6E, 0xE7, 0x7C, 0xF5,
@@ -13657,23 +13657,23 @@ static const unsigned char g80B0C20[] = {
 
 //some kind of crc check?
 // unused?
-static unsigned short sub_801B5F0 (int arg0, u8* arg1) {
+static unsigned short CalcCrc16MsbFirst (int arg0, u8* arg1) {
   unsigned short ret = 0xFFFF;
   while (--arg0 >= 0) {
     u32 temp = ret << 8;
-    ret = g80B0B20[ret >> 8 ^ *arg1] ^ temp;
+    ret = gChecksumTableB[ret >> 8 ^ *arg1] ^ temp;
     arg1++;
   }
   return ~ret;
 }
 
 // unused?
-static unsigned short sub_801B630 (int arg0, u8* arg1) {
+static unsigned short CalcCrc16Reflected (int arg0, u8* arg1) {
   unsigned short ret = 0xFFFF;
   while (--arg0 >= 0) {
     unsigned short temp = ret >> 8;
     u8 temp2 = ret ^ *arg1;
-    ret = g80B0C20[temp2] ^ temp;
+    ret = gChecksumTableA[temp2] ^ temp;
     arg1++;
   }
   return ~ret;
