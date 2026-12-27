@@ -1101,7 +1101,7 @@ extern unsigned char * gOverworldEntitySprites[];
 extern u16 gBgTileOffsetTable[];
 extern u16 gEntityTileOffsets[];
 extern u16 gReactionBubbleOffsets[];
-extern struct Script* gNullScript;
+extern struct Script gNullScript;
 
 void UpdateObjectElevation(u8);
 void LoadObjectCurrentSpriteFrame(int);

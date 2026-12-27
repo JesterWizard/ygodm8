@@ -45,13 +45,22 @@ Words are attributed to their object through `ygodm8.map`, so data blobs
 ## Status (shift 0x00800000)
 
 ```
-relocated=7836  fixed-symbol=2875  fixed-other=57439  other=0
+relocated=26073  fixed-symbol=380  fixed-other=41697  other=0
 ```
+
+Progress since the first measurement (relocated 7836, fixed-symbol 2875):
+
+- Typed function-pointer tables (PR #216): 605 entries.
+- `gMapData` fields and the `Script` structs they reach (PR #217): 15865 fields.
+- `gNullScript` region (this change): the 588-record `Script` array at
+  `0x08F04040` (plus 31 records reached from it by flag pointers, validated
+  as `Script` records) is 1767 more fields. `gNullScript` itself is a
+  `struct Script` object, not a pointer.
 
 - `other = 0`: no byte changes beyond the pointer moves. The linker relocates
   every reference that goes through a symbol.
-- `fixed-symbol = 2875`:
-  - 2863 are in six data blobs (`data/data4.o` holds most of them).
+- `fixed-symbol = 380`:
+  - 368 are in data blobs (`data/data4.o` holds 334 of them; not yet decoded).
   - 12 are in code-section objects:
     - `asm/code_80584B4.o` (`0x08059210`): a literal pool hand-encoded as
       `.byte` lines, holding `0x08AEA8D0`. The `.4byte` pool
