@@ -52,6 +52,8 @@ SECTIONS
     g201EE68 = 0x201EE68;
     gCardNameWorkingBuffer = 0x201EE70;
     gCardNameRenderBuffer = 0x201EEE0;
+    g201EF50 = 0x201EF50;
+    g201EFC0 = 0x201EFC0;
 
     . = 0x02020A00;
     .ewram : {
