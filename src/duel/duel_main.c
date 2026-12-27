@@ -2457,6 +2457,57 @@ void sub_8023720 (void) {
   }
 }
 
+__attribute__((section(".textsub802382C")))
+void sub_802382C (void) {
+  u32 *oam;
+  u32 *oam2;
+  u32 *start;
+  u32 *nextOam;
+  struct Unk8f **gptr;
+  struct Unk8f **tbl;
+  struct Unk8f *temp;
+  unsigned i;
+  start = gOamBuffer + 6;
+  tbl = gFC4A8C;
+  temp = tbl[16];
+  /* The intermediate nextOam assignments are load-bearing for
+     byte-matching: they keep the oam copy from start (and the oam2
+     computation from oam) from being folded away, matching retail's
+     register allocation (gptr in r8, oam2 in ip). */
+  nextOam = start + 2;
+  oam = start;
+  i = 0;
+  gptr = tbl;
+  nextOam = oam + 2;
+  oam2 = nextOam;
+  {
+    u32 v;
+    for (i = 0; i < temp->unk1; i++) {
+      v = ((temp->unk4[i].unk2 << 16) | temp->unk4[i].unk0) & 0xFFFFF3FF;
+      *oam = v;
+      *oam = v;
+      oam++;
+      *oam = temp->unk4[i].unk4 & 0xFFFFF3FF;
+      *oam |= 0xC00;
+      oam++;
+    }
+  }
+  temp = gptr[17];
+  oam = oam2;
+  {
+    u32 v;
+    for (i = 0; i < temp->unk1; i++) {
+      v = ((temp->unk4[i].unk2 << 16) | temp->unk4[i].unk0) & 0xFFFFF3FF;
+      *oam = v;
+      *oam = v;
+      oam++;
+      *oam = temp->unk4[i].unk4 & 0xFFFFF3FF;
+      *oam |= 0xC00;
+      oam++;
+    }
+  }
+}
+
 __attribute__((section(".textsub8023EF8")))
 void sub_8023EF8 (unsigned char arg0) {
   struct Unk8f *temp = gFC4A8C[arg0];
