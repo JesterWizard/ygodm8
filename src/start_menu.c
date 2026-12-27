@@ -121,7 +121,6 @@ static void sub_8005894 (void) {
   CopyStringTilesToVRAMBuffer(&gBgVram.cbb2[0x5520], sText_Deck, 0x901);
 }
 
-/*
 static void sub_80059D4 (void) {
   u16 i;
   for (i = 0; i < 128; i++) {
@@ -138,13 +137,16 @@ static void sub_80059D4 (void) {
   REG_IE = 1;
   REG_DISPSTAT = 8;
   REG_DISPCNT = 0x3C00;
-  gBG2HOFS = 0xFFB0;
-  gBG2VOFS = 0xFFC8;
+  // The do-while wrappers are load-bearing: their loop-depth ref
+  // weighting raises the wrapped BG*OFS address pseudos' global-alloc
+  // priority so they take r7/ip/r8/r9/sl ahead of gBG3HOFS and the
+  // gBG1 pair, matching retail (same idiom as in cutscene.c).
+  do { gBG2HOFS = 0xFFB0; } while (0);
+  do { gBG2VOFS = 0xFFC8; } while (0);
   gBG3HOFS = 0;
-  gBG3VOFS = 0;
-  gBG0VOFS = 0;
-  gBG0HOFS = 0;
-  gBG0VOFS = 0;
+  do { gBG3VOFS = 0; } while (0);
+  do { gBG0HOFS = 0; } while (0);
+  do { gBG0VOFS = 0; } while (0);
   gBG1HOFS = 0;
   gBG1VOFS = 0;
   LoadBgOffsets();
@@ -153,150 +155,6 @@ static void sub_80059D4 (void) {
   gBLDCNT = 0xE8;
   gBLDY = 8;
   LoadBlendingRegs();
-}*/
-
-NAKED
-static void sub_80059D4 (void) {
-  asm_unified("\n\
-  push {r4, r5, r6, r7, lr}\n\
-	mov r7, sl\n\
-	mov r6, sb\n\
-	mov r5, r8\n\
-	push {r5, r6, r7}\n\
-	movs r4, #0\n\
-	ldr r7, _08005ABC\n\
-	ldr r0, _08005AC0\n\
-	mov ip, r0\n\
-	ldr r1, _08005AC4\n\
-	mov r8, r1\n\
-	ldr r2, _08005AC8\n\
-	mov sb, r2\n\
-	ldr r0, _08005ACC\n\
-	mov sl, r0\n\
-	ldr r3, _08005AD0\n\
-	movs r6, #0\n\
-	movs r5, #0xa0\n\
-_080059F8:\n\
-	lsls r0, r4, #3\n\
-	adds r0, r0, r3\n\
-	strh r5, [r0]\n\
-	lsls r2, r4, #2\n\
-	adds r0, r2, #1\n\
-	lsls r0, r0, #1\n\
-	adds r0, r0, r3\n\
-	movs r1, #0xf0\n\
-	strh r1, [r0]\n\
-	adds r0, r2, #2\n\
-	lsls r0, r0, #1\n\
-	adds r0, r0, r3\n\
-	movs r1, #0xc0\n\
-	lsls r1, r1, #4\n\
-	strh r1, [r0]\n\
-	adds r2, #3\n\
-	lsls r2, r2, #1\n\
-	adds r2, r2, r3\n\
-	strh r6, [r2]\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r4, r0, #0x10\n\
-	cmp r4, #0x7f\n\
-	bls _080059F8\n\
-	ldr r1, _08005AD4\n\
-	ldr r2, _08005AD8\n\
-	adds r0, r2, #0\n\
-	strh r0, [r1]\n\
-	adds r1, #2\n\
-	ldr r2, _08005ADC\n\
-	adds r0, r2, #0\n\
-	strh r0, [r1]\n\
-	adds r1, #2\n\
-	ldr r2, _08005AE0\n\
-	adds r0, r2, #0\n\
-	strh r0, [r1]\n\
-	adds r1, #2\n\
-	ldr r2, _08005AE4\n\
-	adds r0, r2, #0\n\
-	strh r0, [r1]\n\
-	ldr r0, _08005AE8\n\
-	movs r1, #1\n\
-	strh r1, [r0]\n\
-	subs r0, #8\n\
-	strh r1, [r0]\n\
-	ldr r0, _08005AEC\n\
-	movs r4, #8\n\
-	strh r4, [r0]\n\
-	movs r1, #0x80\n\
-	lsls r1, r1, #0x13\n\
-	movs r2, #0xf0\n\
-	lsls r2, r2, #6\n\
-	adds r0, r2, #0\n\
-	strh r0, [r1]\n\
-	ldr r1, _08005AF0\n\
-	adds r0, r1, #0\n\
-	strh r0, [r7]\n\
-	ldr r2, _08005AF4\n\
-	adds r0, r2, #0\n\
-	mov r1, ip\n\
-	strh r0, [r1]\n\
-	movs r0, #0\n\
-	ldr r2, _08005AF8\n\
-	strh r0, [r2]\n\
-	mov r1, r8\n\
-	strh r0, [r1]\n\
-	mov r2, sb\n\
-	strh r0, [r2]\n\
-	mov r1, sl\n\
-	strh r0, [r1]\n\
-	ldr r2, _08005AFC\n\
-	strh r0, [r2]\n\
-	ldr r1, _08005B00\n\
-	strh r0, [r1]\n\
-	bl LoadBgOffsets\n\
-	ldr r1, _08005B04\n\
-	ldr r2, _08005B08\n\
-	adds r0, r2, #0\n\
-	strh r0, [r1]\n\
-	adds r1, #4\n\
-	ldr r2, _08005B0C\n\
-	adds r0, r2, #0\n\
-	strh r0, [r1]\n\
-	ldr r1, _08005B10\n\
-	movs r0, #0xe8\n\
-	strh r0, [r1]\n\
-	ldr r0, _08005B14\n\
-	strh r4, [r0]\n\
-	bl LoadBlendingRegs\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_08005ABC: .4byte gBG2HOFS\n\
-_08005AC0: .4byte gBG2VOFS\n\
-_08005AC4: .4byte gBG3VOFS\n\
-_08005AC8: .4byte gBG0HOFS\n\
-_08005ACC: .4byte gBG0VOFS\n\
-_08005AD0: .4byte 0x02018400\n\
-_08005AD4: .4byte 0x04000008\n\
-_08005AD8: .4byte 0x00001C09\n\
-_08005ADC: .4byte 0x00001D09\n\
-_08005AE0: .4byte 0x00001F0E\n\
-_08005AE4: .4byte 0x00001E03\n\
-_08005AE8: .4byte 0x04000208\n\
-_08005AEC: .4byte 0x04000004\n\
-_08005AF0: .4byte 0x0000FFB0\n\
-_08005AF4: .4byte 0x0000FFC8\n\
-_08005AF8: .4byte gBG3HOFS\n\
-_08005AFC: .4byte gBG1HOFS\n\
-_08005B00: .4byte gBG1VOFS\n\
-_08005B04: .4byte 0x04000040\n\
-_08005B08: .4byte 0x000038B8\n\
-_08005B0C: .4byte 0x00002878\n\
-_08005B10: .4byte gBLDCNT\n\
-_08005B14: .4byte gBLDY");
 }
 
 void InitStartMenu (void) {

@@ -811,6 +811,32 @@ void ClearSortRangeStack (void) {
 }
 asm(".align 2, 0");
 
+// Placed in its own section so it lands at 0x08034994 in the middle of the
+// still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
+// Bubble-sorts gSortableEntries by sortKey, ascending, until a pass
+// makes no swaps.
+__attribute__((section(".text5_8034994")))
+void sub_8034994 (void) {
+  struct SortableEntry tempEntry;
+  u16 i;
+  u16 pass;
+  int swapped;
+  pass = 0;
+  do {
+    swapped = 0;
+    for (i = 0; i < gCardSortContext.cardCount - 1 - pass; i++) {
+      if (gSortableEntries[i].sortKey < gSortableEntries[i + 1].sortKey) {
+        tempEntry = gSortableEntries[i];
+        gSortableEntries[i] = gSortableEntries[i + 1];
+        gSortableEntries[i + 1] = tempEntry;
+        swapped = 1;
+      }
+    }
+    pass++;
+  } while (swapped == TRUE);
+}
+asm(".align 2, 0");
+
 extern void (*g8E0CC28[])(void);
 __attribute__((section(".text_8034A38")))
 void SortCardsAccordingToContext (void) {
