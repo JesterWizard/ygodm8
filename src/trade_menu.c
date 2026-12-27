@@ -5965,3 +5965,28 @@ void sub_803D2A8 (void) {
   LoadCharblock4();
 }
 asm(".align 2, 0");
+
+extern void (*g8E0CEB0[])(u8);
+__attribute__((section(".text_803D324")))
+void sub_803D324 (void) {
+  u8 i = 0;
+  void (**funcTable)(u8) = g8E0CEB0;
+  u8* ptr = &g2023E71;
+  for (; i < 5; i++) {
+    SetCardInfo((u16)sub_80383E4(i));
+    sub_803C4A4(i);
+    sub_803D768(i);
+    sub_803C6BC(i);
+    funcTable[*ptr](i);
+    sub_803D7F8(i);
+  }
+  sub_803D6F8();
+  sub_803CEF8();
+  sub_803D934();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock3();
+  LoadCharblock4();
+}
+asm(".align 2, 0");
