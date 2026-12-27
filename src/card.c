@@ -729,190 +729,48 @@ void sub_800B618(void *r6) //card details screen gfx
 }
 
 //unused?
-NAKED
-static void sub_800B884(void)
-{
-    asm_unified("\n\
-    push {r4, r5, r6, r7, lr}\n\
-	mov r7, r8\n\
-	push {r7}\n\
-	ldr r0, _0800B954\n\
-	ldrh r6, [r0, #0x10]\n\
-	ldr r0, _0800B958\n\
-	cmp r6, r0\n\
-	bne _0800B896\n\
-	b _0800B9F4\n\
-_0800B896:\n\
-	movs r0, #0xc8\n\
-	lsls r0, r0, #2\n\
-	cmp r6, r0\n\
-	bls _0800B8A0\n\
-	adds r6, r0, #0\n\
-_0800B8A0:\n\
-	movs r4, #0xfa\n\
-	lsls r4, r4, #2\n\
-	adds r0, r6, #0\n\
-	adds r1, r4, #0\n\
-	bl __umodsi3\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-	subs r0, r6, r0\n\
-	adds r1, r4, #0\n\
-	bl __divsi3\n\
-	adds r4, r0, #0\n\
-	lsls r4, r4, #0x18\n\
-	lsrs r4, r4, #0x18\n\
-	lsls r0, r4, #5\n\
-	subs r0, r0, r4\n\
-	lsls r0, r0, #2\n\
-	adds r0, r0, r4\n\
-	lsls r0, r0, #3\n\
-	subs r0, r6, r0\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r6, r0, #0x10\n\
-	movs r5, #0x64\n\
-	adds r0, r6, #0\n\
-	movs r1, #0x64\n\
-	bl __umodsi3\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-	subs r0, r6, r0\n\
-	movs r1, #0x64\n\
-	bl __divsi3\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r7, r0, #0x18\n\
-	adds r0, r7, #0\n\
-	muls r0, r5, r0\n\
-	subs r0, r6, r0\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r6, r0, #0x10\n\
-	adds r0, r6, #0\n\
-	movs r1, #0xa\n\
-	bl __umodsi3\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-	subs r0, r6, r0\n\
-	movs r1, #0xa\n\
-	bl __divsi3\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	lsls r0, r5, #2\n\
-	adds r0, r0, r5\n\
-	lsls r0, r0, #1\n\
-	subs r0, r6, r0\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	mov r8, r0\n\
-	movs r6, #4\n\
-	cmp r4, #0\n\
-	bne _0800B92C\n\
-	movs r6, #3\n\
-	cmp r7, #0\n\
-	bne _0800B92C\n\
-	movs r6, #1\n\
-	cmp r5, #0\n\
-	beq _0800B92C\n\
-	movs r6, #2\n\
-_0800B92C:\n\
-	ldr r4, _0800B95C\n\
-	cmp r6, #2\n\
-	bls _0800B968\n\
-	ldr r0, _0800B960\n\
-	adds r1, r7, r0\n\
-	movs r0, #0xff\n\
-	ands r1, r0\n\
-	lsls r1, r1, #8\n\
-	ldr r2, _0800B960\n\
-	adds r0, r7, r2\n\
-	movs r2, #0xff\n\
-	lsls r2, r2, #8\n\
-	ands r0, r2\n\
-	asrs r0, r0, #8\n\
-	orrs r1, r0\n\
-	ldr r2, _0800B964\n\
-	adds r0, r4, #0\n\
-	bl sub_8020968\n\
-	b _0800B974\n\
-	.align 2, 0\n\
-_0800B954: .4byte gCardInfo\n\
-_0800B958: .4byte 0x0000FFFF\n\
-_0800B95C: .4byte 0x02004420\n\
-_0800B960: .4byte 0x0000824F\n\
-_0800B964: .4byte 0x00000901\n\
-_0800B968:\n\
-	ldr r1, _0800B99C\n\
-	movs r2, #0x80\n\
-	lsls r2, r2, #1\n\
-	adds r0, r4, #0\n\
-	bl sub_8020968\n\
-_0800B974:\n\
-	adds r4, #0x20\n\
-	cmp r6, #1\n\
-	bls _0800B9A8\n\
-	ldr r0, _0800B9A0\n\
-	adds r1, r5, r0\n\
-	movs r0, #0xff\n\
-	ands r1, r0\n\
-	lsls r1, r1, #8\n\
-	ldr r2, _0800B9A0\n\
-	adds r0, r5, r2\n\
-	movs r2, #0xff\n\
-	lsls r2, r2, #8\n\
-	ands r0, r2\n\
-	asrs r0, r0, #8\n\
-	orrs r1, r0\n\
-	ldr r2, _0800B9A4\n\
-	adds r0, r4, #0\n\
-	bl sub_8020968\n\
-	b _0800B9B4\n\
-	.align 2, 0\n\
-_0800B99C: .4byte 0x00004081\n\
-_0800B9A0: .4byte 0x0000824F\n\
-_0800B9A4: .4byte 0x00000901\n\
-_0800B9A8:\n\
-	ldr r1, _0800B9DC\n\
-	movs r2, #0x80\n\
-	lsls r2, r2, #1\n\
-	adds r0, r4, #0\n\
-	bl sub_8020968\n\
-_0800B9B4:\n\
-	adds r4, #0x60\n\
-	cmp r6, #0\n\
-	beq _0800B9E8\n\
-	ldr r1, _0800B9E0\n\
-	add r1, r8\n\
-	movs r0, #0xff\n\
-	ands r1, r0\n\
-	lsls r1, r1, #8\n\
-	ldr r0, _0800B9E0\n\
-	add r0, r8\n\
-	movs r2, #0xff\n\
-	lsls r2, r2, #8\n\
-	ands r0, r2\n\
-	asrs r0, r0, #8\n\
-	orrs r1, r0\n\
-	ldr r2, _0800B9E4\n\
-	adds r0, r4, #0\n\
-	bl sub_8020968\n\
-	b _0800B9F4\n\
-	.align 2, 0\n\
-_0800B9DC: .4byte 0x00004081\n\
-_0800B9E0: .4byte 0x0000824F\n\
-_0800B9E4: .4byte 0x00000901\n\
-_0800B9E8:\n\
-	ldr r1, _0800BA00\n\
-	movs r2, #0x80\n\
-	lsls r2, r2, #1\n\
-	adds r0, r4, #0\n\
-	bl sub_8020968\n\
-_0800B9F4:\n\
-	pop {r3}\n\
-	mov r8, r3\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0800BA00: .4byte 0x00004081");
+static void sub_800B884(void) {
+  u16 n;
+  u8 th;
+  u8 h;
+  u8 t;
+  u8 o;
+  u8 f;
+  u32 dst;
+  n = gCardInfo.id;
+  if (n == 0xffff)
+    return;
+  if (n > 800)
+    n = 800;
+  th = (n - n % 1000) / 1000;
+  n = n - th * 1000;
+  h = (n - n % 100) / 100;
+  n = n - h * 100;
+  t = (n - n % 10) / 10;
+  o = n - t * 10;
+  if (th != 0)
+    f = 4;
+  else if (h != 0)
+    f = 3;
+  else if (t != 0)
+    f = 2;
+  else
+    f = 1;
+  dst = 0x2004420;
+  if (f > 2)
+    sub_8020968((void*)dst, (((h + 0x824f) & 0xff) << 8) | (((h + 0x824f) & 0xff00) >> 8), 0x901);
+  else
+    sub_8020968((void*)dst, 0x4081, 0x100);
+  dst += 32;
+  if (f > 1)
+    sub_8020968((void*)dst, (((t + 0x824f) & 0xff) << 8) | (((t + 0x824f) & 0xff00) >> 8), 0x901);
+  else
+    sub_8020968((void*)dst, 0x4081, 0x100);
+  dst += 96;
+  if (f != 0)
+    sub_8020968((void*)dst, (((o + 0x824f) & 0xff) << 8) | (((o + 0x824f) & 0xff00) >> 8), 0x901);
+  else
+    sub_8020968((void*)dst, 0x4081, 0x100);
 }
 
 NAKED
