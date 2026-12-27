@@ -66,3 +66,10 @@ void sub_805AA80(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *tra
   track->cmdPtr++;
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_805AA8C")))
+void sub_805AA8C(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track) {
+  track->tone.length = *track->cmdPtr;
+  track->cmdPtr++;
+}
+asm(".align 2, 0");

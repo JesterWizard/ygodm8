@@ -1094,6 +1094,8 @@ SECTIONS
         asm/code_80584B4.o(.text_after_sub_805AA74);
         src/code_805A994.o(.text_805AA80);
         asm/code_80584B4.o(.text_after_sub_805AA80);
+        src/code_805A994.o(.text_805AA8C);
+        asm/code_80584B4.o(.text_after_sub_805AA8C);
         /* libgcc members in retail order (template lesson: archive extraction
          * order != retail order; sizes are identical, only placement differed). */
         *libgcc.a:_call_via_rX.o(.text);
