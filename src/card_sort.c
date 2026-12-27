@@ -785,3 +785,9 @@ void sub_8033EB8 (void) {
     gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
   }
 }
+
+__attribute__((section(".text_8034DE8")))
+void ClearSortRangeStack (void) {
+  gSortRangeStack->size = 0;
+}
+asm(".align 2, 0");

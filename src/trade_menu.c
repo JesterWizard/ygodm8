@@ -5735,3 +5735,51 @@ void sub_8039534 (u8 arg0) {
   *ptr = gDigitBufferU16[3] + 7 | 0x5000;
   ptr[1] = gDigitBufferU16[4] + 7 | 0x5000;
 }
+
+__attribute__((section(".text_803A520")))
+void sub_803A520 (void) {
+  u16 *oam = (u16 *)0x2018460;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
+
+__attribute__((section(".text_803A544")))
+void sub_803A544 (void) {
+  u16 *oam = (u16 *)0x2018468;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
+
+__attribute__((section(".text_803BF50")))
+void sub_803BF50 (void) {
+  u16 *oam = (u16 *)0x2018460;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
+asm(".align 2, 0");
+
+__attribute__((section(".text_803BF74")))
+void sub_803BF74 (void) {
+  u16 *oam = (u16 *)0x2018468;
+  *oam++ = 0x200;
+  *oam++ = 0;
+  *oam++ = 0;
+  *oam = 0x100;
+}
+asm(".align 2, 0");
+
+__attribute__((section(".text_803D3A0")))
+static void sub_803D3A0 (void) {
+  SetCardInfo(sub_80383E4(2));
+  sub_803C6BC(2);
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadCharblock3();
+}
+asm(".align 2, 0");

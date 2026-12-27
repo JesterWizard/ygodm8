@@ -1556,3 +1556,9 @@ void sub_8006958 (void) {
     }
   }
 }
+
+__attribute__((section(".text_800759C")))
+void ClearPlayerName (void) {
+  bzero(gPlayerName, 19);
+}
+asm(".align 2, 0");
