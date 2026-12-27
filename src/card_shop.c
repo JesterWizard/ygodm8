@@ -1398,124 +1398,29 @@ static void MoveCursorRightInBuyShop (void) {
   sCardShop.cursorColumn = 0;
 }
 
-/*
+static inline s16 SafeRowWrapAroundInline (s16 row) {
+  if (row < 0)
+    row += sCardShop.numRows;
+  else if (row >= sCardShop.numRows)
+    row -= sCardShop.numRows;
+  return row;
+}
+
 static void sub_802DAF8 (int arg0) {
   u8 arg0_u8 = arg0;
   s16 temp = sCardShop.firstVisibleRow + arg0_u8;
   u8 i;
-
-  if (temp < 0)
-    temp += sCardShop.numRows;
-  else if (temp >= sCardShop.numRows)
-    temp -= sCardShop.numRows;
-
-  for (i = 0; i < 7; i++) {
-    u16 temp2 = sCardShop.unkD2[temp * 7 + i + 1];
-    if (temp2)
-      if (!gShopTempCardQty[temp2])
+  temp = SafeRowWrapAroundInline(temp);
+  for (i = 0; i < SHOP_BOARD_NUM_COLS; i++) {
+    u16 cardId = sCardShop.unkD2[temp * SHOP_BOARD_NUM_COLS + i + 1];
+    if (cardId)
+      if (!gShopTempCardQty[cardId])
         *sCardShop.unk0[arg0_u8][i] = CARD_NONE;
       else
-        *sCardShop.unk0[arg0_u8][i] = temp2;
+        *sCardShop.unk0[arg0_u8][i] = cardId;
     else
-      *sCardShop.unk0[arg0_u8][i] = temp2;
+      *sCardShop.unk0[arg0_u8][i] = cardId;
   }
-}*/
-
-NAKED
-static void sub_802DAF8 (int arg0) {
-  asm_unified("  push {r4, r5, r6, r7, lr}\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	ldr r1, _0802DB20\n\
-	ldr r2, _0802DB24\n\
-	adds r0, r1, r2\n\
-	ldrh r0, [r0]\n\
-	adds r0, r0, r5\n\
-	lsls r0, r0, #0x10\n\
-	asrs r3, r0, #0x10\n\
-	adds r2, r3, #0\n\
-	adds r7, r1, #0\n\
-	cmp r2, #0\n\
-	bge _0802DB28\n\
-	movs r4, #0xe4\n\
-	lsls r4, r4, #3\n\
-	adds r0, r7, r4\n\
-	ldrh r0, [r0]\n\
-	adds r0, r2, r0\n\
-	b _0802DB3A\n\
-	.align 2, 0\n\
-_0802DB20: .4byte 0x02022450\n\
-_0802DB24: .4byte 0x0000071E\n\
-_0802DB28:\n\
-	movs r1, #0xe4\n\
-	lsls r1, r1, #3\n\
-	adds r0, r7, r1\n\
-	ldrh r1, [r0]\n\
-	movs r4, #0\n\
-	ldrsh r0, [r0, r4]\n\
-	cmp r2, r0\n\
-	blt _0802DB3E\n\
-	subs r0, r2, r1\n\
-_0802DB3A:\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r3, r0, #0x10\n\
-_0802DB3E:\n\
-	movs r4, #0\n\
-	lsls r0, r5, #3\n\
-	ldr r6, _0802DB7C\n\
-	lsls r1, r3, #0x10\n\
-	asrs r1, r1, #0x10\n\
-	lsls r2, r1, #3\n\
-	subs r2, r2, r1\n\
-	mov ip, r2\n\
-	subs r0, r0, r5\n\
-	lsls r2, r0, #2\n\
-_0802DB52:\n\
-	mov r1, ip\n\
-	adds r0, r1, r4\n\
-	adds r0, #1\n\
-	lsls r0, r0, #1\n\
-	adds r1, r6, #0\n\
-	adds r1, #0xd2\n\
-	adds r0, r0, r1\n\
-	ldrh r1, [r0]\n\
-	cmp r1, #0\n\
-	beq _0802DB8C\n\
-	ldr r0, _0802DB80\n\
-	adds r0, r1, r0\n\
-	ldrb r3, [r0]\n\
-	cmp r3, #0\n\
-	bne _0802DB84\n\
-	lsls r0, r4, #2\n\
-	adds r0, r0, r2\n\
-	adds r0, r0, r6\n\
-	ldr r0, [r0]\n\
-	strh r3, [r0]\n\
-	b _0802DB96\n\
-	.align 2, 0\n\
-_0802DB7C: .4byte 0x02022450\n\
-_0802DB80: .4byte 0x02022120\n\
-_0802DB84:\n\
-	lsls r0, r4, #2\n\
-	adds r0, r0, r2\n\
-	adds r0, r0, r6\n\
-	b _0802DB92\n\
-_0802DB8C:\n\
-	lsls r0, r4, #2\n\
-	adds r0, r0, r2\n\
-	adds r0, r0, r7\n\
-_0802DB92:\n\
-	ldr r0, [r0]\n\
-	strh r1, [r0]\n\
-_0802DB96:\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #6\n\
-	bls _0802DB52\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0");
 }
 
 static void SetNextSortModeInBuyShop (void) {
@@ -2310,106 +2215,29 @@ static void sub_802F250 (void) {
     *ptr++ &= 0xF000;
 }
 
-NAKED
 static void sub_802F2EC (void) {
-  asm_unified("push {r4, r5, r6, lr}\n\
-	ldr r4, _0802F39C\n\
-	movs r5, #0\n\
-	ldr r2, _0802F3A0\n\
-	ldrh r0, [r2, #0x10]\n\
-	cmp r0, #0\n\
-	beq _0802F378\n\
-	ldr r1, _0802F3A4\n\
-	adds r0, r1, #0\n\
-	strh r0, [r4]\n\
-	adds r4, #2\n\
-	adds r1, #1\n\
-	adds r0, r1, #0\n\
-	strh r0, [r4]\n\
-	adds r4, #2\n\
-	adds r1, #1\n\
-	adds r0, r1, #0\n\
-	strh r0, [r4]\n\
-	adds r4, #2\n\
-	adds r1, #1\n\
-	adds r0, r1, #0\n\
-	strh r0, [r4]\n\
-	adds r4, #2\n\
-	adds r1, #1\n\
-	adds r0, r1, #0\n\
-	strh r0, [r4]\n\
-	adds r4, #2\n\
-	adds r1, #1\n\
-	adds r0, r1, #0\n\
-	strh r0, [r4]\n\
-	adds r4, #2\n\
-	adds r1, #0x2b\n\
-	adds r0, r1, #0\n\
-	strh r0, [r4]\n\
-	adds r4, #2\n\
-	movs r5, #7\n\
-	ldr r1, _0802F3A8\n\
-	ldrh r0, [r2, #0x10]\n\
-	adds r0, r0, r1\n\
-	ldrb r0, [r0]\n\
-	movs r1, #1\n\
-	bl ConvertU16ToDigitBuffer\n\
-	movs r1, #0\n\
-	ldr r2, _0802F3AC\n\
-	ldrb r0, [r2]\n\
-	cmp r0, #0xa\n\
-	beq _0802F378\n\
-	ldr r0, _0802F3B0\n\
-	adds r6, r0, #0\n\
-	ldr r0, _0802F3B4\n\
-	adds r3, r0, #0\n\
-_0802F354:\n\
-	adds r0, r1, r2\n\
-	ldrb r0, [r0]\n\
-	adds r0, r6, r0\n\
-	orrs r0, r3\n\
-	strh r0, [r4]\n\
-	adds r4, #2\n\
-	adds r0, r1, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r1, r0, #0x18\n\
-	adds r0, r5, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	cmp r1, #2\n\
-	bhi _0802F378\n\
-	adds r0, r1, r2\n\
-	ldrb r0, [r0]\n\
-	cmp r0, #0xa\n\
-	bne _0802F354\n\
-_0802F378:\n\
-	cmp r5, #9\n\
-	bhi _0802F394\n\
-	movs r2, #0xf0\n\
-	lsls r2, r2, #8\n\
-_0802F380:\n\
-	ldrh r0, [r4]\n\
-	adds r1, r2, #0\n\
-	ands r1, r0\n\
-	strh r1, [r4]\n\
-	adds r4, #2\n\
-	adds r0, r5, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	cmp r5, #9\n\
-	bls _0802F380\n\
-_0802F394:\n\
-	pop {r4, r5, r6}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0802F39C: .4byte 0x02010040\n\
-_0802F3A0: .4byte gCardInfo\n\
-_0802F3A4: .4byte 0x0000D152\n\
-_0802F3A8: .4byte 0x02022120\n\
-_0802F3AC: .4byte 0x02021BD0\n\
-_0802F3B0: .4byte 0x00000195\n\
-_0802F3B4: .4byte 0xFFFFD000");
+  u16 *ptr = (u16 *)0x2010040;
+  u8 i = 0;
+  u8 j;
+  if (gCardInfo.id != 0) {
+    *ptr++ = 0xD152;
+    *ptr++ = 0xD153;
+    *ptr++ = 0xD154;
+    *ptr++ = 0xD155;
+    *ptr++ = 0xD156;
+    *ptr++ = 0xD157;
+    *ptr++ = 0xD182;
+    i = 7;
+    ConvertU16ToDigitBuffer(gShopTempCardQty[gCardInfo.id], DIGIT_FLAG_ALIGN_LEFT);
+    j = 0;
+    while (j <= 2 && gDigitBufferU16[j] != DIGIT_TERMINATOR) {
+      *ptr++ = (gDigitBufferU16[j] + 0x195) | -0x3000;
+      j++;
+      i++;
+    }
+  }
+  for (; i < 10; i++)
+    *ptr++ &= 0xF000;
 }
 
 NAKED
@@ -2778,132 +2606,24 @@ static void sub_802F9E8 (void) {
   sub_803028C();
 }
 
-/*
 static void sub_802FB08 (void) {
-  u32* oam = (u32*)gOamBuffer;
-  u32 r1 = g80CDE64[sCardShop.cursorColumn] << 16;
-  r1 &= 0x1FF0000;
-  r1 |= g80CDE5A[sCardShop.cursorRow] & 0xFF;
-  r1 |= 0x80000000;
-  oam[0] = r1;
+  u32 *oam = (u32 *)gOamBuffer;
+  oam[0] = ((g80CDE64[sCardShop.cursorColumn] << 16) & 0x01FF0000)
+         | (g80CDE5A[sCardShop.cursorRow] & 0xFF)
+         | 0x80000000;
   oam[1] = 0x8800;
-}
-*/
-
-NAKED
-static void sub_802FB08 (void) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, sl\n\
-	mov r6, sb\n\
-	mov r5, r8\n\
-	push {r5, r6, r7}\n\
-	ldr r3, _0802FBDC\n\
-	ldr r0, _0802FBE0\n\
-	mov sb, r0\n\
-	ldr r2, _0802FBE4\n\
-	ldr r7, _0802FBE8\n\
-	adds r5, r2, r7\n\
-	movs r0, #0\n\
-	ldrsb r0, [r5, r0]\n\
-	lsls r0, r0, #1\n\
-	add r0, sb\n\
-	ldrh r1, [r0]\n\
-	lsls r1, r1, #0x10\n\
-	ldr r6, _0802FBEC\n\
-	ands r1, r6\n\
-	ldr r0, _0802FBF0\n\
-	mov r8, r0\n\
-	adds r7, #1\n\
-	adds r2, r2, r7\n\
-	movs r0, #0\n\
-	ldrsb r0, [r2, r0]\n\
-	lsls r0, r0, #1\n\
-	add r0, r8\n\
-	ldrb r0, [r0]\n\
-	orrs r1, r0\n\
-	movs r0, #0x80\n\
-	lsls r0, r0, #0x18\n\
-	orrs r1, r0\n\
-	str r1, [r3]\n\
-	movs r4, #0x88\n\
-	lsls r4, r4, #8\n\
-	str r4, [r3, #4]\n\
-	movs r0, #0\n\
-	ldrsb r0, [r5, r0]\n\
-	lsls r0, r0, #1\n\
-	add r0, sb\n\
-	ldrh r0, [r0]\n\
-	adds r0, #0x1e\n\
-	lsls r0, r0, #0x10\n\
-	ands r0, r6\n\
-	movs r1, #0\n\
-	ldrsb r1, [r2, r1]\n\
-	lsls r1, r1, #1\n\
-	add r1, r8\n\
-	movs r7, #0xff\n\
-	mov sl, r7\n\
-	ldrb r1, [r1]\n\
-	orrs r0, r1\n\
-	movs r1, #0x90\n\
-	lsls r1, r1, #0x18\n\
-	orrs r0, r1\n\
-	str r0, [r3, #8]\n\
-	str r4, [r3, #0xc]\n\
-	movs r0, #0\n\
-	ldrsb r0, [r5, r0]\n\
-	lsls r0, r0, #1\n\
-	add r0, sb\n\
-	ldrh r1, [r0]\n\
-	lsls r1, r1, #0x10\n\
-	ands r1, r6\n\
-	movs r0, #0\n\
-	ldrsb r0, [r2, r0]\n\
-	lsls r0, r0, #1\n\
-	add r0, r8\n\
-	ldrh r0, [r0]\n\
-	adds r0, #0x1e\n\
-	ands r0, r7\n\
-	orrs r1, r0\n\
-	movs r0, #0xa0\n\
-	lsls r0, r0, #0x18\n\
-	orrs r1, r0\n\
-	str r1, [r3, #0x10]\n\
-	str r4, [r3, #0x14]\n\
-	movs r0, #0\n\
-	ldrsb r0, [r5, r0]\n\
-	lsls r0, r0, #1\n\
-	add r0, sb\n\
-	ldrh r1, [r0]\n\
-	adds r1, #0x1e\n\
-	lsls r1, r1, #0x10\n\
-	ands r1, r6\n\
-	movs r0, #0\n\
-	ldrsb r0, [r2, r0]\n\
-	lsls r0, r0, #1\n\
-	add r0, r8\n\
-	ldrh r0, [r0]\n\
-	adds r0, #0x1e\n\
-	ands r0, r7\n\
-	orrs r1, r0\n\
-	movs r0, #0xb0\n\
-	lsls r0, r0, #0x18\n\
-	orrs r1, r0\n\
-	str r1, [r3, #0x18]\n\
-	str r4, [r3, #0x1c]\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0802FBDC: .4byte gOamBuffer\n\
-_0802FBE0: .4byte 0x080CDE64\n\
-_0802FBE4: .4byte 0x02022450\n\
-_0802FBE8: .4byte 0x00000722\n\
-_0802FBEC: .4byte 0x01FF0000\n\
-_0802FBF0: .4byte 0x080CDE5A");
+  oam[2] = (((g80CDE64[sCardShop.cursorColumn] + 0x1E) << 16) & 0x01FF0000)
+         | (g80CDE5A[sCardShop.cursorRow] & 0xFF)
+         | 0x90000000;
+  oam[3] = 0x8800;
+  oam[4] = ((g80CDE64[sCardShop.cursorColumn] << 16) & 0x01FF0000)
+         | ((g80CDE5A[sCardShop.cursorRow] + 0x1E) & 0xFF)
+         | 0xA0000000;
+  oam[5] = 0x8800;
+  oam[6] = (((g80CDE64[sCardShop.cursorColumn] + 0x1E) << 16) & 0x01FF0000)
+         | ((g80CDE5A[sCardShop.cursorRow] + 0x1E) & 0xFF)
+         | 0xB0000000;
+  oam[7] = 0x8800;
 }
 
 // bg effect of all non-selected cards in shop grid
@@ -2948,67 +2668,16 @@ void sub_802FC88 (void) {
   REG_DISPCNT |= DISPCNT_BG0_ON;
 }
 
-/*
+
 static void sub_802FCF0 (u8 arg0) {
   u16* ptr = gBgVram.sbb1F[1] + 2;
-  *ptr = *ptr & 0xF000 | arg0 + 344;
+  *ptr = *ptr & 0xF000 | (arg0 << 2) + 344;
   ptr++;
-
-  *ptr = *ptr & 0xF000 | arg0 + 345;
+  *ptr = *ptr & 0xF000 | (arg0 << 2) + 345;
   ptr = gBgVram.sbb1F[2] + 2;
-
-  *ptr = *ptr & 0xF000 | arg0 + 346;
+  *ptr = *ptr & 0xF000 | (arg0 << 2) + 346;
   ptr++;
-
-  *ptr = *ptr & 0xF000 | arg0 + 347;
-  ptr++;
-}*/
-
-NAKED
-static void sub_802FCF0 (u8 arg0) {
-  asm_unified("push {r4, r5, lr}\n\
-	lsls r0, r0, #0x18\n\
-	ldr r2, _0802FD40\n\
-	ldrh r4, [r2]\n\
-	movs r3, #0xf0\n\
-	lsls r3, r3, #8\n\
-	adds r1, r3, #0\n\
-	ands r1, r4\n\
-	lsrs r4, r0, #0x16\n\
-	movs r5, #0xac\n\
-	lsls r5, r5, #1\n\
-	adds r0, r4, r5\n\
-	orrs r1, r0\n\
-	strh r1, [r2]\n\
-	adds r2, #2\n\
-	ldrh r1, [r2]\n\
-	adds r0, r3, #0\n\
-	ands r0, r1\n\
-	adds r5, #1\n\
-	adds r1, r4, r5\n\
-	orrs r0, r1\n\
-	strh r0, [r2]\n\
-	adds r2, #0x3e\n\
-	ldrh r1, [r2]\n\
-	adds r0, r3, #0\n\
-	ands r0, r1\n\
-	adds r5, #1\n\
-	adds r1, r4, r5\n\
-	orrs r0, r1\n\
-	strh r0, [r2]\n\
-	adds r2, #2\n\
-	ldrh r0, [r2]\n\
-	ands r3, r0\n\
-	ldr r1, _0802FD44\n\
-	adds r0, r4, r1\n\
-	orrs r3, r0\n\
-	strh r3, [r2]\n\
-	pop {r4, r5}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0802FD40: .4byte 0x0200FC44\n\
-_0802FD44: .4byte 0x0000015B");
+  *ptr = *ptr & 0xF000 | (arg0 << 2) + 347;
 }
 
 static void sub_802FD48 (u16 cardId) {
