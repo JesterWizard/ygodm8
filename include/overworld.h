@@ -1103,7 +1103,7 @@ extern u16 g8103284[];
 extern u16 g81032A2[];
 extern struct Script* g8F04040;
 
-void sub_8052088(u8); //implicit declaration?
+void sub_8052088();
 void sub_804DF5C(int);
 void sub_804EF10 (void);
 void InitiateScript (struct Script *);
