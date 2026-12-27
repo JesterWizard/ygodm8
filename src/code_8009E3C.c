@@ -43,6 +43,48 @@ extern unsigned short g8091D28[]; //sub menu cursor palette
 extern unsigned char g8090C68[]; //scroll-bar tiles? there seem to be some unused scrollbar tiles (specifically scrolltrack)
 extern unsigned char g8091CA8[];
 
+__attribute__((section(".text_8009E3C")))
+void sub_8009E3C (void) {
+  unsigned char i;
+  unsigned char j;
+  unsigned char rel;
+  for (i = 0; i < 5; i++) {
+    /* Block-scoped offsets with inline assignments: load-bearing for matching
+       (loop-local pseudos are moved by loop opt in first-use order). */
+    unsigned int relPlus3;
+    unsigned int relPlus4;
+    rel = 0;
+    if (i > 1) {
+      rel = 2;
+      if (i == 2)
+        rel = 1;
+    }
+    j = 0;
+    for (; j < 6; j++) {
+      gVr[(0x7C10 + j) + (i * 3 + (relPlus3 = rel + 3)) * 32] = 0x5000;
+      gVr[(0x7C10 + j) + (i * 3 + (relPlus4 = rel + 4)) * 32] = 0x5000;
+    }
+  }
+  for (i = 0; i < 5; i++) {
+    unsigned int relPlus3;
+    unsigned int relPlus4;
+    rel = 0;
+    if (i > 1) {
+      rel = 2;
+      if (i == 2)
+        rel = 1;
+    }
+    j = 0;
+    for (; j < 3; j++) {
+      gVr[(0x7C10 + j * 2) + (i * 3 + (relPlus3 = rel + 3)) * 32] = 0x5114 + j * 4 + i * 40;
+      gVr[(0x7C11 + j * 2) + (i * 3 + relPlus3) * 32] = 0x5114 + j * 4 + i * 40 + 1;
+      gVr[(0x7C10 + j * 2) + (i * 3 + (relPlus4 = rel + 4)) * 32] = 0x5114 + j * 4 + i * 40 + 2;
+      gVr[(0x7C11 + j * 2) + (i * 3 + relPlus4) * 32] = 0x5114 + j * 4 + i * 40 + 3;
+    }
+  }
+}
+
+
 /*
 void sub_8009E3C (void) {
   //r8 = 0x5000
