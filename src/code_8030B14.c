@@ -1464,6 +1464,124 @@ void sub_80317D4 (void) {
   } while (i != 0);
 }
 
+__attribute__((section(".text4_8031A44")))
+void sub_8031A44 (void) {
+  int i;
+  int ok = 1;
+  int t;
+  struct Unk3000C38 *g;
+  u8 *status;
+  int recv;
+  int hi1;
+  /* hi3 is declared before hi2 so it takes the earlier allocation
+     slot (r7), leaving r8 for hi2, as in retail. */
+  int hi3;
+  int hi2;
+  int hi4;
+  g3000C38.unk33 = 0xB;
+  i = 3;
+  g = &g3000C38;
+  do {
+    g->unk24 = 0x190D;
+    sub_803281C();
+    if (sub_8030DDC() == 0) {
+      sub_8032830();
+      status = &g->unk34;
+      if (*status == 0) {
+        recv = g->unk1C;
+        hi1 = recv & 0xFF00;
+        if (hi1 == 0x9C << 6) {
+          u16 m1;
+
+          m1 = 0xFF;
+          g->unk2A = recv & m1;
+          /* The dead m1 assignment is load-bearing: it stops CSE from
+             merging the stage-2 constant below with m1's value. */
+          m1 = recv;
+          g->unk24 = 0x1910;
+          sub_803281C();
+          if (sub_8030DDC() == 0) {
+            sub_8032830();
+            if (*status == 0) {
+              recv = g->unk1C;
+              hi2 = recv & 0xFF00;
+              if (hi2 == 0xA0 << 6) {
+                g->unk2A = (recv & 0xFF) << 8 | g->unk2A;
+                g->unk24 = 0x190E;
+                sub_803281C();
+                if (sub_8030DDC() == 0) {
+                  sub_8032830();
+                  if (*status == 0) {
+                    recv = g->unk1C;
+                    hi3 = recv & 0xFF00;
+                    if (hi3 == hi1) {
+                      u16 mask;
+                      do { do { do { do { do { do { mask = 0xFF; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+                      g->unk2C = recv & mask;
+                      g->unk24 = 0x1911;
+                      sub_803281C();
+                      if (sub_8030DDC() == 0) {
+                        sub_8032830();
+                        if (*status == 0) {
+                          recv = g->unk1C;
+                          hi4 = recv & 0xFF00;
+                          if (hi4 == hi2) {
+                            recv &= mask;
+                            recv <<= 8;
+                            recv |= g->unk2C;
+                            do { t = 0; } while (0);
+                            g->unk2C = recv;
+                            g->unk24 = 0x190F;
+                            sub_803281C();
+                            if (sub_8030DDC() == 0) {
+                              sub_8032830();
+                              if (*status == 0) {
+                                recv = g->unk1C;
+                                if ((recv & 0xFF00) == hi3) {
+                                  g->unk2E = recv & mask;
+                                  g->unk24 = 0x1912;
+                                  sub_803281C();
+                                  if (sub_8030DDC() == 0) {
+                                    sub_8032830();
+                                    if (*status == 0) {
+                                      recv = g->unk1C;
+                                      if ((recv & 0xFF00) == hi4) {
+                                        g->unk2E = (recv & mask) << 8 | g->unk2E;
+                                        if (sub_8032660() == 0) {
+                                          g->unk24 = 0x1913;
+                                          sub_803281C();
+                                          if (sub_8030DDC() == 0) {
+                                            sub_8032830();
+                                            if (*status == 0 && g->unk1C == 0x2913)
+                                              return;
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    /* The nested do-while(0) wrappers are load-bearing: they raise i's
+       allocation priority so it takes r4 as in retail. */
+  do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+  } while (i != 0);
+  if (ok)
+    g3000C38.unk34 = 9;
+}
+
 __attribute__((section(".text4_8031FC4")))
 void sub_8031FC4 (void) {
   int i;
