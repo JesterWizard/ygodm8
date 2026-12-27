@@ -5341,7 +5341,7 @@ static const struct AI_Command gAED58[] = {
 
 static u8 CheckRitualComponentInMonsterRowAtColumn (u8, u16*);
 
-void sub_803FD14(void);
+void ClearBattleResultData(void);
 static void SetAiPriorityFor0TributeSummonExodiaCase(void);
 static u32 GetAiMonsterCountTableScore (void);
 u32 GetExodiaFlag(u16);
@@ -5413,13 +5413,13 @@ static inline u16 foo2 (void) {
 
 static void ExecuteHighestPriorityAiAction(void)
 {
-    sub_803FD14();
+    ClearBattleResultData();
     g8DFF600[sAI_Command.action]();
 }
 
 static void TestExecuteAiAction(void)
 {
-    sub_803FD14();
+    ClearBattleResultData();
     g8DFF55C[sAI_Command.action]();
 }
 
@@ -10373,7 +10373,7 @@ static void CheckBerserkDragonBeforeMonsterActivation (void) {
     SetFinalStat(&gStatMod);
     enemyAtk = gCardInfo.atk;
     enemyDef = gCardInfo.def;
-    attributeResult = sub_803FBCC(gCardInfo.attribute, dragonAttribute);
+    attributeResult = GetAttributeAdvantageResult(gCardInfo.attribute, dragonAttribute);
     if (attributeResult == 2) {
       activate = 0;
       continue;
@@ -11611,7 +11611,7 @@ static u32 ComputeAiMonsterMatchupScore (void) {
         SetFinalStat(&gStatMod);
         gCardInfo.atk;
         });
-        sub_803FBCC(gCardInfo.attribute, playerMonAttribute);
+        GetAttributeAdvantageResult(gCardInfo.attribute, playerMonAttribute);
         if (!playerMonZone->isDefending) {
           if (playerMonAtk == opponentMonAtk)
             ret += gE00534[1];

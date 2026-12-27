@@ -849,7 +849,7 @@ extern u8 gCardPasswordDigits[];
 extern u16 gPressedButtons;
 void AddCardQtyToShop2(u16, u8);
 void FadeInBlendEffect(void);
-u16 sub_803F04C (u8);
+u16 GetBitMask (u8);
 u32 CheckSpecialPasswordFlag1(u16);
 
 static inline unsigned char ComparePasswords_inline (const unsigned char *input, const unsigned char *password) {
@@ -1037,7 +1037,7 @@ static void ClearCardPasswordFlags (void) {
 }
 
 static void ApplyCardPasswordFlag (u16 arg0) {
-  g2024520[arg0 >> 3] |= sub_803F04C(arg0 & 7);
+  g2024520[arg0 >> 3] |= GetBitMask(arg0 & 7);
 }
 
 void ClearSpecialPasswordFlags1 (void) {
@@ -1047,7 +1047,7 @@ void ClearSpecialPasswordFlags1 (void) {
 }
 
 static void ApplySpecialPasswordFlag1 (u16 arg0) {
-  g202458C[arg0 >> 3] |= sub_803F04C(arg0 & 7);
+  g202458C[arg0 >> 3] |= GetBitMask(arg0 & 7);
 }
 
 u32 CheckSpecialPasswordFlag1 (u16 arg0) {
@@ -1056,7 +1056,7 @@ u32 CheckSpecialPasswordFlag1 (u16 arg0) {
 
   if (arg0 <= 9) {
     bit = arg0 & 7;
-    mask = sub_803F04C(bit);
+    mask = GetBitMask(bit);
     return (g202458C[arg0 >> 3] & mask) != 0;
   }
   return 0;
@@ -1072,7 +1072,7 @@ static void nullsub_8056044 (void) {
 }
 
 static void ApplySpecialPasswordFlag2 (u16 arg0) {
-  g2024588[arg0 >> 3] |= sub_803F04C(arg0 & 7);
+  g2024588[arg0 >> 3] |= GetBitMask(arg0 & 7);
 }
 
 /*
@@ -1088,7 +1088,7 @@ u32 CheckSpecialPasswordFlag2 (u16 arg0) {
 
   if (arg0 <= 7) {
     bit = arg0 & 7;
-    mask = sub_803F04C(bit);
+    mask = GetBitMask(bit);
     return (g2024588[arg0 >> 3] & mask) != 0;
   }
   return 0;

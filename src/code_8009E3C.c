@@ -380,7 +380,7 @@ void nullsub_0800A6C8 (void) {
 void nullsub_0800A6CC (void) {
 }
 
-//almost the same as sub_800DAA4 in duel trunk
+//almost the same as RunDuelTrunkSortingMenu in duel trunk
 //the functions below are also repeated (the data is duplicated too, so the arrays are different)
 void SortingMenuMain (void) {
   unsigned keepProcessing;

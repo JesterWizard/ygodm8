@@ -6,13 +6,13 @@ void SendLinkWord (void);
 void LatchLinkRecvWordsFromSerialRegister (void);
 void EnableLinkSerialInterrupt (void);
 void HandleLinkSerialErrorInterrupt (void);
-void sub_8008478 (void (*func)(void));
-void sub_8008504 (void (*func)(void));
-void sub_8008490 (void);
+void SetSerialInterruptCallback (void (*func)(void));
+void SetTimer3InterruptCallback (void (*func)(void));
+void ClearSerialInterruptFlag (void);
 extern vu16 g2020E00;
 extern u16 g2022EA8;
 int WaitForLinkSerialTransferComplete (void);
-void sub_800851C (void);
+void ClearTimer3InterruptFlag (void);
 void InvalidateLinkRoleAndStatus (void);
 void ResetLinkTransferPointersAndCounters (void);
 void DetectAndStoreLinkRole (void);
@@ -242,7 +242,7 @@ void HandleLinkSerialErrorInterrupt (void) {
 
 __attribute__((section(".text4_8030D84")))
 void EnableLinkSerialInterrupt (void) {
-  sub_8008478(HandleLinkSerialErrorInterrupt);
+  SetSerialInterruptCallback(HandleLinkSerialErrorInterrupt);
   REG_IME = 0;
   REG_IE |= 128;
   REG_IME = 1;
@@ -253,7 +253,7 @@ void DisableLinkSerialInterrupt (void) {
   REG_IME = 0;
   REG_IE &= 0xFF7F;
   REG_IME = 1;
-  sub_8008478(0);
+  SetSerialInterruptCallback(0);
 }
 /* The g/status locals and the direct g3000C38 accesses in the success
    arm are load-bearing: they give retail's three base registers (direct
@@ -374,7 +374,7 @@ void SendLinkDataViaInterrupt (void) {
   REG_IME = 0;
   g2->unk24 = *g2->unk14 | 0x1300;
   SendLinkWord();
-  sub_8008478(handler);
+  SetSerialInterruptCallback(handler);
   REG_IME = 1;
   ok = 1;
   cont = 1;
@@ -395,7 +395,7 @@ void SendLinkDataViaInterrupt (void) {
     }
   } while (cont == 1);
   REG_IME = 0;
-  sub_8008478(HandleLinkSerialErrorInterrupt);
+  SetSerialInterruptCallback(HandleLinkSerialErrorInterrupt);
   REG_IME = 1;
   if (ok != 0)
     g->unk34 = 6;
@@ -418,7 +418,7 @@ void ReceiveLinkDataViaInterrupt (void) {
   REG_IME = 0;
   g2->unk24 = 0x14FD;
   SendLinkWord();
-  sub_8008478(handler);
+  SetSerialInterruptCallback(handler);
   REG_IME = 1;
   ok = 1;
   cont = 1;
@@ -441,7 +441,7 @@ void ReceiveLinkDataViaInterrupt (void) {
     }
   } while (cont == 1);
   REG_IME = 0;
-  sub_8008478(HandleLinkSerialErrorInterrupt);
+  SetSerialInterruptCallback(HandleLinkSerialErrorInterrupt);
   REG_IME = 1;
   if (ok != 0)
     *status = 5;
@@ -641,7 +641,7 @@ void ExchangeLinkDataForLinkRoles (void) {
 asm(".section .text4_8030F90\n\t.byte 0, 0\n");
 
 /* Polls the serial-interrupt flag (bit 0x80 of g2020E00, cleared by
-   sub_8008490) up to 0x752F times. Returns 0 when the flag is set,
+   ClearSerialInterruptFlag) up to 0x752F times. Returns 0 when the flag is set,
    1 on timeout. The label-structured loop is load-bearing: agbcc's
    loop transformations on a while/do-while spelling hoist the flag
    address, mask and limit out of the loop and duplicate the flag
@@ -651,7 +651,7 @@ int WaitForLinkSerialTransferComplete (void) {
   int result = 1;
   u32 counter = 0;
 
-  sub_8008490();
+  ClearSerialInterruptFlag();
   goto checkFlag;
 increment:
   counter++;
@@ -670,7 +670,7 @@ int WaitForLinkTimerOverflowFlag (void) {
   int result = 1;
   u32 i = 0;
 
-  sub_800851C();
+  ClearTimer3InterruptFlag();
   goto check;
 inc:
   i++;
@@ -689,7 +689,7 @@ void DisableLinkTimerInterrupt (void) {
   REG_IME = 0;
   REG_IE &= 0xFFBF;
   REG_IME = 1;
-  sub_8008504(0);
+  SetTimer3InterruptCallback(0);
 }
 
 __attribute__((section(".text4_8030E10")))
@@ -701,7 +701,7 @@ void ResetLinkTimerCounter (void) {
 
 __attribute__((section(".text4_8030E30")))
 void EnableLinkTimerInterrupt (void) {
-  sub_8008504((void (*)(void))0x08030D71);
+  SetTimer3InterruptCallback((void (*)(void))0x08030D71);
   REG_IME = 0;
   REG_IE |= 64;
   REG_IME = 1;

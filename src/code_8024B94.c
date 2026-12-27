@@ -46,7 +46,7 @@ extern struct Unk8FC488C *g8FC488C[];
 //   follows from them; the i-first add also matches retail's operand
 //   order. Direct tabA[i] indexing loses both effects.
 // - *oam++ = *oam in the != branch's first store reproduces retail's
-//   double store (same idiom as sub_8025340).
+//   double store (same idiom as DrawSelectedGameMenuCursorOam).
 __attribute__((section(".text_8024B94")))
 void CopyGameMenuOptionOamEntries (struct GameMenuData *menuData) {
   unsigned i;

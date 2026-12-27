@@ -23,7 +23,7 @@ u16 RandRangeU16 (u16, u16);
 void RestoreLfsrState (void);
 void LfsrNextByte (void);
 int RandRangeU8 (u8, u8);
-void sub_805787C (int);
+void WaitMultipleVBlanks (int);
 
 
 void SavePaletteBufferToSharedMemory (void);
@@ -558,9 +558,9 @@ void CmdShowReshefBackground (struct ScriptCtx* script) {
   REG_BLDCNT = 0xC7;
   for (i = 0; i <= 16; i++) {
     REG_BLDY = i;
-    sub_805787C(8);
+    WaitMultipleVBlanks(8);
   }
-  sub_805787C(10);
+  WaitMultipleVBlanks(10);
   REG_BLDY = 16;
   WaitForVBlank();
   LZ77UnCompWram(g84C9FBC, gBgVram.cbb0);
@@ -572,9 +572,9 @@ void CmdShowReshefBackground (struct ScriptCtx* script) {
 
   for (i = 16; i >= 0; i--) {
     REG_BLDY = i;
-    sub_805787C(8);
+    WaitMultipleVBlanks(8);
   }
-  sub_805787C(100);
+  WaitMultipleVBlanks(100);
   REG_BLDY = 0;
   WaitForVBlank();
 }
@@ -588,9 +588,9 @@ void CmdShowGoemonImpactBackground (struct ScriptCtx* script) {
   REG_BLDCNT = 0xC7;
   for (i = 0; i <= 16; i++) {
     REG_BLDY = i;
-    sub_805787C(8);
+    WaitMultipleVBlanks(8);
   }
-  sub_805787C(10);
+  WaitMultipleVBlanks(10);
   REG_BLDY = 16;
   WaitForVBlank();
   LZ77UnCompWram(g84D0EC0, gBgVram.cbb0);
@@ -602,9 +602,9 @@ void CmdShowGoemonImpactBackground (struct ScriptCtx* script) {
 
   for (i = 16; i >= 0; i--) {
     REG_BLDY = i;
-    sub_805787C(8);
+    WaitMultipleVBlanks(8);
   }
-  sub_805787C(100);
+  WaitMultipleVBlanks(100);
   REG_BLDY = 0;
   WaitForVBlank();
 }
@@ -675,16 +675,16 @@ inline void CmdPulseThenFadeOutScreenBrightness (void) {
   REG_BLDCNT = 0x82;
   for (i = 0; g8E0F65B[i] != -1; i += 2) {
     REG_BLDY = g8E0F65B[i];
-    sub_805787C(g8E0F65B[i + 1]);
+    WaitMultipleVBlanks(g8E0F65B[i + 1]);
   }
 
   REG_BLDCNT = 0xBF;
 
   for (i = 0; i <= 16; i++) {
     REG_BLDY = i;
-    sub_805787C(4);
+    WaitMultipleVBlanks(4);
   }
-  sub_805787C(10);
+  WaitMultipleVBlanks(10);
   REG_BLDY = 0;
   WaitForVBlank();
 }

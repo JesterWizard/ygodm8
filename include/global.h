@@ -81,7 +81,7 @@ extern u8 g2021B90[];
 extern u8 gDigitBufferU64[];
 void HuffUnComp (const void *src, void*);
 
-//TODO: use this enum for gOamBuffer index too (in sub_804078C)?
+//TODO: use this enum for gOamBuffer index too (in UpdateBoardCursorOam)?
 enum CursorCorner {
   BOARD_CURSOR_TOP_LEFT,
   BOARD_CURSOR_TOP_RIGHT,
@@ -202,7 +202,7 @@ int GetNumRequiredTributes (unsigned short);
 void ClearCbb0Buffer (void);
 void ClearCbb1Buffer (void);
 void ClearCbb3Buffer (void);
-void sub_800B288 (u8);
+void CopyCardGfxForAttackScreen (u8);
 
 extern const unsigned char g80F31D0[];
 extern const unsigned char g80F543C[];

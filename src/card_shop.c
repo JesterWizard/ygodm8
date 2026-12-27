@@ -238,8 +238,8 @@ void CopySwordTile (void*);
 void CopyShieldTile (void*);
 
 int GetNumRequiredTributes (u16);
-void sub_800800C(u8, u8, u16, u16);
-u16 sub_08007FEC(u8, u8, u16);
+void SetTileInTileMapBuffer(u8, u8, u16, u16);
+u16 GetTileFromTileMapBuffer(u8, u8, u16);
 extern u8 g8DF811C[];
 void CopyCardIconPalette (void * dest);
 int GetDeckCardQty (u16);
@@ -1916,20 +1916,20 @@ static void LoadShopInfoPanelGfx (void) {
   for (i = 0; i < 20; i++)
     CpuCopy16(g80CB3D4[i], gBgVram.sbb1F[i], 60);
 
-  r7 = sub_08007FEC(0, 0, 0xF800);
+  r7 = GetTileFromTileMapBuffer(0, 0, 0xF800);
   for (i = 0; i < 6; i++)
-    sub_800800C(i + 24, 1, 0xF800, (i + 419) | r7);
+    SetTileInTileMapBuffer(i + 24, 1, 0xF800, (i + 419) | r7);
 
-  r7 = sub_08007FEC(20, 18, 0xF800) & 0xFC00;
+  r7 = GetTileFromTileMapBuffer(20, 18, 0xF800) & 0xFC00;
   for (i = 0; i < 2; i++) {
-    sub_800800C(i + 20, 18, 0xF800, (g8DF811C[i] + 425) | r7);
-    sub_800800C(i + 20, 19, 0xF800, (g8DF811C[i] + 427) | r7);
+    SetTileInTileMapBuffer(i + 20, 18, 0xF800, (g8DF811C[i] + 425) | r7);
+    SetTileInTileMapBuffer(i + 20, 19, 0xF800, (g8DF811C[i] + 427) | r7);
   }
 
-  r7 = sub_08007FEC(22, 18, 0xF800) & 0xFC00;
+  r7 = GetTileFromTileMapBuffer(22, 18, 0xF800) & 0xFC00;
   for (i = 0; i < 2; i++) {
-    sub_800800C(i + 22, 18, 0xF800, (g8DF811C[i] + 429) | r7);
-    sub_800800C(i + 22, 19, 0xF800, (g8DF811C[i] + 431) | r7);
+    SetTileInTileMapBuffer(i + 22, 18, 0xF800, (g8DF811C[i] + 429) | r7);
+    SetTileInTileMapBuffer(i + 22, 19, 0xF800, (g8DF811C[i] + 431) | r7);
   }
 
   CopyCardIconPalette(&gPaletteBuffer[0xA0]);
@@ -2625,7 +2625,7 @@ void DrawShopBoardRow (int arg0) {
     if (cardId == CARD_NONE)
       CpuCopy16(g80CC0F4, r5, 0x400);
     else {
-      sub_805742C(r5, cardId);
+      CopyShopMiniCardTiles(r5, cardId);
       CopyNumTributesTile(r5, cardId);
       CopyAttributeIconTile(r5, cardId);
       CopyShopCardAtkTiles(r5, cardId);
@@ -2633,7 +2633,7 @@ void DrawShopBoardRow (int arg0) {
     }
   }
 }
-// almost same as sub_80576B4
+// almost same as CopyFieldMiniCardAttributeIconTile
 static void CopyAttributeIconTile (u8* arg0, u16 cardId) {
   arg0 += 0xC0;
   SetCardInfo(cardId);
@@ -2641,14 +2641,14 @@ static void CopyAttributeIconTile (u8* arg0, u16 cardId) {
     CpuCopy16(g8E1168C[gCardInfo.attribute], arg0, 64);
 }
 
-//almost same as sub_80576EC
+//almost same as CopyFieldMiniCardNumTributesTile
 static void CopyNumTributesTile (u8* arg0, u16 cardId) {
   u8 numTributes = GetNumRequiredTributes(cardId);
   if (numTributes)
     CpuCopy16(g89A7ADE[numTributes], arg0, 64);
 }
 
-//same as sub_80572A8 except for arg0 + 0x200, and stat mod
+//same as CopyMiniCardAtkOverlayTiles except for arg0 + 0x200, and stat mod
 static void CopyShopCardAtkTiles (u8* arg0, u16 cardId) {
   SetCardInfo(cardId);
   if (gCardInfo.spellEffect != 2)

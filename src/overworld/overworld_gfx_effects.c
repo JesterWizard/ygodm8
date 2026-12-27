@@ -454,7 +454,7 @@ struct GfxEffect {
 
 
 
-void sub_805787C (int);
+void WaitMultipleVBlanks (int);
 void WriteEffectFrameOam (struct GfxEffect* arg0, u32 arg1, u32 arg2);
 
 extern unsigned char gSharedMem[];
@@ -545,7 +545,7 @@ inline void FadeInEffectAlphaBlend (u32 unsued, unsigned char arg0) {
     gBLDALPHA = g8E0E0A2[i] << 8 | 0x10;
     WaitForVBlank();
     LoadBlendingRegs();
-    sub_805787C(arg0);
+    WaitMultipleVBlanks(arg0);
   }
 }
 
@@ -1068,7 +1068,7 @@ void PlayUnusedDuelistArtSlideshow (struct GfxEffect* arg0) {
     CpuCopy16(g8E0E354[i], gPaletteBuffer + g8E0E37E[i], 0x1E0);
     WaitForVBlank();
     UploadOverworldGraphicsBuffers();
-    sub_805787C(0x80);
+    WaitMultipleVBlanks(0x80);
   }
   for (i = 0; g8E0E311[i] >= 0; i++) {
     RestorePaletteBufferFromSharedMemory();
@@ -1093,7 +1093,7 @@ void FadeBackgroundToWhiteAndPlayEffectFrame (struct GfxEffect* arg0) {
   WriteEffectFrameOam(arg0, arg0->unk1, 0);
   WaitForVBlank();
   LoadOam();
-  sub_805787C(8);
+  WaitMultipleVBlanks(8);
   FadeInEffectAlphaBlend(0, 0);
   ClearAndUploadEffectOam();
 }
@@ -1108,7 +1108,7 @@ void PlayRaTransformToPhoenixEffectFrame (struct GfxEffect* arg0) {
   WriteEffectFrameOam(arg0, arg0->unk1, 0);
   WaitForVBlank();
   LoadOam();
-  sub_805787C(8);
+  WaitMultipleVBlanks(8);
   FadeInEffectAlphaBlend(0, 0);
   ClearAndUploadEffectOam();
 }
@@ -1123,7 +1123,7 @@ void PlayEffectFrameWithSlowBlendFade (struct GfxEffect* arg0) {
   WriteEffectFrameOam(arg0, arg0->unk1, 0);
   WaitForVBlank();
   LoadOam();
-  sub_805787C(32);
+  WaitMultipleVBlanks(32);
   FadeInEffectAlphaBlend(0, 1);
   ClearAndUploadEffectOam();
   FadeEffectPaletteInFromWhite();

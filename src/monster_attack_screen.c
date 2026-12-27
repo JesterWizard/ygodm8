@@ -177,10 +177,10 @@ void RunMonsterAttackScreen (void) {
   InitCardFlags();
   SetCardStats(1, 0);
   if (sCardFlags[0].showCard)
-    sub_800B288(1);
+    CopyCardGfxForAttackScreen(1);
   SetCardStats(0, 1);
   if (sCardFlags[1].showCard)
-    sub_800B288(0);
+    CopyCardGfxForAttackScreen(0);
   SetVBlankCallback(VBlankCbDisableDisplay);
   WaitForVBlank();
   InitMonsterAttackDisplay();

@@ -17,13 +17,13 @@ void UpdateListScrollbarThumbOam (void);
 unsigned short GetDeckCostValidityPaletteBank (void);
 unsigned short GetDeckSizeCompletenessPaletteBank (void);
 unsigned short GetCardAddValidityPaletteBank (unsigned short);
-void sub_80573D0 (void *, unsigned short);
+void CopyMiniCardTiles (void *, unsigned short);
 
-//almost same as sub_800CFD0 (copied from that func, minor differences)
+//almost same as DrawDuelTrunkCardList (copied from that func, minor differences)
 //many stack swaps
 //relPlus3/relPlus4 inline assignments in the LoopC/LoopD stores are
 //load-bearing (loop.c giv-ifies them into the setup cluster, as in
-//DrawTrunkCardNameTiles/sub_800D368). The declaration order (rel before count)
+//DrawTrunkCardNameTiles/DrawDuelTrunkNoDetailTiles). The declaration order (rel before count)
 //and the inline relPlus2 assignment in the first loop are also
 //load-bearing: they order the GCSE spill slots and the setup cluster
 //to match retail.
@@ -95,7 +95,7 @@ void DrawTrunkCardsOnScreen (void) {
     ConvertU16ToDigitBuffer(GetDeckCardQty(gCardInfo.id), 0);
     for (j = 0; j < 3; j++)
       gVr.b[(0x7C17 + j) + (i * 3 + (relPlus4 = rel + 4)) * 32] = gDigitBufferU16[j + 2] + 9 | 0x5000;
-    sub_80573D0(gVr.b + ((i % 4 * 256) | (i / 4 * 4096) + 0x10400) / 2, gCardInfo.id);
+    CopyMiniCardTiles(gVr.b + ((i % 4 * 256) | (i / 4 * 4096) + 0x10400) / 2, gCardInfo.id);
     oam = (struct OamData *)gOamBuffer + i;
     oam->shape = 0;
     oam->size = 2;

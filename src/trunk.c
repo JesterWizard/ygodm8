@@ -890,7 +890,7 @@ extern unsigned char g8DFAB54[]; //german
 extern unsigned char g8DFAFF4[]; //italian and spanish
 extern unsigned short gTrunkMenuBgTilemap[][30];
 
-// Same exact function as sub_800C834 (in duel_trunk_menu)
+// Same exact function as CopyDuelTrunkMenuBgGfx (in duel_trunk_menu)
 // regular trunk menu copy background gfx data to vram and pal buffer
 void CopyTrunkMenuBgGfx (void)
 {
@@ -937,8 +937,8 @@ extern unsigned short gUnk_808C240[][30]; //A menu tilemap (Details/Move To Deck
 extern unsigned char g8DF811C[];
 
 
-unsigned short sub_08007FEC(unsigned char, unsigned char, unsigned short);
-void sub_800800C(unsigned char, unsigned char, unsigned short, unsigned short);
+unsigned short GetTileFromTileMapBuffer(unsigned char, unsigned char, unsigned short);
+void SetTileInTileMapBuffer(unsigned char, unsigned char, unsigned short, unsigned short);
 
 
 
@@ -948,12 +948,12 @@ void CopyTrunkSubmenuBgGfx (void) {
   for (i = 0; i < 20; i++)
     CpuCopy32(gUnk_808C240[i],  &(((struct Sbb*)&gBgVram)->sbbF[i]), 60);
   CpuFill16(0, gBgVram.cbb1, 32);
-  r7 = sub_08007FEC(9, 9, 0x7800) & 0xFF00;
+  r7 = GetTileFromTileMapBuffer(9, 9, 0x7800) & 0xFF00;
   for (i = 0; i < 20; i++) {
-    sub_800800C(i + 9, 11, 0x7800, g8DF811C[i] + 21 | r7);
-    sub_800800C(i + 9, 12, 0x7800, g8DF811C[i] + 23 | r7);
-    sub_800800C(i + 9, 13, 0x7800, g8DF811C[i] + 61 | r7);
-    sub_800800C(i + 9, 14, 0x7800, g8DF811C[i] + 63 | r7);
+    SetTileInTileMapBuffer(i + 9, 11, 0x7800, g8DF811C[i] + 21 | r7);
+    SetTileInTileMapBuffer(i + 9, 12, 0x7800, g8DF811C[i] + 23 | r7);
+    SetTileInTileMapBuffer(i + 9, 13, 0x7800, g8DF811C[i] + 61 | r7);
+    SetTileInTileMapBuffer(i + 9, 14, 0x7800, g8DF811C[i] + 63 | r7);
   }
   CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32], g80907E4, 0x900);
 }
@@ -972,61 +972,61 @@ void CopySortingMenuBgGfx(void)
 
     CpuFill16(0, gBgVram.cbb1, 32);
 
-    sb = sub_08007FEC(0, 2, 0x7800);
-    r8 = sub_08007FEC(2, 2, 0x7800) & 0xFF00;
+    sb = GetTileFromTileMapBuffer(0, 2, 0x7800);
+    r8 = GetTileFromTileMapBuffer(2, 2, 0x7800) & 0xFF00;
 
     for (i = 0; i < 6; i++)
     {
-        sub_800800C(i + 4, 6, 0x7800, (g8DF811C[i] + 29) | r8);
-        sub_800800C(i + 4, 7, 0x7800, (g8DF811C[i] + 31) | r8);
-        sub_800800C(i + 4, 8, 0x7800, (g8DF811C[i] + 61) | r8);
-        sub_800800C(i + 4, 9, 0x7800, (g8DF811C[i] + 63) | r8);
-        sub_800800C(i + 4, 10, 0x7800, (g8DF811C[i] + 93) | r8);
-        sub_800800C(i + 4, 11, 0x7800, (g8DF811C[i] + 95) | r8);
+        SetTileInTileMapBuffer(i + 4, 6, 0x7800, (g8DF811C[i] + 29) | r8);
+        SetTileInTileMapBuffer(i + 4, 7, 0x7800, (g8DF811C[i] + 31) | r8);
+        SetTileInTileMapBuffer(i + 4, 8, 0x7800, (g8DF811C[i] + 61) | r8);
+        SetTileInTileMapBuffer(i + 4, 9, 0x7800, (g8DF811C[i] + 63) | r8);
+        SetTileInTileMapBuffer(i + 4, 10, 0x7800, (g8DF811C[i] + 93) | r8);
+        SetTileInTileMapBuffer(i + 4, 11, 0x7800, (g8DF811C[i] + 95) | r8);
     }
 
     for (i = 0; i < 8; i++)
     {
-        sub_800800C(i + 4, 12, 0x7800, (g8DF811C[i] + 125) | r8);
-        sub_800800C(i + 4, 13, 0x7800, (g8DF811C[i] + 127) | r8);
-        sub_800800C(i + 16, 12, 0x7800, (g8DF811C[i] + 141) | r8);
-        sub_800800C(i + 16, 13, 0x7800, (g8DF811C[i] + 143) | r8);
-        sub_800800C(i + 4, 17, 0x7800, (g8DF811C[i] + 177) | r8);
-        sub_800800C(i + 4, 18, 0x7800, (g8DF811C[i] + 179) | r8);
+        SetTileInTileMapBuffer(i + 4, 12, 0x7800, (g8DF811C[i] + 125) | r8);
+        SetTileInTileMapBuffer(i + 4, 13, 0x7800, (g8DF811C[i] + 127) | r8);
+        SetTileInTileMapBuffer(i + 16, 12, 0x7800, (g8DF811C[i] + 141) | r8);
+        SetTileInTileMapBuffer(i + 16, 13, 0x7800, (g8DF811C[i] + 143) | r8);
+        SetTileInTileMapBuffer(i + 4, 17, 0x7800, (g8DF811C[i] + 177) | r8);
+        SetTileInTileMapBuffer(i + 4, 18, 0x7800, (g8DF811C[i] + 179) | r8);
     }
 
     for (i = 0; i < 4; i++)
     {
-        sub_800800C(i + 10, 6, 0x7800, sb);
-        sub_800800C(i + 10, 7, 0x7800, sb);
-        sub_800800C(i + 10, 8, 0x7800, sb);
-        sub_800800C(i + 10, 9, 0x7800, sb);
-        sub_800800C(i + 10, 10, 0x7800, sb);
-        sub_800800C(i + 10, 11, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 10, 6, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 10, 7, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 10, 8, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 10, 9, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 10, 10, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 10, 11, 0x7800, sb);
     }
 
     for (i = 0; i < 2; i++)
     {
-        sub_800800C(i + 12, 12, 0x7800, sb);
-        sub_800800C(i + 12, 13, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 12, 12, 0x7800, sb);
+        SetTileInTileMapBuffer(i + 12, 13, 0x7800, sb);
     }
 
     for (i = 0; i < 10; i++)
     {
-        sub_800800C(i + 16, 6, 0x7800, (g8DF811C[i] + 41) | r8);
-        sub_800800C(i + 16, 7, 0x7800, (g8DF811C[i] + 43) | r8);
-        sub_800800C(i + 16, 8, 0x7800, (g8DF811C[i] + 73) | r8);
-        sub_800800C(i + 16, 9, 0x7800, (g8DF811C[i] + 75) | r8);
-        sub_800800C(i + 16, 10, 0x7800, (g8DF811C[i] + 105) | r8);
-        sub_800800C(i + 16, 11, 0x7800, (g8DF811C[i] + 107) | r8);
+        SetTileInTileMapBuffer(i + 16, 6, 0x7800, (g8DF811C[i] + 41) | r8);
+        SetTileInTileMapBuffer(i + 16, 7, 0x7800, (g8DF811C[i] + 43) | r8);
+        SetTileInTileMapBuffer(i + 16, 8, 0x7800, (g8DF811C[i] + 73) | r8);
+        SetTileInTileMapBuffer(i + 16, 9, 0x7800, (g8DF811C[i] + 75) | r8);
+        SetTileInTileMapBuffer(i + 16, 10, 0x7800, (g8DF811C[i] + 105) | r8);
+        SetTileInTileMapBuffer(i + 16, 11, 0x7800, (g8DF811C[i] + 107) | r8);
     }
 
     for (i = 0; i < 10; i++)
     {
-        sub_800800C(i + 16, 14, 0x7800, (g8DF811C[i] + 193) | r8);
-        sub_800800C(i + 16, 15, 0x7800, (g8DF811C[i] + 195) | r8);
-        sub_800800C(i + 4, 14, 0x7800, (g8DF811C[i] + 157) | r8);
-        sub_800800C(i + 4, 15, 0x7800, (g8DF811C[i] + 159) | r8);
+        SetTileInTileMapBuffer(i + 16, 14, 0x7800, (g8DF811C[i] + 193) | r8);
+        SetTileInTileMapBuffer(i + 16, 15, 0x7800, (g8DF811C[i] + 195) | r8);
+        SetTileInTileMapBuffer(i + 4, 14, 0x7800, (g8DF811C[i] + 157) | r8);
+        SetTileInTileMapBuffer(i + 4, 15, 0x7800, (g8DF811C[i] + 159) | r8);
     }
     CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32]/*fix*/, g8090920, 0x900);
 }
@@ -1056,7 +1056,7 @@ void DrawTrunkMenuHeader (void) {
 extern unsigned short gUnk_808E820[][30];
 extern unsigned short gUnk_808ECF0[];
 
-// same as sub_800CD88?
+// same as LoadDuelTrunkMenuIcons?
 void LoadTrunkMenuIcons (void) {
   unsigned char i, r4, r7;
   int tileTmp;
@@ -1102,7 +1102,7 @@ void LoadTrunkMenuIcons (void) {
 }
 
 
-unsigned short sub_800DA48 (unsigned short);
+unsigned short GetDuelTrunkCardQtyTileAttribute (unsigned short);
 unsigned short GetPlayerDeckCost (void);
 void UpdateListScrollbarThumbOam (void);
 unsigned short GetDeckCostValidityPaletteBank(void);

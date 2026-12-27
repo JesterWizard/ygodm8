@@ -436,7 +436,7 @@ void BuildSortKeysByTrunkQty (void) {
   }
 }
 
-void sub_800BD44 (void);
+void ScaleBuyPriceToQty (void);
 
 __attribute__((section(".text5_8034078")))
 void BuildBuyShopSortKeysByBuyPrice (void) {
@@ -445,7 +445,7 @@ void BuildBuyShopSortKeysByBuyPrice (void) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
     gShopSelectedCard.cardId = gCardSortContext.cards[i];
     gShopSelectedCard.shopQty = gShopTempCardQty[gCardSortContext.cards[i]];
-    sub_800BD44();
+    ScaleBuyPriceToQty();
     gSortableEntries[i].sortKey = gShopSelectedCard.buyPrice * 0x10000;
     gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
   }
@@ -747,7 +747,7 @@ void BuildTrunkOwnedSortKeysByLevel (void) {
   }
 }
 
-void sub_800BDA0(void);
+void ScaleSellPriceToQty(void);
 
 __attribute__((section(".text5_8034120")))
 void BuildSellShopSortKeysBySellPrice (void) {
@@ -756,7 +756,7 @@ void BuildSellShopSortKeysBySellPrice (void) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
     gShopSelectedCard.cardId = gCardSortContext.cards[i];
     gShopSelectedCard.shopQty = gShopTempCardQty[gCardSortContext.cards[i]];
-    sub_800BDA0();
+    ScaleSellPriceToQty();
     gSortableEntries[i].sortKey = (u64)gShopSelectedCard.sellPrice * 0x10000;
     gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
     if (gPlayerTempCardQty[gCardSortContext.cards[i]])

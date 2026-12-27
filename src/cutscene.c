@@ -69,7 +69,7 @@ void RefreshMillenniumItemsScatterOam (void);
 
 
 void FadeOutAllMusic (u16);
-void sub_80082E8 (void);
+void UpdateButtonRepeatState (void);
 
 
 
@@ -183,7 +183,7 @@ extern u16 gOamBuffer[];
 extern u16 gCreditsPalette[];
 void ClearGraphicsBuffers (void);
 extern u32 gCreditsTileset[];
-void sub_8008288 (void);
+void WaitForHBlank (void);
 
 
 
@@ -634,7 +634,7 @@ void ReshefVisionMain (void) {
     LoadBgOffsets();
     gBLDALPHA = r7 << 8 | r6;
     LoadBlendingRegs();
-    sub_80082E8();
+    UpdateButtonRepeatState();
     g8DF7590->unk80++;
     SetVBlankCallback(LoadAffineRegs);
     WaitForVBlank();
@@ -712,7 +712,7 @@ static void ApplyReshefVisionHBlankScroll (void) {
     u8 vcount = *(vu8 *)REG_ADDR_VCOUNT;
     u32 temp = vcount + g8DF7590->unk80 * 2;
     REG_BG1HOFS = sin_cos_table[temp % 256] * (8 - i / 25) / 256;
-    sub_8008288();
+    WaitForHBlank();
     if (vcount == 200)
       break;
     i++;

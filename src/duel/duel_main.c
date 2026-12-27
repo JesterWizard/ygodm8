@@ -34,7 +34,7 @@ extern u32 gOamBuffer[];
 extern unsigned char g80C1824[];
 void UpdateDuelGfxExceptField(void);
 u32 AdjustBackgroundBeforeTurnStart(unsigned char);
-void sub_804078C(void);
+void UpdateBoardCursorOam(void);
 void WaitForVBlank(void);
 void FlushDuelBoardGfx(void);
 
@@ -81,8 +81,8 @@ void DuelMain (void) {
       AdjustBackgroundBeforeTurnStart(gDuelCursor.currentY);
     else
       AdjustBackgroundBeforeTurnStart(1);
-    sub_8057808();
-    sub_804078C();
+    UpdateAllFieldMiniCardOamPositions();
+    UpdateBoardCursorOam();
     WaitForVBlank();
     FlushDuelBoardGfx();
     ResetDuelTextData(&duelText);
@@ -173,7 +173,7 @@ static void FadeToBlack (void) {
 // might also involve waiting for player input?
 void DisplayDuelText (struct DuelText* arg0) {
   if (arg0->textId != 0xFF)
-    sub_8041C94(gDuelTextStrings[arg0->textId], arg0->unk0, arg0->unk2, arg0->rewardAmount, 0);
+    DisplayDuelTextStringWithCards(gDuelTextStrings[arg0->textId], arg0->unk0, arg0->unk2, arg0->rewardAmount, 0);
 }
 
 void ResetDuelTextData (struct DuelText* arg0) {
@@ -186,7 +186,7 @@ void ResetDuelTextData (struct DuelText* arg0) {
 
 static void OpponentTurnTextAndVoice (void) {
   TryPlayingMyTurnVoice();
-  sub_8041C94(gMyTurnStrings[gDuelData.opponent], 0, 0, 0, 0);
+  DisplayDuelTextStringWithCards(gMyTurnStrings[gDuelData.opponent], 0, 0, 0, 0);
 }
 
 static void TryPlayingMyTurnVoice (void) {
@@ -319,7 +319,7 @@ void ExchangeLinkDuelPacketWithChecksum(void);
 void DispatchReceivedLinkDuelPacketHandler(void);
 void RunMonsterAttackScreen(void);
 void UpdateAllDuelGfx(void);
-void sub_8041D54(void);
+void RedrawDuelGfxExceptField(void);
 void InitLinkSerialHardware(void);
 
 void ExchangeLinkDuelDecks(void);
@@ -484,7 +484,7 @@ static void WaitForLinkSyncWithPeriodicTextRedisplay(void)
         }
     }
     if (WhoseTurn() == DUEL_PLAYER)
-        sub_8041D54();
+        RedrawDuelGfxExceptField();
 }
 
 static void PrepareLinkDuelHandshake (void) {
@@ -525,7 +525,7 @@ void WaitForLinkSync (void) {
     StartZeroLengthLinkTransfer();
   } while (g3000C6C);
   if (WhoseTurn() == DUEL_PLAYER)
-    sub_8041D54();
+    RedrawDuelGfxExceptField();
 }
 
 static void LinkDuelWin (void) {
@@ -1864,7 +1864,7 @@ void ApplyLinkDuelMenuMessageBlending(void) {
 __attribute__((section(".textsub802405C")))
 void DisplayLinkDuelText (struct DuelText* arg0) {
   if (arg0->textId != 0xFF)
-    sub_8041C94(gDuelTextStrings[arg0->textId], arg0->unk0, arg0->unk2, arg0->rewardAmount, 0);
+    DisplayDuelTextStringWithCards(gDuelTextStrings[arg0->textId], arg0->unk0, arg0->unk2, arg0->rewardAmount, 0);
 }
 
 void DisplayLinkDuelTextboxText(u8*, u16, u16, u16, u16);

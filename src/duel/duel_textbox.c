@@ -173,10 +173,10 @@ s16 fix_inverse (s16);
 u32 AdjustBackgroundBeforeTurnStart (unsigned char);
 
 
-void sub_8040B4C (void);
+void InitBg1InfoBarGfx (void);
 void DisplayCardInfoBar (void);
-void sub_80408FC (void);
-void sub_8041E64 (void);
+void CopyBoardCursorGfxToBuffers (void);
+void ResetBackgroundRowToHandRow (void);
 void InitDuelCursor (void);
 void UpdateAllDuelGfx (void);
 void LoadAllDuelGfxBuffers (void);
@@ -258,7 +258,7 @@ void UpdateAllDuelGfxAndField (void) {
   HuffUnComp(gFieldTilePtrs[field], gBgVram.cbb0);
   CpuCopy16(gFieldPalettePtrs[field], gPaletteBuffer, 96);
 
-  // copying 64 bytes from 62 byte array? (sub_8044D34 does it right i think)
+  // copying 64 bytes from 62 byte array? (LoadOpponentHandFieldGfx does it right i think)
   // this results in the last tile-column of the background being made up of tiles meant for the next row.
   // however the last column is never seen on screen
   // copies past array (2D array) by copying 40 rows (there are only 38 rows)
@@ -269,11 +269,11 @@ void UpdateAllDuelGfxAndField (void) {
   gBG2HOFS = 4;
   gBG2VOFS = AdjustBackgroundBeforeTurnStart(gDuelCursor.currentY);
   gBG2VOFS = AdjustBackgroundBeforeTurnStart(1);
-  sub_8040B4C();
+  InitBg1InfoBarGfx();
   DisplayCardInfoBar();
   InitDuelOamAffineParams();
-  sub_80577A4();
-  sub_80408FC();
+  RefreshAllFieldMiniCardsAndOam();
+  CopyBoardCursorGfxToBuffers();
   WaitForVBlank();
   LoadVRAM();
   LoadBgOffsets();
@@ -304,7 +304,7 @@ void FlushDuelCardDetailGfx (void) {
 }
 
 void InitDuelDisplay (void) {
-  sub_8041E64();
+  ResetBackgroundRowToHandRow();
   REG_DISPCNT = 0;
   InitDuelCursor();
   UpdateAllDuelGfx();
@@ -316,11 +316,11 @@ void UpdateAllDuelGfx (void) {
   DisableDisplay();
   SetDuelFieldGfx(gDuel.field);
   //below this is same as UpdateDuelGfxExceptField
-  sub_8040B4C();
+  InitBg1InfoBarGfx();
   DisplayCardInfoBar();
   InitDuelOamAffineParams();
-  sub_80577A4();
-  sub_80408FC();
+  RefreshAllFieldMiniCardsAndOam();
+  CopyBoardCursorGfxToBuffers();
   WaitForVBlank();
   LoadAllDuelGfxBuffers();
   REG_DISPCNT = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON;
@@ -329,11 +329,11 @@ void UpdateAllDuelGfx (void) {
 }
 
 void UpdateDuelGfxExceptField (void) {
-  sub_8040B4C(); // init bg1 for b button menu and card details at the bottom
+  InitBg1InfoBarGfx(); // init bg1 for b button menu and card details at the bottom
   DisplayCardInfoBar();
   InitDuelOamAffineParams();
-  sub_80577A4();
-  sub_80408FC();
+  RefreshAllFieldMiniCardsAndOam();
+  CopyBoardCursorGfxToBuffers();
   WaitForVBlank();
   LoadAllDuelGfxBuffers();
   REG_DISPCNT = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON;

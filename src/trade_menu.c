@@ -1971,7 +1971,7 @@ void DrawTradeTrunkCardOfferQty (u8 arg0) {
 
 __attribute__((section(".text6_803A34C")))
 void DrawTradeTrunkCardMiniCardImage (u8 arg0) {
-  sub_80573D0(gBgVram.cbb4 + g80DD73A[arg0] * 32, gCardInfo.id);
+  CopyMiniCardTiles(gBgVram.cbb4 + g80DD73A[arg0] * 32, gCardInfo.id);
 }
 
 void DrawTradeTrunkSortModeLabel (void);
@@ -2039,7 +2039,7 @@ void DrawTradeReceivedCardMiniCardImage (u8 arg0) {
   u8 *dest = gBgVram.cbb4 + g80DD96A[arg0] * 32;
   u8 val = g2022EC0.unk642[gCardInfo.id];
   if (val != 0) {
-    sub_80573D0(dest, gCardInfo.id);
+    CopyMiniCardTiles(dest, gCardInfo.id);
   } else {
     CpuFill16(val, dest, 0x100);
     dest += 0x400;
@@ -2196,8 +2196,8 @@ extern const u8 g80DE004[];
 extern const u8 g80DE194[];
 extern const u8 g80DE400[];
 extern u16 g8A323D4[][30];
-u16 sub_08007FEC (u8, u8, u16);
-void sub_800800C(u8, u8, u16, u16);
+u16 GetTileFromTileMapBuffer (u8, u8, u16);
+void SetTileInTileMapBuffer(u8, u8, u16, u16);
 void CopyCardIconPalette (void * dest);
 extern const u8 g80DE4C4[];
 extern u8 g8DF811C[];
@@ -2396,10 +2396,10 @@ void LoadTradeReceivedSubmenuLabels (void) {
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x8020, g80DE004, 0x901);
   for (i = 0; i < 20; i++)
     CpuCopy16(g8A38D8C[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
-  r7 = sub_08007FEC(4, 3, 0xB800) & 0xFF00;
+  r7 = GetTileFromTileMapBuffer(4, 3, 0xB800) & 0xFF00;
   for (i = 0; i < 10; i++) {
-    sub_800800C(i + 4, 15, 0xB800, (g8DF811C[i] + 61) | r7);
-    sub_800800C(i + 4, 16, 0xB800, (g8DF811C[i] + 63) | r7);
+    SetTileInTileMapBuffer(i + 4, 15, 0xB800, (g8DF811C[i] + 61) | r7);
+    SetTileInTileMapBuffer(i + 4, 16, 0xB800, (g8DF811C[i] + 63) | r7);
   }
 }
 
@@ -2695,16 +2695,16 @@ void LoadTradeOfferSubmenuLabels (void) {
   CopyStringTilesToVRAMBuffer(base + 0x20, (const u8 *)0x080DE594, 0x901);
   for (i = 0; i < 20; i++)
     CpuCopy16(g8A3581C[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
-  r7 = sub_08007FEC(4, 3, 0xB800) & 0xFF00;
+  r7 = GetTileFromTileMapBuffer(4, 3, 0xB800) & 0xFF00;
   for (i = 0; i < 10; i++) {
-    sub_800800C(i + 4, 5, 0xB800, (g8DF811C[i] + 21) | r7);
-    sub_800800C(i + 4, 6, 0xB800, (g8DF811C[i] + 23) | r7);
-    sub_800800C(i + 4, 15, 0xB800, (g8DF811C[i] + 61) | r7);
-    sub_800800C(i + 4, 16, 0xB800, (g8DF811C[i] + 63) | r7);
+    SetTileInTileMapBuffer(i + 4, 5, 0xB800, (g8DF811C[i] + 21) | r7);
+    SetTileInTileMapBuffer(i + 4, 6, 0xB800, (g8DF811C[i] + 23) | r7);
+    SetTileInTileMapBuffer(i + 4, 15, 0xB800, (g8DF811C[i] + 61) | r7);
+    SetTileInTileMapBuffer(i + 4, 16, 0xB800, (g8DF811C[i] + 63) | r7);
   }
   for (i = 0; i < 14; i++) {
-    sub_800800C(i + 16, 5, 0xB800, (g8DF811C[i] + 81) | r7);
-    sub_800800C(i + 16, 6, 0xB800, (g8DF811C[i] + 83) | r7);
+    SetTileInTileMapBuffer(i + 16, 5, 0xB800, (g8DF811C[i] + 81) | r7);
+    SetTileInTileMapBuffer(i + 16, 6, 0xB800, (g8DF811C[i] + 83) | r7);
   }
 }
 
@@ -3067,22 +3067,22 @@ void LoadTradeQtyMenuLabels (void) {
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x8020, g80DD9DC, 0x901);
   for (i = 0; i < 20; i++)
     CpuCopy16(g8A31F24[i], gBgVram.cbb0 + 0xB800 + i * 64, 60);
-  r7 = sub_08007FEC(4, 3, 0xB800) & 0xFF00;
+  r7 = GetTileFromTileMapBuffer(4, 3, 0xB800) & 0xFF00;
   for (i = 0; i < 10; i++) {
-    sub_800800C(i + 4, 5, 0xB800, (g8DF811C[i] + 21) | r7);
-    sub_800800C(i + 4, 6, 0xB800, (g8DF811C[i] + 23) | r7);
-    sub_800800C(i + 4, 7, 0xB800, (g8DF811C[i] + 41) | r7);
-    sub_800800C(i + 4, 8, 0xB800, (g8DF811C[i] + 43) | r7);
-    sub_800800C(i + 4, 15, 0xB800, (g8DF811C[i] + 61) | r7);
-    sub_800800C(i + 4, 16, 0xB800, (g8DF811C[i] + 63) | r7);
+    SetTileInTileMapBuffer(i + 4, 5, 0xB800, (g8DF811C[i] + 21) | r7);
+    SetTileInTileMapBuffer(i + 4, 6, 0xB800, (g8DF811C[i] + 23) | r7);
+    SetTileInTileMapBuffer(i + 4, 7, 0xB800, (g8DF811C[i] + 41) | r7);
+    SetTileInTileMapBuffer(i + 4, 8, 0xB800, (g8DF811C[i] + 43) | r7);
+    SetTileInTileMapBuffer(i + 4, 15, 0xB800, (g8DF811C[i] + 61) | r7);
+    SetTileInTileMapBuffer(i + 4, 16, 0xB800, (g8DF811C[i] + 63) | r7);
   }
   for (i = 0; i < 14; i++) {
-    sub_800800C(i + 16, 5, 0xB800, (g8DF811C[i] + 81) | r7);
-    sub_800800C(i + 16, 6, 0xB800, (g8DF811C[i] + 83) | r7);
+    SetTileInTileMapBuffer(i + 16, 5, 0xB800, (g8DF811C[i] + 81) | r7);
+    SetTileInTileMapBuffer(i + 16, 6, 0xB800, (g8DF811C[i] + 83) | r7);
   }
   for (i = 0; i < 12; i++) {
-    sub_800800C(i + 16, 7, 0xB800, (g8DF811C[i] + 109) | r7);
-    sub_800800C(i + 16, 8, 0xB800, (g8DF811C[i] + 111) | r7);
+    SetTileInTileMapBuffer(i + 16, 7, 0xB800, (g8DF811C[i] + 109) | r7);
+    SetTileInTileMapBuffer(i + 16, 8, 0xB800, (g8DF811C[i] + 111) | r7);
   }
 }
 
@@ -4782,7 +4782,7 @@ void DrawTradeOfferCardMiniCardImage (u8 arg0) {
   u8 *dest = gBgVram.cbb0 + 0x10000 + g80DD852[arg0] * 32;
   u8 flag = g2022EC0.unk321[gCardInfo.id];
   if (flag) {
-    sub_80573D0(dest, gCardInfo.id);
+    CopyMiniCardTiles(dest, gCardInfo.id);
   } else {
     CpuFill16(flag, dest, 0x100);
     dest += 0x400;

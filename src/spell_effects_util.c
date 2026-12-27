@@ -36,17 +36,17 @@ extern u8 gMegamorphTargets[];
 extern u8 gWingedTrumpeterTargets[];
 extern u8 g7CompletedTargets[];
 extern u8 gCyclonLaserTargets[];
-int sub_803F04C();
+int GetBitMask();
 
 // it's possible all the functions in the file are marked inline,
 // but it's better to just duplicate this.
 static u32 IsValidEquipTarget (u8 *arr, u16 cardId) {
-  return arr[cardId >> 3] & sub_803F04C(cardId & 7) ? TRUE : FALSE;
+  return arr[cardId >> 3] & GetBitMask(cardId & 7) ? TRUE : FALSE;
 }
 
 static inline u32 IsMonsterValidEquipTarget(u8 *arr, u16 cardId)
 {
-    return arr[cardId >> 3] & sub_803F04C(cardId & 7) ? TRUE : FALSE;
+    return arr[cardId >> 3] & GetBitMask(cardId & 7) ? TRUE : FALSE;
 }
 
 bool32 ConditionLegendarySword(u16 cardId)

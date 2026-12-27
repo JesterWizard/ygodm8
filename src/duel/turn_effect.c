@@ -1,10 +1,10 @@
 #include "global.h"
 
-void sub_802AE98 (void);
-void sub_802AEB4 (void* arg);
+void CopySweepingCursorTilesAndPalette (void);
+void HideSweepingCursorSprites (void* arg);
 void ResetTempStagesForAllCards (void);
-void sub_80408BC (void);
-void sub_804078C (void);
+void HideBoardCursorOam (void);
+void UpdateBoardCursorOam (void);
 
 
 
@@ -16,11 +16,11 @@ extern u32* g8E0CBF0[];
 extern unsigned char g80C7DDC[];/*sweeping cursor tiles*/
 extern struct OamData gOamBuffer[];
 
-void sub_8040880 (unsigned char* dest, unsigned char* src);
-void sub_8040868 (void);
+void CopyTilesToVram2D (unsigned char* dest, unsigned char* src);
+void CopySweepingCursorPalette (void);
 
 __attribute__((section(".text3_802ADF4")))
-void sub_802ADF4 (void) {
+void HideSweepingCursorSpritesAndLoadOam (void) {
   u16* oam = (u16*)(gOamBuffer + 98);
   *oam++ = 0x200;
   *oam++ = 0;
@@ -45,7 +45,7 @@ void sub_802ADF4 (void) {
 }
 
 __attribute__((section(".text3_802AE44")))
-void sub_802AE44 (void) {
+void HideSweepingCursorAndRestoreBoardCursor (void) {
   u16* oam = (u16*)(gOamBuffer + 98);
   *oam++ = 0x200;
   *oam++ = 0;
@@ -65,26 +65,26 @@ void sub_802AE44 (void) {
   *oam++ = 0x200;
   *oam++ = 0;
   *oam++ = 0;
-  sub_804078C();
+  UpdateBoardCursorOam();
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
 }
 
-void sub_802AE98 (void) {
-  sub_8040880(gBgVram.cbb4 + 0x3080, g80C7DDC);
-  sub_8040868(); //copy palette
+void CopySweepingCursorTilesAndPalette (void) {
+  CopyTilesToVram2D(gBgVram.cbb4 + 0x3080, g80C7DDC);
+  CopySweepingCursorPalette(); //copy palette
 }
 
 __attribute__((section(".text3_802ADA4")))
-void sub_802ADA4 (void) {
+void InitializeSweepingCursorGfx (void) {
   struct Cursor { u8 x; u8 y; u8 unk2; u8 unk3; } cursor;
   cursor.x = 0;
   cursor.y = 0;
-  sub_802AE98();
-  sub_802AEB4(&cursor);
+  CopySweepingCursorTilesAndPalette();
+  HideSweepingCursorSprites(&cursor);
 }
 
-void sub_802AEB4 (void* arg) {
+void HideSweepingCursorSprites (void* arg) {
   u16* oam = (u16*)(gOamBuffer + 98);
   *oam++ = 0x200;
   *oam++ = 0;
@@ -107,7 +107,7 @@ void sub_802AEB4 (void* arg) {
 }
 
 static void TryActivatingTurnEffect (void);
-static unsigned sub_802BBF0 (void);
+static unsigned CheckTurnEffectCondition (void);
 
 static void CheckBoardForTurnEffects (void) {
   unsigned char i;
@@ -117,7 +117,7 @@ static void CheckBoardForTurnEffects (void) {
     gActiveEffect.cardId = gTurnHands[ACTIVE_DUELIST][gActiveEffect.col]->id;
     if (!gHideEffectText)
       ShowActiveEffectCursor();
-    if (sub_802BBF0() == 1) {
+    if (CheckTurnEffectCondition() == 1) {
       StopSongByNumber(375);
       TryActivatingTurnEffect();
       if (!gHideEffectText)
@@ -133,8 +133,8 @@ static void CheckBoardForTurnEffects (void) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnHands[INACTIVE_DUELIST][gActiveEffect.col]->id;
     if (!gHideEffectText)
-      sub_802ADF4();
-    if (sub_802BBF0() == 1) {
+      HideSweepingCursorSpritesAndLoadOam();
+    if (CheckTurnEffectCondition() == 1) {
       StopSongByNumber(375);
       TryActivatingTurnEffect();
       if (!gHideEffectText)
@@ -151,8 +151,8 @@ static void CheckBoardForTurnEffects (void) {
   gActiveEffect.col = 0;
   gActiveEffect.cardId = gTurnDuelistBattleState[ACTIVE_DUELIST]->graveyard;
   if (!gHideEffectText)
-    sub_802ADF4();
-  if (sub_802BBF0() == 1) {
+    HideSweepingCursorSpritesAndLoadOam();
+  if (CheckTurnEffectCondition() == 1) {
     StopSongByNumber(375);
     TryActivatingTurnEffect();
     if (!gHideEffectText)
@@ -166,8 +166,8 @@ static void CheckBoardForTurnEffects (void) {
   gActiveEffect.col = 0;
   gActiveEffect.cardId = gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard;
   if (!gHideEffectText)
-    sub_802ADF4();
-  if (sub_802BBF0() == 1) {
+    HideSweepingCursorSpritesAndLoadOam();
+  if (CheckTurnEffectCondition() == 1) {
     StopSongByNumber(375);
     TryActivatingTurnEffect();
     if (!gHideEffectText)
@@ -184,7 +184,7 @@ static void CheckBoardForTurnEffects (void) {
     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
     if (!gHideEffectText)
       ShowActiveEffectCursor();
-    if (sub_802BBF0() == 1) {
+    if (CheckTurnEffectCondition() == 1) {
       StopSongByNumber(375);
       TryActivatingTurnEffect();
       if (!gHideEffectText)
@@ -202,7 +202,7 @@ static void CheckBoardForTurnEffects (void) {
     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
     if (!gHideEffectText)
       ShowActiveEffectCursor();
-    if (sub_802BBF0() == 1) {
+    if (CheckTurnEffectCondition() == 1) {
       StopSongByNumber(375);
       TryActivatingTurnEffect();
       if (!gHideEffectText)
@@ -220,7 +220,7 @@ static void CheckBoardForTurnEffects (void) {
     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
     if (!gHideEffectText)
       ShowActiveEffectCursor();
-    if (sub_802BBF0() == 1) {
+    if (CheckTurnEffectCondition() == 1) {
       StopSongByNumber(375);
       TryActivatingTurnEffect();
       CheckWinConditionFINAL();
@@ -239,7 +239,7 @@ static void CheckBoardForTurnEffects (void) {
     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
     if (!gHideEffectText)
       ShowActiveEffectCursor();
-    if (sub_802BBF0() == 1) {
+    if (CheckTurnEffectCondition() == 1) {
       StopSongByNumber(375);
       TryActivatingTurnEffect();
       if (!gHideEffectText)
@@ -424,8 +424,8 @@ static void EffectDifferentDimensionDragon (void) {
 void TryActivatingTurnEffects (void) {
   gActiveEffect.turn = WhoseTurn();
   if (!gHideEffectText) {
-    sub_80408BC(); //clear oam stuff?
-    sub_802ADA4(); //Init sweeping cursor gfx
+    HideBoardCursorOam(); //clear oam stuff?
+    InitializeSweepingCursorGfx(); //Init sweeping cursor gfx
   }
   ResetTempStagesForAllCards();
   CheckBoardForTurnEffects();
@@ -789,7 +789,7 @@ static unsigned char ConditionCastleOfDarkIllusions (void) {
   return ret;
 }
 
-static unsigned sub_802BBF0 (void) {
+static unsigned CheckTurnEffectCondition (void) {
   SetCardInfo(gActiveEffect.cardId);
   return g8E0CA80[gCardInfo.unk1E]();
 }
@@ -1031,115 +1031,115 @@ static unsigned char ConditionSatelliteCannon (void) {
   return 0;
 }
 
-static unsigned char sub_802BEE0 (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot52 (void) {
   return 0;
 }
 
-static unsigned char sub_802BEE4 (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot53 (void) {
   return 0;
 }
 
-static unsigned char sub_802BEE8 (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot54 (void) {
   return 0;
 }
 
-static unsigned char sub_802BEEC (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot55 (void) {
   return 0;
 }
 
-static unsigned char sub_802BEF0 (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot56 (void) {
   return 0;
 }
 
-static unsigned char sub_802BEF4 (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot57 (void) {
   return 0;
 }
 
-static unsigned char sub_802BEF8 (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot58 (void) {
   return 0;
 }
 
-static unsigned char sub_802BEFC (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot59 (void) {
   return 0;
 }
 
-static unsigned char sub_802BF00 (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot60 (void) {
   return 0;
 }
 
-static unsigned char sub_802BF04 (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot61 (void) {
   return 0;
 }
 
-static unsigned char sub_802BF08 (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot62 (void) {
   return 0;
 }
 
-static unsigned char sub_802BF0C (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot63 (void) {
   return 0;
 }
 
-static unsigned char sub_802BF10 (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot64 (void) {
   return 0;
 }
 
-static unsigned char sub_802BF14 (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot65 (void) {
   return 0;
 }
 
-static unsigned char sub_802BF18 (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot66 (void) {
   return 0;
 }
 
-static unsigned char sub_802BF1C (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot67 (void) {
   return 0;
 }
 
-static unsigned char sub_802BF20 (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot68 (void) {
   return 0;
 }
 
-static unsigned char sub_802BF24 (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot69 (void) {
   return 0;
 }
 
-static unsigned char sub_802BF28 (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot70 (void) {
   return 0;
 }
 
-static unsigned char sub_802BF2C (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot71 (void) {
   return 0;
 }
 
-static unsigned char sub_802BF30 (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot72 (void) {
   return 0;
 }
 
-static unsigned char sub_802BF34 (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot73 (void) {
   return 0;
 }
 
-static unsigned char sub_802BF38 (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot74 (void) {
   return 0;
 }
 
-static unsigned char sub_802BF3C (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot75 (void) {
   return 0;
 }
 
-static unsigned char sub_802BF40 (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot76 (void) {
   return 0;
 }
 
-static unsigned char sub_802BF44 (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot77 (void) {
   return 0;
 }
 
-static unsigned char sub_802BF48 (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot78 (void) {
   return 0;
 }
 
-static unsigned char sub_802BF4C (void) {
+static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot79 (void) {
   return 0;
 }
 /*
@@ -1261,6 +1261,6 @@ unsigned char* GetCardAttributeString (unsigned char attribute) {
 }
 
 //unused?
-static u32* sub_802BF60 (unsigned char arg0) {
+static u32* GetJapaneseCardAttributeString (unsigned char arg0) {
   return g8E0CBF0[arg0];
 }

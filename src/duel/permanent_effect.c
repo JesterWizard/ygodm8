@@ -30,11 +30,11 @@ extern unsigned char g2021DD8;
 extern u16 g80C7FDC[];
 extern u16 g80C800E[];
 void ShowEffectCursorAtCoords (u8 *arg);
-void sub_802ADF4 (void);
-void sub_80408BC (void);
-void sub_802ADA4 (void);
+void HideSweepingCursorSpritesAndLoadOam (void);
+void HideBoardCursorOam (void);
+void InitializeSweepingCursorGfx (void);
 void ResetTempStagesForAllCards (void);
-void sub_802AE44 (void);
+void HideSweepingCursorAndRestoreBoardCursor (void);
 void UpdateDuelGfxExceptField (void);
 
 __attribute__((section(".text3_802AAF0")))
@@ -169,7 +169,7 @@ void ShowActiveEffectCursor (void) {
 
 __attribute__((section(".text3_802ADCC")))
 void ShowEffectCursorAtCoords (u8 *arg) {
-  sub_80408BC();
+  HideBoardCursorOam();
   DrawEffectCursorCorners(arg);
   SetVBlankCallback(LoadOam);
   LoadCharblock4();
@@ -253,7 +253,7 @@ static void CheckBoardForPermanentEffects (void) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnHands[INACTIVE_DUELIST][gActiveEffect.col]->id;
     if (!gHideEffectText)
-      sub_802ADF4();
+      HideSweepingCursorSpritesAndLoadOam();
     if (CheckPermanentEffectActivation() == 1) {
       StopSongByNumber(0x177);
       TryActivatingPermanentEffect();
@@ -272,7 +272,7 @@ static void CheckBoardForPermanentEffects (void) {
   gActiveEffect.col = 0;
   gActiveEffect.cardId = gTurnDuelistBattleState[ACTIVE_DUELIST]->graveyard;
   if (!gHideEffectText)
-    sub_802ADF4();
+    HideSweepingCursorSpritesAndLoadOam();
   if (CheckPermanentEffectActivation() == 1) {
     StopSongByNumber(0x177);
     TryActivatingPermanentEffect();
@@ -288,7 +288,7 @@ static void CheckBoardForPermanentEffects (void) {
   gActiveEffect.col = 0;
   gActiveEffect.cardId = gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard;
   if (!gHideEffectText)
-    sub_802ADF4();
+    HideSweepingCursorSpritesAndLoadOam();
   if (CheckPermanentEffectActivation() == 1) {
     StopSongByNumber(0x177);
     TryActivatingPermanentEffect();
@@ -1413,15 +1413,15 @@ static void EffectSpiritMessage_DestroySelf (void) {
 void TryActivatingPermanentEffects (void) {
   gActiveEffect.turn = WhoseTurn();
   if (!gHideEffectText) {
-    sub_80408BC();
-    sub_802ADA4();
+    HideBoardCursorOam();
+    InitializeSweepingCursorGfx();
   }
   ResetTempStagesForAllCards();
   if (!gHideEffectText)
     UpdateDuelGfxExceptField();
   CheckBoardForPermanentEffects();
   if (!gHideEffectText)
-    sub_802AE44();
+    HideSweepingCursorAndRestoreBoardCursor();
 }
 
 // static void CheckBoardForPermanentEffects__Replacement (void) {
@@ -1558,8 +1558,8 @@ void TryActivatingPermanentEffects (void) {
 // void TryActivatingPermanentEffects__Replacement (void) {
 //   gActiveEffect.turn = WhoseTurn();
 //   if (!gHideEffectText && !gRuntimeConfig.turn_off_visual_scanner) {
-//     sub_80408BC();
-//     sub_802ADA4();
+//     HideBoardCursorOam();
+//     InitializeSweepingCursorGfx();
 //   }
 //   ResetTempStagesForAllCards();
 //   if (!gHideEffectText)
@@ -1569,7 +1569,7 @@ void TryActivatingPermanentEffects (void) {
 //   else
 //     CheckBoardForPermanentEffects();
 //   if (!gHideEffectText)
-//     sub_802AE44();
+//     HideSweepingCursorAndRestoreBoardCursor();
 // }
 
 static void TryActivatingPermanentEffect (void) {

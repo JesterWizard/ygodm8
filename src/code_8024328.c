@@ -150,9 +150,9 @@ struct Unk080C1B18Entry {
 };
 
 extern struct Unk080C1B18Entry g80C1B18[];
-void sub_803FD48(void);
-void sub_8043EF4(void);
-void sub_8044160(u8 arg);
+void MirrorBattleResultCode(void);
+void MirrorDuelCursorCoordinates(void);
+void SetCursorToDestForBattleResultCodes(u8 arg);
 
 __attribute__((section(".text2_802445C")))
 void UnpackReceivedLinkDuelAttackPacket(void)
@@ -169,9 +169,9 @@ void UnpackReceivedLinkDuelAttackPacket(void)
             len--;
         }
     }
-    sub_803FD48();
-    sub_8043EF4();
-    sub_8044160(gUnk2023EA0.unk18);
+    MirrorBattleResultCode();
+    MirrorDuelCursorCoordinates();
+    SetCursorToDestForBattleResultCodes(gUnk2023EA0.unk18);
 }
 
 extern struct Unk080C19D8Entry g80C1C60[];

@@ -34,8 +34,8 @@ void SetDeckMenuWindowAndBlendRegisters (void);
 void SetupCardDetailBackgroundRegistersInVBlank (void);
 void ClearBackgroundCbbsForCardDetailView (void);
 void ClearBackgroundCbbs (void);
-void sub_800B618 (void*);
-void sub_800BCB0 (void*);
+void LoadCardDetailScreenGraphics (void*);
+void CopyCardDescriptionTilesToVram (void*);
 void InitCardDetailViewBlendAndOffsets (void);
 void LoadBgVRAMForCardDetailView (void);
 void LoadPalettesAndEnableCardDetailBackgroundsInVBlank (void);
@@ -594,7 +594,7 @@ void ShowCardDetailView (void) {
   }
   g201CB58 = 0;
   ClearBackgroundCbbsForCardDetailView();
-  sub_800B618(g201CB60[g201CB58]);
+  LoadCardDetailScreenGraphics(g201CB60[g201CB58]);
   InitCardDetailViewBlendAndOffsets();
   SetVBlankCallback(SetupCardDetailBackgroundRegistersInVBlank);
   WaitForVBlank();
@@ -605,13 +605,13 @@ void ShowCardDetailView (void) {
     if (gNewButtons & DPAD_UP && g201CB59 > 1 && g201CB58) {
       g201CB58--;
       PlayMusic(SFX_MOVE_CURSOR);
-      sub_800BCB0(g201CB60[g201CB58]);
+      CopyCardDescriptionTilesToVram(g201CB60[g201CB58]);
       LoadCharblock1();
     }
     if (gNewButtons & DPAD_DOWN && g201CB59 > 1 && g201CB58 < g201CB59 - 1) {
       g201CB58++;
       PlayMusic(SFX_MOVE_CURSOR);
-      sub_800BCB0(g201CB60[g201CB58]);
+      CopyCardDescriptionTilesToVram(g201CB60[g201CB58]);
       LoadCharblock1();
     }
     if (gNewButtons & B_BUTTON || gNewButtons & A_BUTTON)

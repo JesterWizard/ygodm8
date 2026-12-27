@@ -34,26 +34,26 @@ void UpdateTrunkSortModeIndicatorTiles (unsigned char);
 void ApplyNewSortMode (unsigned char);
 
 void RefreshScrollbarAndCursorGraphics (unsigned char);
-void sub_800C834 (void);
-void sub_800CCAC (void);
-void sub_800CD88 (void);
-void sub_800CFD0 (void);
-void sub_800D368 (void);
-void sub_800D580 (void);
-void sub_800D78C (void);
-void sub_800DA10 (void);
+void CopyDuelTrunkMenuBgGfx (void);
+void DrawDuelTrunkMenuHeader (void);
+void LoadDuelTrunkMenuIcons (void);
+void DrawDuelTrunkCardList (void);
+void DrawDuelTrunkNoDetailTiles (void);
+void DrawDuelTrunkCardAttributeTypeIcons (void);
+void DrawDuelTrunkCardCostDigits (void);
+void DrawDuelTrunkCardDetailByDisplayMode (void);
 
 void CopySortingMenuBgGfx (void);
-void sub_800DCAC (void);
-void sub_800DD1C (void);
+void SetDuelTrunkSortingCursorOam (void);
+void UpdateDuelTrunkSortingVBlankDisplay (void);
 int TrunkSubmenuProcessInput (void);
-void sub_800DB4C (void);
-void sub_800DB9C (void);
-void sub_800DBEC (void);
-void sub_800DC3C (void);
-void sub_800DC8C (void);
+void MoveDuelTrunkSortingCursorUp (void);
+void MoveDuelTrunkSortingCursorDown (void);
+void MoveDuelTrunkSortingCursorLeft (void);
+void MoveDuelTrunkSortingCursorRight (void);
+void ConfirmDuelTrunkSortingSelection (void);
 void LoadVRAMForTrunkMenu (void);
-void sub_800DD08 (void);
+void ClearDuelTrunkSortingCursorOam (void);
 
 
 unsigned short GetNthCardOnScreen (unsigned char);
@@ -61,7 +61,7 @@ void CopyAttributeIconPal (unsigned char, void *);
 void CopyTypeIconPal (unsigned char, void *);
 
 __attribute__((section(".text_800D368")))
-void sub_800D368 (void) {
+void DrawDuelTrunkNoDetailTiles (void) {
   unsigned char i;
   unsigned char j;
   unsigned char rel;
@@ -105,7 +105,7 @@ void sub_800D368 (void) {
 // Placed in its own section so it lands at 0x0800D484 between the
 // still-asm helpers in asm/code1.s (see ldscript.ld).
 __attribute__((section(".text_800D484")))
-void sub_800D484 (void) {
+void DrawDuelTrunkCardAtkDefDigits (void) {
   unsigned char i, j;
   unsigned char rel;
   unsigned int relPlus4;
@@ -136,39 +136,39 @@ void sub_800D484 (void) {
   }
 }
 
-void sub_800D8AC (unsigned char arg0) {
+void DrawDuelTrunkSortModeIconTiles (unsigned char arg0) {
   gVr[0x5C1C] = arg0 * 4 + 0x5002;
   gVr[0x5C1D] = arg0 * 4 + 0x5003;
   gVr[0x5C3C] = arg0 * 4 + 0x5004;
   gVr[0x5C3D] = arg0 * 4 + 0x5005;
 }
 
-void sub_800D904 (unsigned char arg0) {
+void RefreshDuelTrunkMenu (unsigned char arg0) {
   switch (arg0) {
     case 0:
       RefreshScrollbarAndCursorGraphics(0);
       break;
     case 2:
-      sub_800C834();
-      sub_800CCAC();
-      sub_800CD88();
-      sub_800CFD0();
-      sub_800DA10();
-      sub_800D8AC(gTrunkMenu.sortMode);
+      CopyDuelTrunkMenuBgGfx();
+      DrawDuelTrunkMenuHeader();
+      LoadDuelTrunkMenuIcons();
+      DrawDuelTrunkCardList();
+      DrawDuelTrunkCardDetailByDisplayMode();
+      DrawDuelTrunkSortModeIconTiles(gTrunkMenu.sortMode);
       RefreshScrollbarAndCursorGraphics(1);
       break;
     case 3:
-      sub_800CFD0();
-      sub_800DA10();
+      DrawDuelTrunkCardList();
+      DrawDuelTrunkCardDetailByDisplayMode();
       RefreshScrollbarAndCursorGraphics(3);
       break;
     case 7:
-      sub_800CFD0();
-      sub_800DA10();
-      sub_800D8AC(gTrunkMenu.sortMode);
+      DrawDuelTrunkCardList();
+      DrawDuelTrunkCardDetailByDisplayMode();
+      DrawDuelTrunkSortModeIconTiles(gTrunkMenu.sortMode);
       RefreshScrollbarAndCursorGraphics(3);
     case 4:
-      sub_800DA10();
+      DrawDuelTrunkCardDetailByDisplayMode();
       RefreshScrollbarAndCursorGraphics(3);
       break;
     case 5:
@@ -180,7 +180,7 @@ void sub_800D904 (unsigned char arg0) {
 //unused? it copies the text for the A menu that allows the player to move cards
 //between deck and trunk
 //instead of the "Use as Ante" one
-static void sub_800D9A4 (void) {
+static void CopyDuelTrunkMoveCardsMenuTextTilesUnused (void) {
   unsigned char i;
   for (i = 0; i < 20; i++)
     CpuCopy32(gUnk_808C240[i], gVr + 0x3C00 + i * 32, 60);
@@ -188,37 +188,37 @@ static void sub_800D9A4 (void) {
   CopyStringTilesToVRAMBuffer(gVr + 0x2010, g80AE6D0, 0x900);
 }
 
-void sub_800DA10 (void) {
+void DrawDuelTrunkCardDetailByDisplayMode (void) {
   switch (GetTrunkMenuDisplayMode()) {
     case 1:
-      sub_800D484();
+      DrawDuelTrunkCardAtkDefDigits();
       break;
     case 2:
-      sub_800D580();
+      DrawDuelTrunkCardAttributeTypeIcons();
       break;
     case 3:
-      sub_800D78C();
+      DrawDuelTrunkCardCostDigits();
       break;
     case 0:
     default:
-      sub_800D368();
+      DrawDuelTrunkNoDetailTiles();
       break;
   }
 }
 
-unsigned short sub_800DA48 (unsigned short cardId) {
+unsigned short GetDuelTrunkCardQtyTileAttribute (unsigned short cardId) {
   if (!gTrunkCardQty[cardId])
     return 0x4000;
   return 0x5000;
 }
 
-unsigned short sub_800DA68 (void) {
+unsigned short GetDuelTrunkDeckCostTileAttribute (void) {
   if (GetPlayerDeckCost() > GetDeckCapacity())
     return 0x4000;
   return 0x5000;
 }
 
-unsigned short sub_800DA88 (void) {
+unsigned short GetDuelTrunkDeckSizeTileAttribute (void) {
   if (GetPlayerDeckSize() < 40)
     return 0x4000;
   return 0x5000;
@@ -226,32 +226,32 @@ unsigned short sub_800DA88 (void) {
 
 //almost the same as SortingMenuMain in regular trunk
 //the functions below are also repeated (the data is duplicated too, so the arrays are different)
-void sub_800DAA4 (void) {
+void RunDuelTrunkSortingMenu (void) {
   unsigned keepProcessing;
   gTrunkMenu.cursorState = gTrunkMenu.sortMode;
   CopySortingMenuBgGfx();
-  sub_800DCAC();
+  SetDuelTrunkSortingCursorOam();
   LoadCharblock1();
   PlayMusic(0x37);
-  SetVBlankCallback(sub_800DD1C);
+  SetVBlankCallback(UpdateDuelTrunkSortingVBlankDisplay);
   WaitForVBlank();
   keepProcessing = 1;
   while (keepProcessing == 1) {
     switch (TrunkSubmenuProcessInput()) {
       case 0x40:
-        sub_800DB4C();
+        MoveDuelTrunkSortingCursorUp();
         break;
       case 0x80:
-        sub_800DB9C();
+        MoveDuelTrunkSortingCursorDown();
         break;
       case 0x20:
-        sub_800DBEC();
+        MoveDuelTrunkSortingCursorLeft();
         break;
       case 0x10:
-        sub_800DC3C();
+        MoveDuelTrunkSortingCursorRight();
         break;
       case 1:
-        sub_800DC8C();
+        ConfirmDuelTrunkSortingSelection();
         keepProcessing = 0;
         break;
       case 2:
@@ -264,64 +264,64 @@ void sub_800DAA4 (void) {
         break;
     }
   }
-  sub_800D904(7);
+  RefreshDuelTrunkMenu(7);
   LoadVRAMForTrunkMenu();
-  sub_800DD08();
+  ClearDuelTrunkSortingCursorOam();
 }
 
-void sub_800DB4C (void) {
+void MoveDuelTrunkSortingCursorUp (void) {
   gTrunkMenu.cursorState = g8DFF4B4[gTrunkMenu.cursorState];
   if (gTrunkMenu.cursorState < 10)
     UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.cursorState);
   else
     UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.sortMode);
-  sub_800DCAC();
+  SetDuelTrunkSortingCursorOam();
   PlayMusic(0x36);
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
   LoadCharblock2();
 }
 
-void sub_800DB9C (void) {
+void MoveDuelTrunkSortingCursorDown (void) {
   gTrunkMenu.cursorState = g8DFF4BF[gTrunkMenu.cursorState];
   if (gTrunkMenu.cursorState < 10)
     UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.cursorState);
   else
     UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.sortMode);
-  sub_800DCAC();
+  SetDuelTrunkSortingCursorOam();
   PlayMusic(0x36);
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
   LoadCharblock2();
 }
 
-void sub_800DBEC (void) {
+void MoveDuelTrunkSortingCursorLeft (void) {
   gTrunkMenu.cursorState = g8DFF4CA[gTrunkMenu.cursorState];
   if (gTrunkMenu.cursorState < 10)
     UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.cursorState);
   else
     UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.sortMode);
-  sub_800DCAC();
+  SetDuelTrunkSortingCursorOam();
   PlayMusic(0x36);
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
   LoadCharblock2();
 }
 
-void sub_800DC3C (void) {
+void MoveDuelTrunkSortingCursorRight (void) {
   gTrunkMenu.cursorState = g8DFF4D5[gTrunkMenu.cursorState];
   if (gTrunkMenu.cursorState < 10)
     UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.cursorState);
   else
     UpdateTrunkSortModeIndicatorTiles(gTrunkMenu.sortMode);
-  sub_800DCAC();
+  SetDuelTrunkSortingCursorOam();
   PlayMusic(0x36);
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
   LoadCharblock2();
 }
 
-void sub_800DC8C (void) {
+void ConfirmDuelTrunkSortingSelection (void) {
   PlayMusic(0x37);
   if (gTrunkMenu.cursorState < 10) {
     gTrunkMenu.sortMode = gTrunkMenu.cursorState;
@@ -334,7 +334,7 @@ extern unsigned short gOamBuffer[];
 // Placed in its own section so it lands at 0x0800DCAC between the
 // still-asm helpers in asm/code1.s (see ldscript.ld).
 __attribute__((section(".text_800DCAC")))
-void sub_800DCAC (void) {
+void SetDuelTrunkSortingCursorOam (void) {
   u32 *oam = (u32 *)&gOamBuffer[6 * 4];
   oam[0] = g8DFF4E0[gTrunkMenu.cursorState] | g8DFF4EB[gTrunkMenu.cursorState] << 16 | 0x40000000;
   oam[1] = 0xC120;
@@ -345,7 +345,7 @@ void sub_800DCAC (void) {
 // Placed in its own section so it lands at 0x0800DD08 between the
 // still-asm helpers in asm/code1.s (see ldscript.ld).
 __attribute__((section(".text_800DD08")))
-void sub_800DD08 (void) {
+void ClearDuelTrunkSortingCursorOam (void) {
   unsigned *oam = (unsigned *)&gOamBuffer[6 * 4];
   oam[0] = 0;
   oam[1] = 0;
@@ -355,7 +355,7 @@ void sub_800DD08 (void) {
 
 // Placed in its own section so it lands at 0x0800DD1C (see ldscript.ld).
 __attribute__((section(".text_800DD1C")))
-void sub_800DD1C (void) {
+void UpdateDuelTrunkSortingVBlankDisplay (void) {
   LoadOam();
   REG_DISPCNT = DISPCNT_BG_ALL_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_OBJWIN_ON;
   REG_BLDALPHA = 6;
@@ -364,7 +364,7 @@ void sub_800DD1C (void) {
 }
 
 __attribute__((section(".text_800D580")))
-void sub_800D580 (void) {
+void DrawDuelTrunkCardAttributeTypeIcons (void) {
   unsigned char i;
   unsigned char offset;
   int offsetTop;
@@ -411,7 +411,7 @@ void sub_800D580 (void) {
 
 // Draws cost digits for the 5 visible trunk cards (display mode 3).
 __attribute__((section(".text_800D78C")))
-void sub_800D78C (void) {
+void DrawDuelTrunkCardCostDigits (void) {
   unsigned char i, j;
   unsigned char rel;
   unsigned int relPlus3;
@@ -444,7 +444,7 @@ unsigned char GetTrunkCardQuantity (unsigned short);
 unsigned char GetDeckCardQty (unsigned short);
 
 __attribute__((section(".text_800CFD0")))
-void sub_800CFD0 (void) {
+void DrawDuelTrunkCardList (void) {
   unsigned char buf[41];
   unsigned char i;
   unsigned char j;
@@ -460,7 +460,7 @@ void sub_800CFD0 (void) {
 
   CpuFill32(0, gVr + 0xDF00 / 2, 0x1900);
   for (i = 0; i < 5; i++) {
-    trunkFlag = sub_800DA48(GetNthCardOnScreen(i));
+    trunkFlag = GetDuelTrunkCardQtyTileAttribute(GetNthCardOnScreen(i));
     SetCardInfo((unsigned short)GetNthCardOnScreen(i));
     rel = 0;
     if (i > 1) {
@@ -510,7 +510,7 @@ void sub_800CFD0 (void) {
     ConvertU16ToDigitBuffer(GetDeckCardQty(gCardInfo.id), 0);
     for (j = 0; j < 3; j++)
       gVr[0x7C17 + j + ((rel + 4) * 32 + i * 96)] = gDigitBufferU16[j + 2] + 9 | 0x5000;
-    sub_80573D0((unsigned char *)gVr + (((i & 3) << 8) | ((i / 4 << 12) + 0x10400)), gCardInfo.id);
+    CopyMiniCardTiles((unsigned char *)gVr + (((i & 3) << 8) | ((i / 4 << 12) + 0x10400)), gCardInfo.id);
     oam = (struct OamData *)gOamBuffer + i;
     oam->shape = 0;
     oam->size = 2;

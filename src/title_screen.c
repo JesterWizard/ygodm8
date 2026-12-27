@@ -42,10 +42,10 @@ static void LoadVramAndOam (void);
 static void LoadTitleScreenOam (void);
 
 void UpdateFilteredInput_NoRepeat (void);
-unsigned char sub_800AC64 (void);
-void sub_800ACE8 (unsigned char);
-void sub_800AF68 (void);
-void sub_800ADC4 (void);
+unsigned char EvaluateSaveCopyStatus (void);
+void RepairOrFormatSaveData (unsigned char);
+void EraseSaveDataForNewGame (void);
+void LoadFirstSaveCopyFromSram (void);
 
 unsigned char LfsrNextByte (void);
 void ClearGraphicsBuffers (void);
@@ -188,17 +188,17 @@ static void FadeOutTitleScreen (void) {
 
 void TitleScreenMain (void) {
   unsigned char option;
-  if (!sub_800AC64())
+  if (!EvaluateSaveCopyStatus())
     option = TitleScreenNewGameOnly();
   else
     option = TitleScreenChooseOption();
   if (option == OPTION_NEW_GAME) {
-    sub_800AF68();
+    EraseSaveDataForNewGame();
     ClearTitleScreenGraphics();
   }
   else {
-    sub_800ACE8(sub_800AC64());
-    sub_800ADC4();
+    RepairOrFormatSaveData(EvaluateSaveCopyStatus());
+    LoadFirstSaveCopyFromSram();
     ClearTitleScreenGraphics();
     GameMenuMain();
   }

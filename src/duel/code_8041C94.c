@@ -92,7 +92,7 @@ void RunTextRenderTask (struct DuelTextbox*);
 void UpdateDuelGfxExceptField (void);
 void WaitForVBlank (void);
 void FlushDuelBoardGfx (void);
-void sub_804078C (void);
+void UpdateBoardCursorOam (void);
 u32 CanPlayerSeeCard (u8 y, u8 x);
 void DisplayCardNameInInfoBar (void);
 void DisplayCardLevelInInfoBar (void);
@@ -107,10 +107,10 @@ void CopyAttributeIconPal (u8, u16*);
 void CopyTypeIconTiles (u8, u8*);
 void CopyTypeIconPal (u8, u16*);
 u32 CanOpponentSeeCard (u8, u8);
-void sub_80428EC(u8);
+void UpdateBMenuHighlight(u8);
 
 
-void sub_8041C94 (u8* textPtr, u16 arg1, u16 arg2, u16 arg3, u16 arg4) {
+void DisplayDuelTextStringWithCards (u8* textPtr, u16 arg1, u16 arg2, u16 arg3, u16 arg4) {
   struct DuelTextbox textbox;
   textbox.textCursor = 0;
   textbox.tileCursor = 0;
@@ -127,7 +127,7 @@ void sub_8041C94 (u8* textPtr, u16 arg1, u16 arg2, u16 arg3, u16 arg4) {
   UpdateDuelGfxExceptField();
 }
 
-void sub_8041CCC (u16 arg0, u16 arg1) {
+void ShowCardEffectTextForCard (u16 arg0, u16 arg1) {
   struct DuelTextbox textbox;
   u8* temp = g8F1B80C[arg0];
   textbox.textCursor = 0;
@@ -145,7 +145,7 @@ void sub_8041CCC (u16 arg0, u16 arg1) {
   UpdateDuelGfxExceptField();
 }
 
-void sub_8041D14 (u16 arg0, u16 arg1) {
+void DisplayTrapHadNoEffectText (u16 arg0, u16 arg1) {
   struct DuelTextbox textbox;
   u8* temp = gText_TrapHadNoEffect;
   textbox.textCursor = 0;
@@ -163,7 +163,7 @@ void sub_8041D14 (u16 arg0, u16 arg1) {
   UpdateDuelGfxExceptField();
 }
 
-void sub_8041D54 (void) {
+void RedrawDuelGfxExceptField (void) {
   UpdateDuelGfxExceptField();
 }
 
@@ -171,61 +171,61 @@ u32 AdjustBackgroundBeforeTurnStart (u8 arg0) {
   return gBG2VOFS = g8E0D5A1[arg0];
 }
 
-void sub_8041D78 (u8 arg0) {
+void DecreaseBg2VofsToCursorRow (u8 arg0) {
   while (gBG2VOFS > g8E0D5A6[arg0] + 256) {
     gBG2VOFS -= 256;
-    sub_8057808();
+    UpdateAllFieldMiniCardOamPositions();
     WaitForVBlank();
     FlushDuelBoardGfx();
   }
   gBG2VOFS = g8E0D5A6[arg0];
-  sub_8057808();
-  sub_804078C();
+  UpdateAllFieldMiniCardOamPositions();
+  UpdateBoardCursorOam();
   WaitForVBlank();
   FlushDuelBoardGfx();
 }
 
-void sub_8041DF0 (u8 arg0) {
+void IncreaseBg2VofsToCursorRow (u8 arg0) {
   while (gBG2VOFS < g8E0D5A6[arg0] - 256) {
     gBG2VOFS += 256;
-    sub_8057808();
+    UpdateAllFieldMiniCardOamPositions();
     WaitForVBlank();
     FlushDuelBoardGfx();
   }
   gBG2VOFS = g8E0D5A6[arg0];
-  sub_8057808();
-  sub_804078C();
+  UpdateAllFieldMiniCardOamPositions();
+  UpdateBoardCursorOam();
   WaitForVBlank();
   FlushDuelBoardGfx();
 }
 
-void sub_8041E64 (void) {
+void ResetBackgroundRowToHandRow (void) {
   g20240E4 = 4;
 }
 
-void sub_8041E70 (u8 arg0, u8 arg1) {
+void AdjustBackgroundForCursorRowChange (u8 arg0, u8 arg1) {
   g20240E4 = arg1;
   switch (g8E0D588[arg0][arg1]) {
     case 0:
-      sub_804078C();
+      UpdateBoardCursorOam();
       WaitForVBlank();
       FlushDuelBoardGfx();
       break;
     case 1:
-      sub_8041D78(arg1);
+      DecreaseBg2VofsToCursorRow(arg1);
       break;
     case 2:
-      sub_8041DF0(arg1);
+      IncreaseBg2VofsToCursorRow(arg1);
       break;
   }
 }
 
-// LYN_REPLACEMENT(sub_8041D78)
+// LYN_REPLACEMENT(DecreaseBg2VofsToCursorRow)
 // void sub_8041D78__Replacement (u8 arg0) {
 //   if (gRuntimeConfig.turn_off_visual_scanner == TRUE) {
 //     gBG2VOFS = g8E0D5A6[arg0];
-//     sub_8057808();
-//     sub_804078C();
+//     UpdateAllFieldMiniCardOamPositions();
+//     UpdateBoardCursorOam();
 //     WaitForVBlank();
 //     FlushDuelBoardGfx();
 //     return;
@@ -233,23 +233,23 @@ void sub_8041E70 (u8 arg0, u8 arg1) {
 
 //   while (gBG2VOFS > g8E0D5A6[arg0] + 256) {
 //     gBG2VOFS -= 256;
-//     sub_8057808();
+//     UpdateAllFieldMiniCardOamPositions();
 //     WaitForVBlank();
 //     FlushDuelBoardGfx();
 //   }
 //   gBG2VOFS = g8E0D5A6[arg0];
-//   sub_8057808();
-//   sub_804078C();
+//   UpdateAllFieldMiniCardOamPositions();
+//   UpdateBoardCursorOam();
 //   WaitForVBlank();
 //   FlushDuelBoardGfx();
 // }
 
-// LYN_REPLACEMENT(sub_8041DF0)
+// LYN_REPLACEMENT(IncreaseBg2VofsToCursorRow)
 // void sub_8041DF0__Replacement (u8 arg0) {
 //   if (gRuntimeConfig.turn_off_visual_scanner == TRUE) {
 //     gBG2VOFS = g8E0D5A6[arg0];
-//     sub_8057808();
-//     sub_804078C();
+//     UpdateAllFieldMiniCardOamPositions();
+//     UpdateBoardCursorOam();
 //     WaitForVBlank();
 //     FlushDuelBoardGfx();
 //     return;
@@ -257,13 +257,13 @@ void sub_8041E70 (u8 arg0, u8 arg1) {
 
 //   while (gBG2VOFS < g8E0D5A6[arg0] - 256) {
 //     gBG2VOFS += 256;
-//     sub_8057808();
+//     UpdateAllFieldMiniCardOamPositions();
 //     WaitForVBlank();
 //     FlushDuelBoardGfx();
 //   }
 //   gBG2VOFS = g8E0D5A6[arg0];
-//   sub_8057808();
-//   sub_804078C();
+//   UpdateAllFieldMiniCardOamPositions();
+//   UpdateBoardCursorOam();
 //   WaitForVBlank();
 //   FlushDuelBoardGfx();
 // }

@@ -462,7 +462,7 @@ static CONST_DATA unsigned char s8E0D94C[] = __("＞");
 static CONST_DATA unsigned char s8E0D950[] = __("　");
 
 void InitTextboxDisplay (void);
-void sub_8041D54 (void);
+void RedrawDuelGfxExceptField (void);
 
 struct Temp {
   unsigned short unk0;
@@ -533,7 +533,7 @@ void DebugCardPlacementMenu (void) {
   InitTextboxDisplay();
   DebugChooseCard(&temp);
   DebugPlaceCardAtCursor(&temp);
-  sub_8041D54();
+  RedrawDuelGfxExceptField();
 }
 
 inline unsigned short DrawTopDeckCard (unsigned char turn) {

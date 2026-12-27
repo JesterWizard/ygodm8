@@ -528,7 +528,7 @@ u32 GetNumFaceUpCardsInRow (u8);
 u32 NumFaceUpMatchingTypeInRow (u8, u8);
 u32 NumFaceUpMatchingAttributeInRow (u8, u8);
 int HighestAtkFaceUpMonInRow (struct DuelCard**);
-u8 sub_803FBCC (u8, u8);
+u8 GetAttributeAdvantageResult (u8, u8);
 u32 CanOpponentSeeCard (u8 y, u8 x);
 bool32 IsCardLocked (struct DuelCard *zone);
 bool32 ZoneHasUnlockedFaceDownEffectMonster (struct DuelCard *zone);
@@ -552,10 +552,10 @@ extern u8 g3000C6C;
 void CopySpriteTilesToObjCharBuffer (u8, const unsigned char*, u16);
 extern u8 gDigitBufferU16[];
 void DispatchCardEffectText(void);
-void sub_8041CCC (u16, u16);
-void sub_8041D14 (u16, u16);
+void ShowCardEffectTextForCard (u16, u16);
+void DisplayTrapHadNoEffectText (u16, u16);
 
-void sub_8041C94(u8*, u16, u16, u16, u16);
+void DisplayDuelTextStringWithCards(u8*, u16, u16, u16, u16);
 
 extern u8* gDuelTextStrings[];
 extern u8* gMyTurnStrings[];

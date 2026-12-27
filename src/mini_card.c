@@ -21,70 +21,70 @@ extern unsigned char* g8E17F70[];
 
 extern struct O {unsigned long a; unsigned short b;} gOamBuffer[];
 
-static void sub_805754C (struct O*, unsigned char, unsigned char);
-static void sub_8057620 (unsigned char*);
-static void sub_805763C (unsigned char*, signed char);
-static void sub_8057698 (unsigned char*);
-static void sub_8057718 (unsigned char*, unsigned short);
+static void SetMiniCardOamOrientationBits (struct O*, unsigned char, unsigned char);
+static void CopyMiniCardLockTile (unsigned char*);
+static void CopyMiniCardStageDigitTile (unsigned char*, signed char);
+static void CopyMiniCardFaceDownIconTile (unsigned char*);
+static void CopyFieldMiniCardRitualTributesTile (unsigned char*, unsigned short);
 
 extern unsigned char gSharedMem[];
 
 
-static void sub_80562F4 (void) {
+static void DrawAllFieldMiniCards (void) {
   unsigned char i;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     if (gFixedZones[0][i]->isFaceUp)
-      sub_80573D0(gBgVram.cbb0 + 0x10000 + g8E116BC[i] * 32, gFixedZones[0][i]->id);
+      CopyMiniCardTiles(gBgVram.cbb0 + 0x10000 + g8E116BC[i] * 32, gFixedZones[0][i]->id);
     else
       CopyFaceDownCardTiles(gBgVram.cbb0 + 0x10000 + g8E116BC[i] * 32);
   }
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     if (gFixedZones[1][i]->isFaceUp) {
-      sub_80573D0(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 5] * 32, gFixedZones[1][i]->id);
-      sub_80576EC(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 5] * 32, gFixedZones[1][i]->id);
-      sub_80576B4(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 5] * 32, gFixedZones[1][i]->id);
-      sub_805763C(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 5] * 32, GetFinalStage(gFixedZones[1][i]));
-      sub_80572A8(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 5] * 32, gFixedZones[1][i]);
-      sub_805733C(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 5] * 32, gFixedZones[1][i]);
+      CopyMiniCardTiles(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 5] * 32, gFixedZones[1][i]->id);
+      CopyFieldMiniCardNumTributesTile(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 5] * 32, gFixedZones[1][i]->id);
+      CopyFieldMiniCardAttributeIconTile(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 5] * 32, gFixedZones[1][i]->id);
+      CopyMiniCardStageDigitTile(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 5] * 32, GetFinalStage(gFixedZones[1][i]));
+      CopyMiniCardAtkOverlayTiles(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 5] * 32, gFixedZones[1][i]);
+      CopyMiniCardDefOverlayTiles(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 5] * 32, gFixedZones[1][i]);
     }
     else
       CopyFaceDownCardTiles(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 5] * 32);
     if (gFixedZones[1][i]->isLocked)
-      sub_8057620(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 5] * 32);
+      CopyMiniCardLockTile(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 5] * 32);
   }
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
-    sub_80573D0(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 10] * 32, gFixedZones[2][i]->id);
+    CopyMiniCardTiles(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 10] * 32, gFixedZones[2][i]->id);
     if (gFixedZones[2][i]->isLocked)
-      sub_8057620(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 10] * 32);
-    sub_80576B4(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 10] * 32, gFixedZones[2][i]->id);
-    sub_80576EC(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 10] * 32, gFixedZones[2][i]->id);
-    sub_805763C(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 10] * 32, GetFinalStage(gFixedZones[2][i]));
-    sub_80572A8(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 10] * 32, gFixedZones[2][i]);
-    sub_805733C(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 10] * 32, gFixedZones[2][i]);
+      CopyMiniCardLockTile(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 10] * 32);
+    CopyFieldMiniCardAttributeIconTile(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 10] * 32, gFixedZones[2][i]->id);
+    CopyFieldMiniCardNumTributesTile(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 10] * 32, gFixedZones[2][i]->id);
+    CopyMiniCardStageDigitTile(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 10] * 32, GetFinalStage(gFixedZones[2][i]));
+    CopyMiniCardAtkOverlayTiles(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 10] * 32, gFixedZones[2][i]);
+    CopyMiniCardDefOverlayTiles(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 10] * 32, gFixedZones[2][i]);
     if (!gFixedZones[2][i]->isFaceUp)
-      sub_8057698(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 10] * 32);
+      CopyMiniCardFaceDownIconTile(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 10] * 32);
   }
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
-    sub_80573D0(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 15] * 32, gFixedZones[3][i]->id);
-    sub_8057718(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 15] * 32, gFixedZones[3][i]->id);
+    CopyMiniCardTiles(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 15] * 32, gFixedZones[3][i]->id);
+    CopyFieldMiniCardRitualTributesTile(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 15] * 32, gFixedZones[3][i]->id);
     if (!gFixedZones[3][i]->isFaceUp)
-      sub_8057698(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 15] * 32);
+      CopyMiniCardFaceDownIconTile(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 15] * 32);
   }
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
-    sub_80573D0(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 20] * 32, gFixedZones[4][i]->id);
-    sub_80576B4(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 20] * 32, gFixedZones[4][i]->id);
-    sub_80576EC(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 20] * 32, gFixedZones[4][i]->id);
-    sub_80572A8(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 20] * 32, gFixedZones[4][i]);
-    sub_805733C(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 20] * 32, gFixedZones[4][i]);
+    CopyMiniCardTiles(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 20] * 32, gFixedZones[4][i]->id);
+    CopyFieldMiniCardAttributeIconTile(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 20] * 32, gFixedZones[4][i]->id);
+    CopyFieldMiniCardNumTributesTile(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 20] * 32, gFixedZones[4][i]->id);
+    CopyMiniCardAtkOverlayTiles(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 20] * 32, gFixedZones[4][i]);
+    CopyMiniCardDefOverlayTiles(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 20] * 32, gFixedZones[4][i]);
     if (gFixedZones[4][i]->isLocked)
-      sub_8057620(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 20] * 32);
+      CopyMiniCardLockTile(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 20] * 32);
     if (!gFixedZones[4][i]->isFaceUp)
-      sub_8057698(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 20] * 32);
+      CopyMiniCardFaceDownIconTile(gBgVram.cbb0 + 0x10000 + g8E116BC[i + 20] * 32);
   }
 }
 //24x24 pixels
 /*
-static void sub_80565F0 (unsigned char* dest, unsigned char* r7, unsigned char* src) {
+static void CopyMiniCardArtIntoStridedBorderTiles (unsigned char* dest, unsigned char* r7, unsigned char* src) {
   unsigned i, j, r8 = 0, ip;
   unsigned char* r4;
   for (j = 0; j < 16; j++)
@@ -144,7 +144,7 @@ static void sub_80565F0 (unsigned char* dest, unsigned char* r7, unsigned char* 
   }
 }*/
 
-static void sub_80565F0 (unsigned char* dest, unsigned char* art, unsigned char* src) {
+static void CopyMiniCardArtIntoStridedBorderTiles (unsigned char* dest, unsigned char* art, unsigned char* src) {
   unsigned i, j, b0 = 0, b1, b2, a, o1, o2, o1b, o2b;
   unsigned char *q0, *q1, *q2, *q3, *q4, *q5, *q6, *q7, *q8, *q9, *q10, *q11, *q12, *q13, *q14, *q15, *q16, *q17, *q18, *q19, *q20, *q21, *q22, *q23, *q24, *q25, *q26, *q27, *q28, *q29;
   unsigned t0, t1, t2, t3, t4, t5, t6, t7;
@@ -784,7 +784,7 @@ static void CopyShopCardBorderTiles (unsigned char* dest, unsigned char* art, un
     *dest++ = *src++;
 }
 // same as CopyShopCardAtkTiles except for arg0 + 0x800, and stat mod
-void sub_80572A8 (unsigned char* arg0, struct DuelCard* arg1) {
+void CopyMiniCardAtkOverlayTiles (unsigned char* arg0, struct DuelCard* arg1) {
   gStatMod.card = arg1->id;
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(arg1);
@@ -801,7 +801,7 @@ void sub_80572A8 (unsigned char* arg0, struct DuelCard* arg1) {
   CpuCopy16(g89A7F1E[gDigitBufferU16[4]], arg0, 0x40);
 }
 
-void sub_805733C (unsigned char* arg0, struct DuelCard* arg1) {
+void CopyMiniCardDefOverlayTiles (unsigned char* arg0, struct DuelCard* arg1) {
   gStatMod.card = arg1->id;
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(arg1);
@@ -818,17 +818,17 @@ void sub_805733C (unsigned char* arg0, struct DuelCard* arg1) {
   CpuCopy16(g89A849E[gDigitBufferU16[4]], arg0, 0x40);
 }
 
-void sub_80573D0 (void* arg0, unsigned short cardId) {
+void CopyMiniCardTiles (void* arg0, unsigned short cardId) {
   SetCardInfo(cardId);
   LZ77UnCompWram(g8E17F70[cardId], gSharedMem);
-  sub_80565F0(arg0, gSharedMem, gUnk_8E17F48[gCardInfo.color]);
+  CopyMiniCardArtIntoStridedBorderTiles(arg0, gSharedMem, gUnk_8E17F48[gCardInfo.color]);
 }
 
 void CopyMiniCardPalette (unsigned short* dest) {
   CpuCopy16(g89A781C, dest, 320); //copy mini-card palette to buffer
 }
 
-void sub_805742C (unsigned char* arg0, unsigned short cardId) {
+void CopyShopMiniCardTiles (unsigned char* arg0, unsigned short cardId) {
   SetCardInfo(cardId);
   LZ77UnCompWram(g8E17F70[cardId], gSharedMem);
   CopyShopCardBorderTiles(arg0, gSharedMem, gUnk_8E17F48[gCardInfo.color]);
@@ -846,11 +846,11 @@ void CopyFaceDownCardTiles (unsigned char* arg0) {
   }
 }
 
-void sub_80574A8 (unsigned char arg0, unsigned char arg1) {
+void SetFieldMiniCardOam (unsigned char arg0, unsigned char arg1) {
   struct O *p;
   unsigned long attr;
-  int y = sub_8057600(arg0, arg1);
-  int x = sub_80575E0(arg0, arg1);
+  int y = GetFieldCardScrolledYCoord(arg0, arg1);
+  int x = GetFieldCardXCoord(arg0, arg1);
   int idx, pos;
   idx = arg1 * 5 + arg0;
   p = gOamBuffer + 102 + idx;
@@ -860,10 +860,10 @@ void sub_80574A8 (unsigned char arg0, unsigned char arg1) {
   p->a = attr;
   *(unsigned short *)((unsigned char *)(gOamBuffer + 102) + 4 + idx * 8) = (g8E116BC[idx] & 0x3FF) | 0x800;
   pos = idx + 102;
-  sub_805754C(&gOamBuffer[pos], arg0, arg1);
+  SetMiniCardOamOrientationBits(&gOamBuffer[pos], arg0, arg1);
 }
 
-static void sub_805754C (struct O* arg0, unsigned char arg1, unsigned char arg2) {
+static void SetMiniCardOamOrientationBits (struct O* arg0, unsigned char arg1, unsigned char arg2) {
   switch (arg2) {
     case 0:
       arg0->a |= 0x6000000;
@@ -886,24 +886,24 @@ static void sub_805754C (struct O* arg0, unsigned char arg1, unsigned char arg2)
 }
 
 // unused?
-static void sub_80575C8 (void) {
+static void CopyMiniCardPaletteToPaletteBufferOffset256 (void) {
   CpuCopy16(g89A781C, gPaletteBuffer + 256, 320);
 }
 
-int sub_80575E0 (unsigned char arg0, unsigned char arg1) {
+int GetFieldCardXCoord (unsigned char arg0, unsigned char arg1) {
   return g8E116EE[arg1][arg0];
 }
 
-int sub_8057600 (unsigned char arg0_unused, unsigned char arg1) {
+int GetFieldCardScrolledYCoord (unsigned char arg0_unused, unsigned char arg1) {
   return (signed short)(g8E11720[arg1] - gBG2VOFS);
 }
 
-static void sub_8057620 (unsigned char* arg0) {
+static void CopyMiniCardLockTile (unsigned char* arg0) {
   arg0 += 0xCC0;
   CpuCopy16(g89A77DC, arg0, 64);
 }
 
-static void sub_805763C (unsigned char* arg0, signed char arg1) {
+static void CopyMiniCardStageDigitTile (unsigned char* arg0, signed char arg1) {
   s16 absoluteVal = arg1;
   arg0 += 0xC00;
   if (arg1 < 0) {
@@ -918,13 +918,13 @@ static void sub_805763C (unsigned char* arg0, signed char arg1) {
   CpuCopy16(g89A8A1E + absoluteVal * 64, arg0, 64);
 }
 
-static void sub_8057698 (unsigned char* arg0) {
+static void CopyMiniCardFaceDownIconTile (unsigned char* arg0) {
   arg0 += 0xC80;
   CpuCopy16(g89A7BDE, arg0, 64);
 }
 
 //almost same as sub_802FF14
-void sub_80576B4 (unsigned char* arg0, unsigned short cardId) {
+void CopyFieldMiniCardAttributeIconTile (unsigned char* arg0, unsigned short cardId) {
   SetCardInfo(cardId);
   if (gCardInfo.attribute == ATTRIBUTE_NONE)
     return;
@@ -933,47 +933,47 @@ void sub_80576B4 (unsigned char* arg0, unsigned short cardId) {
 }
 
 //almost same as sub_802FF4C
-void sub_80576EC (unsigned char* arg0, unsigned short cardId) {
+void CopyFieldMiniCardNumTributesTile (unsigned char* arg0, unsigned short cardId) {
   signed char numTributes = GetNumRequiredTributes(cardId);
   if (numTributes > 0)
     CpuCopy16(g89A7ADE[numTributes], arg0, 64);
 }
 
-static void sub_8057718 (unsigned char* arg0, unsigned short cardId) {
+static void CopyFieldMiniCardRitualTributesTile (unsigned char* arg0, unsigned short cardId) {
   unsigned char numTributes = GetRitualNumTributes(cardId);
   if (numTributes)
     CpuCopy16(g89A7ADE[numTributes], arg0, 64);
 }
 
 //unused?
-static void sub_8057744 (void) {
+static void UpdateAllFieldMiniCardOamUnused (void) {
   unsigned char i, j;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++)
     for (j = 0; j < 5; j++)
       if (gFixedZones[i][j]->id != CARD_NONE)
-        sub_80574A8(j, i);
+        SetFieldMiniCardOam(j, i);
 }
 
-int sub_8057790 (unsigned char arg0_unused, unsigned char arg1) {
+int GetFieldCardBaseYCoord (unsigned char arg0_unused, unsigned char arg1) {
   return g8E11720[arg1];
 }
 
-void sub_80577A4 (void) {
+void RefreshAllFieldMiniCardsAndOam (void) {
   unsigned char i, j;
-  sub_80562F4();
+  DrawAllFieldMiniCards();
   CpuCopy16(g89A781C, gPaletteBuffer + 256, 320);
   for (i = 0; i < MAX_ZONES_IN_ROW; i++)
     for (j = 0; j < 5; j++)
       if (gFixedZones[i][j]->id != CARD_NONE)
-        sub_80574A8(j, i);
+        SetFieldMiniCardOam(j, i);
 }
 
-void sub_8057808 (void) {
+void UpdateAllFieldMiniCardOamPositions (void) {
   unsigned char i, j;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++)
     for (j = 0; j < 5; j++)
       if (gFixedZones[i][j]->id != CARD_NONE)
-        sub_80574A8(j, i);
+        SetFieldMiniCardOam(j, i);
 }
 
 
@@ -982,17 +982,17 @@ void sub_8057808 (void) {
 void InitAllRAM (void);
 void InitGfxRAM (void);
 void InitDelayTimer (void);
-void sub_800818C (void);
+void InitializeInterruptHandlers (void);
 
-void sub_8057854 (void) {
+void InitSystemRamAndGfx (void) {
   REG_WAITCNT = 0x45B6;
   InitAllRAM();
   InitGfxRAM();
   InitDelayTimer();
-  sub_800818C();
+  InitializeInterruptHandlers();
 }
 
-void sub_805787C (int arg0) {
+void WaitMultipleVBlanks (int arg0) {
   int i;
   for (i = 0; i < arg0; i++)
     WaitForVBlank();
