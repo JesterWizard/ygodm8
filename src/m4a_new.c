@@ -47,3 +47,10 @@ void sub_80597B4(void) {
   }
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_80597E0")))
+void m4aMPlayFadeOut(struct MusicPlayerInfo *mplayInfo, u16 speed)
+{
+    MPlayFadeOut(mplayInfo, speed);
+}
+asm(".align 2, 0");
