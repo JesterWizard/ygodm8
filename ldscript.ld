@@ -294,16 +294,13 @@ SECTIONS
         src/naming_screen.o(.text_800759C);
         asm/naming_screen.o(.text_after_ClearPlayerName);
         src/naming_screen.o(.text_80075B0);
-        asm/status_menu.o(.text);
+        src/status_menu.o(.text_80075DC);
         src/status_menu.o(.text_80079C4);
-        asm/status_menu.o(.text_after_80079C4);
         src/status_menu.o(.text_8007AB8);
-        asm/status_menu.o(.text_after_8007AB8);
         src/status_menu.o(.text_8007BB0);
         src/code_8007CA0.o(.text_8007CA0);
         src/status_menu.o(.text_8007DE4);
         src/status_menu.o(.text_8007EA8);
-        asm/status_menu.o(.text_after_8007DE4);
 
         /* SDK\src\samples\functional_sample\share.c */
         src/code_8008030.o(.text);
@@ -936,7 +933,7 @@ SECTIONS
         src/trade_menu.o(.text_803DAB8);
         asm/code3.o(.text_after_sub_803DAB8);
         src/trade_menu.o(.text6_803DAD8);
-        asm/code3.o(.text6_after_803DAD8);
+        src/trade_menu.o(.text6_803DB1C);
         src/trade_menu.o(.text6_803DD68);
         src/trade_menu.o(.text6_803DE90);
         asm/code3.o(.text6_after_803DE90);
@@ -1304,6 +1301,9 @@ SECTIONS
     g8DE168C = 0x8DE168C;
     g8DE1B3C = 0x8DE1B3C;
     g80AE544 = 0x80AE544;
+    sFlameTiles = 0x80B0E74;
+    sFlamePalette = 0x80B1E74;
+    g8E00620 = 0x8E00620;
     g8DFAA14 = 0x8DFAA14;
     g8DFAEB4 = 0x8DFAEB4;
     g8DFB354 = 0x8DFB354;
@@ -1802,6 +1802,18 @@ g80DD911 = 0x80DD911;
     g8A3581C = 0x08A3581C;
     g8A3569C = 0x8A3569C;
     g8A3617C = 0x08A3617C;
+    g8A3C304 = 0x08A3C304;
+    g8A40430 = 0x08A40430;
+    g8A408E0 = 0x08A408E0;
+    g8A40960 = 0x08A40960;
+    g8A4145C = 0x08A4145C;
+    g8A4190C = 0x08A4190C;
+    g8A41DBC = 0x08A41DBC;
+    g8A4226C = 0x08A4226C;
+    g8A4271C = 0x08A4271C;
+    g8A42BCC = 0x08A42BCC;
+    g8A42BEC = 0x08A42BEC;
+    g8A44BEC = 0x08A44BEC;
     g8A3875C = 0x08A3875C;
     g8A38C0C = 0x08A38C0C;
     g8A38D8C = 0x08A38D8C;

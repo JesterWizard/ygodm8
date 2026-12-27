@@ -570,20 +570,30 @@ inline void sub_8051740 (void) {
 //sp  = arg1 * 2
 //sp4 = r7 = arg2 * 8
 //r8 = i
-/*
+/* NONMATCHING draft (472/472 bytes, 28 differing asm lines). gOamBuffer is viewed as
+// u16[] and sub_8051554_inline takes s16 and returns u16. The attr0 shift pair stands in
+// for "attr0 & 0xFF00", which has to stay a real AND that does not modify attr0.
+#define ELEM g8FC4618[arg0->unk0][arg1][arg2]
 void sub_804F850 (struct GfxEffect* arg0, u32 arg1, u32 arg2) {
-  int i;
-  for (i = 1; i < 66; i++)
-    sub_80411EC(gOamBuffer + i);
-  for (i = 0; i < g8FC4618[arg0->unk0][arg1][arg2].unk1; i++) {
-    u16 sb = g8FC4618[arg0->unk0][arg1]->unk4[i].unk0;
-    u16 r3 = sub_8051554_inline(arg0, g8FC4618[arg0->unk0][arg1]->unk4[i].unk0);
-    u16* oam = (u16*)gOamBuffer;
-    int temp = (g8FC4618[arg0->unk0][arg1][arg2].unk1 - i) * 4;
-    r3 |= sb & 0xFF00;
-    oam[temp] = r3;
+  int i, next;
+  for (i = 1; i <= 66; i++)
+    sub_80411EC((struct OamData *)gOamBuffer + i);
+  for (i = 0; i < ELEM.unk1; i = next) {
+    u32 attr0 = ELEM.unk4[i].unk0;
+    ((struct OamQM *)gOamBuffer)[ELEM.unk1 - i].unk0 = sub_8051554_inline(arg0, ((struct OamData *)&ELEM.unk4[i])->y) | ((u8)(attr0 >> 8) << 8);
+    next = i + 1;
+    if (arg0->unk6bit0 == 1)
+      gOamBuffer[(ELEM.unk1 - next + 1) * 4] |= 0x400;
+    if (arg0->unk6bit0 == 2 && i == ELEM.unk1 - 1)
+      gOamBuffer[4] |= 0x800;
+    {
+      u16 attr1 = ELEM.unk4[i].unk2;
+      gOamBuffer[(ELEM.unk1 - next + 1) * 4 + 1] = sub_8051520_inline(arg0, attr1 & 0x1FF) | (attr1 & 0xFE00);
+    }
+    gOamBuffer[(ELEM.unk1 - next + 1) * 4 + 2] = ELEM.unk4[i].unk4;
   }
-}*/
+}
+*/
 
 NAKED
 void sub_804F850 (struct GfxEffect* arg0, u32 arg1, u32 arg2) {

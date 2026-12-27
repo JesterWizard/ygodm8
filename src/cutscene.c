@@ -164,7 +164,11 @@ struct UnkFA3630 {
     u16 unk2;
     u16 unk4;
   }* unk4;
-} extern * g8FA3630;
+};
+
+extern struct UnkFA3630 * const gUnk_8FA3630[];
+extern struct UnkFA3630 * const gUnk_8FA3770;
+extern struct UnkFA3630 * const gUnk_8FA37E8[];
 extern struct {
   u32 unk0;
   u16 (*unk4)[4];
@@ -228,13 +232,7 @@ struct Unk8DF7594 {
   u8 unk158;
   u8 filler159;
   u16 unk15A[24];
-  u8 unk18A;
-  u8 unk18B;
-  u8 unk18C;
-  u8 filler18D[3];
-  u8 unk190[6];
-  u8 unk196[6];
-  u8 unk19C[6];
+  u8 unk18A[24];
   u8 unk1A2;
   u8 unk1A3;
   u8 unk1A4;
@@ -242,18 +240,8 @@ struct Unk8DF7594 {
   u16 unk1A6;
   u8 unk1A8;
   u8 filler1A9;
-  u16 unk1AA;
-  u16 unk1AC;
-  u16 unk1AE;
-  u8 filler1B0[0xC];
-  u16 unk1BC;
-  u16 unk1BE;
-  u16 unk1C0;
-  u8 filler1C2[0xC];
-  u16 unk1CE;
-  u16 unk1D0;
-  u16 unk1D2;
-  u8 fillerD4[0x12];
+  u16 unk1AA[9][3];
+  u8 filler1E0[6];
   u8 unk1E6[3];
   u8 filler1E9;
   u16 unk1EA[3];
@@ -882,279 +870,33 @@ static void sub_8001458 (unsigned char arg0) {
   }
 }
 
-/*
+// OAM is written through gOamBuffer + n: indexing the array directly compiles differently.
 static void sub_80015A4 (void) {
-  if (g8DF7590->unkA == g8FA3630[g8DF7590->unkB].unk0) {
+  u8 i, j;
+  if (g8DF7590->unkA == gUnk_8FA3630[0][g8DF7590->unkB].unk0) {
     g8DF7590->unkA = 0;
     g8DF7590->unkB++;
   }
   else
     g8DF7590->unkA++;
-  if (g8FA3630[g8DF7590->unkB].unk0 == 0)
+  if (gUnk_8FA3630[0][g8DF7590->unkB].unk0 == 0)
     g8DF7590->unkB = 0;
-  {
-    u8 i, j;
-    for (i = 0; i < 3; i++) {
-      for (j = 0; j < 4; j++) {
-        *(u16*)((u8*)gOamBuffer + j * 8 + i * 32) =
-          g8FA3630[g8DF7590->unkB].unk4[i].unk0 & 0xFF00
-        | g8FA3630[g8DF7590->unkB].unk4[i].unk0 + 80 & 0xFF;
-        *(u16*)((u8*)gOamBuffer + 2 + j * 8 + i * 32) =
-          g8FA3630[g8DF7590->unkB].unk4[i].unk2 & 0xFE00
-        | g8FA3630[g8DF7590->unkB].unk4[i].unk2 + j * 64 & 0x1FF;
-        *(u16*)((u8*)gOamBuffer + 4 + j * 8 + i * 32) =
-          g8FA3630[g8DF7590->unkB].unk4[i].unk4 | 0x800;
-      }
+  for (i = 0; i < 3; i++)
+    for (j = 0; j < 4; j++) {
+      *(gOamBuffer + j * 4 + i * 16) = (gUnk_8FA3630[0][g8DF7590->unkB].unk4[i].unk0 & 0xFF00) | ((gUnk_8FA3630[0][g8DF7590->unkB].unk4[i].unk0 + 80) & 0xFF);
+      *(gOamBuffer + j * 4 + i * 16 + 1) = (gUnk_8FA3630[0][g8DF7590->unkB].unk4[i].unk2 & 0xFE00) | ((gUnk_8FA3630[0][g8DF7590->unkB].unk4[i].unk2 + j * 64) & 0x1FF);
+      *(gOamBuffer + j * 4 + i * 16 + 2) = gUnk_8FA3630[0][g8DF7590->unkB].unk4[i].unk4 | 0x800;
     }
-    for (j = 0; j < 39; j++) {
-
-    }
+  for (j = 0; j < 39; j++) {
+    *(gOamBuffer + (j + 12) * 4) = (gUnk_8FA3770->unk4[j].unk0 & 0xFF00) | ((gUnk_8FA3770->unk4[j].unk0 + g8DF7590->unk42) & 0xFF);
+    *(gOamBuffer + (j + 12) * 4 + 1) = gUnk_8FA3770->unk4[j].unk2;
+    *(gOamBuffer + (j + 12) * 4 + 2) = gUnk_8FA3770->unk4[j].unk4 | 0xC10;
   }
-}*/
-
-NAKED
-static void sub_80015A4 (void) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, sl\n\
-	mov r6, sb\n\
-	mov r5, r8\n\
-	push {r5, r6, r7}\n\
-	sub sp, #8\n\
-	ldr r3, _080015D8\n\
-	ldr r5, [r3]\n\
-	ldr r2, _080015DC\n\
-	ldrb r0, [r5, #0xb]\n\
-	ldr r1, [r2]\n\
-	lsls r0, r0, #3\n\
-	adds r0, r0, r1\n\
-	ldrb r1, [r5, #0xa]\n\
-	ldrb r0, [r0]\n\
-	cmp r1, r0\n\
-	bne _080015E0\n\
-	movs r0, #0\n\
-	strb r0, [r5, #0xa]\n\
-	adds r0, r3, #0\n\
-	ldr r1, [r0]\n\
-	ldrb r0, [r1, #0xb]\n\
-	adds r0, #1\n\
-	strb r0, [r1, #0xb]\n\
-	b _080015E4\n\
-	.align 2, 0\n\
-_080015D8: .4byte g8DF7590\n\
-_080015DC: .4byte gUnk_8FA3630\n\
-_080015E0:\n\
-	adds r0, r1, #1\n\
-	strb r0, [r5, #0xa]\n\
-_080015E4:\n\
-	ldr r1, _0800176C\n\
-	ldr r3, [r1]\n\
-	ldrb r0, [r3, #0xb]\n\
-	ldr r1, [r2]\n\
-	lsls r0, r0, #3\n\
-	adds r0, r0, r1\n\
-	ldrb r0, [r0]\n\
-	cmp r0, #0\n\
-	bne _080015F8\n\
-	strb r0, [r3, #0xb]\n\
-_080015F8:\n\
-	movs r0, #0\n\
-	ldr r4, _08001770\n\
-	mov sb, r4\n\
-	ldr r2, [r2]\n\
-	mov ip, r2\n\
-_08001602:\n\
-	movs r6, #0\n\
-	lsls r5, r0, #5\n\
-	mov sl, r5\n\
-	adds r7, r0, #1\n\
-	str r7, [sp]\n\
-	lsls r7, r0, #3\n\
-_0800160E:\n\
-	lsls r3, r6, #3\n\
-	add r3, sl @i * 32\n\
-	mov r0, sb @gOamBuffer\n\
-	adds r5, r3, r0\n\
-	ldr r1, _0800176C\n\
-	ldr r4, [r1]\n\
-	ldrb r0, [r4, #0xb]\n\
-	lsls r0, r0, #3\n\
-	add r0, ip @gUnk_8FA3630\n\
-	ldr r0, [r0, #4]\n\
-	adds r0, r7, r0\n\
-	ldrh r0, [r0]\n\
-	movs r1, #0xff\n\
-	lsls r1, r1, #8\n\
-	ands r1, r0\n\
-	adds r0, #0x50\n\
-	movs r2, #0xff\n\
-	ands r0, r2\n\
-	orrs r1, r0\n\
-	strh r1, [r5]\n\
-	movs r2, #2\n\
-	add r2, sb @gOamBuffer\n\
-	mov r8, r2\n\
-	adds r2, r3, r2\n\
-	str r2, [sp, #4]\n\
-	ldrb r0, [r4, #0xb]\n\
-	lsls r0, r0, #3\n\
-	add r0, ip @gUnk_8FA3630\n\
-	ldr r0, [r0, #4]\n\
-	adds r0, r7, r0\n\
-	ldrh r0, [r0, #2]\n\
-	movs r2, #0xfe\n\
-	lsls r2, r2, #8\n\
-	ands r2, r0\n\
-	lsls r1, r6, #6\n\
-	adds r0, r0, r1\n\
-	ldr r5, _08001774\n\
-	adds r1, r5, #0\n\
-	ands r0, r1\n\
-	orrs r2, r0\n\
-	ldr r0, [sp, #4]\n\
-	strh r2, [r0]\n\
-	ldr r1, _08001778\n\
-	adds r3, r3, r1\n\
-	ldrb r0, [r4, #0xb]\n\
-	lsls r0, r0, #3\n\
-	add r0, ip @gUnk_8FA3630\n\
-	ldr r0, [r0, #4]\n\
-	adds r0, r7, r0\n\
-	ldrh r0, [r0, #4]\n\
-	movs r2, #0x80\n\
-	lsls r2, r2, #4\n\
-	adds r1, r2, #0\n\
-	orrs r0, r1\n\
-	strh r0, [r3]\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	cmp r6, #3\n\
-	bls _0800160E\n\
-	ldr r4, [sp]\n\
-	lsls r0, r4, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	cmp r0, #2\n\
-	bls _08001602\n\
-  \n\
-	movs r6, #0\n\
-	movs r5, #0x5e\n\
-	add r5, r8 @gOamBuffer + 1\n\
-	mov ip, r5\n\
-	ldr r0, _0800177C\n\
-	ldr r0, [r0]\n\
-	ldr r0, [r0, #4]\n\
-	mov sb, r0\n\
-	movs r7, #0xff\n\
-	lsls r7, r7, #8\n\
-	mov sl, r7\n\
-	movs r0, #0x62\n\
-	add r8, r0\n\
-_080016AA:\n\
-	lsls r3, r6, #3\n\
-	mov r1, ip\n\
-	adds r5, r3, r1\n\
-	mov r2, sb\n\
-	adds r4, r3, r2\n\
-	ldrh r1, [r4]\n\
-	mov r2, sl\n\
-	ands r2, r1\n\
-	ldr r7, _0800176C\n\
-	ldr r0, [r7]\n\
-	adds r0, #0x42\n\
-	ldrb r0, [r0]\n\
-	adds r1, r1, r0\n\
-	movs r0, #0xff\n\
-	ands r1, r0\n\
-	orrs r2, r1\n\
-	strh r2, [r5]\n\
-	mov r2, ip\n\
-	adds r2, #2\n\
-	adds r1, r3, r2\n\
-	ldrh r0, [r4, #2]\n\
-	strh r0, [r1]\n\
-	add r3, r8\n\
-	ldrh r0, [r4, #4]\n\
-	movs r4, #0xc1\n\
-	lsls r4, r4, #4\n\
-	adds r1, r4, #0\n\
-	orrs r0, r1\n\
-	strh r0, [r3]\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	cmp r6, #0x26\n\
-	bls _080016AA\n\
-	movs r6, #0\n\
-	ldr r5, _08001780\n\
-	mov sl, r5\n\
-	movs r7, #0xff\n\
-	lsls r7, r7, #8\n\
-	mov ip, r7\n\
-	movs r0, #0xfe\n\
-	lsls r0, r0, #8\n\
-	mov sb, r0\n\
-	movs r1, #0x9d\n\
-	lsls r1, r1, #1\n\
-	adds r1, r1, r2\n\
-	mov r8, r1\n\
-_08001708:\n\
-	lsls r4, r6, #3\n\
-	ldr r2, _08001784\n\
-	adds r3, r4, r2\n\
-	lsls r0, r6, #2\n\
-	add r0, sl\n\
-	ldr r0, [r0]\n\
-	ldr r5, [r0, #4]\n\
-	ldrh r0, [r5]\n\
-	mov r1, ip\n\
-	ands r1, r0\n\
-	ldr r7, _0800176C\n\
-	ldr r2, [r7]\n\
-	adds r0, r2, #0\n\
-	adds r0, #0x56\n\
-	adds r0, r0, r6\n\
-	ldrb r0, [r0]\n\
-	orrs r0, r1\n\
-	movs r7, #0xc0\n\
-	lsls r7, r7, #2\n\
-	adds r1, r7, #0\n\
-	orrs r0, r1\n\
-	strh r0, [r3]\n\
-	ldr r3, _08001784\n\
-	adds r3, #2\n\
-	adds r3, r4, r3\n\
-	ldrh r0, [r5, #2]\n\
-	mov r1, sb\n\
-	ands r1, r0\n\
-	adds r2, #0x48\n\
-	adds r2, r2, r6\n\
-	ldrb r0, [r2]\n\
-	orrs r0, r1\n\
-	strh r0, [r3]\n\
-	add r4, r8\n\
-	ldrh r0, [r5, #4]\n\
-	strh r0, [r4]\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	cmp r6, #0xd\n\
-	bls _08001708\n\
-	add sp, #8\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0800176C: .4byte g8DF7590\n\
-_08001770: .4byte gOamBuffer\n\
-_08001774: .4byte 0x000001FF\n\
-_08001778: .4byte gOamBuffer+4\n\
-_0800177C: .4byte gUnk_8FA3770\n\
-_08001780: .4byte gUnk_8FA37E8\n\
-_08001784: .4byte 0x02018598");
+  for (j = 0; j < 14; j++) {
+    *(gOamBuffer + (j + 51) * 4) = (gUnk_8FA37E8[j]->unk4->unk0 & 0xFF00) | g8DF7590->unk56[j] | 0x300;
+    *(gOamBuffer + (j + 51) * 4 + 1) = (gUnk_8FA37E8[j]->unk4->unk2 & 0xFE00) | g8DF7590->unk48[j];
+    *(gOamBuffer + (j + 51) * 4 + 2) = gUnk_8FA37E8[j]->unk4->unk4;
+  }
 }
 // The eighty/zero locals are load-bearing: they make the compiler
 // materialize -80 once (zero - eighty) and reuse it for both muls.
@@ -1584,48 +1326,48 @@ static void sub_80020D8 (void) {
       }
       break;
     case 2:
-      if (g8DF7594->unk18A > 48) {
+      if (g8DF7594->unk18A[0] > 48) {
         gBG1VOFS += 4;
-        g8DF7594->unk18A -= 4;
-        g8DF7594->unk18B -= 4;
+        g8DF7594->unk18A[0] -= 4;
+        g8DF7594->unk18A[1] -= 4;
       }
-      else if (g8DF7594->unk18A > 24) {
+      else if (g8DF7594->unk18A[0] > 24) {
         gBG1VOFS += 2;
-        g8DF7594->unk18A -= 2;
-        g8DF7594->unk18B -= 2;
+        g8DF7594->unk18A[0] -= 2;
+        g8DF7594->unk18A[1] -= 2;
         gBG2VOFS += 4;
-        g8DF7594->unk18C -= 4;
+        g8DF7594->unk18A[2] -= 4;
       }
-      else if (g8DF7594->unk18A > 12) {
+      else if (g8DF7594->unk18A[0] > 12) {
         gBG1VOFS++;
-        g8DF7594->unk18A--;
-        g8DF7594->unk18B--;
+        g8DF7594->unk18A[0]--;
+        g8DF7594->unk18A[1]--;
         gBG2VOFS += 2;
-        g8DF7594->unk18C -= 2;
+        g8DF7594->unk18A[2] -= 2;
       }
-      else if (g8DF7594->unk18A > 6) {
+      else if (g8DF7594->unk18A[0] > 6) {
         if (g8DF7594->unkA % 2 == 0) {
           gBG1VOFS++;
-          g8DF7594->unk18A--;
-          g8DF7594->unk18B--;
+          g8DF7594->unk18A[0]--;
+          g8DF7594->unk18A[1]--;
         }
         gBG2VOFS++;
-        g8DF7594->unk18C--;
+        g8DF7594->unk18A[2]--;
       }
-      else if (g8DF7594->unk18A) {
+      else if (g8DF7594->unk18A[0]) {
         if (g8DF7594->unkA % 4 == 0) {
           gBG1VOFS++;
-          g8DF7594->unk18A--;
-          g8DF7594->unk18B--;
+          g8DF7594->unk18A[0]--;
+          g8DF7594->unk18A[1]--;
         }
         if (g8DF7594->unkA % 2 == 0) {
           gBG2VOFS++;
-          g8DF7594->unk18C--;
+          g8DF7594->unk18A[2]--;
         }
       }
       else if (g8DF7594->unkA % 4 == 0) {
         gBG2VOFS++;
-        g8DF7594->unk18C--;
+        g8DF7594->unk18A[2]--;
       }
       //_0800232E
 
@@ -1634,7 +1376,7 @@ static void sub_80020D8 (void) {
       sub_8003D10();
       LoadOam();
       g8DF7594->unkA++;
-      if (!g8DF7594->unk18C) {
+      if (!g8DF7594->unk18A[2]) {
         g8DF7594->unk8++;
         g8DF7594->unkA = 0;
       }
@@ -1711,7 +1453,7 @@ static void sub_80020D8 (void) {
       g8DF7594->unk1F2[2] += 4;
       g8DF7594->unk15A[0]--;
       g8DF7594->unk15A[1]++;
-      g8DF7594->unk18C--;
+      g8DF7594->unk18A[2]--;
       if (g8DF7594->unkA / 5 <= 16) {
         gBLDCNT = 0x3F50;
         gBLDALPHA = (16 - g8DF7594->unkA / 5) | (g8DF7594->unkA / 5 << 8);
@@ -1773,14 +1515,14 @@ static void sub_80020D8 (void) {
       LoadOam();
       g8DF7594->unkA++;
       if (gBG2VOFS <= 160) {
-        g8DF7594->unk1AA = g8DF7594->unkA;
+        g8DF7594->unk1AA[0][0] = g8DF7594->unkA;
         g8DF7594->unkA = 0;
         g8DF7594->unk8++;
       }
       break;
     case 7:
-      g8DF7594->unk1AA++;
-      gBG3VOFS += g8DF7594->unk1AA / 10 + 1;
+      g8DF7594->unk1AA[0][0]++;
+      gBG3VOFS += g8DF7594->unk1AA[0][0] / 10 + 1;
       LoadBgOffsets();
       if (g8DF7594->unkA <= 16) {
         gBLDCNT = 0x3FFF;
@@ -1890,32 +1632,32 @@ static void sub_80029D4 (void) {
       gBLDCNT = 0x3FD8;
       gBLDY = 16 - g8DF7594->unkA;
       LoadBlendingRegs();
-      if (g8DF7594->unk18A > 48) {
-        g8DF7594->unk18A -= 3;
+      if (g8DF7594->unk18A[0] > 48) {
+        g8DF7594->unk18A[0] -= 3;
         gBG3VOFS += 3;
       }
-      else if (g8DF7594->unk18A > 24) {
-        g8DF7594->unk18A -= 2;
+      else if (g8DF7594->unk18A[0] > 24) {
+        g8DF7594->unk18A[0] -= 2;
         gBG3VOFS += 2;
       }
-      else if (g8DF7594->unk18A > 12) {
-        g8DF7594->unk18A--;
+      else if (g8DF7594->unk18A[0] > 12) {
+        g8DF7594->unk18A[0]--;
         gBG3VOFS++;
       }
-      else if (g8DF7594->unk18A > 6) {
+      else if (g8DF7594->unk18A[0] > 6) {
         if (g8DF7594->unkA % 2 == 0) {
-          g8DF7594->unk18A--;
+          g8DF7594->unk18A[0]--;
           gBG3VOFS++;
         }
       }
-      else if (g8DF7594->unk18A > 3) {
+      else if (g8DF7594->unk18A[0] > 3) {
         if (g8DF7594->unkA % 4 == 0) {
-          g8DF7594->unk18A--;
+          g8DF7594->unk18A[0]--;
           gBG3VOFS++;
         }
       }
       else if (g8DF7594->unkA % 8 == 0) {
-        g8DF7594->unk18A--;
+        g8DF7594->unk18A[0]--;
         gBG3VOFS++;
       }
       sub_8004E54();
@@ -1930,38 +1672,38 @@ static void sub_80029D4 (void) {
       break;
     case 2:
       g8DF7594->unkA++;
-      if (g8DF7594->unk18A > 48) {
-        g8DF7594->unk18A -= 3;
+      if (g8DF7594->unk18A[0] > 48) {
+        g8DF7594->unk18A[0] -= 3;
         gBG3VOFS += 3;
       }
-      else if (g8DF7594->unk18A > 24) {
-        g8DF7594->unk18A -= 2;
+      else if (g8DF7594->unk18A[0] > 24) {
+        g8DF7594->unk18A[0] -= 2;
         gBG3VOFS += 2;
       }
-      else if (g8DF7594->unk18A > 12) {
-        g8DF7594->unk18A--;
+      else if (g8DF7594->unk18A[0] > 12) {
+        g8DF7594->unk18A[0]--;
         gBG3VOFS++;
       }
-      else if (g8DF7594->unk18A > 6) {
+      else if (g8DF7594->unk18A[0] > 6) {
         if (g8DF7594->unkA % 2 == 0) {
-          g8DF7594->unk18A--;
+          g8DF7594->unk18A[0]--;
           gBG3VOFS++;
         }
       }
-      else if (g8DF7594->unk18A > 3) {
+      else if (g8DF7594->unk18A[0] > 3) {
         if (g8DF7594->unkA % 4 == 0) {
-          g8DF7594->unk18A--;
+          g8DF7594->unk18A[0]--;
           gBG3VOFS++;
         }
       }
       else if (g8DF7594->unkA % 8 == 0) {
-        g8DF7594->unk18A--;
+        g8DF7594->unk18A[0]--;
         gBG3VOFS++;
       }
       sub_8004E54();
       LoadOam();
       LoadBgOffsets();
-      if (!g8DF7594->unk18A) {
+      if (!g8DF7594->unk18A[0]) {
         g8DF7594->unk8++;
         g8DF7594->unkA = 0;
         gBLDCNT = 0x3FBF;
@@ -2149,9 +1891,9 @@ static void sub_8003020 (void) {
   g8DF7594->unk15A[0] = 0;
   g8DF7594->unk15A[1] = 0;
   g8DF7594->unk15A[2] = 0;
-  g8DF7594->unk18A = 96;
-  g8DF7594->unk18B = 96;
-  g8DF7594->unk18C = 96;
+  g8DF7594->unk18A[0] = 96;
+  g8DF7594->unk18A[1] = 96;
+  g8DF7594->unk18A[2] = 96;
   g8DF7594->unk1A2 = 0;
   g8DF7594->unk1A3 = 0;
   g8DF7594->unk1A4 = 0;
@@ -2208,9 +1950,9 @@ static void sub_8003268 (void) {
   g8DF7594->unk15A[0] = 32;
   g8DF7594->unk15A[1] = 160;
   g8DF7594->unk15A[2] = 96;
-  g8DF7594->unk18A = 144;
-  g8DF7594->unk18B = 144;
-  g8DF7594->unk18C = 144;
+  g8DF7594->unk18A[0] = 144;
+  g8DF7594->unk18A[1] = 144;
+  g8DF7594->unk18A[2] = 144;
   g8DF7594->unk1A2 = 48;
   g8DF7594->unk1A3 = 96;
   g8DF7594->unk1A4 = 144;
@@ -2265,7 +2007,7 @@ static void sub_8003444 (void) {
     DmaCopy16(3, gUnk_8AAC394[ii], &gBgVram.cbb0[0xF800 + (ii + 2) * 64], 60);
 
   SetVBlankCallback(sub_8004C30);
-  g8DF7594->unk18A = 96;
+  g8DF7594->unk18A[0] = 96;
   sub_8003CA8();
   sub_8004E54();
   LoadOam();
@@ -2295,9 +2037,9 @@ static void sub_8003560 (void) {
   g8DF7594->unk15A[0] = 32;
   g8DF7594->unk15A[1] = 160;
   g8DF7594->unk15A[2] = 96;
-  g8DF7594->unk18A = 144;
-  g8DF7594->unk18B = 144;
-  g8DF7594->unk18C = 144;
+  g8DF7594->unk18A[0] = 144;
+  g8DF7594->unk18A[1] = 144;
+  g8DF7594->unk18A[2] = 144;
   g8DF7594->unk1A2 = 48;
   g8DF7594->unk1A3 = 96;
   g8DF7594->unk1A4 = 144;
@@ -2507,772 +2249,87 @@ static void sub_8003CA8 (void) {
   }
 }
 
-extern struct {
-  u8 filler0[4];
-  struct /*Oam123*/ {
-    u16 unk0;
-    u16 unk2;
-    u16 unk4;
-  }* unk4;
-}* gUnk_8FA38AC, *gUnk_8FA38BC, *gUnk_8FA38CC;
+extern struct UnkFA3630 *gUnk_8FA38AC[], *gUnk_8FA38BC[], *gUnk_8FA38CC[];
+extern struct UnkFA3630 *gUnk_8FA3904[], *gUnk_8FA3950[];
 
-/*
+// rng.c returns int; this function was built against a u8-returning prototype
+#define RandU8 ((u8 (*)(u8, u8))RandRangeU8)
+
 static void sub_8003D10 (void) {
-  u32 sp = g8DF7594->unk1FC % 48 / 8;
   u8 i, j;
-  g8DF7594->unk1AA = gUnk_8FA38AC->unk4->unk0 & 0xFF00 |
-                     gUnk_8FA38AC->unk4->unk0 + g8DF7594->unk18A - 16 & 0xFF |
-                     0x300;
-  g8DF7594->unk1AC = gUnk_8FA38AC->unk4->unk2 & 0xFE00 |
-                     gUnk_8FA38AC->unk4->unk2 + g8DF7594->unk15A[0] - 32 & 0x1FF;
-  g8DF7594->unk1AE = gUnk_8FA38AC->unk4->unk4;
+  int frame = (u16)(g8DF7594->unk1FC % 48) / 8;
 
-
-  g8DF7594->unk1BC = gUnk_8FA38BC->unk4->unk0 & 0xFF00 |
-                     gUnk_8FA38BC->unk4->unk0 + g8DF7594->unk18B - 16 & 0xFF |
+  g8DF7594->unk1AA[0][0] = gUnk_8FA38AC[0]->unk4->unk0 & 0xFF00 |
+                     (gUnk_8FA38AC[0]->unk4->unk0 + g8DF7594->unk18A[0] - 16) & 0xFF |
                      0x300;
-  g8DF7594->unk1BE = gUnk_8FA38BC->unk4->unk2 & 0xFE00 |
-                     gUnk_8FA38BC->unk4->unk2 + g8DF7594->unk15A[1] - 32 & 0x1FF |
+  g8DF7594->unk1AA[0][1] = gUnk_8FA38AC[0]->unk4->unk2 & 0xFE00 |
+                     (gUnk_8FA38AC[0]->unk4->unk2 + g8DF7594->unk15A[0] - 32) & 0x1FF;
+  g8DF7594->unk1AA[0][2] = gUnk_8FA38AC[0]->unk4->unk4;
+
+  g8DF7594->unk1AA[3][0] = gUnk_8FA38BC[0]->unk4->unk0 & 0xFF00 |
+                     (gUnk_8FA38BC[0]->unk4->unk0 + g8DF7594->unk18A[1] - 16) & 0xFF |
+                     0x300;
+  g8DF7594->unk1AA[3][1] = gUnk_8FA38BC[0]->unk4->unk2 & 0xFE00 |
+                     (gUnk_8FA38BC[0]->unk4->unk2 + g8DF7594->unk15A[1] - 32) & 0x1FF |
                      0x600;
-  g8DF7594->unk1C0 = gUnk_8FA38BC->unk4->unk4;
+  g8DF7594->unk1AA[3][2] = gUnk_8FA38BC[0]->unk4->unk4;
 
-
-  g8DF7594->unk1CE = gUnk_8FA38CC->unk4->unk0 & 0xFF00 |
-                     gUnk_8FA38CC->unk4->unk0 + g8DF7594->unk18C - 16 & 0xFF |
+  g8DF7594->unk1AA[6][0] = gUnk_8FA38CC[0]->unk4->unk0 & 0xFF00 |
+                     (gUnk_8FA38CC[0]->unk4->unk0 + g8DF7594->unk18A[2] - 16) & 0xFF |
                      0x300;
-  g8DF7594->unk1D0 = gUnk_8FA38CC->unk4->unk2 & 0xFE00 |
-                     gUnk_8FA38CC->unk4->unk2 + g8DF7594->unk15A[2] - 32 & 0x1FF |
+  g8DF7594->unk1AA[6][1] = gUnk_8FA38CC[0]->unk4->unk2 & 0xFE00 |
+                     (gUnk_8FA38CC[0]->unk4->unk2 + g8DF7594->unk15A[2] - 32) & 0x1FF |
                      0xC00;
-  g8DF7594->unk1D2 = gUnk_8FA38CC->unk4->unk4;
-
+  g8DF7594->unk1AA[6][2] = gUnk_8FA38CC[0]->unk4->unk4;
 
   if (g8DF7594->unk1FC % 4 == 0) {
-    g8DF7594->unk190[g8DF7594->unk1FC % 24 / 4] = g8DF7594->unk1AA + (u8)RandRangeU8(64, 80);
-    g8DF7594->unk15A[6 + g8DF7594->unk1FC % 24 / 4] = (g8DF7594->unk1AC & 0x1FF) + (u8)RandRangeU8(40, 80);
-    g8DF7594->unk196[g8DF7594->unk1FC % 24 / 4] = g8DF7594->unk1BC + (u8)RandRangeU8(64, 80);
-    g8DF7594->unk15A[12 + g8DF7594->unk1FC % 24 / 4] = (g8DF7594->unk1BE & 0x1FF) + (u8)RandRangeU8(40, 80);
-    g8DF7594->unk19C[g8DF7594->unk1FC % 24 / 4] = g8DF7594->unk1CE + (u8)RandRangeU8(64, 80);
-    g8DF7594->unk15A[18 + g8DF7594->unk1FC % 24 / 4] = (g8DF7594->unk1D0 & 0x1FF) + (u8)RandRangeU8(40, 80);
+    g8DF7594->unk18A[6 + (u16)(g8DF7594->unk1FC % 24) / 4] = g8DF7594->unk1AA[0][0] + RandU8(64, 80);
+    g8DF7594->unk15A[6 + (u16)(g8DF7594->unk1FC % 24) / 4] = (g8DF7594->unk1AA[0][1] & 0x1FF) + RandU8(40, 80);
+    g8DF7594->unk18A[12 + (u16)(g8DF7594->unk1FC % 24) / 4] = g8DF7594->unk1AA[3][0] + RandU8(64, 80);
+    g8DF7594->unk15A[12 + (u16)(g8DF7594->unk1FC % 24) / 4] = (g8DF7594->unk1AA[3][1] & 0x1FF) + RandU8(40, 80);
+    g8DF7594->unk18A[18 + (u16)(g8DF7594->unk1FC % 24) / 4] = g8DF7594->unk1AA[6][0] + RandU8(64, 80);
+    g8DF7594->unk15A[18 + (u16)(g8DF7594->unk1FC % 24) / 4] = (g8DF7594->unk1AA[6][1] & 0x1FF) + RandU8(40, 80);
   }
 
   for (i = 0; i < 3; i++) {
     if (!g8DF7594->unk1E6[i]) {
       for (j = 0; j < 6; j += 2) {
-        // oam #2
-        gOamBuffer[]
-        r5 = (i * 6 + j) * 8
+        int n = i * 6 + j;
+        (gOamBuffer + 8)[n * 4] = gUnk_8FA3904[0][(frame + n) % 6].unk4->unk0 | g8DF7594->unk18A[n + 6]++;
+        (gOamBuffer + 8)[n * 4 + 1] = gUnk_8FA3904[0][(frame + n) % 6].unk4->unk2 | g8DF7594->unk15A[n + 6] & 0x1FF;
+        (gOamBuffer + 8)[n * 4 + 2] = gUnk_8FA3904[0][(frame + n) % 6].unk4->unk4 & 0xFC00 |
+                                 (gUnk_8FA3904[0][(frame + n) % 6].unk4->unk4 + 0x10) & 0x3FF;
+      }
+      for (j = 1; j < 6; j += 2) {
+        int n = i * 6 + j;
+        (gOamBuffer + 8)[n * 4] = gUnk_8FA3950[0][(frame + n) % 6].unk4->unk0 | g8DF7594->unk18A[n + 6]++;
+        (gOamBuffer + 8)[n * 4 + 1] = gUnk_8FA3950[0][(frame + n) % 6].unk4->unk2 | g8DF7594->unk15A[n + 6] & 0x1FF;
+        (gOamBuffer + 8)[n * 4 + 2] = gUnk_8FA3950[0][(frame + n) % 6].unk4->unk4 & 0xFC00 |
+                                 (gUnk_8FA3950[0][(frame + n) % 6].unk4->unk4 + 0x10) & 0x3FF;
       }
     }
     else {
-
+      for (j = 0; j < 6; j++) {
+        (gOamBuffer + 8)[(i * 6 + j) * 4] = 0xA0;
+        (gOamBuffer + 8)[(i * 6 + j) * 4 + 1] = 0xF0;
+        (gOamBuffer + 8)[(i * 6 + j) * 4 + 2] = 0xC00;
+      }
     }
   }
-}*/
 
-NAKED
-static void sub_8003D10 (void) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, sl\n\
-	mov r6, sb\n\
-	mov r5, r8\n\
-	push {r5, r6, r7}\n\
-	sub sp, #8\n\
-	ldr r0, _08004100\n\
-	mov sl, r0\n\
-	ldr r7, [r0]\n\
-	movs r1, #0xfe\n\
-	lsls r1, r1, #1\n\
-	adds r1, r1, r7\n\
-	mov sb, r1\n\
-	ldrh r0, [r1]\n\
-	movs r1, #0x30\n\
-	bl __umodsi3\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x13\n\
-	str r0, [sp]\n\
-	ldr r5, _08004104\n\
-	ldr r0, [r5]\n\
-	ldr r0, [r0, #4]\n\
-	ldrh r0, [r0]\n\
-	movs r4, #0xff\n\
-	lsls r4, r4, #8\n\
-	adds r1, r4, #0\n\
-	ands r1, r0\n\
-	movs r3, #0xc5\n\
-	lsls r3, r3, #1\n\
-	adds r2, r7, r3\n\
-	ldrb r2, [r2]\n\
-	adds r0, r0, r2\n\
-	subs r0, #0x10\n\
-	movs r6, #0xff\n\
-	ands r0, r6\n\
-	orrs r1, r0\n\
-	movs r0, #0xc0\n\
-	lsls r0, r0, #2\n\
-	mov r8, r0\n\
-	movs r2, #0xd5\n\
-	lsls r2, r2, #1\n\
-	adds r0, r7, r2\n\
-	mov r3, r8\n\
-	orrs r1, r3\n\
-	strh r1, [r0]\n\
-	ldr r0, [r5]\n\
-	ldr r0, [r0, #4]\n\
-	ldrh r0, [r0, #2]\n\
-	movs r3, #0xfe\n\
-	lsls r3, r3, #8\n\
-	adds r2, r3, #0\n\
-	ands r2, r0\n\
-	adds r6, #0x5b\n\
-	ldrh r1, [r6, r7]\n\
-	mov ip, r1\n\
-	add r0, ip\n\
-	subs r0, #0x20\n\
-	adds r6, #0xa5\n\
-	ands r0, r6\n\
-	orrs r2, r0\n\
-	movs r1, #0xd6\n\
-	lsls r1, r1, #1\n\
-	adds r0, r7, r1\n\
-	strh r2, [r0]\n\
-	ldr r0, [r5]\n\
-	ldr r0, [r0, #4]\n\
-	ldrh r0, [r0, #4]\n\
-	movs r2, #0xd7\n\
-	lsls r2, r2, #1\n\
-	adds r1, r7, r2\n\
-	strh r0, [r1]\n\
-  \n\
-  \n\
-  \n\
-	ldr r5, _08004108\n\
-	ldr r0, [r5]\n\
-	ldr r0, [r0, #4]\n\
-	ldrh r0, [r0]\n\
-	adds r1, r4, #0\n\
-	ands r1, r0\n\
-	subs r6, #0x74\n\
-	ldrb r2, [r6, r7]\n\
-	mov ip, r2\n\
-	add r0, ip\n\
-	subs r0, #0x10\n\
-	movs r6, #0xff\n\
-	ands r0, r6\n\
-	orrs r1, r0\n\
-	movs r2, #0xde\n\
-	lsls r2, r2, #1\n\
-	adds r0, r7, r2\n\
-	mov r6, r8\n\
-	orrs r1, r6\n\
-	strh r1, [r0]\n\
-	ldr r0, [r5]\n\
-	ldr r0, [r0, #4]\n\
-	ldrh r0, [r0, #2]\n\
-	adds r1, r3, #0\n\
-	ands r1, r0\n\
-	subs r2, #0x60\n\
-	ldrh r6, [r2, r7]\n\
-	mov ip, r6\n\
-	add r0, ip\n\
-	subs r0, #0x20\n\
-	adds r2, #0xa3\n\
-	ands r0, r2\n\
-	orrs r1, r0\n\
-	movs r6, #0xc0\n\
-	lsls r6, r6, #3\n\
-	adds r0, r6, #0\n\
-	subs r2, #0x41\n\
-	orrs r1, r0\n\
-	strh r1, [r2, r7] @1bE\n\
-	ldr r0, [r5]\n\
-	ldr r0, [r0, #4]\n\
-	ldrh r1, [r0, #4]\n\
-	movs r5, #0xe0\n\
-	lsls r5, r5, #1\n\
-	adds r0, r7, r5\n\
-	strh r1, [r0]\n\
-  \n\
-  \n\
-	ldr r2, _0800410C\n\
-	ldr r0, [r2]\n\
-	ldr r0, [r0, #4]\n\
-	ldrh r0, [r0]\n\
-	ands r4, r0\n\
-	movs r6, #0xc6\n\
-	lsls r6, r6, #1\n\
-	adds r1, r7, r6\n\
-	ldrb r1, [r1]\n\
-	adds r0, r0, r1\n\
-	subs r0, #0x10\n\
-	movs r1, #0xff\n\
-	ands r0, r1\n\
-	orrs r4, r0\n\
-	adds r5, #0xe\n\
-	adds r0, r7, r5\n\
-	mov r6, r8\n\
-	orrs r4, r6\n\
-	strh r4, [r0]\n\
-	ldr r0, [r2]\n\
-	ldr r0, [r0, #4]\n\
-	ldrh r0, [r0, #2]\n\
-	ands r3, r0\n\
-	movs r4, #0xaf\n\
-	lsls r4, r4, #1\n\
-	adds r1, r7, r4\n\
-	ldrh r1, [r1]\n\
-	adds r0, r0, r1\n\
-	subs r0, #0x20\n\
-	adds r5, #0x31\n\
-	ands r0, r5\n\
-	orrs r3, r0\n\
-	movs r6, #0xc0\n\
-	lsls r6, r6, #4\n\
-	adds r0, r6, #0\n\
-	adds r4, #0x72\n\
-	adds r1, r7, r4\n\
-	orrs r3, r0\n\
-	strh r3, [r1]\n\
-	ldr r0, [r2]\n\
-	ldr r0, [r0, #4]\n\
-	ldrh r0, [r0, #4]\n\
-	subs r5, #0x2d\n\
-	adds r1, r7, r5\n\
-	strh r0, [r1]\n\
-  \n\
-  \n\
-  \n\
-  \n\
-  \n\
-  \n\
-  \n\
-  \n\
-  \n\
-  \n\
-  \n\
-	mov r6, sb\n\
-	ldrh r0, [r6]\n\
-	movs r1, #3\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	beq _08003E64\n\
-	b _08003FC0\n\
-_08003E64:\n\
-	movs r0, #0x40\n\
-	movs r1, #0x50\n\
-	bl RandRangeU8\n\
-	adds r5, r0, #0\n\
-	mov r0, sl\n\
-	ldr r4, [r0]\n\
-	movs r1, #0xfe\n\
-	lsls r1, r1, #1\n\
-	adds r0, r4, r1\n\
-	ldrh r0, [r0]\n\
-	movs r1, #0x18\n\
-	bl __umodsi3\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x12\n\
-	adds r0, r4, r0\n\
-	movs r2, #0xc8\n\
-	lsls r2, r2, #1\n\
-	adds r0, r0, r2\n\
-	movs r3, #0xd5\n\
-	lsls r3, r3, #1\n\
-	adds r1, r4, r3\n\
-	ldrb r1, [r1]\n\
-	adds r5, r5, r1\n\
-	strb r5, [r0]\n\
-  \n\
-  \n\
-	movs r0, #0x28\n\
-	movs r1, #0x50\n\
-	bl RandRangeU8\n\
-	adds r4, r0, #0\n\
-	mov r6, sl\n\
-	ldr r5, [r6]\n\
-	movs r1, #0xfe\n\
-	lsls r1, r1, #1\n\
-	adds r0, r5, r1\n\
-	ldrh r0, [r0]\n\
-	movs r1, #0x18\n\
-	bl __umodsi3\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x12\n\
-	adds r0, #6\n\
-	lsls r0, r0, #1\n\
-	movs r2, #0xad\n\
-	lsls r2, r2, #1\n\
-	adds r1, r5, r2\n\
-	adds r1, r1, r0\n\
-	movs r3, #0xd6\n\
-	lsls r3, r3, #1\n\
-	adds r0, r5, r3\n\
-	ldrh r2, [r0]\n\
-	ldr r6, _08004110\n\
-	adds r0, r6, #0\n\
-	ands r0, r2\n\
-	lsls r4, r4, #0x18\n\
-	lsrs r4, r4, #0x18\n\
-	adds r4, r4, r0\n\
-	strh r4, [r1]\n\
-  \n\
-  \n\
-	movs r0, #0x40\n\
-	movs r1, #0x50\n\
-	bl RandRangeU8\n\
-	adds r5, r0, #0\n\
-	mov r0, sl\n\
-	ldr r4, [r0]\n\
-	movs r1, #0xfe\n\
-	lsls r1, r1, #1\n\
-	adds r0, r4, r1\n\
-	ldrh r0, [r0]\n\
-	movs r1, #0x18\n\
-	bl __umodsi3\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x12\n\
-	adds r0, r4, r0\n\
-	movs r2, #0xcb\n\
-	lsls r2, r2, #1\n\
-	adds r0, r0, r2\n\
-	movs r3, #0xde\n\
-	lsls r3, r3, #1\n\
-	adds r4, r4, r3\n\
-	ldrb r4, [r4]\n\
-	adds r5, r5, r4\n\
-	strb r5, [r0]\n\
-  \n\
-  \n\
-	movs r0, #0x28\n\
-	movs r1, #0x50\n\
-	bl RandRangeU8\n\
-	adds r4, r0, #0\n\
-	mov r0, sl\n\
-	ldr r5, [r0]\n\
-	movs r1, #0xfe\n\
-	lsls r1, r1, #1\n\
-	adds r0, r5, r1\n\
-	ldrh r0, [r0]\n\
-	movs r1, #0x18\n\
-	bl __umodsi3\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x12\n\
-	adds r0, #0xc\n\
-	lsls r0, r0, #1\n\
-	movs r3, #0xad\n\
-	lsls r3, r3, #1\n\
-	adds r2, r5, r3\n\
-	adds r2, r2, r0\n\
-	movs r1, #0xdf\n\
-	lsls r1, r1, #1\n\
-	adds r0, r5, r1\n\
-	ldrh r1, [r0]\n\
-	adds r0, r6, #0\n\
-	ands r0, r1\n\
-	lsls r4, r4, #0x18\n\
-	lsrs r4, r4, #0x18\n\
-	adds r4, r4, r0\n\
-	strh r4, [r2]\n\
-  \n\
-  \n\
-	movs r0, #0x40\n\
-	movs r1, #0x50\n\
-	bl RandRangeU8\n\
-	adds r5, r0, #0\n\
-	mov r2, sl\n\
-	ldr r4, [r2]\n\
-	movs r3, #0xfe\n\
-	lsls r3, r3, #1\n\
-	adds r0, r4, r3\n\
-	ldrh r0, [r0]\n\
-	movs r1, #0x18\n\
-	bl __umodsi3\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x12\n\
-	adds r0, r4, r0\n\
-	movs r1, #0xce\n\
-	lsls r1, r1, #1\n\
-	adds r0, r0, r1\n\
-	movs r2, #0xe7\n\
-	lsls r2, r2, #1\n\
-	adds r1, r4, r2\n\
-	ldrb r1, [r1]\n\
-	adds r5, r5, r1\n\
-	strb r5, [r0]\n\
-  \n\
-  \n\
-	movs r0, #0x28\n\
-	movs r1, #0x50\n\
-	bl RandRangeU8\n\
-	adds r4, r0, #0\n\
-	mov r3, sl\n\
-	ldr r5, [r3]\n\
-	movs r1, #0xfe\n\
-	lsls r1, r1, #1\n\
-	adds r0, r5, r1\n\
-	ldrh r0, [r0]\n\
-	movs r1, #0x18\n\
-	bl __umodsi3\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x12\n\
-	adds r0, #0x12\n\
-	lsls r0, r0, #1\n\
-	movs r2, #0xad\n\
-	lsls r2, r2, #1\n\
-	adds r1, r5, r2\n\
-	adds r1, r1, r0\n\
-	movs r3, #0xe8\n\
-	lsls r3, r3, #1\n\
-	adds r0, r5, r3\n\
-	ldrh r0, [r0]\n\
-	ands r6, r0\n\
-	lsls r4, r4, #0x18\n\
-	lsrs r4, r4, #0x18\n\
-	adds r4, r4, r6\n\
-	strh r4, [r1]\n\
-  \n\
-  \n\
-  \n\
-  \n\
-  \n\
-_08003FC0:\n\
-	movs r4, #0\n\
-	mov sb, r4\n\
-_08003FC4:\n\
-	ldr r5, _08004100\n\
-	ldr r0, [r5]\n\
-	movs r6, #0xf3\n\
-	lsls r6, r6, #1\n\
-	adds r0, r0, r6\n\
-	add r0, sb\n\
-	ldrb r0, [r0]\n\
-	cmp r0, #0\n\
-	beq _08003FD8\n\
-	b _08004144\n\
-_08003FD8:\n\
-	movs r7, #0\n\
-	mov r0, sb\n\
-	lsls r0, r0, #1\n\
-	mov sl, r0\n\
-	mov r1, sb\n\
-	adds r1, #1\n\
-	str r1, [sp, #4]\n\
-_08003FE6:\n\
-	mov r4, sl\n\
-	add r4, sb\n\
-	lsls r4, r4, #1\n\
-	adds r4, r4, r7\n\
-	lsls r5, r4, #3\n\
-	ldr r2, _08004114\n\
-	adds r2, r2, r5\n\
-	mov r8, r2\n\
-	ldr r3, [sp]\n\
-	adds r0, r3, r4\n\
-	movs r1, #6\n\
-	bl __modsi3\n\
-	ldr r6, _08004118\n\
-	ldr r1, [r6]\n\
-	lsls r0, r0, #3\n\
-	adds r1, r0, r1\n\
-	ldr r6, [r1, #4]\n\
-	ldr r1, _08004100\n\
-	ldr r2, [r1]\n\
-	adds r4, #6\n\
-	movs r3, #0xc5\n\
-	lsls r3, r3, #1\n\
-	adds r2, r2, r3\n\
-	adds r2, r2, r4\n\
-	ldrb r1, [r2]\n\
-	adds r3, r1, #1\n\
-	strb r3, [r2]\n\
-	lsls r1, r1, #0x18\n\
-	lsrs r1, r1, #0x18\n\
-	ldrh r2, [r6]\n\
-	orrs r1, r2\n\
-	mov r6, r8\n\
-	strh r1, [r6]\n\
-	ldr r6, _08004114\n\
-	adds r6, #2\n\
-	adds r3, r5, r6\n\
-	ldr r2, _08004118\n\
-	ldr r1, [r2]\n\
-	adds r0, r0, r1\n\
-	ldr r2, [r0, #4]\n\
-	ldr r1, _08004100\n\
-	ldr r0, [r1]\n\
-	lsls r4, r4, #1\n\
-	movs r1, #0xad\n\
-	lsls r1, r1, #1\n\
-	adds r0, r0, r1\n\
-	adds r0, r0, r4\n\
-	ldrh r0, [r0]\n\
-	ldr r4, _08004110\n\
-	adds r1, r4, #0\n\
-	ands r0, r1\n\
-	ldrh r1, [r2, #2]\n\
-	orrs r0, r1\n\
-	strh r0, [r3]\n\
-	ldr r0, _0800411C\n\
-	adds r5, r5, r0\n\
-	ldrh r0, [r2, #4]\n\
-	movs r2, #0xfc\n\
-	lsls r2, r2, #8\n\
-	adds r1, r2, #0\n\
-	adds r2, r0, #0\n\
-	ands r2, r1\n\
-	adds r0, #0x10\n\
-	ldr r3, _08004120\n\
-	adds r1, r3, #0\n\
-	ands r0, r1\n\
-	orrs r2, r0\n\
-	strh r2, [r5]\n\
-	adds r0, r7, #2\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r7, r0, #0x18\n\
-	cmp r7, #5\n\
-	bls _08003FE6\n\
-	movs r7, #1\n\
-_0800407C:\n\
-	mov r4, sl\n\
-	add r4, sb\n\
-	lsls r4, r4, #1\n\
-	adds r4, r4, r7\n\
-	lsls r5, r4, #3\n\
-	ldr r6, _08004114\n\
-	adds r6, r6, r5\n\
-	mov r8, r6\n\
-	ldr r1, [sp]\n\
-	adds r0, r1, r4\n\
-	movs r1, #6\n\
-	bl __modsi3\n\
-	ldr r2, _08004124\n\
-	ldr r1, [r2]\n\
-	lsls r0, r0, #3\n\
-	adds r1, r0, r1\n\
-	ldr r6, [r1, #4]\n\
-	ldr r3, _08004100\n\
-	ldr r2, [r3]\n\
-	adds r4, #6\n\
-	movs r1, #0xc5\n\
-	lsls r1, r1, #1\n\
-	adds r2, r2, r1\n\
-	adds r2, r2, r4\n\
-	ldrb r1, [r2]\n\
-	adds r3, r1, #1\n\
-	strb r3, [r2]\n\
-	lsls r1, r1, #0x18\n\
-	lsrs r1, r1, #0x18\n\
-	ldrh r2, [r6]\n\
-	orrs r1, r2\n\
-	mov r2, r8\n\
-	strh r1, [r2]\n\
-	ldr r2, _08004114\n\
-	adds r2, #2\n\
-	adds r2, r5, r2\n\
-	ldr r3, _08004124\n\
-	ldr r1, [r3]\n\
-	adds r0, r0, r1\n\
-	ldr r3, [r0, #4]\n\
-	ldr r6, _08004100\n\
-	ldr r0, [r6]\n\
-	lsls r4, r4, #1\n\
-	movs r1, #0xad\n\
-	lsls r1, r1, #1\n\
-	adds r0, r0, r1\n\
-	adds r0, r0, r4\n\
-	ldrh r0, [r0]\n\
-	ldr r4, _08004110\n\
-	adds r1, r4, #0\n\
-	ands r0, r1\n\
-	ldrh r1, [r3, #2]\n\
-	orrs r0, r1\n\
-	strh r0, [r2]\n\
-	ldr r6, _0800411C\n\
-	adds r5, r5, r6\n\
-	ldrh r0, [r3, #4]\n\
-	movs r2, #0xfc\n\
-	lsls r2, r2, #8\n\
-	adds r1, r2, #0\n\
-	adds r2, r0, #0\n\
-	ands r2, r1\n\
-	adds r0, #0x10\n\
-	b _08004128\n\
-	.align 2, 0\n\
-_08004100: .4byte g8DF7594\n\
-_08004104: .4byte gUnk_8FA38AC\n\
-_08004108: .4byte gUnk_8FA38BC\n\
-_0800410C: .4byte gUnk_8FA38CC\n\
-_08004110: .4byte 0x000001FF\n\
-_08004114: .4byte gOamBuffer+0x10\n\
-_08004118: .4byte gUnk_8FA3904\n\
-_0800411C: .4byte gOamBuffer+0x14\n\
-_08004120: .4byte 0x000003FF\n\
-_08004124: .4byte gUnk_8FA3950\n\
-_08004128:\n\
-	ldr r3, _08004140\n\
-	adds r1, r3, #0\n\
-	ands r0, r1\n\
-	orrs r2, r0\n\
-	strh r2, [r5]\n\
-	adds r0, r7, #2\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r7, r0, #0x18\n\
-	cmp r7, #5\n\
-	bls _0800407C\n\
-	b _0800418C\n\
-	.align 2, 0\n\
-_08004140: .4byte 0x000003FF\n\
-_08004144:\n\
-	movs r7, #0\n\
-	mov r4, sb\n\
-	lsls r4, r4, #1\n\
-	mov sl, r4\n\
-	mov r5, sb\n\
-	adds r5, #1\n\
-	str r5, [sp, #4]\n\
-	mov r0, sl\n\
-	add r0, sb\n\
-	lsls r4, r0, #1\n\
-	ldr r2, _08004254\n\
-	adds r6, r2, #4\n\
-	mov sb, r6\n\
-	movs r0, #0xa0\n\
-	mov r8, r0\n\
-	adds r1, r2, #2\n\
-	mov sl, r1\n\
-	movs r5, #0xf0\n\
-	movs r6, #0xc0\n\
-	lsls r6, r6, #4\n\
-	adds r3, r6, #0\n\
-_0800416E:\n\
-	adds r0, r4, r7\n\
-	lsls r0, r0, #3\n\
-	adds r1, r0, r2\n\
-	mov r6, r8\n\
-	strh r6, [r1]\n\
-	mov r6, sl\n\
-	adds r1, r0, r6\n\
-	strh r5, [r1]\n\
-	add r0, sb\n\
-	strh r3, [r0]\n\
-	adds r0, r7, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r7, r0, #0x18\n\
-	cmp r7, #5\n\
-	bls _0800416E\n\
-_0800418C:\n\
-	ldr r1, [sp, #4]\n\
-	lsls r0, r1, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	mov sb, r0\n\
-	cmp r0, #2\n\
-	bhi _0800419A\n\
-	b _08003FC4\n\
-  \n\
-  \n\
-  \n\
-  \n\
-  \n\
-  \n\
-_0800419A:\n\
-	movs r7, #0\n\
-	ldr r2, _08004258\n\
-	mov r8, r2\n\
-	movs r3, #0x34\n\
-	add r3, r8\n\
-	mov sb, r3\n\
-_080041A6:\n\
-	lsls r3, r7, #3\n\
-	mov r4, r8\n\
-	adds r1, r3, r4\n\
-	ldr r5, _0800425C\n\
-	ldr r4, [r5]\n\
-	lsls r2, r7, #1\n\
-	adds r2, r2, r7\n\
-	lsls r2, r2, #1\n\
-	movs r0, #0xd5\n\
-	lsls r0, r0, #1\n\
-	adds r6, r4, r0\n\
-	adds r0, r6, r2\n\
-	ldrh r0, [r0]\n\
-	strh r0, [r1]\n\
-	mov r1, r8\n\
-	adds r1, #2\n\
-	adds r1, r3, r1\n\
-	movs r0, #0xd6\n\
-	lsls r0, r0, #1\n\
-	adds r5, r4, r0\n\
-	adds r0, r5, r2\n\
-	ldrh r0, [r0]\n\
-	strh r0, [r1]\n\
-	mov r1, r8\n\
-	adds r1, #4\n\
-	adds r1, r3, r1\n\
-	movs r0, #0xd7\n\
-	lsls r0, r0, #1\n\
-	adds r4, r4, r0\n\
-	adds r2, r4, r2\n\
-	ldrh r0, [r2]\n\
-	strh r0, [r1]\n\
-	mov r1, r8\n\
-	adds r1, #0x18\n\
-	adds r1, r3, r1\n\
-	adds r0, r7, #3\n\
-	lsls r2, r0, #1\n\
-	adds r2, r2, r0\n\
-	lsls r2, r2, #1\n\
-	adds r0, r6, r2\n\
-	ldrh r0, [r0]\n\
-	strh r0, [r1]\n\
-	mov r1, r8\n\
-	adds r1, #0x1a\n\
-	adds r1, r3, r1\n\
-	adds r0, r5, r2\n\
-	ldrh r0, [r0]\n\
-	strh r0, [r1]\n\
-	mov r1, r8\n\
-	adds r1, #0x1c\n\
-	adds r1, r3, r1\n\
-	adds r2, r4, r2\n\
-	ldrh r0, [r2]\n\
-	strh r0, [r1]\n\
-	mov r1, r8\n\
-	adds r1, #0x30\n\
-	adds r1, r3, r1\n\
-	adds r0, r7, #6\n\
-	lsls r2, r0, #1\n\
-	adds r2, r2, r0\n\
-	lsls r2, r2, #1\n\
-	adds r6, r6, r2\n\
-	ldrh r0, [r6]\n\
-	strh r0, [r1]\n\
-	mov r1, r8\n\
-	adds r1, #0x32\n\
-	adds r1, r3, r1\n\
-	adds r5, r5, r2\n\
-	ldrh r0, [r5]\n\
-	strh r0, [r1]\n\
-	add r3, sb\n\
-	adds r4, r4, r2\n\
-	ldrh r0, [r4]\n\
-	strh r0, [r3]\n\
-	adds r0, r7, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r7, r0, #0x18\n\
-	cmp r7, #2\n\
-	bls _080041A6\n\
-	add sp, #8\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_08004254: .4byte gOamBuffer+0x10\n\
-_08004258: .4byte gOamBuffer+0xA0\n\
-_0800425C: .4byte g8DF7594");
+  for (j = 0; j < 3; j++) {
+    (gOamBuffer + 80)[j * 4] = g8DF7594->unk1AA[j][0];
+    (gOamBuffer + 80)[j * 4 + 1] = g8DF7594->unk1AA[j][1];
+    (gOamBuffer + 80)[j * 4 + 2] = g8DF7594->unk1AA[j][2];
+    (gOamBuffer + 92)[j * 4] = g8DF7594->unk1AA[j + 3][0];
+    (gOamBuffer + 92)[j * 4 + 1] = g8DF7594->unk1AA[j + 3][1];
+    (gOamBuffer + 92)[j * 4 + 2] = g8DF7594->unk1AA[j + 3][2];
+    (gOamBuffer + 104)[j * 4] = g8DF7594->unk1AA[j + 6][0];
+    (gOamBuffer + 104)[j * 4 + 1] = g8DF7594->unk1AA[j + 6][1];
+    (gOamBuffer + 104)[j * 4 + 2] = g8DF7594->unk1AA[j + 6][2];
+  }
 }
+
 /*
 extern struct {
   u8 filler0[4];
@@ -3506,7 +2563,7 @@ void sub_8004318 (void) {
   i = 0;
   src = gUnk_8FA3A44->unk4;
   for (; i < 10; i++) {
-    *(u16 *)((u8 *)gOamBuffer + i * 8) = src[i][0] & 0xFF00 | (src[i][0] + (p = g8DF7594)->unk18A) & 0xFF | 0x400;
+    *(u16 *)((u8 *)gOamBuffer + i * 8) = src[i][0] & 0xFF00 | (src[i][0] + (p = g8DF7594)->unk18A[0]) & 0xFF | 0x400;
     *(u16 *)((u8 *)gOamBuffer + i * 8 + 2) = src[i][1] & 0xFF00 | (src[i][1] + p->unk15A[0]) & 0x1FF;
     *(u16 *)((u8 *)gOamBuffer + i * 8 + 4) = src[i][2] & 0xFC00 | (src[i][2] + 0x200) & 0x3FF;
   }
@@ -3620,7 +2677,7 @@ void sub_8004260 (void) {
   i = 0;
   src = (struct Oam123_8*)gUnk_8FA3A44->unk4;
   for (; i < 10; i++) {
-    gOamBuffer[i * 4] = src[i].unk0 & 0xFF00 | (src[i].unk0 + g8DF7594->unk18A) & 0xFF | 0x600;
+    gOamBuffer[i * 4] = src[i].unk0 & 0xFF00 | (src[i].unk0 + g8DF7594->unk18A[0]) & 0xFF | 0x600;
     *(u16*)((u8*)gOamBuffer + 2 + i * 8) = src[i].unk2 & 0xFF00 | (src[i].unk2 + g8DF7594->unk15A[0]) & 0x1FF;
     *(u16*)((u8*)gOamBuffer + 4 + i * 8) = src[i].unk4 & 0xFC00 | (src[i].unk4 + 0x200) & 0x3FF;
   }

@@ -3705,6 +3705,81 @@ void sub_803DAD8 (void) {
   REG_WINOUT = 0x183F;
 }
 
+extern u8 g8A3C304[];
+extern u16 g8A40430[][30];
+extern u16 g8A408E0[];
+extern u8 g8A40960[];
+extern u16 g8A4145C[][30];
+extern u16 g8A4190C[][30];
+extern u16 g8A41DBC[][30];
+extern u16 g8A4226C[][30];
+extern u16 g8A4271C[][30];
+extern u16 g8A42BCC[];
+extern u8 g8A42BEC[];
+extern u16 g8A44BEC[];
+extern u16 g80DD688[];
+void sub_803DD68 (void);
+
+__attribute__((section(".text6_803DB1C")))
+void sub_803DB1C(void) {
+  u32 i;
+  u16 *oamBuff = gOamBuffer;
+  for (i = 0; i < 32; i++) {
+    *oamBuff++ = 0x200;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0x100;
+    *oamBuff++ = 0x200;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0x200;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0x200;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0;
+    *oamBuff++ = 0x100;
+  }
+  gBG0VOFS = 0;
+  gBG0HOFS = 0;
+  gBG1VOFS = 0;
+  gBG1HOFS = 0;
+  gBG2VOFS = 0;
+  gBG2HOFS = 0;
+  gBG3VOFS = 0;
+  gBG3HOFS = 0;
+  gBLDCNT = 0x8D8;
+  gBLDALPHA = g80DD688[0];
+  gBLDY = 0;
+  LZ77UnCompWram(g8A3C304, gBgVram.cbb0);
+  for (i = 0; i < 20; i++)
+    CpuCopy16(g8A40430[i], gBgVram.cbb0 + 0xF800 + i * 64, 60);
+  CpuSet(g8A408E0, gPaletteBuffer, 0x40);
+  LZ77UnCompWram(g8A40960, gBgVram.cbb0 + 0x8000);
+  for (i = 0; i < 20; i++) {
+    CpuCopy16(g8A4145C[i], gBgVram.cbb0 + 0xF000 + i * 64, 60);
+    CpuCopy16(g8A4190C[i], gBgVram.cbb0 + 0xE800 + i * 64, 60);
+    CpuCopy16(g8A41DBC[i], gBgVram.cbb0 + 0xE000 + i * 64, 60);
+    CpuCopy16(g8A4226C[i], gBgVram.cbb0 + 0xD800 + i * 64, 60);
+    CpuCopy16(g8A4271C[i], gBgVram.cbb0 + 0xD000 + i * 64, 60);
+  }
+  CpuSet(g8A42BCC, gPaletteBuffer + 0x50, 0x10);
+  sub_803EEFC(0, g8A42BEC, 0x100);
+  CpuSet(g8A44BEC, gPaletteBuffer + 0x100, 0x50);
+  sub_803DD68();
+  DisableDisplay();
+  LoadPalettes();
+  LoadVRAM();
+  LoadBgOffsets();
+  LoadBlendingRegs();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  REG_BG3CNT = 0x1F03;
+  REG_DISPCNT = 0x1800;
+}
+
 struct Unk8FA3558OamData {
   u16 unk0;
   u16 unk2;
