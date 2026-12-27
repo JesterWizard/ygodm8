@@ -911,7 +911,7 @@ SECTIONS
 
         src/code_8044E50.o(.text);
         src/code_8044E50.o(.text_8044EC8);
-        asm/code_803F02C.o(.text);
+        src/code_8044E50.o(.text_8044F80);
         src/code_8044E50.o(.text_804505C);
         asm/code_803F02C.o(.text_after_804505C);
         src/code_8044E50.o(.text_8045080);

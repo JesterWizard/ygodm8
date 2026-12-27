@@ -137,3 +137,27 @@ unsigned short sub_80450B0 (unsigned char arg0, unsigned char arg1, unsigned cha
    rather than the assembler's default Thumb nop padding. */
 __attribute__((section(".text_80450B0")))
 const unsigned short sub_80450B0_padding = 0;
+
+__attribute__((section(".text_8044F80")))
+void sub_8044F80 (unsigned short* arg0, unsigned short arg1, unsigned short arg2, int arg3) {
+  unsigned short b = arg2;
+  unsigned char fade = arg3;
+  unsigned short c = arg1;
+  arg0 += c;
+  for (; c <= b; arg0++, c++) {
+    unsigned char r5 = *arg0 & 31;
+    unsigned char r6 = (*arg0 & 0x3E0) >> 5;
+    unsigned char r4 = (*arg0 & 0x7C00) >> 10;
+    int a;
+    if (fade == 16) {
+      a = 0x7FFF;
+    } else {
+      int rr = fix_mul(31 - r5, fix_div(fade, 16));
+      int gg = fix_mul(31 - r6, fix_div(fade, 16));
+      int bb = fix_mul(31 - r4, fix_div(fade, 16));
+      int t = (unsigned char)(r5 + rr) | (unsigned char)(r6 + gg) << 5;
+      a = (r4 + bb) << 10 | t;
+    }
+    *arg0 = a;
+  }
+}
