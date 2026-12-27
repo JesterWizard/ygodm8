@@ -6129,3 +6129,148 @@ void sub_8031880 (void) {
   } while (i != 0);
   if (ok) g3000C38.unk34 = 8;
 }
+
+u32 sub_8032660 (void);
+
+/* Link handshake step (mode 0xB): send 0x290D and expect the
+ * 0x290D..0x2913 reply sequence, assembling the received bytes into
+ * unk2A/unk2C/unk2E along the way.  Retries three times; on final
+ * failure sets unk34 = 9.  The m/mask locals, hi2 = 0 and the
+ * identical-arm test on hi2 at the end are load-bearing for register
+ * allocation / constant rematerialisation: m is a long-lived 0xFF
+ * local whose use at the first packet is rematerialised in place
+ * (movs #0xFF) rather than CSE-merged with the second packet's
+ * literal, and the identical-arm test keeps hi2 (zeroed at the
+ * fourth packet) live to the end so the zeroing survives as
+ * movs #0 / mov r8 while the test itself is cross-jumped away
+ * after reload. */
+__attribute__((section(".text4_8031C24")))
+void sub_8031C24 (void) {
+  int i;
+  int ok = 1;
+  struct Unk3000C38 *g;
+  u8 *status;
+  int recv;
+  int hi1;
+  int hi2;
+  int hi3;
+  int hi4;
+  u32 m;
+
+  g3000C38.unk33 = 0xB;
+  i = 3;
+  g = &g3000C38;
+  m = 0xFF;
+  do {
+    g->unk24 = 0x290D;
+    WaitForVBlank();
+    sub_80327FC();
+    if (sub_8030DDC() == 0) {
+      sub_8032830();
+      status = &g->unk34;
+      if (*status == 0) {
+        recv = g->unk1E;
+        hi1 = recv & 0xFF00;
+        if (hi1 == 0xB8 << 5) {
+          g->unk2A = recv & m;
+          g->unk24 = 0x2910;
+          WaitForVBlank();
+          sub_80327FC();
+          if (sub_8030DDC() == 0) {
+            sub_8032830();
+            if (*status == 0) {
+              recv = g->unk1E;
+              hi2 = recv & 0xFF00;
+              if (hi2 == 0xC0 << 5) {
+                g->unk2A = (recv & 0xFF) << 8 | g->unk2A;
+                g->unk24 = 0x290E;
+                WaitForVBlank();
+                sub_80327FC();
+                if (sub_8030DDC() == 0) {
+                  sub_8032830();
+                  if (*status == 0) {
+                    recv = g->unk1E;
+                    hi3 = recv & 0xFF00;
+                    if (hi3 == hi1) {
+                      u16 mask;
+                      /* Load-bearing nesting: raises mask's allocation
+                         priority above status (r9 vs sl in retail). */
+                      do { do { do { do { do { do { mask = 0xFF; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+                      g->unk2C = recv & mask;
+                      g->unk24 = 0x2911;
+                      WaitForVBlank();
+                      sub_80327FC();
+                      if (sub_8030DDC() == 0) {
+                        sub_8032830();
+                        if (*status == 0) {
+                          recv = g->unk1E;
+                          hi4 = recv & 0xFF00;
+                          if (hi4 == hi2) {
+                            /* In-place form at this packet only: retail
+                               keeps the combine result in recv (r1). */
+                            recv &= mask;
+                            recv <<= 8;
+                            recv |= g->unk2C;
+                            /* Load-bearing: the wrapped zeroing of hi2
+                               (kept live by the identical-arm test at
+                               the end) materialises as retail's
+                               movs #0 / mov r8 pair before the store. */
+                            do { do { hi2 = 0; } while (0); } while (0);
+                            g->unk2C = recv;
+                            g->unk24 = 0x290F;
+                            WaitForVBlank();
+                            sub_80327FC();
+                            if (sub_8030DDC() == 0) {
+                              sub_8032830();
+                              if (*status == 0) {
+                                recv = g->unk1E;
+                                if ((recv & 0xFF00) == hi3) {
+                                  g->unk2E = recv & mask;
+                                  g->unk24 = 0x2912;
+                                  WaitForVBlank();
+                                  sub_80327FC();
+                                  if (sub_8030DDC() == 0) {
+                                    sub_8032830();
+                                    if (*status == 0) {
+                                      recv = g->unk1E;
+                                      if ((recv & 0xFF00) == hi4) {
+                                        g->unk2E = (recv & mask) << 8 | g->unk2E;
+                                        if (sub_8032660() == 0) {
+                                          g->unk24 = 0x2913;
+                                          WaitForVBlank();
+                                          sub_80327FC();
+                                          if (sub_8030DDC() == 0) {
+                                            sub_8032830();
+                                            if (*status == 0 && g->unk1E == 0x1913)
+                                              return;
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    /* Load-bearing nesting (40 deep here, vs 16 in neighbouring
+       matched combo functions with fewer live variables): raises i's
+       allocation priority so it takes r4 as in retail. */
+    do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { i--; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+  } while (i != 0);
+  if (ok)
+    g3000C38.unk34 = 9;
+  /* Identical-arm test: keeps hi2 live for allocation; the arms are
+     cross-jumped away after reload (see sub_080303D8 in the lessons). */
+  if (hi2 != ok) return; else return;
+}
