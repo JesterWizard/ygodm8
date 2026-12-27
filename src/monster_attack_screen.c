@@ -127,7 +127,9 @@ struct OamEntryBits {
   unsigned short attr1Mid : 1;
   unsigned short attr1Size : 2;
   unsigned short attr1High : 4;
-  unsigned short attr2;
+  unsigned short attr2Low : 10;
+  unsigned short attr2Size : 2;
+  unsigned short attr2High : 4;
 };
 
 extern const struct Unk8E00880 {
@@ -497,6 +499,30 @@ static void sub_801BD50 (unsigned arg0) {
       gE0061C[i].unk18++;
   }
 }
+/*
+//sb = gE0061C
+//r8 = gOambuffer
+static void sub_801BE54 (void) {
+  unsigned char i, j, index;
+  CpuFill16(0, gOamBuffer, 0x400);
+  index = 0;
+  for (i = 0; i < 12; i++)
+    for (j = 0; j < 5; index++, j++) {
+      if (gE0061C[i].unk1C && !gE0061C[i].unk1A) {
+        if (gE0061C[i].unk1D) {
+
+        }
+        else { //_0801BEF8
+
+        }
+        //_0801BF30
+      }
+      else { //_0801BF58
+
+      }
+    }
+}*/
+
 NAKED
 static void sub_801BE54 (void) {
   asm_unified("push {r4, r5, r6, r7, lr}\n\
@@ -1092,21 +1118,24 @@ static void sub_801C3E4 (unsigned char arg0) {
   }
 }
 
-asm("	.byte 0x0, 0x0, 0xF0, 0xB5, 0x57, 0x46, 0x4E, 0x46, 0x45, 0x46, 0xE0, 0xB4, 0x00, 0x06, 0x19, 0x49\n\
-	.byte 0x88, 0x46, 0x04, 0x22, 0x0A, 0x80, 0x18, 0x4B, 0x9A, 0x46, 0xFE, 0x23, 0x5B, 0x00, 0x19, 0x1C\n\
-	.byte 0x53, 0x46, 0x19, 0x80, 0x16, 0x4F, 0x3A, 0x80, 0x16, 0x49, 0x89, 0x46, 0x0A, 0x80, 0x00, 0x28\n\
-	.byte 0x2D, 0xD1, 0x39, 0xF0, 0x7A, 0xFE, 0x13, 0x4E, 0x14, 0x4D, 0x29, 0x68, 0x49, 0x78, 0x89, 0x19\n\
-	.byte 0x0C, 0x78, 0x61, 0x00, 0x01, 0x31, 0x3E, 0xF0, 0x6E, 0xFD, 0x24, 0x1A, 0x43, 0x46, 0x1B, 0x88\n\
-	.byte 0xE4, 0x18, 0x40, 0x46, 0x04, 0x80, 0x39, 0xF0, 0x68, 0xFE, 0x29, 0x68, 0x49, 0x78, 0x89, 0x19\n\
-	.byte 0x0C, 0x78, 0x61, 0x00, 0x01, 0x31, 0x3E, 0xF0, 0x5E, 0xFD, 0x24, 0x1A, 0x51, 0x46, 0x09, 0x88\n\
-	.byte 0x64, 0x18, 0x53, 0x46, 0x2A, 0xE0, 0x0C, 0x42, 0x02, 0x02, 0x4C, 0x42, 0x02, 0x02, 0x18, 0x42\n\
-	.byte 0x02, 0x02, 0x04, 0x42, 0x02, 0x02, 0x18, 0x08, 0xE0, 0x08, 0x1C, 0x08, 0xE0, 0x08, 0x39, 0xF0\n\
-	.byte 0x4C, 0xFE, 0x12, 0x4E, 0x13, 0x4D, 0x29, 0x68, 0x49, 0x78, 0x89, 0x19, 0x0C, 0x78, 0x61, 0x00\n\
-	.byte 0x01, 0x31, 0x3E, 0xF0, 0x40, 0xFD, 0x24, 0x1A, 0x38, 0x88, 0x24, 0x18, 0x3C, 0x80, 0x39, 0xF0\n\
-	.byte 0x3C, 0xFE, 0x29, 0x68, 0x49, 0x78, 0x89, 0x19, 0x0C, 0x78, 0x61, 0x00, 0x01, 0x31, 0x3E, 0xF0\n\
-	.byte 0x32, 0xFD, 0x24, 0x1A, 0x49, 0x46, 0x09, 0x88, 0x64, 0x18, 0x4B, 0x46, 0x1C, 0x80, 0x38, 0xBC\n\
-	.byte 0x98, 0x46, 0xA1, 0x46, 0xAA, 0x46, 0xF0, 0xBC, 0x01, 0xBC, 0x00, 0x47, 0x00, 0x00, 0x18, 0x08\n\
-	.byte 0xE0, 0x08, 0x1C, 0x08, 0xE0, 0x08");
+// 228-byte retail region between sub_801C3E4 and sub_801C5C4 (was the
+// .byte trailer of sub_801C3E4's old NAKED body); kept verbatim so the
+// following functions stay at their retail addresses.
+asm(".byte 0x0, 0x0, 0xf0, 0xb5, 0x57, 0x46, 0x4e, 0x46, 0x45, 0x46, 0xe0, 0xb4, 0x0, 0x6, 0x19, 0x49, 0x88, 0x46\n\
+.byte 0x4, 0x22, 0xa, 0x80, 0x18, 0x4b, 0x9a, 0x46, 0xfe, 0x23, 0x5b, 0x0, 0x19, 0x1c, 0x53, 0x46\n\
+.byte 0x19, 0x80, 0x16, 0x4f, 0x3a, 0x80, 0x16, 0x49, 0x89, 0x46, 0xa, 0x80, 0x0, 0x28, 0x2d, 0xd1\n\
+.byte 0x39, 0xf0, 0x7a, 0xfe, 0x13, 0x4e, 0x14, 0x4d, 0x29, 0x68, 0x49, 0x78, 0x89, 0x19, 0xc, 0x78\n\
+.byte 0x61, 0x0, 0x1, 0x31, 0x3e, 0xf0, 0x6e, 0xfd, 0x24, 0x1a, 0x43, 0x46, 0x1b, 0x88, 0xe4, 0x18\n\
+.byte 0x40, 0x46, 0x4, 0x80, 0x39, 0xf0, 0x68, 0xfe, 0x29, 0x68, 0x49, 0x78, 0x89, 0x19, 0xc, 0x78\n\
+.byte 0x61, 0x0, 0x1, 0x31, 0x3e, 0xf0, 0x5e, 0xfd, 0x24, 0x1a, 0x51, 0x46, 0x9, 0x88, 0x64, 0x18\n\
+.byte 0x53, 0x46, 0x2a, 0xe0, 0xc, 0x42, 0x2, 0x2, 0x4c, 0x42, 0x2, 0x2, 0x18, 0x42, 0x2, 0x2\n\
+.byte 0x4, 0x42, 0x2, 0x2, 0x18, 0x8, 0xe0, 0x8, 0x1c, 0x8, 0xe0, 0x8, 0x39, 0xf0, 0x4c, 0xfe\n\
+.byte 0x12, 0x4e, 0x13, 0x4d, 0x29, 0x68, 0x49, 0x78, 0x89, 0x19, 0xc, 0x78, 0x61, 0x0, 0x1, 0x31\n\
+.byte 0x3e, 0xf0, 0x40, 0xfd, 0x24, 0x1a, 0x38, 0x88, 0x24, 0x18, 0x3c, 0x80, 0x39, 0xf0, 0x3c, 0xfe\n\
+.byte 0x29, 0x68, 0x49, 0x78, 0x89, 0x19, 0xc, 0x78, 0x61, 0x0, 0x1, 0x31, 0x3e, 0xf0, 0x32, 0xfd\n\
+.byte 0x24, 0x1a, 0x49, 0x46, 0x9, 0x88, 0x64, 0x18, 0x4b, 0x46, 0x1c, 0x80, 0x38, 0xbc, 0x98, 0x46\n\
+.byte 0xa1, 0x46, 0xaa, 0x46, 0xf0, 0xbc, 0x1, 0xbc, 0x0, 0x47, 0x0, 0x0, 0x18, 0x8, 0xe0, 0x8\n\
+.byte 0x1c, 0x8, 0xe0, 0x8");
 
 static void sub_801C5C4 (void) {
   gE0081C->unk0++;
@@ -1341,214 +1370,73 @@ static void sub_801CB24 (unsigned char arg0) {
   gBLDY = 0;
 }
 
-NAKED
 static void sub_801CC50 (void) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, sl\n\
-	mov r6, sb\n\
-	mov r5, r8\n\
-	push {r5, r6, r7}\n\
-	sub sp, #4\n\
-	ldr r5, _0801CD08\n\
-	movs r6, #0\n\
-	ldr r0, _0801CD0C\n\
-	mov r8, r0\n\
-	adds r7, r5, #0\n\
-	ldr r1, _0801CD10\n\
-	adds r1, #4\n\
-	mov ip, r1\n\
-	movs r2, #0x11\n\
-	rsbs r2, r2, #0\n\
-	mov sl, r2\n\
-	movs r3, #0x21\n\
-	rsbs r3, r3, #0\n\
-	mov sb, r3\n\
-_0801CC78:\n\
-	mov r0, r8\n\
-	ldr r4, [r0]\n\
-	ldrb r0, [r4, #7]\n\
-	lsls r2, r0, #3\n\
-	ldr r1, _0801CD10\n\
-	adds r0, r2, r1\n\
-	ldrb r0, [r0, #1]\n\
-	cmp r6, r0\n\
-	bhs _0801CD1C\n\
-	lsls r3, r6, #3\n\
-	adds r0, r3, r7\n\
-	str r0, [sp]\n\
-	mov r1, ip\n\
-	adds r0, r2, r1\n\
-	ldr r0, [r0]\n\
-	adds r0, r3, r0\n\
-	ldrh r0, [r0]\n\
-	ldr r2, [sp]\n\
-	strh r0, [r2]\n\
-	lsls r2, r6, #2\n\
-	adds r1, r2, #1\n\
-	lsls r1, r1, #1\n\
-	adds r1, r1, r7\n\
-	ldrb r0, [r4, #7]\n\
-	lsls r0, r0, #3\n\
-	add r0, ip\n\
-	ldr r0, [r0]\n\
-	adds r0, r3, r0\n\
-	ldrh r0, [r0, #2]\n\
-	strh r0, [r1]\n\
-	adds r2, #2\n\
-	lsls r2, r2, #1\n\
-	adds r2, r2, r7\n\
-	ldrb r0, [r4, #7]\n\
-	lsls r0, r0, #3\n\
-	add r0, ip\n\
-	ldr r0, [r0]\n\
-	adds r3, r3, r0\n\
-	ldrh r0, [r3, #4]\n\
-	strh r0, [r2]\n\
-	ldrb r0, [r4, #4]\n\
-	ldrb r3, [r5]\n\
-	adds r0, r0, r3\n\
-	strb r0, [r5]\n\
-	ldrh r2, [r5, #2]\n\
-	lsls r1, r2, #0x17\n\
-	ldr r3, _0801CD0C\n\
-	ldr r0, [r3]\n\
-	lsrs r1, r1, #0x17\n\
-	ldrh r0, [r0]\n\
-	adds r1, r1, r0\n\
-	ldr r3, _0801CD14\n\
-	adds r0, r3, #0\n\
-	ands r1, r0\n\
-	ldr r0, _0801CD18\n\
-	ands r0, r2\n\
-	orrs r0, r1\n\
-	strh r0, [r5, #2]\n\
-	ldrb r1, [r5, #1]\n\
-	movs r0, #0xd\n\
-	rsbs r0, r0, #0\n\
-	ands r0, r1\n\
-	movs r2, #4\n\
-	orrs r0, r2\n\
-	strb r0, [r5, #1]\n\
-	ldrb r1, [r5, #5]\n\
-	movs r0, #0xd\n\
-	rsbs r0, r0, #0\n\
-	ands r0, r1\n\
-	orrs r0, r2\n\
-	strb r0, [r5, #5]\n\
-	b _0801CDCC\n\
-	.align 2, 0\n\
-_0801CD08: .4byte gOamBuffer\n\
-_0801CD0C: .4byte 0x08E00AA0\n\
-_0801CD10: .4byte 0x080B0E44\n\
-_0801CD14: .4byte 0x000001FF\n\
-_0801CD18: .4byte 0xFFFFFE00\n\
-_0801CD1C:\n\
-	cmp r6, r0\n\
-	bne _0801CDAC\n\
-	ldrb r0, [r4, #5]\n\
-	strb r0, [r5]\n\
-	ldrb r0, [r5, #1]\n\
-	movs r1, #3\n\
-	orrs r0, r1\n\
-	movs r3, #0xd\n\
-	rsbs r3, r3, #0\n\
-	ands r0, r3\n\
-	movs r4, #4\n\
-	orrs r0, r4\n\
-	mov r1, sl\n\
-	ands r0, r1\n\
-	mov r2, sb\n\
-	ands r0, r2\n\
-	movs r1, #0x3f\n\
-	ands r0, r1\n\
-	strb r0, [r5, #1]\n\
-	mov r1, r8\n\
-	ldr r0, [r1]\n\
-	ldrh r1, [r0, #2]\n\
-	ldr r2, _0801CD8C\n\
-	adds r0, r2, #0\n\
-	ands r1, r0\n\
-	ldrh r2, [r5, #2]\n\
-	ldr r0, _0801CD90\n\
-	ands r0, r2\n\
-	orrs r0, r1\n\
-	strh r0, [r5, #2]\n\
-	ldrb r1, [r5, #3]\n\
-	movs r0, #0xf\n\
-	rsbs r0, r0, #0\n\
-	ands r0, r1\n\
-	mov r1, sl\n\
-	ands r0, r1\n\
-	mov r2, sb\n\
-	ands r0, r2\n\
-	movs r1, #0xc0\n\
-	orrs r0, r1\n\
-	strb r0, [r5, #3]\n\
-	ldrh r1, [r5, #4]\n\
-	ldr r0, _0801CD94\n\
-	ands r0, r1\n\
-	movs r1, #0x10\n\
-	orrs r0, r1\n\
-	strh r0, [r5, #4]\n\
-	ldrb r1, [r5, #5]\n\
-	movs r0, #0xc\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	bne _0801CD98\n\
-	adds r0, r3, #0\n\
-	ands r0, r1\n\
-	orrs r0, r4\n\
-	b _0801CD9C\n\
-	.align 2, 0\n\
-_0801CD8C: .4byte 0x000001FF\n\
-_0801CD90: .4byte 0xFFFFFE00\n\
-_0801CD94: .4byte 0xFFFFFC00\n\
-_0801CD98:\n\
-	adds r0, r3, #0\n\
-	ands r0, r1\n\
-_0801CD9C:\n\
-	strb r0, [r5, #5]\n\
-	ldrb r0, [r5, #5]\n\
-	movs r1, #0xf\n\
-	ands r1, r0\n\
-	movs r0, #0x10\n\
-	orrs r1, r0\n\
-	strb r1, [r5, #5]\n\
-	b _0801CDCC\n\
-_0801CDAC:\n\
-	lsls r0, r6, #3\n\
-	adds r0, r0, r7\n\
-	movs r1, #0xa0\n\
-	strh r1, [r0]\n\
-	lsls r2, r6, #2\n\
-	adds r0, r2, #1\n\
-	lsls r0, r0, #1\n\
-	adds r0, r0, r7\n\
-	movs r1, #0xf0\n\
-	strh r1, [r0]\n\
-	adds r2, #2\n\
-	lsls r2, r2, #1\n\
-	adds r2, r2, r7\n\
-	movs r0, #0xc0\n\
-	lsls r0, r0, #4\n\
-	strh r0, [r2]\n\
-_0801CDCC:\n\
-	adds r5, #8\n\
-	adds r0, r6, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r6, r0, #0x18\n\
-	cmp r0, #0\n\
-	blt _0801CDDA\n\
-	b _0801CC78\n\
-_0801CDDA:\n\
-	add sp, #4\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0");
+  unsigned char index;
+  unsigned char *entry;
+  unsigned char *oamBytes;
+  struct OamEntryBits *oamBits;
+  int m;
+  signed char m2;
+  int m3;
+  int mv;
+  int w;
+  int m4;
+  int m15;
+  int mc0v;
+  entry = (unsigned char *)gOamBuffer;
+  for (index = 0; index < 128; index++) {
+    if (index < g80B0E44[g8E00AA0->unk7].unk1) {
+      oamBytes = (unsigned char *)&gOamBuffer[index * 4];
+      ((struct OAMTemplate *)oamBytes)->attr0 = ((struct OAMTemplate *)g80B0E44[g8E00AA0->unk7].unk4)[index].attr0;
+      gOamBuffer[index * 4 + 1] = ((struct OAMTemplate *)g80B0E44[g8E00AA0->unk7].unk4)[index].attr1;
+      gOamBuffer[index * 4 + 2] = ((struct OAMTemplate *)g80B0E44[g8E00AA0->unk7].unk4)[index].attr2;
+      entry[0] += g8E00AA0->unk4;
+      oamBits = (struct OamEntryBits *)entry;
+      oamBits->attr1Low = oamBits->attr1Low + g8E00AA0->unk0;
+      oamBits->attr0Size = 1;
+      { oamBits->attr2Size = 1; }
+    }
+    else if (index == g80B0E44[g8E00AA0->unk7].unk1) {
+      oamBits = (struct OamEntryBits *)entry;
+      entry[0] = g8E00AA0->unk5;
+      m = entry[1];
+      m |= 3;
+      m &= -13;
+      m |= 4;
+      m &= -17;
+      m &= -33;
+      m &= 0x3F;
+      entry[1] = m;
+      { int v = g8E00AA0->unk2; oamBits->attr1Low = v; }
+      mc0v = 0xC0;
+      m2 = (signed char)((signed char)entry[3] & (m15 = -15));
+      m2 &= -17;
+      m2 &= -33;
+      m2 |= mc0v;
+      entry[3] = m2;
+      oamBits->attr2Low = 0;
+      ((unsigned short *)entry)[2] |= 0x10;
+      m3 = entry[5];
+      if ((m3 & 0xC) == 0) {
+        m3 = (m3 & -13) | 4;
+        entry[5] = m3;
+      }
+      else {
+        m4 = -13;
+        do { m4 = m4 & m3; } while (0);
+        entry[5] = m4;
+      }
+      mv = entry[5] & 0xF;
+      mv |= 0x10;
+      entry[5] = mv;
+    }
+    else {
+      gOamBuffer[index * 4] = 0xA0;
+      gOamBuffer[index * 4 + 1] = 0xF0;
+      gOamBuffer[index * 4 + 2] = 0xC00;
+    }
+    entry += 8;
+  }
 }
 
 static void sub_801CDEC (unsigned char arg0) {
