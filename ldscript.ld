@@ -1051,6 +1051,8 @@ SECTIONS
         asm/code_80584B4.o(.text_after_8059ABC);
         src/code_80599C4.o(.text_8059B60);
         asm/code_80584B4.o(.text_after_m4aSoundMode);
+        src/code_80599C4.o(.text_8059BF8);
+        asm/code_80584B4.o(.text_after_sub_8059BF8);
         src/code_80599C4.o(.text_8059C4C);
         src/code_80584B4.o(.text_8059CC8);
         src/code_80584B4.o(.text_8059D04);
