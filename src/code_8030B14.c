@@ -1800,3 +1800,24 @@ void sub_8030D70 (void) {
   REG_TM3CNT_H &= 0xFF3F;
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_8032558")))
+void sub_8032558 (void) {
+  int i;
+  for (i = 1; i != 0; i--) {
+    switch (g3000C38.unk31) {
+      case 0:
+        sub_803171C();
+        break;
+      case 1:
+        sub_80317D4();
+        break;
+      default:
+        g3000C38.unk34 = 15;
+        break;
+    }
+    if (g3000C38.unk34 == 0)
+      break;
+  }
+}
+asm(".align 2, 0");
