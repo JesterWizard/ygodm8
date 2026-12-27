@@ -892,75 +892,34 @@ static void EffectDarkPaladin(void)
 }
 */
 
-NAKED
 static void EffectDarkPaladin(void)
 {
-    asm_unified("\n\
-	push {r4, r5, r6, lr}\n\
-	ldr r4, _080472AC\n\
-	adds r0, r4, #0\n\
-	bl NumEmptyZonesInRow\n\
-	cmp r0, #4\n\
-	bgt _080472DE\n\
-	movs r0, #0\n\
-	movs r1, #0x15\n\
-	bl NumMatchingTypeInRow\n\
-	cmp r0, #0\n\
-	ble _080472DE\n\
-	adds r0, r4, #0\n\
-	bl FirstNonEmptyZoneInRow\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x16\n\
-	adds r0, r0, r4\n\
-	ldr r0, [r0]\n\
-	movs r1, #0\n\
-	bl ClearZoneAndSendMonToGraveyard\n\
-	movs r5, #0\n\
-	ldr r6, _080472B0\n\
-	b _080472BA\n\
-	.align 2, 0\n\
-_080472AC: .4byte gTurnHands\n\
-_080472B0: .4byte gTurnZones\n\
-_080472B4:\n\
-	adds r0, r5, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-_080472BA:\n\
-	cmp r5, #4\n\
-	bhi _080472DE\n\
-	lsls r0, r5, #2\n\
-	adds r4, r0, r6\n\
-	ldr r0, [r4]\n\
-	ldrh r0, [r0]\n\
-	cmp r0, #0\n\
-	beq _080472B4\n\
-	bl SetCardInfo\n\
-	ldr r0, _080472F8\n\
-	ldrb r0, [r0, #0x16]\n\
-	cmp r0, #0x15\n\
-	bne _080472B4\n\
-	ldr r0, [r4]\n\
-	movs r1, #1\n\
-	bl ClearZoneAndSendMonToGraveyard\n\
-_080472DE:\n\
-	ldr r0, _080472FC\n\
-	ldrb r0, [r0]\n\
-	cmp r0, #0\n\
-	bne _080472F2\n\
-	ldr r1, _08047300\n\
-	movs r0, #0x9f\n\
-	lsls r0, r0, #2\n\
-	strh r0, [r1]\n\
-	bl ActivateCardEffectText\n\
-_080472F2:\n\
-	pop {r4, r5, r6}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_080472F8: .4byte gCardInfo\n\
-_080472FC: .4byte gHideEffectText\n\
-_08047300: .4byte gCardEffectTextData");
+    if (NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) < MAX_ZONES_IN_ROW && NumMatchingTypeInRow(0, TYPE_SPELL) > 0)
+    {
+        u8 i;
+        u16 id;
+        ClearZoneAndSendMonToGraveyard(gTurnHands[ACTIVE_DUELIST][(u8)FirstNonEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST])], ACTIVE_DUELIST);
+        for (i = 0; i < MAX_ZONES_IN_ROW; i++)
+        {
+            id = gTurnZones[0][i]->id;
+            if (id != CARD_NONE)
+            {
+                SetCardInfo(id);
+                if (gCardInfo.type == TYPE_SPELL)
+                {
+                    ClearZoneAndSendMonToGraveyard(gTurnZones[0][i], INACTIVE_DUELIST);
+                    break;
+                }
+            }
+        }
+    }
+    if (!gHideEffectText)
+    {
+        gCardEffectTextData.cardId = DARK_PALADIN;
+        ActivateCardEffectText();
+    }
 }
+
 /*
 static void ReturnFaceDownCardsToHand(struct DuelCard* fieldZone, struct DuelCard* handZone) {
   u8 r7 = 0, r8 = 0;
@@ -1580,145 +1539,71 @@ static void EffectXYDragonCannon(void)
     }
 }*/
 
-NAKED
 static void EffectXYDragonCannon(void)
 {
-    asm_unified("\n\
-    push {r4, r5, r6, r7, lr}\n\
-	ldr r0, _080477A0\n\
-	bl NumEmptyZonesInRow\n\
-	cmp r0, #4\n\
-	bgt _080477F0\n\
-	movs r6, #0\n\
-	movs r5, #0\n\
-	ldr r7, _080477A4\n\
-	b _080477AE\n\
-	.align 2, 0\n\
-_080477A0: .4byte gTurnHands\n\
-_080477A4: .4byte gTurnZones\n\
-_080477A8:\n\
-	adds r0, r5, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-_080477AE:\n\
-	cmp r5, #4\n\
-	bhi _080477CE\n\
-	lsls r0, r5, #2\n\
-	adds r0, r0, r7\n\
-	ldr r4, [r0]\n\
-	ldrh r0, [r4]\n\
-	cmp r0, #0\n\
-	beq _080477A8\n\
-	adds r0, r4, #0\n\
-	bl IsCardFaceUp\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	cmp r0, #1\n\
-	bne _080477A8\n\
-	movs r6, #1\n\
-_080477CE:\n\
-	cmp r6, #0\n\
-	beq _080477F0\n\
-	adds r0, r4, #0\n\
-	movs r1, #1\n\
-	bl ClearZoneAndSendMonToGraveyard\n\
-	ldr r4, _08047808\n\
-	adds r0, r4, #0\n\
-	bl FirstNonEmptyZoneInRow\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x16\n\
-	adds r0, r0, r4\n\
-	ldr r0, [r0]\n\
-	movs r1, #0\n\
-	bl ClearZoneAndSendMonToGraveyard\n\
-_080477F0:\n\
-	ldr r0, _0804780C\n\
-	ldrb r0, [r0]\n\
-	cmp r0, #0\n\
-	bne _08047802\n\
-	ldr r1, _08047810\n\
-	ldr r0, _08047814\n\
-	strh r0, [r1]\n\
-	bl ActivateCardEffectText\n\
-_08047802:\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_08047808: .4byte gTurnHands\n\
-_0804780C: .4byte gHideEffectText\n\
-_08047810: .4byte gCardEffectTextData\n\
-_08047814: .4byte 0x00000251");
+    if (NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) < MAX_ZONES_IN_ROW)
+    {
+        u8 i;
+        u8 found = FALSE;
+        struct DuelCard *zone;
+
+        for (i = 0; i < MAX_ZONES_IN_ROW; i++)
+        {
+            // The do-while wrappers only adjust register allocation priority.
+            do { zone = gTurnZones[0][i]; } while (0);
+            if (zone->id != CARD_NONE && IsCardFaceUp(zone) == TRUE)
+            {
+                do { found = TRUE; } while (0);
+                break;
+            }
+        }
+        if (found)
+        {
+            ClearZoneAndSendMonToGraveyard(zone, INACTIVE_DUELIST);
+            ClearZoneAndSendMonToGraveyard(gTurnHands[ACTIVE_DUELIST][(u8)FirstNonEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST])], ACTIVE_DUELIST);
+        }
+    }
+    if (!gHideEffectText)
+    {
+        gCardEffectTextData.cardId = XY_DRAGON_CANNON;
+        ActivateCardEffectText();
+    }
 }
-NAKED
+
+
 static void EffectXZTankCannon(void)
 {
-    asm_unified("\n\
-	push {r4, r5, r6, r7, lr}\n\
-	ldr r0, _0804782C\n\
-	bl NumEmptyZonesInRow\n\
-	cmp r0, #4\n\
-	bgt _0804787A\n\
-	movs r6, #0\n\
-	movs r5, #0\n\
-	ldr r7, _08047830\n\
-	b _0804783A\n\
-	.align 2, 0\n\
-_0804782C: .4byte gTurnHands\n\
-_08047830: .4byte gTurnZones\n\
-_08047834:\n\
-	adds r0, r5, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-_0804783A:\n\
-	cmp r5, #4\n\
-	bhi _08047858\n\
-	lsls r0, r5, #2\n\
-	adds r0, r0, r7\n\
-	ldr r4, [r0]\n\
-	ldrh r0, [r4]\n\
-	cmp r0, #0\n\
-	beq _08047834\n\
-	adds r0, r4, #0\n\
-	bl IsCardFaceUp\n\
-	lsls r0, r0, #0x18\n\
-	cmp r0, #0\n\
-	bne _08047834\n\
-	movs r6, #1\n\
-_08047858:\n\
-	cmp r6, #0\n\
-	beq _0804787A\n\
-	adds r0, r4, #0\n\
-	movs r1, #1\n\
-	bl ClearZoneAndSendMonToGraveyard\n\
-	ldr r4, _08047894\n\
-	adds r0, r4, #0\n\
-	bl FirstNonEmptyZoneInRow\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x16\n\
-	adds r0, r0, r4\n\
-	ldr r0, [r0]\n\
-	movs r1, #0\n\
-	bl ClearZoneAndSendMonToGraveyard\n\
-_0804787A:\n\
-	ldr r0, _08047898\n\
-	ldrb r0, [r0]\n\
-	cmp r0, #0\n\
-	bne _0804788E\n\
-	ldr r1, _0804789C\n\
-	movs r0, #0x95\n\
-	lsls r0, r0, #2\n\
-	strh r0, [r1]\n\
-	bl ActivateCardEffectText\n\
-_0804788E:\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_08047894: .4byte gTurnHands\n\
-_08047898: .4byte gHideEffectText\n\
-_0804789C: .4byte gCardEffectTextData");
+    if (NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) < MAX_ZONES_IN_ROW)
+    {
+        u8 i;
+        u8 found = FALSE;
+        struct DuelCard *zone;
+
+        for (i = 0; i < MAX_ZONES_IN_ROW; i++)
+        {
+            // The do-while wrappers only adjust register allocation priority.
+            do { zone = gTurnZones[0][i]; } while (0);
+            if (zone->id != CARD_NONE && IsCardFaceUp(zone) == FALSE)
+            {
+                do { found = TRUE; } while (0);
+                break;
+            }
+        }
+
+        if (found)
+        {
+            ClearZoneAndSendMonToGraveyard(zone, INACTIVE_DUELIST);
+            ClearZoneAndSendMonToGraveyard(gTurnHands[ACTIVE_DUELIST][(u8)FirstNonEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST])], ACTIVE_DUELIST);
+        }
+    }
+
+    if (!gHideEffectText)
+    {
+        gCardEffectTextData.cardId = XZ_TANK_CANNON;
+        ActivateCardEffectText();
+    }
 }
+
 /*
 static void EffectYZTankDragon(void)
 {
@@ -1758,115 +1643,49 @@ static void EffectYZTankDragon(void)
 }
 */
 
-NAKED
 static void EffectYZTankDragon(void)
 {
-    asm_unified("\n\
-    push {r4, r5, r6, r7, lr}\n\
-	mov r7, sl\n\
-	mov r6, sb\n\
-	mov r5, r8\n\
-	push {r5, r6, r7}\n\
-	ldr r0, _08047968\n\
-	bl NumEmptyZonesInRow\n\
-	cmp r0, #4\n\
-	bgt _08047946\n\
-	movs r7, #0\n\
-	movs r0, #0\n\
-	mov sb, r0\n\
-	mov r8, r0\n\
-	movs r5, #0\n\
-	ldr r6, _0804796C\n\
-	ldr r1, _08047970\n\
-	mov sl, r1\n\
-_080478C4:\n\
-	lsls r0, r5, #2\n\
-	ldr r2, _08047974\n\
-	adds r0, r0, r2\n\
-	ldr r4, [r0]\n\
-	ldrh r0, [r4]\n\
-	cmp r0, #0\n\
-	beq _0804790E\n\
-	bl IsGodCard\n\
-	cmp r0, #1\n\
-	beq _0804790E\n\
-	adds r0, r4, #0\n\
-	bl IsCardFaceUp\n\
-	lsls r0, r0, #0x18\n\
-	cmp r0, #0\n\
-	bne _0804790E\n\
-	ldrh r0, [r4]\n\
-	strh r0, [r6]\n\
-	mov r1, sl\n\
-	ldrb r0, [r1]\n\
-	strb r0, [r6, #2]\n\
-	adds r0, r4, #0\n\
-	bl GetFinalStage\n\
-	strb r0, [r6, #3]\n\
-	adds r0, r6, #0\n\
-	bl SetFinalStat\n\
-	ldr r0, _08047978\n\
-	ldrh r2, [r0, #0x12]\n\
-	cmp r7, r2\n\
-	bhi _0804790A\n\
-	ldrh r7, [r0, #0x12]\n\
-	mov sb, r5\n\
-_0804790A:\n\
-	movs r0, #1\n\
-	mov r8, r0\n\
-_0804790E:\n\
-	adds r0, r5, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	cmp r5, #4\n\
-	bls _080478C4\n\
-	mov r1, r8\n\
-	cmp r1, #0\n\
-	beq _08047946\n\
-	ldr r0, _0804797C\n\
-	mov r2, sb\n\
-	lsls r1, r2, #2\n\
-	adds r0, #0x14\n\
-	adds r1, r1, r0\n\
-	ldr r0, [r1]\n\
-	movs r1, #1\n\
-	bl ClearZoneAndSendMonToGraveyard\n\
-	ldr r4, _08047968\n\
-	adds r0, r4, #0\n\
-	bl FirstNonEmptyZoneInRow\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x16\n\
-	adds r0, r0, r4\n\
-	ldr r0, [r0]\n\
-	movs r1, #0\n\
-	bl ClearZoneAndSendMonToGraveyard\n\
-_08047946:\n\
-	ldr r0, _08047980\n\
-	ldrb r0, [r0]\n\
-	cmp r0, #0\n\
-	bne _08047958\n\
-	ldr r1, _08047984\n\
-	ldr r0, _08047988\n\
-	strh r0, [r1]\n\
-	bl ActivateCardEffectText\n\
-_08047958:\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_08047968: .4byte gTurnHands\n\
-_0804796C: .4byte gStatMod\n\
-_08047970: .4byte gDuel+0xF0\n\
-_08047974: .4byte gTurnZones+0x14\n\
-_08047978: .4byte gCardInfo\n\
-_0804797C: .4byte gTurnZones\n\
-_08047980: .4byte gHideEffectText\n\
-_08047984: .4byte gCardEffectTextData\n\
-_08047988: .4byte 0x00000255");
+    if (NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) < MAX_ZONES_IN_ROW)
+    {
+        u8 i;
+        u16 maxAtk = 0;
+        u8 bestZone = 0;
+        u8 found = FALSE;
+        struct DuelCard *zone;
+
+        for (i = 0; i < MAX_ZONES_IN_ROW; i++)
+        {
+            zone = gTurnZones[1][i];
+            if (zone->id != CARD_NONE && IsGodCard(zone->id) != TRUE && IsCardFaceUp(zone) == FALSE)
+            {
+                gStatMod.card = zone->id;
+                gStatMod.field = gDuel.field;
+                gStatMod.stage = GetFinalStage(zone);
+                SetFinalStat(&gStatMod);
+                // The do-while wrapper only adjusts register allocation priority.
+                do {
+                if (maxAtk <= gCardInfo.atk)
+                {
+                    maxAtk = gCardInfo.atk;
+                    bestZone = i;
+                }
+                } while (0);
+                found = TRUE;
+            }
+        }
+
+        if (found)
+        {
+            ClearZoneAndSendMonToGraveyard(gTurnZones[1][bestZone], INACTIVE_DUELIST);
+            ClearZoneAndSendMonToGraveyard(gTurnHands[ACTIVE_DUELIST][(u8)FirstNonEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST])], ACTIVE_DUELIST);
+        }
+    }
+
+    if (!gHideEffectText)
+    {
+        gCardEffectTextData.cardId = YZ_TANK_DRAGON;
+        ActivateCardEffectText();
+    }
 }
 
 
