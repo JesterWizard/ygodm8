@@ -985,7 +985,7 @@ _0805951C:
 
 //m4a.c (MidiKeyToFreq decompiled to src/code_8059520.c)
 	.section .text_after_8059520
-	.byte 0x70, 0x47, 0x00, 0x00
+	.section .text_after_sub_8059584
 
 	.section .text_after_8059588
 

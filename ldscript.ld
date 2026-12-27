@@ -1018,6 +1018,8 @@ SECTIONS
         asm/code_80584B4.o(.text_after_80594D0);
         src/code_8059520.o(.text_8059520);
         asm/code_80584B4.o(.text_after_8059520);
+        src/code_8059520.o(.text_8059584);
+        asm/code_80584B4.o(.text_after_sub_8059584);
         src/code_8059588.o(.text_8059588);
         asm/code_80584B4.o(.text_after_8059588);
         src/code_80584B4.o(.text_80595C4);
