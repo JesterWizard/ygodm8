@@ -2728,6 +2728,58 @@ void sub_8023F90 (void) {
 extern u8 g80C187A[];
 extern u16 g80C1882[];
 
+extern unsigned char g80C184B[];
+extern unsigned char g80C1844[];
+
+__attribute__((section(".textsub8023544")))
+void sub_8023544(void)
+{
+  unsigned char *idxArrB;
+  unsigned char *idxArrA;
+  u16 alt = 0xC00;
+  u32 *oam = gOamBuffer + 20;
+  unsigned i;
+  unsigned char idx;
+  for (i = 0; i < 7; i++) {
+    idxArrB = g80C184B;
+    idxArrA = g80C1844;
+    if (i == gLinkDuelMenuData.unkA) {
+      struct Unk8f *temp;
+      u32 *dst;
+      unsigned j;
+      idx = idxArrB[i];
+      temp = gFC4A8C[idx];
+      dst = oam;
+      for (j = 0; j < temp->unk1; j++) {
+        *dst = ((temp->unk4[j].unk2 << 16) | temp->unk4[j].unk0) & 0xFFFFF3FF;
+        *dst |= 0x400;
+        dst++;
+        *dst = temp->unk4[j].unk4 & 0xFFFFF3FF;
+        *dst |= alt;
+        dst++;
+      }
+    } else {
+      struct Unk8f *temp;
+      u32 *dst;
+      unsigned j;
+      u32 v;
+      idx = idxArrA[i];
+      temp = gFC4A8C[idx];
+      dst = oam;
+      for (j = 0; j < temp->unk1; j++) {
+        v = ((temp->unk4[j].unk2 << 16) | temp->unk4[j].unk0) & 0xFFFFF3FF;
+        *dst = v;
+        *dst = v;
+        dst++;
+        *dst = temp->unk4[j].unk4 & 0xFFFFF3FF;
+        *dst |= 0xC00;
+        dst++;
+      }
+    }
+    oam += gFC4A8C[idx]->unk1 * 2;
+  }
+}
+
 __attribute__((section(".textsub8024018")))
 void sub_8024018(void) {
   gBLDCNT = 0xEDC;

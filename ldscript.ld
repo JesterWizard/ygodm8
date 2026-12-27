@@ -363,6 +363,7 @@ SECTIONS
         src/duel/exodia.o(.text);
         src/text.o(.text);
         src/duel/duel_main.o(.text);
+        src/duel/duel_main.o(.textsub8023544);
         asm/code3.o(.text);
         src/duel/duel_main.o(.textsub8023634);
         src/duel/duel_main.o(.textsub8023720);
@@ -1114,6 +1115,8 @@ SECTIONS
     gMyTurnStrings = 0x8FA2C14;
     gTurnVoices = 0x80C180C;
     g80C1824 = 0x80C1824;
+    g80C1844 = 0x80C1844;
+    g80C184B = 0x80C184B;
     g80C1852 = 0x80C1852;
     g80C188C = 0x80C188C;
     g80C19D8 = 0x80C19D8;
