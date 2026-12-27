@@ -311,14 +311,4 @@ _080072A4: .4byte gOamBuffer
 
 
 	.section .text_after_80074CC
-
-	THUMB_FUNC_START ClearPlayerName
-ClearPlayerName: @ 0x0800759C
-	push {lr}
-	ldr r0, _080075AC
-	movs r1, #0x13
-	bl bzero
-	pop {r0}
-	bx r0
-	.align 2, 0
-_080075AC: .4byte gPlayerName
+	.section .text_after_ClearPlayerName
