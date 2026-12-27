@@ -936,103 +936,35 @@ inline void sub_80553F8 (struct ScriptCtx* script, u8 arg1) {
   gBG1HOFS = 8 - gOverworld.unk24E;
 }*/
 
-NAKED
 inline void sub_80553F8 (struct ScriptCtx* script, u8 arg1) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, sl\n\
-	mov r6, sb\n\
-	mov r5, r8\n\
-	push {r5, r6, r7}\n\
-	lsls r1, r1, #0x18\n\
-	lsrs r1, r1, #0x18\n\
-	mov r8, r1\n\
-	adds r2, r0, #0\n\
-	adds r2, #0x86\n\
-	movs r1, #0\n\
-	strb r1, [r2]\n\
-	bl sub_8053404\n\
-	movs r0, #0\n\
-	cmp r0, r8\n\
-	beq _08055466\n\
-	ldr r5, _080554A4\n\
-	adds r7, r5, #2\n\
-	ldr r1, _080554A8\n\
-	mov sl, r1\n\
-	ldr r1, _080554AC\n\
-	mov sb, r1\n\
-_08055426:\n\
-	movs r4, #0\n\
-	adds r6, r0, #1\n\
-_0805542A:\n\
-	ldr r0, _080554B0\n\
-	lsls r1, r4, #1\n\
-	adds r0, r1, r0\n\
-	ldrh r0, [r0]\n\
-	strh r0, [r5]\n\
-	ldr r0, _080554B4\n\
-	adds r1, r1, r0\n\
-	ldrh r0, [r1]\n\
-	strh r0, [r7]\n\
-	bl sub_804EEE0\n\
-	ldrh r2, [r5]\n\
-	rsbs r2, r2, #0\n\
-	mov r0, sl\n\
-	strh r2, [r0]\n\
-	ldrh r1, [r7]\n\
-	movs r0, #8\n\
-	subs r1, r0, r1\n\
-	mov r0, sb\n\
-	strh r1, [r0]\n\
-	ldr r0, _080554B8\n\
-	strh r2, [r0]\n\
-	ldr r0, _080554BC\n\
-	strh r1, [r0]\n\
-	adds r4, #1\n\
-	cmp r4, #9\n\
-	ble _0805542A\n\
-	adds r0, r6, #0\n\
-	cmp r0, r8\n\
-	bne _08055426\n\
-_08055466:\n\
-	ldr r4, _080554C0\n\
-	movs r1, #0x93\n\
-	lsls r1, r1, #2\n\
-	adds r5, r4, r1\n\
-	movs r0, #0\n\
-	strh r0, [r5]\n\
-	adds r1, #2\n\
-	adds r4, r4, r1\n\
-	strh r0, [r4]\n\
-	bl sub_804EEE0\n\
-	ldr r0, _080554A8\n\
-	ldrh r2, [r5]\n\
-	rsbs r2, r2, #0\n\
-	strh r2, [r0]\n\
-	ldr r3, _080554AC\n\
-	ldrh r0, [r4]\n\
-	movs r1, #8\n\
-	subs r1, r1, r0\n\
-	strh r1, [r3]\n\
-	ldr r0, _080554B8\n\
-	strh r2, [r0]\n\
-	ldr r0, _080554BC\n\
-	strh r1, [r0]\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_080554A4: .4byte 0x020244BC\n\
-_080554A8: .4byte gBG2VOFS\n\
-_080554AC: .4byte gBG2HOFS\n\
-_080554B0: .4byte 0x08E0FCEE\n\
-_080554B4: .4byte 0x08E0FCDA\n\
-_080554B8: .4byte gBG1VOFS\n\
-_080554BC: .4byte gBG1HOFS\n\
-_080554C0: .4byte gOverworld");
+  int i, j;
+  s16* vy;
+  s16* hx;
+  s16 c8;
+  script->unk86 = 0;
+  sub_8053404(script);
+  for (i = 0; i != arg1; i++) {
+    vy = g20244BC;
+    hx = vy + 1;
+    for (j = 0; j <= 9; j++) {
+      u16 *a2 = &gBG1HOFS;
+      *vy = g8E0FCEE[j];
+      *hx = g8E0FCDA[j];
+      sub_804EEE0();
+      c8 = 8;
+      gBG2VOFS = -*vy;
+      gBG2HOFS = c8 - *hx;
+      gBG1VOFS = -*vy;
+      *a2 = c8 - *hx;
+    }
+  }
+  gOverworld.unk24C = 0;
+  gOverworld.unk24E = 0;
+  sub_804EEE0();
+  gBG2VOFS = -gOverworld.unk24C;
+  gBG2HOFS = 8 - gOverworld.unk24E;
+  gBG1VOFS = -gOverworld.unk24C;
+  gBG1HOFS = 8 - gOverworld.unk24E;
 }
 
 inline void sub_80554C4 (void) {
