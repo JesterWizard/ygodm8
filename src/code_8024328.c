@@ -39,32 +39,32 @@ void UnpackReceivedLinkDuelTurnEndPacket(void)
 }
 extern u8 g3000C78[];
 
-void sub_80325D4(void);
-void sub_80324C4(void);
-u16 sub_8032644(u8 *data, u32 len);
-void sub_8030F90(void);
+void InitializeLinkTransferState(void);
+void PerformLinkHandshakeWithRetries(void);
+u16 ComputeLinkDataChecksum(u8 *data, u32 len);
+void ExchangeLinkDataForLinkRoles(void);
 
 // Placed in .text right after nullsub_8024328, landing at 0x0802432C between
 // nullsub_8024328 and ExchangeLinkDuelPacketWithChecksum.
 void StartZeroLengthLinkTransfer(void)
 {
-    sub_80325D4();
+    InitializeLinkTransferState();
     g3000C38.unkC = g3000C78;
     g3000C38.unk10 = g3001078;
     g3000C38.unk0 = 0;
-    sub_80324C4();
+    PerformLinkHandshakeWithRetries();
 }
 
 // Sets up the checksum state at g3000C38 over the 0x200-byte buffer at
-// g3000C78, stores its checksum, then runs sub_8030F90. Placed in .text
+// g3000C78, stores its checksum, then runs ExchangeLinkDataForLinkRoles. Placed in .text
 // right after StartZeroLengthLinkTransfer, landing at 0x08024354.
 void ExchangeLinkDuelPacketWithChecksum(void)
 {
     g3000C38.unkC = g3000C78;
     g3000C38.unk10 = g3001078;
     g3000C38.unk0 = 0x200;
-    g3000C38.unk28 = sub_8032644(g3000C78, 0x200);
-    sub_8030F90();
+    g3000C38.unk28 = ComputeLinkDataChecksum(g3000C78, 0x200);
+    ExchangeLinkDataForLinkRoles();
 }
 
 struct Unk80C1A68Entry {

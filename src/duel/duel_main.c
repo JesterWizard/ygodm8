@@ -320,7 +320,7 @@ void DispatchReceivedLinkDuelPacketHandler(void);
 void sub_801B66C(void);
 void UpdateAllDuelGfx(void);
 void sub_8041D54(void);
-void sub_803276C(void);
+void InitLinkSerialHardware(void);
 
 void ExchangeLinkDuelDecks(void);
 void DecideLinkDuelFirstTurnByCoinFlip(void);
@@ -489,7 +489,7 @@ static void WaitForLinkSyncWithPeriodicTextRedisplay(void)
 
 static void PrepareLinkDuelHandshake (void) {
   SetDuelType(6);
-  sub_803276C();
+  InitLinkSerialHardware();
   InitLinkDuelData();
   ExchangeLinkDuelDecks();
   if (!g3000C38.unk34)
@@ -1630,9 +1630,9 @@ void ResetLinkDuelTextData (struct DuelText* arg0) {
 
 extern u8 g3000C78[];
 extern u8 g3001078[];
-void sub_80325D4(void);
-u16 sub_8032644(u8*, u32);
-void sub_8030EF0(void);
+void InitializeLinkTransferState(void);
+u16 ComputeLinkDataChecksum(u8*, u32);
+void ExchangeLinkDataTryingBothFlows(void);
 
 struct Unk80C18D8Entry {
   u8 *data;
@@ -1653,7 +1653,7 @@ void ExchangeLinkDuelDecks(void)
   u8 *src;
   u32 len;
   s32 i;
-  sub_80325D4();
+  InitializeLinkTransferState();
   dst = g3000C78;
   for (i = 0; g80C18D8[i].data != 0; i++) {
     src = g80C18D8[i].data;
@@ -1666,8 +1666,8 @@ void ExchangeLinkDuelDecks(void)
   g3000C38.unkC = g3000C78;
   g3000C38.unk10 = g3001078;
   g3000C38.unk0 = 0x67;
-  g3000C38.unk28 = sub_8032644(g3000C78, 0x67);
-  sub_8030EF0();
+  g3000C38.unk28 = ComputeLinkDataChecksum(g3000C78, 0x67);
+  ExchangeLinkDataTryingBothFlows();
   if (g3000C38.unk34 == 0) {
     src = g3001078;
     for (i = 0; g80C1910[i].ptr != 0; i++) {
@@ -1686,7 +1686,7 @@ extern u8 gUnk_8E01098[];
 __attribute__((section(".textsub802417C")))
 void DecideLinkDuelFirstTurnByCoinFlip(void)
 {
-  sub_80325D4();
+  InitializeLinkTransferState();
   g3000C78[0] = RandRangeU8(0, 1);
   g3000C78[1] = gUnk_8E01098[0];
   g3000C78[2] = gUnk_8E01098[1];
@@ -1697,8 +1697,8 @@ void DecideLinkDuelFirstTurnByCoinFlip(void)
   g3000C38.unkC = g3000C78;
   g3000C38.unk10 = g3001078;
   g3000C38.unk0 = 7;
-  g3000C38.unk28 = sub_8032644(g3000C78, 7);
-  sub_8030EF0();
+  g3000C38.unk28 = ComputeLinkDataChecksum(g3000C78, 7);
+  ExchangeLinkDataTryingBothFlows();
   if (g3000C38.unk34 == 0) {
     if (g3000C78[0] == g3001078[0]) {
       if (g3000C38.unk31 == 0)
@@ -1717,7 +1717,7 @@ void DecideLinkDuelFirstTurnByCoinFlip(void)
 __attribute__((section(".textsub802421C")))
 void SetLinkDuelFirstTurnFromLinkRole(void)
 {
-  sub_80325D4();
+  InitializeLinkTransferState();
   g3000C78[0] = RandRangeU8(0, 1);
   g3000C78[1] = gUnk_8E01098[0];
   g3000C78[2] = gUnk_8E01098[1];
@@ -1728,8 +1728,8 @@ void SetLinkDuelFirstTurnFromLinkRole(void)
   g3000C38.unkC = g3000C78;
   g3000C38.unk10 = g3001078;
   g3000C38.unk0 = 7;
-  g3000C38.unk28 = sub_8032644(g3000C78, 7);
-  sub_8030EF0();
+  g3000C38.unk28 = ComputeLinkDataChecksum(g3000C78, 7);
+  ExchangeLinkDataTryingBothFlows();
   if (g3000C38.unk34 == 0) {
     if (g3000C38.unk31 == 0)
       gWhoseTurn = 0;
@@ -1741,7 +1741,7 @@ void SetLinkDuelFirstTurnFromLinkRole(void)
 __attribute__((section(".textsub802421C")))
 void SetLinkDuelFirstTurnFromOppositeLinkRole(void)
 {
-  sub_80325D4();
+  InitializeLinkTransferState();
   g3000C78[0] = RandRangeU8(0, 1);
   g3000C78[1] = gUnk_8E01098[0];
   g3000C78[2] = gUnk_8E01098[1];
@@ -1752,8 +1752,8 @@ void SetLinkDuelFirstTurnFromOppositeLinkRole(void)
   g3000C38.unkC = g3000C78;
   g3000C38.unk10 = g3001078;
   g3000C38.unk0 = 7;
-  g3000C38.unk28 = sub_8032644(g3000C78, 7);
-  sub_8030EF0();
+  g3000C38.unk28 = ComputeLinkDataChecksum(g3000C78, 7);
+  ExchangeLinkDataTryingBothFlows();
   if (g3000C38.unk34 == 0) {
     if (g3000C38.unk31 == 0)
       gWhoseTurn = 1;

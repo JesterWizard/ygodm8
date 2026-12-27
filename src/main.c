@@ -13,8 +13,8 @@ void m4aSoundMode(u32);
 void sub_800AEC4(void);
 void sub_800AD24(void);
 void ResetLfsrStateBit(void);
-void sub_80327C8(void);
-void sub_803276C(void);
+void CopyLinkInterruptHandlersToIwram(void);
+void InitLinkSerialHardware(void);
 void TitleScreenMain(void);
 void OverworldMain(void);
 
@@ -36,8 +36,8 @@ int AgbMain (void)
     sub_800AEC4();
     sub_800AD24();
     ResetLfsrStateBit();
-    sub_80327C8();
-    sub_803276C();
+    CopyLinkInterruptHandlersToIwram();
+    InitLinkSerialHardware();
     CopyrightScreensMain();
     TitleScreenMain();
     OverworldMain();

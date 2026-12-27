@@ -68,7 +68,7 @@ void SortCardsDescending (void) {
   }
 }
 
-void sub_80329C8 (void) {
+void BuildTrunkOwnedSortKeysByCardId (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -79,7 +79,7 @@ void sub_80329C8 (void) {
 }
 
 //card shop buy sort by number
-void sub_8032A50 (void) {
+void BuildBuyShopSortKeysByCardId (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -90,7 +90,7 @@ void sub_8032A50 (void) {
 }
 
 //card shop sell sort by number
-void sub_8032AD0 (void) {
+void BuildSellShopSortKeysByCardId (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -100,7 +100,7 @@ void sub_8032AD0 (void) {
   }
 }
 
-void sub_8032B50 (void) {
+void BuildTrunkSortKeysByCardId (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -110,7 +110,7 @@ void sub_8032B50 (void) {
   }
 }
 
-void sub_8032BD8 (void) {
+void BuildTrunkOwnedSortKeysByName (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -120,7 +120,7 @@ void sub_8032BD8 (void) {
   }
 }
 
-void sub_8032C88 (void) {
+void BuildBuyShopSortKeysByName (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -130,7 +130,7 @@ void sub_8032C88 (void) {
   }
 }
 
-void sub_8032D38 (void) {
+void BuildSellShopSortKeysByName (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -140,7 +140,7 @@ void sub_8032D38 (void) {
   }
 }
 
-void sub_8032DE8 (void) {
+void BuildTrunkSortKeysByName (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -151,7 +151,7 @@ void sub_8032DE8 (void) {
 }
 
 __attribute__((section(".text5_8034A8C")))
-void sub_8034A8C (void) {
+void SortCardsDescendingIfCountInRange (void) {
   if (gCardSortContext.cardCount != 0) {
     if (gCardSortContext.cardCount <= 800) {
       gSortRangeStack->size = 0;
@@ -165,7 +165,7 @@ void sub_8034A8C (void) {
 // Copies the sorted card ids back into the card list referenced by
 // gCardSortContext.
 __attribute__((section(".text_8034AB8")))
-void sub_8034AB8 (void) {
+void CopyCardSortContextCardsToSortableEntries (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -178,7 +178,7 @@ extern u8 gSharedMem[];
 // still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
 // Zeroes gSharedMem.
 __attribute__((section(".text_8034DF8")))
-void sub_8034DF8 (void) {
+void ClearSortableEntriesBuffer (void) {
   CpuFill16(0, gSharedMem, 0x4314);
 }
 
@@ -186,14 +186,14 @@ void sub_8034DF8 (void) {
 // still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
 // Zeroes the whole card-sort context.
 __attribute__((section(".text_8034E1C")))
-void sub_8034E1C (void) {
+void ClearCardSortContext (void) {
   gCardSortContext.cards = NULL;
   gCardSortContext.unk4 = 0;
   gCardSortContext.cardCount = 0;
   gCardSortContext.sortMode = 0;
 }
 __attribute__((section(".text5_8032E98")))
-void sub_8032E98 (void) {
+void BuildTrunkOwnedSortKeysByAtk (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -207,7 +207,7 @@ void sub_8032E98 (void) {
 extern u16 g80CDEC4[];
 
 __attribute__((section(".text5_8034AF0")))
-void sub_8034AF0 (void) {
+void BuildSortKeysByNumberFromRomCardList (void) {
   unsigned i;
   // Reading cardCount into a local before the loop is load-bearing for
   // matching: it makes the compiler load gCardSortContext before
@@ -221,7 +221,7 @@ void sub_8034AF0 (void) {
 }
 
 __attribute__((section(".text5_8034B44")))
-void sub_8034B44 (void) {
+void BuildSortKeysByName (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -232,7 +232,7 @@ void sub_8034B44 (void) {
 extern u16 g80CF184[];
 
 __attribute__((section(".text5_8034C00")))
-void sub_8034C00 (void) {
+void CopyRomCardListToSortableEntriesMode4 (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = g80CF184[i];
@@ -243,7 +243,7 @@ void sub_8034C00 (void) {
 extern u16 g80CF7C4[];
 
 __attribute__((section(".text5_8034C44")))
-void sub_8034C44 (void) {
+void CopyRomCardListToSortableEntriesMode5 (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = g80CF7C4[i];
@@ -254,7 +254,7 @@ void sub_8034C44 (void) {
 extern u16 g80CFE04[];
 
 __attribute__((section(".text5_8034C88")))
-void sub_8034C88 (void) {
+void CopyRomCardListToSortableEntriesMode6 (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = g80CFE04[i];
@@ -263,7 +263,7 @@ void sub_8034C88 (void) {
 }
 
 __attribute__((section(".text5_8034CCC")))
-void sub_8034CCC (void) {
+void BuildDeckSortKeysByCardId (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -272,7 +272,7 @@ void sub_8034CCC (void) {
 }
 
 __attribute__((section(".text5_8034D18")))
-void sub_8034D18 (void) {
+void BuildDeckSortKeysByName (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -283,7 +283,7 @@ void sub_8034D18 (void) {
 extern u16 g80CEB44[];
 
 __attribute__((section(".text5_8034BBC")))
-void sub_8034BBC (void) {
+void CopyRomCardListToSortableEntriesMode3 (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = g80CEB44[i];
@@ -296,7 +296,7 @@ extern u8 gCardAttributes[];
 // Placed in its own section so it lands at 0x08033AE0 in the middle of the
 // still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
 __attribute__((section(".text5_8033AE0")))
-void sub_8033AE0 (void) {
+void BuildDeckSortKeysByAttribute (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -310,7 +310,7 @@ extern u8 gCardLevels[];
 // Placed in its own section so it lands at 0x080341F4 in the middle of the
 // still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
 __attribute__((section(".text5_80341F4")))
-void sub_80341F4 (void) {
+void BuildSortKeysByLevel (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -322,7 +322,7 @@ void sub_80341F4 (void) {
 int GetDeckCardQty (u16);
 
 __attribute__((section(".text5_80345A4")))
-void sub_80345A4 (void) {
+void BuildDeckSortKeysByQty (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -332,7 +332,7 @@ void sub_80345A4 (void) {
 }
 
 __attribute__((section(".text5_803462C")))
-void sub_803462C (void) {
+void BuildTrunkSortKeysByTotalQty (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -347,7 +347,7 @@ extern u8 gUnk8094CC3[];
 // Placed in its own section so it lands at 0x08034778 in the middle of the
 // still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
 __attribute__((section(".text5_80346B4")))
-void sub_80346B4 (void) {
+void BuildTrunkSortKeysByEffect (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u16 cardId = gCardSortContext.cards[i];
@@ -361,7 +361,7 @@ void sub_80346B4 (void) {
 }
 
 __attribute__((section(".text5_8034778")))
-void sub_8034778 (void) {
+void BuildDeckSortKeysByEffect (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u16 cardId = gCardSortContext.cards[i];
@@ -377,7 +377,7 @@ void sub_8034778 (void) {
 // Placed in its own section so it lands at 0x0803480C in the middle of the
 // still-asm trunk-sort block in asm/code3.s (see ldscript.ld).
 __attribute__((section(".text5_803480C")))
-void sub_803480C (void) {
+void BuildSellShopSortKeysByEffect (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u16 cardId = gCardSortContext.cards[i];
@@ -391,7 +391,7 @@ void sub_803480C (void) {
 }
 
 __attribute__((section(".text5_80348D0")))
-void sub_80348D0 (void) {
+void BuildBuyShopSortKeysByEffect (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u16 cardId = gCardSortContext.cards[i];
@@ -405,7 +405,7 @@ void sub_80348D0 (void) {
 }
 
 __attribute__((section(".text5_80343CC")))
-void sub_80343CC (void) {
+void BuildSellShopSortKeysByLevel (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -417,7 +417,7 @@ void sub_80343CC (void) {
 }
 
 __attribute__((section(".text5_8034474")))
-void sub_8034474 (void) {
+void BuildDeckSortKeysByLevel (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -427,7 +427,7 @@ void sub_8034474 (void) {
 }
 
 __attribute__((section(".text5_8033FF0")))
-void sub_8033FF0 (void) {
+void BuildSortKeysByTrunkQty (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -439,7 +439,7 @@ void sub_8033FF0 (void) {
 void sub_800BD44 (void);
 
 __attribute__((section(".text5_8034078")))
-void sub_8034078 (void) {
+void BuildBuyShopSortKeysByBuyPrice (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -452,7 +452,7 @@ void sub_8034078 (void) {
 }
 
 __attribute__((section(".text5_8033210")))
-void sub_8033210 (void) {
+void BuildTrunkOwnedSortKeysByDef (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -464,7 +464,7 @@ void sub_8033210 (void) {
 }
 
 __attribute__((section(".text5_8033380")))
-void sub_8033380 (void) {
+void BuildSellShopSortKeysByDef (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -476,7 +476,7 @@ void sub_8033380 (void) {
 }
 
 __attribute__((section(".text5_8033438")))
-void sub_8033438 (void) {
+void BuildDeckSortKeysByDef (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -486,7 +486,7 @@ void sub_8033438 (void) {
 }
 
 __attribute__((section(".text5_80334D0")))
-void sub_80334D0 (void) {
+void BuildTrunkSortKeysByDef (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -500,7 +500,7 @@ void sub_80334D0 (void) {
 extern u8 gCardTypes[];
 
 __attribute__((section(".text5_8033588")))
-void sub_8033588 (void) {
+void BuildTrunkOwnedSortKeysByType (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -512,7 +512,7 @@ void sub_8033588 (void) {
 }
 
 __attribute__((section(".text5_8033008")))
-void sub_8033008 (void) {
+void BuildSellShopSortKeysByAtk (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -524,7 +524,7 @@ void sub_8033008 (void) {
 }
 
 __attribute__((section(".text5_80330C0")))
-void sub_80330C0 (void) {
+void BuildDeckSortKeysByAtk (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -534,7 +534,7 @@ void sub_80330C0 (void) {
 }
 
 __attribute__((section(".text5_8033158")))
-void sub_8033158 (void) {
+void BuildTrunkSortKeysByAtk (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -546,7 +546,7 @@ void sub_8033158 (void) {
 }
 
 __attribute__((section(".text5_8032F50")))
-void sub_8032F50 (void) {
+void BuildBuyShopSortKeysByAtk (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -558,7 +558,7 @@ void sub_8032F50 (void) {
 }
 
 __attribute__((section(".text5_80332C8")))
-void sub_80332C8 (void) {
+void BuildBuyShopSortKeysByDef (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -570,7 +570,7 @@ void sub_80332C8 (void) {
 }
 
 __attribute__((section(".text5_80336E0")))
-void sub_80336E0 (void) {
+void BuildSellShopSortKeysByType (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -582,7 +582,7 @@ void sub_80336E0 (void) {
 }
 
 __attribute__((section(".text5_803378C")))
-void sub_803378C (void) {
+void BuildDeckSortKeysByType (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -592,7 +592,7 @@ void sub_803378C (void) {
 }
 
 __attribute__((section(".text5_8033634")))
-void sub_8033634 (void) {
+void BuildBuyShopSortKeysByType (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -604,7 +604,7 @@ void sub_8033634 (void) {
 }
 
 __attribute__((section(".text5_8033A2C")))
-void sub_8033A2C (void) {
+void BuildSellShopSortKeysByAttribute (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -616,7 +616,7 @@ void sub_8033A2C (void) {
 }
 
 __attribute__((section(".text5_80338C4")))
-void sub_80338C4 (void) {
+void BuildTrunkOwnedSortKeysByAttribute (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -628,7 +628,7 @@ void sub_80338C4 (void) {
 }
 
 __attribute__((section(".text5_8033978")))
-void sub_8033978 (void) {
+void BuildBuyShopSortKeysByAttribute (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -642,7 +642,7 @@ void sub_8033978 (void) {
 extern u32 gCardCosts[];
 
 __attribute__((section(".text5_8033CB4")))
-void sub_8033CB4 (void) {
+void BuildTrunkOwnedSortKeysByCost (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -654,7 +654,7 @@ void sub_8033CB4 (void) {
 }
 
 __attribute__((section(".text5_8033D60")))
-void sub_8033D60 (void) {
+void BuildBuyShopSortKeysByCost (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -666,7 +666,7 @@ void sub_8033D60 (void) {
 }
 
 __attribute__((section(".text5_8033E0C")))
-void sub_8033E0C (void) {
+void BuildSellShopSortKeysByCost (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -678,7 +678,7 @@ void sub_8033E0C (void) {
 }
 
 __attribute__((section(".text5_8033818")))
-void sub_8033818 (void) {
+void BuildTrunkSortKeysByType (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -690,7 +690,7 @@ void sub_8033818 (void) {
 }
 
 __attribute__((section(".text5_8033B74")))
-void sub_8033B74 (void) {
+void BuildTrunkSortKeysByAttribute (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -702,7 +702,7 @@ void sub_8033B74 (void) {
 }
 
 __attribute__((section(".text5_8033C28")))
-void sub_8033C28 (void) {
+void BuildSortKeysByCost (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -712,7 +712,7 @@ void sub_8033C28 (void) {
 }
 
 __attribute__((section(".text5_80344FC")))
-void sub_80344FC (void) {
+void BuildTrunkSortKeysByLevel (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -724,7 +724,7 @@ void sub_80344FC (void) {
 }
 
 __attribute__((section(".text5_8034324")))
-void sub_8034324 (void) {
+void BuildBuyShopSortKeysByLevel (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -736,7 +736,7 @@ void sub_8034324 (void) {
 }
 
 __attribute__((section(".text5_803427C")))
-void sub_803427C (void) {
+void BuildTrunkOwnedSortKeysByLevel (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -750,7 +750,7 @@ void sub_803427C (void) {
 void sub_800BDA0(void);
 
 __attribute__((section(".text5_8034120")))
-void sub_8034120 (void) {
+void BuildSellShopSortKeysBySellPrice (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -765,7 +765,7 @@ void sub_8034120 (void) {
 }
 
 __attribute__((section(".text5_8033F44")))
-void sub_8033F44 (void) {
+void BuildTrunkSortKeysByCost (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -777,7 +777,7 @@ void sub_8033F44 (void) {
 }
 
 __attribute__((section(".text5_8033EB8")))
-void sub_8033EB8 (void) {
+void BuildDeckSortKeysByCost (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
@@ -816,7 +816,7 @@ asm(".align 2, 0");
 // Bubble-sorts gSortableEntries by sortKey, ascending, until a pass
 // makes no swaps.
 __attribute__((section(".text5_8034994")))
-void sub_8034994 (void) {
+void BubbleSortCardsDescending (void) {
   struct SortableEntry tempEntry;
   u16 i;
   u16 pass;
@@ -843,7 +843,7 @@ void SortCardsAccordingToContext (void) {
   u32 i;
   if (gCardSortContext.sortMode > 57)
     return;
-  sub_8034DF8();
+  ClearSortableEntriesBuffer();
   g8E0CC28[gCardSortContext.sortMode]();
   SortCardsDescending();
   for (i = 0; i < gCardSortContext.cardCount; i++)
