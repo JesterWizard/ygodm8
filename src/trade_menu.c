@@ -4787,15 +4787,14 @@ void sub_8039534 (u8 arg0) {
   offset = (row << 5) + 0x7C00;
   ptr = (u16 *)(gBgVram.cbb0 + ((col + offset) << 1));
   *ptr++ = 0x5000;
-  { s16 n = 2; *ptr++ = 0x5000 | n++;
-    /* do-while nesting is load-bearing: it keeps the cast operands as subreg
-       temps (tile-copy dest form, ptr in r3) instead of folded HI consts */
-    do { do {
-      *ptr++ = 0x5000 | (u16)n++;
-      *ptr++ = 0x5000 | (u16)n++;
-      *ptr++ = 0x5000 | (u16)n++;
-      *ptr = 0x5000 | (u16)n++;
-    } while (0); } while (0);
+  { int n = 2;
+    /* pre-increment: the ++n dance is emitted before the folded (++n - 1)
+       value, matching retail's constant order (3 in r2 before 2 in r0) */
+    *ptr++ = 0x5000 | (++n - 1);
+    *ptr++ = 0x5000 | (++n - 1);
+    *ptr++ = 0x5000 | (++n - 1);
+    *ptr++ = 0x5000 | (++n - 1);
+    *ptr = 0x5000 | (++n - 1);
     ptr[1] = 0x5000; }
   ConvertU16ToDigitBuffer(gCardInfo.cost, 0);
   offset2 = ((row + 1) << 5) + 0x7C00;
