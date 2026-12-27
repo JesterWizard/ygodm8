@@ -260,7 +260,7 @@ SECTIONS
         asm/cutscenes.o(.text_after_8004C30);
         src/cutscene.o(.text_8004D34);
         src/code_8004D7C.o(.text_8004D7C);
-        asm/cutscenes.o(.text_after_8004D34);
+        src/code_8004DE0.o(.text_8004DE0);
         src/cutscene.o(.text2);
         src/world_map.o(.text);
         src/code_80052E4.o(.text_80052E4);
