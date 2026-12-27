@@ -5829,3 +5829,11 @@ static int sub_803EC78 (void) {
   return 0;
 }
 asm(".align 2, 0");
+
+__attribute__((section(".text_803EC8C")))
+static int sub_803EC8C (void) {
+  PlayMusic(57);
+  WaitForVBlank();
+  return 0;
+}
+asm(".align 2, 0");
