@@ -5837,3 +5837,106 @@ static int sub_803EC8C (void) {
   return 0;
 }
 asm(".align 2, 0");
+
+// similar already-matched function (99%): sub_803AC2C in src/trade_menu.c
+extern u8 g80DD90C[];
+extern u8 g80DD911[];
+__attribute__((section(".text_803AB94")))
+void sub_803AB94 (u8 arg0) {
+  u32 offset;
+  u16 *ptr;
+  const u8 *col = &g80DD90C[arg0];
+  offset = (g80DD911[arg0] << 5) + 0x7C00;
+  offset += *col;
+  ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
+  if (g2022EC0.unk642[gCardInfo.id] != 0) {
+    ConvertU16ToDigitBuffer(g2022EC0.unk0[((u32 (*)(u8))sub_8037798)(arg0)], 1);
+    *ptr = gDigitBufferU16[0] + 7 | 0x5000;
+    ptr++;
+    *ptr = gDigitBufferU16[1] + 7 | 0x5000;
+    ptr[1] = gDigitBufferU16[2] + 7 | 0x5000;
+  } else {
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr[1] = 0x5000;
+  }
+}
+asm(".align 2, 0");
+
+extern void (*g8E0CEA0[])(u8);
+__attribute__((section(".text_803B820")))
+void sub_803B820 (void) {
+  u8 i = 0;
+  void (**funcTable)(u8) = g8E0CEA0;
+  u8* ptr = &g2023E79;
+  for (; i < 5; i++) {
+    SetCardInfo((u16)sub_8037798(i));
+    funcTable[*ptr](i);
+    sub_803AA14(i);
+    sub_803BC88(i);
+    sub_803AC2C(i);
+    funcTable[*ptr](i);
+    sub_803BD18(i);
+  }
+  sub_803BBA8();
+  sub_803B468();
+  sub_803BE54();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock3();
+  LoadCharblock4();
+}
+asm(".align 2, 0");
+
+extern void (*g8E0CEA0[])(u8);
+__attribute__((section(".text_803B8A8")))
+void sub_803B8A8 (void) {
+  u8 i = 0;
+  void (**funcTable)(u8) = g8E0CEA0;
+  u8* ptr = &g2023E79;
+  for (; i < 5; i++) {
+    SetCardInfo((u16)sub_8037798(i));
+    sub_803AA14(i);
+    sub_803BC88(i);
+    sub_803AC2C(i);
+    funcTable[*ptr](i);
+    sub_803BD18(i);
+  }
+  sub_803BC18();
+  sub_803B468();
+  sub_803BE54();
+  SetVBlankCallback(LoadOam);
+  WaitForVBlank();
+  LoadPalettes();
+  LoadCharblock3();
+  LoadCharblock4();
+}
+asm(".align 2, 0");
+
+// twin of sub_803AB94 (same shape, different table addresses)
+extern u8 g80DD7F4[];
+extern u8 g80DD7F9[];
+__attribute__((section(".text_803C624")))
+void sub_803C624 (u8 arg0) {
+  u32 offset;
+  u16 *ptr;
+  const u8 *col = &g80DD7F4[arg0];
+  offset = (g80DD7F9[arg0] << 5) + 0x7C00;
+  offset += *col;
+  ptr = (u16 *)(gBgVram.cbb0 + (offset << 1));
+  if (g2022EC0.unk321[gCardInfo.id] != 0) {
+    ConvertU16ToDigitBuffer(g2022EC0.unk0[((u32 (*)(u8))sub_80383E4)(arg0)], 1);
+    *ptr = gDigitBufferU16[0] + 7 | 0x5000;
+    ptr++;
+    *ptr = gDigitBufferU16[1] + 7 | 0x5000;
+    ptr[1] = gDigitBufferU16[2] + 7 | 0x5000;
+  } else {
+    *ptr = 0x5000;
+    ptr++;
+    *ptr = 0x5000;
+    ptr[1] = 0x5000;
+  }
+}
+asm(".align 2, 0");
