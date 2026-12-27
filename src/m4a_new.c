@@ -19,3 +19,10 @@ void m4aSoundMain(void) {
   SoundMain();
 }
 asm(".align 2, 0");
+
+void sub_8059588(struct MusicPlayerInfo *);
+__attribute__((section(".text_80597A8")))
+void sub_80597A8(struct MusicPlayerInfo *p) {
+  sub_8059588(p);
+}
+asm(".align 2, 0");
