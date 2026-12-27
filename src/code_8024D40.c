@@ -65,3 +65,31 @@ void sub_8024D40(struct GameMenuData *menuData) {
     oam++;
   }
 }
+
+__attribute__((section(".text_8024DF8")))
+void FadeToBlack (void) {
+  unsigned short i;
+  unsigned short j;
+  for (i = 0; i < 16; i++) {
+    j = 0;
+    do {
+      struct PlttData *pltt = (struct PlttData*)&gPaletteBuffer[j];
+      if (pltt->r > 1)
+        pltt->r -= 2;
+      else
+        pltt->r = 0;
+      if (pltt->g > 1)
+        pltt->g -= 2;
+      else
+        pltt->g = 0;
+      if (pltt->b > 1)
+        pltt->b -= 2;
+      else
+        pltt->b = 0;
+      j++;
+    } while (j < 512);
+    SetVBlankCallback(LoadPalettes);
+    WaitForVBlank();
+  }
+}
+asm(".align 2, 0");

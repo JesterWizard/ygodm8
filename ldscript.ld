@@ -442,6 +442,8 @@ SECTIONS
         src/code_8024C88.o(.text_8024C88);
         src/code_8024D40.o(.text_8024D40);
         asm/main_menu.o(.text_after_sub_8024D40);
+        src/code_8024D40.o(.text_8024DF8);
+        asm/main_menu.o(.text_after_FadeToBlack);
         src/main_menu.o(.text_8024ECC);
         src/main_menu.o(.text_8024F40);
         src/main_menu.o(.text_8024F6C);
