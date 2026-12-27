@@ -41,7 +41,9 @@ extern struct Unk8DF8114 {
   u8 unk2;
   u8 unk3;
   u8 unk4;
-  u8 filler5[4];
+  u8 unk5;
+  u8 unk6;
+  u8 filler7[2];
   u8 unk9;
   u16 unkA;
   u16 unkC;
@@ -573,6 +575,76 @@ void sub_8006E84 (void) {
       ((u16 *)gOamBuffer)[ip * 4] = 0xA0;
       ((u16 *)gOamBuffer)[ip * 4 + 1] = 0xF0;
       ((u16 *)gOamBuffer)[ip * 4 + 2] = 0xC00;
+    }
+  }
+}
+
+__attribute__((section(".text_8007068")))
+void sub_8007068 (void) {
+  struct Unk8DF8114 *s;
+  struct Unk8DF8114 *t;
+  struct Unk8DF8114 *h;
+  struct Unk8DF7FD4 **tbl;
+  u16 idx;
+  u16 tmp;
+  u16 ip;
+  u16 j;
+  ip = 25;
+  for (j = 0; j <= 8; j++, ip++) {
+    ((u16 (*)[4])gOamBuffer)[ip][0] = 0xA0;
+    ((u16 (*)[4])gOamBuffer)[ip][1] = 0xF0;
+    ((u16 (*)[4])gOamBuffer)[ip][2] = 0xC00;
+  }
+  ip = 25;
+  h = gUnk_8DF8114;
+  if (h->unk3 == 1) {
+    if (h->unk32 <= 5) {
+      if (h->unk5 == gUnk_8DF7FD4[h->unk32 + 15][h->unk6].unk0) {
+        h->unk5 = 0;
+        gUnk_8DF8114->unk6++;
+      } else {
+        gUnk_8DF8114->unk5++;
+      }
+      if (gUnk_8DF7FD4[gUnk_8DF8114->unk32 + 15][gUnk_8DF8114->unk6].unk0 == 0)
+        gUnk_8DF8114->unk6 = 0;
+      j = 0;
+      if (j < gUnk_8DF7FD4[gUnk_8DF8114->unk32 + 15][gUnk_8DF8114->unk6].unk1) {
+      do {
+        ((u16 (*)[4])gOamBuffer)[ip][0] = gUnk_8DF7FD4[(s = gUnk_8DF8114)->unk32 + 15][s->unk6].unk4[j].unk0;
+        ((u16 (*)[4])gOamBuffer)[ip][1] = gUnk_8DF7FD4[s->unk32 + 15][s->unk6].unk4[j].unk2;
+        ((u16 (*)[4])gOamBuffer)[ip][2] = gUnk_8DF7FD4[s->unk32 + 15][s->unk6].unk4[j].unk4;
+        j++; ip++;
+      } while (j < gUnk_8DF7FD4[s->unk32 + 15][s->unk6].unk1);
+      }
+    } else {
+      /* The do-while(0) nesting depths below are load-bearing: they add
+         loop-depth ref weighting for tbl/idx so global allocation assigns
+         tbl=r2, idx=r3, h=r4 as in retail. The idx guards and the
+         tmp restore keep idx from being constant-folded into the table
+         address (tbl+68) and kill the CSEd address across the join, so
+         both uses recompute idx*4 from the idx register. */
+      do { do { do { do { do { do { do { do { do { do { do { do { do { tbl = gUnk_8DF7FD4; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+      do { do { do { do { do { do { do { do { do { do { idx = 17; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+      do { do { if (idx == 18) idx = j;
+      if (idx == 19) idx = j; } while (0); } while (0);
+      if (h->unk5 == tbl[idx][h->unk6].unk0) {
+        h->unk5 = 0;
+        gUnk_8DF8114->unk6++;
+      } else {
+        gUnk_8DF8114->unk5++;
+      }
+      tmp = idx; idx = j; idx = tmp;
+      if (tbl[idx][(t = gUnk_8DF8114)->unk6].unk0 == 0)
+        t->unk6 = 0;
+      j = 0;
+      if (j < tbl[idx][gUnk_8DF8114->unk6].unk1) {
+      do {
+        ((u16 (*)[4])gOamBuffer)[ip][0] = tbl[idx][(t = gUnk_8DF8114)->unk6].unk4[j].unk0;
+        ((u16 (*)[4])gOamBuffer)[ip][1] = tbl[idx][t->unk6].unk4[j].unk2;
+        ((u16 (*)[4])gOamBuffer)[ip][2] = tbl[idx][t->unk6].unk4[j].unk4;
+        j++; ip++;
+      } while (j < tbl[idx][t->unk6].unk1);
+      }
     }
   }
 }
