@@ -993,46 +993,7 @@ _0805951C:
 	.section .text_after_80595C4
 	.section .text_after_m4aSoundMain
 	.section .text_after_m4aSongNumStart
-
-	THUMB_FUNC_START m4aSongNumStartOrChange
-m4aSongNumStartOrChange: @ 0x08059674
-	push {lr}
-	lsls r0, r0, #0x10
-	ldr r2, _080596A0
-	ldr r1, _080596A4
-	lsrs r0, r0, #0xd
-	adds r0, r0, r1
-	ldrh r3, [r0, #4]
-	lsls r1, r3, #1
-	adds r1, r1, r3
-	lsls r1, r1, #2
-	adds r1, r1, r2
-	ldr r1, [r1]
-	ldr r3, [r1]
-	ldr r2, [r0]
-	cmp r3, r2
-	beq _080596A8
-	adds r0, r1, #0
-	adds r1, r2, #0
-	bl sub_8059D7C
-	b _080596BC
-	.align 2, 0
-_080596A0: .4byte 0x08AFBD0C
-_080596A4: .4byte 0x08AFBDE4
-_080596A8:
-	ldr r2, [r1, #4]
-	ldrh r0, [r1, #4]
-	cmp r0, #0
-	beq _080596B4
-	cmp r2, #0
-	bge _080596BC
-_080596B4:
-	adds r0, r1, #0
-	adds r1, r3, #0
-	bl sub_8059D7C
-_080596BC:
-	pop {r0}
-	bx r0
+	.section .text_after_m4aSongNumStartOrChange
 	.byte 0x00, 0xB5, 0x00, 0x04, 0x09, 0x4A, 0x0A, 0x49, 0x40, 0x0B, 0x40, 0x18, 0x83, 0x88, 0x59, 0x00
 	.byte 0xC9, 0x18, 0x89, 0x00, 0x89, 0x18, 0x09, 0x68, 0x0B, 0x68, 0x02, 0x68, 0x93, 0x42, 0x09, 0xD0
 	.byte 0x08, 0x1C, 0x11, 0x1C, 0x00, 0xF0, 0x4A, 0xFB, 0x12, 0xE0, 0x00, 0x00, 0x0C, 0xBD, 0xAF, 0x08
