@@ -10573,16 +10573,13 @@ static void sub_80171D8 (void) {
 }
 
 // berserk dragon
-/*
 static void sub_801729C (void) {
   u8 row2, col2;
-   u8 bDragonAttr;
-  u8 i;
+  u8 dragonAttribute;
   int curPlayerLP, curEnemyLP;
-  u16 bDragonAtk;
-
-
-  u8 numCards, sp10;
+  u8 i;
+  u16 dragonAtk;
+  u8 numCards, activate;
   if (NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW) {
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
     return;
@@ -10592,8 +10589,8 @@ static void sub_801729C (void) {
     curPlayerLP = gDuelLifePoints[DUEL_PLAYER];
   }
   else {
-    curEnemyLP = gDuelLifePoints[DUEL_PLAYER]; //sl
-    curPlayerLP = gDuelLifePoints[DUEL_OPPONENT]; //sp4
+    curEnemyLP = gDuelLifePoints[DUEL_PLAYER];
+    curPlayerLP = gDuelLifePoints[DUEL_OPPONENT];
   }
   row2 = sAI_Command.zone1Position >> 4;
   col2 = sAI_Command.zone1Position & 0xF;
@@ -10601,12 +10598,12 @@ static void sub_801729C (void) {
   gStatMod.field = gDuel.field;
   gStatMod.stage = GetFinalStage(gTurnZones[row2][col2]);
   SetFinalStat(&gStatMod);
-  bDragonAtk = gCardInfo.atk; // sb
-  bDragonAttr = gCardInfo.attribute; //sp
+  dragonAtk = gCardInfo.atk;
+  dragonAttribute = gCardInfo.attribute;
   numCards = 0;
-  sp10 = 1;
-  for (i = 0; i < 5 && sp10 && curPlayerLP > 0 && curEnemyLP > 0; i++) {
-    u8 temp;
+  activate = 1;
+  for (i = 0; i < MAX_ZONES_IN_ROW && activate && curPlayerLP > 0 && curEnemyLP > 0; i++) {
+    u8 attributeResult;
     u16 enemyAtk, enemyDef;
     struct DuelCard* zone = gTurnZones[1][i];
     if (zone->id == CARD_NONE || !IsCardFaceUp(zone))
@@ -10617,311 +10614,39 @@ static void sub_801729C (void) {
     SetFinalStat(&gStatMod);
     enemyAtk = gCardInfo.atk;
     enemyDef = gCardInfo.def;
-    temp = sub_803FBCC(gCardInfo.attribute, bDragonAttr);
-    if (temp == 2) {
-      sp10 = 0;
+    attributeResult = sub_803FBCC(gCardInfo.attribute, dragonAttribute);
+    if (attributeResult == 2) {
+      activate = 0;
       continue;
     }
-    if (!temp) {
-      if (!zone->isDefending && bDragonAtk > enemyAtk)
-        curEnemyLP -= bDragonAtk - enemyAtk;
+    if (!attributeResult) {
+      if (!zone->isDefending && dragonAtk > enemyAtk)
+        curEnemyLP -= dragonAtk - enemyAtk;
       numCards++;
     }
-    else if (!zone->isDefending) //_080173D4
-      if (bDragonAtk > enemyAtk) {
-        curEnemyLP -= bDragonAtk - enemyAtk;
+    else if (!zone->isDefending) {
+      if (dragonAtk > enemyAtk) {
+        curEnemyLP -= dragonAtk - enemyAtk;
         numCards++;
       }
       else
-        sp10 = 0;
-    else if (bDragonAtk > enemyDef)
+        activate = 0;
+    }
+    else if (dragonAtk > enemyDef)
       numCards++;
     else
-      curPlayerLP -= enemyDef - bDragonAtk;
+      curPlayerLP -= enemyDef - dragonAtk;
   }
   if (curEnemyLP <= 0)
     gUnk_8DFF6A4->unk2298 = 0x7FFFFFFF;
   else if (curPlayerLP <= 0)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
+  else if (!activate)
+    gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
   else if (!numCards)
     gUnk_8DFF6A4->unk2298 = AI_PRIORITY_DISABLE;
   else
     gUnk_8DFF6A4->unk2298 = 0x7EF1C3F5;
-}*/
-
-NAKED
-static void sub_801729C (void) {
-  asm_unified("push {r4, r5, r6, r7, lr}\n\
-	mov r7, sl\n\
-	mov r6, sb\n\
-	mov r5, r8\n\
-	push {r5, r6, r7}\n\
-	sub sp, #0x14\n\
-	ldr r0, _080172C0\n\
-	bl NumEmptyZonesInRow\n\
-	cmp r0, #5\n\
-	bne _080172D0\n\
-	ldr r0, _080172C4\n\
-	ldr r0, [r0]\n\
-	ldr r1, _080172C8\n\
-	adds r0, r0, r1\n\
-	ldr r1, _080172CC\n\
-	b _080174BA\n\
-	.align 2, 0\n\
-_080172C0: .4byte gTurnZones+0x14\n\
-_080172C4: .4byte gUnk_8DFF6A4\n\
-_080172C8: .4byte 0x00002298\n\
-_080172CC: .4byte 0x7EDE89F9\n\
-_080172D0:\n\
-	bl WhoseTurn\n\
-	cmp r0, #0\n\
-	bne _080172E8\n\
-	ldr r0, _080172E4\n\
-	ldrh r2, [r0, #2]\n\
-	mov sl, r2\n\
-	ldrh r0, [r0]\n\
-	b _080172F0\n\
-	.align 2, 0\n\
-_080172E4: .4byte gDuelLifePoints\n\
-_080172E8:\n\
-	ldr r0, _080173BC\n\
-	ldrh r1, [r0]\n\
-	mov sl, r1\n\
-	ldrh r0, [r0, #2]\n\
-_080172F0:\n\
-	str r0, [sp, #4]\n\
-	ldr r0, _080173C0\n\
-	ldrb r1, [r0, #2]\n\
-	lsrs r2, r1, #4\n\
-	movs r0, #0xf\n\
-	ands r0, r1\n\
-	ldr r4, _080173C4\n\
-	ldr r3, _080173C8\n\
-	lsls r1, r2, #2\n\
-	adds r1, r1, r2\n\
-	adds r1, r1, r0\n\
-	lsls r1, r1, #2\n\
-	adds r1, r1, r3\n\
-	ldr r0, [r1]\n\
-	ldrh r0, [r0]\n\
-	strh r0, [r4]\n\
-	ldr r0, _080173CC\n\
-	adds r0, #0xf0\n\
-	ldrb r0, [r0]\n\
-	strb r0, [r4, #2]\n\
-	ldr r0, [r1]\n\
-	bl GetFinalStage\n\
-	strb r0, [r4, #3]\n\
-	adds r0, r4, #0\n\
-	bl SetFinalStat\n\
-	ldr r0, _080173D0\n\
-	ldrh r2, [r0, #0x12]\n\
-	mov sb, r2\n\
-	ldrb r0, [r0, #0x17]\n\
-	str r0, [sp]\n\
-	movs r0, #0\n\
-	str r0, [sp, #0xc]\n\
-	movs r1, #1\n\
-	str r1, [sp, #0x10]\n\
-	movs r2, #0\n\
-	str r2, [sp, #8]\n\
-	ldr r0, [sp, #4]\n\
-	cmp r0, #0\n\
-	ble _08017430\n\
-	mov r1, sl\n\
-	cmp r1, #0\n\
-	ble _08017436\n\
-_08017348:\n\
-	ldr r0, _080173C8\n\
-	ldr r2, [sp, #8]\n\
-	lsls r1, r2, #2\n\
-	adds r0, #0x14\n\
-	adds r1, r1, r0\n\
-	ldr r4, [r1]\n\
-	ldrh r0, [r4]\n\
-	cmp r0, #0\n\
-	beq _08017410\n\
-	adds r0, r4, #0\n\
-	bl IsCardFaceUp\n\
-	lsls r0, r0, #0x18\n\
-	cmp r0, #0\n\
-	beq _08017410\n\
-	ldrh r0, [r4]\n\
-	ldr r1, _080173C4\n\
-	strh r0, [r1]\n\
-	ldr r0, _080173CC\n\
-	adds r0, #0xf0\n\
-	ldrb r0, [r0]\n\
-	strb r0, [r1, #2]\n\
-	adds r0, r4, #0\n\
-	bl GetFinalStage\n\
-	ldr r2, _080173C4\n\
-	strb r0, [r2, #3]\n\
-	adds r0, r2, #0\n\
-	bl SetFinalStat\n\
-	ldr r0, _080173D0\n\
-	ldrh r5, [r0, #0x12]\n\
-	adds r7, r5, #0\n\
-	ldrh r6, [r0, #0x14]\n\
-	mov r8, r6\n\
-	ldrb r0, [r0, #0x17]\n\
-	ldr r1, [sp]\n\
-	bl sub_803FBCC\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	cmp r0, #2\n\
-	beq _080173EE\n\
-	cmp r0, #0\n\
-	bne _080173D4\n\
-	ldrb r1, [r4, #5]\n\
-	movs r0, #2\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	bne _080173F8\n\
-	cmp sb, r5\n\
-	bls _080173F8\n\
-	mov r1, sb\n\
-	subs r0, r1, r5\n\
-	mov r2, sl\n\
-	subs r2, r2, r0\n\
-	mov sl, r2\n\
-	b _080173F8\n\
-	.align 2, 0\n\
-_080173BC: .4byte gDuelLifePoints\n\
-_080173C0: .4byte 0x02021C00\n\
-_080173C4: .4byte gStatMod\n\
-_080173C8: .4byte gTurnZones\n\
-_080173CC: .4byte gDuel\n\
-_080173D0: .4byte gCardInfo\n\
-_080173D4:\n\
-	ldrb r1, [r4, #5]\n\
-	movs r0, #2\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	bne _080173F4\n\
-	cmp sb, r7\n\
-	bls _080173EE\n\
-	mov r1, sb\n\
-	subs r0, r1, r7\n\
-	mov r2, sl\n\
-	subs r2, r2, r0\n\
-	mov sl, r2\n\
-	b _080173F8\n\
-_080173EE:\n\
-	movs r0, #0\n\
-	str r0, [sp, #0x10]\n\
-	b _08017410\n\
-_080173F4:\n\
-	cmp sb, r6\n\
-	bls _08017404\n\
-_080173F8:\n\
-	ldr r0, [sp, #0xc]\n\
-	adds r0, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	str r0, [sp, #0xc]\n\
-	b _08017410\n\
-_08017404:\n\
-	mov r1, r8\n\
-	mov r2, sb\n\
-	subs r0, r1, r2\n\
-	ldr r1, [sp, #4]\n\
-	subs r1, r1, r0\n\
-	str r1, [sp, #4]\n\
-_08017410:\n\
-	ldr r0, [sp, #8]\n\
-	adds r0, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	str r0, [sp, #8]\n\
-	cmp r0, #4\n\
-	bhi _08017430\n\
-	ldr r2, [sp, #0x10]\n\
-	cmp r2, #0\n\
-	beq _08017430\n\
-	ldr r0, [sp, #4]\n\
-	cmp r0, #0\n\
-	ble _08017430\n\
-	mov r1, sl\n\
-	cmp r1, #0\n\
-	bgt _08017348\n\
-_08017430:\n\
-	mov r2, sl\n\
-	cmp r2, #0\n\
-	bgt _08017450\n\
-_08017436:\n\
-	ldr r0, _08017444\n\
-	ldr r0, [r0]\n\
-	ldr r1, _08017448\n\
-	adds r0, r0, r1\n\
-	ldr r1, _0801744C\n\
-	b _080174BA\n\
-	.align 2, 0\n\
-_08017444: .4byte gUnk_8DFF6A4\n\
-_08017448: .4byte 0x00002298\n\
-_0801744C: .4byte 0x7FFFFFFF\n\
-_08017450:\n\
-	ldr r2, [sp, #4]\n\
-	cmp r2, #0\n\
-	bgt _08017470\n\
-	ldr r0, _08017464\n\
-	ldr r0, [r0]\n\
-	ldr r1, _08017468\n\
-	adds r0, r0, r1\n\
-	ldr r1, _0801746C\n\
-	b _080174BA\n\
-	.align 2, 0\n\
-_08017464: .4byte gUnk_8DFF6A4\n\
-_08017468: .4byte 0x00002298\n\
-_0801746C: .4byte 0x7EDE89F9\n\
-_08017470:\n\
-	ldr r2, [sp, #0x10]\n\
-	cmp r2, #0\n\
-	bne _08017490\n\
-	ldr r0, _08017484\n\
-	ldr r0, [r0]\n\
-	ldr r1, _08017488\n\
-	adds r0, r0, r1\n\
-	ldr r1, _0801748C\n\
-	b _080174BA\n\
-	.align 2, 0\n\
-_08017484: .4byte gUnk_8DFF6A4\n\
-_08017488: .4byte 0x00002298\n\
-_0801748C: .4byte 0x7EDE89F9\n\
-_08017490:\n\
-	ldr r2, [sp, #0xc]\n\
-	cmp r2, #0\n\
-	bne _080174B0\n\
-	ldr r0, _080174A4\n\
-	ldr r0, [r0]\n\
-	ldr r1, _080174A8\n\
-	adds r0, r0, r1\n\
-	ldr r1, _080174AC\n\
-	b _080174BA\n\
-	.align 2, 0\n\
-_080174A4: .4byte gUnk_8DFF6A4\n\
-_080174A8: .4byte 0x00002298\n\
-_080174AC: .4byte 0x7EDE89F9\n\
-_080174B0:\n\
-	ldr r0, _080174CC\n\
-	ldr r0, [r0]\n\
-	ldr r2, _080174D0\n\
-	adds r0, r0, r2\n\
-	ldr r1, _080174D4\n\
-_080174BA:\n\
-	str r1, [r0]\n\
-	add sp, #0x14\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_080174CC: .4byte gUnk_8DFF6A4\n\
-_080174D0: .4byte 0x00002298\n\
-_080174D4: .4byte 0x7EF1C3F5");
 }
 
 static void sub_80174D8 (void) {
