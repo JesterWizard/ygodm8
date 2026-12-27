@@ -50,12 +50,13 @@ extern struct MusicPlayerInfo g2025840;
 void m4aMPlayFadeOut(struct MusicPlayerInfo *mplayInfo, unsigned short speed);
 void sub_805A5F0 (struct MusicPlayerInfo*, unsigned short, unsigned short);
 
-static inline unsigned char sub_80350F4_inline (unsigned short arg0) {
+static inline unsigned char sub_80350F4_inline (struct MusicPlayerInfo *info) {
   //TODO: see MUSICPLAYER_STATUS_PAUSE define
-  if (g8AFBD0C[g8AFBDE4[arg0].unk4].unk0->status & 0xFFFF)
-    if (g8AFBD0C[g8AFBDE4[arg0].unk4].unk0->status & 0x80000000)
-      return 1;
-  return 0;
+  if (!(info->status & 0xFFFF))
+    return 0;
+  if (info->status & 0x80000000)
+    return 0;
+  return 1;
 }
 
 static inline unsigned char sub_8035128_inline (unsigned short arg0) {
@@ -64,9 +65,9 @@ static inline unsigned char sub_8035128_inline (unsigned short arg0) {
   return 1;
 }
 
-/*
 void sub_8034E94 (unsigned short arg0) {
   unsigned r2;
+  struct MusicPlayerInfo *info;
   if (sub_8035128_inline(arg0))
     return;
   switch (arg0) {
@@ -91,123 +92,9 @@ void sub_8034E94 (unsigned short arg0) {
     default:
       return;
   }
-  if (sub_80350F4_inline(r2))
+  info = g8AFBD0C[g8AFBDE4[r2].unk4].unk0;
+  if (info->songHeader != g8AFBDE4[r2].unk0 || !sub_80350F4_inline(info))
     m4aSongNumStartOrChange(arg0);
-}
-*/
-
-NAKED
-void sub_8034E94 (unsigned short arg0) {
-  asm_unified("push {r4, lr}\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r4, r0, #0x10\n\
-	ldr r0, _08034EB0\n\
-	cmp r4, r0\n\
-	bhi _08034EB8\n\
-	ldr r0, _08034EB4\n\
-	lsls r0, r0, #0x10\n\
-	lsrs r0, r0, #0x10\n\
-	cmp r4, r0\n\
-	bhs _08034EB8\n\
-	movs r0, #0\n\
-	b _08034EBA\n\
-	.align 2, 0\n\
-_08034EB0: .4byte 0x0000031F\n\
-_08034EB4: .4byte 0x000002C5\n\
-_08034EB8:\n\
-	movs r0, #1\n\
-_08034EBA:\n\
-	cmp r0, #0\n\
-	bne _08034F58\n\
-	cmp r4, #0xf6\n\
-	beq _08034F04\n\
-	cmp r4, #0xf6\n\
-	bgt _08034ED0\n\
-	cmp r4, #0xf2\n\
-	beq _08034EF4\n\
-	cmp r4, #0xf4\n\
-	beq _08034EFA\n\
-	b _08034F58\n\
-_08034ED0:\n\
-	ldr r0, _08034EE4\n\
-	cmp r4, r0\n\
-	beq _08034F10\n\
-	cmp r4, r0\n\
-	bgt _08034EE8\n\
-	subs r0, #1\n\
-	cmp r4, r0\n\
-	beq _08034F0C\n\
-	b _08034F58\n\
-	.align 2, 0\n\
-_08034EE4: .4byte 0x0000017D\n\
-_08034EE8:\n\
-	ldr r0, _08034EF0\n\
-	cmp r4, r0\n\
-	beq _08034F14\n\
-	b _08034F58\n\
-	.align 2, 0\n\
-_08034EF0: .4byte 0x0000017F\n\
-_08034EF4:\n\
-	movs r2, #0xbe\n\
-	lsls r2, r2, #1\n\
-	b _08034F16\n\
-_08034EFA:\n\
-	ldr r2, _08034F00\n\
-	b _08034F16\n\
-	.align 2, 0\n\
-_08034F00: .4byte 0x0000017D\n\
-_08034F04:\n\
-	ldr r2, _08034F08\n\
-	b _08034F16\n\
-	.align 2, 0\n\
-_08034F08: .4byte 0x0000017F\n\
-_08034F0C:\n\
-	movs r2, #0xf2\n\
-	b _08034F16\n\
-_08034F10:\n\
-	movs r2, #0xf4\n\
-	b _08034F16\n\
-_08034F14:\n\
-	movs r2, #0xf6\n\
-_08034F16:\n\
-	ldr r3, _08034F44\n\
-	ldr r0, _08034F48\n\
-	lsls r2, r2, #3\n\
-	adds r2, r2, r0\n\
-	ldrh r1, [r2, #4]\n\
-	lsls r0, r1, #1\n\
-	adds r0, r0, r1\n\
-	lsls r0, r0, #2\n\
-	adds r0, r0, r3\n\
-	ldr r3, [r0]\n\
-	ldr r1, [r3]\n\
-	ldr r0, [r2]\n\
-	cmp r1, r0\n\
-	bne _08034F52\n\
-	ldr r1, [r3, #4]\n\
-	ldrh r0, [r3, #4]\n\
-	cmp r0, #0\n\
-	beq _08034F3E\n\
-	cmp r1, #0\n\
-	bge _08034F4C\n\
-_08034F3E:\n\
-	movs r0, #0\n\
-	b _08034F4E\n\
-	.align 2, 0\n\
-_08034F44: .4byte 0x08AFBD0C\n\
-_08034F48: .4byte 0x08AFBDE4\n\
-_08034F4C:\n\
-	movs r0, #1\n\
-_08034F4E:\n\
-	cmp r0, #0\n\
-	bne _08034F58\n\
-_08034F52:\n\
-	adds r0, r4, #0\n\
-	bl m4aSongNumStartOrChange\n\
-_08034F58:\n\
-	pop {r4}\n\
-	pop {r0}\n\
-	bx r0");
 }
 
 void PlayMusic (int arg0) {

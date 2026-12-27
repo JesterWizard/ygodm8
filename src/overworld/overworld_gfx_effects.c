@@ -440,6 +440,7 @@ extern struct UnkFC4618 {
     u16 unk0;
     u16 unk2;
     u16 unk4;
+    u16 unk6;
   } * unk4;
 } ** g8FC4618[];
 
@@ -479,6 +480,17 @@ void sub_804F78C (u16 arg0) {
         }
     }
   }
+}
+
+inline u32 sub_8051520_inline (struct GfxEffect* arg0, u16 arg1) {
+  u16 ret = 448;
+  int temp = arg1 + arg0->unk2;
+
+  if (temp >= 448)
+    ret = temp & 511;
+  if (temp <= 240)
+    ret = temp & 511;
+  return ret;
 }
 
 inline u16 sub_8051554_inline (struct GfxEffect* arg0, s16 arg1) {
@@ -1461,13 +1473,3 @@ void sub_80512E0 (struct ScriptCtx* scriptCtx, unsigned char effect) {
   }
 }
 
-u32 sub_8051520_inline (struct GfxEffect* arg0, u16 arg1) {
-  u16 ret = 448;
-  int temp = arg1 + arg0->unk2;
-
-  if (temp >= 448)
-    ret = temp & 511;
-  if (temp <= 240)
-    ret = temp & 511;
-  return ret;
-}

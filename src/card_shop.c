@@ -2240,189 +2240,70 @@ static void sub_802F2EC (void) {
     *ptr++ &= 0xF000;
 }
 
-NAKED
 static void sub_802F3B8 (void) {
-  asm_unified("push {r4, r5, r6, lr}\n\
-	ldr r4, _0802F41C\n\
-	movs r5, #0\n\
-	ldr r0, _0802F420\n\
-	ldrh r2, [r0, #0x12]\n\
-	ldr r1, _0802F424\n\
-	adds r3, r0, #0\n\
-	cmp r2, r1\n\
-	beq _0802F452\n\
-	ldrh r0, [r3, #0x12]\n\
-	movs r1, #0\n\
-	bl ConvertU16ToDigitBuffer\n\
-	ldr r1, _0802F428\n\
-	ldr r0, _0802F42C\n\
-	adds r3, r0, #0\n\
-	ldrb r2, [r1, #4]\n\
-	adds r0, r3, r2\n\
-	ldr r6, _0802F430\n\
-	adds r2, r6, #0\n\
-	orrs r0, r2\n\
-	strh r0, [r4]\n\
-	subs r4, #2\n\
-	ldrb r6, [r1, #3]\n\
-	adds r0, r3, r6\n\
-	orrs r0, r2\n\
-	strh r0, [r4]\n\
-	subs r4, #2\n\
-	ldrb r6, [r1, #2]\n\
-	adds r0, r3, r6\n\
-	orrs r0, r2\n\
-	strh r0, [r4]\n\
-	subs r4, #2\n\
-	ldrb r6, [r1, #1]\n\
-	adds r0, r3, r6\n\
-	orrs r0, r2\n\
-	strh r0, [r4]\n\
-	subs r4, #2\n\
-	ldrb r0, [r1]\n\
-	cmp r0, #0xa\n\
-	bne _0802F438\n\
-	ldr r1, _0802F434\n\
-	adds r0, r1, #0\n\
-	strh r0, [r4]\n\
-	subs r4, #2\n\
-	ldrh r1, [r4]\n\
-	movs r0, #0xf0\n\
-	lsls r0, r0, #8\n\
-	ands r0, r1\n\
-	b _0802F446\n\
-	.align 2, 0\n\
-_0802F41C: .4byte 0x020100BA\n\
-_0802F420: .4byte gCardInfo\n\
-_0802F424: .4byte 0x0000FFFF\n\
-_0802F428: .4byte 0x02021BD0\n\
-_0802F42C: .4byte 0x00000195\n\
-_0802F430: .4byte 0xFFFFD000\n\
-_0802F434: .4byte 0x0000A1A1\n\
-_0802F438:\n\
-	ldrb r1, [r1]\n\
-	adds r0, r3, r1\n\
-	orrs r0, r2\n\
-	strh r0, [r4]\n\
-	subs r4, #2\n\
-	ldr r2, _0802F4D0\n\
-	adds r0, r2, #0\n\
-_0802F446:\n\
-	strh r0, [r4]\n\
-	subs r4, #2\n\
-	adds r0, r5, #6\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	ldr r3, _0802F4D4\n\
-_0802F452:\n\
-	ldr r6, _0802F4D8\n\
-	cmp r5, #5\n\
-	bhi _0802F470\n\
-	movs r2, #0xf0\n\
-	lsls r2, r2, #8\n\
-_0802F45C:\n\
-	ldrh r0, [r4]\n\
-	adds r1, r2, #0\n\
-	ands r1, r0\n\
-	strh r1, [r4]\n\
-	subs r4, #2\n\
-	adds r0, r5, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	cmp r5, #5\n\
-	bls _0802F45C\n\
-_0802F470:\n\
-	adds r4, r6, #0\n\
-	movs r5, #0\n\
-	ldrh r1, [r3, #0x14]\n\
-	ldr r0, _0802F4DC\n\
-	cmp r1, r0\n\
-	beq _0802F508\n\
-	adds r0, r1, #0\n\
-	movs r1, #0\n\
-	bl ConvertU16ToDigitBuffer\n\
-	ldr r1, _0802F4E0\n\
-	ldr r6, _0802F4E4\n\
-	adds r3, r6, #0\n\
-	ldrb r2, [r1, #4]\n\
-	adds r0, r3, r2\n\
-	ldr r6, _0802F4E8\n\
-	adds r2, r6, #0\n\
-	orrs r0, r2\n\
-	strh r0, [r4]\n\
-	subs r4, #2\n\
-	ldrb r6, [r1, #3]\n\
-	adds r0, r3, r6\n\
-	orrs r0, r2\n\
-	strh r0, [r4]\n\
-	subs r4, #2\n\
-	ldrb r6, [r1, #2]\n\
-	adds r0, r3, r6\n\
-	orrs r0, r2\n\
-	strh r0, [r4]\n\
-	subs r4, #2\n\
-	ldrb r6, [r1, #1]\n\
-	adds r0, r3, r6\n\
-	orrs r0, r2\n\
-	strh r0, [r4]\n\
-	subs r4, #2\n\
-	ldrb r0, [r1]\n\
-	cmp r0, #0xa\n\
-	bne _0802F4F0\n\
-	ldr r1, _0802F4EC\n\
-	adds r0, r1, #0\n\
-	strh r0, [r4]\n\
-	subs r4, #2\n\
-	ldrh r1, [r4]\n\
-	movs r0, #0xf0\n\
-	lsls r0, r0, #8\n\
-	ands r0, r1\n\
-	b _0802F4FE\n\
-	.align 2, 0\n\
-_0802F4D0: .4byte 0x0000A1A1\n\
-_0802F4D4: .4byte gCardInfo\n\
-_0802F4D8: .4byte 0x020100FA\n\
-_0802F4DC: .4byte 0x0000FFFF\n\
-_0802F4E0: .4byte 0x02021BD0\n\
-_0802F4E4: .4byte 0x00000195\n\
-_0802F4E8: .4byte 0xFFFFD000\n\
-_0802F4EC: .4byte 0x0000A1A2\n\
-_0802F4F0:\n\
-	ldrb r1, [r1]\n\
-	adds r0, r3, r1\n\
-	orrs r0, r2\n\
-	strh r0, [r4]\n\
-	subs r4, #2\n\
-	ldr r2, _0802F52C\n\
-	adds r0, r2, #0\n\
-_0802F4FE:\n\
-	strh r0, [r4]\n\
-	subs r4, #2\n\
-	adds r0, r5, #6\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-_0802F508:\n\
-	cmp r5, #5\n\
-	bhi _0802F524\n\
-	movs r2, #0xf0\n\
-	lsls r2, r2, #8\n\
-_0802F510:\n\
-	ldrh r0, [r4]\n\
-	adds r1, r2, #0\n\
-	ands r1, r0\n\
-	strh r1, [r4]\n\
-	subs r4, #2\n\
-	adds r0, r5, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	cmp r5, #5\n\
-	bls _0802F510\n\
-_0802F524:\n\
-	pop {r4, r5, r6}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0802F52C: .4byte 0x0000A1A2");
+  u16 *ptr = (u16 *)0x020100BA;
+  u16 *ptr2;
+  u8 i = 0;
+  if (gCardInfo.atk != 0xFFFF) {
+    ConvertU16ToDigitBuffer(gCardInfo.atk, DIGIT_FLAG_NONE);
+    *ptr = (gDigitBufferU16[4] + 0x195) | -0x3000;
+    ptr--;
+    *ptr = (gDigitBufferU16[3] + 0x195) | -0x3000;
+    ptr--;
+    *ptr = (gDigitBufferU16[2] + 0x195) | -0x3000;
+    ptr--;
+    *ptr = (gDigitBufferU16[1] + 0x195) | -0x3000;
+    ptr--;
+    if (gDigitBufferU16[0] == DIGIT_TERMINATOR) {
+      *ptr = 0xA1A1;
+      ptr--;
+      *ptr &= 0xF000;
+      ptr--;
+    } else {
+      *ptr = (gDigitBufferU16[0] + 0x195) | -0x3000;
+      ptr--;
+      *ptr = 0xA1A1;
+      ptr--;
+    }
+    i += 6;
+  }
+  ptr2 = (u16 *)0x020100FA;
+  for (; i <= 5; i++) {
+    *ptr &= 0xF000;
+    ptr--;
+  }
+  /* The two do-while(0) wrappers below are load-bearing for register allocation. */
+  do { ptr = ptr2; } while (0);
+  i = 0;
+  do {
+    if (gCardInfo.def != 0xFFFF) {
+      ConvertU16ToDigitBuffer(gCardInfo.def, DIGIT_FLAG_NONE);
+      *ptr = (gDigitBufferU16[4] + 0x195) | -0x3000;
+      ptr--;
+      *ptr = (gDigitBufferU16[3] + 0x195) | -0x3000;
+      ptr--;
+      *ptr = (gDigitBufferU16[2] + 0x195) | -0x3000;
+      ptr--;
+      *ptr = (gDigitBufferU16[1] + 0x195) | -0x3000;
+      ptr--;
+      if (gDigitBufferU16[0] == DIGIT_TERMINATOR) {
+        *ptr = 0xA1A2;
+        ptr--;
+        *ptr &= 0xF000;
+        ptr--;
+      } else {
+        *ptr = (gDigitBufferU16[0] + 0x195) | -0x3000;
+        ptr--;
+        *ptr = 0xA1A2;
+        ptr--;
+      }
+      i += 6;
+    }
+  } while (0);
+  for (; i <= 5; i++) {
+    *ptr &= 0xF000;
+    ptr--;
+  }
 }
 
 static void sub_802F530 (void) {

@@ -773,304 +773,134 @@ static void sub_800B884(void) {
     sub_8020968((void*)dst, 0x4081, 0x100);
 }
 
-NAKED
 static void sub_800BA04(void)
 {
-    asm_unified("\n\
-    push {r4, r5, r6, r7, lr}\n\
-	mov r7, sl\n\
-	mov r6, sb\n\
-	mov r5, r8\n\
-	push {r5, r6, r7}\n\
-	sub sp, #0x84\n\
-	ldr r0, _0800BA60\n\
-	ldr r6, [r0]\n\
-	adds r0, r6, #0\n\
-	bl GetCurrentLanguageString\n\
-	adds r6, r0, #0\n\
-	movs r0, #0\n\
-	mov ip, r0\n\
-	movs r5, #0\n\
-	movs r2, #0\n\
-	adds r3, r6, #0\n\
-	ldrb r0, [r3]\n\
-	cmp r0, #0\n\
-	beq _0800BA9A\n\
-	cmp r0, #0x24\n\
-	beq _0800BA9A\n\
-	movs r4, #0x40\n\
-	movs r1, #0x80\n\
-_0800BA34:\n\
-	movs r0, #0x40\n\
-	ands r0, r2\n\
-	cmp r0, #0\n\
-	bne _0800BA40\n\
-	adds r3, r6, r5\n\
-	mov sl, ip\n\
-_0800BA40:\n\
-	adds r0, r6, r5\n\
-	ldrb r0, [r0]\n\
-	lsls r0, r0, #0x18\n\
-	cmp r0, #0\n\
-	blt _0800BA72\n\
-	lsrs r0, r0, #0x18\n\
-	cmp r0, #0x20\n\
-	bne _0800BA64\n\
-	adds r0, r2, #0\n\
-	ands r0, r1\n\
-	cmp r0, #0\n\
-	bne _0800BA64\n\
-	movs r0, #0xbf\n\
-	ands r2, r0\n\
-	b _0800BA6A\n\
-	.align 2, 0\n\
-_0800BA60: .4byte gCardInfo\n\
-_0800BA64:\n\
-	orrs r2, r4\n\
-	lsls r0, r2, #0x18\n\
-	lsrs r2, r0, #0x18\n\
-_0800BA6A:\n\
-	adds r0, r5, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	b _0800BA7E\n\
-_0800BA72:\n\
-	adds r0, r5, #2\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	orrs r2, r4\n\
-	lsls r0, r2, #0x18\n\
-	lsrs r2, r0, #0x18\n\
-_0800BA7E:\n\
-	mov r0, ip\n\
-	adds r0, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r0, r0, #0x18\n\
-	mov ip, r0\n\
-	cmp r0, #0x1e\n\
-	bls _0800BA8E\n\
-	orrs r2, r1\n\
-_0800BA8E:\n\
-	adds r0, r6, r5\n\
-	ldrb r0, [r0]\n\
-	cmp r0, #0\n\
-	beq _0800BA9A\n\
-	cmp r0, #0x24\n\
-	bne _0800BA34\n\
-_0800BA9A:\n\
-	movs r7, #0\n\
-	mov r1, ip\n\
-	cmp r1, #0x1e\n\
-	bls _0800BAB4\n\
-	mov r2, sl\n\
-	subs r0, r1, r2\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r7, r0, #0x18\n\
-	movs r0, #0x80\n\
-	orrs r7, r0\n\
-	movs r4, #0x1e\n\
-	mov ip, r4\n\
-	b _0800BAB6\n\
-_0800BAB4:\n\
-	mov sl, ip\n\
-_0800BAB6:\n\
-	movs r2, #0\n\
-	movs r5, #0\n\
-	cmp r2, ip\n\
-	blo _0800BAC0\n\
-	b _0800BBDA\n\
-_0800BAC0:\n\
-	movs r0, #0x20\n\
-	mov r8, r0\n\
-_0800BAC4:\n\
-	movs r0, #3\n\
-	ands r0, r5\n\
-	adds r1, r5, #1\n\
-	mov sb, r1\n\
-	cmp r0, #2\n\
-	bne _0800BB30\n\
-	movs r0, #0x80\n\
-	ands r0, r7\n\
-	cmp r0, #0\n\
-	beq _0800BB30\n\
-	movs r4, #0\n\
-_0800BADA:\n\
-	movs r0, #0x7f\n\
-	ands r0, r7\n\
-	cmp r0, #0\n\
-	beq _0800BB18\n\
-	ldrb r0, [r3]\n\
-	add r1, sp, #0x7c\n\
-	strb r0, [r1]\n\
-	movs r0, #0\n\
-	ldrsb r0, [r3, r0]\n\
-	cmp r0, #0\n\
-	bge _0800BB00\n\
-	mov r0, sp\n\
-	adds r0, r0, r2\n\
-	ldrb r1, [r1]\n\
-	strb r1, [r0]\n\
-	adds r0, r2, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r2, r0, #0x18\n\
-	adds r3, #1\n\
-_0800BB00:\n\
-	mov r0, sp\n\
-	adds r1, r0, r2\n\
-	ldrb r0, [r3]\n\
-	strb r0, [r1]\n\
-	adds r0, r2, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r2, r0, #0x18\n\
-	adds r3, #1\n\
-	subs r0, r7, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r7, r0, #0x18\n\
-	b _0800BB26\n\
-_0800BB18:\n\
-	mov r1, sp\n\
-	adds r0, r1, r2\n\
-	mov r1, r8\n\
-	strb r1, [r0]\n\
-	adds r0, r2, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r2, r0, #0x18\n\
-_0800BB26:\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #1\n\
-	bls _0800BADA\n\
-_0800BB30:\n\
-	cmp r5, sl\n\
-	bhs _0800BB5E\n\
-	ldrb r1, [r6]\n\
-	movs r0, #0\n\
-	ldrsb r0, [r6, r0]\n\
-	cmp r0, #0\n\
-	bge _0800BB4C\n\
-	mov r4, sp\n\
-	adds r0, r4, r2\n\
-	strb r1, [r0]\n\
-	adds r0, r2, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r2, r0, #0x18\n\
-	adds r6, #1\n\
-_0800BB4C:\n\
-	mov r0, sp\n\
-	adds r1, r0, r2\n\
-	ldrb r0, [r6]\n\
-	strb r0, [r1]\n\
-	adds r0, r2, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r2, r0, #0x18\n\
-	adds r6, #1\n\
-	b _0800BB6C\n\
-_0800BB5E:\n\
-	mov r1, sp\n\
-	adds r0, r1, r2\n\
-	mov r4, r8\n\
-	strb r4, [r0]\n\
-	adds r0, r2, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r2, r0, #0x18\n\
-_0800BB6C:\n\
-	movs r0, #3\n\
-	ands r5, r0\n\
-	cmp r5, #3\n\
-	bne _0800BBCE\n\
-	movs r0, #0x80\n\
-	ands r0, r7\n\
-	cmp r0, #0\n\
-	beq _0800BBCE\n\
-	movs r4, #0\n\
-_0800BB7E:\n\
-	movs r0, #0x7f\n\
-	ands r0, r7\n\
-	cmp r0, #0\n\
-	beq _0800BBB6\n\
-	ldrb r1, [r3]\n\
-	movs r0, #0\n\
-	ldrsb r0, [r3, r0]\n\
-	cmp r0, #0\n\
-	bge _0800BB9E\n\
-	mov r5, sp\n\
-	adds r0, r5, r2\n\
-	strb r1, [r0]\n\
-	adds r0, r2, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r2, r0, #0x18\n\
-	adds r3, #1\n\
-_0800BB9E:\n\
-	mov r0, sp\n\
-	adds r1, r0, r2\n\
-	ldrb r0, [r3]\n\
-	strb r0, [r1]\n\
-	adds r0, r2, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r2, r0, #0x18\n\
-	adds r3, #1\n\
-	subs r0, r7, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r7, r0, #0x18\n\
-	b _0800BBC4\n\
-_0800BBB6:\n\
-	mov r1, sp\n\
-	adds r0, r1, r2\n\
-	mov r5, r8\n\
-	strb r5, [r0]\n\
-	adds r0, r2, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r2, r0, #0x18\n\
-_0800BBC4:\n\
-	adds r0, r4, #1\n\
-	lsls r0, r0, #0x18\n\
-	lsrs r4, r0, #0x18\n\
-	cmp r4, #1\n\
-	bls _0800BB7E\n\
-_0800BBCE:\n\
-	mov r1, sb\n\
-	lsls r0, r1, #0x18\n\
-	lsrs r5, r0, #0x18\n\
-	cmp r5, ip\n\
-	bhs _0800BBDA\n\
-	b _0800BAC4\n\
-_0800BBDA:\n\
-	mov r4, sp\n\
-	adds r0, r4, r2\n\
-	movs r1, #0\n\
-	strb r1, [r0]\n\
-	movs r0, #0x80\n\
-	ands r7, r0\n\
-	cmp r7, #0\n\
-	beq _0800BC00\n\
-	ldr r2, _0800BBF8\n\
-	ldr r0, _0800BBFC\n\
-	mov r1, sp\n\
-	bl CopyStringTilesToVRAMBuffer\n\
-	b _0800BC0A\n\
-	.align 2, 0\n\
-_0800BBF8: .4byte 0x00000801\n\
-_0800BBFC: .4byte 0x02004420\n\
-_0800BC00:\n\
-	ldr r2, _0800BC1C\n\
-	ldr r0, _0800BC20\n\
-	mov r1, sp\n\
-	bl CopyStringTilesToVRAMBuffer\n\
-_0800BC0A:\n\
-	add sp, #0x84\n\
-	pop {r3, r4, r5}\n\
-	mov r8, r3\n\
-	mov sb, r4\n\
-	mov sl, r5\n\
-	pop {r4, r5, r6, r7}\n\
-	pop {r0}\n\
-	bx r0\n\
-	.align 2, 0\n\
-_0800BC1C: .4byte 0x00000901\n\
-_0800BC20: .4byte 0x02004420");
-}
+    u8 buf[124];
+    const u8 *name;
+    const u8 *word;
+    u8 length;
+    u8 offset;
+    u8 flags;
+    u8 wordStart;
+    u8 remaining;
+    u8 k;
 
+    name = gCardInfo.name;
+    name = GetCurrentLanguageString(name);
+    length = 0;
+    offset = 0;
+    flags = 0;
+    word = name;
+    while (name[offset] != 0 && name[offset] != '$')
+    {
+        if (!(flags & 0x40))
+        {
+            word = name + offset;
+            wordStart = length;
+        }
+        if ((s8)name[offset] >= 0)
+        {
+            if (name[offset] == ' ' && !(flags & 0x80))
+                flags &= 0xBF;
+            else
+                flags |= 0x40;
+            offset++;
+        }
+        else
+        {
+            offset += 2;
+            flags |= 0x40;
+        }
+        length++;
+        if (length > 0x1E)
+            flags |= 0x80;
+    }
+    remaining = 0;
+    if (length > 0x1E)
+    {
+        remaining = length - wordStart;
+        remaining |= 0x80;
+        length = 0x1E;
+    }
+    else
+        wordStart = length;
+    // flags and offset are reused below as the output and character indexes
+    flags = 0;
+    offset = 0;
+    for (; offset < length; offset++)
+    {
+        if ((offset & 3) == 2 && (remaining & 0x80))
+        {
+            for (k = 0; k < 2; k++)
+            {
+                if ((remaining & 0x7F) != 0)
+                {
+                    if ((s8)*word < 0)
+                    {
+                        buf[flags] = *word;
+                        flags++;
+                        word++;
+                    }
+                    buf[flags] = *word;
+                    flags++;
+                    word++;
+                    remaining--;
+                }
+                else
+                {
+                    buf[flags] = ' ';
+                    flags++;
+                }
+            }
+        }
+        if (offset < wordStart)
+        {
+            if ((s8)*name < 0)
+            {
+                buf[flags] = *name;
+                flags++;
+                name++;
+            }
+            buf[flags] = *name;
+            flags++;
+            name++;
+        }
+        else
+        {
+            buf[flags] = ' ';
+            flags++;
+        }
+        if ((offset & 3) == 3 && (remaining & 0x80))
+        {
+            for (k = 0; k < 2; k++)
+            {
+                if ((remaining & 0x7F) != 0)
+                {
+                    if ((s8)*word < 0)
+                    {
+                        buf[flags] = *word;
+                        flags++;
+                        word++;
+                    }
+                    buf[flags] = *word;
+                    flags++;
+                    word++;
+                    remaining--;
+                }
+                else
+                {
+                    buf[flags] = ' ';
+                    flags++;
+                }
+            }
+        }
+    }
+    buf[flags] = 0;
+    if (remaining & 0x80)
+        CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32], buf, 0x801);
+    else
+        CopyStringTilesToVRAMBuffer(&gBgVram.cbb1[32], buf, 0x901);
+}
 /*
 static void sub_800BA04(void)
 {
