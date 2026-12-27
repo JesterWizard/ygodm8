@@ -274,7 +274,7 @@ static unsigned short ProcessInput (void) {
   return 0;
 }
 
-static void SelectCardsToBeTraded (void) {
+void SelectCardsToBeTraded (void) {
   BuildTradeTrunkCardList();
   if (HasNoCardsToTrade()) {
     ResetTradeMenuBlend();
@@ -297,7 +297,7 @@ static void SelectCardsToBeTraded (void) {
   }
 }
 
-static void ConfirmCardsToBeTraded (void) {
+void ConfirmCardsToBeTraded (void) {
   BuildTradeOfferCardList();
   if (HasNoTradeOfferCards()) {
     ResetTradeMenuBlend();
@@ -323,7 +323,7 @@ static void ConfirmCardsToBeTraded (void) {
 }
 
 // TryStartTrade
-static void TryStartTrade (void) {
+void TryStartTrade (void) {
   ResetTradeMenuBlend();
   PlayMusic(SFX_SELECT);
   ShowTradeSendingMessage();
@@ -336,7 +336,7 @@ static void TryStartTrade (void) {
     TradeFailed();
 }
 
-static void ExitTradeMenu (void) {
+void ExitTradeMenu (void) {
   PlayMusic(SFX_SELECT);
   UpdateTradeMainMenuBlendAndItems();
   FadeTradeMenuPalettesToBlack();
@@ -662,14 +662,14 @@ static unsigned short ProcessTradeSubmenuInputWithRepeat (void) {
   return 0;
 }
 
-static void ShowSelectedTrunkCardDetail (void) {
+void ShowSelectedTrunkCardDetail (void) {
   PlayMusic(SFX_SELECT);
   SetCardInfo(GetTradeTrunkCardIdAtCursorOffset(2));
   ShowCardDetailView();
   RestoreTradeQtyMenuScreenAfterDetail();
 }
 
-static void TransferOneTrunkCopyToTradeOffer (void) {
+void TransferOneTrunkCopyToTradeOffer (void) {
   u16 r4 = GetTradeTrunkCardIdAtCursorOffset(2);
   if (GetTradeTrunkQty(r4) < 2) {
     PlayMusic(SFX_FORBIDDEN);
@@ -687,7 +687,7 @@ static void TransferOneTrunkCopyToTradeOffer (void) {
   }
 }
 
-static void TransferAllButOneTrunkCopiesToTradeOffer (void) {
+void TransferAllButOneTrunkCopiesToTradeOffer (void) {
   u16 r5 = GetTradeTrunkCardIdAtCursorOffset(2);
   u8 temp = GetTradeTrunkQty(r5);
   if (temp < 2) {
@@ -707,7 +707,7 @@ static void TransferAllButOneTrunkCopiesToTradeOffer (void) {
   }
 }
 
-static void TransferOneTradeOfferCopyToTrunk (void) {
+void TransferOneTradeOfferCopyToTrunk (void) {
   u16 r4 = GetTradeTrunkCardIdAtCursorOffset(2);
   if (!WouldUnderflowTradeOfferQty(r4, 1)) {
     RemoveTradeOfferQty(r4, 1);
@@ -721,7 +721,7 @@ static void TransferOneTradeOfferCopyToTrunk (void) {
   }
 }
 
-static void TransferAllTradeOfferCopiesToTrunk (void) {
+void TransferAllTradeOfferCopiesToTrunk (void) {
   u16 r5 = GetTradeTrunkCardIdAtCursorOffset(2);
   u8 temp = gTradeState.offerQty[r5];
   if (temp) {
@@ -736,12 +736,12 @@ static void TransferAllTradeOfferCopiesToTrunk (void) {
   }
 }
 
-static void CancelTradeCardQtyMenu (void) {
+void CancelTradeCardQtyMenu (void) {
   PlayMusic(SFX_CANCEL);
   WaitForVBlank();
 }
 
-static void BuildTradeTrunkSortKeysByCardId (void) {
+void BuildTradeTrunkSortKeysByCardId (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u16 r1 = gTradeState.sortedCards[i];
@@ -752,7 +752,7 @@ static void BuildTradeTrunkSortKeysByCardId (void) {
   }
 }
 
-static void BuildTradeTrunkSortKeysByTotalQty (void) {
+void BuildTradeTrunkSortKeysByTotalQty (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -763,7 +763,7 @@ static void BuildTradeTrunkSortKeysByTotalQty (void) {
   }
 }
 
-static void BuildTradeTrunkSortKeysByAtk (void) {
+void BuildTradeTrunkSortKeysByAtk (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -776,7 +776,7 @@ static void BuildTradeTrunkSortKeysByAtk (void) {
   }
 }
 
-static void BuildTradeTrunkSortKeysByDef (void) {
+void BuildTradeTrunkSortKeysByDef (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -789,7 +789,7 @@ static void BuildTradeTrunkSortKeysByDef (void) {
   }
 }
 
-static void BuildTradeTrunkSortKeysByType (void) {
+void BuildTradeTrunkSortKeysByType (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -802,7 +802,7 @@ static void BuildTradeTrunkSortKeysByType (void) {
   }
 }
 
-static void BuildTradeTrunkSortKeysByAttribute (void) {
+void BuildTradeTrunkSortKeysByAttribute (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -815,7 +815,7 @@ static void BuildTradeTrunkSortKeysByAttribute (void) {
   }
 }
 
-static void BuildTradeTrunkSortKeysByName (void) {
+void BuildTradeTrunkSortKeysByName (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u16 r4 = gTradeState.sortedCards[i];
@@ -826,7 +826,7 @@ static void BuildTradeTrunkSortKeysByName (void) {
   }
 }
 
-static void BuildTradeTrunkSortKeysByLevel (void) {
+void BuildTradeTrunkSortKeysByLevel (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -839,7 +839,7 @@ static void BuildTradeTrunkSortKeysByLevel (void) {
   }
 }
 
-static void BuildTradeTrunkSortKeysByCost (void) {
+void BuildTradeTrunkSortKeysByCost (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u32 temp;
@@ -852,7 +852,7 @@ static void BuildTradeTrunkSortKeysByCost (void) {
   }
 }
 
-static void BuildTradeTrunkSortKeysByEffect (void) {
+void BuildTradeTrunkSortKeysByEffect (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u16 r4 = gTradeState.sortedCards[i];
@@ -1086,7 +1086,7 @@ static void SkipTradeReceivedCursorToNonZeroQtyCard (void) {
   }
 }
 
-static void BuildTradeReceivedSortKeysByCardId (void) {
+void BuildTradeReceivedSortKeysByCardId (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u16 r1 = gTradeState.sortedCards[i];
@@ -1097,7 +1097,7 @@ static void BuildTradeReceivedSortKeysByCardId (void) {
   }
 }
 
-static void BuildTradeReceivedSortKeysByAtk (void) {
+void BuildTradeReceivedSortKeysByAtk (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -1110,7 +1110,7 @@ static void BuildTradeReceivedSortKeysByAtk (void) {
   }
 }
 
-static void BuildTradeReceivedSortKeysByDef (void) {
+void BuildTradeReceivedSortKeysByDef (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -1123,7 +1123,7 @@ static void BuildTradeReceivedSortKeysByDef (void) {
   }
 }
 
-static void BuildTradeReceivedSortKeysByType (void) {
+void BuildTradeReceivedSortKeysByType (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -1136,7 +1136,7 @@ static void BuildTradeReceivedSortKeysByType (void) {
   }
 }
 
-static void BuildTradeReceivedSortKeysByAttribute (void) {
+void BuildTradeReceivedSortKeysByAttribute (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -1149,7 +1149,7 @@ static void BuildTradeReceivedSortKeysByAttribute (void) {
   }
 }
 
-static void BuildTradeReceivedSortKeysByName (void) {
+void BuildTradeReceivedSortKeysByName (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u16 r4 = gTradeState.sortedCards[i];
@@ -1160,7 +1160,7 @@ static void BuildTradeReceivedSortKeysByName (void) {
   }
 }
 
-static void BuildTradeReceivedSortKeysByLevel (void) {
+void BuildTradeReceivedSortKeysByLevel (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     int temp;
@@ -1173,7 +1173,7 @@ static void BuildTradeReceivedSortKeysByLevel (void) {
   }
 }
 
-static void BuildTradeReceivedSortKeysByCost (void) {
+void BuildTradeReceivedSortKeysByCost (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u32 temp;
@@ -1186,7 +1186,7 @@ static void BuildTradeReceivedSortKeysByCost (void) {
   }
 }
 
-static void BuildTradeReceivedSortKeysByEffect (void) {
+void BuildTradeReceivedSortKeysByEffect (void) {
   u32 i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     u16 r4 = gTradeState.sortedCards[i];

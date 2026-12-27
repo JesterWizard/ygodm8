@@ -666,16 +666,332 @@ sNextMothEvolution:
     .incbin "baserom.gba", 0xE0C6B8, 0x8
     .global sPermanentEffects
 sPermanentEffects:
-    .incbin "baserom.gba", 0xE0C6C0, 0x140
+    .4byte ActivateNoPermanentEffect+1
+    .4byte Jinzo+1
+    .4byte SliferTheSkyDragon+1
+    .4byte DragonCaptureJar+1
+    .4byte ActivateCastleOfDarkIllusions+1
+    .4byte PumpkingTheKingOfGhosts+1
+    .4byte ActivateHarpieLady+1
+    .4byte HarpieLadySisters+1
+    .4byte ActivateCyberHarpie+1
+    .4byte MysticalElf+1
+    .4byte DungeonTamer+1
+    .4byte MammothGraveyard+1
+    .4byte ActivateDarkMagicianGirl+1
+    .4byte ActivateToonDarkMagicianGirl+1
+    .4byte WodanTheResidentOfTheForest+1
+    .4byte SwampBattleguard+1
+    .4byte LavaBattleguard+1
+    .4byte MWarrior1+1
+    .4byte MWarrior2+1
+    .4byte LabyrinthTank+1
+    .4byte Hoshiningen+1
+    .4byte WitchsApprentice+1
+    .4byte InsectQueen+1
+    .4byte BusterBlader+1
+    .4byte MasterOfDragonSoldier+1
+    .4byte ActivateThunderNyanNyanDestroySelf+1
+    .4byte MessengerOfPeace_LockMonsters+1
+    .4byte ActivateDestinyBoard+1
+    .4byte ActivateHelpoemer+1
+    .4byte LavaGolem_Summon+1
+    .4byte DarkJeroid+1
+    .4byte BladeKnight+1
+    .4byte DarkPaladin+1
+    .4byte JamBreedingMachine_BlockSummoning+1
+    .4byte ActivateViserDes+1
+    .4byte TheWingedDragonOfRaPhoenixMode_Resurrect+1
+    .4byte ActivateNewdoria+1
+    .4byte MachineKing+1
+    .4byte PerfectMachineKing+1
+    .4byte CommandAngel+1
+    .4byte NightmarePenguin+1
+    .4byte ActivateBerserkDragon+1
+    .4byte ActivateMirageKnight+1
+    .4byte DarkFlareKnight+1
+    .4byte ActivateVampireLord+1
+    .4byte ActivateDifferentDimensionDragon+1
+    .4byte ExodiaNecross_DestroySelf+1
+    .4byte EffectSpiritMessage_DestroySelf+1
+    .4byte ActivateSpiritMessageNDestroySelf+1
+    .4byte ActivateSpiritMessageADestroySelf+1
+    .4byte ActivateSpiritMessageLDestroySelf+1
+    .4byte ActivateSatelliteCannon+1
+    .4byte EmptyFunc_8029968+1
+    .4byte EmptyFunc_802996C+1
+    .4byte EmptyFunc_8029970+1
+    .4byte EmptyFunc_8029974+1
+    .4byte EmptyFunc_8029978+1
+    .4byte EmptyFunc_802997C+1
+    .4byte EmptyFunc_8029980+1
+    .4byte EmptyFunc_8029984+1
+    .4byte EmptyFunc_8029988+1
+    .4byte EmptyFunc_802998C+1
+    .4byte EmptyFunc_8029990+1
+    .4byte EmptyFunc_8029994+1
+    .4byte EmptyFunc_8029998+1
+    .4byte EmptyFunc_802999C+1
+    .4byte EmptyFunc_80299A0+1
+    .4byte EmptyFunc_80299A4+1
+    .4byte EmptyFunc_80299A8+1
+    .4byte EmptyFunc_80299AC+1
+    .4byte EmptyFunc_80299B0+1
+    .4byte EmptyFunc_80299B4+1
+    .4byte EmptyFunc_80299B8+1
+    .4byte EmptyFunc_80299BC+1
+    .4byte EmptyFunc_80299C0+1
+    .4byte EmptyFunc_80299C4+1
+    .4byte EmptyFunc_80299C8+1
+    .4byte EmptyFunc_80299CC+1
+    .4byte EmptyFunc_80299D0+1
+    .4byte EmptyFunc_80299D4+1
     .global gPermanentEffectRetHandlersB
 gPermanentEffectRetHandlersB:
-    .incbin "baserom.gba", 0xE0C800, 0x140
+    .4byte CheckNoPermanentEffect+1
+    .4byte ConditionJinzo+1
+    .4byte ConditionSliferTheSkyDragon+1
+    .4byte ConditionDragonCaptureJar+1
+    .4byte CheckCastleOfDarkIllusions+1
+    .4byte ConditionPumpkingTheKingOfGhosts+1
+    .4byte CheckHarpieLadyHarpyPetDragonPresent+1
+    .4byte CheckHarpieLadySistersHarpyPetDragonPresent+1
+    .4byte CheckCyberHarpieHarpyPetDragonPresent+1
+    .4byte ConditionMysticalElf+1
+    .4byte ConditionMonsterTamer+1
+    .4byte CheckMammothGraveyardOpponentMonsterPresent+1
+    .4byte CheckDarkMagicianGirlGraveyardMagicianPresent+1
+    .4byte CheckToonDarkMagicianGirlGraveyardMagicianPresent+1
+    .4byte ConditionWodanTheResidentOfTheForest+1
+    .4byte ConditionSwampBattleguard+1
+    .4byte ConditionLavaBattleguard+1
+    .4byte ConditionMWarrior1+1
+    .4byte ConditionMWarrior2+1
+    .4byte ConditionLabyrinthTank+1
+    .4byte CheckHoshiningenLightOrShadowMonsterPresent+1
+    .4byte CheckWitchsApprenticeLightOrShadowMonsterPresent+1
+    .4byte CheckInsectQueenOnMonsterRow+1
+    .4byte ConditionBusterBlader+1
+    .4byte CheckMasterOfDragonSoldierOnMonsterRow+1
+    .4byte ConditionThunderNyanNyan+1
+    .4byte ConditionMessengerOfPeace_LockMonsters+1
+    .4byte CheckDestinyBoard+1
+    .4byte CheckHelpoemer+1
+    .4byte ConditionLavaGolem_Summon+1
+    .4byte CheckDarkJeroidOpponentMonsterPresent+1
+    .4byte CheckBladeKnightOpponentHandMostlyEmpty+1
+    .4byte ConditionMasterOfDragonSoldier+1
+    .4byte ConditionJamBreedingMachine_BlockSummoning+1
+    .4byte CheckViserDes+1
+    .4byte ConditionTheWingedDragonOfRaPhoenixMode_Resurrect+1
+    .4byte CheckNewdoria+1
+    .4byte CheckMachineKingOnMonsterRow+1
+    .4byte CheckPerfectMachineKingOnMonsterRow+1
+    .4byte ConditionCommandAngel+1
+    .4byte ConditionNightmarePenguin+1
+    .4byte CheckBerserkDragon+1
+    .4byte CheckMirageKnight+1
+    .4byte ConditionDarkFlareKnight+1
+    .4byte CheckVampireLord+1
+    .4byte CheckDifferentDimensionDragon+1
+    .4byte ConditionExodiaNecross_DestroySelf+1
+    .4byte ConditionSpiritMessage1_DestroySelf+1
+    .4byte ConditionSpiritMessage2_DestroySelf+1
+    .4byte ConditionSpiritMessage3_DestroySelf+1
+    .4byte ConditionSpiritMessage4_DestroySelf+1
+    .4byte CheckSatelliteCannon+1
+    .4byte EmptyFunc_802AA80+1
+    .4byte EmptyFunc_802AA84+1
+    .4byte EmptyFunc_802AA88+1
+    .4byte EmptyFunc_802AA8C+1
+    .4byte EmptyFunc_802AA90+1
+    .4byte EmptyFunc_802AA94+1
+    .4byte EmptyFunc_802AA98+1
+    .4byte EmptyFunc_802AA9C+1
+    .4byte EmptyFunc_802AAA0+1
+    .4byte EmptyFunc_802AAA4+1
+    .4byte EmptyFunc_802AAA8+1
+    .4byte EmptyFunc_802AAAC+1
+    .4byte EmptyFunc_802AAB0+1
+    .4byte EmptyFunc_802AAB4+1
+    .4byte EmptyFunc_802AAB8+1
+    .4byte EmptyFunc_802AABC+1
+    .4byte EmptyFunc_802AAC0+1
+    .4byte EmptyFunc_802AAC4+1
+    .4byte EmptyFunc_802AAC8+1
+    .4byte EmptyFunc_802AACC+1
+    .4byte EmptyFunc_802AAD0+1
+    .4byte EmptyFunc_802AAD4+1
+    .4byte EmptyFunc_802AAD8+1
+    .4byte EmptyFunc_802AADC+1
+    .4byte EmptyFunc_802AAE0+1
+    .4byte EmptyFunc_802AAE4+1
+    .4byte EmptyFunc_802AAE8+1
+    .4byte EmptyFunc_802AAEC+1
     .global gPermanentEffectHandlers
 gPermanentEffectHandlers:
-    .incbin "baserom.gba", 0xE0C940, 0x140
+    .4byte EffectNone+1
+    .4byte EffectJinzo+1
+    .4byte EffectSliferTheSkyDragon+1
+    .4byte EffectDragonCaptureJar_turn_effect+1
+    .4byte EffectCastleOfDarkIllusions+1
+    .4byte EffectPumpkingTheKingOfGhosts+1
+    .4byte Effect_HARPIE_LADY+1
+    .4byte EffectHARPIE_LADY_SISTERS+1
+    .4byte EffectCYBER_HARPIE+1
+    .4byte EffectMYSTICAL_ELF+1
+    .4byte EffectMONSTER_TAMER+1
+    .4byte EffectMAMMOTH_GRAVEYARD+1
+    .4byte EffectDARK_MAGICIAN_GIRL+1
+    .4byte EffectTOON_DARK_MAGICIAN_GIRL+1
+    .4byte EffectWODAN_THE_RESIDENT_OF_THE_FOREST+1
+    .4byte EffectSWAMP_BATTLEGUARD+1
+    .4byte EffectLAVA_BATTLEGUARD+1
+    .4byte EffectM_WARRIOR_1+1
+    .4byte EffectM_WARRIOR_2+1
+    .4byte EffectLABYRINTH_TANK+1
+    .4byte EffectHOSHININGEN+1
+    .4byte EffectWITCHS_APPRENTICE+1
+    .4byte EffectINSECT_QUEEN+1
+    .4byte EffectBUSTER_BLADER+1
+    .4byte EffectMASTER_OF_DRAGON_SOLDIER+1
+    .4byte EffectTHUNDER_NYAN_NYAN+1
+    .4byte EffectMessengerOfPeace_SubtractLifePoints+1
+    .4byte EffectDestinyBoard_turn_effect+1
+    .4byte EffectHelpoemer+1
+    .4byte EffectLavaGolem_SubtractLifePoints+1
+    .4byte EffectDARK_JEROID+1
+    .4byte EffectBLADE_KNIGHT+1
+    .4byte EffectDARK_PALADIN+1
+    .4byte EffectJamBreedingMachine+1
+    .4byte EffectViserDes+1
+    .4byte EffectTHE_WINGED_DRAGON_OF_RA_PHOENIX_MODE+1
+    .4byte EffectNewdoria+1
+    .4byte EffectMACHINE_KING+1
+    .4byte EffectPERFECT_MACHINE_KING+1
+    .4byte EffectCOMMAND_ANGEL+1
+    .4byte EffectNIGHTMARE_PENGUIN+1
+    .4byte EffectBerserkDragon+1
+    .4byte EffectMirageKnight+1
+    .4byte EffectDARK_FLARE_KNIGHT+1
+    .4byte EffectVampireLord+1
+    .4byte EffectDifferentDimensionDragon+1
+    .4byte EffectExodiaNecross_PowerUp+1
+    .4byte EffectSPIRIT_MESSAGE_I+1
+    .4byte EffectSPIRIT_MESSAGE_N+1
+    .4byte EffectSPIRIT_MESSAGE_A+1
+    .4byte EffectSPIRIT_MESSAGE_L+1
+    .4byte EffectSatelliteCannon+1
+    .4byte EmptyFunc_802BAB4+1
+    .4byte EmptyFunc_802BAB8+1
+    .4byte EmptyFunc_802BABC+1
+    .4byte EmptyFunc_802BAC0+1
+    .4byte EmptyFunc_802BAC4+1
+    .4byte EmptyFunc_802BAC8+1
+    .4byte EmptyFunc_802BACC+1
+    .4byte EmptyFunc_802BAD0+1
+    .4byte EmptyFunc_802BAD4+1
+    .4byte EmptyFunc_802BAD8+1
+    .4byte EmptyFunc_802BADC+1
+    .4byte EmptyFunc_802BAE0+1
+    .4byte EmptyFunc_802BAE4+1
+    .4byte EmptyFunc_802BAE8+1
+    .4byte EmptyFunc_802BAEC+1
+    .4byte EmptyFunc_802BAF0+1
+    .4byte EmptyFunc_802BAF4+1
+    .4byte EmptyFunc_802BAF8+1
+    .4byte EmptyFunc_802BAFC+1
+    .4byte EmptyFunc_802BB00+1
+    .4byte EmptyFunc_802BB04+1
+    .4byte EmptyFunc_802BB08+1
+    .4byte EmptyFunc_802BB0C+1
+    .4byte EmptyFunc_802BB10+1
+    .4byte EmptyFunc_802BB14+1
+    .4byte EmptyFunc_802BB18+1
+    .4byte EmptyFunc_802BB1C+1
+    .4byte EmptyFunc_802BB20+1
     .global gPermanentEffectRetHandlers
 gPermanentEffectRetHandlers:
-    .incbin "baserom.gba", 0xE0CA80, 0x140
+    .4byte ConditionEffectNone+1
+    .4byte ConditionJinzo_turn_effect+1
+    .4byte ConditionSliferTheSkyDragon_turn_effect+1
+    .4byte ConditionDRAGON_CAPTURE_JAR+1
+    .4byte ConditionCastleOfDarkIllusions+1
+    .4byte ConditionPUMPKING_THE_KING_OF_GHOSTS+1
+    .4byte ConditionHARPIE_LADY+1
+    .4byte ConditionHARPIE_LADY_SISTERS+1
+    .4byte ConditionCYBER_HARPIE+1
+    .4byte ConditionMYSTICAL_ELF+1
+    .4byte ConditionMONSTER_TAMER+1
+    .4byte ConditionMAMMOTH_GRAVEYARD+1
+    .4byte ConditionDARK_MAGICIAN_GIRL+1
+    .4byte ConditionTOON_DARK_MAGICIAN_GIRL+1
+    .4byte ConditionWODAN_THE_RESIDENT_OF_THE_FOREST+1
+    .4byte ConditionSWAMP_BATTLEGUARD+1
+    .4byte ConditionLAVA_BATTLEGUARD+1
+    .4byte ConditionM_WARRIOR_1+1
+    .4byte ConditionM_WARRIOR_2+1
+    .4byte ConditionLABYRINTH_TANK+1
+    .4byte ConditionHOSHININGEN+1
+    .4byte ConditionWITCHS_APPRENTICE+1
+    .4byte ConditionINSECT_QUEEN+1
+    .4byte ConditionBUSTER_BLADER+1
+    .4byte ConditionMASTER_OF_DRAGON_SOLDIER+1
+    .4byte ConditionTHUNDER_NYAN_NYAN+1
+    .4byte ConditionMESSENGER_OF_PEACE+1
+    .4byte ConditionDestinyBoard_NewLetter+1
+    .4byte ConditionHelpoemer+1
+    .4byte ConditionLAVA_GOLEM+1
+    .4byte ConditionDARK_JEROID+1
+    .4byte ConditionBLADE_KNIGHT+1
+    .4byte ConditionDARK_PALADIN+1
+    .4byte ConditionJamBreedingMachine_Summon+1
+    .4byte ConditionViserDes+1
+    .4byte ConditionTHE_WINGED_DRAGON_OF_RA_PHOENIX_MODE+1
+    .4byte ConditionNewdoria+1
+    .4byte ConditionMACHINE_KING+1
+    .4byte ConditionPERFECT_MACHINE_KING+1
+    .4byte ConditionCOMMAND_ANGEL+1
+    .4byte ConditionNIGHTMARE_PENGUIN+1
+    .4byte ConditionBERSERK_DRAGON+1
+    .4byte ConditionMIRAGE_KNIGHT+1
+    .4byte ConditionDARK_FLARE_KNIGHT+1
+    .4byte ConditionVAMPIRE_LORD+1
+    .4byte ConditionDIFFERENT_DIMENSION_DRAGON+1
+    .4byte ConditionExodiaNecross_PowerUp+1
+    .4byte ConditionSPIRIT_MESSAGE_I+1
+    .4byte ConditionSPIRIT_MESSAGE_N+1
+    .4byte ConditionSPIRIT_MESSAGE_A+1
+    .4byte ConditionSPIRIT_MESSAGE_L+1
+    .4byte ConditionSatelliteCannon+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot52+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot53+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot54+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot55+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot56+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot57+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot58+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot59+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot60+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot61+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot62+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot63+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot64+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot65+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot66+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot67+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot68+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot69+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot70+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot71+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot72+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot73+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot74+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot75+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot76+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot77+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot78+1
+    .4byte ReturnFalseForUnusedTurnEffectConditionSlot79+1
     .global gCardAttributeStrings
 gCardAttributeStrings:
     .incbin "baserom.gba", 0xE0CBC0, 0x30
@@ -690,7 +1006,64 @@ gSortRangeStack:
     .incbin "baserom.gba", 0xE0CC24, 0x4
     .global gCardSortFuncs
 gCardSortFuncs:
-    .incbin "baserom.gba", 0xE0CC28, 0xE8
+    .4byte CopyCardSortContextCardsToSortableEntries+1
+    .4byte BuildSortKeysByNumberFromRomCardList+1
+    .4byte BuildSortKeysByName+1
+    .4byte CopyRomCardListToSortableEntriesMode3+1
+    .4byte CopyRomCardListToSortableEntriesMode4+1
+    .4byte CopyRomCardListToSortableEntriesMode5+1
+    .4byte CopyRomCardListToSortableEntriesMode6+1
+    .4byte BuildSortKeysByCost+1
+    .4byte BuildSortKeysByTrunkQty+1
+    .4byte BuildBuyShopSortKeysByBuyPrice+1
+    .4byte BuildSellShopSortKeysBySellPrice+1
+    .4byte BuildSortKeysByLevel+1
+    .4byte BuildTrunkOwnedSortKeysByCardId+1
+    .4byte BuildTrunkOwnedSortKeysByName+1
+    .4byte BuildTrunkOwnedSortKeysByAtk+1
+    .4byte BuildTrunkOwnedSortKeysByDef+1
+    .4byte BuildTrunkOwnedSortKeysByType+1
+    .4byte BuildTrunkOwnedSortKeysByAttribute+1
+    .4byte BuildTrunkOwnedSortKeysByCost+1
+    .4byte BuildTrunkOwnedSortKeysByLevel+1
+    .4byte BuildBuyShopSortKeysByCardId+1
+    .4byte BuildBuyShopSortKeysByName+1
+    .4byte BuildBuyShopSortKeysByAtk+1
+    .4byte BuildBuyShopSortKeysByDef+1
+    .4byte BuildBuyShopSortKeysByType+1
+    .4byte BuildBuyShopSortKeysByAttribute+1
+    .4byte BuildBuyShopSortKeysByCost+1
+    .4byte BuildBuyShopSortKeysByLevel+1
+    .4byte BuildSellShopSortKeysByCardId+1
+    .4byte BuildSellShopSortKeysByName+1
+    .4byte BuildSellShopSortKeysByAtk+1
+    .4byte BuildSellShopSortKeysByDef+1
+    .4byte BuildSellShopSortKeysByType+1
+    .4byte BuildSellShopSortKeysByAttribute+1
+    .4byte BuildSellShopSortKeysByCost+1
+    .4byte BuildSellShopSortKeysByLevel+1
+    .4byte BuildDeckSortKeysByCardId+1
+    .4byte BuildDeckSortKeysByName+1
+    .4byte BuildDeckSortKeysByAtk+1
+    .4byte BuildDeckSortKeysByDef+1
+    .4byte BuildDeckSortKeysByType+1
+    .4byte BuildDeckSortKeysByAttribute+1
+    .4byte BuildDeckSortKeysByQty+1
+    .4byte BuildDeckSortKeysByCost+1
+    .4byte BuildDeckSortKeysByLevel+1
+    .4byte BuildTrunkSortKeysByCardId+1
+    .4byte BuildTrunkSortKeysByName+1
+    .4byte BuildTrunkSortKeysByAtk+1
+    .4byte BuildTrunkSortKeysByDef+1
+    .4byte BuildTrunkSortKeysByType+1
+    .4byte BuildTrunkSortKeysByAttribute+1
+    .4byte BuildTrunkSortKeysByTotalQty+1
+    .4byte BuildTrunkSortKeysByCost+1
+    .4byte BuildTrunkSortKeysByLevel+1
+    .4byte BuildTrunkSortKeysByEffect+1
+    .4byte BuildDeckSortKeysByEffect+1
+    .4byte BuildSellShopSortKeysByEffect+1
+    .4byte BuildBuyShopSortKeysByEffect+1
     .global gSaveBuffer
 gSaveBuffer:
     .incbin "baserom.gba", 0xE0CD10, 0x4
@@ -731,34 +1104,84 @@ gTitleBldAlphaTable:
     .incbin "baserom.gba", 0xE0CDB4, 0x3C
     .global gTradeMenuFuncs
 gTradeMenuFuncs:
-    .incbin "baserom.gba", 0xE0CDF0, 0x10
+    .4byte SelectCardsToBeTraded+1
+    .4byte ConfirmCardsToBeTraded+1
+    .4byte TryStartTrade+1
+    .4byte ExitTradeMenu+1
     .global gTradeMenuPhaseFuncs
 gTradeMenuPhaseFuncs:
-    .incbin "baserom.gba", 0xE0CE00, 0x18
+    .4byte ShowSelectedTrunkCardDetail+1
+    .4byte TransferOneTrunkCopyToTradeOffer+1
+    .4byte TransferOneTradeOfferCopyToTrunk+1
+    .4byte CancelTradeCardQtyMenu+1
+    .4byte TransferAllButOneTrunkCopiesToTradeOffer+1
+    .4byte TransferAllTradeOfferCopiesToTrunk+1
     .global gTradeSortHandlersTrunk
 gTradeSortHandlersTrunk:
-    .incbin "baserom.gba", 0xE0CE18, 0x28
+    .4byte BuildTradeTrunkSortKeysByCardId+1
+    .4byte BuildTradeTrunkSortKeysByName+1
+    .4byte BuildTradeTrunkSortKeysByAtk+1
+    .4byte BuildTradeTrunkSortKeysByDef+1
+    .4byte BuildTradeTrunkSortKeysByType+1
+    .4byte BuildTradeTrunkSortKeysByAttribute+1
+    .4byte BuildTradeTrunkSortKeysByTotalQty+1
+    .4byte BuildTradeTrunkSortKeysByCost+1
+    .4byte BuildTradeTrunkSortKeysByLevel+1
+    .4byte BuildTradeTrunkSortKeysByEffect+1
     .global gTradeSortHandlersReceived
 gTradeSortHandlersReceived:
-    .incbin "baserom.gba", 0xE0CE40, 0x28
+    .4byte BuildTradeReceivedSortKeysByCardId+1
+    .4byte BuildTradeReceivedSortKeysByName+1
+    .4byte BuildTradeReceivedSortKeysByAtk+1
+    .4byte BuildTradeReceivedSortKeysByDef+1
+    .4byte BuildTradeReceivedSortKeysByType+1
+    .4byte BuildTradeReceivedSortKeysByAttribute+1
+    .4byte BuildTradeReceivedSortKeysByQty+1
+    .4byte BuildTradeReceivedSortKeysByCost+1
+    .4byte BuildTradeReceivedSortKeysByLevel+1
+    .4byte BuildTradeReceivedSortKeysByEffect+1
     .global gTradeSortHandlersOffer
 gTradeSortHandlersOffer:
-    .incbin "baserom.gba", 0xE0CE68, 0x28
+    .4byte BuildTradeOfferSortKeysByCardId+1
+    .4byte BuildTradeOfferSortKeysByName+1
+    .4byte BuildTradeOfferSortKeysByAtk+1
+    .4byte BuildTradeOfferSortKeysByDef+1
+    .4byte BuildTradeOfferSortKeysByType+1
+    .4byte BuildTradeOfferSortKeysByAttribute+1
+    .4byte BuildTradeOfferSortKeysByQty+1
+    .4byte BuildTradeOfferSortKeysByCost+1
+    .4byte BuildTradeOfferSortKeysByLevel+1
+    .4byte BuildTradeOfferSortKeysByEffect+1
     .global gTradeCursorHandlersA
 gTradeCursorHandlersA:
-    .incbin "baserom.gba", 0xE0CE90, 0x10
+    .4byte DrawTradeTrunkCardAtkDef+1
+    .4byte DrawTradeTrunkCardTypeAttribute+1
+    .4byte DrawTradeTrunkCardCost+1
+    .4byte DrawTradeTrunkCardBlankInfoTiles+1
     .global gTradeCursorHandlersC
 gTradeCursorHandlersC:
-    .incbin "baserom.gba", 0xE0CEA0, 0x10
+    .4byte DrawTradeReceivedCardAtkDef+1
+    .4byte DrawTradeReceivedCardTypeAttribute+1
+    .4byte DrawTradeReceivedCardCost+1
+    .4byte DrawTradeReceivedCardBlankInfoTiles+1
     .global gTradeCursorHandlersB
 gTradeCursorHandlersB:
-    .incbin "baserom.gba", 0xE0CEB0, 0x10
+    .4byte DrawTradeOfferCardAtkDef+1
+    .4byte DrawTradeOfferCardTypeAttribute+1
+    .4byte DrawTradeMenuCardCost+1
+    .4byte DrawTradeOfferCardBlankInfoTiles+1
     .global gTradeFuncsA
 gTradeFuncsA:
-    .incbin "baserom.gba", 0xE0CEC0, 0x8
+    .4byte ShowTradeReceivedCardDetail+1
+    .4byte ExitTradeReceivedSubmenu+1
     .global gTradeOfferCursorFuncs
 gTradeOfferCursorFuncs:
-    .incbin "baserom.gba", 0xE0CEC8, 0x18
+    .4byte ShowTradeOfferCardDetail+1
+    .4byte ReturnOneTradeOfferCopyToTrunk+1
+    .4byte ExitTradeOfferSubmenu+1
+    .4byte ExitTradeOfferSubmenu+1
+    .4byte ReturnAllTradeOfferCopiesToTrunk+1
+    .4byte ExitTradeOfferSubmenu+1
     .global gCardTypeStrings
 gCardTypeStrings:
     .incbin "baserom.gba", 0xE0CEE0, 0x60

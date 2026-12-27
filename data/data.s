@@ -871,7 +871,20 @@ sin_cos_table:
 
     .global gRomTileRows_010
 gRomTileRows_010:
-    .incbin "baserom.gba", 0x89154, 0x38
+    .4byte HandleVBlankInterrupt+1
+    .4byte HandleHBlankInterrupt+1
+    .4byte HandleTimer3Interrupt+1
+    .4byte HandleSerialInterrupt+1
+    .4byte DoNothingCallback+1
+    .4byte DoNothingCallback+1
+    .4byte DoNothingCallback+1
+    .4byte DoNothingCallback+1
+    .4byte DoNothingCallback+1
+    .4byte DoNothingCallback+1
+    .4byte DoNothingCallback+1
+    .4byte DoNothingCallback+1
+    .4byte DoNothingCallback+1
+    .4byte DoNothingCallback+1
 
 //code_8008030.c end
 

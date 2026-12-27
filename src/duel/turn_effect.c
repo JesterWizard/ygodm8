@@ -253,7 +253,7 @@ static void CheckBoardForTurnEffects (void) {
   StopSongByNumber(375);
 }
 
-static void EffectCastleOfDarkIllusions (void) {
+void EffectCastleOfDarkIllusions (void) {
   unsigned char i;
 
   gDuel.field = FIELD_YAMI;
@@ -283,7 +283,7 @@ static void EffectCastleOfDarkIllusions (void) {
   }
 }
 
-static void EffectDestinyBoard (void) {
+void EffectDestinyBoard_turn_effect (void) {
   unsigned char zone;
   unsigned short flags;
 
@@ -316,7 +316,7 @@ static void EffectDestinyBoard (void) {
   }
 }
 
-static void EffectJamBreedingMachine (void) {
+void EffectJamBreedingMachine (void) {
   if (gActiveEffect.turnRow != 3)
     return;
   FlipCardFaceUp(gTurnZones[gActiveEffect.turnRow][gActiveEffect.col]);
@@ -332,7 +332,7 @@ static void EffectJamBreedingMachine (void) {
   }
 }
 
-static void EffectMirageKnight (void) {
+void EffectMirageKnight (void) {
   struct DuelCard* ptr;
 
   if (gActiveEffect.turnRow != 1)
@@ -369,7 +369,7 @@ static void EffectMirageKnight (void) {
   }
 }
 
-static void EffectVampireLord (void) {
+void EffectVampireLord (void) {
   u16 temp;
   struct DuelCard* ptr;
 
@@ -395,7 +395,7 @@ static void EffectVampireLord (void) {
   }
 }
 
-static void EffectDifferentDimensionDragon (void) {
+void EffectDifferentDimensionDragon (void) {
   u16 temp;
   struct DuelCard* ptr;
 
@@ -438,84 +438,84 @@ static void TryActivatingTurnEffect (void) {
   gPermanentEffectHandlers[gCardInfo.permanentEffectId]();
 }
 
-static void EffectNone (void) {
+void EffectNone (void) {
 }
 
-static void EffectJinzo (void) {
+void EffectJinzo (void) {
 }
 
-static void EffectSliferTheSkyDragon (void) {
+void EffectSliferTheSkyDragon (void) {
 }
 
-static void EffectDragonCaptureJar (void) {
+void EffectDragonCaptureJar_turn_effect (void) {
 }
 
-static void EffectPumpkingTheKingOfGhosts (void) {
+void EffectPumpkingTheKingOfGhosts (void) {
 }
 
-static void Effect_HARPIE_LADY (void) {
+void Effect_HARPIE_LADY (void) {
 }
 
-static void EffectHARPIE_LADY_SISTERS (void) {
+void EffectHARPIE_LADY_SISTERS (void) {
 }
 
-static void EffectCYBER_HARPIE (void) {
+void EffectCYBER_HARPIE (void) {
 }
 
-static void EffectMYSTICAL_ELF (void) {
+void EffectMYSTICAL_ELF (void) {
 }
 
-static void EffectMONSTER_TAMER (void) {
+void EffectMONSTER_TAMER (void) {
 }
 
-static void EffectMAMMOTH_GRAVEYARD (void) {
+void EffectMAMMOTH_GRAVEYARD (void) {
 }
 
-static void EffectDARK_MAGICIAN_GIRL (void) {
+void EffectDARK_MAGICIAN_GIRL (void) {
 }
 
-static void EffectTOON_DARK_MAGICIAN_GIRL (void) {
+void EffectTOON_DARK_MAGICIAN_GIRL (void) {
 }
 
-static void EffectWODAN_THE_RESIDENT_OF_THE_FOREST (void) {
+void EffectWODAN_THE_RESIDENT_OF_THE_FOREST (void) {
 }
 
-static void EffectSWAMP_BATTLEGUARD (void) {
+void EffectSWAMP_BATTLEGUARD (void) {
 }
 
-static void EffectLAVA_BATTLEGUARD (void) {
+void EffectLAVA_BATTLEGUARD (void) {
 }
 
-static void EffectM_WARRIOR_1 (void) {
+void EffectM_WARRIOR_1 (void) {
 }
 
-static void EffectM_WARRIOR_2 (void) {
+void EffectM_WARRIOR_2 (void) {
 }
 
-static void EffectLABYRINTH_TANK (void) {
+void EffectLABYRINTH_TANK (void) {
 }
 
-static void EffectHOSHININGEN (void) {
+void EffectHOSHININGEN (void) {
 }
 
-static void EffectWITCHS_APPRENTICE (void) {
+void EffectWITCHS_APPRENTICE (void) {
 }
 
-static void EffectINSECT_QUEEN (void) {
+void EffectINSECT_QUEEN (void) {
 }
 
-static void EffectBUSTER_BLADER (void) {
+void EffectBUSTER_BLADER (void) {
 }
 
-static void EffectMASTER_OF_DRAGON_SOLDIER (void) {
+void EffectMASTER_OF_DRAGON_SOLDIER (void) {
 }
 
-static void EffectTHUNDER_NYAN_NYAN (void) {
+void EffectTHUNDER_NYAN_NYAN (void) {
 }
 
 //TODO: remove the subtractlifepoints part since it can be deduced from the fact that it's
 //in turn_effect.c (same with lava golem)
-static void EffectMessengerOfPeace_SubtractLifePoints (void) {
+void EffectMessengerOfPeace_SubtractLifePoints (void) {
   if (gActiveEffect.turnRow != 3)
     return;
   FlipCardFaceUp(gTurnZones[gActiveEffect.turnRow][gActiveEffect.col]);
@@ -535,7 +535,7 @@ static void EffectMessengerOfPeace_SubtractLifePoints (void) {
   }
 }
 
-static void EffectHelpoemer (void) {
+void EffectHelpoemer (void) {
   if (gActiveEffect.turnRow != 7 || NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) == MAX_ZONES_IN_ROW)
     return;
   ClearZoneAndSendMonToGraveyard(gTurnHands[ACTIVE_DUELIST][(unsigned char)FirstNonEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST])], ACTIVE_DUELIST);
@@ -545,7 +545,7 @@ static void EffectHelpoemer (void) {
   }
 }
 
-static void EffectLavaGolem_SubtractLifePoints (void) {
+void EffectLavaGolem_SubtractLifePoints (void) {
   if (gActiveEffect.turnRow != 2)
     return;
   FlipCardFaceUp(gTurnZones[2][gActiveEffect.col]);
@@ -565,16 +565,16 @@ static void EffectLavaGolem_SubtractLifePoints (void) {
   }
 }
 
-static void EffectDARK_JEROID (void) {
+void EffectDARK_JEROID (void) {
 }
 
-static void EffectBLADE_KNIGHT (void) {
+void EffectBLADE_KNIGHT (void) {
 }
 
-static void EffectDARK_PALADIN (void) {
+void EffectDARK_PALADIN (void) {
 }
 
-static void EffectViserDes (void) {
+void EffectViserDes (void) {
   if (gActiveEffect.turnRow != 2 || NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
     return;
   FlipCardFaceUp(gTurnZones[2][gActiveEffect.col]);
@@ -585,10 +585,10 @@ static void EffectViserDes (void) {
   }
 }
 
-static void EffectTHE_WINGED_DRAGON_OF_RA_PHOENIX_MODE (void) {
+void EffectTHE_WINGED_DRAGON_OF_RA_PHOENIX_MODE (void) {
 }
 
-static void EffectNewdoria (void) {
+void EffectNewdoria (void) {
   if (gActiveEffect.turnRow != 6 || NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
     return;
   ClearZoneAndSendMonToGraveyard(gTurnZones[1][(unsigned char)HighestAtkMonInRowExceptGodCards(gTurnZones[1])], INACTIVE_DUELIST);
@@ -599,19 +599,19 @@ static void EffectNewdoria (void) {
   }
 }
 
-static void EffectMACHINE_KING (void) {
+void EffectMACHINE_KING (void) {
 }
 
-static void EffectPERFECT_MACHINE_KING (void) {
+void EffectPERFECT_MACHINE_KING (void) {
 }
 
-static void EffectCOMMAND_ANGEL (void) {
+void EffectCOMMAND_ANGEL (void) {
 }
 
-static void EffectNIGHTMARE_PENGUIN (void) {
+void EffectNIGHTMARE_PENGUIN (void) {
 }
 
-static void EffectBerserkDragon (void) {
+void EffectBerserkDragon (void) {
   if (gActiveEffect.turnRow != 1)
     return;
   FlipCardFaceUp(gTurnZones[1][gActiveEffect.col]);
@@ -622,10 +622,10 @@ static void EffectBerserkDragon (void) {
   }
 }
 
-static void EffectDARK_FLARE_KNIGHT (void) {
+void EffectDARK_FLARE_KNIGHT (void) {
 }
 
-static void EffectExodiaNecross_PowerUp (void) {
+void EffectExodiaNecross_PowerUp (void) {
   struct DuelCard* ptr;
   if (gActiveEffect.turnRow != 2)
     return;
@@ -638,19 +638,19 @@ static void EffectExodiaNecross_PowerUp (void) {
   }
 }
 
-static void EffectSPIRIT_MESSAGE_I (void) {
+void EffectSPIRIT_MESSAGE_I (void) {
 }
 
-static void EffectSPIRIT_MESSAGE_N (void) {
+void EffectSPIRIT_MESSAGE_N (void) {
 }
 
-static void EffectSPIRIT_MESSAGE_A (void) {
+void EffectSPIRIT_MESSAGE_A (void) {
 }
 
-static void EffectSPIRIT_MESSAGE_L (void) {
+void EffectSPIRIT_MESSAGE_L (void) {
 }
 
-static void EffectSatelliteCannon (void) {
+void EffectSatelliteCannon (void) {
   struct DuelCard* ptr;
   int i;
 
@@ -668,91 +668,91 @@ static void EffectSatelliteCannon (void) {
   }
 }
 
-static void EmptyFunc_802BAB4 (void) {
+void EmptyFunc_802BAB4 (void) {
 }
 
-static void EmptyFunc_802BAB8 (void) {
+void EmptyFunc_802BAB8 (void) {
 }
 
-static void EmptyFunc_802BABC (void) {
+void EmptyFunc_802BABC (void) {
 }
 
-static void EmptyFunc_802BAC0 (void) {
+void EmptyFunc_802BAC0 (void) {
 }
 
-static void EmptyFunc_802BAC4 (void) {
+void EmptyFunc_802BAC4 (void) {
 }
 
-static void EmptyFunc_802BAC8 (void) {
+void EmptyFunc_802BAC8 (void) {
 }
 
-static void EmptyFunc_802BACC (void) {
+void EmptyFunc_802BACC (void) {
 }
 
-static void EmptyFunc_802BAD0 (void) {
+void EmptyFunc_802BAD0 (void) {
 }
 
-static void EmptyFunc_802BAD4 (void) {
+void EmptyFunc_802BAD4 (void) {
 }
 
-static void EmptyFunc_802BAD8 (void) {
+void EmptyFunc_802BAD8 (void) {
 }
 
-static void EmptyFunc_802BADC (void) {
+void EmptyFunc_802BADC (void) {
 }
 
-static void EmptyFunc_802BAE0 (void) {
+void EmptyFunc_802BAE0 (void) {
 }
 
-static void EmptyFunc_802BAE4 (void) {
+void EmptyFunc_802BAE4 (void) {
 }
 
-static void EmptyFunc_802BAE8 (void) {
+void EmptyFunc_802BAE8 (void) {
 }
 
-static void EmptyFunc_802BAEC (void) {
+void EmptyFunc_802BAEC (void) {
 }
 
-static void EmptyFunc_802BAF0 (void) {
+void EmptyFunc_802BAF0 (void) {
 }
 
-static void EmptyFunc_802BAF4 (void) {
+void EmptyFunc_802BAF4 (void) {
 }
 
-static void EmptyFunc_802BAF8 (void) {
+void EmptyFunc_802BAF8 (void) {
 }
 
-static void EmptyFunc_802BAFC (void) {
+void EmptyFunc_802BAFC (void) {
 }
 
-static void EmptyFunc_802BB00 (void) {
+void EmptyFunc_802BB00 (void) {
 }
 
-static void EmptyFunc_802BB04 (void) {
+void EmptyFunc_802BB04 (void) {
 }
 
-static void EmptyFunc_802BB08 (void) {
+void EmptyFunc_802BB08 (void) {
 }
 
-static void EmptyFunc_802BB0C (void) {
+void EmptyFunc_802BB0C (void) {
 }
 
-static void EmptyFunc_802BB10 (void) {
+void EmptyFunc_802BB10 (void) {
 }
 
-static void EmptyFunc_802BB14 (void) {
+void EmptyFunc_802BB14 (void) {
 }
 
-static void EmptyFunc_802BB18 (void) {
+void EmptyFunc_802BB18 (void) {
 }
 
-static void EmptyFunc_802BB1C (void) {
+void EmptyFunc_802BB1C (void) {
 }
 
-static void EmptyFunc_802BB20 (void) {
+void EmptyFunc_802BB20 (void) {
 }
 
-static unsigned char ConditionCastleOfDarkIllusions (void) {
+unsigned char ConditionCastleOfDarkIllusions (void) {
   u32 ret = 0;
   unsigned char i;
 
@@ -794,107 +794,107 @@ static unsigned CheckTurnEffectCondition (void) {
   return gPermanentEffectRetHandlers[gCardInfo.permanentEffectId]();
 }
 
-static unsigned char ConditionEffectNone (void) {
+unsigned char ConditionEffectNone (void) {
   return 0;
 }
 
-static unsigned char ConditionJinzo (void) {
+unsigned char ConditionJinzo_turn_effect (void) {
   return 0;
 }
 
-static unsigned char ConditionSliferTheSkyDragon (void) {
+unsigned char ConditionSliferTheSkyDragon_turn_effect (void) {
   return 0;
 }
 
-static unsigned char ConditionDRAGON_CAPTURE_JAR (void) {
+unsigned char ConditionDRAGON_CAPTURE_JAR (void) {
   return 0;
 }
 
-static unsigned char ConditionPUMPKING_THE_KING_OF_GHOSTS (void) {
+unsigned char ConditionPUMPKING_THE_KING_OF_GHOSTS (void) {
   return 0;
 }
 
-static unsigned char ConditionHARPIE_LADY (void) {
+unsigned char ConditionHARPIE_LADY (void) {
   return 0;
 }
 
-static unsigned char ConditionHARPIE_LADY_SISTERS (void) {
+unsigned char ConditionHARPIE_LADY_SISTERS (void) {
   return 0;
 }
 
-static unsigned char ConditionCYBER_HARPIE (void) {
+unsigned char ConditionCYBER_HARPIE (void) {
   return 0;
 }
 
-static unsigned char ConditionMYSTICAL_ELF (void) {
+unsigned char ConditionMYSTICAL_ELF (void) {
   return 0;
 }
 
-static unsigned char ConditionMONSTER_TAMER (void) {
+unsigned char ConditionMONSTER_TAMER (void) {
   return 0;
 }
 
-static unsigned char ConditionMAMMOTH_GRAVEYARD (void) {
+unsigned char ConditionMAMMOTH_GRAVEYARD (void) {
   return 0;
 }
 
-static unsigned char ConditionDARK_MAGICIAN_GIRL (void) {
+unsigned char ConditionDARK_MAGICIAN_GIRL (void) {
   return 0;
 }
 
-static unsigned char ConditionTOON_DARK_MAGICIAN_GIRL (void) {
+unsigned char ConditionTOON_DARK_MAGICIAN_GIRL (void) {
   return 0;
 }
 
-static unsigned char ConditionWODAN_THE_RESIDENT_OF_THE_FOREST (void) {
+unsigned char ConditionWODAN_THE_RESIDENT_OF_THE_FOREST (void) {
   return 0;
 }
 
-static unsigned char ConditionSWAMP_BATTLEGUARD (void) {
+unsigned char ConditionSWAMP_BATTLEGUARD (void) {
   return 0;
 }
 
-static unsigned char ConditionLAVA_BATTLEGUARD (void) {
+unsigned char ConditionLAVA_BATTLEGUARD (void) {
   return 0;
 }
 
-static unsigned char ConditionM_WARRIOR_1 (void) {
+unsigned char ConditionM_WARRIOR_1 (void) {
   return 0;
 }
 
-static unsigned char ConditionM_WARRIOR_2 (void) {
+unsigned char ConditionM_WARRIOR_2 (void) {
   return 0;
 }
 
-static unsigned char ConditionLABYRINTH_TANK (void) {
+unsigned char ConditionLABYRINTH_TANK (void) {
   return 0;
 }
 
-static unsigned char ConditionHOSHININGEN (void) {
+unsigned char ConditionHOSHININGEN (void) {
   return 0;
 }
 
-static unsigned char ConditionWITCHS_APPRENTICE (void) {
+unsigned char ConditionWITCHS_APPRENTICE (void) {
   return 0;
 }
 
-static unsigned char ConditionINSECT_QUEEN (void) {
+unsigned char ConditionINSECT_QUEEN (void) {
   return 0;
 }
 
-static unsigned char ConditionBUSTER_BLADER (void) {
+unsigned char ConditionBUSTER_BLADER (void) {
   return 0;
 }
 
-static unsigned char ConditionMASTER_OF_DRAGON_SOLDIER (void) {
+unsigned char ConditionMASTER_OF_DRAGON_SOLDIER (void) {
   return 0;
 }
 
-static unsigned char ConditionTHUNDER_NYAN_NYAN (void) {
+unsigned char ConditionTHUNDER_NYAN_NYAN (void) {
   return 0;
 }
 
-static unsigned char ConditionMESSENGER_OF_PEACE (void) {
+unsigned char ConditionMESSENGER_OF_PEACE (void) {
   unsigned char ret = 0;
   if (gActiveEffect.turnRow == 3 &&
       gActiveEffect.col == GetFirstCardMatchZoneId(gTurnZones[3], gActiveEffect.cardId))
@@ -902,7 +902,7 @@ static unsigned char ConditionMESSENGER_OF_PEACE (void) {
   return ret;
 }
 
-static unsigned char ConditionDestinyBoard_NewLetter (void) {
+unsigned char ConditionDestinyBoard_NewLetter (void) {
   unsigned char ret = 0;
   if (gActiveEffect.turnRow == 3 &&
       gActiveEffect.col == GetFirstCardMatchZoneId(gTurnZones[3], DESTINY_BOARD) &&
@@ -911,27 +911,27 @@ static unsigned char ConditionDestinyBoard_NewLetter (void) {
   return ret;
 }
 
-static unsigned char ConditionHelpoemer (void) {
+unsigned char ConditionHelpoemer (void) {
   return gActiveEffect.turnRow == 7 && NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) <= 2;
 }
 
-static unsigned char ConditionLAVA_GOLEM (void) {
+unsigned char ConditionLAVA_GOLEM (void) {
   return gActiveEffect.turnRow == 2;
 }
 
-static unsigned char ConditionDARK_JEROID (void) {
+unsigned char ConditionDARK_JEROID (void) {
   return 0;
 }
 
-static unsigned char ConditionBLADE_KNIGHT (void) {
+unsigned char ConditionBLADE_KNIGHT (void) {
   return 0;
 }
 
-static unsigned char ConditionDARK_PALADIN (void) {
+unsigned char ConditionDARK_PALADIN (void) {
   return 0;
 }
 
-static unsigned char ConditionJamBreedingMachine_Summon (void) {
+unsigned char ConditionJamBreedingMachine_Summon (void) {
   if (gActiveEffect.turnRow == 3 &&
       NumEmptyZonesInRow(gTurnZones[2]) != 0 &&
       gActiveEffect.col == GetFirstCardMatchZoneId(gTurnZones[3], JAM_BREEDING_MACHINE))
@@ -939,55 +939,55 @@ static unsigned char ConditionJamBreedingMachine_Summon (void) {
   return 0;
 }
 
-static unsigned char ConditionViserDes (void) {
+unsigned char ConditionViserDes (void) {
   if (gActiveEffect.turnRow == 2 && NumEmptyZonesInRow(gTurnZones[1]) < MAX_ZONES_IN_ROW)
     return 1;
   return 0;
 }
 
-static unsigned char ConditionTHE_WINGED_DRAGON_OF_RA_PHOENIX_MODE (void) {
+unsigned char ConditionTHE_WINGED_DRAGON_OF_RA_PHOENIX_MODE (void) {
   return 0;
 }
 
-static unsigned char ConditionNewdoria (void) {
+unsigned char ConditionNewdoria (void) {
   if (gActiveEffect.turnRow == 6 && NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) != MAX_ZONES_IN_ROW)
     return 1;
   return 0;
 }
 
-static unsigned char ConditionMACHINE_KING (void) {
+unsigned char ConditionMACHINE_KING (void) {
   return 0;
 }
 
-static unsigned char ConditionPERFECT_MACHINE_KING (void) {
+unsigned char ConditionPERFECT_MACHINE_KING (void) {
   return 0;
 }
 
-static unsigned char ConditionCOMMAND_ANGEL (void) {
+unsigned char ConditionCOMMAND_ANGEL (void) {
   return 0;
 }
 
-static unsigned char ConditionNIGHTMARE_PENGUIN (void) {
+unsigned char ConditionNIGHTMARE_PENGUIN (void) {
   return 0;
 }
 
-static unsigned char ConditionBERSERK_DRAGON (void) {
+unsigned char ConditionBERSERK_DRAGON (void) {
   if (gActiveEffect.turnRow == 1)
     return 1;
   return 0;
 }
 
-static unsigned char ConditionMIRAGE_KNIGHT (void) {
+unsigned char ConditionMIRAGE_KNIGHT (void) {
   if (gActiveEffect.turnRow == 1)
     return 1;
   return 0;
 }
 
-static unsigned char ConditionDARK_FLARE_KNIGHT (void) {
+unsigned char ConditionDARK_FLARE_KNIGHT (void) {
   return 0;
 }
 
-static unsigned char ConditionVAMPIRE_LORD (void) {
+unsigned char ConditionVAMPIRE_LORD (void) {
   if (gActiveEffect.turnRow == 6 &&
       gTurnDuelistBattleState[ACTIVE_DUELIST]->graveyard == gActiveEffect.cardId &&
       NumEmptyZonesInRow(gTurnZones[2]) > 0)
@@ -995,7 +995,7 @@ static unsigned char ConditionVAMPIRE_LORD (void) {
   return 0;
 }
 
-static unsigned char ConditionDIFFERENT_DIMENSION_DRAGON (void) {
+unsigned char ConditionDIFFERENT_DIMENSION_DRAGON (void) {
   if (gActiveEffect.turnRow == 6 &&
       gTurnDuelistBattleState[ACTIVE_DUELIST]->graveyard == gActiveEffect.cardId &&
       NumEmptyZonesInRow(gTurnZones[2]) > 0)
@@ -1003,143 +1003,143 @@ static unsigned char ConditionDIFFERENT_DIMENSION_DRAGON (void) {
   return 0;
 }
 
-static unsigned char ConditionExodiaNecross_PowerUp (void) {
+unsigned char ConditionExodiaNecross_PowerUp (void) {
   if (gActiveEffect.turnRow == 2 && GetExodiaFlag(gTurnDuelistBattleState[ACTIVE_DUELIST]->graveyard))
     return 1;
   return 0;
 }
 
-static unsigned char ConditionSPIRIT_MESSAGE_I (void) {
+unsigned char ConditionSPIRIT_MESSAGE_I (void) {
   return 0;
 }
 
-static unsigned char ConditionSPIRIT_MESSAGE_N (void) {
+unsigned char ConditionSPIRIT_MESSAGE_N (void) {
   return 0;
 }
 
-static unsigned char ConditionSPIRIT_MESSAGE_A (void) {
+unsigned char ConditionSPIRIT_MESSAGE_A (void) {
   return 0;
 }
 
-static unsigned char ConditionSPIRIT_MESSAGE_L (void) {
+unsigned char ConditionSPIRIT_MESSAGE_L (void) {
   return 0;
 }
 
-static unsigned char ConditionSatelliteCannon (void) {
+unsigned char ConditionSatelliteCannon (void) {
   if (gActiveEffect.turnRow == 2 && GetFinalStage(gTurnZones[2][gActiveEffect.col]) <= 5)
     return 1;
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot52 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot52 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot53 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot53 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot54 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot54 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot55 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot55 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot56 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot56 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot57 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot57 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot58 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot58 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot59 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot59 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot60 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot60 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot61 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot61 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot62 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot62 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot63 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot63 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot64 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot64 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot65 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot65 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot66 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot66 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot67 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot67 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot68 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot68 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot69 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot69 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot70 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot70 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot71 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot71 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot72 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot72 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot73 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot73 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot74 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot74 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot75 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot75 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot76 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot76 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot77 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot77 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot78 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot78 (void) {
   return 0;
 }
 
-static unsigned char ReturnFalseForUnusedTurnEffectConditionSlot79 (void) {
+unsigned char ReturnFalseForUnusedTurnEffectConditionSlot79 (void) {
   return 0;
 }
 /*
@@ -1147,7 +1147,7 @@ static void (*gPermanentEffectHandlers[]) (void) = {
   [PERMANENT_EFFECT_NONE] = EffectNone,
   [PERMANENT_EFFECT_JINZO] = EffectJinzo,
   [PERMANENT_EFFECT_SLIFER_THE_SKY_DRAGON] = EffectSliferTheSkyDragon,
-  [PERMANENT_EFFECT_DRAGON_CAPTURE_JAR] = EffectDragonCaptureJar,
+  [PERMANENT_EFFECT_DRAGON_CAPTURE_JAR] = EffectDragonCaptureJar_turn_effect,
   [PERMANENT_EFFECT_CASTLE_OF_DARK_ILLUSIONS] = EffectCastleOfDarkIllusions,
   [PERMANENT_EFFECT_PUMPKING_THE_KING_OF_GHOSTS] = EffectPumpkingTheKingOfGhosts,
   [PERMANENT_EFFECT_HARPIE_LADY] = Effect_HARPIE_LADY,
@@ -1171,7 +1171,7 @@ static void (*gPermanentEffectHandlers[]) (void) = {
   [PERMANENT_EFFECT_MASTER_OF_DRAGON_SOLDIER] = EffectMASTER_OF_DRAGON_SOLDIER,
   [PERMANENT_EFFECT_THUNDER_NYAN_NYAN] = EffectTHUNDER_NYAN_NYAN,
   [PERMANENT_EFFECT_MESSENGER_OF_PEACE] = EffectMessengerOfPeace_SubtractLifePoints,
-  [PERMANENT_EFFECT_DESTINY_BOARD] = EffectDestinyBoard,
+  [PERMANENT_EFFECT_DESTINY_BOARD] = EffectDestinyBoard_turn_effect,
   [PERMANENT_EFFECT_HELPOEMER] = EffectHelpoemer,
   [PERMANENT_EFFECT_LAVA_GOLEM] = EffectLavaGolem_SubtractLifePoints,
   [PERMANENT_EFFECT_DARK_JEROID] = EffectDARK_JEROID,

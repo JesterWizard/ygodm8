@@ -55,7 +55,7 @@ static bool8 ConditionSpiritMessageI (void);
 static bool8 ConditionSpiritMessageN (void);
 static bool8 ConditionSpiritMessageA (void);
 static bool8 ConditionSpiritMessageL (void);
-static bool8 ConditionDragonCaptureJar (void);
+bool8 ConditionDragonCaptureJar_trap_effects (void);
 
 
 extern s16 gSpriteCoordListD[];
@@ -130,7 +130,7 @@ static signed char CheckTrapActivationConditions (u16 id) {
         ret = ConditionSpiritMessageL();
         break;
     case TRAP_DRAGON_CAPTURE_JAR:
-        ret = ConditionDragonCaptureJar();
+        ret = ConditionDragonCaptureJar_trap_effects();
         break;
     default:
         ret = 0;
@@ -606,7 +606,7 @@ static void EffectSpiritMessageL (void) {
 }
 
 // 080584B0
-static void EffectDragonCaptureJar (void) {
+void EffectDragonCaptureJar (void) {
 }
 
 static u8 ConditionTrapNone (void)
@@ -769,7 +769,7 @@ static bool8 ConditionSpiritMessageL(void)
     return 0;
 }
 
-static bool8 ConditionDragonCaptureJar(void)
+bool8 ConditionDragonCaptureJar_trap_effects(void)
 {
     return 0;
 }
