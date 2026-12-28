@@ -2,15 +2,18 @@
 #include "card.h"
 #include "duel.h"
 #include "gfx_reg_buffers.h"
+#include "compression.h"
 #include "card_anim.h"
 
 /*
  * Plays a sprite animation over the duel board.
  *
- * It borrows OAM entries 4..35, the sprite tiles in columns 0-15 of rows
- * 0-11 (the cursors live there) and sprite palette 15. Nothing else uses
+ * It borrows OAM entries 4..51, the sprite tiles in columns 0-15 of rows
+ * 0-11 (the cursors live there) and sprite palettes 13-15. Nothing else uses
  * them while a card effect is being activated, and redrawing the duel screen
- * afterwards reloads all of them from the game's own buffers.
+ * afterwards reloads all of them from the game's own buffers. The card art is
+ * unpacked into the far end of the shared scratch buffer, which only holds
+ * the AI's finished list of candidate actions at this point.
  *
  * It keeps no static variables: the mods sections only take code and
  * constants.
@@ -18,17 +21,32 @@
 
 #define OAM_FIRST 4
 #define OAM_CURSOR_ENTRIES 4
-#define EFFECT_PALETTE 15
+#define EFFECT_PALETTE 13 /* the first of CARD_ANIM_PALETTES */
 #define SPRITE_OFF 0x200
 
 /* The first matrices past the ones the field cards use (0-4). */
 #define MATRIX_FIRST 8
 
-#define FADE_STEPS 16
-#define DIMMED 6
+/* the field cards' sprites */
+#define OAM_CARDS_FIRST 102
+#define OAM_CARDS 25
+
+#define ART_BYTES (CARD_ANIM_ART_SIZE * CARD_ANIM_ART_SIZE)
+#define SCRATCH_ART (gSharedMem + 0x2000)
+#define SCRATCH_TILES (SCRATCH_ART + ART_BYTES)
+#define ART_COLORS 64
+/* the current screen shake, kept in scratch memory */
+#define SHAKE_STATE ((s16 *)(SCRATCH_TILES + 32 * 64 / 2))
+
+#define FADE_STEPS 12
+#define TINT 9
+#define TINT_COLOR CARD_ANIM_RGB(1, 5, 8) /* a deep teal */
 
 extern u16 gOamBuffer[]; /* four halfwords per entry; the fourth is affine */
 extern const s16 sin_cos_table[];
+extern u8 gSharedMem[];
+extern const u8 *gCardArts[];
+extern const u16 *gCardArtPalettes[];
 int GetFieldCardXCoord(unsigned char col, unsigned char row);
 int GetFieldCardScrolledYCoord(unsigned char col, unsigned char row);
 void PlayMusic(int);
@@ -58,8 +76,8 @@ s16 CardAnim_Lerp(s16 from, s16 to, u16 t, u16 total) {
   return from + (to - from) * t / total;
 }
 
-void CardAnim_SetPalette(const u16 *palette) {
-  CpuCopy16(palette, (u16 *)OBJ_PLTT + EFFECT_PALETTE * 16, 32);
+void CardAnim_SetPalette(u8 palette, const u16 *colors) {
+  CpuCopy16(colors, (u16 *)OBJ_PLTT + (EFFECT_PALETTE + palette) * 16, 32);
 }
 
 void CardAnim_Upload(const struct CardAnimGfx *gfx, u16 tile) {
@@ -71,13 +89,25 @@ void CardAnim_Upload(const struct CardAnimGfx *gfx, u16 tile) {
               gfx->width * TILE_SIZE_4BPP);
 }
 
-/* Square sprites only: 8, 16, 32 or 64 pixels. */
-static u16 SizeBits(u8 width) {
-  if (width >= 64)
+/* The shape and size bits of attribute 0 and 1. */
+static u16 ShapeBits(u8 width, u8 height) {
+  if (width > height)
+    return 0x4000; /* wide */
+  if (height > width)
+    return 0x8000; /* tall */
+  return 0;
+}
+
+static u16 SizeBits(u8 width, u8 height) {
+  u8 longest = width > height ? width : height;
+
+  if (width != height) /* 32x16 is size 2, 32x64 size 3 */
+    return longest >= 64 ? 3 : 2;
+  if (longest >= 64)
     return 3;
-  if (width >= 32)
+  if (longest >= 32)
     return 2;
-  if (width >= 16)
+  if (longest >= 16)
     return 1;
   return 0;
 }
@@ -94,59 +124,289 @@ void CardAnim_Hide(u8 id) {
   WriteSprite(id, SPRITE_OFF, 0, 0);
 }
 
-void CardAnim_Sprite(u8 id, s16 x, s16 y, u8 width, u8 height, u16 tile, u8 flags) {
-  u16 attr0 = (y - height / 2) & 0xFF;
-
-  if (flags & CARD_ANIM_BLEND)
-    attr0 |= 0x400;
-  WriteSprite(id, attr0,
-              ((x - width / 2) & 0x1FF) | (SizeBits(width) << 14),
-              tile | (EFFECT_PALETTE << 12));
+/* Sprite coordinates wrap around, so one that is wholly off the screen has
+   to be hidden. */
+static u32 OffScreen(s16 x, s16 y, s16 halfWidth, s16 halfHeight) {
+  return x + halfWidth <= 0 || x - halfWidth >= DISPLAY_WIDTH ||
+         y + halfHeight <= 0 || y - halfHeight >= DISPLAY_HEIGHT;
 }
 
-void CardAnim_AffineSprite(u8 id, s16 x, s16 y, u8 width, u8 height, u16 tile,
-                           u8 flags, u8 matrix, u16 scale, u8 angle) {
-  u8 index = MATRIX_FIRST + matrix;
-  u16 *params = gOamBuffer + index * 16 + 3;
-  s16 sine = CardAnim_Sin(angle);
-  s16 cosine = CardAnim_Cos(angle);
+void CardAnim_Sprite(u8 id, s16 x, s16 y, u8 width, u8 height, u16 tile,
+                     u8 palette, u8 flags) {
   u16 attr0;
 
-  if (scale < 8) {
+  if (OffScreen(x, y, width / 2, height / 2)) {
     CardAnim_Hide(id);
     return;
   }
-  params[0] = cosine * 256 / scale;
-  params[4] = sine * 256 / scale;
-  params[8] = -sine * 256 / scale;
-  params[12] = cosine * 256 / scale;
-
-  /* affine, with a double size box so that scaling up is not clipped */
-  attr0 = ((y - height) & 0xFF) | 0x300;
+  attr0 = ((y - height / 2) & 0xFF) | ShapeBits(width, height);
   if (flags & CARD_ANIM_BLEND)
     attr0 |= 0x400;
   WriteSprite(id, attr0,
-              ((x - width) & 0x1FF) | (index << 9) | (SizeBits(width) << 14),
-              tile | (EFFECT_PALETTE << 12));
+              ((x - width / 2) & 0x1FF) | (SizeBits(width, height) << 14),
+              tile | ((EFFECT_PALETTE + palette) << 12));
 }
 
-static void DimColors(const u16 *src, u16 *dest, u16 count, u8 level) {
+static s32 Abs(s32 value) {
+  return value < 0 ? -value : value;
+}
+
+void CardAnim_AffineSprite(u8 id, s16 x, s16 y, u8 width, u8 height, u16 tile,
+                           u8 palette, u8 flags, u8 matrix, s16 scaleX,
+                           s16 scaleY, u8 angle) {
+  u8 index = MATRIX_FIRST + matrix;
+  u16 *params = gOamBuffer + index * 16 + 3;
+  s32 sine = CardAnim_Sin(angle);
+  s32 cosine = CardAnim_Cos(angle);
+  s32 extentX;
+  s32 extentY;
+  s16 boxX = width / 2;
+  s16 boxY = height / 2;
+  u16 attr0 = ShapeBits(width, height) | 0x100;
+
+  if (Abs(scaleX) < 8 || Abs(scaleY) < 8) {
+    CardAnim_Hide(id);
+    return;
+  }
+  /* A double size box costs more drawing time, so only use it when the
+     stretched sprite would be clipped without it. */
+  extentX = (Abs(cosine * scaleX) * boxX + Abs(sine * scaleY) * boxY) >> 16;
+  extentY = (Abs(sine * scaleX) * boxX + Abs(cosine * scaleY) * boxY) >> 16;
+  if (extentX > boxX || extentY > boxY) {
+    boxX = width;
+    boxY = height;
+    attr0 |= 0x200;
+  }
+  if (OffScreen(x, y, boxX, boxY)) {
+    CardAnim_Hide(id);
+    return;
+  }
+  params[0] = cosine * 256 / scaleX;
+  params[4] = sine * 256 / scaleX;
+  params[8] = -sine * 256 / scaleY;
+  params[12] = cosine * 256 / scaleY;
+
+  attr0 |= (y - boxY) & 0xFF;
+  if (flags & CARD_ANIM_BLEND)
+    attr0 |= 0x400;
+  WriteSprite(id, attr0,
+              ((x - boxX) & 0x1FF) | (index << 9) | (SizeBits(width, height) << 14),
+              tile | ((EFFECT_PALETTE + palette) << 12));
+}
+
+u8 *CardAnim_ArtPixel(u8 *art, u8 x, u8 y) {
+  return art + ((y / 8) * (CARD_ANIM_ART_SIZE / 8) + x / 8) * 64 + (y % 8) * 8 + x % 8;
+}
+
+u8 *CardAnim_LoadArt(u16 cardId) {
+  HuffUnCompAndBlockDeltaDecode((void *)gCardArts[cardId], SCRATCH_ART);
+  return SCRATCH_ART;
+}
+
+/* The art colour at x,y of a layer's box, or 0 if it is not part of it. */
+static u8 LayerPixel(u8 *art, const u16 *colors,
+                     const struct CardAnimLayer *layer, u8 x, u8 y) {
+  u8 artX = layer->left + x;
+  u8 artY = layer->top + y;
+  u8 index;
+  u16 c;
+  s16 r;
+  s16 g;
+  s16 b;
+
+  if (y >= layer->height || artX >= CARD_ANIM_ART_SIZE || artY >= CARD_ANIM_ART_SIZE)
+    return 0;
+  if (!(layer->mask[y] >> x & 1))
+    return 0;
+  index = *CardAnim_ArtPixel(art, artX, artY) % ART_COLORS;
+  c = colors[index];
+  r = c & 31;
+  g = (c >> 5) & 31;
+  b = (c >> 10) & 31;
+  if (layer->key == CARD_ANIM_KEY_BLUE && (g > b + 1 || r > b + 2))
+    return 0;
+  if (layer->key == CARD_ANIM_KEY_NOT_GREEN && g > b + 2)
+    return 0;
+  return index;
+}
+
+static u32 Distance(u16 a, u16 b) {
+  s32 r = (a & 31) - (b & 31);
+  s32 g = ((a >> 5) & 31) - ((b >> 5) & 31);
+  s32 bl = ((a >> 10) & 31) - ((b >> 10) & 31);
+
+  return r * r + g * g + bl * bl;
+}
+
+/* The colour that would be cheapest to merge with colour i, and the cost. */
+static u8 NearestColor(const u16 *colors, const u16 *count, u8 i, u32 *cost) {
+  u8 nearest = 0;
+  u8 j;
+
+  *cost = 0xFFFFFFFF;
+  for (j = 1; j < ART_COLORS; j++) {
+    u32 c;
+
+    if (j == i || !count[j])
+      continue;
+    c = Distance(colors[i], colors[j]) * (count[i] < count[j] ? count[i] : count[j]);
+    if (c < *cost) {
+      *cost = c;
+      nearest = j;
+    }
+  }
+  return nearest;
+}
+
+/* Sprites get 15 colours and the art has 64: keep merging the two colours
+   whose loss shows least until what the layers use fits. */
+void CardAnim_ArtPalette(u16 cardId, const u8 *art,
+                         const struct CardAnimLayer *const *layers,
+                         u8 layerCount, u8 palette, u8 *lut) {
+  const u16 *colors = gCardArtPalettes[cardId];
+  u16 count[ART_COLORS];
+  u32 cost[ART_COLORS];
+  u8 nearest[ART_COLORS];
+  u8 mergedInto[ART_COLORS];
+  u16 out[16];
+  u8 used = 0;
+  u8 n;
+  u8 x;
+  u8 y;
+  u8 i;
+  u8 j;
+
+  for (i = 0; i < ART_COLORS; i++) {
+    count[i] = 0;
+    mergedInto[i] = i;
+  }
+  for (n = 0; n < layerCount; n++)
+    for (y = 0; y < layers[n]->height; y++)
+      for (x = 0; x < 32; x++) {
+        i = LayerPixel((u8 *)art, colors, layers[n], x, y);
+        if (i && !count[i]++)
+          used++;
+      }
+
+  /* Merging only makes colours heavier, so a colour's cheapest partner stays
+     the cheapest unless it was one of the two just merged. */
+  for (i = 1; i < ART_COLORS; i++)
+    if (count[i])
+      nearest[i] = NearestColor(colors, count, i, &cost[i]);
+  while (used > 15) {
+    u32 best = 0xFFFFFFFF;
+    u8 from = 0;
+    u8 to;
+
+    for (i = 1; i < ART_COLORS; i++) {
+      if (count[i] && cost[i] < best) {
+        best = cost[i];
+        from = i;
+      }
+    }
+    to = nearest[from];
+    if (count[from] > count[to]) {
+      j = from;
+      from = to;
+      to = j;
+    }
+    count[to] += count[from];
+    count[from] = 0;
+    mergedInto[from] = to;
+    used--;
+    for (i = 1; i < ART_COLORS; i++)
+      if (count[i] && (i == to || nearest[i] == from || nearest[i] == to))
+        nearest[i] = NearestColor(colors, count, i, &cost[i]);
+  }
+
+  for (i = 0; i < 16; i++)
+    out[i] = 0;
+  n = 1;
+  for (i = 0; i < ART_COLORS; i++) {
+    lut[i] = 0;
+    if (count[i]) {
+      lut[i] = n;
+      out[n++] = colors[i];
+    }
+  }
+  for (i = 1; i < ART_COLORS; i++) {
+    for (j = i; mergedInto[j] != j; j = mergedInto[j])
+      ;
+    lut[i] = lut[j];
+  }
+  CardAnim_SetPalette(palette, out);
+}
+
+void CardAnim_UploadLayer(u16 cardId, u8 *art, const struct CardAnimLayer *layer,
+                          const u8 *lut, u8 spriteHeight, u16 tile) {
+  const u16 *colors = gCardArtPalettes[cardId];
+  u32 *out = (u32 *)SCRATCH_TILES;
+  struct CardAnimGfx gfx;
+  u8 ty;
+  u8 tx;
+  u8 y;
+  u8 x;
+
+  for (ty = 0; ty < spriteHeight / 8; ty++)
+    for (tx = 0; tx < 4; tx++)
+      for (y = 0; y < 8; y++) {
+        u32 row = 0;
+
+        for (x = 0; x < 8; x++)
+          row |= lut[LayerPixel(art, colors, layer, tx * 8 + x, ty * 8 + y)] << (x * 4);
+        *out++ = row;
+      }
+  gfx.tiles = SCRATCH_TILES;
+  gfx.width = 4;
+  gfx.height = spriteHeight / 8;
+  CardAnim_Upload(&gfx, tile);
+}
+
+static void TintColors(const u16 *src, u16 *dest, u16 count, u16 color, u8 amount) {
   u16 i;
+  s16 r = color & 31;
+  s16 g = (color >> 5) & 31;
+  s16 b = (color >> 10) & 31;
 
   for (i = 0; i < count; i++) {
     u16 c = src[i];
-    u16 r = (c & 31) * level / 16;
-    u16 g = ((c >> 5) & 31) * level / 16;
-    u16 b = ((c >> 10) & 31) * level / 16;
+    s16 cr = c & 31;
+    s16 cg = (c >> 5) & 31;
+    s16 cb = (c >> 10) & 31;
 
-    dest[i] = r | (g << 5) | (b << 10);
+    cr += ((r - cr) * amount) >> 4;
+    cg += ((g - cg) * amount) >> 4;
+    cb += ((b - cb) * amount) >> 4;
+    dest[i] = cr | (cg << 5) | (cb << 10);
   }
 }
 
-void CardAnim_SetBoardBrightness(u8 level) {
-  DimColors(gPaletteBuffer, (u16 *)BG_PLTT, 256, level);
+void CardAnim_TintBoard(u16 color, u8 amount) {
+  TintColors(gPaletteBuffer, (u16 *)BG_PLTT, 256, color, amount);
   /* every sprite palette but ours */
-  DimColors(gPaletteBuffer + 256, (u16 *)OBJ_PLTT, EFFECT_PALETTE * 16, level);
+  TintColors(gPaletteBuffer + 256, (u16 *)OBJ_PLTT, EFFECT_PALETTE * 16, color, amount);
+}
+
+/* The duel screen keeps the field cards' rows in gOamBuffer, so they are
+   moved by the change from the last offset. */
+static void MoveCards(s16 delta) {
+  u8 i;
+
+  for (i = 0; i < OAM_CARDS; i++) {
+    u16 *oam = gOamBuffer + (OAM_CARDS_FIRST + i) * 4;
+
+    oam[0] = (oam[0] & 0xFF00) | ((oam[0] + delta) & 0xFF);
+  }
+}
+
+void CardAnim_Shake(s8 offset) {
+  /* BG2VOFS can't be read back: how far it is from the game's own value
+     says where the cards are now. */
+  s16 previous = (s16)(*SHAKE_STATE);
+
+  MoveCards(offset - previous);
+  *SHAKE_STATE = offset;
+  REG_BG2VOFS = gBG2VOFS - offset;
 }
 
 void CardAnim_Frame(void) {
@@ -200,6 +460,7 @@ static void Play(void (*play)(const struct CardAnimContext *), struct DuelCard *
     CardAnim_Hide(i);
   }
 
+  *SHAKE_STATE = 0;
   CardAnim_Frame();
   /* The board and the sprites only: the info bar and its window are off. */
   REG_DISPCNT = DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
@@ -207,16 +468,17 @@ static void Play(void (*play)(const struct CardAnimContext *), struct DuelCard *
   REG_BLDALPHA = 0x0808;
   for (i = 0; i <= FADE_STEPS; i++) {
     CardAnim_Frame();
-    CardAnim_SetBoardBrightness(CardAnim_Lerp(16, DIMMED, i, FADE_STEPS));
+    CardAnim_TintBoard(TINT_COLOR, CardAnim_Lerp(0, TINT, i, FADE_STEPS));
   }
 
   play(&ctx);
+  CardAnim_Shake(0);
 
   for (i = 0; i < CARD_ANIM_SPRITES; i++)
     CardAnim_Hide(i);
   for (i = 0; i <= FADE_STEPS; i++) {
     CardAnim_Frame();
-    CardAnim_SetBoardBrightness(CardAnim_Lerp(DIMMED, 16, i, FADE_STEPS));
+    CardAnim_TintBoard(TINT_COLOR, CardAnim_Lerp(TINT, 0, i, FADE_STEPS));
   }
 
   for (i = 0; i < CARD_ANIM_SPRITES; i++)

@@ -1,175 +1,191 @@
 #!/usr/bin/env python3
-"""Draw the Hourglass of Life effect sprites and write them as C data.
+"""Write the data for the Hourglass of Life card effect.
 
-Usage: gen_hourglass_gfx.py [preview.png]   (run from the repository root;
-the preview needs Pillow, the C output does not)
+The character is cut out of the card's own art at run time, so only the
+outlines of its parts are stored here: they are traced below in art pixels
+(the art is 80x80). The small effect sprites (glow, dust, sparks) are drawn
+by this script.
+
+Usage: gen_hourglass_gfx.py [preview.png [art.png]]   (run from the
+repository root). The preview needs Pillow; give an 80x80 (or larger,
+whole multiple) copy of the card art to see the cuts on it. The C output
+needs neither.
 """
 import math
 import sys
 
+OUT = "src/mods/card_anim_hourglass_gfx.c"
+OUT_H = "src/mods/card_anim_hourglass.h"
+
+# ---- parts of the card art -------------------------------------------
+# name: (left, top, height, color key, polygons in art pixels).
+# Every box is 32 wide, so a row of the mask fits one word.
+PARTS = {
+    "WingL": (1, 8, 56, "wing", [[
+        (19, 9.5), (23, 10.5), (28, 17), (29, 27), (32, 32), (33, 36),
+        (31, 39), (27, 41), (25, 47), (19, 48), (15.5, 51), (9, 53),
+        (3, 60.5), (1, 58), (3, 48), (5.5, 36), (12, 19)]]),
+    "WingR": (48, 8, 56, "wing", [[
+        (61, 9.5), (66, 10.5), (70.5, 18), (75, 36), (78.5, 48),
+        (79.5, 59.5), (76, 60), (72, 53), (65.5, 50.5), (60.5, 48),
+        (54, 46), (50.5, 41), (48, 39), (48, 34), (53, 32), (55, 27),
+        (56, 18)]]),
+    "Glass": (25, 17, 52, "glass", [
+        [(27.8, 17.5), (53, 17.5), (54, 25), (50.5, 31.5), (43.5, 35.5),
+         (42, 37.5), (38, 37.5), (35.5, 35), (30.5, 31), (28, 25)],
+        [(38, 36.5), (42, 36.5), (46, 40.5), (52.5, 46.5), (54.5, 55.5),
+         (51, 62.5), (45.5, 66.5), (35.5, 66.8), (29.5, 63), (26.8, 56),
+         (27.8, 48), (32.5, 41.5)]]),
+    "Top": (25, 0, 20, "solid", [
+        [(32.5, 3), (35.5, 7.5), (39, 6.5), (40.5, 0), (48, 0.5),
+         (48, 5.5), (44.5, 12), (34.5, 12)],
+        [(27, 12), (34, 10.5), (44, 9.5), (53, 10.5), (54, 15.5),
+         (50.5, 18), (30.5, 18.3), (27, 15.5)]]),
+    "Base": (21, 63, 18, "solid", [[
+        (21.5, 66), (26, 63), (31, 64.5), (35.5, 67), (46, 66.8),
+        (50.5, 63.5), (53, 68), (52, 81), (22, 81), (21, 73)]]),
+}
+
+# ---- effect sprites --------------------------------------------------
 PALETTE = [
     (0, 0, 0),        # 0 transparent
-    (24, 16, 40),     # 1 outline
-    (144, 88, 24),    # 2 gold dark
+    (24, 16, 40),     # 1 shadow
+    (136, 80, 40),    # 2 brown
     (232, 168, 40),   # 3 gold
     (255, 232, 120),  # 4 gold light
     (255, 255, 255),  # 5 white
-    (56, 80, 144),    # 6 glass dark
-    (112, 168, 224),  # 7 glass mid
-    (200, 232, 255),  # 8 glass light
-    (192, 112, 32),   # 9 sand dark
-    (248, 184, 56),   # 10 sand
-    (255, 232, 144),  # 11 sand light
-    (216, 40, 64),    # 12 gem
-    (255, 144, 160),  # 13 gem light
-    (144, 248, 232),  # 14 cyan
+    (72, 112, 200),   # 6 blue dark
+    (128, 184, 248),  # 7 blue
+    (208, 232, 255),  # 8 blue light
+    (216, 40, 80),    # 9 red
+    (248, 104, 136),  # 10 pink
+    (255, 184, 200),  # 11 pink light
+    (168, 152, 136),  # 12 dust dark
+    (216, 200, 176),  # 13 dust
+    (144, 248, 216),  # 14 mint
     (255, 248, 192),  # 15 pale ray
 ]
-OUT = "src/mods/card_anim_hourglass_gfx.c"
 
 
 def canvas(w, h):
     return [[0] * w for _ in range(h)]
 
 
-def put(img, x, y, c):
-    if 0 <= y < len(img) and 0 <= x < len(img[0]):
-        img[y][x] = c
+def disc(img, cx, cy, rx, ry, c):
+    for y in range(len(img)):
+        for x in range(len(img[0])):
+            if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1:
+                img[y][x] = c
 
 
-def rect(img, x0, y0, x1, y1, c):
-    for y in range(y0, y1 + 1):
-        for x in range(x0, x1 + 1):
-            put(img, x, y, c)
-
-
-def outline(img, c=1):
-    h, w = len(img), len(img[0])
-    edge = [(x, y) for y in range(h) for x in range(w) if not img[y][x] and any(
-        0 <= x + dx < w and 0 <= y + dy < h and img[y + dy][x + dx] not in (0, c)
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
-    for x, y in edge:
-        img[y][x] = c
-
-
-def half_width(y):
-    """Inner half width of the glass at row y (13..50), narrowest in the middle."""
-    d = abs(y - 31.5) / 18.5
-    return max(1, round(1 + 14 * math.sin(min(1.0, d * 1.25) * math.pi / 2)))
-
-
-def plate(img, y0):
-    rect(img, 8, y0, 55, y0 + 7, 3)
-    rect(img, 9, y0 + 1, 54, y0 + 1, 4)
-    rect(img, 9, y0 + 5, 54, y0 + 6, 2)
-    for x in range(12, 53, 8):
-        rect(img, x, y0 + 3, x + 1, y0 + 4, 4)
-
-
-def hourglass(sand):
-    """sand: 0 = all in the top bulb, 3 = all in the bottom."""
-    img = canvas(64, 64)
-    for y in range(12, 52):
-        w = half_width(y)
-        for x in range(32 - w, 32 + w):
-            img[y][x] = 6
-        put(img, 32 - w, y, 7)
-        put(img, 31 + w, y, 7)
-        if w > 5:
-            put(img, 34 - w, y, 8)
-            put(img, 35 - w, y, 7)
-    top_rows = (14, 10, 5, 0)[sand]
-    bottom_rows = (0, 5, 10, 14)[sand]
-    for y in range(31 - top_rows + 1, 32):
-        w = half_width(y) - 1
-        for x in range(32 - w, 32 + w):
-            img[y][x] = 11 if y == 32 - top_rows else (9 if x > 32 + w // 2 else 10)
-    for i in range(bottom_rows):
-        y = 50 - i
-        w = half_width(y) - 1
-        # a heap: the upper rows are narrower
-        w = min(w, max(2, round((bottom_rows - i) * 1.6) + 2))
-        for x in range(32 - w, 32 + w):
-            img[y][x] = 11 if i == bottom_rows - 1 else (9 if x > 32 + w // 2 else 10)
-    if 0 < sand < 3:
-        for y in range(32, 51 - bottom_rows):
-            put(img, 31 + (y + sand) % 2, y, 11)
-            put(img, 32 - (y + sand) % 2, y, 10 if y % 3 else 0)
-    for x0 in (11, 49):
-        rect(img, x0, 12, x0 + 3, 51, 3)
-        rect(img, x0, 12, x0, 51, 4)
-        rect(img, x0 + 3, 12, x0 + 3, 51, 2)
-        for y in range(14, 50, 6):
-            rect(img, x0, y, x0 + 3, y + 1, 2)
-            rect(img, x0, y, x0 + 1, y, 4)
-    plate(img, 4)
-    plate(img, 52)
-    for y0 in (6, 54):  # a red gem in each plate
-        rect(img, 29, y0, 34, y0 + 3, 12)
-        rect(img, 30, y0, 31, y0 + 1, 13)
-    outline(img)
-    return img
-
-
-def halo():
-    img = canvas(64, 64)
-    for y in range(64):
-        for x in range(64):
-            dx, dy = x - 31.5, y - 31.5
-            r = math.hypot(dx, dy)
-            a = math.atan2(dy, dx)
-            if 27 <= r < 29:
-                img[y][x] = 4
-            elif 23 <= r < 24:
-                img[y][x] = 15
-            elif 29 <= r < 32 and int((a + math.pi) / (math.pi / 12)) % 2 == 0:
-                img[y][x] = 15
-    return img
-
-
-def star(radius, core):
-    img = canvas(16, 16)
-    for i in range(-radius, radius + 1):
-        c = core if abs(i) <= radius // 2 else 4
-        put(img, 8 + i, 8, c)
-        put(img, 8, 8 + i, c)
-    for i in range(-(radius // 2), radius // 2 + 1):
-        put(img, 8 + i, 8 + i, 11)
-        put(img, 8 + i, 8 - i, 11)
-    rect(img, 7, 7, 9, 9, 5)
-    return img
-
-
-def arrow():
-    img = canvas(16, 16)
-    for y in range(2, 8):
-        for x in range(8 - (y - 1), 8 + (y - 1)):
-            img[y][x] = 4 if x < 8 else 3
-    rect(img, 5, 8, 7, 13, 4)
-    rect(img, 8, 8, 10, 13, 3)
-    outline(img)
-    return img
-
-
-def ring(radius, thickness, c1, c2):
+def rays():
     img = canvas(32, 32)
     for y in range(32):
         for x in range(32):
-            # flattened, so it reads as lying on the card
-            r = math.hypot(x - 15.5, (y - 15.5) * 1.5)
-            if radius - thickness <= r < radius:
-                img[y][x] = c1 if (x + y) % 2 else c2
+            dx, dy = x - 15.5, y - 15.5
+            r = math.hypot(dx, dy)
+            wedge = int((math.atan2(dy, dx) + math.pi) / (math.pi / 8)) % 2
+            if r < 7:
+                img[y][x] = 5
+            elif r < 9:
+                img[y][x] = 15
+            elif r < 16 and wedge == 0:
+                img[y][x] = 15 if r < 13 else 14
+    return img
+
+
+def ring():
+    img = canvas(32, 32)
+    for y in range(32):
+        for x in range(32):
+            r = math.hypot(x - 15.5, y - 15.5)
+            if 13 <= r < 14:
+                img[y][x] = 15
+            elif 14 <= r < 16:
+                img[y][x] = 5
+    return img
+
+
+def shadow():
+    img = canvas(32, 16)
+    disc(img, 15.5, 7.5, 15.5, 6, 1)
+    return img
+
+
+def puff():
+    img = canvas(16, 16)
+    for cx, cy, r in ((5, 10, 4.5), (11, 10, 4), (8, 7, 4.5)):
+        disc(img, cx, cy, r + 1, r + 1, 12)
+    for cx, cy, r in ((5, 10, 4.5), (11, 10, 4), (8, 7, 4.5)):
+        disc(img, cx, cy, r, r, 13)
+    disc(img, 7, 6, 2.5, 2, 5)
+    return img
+
+
+def star(radius, color):
+    img = canvas(16, 16)
+    for y in range(16):
+        for x in range(16):
+            dx, dy = abs(x - 7.5), abs(y - 7.5)
+            d = math.sqrt(dx) + math.sqrt(dy)  # a four pointed sparkle
+            if d <= math.sqrt(radius):
+                img[y][x] = 5 if dx + dy <= radius / 3 else color
+            elif d <= math.sqrt(radius) + 0.35:
+                img[y][x] = color
+    return img
+
+
+def feather():
+    img = canvas(16, 16)
+    for i in range(12):
+        cx, cy = 2 + i, 13 - i * 0.9
+        w = 3.2 * math.sin(math.pi * (i + 0.5) / 12)
+        disc(img, cx, cy, max(w, 0.8), max(w, 0.8), 7)
+    for i in range(12):
+        x, y = 2 + i, round(13 - i * 0.9)
+        img[y][x] = 8
+        if i % 3 == 1:
+            img[max(y - 2, 0)][x] = 6
+    return img
+
+
+def plus():
+    img = canvas(16, 16)
+    for c, grow in ((9, 1), (11, 0)):
+        for y in range(16):
+            for x in range(16):
+                if (6 - grow <= x <= 9 + grow and 2 - grow <= y <= 13 + grow) or \
+                   (2 - grow <= x <= 13 + grow and 6 - grow <= y <= 9 + grow):
+                    img[y][x] = c
+    for y in range(3, 8):
+        img[y][7] = 5
     return img
 
 
 GRAPHICS = [
-    ("Glass0", hourglass(0)), ("Glass1", hourglass(1)),
-    ("Glass2", hourglass(2)), ("Glass3", hourglass(3)),
-    ("Halo", halo()),
-    ("StarSmall", star(3, 11)), ("StarMid", star(5, 4)), ("StarBig", star(7, 5)),
-    ("Arrow", arrow()),
-    ("RingSmall", ring(10, 4, 5, 4)), ("RingBig", ring(16, 3, 4, 15)),
+    ("Rays", rays()), ("Ring", ring()), ("Shadow", shadow()), ("Puff", puff()),
+    ("StarSmall", star(5, 4)), ("StarBig", star(8, 15)),
+    ("Feather", feather()), ("Plus", plus()),
 ]
+
+
+def inside(x, y, poly):
+    hit = False
+    for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            hit = not hit
+    return hit
+
+
+def mask_rows(left, top, height, polys):
+    rows = []
+    for y in range(height):
+        bits = 0
+        for x in range(32):
+            if any(inside(left + x + 0.5, top + y + 0.5, p) for p in polys):
+                bits |= 1 << x
+        rows.append(bits)
+    return rows
 
 
 def tiles(img):
@@ -182,11 +198,43 @@ def tiles(img):
     return out
 
 
+def keyed(key, rgb):
+    """The same test card_anim.c applies to drop background pixels."""
+    r, g, b = (v >> 3 for v in rgb)
+    if key == "wing":
+        return not (g > b + 1 or r > b + 2)
+    if key == "glass":
+        return not (g > b + 2)
+    return True
+
+
+def preview(path, art_path):
+    from PIL import Image
+    sheet = Image.new("RGB", (84 * 6, 84 * 2), (60, 48, 40))
+    if art_path:
+        art = Image.open(art_path).convert("RGB")
+        art = art.resize((80, 80), Image.NEAREST)
+        for n, (left, top, height, key, polys) in enumerate(PARTS.values()):
+            for y, bits in enumerate(mask_rows(left, top, height, polys)):
+                for x in range(32):
+                    ax, ay = left + x, top + y
+                    if bits >> x & 1 and ax < 80 and ay < 80:
+                        rgb = art.getpixel((ax, ay))
+                        if keyed(key, rgb):
+                            sheet.putpixel((ax + n * 84, ay), rgb)
+                            sheet.putpixel((ax + 420, ay), rgb)
+    for n, (_, img) in enumerate(GRAPHICS):
+        for y, row in enumerate(img):
+            for x, c in enumerate(row):
+                if c:
+                    sheet.putpixel((n * 40 + x, 84 + y), PALETTE[c])
+    sheet.resize((sheet.width * 4, sheet.height * 4), Image.NEAREST).save(path)
+
+
 def main():
     lines = [
         "/* Generated by tools/mods/gen_hourglass_gfx.py. Do not edit. */",
         '#include "global.h"',
-        '#include "card_anim.h"',
         '#include "card_anim_hourglass.h"',
         "",
         "const u16 gHourglassAnimPalette[16] = {",
@@ -201,23 +249,27 @@ def main():
             lines.append("  " + ", ".join(f"0x{v:02X}" for v in data[i:i + 16]) + ",")
         lines += ["};", f"const struct CardAnimGfx gHourglassAnim{name} = "
                   f"{{sTiles{name}, {len(img[0]) // 8}, {len(img) // 8}}};"]
+    keys = {"wing": "CARD_ANIM_KEY_BLUE", "glass": "CARD_ANIM_KEY_NOT_GREEN",
+            "solid": "CARD_ANIM_KEY_NONE"}
+    for name, (left, top, height, key, polys) in PARTS.items():
+        rows = mask_rows(left, top, height, polys)
+        lines += ["", f"static const u32 sMask{name}[] = {{"]
+        for i in range(0, len(rows), 6):
+            lines.append("  " + ", ".join(f"0x{v:08X}" for v in rows[i:i + 6]) + ",")
+        lines += ["};", f"const struct CardAnimLayer gHourglassAnim{name} = "
+                  f"{{sMask{name}, {left}, {top}, {height}, {keys[key]}}};"]
     open(OUT, "w").write("\n".join(lines) + "\n")
-    with open("src/mods/card_anim_hourglass.h", "w") as f:
+    with open(OUT_H, "w") as f:
         f.write("/* Generated by tools/mods/gen_hourglass_gfx.py. Do not edit. */\n")
         f.write('#include "card_anim.h"\n\n')
         f.write("extern const u16 gHourglassAnimPalette[16];\n")
         for name, _ in GRAPHICS:
             f.write(f"extern const struct CardAnimGfx gHourglassAnim{name};\n")
+        for name in PARTS:
+            f.write(f"extern const struct CardAnimLayer gHourglassAnim{name};\n")
 
     if len(sys.argv) > 1:
-        from PIL import Image
-        sheet = Image.new("RGB", (66 * 6, 66 * 2), (60, 48, 40))
-        for n, (_, img) in enumerate(GRAPHICS):
-            for y, row in enumerate(img):
-                for x, c in enumerate(row):
-                    if c:
-                        sheet.putpixel((n % 6 * 66 + x, n // 6 * 66 + y), PALETTE[c])
-        sheet.resize((sheet.width * 4, sheet.height * 4), Image.NEAREST).save(sys.argv[1])
+        preview(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
 
 
 if __name__ == "__main__":

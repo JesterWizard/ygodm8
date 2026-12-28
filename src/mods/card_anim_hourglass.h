@@ -2,14 +2,16 @@
 #include "card_anim.h"
 
 extern const u16 gHourglassAnimPalette[16];
-extern const struct CardAnimGfx gHourglassAnimGlass0;
-extern const struct CardAnimGfx gHourglassAnimGlass1;
-extern const struct CardAnimGfx gHourglassAnimGlass2;
-extern const struct CardAnimGfx gHourglassAnimGlass3;
-extern const struct CardAnimGfx gHourglassAnimHalo;
+extern const struct CardAnimGfx gHourglassAnimRays;
+extern const struct CardAnimGfx gHourglassAnimRing;
+extern const struct CardAnimGfx gHourglassAnimShadow;
+extern const struct CardAnimGfx gHourglassAnimPuff;
 extern const struct CardAnimGfx gHourglassAnimStarSmall;
-extern const struct CardAnimGfx gHourglassAnimStarMid;
 extern const struct CardAnimGfx gHourglassAnimStarBig;
-extern const struct CardAnimGfx gHourglassAnimArrow;
-extern const struct CardAnimGfx gHourglassAnimRingSmall;
-extern const struct CardAnimGfx gHourglassAnimRingBig;
+extern const struct CardAnimGfx gHourglassAnimFeather;
+extern const struct CardAnimGfx gHourglassAnimPlus;
+extern const struct CardAnimLayer gHourglassAnimWingL;
+extern const struct CardAnimLayer gHourglassAnimWingR;
+extern const struct CardAnimLayer gHourglassAnimGlass;
+extern const struct CardAnimLayer gHourglassAnimTop;
+extern const struct CardAnimLayer gHourglassAnimBase;

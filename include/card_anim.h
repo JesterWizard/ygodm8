@@ -14,8 +14,11 @@ void PlayCardAnimation(u16 cardId, struct DuelCard *source);
 
 /* ---- for animation scripts ------------------------------------------- */
 
-#define CARD_ANIM_SPRITES 32  /* sprite ids 0..31; a lower id is drawn on top */
+#define CARD_ANIM_SPRITES 48  /* sprite ids 0..47; a lower id is drawn on top */
+#define CARD_ANIM_MATRICES 24
 #define CARD_ANIM_FULL_SCALE 256
+#define CARD_ANIM_ART_SIZE 80
+#define CARD_ANIM_RGB(r, g, b) ((r) | ((g) << 5) | ((b) << 10))
 
 struct CardAnimPoint {
   s16 x;
@@ -35,25 +38,77 @@ struct CardAnimGfx {
   u8 height;
 };
 
+/* Which pixels of the art inside a layer's mask are background. */
+enum CardAnimKey {
+  CARD_ANIM_KEY_NONE,      /* keep everything in the mask */
+  CARD_ANIM_KEY_BLUE,      /* drop greens and yellows */
+  CARD_ANIM_KEY_NOT_GREEN, /* drop greens */
+};
+
+/* A part cut out of the card art: a box 32 pixels wide at left,top with one
+   mask word per row (bit 0 is the leftmost pixel). */
+struct CardAnimLayer {
+  const u32 *mask;
+  u8 left;
+  u8 top;
+  u8 height;
+  u8 key;
+};
+
 enum CardAnimFlags {
   CARD_ANIM_BLEND = 1,  /* half transparent */
+};
+
+/* The sprite palettes a script has to itself. */
+enum CardAnimPalette {
+  CARD_ANIM_PAL_A,
+  CARD_ANIM_PAL_B,
+  CARD_ANIM_PAL_C,
+  CARD_ANIM_PALETTES,
 };
 
 /* Where a graphic lives in the sprite tile area: columns 0-15, rows 0-11. */
 #define CARD_ANIM_TILE(col, row) ((row) * 32 + (col))
 
-void CardAnim_SetPalette(const u16 *palette);
+void CardAnim_SetPalette(u8 palette, const u16 *colors);
 void CardAnim_Upload(const struct CardAnimGfx *gfx, u16 tile);
-/* x,y is the sprite's centre. */
-void CardAnim_Sprite(u8 id, s16 x, s16 y, u8 width, u8 height, u16 tile, u8 flags);
-/* As above, scaled and rotated (256 is full size; a full turn is 256).
-   matrix is 0-3. */
+/* x,y is the sprite's centre. Sizes are 8, 16, 32 and 64, plus 32x16 and
+   32x64. */
+void CardAnim_Sprite(u8 id, s16 x, s16 y, u8 width, u8 height, u16 tile,
+                     u8 palette, u8 flags);
+/* As above, stretched (256 is full size, negative mirrors) and rotated (a
+   full turn is 256, clockwise). matrix is 0..CARD_ANIM_MATRICES-1. */
 void CardAnim_AffineSprite(u8 id, s16 x, s16 y, u8 width, u8 height, u16 tile,
-                           u8 flags, u8 matrix, u16 scale, u8 angle);
+                           u8 palette, u8 flags, u8 matrix, s16 scaleX,
+                           s16 scaleY, u8 angle);
 void CardAnim_Hide(u8 id);
-/* 16 is the board's normal brightness, 0 is black. */
-void CardAnim_SetBoardBrightness(u8 level);
+
+/* ---- card art -------------------------------------------------------- */
+
+/* Unpacks the card's art: CARD_ANIM_ART_SIZE squared bytes, in 8x8 tiles.
+   The script may repaint it before uploading layers. */
+u8 *CardAnim_LoadArt(u16 cardId);
+u8 *CardAnim_ArtPixel(u8 *art, u8 x, u8 y);
+/* Makes a 16 colour palette for these layers and loads it; lut receives the
+   new index of each of the art's 64 colours. */
+void CardAnim_ArtPalette(u16 cardId, const u8 *art,
+                         const struct CardAnimLayer *const *layers,
+                         u8 layerCount, u8 palette, u8 *lut);
+/* Cuts a layer out of the art into a 32 pixel wide sprite of the given
+   height. */
+void CardAnim_UploadLayer(u16 cardId, u8 *art, const struct CardAnimLayer *layer,
+                          const u8 *lut, u8 spriteHeight, u16 tile);
+
+/* ---- screen ---------------------------------------------------------- */
+
+/* Blends the board towards a colour: 0 is untouched, 16 is that colour. */
+void CardAnim_TintBoard(u16 color, u8 amount);
+/* Moves the board and its cards down by this many pixels. */
+void CardAnim_Shake(s8 offset);
 void CardAnim_Frame(void);
+
+/* ---- maths ----------------------------------------------------------- */
+
 /* Goes from 'from' to 'to' as t goes from 0 to total. */
 s16 CardAnim_Lerp(s16 from, s16 to, u16 t, u16 total);
 s16 CardAnim_Sin(u8 angle); /* -256..256 */
