@@ -17,7 +17,7 @@ This page describes the `mods` branch. Chosen cards play a sprite animation
 over the duel board when their effect happens. The switch is `MOD_CARD_ANIMATIONS` in `include/mods.h` (on in
 `make MODS=1`, absent from the retail build).
 
-Hourglass of Life and Jinzo have one.
+Hourglass of Life, Jinzo, Crush Card Virus and Obelisk the Tormentor have one.
 
 ## Player Flow
 
@@ -45,6 +45,17 @@ the screen. Other cards in that row are left alone. It takes about two and a
 half seconds. Jinzo's effect is continuous, so this plays on its own whenever it
 finds a Trap to destroy, for either player.
 
+Crush Card Virus: the card's big virus grows out of it, throws off small ones
+that circle it, and one flies to each of the other player's monsters with 1500
+ATK or more, swells on it and bursts. The rest shrinks back into the card, which
+then goes to the graveyard. It takes about two and a half seconds.
+
+Obelisk the Tormentor: the god rises out of its card and roars with its arms
+flung wide, gathers light in its fists and punches at the other side with one
+and then the other, which destroys their monsters (Ra survives), -4000 is struck
+up on their side, and it sinks back into the card. It takes about two and a half
+seconds.
+
 ### Speed
 
 The duel B menu has a fourth entry under Discard, `Anim x1`. Pressing A on it
@@ -54,6 +65,14 @@ script's frames, so scripts need no changes; unpacking the card art takes the
 same time at any speed.
 
 ## Adding a Card
+
+`tools/mods/preview_anim.py SCENE` builds a throwaway copy of the game that
+starts in a duel with the cards of the scene, drives it and writes a video and a
+sheet of frames to `/tmp/anim-preview/`, in a few seconds. Add a scene for a new
+card to `tools/mods/preview/scenes.py`.
+
+Parts that move on their own (arms, fists, wings) read as alive far better than
+one picture that grows and shrinks: cut them out separately.
 
 Animations are built from the card's own art.
 
@@ -101,8 +120,10 @@ it must not add any (only the tiles of cards already on screen are copied).
 | `CardAnim_Line` | A stretched beam between any two points. |
 | `CardAnim_JitterCard`, `CardAnim_HideCard` | Shake or remove one of the target cards. |
 | `CardAnim_RevealBoard` | Show the field cards as the effect left them. |
-| `CardAnim_TintBoard`, `CardAnim_Shake` | Colour flashes and screen shake. |
+| `CardAnim_TintBoard`, `CardAnim_Shake` | Colour flashes and screen shake, shown with the next `CardAnim_Frame` so neither tears. |
 | `CardAnim_Lerp`, `CardAnim_Sin`, `CardAnim_Cos` | Movement. |
+| `CardAnim_EaseOut`, `CardAnim_EaseInOut`, `CardAnim_Mix` | Easing from one value to another. |
+| `CardAnim_Pan` | How far to slide the board to bring the targets into view. |
 
 Budget: 48 sprites, 24 matrices, three palettes, and the tiles in columns 0-15
 of rows 0-11. A context also lends 1 KB of working memory (`work`) and 4 KB for
@@ -112,9 +133,15 @@ Scripts must not use static variables: the mods sections in `ldscript.ld` hold
 code and constants only. The card art is unpacked into the shared scratch
 buffer.
 
-Monster effects and Jinzo's continuous effect call `PlayCardAnimation`. A spell
-or trap needs the same call where its effect is dispatched, with its own zone as
+Monster effects, Jinzo's continuous effect and Crush Card call `PlayCardAnimation`. Any
+other spell or trap needs the same call where its effect is dispatched, with its own zone as
 `source`.
+
+## Size
+
+Each animation adds 5 to 8 KB to the ROM: about 3 to 5 KB of script and 2 to 3 KB of
+masks and drawn sprites. The shared player is about 5 KB, once. No card art is
+stored, as parts are cut from the art the game already has.
 
 ## Code Locations
 
@@ -127,12 +154,14 @@ or trap needs the same call where its effect is dispatched, with its own zone as
 | Jinzo script | `src/mods/card_anim_jinzo.c` |
 | Jinzo parts and sprites (generator and output) | `tools/mods/gen_jinzo_gfx.py`, `src/mods/card_anim_jinzo_gfx.c` |
 | Jinzo hook | `Jinzo` in `src/duel/permanent_effect.c` |
+| Crush Card Virus script, parts and hook | `src/mods/card_anim_crush.c`, `tools/mods/gen_crush_gfx.py`, `EffectCrushCard` in `src/duel/spell_effects.c` |
+| Obelisk script and parts | `src/mods/card_anim_obelisk.c`, `tools/mods/gen_obelisk_gfx.py` |
 | Speed entry in the duel B menu | `src/duel/code_80421CC.c` (`gCardAnimSpeed` in `asm/ram_map_ewram.s`) |
 | Hook for monster effects, text skip | `ActivateMonsterEffect` in `src/duel/monster_effects.c` |
 
 ## TODO
 
-- Call the player from spell and trap activation.
+- Call the player from other spells and from traps.
 - Animate more cards.
 
 ## Limitations & Bugs

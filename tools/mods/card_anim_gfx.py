@@ -58,6 +58,8 @@ def keyed(key, rgb):
         return not (g > b + 2)
     if key == "figure":
         return not (r > g + 2 and b >= g)
+    if key == "cold":
+        return not r > b + 2
     return True
 
 
@@ -85,7 +87,8 @@ def preview(path, art_path, palette, graphics, parts):
 
 
 KEYS = {"wing": "CARD_ANIM_KEY_BLUE", "glass": "CARD_ANIM_KEY_NOT_GREEN",
-        "figure": "CARD_ANIM_KEY_NOT_PINK", "solid": "CARD_ANIM_KEY_NONE"}
+        "figure": "CARD_ANIM_KEY_NOT_PINK", "cold": "CARD_ANIM_KEY_NOT_WARM",
+        "solid": "CARD_ANIM_KEY_NONE"}
 
 
 def generate(script, stem, prefix, palette, graphics, parts):
