@@ -322,3 +322,30 @@ four routes entered CardShopBuyMain (0x0802BF70) or CardShopSellMain (0x0802C5B4
 The shop opens from a script special (command 17 buy, 18 sell), so a route
 has to reach its NPC first. Until a shop run matches, full-decomp is not
 proven fully shiftable.
+
+## Update: data can change size
+
+Moving the whole image was not enough: padding in front of the data broke the
+title screen, because words written as `ROM_BASE+offset` follow the origin and
+not their target. Now (all `make compare` green):
+
+- `ROM_BASE+offset` words are symbol references (`symbolize_rom_base.py`).
+- Words in samples, tile data, palettes and level tables that had been
+  labelled as pointers are plain numbers again, and raw pointer tables are
+  references. `pointer_audit.py` checks the sound data from its structures.
+- `gDisplacementX`/`Y` hold all nine directions; their tails were separate
+  objects.
+- Seven numeric addresses in `trade_menu.c` and `duel_main.c` cannot be
+  written as symbols in C without losing the match, so
+  `symbolize_literals.py` rewrites them in the compiled assembly.
+
+Functions and data may now change size in a plain `make`; the ROM grows past
+16 MiB when they do.
+
+`tools/decomp/shiftable/gap_test.py` is the check: it pads every data block and
+compares the result with the normal build, frame by frame, under random input.
+It does not reach duels, the card shop, trade or link play. Pointers outside
+the sound data are not proven structurally, so a missed one on an untested
+screen would show as wrong graphics or text after a size change.
+
+The mods build uses the same sources; see [mods.md](mods.md).

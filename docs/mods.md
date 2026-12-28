@@ -1,0 +1,65 @@
+# Mods
+
+The mods from `master` are being ported here one group at a time. On `master`
+they were injected with LynJump. Here they are edits to the C source, gated by
+a switch.
+
+```bash
+make            # retail, byte-identical (ygodm8.gba)
+make MODS=1     # mods on (ygodm8_mods.gba, 32 MiB)
+```
+
+## Writing a mod
+
+- Add a `MOD_*` switch to `include/mods.h` (1 under `MODS`, 0 otherwise) and
+  gate the change with it. `make compare` must stay green.
+- Edit the vanilla source directly. Functions and tables may change size; the
+  linker moves everything after them and fixes the references.
+- New files go in `src/mods/`.
+- Never write a ROM address as a number. Use the symbol. Where retail
+  codegen needs the number, also list it in
+  `tools/decomp/shiftable/symbolize_literals.py`.
+
+## Placement
+
+The mods ROM is 32 MiB. `ldscript.ld` decides what goes where:
+
+- The retail objects keep their order from `0x08000000`, and grow in place.
+- `src/mods/` follows them.
+- `src/mods/upper/` starts at `0x09000000`, or right after the lower half if
+  that has grown past 16 MiB.
+
+Move an object's line in `ldscript.ld` to place it somewhere else. The `0x09`
+mirror of retail does not exist in a 32 MiB ROM; no data word relies on it.
+
+## Checking that it still moves
+
+```bash
+python3 tools/decomp/shiftable/gap_test.py     # padding between every block
+python3 tools/decomp/shiftable/pointer_audit.py  # sound data pointers
+```
+
+`gap_test.py` compares a padded mods build with an unpadded one, frame by frame,
+under random input. It only covers what the input reaches: new games, menus,
+dialogue and the overworld, but no duel unless the build starts one, and no
+card shop, trade or link play. Sound pointers are checked structure by
+structure by `pointer_audit.py`. Pointers in other data were typed by hand and
+by value, so an untested screen can still hold a missed one: it shows up as
+wrong graphics or text in a mods build and not in retail.
+
+## Ported
+
+| Switch | What it does | `master` setting |
+|---|---|---|
+| `MOD_FASTER_WALKING` | Walking moves two steps per input. | `faster_walking_speed` |
+| `MOD_SKIP_OPENING` | No intro cutscene or opening scene. | `skip_opening_sequence` |
+| `MOD_NO_BAN_LIST` | No forbidden or limited cards. | `disable_ban_list` |
+| `MOD_KEEP_LP_ABOVE_8000` | LP over 8000 carries over; lower LP is restored. | `restore_life_points_after_duel`, `preserve_life_points_above_8000_after_duel` |
+| `MOD_SELL_LAST_COPY` | The shop buys your only copy. | `allow_sell_one_copy_of_card` |
+| `MOD_ANTE_LAST_COPY` | Your only copy can be the ante. | `allow_ante_with_one_copy_of_card` |
+
+## Not ported yet
+
+Everything else on `master`: the rest of `configs/runtime.c`, custom cards and
+card effects, AI changes, custom events, maps, art, music, voices and the debug
+menu. Saves are unchanged by the mods above.

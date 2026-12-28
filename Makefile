@@ -7,6 +7,7 @@
 #
 #   make            build ygodm8.gba (+ .elf/.map)
 #   make compare    rebuild and check sha1 against the retail ROM
+#   make MODS=1     build ygodm8_mods.gba with the mods on
 #
 # Requires: baserom.gba in the repo root, arm-none-eabi-* (devkitARM or
 # system), tools/agbcc (see tools/agbcc/build.sh / INSTALL notes in README).
@@ -34,7 +35,14 @@ else
 EXE :=
 endif
 
+# MODS=1 builds ygodm8_mods.gba with the mods on; see docs/mods.md. The
+# default build stays byte-identical to retail.
+MODS ?= 0
+ifeq ($(MODS),1)
+BUILD_NAME := ygodm8_mods
+else
 BUILD_NAME := ygodm8
+endif
 
 CC1      := tools/agbcc/bin/agbcc$(EXE)
 PREPROC  := tools/preproc/preproc$(EXE)
@@ -50,7 +58,11 @@ ASFLAGS  := -mcpu=arm7tdmi -I asm
 C_SUBDIR = src
 ASM_SUBDIR = asm
 DATA_ASM_SUBDIR = data
+ifeq ($(MODS),1)
+BUILD_DIR = build/mods
+else
 BUILD_DIR = build
+endif
 
 C_BUILDDIR = $(BUILD_DIR)/$(C_SUBDIR)
 ASM_BUILDDIR = $(BUILD_DIR)/$(ASM_SUBDIR)
@@ -64,7 +76,12 @@ LDSCRIPT     := ldscript.ld
 # ROM origin (retail 0x08000000). A different origin links a shifted image; the
 # image is padded to ROM_BASE + 16 MiB so retail stays the default.
 ROM_BASE     ?= 0x08000000
+ifeq ($(MODS),1)
+# 32 MiB, so that both halves of the cartridge can be used.
+ROM_PAD_TO   := $(shell printf '0x%X' $$(( $(ROM_BASE) + 0x2000000 )))
+else
 ROM_PAD_TO   := $(shell printf '0x%X' $$(( $(ROM_BASE) + 0x1000000 )))
+endif
 # Retail code refers to ROM data through the 0x09xxxxxx mirror of the 16 MiB
 # chip. A shifted image refers to the same bytes through 0x08xxxxxx, because
 # the mirror is past the shifted image. ROM_MIRROR is 0x01000000 for retail
@@ -74,6 +91,11 @@ ROM_MIRROR_BASE := $(shell printf '0x%X' $$(( $(ROM_BASE) + $(ROM_MIRROR) )))
 ROM_BASE_STAMP := $(BUILD_DIR)/rom_base.txt
 
 C_SRCS := $(wildcard $(C_SUBDIR)/*.c $(C_SUBDIR)/*/*.c $(C_SUBDIR)/*/*/*.c)
+ifeq ($(MODS),1)
+CPPFLAGS += -DMODS
+else
+C_SRCS := $(filter-out $(C_SUBDIR)/mods/%,$(C_SRCS))
+endif
 C_OBJS := $(patsubst $(C_SUBDIR)/%.c,$(C_BUILDDIR)/%.o,$(C_SRCS))
 
 RAM_MAP_FRAGMENTS := $(ASM_SUBDIR)/ram_map_iwram.s $(ASM_SUBDIR)/ram_map_ewram.s $(ASM_SUBDIR)/ram_map_sram.s
@@ -86,7 +108,11 @@ DATA_ASM_OBJS := $(patsubst $(DATA_ASM_SUBDIR)/%.s,$(DATA_ASM_BUILDDIR)/%.o,$(DA
 ALL_OBJS := $(C_OBJS) $(ASM_OBJS) $(DATA_ASM_OBJS)
 SUBDIRS := $(sort $(dir $(ALL_OBJS)))
 
-LIB := -L ../tools/agbcc/lib -lc -lgcc
+LIB := -L $(CURDIR)/tools/agbcc/lib -lc -lgcc
+GEN_LDSCRIPT := $(BUILD_DIR)/ldscript.ld
+
+# Sources with numeric ROM addresses; their compiled literals become symbols.
+LITERAL_SRCS := src/trade_menu.c src/duel/duel_main.c
 
 #### Recipes ####
 $(shell mkdir -p $(SUBDIRS))
@@ -128,15 +154,19 @@ $(ROM): $(ELF) | tools-rules
 	@echo "OBJCOPY $@"
 	$(OBJCOPY) -O binary --pad-to $(ROM_PAD_TO) $< $@
 
-$(ELF): $(ALL_OBJS) $(LDSCRIPT) generated/card_counts.ld $(ROM_BASE_STAMP)
+$(GEN_LDSCRIPT): $(LDSCRIPT)
+	$(CPP) -x c -P -undef $(if $(filter 1,$(MODS)),-DMODS) $< -o $@
+
+$(ELF): $(ALL_OBJS) $(GEN_LDSCRIPT) generated/card_counts.ld $(ROM_BASE_STAMP)
 	@echo "LINK    $@"
-	cd $(BUILD_DIR) && $(LD) --defsym=ROM_BASE=$(ROM_BASE) --defsym=ROM_MIRROR_BASE=$(ROM_MIRROR_BASE) -T ../$(LDSCRIPT) -T ../generated/card_counts.ld -Map ../$(MAP) -o ../$@ $(patsubst $(BUILD_DIR)/%,%,$(ALL_OBJS)) $(LIB)
+	cd $(BUILD_DIR) && $(LD) --defsym=ROM_BASE=$(ROM_BASE) --defsym=ROM_MIRROR_BASE=$(ROM_MIRROR_BASE) -T $(CURDIR)/$(GEN_LDSCRIPT) -T $(CURDIR)/generated/card_counts.ld -Map $(CURDIR)/$(MAP) -o $(CURDIR)/$@ $(patsubst $(BUILD_DIR)/%,%,$(ALL_OBJS)) $(LIB)
 
 $(C_BUILDDIR)/%.o: $(C_SUBDIR)/%.c include/constants/card_ids.h | tools/preproc/preproc
 	@echo "CC      $<"
 	@mkdir -p $(dir $@)
 	$(CPP) $(CPPFLAGS) -MMD -MP -MT $@ -MF $(C_BUILDDIR)/$*.d $< -o $(C_BUILDDIR)/$*.i
 	@$(PREPROC) $(C_BUILDDIR)/$*.i charmap.txt | $(CC1) $(CFLAGS) -o $(C_BUILDDIR)/$*.s
+	$(if $(filter $<,$(LITERAL_SRCS)),python3 tools/decomp/shiftable/symbolize_literals.py $< $(C_BUILDDIR)/$*.s)
 	@echo ".text\n\t.align\t2, 0\n" >> $(C_BUILDDIR)/$*.s
 	@echo "AS      $@"
 	$(AS) $(ASFLAGS) $(C_BUILDDIR)/$*.s -o $@

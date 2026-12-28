@@ -1,4 +1,5 @@
 #include "global.h"
+#include "mods.h"
 
 static unsigned GetLifePointsOutsideDuel (void);
 
@@ -35,7 +36,11 @@ static unsigned GetLifePointsOutsideDuel (void) {
 void CapLifePointsAfterDuel (void) {
   gLifePointsOutsideDuel = gDuelLifePoints[DUEL_PLAYER];
 
+#if MOD_KEEP_LP_ABOVE_8000
+  if (gLifePointsOutsideDuel < 8000)
+#else
   if (gLifePointsOutsideDuel > 8000)
+#endif
     gLifePointsOutsideDuel = 8000;
 }
 

@@ -1269,6 +1269,21 @@ SECTIONS
      * bytes (voice/music PCM at 0x08FE3400+) are owned by data/data6.o
      * (.data section above, incbin from baserom), not by append regions. */
     __append_end = .;
+#ifdef MODS
+    /* Lower half: new files in src/mods/ follow the vanilla data. Upper half:
+       src/mods/upper/ starts at 16 MiB, or right after the lower half if that
+       has grown past it. To place anything else, move its line between the
+       two sections. */
+    .mods_lower :
+    {
+        src/mods?*.o(EXCLUDE_FILE(src/mods/upper?*.o) .text EXCLUDE_FILE(src/mods/upper?*.o) .rodata);
+    }
+    . = MAX(., ROM_BASE + 0x01000000);
+    .mods_upper :
+    {
+        src/mods/upper?*.o(.text .rodata);
+    }
+#endif
 
 
 

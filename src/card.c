@@ -1,4 +1,5 @@
 #include "global.h"
+#include "mods.h"
 
 static unsigned char sUnusedByteA;
 static signed char sUnusedSignedByteA;
@@ -1459,7 +1460,7 @@ static void SetLowLevelAntePromptCursorOam (void) {
 unsigned char TrySelectingAnte (void) {
   unsigned selectionFailed = 1;
   unsigned short cardId = GetNthCardOnScreen(2);
-  if (GetTrunkCardQty(cardId) < 2)
+  if (GetTrunkCardQty(cardId) < (MOD_ANTE_LAST_COPY ? 1 : 2))
     ShowSingleCardAnteForbiddenMessage(); // one of a kind card can't be made an ante
   else if (IsGodCard(cardId) == 1)
     ShowGodCardAnteForbiddenMessage();

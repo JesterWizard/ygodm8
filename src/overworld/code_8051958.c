@@ -1,4 +1,5 @@
 #include "global.h"
+#include "mods.h"
 
 //TODO: change 120 constants to 240 / 2? (SCREEN_WIDTH?)
 //TODO: rename file to movement.c, interaction.c?
@@ -85,26 +86,17 @@ static CONST_DATA signed short gDisplacementX[] = {
   [DIRECTION_DOWN] = -1,
   [DIRECTION_LEFT] = 0,
   [DIRECTION_UP] = 1,
-  [DIRECTION_RIGHT] = -1
-};
-
-//unused?
-static signed short sE0E40C[] = {
-  0, 1, -1, 0, 1
+  [DIRECTION_RIGHT] = -1,
+  0, 1, -1, 0, 1 // diagonals
 };
 
 static CONST_DATA signed short gDisplacementY[] = {
   [DIRECTION_DOWN] = -1,
   [DIRECTION_LEFT] = -1,
   [DIRECTION_UP] = -1,
-  [DIRECTION_RIGHT] = 0
+  [DIRECTION_RIGHT] = 0,
+  0, 0, 1, 1, 1 // diagonals
 };
-/*
-//unused?
-static signed short sE0E41E[] = {
-  0, 0, 1, 1, 1
-};
-*/
 extern s16 gMoveOffsetX9[3][9];
 extern s16 gMoveOffsetY9[3][9];
 
@@ -464,6 +456,20 @@ unsigned GetCollisionConnectionType (u16 arg0) {
 void TryWalking (u8 direction) {
   ApplyCardinalStepToObject(0, direction);
   CheckMapTransition(); // check transitioning to a new map/the world map
+#if MOD_FASTER_WALKING
+  {
+    u8 i;
+
+    for (i = 1; i < MOD_WALK_STEPS && gOverworld.flags != OVERWORLD_FLAG_MAP_TRANSITION; i++) {
+      if (gOverworld.objects[0].motionState != MOTION_WALKING)
+        break;
+      ApplyCardinalStepToObject(0, direction);
+      CheckMapTransition();
+    }
+    if (gOverworld.objects[0].motionState == MOTION_WALKING)
+      gOverworld.objects[0].motionState = MOTION_RUNNING;
+  }
+#endif
 }
 
 void TryRunning (u8 direction) {
