@@ -1,5 +1,6 @@
 #include "global.h"
 #include "mods.h"
+#include "card_anim.h"
 
 #define SHOW_SCANNER (!gHideEffectText && !MOD_NO_VISUAL_SCANNER)
 
@@ -256,8 +257,50 @@ static void CheckBoardForTurnEffects (void) {
   StopSongByNumber(375);
 }
 
+#if MOD_CARD_ANIMATIONS
+/* As the jar in permanent_effect.c: animated as the castle turns face up, and
+   silent after that. */
+/* The castle's effect without the new field graphics, which would show before
+   the animation has begun. */
+static void ApplyCastle (void) {
+  struct DuelCard **row = gTurnZones[gActiveEffect.turnRow];
+  unsigned char i;
+
+  gDuel.field = FIELD_YAMI;
+  for (i = 0; i < MAX_ZONES_IN_ROW; i++)
+    if (row[i]->id != CARD_NONE)
+      FlipCardFaceDown(row[i]);
+  FlipCardFaceUp(row[gActiveEffect.col]);
+}
+
+static u8 AnimateCastle (void) {
+  struct DuelCard *targets[MAX_ZONES_IN_ROW];
+  struct DuelCard *castle = gTurnZones[gActiveEffect.turnRow][gActiveEffect.col];
+  unsigned char i;
+  u8 count = 0;
+
+  if (!CardAnim_Has(CASTLE_OF_DARK_ILLUSIONS))
+    return FALSE;
+  SetCardEffectTextType(0);
+  if (IsCardFaceUp(castle))
+    return FALSE;
+  for (i = 0; i < MAX_ZONES_IN_ROW; i++)
+    if (gTurnZones[gActiveEffect.turnRow][i] != castle)
+      targets[count++] = gTurnZones[gActiveEffect.turnRow][i];
+  FlipCardFaceUp(castle);
+  PlayCardAnimation(CASTLE_OF_DARK_ILLUSIONS, castle, targets, count,
+                    ApplyCastle);
+  SetDuelFieldGfx(gDuel.field);
+  return TRUE;
+}
+
+#endif
 void EffectCastleOfDarkIllusions (void) {
   unsigned char i;
+#if MOD_CARD_ANIMATIONS
+  if ((gActiveEffect.turnRow == 1 || gActiveEffect.turnRow == 2) && AnimateCastle())
+    return;
+#endif
 
   gDuel.field = FIELD_YAMI;
   if (gActiveEffect.turnRow == 1) {

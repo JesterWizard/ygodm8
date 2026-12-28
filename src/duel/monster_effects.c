@@ -1606,7 +1606,21 @@ static u8 PlayMonsterAnimation (void)
     u8 i;
     u8 count = 0;
 
-    for (i = 0; i < MAX_ZONES_IN_ROW; i++)
+    if (gMonEffect.id == REAPER_OF_THE_CARDS)
+    {
+        for (i = 0; i < MAX_ZONES_IN_ROW && !count; i++)
+        {
+            SetCardInfo(gTurnZones[0][i]->id);
+            if (gCardInfo.trapEffect)
+                targets[count++] = gTurnZones[0][i];
+        }
+    }
+    else if (gMonEffect.id == DARK_NECROFEAR)
+    {
+        if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) != MAX_ZONES_IN_ROW)
+            targets[count++] = gTurnZones[1][(u8)HighestAtkMonInRowExceptGodCards(gTurnZones[1])];
+    }
+    else for (i = 0; i < MAX_ZONES_IN_ROW; i++)
     {
         if (gMonEffect.id != OBELISK_THE_TORMENTOR)
             targets[count++] = gTurnZones[2][i];

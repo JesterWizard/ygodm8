@@ -1,4 +1,6 @@
 #include "global.h"
+#include "mods.h"
+#include "card_anim.h"
 
 // TrapId -- not the same as CardId
 // can move if needed, just defined here lazily
@@ -434,12 +436,65 @@ static void EffectAmazonArchers(void)
     }
 }
 
+#if MOD_CARD_ANIMATIONS
+/* Traps with an animation run their effect, in silence, while it is being
+   prepared. */
+static u8 AnimateTrap (void)
+{
+    struct DuelCard *source = gTurnZones[0][gTrapEffectData.trapZoneCol];
+    struct DuelCard *origin = gTurnZones[gTrapEffectData.originRow][gTrapEffectData.originCol];
+    void (*apply) (void);
+    u16 id = source->id;
+
+    if (!CardAnim_Has(id))
+        return FALSE;
+    switch (gTrapEffectData.trapCardId)
+    {
+    case TRAP_WIDESPREAD_RUIN:
+        apply = EffectWideSpreadRuin;
+        break;
+    case TRAP_HOUSE_OF_ADHESIVE_TAPE:
+        apply = EffectHouseOfAdhesiveTape;
+        break;
+    case TRAP_EATGABOON:
+        apply = EffectEatgaboon;
+        break;
+    case TRAP_INVISIBLE_WIRE:
+        apply = EffectInvisibleWire;
+        break;
+    case TRAP_ACID_TRAP_HOLE:
+        apply = EffectAcidTrapHole;
+        break;
+    case TRAP_TORRENTIAL_TRIBUTE:
+        apply = EffectTorrentialTribute;
+        break;
+    default:
+        return FALSE;
+    }
+    FlipCardFaceUp(source);
+    SetCardEffectTextType(0);
+    if (gTrapEffectData.trapCardId == TRAP_TORRENTIAL_TRIBUTE)
+        return PlayCardAnimation(id, source, gTurnZones[2], MAX_ZONES_IN_ROW, apply);
+    /* a god shrugs a trap off: leave that to the text */
+    if (IsGodCard(origin->id))
+    {
+        SetCardEffectTextType(3);
+        return FALSE;
+    }
+    return PlayCardAnimation(id, source, &origin, 1, apply);
+}
+
+#endif
 // argument only exists when an lp amount needs to be trapped/inverted
 void ActivateTrapEffect (u16 lp)
 {
     ResetCardEffectTextData();
     SetCardEffectTextType(3);
 
+#if MOD_CARD_ANIMATIONS
+    if (AnimateTrap())
+        return;
+#endif
     switch (gTrapEffectData.trapCardId)
     {
     case TRAP_NONE:

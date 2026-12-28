@@ -6,6 +6,7 @@
 /* Animated card effects (mods build). See documentation/duel-card-animations.md. */
 
 struct DuelCard;
+struct CardAnimContext;
 
 /* Plays the animation registered for this card, if any, and says whether it
    did. Call it when the card's effect is activated, before the effect changes
@@ -17,6 +18,15 @@ struct DuelCard;
 u8 PlayCardAnimation(u16 cardId, struct DuelCard *source,
                      struct DuelCard *const *targets, u8 targetCount,
                      void (*apply)(void));
+
+/* Whether this card's animation would play now: it has one, the effect isn't
+   only being tried out by the AI, and this isn't a link duel. */
+u8 CardAnim_Has(u16 cardId);
+
+/* The cards animated by card_anim_show.c. */
+u8 CardAnim_HasShow(u16 cardId);
+void CardAnim_PrepareShow(const struct CardAnimContext *ctx);
+void CardAnim_Show(const struct CardAnimContext *ctx);
 
 /* The player's choice of animation speed: 0, 1 or 2. */
 u8 CardAnim_Speed(void);
@@ -37,6 +47,8 @@ struct CardAnimPoint {
 };
 
 struct CardAnimContext {
+  u16 cardId;
+  u16 damage; /* life points the effect took from a player */
   struct CardAnimPoint source;                  /* centre of the activating card */
   struct CardAnimPoint targets[CARD_ANIM_TARGETS]; /* centres of the targets */
   u8 targetCards[CARD_ANIM_TARGETS];             /* for the CardAnim_*Card calls */

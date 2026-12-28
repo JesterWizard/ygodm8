@@ -38,6 +38,8 @@
 /* the current screen shake, kept in scratch memory */
 #define SHAKE_STATE ((s16 *)(SCRATCH_TILES + 32 * 64 / 2))
 #define PACE_STATE ((u16 *)(SCRATCH_TILES + 32 * 64 / 2) + 1)
+/* the activating card's sprite, which stays until the animation ends */
+#define SOURCE_STATE ((u16 *)(SCRATCH_TILES + 32 * 64 / 2) + 3)
 /* whether a tint in TINT_BUFFER is waiting for the next vertical blank */
 #define TINT_PENDING ((u16 *)(SCRATCH_TILES + 32 * 64 / 2) + 2)
 
@@ -524,7 +526,8 @@ void CardAnim_RevealBoard(void) {
     u32 offset;
 
     if (gFixedZones[i / MAX_ZONES_IN_ROW][i % MAX_ZONES_IN_ROW]->id == CARD_NONE) {
-      CardAnim_HideCard(i); /* the effect removed it */
+      if (i != *SOURCE_STATE) /* it goes back into this one */
+        CardAnim_HideCard(i); /* the effect removed it */
       continue;
     }
     offset = gMiniCardTileOffsets[i] * TILE_SIZE_4BPP;
@@ -636,7 +639,7 @@ static struct CardAnimPoint CardCenter(struct DuelCard *zone, u8 *card) {
   return point;
 }
 
-static void Play(const struct CardAnimEntry *entry, struct DuelCard *source,
+static void Play(u16 cardId, const struct CardAnimEntry *entry, struct DuelCard *source,
                  struct DuelCard *const *targets, u8 targetCount,
                  void (*apply)(void)) {
   struct CardAnimContext ctx;
@@ -648,9 +651,11 @@ static void Play(const struct CardAnimEntry *entry, struct DuelCard *source,
   RefreshAllFieldMiniCardsAndOam();
   UpdateDuelGfxExceptField();
 
+  ctx.cardId = cardId;
   ctx.work = SCRATCH_WORK;
   ctx.frames = SCRATCH_FRAMES;
   ctx.source = CardCenter(source, &i);
+  *SOURCE_STATE = i;
   ctx.targetCount = 0;
   for (i = 0; i < targetCount; i++)
     if (targets[i]->id != CARD_NONE) {
@@ -683,7 +688,17 @@ static void Play(const struct CardAnimEntry *entry, struct DuelCard *source,
   REG_BLDALPHA = 0x0808;
   /* anything slow happens while nothing is moving yet. The effect runs now
      too, but its result stays off the screen until the script reveals it. */
-  apply();
+  {
+    u16 before[2];
+
+    before[0] = gDuelLifePoints[0];
+    before[1] = gDuelLifePoints[1];
+    apply();
+    ctx.damage = 0;
+    for (i = 0; i < 2; i++)
+      if (before[i] > gDuelLifePoints[i])
+        ctx.damage = before[i] - gDuelLifePoints[i];
+  }
   RefreshAllFieldMiniCardsAndOam();
   entry->prepare(&ctx);
   for (i = 0; i <= FADE_STEPS; i++) {
@@ -710,20 +725,32 @@ static void Play(const struct CardAnimEntry *entry, struct DuelCard *source,
   UpdateDuelGfxExceptField();
 }
 
-u8 PlayCardAnimation(u16 cardId, struct DuelCard *source,
-                     struct DuelCard *const *targets, u8 targetCount,
-                     void (*apply)(void)) {
+static const struct CardAnimEntry sShow = {0, CardAnim_PrepareShow, CardAnim_Show};
+
+static const struct CardAnimEntry *FindAnim(u16 cardId) {
   u8 i;
 
   /* The AI runs effects with text hidden to see what they would do. A link
      duel has two consoles that must stay in step. */
   if (gHideEffectText || gDuelType != DUEL_TYPE_INGAME)
+    return NULL;
+  for (i = 0; i < ARRAY_COUNT(sCardAnims); i++)
+    if (sCardAnims[i].cardId == cardId)
+      return &sCardAnims[i];
+  return CardAnim_HasShow(cardId) ? &sShow : NULL;
+}
+
+u8 CardAnim_Has(u16 cardId) {
+  return FindAnim(cardId) != NULL;
+}
+
+u8 PlayCardAnimation(u16 cardId, struct DuelCard *source,
+                     struct DuelCard *const *targets, u8 targetCount,
+                     void (*apply)(void)) {
+  const struct CardAnimEntry *entry = FindAnim(cardId);
+
+  if (!entry)
     return FALSE;
-  for (i = 0; i < ARRAY_COUNT(sCardAnims); i++) {
-    if (sCardAnims[i].cardId == cardId) {
-      Play(&sCardAnims[i], source, targets, targetCount, apply);
-      return TRUE;
-    }
-  }
-  return FALSE;
+  Play(cardId, entry, source, targets, targetCount, apply);
+  return TRUE;
 }

@@ -18,7 +18,8 @@ over the duel board when their effect happens. The switch is `MOD_CARD_ANIMATION
 `make MODS=1`, absent from the retail build).
 
 Hourglass of Life, Jinzo, Crush Card Virus, Obelisk the Tormentor, Hoshiningen,
-Witch's Apprentice, Swords of Revealing Light and Spellbinding Circle have one.
+Witch's Apprentice, Swords of Revealing Light and Spellbinding Circle have one
+of their own. Twenty-three more are [shows](#shows), built from shared pieces.
 
 ## Player Flow
 
@@ -82,6 +83,41 @@ jewels turning one way and its middle the other. It swells, then throws a small
 circle onto each of the other side's monsters. The circles close, the new ATK and
 DEF appear with a down arrow, and everything sinks back. The card then goes to
 the graveyard.
+
+### Shows
+
+In a show the subject of the card art is cut into parts that each move on their
+own. It grows out of the card, winds up, lets go an effect at the cards it acts
+on (or the other player's life points), and goes back into the card. Each takes
+about two and a half seconds.
+
+| Card | Subject | What it does |
+|---|---|---|
+| Sparks, Hinotama, Final Flame, Ookazi, Tremendous Fire, Restructer Revolution | the art's flames, meteors, burning figure, temple, falling figures, army | 2 to 8 fireballs fly at the life points and the damage is struck up |
+| Raigeki | the great bolt | a bolt falls on each monster |
+| Stop Defense | the knight | a white X slams onto each monster |
+| Heavy Storm, Final Destiny | the tumbling man, the mushroom cloud | rocks or fireballs sweep the board |
+| Cyclon Laser | the laser | a beam to the monster and an arrow up |
+| Torrential Tribute | the sheets of water | a geyser under each monster |
+| Dragon Capture Jar | the jar and its lid | a ring draws shut on each dragon |
+| House of Adhesive Tape, Eatgaboon, Invisible Wire, Acid Trap Hole, Widespread Ruin | house and glue, plant and worms, caught figure, pool, explosion | glue falls, jaws snap, wires cross, a pit opens, a fireball bursts |
+| Dark Necrofear | the doll and its spirit | a dark light takes their monster across |
+| Reaper of the Cards | the reaper and scythe | a slash across the trap |
+| Castle of Dark Illusions | the floating castle | shadow closes over the other monsters |
+| Pot of Greed | the laughing pot | two cards to the hand |
+| Beckon to Darkness | the two claws | a chain of dark lights drags the monster under |
+
+Dragon Capture Jar and Castle of Dark Illusions are continuous, so their show
+plays only when the card is turned face up. Traps play when they spring. At most
+five targets get an effect drawn on them; further cards just leave at the reveal.
+
+`src/mods/card_anim_show.c` holds one table of parts and motions per card and
+one line each in `sShows`, so a new card needs no code unless it wants a new
+motion or effect. The parts are traced in `tools/mods/gen_show_gfx.py`. The
+hooks are `AnimateSpell` (`spell_effects.c`), `AnimateTrap` (`trap_effects.c`),
+`AnimateCaptureJar` (`permanent_effect.c`), `AnimateCastle` (`turn_effect.c`)
+and `PlayMonsterAnimation` (`monster_effects.c`). The shows add about 39 KB to
+the ROM, under 2 KB a card.
 
 ### Speed
 
@@ -163,9 +199,8 @@ Scripts must not use static variables: the mods sections in `ldscript.ld` hold
 code and constants only. The card art is unpacked into the shared scratch
 buffer.
 
-Monster effects, Jinzo's continuous effect, Crush Card and Swords of Revealing Light call `PlayCardAnimation`. Any
-other spell or trap needs the same call where its effect is dispatched, with its own zone as
-`source`.
+A card that is not dispatched by one of the hooks above needs a call to
+`PlayCardAnimation` where its effect is run, with its own zone as `source`.
 
 ## Size
 
@@ -195,7 +230,6 @@ stored, as parts are cut from the art the game already has.
 
 ## TODO
 
-- Call the player from other spells and from traps.
 - Animate more cards.
 
 ## Limitations & Bugs
