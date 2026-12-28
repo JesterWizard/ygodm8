@@ -103,6 +103,7 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_SHOP_PACKS` | R in the buy shop swaps single cards for 16 packs; a pack gives five random cards from its list. Lists, names and prices are in `tools/mods/card_pack_manifest.json` (then run `tools/mods/build_card_packs.py`). | `enable_shop_card_pack_view` |
 | `MOD_CUSTOM_TITLE` | A new title screen picture (`graphics/mods/title_screen.png`). | `enable_custom_title_screen` |
 | `MOD_TITLE_VIDEO` | Five idle seconds on the title screen play the intro video; START skips it. The player and video are a 3.5 MB program in the upper half (`tools/mods/build_intro_video.py`). | `enable_title_screen_video` |
+| `MOD_SUMMON_ANIMATIONS` | Summoning a signature monster from the hand (Blue-Eyes, Red-Eyes, Dark Magician, Jinzo, the god cards and a few more) slides its full art across the board. Not in link duels. Yubel's popup comes with custom cards. | `enable_summon_animations` |
 `documentation/` and `.claude/` are copied from `old-mods` and describe it
 except where a page says otherwise.
 

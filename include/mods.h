@@ -41,6 +41,7 @@
 #define MOD_SHOP_PACKS               1 /* R in the buy shop: card packs */
 #define MOD_CUSTOM_TITLE             1 /* a new title screen picture */
 #define MOD_TITLE_VIDEO              1 /* a video after 5 idle seconds on the title */
+#define MOD_SUMMON_ANIMATIONS        1 /* full art when a signature monster is summoned */
 #else
 #define MOD_FASTER_WALKING 0
 #define MOD_SKIP_OPENING 0
@@ -76,6 +77,7 @@
 #define MOD_SHOP_PACKS 0
 #define MOD_CUSTOM_TITLE 0
 #define MOD_TITLE_VIDEO 0
+#define MOD_SUMMON_ANIMATIONS 0
 #endif
 
 #define MOD_WALK_STEPS 2

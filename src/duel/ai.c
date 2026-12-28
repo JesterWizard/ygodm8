@@ -1,6 +1,7 @@
 #include "global.h"
 #include "common-chax.h"
 #include "mods.h"
+#include "summon_animations.h"
 
 #define AI_PRIORITY_DISABLE 0x7EDE89F9
 
@@ -5412,10 +5413,42 @@ static inline u16 foo2 (void) {
   return sAI_Command.zone1Position & 0xF;
 }
 
+#if MOD_SUMMON_ANIMATIONS
+void UpdateAllDuelGfx(void);
+
+/* The hand card a summoning action is about to play, or CARD_NONE. */
+static u16 AiSummonedCard(void)
+{
+    switch (sAI_Command.action) {
+    case AI_ACTION_0_TRIBUTE_SUMMON:
+    case AI_ACTION_1_TRIBUTE_SUMMON:
+    case AI_ACTION_2_TRIBUTE_SUMMON:
+    case AI_ACTION_3_TRIBUTE_SUMMON:
+    case AI_ACTION_PERM_CARD_0_TRIBUTE_SUMMON:
+    case AI_ACTION_PERM_CARD_1_TRIBUTE_SUMMON:
+    case AI_ACTION_PERM_CARD_2_TRIBUTE_SUMMON:
+    case AI_ACTION_PERM_CARD_3_TRIBUTE_SUMMON:
+        return gTurnZones[sAI_Command.zone1Position >> 4][sAI_Command.zone1Position & 0xF]->id;
+    default:
+        return CARD_NONE;
+    }
+}
+#endif
+
 static void ExecuteHighestPriorityAiAction(void)
 {
+#if MOD_SUMMON_ANIMATIONS
+    u16 summoned = AiSummonedCard();
+#endif
+
     ClearBattleResultData();
     gActionExecuteFuncs[sAI_Command.action]();
+#if MOD_SUMMON_ANIMATIONS
+    if (summoned != CARD_NONE) {
+        UpdateAllDuelGfx();
+        PlaySummonAnimation(summoned);
+    }
+#endif
 }
 
 static void TestExecuteAiAction(void)
