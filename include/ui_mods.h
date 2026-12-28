@@ -44,6 +44,17 @@ void DrawMillenniumTracker(void);
 bool8 TryDeckViewer(void);
 bool8 TryAnteViewer(void);
 
+/* MOD_OPPONENT_HAND_SCROLL: a cursor row above the opponent's back row. */
+#define OPPONENT_HAND_ROW  5
+#define OPPONENT_HAND_VOFS 16
+
+struct DuelCard;
+
+struct DuelCard *OpponentHandCard(u32 column);
+struct DuelCard *CardAtCursor(u32 row, u32 column);
+void DrawOpponentHand(void);
+void ScrollForOpponentHand(u32 from, u32 to);
+
 /* State the two mods above keep in SRAM; copy is 0 or 1. */
 void ResetModSaveData(void);
 void SaveModData(u32 copy);

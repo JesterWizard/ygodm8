@@ -91,6 +91,12 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_PASSWORD_FEEDBACK` | "Password accepted." or "Password not found." popup; only an accepted password is charged. | `enable_password_terminal_feedback` |
 | `MOD_CARD_DETAIL_NAV` | Left and right step through cards in the detail view opened from the trunk or deck. | `enable_card_detail_navigation` |
 | `MOD_SHOP_DROP_TEXT` | After a win, a textbox lists the cards added to the shop. | `show_duel_shop_card_drops` |
+| `MOD_OWNED_FIRST_SORT` | Every shop and trunk sort lists owned cards first. | `dynamic_card_shop_and_trunk_sorting` |
+| `MOD_SHINY_ZONES` | One-time card pickups marked by a sparkle (three in the player's house). | `enable_shiny_zones` |
+| `MOD_MILLENNIUM_TRACKER` | Seven Millennium Items on the status screen. Only scripts give them, so none are owned until the custom events are ported. | `enable_millennium_item_tracker` |
+| `MOD_DECK_VIEWER` | START facing a duelist shows their deck. | `enable_duelist_deck_viewer` |
+| `MOD_ANTE_VIEWER` | SELECT facing a duelist lists their ante cards, the good pool in gold. | `enable_ante_card_viewer` |
+| `MOD_OPPONENT_HAND_SCROLL` | Up from the opponent's back row shows their hand (not in link duels). | `enable_opponent_hand_field_scroll` |
 
 `documentation/` and `.claude/` are copied from `old-mods` and describe it
 except where a page says otherwise.

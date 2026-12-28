@@ -1,4 +1,10 @@
 #include "global.h"
+#include "ui_mods.h"
+#if MOD_OPPONENT_HAND_SCROLL
+#define CURSOR_CARD CardAtCursor(gDuelCursor.currentY, gDuelCursor.currentX)
+#else
+#define CURSOR_CARD gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]
+#endif
 #include "mods.h"
 #include "card_anim.h"
 
@@ -269,11 +275,11 @@ void BMenuMain (void) {
       switch (cursorState) {
         case B_MENU_DETAILS:
           if (CanPlayerSeeCard(gDuelCursor.currentY, gDuelCursor.currentX) == 1
-          && GetTypeGroup(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)) {
+          && GetTypeGroup(CURSOR_CARD->id)) {
             PlayMusic(SFX_SELECT);
-            gStatMod.card = gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id;
+            gStatMod.card = CURSOR_CARD->id;
             gStatMod.field = gDuel.field;
-            gStatMod.stage = GetFinalStage(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
+            gStatMod.stage = GetFinalStage(CURSOR_CARD);
             SetFinalStat(&gStatMod);
             ShowCardDetailView();
             UpdateAllDuelGfx();
@@ -285,11 +291,20 @@ void BMenuMain (void) {
           return;
         case B_MENU_TURN_END:
           PlayMusic(SFX_SELECT);
+#if MOD_OPPONENT_HAND_SCROLL /* the next turn starts on the field */
+          if (gDuelCursor.currentY == OPPONENT_HAND_ROW) {
+            gDuelCursor.currentY = gDuelCursor.destY = 0;
+            gBG2VOFS = 76;
+          }
+#endif
           gIsPlayerTurnOver = 1;
           UpdateDuelGfxExceptField();
           return;
         case B_MENU_DISCARD:
           if (gDuelCursor.currentY > 1 &&
+#if MOD_OPPONENT_HAND_SCROLL
+              gDuelCursor.currentY != OPPONENT_HAND_ROW &&
+#endif
               gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id != CARD_NONE &&
               !gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->willChangeSides)
             {

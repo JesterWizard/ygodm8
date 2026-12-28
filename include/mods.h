@@ -34,6 +34,7 @@
 #define MOD_MILLENNIUM_TRACKER       1 /* the seven Millennium Items on the status screen */
 #define MOD_DECK_VIEWER              1 /* START facing a duelist shows their deck */
 #define MOD_ANTE_VIEWER              1 /* SELECT facing a duelist shows their ante pools */
+#define MOD_OPPONENT_HAND_SCROLL     1 /* scroll up to the opponent's hand in a duel */
 #else
 #define MOD_FASTER_WALKING 0
 #define MOD_SKIP_OPENING 0
@@ -62,6 +63,7 @@
 #define MOD_MILLENNIUM_TRACKER 0
 #define MOD_DECK_VIEWER 0
 #define MOD_ANTE_VIEWER 0
+#define MOD_OPPONENT_HAND_SCROLL 0
 #endif
 
 #define MOD_WALK_STEPS 2
