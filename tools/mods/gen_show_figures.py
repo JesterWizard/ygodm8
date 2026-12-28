@@ -14,22 +14,7 @@ import sys
 from PIL import Image, ImageDraw
 
 from figlib import SIZE, TAU, Frame
-from figtexture import texture
 from gen_reaper_frames import lz77
-
-# the card whose art each figure is traced over
-CARDS = {
-    "Raigeki": "RAIGEKI", "StopDefense": "STOP_DEFENSE", "Jar": "DRAGON_CAPTURE_JAR",
-    "HeavyStorm": "HEAVY_STORM", "CyclonLaser": "CYCLON_LASER",
-    "Necrofear": "DARK_NECROFEAR", "Castle": "CASTLE_OF_DARK_ILLUSIONS",
-    "Pot": "POT_OF_GREED", "Beckon": "BECKON_TO_DARKNESS",
-    "Adhesive": "HOUSE_OF_ADHESIVE_TAPE", "Eatgaboon": "EATGABOON",
-    "Wire": "INVISIBLE_WIRE", "AcidHole": "ACID_TRAP_HOLE", "Ruin": "WIDESPREAD_RUIN",
-    "Torrential": "TORRENTIAL_TRIBUTE", "FinalDestiny": "FINAL_DESTINY",
-    "Sparks": "SPARKS", "Hinotama": "HINOTAMA", "FinalFlame": "FINAL_FLAME",
-    "Ookazi": "OOKAZI", "Tremendous": "TREMENDOUS_FIRE",
-    "Revolution": "RESTRUCTER_REVOLUTION",
-}
 
 SETS = ("figures_fire", "figures_board", "figures_trap", "figures_other")
 
@@ -64,15 +49,12 @@ def figures():
     return out
 
 
-def draw(name, palette, paint):
+def draw(palette, paint):
     frames = []
     for p, w, b, _ in script():
         f = Frame(palette)
         paint(f, p, w, b)
         frames.append(f)
-    rest = Frame(palette)
-    paint(rest, 0, 0, 0)
-    texture(frames, rest, CARDS[name])
     return frames
 
 
@@ -97,7 +79,7 @@ def write(drawn):
                 '#include "global.h"\n#include "card_anim_show_figures.h"\n\n')
         f.write("const u8 gShowFigureTicks[SHOW_FIGURE_FRAMES] = {%s};\n\n"
                 % ", ".join(map(str, ticks)))
-        for name, frames in drawn.items():
+        for name, (palette, frames) in drawn.items():
             for n, frame in enumerate(frames):
                 data = lz77(frame.tiles())
                 total += len(data)
@@ -107,7 +89,7 @@ def write(drawn):
                     f.write("  %s,\n" % ", ".join("0x%02X" % b for b in data[i:i + 16]))
                 f.write("};\n")
             f.write("static const u16 s%sPalette[16] = {%s};\n"
-                    % (name, ", ".join("0x%04X" % rgb555(c) for c in frames[0].colours)))
+                    % (name, ", ".join("0x%04X" % rgb555(c) for c in palette.colours)))
             f.write("static const u8 *const s%sFrames[] = {%s};\n"
                     % (name, ", ".join("s%s%d" % (name, n)
                                        for n in range(len(frames)))))
@@ -145,14 +127,14 @@ def main():
     for name, (palette, paint) in every.items():
         if only and name not in only:
             continue
-        drawn[name] = draw(name, palette, paint)
+        drawn[name] = (palette, draw(palette, paint))
         if "--sheet" in args:
             out = args[args.index("--sheet") + 1]
             os.makedirs(out, exist_ok=True)
-            sheet(drawn[name], os.path.join(out, name + ".png"))
+            sheet(drawn[name][1], os.path.join(out, name + ".png"))
     if "--stills" in args:  # one row a card: rest, wound, let go
         im = Image.new("RGB", (3 * 290, len(drawn) * 290))
-        for row, (name, frames) in enumerate(drawn.items()):
+        for row, (name, (_, frames)) in enumerate(drawn.items()):
             for col, n in enumerate((0, 15, 18)):
                 im.paste(frames[n].image().resize((288, 288), Image.NEAREST),
                          (col * 290, row * 290))

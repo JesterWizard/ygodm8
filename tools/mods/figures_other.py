@@ -3,7 +3,10 @@ and Beckon to Darkness, traced over their card art (all coordinates are art
 pixels). See figures_fire.py for what draw(f, p, w, b) takes."""
 import math
 
-from figlib import ART, A, C, E, Q, S, Palette, ell, mv, polar, rot
+import numpy as np
+from PIL import Image, ImageDraw
+
+from figlib import ART, SIZE, A, C, E, Q, S, Palette, ell, mv, polar, rot, smooth
 
 
 def jar_draw(f, p, w, b):
@@ -219,80 +222,213 @@ def castle_draw(f, p, w, b):
             f.line([polar(c, a, r + 2), polar(c, a, r + 3 + 16 * b)], "glow1", on=False)
 
 
+def soft(f, colour, shape, over):
+    """Dithers colour into the pixels of the colour over that lie in shape, for
+    a soft edge between two shades."""
+    mask = Image.new("L", (SIZE, SIZE), 0)
+    ImageDraw.Draw(mask).polygon(shape, fill=1)
+    yy, xx = np.indices((SIZE, SIZE))
+    f.px[(np.asarray(mask) == 1) & (f.px == f.pal[over]) & ((xx + yy) % 2 == 0)] = f.pal[colour]
+
+
 def pot_draw(f, p, w, b):
     laugh = math.sin(p * 2)
-    squash = 1 + 0.018 * laugh - 0.1 * w + 0.03 * b
+    squash = 1 + 0.02 * laugh - 0.09 * w + 0.03 * b
+    gape = 1.0 * laugh + 6 * b + 2 * w
+    lift = 0.8 * laugh + 1.4 * w - 0.5 * b  # cheeks
+    opened = min(max((max(w, b) - 0.35) / 0.5, 0), 1)
+    centre = 45
 
     def t(pts):
         return [(48 + (x - 48) / squash ** 0.6, 94 - (94 - y) * squash) for x, y in pts]
 
-    swing = math.sin(p) * 1.5 + 3 * b
-    # the one handle, curled like a wave at the left
-    f.part("blue1", t(C((27, 17), (16 - swing, 1), (7 - swing, 4), 6, 5)))
-    f.part("blue1", t(C((7 - swing, 4), (-1 - swing, 10), (5 - swing, 22), 5, 4.5)))
-    f.part("blue1", t(C((5 - swing, 22), (12, 31), (6 - swing, 42), 4.5, 5)))
-    f.part("blue1", t(C((6 - swing, 42), (10, 47), (17, 42), 5, 1.5)))
-    f.part("blue2", t(C((12 - swing, 12), (16, 16), (18, 24), 4, 1)))
-    # neck and lips of the pot
-    f.part("green1", t(A(29, 6, 62, 6, 66, 19, 25, 19)),
-           ("green2", t(A(32, 8, 46, 8, 45, 17, 31, 17))))
-    for x in range(34, 62, 5):
-        f.line(t(A(x, 9, x - 1, 15)), "tooth0")
-    f.line(t(A(28, 16, 63, 16)), "tooth0")
-    f.part("blue2", t(S(28, 1.5, 45, 1, 63, 1.5, 63, 5.5, 45, 6, 28, 5.5)))
+    def both(points, sgn):
+        """Art points of the left half, mirrored for sgn 1."""
+        return [(centre - sgn * (centre - x), y) for x, y in points]
+
+    def part(colour, shape, *details, **kw):
+        f.part(colour, t(shape), *[(c, t(s)) for c, s in details], **kw)
+
+    def line(points, colour, on=True):
+        f.line(t(points), colour, on=on)
+
+    def curve(sgn, a, m, c, w0, w1, colour="blue1", shine="blue2"):
+        """A raised curl of the pot's blue ornament, lit along its spine."""
+        a, m, c = both((a, m, c), sgn)
+        part(colour, C(a, m, c, w0, w1))
+        line(Q(a[0], a[1], m[0], m[1] - 0.6, c[0], c[1]), shine)
+
+    # the handle: one piece, swinging about where it joins the neck
+    swing = 3 * math.sin(p) + 7 * b - 4 * w
+
+    def h(pts):
+        return rot(pts, A(27, 17)[0], swing)
+
+    for a, m, c, w0, w1 in (((28, 17), (20, 14), (16, 7), 6, 6),
+                            ((17, 8), (11, 0), (4, 5), 5.5, 5.5),
+                            ((5, 4), (-2, 10), (4, 20), 5, 5.5),
+                            ((3, 19), (13, 25), (11, 33), 5.5, 5),
+                            ((11, 32), (10, 41), (3, 43), 5, 4),
+                            ((4, 43), (1, 41), (5, 37), 4, 1.5)):
+        part("blue1", h(C(a, m, c, w0, w1)))
+    for v in ((26, 15, 20, 11, 16, 5), (16, 5, 9, 0, 4, 7), (3, 8, 0, 14, 4, 19),
+              (5, 21, 13, 26, 11, 33), (11, 34, 9, 40, 4, 42)):
+        line(h(Q(*v)), "blue2")
+    line(h(Q(14, 4, 9, 2, 5, 6)), "blue3")
+    line(h(Q(2, 10, 2, 15, 6, 20)), "blue0")
+    part("blue0", h(C((19, 13), (12, 12), (9, 17), 3.5, 1)))
+
+    # neck, with its ribbed pale band
+    part("green2", S(29, 6, 45, 5, 61, 6, 65, 13, 67, 20, 45, 22, 23, 20, 26, 13),
+         ("green1", A(55, 6, 61, 6, 67, 20, 56, 20)),
+         ("green3", A(31, 7, 53, 7, 55, 17, 29, 17)),
+         ("green4", A(37, 8, 49, 8, 49, 16, 36, 16)))
+    for x in range(32, 60, 4):
+        lean = (x - centre) * 0.14
+        line(A(x, 8, x + lean, 16), "tooth0")
+        line(A(x + 1, 9, x + 1 + lean, 15), "green4")
+    line(Q(27, 17, 45, 16, 63, 17), "tooth0")
+    line(Q(29, 8, 45, 7, 60, 8), "green1")
+    # the mouth of the pot
+    part("blue2", S(27, 1.5, 36, 0.8, 54, 0.8, 63, 1.5, 62, 6, 54, 7, 36, 7, 28, 6),
+         ("blue1", A(27, 4.5, 63, 4.5, 62, 8, 28, 8)),
+         ("blue3", A(31, 1, 52, 1, 50, 3, 33, 3)))
+    gleam = 30 + (p / (2 * math.pi) * 30) % 30
+    line(A(gleam, 2, gleam + 4, 2), "tooth1")
+
     # the body
-    f.part("green1", t(S(25, 21, 45, 20.5, 66, 21, 69, 29, 72, 40, 74, 49, 68, 56,
-                         64, 64, 60, 71, 45, 73, 31, 71, 25, 63, 17, 56, 15, 46,
-                         19, 36, 22, 28)),
-           ("green2", t(S(22, 40, 28, 34, 32, 40, 24, 50))),
-           ("green0", t(S(66, 30, 76, 46, 64, 66, 56, 72, 62, 54))))
-    f.part("blue2", t(S(24, 18.5, 45, 18, 67, 18.5, 67, 22, 45, 23, 24, 22)))
-    # its collar of blue curls
+    part("green2", S(24, 22, 45, 20.5, 66, 22, 71, 28, 72, 36, 76, 46, 72, 57,
+                     64, 65, 59, 71, 45, 73, 31, 71, 25, 65, 17, 57, 13, 47,
+                     18, 36, 19, 28),
+         ("green1", S(64, 24, 72, 36, 76, 48, 68, 62, 58, 71, 46, 73, 60, 62, 68, 48)),
+         ("green3", S(24, 25, 33, 22, 30, 30, 21, 38, 19, 32)))
+    soft(f, "green1", t(S(58, 24, 68, 36, 68, 52, 56, 68, 66, 50, 62, 34)), "green2")
+    soft(f, "green3", t(S(22, 34, 38, 22, 34, 34, 20, 48)), "green2")
+    # the collar under the mouth
+    part("blue2", S(22, 19, 33, 18, 57, 18, 68, 19, 68, 22.5, 57, 23.5, 33, 23.5, 22, 22.5),
+         ("blue1", A(22, 21.5, 68, 21.5, 68, 24, 22, 24)),
+         ("blue3", A(27, 18, 45, 18, 43, 20, 29, 20)))
+
     for sgn in (-1, 1):
-        for a, m, c, wide in (((45, 70), (24, 72), (18, 56), 5),
-                              ((18, 56), (15, 48), (22, 46), 4),
-                              ((43, 68), (44, 58), (35, 60), 4),
-                              ((35, 60), (30, 63), (35, 66), 3),
-                              ((30, 70), (16, 68), (14, 60), 3.5),
-                              ((20, 40), (17, 36), (23, 30), 3)):
-            a, m, c = ((45 - sgn * (45 - x), y) for x, y in (a, m, c))
-            f.part("blue1", t(C(a, m, c, wide, 1.6)))
-    f.part("blue2", t(S(31, 72.5, 45, 71.5, 60, 72.5, 61, 76, 45, 78, 30, 76)))
-    # the great round eyes, shut with glee until it strikes
-    for ex in (30, 60):
-        sgn = -1 if ex < 45 else 1
-        f.part("ink", t(E(ex, 31, 9.6, 8.6)), vol=0)
-        f.part("green1", t(E(ex, 31.5, 8, 7)), ("green2", t(E(ex - 2, 29, 4, 3))))
-        if b > 0.3 or w > 0.7:
-            f.part("tooth1", t(E(ex, 33, 6.6, 4.2, sgn * -10)))
-            f.part("lip1", t(E(ex - sgn, 33, 2.4, 2.6)), vol=0)
-            f.dot(*t(A(ex - sgn, 33))[0], "ink")
+        def m(*v):
+            return both(list(zip(v[::2], v[1::2])), sgn)
+
+        def S_(*v):
+            return smooth(A(*[n for xy in m(*v) for n in xy]))
+
+        lit, dim = ("green3", "green1") if sgn < 0 else ("green2", "green0")
+        # the cheek, a round fold pushed up by the grin
+        cheek = [(x, y - lift) for x, y in m(19, 34, 25, 31, 31, 35, 30, 41, 24, 46, 18, 43)]
+        part(lit, smooth(A(*[n for xy in cheek for n in xy])))
+        line(A(*[n for xy in cheek[1:4] for n in xy]), "green4")
+        line(Q(*[n for xy in m(17, 43, 22, 49, 27, 45) for n in xy]), dim)
+        line(Q(*[n for xy in m(16, 38, 17, 31, 23, 28) for n in xy]), "green0")
+
+        # the eye socket: a great dark ring, open or shut
+        ex = centre - sgn * (centre - 33)
+        part("green0", E(ex, 29.5, 8.8, 8.2), vol=0)
+        part("green2", E(ex, 29.8, 7.4, 6.9), ("green3", E(ex - 1.5, 27, 4.5, 3)))
+        ring = ell(ex * ART, 29.6 * ART, 8.2 * ART, 7.6 * ART)
+        f.line(t(ring + ring[:1]), "ink")
+        if opened > 0:
+            high = 1.2 + 3.6 * opened
+            part("ink", E(ex, 31, 6.6, high + 0.8), vol=0, line=False)
+            part("tooth1", E(ex, 31, 5.6, high), vol=0, line=False)
+            part("lip1", E(ex - sgn * 0.8, 31, 2.6, min(2.6, high)), vol=0, line=False)
+            part("lip0", E(ex - sgn * 0.8, 31, 1.2, min(1.6, high)), vol=0, line=False)
+            f.dot(*t(A(ex - sgn * 0.8 - 1, 30))[0], "tooth1")
+            line(Q(ex - 6, 30 - high, ex, 26.5 - high, ex + 6, 30 - high), "green0")
         else:
-            for dy in (0, 0.8, 1.6):
-                f.line(t(Q(ex - 6.5, 33 + dy, ex, 26.5 + dy, ex + 6.5, 33 + dy)), "ink")
-            f.line(t(Q(ex - 5.5, 37, ex, 33.5, ex + 5.5, 37)), "lip1")
-        f.part("green2", t(C((ex - sgn * 8, 26), (ex, 17 - 2 * w),
-                             (ex + sgn * 10, 25 - 2 * w), 4, 1.5)))
-    f.part("green2", t(S(42, 30, 45, 28, 48, 30, 50, 37, 45, 40, 40, 37)))
-    f.part("blue1", t(S(41, 36, 45, 37.5, 49, 36, 48, 39, 45, 38.5, 42, 39)),
-           vol=0, line=False)
-    # the grin, nearly the width of the pot
-    gape = 1.2 * laugh + 5 * b + 1.5 * w
-    f.part("lip1", t(S(24, 41, 34, 43.5, 45, 44.5, 56, 43.5, 67, 40,
-                       63, 52 + gape * 0.5, 55, 59 + gape, 45, 61 + gape,
-                       35, 59 + gape, 28, 52 + gape * 0.5)),
-           ("lip0", t(A(25, 43, 29, 52, 36, 59, 30, 58))))
-    f.part("ink", t(S(28, 44, 45, 47, 63, 43.5, 58, 53 + gape * 0.6,
-                      45, 57 + gape * 0.8, 33, 53 + gape * 0.6)), vol=0)
-    f.part("tooth1", t(A(29, 44.5, 37, 46.5, 45, 47, 54, 46.5, 62, 44, 59, 50,
-                         45, 51.5, 32, 50)), vol=0)
-    f.part("tooth1", t(A(34, 52 + gape * 0.6, 45, 53 + gape * 0.7, 57, 51 + gape * 0.6,
-                         52, 55 + gape * 0.8, 45, 56.5 + gape * 0.8,
-                         38, 55 + gape * 0.8)), vol=0)
-    for x in (33, 37, 41, 45, 49, 53, 57):
-        f.line(t(A(x, 45, x, 51)), "tooth0")
-    for x in (39, 43, 47, 51):
-        f.line(t(A(x, 52.5 + gape * 0.7, x, 56 + gape * 0.8)), "tooth0")
+            part("lip2", S(ex - 6, 30, ex, 26.5, ex + 6, 30, ex, 29), vol=0, line=False)
+            line(Q(ex - 6, 31, ex, 26, ex + 6, 31), "lip1")
+            for dy in (0, 0.9):
+                line(Q(ex - 6.5, 32 + dy, ex, 28 + dy, ex + 6.5, 32 + dy), "ink")
+            line(Q(ex - 5.5, 34.5, ex, 31.5, ex + 5.5, 34.5), "green0")
+            line(Q(ex - 5, 36, ex, 33.5, ex + 5, 36), "green4")
+        # the brow, lifting as it gloats
+        a, mid, c = m(22, 27 - w, 31, 17.5 - 2 * w, 43, 27 - w)
+        part("green3", C(a, mid, c, 1.5, 3.5))
+        line(Q(a[0], a[1] - 1, mid[0], mid[1] - 1, c[0], c[1] - 1), "green4")
+        line(Q(*[n for xy in m(31, 37, 36, 38.5, 39, 35) for n in xy]), "green0")
+
+    # furrows between the eyes and the squat nose
+    for x, top, low in ((43, 22, 28), (45, 21, 27), (47, 22, 28)):
+        line(A(x, top, x + (x - 45) * 0.4, low), "green0")
+    part("green2", S(42, 30, 45, 28, 48, 30, 50.5, 36, 48, 39, 45, 38, 42, 39, 39.5, 36),
+         ("green3", S(43, 30, 45.5, 29, 46, 35, 43, 36)),
+         ("green4", A(44, 30, 45.5, 30, 45.5, 33, 44, 33)))
+    line(A(41, 37.5, 43, 36.5), "ink")
+    line(A(49, 37.5, 47, 36.5), "ink")
+    for sgn in (-1, 1):
+        line(Q(45 + sgn * 2, 40, 45 + sgn * 6, 41.5, 45 + sgn * 9, 40), "green0")
+        line(Q(45 + sgn * 5, 34, 45 + sgn * 9, 39, 45 + sgn * 15, 40), "green3")
+        line(Q(45 + sgn * 2, 41.5, 45 + sgn * 3, 42.5, 45 + sgn * 2, 43), "green4")
+
+    # the blue ornament curling round the chin
+    sway = math.sin(p) * 1.2
+    for sgn in (-1, 1):
+        green = "green3" if sgn < 0 else "green2"
+        curve(sgn, (17, 37), (20, 46), (15, 56), 1.5, 5)
+        curve(sgn, (14, 51), (14, 66), (29, 69), 5, 4.5)
+        curve(sgn, (28, 69), (38, 72), (44, 67), 4.5, 3)
+        curve(sgn, (44, 68), (45, 60), (38 - sway, 60.5), 3.5, 3)
+        curve(sgn, (39 - sway, 60.5), (33 - sway, 63), (38 - sway, 65.5), 3, 1.5)
+        curve(sgn, (21, 62), (15, 52), (22 + sway, 47), 3.5, 1.2)
+        curve(sgn, (26, 68), (22, 61), (30 + sway, 58), 3, 1)
+        curve(sgn, (13, 49), (9, 44), (12 - sway, 40), 2.5, 1)
+        line(Q(*[n for xy in both(((20, 60), (28, 66), (36, 66)), sgn) for n in xy]), green)
+    part("blue2", E(45, 65, 1.6, 2.4), ("blue3", E(44.4, 64, 0.8, 0.9)))
+    # the grin: upper lip, the dark of the mouth, teeth, tongue, lower lip
+    drop = gape
+    part("ink", S(24, 40.5, 34, 43.5, 45, 44, 56, 43.5, 66, 40.5, 62, 51 + drop * 0.5,
+                  55, 54 + drop, 45, 56.5 + drop, 35, 54 + drop, 28, 51 + drop * 0.5), vol=0)
+    if drop > 2:
+        part("lip1", S(35, 53 + drop * 0.5, 45, 50 + drop * 0.6, 55, 53 + drop * 0.5,
+                       50, 55 + drop * 0.8, 45, 56 + drop * 0.8, 40, 55 + drop * 0.8),
+             ("lip2", E(41, 53 + drop * 0.65, 3, 1.5)), vol=0, line=False)
+        line(A(45, 51 + drop * 0.6, 45, 54.5 + drop * 0.7), "lip0")
+    # upper teeth, each its own, longest in the middle
+    edges = (29, 33, 36.5, 40, 43.3, 46.7, 50, 53.5, 57, 61)
+    for i, (x0, x1) in enumerate(zip(edges, edges[1:])):
+        mid = 1 - abs(i - 4) / 4
+        top = 44 + 1.6 * mid
+        low = 48.5 + 3 * mid
+        part("tooth1", A(x0, top - 0.6, x1, top - 0.6, x1, low - 1, (x0 + x1) / 2, low,
+                         x0, low - 1), ("tooth0", A(x0, top - 1, x1, top - 1, x1, top + 1, x0, top + 1)),
+             vol=0, line=False)
+    for i, x in enumerate(edges[1:-1]):
+        line(A(x, 44, x, 48 + 3 * (1 - abs(i - 3.5) / 4)), "ink")
+    line(Q(29, 46, 45, 49, 61, 46), "tooth0")
+    # lower teeth ride the jaw
+    edges = (33, 36.5, 40, 43.3, 46.7, 50, 53.5, 57)
+    for i, (x0, x1) in enumerate(zip(edges, edges[1:])):
+        mid = 1 - abs(i - 3) / 3
+        low = 51.5 + 2 * mid + drop * 0.85
+        top = low - 2.6 - 0.6 * mid
+        part("tooth1", A(x0, top + 0.8, (x0 + x1) / 2, top, x1, top + 0.8, x1, low, x0, low),
+             ("tooth0", A(x0, low - 1.2, x1, low - 1.2, x1, low + 1, x0, low + 1)),
+             vol=0, line=False)
+    for i, x in enumerate(edges[1:-1]):
+        low = 51.5 + 2 * (1 - abs(i - 2.5) / 3) + drop * 0.85
+        line(A(x, low - 3, x, low), "ink")
+    # lips: red rims with a wet pink edge
+    for sgn in (-1, 1):
+        a, mid, c = both(((22, 39), (31, 45.5), (46, 44)), sgn)
+        part("lip1", C(a, mid, c, 1.5, 3))
+        line(Q(a[0], a[1] - 0.5, mid[0], mid[1] - 1, c[0], c[1] - 0.8), "lip2")
+        a, mid, c = both(((23, 39.5), (27, 52 + drop * 0.8), (46, 56.5 + drop)), sgn)
+        part("lip1", C(a, mid, c, 2, 4.5))
+        line(Q(a[0] + sgn * -1, a[1] + 3, mid[0], mid[1] + 0.5, c[0], c[1] + 0.8), "lip2")
+        line(Q(a[0], a[1] + 1, mid[0] - sgn * 2.5, mid[1] - 3, c[0], c[1] - 2.5), "lip0")
+        line(Q(*[n for xy in both(((20, 37), (21, 41), (25, 39)), sgn) for n in xy]), "green0")
+    part("lip2", S(36, 55 + drop, 45, 54.5 + drop, 54, 55 + drop, 45, 58 + drop),
+         vol=0, line=False)
+
+    # the foot
+    part("blue2", S(31, 71.5, 45, 70.5, 59, 71.5, 62, 75, 59, 77.5, 45, 79, 31, 77.5, 28, 75),
+         ("blue1", A(28, 75.5, 62, 75.5, 62, 80, 28, 80)),
+         ("blue3", A(31, 72, 50, 72, 46, 74, 33, 74)))
+
     if b > 0:
         for i in range(7):
             q = polar(A(45, 3)[0], 200 + i * 23, 6 + 18 * b)
@@ -372,10 +508,11 @@ FIGURES = {
                        rock=[(24, 24, 16), (56, 56, 32)],
                        glow=[(48, 104, 144), (104, 184, 216), (184, 240, 255)]),
                castle_draw),
-    "Pot": (Palette(green=[(32, 112, 40), (80, 208, 72), (168, 248, 104)],
-                    blue=[(48, 40, 128), (88, 80, 224), (128, 192, 255)],
-                    lip=[(160, 48, 88), (240, 96, 144)],
-                    tooth=[(160, 152, 48), (248, 248, 112)]), pot_draw),
+    "Pot": (Palette(green=[(24, 80, 32), (48, 144, 48), (88, 208, 56), (160, 240, 88),
+                           (232, 248, 112)],
+                    blue=[(32, 24, 104), (80, 72, 208), (104, 144, 248), (192, 232, 255)],
+                    lip=[(120, 16, 48), (216, 40, 88), (248, 120, 152)],
+                    tooth=[(184, 152, 72), (248, 240, 144)]), pot_draw),
     "Beckon": (Palette(red=[(120, 8, 16), (200, 24, 40), (248, 80, 80)],
                        bone=[(112, 88, 112), (152, 128, 152), (208, 192, 200),
                              (248, 236, 240)],

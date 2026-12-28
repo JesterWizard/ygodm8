@@ -121,15 +121,8 @@ that paints one frame from the loop phase, how far it has wound up and how far i
 has let go. `tools/mods/figlib.py` is the painter (15 colours, shading and
 outlines) and `tools/mods/gen_show_figures.py` writes 30 frames a card as LZ77
 compressed 96x96 tiles. `--sheet DIR` saves every frame and `--only Name` draws
-one card. The effect sprites come from `tools/mods/gen_show_gfx.py`.
-
-The interior detail comes from the card art. `tools/mods/figtexture.py` reads
-the art from the built `ygodm8.gba` and `ygodm8.elf`, gives each traced shape
-the art's pixels under it (filled in where another shape hides them), moves them
-with the shape, and reduces each card's frames to 15 colours. The traced shapes
-still decide the outline and the motion, so a trace that misses part of a moving
-thing leaves that part behind. The figures add about 2.3 MB to the ROM, around
-105 KB a card.
+one card. The figures add about 1.4 MB to the ROM, around 64 KB a card. The
+effect sprites come from `tools/mods/gen_show_gfx.py`.
 
 ### Drawn figures
 

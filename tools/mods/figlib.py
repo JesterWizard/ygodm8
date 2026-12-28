@@ -153,12 +153,6 @@ class Frame:
     def __init__(self, palette):
         self.pal = palette
         self.px = np.zeros((SIZE, SIZE), np.uint8)
-        self.colours = palette.colours
-        # for figtexture: every shape painted, which one shows at each pixel,
-        # and the marks it must not paint over
-        self.layers = []
-        self.owner = np.full((SIZE, SIZE), -1)
-        self.keep = np.zeros((SIZE, SIZE), bool)
 
     def part(self, colour, shape, *details, vol=1, line=True):
         """Paints one part. details are (colour, polygon) drawn over it and
@@ -190,9 +184,6 @@ class Frame:
             c[dark | soft] = self.pal.tables[-vol][c[dark | soft]]
         under = self.px.copy()
         self.px[solid] = c[solid]
-        self.owner[solid] = len(self.layers)
-        self.layers.append(((colour, len(shape)), shape, solid))
-        self.keep[solid] = False
         if not line:
             return
         own = np.pad(c * solid, 1)
@@ -239,19 +230,14 @@ class Frame:
                 y = int(round(a[1] + (b[1] - a[1]) * i / n))
                 if 0 <= x < SIZE and 0 <= y < SIZE and (self.px[y, x] or not on):
                     self.px[y, x] = c
-                    if not on:  # not a detail of the art: a wire, a streak
-                        self.keep[y, x] = True
 
     def twinkle(self, p, colour, r=3):
         for k in range(-r, r + 1):
-            for x, y in ((p[0] + k, p[1]), (p[0], p[1] + k)):
-                self.dot(x, y, colour)
-                x, y = int(round(x)), int(round(y))
-                if 0 <= x < SIZE and 0 <= y < SIZE:
-                    self.keep[y, x] = True
+            self.dot(p[0] + k, p[1], colour)
+            self.dot(p[0], p[1] + k, colour)
 
     def image(self):
-        rgb = np.array(self.colours, np.uint8)[self.px]
+        rgb = np.array(self.pal.colours, np.uint8)[self.px]
         rgb[self.px == 0] = (70, 60, 50)
         return Image.fromarray(rgb, "RGB")
 
