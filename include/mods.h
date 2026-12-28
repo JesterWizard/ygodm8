@@ -20,6 +20,7 @@
 #define MOD_BIGGER_WIN_REWARDS       1 /* more capacity per win, triple for other wins */
 #define MOD_START_TO_WIN             1 /* START on the duel board wins the duel */
 #define MOD_NO_VISUAL_SCANNER        1 /* no effect scanner, instant board scroll */
+#define MOD_CARD_ANIMATIONS          1 /* animated card effects, src/mods/card_anim*.c */
 #else
 #define MOD_FASTER_WALKING 0
 #define MOD_SKIP_OPENING 0
@@ -34,6 +35,7 @@
 #define MOD_BIGGER_WIN_REWARDS 0
 #define MOD_START_TO_WIN 0
 #define MOD_NO_VISUAL_SCANNER 0
+#define MOD_CARD_ANIMATIONS 0
 #endif
 
 #define MOD_WALK_STEPS 2

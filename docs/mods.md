@@ -64,6 +64,10 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_BIGGER_WIN_REWARDS` | 5 or 15 capacity per win; triple capacity and money if the opponent has LP left. | `repeatable_opponent_capacity_reward`, `story_opponent_capacity_reward`, `alternate_win_reward_multiplier` |
 | `MOD_START_TO_WIN` | START on the duel board wins the duel. | `instant_win_with_start_button` |
 | `MOD_NO_VISUAL_SCANNER` | No effect scanner; the board scrolls instantly. | `turn_off_visual_scanner` |
+| `MOD_CARD_ANIMATIONS` | [Animated card effects](../documentation/duel-card-animations.md). | new |
+
+`documentation/` and `.claude/` are copied from `master` and describe `master`
+except where a page says otherwise.
 
 ## Not ported yet
 

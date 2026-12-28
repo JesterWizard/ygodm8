@@ -1,4 +1,6 @@
 #include "global.h"
+#include "mods.h"
+#include "card_anim.h"
 
 // TODO: macroize if (!HideEffectText) statement? same in other effect files.
 
@@ -1592,6 +1594,10 @@ void ActivateMonsterEffect (void)
     ResetCardEffectTextData();
     SetCardEffectTextType(2);
     SetCardInfo(gMonEffect.id);
+#if MOD_CARD_ANIMATIONS
+    PlayCardAnimation(gMonEffect.id, gTurnZones[gMonEffect.row][gMonEffect.zone]);
+    SetCardInfo(gMonEffect.id); /* redrawing the board looks up other cards */
+#endif
     gMonEffects[gCardInfo.monsterEffect]();
 }
 
