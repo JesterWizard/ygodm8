@@ -205,6 +205,8 @@ void CardAnim_Reaper(const struct CardAnimContext *ctx) {
     }
     /* unpacked here, copied to the sprite tiles in the next blank */
     if (frame != shown) {
+      /* a copy still waiting (a skipped frame) mustn't read half of this one */
+      CardAnim_QueueTiles(ctx->large, FIGURE_TILE, 0, 0);
       LZ77UnCompWram(gReaperFrames[frame].tiles, ctx->large);
       CardAnim_QueueTiles(ctx->large, FIGURE_TILE, REAPER_FRAME_TILES,
                           REAPER_FRAME_TILES);

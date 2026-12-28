@@ -151,16 +151,6 @@ def stroke(points, w0, w1):
     return left + right[::-1]
 
 
-def elbow(shoulder, hand, upper, fore, bend):
-    """Two bone reach: where the elbow goes."""
-    d = sub(hand, shoulder)
-    n = min(max(math.hypot(*d), 0.1), upper + fore - 0.1)
-    along = (upper * upper - fore * fore + n * n) / (2 * n)
-    out = math.sqrt(max(upper * upper - along * along, 0))
-    u = unit(d)
-    return add(add(shoulder, mul(u, along)), mul(perp(u), out * bend))
-
-
 def tail(f, root, tip, sway, width, colour, light):
     """A ragged strip of robe that trails from the body, forked at the end."""
     d = sub(tip, root)
@@ -288,7 +278,7 @@ def scythe(f, grip, angle, glint):
     n = perp(d)
     butt = add(grip, mul(d, -13))
     head = add(grip, mul(d, 43))
-    shaft = bezier(butt, add(add(grip, mul(d, 12)), mul(n, -4)), head, 24)
+    shaft = bezier(butt, add(add(grip, mul(d, 12)), mul(n, -1.2)), head, 24)
     f.paint([(WOOD1, stroke(shaft, 5, 4.2))], volume=0)
     f.line([add(p, mul(n, -0.8)) for p in shaft], WOOD0, only=(WOOD1,))
     for i in (1, 3, 18, 20):  # leather bindings
@@ -330,22 +320,23 @@ def scythe(f, grip, angle, glint):
     return d
 
 
-def hanging(shoulder, hand):
-    """The bend that puts the elbow lower, clear of the face."""
-    return max((1, -1), key=lambda b: elbow(shoulder, hand, 17, 16, b)[1])
+def wrist_side(d):
+    """The side of the shaft the wrists are on. A hand doesn't let go to change
+    sides, so it turns with the shaft."""
+    return mul(perp(d), -1)
 
 
-def wrist_side(shoulder, hand, d, bend):
-    """Which side of the shaft the wrist is on: the one the forearm comes from."""
-    joint = elbow(shoulder, hand, 17, 16, bend)
-    n = perp(d)
-    towards = sub(joint, hand)
-    return n if towards[0] * n[0] + towards[1] * n[1] >= 0 else mul(n, -1)
+def hang(shoulder, hand, out):
+    """Where the elbow goes: low, and out to the side by out pixels. It moves
+    smoothly with the hand, so an arm never snaps over between two frames."""
+    reach = min(math.dist(shoulder, hand) / 36, 1)
+    middle = mul(add(shoulder, hand), 0.5)
+    return add(middle, (out, 13 * math.sqrt(1 - reach * reach) + 2))
 
 
-def arm(f, shoulder, hand, d, bend, near, phase):
-    joint = elbow(shoulder, hand, 17, 16, bend)
-    wrist = add(hand, mul(wrist_side(shoulder, hand, d, bend), 6))
+def arm(f, shoulder, hand, d, out, near, phase):
+    joint = hang(shoulder, hand, out)
+    wrist = add(hand, mul(wrist_side(d), 6))
     # sleeve to past the elbow, then bare bone to the wrist
     cuff = add(joint, mul(sub(wrist, joint), 0.08))
     cloth = ROBE3 if near else ROBE2
@@ -467,19 +458,15 @@ def draw(pose, phase):
         smear(f, grip, pose["trail"], a)
     if behind:
         scythe(f, grip, a, pose.get("glint"))
-    bend2 = hanging(far_shoulder, grip)
-    bend = hanging(near_shoulder, off)
-    side_far = wrist_side(far_shoulder, grip, d, bend2)
-    side_near = wrist_side(near_shoulder, off, d, bend)
     robe(f, chest, lean, phase)
     hood(f, (chest[0] - 1 + lean, chest[1] - 17 + pose.get("nod", 0)),
          pose.get("tilt", -8), pose.get("eyes", 0), phase)
     if behind:
-        arm(f, far_shoulder, grip, d, bend2, False, phase + 2)
-        arm(f, near_shoulder, off, d, bend, True, phase)
+        arm(f, far_shoulder, grip, d, 6, False, phase + 2)
+        arm(f, near_shoulder, off, d, -8, True, phase)
     else:
-        arm(f, far_shoulder, grip, d, bend2, False, phase + 2)
-        arm(f, near_shoulder, off, d, bend, True, phase)
+        arm(f, far_shoulder, grip, d, 6, False, phase + 2)
+        arm(f, near_shoulder, off, d, -8, True, phase)
         scythe(f, grip, a, pose.get("glint"))
     if behind:
         # the head of the scythe is behind the hood, but the stretch of shaft
@@ -491,8 +478,8 @@ def draw(pose, phase):
             f.line([add(p, mul(perp(d), -2)), add(add(p, mul(d, 1.5)), mul(perp(d), 2))],
                    INK)
     # hands last: a grip has to be seen
-    fist(f, grip, d, side_far)
-    fist(f, off, d, side_near)
+    fist(f, grip, d, wrist_side(d))
+    fist(f, off, d, wrist_side(d))
     mist(f, chest, phase)
     return f
 
