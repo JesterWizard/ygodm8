@@ -45,7 +45,7 @@ class Frame:
     def __init__(self):
         self.px = [[CLEAR] * SIZE for _ in range(SIZE)]
 
-    def paint(self, shapes, outline=True, volume=1):
+    def paint(self, shapes, outline=True, volume=1, ink=False):
         """One part: shapes are (colour, polygon) drawn in order; all but the
         first are clipped to the first. Light falls from the upper left: with
         volume the edges facing it brighten and those away from it darken. The
@@ -86,7 +86,9 @@ class Frame:
             for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
                 if 0 <= nx < SIZE and 0 <= ny < SIZE and (nx, ny) not in solid:
                     under = self.px[ny][nx]
-                    if under == CLEAR:
+                    if ink:
+                        self.px[ny][nx] = INK
+                    elif under == CLEAR:
                         # lit edges get a coloured line rather than a black one
                         lit = nx < x or ny < y
                         self.px[ny][nx] = shade(c, -2) if lit else INK
@@ -284,19 +286,17 @@ def hood(f, c, tilt, flare, phase):
 def scythe(f, grip, angle, glint):
     d = (math.cos(math.radians(angle)), math.sin(math.radians(angle)))
     n = perp(d)
-    butt = add(grip, mul(d, -17))
-    head = add(grip, mul(d, 33))
+    butt = add(grip, mul(d, -13))
+    head = add(grip, mul(d, 43))
     shaft = bezier(butt, add(add(grip, mul(d, 12)), mul(n, -4)), head, 24)
     f.paint([(WOOD1, stroke(shaft, 5, 4.2))], volume=0)
-    f.line([add(p, mul(n, 1)) for p in shaft], BONE1, only=(WOOD1,))
     f.line([add(p, mul(n, -0.8)) for p in shaft], WOOD0, only=(WOOD1,))
-    for i in (1, 3, 5, 18, 20):  # leather bindings
+    for i in (1, 3, 18, 20):  # leather bindings
         f.line([add(shaft[i], mul(n, -2)), add(shaft[i + 1], mul(n, 2))], INK)
-        f.line([add(shaft[i], mul(n, -1.5)), add(shaft[i], mul(n, 1.5))], BONE2)
     f.paint([(STEEL1, stroke([butt, add(butt, mul(d, -5))], 4, 0.6))])
 
     def at(along, across):
-        return add(add(head, mul(d, along * 0.8)), mul(n, across * 0.8))
+        return add(add(head, mul(d, along * 0.72)), mul(n, across * 0.72))
 
     back = bezier(at(4, -5), at(12, 15), at(-10, 39), 20)
     edge = bezier(at(-10, 39), at(1, 15), at(-6, 2), 20)
@@ -330,46 +330,85 @@ def scythe(f, grip, angle, glint):
     return d
 
 
-def arm(f, shoulder, hand, bend, near, phase):
+def hanging(shoulder, hand):
+    """The bend that puts the elbow lower, clear of the face."""
+    return max((1, -1), key=lambda b: elbow(shoulder, hand, 17, 16, b)[1])
+
+
+def wrist_side(shoulder, hand, d, bend):
+    """Which side of the shaft the wrist is on: the one the forearm comes from."""
     joint = elbow(shoulder, hand, 17, 16, bend)
-    # sleeve to past the elbow, then bare bone to the hand
-    cuff = add(joint, mul(sub(hand, joint), 0.35))
-    cloth = ROBE2 if near else ROBE1
-    f.paint([(cloth, stroke([shoulder, joint, cuff], 9, 11.5)),
+    n = perp(d)
+    towards = sub(joint, hand)
+    return n if towards[0] * n[0] + towards[1] * n[1] >= 0 else mul(n, -1)
+
+
+def arm(f, shoulder, hand, d, bend, near, phase):
+    joint = elbow(shoulder, hand, 17, 16, bend)
+    wrist = add(hand, mul(wrist_side(shoulder, hand, d, bend), 6))
+    # sleeve to past the elbow, then bare bone to the wrist
+    cuff = add(joint, mul(sub(wrist, joint), 0.08))
+    cloth = ROBE3 if near else ROBE2
+    f.paint([(cloth, stroke([shoulder, joint, cuff], 7, 8)),
              (shade(cloth, 1),
               stroke([add(p, (-1.5, -2.2)) for p in (shoulder, joint, cuff)], 2.5, 2.5))])
     f.line([add(shoulder, (1, 2)), add(joint, (0.5, 1.5))], shade(cloth, -1))
     f.line([add(joint, (-3, -1)), add(joint, (1, 3))], shade(cloth, -1))
     # the ragged end of the sleeve hangs
-    drop = add(cuff, (4 + 2.5 * math.sin(phase), 12))
-    f.paint([(cloth, [add(cuff, (-4, 1)), add(cuff, (5, -1)), drop,
-                      add(cuff, (2, 6)), add(cuff, (0, 4)),
-                      add(cuff, (-3 + math.sin(phase + 2), 10))])])
-    f.line([add(cuff, (-4, 0)), add(cuff, (5, -2))], shade(cloth, 1))
+    drop = add(joint, (2 + 2 * math.sin(phase), 9))
+    f.paint([(cloth, [add(joint, (-3, 1)), add(joint, (3, -1)), drop,
+                      add(joint, (-1 + math.sin(phase + 2), 6))])])
     # the two bones of the forearm
-    n = perp(unit(sub(hand, cuff)))
+    n = perp(unit(sub(wrist, cuff)))
     for side, c in ((1.3, BONE2 if near else BONE1), (-1.3, BONE1 if near else BONE0)):
-        f.paint([(c, stroke([add(cuff, mul(n, side)), add(hand, mul(n, side * 0.6))],
-                            2.4, 2))], volume=0)
+        f.paint([(c, stroke([add(cuff, mul(n, side)), add(wrist, mul(n, side * 0.8))],
+                            3, 2.4))], volume=0)
 
 
-def fist(f, hand, d, near):
-    """Bony fingers wrapped round the shaft."""
-    n = perp(d)
+# A skeletal hand closed round an upright shaft, drawn pixel by pixel: the
+# thumb over the top, four fingers side by side across the shaft, and the palm
+# and wrist to the right. K is ink; H, M, S are bone from light to shade.
+HAND = (
+    "....KKKK.....",
+    "...KHHHMKK...",
+    "..KKKKKHHMK..",
+    ".KHHHHMKHMMK.",
+    ".KMMMMSKHMMMK",
+    ".KKKKKKKHMMSK",
+    ".KHHHHMKHMMSK",
+    ".KMMMMSKHMMSK",
+    ".KKKKKKKMMMSK",
+    ".KHHHHMKMMSK.",
+    ".KMMMMSKMSSK.",
+    ".KKKKKKKSSK..",
+    "..KHHMSKSK...",
+    "..KKKKKKK....",
+)
+HAND_SHAFT = 4.5  # where the middle of the shaft runs, across the drawing
+HAND_MIDDLE = 7.0
 
-    def at(along, across):
-        return add(add(hand, mul(d, along)), mul(n, across))
 
-    back = BONE2 if near else BONE1
-    f.paint([(back, [at(-4, -3.5), at(3.5, -4), at(4, 0), at(-4, 0.5)])])
-    # four fingers, each two joints, curled round the far side
-    for k, along in enumerate((-3.4, -1.1, 1.2, 3.5)):
-        path = [at(along, -0.5), at(along + 0.3, 2.6), at(along - 0.4, 4.6 - (k == 3))]
-        f.paint([(back, stroke(path, 2.3, 1.7))], volume=0)
-        f.dot(*path[0], shade(back, 1))
-        f.dot(*path[1], shade(back, 1))
-    f.paint([(shade(back, 1), stroke([at(-3, -3), at(1, -4.5), at(3.5, -2.5)], 2.6, 1.6))],
-            volume=0)
+def fist(f, hand, d, u):
+    """The drawn hand, turned to lie along the shaft: d runs to the blade and u
+    to the side the wrist is on."""
+    colours = {"K": INK, "H": BONE3, "M": BONE2, "S": BONE1}
+    for y in range(int(hand[1]) - 10, int(hand[1]) + 11):
+        for x in range(int(hand[0]) - 10, int(hand[0]) + 11):
+            if not (0 <= x < SIZE and 0 <= y < SIZE):
+                continue
+            hits = []
+            for i in range(4):
+                for j in range(4):
+                    q = (x + (i + 0.5) / 4 - hand[0] - 0.5,
+                         y + (j + 0.5) / 4 - hand[1] - 0.5)
+                    tx = HAND_SHAFT + q[0] * u[0] + q[1] * u[1]
+                    ty = HAND_MIDDLE - (q[0] * d[0] + q[1] * d[1])
+                    if 0 <= tx < len(HAND[0]) and 0 <= ty < len(HAND):
+                        c = HAND[int(ty)][int(tx)]
+                        if c != ".":
+                            hits.append(c)
+            if len(hits) >= 8:
+                f.px[y][x] = colours[max(sorted(set(hits)), key=hits.count)]
 
 
 def smear(f, grip, a0, a1):
@@ -389,11 +428,11 @@ def smear(f, grip, a0, a1):
     for colour, start, inner, outer in (
             (GLOW, 0.0, 8, 12), (EYE, 0.3, 5, 11), (WHITE, 0.6, 2, 10)):
         width = lambda t: (t - start) / (1 - start)
-        hi = arc(lambda t: 33 + outer * t, start)
-        lo = arc(lambda t: 33 + outer * t - (outer + inner) * width(t) ** 1.4, start)
+        hi = arc(lambda t: 43 + outer * t * 0.6, start)
+        lo = arc(lambda t: 43 + outer * t * 0.6 - (outer + inner) * width(t) ** 1.4, start)
         f.paint([(colour, hi + lo[::-1])], outline=False, volume=0)
     for k, radius in enumerate((26, 21, 50)):
-        line = arc(lambda t: radius + 3 * t, 0.25 + 0.12 * k)
+        line = arc(lambda t: radius + 8 + 3 * t, 0.25 + 0.12 * k)
         for i in range(0, steps - 2, 2):
             x, y = line[i]
             if 0 <= x < SIZE and 0 <= y < SIZE and f.px[int(y)][int(x)] == CLEAR:
@@ -419,8 +458,8 @@ def draw(pose, phase):
     grip = (pose["gx"], pose["gy"])
     a = pose["angle"]
     d = (math.cos(math.radians(a)), math.sin(math.radians(a)))
-    off = add(grip, mul(d, 15))
-    near_shoulder = (chest[0] - 9 + lean * 0.5, chest[1] - 8)
+    off = add(grip, mul(d, 20))
+    near_shoulder = (chest[0] - 12 + lean * 0.5, chest[1] - 7)
     far_shoulder = (chest[0] + 10 + lean * 0.5, chest[1] - 9)
     behind = pose.get("behind", False)
 
@@ -428,37 +467,54 @@ def draw(pose, phase):
         smear(f, grip, pose["trail"], a)
     if behind:
         scythe(f, grip, a, pose.get("glint"))
+    bend2 = hanging(far_shoulder, grip)
+    bend = hanging(near_shoulder, off)
+    side_far = wrist_side(far_shoulder, grip, d, bend2)
+    side_near = wrist_side(near_shoulder, off, d, bend)
     robe(f, chest, lean, phase)
-    arm(f, far_shoulder, off, pose.get("bend2", 1), False, phase + 2)
     hood(f, (chest[0] - 1 + lean, chest[1] - 17 + pose.get("nod", 0)),
          pose.get("tilt", -8), pose.get("eyes", 0), phase)
-    if not behind:
+    if behind:
+        arm(f, far_shoulder, grip, d, bend2, False, phase + 2)
+        arm(f, near_shoulder, off, d, bend, True, phase)
+    else:
+        arm(f, far_shoulder, grip, d, bend2, False, phase + 2)
+        arm(f, near_shoulder, off, d, bend, True, phase)
         scythe(f, grip, a, pose.get("glint"))
-    fist(f, off, d, False)
-    arm(f, near_shoulder, grip, pose.get("bend", -1), True, phase)
-    fist(f, grip, d, True)
+    if behind:
+        # the head of the scythe is behind the hood, but the stretch of shaft
+        # the hands hold is in front of the body
+        shaft = stroke([add(grip, mul(d, -13)), add(off, mul(d, 7))], 4.6, 4.4)
+        f.paint([(WOOD1, shaft)], volume=0, ink=True)
+        for k in (7, 10, 13):  # leather bindings between the hands
+            p = add(grip, mul(d, k))
+            f.line([add(p, mul(perp(d), -2)), add(add(p, mul(d, 1.5)), mul(perp(d), 2))],
+                   INK)
+    # hands last: a grip has to be seen
+    fist(f, grip, d, side_far)
+    fist(f, off, d, side_near)
     mist(f, chest, phase)
     return f
 
 
 # ---- the performance -------------------------------------------------------
 
-REST = dict(x=54, y=56, lean=0, gx=30, gy=58, angle=-78, nod=0, tilt=-8, eyes=0)
+REST = dict(x=56, y=56, lean=0, gx=42, gy=70, angle=-104, nod=0, tilt=-8, eyes=0)
 
 
 def key(**changes):
     return dict(REST, **changes)
 
 
-WINDUP = key(x=50, y=57, lean=4, gx=70, gy=50, angle=-78, tilt=8, eyes=0.5,
-             behind=True, bend=-1)
-FULL = key(x=48, y=59, lean=6, gx=73, gy=45, angle=-62, tilt=12, eyes=1.0,
-           behind=True, bend=-1)
-STRIKE = key(x=55, y=55, lean=-4, gx=43, gy=55, angle=-118, tilt=-10, eyes=0.8)
-THROUGH = key(x=59, y=57, lean=-9, gx=45, gy=60, angle=-182, nod=1, tilt=-14,
-              eyes=0.6, bend=-1)
-SETTLE = key(x=60, y=58, lean=-10, gx=46, gy=61, angle=-193, nod=2, tilt=-16,
-             eyes=0.3, bend=-1)
+WINDUP = key(x=52, y=57, lean=4, gx=55, gy=70, angle=-64, tilt=8, eyes=0.5,
+             behind=True)
+FULL = key(x=50, y=59, lean=6, gx=60, gy=69, angle=-55, tilt=12, eyes=1.0,
+           behind=True)
+STRIKE = key(x=57, y=55, lean=-4, gx=48, gy=68, angle=-124, tilt=-10, eyes=0.8)
+THROUGH = key(x=61, y=57, lean=-9, gx=55, gy=66, angle=-182, nod=1, tilt=-14,
+              eyes=0.6)
+SETTLE = key(x=62, y=58, lean=-10, gx=56, gy=66, angle=-191, nod=2, tilt=-16,
+             eyes=0.3)
 
 
 def ease(t):
@@ -479,8 +535,8 @@ def performance():
     # hovering: one full flap of the cloth, the body rising and falling
     for i in range(12):
         bob = math.sin(turn * i / 12)
-        frames.append((key(y=56 + 2 * bob, gy=58 + 2.5 * bob,
-                           angle=-78 + 3 * bob,
+        frames.append((key(y=56 + 2 * bob, gy=70 + 2.5 * bob,
+                           angle=-104 + 3 * bob,
                            glint=(2 + i * 3) if i < 6 else None),
                        turn * i / 12, 2))
     # drawing back

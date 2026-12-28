@@ -124,7 +124,7 @@ Reaper of the Cards is the test of a second style: the figure is not cut from th
 card art but drawn for the animation, in its colours and pose, and played frame
 by frame. `tools/mods/gen_reaper_frames.py` poses a small rig (robe, hood,
 two-bone arms that reach for the scythe's shaft) and writes each frame as LZ77
-compressed tiles: 47 frames of 96x96 pixels, about 93 KB. The script unpacks one
+compressed tiles: 47 frames of 96x96 pixels, about 90 KB. The script unpacks one
 frame ahead and `CardAnim_QueueTiles` copies it to the sprite tiles in the blank
 that shows it. Run the generator with `--sheet out.png` to see every frame.
 
