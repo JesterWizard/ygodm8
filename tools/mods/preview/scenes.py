@@ -48,4 +48,24 @@ SCENES = {
                          (1240, "A"), (1300, "DOWN"), (1330, "RIGHT"), (1380, "A")],
         "activate": 1380,
     },
+    "hoshiningen": {
+        "board": """
+    gTurnZones[2][2]->id = HOSHININGEN;
+    gTurnZones[2][0]->id = DARK_MAGICIAN; gTurnZones[2][0]->isFaceUp = 1;
+    gTurnZones[2][4]->id = MYSTICAL_ELF; gTurnZones[2][4]->isFaceUp = 1;
+    gTurnZones[1][1]->id = MYSTICAL_ELF; gTurnZones[1][1]->isFaceUp = 1;
+    gTurnZones[1][3]->id = DARK_MAGICIAN; gTurnZones[1][3]->isFaceUp = 1;""",
+        "keys": START,
+        "activate": 900,
+    },
+    "witch": {
+        "board": """
+    gTurnZones[2][2]->id = WITCHS_APPRENTICE;
+    gTurnZones[2][0]->id = DARK_MAGICIAN; gTurnZones[2][0]->isFaceUp = 1;
+    gTurnZones[2][4]->id = MYSTICAL_ELF; gTurnZones[2][4]->isFaceUp = 1;
+    gTurnZones[1][1]->id = MYSTICAL_ELF; gTurnZones[1][1]->isFaceUp = 1;
+    gTurnZones[1][3]->id = DARK_MAGICIAN; gTurnZones[1][3]->isFaceUp = 1;""",
+        "keys": START,
+        "activate": 900,
+    },
 }

@@ -10,7 +10,7 @@ struct DuelCard;
 /* Plays the animation registered for this card, if any, and says whether it
    did. Call it when the card's effect is activated, before the effect changes
    the board; source is the zone holding the card and targets the zones the
-   effect will act on (at most MAX_ZONES_IN_ROW; empty ones are skipped). apply carries out the
+   effect will act on (at most CARD_ANIM_TARGETS; empty ones are skipped). apply carries out the
    effect: an animation calls it itself, so that the script can reveal the
    result at the right moment. It must only change the duel's state (no text
    or screens of its own). */
@@ -24,6 +24,7 @@ void CardAnim_NextSpeed(void);
 
 /* ---- for animation scripts ------------------------------------------- */
 
+#define CARD_ANIM_TARGETS (2 * MAX_ZONES_IN_ROW) /* both monster rows */
 #define CARD_ANIM_SPRITES 48  /* sprite ids 0..47; a lower id is drawn on top */
 #define CARD_ANIM_MATRICES 24
 #define CARD_ANIM_FULL_SCALE 256
@@ -37,8 +38,8 @@ struct CardAnimPoint {
 
 struct CardAnimContext {
   struct CardAnimPoint source;                  /* centre of the activating card */
-  struct CardAnimPoint targets[MAX_ZONES_IN_ROW]; /* centres of the targets */
-  u8 targetCards[MAX_ZONES_IN_ROW];             /* for the CardAnim_*Card calls */
+  struct CardAnimPoint targets[CARD_ANIM_TARGETS]; /* centres of the targets */
+  u8 targetCards[CARD_ANIM_TARGETS];             /* for the CardAnim_*Card calls */
   u8 targetCount;
   void *work; /* 1 KB of the script's own, from preparing to the end */
   u8 *frames; /* and 4 KB, word aligned, for sprites cut ahead of time */
@@ -165,5 +166,9 @@ void CardAnim_PrepareCrushCard(const struct CardAnimContext *ctx);
 void CardAnim_CrushCard(const struct CardAnimContext *ctx);
 void CardAnim_PrepareObelisk(const struct CardAnimContext *ctx);
 void CardAnim_Obelisk(const struct CardAnimContext *ctx);
+void CardAnim_PrepareHoshiningen(const struct CardAnimContext *ctx);
+void CardAnim_Hoshiningen(const struct CardAnimContext *ctx);
+void CardAnim_PrepareWitchsApprentice(const struct CardAnimContext *ctx);
+void CardAnim_WitchsApprentice(const struct CardAnimContext *ctx);
 
 #endif // GUARD_CARD_ANIM_H
