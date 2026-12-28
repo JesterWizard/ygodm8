@@ -1,4 +1,7 @@
 #include "global.h"
+#include "mods.h"
+
+#define SHOW_SCANNER (!gHideEffectText && !MOD_NO_VISUAL_SCANNER)
 
 static unsigned char CheckForMothEvolution (u16);
 
@@ -224,12 +227,12 @@ static void CheckBoardForPermanentEffects (void) {
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnHands[ACTIVE_DUELIST][gActiveEffect.col]->id;
-    if (!gHideEffectText)
+    if (SHOW_SCANNER)
       ShowActiveEffectCursor();
     if (CheckPermanentEffectActivation() == 1) {
       StopSongByNumber(0x177);
       TryActivatingPermanentEffect();
-      if (!gHideEffectText)
+      if (SHOW_SCANNER)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
@@ -242,12 +245,12 @@ static void CheckBoardForPermanentEffects (void) {
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnHands[INACTIVE_DUELIST][gActiveEffect.col]->id;
-    if (!gHideEffectText)
+    if (SHOW_SCANNER)
       HideSweepingCursorSpritesAndLoadOam();
     if (CheckPermanentEffectActivation() == 1) {
       StopSongByNumber(0x177);
       TryActivatingPermanentEffect();
-      if (!gHideEffectText)
+      if (SHOW_SCANNER)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
@@ -255,18 +258,18 @@ static void CheckBoardForPermanentEffects (void) {
       return;
     }
   }
-  if (!gHideEffectText)
+  if (SHOW_SCANNER)
     PlayMusic(MUSIC_375);
 
   gActiveEffect.turnRow = 6;
   gActiveEffect.col = 0;
   gActiveEffect.cardId = gTurnDuelistBattleState[ACTIVE_DUELIST]->graveyard;
-  if (!gHideEffectText)
+  if (SHOW_SCANNER)
     HideSweepingCursorSpritesAndLoadOam();
   if (CheckPermanentEffectActivation() == 1) {
     StopSongByNumber(0x177);
     TryActivatingPermanentEffect();
-    if (!gHideEffectText)
+    if (SHOW_SCANNER)
       PlayMusic(MUSIC_375);
   }
   if (IsDuelOver() == 1) {
@@ -277,7 +280,7 @@ static void CheckBoardForPermanentEffects (void) {
   gActiveEffect.turnRow = 7;
   gActiveEffect.col = 0;
   gActiveEffect.cardId = gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard;
-  if (!gHideEffectText)
+  if (SHOW_SCANNER)
     HideSweepingCursorSpritesAndLoadOam();
   if (CheckPermanentEffectActivation() == 1) {
     StopSongByNumber(0x177);
@@ -293,12 +296,12 @@ static void CheckBoardForPermanentEffects (void) {
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
-    if (!gHideEffectText)
+    if (SHOW_SCANNER)
       ShowActiveEffectCursor();
     if (CheckPermanentEffectActivation() == 1) {
       StopSongByNumber(0x177);
       TryActivatingPermanentEffect();
-      if (!gHideEffectText)
+      if (SHOW_SCANNER)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
@@ -311,12 +314,12 @@ static void CheckBoardForPermanentEffects (void) {
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
-    if (!gHideEffectText)
+    if (SHOW_SCANNER)
       ShowActiveEffectCursor();
     if (CheckPermanentEffectActivation() == 1) {
       StopSongByNumber(0x177);
       TryActivatingPermanentEffect();
-      if (!gHideEffectText)
+      if (SHOW_SCANNER)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
@@ -329,12 +332,12 @@ static void CheckBoardForPermanentEffects (void) {
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
-    if (!gHideEffectText)
+    if (SHOW_SCANNER)
       ShowActiveEffectCursor();
     if (CheckPermanentEffectActivation() == 1) {
       StopSongByNumber(0x177);
       TryActivatingPermanentEffect();
-      if (!gHideEffectText)
+      if (SHOW_SCANNER)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
@@ -347,12 +350,12 @@ static void CheckBoardForPermanentEffects (void) {
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
-    if (!gHideEffectText)
+    if (SHOW_SCANNER)
       ShowActiveEffectCursor();
     if (CheckPermanentEffectActivation() == 1) {
       StopSongByNumber(0x177);
       TryActivatingPermanentEffect();
-      if (!gHideEffectText)
+      if (SHOW_SCANNER)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
@@ -1402,7 +1405,7 @@ void EffectSpiritMessage_DestroySelf (void) {
 
 void TryActivatingPermanentEffects (void) {
   gActiveEffect.turn = WhoseTurn();
-  if (!gHideEffectText) {
+  if (SHOW_SCANNER) {
     HideBoardCursorOam();
     InitializeSweepingCursorGfx();
   }
@@ -1410,7 +1413,7 @@ void TryActivatingPermanentEffects (void) {
   if (!gHideEffectText)
     UpdateDuelGfxExceptField();
   CheckBoardForPermanentEffects();
-  if (!gHideEffectText)
+  if (SHOW_SCANNER)
     HideSweepingCursorAndRestoreBoardCursor();
 }
 

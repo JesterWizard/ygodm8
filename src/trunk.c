@@ -1,4 +1,5 @@
 #include "global.h"
+#include "mods.h"
 
 // Extra spaces used so that all languages (except Japanese) use the same tilemap?
 static const unsigned char gStringTilesF[] = _(
@@ -605,6 +606,10 @@ void InitTrunkCards(void)
 
     for (id = 0; id < NUM_CARDS; id++)
         gTrunkCardQty[id] = gStarterTrunk[id];
+#if MOD_THREE_COPIES
+    for (id = 1; id < NUM_CARDS; id++)
+        gTrunkCardQty[id] = 3;
+#endif
 }
 
 void AddCardQtyToTrunk (unsigned cardId, unsigned quantity)

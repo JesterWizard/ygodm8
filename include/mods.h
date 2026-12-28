@@ -13,6 +13,13 @@
 #define MOD_KEEP_LP_ABOVE_8000 1     /* LP over 8000 carries over; under 8000 is restored */
 #define MOD_SELL_LAST_COPY 1         /* the shop buys your only copy */
 #define MOD_ANTE_LAST_COPY 1         /* your only copy can be the ante */
+#define MOD_MAX_DUELIST_LEVEL        1 /* new games start at duelist level 999 */
+#define MOD_MAX_DECK_CAPACITY        1 /* new games start at deck capacity 65000 */
+#define MOD_THREE_COPIES             1 /* new games start with three of every card */
+#define MOD_SHOP_LEVEL_DISCOUNT      1 /* 5% off per 100 duelist levels, up to 50% */
+#define MOD_BIGGER_WIN_REWARDS       1 /* more capacity per win, triple for other wins */
+#define MOD_START_TO_WIN             1 /* START on the duel board wins the duel */
+#define MOD_NO_VISUAL_SCANNER        1 /* no effect scanner, instant board scroll */
 #else
 #define MOD_FASTER_WALKING 0
 #define MOD_SKIP_OPENING 0
@@ -20,8 +27,21 @@
 #define MOD_KEEP_LP_ABOVE_8000 0
 #define MOD_SELL_LAST_COPY 0
 #define MOD_ANTE_LAST_COPY 0
+#define MOD_MAX_DUELIST_LEVEL 0
+#define MOD_MAX_DECK_CAPACITY 0
+#define MOD_THREE_COPIES 0
+#define MOD_SHOP_LEVEL_DISCOUNT 0
+#define MOD_BIGGER_WIN_REWARDS 0
+#define MOD_START_TO_WIN 0
+#define MOD_NO_VISUAL_SCANNER 0
 #endif
 
 #define MOD_WALK_STEPS 2
+
+/* Capacity for beating a repeatable (retail 1) or story (retail 3) opponent. */
+#define MOD_REPEATABLE_CAPACITY_REWARD 5
+#define MOD_STORY_CAPACITY_REWARD 15
+/* Applied to capacity and money when the opponent still has LP left. */
+#define MOD_ALTERNATE_WIN_MULTIPLIER 3
 
 #endif

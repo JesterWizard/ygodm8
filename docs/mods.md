@@ -57,9 +57,16 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_KEEP_LP_ABOVE_8000` | LP over 8000 carries over; lower LP is restored. | `restore_life_points_after_duel`, `preserve_life_points_above_8000_after_duel` |
 | `MOD_SELL_LAST_COPY` | The shop buys your only copy. | `allow_sell_one_copy_of_card` |
 | `MOD_ANTE_LAST_COPY` | Your only copy can be the ante. | `allow_ante_with_one_copy_of_card` |
+| `MOD_MAX_DUELIST_LEVEL` | New games start at duelist level 999. | `max_duelist_level_at_start` |
+| `MOD_MAX_DECK_CAPACITY` | New games start at deck capacity 65000. | `max_deck_capacity_at_start` |
+| `MOD_THREE_COPIES` | New games start with three of every card. | `start_with_three_copies_of_every_card` |
+| `MOD_SHOP_LEVEL_DISCOUNT` | 5% off per 100 duelist levels, up to 50%. | `discount_shop_costs_by_duelist_level` |
+| `MOD_BIGGER_WIN_REWARDS` | 5 or 15 capacity per win; triple capacity and money if the opponent has LP left. | `repeatable_opponent_capacity_reward`, `story_opponent_capacity_reward`, `alternate_win_reward_multiplier` |
+| `MOD_START_TO_WIN` | START on the duel board wins the duel. | `instant_win_with_start_button` |
+| `MOD_NO_VISUAL_SCANNER` | No effect scanner; the board scrolls instantly. | `turn_off_visual_scanner` |
 
 ## Not ported yet
 
 Everything else on `master`: the rest of `configs/runtime.c`, custom cards and
 card effects, AI changes, custom events, maps, art, music, voices and the debug
-menu. Saves are unchanged by the mods above.
+menu. The new-game mods apply only to a new save. The save format is unchanged.

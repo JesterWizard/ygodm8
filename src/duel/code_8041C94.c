@@ -1,4 +1,5 @@
 #include "global.h"
+#include "mods.h"
 
 static CONST_DATA unsigned char gTrapTextA[] = _(
   "{ENG}"
@@ -172,7 +173,7 @@ u32 AdjustBackgroundBeforeTurnStart (u8 arg0) {
 }
 
 void DecreaseBg2VofsToCursorRow (u8 arg0) {
-  while (gBG2VOFS > gBg2OffsetThresholds[arg0] + 256) {
+  while (!MOD_NO_VISUAL_SCANNER && gBG2VOFS > gBg2OffsetThresholds[arg0] + 256) {
     gBG2VOFS -= 256;
     UpdateAllFieldMiniCardOamPositions();
     WaitForVBlank();
@@ -186,7 +187,7 @@ void DecreaseBg2VofsToCursorRow (u8 arg0) {
 }
 
 void IncreaseBg2VofsToCursorRow (u8 arg0) {
-  while (gBG2VOFS < gBg2OffsetThresholds[arg0] - 256) {
+  while (!MOD_NO_VISUAL_SCANNER && gBG2VOFS < gBg2OffsetThresholds[arg0] - 256) {
     gBG2VOFS += 256;
     UpdateAllFieldMiniCardOamPositions();
     WaitForVBlank();
