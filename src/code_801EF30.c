@@ -694,10 +694,24 @@ u16 PickRandomShopCardDrop (void);
 void HandleWin (void) {
   struct DuelText duelText;
   gDuelData.capacityYield = gDuelistTable[gDuelData.opponent]->capacityYield;
+#if MOD_BIGGER_WIN_REWARDS
+  if (gDuelData.capacityYield == 1)
+    gDuelData.capacityYield = MOD_REPEATABLE_CAPACITY_REWARD;
+  else if (gDuelData.capacityYield == 3)
+    gDuelData.capacityYield = MOD_STORY_CAPACITY_REWARD;
+  if (gDuelLifePoints[DUEL_OPPONENT])
+    gDuelData.capacityYield *= MOD_ALTERNATE_WIN_MULTIPLIER;
+#endif
   IncreaseDeckCapacity(gDuelData.capacityYield);
   AddRewardCardToTrunk();
   AddCardDropsToShop();
   AddMoneyFromDuelVictory();
+#if MOD_BIGGER_WIN_REWARDS
+  if (gDuelLifePoints[DUEL_OPPONENT]) {
+    AddMoney(gDuelData.moneyReward * (MOD_ALTERNATE_WIN_MULTIPLIER - 1));
+    gDuelData.moneyReward *= MOD_ALTERNATE_WIN_MULTIPLIER;
+  }
+#endif
   if (!gDuelLifePoints[DUEL_OPPONENT]) {
     FadeOutMusic(4);
     ResetDuelTextData(&duelText);

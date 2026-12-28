@@ -1,4 +1,6 @@
 #include "global.h"
+#include "mods.h"
+#include "card_anim.h"
 
 // TODO: macroize if (!HideEffectText) statement? same in other effect files.
 
@@ -1587,11 +1589,28 @@ static void EffectFGD(void)
     }
 }
 
+#if MOD_CARD_ANIMATIONS
+/* An animated effect speaks for itself: no text box. */
+static void ApplyAnimatedEffect (void)
+{
+    SetCardEffectTextType(0);
+    SetCardInfo(gMonEffect.id); /* drawing the board looks up other cards */
+    gMonEffects[gCardInfo.monsterEffect]();
+}
+
+#endif
 void ActivateMonsterEffect (void)
 {
     ResetCardEffectTextData();
     SetCardEffectTextType(2);
     SetCardInfo(gMonEffect.id);
+#if MOD_CARD_ANIMATIONS
+    /* the animated monster effects act on the owner's monsters */
+    if (PlayCardAnimation(gMonEffect.id, gTurnZones[gMonEffect.row][gMonEffect.zone],
+                          gTurnZones[2], MAX_ZONES_IN_ROW, ApplyAnimatedEffect))
+        return;
+    SetCardInfo(gMonEffect.id);
+#endif
     gMonEffects[gCardInfo.monsterEffect]();
 }
 

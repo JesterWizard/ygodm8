@@ -1,4 +1,7 @@
 #include "global.h"
+#include "mods.h"
+
+#define SHOW_SCANNER (!gHideEffectText && !MOD_NO_VISUAL_SCANNER)
 
 void CopySweepingCursorTilesAndPalette (void);
 void HideSweepingCursorSprites (void* arg);
@@ -115,12 +118,12 @@ static void CheckBoardForTurnEffects (void) {
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnHands[ACTIVE_DUELIST][gActiveEffect.col]->id;
-    if (!gHideEffectText)
+    if (SHOW_SCANNER)
       ShowActiveEffectCursor();
     if (CheckTurnEffectCondition() == 1) {
       StopSongByNumber(375);
       TryActivatingTurnEffect();
-      if (!gHideEffectText)
+      if (SHOW_SCANNER)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
@@ -132,12 +135,12 @@ static void CheckBoardForTurnEffects (void) {
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnHands[INACTIVE_DUELIST][gActiveEffect.col]->id;
-    if (!gHideEffectText)
+    if (SHOW_SCANNER)
       HideSweepingCursorSpritesAndLoadOam();
     if (CheckTurnEffectCondition() == 1) {
       StopSongByNumber(375);
       TryActivatingTurnEffect();
-      if (!gHideEffectText)
+      if (SHOW_SCANNER)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
@@ -145,17 +148,17 @@ static void CheckBoardForTurnEffects (void) {
       return;
     }
   }
-  if (!gHideEffectText)
+  if (SHOW_SCANNER)
     PlayMusic(MUSIC_375);
   gActiveEffect.turnRow = 6;
   gActiveEffect.col = 0;
   gActiveEffect.cardId = gTurnDuelistBattleState[ACTIVE_DUELIST]->graveyard;
-  if (!gHideEffectText)
+  if (SHOW_SCANNER)
     HideSweepingCursorSpritesAndLoadOam();
   if (CheckTurnEffectCondition() == 1) {
     StopSongByNumber(375);
     TryActivatingTurnEffect();
-    if (!gHideEffectText)
+    if (SHOW_SCANNER)
       PlayMusic(MUSIC_375);
   }
   if (IsDuelOver() == 1) {
@@ -165,12 +168,12 @@ static void CheckBoardForTurnEffects (void) {
   gActiveEffect.turnRow = 7;
   gActiveEffect.col = 0;
   gActiveEffect.cardId = gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard;
-  if (!gHideEffectText)
+  if (SHOW_SCANNER)
     HideSweepingCursorSpritesAndLoadOam();
   if (CheckTurnEffectCondition() == 1) {
     StopSongByNumber(375);
     TryActivatingTurnEffect();
-    if (!gHideEffectText)
+    if (SHOW_SCANNER)
       PlayMusic(MUSIC_375);
   }
   if (IsDuelOver() == 1) {
@@ -182,12 +185,12 @@ static void CheckBoardForTurnEffects (void) {
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
-    if (!gHideEffectText)
+    if (SHOW_SCANNER)
       ShowActiveEffectCursor();
     if (CheckTurnEffectCondition() == 1) {
       StopSongByNumber(375);
       TryActivatingTurnEffect();
-      if (!gHideEffectText)
+      if (SHOW_SCANNER)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
@@ -200,12 +203,12 @@ static void CheckBoardForTurnEffects (void) {
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
-    if (!gHideEffectText)
+    if (SHOW_SCANNER)
       ShowActiveEffectCursor();
     if (CheckTurnEffectCondition() == 1) {
       StopSongByNumber(375);
       TryActivatingTurnEffect();
-      if (!gHideEffectText)
+      if (SHOW_SCANNER)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
@@ -218,13 +221,13 @@ static void CheckBoardForTurnEffects (void) {
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
-    if (!gHideEffectText)
+    if (SHOW_SCANNER)
       ShowActiveEffectCursor();
     if (CheckTurnEffectCondition() == 1) {
       StopSongByNumber(375);
       TryActivatingTurnEffect();
       CheckWinConditionFINAL();
-      if (!gHideEffectText)
+      if (SHOW_SCANNER)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
@@ -237,12 +240,12 @@ static void CheckBoardForTurnEffects (void) {
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     gActiveEffect.col = i;
     gActiveEffect.cardId = gTurnZones[gActiveEffect.turnRow][i]->id;
-    if (!gHideEffectText)
+    if (SHOW_SCANNER)
       ShowActiveEffectCursor();
     if (CheckTurnEffectCondition() == 1) {
       StopSongByNumber(375);
       TryActivatingTurnEffect();
-      if (!gHideEffectText)
+      if (SHOW_SCANNER)
         PlayMusic(MUSIC_375);
     }
     if (IsDuelOver() == 1) {
@@ -423,7 +426,7 @@ void EffectDifferentDimensionDragon (void) {
 
 void TryActivatingTurnEffects (void) {
   gActiveEffect.turn = WhoseTurn();
-  if (!gHideEffectText) {
+  if (SHOW_SCANNER) {
     HideBoardCursorOam(); //clear oam stuff?
     InitializeSweepingCursorGfx(); //Init sweeping cursor gfx
   }

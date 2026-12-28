@@ -1046,6 +1046,24 @@ void ScalePriceToQty(void)
 
 extern u64 gCardBasePrices[]; //base card prices
 
+#if MOD_SHOP_LEVEL_DISCOUNT
+unsigned GetDuelistLevel(void);
+
+static void ApplyDuelistLevelShopDiscount(void)
+{
+    u32 discount;
+
+    if (!gShopSelectedCard.buyPrice)
+        return;
+    discount = (GetDuelistLevel() + 99) / 100 * 5;
+    if (discount > 50)
+        discount = 50;
+    gShopSelectedCard.buyPrice = gShopSelectedCard.buyPrice * (100 - discount) / 100;
+    if (!gShopSelectedCard.buyPrice)
+        gShopSelectedCard.buyPrice = 1;
+}
+#endif
+
 // TODO: rename to ScaleBuyPriceToQty -- dependency in code3.s
 // the more of a card the shop has, the lower the buying price
 void ScaleBuyPriceToQty(void)
@@ -1061,6 +1079,9 @@ void ScaleBuyPriceToQty(void)
     }
     else
         gShopSelectedCard.buyPrice = 0;
+#if MOD_SHOP_LEVEL_DISCOUNT
+    ApplyDuelistLevelShopDiscount();
+#endif
 }
 
 // TODO: rename to ScaleSellPriceToQty -- dependency in code3.s

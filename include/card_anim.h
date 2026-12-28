@@ -1,0 +1,154 @@
+#ifndef GUARD_CARD_ANIM_H
+#define GUARD_CARD_ANIM_H
+
+#include "global.h"
+
+/* Animated card effects (mods build). See documentation/duel-card-animations.md. */
+
+struct DuelCard;
+
+/* Plays the animation registered for this card, if any, and says whether it
+   did. Call it when the card's effect is activated, before the effect changes
+   the board; source is the zone holding the card and targets the zones the
+   effect will act on (at most MAX_ZONES_IN_ROW; empty ones are skipped). apply carries out the
+   effect: an animation calls it itself, so that the script can reveal the
+   result at the right moment. It must only change the duel's state (no text
+   or screens of its own). */
+u8 PlayCardAnimation(u16 cardId, struct DuelCard *source,
+                     struct DuelCard *const *targets, u8 targetCount,
+                     void (*apply)(void));
+
+/* The player's choice of animation speed: 0, 1 or 2. */
+u8 CardAnim_Speed(void);
+void CardAnim_NextSpeed(void);
+
+/* ---- for animation scripts ------------------------------------------- */
+
+#define CARD_ANIM_SPRITES 48  /* sprite ids 0..47; a lower id is drawn on top */
+#define CARD_ANIM_MATRICES 24
+#define CARD_ANIM_FULL_SCALE 256
+#define CARD_ANIM_ART_SIZE 80
+#define CARD_ANIM_RGB(r, g, b) ((r) | ((g) << 5) | ((b) << 10))
+
+struct CardAnimPoint {
+  s16 x;
+  s16 y;
+};
+
+struct CardAnimContext {
+  struct CardAnimPoint source;                  /* centre of the activating card */
+  struct CardAnimPoint targets[MAX_ZONES_IN_ROW]; /* centres of the targets */
+  u8 targetCards[MAX_ZONES_IN_ROW];             /* for the CardAnim_*Card calls */
+  u8 targetCount;
+  void *work; /* 1 KB of the script's own, from preparing to the end */
+  u8 *frames; /* and 4 KB, word aligned, for sprites cut ahead of time */
+};
+
+/* A graphic is 4bpp, width x height tiles, tiles in row-major order. */
+struct CardAnimGfx {
+  const u8 *tiles;
+  u8 width;
+  u8 height;
+};
+
+/* Which pixels of the art inside a layer's mask are background. */
+enum CardAnimKey {
+  CARD_ANIM_KEY_NONE,      /* keep everything in the mask */
+  CARD_ANIM_KEY_BLUE,      /* drop greens and yellows */
+  CARD_ANIM_KEY_NOT_GREEN, /* drop greens */
+  CARD_ANIM_KEY_NOT_PINK,  /* drop pinks and purples */
+};
+
+/* A part cut out of the card art: a box 32 pixels wide at left,top with one
+   mask word per row (bit 0 is the leftmost pixel). */
+struct CardAnimLayer {
+  const u32 *mask;
+  u8 left;
+  u8 top;
+  u8 height;
+  u8 key;
+};
+
+enum CardAnimFlags {
+  CARD_ANIM_BLEND = 1,  /* half transparent */
+};
+
+/* The sprite palettes a script has to itself. */
+enum CardAnimPalette {
+  CARD_ANIM_PAL_A,
+  CARD_ANIM_PAL_B,
+  CARD_ANIM_PAL_C,
+  CARD_ANIM_PALETTES,
+};
+
+/* Where a graphic lives in the sprite tile area: columns 0-15, rows 0-11. */
+#define CARD_ANIM_TILE(col, row) ((row) * 32 + (col))
+
+void CardAnim_SetPalette(u8 palette, const u16 *colors);
+void CardAnim_Upload(const struct CardAnimGfx *gfx, u16 tile);
+/* x,y is the sprite's centre. Sizes are 8, 16, 32 and 64, plus 32x16 and
+   32x64. */
+void CardAnim_Sprite(u8 id, s16 x, s16 y, u8 width, u8 height, u16 tile,
+                     u8 palette, u8 flags);
+/* As above, stretched (256 is full size, negative mirrors) and rotated (a
+   full turn is 256, clockwise). matrix is 0..CARD_ANIM_MATRICES-1. */
+void CardAnim_AffineSprite(u8 id, s16 x, s16 y, u8 width, u8 height, u16 tile,
+                           u8 palette, u8 flags, u8 matrix, s16 scaleX,
+                           s16 scaleY, u8 angle);
+void CardAnim_Hide(u8 id);
+
+/* ---- card art -------------------------------------------------------- */
+
+/* Unpacks the card's art: CARD_ANIM_ART_SIZE squared bytes, in 8x8 tiles.
+   The script may repaint it before uploading layers. */
+u8 *CardAnim_LoadArt(u16 cardId);
+u8 *CardAnim_ArtPixel(u8 *art, u8 x, u8 y);
+/* Makes a 16 colour palette for these layers and loads it; lut receives the
+   new index of each of the art's 64 colours. */
+void CardAnim_ArtPalette(u16 cardId, const u8 *art,
+                         const struct CardAnimLayer *const *layers,
+                         u8 layerCount, u8 palette, u8 *lut);
+/* Cuts a layer out of the art into a 32 pixel wide sprite of the given
+   height. Rendering keeps the tiles in memory, to be uploaded later. */
+void CardAnim_RenderLayer(u16 cardId, u8 *art, const struct CardAnimLayer *layer,
+                          const u8 *lut, u8 spriteHeight, void *tiles);
+void CardAnim_UploadLayer(u16 cardId, u8 *art, const struct CardAnimLayer *layer,
+                          const u8 *lut, u8 spriteHeight, u16 tile);
+
+/* ---- screen ---------------------------------------------------------- */
+
+/* A field card (from targetCards) pushed sideways by dx pixels, or taken off
+   the screen. */
+void CardAnim_JitterCard(u8 card, s8 dx);
+void CardAnim_HideCard(u8 card);
+/* A line from one point to another, drawn as 1 or more stretched pieces of a
+   32x32 graphic that runs left to right. Each piece covers at most 64 pixels
+   and uses one sprite id from id up. thickness is a scale, 256 as drawn. */
+void CardAnim_Line(u8 id, u8 pieces, s16 x0, s16 y0, s16 x1, s16 y1, u16 tile,
+                   u8 palette, u8 matrix, s16 thickness);
+/* Shows the field cards as the effect left them. */
+void CardAnim_RevealBoard(void);
+/* Blends the board towards a colour: 0 is untouched, 16 is that colour. */
+void CardAnim_TintBoard(u16 color, u8 amount);
+/* Moves the board and its cards down by this many pixels, to shake them or to
+   bring a far row into view. */
+void CardAnim_Shake(s8 offset);
+void CardAnim_Frame(void);
+
+/* ---- maths ----------------------------------------------------------- */
+
+/* Goes from 'from' to 'to' as t goes from 0 to total. */
+s16 CardAnim_Lerp(s16 from, s16 to, u16 t, u16 total);
+s16 CardAnim_Sin(u8 angle); /* -256..256 */
+s16 CardAnim_Cos(u8 angle);
+
+/* ---- animation scripts ----------------------------------------------- */
+
+/* Each card has a prepare step (load graphics; the board is still) and a
+   play step (the motion). */
+void CardAnim_PrepareHourglassOfLife(const struct CardAnimContext *ctx);
+void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx);
+void CardAnim_PrepareJinzo(const struct CardAnimContext *ctx);
+void CardAnim_Jinzo(const struct CardAnimContext *ctx);
+
+#endif // GUARD_CARD_ANIM_H

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "mods.h"
 #define FLAG_GRAVEYARD_PLAYER 1
 #define FLAG_GRAVEYARD_OPPONENT 2
 #define FLAG_LOSER_PLAYER 4
@@ -1216,7 +1217,11 @@ static unsigned char ProcessInput (void) {
   if (gNewButtons & B_BUTTON)
     return 8;
   if (gRepeatedOrNewButtons & START_BUTTON)
+#if MOD_START_TO_WIN
+    return 10; /* declares the opponent the loser */
+#else
     return 0;
+#endif
   if (gRepeatedOrNewButtons & SELECT_BUTTON)
     return 0;
   return 0;
