@@ -1,5 +1,6 @@
 #include "global.h"
 #include "common-chax.h"
+#include "mods.h"
 
 #define AI_PRIORITY_DISABLE 0x7EDE89F9
 
@@ -11751,6 +11752,10 @@ void PlayActionSoundEffect (void);
 void CheckWinConditionExodia (void);
 
 
+#if MOD_FAST_AI
+#include "../mods/fast_ai.inc"
+#endif
+
 void AI_Main (void) {
   unsigned char i;
   TryActivatingTurnEffects();
@@ -11764,6 +11769,10 @@ void AI_Main (void) {
     u16 temp;
     ClearAICommandData();
     ClearAiActionPriorities();
+#if MOD_FAST_AI
+    gHideEffectText = 1;
+    FastAiSimulateCandidates();
+#else
     for (i = 0, gHideEffectText = 1; i < 0x3B2; i++) {
       InitAICommandData(i);
       if (CheckInitialAiActionForCurrentAction() == 1) {
@@ -11776,6 +11785,7 @@ void AI_Main (void) {
         RestoreDuelDataAfterAiTestExecution(); // restore duel data
       }
     }
+#endif
     gHideEffectText = 0;
     temp = GetHighestPriorityAiAction(); //get highest priority action
     if (temp == 0) // end AI's turn

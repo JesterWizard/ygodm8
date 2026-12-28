@@ -196,7 +196,7 @@ void DeckMenuMain (void) {
   SetDeckMenuVBlankCallbackForMode(2);
 }
 
-#if MOD_DECK_VIEWER
+#if MOD_DECK_VIEWER || MOD_SHOP_PACKS
 /* The deck screen over someone else's cards: sort and inspect, no moving. */
 static void ShowViewedCardDetails (void) {
   SetCardInfo(GetSelectedCardWithOffset(2));
