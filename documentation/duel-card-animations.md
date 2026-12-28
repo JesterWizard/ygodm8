@@ -102,7 +102,6 @@ about two and a half seconds.
 | Dragon Capture Jar | the jar and its lid | a ring draws shut on each dragon |
 | House of Adhesive Tape, Eatgaboon, Invisible Wire, Acid Trap Hole, Widespread Ruin | house and glue, plant and worms, caught figure, pool, explosion | glue falls, jaws snap, wires cross, a pit opens, a fireball bursts |
 | Dark Necrofear | the doll and its spirit | a dark light takes their monster across |
-| Reaper of the Cards | the reaper and scythe | a slash across the trap |
 | Castle of Dark Illusions | the floating castle | shadow closes over the other monsters |
 | Pot of Greed | the laughing pot | two cards to the hand |
 | Beckon to Darkness | the two claws | a chain of dark lights drags the monster under |
@@ -118,6 +117,16 @@ hooks are `AnimateSpell` (`spell_effects.c`), `AnimateTrap` (`trap_effects.c`),
 `AnimateCaptureJar` (`permanent_effect.c`), `AnimateCastle` (`turn_effect.c`)
 and `PlayMonsterAnimation` (`monster_effects.c`). The shows add about 39 KB to
 the ROM, under 2 KB a card.
+
+### Drawn figures
+
+Reaper of the Cards is the test of a second style: the figure is not cut from the
+card art but drawn for the animation, in its colours and pose, and played frame
+by frame. `tools/mods/gen_reaper_frames.py` poses a small rig (robe, hood,
+two-bone arms that reach for the scythe's shaft) and writes each frame as LZ77
+compressed tiles: 29 frames of 96x96 pixels, about 45 KB. The script unpacks one
+frame ahead and `CardAnim_QueueTiles` copies it to the sprite tiles in the blank
+that shows it. Run the generator with `--sheet out.png` to see every frame.
 
 ### Speed
 

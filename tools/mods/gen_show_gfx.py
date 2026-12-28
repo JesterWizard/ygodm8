@@ -99,13 +99,6 @@ PARTS.update({
 })
 PARTS.update({"NecroHead": part(24, 0, 32, NECRO)})
 PARTS.update(two("Necro", NECRO, 20, 29, 16))
-PARTS.update({
-    "Scythe": part(5, 0, 64, P(6,3, 22,1, 36,6, 36,12, 30,12, 26,28, 22,34,
-                               27,38, 26,46, 36,51, 34,58, 26,56, 28,70, 23,74,
-                               18,68, 18,56, 14,50, 17,40, 20,30, 24,18, 29,8,
-                               20,6)),
-})
-PARTS.update(two("Cloak", CLOAK, 30, 48, 16))
 PARTS.update(two("Keep", CASTLE, 7, 39, 0))
 PARTS.update({"KeepRock": part(24, 48, 32, CASTLE)})
 PARTS.update(two("Pot", POT, 10, 41, 8))

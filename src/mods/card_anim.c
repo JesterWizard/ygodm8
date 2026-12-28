@@ -43,12 +43,20 @@
 /* whether a tint in TINT_BUFFER is waiting for the next vertical blank */
 #define TINT_PENDING ((u16 *)(SCRATCH_TILES + 32 * 64 / 2) + 2)
 
+struct TileCopy {
+  const u8 *source;
+  u16 tile;
+  u8 width;
+  u8 rows;
+};
+/* tiles waiting for the next vertical blank; rows is 0 when there are none */
+#define TILE_QUEUE ((struct TileCopy *)(SCRATCH_TILES + 32 * 64 / 2 + 8))
 /* Script frames shown per screen frame, in quarters: x1, x1.5 and x2. */
 #define SPEEDS 3
 /* 4 KB for a script's sprites that are cut ahead of time */
 #define SCRATCH_FRAMES (gSharedMem + 0x1000)
 /* room for a script to keep things between preparing and playing */
-#define SCRATCH_WORK (SCRATCH_TILES + 32 * 64 / 2 + 8)
+#define SCRATCH_WORK (SCRATCH_TILES + 32 * 64 / 2 + 16)
 
 #define FADE_STEPS 4
 #define TINT 9
@@ -75,6 +83,7 @@ struct CardAnimEntry {
 
 /* To animate another card, add its script here. */
 static const struct CardAnimEntry sCardAnims[] = {
+  {REAPER_OF_THE_CARDS, CardAnim_PrepareReaper, CardAnim_Reaper},
   {HOURGLASS_OF_LIFE, CardAnim_PrepareHourglassOfLife, CardAnim_HourglassOfLife},
   {JINZO, CardAnim_PrepareJinzo, CardAnim_Jinzo},
   {CRUSH_CARD, CardAnim_PrepareCrushCard, CardAnim_CrushCard},
@@ -498,6 +507,19 @@ void CardAnim_TintBoard(u16 color, u8 amount) {
 static void ShowFrame(void) {
   LoadOam();
   REG_BG2VOFS = gBG2VOFS - *SHAKE_STATE;
+  if (TILE_QUEUE->rows) {
+    const u8 *source = TILE_QUEUE->source;
+    u8 row;
+
+    for (row = 0; row < TILE_QUEUE->rows; row++) {
+      DmaCopy32(3, source,
+                (u8 *)OBJ_VRAM0 +
+                  (TILE_QUEUE->tile + row * 32) * TILE_SIZE_4BPP,
+                TILE_QUEUE->width * TILE_SIZE_4BPP);
+      source += TILE_QUEUE->width * TILE_SIZE_4BPP;
+    }
+    TILE_QUEUE->rows = 0;
+  }
   if (*TINT_PENDING == 0)
     return;
   *TINT_PENDING = 0;
@@ -603,6 +625,13 @@ void CardAnim_NextSpeed(void) {
   gCardAnimSpeed = (CardAnim_Speed() + 1) % SPEEDS;
 }
 
+void CardAnim_QueueTiles(const void *source, u16 tile, u8 width, u8 rows) {
+  TILE_QUEUE->source = source;
+  TILE_QUEUE->tile = tile;
+  TILE_QUEUE->width = width;
+  TILE_QUEUE->rows = rows;
+}
+
 /* A faster speed runs more of the script between the frames that are shown,
    so scripts don't need to know about it. */
 void CardAnim_Frame(void) {
@@ -654,6 +683,7 @@ static void Play(u16 cardId, const struct CardAnimEntry *entry, struct DuelCard 
   ctx.cardId = cardId;
   ctx.work = SCRATCH_WORK;
   ctx.frames = SCRATCH_FRAMES;
+  ctx.large = SCRATCH_ART;
   ctx.source = CardCenter(source, &i);
   *SOURCE_STATE = i;
   ctx.targetCount = 0;
@@ -680,6 +710,7 @@ static void Play(u16 cardId, const struct CardAnimEntry *entry, struct DuelCard 
   *SHAKE_STATE = 0;
   *PACE_STATE = 0;
   *TINT_PENDING = 0;
+  TILE_QUEUE->rows = 0;
   CardAnim_RevealBoard();
   CardAnim_Frame();
   /* The board and the sprites only: the info bar and its window are off. */

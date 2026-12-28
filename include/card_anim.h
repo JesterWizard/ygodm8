@@ -55,6 +55,7 @@ struct CardAnimContext {
   u8 targetCount;
   void *work; /* 1 KB of the script's own, from preparing to the end */
   u8 *frames; /* and 4 KB, word aligned, for sprites cut ahead of time */
+  u8 *large; /* 6 KB that hold the card art until preparing is over */
 };
 
 /* A graphic is 4bpp, width x height tiles, tiles in row-major order. */
@@ -148,6 +149,9 @@ void CardAnim_TintBoard(u16 color, u8 amount);
    bring a far row into view. */
 void CardAnim_Shake(s8 offset);
 void CardAnim_Frame(void);
+/* Copies a block of tiles, its rows one after another, into the sprite area in
+   the same blank that next shows the sprites. source must stay as it is. */
+void CardAnim_QueueTiles(const void *source, u16 tile, u8 width, u8 rows);
 
 /* ---- maths ----------------------------------------------------------- */
 
@@ -184,6 +188,8 @@ void CardAnim_PrepareWitchsApprentice(const struct CardAnimContext *ctx);
 void CardAnim_WitchsApprentice(const struct CardAnimContext *ctx);
 void CardAnim_PrepareSwords(const struct CardAnimContext *ctx);
 void CardAnim_Swords(const struct CardAnimContext *ctx);
+void CardAnim_PrepareReaper(const struct CardAnimContext *ctx);
+void CardAnim_Reaper(const struct CardAnimContext *ctx);
 void CardAnim_PrepareBinding(const struct CardAnimContext *ctx);
 void CardAnim_Binding(const struct CardAnimContext *ctx);
 

@@ -119,11 +119,6 @@ static const struct ShowPart sNecrofear[] = {
   PART(NecroL, M_SWAY, 40, 70, 7, 7, 0),
   PART(NecroR, M_SWAY, 40, 70, 7, 7, 0),
 };
-static const struct ShowPart sReaper[] = {
-  PART(Scythe, M_STRIKE, 24, 44, 44, 0, 0),
-  PART(CloakL, M_SWAY, 46, 40, 7, 10, 0),
-  PART(CloakR, M_SWAY, 46, 40, 10, 10, 64),
-};
 static const struct ShowPart sCastle[] = {
   PART(KeepL, M_BOB, 40, 40, 3, 6, 0),
   PART(KeepR, M_BOB, 40, 40, 3, 6, 0),
@@ -217,7 +212,6 @@ static const struct Show sShows[] = {
   {HEAVY_STORM, COUNT(sStorm), V_STORM, GLOW_BLUE, F_TUMBLE, 0},
   {CYCLON_LASER, COUNT(sLaser), V_BEAM, GLOW_BLUE, F_SHAKE, 0},
   {DARK_NECROFEAR, COUNT(sNecrofear), V_SOUL, GLOW_VIOLET, 0, 0},
-  {REAPER_OF_THE_CARDS, COUNT(sReaper), V_SLASH, GLOW_VIOLET, 0, 0},
   {CASTLE_OF_DARK_ILLUSIONS, COUNT(sCastle), V_DARK, GLOW_VIOLET, F_SHAKE, 0},
   {POT_OF_GREED, COUNT(sPot), V_CARDS, GLOW_GREEN, F_LAUGH | F_HOLD, 0},
   {BECKON_TO_DARKNESS, COUNT(sBeckon), V_GRAB, GLOW_VIOLET, 0, 0},
