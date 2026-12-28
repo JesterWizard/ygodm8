@@ -3375,7 +3375,9 @@ gPasswordDigitsSpecialA:
     .incbin "baserom.gba", 0xE11684, 0x8
     .global gMiniIconAttributeTiles
 gMiniIconAttributeTiles:
-    .incbin "baserom.gba", 0xE1168C, 0x30
+    .incbin "baserom.gba", 0xE1168C, 0x20
+    .4byte ROM_BASE+0x9A7E1E
+    .incbin "baserom.gba", 0xE116B0, 0xC
     .global gMiniCardTileOffsets
 gMiniCardTileOffsets:
     .incbin "baserom.gba", 0xE116BC, 0x32
