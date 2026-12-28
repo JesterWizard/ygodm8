@@ -193,7 +193,9 @@ static check passing does not show the shifted build is correct.
 Converting every candidate (the `fixed-symbol` set, 1,240 fields) moved the
 first difference earlier, to frame 629, so that set is not all pointers. A
 clustered bulk conversion (9,215 fields) broke byte identity through label
-placement, and was reverted.
+placement, and was reverted. Converting the unreviewed identical runs (3,706
+fields, ROM-relative, no labels) also moved the first difference to frame 629.
+Neither bulk set is safe to take whole; they need per-table typing.
 
 Blind spots to close before a PASS:
 - The reviewed "data" list (`reviewed_residue.txt`) accepted real pointers. It
