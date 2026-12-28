@@ -3010,16 +3010,16 @@ gTitleSpriteTiles:
     .4byte gDataPtr_080D2D80
     .global gTitlePalette
 gTitlePalette:
-    .incbin "baserom.gba", 0xE0CDA0, 0x4
+    .4byte ROM_BASE+0xDA878
     .global gTitleTileRows
 gTitleTileRows:
-    .incbin "baserom.gba", 0xE0CDA4, 0x4
+    .4byte ROM_BASE+0xDAA78
     .global gTitleTilesEnglish
 gTitleTilesEnglish:
-    .incbin "baserom.gba", 0xE0CDA8, 0x4
+    .4byte ROM_BASE+0xDB3D8
     .global gTitlePaletteNewGame
 gTitlePaletteNewGame:
-    .incbin "baserom.gba", 0xE0CDAC, 0x4
+    .4byte ROM_BASE+0xDD3D8
     .global gTitleScrollPos
 gTitleScrollPos:
     .incbin "baserom.gba", 0xE0CDB0, 0x4

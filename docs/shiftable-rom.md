@@ -167,8 +167,22 @@ now written as `ROM_MIRROR_BASE+0x54368`).
 - `tools/decomp/shiftable/boot_shifted.py` runs retail and the shifted image
   through the same input for 900 frames and compares video and IWRAM hashes.
 
-Result: FAILS, first difference at frame 636 (was frame 5). Video and IWRAM
-match retail for frames 0-635; the first difference is a pointer read.
+Result: PASSES for 900 frames. Every frame matches retail on video and IWRAM
+hashes (`boot_shifted.py --frames 900`). Before the last fixes the first
+difference was at frame 636 (originally frame 5).
+
+Final fixes for the frame 636 difference (`make compare` green):
+- `gTitlePalette` and the three title tile pointers after it at 0x08E0CDA0..
+  0x08E0CDAC (sources 0x080DA878, 0x080DAA78, 0x080DB3D8, 0x080DD3D8) are
+  ROM-relative references. The palette buffer at EWRAM 0x02000000 was filled
+  from these CpuSet sources, so the wrong pointers gave the wrong colours.
+
+Shift check after these fixes: relocated=41983, fixed-symbol=1330,
+fixed-other=1430, other=5, relocated-mirror=1. The 5 `other` words are the
+three unaligned track-stream pointers (0x08D28821, 0x08D2882B, 0x08D28835).
+The word-level classifier splits them and cannot see them as pointers. The
+byte-level result is correct (the runtime check passes), so the classifier
+needs an unaligned-pointer rule; `other` is not a real shift error.
 
 Progress since the first write-up (all `make compare` green, pushed to
 claude/project-thread-cavgbm):
