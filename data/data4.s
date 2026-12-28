@@ -4756,7 +4756,9 @@ gDataPtr_0837D798:
     .incbin "baserom.gba", 0x37D798, 0x1E0
     .global gDataPtr_0837D978
 gDataPtr_0837D978:
-    .incbin "baserom.gba", 0x37D978, 0x4DD2
+    .incbin "baserom.gba", 0x37D978, 0x36C0
+    .4byte ROM_MIRROR_BASE+0x0
+    .incbin "baserom.gba", 0x38103C, 0x170E
     .global gDataPtr_0838274A
 gDataPtr_0838274A:
     .incbin "baserom.gba", 0x38274A, 0xA96
@@ -4774,7 +4776,9 @@ gDataPtr_083858F8:
     .incbin "baserom.gba", 0x3858F8, 0x1E0
     .global gDataPtr_08385AD8
 gDataPtr_08385AD8:
-    .incbin "baserom.gba", 0x385AD8, 0x7828
+    .incbin "baserom.gba", 0x385AD8, 0x6F1C
+    .4byte ROM_MIRROR_BASE+0x0
+    .incbin "baserom.gba", 0x38C9F8, 0x908
     .global gDataPtr_0838D300
 gDataPtr_0838D300:
     .incbin "baserom.gba", 0x38D300, 0x800
@@ -5731,7 +5735,9 @@ gDataBlock_0273:
 
     .global gDataBlock_0274
 gDataBlock_0274:
-    .incbin "baserom.gba", 0x622350, 0x1018
+    .incbin "baserom.gba", 0x622350, 0x230
+    .4byte ROM_MIRROR_BASE+0x0
+    .incbin "baserom.gba", 0x622584, 0xDE4
 
     .global gDataBlock_0275
 gDataBlock_0275:
@@ -47373,7 +47379,9 @@ gDataPtr_08CFE634:
     .incbin "baserom.gba", 0xCFE634, 0x49B4
     .global gDataPtr_08D02FE8
 gDataPtr_08D02FE8:
-    .incbin "baserom.gba", 0xD02FE8, 0xD518
+    .incbin "baserom.gba", 0xD02FE8, 0x3C08
+    .4byte ROM_MIRROR_BASE+0x0
+    .incbin "baserom.gba", 0xD06BF4, 0x990C
     .global gDataPtr_08D10500
 gDataPtr_08D10500:
     .incbin "baserom.gba", 0xD10500, 0x1408
@@ -47385,10 +47393,14 @@ gDataPtr_08D12E3A:
     .incbin "baserom.gba", 0xD12E3A, 0x81A6
     .global gDataPtr_08D1AFE0
 gDataPtr_08D1AFE0:
-    .incbin "baserom.gba", 0xD1AFE0, 0x2314
+    .incbin "baserom.gba", 0xD1AFE0, 0x1894
+    .4byte ROM_MIRROR_BASE+0x0
+    .incbin "baserom.gba", 0xD1C878, 0xA7C
     .global gDataPtr_08D1D2F4
 gDataPtr_08D1D2F4:
-    .incbin "baserom.gba", 0xD1D2F4, 0x4040
+    .incbin "baserom.gba", 0xD1D2F4, 0x2D58
+    .4byte ROM_MIRROR_BASE+0x0
+    .incbin "baserom.gba", 0xD20050, 0x12E4
     .global gDataPtr_08D21334
 gDataPtr_08D21334:
     .incbin "baserom.gba", 0xD21334, 0x6E30

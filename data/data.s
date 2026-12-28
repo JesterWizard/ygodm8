@@ -340,7 +340,10 @@ gDataBlock_0020:
 
     .global gDataBlock_0021
 gDataBlock_0021:
-    .incbin "baserom.gba", 0x698A0, 0xF00
+    .4byte ROM_MIRROR_BASE+0x0
+    .incbin "baserom.gba", 0x698A4, 0xCB4
+    .4byte ROM_MIRROR_BASE+0x0
+    .incbin "baserom.gba", 0x6A55C, 0x244
 
     .global gDataBlock_0022
 gDataBlock_0022:
@@ -356,13 +359,16 @@ gDataBlock_0024:
 
     .global gDataBlock_0025
 gDataBlock_0025:
-    .incbin "baserom.gba", 0x6D4A0, 0x42E
+    .4byte ROM_MIRROR_BASE+0x0
+    .incbin "baserom.gba", 0x6D4A4, 0x42A
     .global gDataPtr_0806D8CE
 gDataPtr_0806D8CE:
     .incbin "baserom.gba", 0x6D8CE, 0x60C
     .global gDataPtr_0806DEDA
 gDataPtr_0806DEDA:
-    .incbin "baserom.gba", 0x6DEDA, 0x4C6
+    .incbin "baserom.gba", 0x6DEDA, 0x27E
+    .4byte ROM_MIRROR_BASE+0x0
+    .incbin "baserom.gba", 0x6E15C, 0x244
 
     .global gDataBlock_0026
 gDataBlock_0026:
