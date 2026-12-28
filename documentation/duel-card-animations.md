@@ -30,7 +30,7 @@ Hourglass of Life is the first card.
    happened.
 
 Hourglass of Life: the winged hourglass from the card art bursts out of the
-card, lands with a wobble and throws its wings open, flaps while its sand runs
+card, lands softly and opens its wings, flaps while its sand runs
 down, crouches, spins back to a full top, slams down, sends sparks to each of
 the owner's monsters, and flies off leaving feathers. It takes under three
 seconds at normal speed, including a short still moment while the art is cut

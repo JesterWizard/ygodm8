@@ -118,7 +118,7 @@ static s32 Overshoot(u16 t, u16 total) {
   s32 u = (t >= total ? 256 : t * 256 / total) - 256;
   s32 square = u * u / 256;
 
-  return 256 + 3 * (square * u / 256) + 2 * square;
+  return 256 + 2 * (square * u / 256) + square;
 }
 
 static s16 Mix(s16 from, s16 to, s32 amount) {
@@ -443,7 +443,7 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
   for (t = 0; t <= POP_FRAMES; t++, frame++) {
     s32 along = EaseOut(t, POP_FRAMES);
     s16 size = Mix(40, 256, Overshoot(t, POP_FRAMES));
-    s16 stretch = Arc(t, POP_FRAMES, 64);
+    s16 stretch = Arc(t, POP_FRAMES, 30);
 
     CardAnim_Frame();
     CardAnim_TintBoard(t < 8 ? WHITE : TEAL,
@@ -452,7 +452,7 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
     p.y = Mix(sy, CENTER_Y, along) - Arc(t, POP_FRAMES, 14);
     p.sx = size * (256 - stretch) / 256;
     p.sy = size * (256 + stretch) / 256;
-    p.lean = (sx < CENTER_X ? 1 : -1) * Arc(t, POP_FRAMES, 18);
+    p.lean = (sx < CENTER_X ? 1 : -1) * Arc(t, POP_FRAMES, 10);
     p.flap = -28;
     p.fold = 150;
     Character(&p);
@@ -465,7 +465,7 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
   /* it lands in mid air with a wobble and throws its wings open */
   PlayMusic(SFX_FIELD_ACTIVATED);
   for (t = 0; t < LAND_FRAMES; t++, frame++) {
-    s16 wobble = Spring(t, LAND_FRAMES, 100, 18);
+    s16 wobble = Spring(t, LAND_FRAMES, 40, 18);
 
     CardAnim_Frame();
     Reset(&p);
@@ -473,8 +473,8 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
     p.sy = 256 - wobble * 3 / 4;
     p.y = CENTER_Y + wobble * 40 / 256;
     p.fold = Mix(150, 256, Overshoot(t, 9));
-    p.flap = Mix(-28, 0, EaseOut(t, 7)) + Spring(t, LAND_FRAMES, 30, 14) * (t > 4);
-    p.hop = Arc(t - 1, 8, 14) * (t >= 1) + Arc(t - 9, 3, 5) * (t >= 9);
+    p.flap = Mix(-28, 0, EaseOut(t, 7)) + Spring(t, LAND_FRAMES, 12, 14) * (t > 4);
+    p.hop = Arc(t - 1, 8, 6) * (t >= 1);
     Character(&p);
     Burst(p.x, p.y, t, 12);
     Rays(p.x, p.y, 512, frame);
@@ -506,9 +506,9 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
     p.flap = beat * 26 / 256;
     p.fold = 256 - (beat > 0 ? beat * 40 / 256 : 0);
     /* the down stroke lifts it */
-    p.y = CENTER_Y + CardAnim_Cos(phase) * 7 / 256;
-    p.sx = 256 - CardAnim_Cos(phase - 32) * 14 / 256;
-    p.sy = 256 + CardAnim_Cos(phase - 32) * 14 / 256;
+    p.y = CENTER_Y + CardAnim_Cos(phase) * 5 / 256;
+    p.sx = 256 - CardAnim_Cos(phase - 32) * 6 / 256;
+    p.sy = 256 + CardAnim_Cos(phase - 32) * 6 / 256;
     p.lean = CardAnim_Sin(t * 256 / (BEAT_FRAMES * 2)) * 6 / 256;
     p.hop = CardAnim_Sin(phase - 56) * 3 / 256 + 2;
     Character(&p);
@@ -524,9 +524,9 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
 
     CardAnim_Frame();
     Reset(&p);
-    p.sx = Mix(256, 320, down);
-    p.sy = Mix(256, 180, down);
-    p.y = Mix(CENTER_Y, CENTER_Y + 18, down);
+    p.sx = Mix(256, 284, down);
+    p.sy = Mix(256, 228, down);
+    p.y = Mix(CENTER_Y, CENTER_Y + 12, down);
     p.x = CENTER_X + (t > 3 ? (t & 2) - 1 : 0); /* it shivers */
     p.flap = Mix(0, 34, down);
     Character(&p);
@@ -543,13 +543,13 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
     if (t == SPIN_FRAMES / 2)
       ShowGlass(work, 0);
     Reset(&p);
-    p.y = Mix(CENTER_Y + 18, 56, Overshoot(t, SPIN_FRAMES));
-    p.sx = 256 - Spring(t, 16, 70, 8);
-    p.sy = 256 + Spring(t, 16, 90, 8);
+    p.y = Mix(CENTER_Y + 12, 56, Overshoot(t, SPIN_FRAMES));
+    p.sx = 256 - Spring(t, 16, 28, 8);
+    p.sy = 256 + Spring(t, 16, 36, 8);
     p.lean = EaseOut(t, SPIN_FRAMES);
     p.fold = 256 - Arc(t, SPIN_FRAMES, 150);
     p.flap = -Arc(t, SPIN_FRAMES, 24);
-    p.hop = Arc(t, SPIN_FRAMES, 12);
+    p.hop = Arc(t, SPIN_FRAMES, 6);
     Character(&p);
     Rays(p.x, p.y, 440, frame * 8);
     SparkCircle(frame, p.x, p.y, Mix(20, 66, EaseOut(t, SPIN_FRAMES)), 10, 9);
@@ -562,8 +562,8 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
     CardAnim_Frame();
     Reset(&p);
     p.y = Mix(56, 88, t * t * 256 / (DROP_FRAMES * DROP_FRAMES));
-    p.sx = 200;
-    p.sy = 320;
+    p.sx = 232;
+    p.sy = 284;
     p.flap = 34;
     p.hop = t * 3;
     Character(&p);
@@ -571,19 +571,19 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
   }
   PlayMusic(SFX_FIELD_ACTIVATED);
   for (t = 0; t < SLAM_FRAMES; t++, frame++) {
-    s16 squash = Spring(t, SLAM_FRAMES, 120, 17);
+    s16 squash = Spring(t, SLAM_FRAMES, 50, 17);
 
     CardAnim_Frame();
     CardAnim_TintBoard(t < 5 ? WHITE : TEAL,
                        t < 5 ? CardAnim_Lerp(15, 0, t, 5) : CardAnim_Lerp(0, 9, t - 5, 4));
-    CardAnim_Shake(Spring(t, 12, 7, 64));
+    CardAnim_Shake(Spring(t, 12, 3, 64));
     Reset(&p);
     p.sx = 256 + squash;
     p.sy = 256 - squash * 3 / 4;
     p.y = Mix(88, RELEASE_Y, EaseOut(t < 5 ? 0 : t - 5, SLAM_FRAMES - 5)) +
           squash * 36 / 256;
-    p.flap = Spring(t, SLAM_FRAMES, -30, 17);
-    p.hop = Arc(t, 14, 18);
+    p.flap = Spring(t, SLAM_FRAMES, -14, 17);
+    p.hop = Arc(t, 14, 7);
     Character(&p);
     Burst(CENTER_X, 104, t, 12);
     Dust(CENTER_X, GROUND_Y - 6, t, SLAM_FRAMES);
@@ -609,14 +609,14 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
   /* it throws its light to each monster */
   PlayMusic(SFX_HEAL_LP);
   for (t = 0; t <= SEND_FRAMES; t++, frame++) {
-    s16 kick = Spring(t, SEND_FRAMES, 60, 20);
+    s16 kick = Spring(t, SEND_FRAMES, 24, 20);
 
     CardAnim_Frame();
     Reset(&p);
     p.y = RELEASE_Y;
     p.sx = 256 - kick;
     p.sy = 256 + kick;
-    p.flap = Spring(t, SEND_FRAMES, 36, 20);
+    p.flap = Spring(t, SEND_FRAMES, 20, 20);
     p.hop = Arc(t, 8, 8);
     Character(&p);
     Rays(p.x, p.y, 512, frame * 3);
@@ -668,8 +668,8 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
         CardAnim_Hide(ID_RINGS + i);
       CardAnim_AffineSprite(ID_PLUS + i, x, y - Mix(0, 20, EaseOut(t, BLESS_FRAMES)),
                             16, 16, TILE_PLUS, PAL_FX, 0, MTX_PLUS + i,
-                            grow + Spring(t, 16, 50, 32), grow - Spring(t, 16, 50, 32),
-                            Spring(t, 16, 20, 28));
+                            grow + Spring(t, 16, 20, 32), grow - Spring(t, 16, 20, 32),
+                            Spring(t, 16, 8, 28));
       Spark(i * 2, x - 11, y + 8 - t / 2, (t / 4) & 1);
       Spark(i * 2 + 1, x + 11, y + 12 - t * 2 / 3, !((t / 4) & 1));
     }
@@ -687,16 +687,16 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
       s32 down = EaseOut(t, 6);
 
       p.y = Mix(RELEASE_Y, RELEASE_Y + 16, down);
-      p.sx = Mix(256, 310, down);
-      p.sy = Mix(256, 190, down);
+      p.sx = Mix(256, 280, down);
+      p.sy = Mix(256, 232, down);
       p.flap = Mix(0, 34, down);
     }
     else {
       s32 gone = (t - 6) * (t - 6) * 256 / 49;
 
       p.y = RELEASE_Y + 16 - (gone > 512 ? 260 : gone * 130 / 256);
-      p.sx = 180;
-      p.sy = 340;
+      p.sx = 224;
+      p.sy = 296;
       p.flap = -30;
       p.hop = t - 6;
       Feathers(t - 6, CENTER_X, RELEASE_Y);
