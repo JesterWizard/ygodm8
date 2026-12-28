@@ -40,6 +40,9 @@ grows and bursts. Frame 0 should read as the card art with the background gone.
   leave ghosts). Draw each moving thing complete, including what is hidden at
   rest, with its own shading, creases, teeth and highlights, and give it a
   movement of its own (`pot_draw` in `figures_other.py` is the example).
+  `Frame.grain` (seeded brush strokes over one colour) and `Frame.soft`
+  (dithered edges) carry flame, water, cloud and stone; plates, creases and
+  highlights are drawn as lines and small parts.
 - Higher quality than a first pass: volume shading, coloured outlines,
   supersampled shapes.
 - Anatomy holds up. Hands grip what they hold, limbs stay attached, elbows and
@@ -91,6 +94,6 @@ grows and bursts. Frame 0 should read as the card art with the background gone.
   pending copy before decompressing into the same buffer.
 - No static variables in mod code, C89 only, warnings are errors.
 - A file using a `MOD_*` switch must include `mods.h`, or it is silently off.
-- A figure costs 50 to 90 KB of ROM; say so when it matters.
+- A figure costs 50 to 120 KB of ROM; say so when it matters.
 - An effect's `apply` must only change duel state. Redraw field graphics after
   the animation, not before (the Castle field showed early).

@@ -121,7 +121,7 @@ that paints one frame from the loop phase, how far it has wound up and how far i
 has let go. `tools/mods/figlib.py` is the painter (15 colours, shading and
 outlines) and `tools/mods/gen_show_figures.py` writes 30 frames a card as LZ77
 compressed 96x96 tiles. `--sheet DIR` saves every frame and `--only Name` draws
-one card. The figures add about 1.4 MB to the ROM, around 64 KB a card. The
+one card. The figures add about 1.8 MB to the ROM, around 80 KB a card. The
 effect sprites come from `tools/mods/gen_show_gfx.py`.
 
 ### Drawn figures

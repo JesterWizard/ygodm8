@@ -3,10 +3,7 @@ and Beckon to Darkness, traced over their card art (all coordinates are art
 pixels). See figures_fire.py for what draw(f, p, w, b) takes."""
 import math
 
-import numpy as np
-from PIL import Image, ImageDraw
-
-from figlib import ART, SIZE, A, C, E, Q, S, Palette, ell, mv, polar, rot, smooth
+from figlib import ART, A, C, E, Q, S, Palette, ell, mv, polar, rot, smooth
 
 
 def jar_draw(f, p, w, b):
@@ -15,11 +12,31 @@ def jar_draw(f, p, w, b):
     def t(pts):
         return rot(mv(pts, rattle, 0), (48, 90), 2 * math.sin(p) - 6 * b)
 
-    # the blue light the jar stands in
-    f.part("blue0", t(S(30, 20, 56, 20, 70, 34, 70, 52, 60, 66, 60, 79, 28, 79,
-                        26, 66, 16, 52, 16, 34)), vol=0, line=False)
-    f.part("blue1", t(S(30, 23, 56, 23, 68, 35, 68, 50, 58, 64, 58, 78, 30, 78,
-                        28, 64, 18, 50, 18, 36)), vol=0, line=False)
+    def line(points, colour, on=True):
+        f.line(t(points), colour, on=on)
+
+    # the blue energy swirling up round the jar, ragged and streaked
+    def aura(k, col):
+        pts = []
+        for i, (x, y) in enumerate(((43, 14), (56, 18), (66, 22), (70, 34), (78, 40),
+                                    (68, 46), (68, 58), (78, 70), (62, 72), (60, 79),
+                                    (26, 79), (22, 70), (8, 72), (18, 58), (16, 46),
+                                    (4, 40), (16, 32), (14, 22), (28, 20))):
+            wob = 1 + 0.07 * math.sin(p * 2 + i * 2.1) + 0.14 * b - 0.08 * w
+            pts += [43 + (x - 43) * k * wob, 46 + (y - 46) * k * wob]
+        f.part(col, S(*pts), vol=0, line=False)
+
+    aura(1.0, "blue0")
+    aura(0.88, "blue1")
+    aura(0.74, "blue2")
+    rise = (p / (2 * math.pi)) * 8
+    for side_, x in ((-1, 17), (1, 70)):
+        for k, col in enumerate(("blue3", "blue2", "blue0")):
+            y = 66 - k * 13 - rise
+            line(Q(x + side_ * 4, y + 10, x - side_ * (3 - k), y, x + side_ * 3, y - 11),
+                 col)
+    f.soft("blue3", S(24, 24, 32, 26, 20, 40, 20, 58, 16, 46), "blue2")
+    f.soft("blue3", S(56, 24, 66, 32, 68, 56, 62, 66, 64, 44), "blue2")
 
     # the flames that stand out of the mouth, hooked at both sides
     def lick(pts):
@@ -35,50 +52,94 @@ def jar_draw(f, p, w, b):
         11, 21, 12, 24, 9, 22, 4, 27, 6, 29, 11, 34, 14, 35, 8, 33, 0, 38, 3,
         42, 0, 46, 4, 50, 1, 49, 8, 50, 14, 55, 12, 53, 6, 58, 3, 65, 5, 68,
         11, 66, 19, 60, 21, 62, 14, 61, 9, 57, 9, 58, 14, 55, 19, 55, 22))), vol=0)
-    f.flat("fire2", lick(t(S(33, 22, 32, 15, 24, 14, 29, 13, 36, 16, 37, 9, 35,
-                             3, 40, 7, 44, 3, 47, 8, 47, 16, 53, 16, 57, 12, 56,
-                             7, 62, 7, 65, 11, 63, 17, 61, 14, 58, 17, 52, 21))))
-    f.flat("fire3", lick(t(S(38, 22, 37, 14, 40, 11, 43, 13, 45, 10, 46, 17, 50,
-                             22))))
-    for x, y in ((14, 16), (17, 13), (72, 7), (70, 12)):
+    f.part("fire2", lick(t(S(32, 22, 31, 15, 23, 15, 15, 12, 14, 8, 17, 6, 19, 10,
+                             24, 12, 29, 13, 36, 16, 37, 9, 35, 3, 40, 7, 44, 3, 47,
+                             8, 47, 16, 53, 16, 57, 12, 56, 7, 62, 6, 66, 11, 64, 17,
+                             61, 18, 63, 13, 60, 10, 59, 15, 53, 21))), vol=0, line=False)
+    f.part("fire3", lick(t(S(35, 22, 36, 17, 41, 16, 39, 9, 43, 12, 45, 7, 46, 16,
+                             50, 18, 52, 22))), vol=0, line=False)
+    for x0 in (18, 31, 44, 57, 66):
+        line(lick(Q(x0, 15, x0 + 2, 9, x0, 4)), "fire0")
+    for i, (x, y) in enumerate(((10, 17), (15, 13), (72, 8), (70, 14), (75, 6), (8, 8))):
         q = lick(t(A(x, y + math.sin(p + x) * 2)))[0]
-        f.part("fire1", ell(q[0], q[1], 1.8, 1.8), vol=0)
-    # the jar: dark bronze, narrowing to its foot
+        f.part("fire1" if i % 2 else "fire0", ell(q[0], q[1], 1.8, 1.8), vol=0)
+
+    # the jar: dark bronze, narrowing to its foot, with a ridged ear each side
+    for sgn in (-1, 1):
+        def m(*v):
+            return [(43 - sgn * (43 - x)) if i % 2 == 0 else x
+                    for i, x in enumerate(v)]
+        f.part("bronze1", t(S(*m(24, 30, 18, 38, 18, 50, 23, 58, 27, 48, 26, 36))))
+        for y in (36, 41, 46, 51):
+            line(Q(*m(18.5, y + 2, 22, y, 26, y + 1)), "bronze0")
+            line(Q(*m(19, y + 1, 22, y - 1, 25, y)), "bronze3")
     f.part("bronze1",
            t(S(27, 28, 44, 27, 60, 28, 66, 34, 68, 44, 66, 53, 59, 62, 56, 72,
                55, 76, 32, 76, 30, 70, 23, 60, 19, 50, 20, 40, 23, 33)),
-           ("bronze0", t(S(58, 30, 70, 44, 62, 60, 56, 76, 52, 68, 58, 50))),
-           ("bronze2", t(S(24, 36, 30, 34, 27, 46, 29, 56, 24, 52))))
-    for c in ((25, 40, 23, 52, 33, 66), (63, 40, 64, 52, 54, 66),
-              (31, 56, 33, 66, 36, 74), (55, 56, 54, 66, 50, 74)):
-        f.line(t(Q(*c)), "bronze2")
-    f.part("bronze0", t(S(25, 22, 34, 21, 54, 21, 62, 22, 60, 29, 27, 29)))
-    f.part("bronze3", t(A(40, 22.5, 55, 22.5, 54, 26, 41, 26)), vol=0)
-    f.part("ink", t(E(43.5, 21.5, 13, 1.8)), vol=0)
-    f.part("bronze1", t(A(31, 72, 56, 72, 58, 77, 29, 77)))
+           ("bronze0", t(S(56, 30, 70, 44, 62, 60, 56, 76, 52, 68, 58, 50))),
+           ("bronze2", t(S(24, 36, 31, 34, 28, 46, 30, 56, 24, 52))))
+    f.soft("bronze0", t(S(50, 34, 60, 40, 58, 58, 52, 70)), "bronze1")
+    # the flutes of the belly, each lit on one edge
+    for x in (24, 28.5, 33, 53, 58, 62):
+        bend = (x - 43) * 0.22
+        line(Q(x, 34, x + bend, 50, 43 + (x - 43) * 0.52, 74), "bronze0")
+        line(Q(x + 1.4, 36, x + bend + 1.4, 50, 43 + (x - 43) * 0.52 + 1.4, 70), "bronze2")
+    f.grain("bronze3", "bronze2", t(S(22, 34, 32, 34, 30, 58, 22, 52)), 14, 100, 3, 3)
+    f.grain("bronze2", "bronze1", t(S(28, 56, 58, 56, 54, 74, 32, 74)), 24, 95, 3, 5)
+    # the neck: a dark collar, a bright rim and the open mouth
+    f.part("bronze0", t(S(25, 21.5, 34, 20.5, 54, 20.5, 62, 21.5, 60, 29, 43, 30, 27, 29)))
+    f.part("bronze4", t(A(40, 22.5, 56, 22.5, 55, 25.5, 41, 25.5)), vol=0)
+    line(A(29, 23, 37, 23), "bronze2")
+    line(Q(27, 28, 43, 29.5, 60, 28), "bronze3")
+    for x in range(28, 61, 5):
+        f.part("bronze2", t(E(x, 29.5, 1.4, 1.3)))
+    f.part("ink", t(E(43.5, 21, 13, 1.8)), vol=0)
+    # the foot
+    f.part("bronze1", t(A(31, 71, 56, 71, 59, 77, 28, 77)))
+    line(A(31, 73, 56, 73), "bronze3")
+    line(A(30, 75.5, 57, 75.5), "bronze0")
+    line(A(36, 73, 44, 73), "bronze4")
     # the dragon's face: crest, brows that meet in a V, long snout, fangs
-    f.part("bronze3", t(S(39, 30, 45, 29, 47, 34, 43, 41, 39, 36)))
-    for brow in (A(26, 33, 33, 37, 42, 45, 40, 48, 31, 43, 27, 38),
-                 A(61, 33, 54, 37, 45, 45, 47, 48, 56, 43, 60, 38)):
-        f.part("bronze3", t(brow))
-    for horn in (((33, 39), (27, 34), (22, 34)), ((54, 39), (60, 34), (65, 34)),
-                 ((31, 46), (25, 46), (22, 52)), ((56, 46), (62, 46), (65, 52))):
-        f.part("bronze2", t(C(*horn, 3, 0.6)))
-    eye = "fire3" if (w > 0.5 or b > 0.2) else "fire1"
-    f.part(eye, t(A(31, 45, 38, 48, 36, 51, 32, 49)), vol=0)
-    f.part(eye, t(A(56, 45, 49, 48, 51, 51, 55, 49)), vol=0)
-    f.part("bronze2", t(A(41, 45, 46, 45, 47, 56, 49, 60, 43.5, 63, 38, 60, 40, 56)))
-    f.line(t(A(43.5, 46, 43.5, 59)), "bronze3")
+    f.part("bronze3", t(S(39, 30, 45, 29, 48, 34, 43.5, 42, 39, 36)),
+           ("bronze4", t(S(40, 31, 45, 31, 43, 37))))
+    line(A(43.5, 31, 43.5, 40), "bronze2")
+    for sgn in (-1, 1):
+        def m(*v):
+            return [(43.5 - sgn * (43.5 - x)) if i % 2 == 0 else x
+                    for i, x in enumerate(v)]
+        f.part("bronze3", t(A(*m(26, 33, 33, 37, 42, 45, 40, 48, 31, 43, 27, 38))),
+               ("bronze4", t(A(*m(28, 35, 33, 38, 41, 45, 39, 44, 31, 40)))))
+        for horn in (((33, 39), (27, 34), (21, 34)), ((31, 46), (25, 46), (22, 53))):
+            a, mid, c = (m(*q) for q in horn)
+            f.part("bronze2", t(C(a, mid, c, 3, 0.6)))
+            line(Q(a[0], a[1] - 1, mid[0], mid[1] - 1, c[0], c[1]), "bronze4")
+        eye = "fire3" if (w > 0.5 or b > 0.2) else "fire1"
+        f.part("ink", t(A(*m(30, 44, 39, 48, 36, 53, 31, 50))), vol=0)
+        f.part(eye, t(A(*m(31.5, 46, 37.5, 48.5, 35, 51, 32.5, 49.5))), vol=0, line=False)
+        f.dot(*t(A(*m(35, 49)))[0], "ink")
+        line(Q(*m(30, 54, 34, 57, 36, 62)), "bronze3")
+        line(Q(*m(28, 52, 31, 58, 33, 66)), "bronze0")
+        line(Q(*m(37, 56, 40, 58, 39, 61)), "bronze2")
+        if b > 0.3 or w > 0.7:
+            f.twinkle(t(A(*m(34, 48.5)))[0], "fire3", int(2 + 3 * b))
+    f.part("bronze2", t(A(41, 45, 46, 45, 47, 56, 50, 60, 43.5, 63, 37, 60, 40, 56)),
+           ("bronze3", t(A(42, 46, 44, 46, 44.5, 58, 42, 58))))
+    for y in (48, 51, 54):
+        line(Q(41.5, y, 43.5, y + 1.5, 45.5, y), "bronze1")
+    line(A(43, 46, 43, 57), "bronze4")
     f.dot(*t(A(40.5, 60))[0], "ink")
     f.dot(*t(A(46.5, 60))[0], "ink")
+    # the jaws, gaping as it pulls
     gape = 3 * w + 2 * b
     f.part("ink", t(S(34, 63, 43.5, 65, 53, 63, 50, 70 + gape, 43.5, 72 + gape,
                       37, 70 + gape)), vol=0)
-    f.part("red0", t(E(43.5, 69 + gape * 0.6, 4, 1.8)), vol=0, line=False)
-    for x in (36, 39.5, 47.5, 51):
-        f.part("bronze3", t(A(x - 1.1, 63.5, x + 1.1, 64, x, 68)), vol=0, line=False)
-    for x in (40, 47):
-        f.part("bronze3", t(A(x - 1, 71.5 + gape, x + 1, 71.5 + gape, x, 67.5 + gape)),
+    f.part("red0", t(S(39, 67 + gape * 0.5, 43.5, 66 + gape * 0.5, 48, 67 + gape * 0.5,
+                       46, 70 + gape, 41, 70 + gape)), vol=0, line=False)
+    line(A(43.5, 67 + gape * 0.5, 43.5, 69.5 + gape * 0.8), "ink")
+    for x, long_ in ((36, 5), (39.5, 2.5), (43.5, 2), (47.5, 2.5), (51, 5)):
+        f.part("bronze4", t(A(x - 1.1, 63.5, x + 1.1, 64, x, 63.5 + long_)), vol=0, line=False)
+    for x, long_ in ((38, 4), (41.5, 2), (45.5, 2), (49, 4)):
+        f.part("bronze4", t(A(x - 1, 71 + gape, x + 1, 71 + gape, x, 71 + gape - long_)),
                vol=0, line=False)
 
 
@@ -88,59 +149,111 @@ def necrofear_draw(f, p, w, b):
     def t(pts):
         return mv(pts, 0, bob)
 
-    # the tall white light she stands in
+    def part(colour, shape, *details, **kw):
+        f.part(colour, t(shape), *[(c, t(s)) for c, s in details], **kw)
+
+    def line(points, colour):
+        f.line(t(points), colour)
+
+    # the tall white light she stands in, licking upward
     swell = 1 + 0.06 * math.sin(p * 2) + 0.2 * b - 0.08 * w
-    for k, col in ((1.0, "aura0"), (0.86, "aura1")):
-        f.part(col, t([(48 + (x - 48) * swell * k, 48 + (y - 48) * (1 + (k - 1) * 0.3))
+    for k, col in ((1.0, "aura0"), (0.86, "aura1"), (0.66, "aura2")):
+        f.part(col, t([(48 + (x - 48) * swell * k + math.sin(p * 2 + y * 0.21) * 1.6,
+                        48 + (y - 48) * (1 + (k - 1) * 0.3))
                        for x, y in S(33, 2, 45, 2, 56, 14, 61, 34, 59, 60, 54, 80,
                                      26, 80, 21, 60, 20, 34, 24, 14)]),
                vol=0, line=False)
-    # the purple blades at her back and feet
+    aura = E(40, 40, 24, 42)
+    f.soft("aura1", E(40, 40, 19, 36), "aura2")
+    rise = (p / (2 * math.pi)) * 7
+    for col, over, n, seed in (("aura2", "aura1", 40, 3), ("aura1", "aura0", 40, 4),
+                               ("eye0", "aura0", 14, 5)):
+        f.grain(col, over, mv(aura, 0, -rise), n, 95, 6, seed)
+    # the purple blades at her back and feet, each with a bright edge
     wave = math.sin(p) * 1.5 + 4 * b
     for blade in (S(46, 36, 55 + wave, 26, 59 + wave, 22, 58 + wave, 34, 52, 46),
                   S(30, 58, 22 - wave, 55, 23 - wave, 68, 31, 80, 36, 76, 29, 66),
                   S(50, 66, 59 + wave, 57, 58 + wave, 70, 50, 80, 44, 78),
                   S(33, 66, 27 - wave, 70, 34, 80, 39, 80),
                   S(50, 40, 60 + wave, 36, 54, 46, 48, 48)):
-        f.part("dress1", t(blade))
-    # hips, the white keel and the blue thighs
-    f.part("aura2", t(S(31, 50, 48, 50, 50, 62, 43, 80, 37, 80, 30, 62)),
-           ("dress1", t(A(40, 52, 44, 52, 41, 80, 39, 80))))
-    f.part("shell1", t(S(31, 58, 38, 60, 37, 66, 30, 68, 29, 63)))
-    f.part("shell1", t(S(42, 63, 50, 58, 53, 62, 44, 70)))
-    f.part("shell0", t(S(33, 66, 37, 68, 37, 76, 34, 72)))
-    # ribbed pale torso
-    f.part("aura2", t(S(31, 24, 46, 24, 48, 34, 46, 44, 48, 52, 32, 52, 29, 42)),
-           ("aura1", t(A(40, 40, 47, 40, 47, 52, 40, 52))))
-    for y in (41, 45, 49):
-        f.line(t(A(33, y, 38, y + 1, 45, y - 1)), "aura0")
-    # the doll in the crook of her arm
+        part("dress1", blade)
+    for v in ((47, 40, 54 + wave, 30, 58 + wave, 23), (50, 44, 54, 38, 57 + wave, 30),
+              (25 - wave, 57, 24 - wave, 68, 31, 78), (28, 62, 30, 72, 35, 76),
+              (58 + wave, 59, 56, 70, 49, 78), (50, 46, 55, 42, 59 + wave, 37)):
+        line(Q(*v), "aura1")
+        line(Q(v[0] + 1.6, v[1] + 0.6, v[2] + 1.6, v[3] + 0.8, v[4] + 0.4, v[5] + 1.6), "dress0")
+    # hips, the white keel and the jointed blue legs
+    part("aura2", S(31, 50, 48, 50, 50, 62, 43, 80, 37, 80, 30, 62),
+         ("dress1", A(40, 52, 44, 52, 41, 80, 39, 80)),
+         ("aura1", A(30, 52, 35, 52, 37, 80, 33, 70)))
+    line(A(42, 54, 40, 78), "aura1")
+    for shape in (S(31, 58, 38, 60, 37, 66, 30, 68, 29, 63),
+                  S(42, 63, 50, 58, 53, 62, 44, 70), S(33, 66, 37, 68, 37, 76, 34, 72),
+                  S(43, 68, 47, 68, 45, 77, 42, 75)):
+        part("shell1", shape)
+    for v in ((31, 60, 34, 61, 36, 60), (44, 64, 47, 61, 51, 61), (34, 68, 35, 71, 36, 74)):
+        line(Q(*v), "shell3")
+    for x, y in ((33, 66), (44, 68)):
+        part("shell2", E(x, y, 2.2, 2.2), ("shell0", E(x + 0.5, y + 0.5, 0.9, 0.9)))
+    # the ribbed pale torso
+    part("aura2", S(31, 24, 46, 24, 48, 34, 46, 44, 48, 52, 32, 52, 29, 42),
+         ("aura1", A(40, 40, 47, 40, 47, 52, 40, 52)))
+    for y in (40, 43, 46, 49):
+        line(Q(32, y, 36, y + 2.4, 39, y + 1), "shell0")
+        line(Q(32, y - 1, 36, y + 1.2, 39, y), "aura0")
+        line(Q(40, y + 1, 43, y + 2, 46, y - 1), "aura0")
+    line(A(39.5, 38, 39.5, 51), "shell0")
+    # the doll in the crook of her arm: cracked skull, eyes, body
     rock = math.sin(p) * 1.2
-    f.part("aura1", t(E(49 + rock, 45, 8, 6.5, 15)),
-           ("aura2", t(E(47 + rock, 43, 5, 3.6, 15))))
-    f.dot(*t(A(47 + rock, 45))[0], "ink")
-    f.dot(*t(A(52 + rock, 46))[0], "ink")
-    f.line(t(Q(47 + rock, 49, 50 + rock, 47.5, 53 + rock, 49)), "dress0")
-    f.part("shell2", t(C((30, 36), (20, 46), (27, 49), 5, 4.5)))
-    f.part("shell1", t(C((27, 49), (38, 55), (46, 49), 4.5, 3)))
-    f.part("shell2", t(S(43, 47, 50, 49, 48, 53, 42, 51)))
-    f.part("dress0", t(S(36, 50, 52, 50, 56, 56, 46, 58, 38, 56)))
+    part("aura1", S(43 + rock, 49, 55 + rock, 49, 58 + rock, 57, 46 + rock, 56),
+         ("dress1", A(48 + rock, 49, 56 + rock, 49, 57 + rock, 56, 50 + rock, 56)))
+    part("aura2", E(49 + rock, 44, 8.4, 7, 15),
+         ("aura1", E(52 + rock, 47, 5, 3.6, 15)))
+    line(A(48 + rock, 37.5, 50 + rock, 40, 48.5 + rock, 42), "dress0")
+    for x, y in ((46.5, 44.5), (52.5, 45.5)):
+        part("ink", E(x + rock, y, 2, 1.9), vol=0, line=False)
+        f.dot(*t(A(x + rock + 0.4, y))[0], "eye1" if w > 0.5 or b > 0.3 else "dress1")
+    f.dot(*t(A(49.5 + rock, 47))[0], "dress0")
+    line(Q(46 + rock, 49.5, 49.5 + rock, 48, 54 + rock, 50), "dress0")
+    for x in (48, 50, 52):
+        line(A(x + rock, 48.4, x + rock, 49.8), "dress0")
+    # her arms, plated and jointed, cradling it
+    part("shell2", C((30, 36), (20, 46), (27, 49), 5, 4.5))
+    part("shell1", C((27, 49), (38, 55), (46, 49), 4.5, 3))
+    line(Q(29, 37, 22, 44, 26, 48), "shell3")
+    line(Q(29, 50, 37, 53, 45, 49), "shell3")
+    for x, y, r in ((30, 36, 3), (25, 48, 2.6), (44, 50, 2)):
+        part("shell2", E(x, y, r, r), ("shell0", E(x + 0.5, y + 0.5, r * 0.4, r * 0.4)))
+    for dx in (0, 2.4, 4.8):
+        part("shell2", C((43 + dx, 47), (47 + dx, 45), (48 + dx, 50), 1.6, 0.6))
+    part("dress0", S(36, 50, 52, 50, 56, 56, 46, 58, 38, 56))
+    line(Q(38, 52, 46, 56, 54, 52), "dress1")
+    line(Q(40, 51, 46, 53, 52, 51), "aura1")
     # head: round orange eyes over a pale face, and the long blue crest
-    f.part("aura2", t(S(31, 27, 34, 22, 42, 22, 46, 28, 46, 36, 42, 40, 34, 40,
-                        30, 35)), ("aura1", t(A(40, 22, 47, 28, 46, 38, 41, 40))))
-    f.part("shell1", t(S(36.5, 8, 40.5, 8, 41.5, 20, 40.5, 32, 38.5, 36, 36.5, 32,
-                         35.5, 20)),
-           ("shell2", t(A(36.5, 10, 38.5, 9, 38.5, 30, 36.8, 28))))
-    f.part("shell2", t(E(38.5, 8.5, 4.2, 4)), ("shell3", t(E(37.5, 7, 2, 1.8))))
-    for horn in (((37, 16), (31, 16), (32, 11)), ((40, 16), (46, 16), (45, 11))):
-        f.part("shell1", t(C(*horn, 2.8, 0.8)))
+    part("aura2", S(31, 27, 34, 22, 42, 22, 46, 28, 46, 36, 42, 40, 34, 40, 30, 35),
+         ("aura1", A(40, 22, 47, 28, 46, 38, 41, 40)))
+    line(Q(31, 29, 34, 24, 37, 24), "shell2")
+    line(Q(45, 29, 42, 24, 40, 24), "shell2")
+    part("shell1", S(36.5, 8, 40.5, 8, 41.5, 20, 40.5, 32, 38.5, 36, 36.5, 32, 35.5, 20),
+         ("shell2", A(36.5, 10, 38.5, 9, 38.5, 30, 36.8, 28)))
+    for y in (14, 18, 22, 26):
+        line(Q(36, y, 38.5, y + 1.6, 41, y), "shell0")
+        line(A(36.5, y - 1, 38, y - 0.4), "shell3")
+    part("shell2", E(38.5, 8.5, 4.4, 4.2), ("shell3", E(37.5, 7, 2.2, 2)))
+    for horn in (((37, 16), (31, 16), (32, 11)), ((40, 16), (46, 16), (45, 11)),
+                 ((36.5, 12), (33, 9), (34, 5)), ((40.5, 12), (44, 9), (43, 5))):
+        part("shell1", C(*horn, 2.4, 0.7))
     for x in (33.5, 43):
-        f.part("eye0", t(E(x, 33.5, 3.4, 3.4)))
-        f.part("eye1", t(E(x, 33, 2.3, 2.3)), vol=0, line=False)
-        f.dot(*t(A(x - 0.8, 32))[0], "eye2")
+        part("dress0", E(x, 33.5, 4, 4), vol=0)
+        part("eye0", E(x, 33.5, 3.4, 3.4))
+        part("eye1", E(x, 33, 2.4, 2.4), vol=0, line=False)
+        f.dot(*t(A(x, 33.5))[0], "dress0")
+        f.dot(*t(A(x - 1, 32))[0], "eye2")
         if w > 0.6 or b > 0.3:
             f.twinkle(t(A(x, 33))[0], "eye2", int(2 + 2 * b))
-    f.line(t(A(36, 38.5, 41, 38.5)), "aura0")
+    line(A(36, 38.5, 41, 38.5), "dress0")
+    for x in (37, 38.6, 40.2):
+        line(A(x, 37.6, x, 39.6), "aura0")
 
 
 def castle_draw(f, p, w, b):
@@ -150,47 +263,79 @@ def castle_draw(f, p, w, b):
     def t(pts):
         return [(48 + (x - 48) * wide, y + bob) for x, y in pts]
 
-    # the crag the castle floats on, ragged underneath
-    f.part("rock1", t(A(15, 47, 63, 47, 60, 56, 55, 58, 57, 65, 50, 64, 48, 72,
-                        43, 68, 40, 78, 36, 68, 31, 73, 29, 63, 22, 66, 23, 58,
-                        14, 56)),
-           ("rock0", t(A(39, 50, 63, 47, 55, 58, 57, 65, 50, 64, 40, 78))))
-    for x in (20, 27, 34, 45, 52):
-        drip = 5 + 3 * math.sin(p * 2 + x) + 5 * b
-        f.part("rock1", t(A(x - 1.5, 62, x + 1.5, 62, x + math.sin(p + x), 68 + drip)))
-    for x, y in ((20, 54), (30, 58), (44, 56), (52, 54)):
-        f.line(t(A(x, y, x + 3, y + 5, x + 2, y + 9)), "rock0")
-    # the rings of the platform
-    f.part("gold1", t(E(39, 47, 27, 4.6)), ("gold0", t(E(39, 48.5, 22, 2.8))))
-    f.part("gold1", t(E(39, 43, 19, 3.2)), ("gold0", t(E(39, 44, 15, 1.8))))
-    f.part("gold2", t(A(17, 50, 61, 50, 62, 52.5, 16, 52.5)))
+    def part(colour, shape, *details, **kw):
+        f.part(colour, t(shape), *[(c, t(s)) for c, s in details], **kw)
+
+    def line(points, colour):
+        f.line(t(points), colour)
+
+    # the crag the castle floats on: ledges of broken stone, roots hanging
+    part("rock1", A(15, 47, 63, 47, 60, 56, 55, 58, 57, 65, 50, 64, 48, 72, 43, 68,
+                    40, 78, 36, 68, 31, 73, 29, 63, 22, 66, 23, 58, 14, 56),
+         ("rock0", A(39, 50, 63, 47, 55, 58, 57, 65, 50, 64, 40, 78)))
+    for x in (19, 24, 29, 34, 40, 45, 50, 55):
+        drip = 4 + 3 * math.sin(p * 2 + x) + 5 * b + (x % 3) * 2
+        part("rock1", A(x - 1.6, 61, x + 1.6, 61, x + 0.6, 65, x + math.sin(p + x), 66 + drip))
+        line(A(x - 0.8, 62, x + math.sin(p + x) * 0.5, 63 + drip), "rock2")
+    for x, y, dx in ((12, 53, 14), (30, 55, 16), (48, 53, 14), (20, 61, 12), (38, 62, 14),
+                     (33, 68, 9)):
+        part("rock1", A(x, y, x + dx * 0.4, y - 1.6, x + dx, y + 0.4, x + dx * 0.8, y + 3,
+                        x + 2, y + 2.6))
+        line(A(x + 1, y, x + dx * 0.4, y - 1, x + dx - 1, y + 0.6), "rock2")
+        line(A(x + 3, y + 3.4, x + dx * 0.8, y + 4), "rock0")
+    f.grain("rock2", "rock1", t(A(14, 50, 63, 50, 50, 74, 29, 70)), 30, 70, 2, 7)
+    f.grain("rock0", "rock1", t(A(14, 50, 63, 50, 50, 74, 29, 70)), 40, 95, 3, 8)
+    # the rings of the platform, rimmed and panelled
+    part("gold1", E(39, 47, 27, 4.6), ("gold0", E(39, 48.5, 22, 2.8)))
+    part("gold1", E(39, 43, 19, 3.2), ("gold0", E(39, 44, 15, 1.8)))
+    line(Q(13, 46, 39, 40.5, 65, 46), "gold3")
+    part("gold2", A(17, 50, 61, 50, 62, 53.5, 16, 53.5),
+         ("gold1", A(16, 52, 62, 52, 62, 54, 16, 54)))
+    line(A(18, 50.6, 60, 50.6), "gold3")
+    for x in range(20, 60, 4):
+        line(A(x, 51.5, x, 53), "gold0")
 
     def spire(x, top, foot):
-        f.part("gold1", t(A(x - 1.8, top + 11, x + 1.8, top + 11, x + 1.8, foot,
-                            x - 1.8, foot)),
-               ("gold0", t(A(x + 0.3, top + 11, x + 2, top + 11, x + 2, foot,
-                             x + 0.3, foot))))
-        f.part("gold2", t(A(x, top, x + 3.6, top + 11, x, top + 13, x - 3.6, top + 11)),
-               ("gold0", t(A(x, top, x + 3.6, top + 11, x, top + 13))))
-        f.part("gold2", t(E(x, top + 15, 3, 1.3)))
+        part("gold1", A(x - 2, top + 11, x + 2, top + 11, x + 2, foot, x - 2, foot),
+             ("gold0", A(x + 0.4, top + 11, x + 2.2, top + 11, x + 2.2, foot, x + 0.4, foot)))
+        line(A(x - 1, top + 17, x - 1, foot - 1), "gold2")
+        for y in range(top + 20, foot - 2, 6):
+            line(Q(x - 2, y, x, y + 1, x + 2, y), "gold0")
+            f.dot(*t(A(x - 0.4, y + 2.6))[0], "ink")
+        part("gold2", A(x, top, x + 3.6, top + 11, x, top + 13, x - 3.6, top + 11),
+             ("gold0", A(x, top, x + 3.6, top + 11, x, top + 13)))
+        line(A(x - 0.4, top + 1.6, x - 2.6, top + 10.6), "gold3")
+        part("gold2", E(x, top + 15, 3.2, 1.4))
+        line(A(x - 2.4, top + 14.4, x, top + 14.2), "gold3")
 
     spire(9, 14, 52)
     spire(23, 12, 36)
     spire(34, 1, 26)
     spire(46, 2, 26)
     spire(60, 1, 50)
-    # the arms that hold the seal
-    f.part("gold2", t(A(7, 37, 16, 33, 28, 30, 31, 36, 18, 39, 11, 43, 7, 42)),
-           ("gold1", t(A(7, 40, 30, 35, 31, 36, 11, 43))))
-    f.part("gold2", t(A(49, 29, 62, 30, 72, 35, 73, 40, 66, 40, 60, 37, 48, 36)),
-           ("gold1", t(A(48, 34, 66, 37, 73, 40, 66, 40))))
-    f.part("gold1", t(A(25, 22, 53, 21, 56, 25, 23, 26)))
-    f.part("gold1", t(A(58, 30, 62, 30, 61, 50, 59.5, 50)))
+    # the arms that hold the seal, each a carved beam with its claws
+    part("gold2", A(7, 37, 16, 33, 28, 30, 31, 36, 18, 39, 11, 43, 7, 42),
+         ("gold1", A(7, 40, 30, 35, 31, 36, 11, 43)))
+    part("gold2", A(49, 29, 62, 30, 72, 35, 73, 40, 66, 40, 60, 37, 48, 36),
+         ("gold1", A(48, 34, 66, 37, 73, 40, 66, 40)))
+    line(Q(8, 37.5, 17, 33.5, 27, 31), "gold3")
+    line(Q(50, 30, 62, 31, 71, 35.5), "gold3")
+    line(Q(12, 40, 20, 37, 29, 35), "gold0")
+    line(Q(50, 34, 60, 34.5, 68, 38), "gold0")
+    for x0, y0, x1, y1 in ((10, 42, 9, 47), (16, 39, 16, 44), (67, 40, 68, 45), (71, 40, 74, 44)):
+        part("gold1", C((x0, y0), (x0 - 1, (y0 + y1) / 2), (x1, y1), 2.2, 0.4))
+    part("gold1", A(25, 22, 53, 21, 56, 25, 23, 26))
+    line(A(26, 22.6, 52, 21.6), "gold3")
+    for x in range(27, 52, 4):
+        line(A(x, 23.4, x, 25.2), "gold0")
+    part("gold1", A(58, 30, 62, 30, 61, 50, 59.5, 50))
     # the seal and its character
     c = t(A(39, 33))[0]
     r = (12 + 1.2 * w + 2.4 * b) * ART
     f.part("gold2", ell(c[0], c[1], r, r))
     f.part("gold0", ell(c[0], c[1], r - 2.2, r - 2.2))
+    for k in range(16):
+        f.dot(*polar(c, k * 22.5 + p * 180 / math.pi / 4, r - 1.2), "gold3")
     f.part("ink", ell(c[0], c[1], r - 3.4, r - 3.4), vol=0)
     col = "glow2" if (w > 0.4 or b > 0 or math.sin(p) > 0.6) else "glow1"
 
@@ -220,15 +365,6 @@ def castle_draw(f, p, w, b):
         for i in range(10):
             a = i * 36 + 18
             f.line([polar(c, a, r + 2), polar(c, a, r + 3 + 16 * b)], "glow1", on=False)
-
-
-def soft(f, colour, shape, over):
-    """Dithers colour into the pixels of the colour over that lie in shape, for
-    a soft edge between two shades."""
-    mask = Image.new("L", (SIZE, SIZE), 0)
-    ImageDraw.Draw(mask).polygon(shape, fill=1)
-    yy, xx = np.indices((SIZE, SIZE))
-    f.px[(np.asarray(mask) == 1) & (f.px == f.pal[over]) & ((xx + yy) % 2 == 0)] = f.pal[colour]
 
 
 def pot_draw(f, p, w, b):
@@ -302,8 +438,8 @@ def pot_draw(f, p, w, b):
                      18, 36, 19, 28),
          ("green1", S(64, 24, 72, 36, 76, 48, 68, 62, 58, 71, 46, 73, 60, 62, 68, 48)),
          ("green3", S(24, 25, 33, 22, 30, 30, 21, 38, 19, 32)))
-    soft(f, "green1", t(S(58, 24, 68, 36, 68, 52, 56, 68, 66, 50, 62, 34)), "green2")
-    soft(f, "green3", t(S(22, 34, 38, 22, 34, 34, 20, 48)), "green2")
+    f.soft("green1", t(S(58, 24, 68, 36, 68, 52, 56, 68, 66, 50, 62, 34)), "green2")
+    f.soft("green3", t(S(22, 34, 38, 22, 34, 34, 20, 48)), "green2")
     # the collar under the mouth
     part("blue2", S(22, 19, 33, 18, 57, 18, 68, 19, 68, 22.5, 57, 23.5, 33, 23.5, 22, 22.5),
          ("blue1", A(22, 21.5, 68, 21.5, 68, 24, 22, 24)),
@@ -436,31 +572,56 @@ def pot_draw(f, p, w, b):
 
 
 def beckon_draw(f, p, w, b):
-    drag = -4 * w + 6 * b
-    clench = b - 0.6 * w
+    clench = w - 1.1 * b
+    reach = -6 * w + 9 * b
 
     def t(pts):
-        # the hand reaches down and to the left out of the upper right
-        return mv(pts, -drag, drag * 0.8)
+        return mv(pts, reach * 0.8 + math.sin(p) * 0.8, -reach * 0.6 + math.cos(p))
 
-    # the red glare it pulls toward, and the streaks of its rush
-    for k, col in ((1.0, "glare0"), (0.7, "glare1"), (0.4, "glare2")):
-        r = (26 + 3 * math.sin(p * 2) + 12 * b) * k
-        f.part(col, E(8, 74, r, r * 0.8, -40), vol=0, line=False)
+    def line(points, colour):
+        f.line(t(points), colour)
+
+    # the rushing dark: blue streaks, turning to red toward the lower left
+    flow = (p / (2 * math.pi)) * 9
+    f.part("blue0", E(40, 40, 40, 40), vol=0, line=False)
+    f.soft("void0", S(52, 40, 80, 30, 80, 70, 50, 80), "blue0")
+    f.part("glare0", S(0, 24, 24, 34, 50, 56, 56, 80, 20, 80, 2, 66), vol=0, line=False)
+    f.soft("glare0", S(0, 10, 34, 26, 66, 62, 62, 80, 30, 50), "blue0")
+    f.grain("blue1", "blue0", E(40, 40, 40, 40), 110, 145, 9, 3)
+    f.grain("ink", "blue0", E(40, 40, 40, 40), 30, 145, 8, 8)
+    f.grain("blue1", "glare0", E(40, 40, 40, 40), 50, 145, 8, 6)
+    f.grain("bone1", "glare0", E(40, 40, 40, 40), 30, 145, 7, 9)
+    # the red heart it drags things to
+    swell = 1 + 0.06 * math.sin(p * 2) + 0.2 * b
+    f.part("glare1", E(6, 74, 25 * swell, 22 * swell), vol=0, line=False)
+    f.soft("glare0", E(6, 74, 29 * swell, 26 * swell), "blue0")
+    f.soft("glare1", E(6, 74, 31 * swell, 28 * swell), "glare0")
+    f.part("glare2", E(3, 78, 14 * swell, 12 * swell), vol=0, line=False)
+    f.soft("glare2", E(4, 76, 20 * swell, 17 * swell), "glare1")
     for i in range(9):
         k = (p / (2 * math.pi) + i * 0.29) % 1
         x, y = 22 + i * 6, 78 - (i % 3) * 9
         sx, sy = x + 16 * (1 - k), y - 13 * (1 - k)
-        f.part("glare%d" % (1 + i % 2),
+        f.part(("bone2", "glare1", "bone3")[i % 3],
                C((sx + 8, sy - 7), (sx + 4, sy - 3), (sx, sy), 2.4, 0.4),
                vol=0, line=False)
-    # the arm from the top corner, banded red and bone
+    f.grain("bone2", "glare0", S(30, 40, 70, 56, 66, 80, 40, 70), 26, 140, 6, 12)
+    f.grain("blue1", "glare0", S(10, 20, 80, 20, 80, 80, 40, 80), 60, 143, 11, 21)
+    f.grain("glare0", "blue0", E(40, 40, 40, 40), 50, 143, 10, 22)
+    f.grain("blue0", "glare0", E(40, 40, 40, 40), 50, 143, 9, 23)
+    # the arm from the top corner: red plates between bone ribs
     f.part("red1", t(A(54, 4, 62, -2, 82, -2, 82, 14, 72, 28, 66, 22)),
            ("red0", t(A(70, 16, 82, 6, 82, 14, 72, 28))))
     for a, c in (((58, 1), (70, 20)), ((66, -2), (76, 16)), ((74, -2), (81, 8))):
-        f.part("bone2", t(C(a, ((a[0] + c[0]) / 2 + 2, (a[1] + c[1]) / 2 - 2), c, 2, 2)))
-    # the hole it holds open
-    f.part("void0", t(E(50, 27, 16, 11.5, 8)), ("void1", t(E(46, 24, 10, 6, 8))), vol=0)
+        mid = ((a[0] + c[0]) / 2 + 2, (a[1] + c[1]) / 2 - 2)
+        f.part("bone2", t(C(a, mid, c, 2.4, 2.4)))
+        line(Q(a[0], a[1], mid[0], mid[1], c[0], c[1]), "bone3")
+        line(Q(a[0] + 4, a[1], mid[0] + 4, mid[1], c[0] + 3, c[1] - 1), "red2")
+        line(Q(a[0] - 2, a[1] + 1, mid[0] - 2, mid[1] + 1, c[0] - 2, c[1] + 1), "ink")
+    # the hole it holds open, a dim hollow
+    f.part("void0", t(E(50, 27, 16, 11.5, 8)), ("void1", t(E(47, 25, 11, 7, 8))), vol=0)
+    f.soft("void1", t(E(48, 26, 14, 9, 8)), "void0")
+    f.grain("void0", "void1", t(E(47, 25, 11, 7, 8)), 14, 30, 3, 2)
 
     def segment(a, c, width):
         dx, dy = c[0] - a[0], c[1] - a[1]
@@ -468,8 +629,13 @@ def beckon_draw(f, p, w, b):
         m = ((a[0] + c[0]) / 2 - dy / n * 2, (a[1] + c[1]) / 2 + dx / n * 2)
         f.part("red1", t(C(a, m, c, width, width * 0.8)),
                ("red2", t(C(a, (m[0], m[1] - 1), c, width * 0.35, width * 0.3))))
-        f.part("bone2", t(E(c[0], c[1], width * 0.5, width * 0.5)),
-               ("red1", t(E(c[0] + 0.4, c[1] + 0.4, width * 0.28, width * 0.28))))
+        line(Q(a[0], a[1] + width * 0.25, m[0], m[1] + width * 0.3, c[0], c[1] + width * 0.2),
+             "red0")
+        line(Q(a[0], a[1] - 1.5, m[0], m[1] - 1.8, c[0], c[1] - 1.5), "bone3")
+        f.part("bone2", t(E(c[0], c[1], width * 0.55, width * 0.55)),
+               ("bone1", t(E(c[0] + 0.8, c[1] + 0.8, width * 0.4, width * 0.4))),
+               ("red1", t(E(c[0], c[1], width * 0.27, width * 0.27))))
+        f.dot(*t(A(c[0] - width * 0.25, c[1] - width * 0.25))[0], "bone3")
 
     # fingers over the top of the hole and down its far side
     top = ((60, 10), (50, 9), (40, 12), (31, 16 + 2 * clench), (23, 22 + 4 * clench))
@@ -487,16 +653,17 @@ def beckon_draw(f, p, w, b):
                     ((27, 27 + 5 * clench), (24, 37), (29 + wig + 5 * clench, 46)),
                     ((64, 44 - 3 * clench), (62, 52), (52 + wig - 4 * clench, 54 - 6 * clench)),
                     ((67, 38), (70, 47), (62 - wig - 3 * clench, 50 - 4 * clench))):
-        f.part("bone3", t(C(a, m, c, 4.2, 0.4)),
-               ("bone1", t(C((a[0] + 1, a[1]), (m[0] + 1.4, m[1]), c, 1.4, 0.2))))
+        f.part("bone2", t(C(a, m, c, 4.6, 0.4)),
+               ("bone1", t(C((a[0] + 1.4, a[1]), (m[0] + 1.8, m[1]), c, 1.6, 0.2))))
+        line(Q(a[0] - 0.8, a[1], m[0] - 0.8, m[1], c[0], c[1]), "bone3")
 
 
 FIGURES = {
-    "Jar": (Palette(bronze=[(48, 16, 16), (112, 56, 40), (184, 112, 72),
-                            (255, 224, 184)],
-                    fire=[(224, 80, 32), (240, 112, 48), (255, 184, 136),
-                          (255, 236, 232)],
-                    blue=[(80, 88, 192), (120, 152, 232)],
+    "Jar": (Palette(bronze=[(48, 16, 16), (104, 48, 32), (168, 96, 56), (224, 160, 104),
+                            (255, 232, 200)],
+                    fire=[(224, 80, 32), (240, 128, 56), (255, 188, 140),
+                          (255, 240, 236)],
+                    blue=[(72, 56, 160), (80, 104, 208), (72, 168, 240), (192, 232, 255)],
                     red=[(184, 40, 56)]), jar_draw),
     "Necrofear": (Palette(aura=[(200, 152, 192), (200, 192, 232), (248, 244, 255)],
                           shell=[(16, 80, 152), (24, 128, 200), (80, 184, 240),
@@ -504,8 +671,8 @@ FIGURES = {
                           dress=[(72, 16, 112), (136, 40, 168)],
                           eye=[(184, 56, 120), (248, 144, 48), (255, 232, 144)]),
                   necrofear_draw),
-    "Castle": (Palette(gold=[(64, 64, 24), (128, 128, 56), (208, 208, 104)],
-                       rock=[(24, 24, 16), (56, 56, 32)],
+    "Castle": (Palette(gold=[(64, 64, 24), (128, 128, 56), (208, 208, 104), (248, 248, 168)],
+                       rock=[(24, 24, 16), (56, 56, 32), (96, 96, 56)],
                        glow=[(48, 104, 144), (104, 184, 216), (184, 240, 255)]),
                castle_draw),
     "Pot": (Palette(green=[(24, 80, 32), (48, 144, 48), (88, 208, 56), (160, 240, 88),
@@ -516,7 +683,8 @@ FIGURES = {
     "Beckon": (Palette(red=[(120, 8, 16), (200, 24, 40), (248, 80, 80)],
                        bone=[(112, 88, 112), (152, 128, 152), (208, 192, 200),
                              (248, 236, 240)],
-                       void=[(48, 36, 44), (72, 60, 64)],
-                       glare=[(152, 64, 176), (240, 48, 56), (248, 112, 32)]),
+                       void=[(48, 36, 44), (80, 64, 68)],
+                       blue=[(40, 24, 184), (104, 72, 232)],
+                       glare=[(152, 64, 152), (240, 48, 56), (248, 112, 32)]),
                beckon_draw),
 }

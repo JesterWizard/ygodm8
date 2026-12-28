@@ -215,6 +215,34 @@ class Frame:
         hit = (np.asarray(big) == 1) & (self.px == 0) & ((xx + yy) % 2 == 0)
         self.px[hit] = self.pal[colour]
 
+    def inside(self, shape):
+        mask = Image.new("L", (SIZE, SIZE), 0)
+        ImageDraw.Draw(mask).polygon(shape, fill=1)
+        return np.asarray(mask) == 1
+
+    def soft(self, colour, shape, over):
+        """Dithers colour into the pixels of the colour over that lie in shape,
+        for a soft edge between two shades."""
+        yy, xx = np.indices((SIZE, SIZE))
+        hit = self.inside(shape) & (self.px == self.pal[over]) & ((xx + yy) % 2 == 0)
+        self.px[hit] = self.pal[colour]
+
+    def grain(self, colour, over, shape, n, angle, length, seed=1):
+        """Short strokes scattered over the pixels of the colour over that lie
+        in shape: the brushwork of cloud, flame, water and stone. The same seed
+        gives the same strokes every frame."""
+        where = self.inside(shape) & (self.px == self.pal[over])
+        xs, ys = zip(*shape)
+        lo, hi = (min(xs), min(ys)), (max(xs), max(ys))
+        rng = np.random.default_rng(seed)
+        dx, dy = polar((0, 0), angle, 1)
+        for x, y, k in rng.random((n, 3)):
+            x, y = lo[0] + x * (hi[0] - lo[0]), lo[1] + y * (hi[1] - lo[1])
+            for i in range(int(length * (0.6 + 0.8 * k)) + 1):
+                px, py = int(round(x + dx * i)), int(round(y + dy * i))
+                if 0 <= px < SIZE and 0 <= py < SIZE and where[py, px]:
+                    self.px[py, px] = self.pal[colour]
+
     def dot(self, x, y, colour):
         x, y = int(round(x)), int(round(y))
         if 0 <= x < SIZE and 0 <= y < SIZE:
