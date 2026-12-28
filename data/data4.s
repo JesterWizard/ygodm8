@@ -36066,13 +36066,93 @@ gXcmdTable:
     .incbin "baserom.gba", 0xAEA934, 0x354
     .global gDataPtr_08AEAC88
 gDataPtr_08AEAC88:
-    .incbin "baserom.gba", 0xAEAC88, 0xA14
+    .incbin "baserom.gba", 0xAEAC88, 0x49C
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAEB12C, 0x10
+    .4byte ROM_BASE+0xAFAEDC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAEB144, 0x28
+    .4byte ROM_BASE+0xAFD410
+    .incbin "baserom.gba", 0xAEB170, 0x20
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB620
+    .incbin "baserom.gba", 0xAEB198, 0x10
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAEB1AC, 0x38
+    .4byte ROM_BASE+0xAFE668
+    .incbin "baserom.gba", 0xAEB1E8, 0x11C
+    .4byte ROM_BASE+0xAFF590
+    .incbin "baserom.gba", 0xAEB308, 0x1AC
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAEB4B8, 0x14
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAEB4D4, 0x118
+    .4byte ROM_BASE+0xAFB11C
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAEB5F4, 0x4
+    .4byte ROM_BASE+0xAFB194
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAEB600, 0x94
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAEB698, 0x4
     .global gDataPtr_08AEB69C
 gDataPtr_08AEB69C:
     .incbin "baserom.gba", 0xAEB69C, 0x10
     .global gDataPtr_08AEB6AC
 gDataPtr_08AEB6AC:
-    .incbin "baserom.gba", 0xAEB6AC, 0xC4C
+    .incbin "baserom.gba", 0xAEB6AC, 0xCC
+    .4byte ROM_BASE+0xAFD7AC
+    .incbin "baserom.gba", 0xAEB77C, 0x2C
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAEB7AC, 0x110
+    .4byte ROM_BASE+0xAFF2A0
+    .incbin "baserom.gba", 0xAEB8C0, 0x1E8
+    .4byte ROM_BASE+0xAFAFE4
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAEBAB0, 0x1C
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAEBAD4, 0x10
+    .4byte ROM_BASE+0xAFB050
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAEBAEC, 0x4
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAEBAF4, 0x20
+    .4byte ROM_BASE+0xB10B74
+    .incbin "baserom.gba", 0xAEBB18, 0x8
+    .4byte ROM_BASE+0xB10B74
+    .incbin "baserom.gba", 0xAEBB24, 0x8
+    .4byte ROM_BASE+0xAFABDC
+    .4byte ROM_BASE+0xAFB5BF
+    .incbin "baserom.gba", 0xAEBB34, 0x4
+    .4byte ROM_BASE+0xAFD7AC
+    .incbin "baserom.gba", 0xAEBB3C, 0x158
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAEBC98, 0x2CC
+    .4byte ROM_BASE+0xAFF920
+    .incbin "baserom.gba", 0xAEBF68, 0x128
+    .4byte ROM_BASE+0xB0DB58
+    .incbin "baserom.gba", 0xAEC094, 0x14
+    .4byte ROM_BASE+0xAFAFE4
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAEC0B0, 0x40
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAEC0F4, 0x14
+    .4byte ROM_BASE+0xAFAC00
+    .4byte ROM_BASE+0xAFB5BF
+    .incbin "baserom.gba", 0xAEC110, 0x1C
+    .4byte ROM_BASE+0xAFAFB4
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAEC134, 0x4
+    .4byte ROM_BASE+0xB10B74
+    .incbin "baserom.gba", 0xAEC13C, 0x8
+    .4byte ROM_BASE+0xAFAF6C
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAEC14C, 0x148
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAEC298, 0x60
     .global gDataPtr_08AEC2F8
 gDataPtr_08AEC2F8:
     .incbin "baserom.gba", 0xAEC2F8, 0xA0
@@ -36108,7 +36188,13 @@ gDataPtr_08AEC89C:
     .incbin "baserom.gba", 0xAEC89C, 0x9C
     .global gDataPtr_08AEC938
 gDataPtr_08AEC938:
-    .incbin "baserom.gba", 0xAEC938, 0xA0
+    .incbin "baserom.gba", 0xAEC938, 0x34
+    .4byte ROM_BASE+0xAFD410
+    .incbin "baserom.gba", 0xAEC970, 0x38
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAEC9AC, 0x8
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAEC9B8, 0x20
     .global gDataPtr_08AEC9D8
 gDataPtr_08AEC9D8:
     .incbin "baserom.gba", 0xAEC9D8, 0xA0
@@ -36117,28 +36203,50 @@ gDataPtr_08AECA78:
     .incbin "baserom.gba", 0xAECA78, 0xA0
     .global gDataPtr_08AECB18
 gDataPtr_08AECB18:
-    .incbin "baserom.gba", 0xAECB18, 0xA0
+    .incbin "baserom.gba", 0xAECB18, 0x58
+    .4byte ROM_BASE+0xAFF958
+    .incbin "baserom.gba", 0xAECB74, 0x44
     .global gDataPtr_08AECBB8
 gDataPtr_08AECBB8:
     .incbin "baserom.gba", 0xAECBB8, 0xA0
     .global gDataPtr_08AECC58
 gDataPtr_08AECC58:
-    .incbin "baserom.gba", 0xAECC58, 0xA0
+    .incbin "baserom.gba", 0xAECC58, 0x68
+    .4byte ROM_BASE+0xAFAC9C
+    .4byte ROM_BASE+0xAFB5BF
+    .incbin "baserom.gba", 0xAECCC8, 0x4
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAECCD4, 0x1C
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAECCF4, 0x4
     .global gDataPtr_08AECCF8
 gDataPtr_08AECCF8:
-    .incbin "baserom.gba", 0xAECCF8, 0xA0
+    .incbin "baserom.gba", 0xAECCF8, 0x58
+    .4byte ROM_BASE+0xAFAFB4
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAECD58, 0x4
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAECD64, 0x4
+    .4byte ROM_BASE+0xAFB0F8
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAECD70, 0x28
     .global gDataPtr_08AECD98
 gDataPtr_08AECD98:
     .incbin "baserom.gba", 0xAECD98, 0xA0
     .global gDataPtr_08AECE38
 gDataPtr_08AECE38:
-    .incbin "baserom.gba", 0xAECE38, 0xA0
+    .incbin "baserom.gba", 0xAECE38, 0x5C
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAECE98, 0x40
     .global gDataPtr_08AECED8
 gDataPtr_08AECED8:
     .incbin "baserom.gba", 0xAECED8, 0xA0
     .global gDataPtr_08AECF78
 gDataPtr_08AECF78:
-    .incbin "baserom.gba", 0xAECF78, 0xA0
+    .4byte ROM_BASE+0xAFD7AC
+    .incbin "baserom.gba", 0xAECF7C, 0x9C
     .global gDataPtr_08AED018
 gDataPtr_08AED018:
     .incbin "baserom.gba", 0xAED018, 0xA0
@@ -36147,40 +36255,92 @@ gDataPtr_08AED0B8:
     .incbin "baserom.gba", 0xAED0B8, 0xA0
     .global gDataPtr_08AED158
 gDataPtr_08AED158:
-    .incbin "baserom.gba", 0xAED158, 0x80
+    .incbin "baserom.gba", 0xAED158, 0x18
+    .4byte ROM_BASE+0xAFF958
+    .incbin "baserom.gba", 0xAED174, 0x64
     .global gDataPtr_08AED1D8
 gDataPtr_08AED1D8:
     .incbin "baserom.gba", 0xAED1D8, 0x20
     .global gDataPtr_08AED1F8
 gDataPtr_08AED1F8:
-    .incbin "baserom.gba", 0xAED1F8, 0xA0
+    .incbin "baserom.gba", 0xAED1F8, 0x44
+    .4byte ROM_BASE+0xAFF5C8
+    .incbin "baserom.gba", 0xAED240, 0x58
     .global gDataPtr_08AED298
 gDataPtr_08AED298:
-    .incbin "baserom.gba", 0xAED298, 0xA0
+    .incbin "baserom.gba", 0xAED298, 0x10
+    .4byte ROM_BASE+0xAFAF24
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAED2B0, 0x4
+    .4byte ROM_BASE+0xAFAEDC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAED2BC, 0x4
+    .4byte ROM_BASE+0xAFAFE4
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAED2C8, 0x4
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAED2D4, 0x4
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAED2E0, 0x10
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAED2F4, 0x44
     .global gDataPtr_08AED338
 gDataPtr_08AED338:
-    .incbin "baserom.gba", 0xAED338, 0xA0
+    .incbin "baserom.gba", 0xAED338, 0x24
+    .4byte ROM_BASE+0xAFAF6C
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAED364, 0x74
     .global gDataPtr_08AED3D8
 gDataPtr_08AED3D8:
-    .incbin "baserom.gba", 0xAED3D8, 0xA0
+    .incbin "baserom.gba", 0xAED3D8, 0x8
+    .4byte ROM_BASE+0xAFADEC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAED3E8, 0x4
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAED3F4, 0x4
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAED400, 0x4
+    .4byte ROM_BASE+0xAFAEDC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAED40C, 0x4
+    .4byte ROM_BASE+0xAFAEAC
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAED418, 0x40
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB620
+    .incbin "baserom.gba", 0xAED460, 0x10
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAED474, 0x4
     .global gDataPtr_08AED478
 gDataPtr_08AED478:
-    .incbin "baserom.gba", 0xAED478, 0xA0
+    .incbin "baserom.gba", 0xAED478, 0x4
+    .4byte ROM_BASE+0xAFE4C4
+    .incbin "baserom.gba", 0xAED480, 0x98
     .global gDataPtr_08AED518
 gDataPtr_08AED518:
     .incbin "baserom.gba", 0xAED518, 0xA0
     .global gDataPtr_08AED5B8
 gDataPtr_08AED5B8:
-    .incbin "baserom.gba", 0xAED5B8, 0xA0
+    .incbin "baserom.gba", 0xAED5B8, 0x50
+    .4byte ROM_BASE+0xAFF744
+    .incbin "baserom.gba", 0xAED60C, 0x4C
     .global gDataPtr_08AED658
 gDataPtr_08AED658:
     .incbin "baserom.gba", 0xAED658, 0xA0
     .global gDataPtr_08AED6F8
 gDataPtr_08AED6F8:
-    .incbin "baserom.gba", 0xAED6F8, 0xA0
+    .incbin "baserom.gba", 0xAED6F8, 0x84
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAED780, 0x18
     .global gDataPtr_08AED798
 gDataPtr_08AED798:
-    .incbin "baserom.gba", 0xAED798, 0xA0
+    .incbin "baserom.gba", 0xAED798, 0x2C
+    .4byte ROM_BASE+0xB10B74
+    .incbin "baserom.gba", 0xAED7C8, 0x70
     .global gDataPtr_08AED838
 gDataPtr_08AED838:
     .incbin "baserom.gba", 0xAED838, 0xA0
@@ -36189,13 +36349,32 @@ gDataPtr_08AED8D8:
     .incbin "baserom.gba", 0xAED8D8, 0x14
     .global gDataPtr_08AED8EC
 gDataPtr_08AED8EC:
-    .incbin "baserom.gba", 0xAED8EC, 0x8C
+    .incbin "baserom.gba", 0xAED8EC, 0x70
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAED960, 0x18
     .global gDataPtr_08AED978
 gDataPtr_08AED978:
-    .incbin "baserom.gba", 0xAED978, 0xA0
+    .incbin "baserom.gba", 0xAED978, 0x68
+    .4byte ROM_BASE+0xAFADEC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAED9E8, 0x4
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAED9F4, 0x4
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAEDA00, 0x4
+    .4byte ROM_BASE+0xAFAEDC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAEDA0C, 0x4
+    .4byte ROM_BASE+0xAFAEAC
+    .4byte ROM_BASE+0xAFB86C
     .global gDataPtr_08AEDA18
 gDataPtr_08AEDA18:
-    .incbin "baserom.gba", 0xAEDA18, 0xA0
+    .incbin "baserom.gba", 0xAEDA18, 0x40
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB620
+    .incbin "baserom.gba", 0xAEDA60, 0x58
     .global gDataPtr_08AEDAB8
 gDataPtr_08AEDAB8:
     .incbin "baserom.gba", 0xAEDAB8, 0xA0
@@ -36204,73 +36383,677 @@ gDataPtr_08AEDB58:
     .incbin "baserom.gba", 0xAEDB58, 0xA0
     .global gDataPtr_08AEDBF8
 gDataPtr_08AEDBF8:
-    .incbin "baserom.gba", 0xAEDBF8, 0xA0
+    .incbin "baserom.gba", 0xAEDBF8, 0x34
+    .4byte ROM_BASE+0xAFF920
+    .incbin "baserom.gba", 0xAEDC30, 0x68
     .global gDataPtr_08AEDC98
 gDataPtr_08AEDC98:
-    .incbin "baserom.gba", 0xAEDC98, 0x584
+    .incbin "baserom.gba", 0xAEDC98, 0xF0
+    .4byte ROM_BASE+0xAFAC9C
+    .4byte ROM_BASE+0xAFB5BF
+    .incbin "baserom.gba", 0xAEDD90, 0x130
+    .4byte ROM_BASE+0xAFB194
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAEDEC8, 0xD0
+    .4byte ROM_BASE+0xAFD410
+    .incbin "baserom.gba", 0xAEDF9C, 0x38
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAEDFD8, 0x1B8
+    .4byte ROM_BASE+0xAFF920
+    .incbin "baserom.gba", 0xAEE194, 0x88
     .global gDataPtr_08AEE21C
 gDataPtr_08AEE21C:
-    .incbin "baserom.gba", 0xAEE21C, 0x8AC
+    .incbin "baserom.gba", 0xAEE21C, 0xA0
+    .4byte ROM_BASE+0xB0DB58
+    .incbin "baserom.gba", 0xAEE2C0, 0x14
+    .4byte ROM_BASE+0xAFAFE4
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAEE2DC, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAEE2E4, 0x14
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAEE300, 0x1C
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAEE320, 0x8
+    .4byte ROM_BASE+0xB10B74
+    .incbin "baserom.gba", 0xAEE32C, 0x8
+    .4byte ROM_BASE+0xAFABB8
+    .4byte ROM_BASE+0xAFB5BF
+    .incbin "baserom.gba", 0xAEE33C, 0x1C
+    .4byte ROM_BASE+0xAFAFB4
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAEE360, 0x4
+    .4byte ROM_BASE+0xAFB050
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAEE36C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAEE374, 0x14C
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAEE4C4, 0x604
     .global gDataPtr_08AEEAC8
 gDataPtr_08AEEAC8:
-    .incbin "baserom.gba", 0xAEEAC8, 0x600
+    .incbin "baserom.gba", 0xAEEAC8, 0xD0
+    .4byte ROM_BASE+0xAFD410
+    .incbin "baserom.gba", 0xAEEB9C, 0x11C
+    .4byte ROM_BASE+0xAFF0CC
+    .incbin "baserom.gba", 0xAEECBC, 0x20
+    .4byte ROM_BASE+0xAFF268
+    .incbin "baserom.gba", 0xAEECE0, 0x44
+    .4byte ROM_BASE+0xAFF558
+    .incbin "baserom.gba", 0xAEED28, 0x44
+    .4byte ROM_BASE+0xAFF744
+    .incbin "baserom.gba", 0xAEED70, 0x164
+    .4byte ROM_BASE+0xAFAFE4
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAEEEDC, 0x10
+    .4byte ROM_BASE+0xAFAC00
+    .4byte ROM_BASE+0xAFB5BF
+    .incbin "baserom.gba", 0xAEEEF4, 0x4
+    .4byte ROM_BASE+0xAFB02C
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAEEF00, 0x10
+    .4byte ROM_BASE+0xAFB050
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAEEF18, 0x10
+    .4byte ROM_BASE+0xB10B74
+    .incbin "baserom.gba", 0xAEEF2C, 0x194
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAEF0C4, 0x4
     .global gDataPtr_08AEF0C8
 gDataPtr_08AEF0C8:
-    .incbin "baserom.gba", 0xAEF0C8, 0x600
+    .incbin "baserom.gba", 0xAEF0C8, 0x10C
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAEF1D8, 0x8
+    .4byte ROM_BASE+0xAFE4C4
+    .incbin "baserom.gba", 0xAEF1E4, 0x1DC
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAEF3C4, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAEF3D0, 0x128
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAEF500, 0x64
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAEF56C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAEF574, 0x14
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAEF58C, 0x8
+    .4byte ROM_BASE+0xAFAF6C
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAEF59C, 0x4
+    .4byte ROM_BASE+0xAFAF24
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAEF5A8, 0x4
+    .4byte ROM_BASE+0xAFAEDC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAEF5B4, 0x28
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAEF5E0, 0x8
+    .4byte ROM_BASE+0xB1DC5C
+    .incbin "baserom.gba", 0xAEF5EC, 0x38
+    .4byte ROM_BASE+0xAFB194
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAEF62C, 0x94
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAEF6C4, 0x4
     .global gDataPtr_08AEF6C8
 gDataPtr_08AEF6C8:
-    .incbin "baserom.gba", 0xAEF6C8, 0x1C4
+    .incbin "baserom.gba", 0xAEF6C8, 0xD0
+    .4byte ROM_BASE+0xAFD410
+    .incbin "baserom.gba", 0xAEF79C, 0x8
+    .4byte ROM_BASE+0xAFD7AC
+    .incbin "baserom.gba", 0xAEF7A8, 0x8
+    .4byte ROM_BASE+0xAFDBF4
+    .incbin "baserom.gba", 0xAEF7B4, 0x8
+    .4byte ROM_BASE+0xAFDE70
+    .incbin "baserom.gba", 0xAEF7C0, 0x8
+    .4byte ROM_BASE+0xAFE018
+    .incbin "baserom.gba", 0xAEF7CC, 0x8
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAEF7D8, 0x8
+    .4byte ROM_BASE+0xAFE4C4
+    .incbin "baserom.gba", 0xAEF7E4, 0x8
+    .4byte ROM_BASE+0xAFE570
+    .incbin "baserom.gba", 0xAEF7F0, 0x8
+    .4byte ROM_BASE+0xAFE5D0
+    .incbin "baserom.gba", 0xAEF7FC, 0x8
+    .4byte ROM_BASE+0xAFE608
+    .incbin "baserom.gba", 0xAEF808, 0x8
+    .4byte ROM_BASE+0xAFE668
+    .incbin "baserom.gba", 0xAEF814, 0x8
+    .4byte ROM_BASE+0xAFE6C8
+    .incbin "baserom.gba", 0xAEF820, 0x8
+    .4byte ROM_BASE+0xAFE728
+    .incbin "baserom.gba", 0xAEF82C, 0x8
+    .4byte ROM_BASE+0xAFE760
+    .incbin "baserom.gba", 0xAEF838, 0x8
+    .4byte ROM_BASE+0xAFE80C
+    .incbin "baserom.gba", 0xAEF844, 0x8
+    .4byte ROM_BASE+0xAFE8B8
+    .incbin "baserom.gba", 0xAEF850, 0x8
+    .4byte ROM_BASE+0xAFE964
+    .incbin "baserom.gba", 0xAEF85C, 0x8
+    .4byte ROM_BASE+0xAFEBBC
+    .incbin "baserom.gba", 0xAEF868, 0x8
+    .4byte ROM_BASE+0xAFEC1C
+    .incbin "baserom.gba", 0xAEF874, 0x8
+    .4byte ROM_BASE+0xAFECCC
+    .incbin "baserom.gba", 0xAEF880, 0x8
+    .4byte ROM_BASE+0xAFEDC4
     .global gDataPtr_08AEF88C
 gDataPtr_08AEF88C:
-    .incbin "baserom.gba", 0xAEF88C, 0xA3C
+    .incbin "baserom.gba", 0xAEF88C, 0x8
+    .4byte ROM_BASE+0xAFEE48
+    .incbin "baserom.gba", 0xAEF898, 0x8
+    .4byte ROM_BASE+0xAFEF4C
+    .incbin "baserom.gba", 0xAEF8A4, 0x8
+    .4byte ROM_BASE+0xAFEF70
+    .incbin "baserom.gba", 0xAEF8B0, 0x8
+    .4byte ROM_BASE+0xAFF0CC
+    .incbin "baserom.gba", 0xAEF8BC, 0x8
+    .4byte ROM_BASE+0xAFF12C
+    .incbin "baserom.gba", 0xAEF8C8, 0x8
+    .4byte ROM_BASE+0xAFF164
+    .incbin "baserom.gba", 0xAEF8D4, 0x8
+    .4byte ROM_BASE+0xAFF268
+    .incbin "baserom.gba", 0xAEF8E0, 0x8
+    .4byte ROM_BASE+0xAFF2A0
+    .incbin "baserom.gba", 0xAEF8EC, 0x8
+    .4byte ROM_BASE+0xAFF3A4
+    .incbin "baserom.gba", 0xAEF8F8, 0x8
+    .4byte ROM_BASE+0xAFF3C8
+    .incbin "baserom.gba", 0xAEF904, 0x8
+    .4byte ROM_BASE+0xAFF400
+    .incbin "baserom.gba", 0xAEF910, 0x8
+    .4byte ROM_BASE+0xAFF4AC
+    .incbin "baserom.gba", 0xAEF91C, 0x8
+    .4byte ROM_BASE+0xAFF558
+    .incbin "baserom.gba", 0xAEF928, 0x8
+    .4byte ROM_BASE+0xAFF590
+    .incbin "baserom.gba", 0xAEF934, 0x8
+    .4byte ROM_BASE+0xAFF5C8
+    .incbin "baserom.gba", 0xAEF940, 0x8
+    .4byte ROM_BASE+0xAFF600
+    .incbin "baserom.gba", 0xAEF94C, 0x8
+    .4byte ROM_BASE+0xAFF6AC
+    .incbin "baserom.gba", 0xAEF958, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAEF964, 0x8
+    .4byte ROM_BASE+0xAFF744
+    .incbin "baserom.gba", 0xAEF970, 0x8
+    .4byte ROM_BASE+0xAFF77C
+    .incbin "baserom.gba", 0xAEF97C, 0x8
+    .4byte ROM_BASE+0xAFF8C0
+    .incbin "baserom.gba", 0xAEF988, 0x8
+    .4byte ROM_BASE+0xAFF920
+    .incbin "baserom.gba", 0xAEF994, 0x8
+    .4byte ROM_BASE+0xAFF958
+    .incbin "baserom.gba", 0xAEF9A0, 0x8
+    .4byte ROM_BASE+0xAFF990
+    .incbin "baserom.gba", 0xAEF9AC, 0x8
+    .4byte ROM_BASE+0xAFF9F0
+    .incbin "baserom.gba", 0xAEF9B8, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAEF9C4, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAEF9D0, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAEF9DC, 0x80
+    .4byte ROM_BASE+0xB06A38
+    .incbin "baserom.gba", 0xAEFA60, 0x8
+    .4byte ROM_BASE+0xAFF5C8
+    .incbin "baserom.gba", 0xAEFA6C, 0x2C
+    .4byte ROM_BASE+0xB0AB80
+    .incbin "baserom.gba", 0xAEFA9C, 0x8
+    .4byte ROM_BASE+0xB0B010
+    .incbin "baserom.gba", 0xAEFAA8, 0x8
+    .4byte ROM_BASE+0xB0C840
+    .incbin "baserom.gba", 0xAEFAB4, 0x8
+    .4byte ROM_BASE+0xB0DB58
+    .incbin "baserom.gba", 0xAEFAC0, 0x8
+    .4byte ROM_BASE+0xB0E534
+    .incbin "baserom.gba", 0xAEFACC, 0x8
+    .4byte ROM_BASE+0xAFADEC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAEFADC, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAEFAE4, 0x8
+    .4byte ROM_BASE+0xAFAB70
+    .4byte ROM_BASE+0xAFB5BF
+    .incbin "baserom.gba", 0xAEFAF4, 0x4
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAEFB00, 0x28
+    .4byte ROM_BASE+0xB10B74
+    .incbin "baserom.gba", 0xAEFB2C, 0x8
+    .4byte ROM_BASE+0xAFABB8
+    .4byte ROM_BASE+0xAFB5BF
+    .incbin "baserom.gba", 0xAEFB3C, 0x4
+    .4byte ROM_BASE+0xB11790
+    .incbin "baserom.gba", 0xAEFB44, 0x20
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAEFB6C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAEFB74, 0x14
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAEFB8C, 0x8
+    .4byte ROM_BASE+0xAFAF6C
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAEFB9C, 0x4
+    .4byte ROM_BASE+0xAFAF24
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAEFBA8, 0x4
+    .4byte ROM_BASE+0xAFAEDC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAEFBB4, 0x4
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAEFBC0, 0x4
+    .4byte ROM_BASE+0xAFAEAC
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAEFBCC, 0x4
+    .4byte ROM_BASE+0xAFADA4
+    .4byte ROM_BASE+0xAFB980
+    .incbin "baserom.gba", 0xAEFBD8, 0x4
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAEFBE0, 0x8
+    .4byte ROM_BASE+0xB1DC5C
+    .incbin "baserom.gba", 0xAEFBEC, 0xD4
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAEFCC4, 0x604
     .global gDataPtr_08AF02C8
 gDataPtr_08AF02C8:
-    .incbin "baserom.gba", 0xAF02C8, 0x600
+    .incbin "baserom.gba", 0xAF02C8, 0x10C
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF03D8, 0x8
+    .4byte ROM_BASE+0xAFE4C4
+    .incbin "baserom.gba", 0xAF03E4, 0x1DC
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF05C4, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF05D0, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF05DC, 0x80
+    .4byte ROM_BASE+0xB06A38
+    .incbin "baserom.gba", 0xAF0660, 0x8
+    .4byte ROM_BASE+0xAFF5C8
+    .incbin "baserom.gba", 0xAF066C, 0x2C
+    .4byte ROM_BASE+0xB0AB80
+    .incbin "baserom.gba", 0xAF069C, 0x8
+    .4byte ROM_BASE+0xB0B010
+    .incbin "baserom.gba", 0xAF06A8, 0x8
+    .4byte ROM_BASE+0xB0C840
+    .incbin "baserom.gba", 0xAF06B4, 0x8
+    .4byte ROM_BASE+0xB0DB58
+    .incbin "baserom.gba", 0xAF06C0, 0x8
+    .4byte ROM_BASE+0xB0E534
+    .incbin "baserom.gba", 0xAF06CC, 0x2C
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF0700, 0x34
+    .4byte ROM_BASE+0xAFABB8
+    .4byte ROM_BASE+0xAFB5BF
+    .incbin "baserom.gba", 0xAF073C, 0x4
+    .4byte ROM_BASE+0xB11790
+    .incbin "baserom.gba", 0xAF0744, 0x20
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF076C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF0774, 0x8
+    .4byte ROM_BASE+0xAFB11C
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF0784, 0x4
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF078C, 0x8
+    .4byte ROM_BASE+0xAFAF6C
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF079C, 0x1C
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAF07C0, 0x1C
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAF07E0, 0x14
+    .4byte ROM_BASE+0xAFAF90
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF07FC, 0x4
+    .4byte ROM_BASE+0xAFAFB4
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF0808, 0x4
+    .4byte ROM_BASE+0xAFAFE4
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF0814, 0xAC
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF08C4, 0x4
     .global gDataPtr_08AF08C8
 gDataPtr_08AF08C8:
-    .incbin "baserom.gba", 0xAF08C8, 0x600
+    .incbin "baserom.gba", 0xAF08C8, 0xD0
+    .4byte ROM_BASE+0xAFD410
+    .incbin "baserom.gba", 0xAF099C, 0x8
+    .4byte ROM_BASE+0xAFD7AC
+    .incbin "baserom.gba", 0xAF09A8, 0x8
+    .4byte ROM_BASE+0xAFDBF4
+    .incbin "baserom.gba", 0xAF09B4, 0x8
+    .4byte ROM_BASE+0xAFDE70
+    .incbin "baserom.gba", 0xAF09C0, 0x8
+    .4byte ROM_BASE+0xAFE018
+    .incbin "baserom.gba", 0xAF09CC, 0x8
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF09D8, 0x8
+    .4byte ROM_BASE+0xAFE4C4
+    .incbin "baserom.gba", 0xAF09E4, 0x8
+    .4byte ROM_BASE+0xAFE570
+    .incbin "baserom.gba", 0xAF09F0, 0x8
+    .4byte ROM_BASE+0xAFE5D0
+    .incbin "baserom.gba", 0xAF09FC, 0x8
+    .4byte ROM_BASE+0xAFE608
+    .incbin "baserom.gba", 0xAF0A08, 0x8
+    .4byte ROM_BASE+0xAFE668
+    .incbin "baserom.gba", 0xAF0A14, 0x8
+    .4byte ROM_BASE+0xAFE6C8
+    .incbin "baserom.gba", 0xAF0A20, 0x8
+    .4byte ROM_BASE+0xAFE728
+    .incbin "baserom.gba", 0xAF0A2C, 0x8
+    .4byte ROM_BASE+0xAFE760
+    .incbin "baserom.gba", 0xAF0A38, 0x8
+    .4byte ROM_BASE+0xAFE80C
+    .incbin "baserom.gba", 0xAF0A44, 0x8
+    .4byte ROM_BASE+0xAFE8B8
+    .incbin "baserom.gba", 0xAF0A50, 0x8
+    .4byte ROM_BASE+0xAFE964
+    .incbin "baserom.gba", 0xAF0A5C, 0x8
+    .4byte ROM_BASE+0xAFEBBC
+    .incbin "baserom.gba", 0xAF0A68, 0x8
+    .4byte ROM_BASE+0xAFEC1C
+    .incbin "baserom.gba", 0xAF0A74, 0x8
+    .4byte ROM_BASE+0xAFECCC
+    .incbin "baserom.gba", 0xAF0A80, 0x8
+    .4byte ROM_BASE+0xAFEDC4
+    .incbin "baserom.gba", 0xAF0A8C, 0x8
+    .4byte ROM_BASE+0xAFEE48
+    .incbin "baserom.gba", 0xAF0A98, 0x8
+    .4byte ROM_BASE+0xAFEF4C
+    .incbin "baserom.gba", 0xAF0AA4, 0x8
+    .4byte ROM_BASE+0xAFEF70
+    .incbin "baserom.gba", 0xAF0AB0, 0x8
+    .4byte ROM_BASE+0xAFF0CC
+    .incbin "baserom.gba", 0xAF0ABC, 0x8
+    .4byte ROM_BASE+0xAFF12C
+    .incbin "baserom.gba", 0xAF0AC8, 0x8
+    .4byte ROM_BASE+0xAFF164
+    .incbin "baserom.gba", 0xAF0AD4, 0x8
+    .4byte ROM_BASE+0xAFF268
+    .incbin "baserom.gba", 0xAF0AE0, 0x8
+    .4byte ROM_BASE+0xAFF2A0
+    .incbin "baserom.gba", 0xAF0AEC, 0x8
+    .4byte ROM_BASE+0xAFF3A4
+    .incbin "baserom.gba", 0xAF0AF8, 0x8
+    .4byte ROM_BASE+0xAFF3C8
+    .incbin "baserom.gba", 0xAF0B04, 0x8
+    .4byte ROM_BASE+0xAFF400
+    .incbin "baserom.gba", 0xAF0B10, 0x8
+    .4byte ROM_BASE+0xAFF4AC
+    .incbin "baserom.gba", 0xAF0B1C, 0x8
+    .4byte ROM_BASE+0xAFF558
+    .incbin "baserom.gba", 0xAF0B28, 0x8
+    .4byte ROM_BASE+0xAFF590
+    .incbin "baserom.gba", 0xAF0B34, 0x8
+    .4byte ROM_BASE+0xAFF5C8
+    .incbin "baserom.gba", 0xAF0B40, 0x8
+    .4byte ROM_BASE+0xAFF600
+    .incbin "baserom.gba", 0xAF0B4C, 0x8
+    .4byte ROM_BASE+0xAFF6AC
+    .incbin "baserom.gba", 0xAF0B58, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF0B64, 0x8
+    .4byte ROM_BASE+0xAFF744
+    .incbin "baserom.gba", 0xAF0B70, 0x8
+    .4byte ROM_BASE+0xAFF77C
+    .incbin "baserom.gba", 0xAF0B7C, 0x8
+    .4byte ROM_BASE+0xAFF8C0
+    .incbin "baserom.gba", 0xAF0B88, 0x8
+    .4byte ROM_BASE+0xAFF920
+    .incbin "baserom.gba", 0xAF0B94, 0x8
+    .4byte ROM_BASE+0xAFF958
+    .incbin "baserom.gba", 0xAF0BA0, 0x8
+    .4byte ROM_BASE+0xAFF990
+    .incbin "baserom.gba", 0xAF0BAC, 0x8
+    .4byte ROM_BASE+0xAFF9F0
+    .incbin "baserom.gba", 0xAF0BB8, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF0BC4, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF0BD0, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF0BDC, 0x80
+    .4byte ROM_BASE+0xB06A38
+    .incbin "baserom.gba", 0xAF0C60, 0x8
+    .4byte ROM_BASE+0xAFF5C8
+    .incbin "baserom.gba", 0xAF0C6C, 0x2C
+    .4byte ROM_BASE+0xB0AB80
+    .incbin "baserom.gba", 0xAF0C9C, 0x8
+    .4byte ROM_BASE+0xB0B010
+    .incbin "baserom.gba", 0xAF0CA8, 0x8
+    .4byte ROM_BASE+0xB0C840
+    .incbin "baserom.gba", 0xAF0CB4, 0x8
+    .4byte ROM_BASE+0xB0DB58
+    .incbin "baserom.gba", 0xAF0CC0, 0x8
+    .4byte ROM_BASE+0xB0E534
+    .incbin "baserom.gba", 0xAF0CCC, 0x8
+    .4byte ROM_BASE+0xAFADEC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF0CDC, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF0CE4, 0x8
+    .4byte ROM_BASE+0xAFAB70
+    .4byte ROM_BASE+0xAFB5BF
+    .incbin "baserom.gba", 0xAF0CF4, 0x4
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF0D00, 0x28
+    .4byte ROM_BASE+0xB10B74
+    .incbin "baserom.gba", 0xAF0D2C, 0x8
+    .4byte ROM_BASE+0xAFABB8
+    .4byte ROM_BASE+0xAFB5BF
+    .incbin "baserom.gba", 0xAF0D3C, 0x4
+    .4byte ROM_BASE+0xB11790
+    .incbin "baserom.gba", 0xAF0D44, 0x20
+    .4byte ROM_BASE+0xAFB050
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF0D6C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF0D74, 0x14
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF0D8C, 0x8
+    .4byte ROM_BASE+0xAFAF6C
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF0D9C, 0x4
+    .4byte ROM_BASE+0xAFAF24
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF0DA8, 0x4
+    .4byte ROM_BASE+0xAFAEDC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF0DB4, 0x4
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAF0DC0, 0x4
+    .4byte ROM_BASE+0xAFAEAC
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF0DCC, 0x4
+    .4byte ROM_BASE+0xAFADA4
+    .4byte ROM_BASE+0xAFB980
+    .incbin "baserom.gba", 0xAF0DD8, 0x4
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAF0DE0, 0x8
+    .4byte ROM_BASE+0xB1DC5C
+    .incbin "baserom.gba", 0xAF0DEC, 0x8
+    .4byte ROM_BASE+0xAFB02C
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF0DFC, 0x4
+    .4byte ROM_BASE+0xAFAFB4
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF0E08, 0x4
+    .4byte ROM_BASE+0xAFAFE4
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF0E14, 0xAC
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF0EC4, 0x4
     .global gDataPtr_08AF0EC8
 gDataPtr_08AF0EC8:
     .incbin "baserom.gba", 0xAF0EC8, 0x34
     .global gDataPtr_08AF0EFC
 gDataPtr_08AF0EFC:
-    .incbin "baserom.gba", 0xAF0EFC, 0xA0
+    .incbin "baserom.gba", 0xAF0EFC, 0x9C
+    .4byte ROM_BASE+0xAFD410
     .global gDataPtr_08AF0F9C
 gDataPtr_08AF0F9C:
-    .incbin "baserom.gba", 0xAF0F9C, 0xA0
+    .incbin "baserom.gba", 0xAF0F9C, 0x38
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF0FD8, 0x8
+    .4byte ROM_BASE+0xAFE4C4
+    .incbin "baserom.gba", 0xAF0FE4, 0x8
+    .4byte ROM_BASE+0xAFE570
+    .incbin "baserom.gba", 0xAF0FF0, 0x8
+    .4byte ROM_BASE+0xAFE5D0
+    .incbin "baserom.gba", 0xAF0FFC, 0x8
+    .4byte ROM_BASE+0xAFE608
+    .incbin "baserom.gba", 0xAF1008, 0x8
+    .4byte ROM_BASE+0xAFE668
+    .incbin "baserom.gba", 0xAF1014, 0x8
+    .4byte ROM_BASE+0xAFE6C8
+    .incbin "baserom.gba", 0xAF1020, 0x8
+    .4byte ROM_BASE+0xAFE728
+    .incbin "baserom.gba", 0xAF102C, 0x8
+    .4byte ROM_BASE+0xAFE760
+    .incbin "baserom.gba", 0xAF1038, 0x4
     .global gDataPtr_08AF103C
 gDataPtr_08AF103C:
-    .incbin "baserom.gba", 0xAF103C, 0xA0
+    .incbin "baserom.gba", 0xAF103C, 0x4
+    .4byte ROM_BASE+0xAFE80C
+    .incbin "baserom.gba", 0xAF1044, 0x8
+    .4byte ROM_BASE+0xAFE8B8
+    .incbin "baserom.gba", 0xAF1050, 0x8
+    .4byte ROM_BASE+0xAFE964
+    .incbin "baserom.gba", 0xAF105C, 0x80
     .global gDataPtr_08AF10DC
 gDataPtr_08AF10DC:
     .incbin "baserom.gba", 0xAF10DC, 0xA0
     .global gDataPtr_08AF117C
 gDataPtr_08AF117C:
-    .incbin "baserom.gba", 0xAF117C, 0xA0
+    .incbin "baserom.gba", 0xAF117C, 0x44
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF11C4, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF11D0, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF11DC, 0x40
     .global gDataPtr_08AF121C
 gDataPtr_08AF121C:
     .incbin "baserom.gba", 0xAF121C, 0xA0
     .global gDataPtr_08AF12BC
 gDataPtr_08AF12BC:
-    .incbin "baserom.gba", 0xAF12BC, 0xA0
+    .incbin "baserom.gba", 0xAF12BC, 0x18
+    .4byte ROM_BASE+0xAFADEC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF12DC, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF12E4, 0x14
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF1300, 0x40
+    .4byte ROM_BASE+0xB11790
+    .incbin "baserom.gba", 0xAF1344, 0x18
     .global gDataPtr_08AF135C
 gDataPtr_08AF135C:
-    .incbin "baserom.gba", 0xAF135C, 0xA0
+    .incbin "baserom.gba", 0xAF135C, 0x8
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF136C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF1374, 0x14
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF138C, 0x8
+    .4byte ROM_BASE+0xAFAF6C
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF139C, 0x4
+    .4byte ROM_BASE+0xAFAF24
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF13A8, 0x4
+    .4byte ROM_BASE+0xAFAEDC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF13B4, 0x4
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAF13C0, 0x4
+    .4byte ROM_BASE+0xAFAEAC
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF13CC, 0x4
+    .4byte ROM_BASE+0xAFADA4
+    .4byte ROM_BASE+0xAFB980
+    .incbin "baserom.gba", 0xAF13D8, 0x4
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAF13E0, 0x14
+    .4byte ROM_BASE+0xAFAF90
+    .4byte ROM_BASE+0xAFB920
     .global gDataPtr_08AF13FC
 gDataPtr_08AF13FC:
-    .incbin "baserom.gba", 0xAF13FC, 0xA0
+    .incbin "baserom.gba", 0xAF13FC, 0x4
+    .4byte ROM_BASE+0xAFAFB4
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF1408, 0x4
+    .4byte ROM_BASE+0xAFAFE4
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF1414, 0x10
+    .4byte ROM_BASE+0xAFB11C
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF142C, 0x70
     .global gDataPtr_08AF149C
 gDataPtr_08AF149C:
-    .incbin "baserom.gba", 0xAF149C, 0x2C
+    .incbin "baserom.gba", 0xAF149C, 0x24
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF14C4, 0x4
     .global gDataPtr_08AF14C8
 gDataPtr_08AF14C8:
-    .incbin "baserom.gba", 0xAF14C8, 0x74
+    .incbin "baserom.gba", 0xAF14C8, 0x10
+    .4byte ROM_BASE+0xB20B2C
+    .incbin "baserom.gba", 0xAF14DC, 0x8
+    .4byte ROM_BASE+0xAFB080
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF14EC, 0x4
+    .4byte ROM_BASE+0xAFB1F4
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF14F8, 0x4
+    .4byte ROM_BASE+0xAFB0C8
+    .4byte ROM_BASE+0xAFBA4C
+    .incbin "baserom.gba", 0xAF1504, 0x4
+    .4byte ROM_BASE+0xB13DC8
+    .incbin "baserom.gba", 0xAF150C, 0x30
     .global gDataPtr_08AF153C
 gDataPtr_08AF153C:
-    .incbin "baserom.gba", 0xAF153C, 0xA0
+    .incbin "baserom.gba", 0xAF153C, 0x5C
+    .4byte ROM_BASE+0xAFD410
+    .incbin "baserom.gba", 0xAF159C, 0x8
+    .4byte ROM_BASE+0xAFD7AC
+    .incbin "baserom.gba", 0xAF15A8, 0x8
+    .4byte ROM_BASE+0xAFDBF4
+    .incbin "baserom.gba", 0xAF15B4, 0x8
+    .4byte ROM_BASE+0xAFDE70
+    .incbin "baserom.gba", 0xAF15C0, 0x8
+    .4byte ROM_BASE+0xAFE018
+    .incbin "baserom.gba", 0xAF15CC, 0x8
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF15D8, 0x4
     .global gDataPtr_08AF15DC
 gDataPtr_08AF15DC:
-    .incbin "baserom.gba", 0xAF15DC, 0xA0
+    .incbin "baserom.gba", 0xAF15DC, 0x4
+    .4byte ROM_BASE+0xAFE4C4
+    .incbin "baserom.gba", 0xAF15E4, 0x74
+    .4byte ROM_BASE+0xAFE964
+    .incbin "baserom.gba", 0xAF165C, 0x20
     .global gDataPtr_08AF167C
 gDataPtr_08AF167C:
     .incbin "baserom.gba", 0xAF167C, 0xA0
@@ -36279,28 +37062,113 @@ gDataPtr_08AF171C:
     .incbin "baserom.gba", 0xAF171C, 0xA0
     .global gDataPtr_08AF17BC
 gDataPtr_08AF17BC:
-    .incbin "baserom.gba", 0xAF17BC, 0xA0
+    .incbin "baserom.gba", 0xAF17BC, 0x4
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF17C4, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF17D0, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF17DC, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF17E8, 0x74
     .global gDataPtr_08AF185C
 gDataPtr_08AF185C:
-    .incbin "baserom.gba", 0xAF185C, 0xA0
+    .4byte ROM_BASE+0xB06A38
+    .incbin "baserom.gba", 0xAF1860, 0x8
+    .4byte ROM_BASE+0xAFF5C8
+    .incbin "baserom.gba", 0xAF186C, 0x50
+    .4byte ROM_BASE+0xB0DB58
+    .incbin "baserom.gba", 0xAF18C0, 0x8
+    .4byte ROM_BASE+0xB0E534
+    .incbin "baserom.gba", 0xAF18CC, 0x8
+    .4byte ROM_BASE+0xAFADEC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF18DC, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF18E4, 0x8
+    .4byte ROM_BASE+0xAFAB70
+    .4byte ROM_BASE+0xAFB5BF
+    .incbin "baserom.gba", 0xAF18F4, 0x4
+    .4byte ROM_BASE+0xAFAD50
     .global gDataPtr_08AF18FC
 gDataPtr_08AF18FC:
-    .incbin "baserom.gba", 0xAF18FC, 0xA0
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF1900, 0x28
+    .4byte ROM_BASE+0xB10B74
+    .incbin "baserom.gba", 0xAF192C, 0x8
+    .4byte ROM_BASE+0xAFABB8
+    .4byte ROM_BASE+0xAFB5BF
+    .incbin "baserom.gba", 0xAF193C, 0x4
+    .4byte ROM_BASE+0xB11790
+    .incbin "baserom.gba", 0xAF1944, 0x20
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF196C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF1974, 0x14
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF198C, 0x8
+    .4byte ROM_BASE+0xAFAF6C
+    .4byte ROM_BASE+0xAFB920
     .global gDataPtr_08AF199C
 gDataPtr_08AF199C:
-    .incbin "baserom.gba", 0xAF199C, 0xA0
+    .incbin "baserom.gba", 0xAF199C, 0x4
+    .4byte ROM_BASE+0xAFAF24
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF19A8, 0x4
+    .4byte ROM_BASE+0xAFAEDC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF19B4, 0x4
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAF19C0, 0x4
+    .4byte ROM_BASE+0xAFAEAC
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF19CC, 0x4
+    .4byte ROM_BASE+0xAFADA4
+    .4byte ROM_BASE+0xAFB980
+    .incbin "baserom.gba", 0xAF19D8, 0x4
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAF19E0, 0x8
+    .4byte ROM_BASE+0xB1DC5C
+    .incbin "baserom.gba", 0xAF19EC, 0x8
+    .4byte ROM_BASE+0xAFB02C
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF19FC, 0x4
+    .4byte ROM_BASE+0xAFAFB4
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF1A08, 0x4
+    .4byte ROM_BASE+0xAFAFE4
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF1A14, 0x4
+    .4byte ROM_BASE+0xAFB11C
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF1A20, 0x1C
     .global gDataPtr_08AF1A3C
 gDataPtr_08AF1A3C:
-    .incbin "baserom.gba", 0xAF1A3C, 0x8C
+    .incbin "baserom.gba", 0xAF1A3C, 0x84
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF1AC4, 0x4
     .global gDataPtr_08AF1AC8
 gDataPtr_08AF1AC8:
     .incbin "baserom.gba", 0xAF1AC8, 0x14
     .global gDataPtr_08AF1ADC
 gDataPtr_08AF1ADC:
-    .incbin "baserom.gba", 0xAF1ADC, 0xA0
+    .incbin "baserom.gba", 0xAF1ADC, 0x14
+    .4byte ROM_BASE+0xAFB0A4
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF1AF8, 0x4
+    .4byte ROM_BASE+0xB20E14
+    .incbin "baserom.gba", 0xAF1B00, 0x7C
     .global gDataPtr_08AF1B7C
 gDataPtr_08AF1B7C:
-    .incbin "baserom.gba", 0xAF1B7C, 0xA0
+    .incbin "baserom.gba", 0xAF1B7C, 0x1C
+    .4byte ROM_BASE+0xAFD410
+    .incbin "baserom.gba", 0xAF1B9C, 0x38
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF1BD8, 0x8
+    .4byte ROM_BASE+0xAFE4C4
+    .incbin "baserom.gba", 0xAF1BE4, 0x38
     .global gDataPtr_08AF1C1C
 gDataPtr_08AF1C1C:
     .incbin "baserom.gba", 0xAF1C1C, 0xA0
@@ -36309,52 +37177,187 @@ gDataPtr_08AF1CBC:
     .incbin "baserom.gba", 0xAF1CBC, 0xA0
     .global gDataPtr_08AF1D5C
 gDataPtr_08AF1D5C:
-    .incbin "baserom.gba", 0xAF1D5C, 0xA0
+    .incbin "baserom.gba", 0xAF1D5C, 0x64
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF1DC4, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF1DD0, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF1DDC, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF1DE8, 0x14
     .global gDataPtr_08AF1DFC
 gDataPtr_08AF1DFC:
     .incbin "baserom.gba", 0xAF1DFC, 0xA0
     .global gDataPtr_08AF1E9C
 gDataPtr_08AF1E9C:
-    .incbin "baserom.gba", 0xAF1E9C, 0xA0
+    .incbin "baserom.gba", 0xAF1E9C, 0x38
+    .4byte ROM_BASE+0xAFADEC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF1EDC, 0x1C
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF1F00, 0x3C
     .global gDataPtr_08AF1F3C
 gDataPtr_08AF1F3C:
-    .incbin "baserom.gba", 0xAF1F3C, 0xA0
+    .incbin "baserom.gba", 0xAF1F3C, 0x28
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF1F6C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF1F74, 0x14
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF1F8C, 0x8
+    .4byte ROM_BASE+0xAFAF6C
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF1F9C, 0x4
+    .4byte ROM_BASE+0xAFAF24
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF1FA8, 0x4
+    .4byte ROM_BASE+0xAFAEDC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF1FB4, 0x4
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAF1FC0, 0x4
+    .4byte ROM_BASE+0xAFAEAC
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF1FCC, 0x4
+    .4byte ROM_BASE+0xAFADA4
+    .4byte ROM_BASE+0xAFB980
+    .incbin "baserom.gba", 0xAF1FD8, 0x4
     .global gDataPtr_08AF1FDC
 gDataPtr_08AF1FDC:
-    .incbin "baserom.gba", 0xAF1FDC, 0xA0
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAF1FE0, 0x14
+    .4byte ROM_BASE+0xAFB02C
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF1FFC, 0x4
+    .4byte ROM_BASE+0xAFAFB4
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF2008, 0x4
+    .4byte ROM_BASE+0xAFAFE4
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF2014, 0x10
+    .4byte ROM_BASE+0xAFB11C
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF202C, 0x50
     .global gDataPtr_08AF207C
 gDataPtr_08AF207C:
-    .incbin "baserom.gba", 0xAF207C, 0xA0
+    .incbin "baserom.gba", 0xAF207C, 0x44
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF20C4, 0x14
+    .4byte ROM_BASE+0xB20B2C
+    .incbin "baserom.gba", 0xAF20DC, 0x8
+    .4byte ROM_BASE+0xAFB080
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF20EC, 0x4
+    .4byte ROM_BASE+0xAFB0A4
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF20F8, 0x4
+    .4byte ROM_BASE+0xAFB0C8
+    .4byte ROM_BASE+0xAFBA4C
+    .incbin "baserom.gba", 0xAF2104, 0x4
+    .4byte ROM_BASE+0xB13DC8
+    .incbin "baserom.gba", 0xAF210C, 0x10
     .global gDataPtr_08AF211C
 gDataPtr_08AF211C:
-    .incbin "baserom.gba", 0xAF211C, 0xA0
+    .incbin "baserom.gba", 0xAF211C, 0x7C
+    .4byte ROM_BASE+0xAFD410
+    .incbin "baserom.gba", 0xAF219C, 0x20
     .global gDataPtr_08AF21BC
 gDataPtr_08AF21BC:
-    .incbin "baserom.gba", 0xAF21BC, 0xA0
+    .incbin "baserom.gba", 0xAF21BC, 0x18
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF21D8, 0x84
     .global gDataPtr_08AF225C
 gDataPtr_08AF225C:
     .incbin "baserom.gba", 0xAF225C, 0xA0
     .global gDataPtr_08AF22FC
 gDataPtr_08AF22FC:
-    .incbin "baserom.gba", 0xAF22FC, 0xA0
+    .incbin "baserom.gba", 0xAF22FC, 0x94
+    .4byte ROM_BASE+0xAFF920
+    .incbin "baserom.gba", 0xAF2394, 0x8
     .global gDataPtr_08AF239C
 gDataPtr_08AF239C:
-    .incbin "baserom.gba", 0xAF239C, 0xA0
+    .incbin "baserom.gba", 0xAF239C, 0x24
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF23C4, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF23D0, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF23DC, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF23E8, 0x54
     .global gDataPtr_08AF243C
 gDataPtr_08AF243C:
-    .incbin "baserom.gba", 0xAF243C, 0xA0
+    .incbin "baserom.gba", 0xAF243C, 0x80
+    .4byte ROM_BASE+0xB0DB58
+    .incbin "baserom.gba", 0xAF24C0, 0x8
+    .4byte ROM_BASE+0xB0E534
+    .incbin "baserom.gba", 0xAF24CC, 0x8
+    .4byte ROM_BASE+0xAFADEC
+    .4byte ROM_BASE+0xAFB80C
     .global gDataPtr_08AF24DC
 gDataPtr_08AF24DC:
-    .incbin "baserom.gba", 0xAF24DC, 0xA0
+    .incbin "baserom.gba", 0xAF24DC, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF24E4, 0x8
+    .4byte ROM_BASE+0xAFAB70
+    .4byte ROM_BASE+0xAFB5BF
+    .incbin "baserom.gba", 0xAF24F4, 0x4
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF2500, 0x34
+    .4byte ROM_BASE+0xAFABB8
+    .4byte ROM_BASE+0xAFB5BF
+    .incbin "baserom.gba", 0xAF253C, 0x4
+    .4byte ROM_BASE+0xB11790
+    .incbin "baserom.gba", 0xAF2544, 0x20
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF256C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF2574, 0x8
     .global gDataPtr_08AF257C
 gDataPtr_08AF257C:
-    .incbin "baserom.gba", 0xAF257C, 0xA0
+    .incbin "baserom.gba", 0xAF257C, 0xC
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF258C, 0x8
+    .4byte ROM_BASE+0xAFAF6C
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF259C, 0x4
+    .4byte ROM_BASE+0xAFAF24
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF25A8, 0x4
+    .4byte ROM_BASE+0xAFAEDC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF25B4, 0x4
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAF25C0, 0x1C
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAF25E0, 0x20
+    .4byte ROM_BASE+0xAFAFB4
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF2608, 0x4
+    .4byte ROM_BASE+0xAFAFE4
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF2614, 0x4
+    .4byte ROM_BASE+0xAFB11C
     .global gDataPtr_08AF261C
 gDataPtr_08AF261C:
-    .incbin "baserom.gba", 0xAF261C, 0xA0
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF2620, 0x9C
     .global gDataPtr_08AF26BC
 gDataPtr_08AF26BC:
-    .incbin "baserom.gba", 0xAF26BC, 0xA0
+    .incbin "baserom.gba", 0xAF26BC, 0x4
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF26C4, 0x44
+    .4byte ROM_BASE+0xB13DC8
+    .incbin "baserom.gba", 0xAF270C, 0x8
+    .4byte ROM_BASE+0xB20E14
+    .incbin "baserom.gba", 0xAF2718, 0x44
     .global gDataPtr_08AF275C
 gDataPtr_08AF275C:
     .incbin "baserom.gba", 0xAF275C, 0xA0
@@ -36363,43 +37366,1888 @@ gDataPtr_08AF27FC:
     .incbin "baserom.gba", 0xAF27FC, 0xA0
     .global gDataPtr_08AF289C
 gDataPtr_08AF289C:
-    .incbin "baserom.gba", 0xAF289C, 0x102C
+    .incbin "baserom.gba", 0xAF289C, 0x238
+    .4byte ROM_BASE+0xAFADEC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF2ADC, 0x1C
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF2B00, 0x64
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF2B6C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF2B74, 0x2C
+    .4byte ROM_BASE+0xAFAF24
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF2BA8, 0x70
+    .4byte ROM_BASE+0xAFB11C
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF2C20, 0xA0
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF2CC4, 0x44
+    .4byte ROM_BASE+0xB13DC8
+    .incbin "baserom.gba", 0xAF2D0C, 0x8
+    .4byte ROM_BASE+0xB20E14
+    .incbin "baserom.gba", 0xAF2D18, 0xBC
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF2DD8, 0x1E8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF2FC4, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF2FD0, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF2FDC, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF2FE8, 0xEC
+    .4byte ROM_BASE+0xAFADEC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF30DC, 0x1C
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF3100, 0x64
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF316C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF3174, 0x2C
+    .4byte ROM_BASE+0xAFAF24
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF31A8, 0x4
+    .4byte ROM_BASE+0xAFAEDC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF31B4, 0x4
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAF31C0, 0x1C
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAF31E0, 0x38
+    .4byte ROM_BASE+0xAFB11C
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF3220, 0xA0
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF32C4, 0x44
+    .4byte ROM_BASE+0xB13DC8
+    .incbin "baserom.gba", 0xAF330C, 0x8
+    .4byte ROM_BASE+0xB20E14
+    .incbin "baserom.gba", 0xAF3318, 0x8
+    .4byte ROM_BASE+0xB23D78
+    .incbin "baserom.gba", 0xAF3324, 0xB0
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF33D8, 0x8
+    .4byte ROM_BASE+0xAFE4C4
+    .incbin "baserom.gba", 0xAF33E4, 0x1DC
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF35C4, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF35D0, 0x104
+    .4byte ROM_BASE+0xAFADEC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF36DC, 0x1C
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF3700, 0x28
+    .4byte ROM_BASE+0xB10B74
+    .incbin "baserom.gba", 0xAF372C, 0x38
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF376C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF3774, 0x38
+    .4byte ROM_BASE+0xAFAEDC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF37B4, 0x4
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAF37C0, 0x4C
+    .4byte ROM_BASE+0xAFAFE4
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF3814, 0x4
+    .4byte ROM_BASE+0xAFB11C
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF3820, 0xA0
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF38C4, 0x4
     .global gDataPtr_08AF38C8
 gDataPtr_08AF38C8:
-    .incbin "baserom.gba", 0xAF38C8, 0x600
+    .incbin "baserom.gba", 0xAF38C8, 0x10
+    .4byte ROM_BASE+0xB20B2C
+    .incbin "baserom.gba", 0xAF38DC, 0x8
+    .4byte ROM_BASE+0xAFB080
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF38EC, 0x4
+    .4byte ROM_BASE+0xAFB0A4
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF38F8, 0x4
+    .4byte ROM_BASE+0xAFB0C8
+    .4byte ROM_BASE+0xAFBA4C
+    .incbin "baserom.gba", 0xAF3904, 0x4
+    .4byte ROM_BASE+0xB13DC8
+    .incbin "baserom.gba", 0xAF390C, 0x8
+    .4byte ROM_BASE+0xB20E14
+    .incbin "baserom.gba", 0xAF3918, 0x8
+    .4byte ROM_BASE+0xB23D78
+    .incbin "baserom.gba", 0xAF3924, 0x8
+    .4byte ROM_BASE+0xAFB14C
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF3934, 0x4
+    .4byte ROM_BASE+0xAFB170
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF3940, 0x94
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF39D8, 0x8
+    .4byte ROM_BASE+0xAFE4C4
+    .incbin "baserom.gba", 0xAF39E4, 0x17C
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF3B64, 0x2C
+    .4byte ROM_BASE+0xAFF920
+    .incbin "baserom.gba", 0xAF3B94, 0x2C
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF3BC4, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF3BD0, 0x14
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF3BE8, 0xEC
+    .4byte ROM_BASE+0xAFADEC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF3CDC, 0x1C
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF3D00, 0x64
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF3D6C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF3D74, 0x2C
+    .4byte ROM_BASE+0xAFAF24
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF3DA8, 0x4
+    .4byte ROM_BASE+0xAFAEDC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF3DB4, 0x4
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAF3DC0, 0x4
+    .4byte ROM_BASE+0xAFAEAC
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF3DCC, 0x10
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAF3DE0, 0x2C
+    .4byte ROM_BASE+0xAFAFE4
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF3E14, 0x4
+    .4byte ROM_BASE+0xAFB11C
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF3E20, 0xA0
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF3EC4, 0x4
     .global gDataPtr_08AF3EC8
 gDataPtr_08AF3EC8:
-    .incbin "baserom.gba", 0xAF3EC8, 0x600
+    .incbin "baserom.gba", 0xAF3EC8, 0x28
+    .4byte ROM_BASE+0xAFB0A4
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF3EF8, 0x4
+    .4byte ROM_BASE+0xAFB0C8
+    .4byte ROM_BASE+0xAFBA4C
+    .incbin "baserom.gba", 0xAF3F04, 0x4
+    .4byte ROM_BASE+0xB13DC8
+    .incbin "baserom.gba", 0xAF3F0C, 0x8
+    .4byte ROM_BASE+0xB20E14
+    .incbin "baserom.gba", 0xAF3F18, 0x20
+    .4byte ROM_BASE+0xAFB170
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF3F40, 0x4
+    .4byte ROM_BASE+0xAFB0C8
+    .4byte ROM_BASE+0xAFBA4C
+    .incbin "baserom.gba", 0xAF3F4C, 0x88
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF3FD8, 0x158
+    .4byte ROM_BASE+0xAFF6AC
+    .incbin "baserom.gba", 0xAF4134, 0x5C
+    .4byte ROM_BASE+0xAFF920
+    .incbin "baserom.gba", 0xAF4194, 0x2C
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF41C4, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF41D0, 0x104
+    .4byte ROM_BASE+0xAFADEC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF42DC, 0x1C
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF4300, 0x64
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF436C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF4374, 0x2C
+    .4byte ROM_BASE+0xAFAF24
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF43A8, 0x10
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAF43C0, 0x1C
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAF43E0, 0x38
+    .4byte ROM_BASE+0xAFB11C
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF4420, 0xA0
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF44C4, 0x4
     .global gDataPtr_08AF44C8
 gDataPtr_08AF44C8:
-    .incbin "baserom.gba", 0xAF44C8, 0x600
+    .incbin "baserom.gba", 0xAF44C8, 0x28
+    .4byte ROM_BASE+0xAFB0A4
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF44F8, 0x10
+    .4byte ROM_BASE+0xB13DC8
+    .incbin "baserom.gba", 0xAF450C, 0x8
+    .4byte ROM_BASE+0xB20E14
+    .incbin "baserom.gba", 0xAF4518, 0x20
+    .4byte ROM_BASE+0xAFB170
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF4540, 0x4
+    .4byte ROM_BASE+0xAFB0C8
+    .4byte ROM_BASE+0xAFBA4C
+    .incbin "baserom.gba", 0xAF454C, 0x88
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF45D8, 0x14C
+    .4byte ROM_BASE+0xAFF600
+    .incbin "baserom.gba", 0xAF4728, 0x8
+    .4byte ROM_BASE+0xAFF6AC
+    .incbin "baserom.gba", 0xAF4734, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF4740, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF474C, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF4758, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF4764, 0x2C
+    .4byte ROM_BASE+0xAFF920
+    .incbin "baserom.gba", 0xAF4794, 0x2C
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF47C4, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF47D0, 0x104
+    .4byte ROM_BASE+0xAFADEC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF48DC, 0x1C
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF4900, 0x64
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF496C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF4974, 0x14
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF498C, 0x8
+    .4byte ROM_BASE+0xAFAF6C
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF499C, 0x4
+    .4byte ROM_BASE+0xAFAF24
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF49A8, 0x10
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAF49C0, 0x10
+    .4byte ROM_BASE+0xAFADA4
+    .4byte ROM_BASE+0xAFB980
+    .incbin "baserom.gba", 0xAF49D8, 0x4
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAF49E0, 0x38
+    .4byte ROM_BASE+0xAFB11C
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF4A20, 0xA0
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF4AC4, 0x4
     .global gDataPtr_08AF4AC8
 gDataPtr_08AF4AC8:
-    .incbin "baserom.gba", 0xAF4AC8, 0x600
+    .incbin "baserom.gba", 0xAF4AC8, 0x10C
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF4BD8, 0x8
+    .4byte ROM_BASE+0xAFE4C4
+    .incbin "baserom.gba", 0xAF4BE4, 0xD4
+    .4byte ROM_BASE+0xAFF0CC
+    .incbin "baserom.gba", 0xAF4CBC, 0x104
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF4DC4, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF4DD0, 0xF8
+    .4byte ROM_BASE+0xB0E534
+    .incbin "baserom.gba", 0xAF4ECC, 0x98
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF4F6C, 0x34
+    .4byte ROM_BASE+0xAFAF24
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF4FA8, 0x70
+    .4byte ROM_BASE+0xAFB11C
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF5020, 0xA0
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF50C4, 0x4
     .global gDataPtr_08AF50C8
 gDataPtr_08AF50C8:
-    .incbin "baserom.gba", 0xAF50C8, 0x1200
+    .incbin "baserom.gba", 0xAF50C8, 0x28
+    .4byte ROM_BASE+0xAFB0A4
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF50F8, 0x4
+    .4byte ROM_BASE+0xAFB0C8
+    .4byte ROM_BASE+0xAFBA4C
+    .incbin "baserom.gba", 0xAF5104, 0x4
+    .4byte ROM_BASE+0xB13DC8
+    .incbin "baserom.gba", 0xAF510C, 0x38
+    .4byte ROM_BASE+0xAFB0C8
+    .4byte ROM_BASE+0xAFBA4C
+    .incbin "baserom.gba", 0xAF514C, 0x4C
+    .4byte ROM_BASE+0xAFD410
+    .incbin "baserom.gba", 0xAF519C, 0x38
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF51D8, 0x74
+    .4byte ROM_BASE+0xAFE8B8
+    .incbin "baserom.gba", 0xAF5250, 0xEC
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF5340, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF534C, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF5358, 0x38
+    .4byte ROM_BASE+0xAFF920
+    .incbin "baserom.gba", 0xAF5394, 0x2C
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF53C4, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF53D0, 0x104
+    .4byte ROM_BASE+0xAFADEC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF54DC, 0x1C
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF5500, 0x64
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF556C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF5574, 0x2C
+    .4byte ROM_BASE+0xAFAF24
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF55A8, 0x10
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAF55C0, 0x1C
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAF55E0, 0x2C
+    .4byte ROM_BASE+0xAFAFE4
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF5614, 0x4
+    .4byte ROM_BASE+0xAFB11C
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF5620, 0xA0
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF56C4, 0x14
+    .4byte ROM_BASE+0xB20B2C
+    .incbin "baserom.gba", 0xAF56DC, 0x14
+    .4byte ROM_BASE+0xAFB0A4
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF56F8, 0x10
+    .4byte ROM_BASE+0xB13DC8
+    .incbin "baserom.gba", 0xAF570C, 0x8
+    .4byte ROM_BASE+0xB20E14
+    .incbin "baserom.gba", 0xAF5718, 0x14
+    .4byte ROM_BASE+0xAFB14C
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF5734, 0x4
+    .4byte ROM_BASE+0xAFB170
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF5740, 0x4
+    .4byte ROM_BASE+0xAFB0C8
+    .4byte ROM_BASE+0xAFBA4C
+    .incbin "baserom.gba", 0xAF574C, 0x4C
+    .4byte ROM_BASE+0xAFD410
+    .incbin "baserom.gba", 0xAF579C, 0x38
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF57D8, 0x8
+    .4byte ROM_BASE+0xAFE4C4
+    .incbin "baserom.gba", 0xAF57E4, 0x68
+    .4byte ROM_BASE+0xAFE8B8
+    .incbin "baserom.gba", 0xAF5850, 0xE0
+    .4byte ROM_BASE+0xAFF6AC
+    .incbin "baserom.gba", 0xAF5934, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF5940, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF594C, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF5958, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF5964, 0x2C
+    .4byte ROM_BASE+0xAFF920
+    .incbin "baserom.gba", 0xAF5994, 0x2C
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF59C4, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF59D0, 0x104
+    .4byte ROM_BASE+0xAFADEC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF5ADC, 0x1C
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF5B00, 0x64
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF5B6C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF5B74, 0x2C
+    .4byte ROM_BASE+0xAFAF24
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF5BA8, 0x10
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAF5BC0, 0x1C
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAF5BE0, 0x38
+    .4byte ROM_BASE+0xAFB11C
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF5C20, 0xA0
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF5CC4, 0xD4
+    .4byte ROM_BASE+0xAFD410
+    .incbin "baserom.gba", 0xAF5D9C, 0x38
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF5DD8, 0x8
+    .4byte ROM_BASE+0xAFE4C4
+    .incbin "baserom.gba", 0xAF5DE4, 0x8
+    .4byte ROM_BASE+0xAFE4C4
+    .incbin "baserom.gba", 0xAF5DF0, 0xF8
+    .4byte ROM_BASE+0xAFF2A0
+    .incbin "baserom.gba", 0xAF5EEC, 0x50
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF5F40, 0x50
+    .4byte ROM_BASE+0xAFF920
+    .incbin "baserom.gba", 0xAF5F94, 0x2C
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF5FC4, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF5FD0, 0x2C
+    .4byte ROM_BASE+0xB04B18
+    .incbin "baserom.gba", 0xAF6000, 0x164
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF616C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF6174, 0x2C
+    .4byte ROM_BASE+0xAFAF24
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF61A8, 0x10
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAF61C0, 0x1C
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAF61E0, 0x2C
+    .4byte ROM_BASE+0xAFAFE4
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF6214, 0x4
+    .4byte ROM_BASE+0xAFB11C
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF6220, 0x4
+    .4byte ROM_BASE+0xAFB194
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF622C, 0x94
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF62C4, 0x4
     .global gDataPtr_08AF62C8
 gDataPtr_08AF62C8:
-    .incbin "baserom.gba", 0xAF62C8, 0x600
+    .incbin "baserom.gba", 0xAF62C8, 0x4C
+    .4byte ROM_BASE+0xB20E14
+    .incbin "baserom.gba", 0xAF6318, 0x38
+    .4byte ROM_BASE+0xB267F8
+    .incbin "baserom.gba", 0xAF6354, 0x44
+    .4byte ROM_BASE+0xAFD410
+    .incbin "baserom.gba", 0xAF639C, 0x38
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF63D8, 0x104
+    .4byte ROM_BASE+0xAFF268
+    .incbin "baserom.gba", 0xAF64E0, 0x50
+    .4byte ROM_BASE+0xAFF6AC
+    .incbin "baserom.gba", 0xAF6534, 0x5C
+    .4byte ROM_BASE+0xAFF920
+    .incbin "baserom.gba", 0xAF6594, 0x2C
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF65C4, 0x134
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF6700, 0x64
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF676C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF6774, 0x2C
+    .4byte ROM_BASE+0xAFAF24
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF67A8, 0x10
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAF67C0, 0x1C
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAF67E0, 0x8
+    .4byte ROM_BASE+0xB1DC5C
+    .incbin "baserom.gba", 0xAF67EC, 0x2C
+    .4byte ROM_BASE+0xAFB11C
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF6820, 0xA0
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF68C4, 0x4
     .global gDataPtr_08AF68C8
 gDataPtr_08AF68C8:
-    .incbin "baserom.gba", 0xAF68C8, 0x600
+    .incbin "baserom.gba", 0xAF68C8, 0x40
+    .4byte ROM_BASE+0xB13DC8
+    .incbin "baserom.gba", 0xAF690C, 0x8
+    .4byte ROM_BASE+0xB20E14
+    .incbin "baserom.gba", 0xAF6918, 0x38
+    .4byte ROM_BASE+0xB267F8
+    .incbin "baserom.gba", 0xAF6954, 0x74
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF69CC, 0x8
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF69D8, 0x74
+    .4byte ROM_BASE+0xAFE8B8
+    .incbin "baserom.gba", 0xAF6A50, 0x8
+    .4byte ROM_BASE+0xB29408
+    .incbin "baserom.gba", 0xAF6A5C, 0xD4
+    .4byte ROM_BASE+0xAFF6AC
+    .incbin "baserom.gba", 0xAF6B34, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF6B40, 0x50
+    .4byte ROM_BASE+0xAFF920
+    .incbin "baserom.gba", 0xAF6B94, 0x2C
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF6BC4, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF6BD0, 0x38
+    .4byte ROM_BASE+0xAFF558
+    .incbin "baserom.gba", 0xAF6C0C, 0x74
+    .4byte ROM_BASE+0xB0AB80
+    .incbin "baserom.gba", 0xAF6C84, 0x74
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF6D00, 0x64
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF6D6C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF6D74, 0x2C
+    .4byte ROM_BASE+0xAFAF24
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF6DA8, 0x10
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAF6DC0, 0x1C
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAF6DE0, 0x38
+    .4byte ROM_BASE+0xAFB11C
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF6E20, 0x10
+    .4byte ROM_BASE+0xAFB1C4
+    .4byte ROM_BASE+0xAFBAA0
+    .incbin "baserom.gba", 0xAF6E38, 0x88
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF6EC4, 0x4
     .global gDataPtr_08AF6EC8
 gDataPtr_08AF6EC8:
-    .incbin "baserom.gba", 0xAF6EC8, 0x600
+    .incbin "baserom.gba", 0xAF6EC8, 0x10
+    .4byte ROM_BASE+0xB20B2C
+    .incbin "baserom.gba", 0xAF6EDC, 0x8
+    .4byte ROM_BASE+0xAFB080
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF6EEC, 0x4
+    .4byte ROM_BASE+0xAFB0A4
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF6EF8, 0x4
+    .4byte ROM_BASE+0xAFB0C8
+    .4byte ROM_BASE+0xAFBA4C
+    .incbin "baserom.gba", 0xAF6F04, 0x4
+    .4byte ROM_BASE+0xB13DC8
+    .incbin "baserom.gba", 0xAF6F0C, 0x8
+    .4byte ROM_BASE+0xB20E14
+    .incbin "baserom.gba", 0xAF6F18, 0x8
+    .4byte ROM_BASE+0xB23D78
+    .incbin "baserom.gba", 0xAF6F24, 0x8
+    .4byte ROM_BASE+0xAFB14C
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF6F34, 0x4
+    .4byte ROM_BASE+0xAFB170
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF6F40, 0x4
+    .4byte ROM_BASE+0xAFB0C8
+    .4byte ROM_BASE+0xAFBA4C
+    .incbin "baserom.gba", 0xAF6F4C, 0x4
+    .4byte ROM_BASE+0xB267F8
+    .incbin "baserom.gba", 0xAF6F54, 0x8
+    .4byte ROM_BASE+0xB29A80
+    .incbin "baserom.gba", 0xAF6F60, 0x8
+    .4byte ROM_BASE+0xB30BB4
+    .incbin "baserom.gba", 0xAF6F6C, 0x8
+    .4byte ROM_BASE+0xB316E0
+    .incbin "baserom.gba", 0xAF6F78, 0x8
+    .4byte ROM_BASE+0xAFB260
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF6F88, 0x4
+    .4byte ROM_BASE+0xB33898
+    .incbin "baserom.gba", 0xAF6F90, 0x8
+    .4byte ROM_BASE+0xAFD410
+    .incbin "baserom.gba", 0xAF6F9C, 0x8
+    .4byte ROM_BASE+0xAFD7AC
+    .incbin "baserom.gba", 0xAF6FA8, 0x8
+    .4byte ROM_BASE+0xAFDBF4
+    .incbin "baserom.gba", 0xAF6FB4, 0x8
+    .4byte ROM_BASE+0xAFDE70
+    .incbin "baserom.gba", 0xAF6FC0, 0x8
+    .4byte ROM_BASE+0xAFE018
+    .incbin "baserom.gba", 0xAF6FCC, 0x8
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF6FD8, 0x8
+    .4byte ROM_BASE+0xAFE4C4
+    .incbin "baserom.gba", 0xAF6FE4, 0x14
+    .4byte ROM_BASE+0xAFE5D0
+    .incbin "baserom.gba", 0xAF6FFC, 0x8
+    .4byte ROM_BASE+0xAFE608
+    .incbin "baserom.gba", 0xAF7008, 0x8
+    .4byte ROM_BASE+0xAFE668
+    .incbin "baserom.gba", 0xAF7014, 0x8
+    .4byte ROM_BASE+0xAFE6C8
+    .incbin "baserom.gba", 0xAF7020, 0x8
+    .4byte ROM_BASE+0xAFE728
+    .incbin "baserom.gba", 0xAF702C, 0x8
+    .4byte ROM_BASE+0xAFE760
+    .incbin "baserom.gba", 0xAF7038, 0x8
+    .4byte ROM_BASE+0xAFE80C
+    .incbin "baserom.gba", 0xAF7044, 0x8
+    .4byte ROM_BASE+0xAFE8B8
+    .incbin "baserom.gba", 0xAF7050, 0x8
+    .4byte ROM_BASE+0xB29408
+    .incbin "baserom.gba", 0xAF705C, 0x14
+    .4byte ROM_BASE+0xB13DC8
+    .incbin "baserom.gba", 0xAF7074, 0x38
+    .4byte ROM_BASE+0xB20B2C
+    .incbin "baserom.gba", 0xAF70B0, 0x8
+    .4byte ROM_BASE+0xAFF0CC
+    .incbin "baserom.gba", 0xAF70BC, 0x8
+    .4byte ROM_BASE+0xAFF12C
+    .incbin "baserom.gba", 0xAF70C8, 0x8
+    .4byte ROM_BASE+0xAFF164
+    .incbin "baserom.gba", 0xAF70D4, 0x8
+    .4byte ROM_BASE+0xAFF268
+    .incbin "baserom.gba", 0xAF70E0, 0x8
+    .4byte ROM_BASE+0xAFF2A0
+    .incbin "baserom.gba", 0xAF70EC, 0x8
+    .4byte ROM_BASE+0xAFF3A4
+    .incbin "baserom.gba", 0xAF70F8, 0x8
+    .4byte ROM_BASE+0xAFF3C8
+    .incbin "baserom.gba", 0xAF7104, 0x8
+    .4byte ROM_BASE+0xAFF400
+    .incbin "baserom.gba", 0xAF7110, 0x8
+    .4byte ROM_BASE+0xAFF4AC
+    .incbin "baserom.gba", 0xAF711C, 0x8
+    .4byte ROM_BASE+0xAFF600
+    .incbin "baserom.gba", 0xAF7128, 0x8
+    .4byte ROM_BASE+0xAFF6AC
+    .incbin "baserom.gba", 0xAF7134, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF7140, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF714C, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF7158, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF7164, 0x8
+    .4byte ROM_BASE+0xAFF6AC
+    .incbin "baserom.gba", 0xAF7170, 0x8
+    .4byte ROM_BASE+0xAFF6AC
+    .incbin "baserom.gba", 0xAF717C, 0x8
+    .4byte ROM_BASE+0xAFF920
+    .incbin "baserom.gba", 0xAF7188, 0x8
+    .4byte ROM_BASE+0xAFF920
+    .incbin "baserom.gba", 0xAF7194, 0x2C
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF71C4, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF71D0, 0x20
+    .4byte ROM_BASE+0xB04824
+    .incbin "baserom.gba", 0xAF71F4, 0x8
+    .4byte ROM_BASE+0xB04B18
+    .incbin "baserom.gba", 0xAF7200, 0x8
+    .4byte ROM_BASE+0xAFF558
+    .incbin "baserom.gba", 0xAF720C, 0x8
+    .4byte ROM_BASE+0xAFF590
+    .incbin "baserom.gba", 0xAF7218, 0x8
+    .4byte ROM_BASE+0xAFF5C8
+    .incbin "baserom.gba", 0xAF7224, 0x8
+    .4byte ROM_BASE+0xAFF744
+    .incbin "baserom.gba", 0xAF7230, 0x8
+    .4byte ROM_BASE+0xAFF77C
+    .incbin "baserom.gba", 0xAF723C, 0x8
+    .4byte ROM_BASE+0xAFF8C0
+    .incbin "baserom.gba", 0xAF7248, 0x8
+    .4byte ROM_BASE+0xB0569C
+    .incbin "baserom.gba", 0xAF7254, 0x8
+    .4byte ROM_BASE+0xAFF958
+    .incbin "baserom.gba", 0xAF7260, 0x8
+    .4byte ROM_BASE+0xAFF990
+    .incbin "baserom.gba", 0xAF726C, 0x8
+    .4byte ROM_BASE+0xAFF9F0
+    .incbin "baserom.gba", 0xAF7278, 0x8
+    .4byte ROM_BASE+0xB0AB80
+    .incbin "baserom.gba", 0xAF7284, 0x8
+    .4byte ROM_BASE+0xB0B010
+    .incbin "baserom.gba", 0xAF7290, 0x2C
+    .4byte ROM_BASE+0xB0DB58
+    .incbin "baserom.gba", 0xAF72C0, 0x8
+    .4byte ROM_BASE+0xB0E534
+    .incbin "baserom.gba", 0xAF72CC, 0x8
+    .4byte ROM_BASE+0xAFADEC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF72DC, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF72E4, 0x8
+    .4byte ROM_BASE+0xAFAB70
+    .4byte ROM_BASE+0xAFB5BF
+    .incbin "baserom.gba", 0xAF72F4, 0x4
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF7300, 0x28
+    .4byte ROM_BASE+0xB10B74
+    .incbin "baserom.gba", 0xAF732C, 0x14
+    .4byte ROM_BASE+0xB11790
+    .incbin "baserom.gba", 0xAF7344, 0x20
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF736C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF7374, 0x14
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF738C, 0x8
+    .4byte ROM_BASE+0xAFAF6C
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF739C, 0x4
+    .4byte ROM_BASE+0xAFAF24
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF73A8, 0x4
+    .4byte ROM_BASE+0xAFAEDC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF73B4, 0x4
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAF73C0, 0x4
+    .4byte ROM_BASE+0xAFAEAC
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF73CC, 0x4
+    .4byte ROM_BASE+0xAFADA4
+    .4byte ROM_BASE+0xAFB980
+    .incbin "baserom.gba", 0xAF73D8, 0x4
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAF73E0, 0x8
+    .4byte ROM_BASE+0xB1DC5C
+    .incbin "baserom.gba", 0xAF73EC, 0x8
+    .4byte ROM_BASE+0xAFB02C
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF73FC, 0x4
+    .4byte ROM_BASE+0xAFAFB4
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF7408, 0x4
+    .4byte ROM_BASE+0xAFAFE4
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF7414, 0x4
+    .4byte ROM_BASE+0xAFB11C
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF7420, 0x4
+    .4byte ROM_BASE+0xAFB194
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF742C, 0x4
+    .4byte ROM_BASE+0xAFB1C4
+    .4byte ROM_BASE+0xAFBAA0
+    .incbin "baserom.gba", 0xAF7438, 0x4
+    .4byte ROM_BASE+0xB33DD4
+    .incbin "baserom.gba", 0xAF7440, 0x8
+    .4byte ROM_BASE+0xB35898
+    .incbin "baserom.gba", 0xAF744C, 0x8
+    .4byte ROM_BASE+0xAFAC00
+    .4byte ROM_BASE+0xAFB5BF
+    .incbin "baserom.gba", 0xAF745C, 0x64
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF74C4, 0x4
     .global gDataPtr_08AF74C8
 gDataPtr_08AF74C8:
-    .incbin "baserom.gba", 0xAF74C8, 0x600
+    .incbin "baserom.gba", 0xAF74C8, 0x10
+    .4byte ROM_BASE+0xB20B2C
+    .incbin "baserom.gba", 0xAF74DC, 0x8
+    .4byte ROM_BASE+0xAFB080
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF74EC, 0x4
+    .4byte ROM_BASE+0xAFB0A4
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF74F8, 0x4
+    .4byte ROM_BASE+0xAFB0C8
+    .4byte ROM_BASE+0xAFBA4C
+    .incbin "baserom.gba", 0xAF7504, 0x4
+    .4byte ROM_BASE+0xB13DC8
+    .incbin "baserom.gba", 0xAF750C, 0x8
+    .4byte ROM_BASE+0xB20E14
+    .incbin "baserom.gba", 0xAF7518, 0x8
+    .4byte ROM_BASE+0xB23D78
+    .incbin "baserom.gba", 0xAF7524, 0x8
+    .4byte ROM_BASE+0xAFB14C
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF7534, 0x4
+    .4byte ROM_BASE+0xAFB170
+    .4byte ROM_BASE+0xAFB9EC
+    .incbin "baserom.gba", 0xAF7540, 0x4
+    .4byte ROM_BASE+0xAFB0C8
+    .4byte ROM_BASE+0xAFBA4C
+    .incbin "baserom.gba", 0xAF754C, 0x4
+    .4byte ROM_BASE+0xB267F8
+    .incbin "baserom.gba", 0xAF7554, 0x8
+    .4byte ROM_BASE+0xB29A80
+    .incbin "baserom.gba", 0xAF7560, 0x8
+    .4byte ROM_BASE+0xB30BB4
+    .incbin "baserom.gba", 0xAF756C, 0x8
+    .4byte ROM_BASE+0xB316E0
+    .incbin "baserom.gba", 0xAF7578, 0x8
+    .4byte ROM_BASE+0xB13DC8
+    .incbin "baserom.gba", 0xAF7584, 0x8
+    .4byte ROM_BASE+0xB33898
+    .incbin "baserom.gba", 0xAF7590, 0x8
+    .4byte ROM_BASE+0xAFD410
+    .incbin "baserom.gba", 0xAF759C, 0x8
+    .4byte ROM_BASE+0xAFD7AC
+    .incbin "baserom.gba", 0xAF75A8, 0x8
+    .4byte ROM_BASE+0xAFDBF4
+    .incbin "baserom.gba", 0xAF75B4, 0x8
+    .4byte ROM_BASE+0xAFDE70
+    .incbin "baserom.gba", 0xAF75C0, 0x8
+    .4byte ROM_BASE+0xAFE018
+    .incbin "baserom.gba", 0xAF75CC, 0x8
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF75D8, 0x8
+    .4byte ROM_BASE+0xAFE4C4
+    .incbin "baserom.gba", 0xAF75E4, 0x14
+    .4byte ROM_BASE+0xAFE5D0
+    .incbin "baserom.gba", 0xAF75FC, 0x8
+    .4byte ROM_BASE+0xAFE608
+    .incbin "baserom.gba", 0xAF7608, 0x8
+    .4byte ROM_BASE+0xAFE668
+    .incbin "baserom.gba", 0xAF7614, 0x8
+    .4byte ROM_BASE+0xAFE6C8
+    .incbin "baserom.gba", 0xAF7620, 0x8
+    .4byte ROM_BASE+0xAFE728
+    .incbin "baserom.gba", 0xAF762C, 0x8
+    .4byte ROM_BASE+0xAFE760
+    .incbin "baserom.gba", 0xAF7638, 0x8
+    .4byte ROM_BASE+0xAFE80C
+    .incbin "baserom.gba", 0xAF7644, 0x8
+    .4byte ROM_BASE+0xAFE8B8
+    .incbin "baserom.gba", 0xAF7650, 0x8
+    .4byte ROM_BASE+0xB29408
+    .incbin "baserom.gba", 0xAF765C, 0x5C
+    .4byte ROM_BASE+0xAFF0CC
+    .incbin "baserom.gba", 0xAF76BC, 0x8
+    .4byte ROM_BASE+0xAFF12C
+    .incbin "baserom.gba", 0xAF76C8, 0x8
+    .4byte ROM_BASE+0xAFF164
+    .incbin "baserom.gba", 0xAF76D4, 0x8
+    .4byte ROM_BASE+0xAFF268
+    .incbin "baserom.gba", 0xAF76E0, 0x8
+    .4byte ROM_BASE+0xAFF2A0
+    .incbin "baserom.gba", 0xAF76EC, 0x8
+    .4byte ROM_BASE+0xAFF3A4
+    .incbin "baserom.gba", 0xAF76F8, 0x8
+    .4byte ROM_BASE+0xAFF3C8
+    .incbin "baserom.gba", 0xAF7704, 0x8
+    .4byte ROM_BASE+0xAFF400
+    .incbin "baserom.gba", 0xAF7710, 0x8
+    .4byte ROM_BASE+0xAFF4AC
+    .incbin "baserom.gba", 0xAF771C, 0x8
+    .4byte ROM_BASE+0xAFF600
+    .incbin "baserom.gba", 0xAF7728, 0x8
+    .4byte ROM_BASE+0xAFF6AC
+    .incbin "baserom.gba", 0xAF7734, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF7740, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF774C, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF7758, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF7764, 0x8
+    .4byte ROM_BASE+0xAFF6AC
+    .incbin "baserom.gba", 0xAF7770, 0x8
+    .4byte ROM_BASE+0xAFF6AC
+    .incbin "baserom.gba", 0xAF777C, 0x8
+    .4byte ROM_BASE+0xAFF920
+    .incbin "baserom.gba", 0xAF7788, 0x8
+    .4byte ROM_BASE+0xAFF920
+    .incbin "baserom.gba", 0xAF7794, 0x2C
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF77C4, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF77D0, 0x20
+    .4byte ROM_BASE+0xB04824
+    .incbin "baserom.gba", 0xAF77F4, 0x8
+    .4byte ROM_BASE+0xB04B18
+    .incbin "baserom.gba", 0xAF7800, 0x8
+    .4byte ROM_BASE+0xAFF558
+    .incbin "baserom.gba", 0xAF780C, 0x8
+    .4byte ROM_BASE+0xAFF590
+    .incbin "baserom.gba", 0xAF7818, 0x8
+    .4byte ROM_BASE+0xAFF5C8
+    .incbin "baserom.gba", 0xAF7824, 0x8
+    .4byte ROM_BASE+0xAFF744
+    .incbin "baserom.gba", 0xAF7830, 0x8
+    .4byte ROM_BASE+0xAFF77C
+    .incbin "baserom.gba", 0xAF783C, 0x8
+    .4byte ROM_BASE+0xAFF8C0
+    .incbin "baserom.gba", 0xAF7848, 0x8
+    .4byte ROM_BASE+0xAFF558
+    .incbin "baserom.gba", 0xAF7854, 0x8
+    .4byte ROM_BASE+0xAFF958
+    .incbin "baserom.gba", 0xAF7860, 0x8
+    .4byte ROM_BASE+0xAFF990
+    .incbin "baserom.gba", 0xAF786C, 0x8
+    .4byte ROM_BASE+0xAFF9F0
+    .incbin "baserom.gba", 0xAF7878, 0x8
+    .4byte ROM_BASE+0xB0AB80
+    .incbin "baserom.gba", 0xAF7884, 0x8
+    .4byte ROM_BASE+0xB0B010
+    .incbin "baserom.gba", 0xAF7890, 0x2C
+    .4byte ROM_BASE+0xB0DB58
+    .incbin "baserom.gba", 0xAF78C0, 0x8
+    .4byte ROM_BASE+0xB0E534
+    .incbin "baserom.gba", 0xAF78CC, 0x8
+    .4byte ROM_BASE+0xAFADEC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF78DC, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF78E4, 0x8
+    .4byte ROM_BASE+0xAFAC00
+    .4byte ROM_BASE+0xAFB5BF
+    .incbin "baserom.gba", 0xAF78F4, 0x4
+    .4byte ROM_BASE+0xAFAD50
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF7900, 0x28
+    .4byte ROM_BASE+0xB10B74
+    .incbin "baserom.gba", 0xAF792C, 0x14
+    .4byte ROM_BASE+0xB11790
+    .incbin "baserom.gba", 0xAF7944, 0x20
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF796C, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF7974, 0x14
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF798C, 0x8
+    .4byte ROM_BASE+0xAFAF6C
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF799C, 0x4
+    .4byte ROM_BASE+0xAFAF24
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF79A8, 0x4
+    .4byte ROM_BASE+0xAFAEDC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF79B4, 0x4
+    .4byte ROM_BASE+0xAFAE64
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAF79C0, 0x4
+    .4byte ROM_BASE+0xAFAEAC
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF79CC, 0x4
+    .4byte ROM_BASE+0xAFADA4
+    .4byte ROM_BASE+0xAFB980
+    .incbin "baserom.gba", 0xAF79D8, 0x4
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAF79E0, 0x8
+    .4byte ROM_BASE+0xB1DC5C
+    .incbin "baserom.gba", 0xAF79EC, 0x8
+    .4byte ROM_BASE+0xAFB02C
+    .4byte ROM_BASE+0xAFB920
+    .incbin "baserom.gba", 0xAF79FC, 0x4
+    .4byte ROM_BASE+0xAFAFB4
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF7A08, 0x4
+    .4byte ROM_BASE+0xAFAFE4
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF7A14, 0x4
+    .4byte ROM_BASE+0xAFB11C
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF7A20, 0x4
+    .4byte ROM_BASE+0xAFB194
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAF7A2C, 0x4
+    .4byte ROM_BASE+0xAFB1C4
+    .4byte ROM_BASE+0xAFBAA0
+    .incbin "baserom.gba", 0xAF7A38, 0x4
+    .4byte ROM_BASE+0xB33DD4
+    .incbin "baserom.gba", 0xAF7A40, 0x8
+    .4byte ROM_BASE+0xB35898
+    .incbin "baserom.gba", 0xAF7A4C, 0x8
+    .4byte ROM_BASE+0xAFB218
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAF7A5C, 0x4
+    .4byte ROM_BASE+0xAFB284
+    .4byte ROM_BASE+0xAFB8CC
+    .incbin "baserom.gba", 0xAF7A68, 0x58
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF7AC4, 0x4
     .global gDataPtr_08AF7AC8
 gDataPtr_08AF7AC8:
-    .incbin "baserom.gba", 0xAF7AC8, 0x600
+    .incbin "baserom.gba", 0xAF7AC8, 0xD0
+    .4byte ROM_BASE+0xAFD410
+    .incbin "baserom.gba", 0xAF7B9C, 0x38
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF7BD8, 0x17C
+    .4byte ROM_BASE+0xAFF6AC
+    .incbin "baserom.gba", 0xAF7D58, 0x17C
+    .4byte ROM_BASE+0xAFAB34
+    .4byte ROM_BASE+0xAFB55F
+    .incbin "baserom.gba", 0xAF7EDC, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAF7EE4, 0x14
+    .4byte ROM_BASE+0xAFAB94
+    .4byte ROM_BASE+0xAFB61F
+    .incbin "baserom.gba", 0xAF7F00, 0x1C
+    .4byte ROM_BASE+0xB36F90
+    .incbin "baserom.gba", 0xAF7F20, 0x8
+    .4byte ROM_BASE+0xB10B74
+    .incbin "baserom.gba", 0xAF7F2C, 0x50
+    .4byte ROM_BASE+0xAFAC48
+    .4byte ROM_BASE+0xAFB73F
+    .incbin "baserom.gba", 0xAF7F84, 0x13C
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF80C4, 0x4
     .global gDataPtr_08AF80C8
 gDataPtr_08AF80C8:
-    .incbin "baserom.gba", 0xAF80C8, 0x600
+    .incbin "baserom.gba", 0xAF80C8, 0xD0
+    .4byte ROM_BASE+0xAFD410
+    .incbin "baserom.gba", 0xAF819C, 0x38
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF81D8, 0x80
+    .4byte ROM_BASE+0xAFE964
+    .incbin "baserom.gba", 0xAF825C, 0xC8
+    .4byte ROM_BASE+0xAFF558
+    .incbin "baserom.gba", 0xAF8328, 0x20
+    .4byte ROM_BASE+0xAFF600
+    .incbin "baserom.gba", 0xAF834C, 0x170
+    .4byte ROM_BASE+0xB0DB58
+    .incbin "baserom.gba", 0xAF84C0, 0x8
+    .4byte ROM_BASE+0xAFAD14
+    .4byte ROM_BASE+0xAFB55F
+    .incbin "baserom.gba", 0xAF84D0, 0x4
+    .4byte ROM_BASE+0xAFAB34
+    .4byte ROM_BASE+0xAFB55F
+    .incbin "baserom.gba", 0xAF84DC, 0x10
+    .4byte ROM_BASE+0xAFAB70
+    .4byte ROM_BASE+0xAFB5BF
+    .incbin "baserom.gba", 0xAF84F4, 0x4
+    .4byte ROM_BASE+0xAFAB94
+    .4byte ROM_BASE+0xAFB61F
+    .incbin "baserom.gba", 0xAF8500, 0x10
+    .4byte ROM_BASE+0xB39444
+    .incbin "baserom.gba", 0xAF8514, 0x8
+    .4byte ROM_BASE+0xB36F90
+    .incbin "baserom.gba", 0xAF8520, 0x20
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF8544, 0x38
+    .4byte ROM_BASE+0xAFAC48
+    .4byte ROM_BASE+0xAFB73F
+    .incbin "baserom.gba", 0xAF8584, 0x13C
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF86C4, 0x4
     .global gDataPtr_08AF86C8
 gDataPtr_08AF86C8:
-    .incbin "baserom.gba", 0xAF86C8, 0x3644
+    .incbin "baserom.gba", 0xAF86C8, 0xDC
+    .4byte ROM_BASE+0xAFD7AC
+    .incbin "baserom.gba", 0xAF87A8, 0x2C
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF87D8, 0x2FC
+    .4byte ROM_BASE+0xAFAB34
+    .4byte ROM_BASE+0xAFB55F
+    .incbin "baserom.gba", 0xAF8ADC, 0x10
+    .4byte ROM_BASE+0xAFAB70
+    .4byte ROM_BASE+0xAFB5BF
+    .incbin "baserom.gba", 0xAF8AF4, 0x28
+    .4byte ROM_BASE+0xB36F90
+    .incbin "baserom.gba", 0xAF8B20, 0x5C
+    .4byte ROM_BASE+0xAFACC0
+    .4byte ROM_BASE+0xAFB73F
+    .incbin "baserom.gba", 0xAF8B84, 0x4
+    .4byte ROM_BASE+0xAFAC24
+    .4byte ROM_BASE+0xAFB61F
+    .incbin "baserom.gba", 0xAF8B90, 0x130
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF8CC4, 0x68
+    .4byte ROM_BASE+0xAFBB1C
+    .incbin "baserom.gba", 0xAF8D30, 0x8
+    .4byte ROM_BASE+0xAFBB2C
+    .incbin "baserom.gba", 0xAF8D3C, 0x8
+    .4byte ROM_BASE+0xAFBB3C
+    .incbin "baserom.gba", 0xAF8D48, 0x8
+    .4byte ROM_BASE+0xAFBB4C
+    .incbin "baserom.gba", 0xAF8D54, 0x8
+    .4byte ROM_BASE+0xAFBB5C
+    .incbin "baserom.gba", 0xAF8D60, 0x8
+    .4byte ROM_BASE+0xAFBB6C
+    .incbin "baserom.gba", 0xAF8D6C, 0x8
+    .4byte ROM_BASE+0xAFBB7C
+    .incbin "baserom.gba", 0xAF8D78, 0x20
+    .4byte ROM_BASE+0xAFD410
+    .incbin "baserom.gba", 0xAF8D9C, 0x8
+    .4byte ROM_BASE+0xAFD7AC
+    .incbin "baserom.gba", 0xAF8DA8, 0x8
+    .4byte ROM_BASE+0xAFDBF4
+    .incbin "baserom.gba", 0xAF8DB4, 0x8
+    .4byte ROM_BASE+0xAFDE70
+    .incbin "baserom.gba", 0xAF8DC0, 0x8
+    .4byte ROM_BASE+0xAFE018
+    .incbin "baserom.gba", 0xAF8DCC, 0x8
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF8DD8, 0x8
+    .4byte ROM_BASE+0xAFE4C4
+    .incbin "baserom.gba", 0xAF8DE4, 0x8
+    .4byte ROM_BASE+0xAFE570
+    .incbin "baserom.gba", 0xAF8DF0, 0x8
+    .4byte ROM_BASE+0xAFE5D0
+    .incbin "baserom.gba", 0xAF8DFC, 0x8
+    .4byte ROM_BASE+0xAFE608
+    .incbin "baserom.gba", 0xAF8E08, 0x8
+    .4byte ROM_BASE+0xAFE668
+    .incbin "baserom.gba", 0xAF8E14, 0x8
+    .4byte ROM_BASE+0xAFE6C8
+    .incbin "baserom.gba", 0xAF8E20, 0x8
+    .4byte ROM_BASE+0xAFE728
+    .incbin "baserom.gba", 0xAF8E2C, 0x8
+    .4byte ROM_BASE+0xAFE760
+    .incbin "baserom.gba", 0xAF8E38, 0x8
+    .4byte ROM_BASE+0xAFE80C
+    .incbin "baserom.gba", 0xAF8E44, 0x8
+    .4byte ROM_BASE+0xAFE8B8
+    .incbin "baserom.gba", 0xAF8E50, 0x8
+    .4byte ROM_BASE+0xAFE964
+    .incbin "baserom.gba", 0xAF8E5C, 0x8
+    .4byte ROM_BASE+0xAFEBBC
+    .incbin "baserom.gba", 0xAF8E68, 0x8
+    .4byte ROM_BASE+0xAFEC1C
+    .incbin "baserom.gba", 0xAF8E74, 0x8
+    .4byte ROM_BASE+0xAFECCC
+    .incbin "baserom.gba", 0xAF8E80, 0x8
+    .4byte ROM_BASE+0xAFEDC4
+    .incbin "baserom.gba", 0xAF8E8C, 0x8
+    .4byte ROM_BASE+0xAFEE48
+    .incbin "baserom.gba", 0xAF8E98, 0x8
+    .4byte ROM_BASE+0xAFEF4C
+    .incbin "baserom.gba", 0xAF8EA4, 0x8
+    .4byte ROM_BASE+0xAFEF70
+    .incbin "baserom.gba", 0xAF8EB0, 0x8
+    .4byte ROM_BASE+0xAFF0CC
+    .incbin "baserom.gba", 0xAF8EBC, 0x8
+    .4byte ROM_BASE+0xAFF12C
+    .incbin "baserom.gba", 0xAF8EC8, 0x8
+    .4byte ROM_BASE+0xAFF164
+    .incbin "baserom.gba", 0xAF8ED4, 0x8
+    .4byte ROM_BASE+0xAFF268
+    .incbin "baserom.gba", 0xAF8EE0, 0x8
+    .4byte ROM_BASE+0xAFF2A0
+    .incbin "baserom.gba", 0xAF8EEC, 0x8
+    .4byte ROM_BASE+0xAFF3A4
+    .incbin "baserom.gba", 0xAF8EF8, 0x8
+    .4byte ROM_BASE+0xAFF3C8
+    .incbin "baserom.gba", 0xAF8F04, 0x8
+    .4byte ROM_BASE+0xAFF400
+    .incbin "baserom.gba", 0xAF8F10, 0x8
+    .4byte ROM_BASE+0xAFF4AC
+    .incbin "baserom.gba", 0xAF8F1C, 0x8
+    .4byte ROM_BASE+0xAFF558
+    .incbin "baserom.gba", 0xAF8F28, 0x8
+    .4byte ROM_BASE+0xAFF590
+    .incbin "baserom.gba", 0xAF8F34, 0x8
+    .4byte ROM_BASE+0xAFF5C8
+    .incbin "baserom.gba", 0xAF8F40, 0x8
+    .4byte ROM_BASE+0xAFF600
+    .incbin "baserom.gba", 0xAF8F4C, 0x8
+    .4byte ROM_BASE+0xAFF6AC
+    .incbin "baserom.gba", 0xAF8F58, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF8F64, 0x8
+    .4byte ROM_BASE+0xAFF744
+    .incbin "baserom.gba", 0xAF8F70, 0x8
+    .4byte ROM_BASE+0xAFF77C
+    .incbin "baserom.gba", 0xAF8F7C, 0x8
+    .4byte ROM_BASE+0xAFF8C0
+    .incbin "baserom.gba", 0xAF8F88, 0x8
+    .4byte ROM_BASE+0xAFF920
+    .incbin "baserom.gba", 0xAF8F94, 0x8
+    .4byte ROM_BASE+0xAFF958
+    .incbin "baserom.gba", 0xAF8FA0, 0x8
+    .4byte ROM_BASE+0xAFF990
+    .incbin "baserom.gba", 0xAF8FAC, 0x8
+    .4byte ROM_BASE+0xAFF9F0
+    .incbin "baserom.gba", 0xAF8FB8, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF8FC4, 0x8
+    .4byte ROM_BASE+0xAFFB80
+    .incbin "baserom.gba", 0xAF8FD0, 0x8
+    .4byte ROM_BASE+0xAFFFC0
+    .incbin "baserom.gba", 0xAF8FDC, 0x8
+    .4byte ROM_BASE+0xB04654
+    .incbin "baserom.gba", 0xAF8FE8, 0x8
+    .4byte ROM_BASE+0xB04824
+    .incbin "baserom.gba", 0xAF8FF4, 0x8
+    .4byte ROM_BASE+0xB04B18
+    .incbin "baserom.gba", 0xAF9000, 0x8
+    .4byte ROM_BASE+0xB0569C
+    .incbin "baserom.gba", 0xAF900C, 0x8
+    .4byte ROM_BASE+0xB05CD8
+    .incbin "baserom.gba", 0xAF9018, 0x2C
+    .4byte ROM_BASE+0xB3B72C
+    .incbin "baserom.gba", 0xAF9048, 0x8
+    .4byte ROM_BASE+0xB3E140
+    .incbin "baserom.gba", 0xAF9054, 0x8
+    .4byte ROM_BASE+0xB06A38
+    .incbin "baserom.gba", 0xAF9060, 0x8
+    .4byte ROM_BASE+0xAFF5C8
+    .incbin "baserom.gba", 0xAF906C, 0x8
+    .4byte ROM_BASE+0xB41824
+    .incbin "baserom.gba", 0xAF9078, 0x20
+    .4byte ROM_BASE+0xB0AB80
+    .incbin "baserom.gba", 0xAF909C, 0x8
+    .4byte ROM_BASE+0xB0B010
+    .incbin "baserom.gba", 0xAF90A8, 0x8
+    .4byte ROM_BASE+0xB0C840
+    .incbin "baserom.gba", 0xAF90B4, 0x98
+    .4byte ROM_BASE+0xB46338
+    .incbin "baserom.gba", 0xAF9150, 0x2C
+    .4byte ROM_BASE+0xAFF590
+    .incbin "baserom.gba", 0xAF9180, 0x8
+    .4byte ROM_BASE+0xAFF744
+    .incbin "baserom.gba", 0xAF918C, 0x8
+    .4byte ROM_BASE+0xAFEDC4
+    .incbin "baserom.gba", 0xAF9198, 0x80
+    .4byte ROM_BASE+0xB4896C
+    .incbin "baserom.gba", 0xAF921C, 0x8
+    .4byte ROM_BASE+0xB4BF20
+    .incbin "baserom.gba", 0xAF9228, 0x8
+    .4byte ROM_BASE+0xB54F2C
+    .incbin "baserom.gba", 0xAF9234, 0x8
+    .4byte ROM_BASE+0xB5E660
+    .incbin "baserom.gba", 0xAF9240, 0x20
+    .4byte ROM_BASE+0xB65F10
+    .incbin "baserom.gba", 0xAF9264, 0x14
+    .4byte ROM_BASE+0xB6850C
+    .incbin "baserom.gba", 0xAF927C, 0x20
+    .4byte ROM_BASE+0xB69D70
+    .incbin "baserom.gba", 0xAF92A0, 0x20
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAF92C4, 0x68
+    .4byte ROM_BASE+0xB760F8
+    .incbin "baserom.gba", 0xAF9330, 0x8
+    .4byte ROM_BASE+0xB79520
+    .incbin "baserom.gba", 0xAF933C, 0x8
+    .4byte ROM_BASE+0xB7E8DC
+    .incbin "baserom.gba", 0xAF9348, 0x8
+    .4byte ROM_BASE+0xB85370
+    .incbin "baserom.gba", 0xAF9354, 0x8
+    .4byte ROM_BASE+0xB8C084
+    .incbin "baserom.gba", 0xAF9360, 0x8
+    .4byte ROM_BASE+0xB934AC
+    .incbin "baserom.gba", 0xAF936C, 0x8
+    .4byte ROM_BASE+0xB9C124
+    .incbin "baserom.gba", 0xAF9378, 0x20
+    .4byte ROM_BASE+0xAFD410
+    .incbin "baserom.gba", 0xAF939C, 0x8
+    .4byte ROM_BASE+0xAFD7AC
+    .incbin "baserom.gba", 0xAF93A8, 0x8
+    .4byte ROM_BASE+0xAFDBF4
+    .incbin "baserom.gba", 0xAF93B4, 0x8
+    .4byte ROM_BASE+0xAFDE70
+    .incbin "baserom.gba", 0xAF93C0, 0x8
+    .4byte ROM_BASE+0xAFE018
+    .incbin "baserom.gba", 0xAF93CC, 0x8
+    .4byte ROM_BASE+0xAFE30C
+    .incbin "baserom.gba", 0xAF93D8, 0x8
+    .4byte ROM_BASE+0xAFE4C4
+    .incbin "baserom.gba", 0xAF93E4, 0x8
+    .4byte ROM_BASE+0xAFE570
+    .incbin "baserom.gba", 0xAF93F0, 0x8
+    .4byte ROM_BASE+0xAFE5D0
+    .incbin "baserom.gba", 0xAF93FC, 0x8
+    .4byte ROM_BASE+0xAFE608
+    .incbin "baserom.gba", 0xAF9408, 0x8
+    .4byte ROM_BASE+0xAFE668
+    .incbin "baserom.gba", 0xAF9414, 0x8
+    .4byte ROM_BASE+0xAFE6C8
+    .incbin "baserom.gba", 0xAF9420, 0x8
+    .4byte ROM_BASE+0xAFE728
+    .incbin "baserom.gba", 0xAF942C, 0x8
+    .4byte ROM_BASE+0xAFE760
+    .incbin "baserom.gba", 0xAF9438, 0x8
+    .4byte ROM_BASE+0xAFE80C
+    .incbin "baserom.gba", 0xAF9444, 0x8
+    .4byte ROM_BASE+0xAFE8B8
+    .incbin "baserom.gba", 0xAF9450, 0x8
+    .4byte ROM_BASE+0xAFE964
+    .incbin "baserom.gba", 0xAF945C, 0x8
+    .4byte ROM_BASE+0xAFEBBC
+    .incbin "baserom.gba", 0xAF9468, 0x8
+    .4byte ROM_BASE+0xAFEC1C
+    .incbin "baserom.gba", 0xAF9474, 0x8
+    .4byte ROM_BASE+0xAFECCC
+    .incbin "baserom.gba", 0xAF9480, 0x8
+    .4byte ROM_BASE+0xAFEDC4
+    .incbin "baserom.gba", 0xAF948C, 0x8
+    .4byte ROM_BASE+0xAFEE48
+    .incbin "baserom.gba", 0xAF9498, 0x8
+    .4byte ROM_BASE+0xAFEF4C
+    .incbin "baserom.gba", 0xAF94A4, 0x8
+    .4byte ROM_BASE+0xAFEF70
+    .incbin "baserom.gba", 0xAF94B0, 0x8
+    .4byte ROM_BASE+0xAFF0CC
+    .incbin "baserom.gba", 0xAF94BC, 0x8
+    .4byte ROM_BASE+0xAFF12C
+    .incbin "baserom.gba", 0xAF94C8, 0x8
+    .4byte ROM_BASE+0xAFF164
+    .incbin "baserom.gba", 0xAF94D4, 0x8
+    .4byte ROM_BASE+0xAFF268
+    .incbin "baserom.gba", 0xAF94E0, 0x8
+    .4byte ROM_BASE+0xAFF2A0
+    .incbin "baserom.gba", 0xAF94EC, 0x8
+    .4byte ROM_BASE+0xAFF3A4
+    .incbin "baserom.gba", 0xAF94F8, 0x8
+    .4byte ROM_BASE+0xAFF3C8
+    .incbin "baserom.gba", 0xAF9504, 0x8
+    .4byte ROM_BASE+0xAFF400
+    .incbin "baserom.gba", 0xAF9510, 0x8
+    .4byte ROM_BASE+0xAFF4AC
+    .incbin "baserom.gba", 0xAF951C, 0x8
+    .4byte ROM_BASE+0xAFF558
+    .incbin "baserom.gba", 0xAF9528, 0x8
+    .4byte ROM_BASE+0xAFF590
+    .incbin "baserom.gba", 0xAF9534, 0x8
+    .4byte ROM_BASE+0xAFF5C8
+    .incbin "baserom.gba", 0xAF9540, 0x8
+    .4byte ROM_BASE+0xAFF600
+    .incbin "baserom.gba", 0xAF954C, 0x8
+    .4byte ROM_BASE+0xAFF6AC
+    .incbin "baserom.gba", 0xAF9558, 0x8
+    .4byte ROM_BASE+0xAFF70C
+    .incbin "baserom.gba", 0xAF9564, 0x8
+    .4byte ROM_BASE+0xAFF744
+    .incbin "baserom.gba", 0xAF9570, 0x8
+    .4byte ROM_BASE+0xAFF77C
+    .incbin "baserom.gba", 0xAF957C, 0x8
+    .4byte ROM_BASE+0xAFF8C0
+    .incbin "baserom.gba", 0xAF9588, 0x8
+    .4byte ROM_BASE+0xAFF920
+    .incbin "baserom.gba", 0xAF9594, 0x8
+    .4byte ROM_BASE+0xAFF958
+    .incbin "baserom.gba", 0xAF95A0, 0x8
+    .4byte ROM_BASE+0xAFF990
+    .incbin "baserom.gba", 0xAF95AC, 0x8
+    .4byte ROM_BASE+0xAFF9F0
+    .incbin "baserom.gba", 0xAF95B8, 0x8
+    .4byte ROM_BASE+0xAFFA50
+    .incbin "baserom.gba", 0xAF95C4, 0x8
+    .4byte ROM_BASE+0xBA1040
+    .incbin "baserom.gba", 0xAF95D0, 0x8
+    .4byte ROM_BASE+0xBA6CFC
+    .incbin "baserom.gba", 0xAF95DC, 0x8
+    .4byte ROM_BASE+0xBA8530
+    .incbin "baserom.gba", 0xAF95E8, 0x8
+    .4byte ROM_BASE+0xBA97DC
+    .incbin "baserom.gba", 0xAF95F4, 0x8
+    .4byte ROM_BASE+0xBA983C
+    .incbin "baserom.gba", 0xAF9600, 0x8
+    .4byte ROM_BASE+0xB0569C
+    .incbin "baserom.gba", 0xAF960C, 0x8
+    .4byte ROM_BASE+0xB05CD8
+    .incbin "baserom.gba", 0xAF9618, 0x14
+    .4byte ROM_BASE+0xBAB904
+    .incbin "baserom.gba", 0xAF9630, 0x8
+    .4byte ROM_BASE+0xBB0098
+    .incbin "baserom.gba", 0xAF963C, 0x8
+    .4byte ROM_BASE+0xB3B72C
+    .incbin "baserom.gba", 0xAF9648, 0x8
+    .4byte ROM_BASE+0xB3E140
+    .incbin "baserom.gba", 0xAF9654, 0x8
+    .4byte ROM_BASE+0xB06A38
+    .incbin "baserom.gba", 0xAF9660, 0x8
+    .4byte ROM_BASE+0xAFF5C8
+    .incbin "baserom.gba", 0xAF966C, 0x8
+    .4byte ROM_BASE+0xB41824
+    .incbin "baserom.gba", 0xAF9678, 0x8
+    .4byte ROM_BASE+0xBB110C
+    .incbin "baserom.gba", 0xAF9684, 0x8
+    .4byte ROM_BASE+0xBB28F4
+    .incbin "baserom.gba", 0xAF9690, 0x8
+    .4byte ROM_BASE+0xB0AB80
+    .incbin "baserom.gba", 0xAF969C, 0x8
+    .4byte ROM_BASE+0xB0B010
+    .incbin "baserom.gba", 0xAF96A8, 0x8
+    .4byte ROM_BASE+0xB0C840
+    .incbin "baserom.gba", 0xAF96B4, 0x38
+    .4byte ROM_BASE+0xBB51AC
+    .incbin "baserom.gba", 0xAF96F0, 0x8
+    .4byte ROM_BASE+0xBB6824
+    .incbin "baserom.gba", 0xAF96FC, 0x8
+    .4byte ROM_BASE+0xBBBD14
+    .incbin "baserom.gba", 0xAF9708, 0x8
+    .4byte ROM_BASE+0xBC42D0
+    .incbin "baserom.gba", 0xAF9714, 0x8
+    .4byte ROM_BASE+0xBCA684
+    .incbin "baserom.gba", 0xAF9720, 0x2C
+    .4byte ROM_BASE+0xB46338
+    .incbin "baserom.gba", 0xAF9750, 0x14
+    .4byte ROM_BASE+0xBCDCF4
+    .incbin "baserom.gba", 0xAF9768, 0x14
+    .4byte ROM_BASE+0xAFF590
+    .incbin "baserom.gba", 0xAF9780, 0x8
+    .4byte ROM_BASE+0xAFF744
+    .incbin "baserom.gba", 0xAF978C, 0x8
+    .4byte ROM_BASE+0xAFEDC4
+    .incbin "baserom.gba", 0xAF9798, 0x8
+    .4byte ROM_BASE+0xBD6E50
+    .incbin "baserom.gba", 0xAF97A4, 0x8
+    .4byte ROM_BASE+0xBD7FF4
+    .incbin "baserom.gba", 0xAF97B0, 0x8
+    .4byte ROM_BASE+0xBD98A8
+    .incbin "baserom.gba", 0xAF97BC, 0x8
+    .4byte ROM_BASE+0xBDABBC
+    .incbin "baserom.gba", 0xAF97C8, 0x8
+    .4byte ROM_BASE+0xBDD0F4
+    .incbin "baserom.gba", 0xAF97D4, 0x8
+    .4byte ROM_BASE+0xBE05EC
+    .incbin "baserom.gba", 0xAF97E0, 0x8
+    .4byte ROM_BASE+0xBE1D08
+    .incbin "baserom.gba", 0xAF97EC, 0x8
+    .4byte ROM_BASE+0xBE1E64
+    .incbin "baserom.gba", 0xAF97F8, 0x8
+    .4byte ROM_BASE+0xBE2ED0
+    .incbin "baserom.gba", 0xAF9804, 0x8
+    .4byte ROM_BASE+0xBEBD64
+    .incbin "baserom.gba", 0xAF9810, 0x8
+    .4byte ROM_BASE+0xB4896C
+    .incbin "baserom.gba", 0xAF981C, 0x8
+    .4byte ROM_BASE+0xB4BF20
+    .incbin "baserom.gba", 0xAF9828, 0x8
+    .4byte ROM_BASE+0xB54F2C
+    .incbin "baserom.gba", 0xAF9834, 0x8
+    .4byte ROM_BASE+0xB5E660
+    .incbin "baserom.gba", 0xAF9840, 0x8
+    .4byte ROM_BASE+0xBECB40
+    .incbin "baserom.gba", 0xAF984C, 0x8
+    .4byte ROM_BASE+0xBEF494
+    .incbin "baserom.gba", 0xAF9858, 0x8
+    .4byte ROM_BASE+0xB65F10
+    .incbin "baserom.gba", 0xAF9864, 0x8
+    .4byte ROM_BASE+0xBF2234
+    .incbin "baserom.gba", 0xAF9870, 0x8
+    .4byte ROM_BASE+0xBF762C
+    .incbin "baserom.gba", 0xAF987C, 0x8
+    .4byte ROM_BASE+0xBF8398
+    .incbin "baserom.gba", 0xAF9888, 0x8
+    .4byte ROM_BASE+0xBFC0C4
+    .incbin "baserom.gba", 0xAF9894, 0x8
+    .4byte ROM_BASE+0xB69D70
+    .incbin "baserom.gba", 0xAF98A0, 0x8
+    .4byte ROM_BASE+0xC03598
+    .incbin "baserom.gba", 0xAF98AC, 0x8
+    .4byte ROM_BASE+0xC076BC
+    .incbin "baserom.gba", 0xAF98B8, 0x8
+    .4byte ROM_BASE+0xC14918
+    .incbin "baserom.gba", 0xAF98C4, 0x80
+    .4byte ROM_BASE+0xAFBB0C
+    .incbin "baserom.gba", 0xAF9948, 0x8
+    .4byte ROM_BASE+0xAFBB1C
+    .incbin "baserom.gba", 0xAF9954, 0x8
+    .4byte ROM_BASE+0xAFBB2C
+    .incbin "baserom.gba", 0xAF9960, 0x8
+    .4byte ROM_BASE+0xAFBB3C
+    .incbin "baserom.gba", 0xAF996C, 0x8
+    .4byte ROM_BASE+0xAFBB4C
+    .incbin "baserom.gba", 0xAF9978, 0x8
+    .4byte ROM_BASE+0xAFBB5C
+    .incbin "baserom.gba", 0xAF9984, 0x8
+    .4byte ROM_BASE+0xAFBB6C
+    .incbin "baserom.gba", 0xAF9990, 0x8
+    .4byte ROM_BASE+0xAFBB7C
+    .incbin "baserom.gba", 0xAF999C, 0x8
+    .4byte ROM_BASE+0xAFBB8C
+    .incbin "baserom.gba", 0xAF99A8, 0x8
+    .4byte ROM_BASE+0xAFBB9C
+    .incbin "baserom.gba", 0xAF99B4, 0x8
+    .4byte ROM_BASE+0xAFBBAC
+    .incbin "baserom.gba", 0xAF99C0, 0x8
+    .4byte ROM_BASE+0xAFBBBC
+    .incbin "baserom.gba", 0xAF99CC, 0x8
+    .4byte ROM_BASE+0xAFBBCC
+    .incbin "baserom.gba", 0xAF99D8, 0x8
+    .4byte ROM_BASE+0xAFBBDC
+    .incbin "baserom.gba", 0xAF99E4, 0x8
+    .4byte ROM_BASE+0xAFBBEC
+    .incbin "baserom.gba", 0xAF99F0, 0x8
+    .4byte ROM_BASE+0xAFBBFC
+    .incbin "baserom.gba", 0xAF99FC, 0x8
+    .4byte ROM_BASE+0xAFBC0C
+    .incbin "baserom.gba", 0xAF9A08, 0x8
+    .4byte ROM_BASE+0xAFBC1C
+    .incbin "baserom.gba", 0xAF9A14, 0x8
+    .4byte ROM_BASE+0xAFBC2C
+    .incbin "baserom.gba", 0xAF9A20, 0x8
+    .4byte ROM_BASE+0xAFBC3C
+    .incbin "baserom.gba", 0xAF9A2C, 0x8
+    .4byte ROM_BASE+0xAFBC4C
+    .incbin "baserom.gba", 0xAF9A38, 0x8
+    .4byte ROM_BASE+0xAFBC5C
+    .incbin "baserom.gba", 0xAF9A44, 0x8
+    .4byte ROM_BASE+0xAFBC6C
+    .incbin "baserom.gba", 0xAF9A50, 0x8
+    .4byte ROM_BASE+0xAFBC7C
+    .incbin "baserom.gba", 0xAF9A5C, 0x8
+    .4byte ROM_BASE+0xAFBC8C
+    .incbin "baserom.gba", 0xAF9A68, 0x8
+    .4byte ROM_BASE+0xAFBC9C
+    .incbin "baserom.gba", 0xAF9A74, 0x8
+    .4byte ROM_BASE+0xAFBCAC
+    .incbin "baserom.gba", 0xAF9A80, 0x8
+    .4byte ROM_BASE+0xAFBCBC
+    .incbin "baserom.gba", 0xAF9A8C, 0x8
+    .4byte ROM_BASE+0xAFBCCC
+    .incbin "baserom.gba", 0xAF9A98, 0x8
+    .4byte ROM_BASE+0xAFBCDC
+    .incbin "baserom.gba", 0xAF9AA4, 0x8
+    .4byte ROM_BASE+0xAFBCEC
+    .incbin "baserom.gba", 0xAF9AB0, 0x8
+    .4byte ROM_BASE+0xAFBCFC
+    .incbin "baserom.gba", 0xAF9ABC, 0x68
+    .4byte ROM_BASE+0xAFBB0C
+    .incbin "baserom.gba", 0xAF9B28, 0x8
+    .4byte ROM_BASE+0xAFBB1C
+    .incbin "baserom.gba", 0xAF9B34, 0x8
+    .4byte ROM_BASE+0xAFBB2C
+    .incbin "baserom.gba", 0xAF9B40, 0x8
+    .4byte ROM_BASE+0xAFBB3C
+    .incbin "baserom.gba", 0xAF9B4C, 0x8
+    .4byte ROM_BASE+0xAFBB4C
+    .incbin "baserom.gba", 0xAF9B58, 0x8
+    .4byte ROM_BASE+0xAFBB5C
+    .incbin "baserom.gba", 0xAF9B64, 0x8
+    .4byte ROM_BASE+0xAFBB6C
+    .incbin "baserom.gba", 0xAF9B70, 0x8
+    .4byte ROM_BASE+0xAFBB7C
+    .incbin "baserom.gba", 0xAF9B7C, 0x8
+    .4byte ROM_BASE+0xAFBB8C
+    .incbin "baserom.gba", 0xAF9B88, 0x8
+    .4byte ROM_BASE+0xAFBB9C
+    .incbin "baserom.gba", 0xAF9B94, 0x8
+    .4byte ROM_BASE+0xAFBBAC
+    .incbin "baserom.gba", 0xAF9BA0, 0x8
+    .4byte ROM_BASE+0xAFBBBC
+    .incbin "baserom.gba", 0xAF9BAC, 0x8
+    .4byte ROM_BASE+0xAFBBCC
+    .incbin "baserom.gba", 0xAF9BB8, 0x8
+    .4byte ROM_BASE+0xAFBBDC
+    .incbin "baserom.gba", 0xAF9BC4, 0x8
+    .4byte ROM_BASE+0xAFBBEC
+    .incbin "baserom.gba", 0xAF9BD0, 0x8
+    .4byte ROM_BASE+0xAFBBFC
+    .incbin "baserom.gba", 0xAF9BDC, 0x8
+    .4byte ROM_BASE+0xAFBC0C
+    .incbin "baserom.gba", 0xAF9BE8, 0x8
+    .4byte ROM_BASE+0xAFBC1C
+    .incbin "baserom.gba", 0xAF9BF4, 0x8
+    .4byte ROM_BASE+0xAFBC2C
+    .incbin "baserom.gba", 0xAF9C00, 0x8
+    .4byte ROM_BASE+0xAFBC3C
+    .incbin "baserom.gba", 0xAF9C0C, 0x8
+    .4byte ROM_BASE+0xAFBC4C
+    .incbin "baserom.gba", 0xAF9C18, 0x8
+    .4byte ROM_BASE+0xAFBC5C
+    .incbin "baserom.gba", 0xAF9C24, 0x8
+    .4byte ROM_BASE+0xAFBC6C
+    .incbin "baserom.gba", 0xAF9C30, 0x8
+    .4byte ROM_BASE+0xAFBC7C
+    .incbin "baserom.gba", 0xAF9C3C, 0x8
+    .4byte ROM_BASE+0xAFBC8C
+    .incbin "baserom.gba", 0xAF9C48, 0x8
+    .4byte ROM_BASE+0xAFBC9C
+    .incbin "baserom.gba", 0xAF9C54, 0x8
+    .4byte ROM_BASE+0xAFBCAC
+    .incbin "baserom.gba", 0xAF9C60, 0x8
+    .4byte ROM_BASE+0xAFBCBC
+    .incbin "baserom.gba", 0xAF9C6C, 0x8
+    .4byte ROM_BASE+0xAFBCCC
+    .incbin "baserom.gba", 0xAF9C78, 0x8
+    .4byte ROM_BASE+0xAFBCDC
+    .incbin "baserom.gba", 0xAF9C84, 0x8
+    .4byte ROM_BASE+0xAFBCEC
+    .incbin "baserom.gba", 0xAF9C90, 0x8
+    .4byte ROM_BASE+0xAFBCFC
+    .incbin "baserom.gba", 0xAF9C9C, 0x68
+    .4byte ROM_BASE+0xAFBB0C
+    .incbin "baserom.gba", 0xAF9D08, 0x8
+    .4byte ROM_BASE+0xAFBB1C
+    .incbin "baserom.gba", 0xAF9D14, 0x8
+    .4byte ROM_BASE+0xAFBB2C
+    .incbin "baserom.gba", 0xAF9D20, 0x8
+    .4byte ROM_BASE+0xAFBB3C
+    .incbin "baserom.gba", 0xAF9D2C, 0x8
+    .4byte ROM_BASE+0xAFBB4C
+    .incbin "baserom.gba", 0xAF9D38, 0x8
+    .4byte ROM_BASE+0xAFBB5C
+    .incbin "baserom.gba", 0xAF9D44, 0x8
+    .4byte ROM_BASE+0xAFBB6C
+    .incbin "baserom.gba", 0xAF9D50, 0x8
+    .4byte ROM_BASE+0xAFBB7C
+    .incbin "baserom.gba", 0xAF9D5C, 0x8
+    .4byte ROM_BASE+0xAFBB8C
+    .incbin "baserom.gba", 0xAF9D68, 0x8
+    .4byte ROM_BASE+0xAFBB9C
+    .incbin "baserom.gba", 0xAF9D74, 0x8
+    .4byte ROM_BASE+0xAFBBAC
+    .incbin "baserom.gba", 0xAF9D80, 0x8
+    .4byte ROM_BASE+0xAFBBBC
+    .incbin "baserom.gba", 0xAF9D8C, 0x8
+    .4byte ROM_BASE+0xAFBBCC
+    .incbin "baserom.gba", 0xAF9D98, 0x8
+    .4byte ROM_BASE+0xAFBBDC
+    .incbin "baserom.gba", 0xAF9DA4, 0x8
+    .4byte ROM_BASE+0xAFBBEC
+    .incbin "baserom.gba", 0xAF9DB0, 0x8
+    .4byte ROM_BASE+0xAFBBFC
+    .incbin "baserom.gba", 0xAF9DBC, 0x8
+    .4byte ROM_BASE+0xAFBC0C
+    .incbin "baserom.gba", 0xAF9DC8, 0x8
+    .4byte ROM_BASE+0xAFBC1C
+    .incbin "baserom.gba", 0xAF9DD4, 0x8
+    .4byte ROM_BASE+0xAFBC2C
+    .incbin "baserom.gba", 0xAF9DE0, 0x8
+    .4byte ROM_BASE+0xAFBC3C
+    .incbin "baserom.gba", 0xAF9DEC, 0x8
+    .4byte ROM_BASE+0xAFBC4C
+    .incbin "baserom.gba", 0xAF9DF8, 0x8
+    .4byte ROM_BASE+0xAFBC5C
+    .incbin "baserom.gba", 0xAF9E04, 0x8
+    .4byte ROM_BASE+0xAFBC6C
+    .incbin "baserom.gba", 0xAF9E10, 0x8
+    .4byte ROM_BASE+0xAFBC7C
+    .incbin "baserom.gba", 0xAF9E1C, 0x8
+    .4byte ROM_BASE+0xAFBC8C
+    .incbin "baserom.gba", 0xAF9E28, 0x8
+    .4byte ROM_BASE+0xAFBC9C
+    .incbin "baserom.gba", 0xAF9E34, 0x8
+    .4byte ROM_BASE+0xAFBCAC
+    .incbin "baserom.gba", 0xAF9E40, 0x8
+    .4byte ROM_BASE+0xAFBCBC
+    .incbin "baserom.gba", 0xAF9E4C, 0x8
+    .4byte ROM_BASE+0xAFBCCC
+    .incbin "baserom.gba", 0xAF9E58, 0x8
+    .4byte ROM_BASE+0xAFBCDC
+    .incbin "baserom.gba", 0xAF9E64, 0x8
+    .4byte ROM_BASE+0xAFBCEC
+    .incbin "baserom.gba", 0xAF9E70, 0x8
+    .4byte ROM_BASE+0xAFBCFC
+    .incbin "baserom.gba", 0xAF9E7C, 0x104
+    .4byte ROM_BASE+0xB13DC8
+    .incbin "baserom.gba", 0xAF9F84, 0x38
+    .4byte ROM_BASE+0xAFB0C8
+    .4byte ROM_BASE+0xAFBA4C
+    .incbin "baserom.gba", 0xAF9FC4, 0x310
+    .4byte ROM_BASE+0xB06A38
+    .incbin "baserom.gba", 0xAFA2D8, 0x74
+    .4byte ROM_BASE+0xAFADEC
+    .4byte ROM_BASE+0xAFB80C
+    .incbin "baserom.gba", 0xAFA354, 0x88
+    .4byte ROM_BASE+0xAFAE34
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAFA3E4, 0x4
+    .4byte ROM_BASE+0xB10574
+    .incbin "baserom.gba", 0xAFA3EC, 0x68
+    .4byte ROM_BASE+0xC1958C
+    .incbin "baserom.gba", 0xAFA458, 0x38
+    .4byte ROM_BASE+0xAFB11C
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAFA498, 0x4
+    .4byte ROM_BASE+0xAFB194
+    .4byte ROM_BASE+0xAFB86C
+    .incbin "baserom.gba", 0xAFA4A4, 0x40
+    .4byte ROM_BASE+0xBF2234
+    .incbin "baserom.gba", 0xAFA4E8, 0x50
+    .4byte ROM_BASE+0xAEAD84
+    .incbin "baserom.gba", 0xAFA53C, 0x68
+    .4byte ROM_BASE+0xB760F8
+    .incbin "baserom.gba", 0xAFA5A8, 0xB0
+    .4byte ROM_BASE+0xAFE4C4
+    .incbin "baserom.gba", 0xAFA65C, 0x8
+    .4byte ROM_BASE+0xAFE570
+    .incbin "baserom.gba", 0xAFA668, 0x74
+    .4byte ROM_BASE+0xAFEBBC
+    .incbin "baserom.gba", 0xAFA6E0, 0x8
+    .4byte ROM_BASE+0xAFEC1C
+    .incbin "baserom.gba", 0xAFA6EC, 0x8
+    .4byte ROM_BASE+0xAFECCC
+    .incbin "baserom.gba", 0xAFA6F8, 0x8
+    .4byte ROM_BASE+0xAFEDC4
+    .incbin "baserom.gba", 0xAFA704, 0x8
+    .4byte ROM_BASE+0xAFEE48
+    .incbin "baserom.gba", 0xAFA710, 0x8
+    .4byte ROM_BASE+0xAFEF4C
+    .incbin "baserom.gba", 0xAFA71C, 0x8
+    .4byte ROM_BASE+0xAFEF70
+    .incbin "baserom.gba", 0xAFA728, 0x74
+    .4byte ROM_BASE+0xAFF558
+    .incbin "baserom.gba", 0xAFA7A0, 0x8
+    .4byte ROM_BASE+0xC1CAA0
+    .incbin "baserom.gba", 0xAFA7AC, 0x8
+    .4byte ROM_BASE+0xC1D32C
+    .incbin "baserom.gba", 0xAFA7B8, 0x8
+    .4byte ROM_BASE+0xC1EC54
+    .incbin "baserom.gba", 0xAFA7C4, 0x8
+    .4byte ROM_BASE+0xC1F45C
+    .incbin "baserom.gba", 0xAFA7D0, 0x74
+    .4byte ROM_BASE+0xBA1040
+    .incbin "baserom.gba", 0xAFA848, 0x8
+    .4byte ROM_BASE+0xBA6CFC
+    .incbin "baserom.gba", 0xAFA854, 0x8
+    .4byte ROM_BASE+0xBA8530
+    .incbin "baserom.gba", 0xAFA860, 0x8
+    .4byte ROM_BASE+0xBA97DC
+    .incbin "baserom.gba", 0xAFA86C, 0x20
+    .4byte ROM_BASE+0xC21954
+    .incbin "baserom.gba", 0xAFA890, 0x8
+    .4byte ROM_BASE+0xC256C8
+    .incbin "baserom.gba", 0xAFA89C, 0x8
+    .4byte ROM_BASE+0xC26234
+    .incbin "baserom.gba", 0xAFA8A8, 0x8
+    .4byte ROM_BASE+0xC2714C
+    .incbin "baserom.gba", 0xAFA8B4, 0x8
+    .4byte ROM_BASE+0xC27C6C
+    .incbin "baserom.gba", 0xAFA8C0, 0x8
+    .4byte ROM_BASE+0xC285B8
+    .incbin "baserom.gba", 0xAFA8CC, 0x8
+    .4byte ROM_BASE+0xC296F4
+    .incbin "baserom.gba", 0xAFA8D8, 0x8
+    .4byte ROM_BASE+0xC2A394
+    .incbin "baserom.gba", 0xAFA8E4, 0x8
+    .4byte ROM_BASE+0xB0569C
+    .incbin "baserom.gba", 0xAFA8F0, 0x8
+    .4byte ROM_BASE+0xB06A38
+    .incbin "baserom.gba", 0xAFA8FC, 0x8
+    .4byte ROM_BASE+0xBD6E50
+    .incbin "baserom.gba", 0xAFA908, 0x8
+    .4byte ROM_BASE+0xBD7FF4
+    .incbin "baserom.gba", 0xAFA914, 0x8
+    .4byte ROM_BASE+0xBD98A8
+    .incbin "baserom.gba", 0xAFA920, 0x8
+    .4byte ROM_BASE+0xBDABBC
+    .incbin "baserom.gba", 0xAFA92C, 0x8
+    .4byte ROM_BASE+0xBDD0F4
+    .incbin "baserom.gba", 0xAFA938, 0x8
+    .4byte ROM_BASE+0xBE05EC
+    .incbin "baserom.gba", 0xAFA944, 0x8
+    .4byte ROM_BASE+0xBE1D08
+    .incbin "baserom.gba", 0xAFA950, 0x8
+    .4byte ROM_BASE+0xBE1E64
+    .incbin "baserom.gba", 0xAFA95C, 0x8
+    .4byte ROM_BASE+0xC2ABB0
+    .incbin "baserom.gba", 0xAFA968, 0x14
+    .4byte ROM_BASE+0xC2B7F0
+    .incbin "baserom.gba", 0xAFA980, 0x8
+    .4byte ROM_BASE+0xC2D054
+    .incbin "baserom.gba", 0xAFA98C, 0x8
+    .4byte ROM_BASE+0xC30C24
+    .incbin "baserom.gba", 0xAFA998, 0x8
+    .4byte ROM_BASE+0xC34C2C
+    .incbin "baserom.gba", 0xAFA9A4, 0x8
+    .4byte ROM_BASE+0xC351D8
+    .incbin "baserom.gba", 0xAFA9B0, 0x8
+    .4byte ROM_BASE+0xC36178
+    .incbin "baserom.gba", 0xAFA9BC, 0x8
+    .4byte ROM_BASE+0xC3F068
+    .incbin "baserom.gba", 0xAFA9C8, 0x8
+    .4byte ROM_BASE+0xC42C6C
+    .incbin "baserom.gba", 0xAFA9D4, 0x8
+    .4byte ROM_BASE+0xC48200
+    .incbin "baserom.gba", 0xAFA9E0, 0x8
+    .4byte ROM_BASE+0xBB28F4
+    .incbin "baserom.gba", 0xAFA9EC, 0x8
+    .4byte ROM_BASE+0xC4BE58
+    .incbin "baserom.gba", 0xAFA9F8, 0x8
+    .4byte ROM_BASE+0xBB110C
+    .incbin "baserom.gba", 0xAFAA04, 0x8
+    .4byte ROM_BASE+0xC50010
+    .incbin "baserom.gba", 0xAFAA10, 0x8
+    .4byte ROM_BASE+0xC55D94
+    .incbin "baserom.gba", 0xAFAA1C, 0x8
+    .4byte ROM_BASE+0xC57774
+    .incbin "baserom.gba", 0xAFAA28, 0x8
+    .4byte ROM_BASE+0xC57C2C
+    .incbin "baserom.gba", 0xAFAA34, 0x8
+    .4byte ROM_BASE+0xC5B438
+    .incbin "baserom.gba", 0xAFAA40, 0x8
+    .4byte ROM_BASE+0xC36178
+    .incbin "baserom.gba", 0xAFAA4C, 0x8
+    .4byte ROM_BASE+0xC6812C
+    .incbin "baserom.gba", 0xAFAA58, 0x8
+    .4byte ROM_BASE+0xC69710
+    .incbin "baserom.gba", 0xAFAA64, 0x8
+    .4byte ROM_BASE+0xC6BEFC
+    .incbin "baserom.gba", 0xAFAA70, 0x8
+    .4byte ROM_BASE+0xC716E4
+    .incbin "baserom.gba", 0xAFAA7C, 0x8
+    .4byte ROM_BASE+0xC75090
+    .incbin "baserom.gba", 0xAFAA88, 0x8
+    .4byte ROM_BASE+0xC77938
+    .incbin "baserom.gba", 0xAFAA94, 0x8
+    .4byte ROM_BASE+0xBEF494
+    .incbin "baserom.gba", 0xAFAAA0, 0x8
+    .4byte ROM_BASE+0xBCA684
+    .incbin "baserom.gba", 0xAFAAAC, 0x8
+    .4byte ROM_BASE+0xC784BC
+    .incbin "baserom.gba", 0xAFAAB8, 0x8
+    .4byte ROM_BASE+0xC7BF08
+    .incbin "baserom.gba", 0xAFAAC4, 0x8
+    .4byte ROM_BASE+0xC7D208
+    .incbin "baserom.gba", 0xAFAAD0, 0x8
+    .4byte ROM_BASE+0xC81648
+    .incbin "baserom.gba", 0xAFAADC, 0x8
+    .4byte ROM_BASE+0xC835F0
+    .incbin "baserom.gba", 0xAFAAE8, 0x8
+    .4byte ROM_BASE+0xC85F7C
+    .incbin "baserom.gba", 0xAFAAF4, 0x8
+    .4byte ROM_BASE+0xC8BEA8
+    .incbin "baserom.gba", 0xAFAB00, 0x8
+    .4byte ROM_BASE+0xC91DDC
+    .incbin "baserom.gba", 0xAFAB0C, 0x8
+    .4byte ROM_BASE+0xC929D0
+    .incbin "baserom.gba", 0xAFAB18, 0x8
+    .4byte ROM_BASE+0xC96374
+    .incbin "baserom.gba", 0xAFAB24, 0x8
+    .4byte ROM_BASE+0xBA983C
+    .incbin "baserom.gba", 0xAFAB30, 0x980
+    .4byte ROM_BASE+0xD9A418
+    .incbin "baserom.gba", 0xAFB4B4, 0x8
+    .4byte ROM_BASE+0xD9FD14
+    .incbin "baserom.gba", 0xAFB4C0, 0x8
+    .4byte ROM_BASE+0xDAAB68
+    .incbin "baserom.gba", 0xAFB4CC, 0x8
+    .4byte ROM_BASE+0xDAE2A4
+    .incbin "baserom.gba", 0xAFB4D8, 0x8
+    .4byte ROM_BASE+0xDB813C
+    .incbin "baserom.gba", 0xAFB4E4, 0x8
+    .4byte ROM_BASE+0xDBD350
+    .incbin "baserom.gba", 0xAFB4F0, 0x8
+    .4byte ROM_BASE+0xDC9A18
+    .incbin "baserom.gba", 0xAFB4FC, 0x8
+    .4byte ROM_BASE+0xDCE5D4
+    .incbin "baserom.gba", 0xAFB508, 0x804
     .global gMusicPlayerInfoTable
 gMusicPlayerInfoTable:
     .incbin "baserom.gba", 0xAFBD0C, 0xD8
@@ -41291,16 +44139,47 @@ gDataPtr_08D29CE0:
     .4byte gDataPtr_08AF08C8
     .4byte gDataPtr_08D2919C
     .4byte gDataPtr_08D29218
-    .incbin "baserom.gba", 0xD29CF0, 0xF24
+    .4byte ROM_BASE+0xD29263
+    .4byte ROM_BASE+0xD2933D
+    .4byte ROM_BASE+0xD2950E
+    .4byte ROM_BASE+0xD295A9
+    .4byte ROM_BASE+0xD296C0
+    .4byte ROM_BASE+0xD2980E
+    .4byte ROM_BASE+0xD298E4
+    .4byte ROM_BASE+0xD29982
+    .4byte ROM_BASE+0xD299EA
+    .4byte ROM_BASE+0xD29BD3
+    .4byte ROM_BASE+0xD29C70
+    .incbin "baserom.gba", 0xD29D1C, 0xEF8
     .global gDataPtr_08D2AC14
 gDataPtr_08D2AC14:
     .incbin "baserom.gba", 0xD2AC14, 0x2C4
     .global gDataPtr_08D2AED8
 gDataPtr_08D2AED8:
-    .incbin "baserom.gba", 0xD2AED8, 0x3FC
+    .incbin "baserom.gba", 0xD2AED8, 0x4
+    .4byte ROM_BASE+0xAEB09C
+    .4byte ROM_BASE+0xD29D1C
+    .4byte ROM_BASE+0xD29F7B
+    .4byte ROM_BASE+0xD2A1E9
+    .4byte ROM_BASE+0xD2A578
+    .4byte ROM_BASE+0xD2A694
+    .4byte ROM_BASE+0xD2A9C5
+    .4byte ROM_BASE+0xD2ABE4
+    .4byte ROM_BASE+0xD2AC61
+    .4byte ROM_BASE+0xD2AD37
+    .4byte ROM_BASE+0xD2ADC9
+    .4byte ROM_BASE+0xD2AE64
+    .incbin "baserom.gba", 0xD2AF0C, 0x3C8
     .global gDataPtr_08D2B2D4
 gDataPtr_08D2B2D4:
-    .incbin "baserom.gba", 0xD2B2D4, 0x20
+    .incbin "baserom.gba", 0xD2B2D4, 0x4
+    .4byte ROM_BASE+0xAED964
+    .4byte ROM_BASE+0xD2AF0C
+    .4byte ROM_BASE+0xD2AF7E
+    .4byte ROM_BASE+0xD2B00C
+    .4byte ROM_BASE+0xD2B077
+    .4byte ROM_BASE+0xD2B0CB
+    .4byte ROM_BASE+0xD2B161
     .global gDataPtr_08D2B2F4
 gDataPtr_08D2B2F4:
     .incbin "baserom.gba", 0xD2B2F4, 0x1EE
@@ -41372,7 +44251,22 @@ gDataPtr_08D2C954:
     .incbin "baserom.gba", 0xD2C99C, 0xFE4
     .global gDataPtr_08D2D980
 gDataPtr_08D2D980:
-    .incbin "baserom.gba", 0xD2D980, 0x40
+    .incbin "baserom.gba", 0xD2D980, 0x4
+    .4byte ROM_BASE+0xAED364
+    .4byte ROM_BASE+0xD2C99C
+    .4byte ROM_BASE+0xD2CA20
+    .4byte ROM_BASE+0xD2CB6A
+    .4byte ROM_BASE+0xD2CBDC
+    .4byte ROM_BASE+0xD2CCCA
+    .4byte ROM_BASE+0xD2CD15
+    .4byte ROM_BASE+0xD2CDC6
+    .4byte ROM_BASE+0xD2CE6B
+    .4byte ROM_BASE+0xD2CEF1
+    .4byte ROM_BASE+0xD2D0CD
+    .4byte ROM_BASE+0xD2D220
+    .4byte ROM_BASE+0xD2D7CF
+    .4byte ROM_BASE+0xD2D7F4
+    .4byte ROM_BASE+0xD2D88E
     .global gDataPtr_08D2D9C0
 gDataPtr_08D2D9C0:
     .incbin "baserom.gba", 0xD2D9C0, 0xDB
@@ -41447,7 +44341,22 @@ gDataPtr_08D2EFDC:
     .incbin "baserom.gba", 0xD2EFDC, 0x5C
     .global gDataPtr_08D2F038
 gDataPtr_08D2F038:
-    .incbin "baserom.gba", 0xD2F038, 0x69C
+    .incbin "baserom.gba", 0xD2F038, 0x4
+    .4byte ROM_BASE+0xAF5CC8
+    .4byte ROM_BASE+0xD2E438
+    .4byte ROM_BASE+0xD2E5DB
+    .4byte ROM_BASE+0xD2E719
+    .4byte ROM_BASE+0xD2E8B5
+    .4byte ROM_BASE+0xD2E975
+    .4byte ROM_BASE+0xD2EA3A
+    .4byte ROM_BASE+0xD2EADB
+    .4byte ROM_BASE+0xD2EB9D
+    .4byte ROM_BASE+0xD2EC03
+    .4byte ROM_BASE+0xD2ECE8
+    .4byte ROM_BASE+0xD2EE2F
+    .4byte ROM_BASE+0xD2EF6F
+    .4byte ROM_BASE+0xD2EFD3
+    .incbin "baserom.gba", 0xD2F074, 0x660
     .global gDataPtr_08D2F6D4
 gDataPtr_08D2F6D4:
     .incbin "baserom.gba", 0xD2F6D4, 0xEC
@@ -41455,7 +44364,17 @@ gDataPtr_08D2F6D4:
 gDataPtr_08D2F7C0:
     .incbin "baserom.gba", 0xD2F7C0, 0x4
     .4byte gDataPtr_08AF6EC8
-    .incbin "baserom.gba", 0xD2F7C8, 0x2C
+    .4byte ROM_BASE+0xD2F074
+    .4byte ROM_BASE+0xD2F0AA
+    .4byte ROM_BASE+0xD2F0F1
+    .4byte ROM_BASE+0xD2F1A3
+    .4byte ROM_BASE+0xD2F211
+    .4byte ROM_BASE+0xD2F29A
+    .4byte ROM_BASE+0xD2F372
+    .4byte ROM_BASE+0xD2F3FB
+    .4byte ROM_BASE+0xD2F42C
+    .4byte ROM_BASE+0xD2F6D5
+    .4byte ROM_BASE+0xD2F751
     .global gDataPtr_08D2F7F4
 gDataPtr_08D2F7F4:
     .incbin "baserom.gba", 0xD2F7F4, 0x51
@@ -41662,7 +44581,14 @@ gDataPtr_08D32924:
     .incbin "baserom.gba", 0xD3296C, 0x36C
     .global gDataPtr_08D32CD8
 gDataPtr_08D32CD8:
-    .incbin "baserom.gba", 0xD32CD8, 0x20
+    .incbin "baserom.gba", 0xD32CD8, 0x4
+    .4byte ROM_BASE+0xAED964
+    .4byte ROM_BASE+0xD3296C
+    .4byte ROM_BASE+0xD329DE
+    .4byte ROM_BASE+0xD32A6C
+    .4byte ROM_BASE+0xD32AD7
+    .4byte ROM_BASE+0xD32B2B
+    .4byte ROM_BASE+0xD32B67
     .global gDataPtr_08D32CF8
 gDataPtr_08D32CF8:
     .incbin "baserom.gba", 0xD32CF8, 0x451
@@ -41999,7 +44925,17 @@ gDataPtr_08D37FA0:
 gDataPtr_08D3864C:
     .incbin "baserom.gba", 0xD3864C, 0x4
     .4byte gDataPtr_08AF6EC8
-    .incbin "baserom.gba", 0xD38654, 0x2C
+    .4byte ROM_BASE+0xD37FE4
+    .4byte ROM_BASE+0xD38026
+    .4byte ROM_BASE+0xD380C7
+    .4byte ROM_BASE+0xD38144
+    .4byte ROM_BASE+0xD381E7
+    .4byte ROM_BASE+0xD38312
+    .4byte ROM_BASE+0xD38352
+    .4byte ROM_BASE+0xD38380
+    .4byte ROM_BASE+0xD384DE
+    .4byte ROM_BASE+0xD38586
+    .4byte ROM_BASE+0xD38607
     .global gDataPtr_08D38680
 gDataPtr_08D38680:
     .incbin "baserom.gba", 0xD38680, 0x8D
@@ -42069,12 +45005,38 @@ gDataPtr_08D398D4:
 gDataPtr_08D3A7E8:
     .incbin "baserom.gba", 0xD3A7E8, 0x4
     .4byte gDataPtr_08AF6EC8
-    .incbin "baserom.gba", 0xD3A7F0, 0x10B0
+    .4byte ROM_BASE+0xD39918
+    .4byte ROM_BASE+0xD399E5
+    .4byte ROM_BASE+0xD39A81
+    .4byte ROM_BASE+0xD39DF0
+    .4byte ROM_BASE+0xD39E35
+    .4byte ROM_BASE+0xD3A0F6
+    .4byte ROM_BASE+0xD3A179
+    .4byte ROM_BASE+0xD3A1C1
+    .4byte ROM_BASE+0xD3A367
+    .4byte ROM_BASE+0xD3A3E0
+    .4byte ROM_BASE+0xD3A460
+    .4byte ROM_BASE+0xD3A4CB
+    .4byte ROM_BASE+0xD3A517
+    .4byte ROM_BASE+0xD3A57D
+    .incbin "baserom.gba", 0xD3A828, 0x1078
     .global gDataPtr_08D3B8A0
 gDataPtr_08D3B8A0:
     .incbin "baserom.gba", 0xD3B8A0, 0x4
     .4byte gDataPtr_08AF68C8
-    .incbin "baserom.gba", 0xD3B8A8, 0x34
+    .4byte ROM_BASE+0xD3A828
+    .4byte ROM_BASE+0xD3A8E2
+    .4byte ROM_BASE+0xD3ACF5
+    .4byte ROM_BASE+0xD3ADB8
+    .4byte ROM_BASE+0xD3AF50
+    .4byte ROM_BASE+0xD3AFB8
+    .4byte ROM_BASE+0xD3B057
+    .4byte ROM_BASE+0xD3B131
+    .4byte ROM_BASE+0xD3B26C
+    .4byte ROM_BASE+0xD3B429
+    .4byte ROM_BASE+0xD3B4FC
+    .4byte ROM_BASE+0xD3B541
+    .4byte ROM_BASE+0xD3B72A
     .global gDataPtr_08D3B8DC
 gDataPtr_08D3B8DC:
     .incbin "baserom.gba", 0xD3B8DC, 0x122
@@ -42219,12 +45181,30 @@ gDataPtr_08D3DAB0:
 gDataPtr_08D3E51C:
     .incbin "baserom.gba", 0xD3E51C, 0x4
     .4byte gDataPtr_08AF6EC8
-    .incbin "baserom.gba", 0xD3E524, 0x5B4
+    .4byte ROM_BASE+0xD3DAF8
+    .4byte ROM_BASE+0xD3DC14
+    .4byte ROM_BASE+0xD3DCBE
+    .4byte ROM_BASE+0xD3DE36
+    .4byte ROM_BASE+0xD3E000
+    .4byte ROM_BASE+0xD3E084
+    .4byte ROM_BASE+0xD3E105
+    .4byte ROM_BASE+0xD3E19A
+    .4byte ROM_BASE+0xD3E237
+    .4byte ROM_BASE+0xD3E2E0
+    .4byte ROM_BASE+0xD3E314
+    .4byte ROM_BASE+0xD3E345
+    .4byte ROM_BASE+0xD3E48B
+    .incbin "baserom.gba", 0xD3E558, 0x580
     .global gDataPtr_08D3EAD8
 gDataPtr_08D3EAD8:
     .incbin "baserom.gba", 0xD3EAD8, 0x4
     .4byte gDataPtr_08AF6EC8
-    .incbin "baserom.gba", 0xD3EAE0, 0x18
+    .4byte ROM_BASE+0xD3E558
+    .4byte ROM_BASE+0xD3E680
+    .4byte ROM_BASE+0xD3E7CB
+    .4byte ROM_BASE+0xD3E919
+    .4byte ROM_BASE+0xD3E9CC
+    .4byte ROM_BASE+0xD3EAA6
     .global gDataPtr_08D3EAF8
 gDataPtr_08D3EAF8:
     .incbin "baserom.gba", 0xD3EAF8, 0x1CA
@@ -42298,18 +45278,59 @@ gDataPtr_08D40416:
     .incbin "baserom.gba", 0xD40416, 0x9A2
     .global gDataPtr_08D40DB8
 gDataPtr_08D40DB8:
-    .incbin "baserom.gba", 0xD40DB8, 0x1714
+    .incbin "baserom.gba", 0xD40DB8, 0x4
+    .4byte ROM_BASE+0xAF5CC8
+    .4byte ROM_BASE+0xD3FC38
+    .4byte ROM_BASE+0xD3FE02
+    .4byte ROM_BASE+0xD40128
+    .4byte ROM_BASE+0xD402F1
+    .4byte ROM_BASE+0xD403AF
+    .4byte ROM_BASE+0xD4047C
+    .4byte ROM_BASE+0xD405ED
+    .4byte ROM_BASE+0xD40686
+    .4byte ROM_BASE+0xD40731
+    .4byte ROM_BASE+0xD409A7
+    .4byte ROM_BASE+0xD40A7A
+    .4byte ROM_BASE+0xD40C4C
+    .4byte ROM_BASE+0xD40D07
+    .incbin "baserom.gba", 0xD40DF4, 0x16D8
     .global gDataPtr_08D424CC
 gDataPtr_08D424CC:
     .incbin "baserom.gba", 0xD424CC, 0x4
     .4byte gDataPtr_08AF6EC8
-    .incbin "baserom.gba", 0xD424D4, 0xA14
+    .4byte ROM_BASE+0xD40DF4
+    .4byte ROM_BASE+0xD40EE0
+    .4byte ROM_BASE+0xD4114B
+    .4byte ROM_BASE+0xD41460
+    .4byte ROM_BASE+0xD416C9
+    .4byte ROM_BASE+0xD418A4
+    .4byte ROM_BASE+0xD41AC3
+    .4byte ROM_BASE+0xD41C5B
+    .4byte ROM_BASE+0xD41EE1
+    .4byte ROM_BASE+0xD4206E
+    .4byte ROM_BASE+0xD42264
+    .incbin "baserom.gba", 0xD42500, 0x9E8
     .global gDataPtr_08D42EE8
 gDataPtr_08D42EE8:
     .incbin "baserom.gba", 0xD42EE8, 0x638
     .global gDataPtr_08D43520
 gDataPtr_08D43520:
-    .incbin "baserom.gba", 0xD43520, 0x40
+    .incbin "baserom.gba", 0xD43520, 0x4
+    .4byte ROM_BASE+0xAF20C8
+    .4byte ROM_BASE+0xD42500
+    .4byte ROM_BASE+0xD42607
+    .4byte ROM_BASE+0xD426F1
+    .4byte ROM_BASE+0xD4282A
+    .4byte ROM_BASE+0xD42928
+    .4byte ROM_BASE+0xD42A13
+    .4byte ROM_BASE+0xD42BD6
+    .4byte ROM_BASE+0xD42DC2
+    .4byte ROM_BASE+0xD43019
+    .4byte ROM_BASE+0xD430B5
+    .4byte ROM_BASE+0xD43181
+    .4byte ROM_BASE+0xD432BA
+    .4byte ROM_BASE+0xD43380
+    .4byte ROM_BASE+0xD4342D
     .global gDataPtr_08D43560
 gDataPtr_08D43560:
     .incbin "baserom.gba", 0xD43560, 0x9A
@@ -42381,13 +45402,51 @@ gDataPtr_08D447CC:
     .incbin "baserom.gba", 0xD44814, 0x650
     .global gDataPtr_08D44E64
 gDataPtr_08D44E64:
-    .incbin "baserom.gba", 0xD44E64, 0x710
+    .incbin "baserom.gba", 0xD44E64, 0x4
+    .4byte ROM_BASE+0xAEDEC8
+    .4byte ROM_BASE+0xD44814
+    .4byte ROM_BASE+0xD4486B
+    .4byte ROM_BASE+0xD448CC
+    .4byte ROM_BASE+0xD4498A
+    .4byte ROM_BASE+0xD44A01
+    .4byte ROM_BASE+0xD44A6A
+    .4byte ROM_BASE+0xD44A87
+    .4byte ROM_BASE+0xD44B03
+    .4byte ROM_BASE+0xD44B42
+    .4byte ROM_BASE+0xD44B91
+    .4byte ROM_BASE+0xD44C6C
+    .4byte ROM_BASE+0xD44D52
+    .4byte ROM_BASE+0xD44DA8
+    .incbin "baserom.gba", 0xD44EA0, 0x6D4
     .global gDataPtr_08D45574
 gDataPtr_08D45574:
-    .incbin "baserom.gba", 0xD45574, 0x670
+    .incbin "baserom.gba", 0xD45574, 0x4
+    .4byte ROM_BASE+0xAEBC9C
+    .4byte ROM_BASE+0xD44EA0
+    .4byte ROM_BASE+0xD44F62
+    .4byte ROM_BASE+0xD45001
+    .4byte ROM_BASE+0xD45083
+    .4byte ROM_BASE+0xD45105
+    .4byte ROM_BASE+0xD45129
+    .4byte ROM_BASE+0xD45237
+    .4byte ROM_BASE+0xD453CC
+    .4byte ROM_BASE+0xD45477
+    .4byte ROM_BASE+0xD45519
+    .incbin "baserom.gba", 0xD455A4, 0x640
     .global gDataPtr_08D45BE4
 gDataPtr_08D45BE4:
-    .incbin "baserom.gba", 0xD45BE4, 0x30
+    .incbin "baserom.gba", 0xD45BE4, 0x4
+    .4byte ROM_BASE+0xAECE9C
+    .4byte ROM_BASE+0xD455A4
+    .4byte ROM_BASE+0xD4569D
+    .4byte ROM_BASE+0xD45704
+    .4byte ROM_BASE+0xD45763
+    .4byte ROM_BASE+0xD457B6
+    .4byte ROM_BASE+0xD45944
+    .4byte ROM_BASE+0xD459AD
+    .4byte ROM_BASE+0xD45AB0
+    .4byte ROM_BASE+0xD45AD5
+    .4byte ROM_BASE+0xD45BAD
     .global gDataPtr_08D45C14
 gDataPtr_08D45C14:
     .incbin "baserom.gba", 0xD45C14, 0x1F6
@@ -42527,222 +45586,508 @@ gDataPtr_08D485A0:
     .incbin "baserom.gba", 0xD485E8, 0x60
     .global gDataPtr_08D48648
 gDataPtr_08D48648:
-    .incbin "baserom.gba", 0xD48648, 0x20
+    .incbin "baserom.gba", 0xD48648, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD485E8
+    .4byte ROM_BASE+0xD48608
+    .incbin "baserom.gba", 0xD48658, 0x10
     .global gDataPtr_08D48668
 gDataPtr_08D48668:
-    .incbin "baserom.gba", 0xD48668, 0x3C
+    .incbin "baserom.gba", 0xD48668, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD48658
+    .incbin "baserom.gba", 0xD48674, 0x30
     .global gDataPtr_08D486A4
 gDataPtr_08D486A4:
-    .incbin "baserom.gba", 0xD486A4, 0x84
+    .incbin "baserom.gba", 0xD486A4, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD48674
+    .incbin "baserom.gba", 0xD486B0, 0x78
     .global gDataPtr_08D48728
 gDataPtr_08D48728:
-    .incbin "baserom.gba", 0xD48728, 0x24
+    .incbin "baserom.gba", 0xD48728, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD486B0
+    .incbin "baserom.gba", 0xD48734, 0x18
     .global gDataPtr_08D4874C
 gDataPtr_08D4874C:
-    .incbin "baserom.gba", 0xD4874C, 0x2C
+    .incbin "baserom.gba", 0xD4874C, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD48734
+    .incbin "baserom.gba", 0xD48758, 0x20
     .global gDataPtr_08D48778
 gDataPtr_08D48778:
-    .incbin "baserom.gba", 0xD48778, 0x40
+    .incbin "baserom.gba", 0xD48778, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD48758
+    .incbin "baserom.gba", 0xD48784, 0x34
     .global gDataPtr_08D487B8
 gDataPtr_08D487B8:
-    .incbin "baserom.gba", 0xD487B8, 0x24
+    .incbin "baserom.gba", 0xD487B8, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD48784
+    .4byte ROM_BASE+0xD487A0
+    .incbin "baserom.gba", 0xD487C8, 0x14
     .global gDataPtr_08D487DC
 gDataPtr_08D487DC:
-    .incbin "baserom.gba", 0xD487DC, 0x178
+    .incbin "baserom.gba", 0xD487DC, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD487C8
+    .incbin "baserom.gba", 0xD487E8, 0x16C
     .global gDataPtr_08D48954
 gDataPtr_08D48954:
-    .incbin "baserom.gba", 0xD48954, 0x54
+    .incbin "baserom.gba", 0xD48954, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD487E8
+    .4byte ROM_BASE+0xD48893
+    .4byte ROM_BASE+0xD488AE
+    .incbin "baserom.gba", 0xD48968, 0x40
     .global gDataPtr_08D489A8
 gDataPtr_08D489A8:
-    .incbin "baserom.gba", 0xD489A8, 0x10
+    .incbin "baserom.gba", 0xD489A8, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD48968
+    .4byte ROM_BASE+0xD48996
     .global gDataPtr_08D489B8
 gDataPtr_08D489B8:
     .incbin "baserom.gba", 0xD489B8, 0x98
     .global gDataPtr_08D48A50
 gDataPtr_08D48A50:
-    .incbin "baserom.gba", 0xD48A50, 0x1AC
+    .incbin "baserom.gba", 0xD48A50, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD489C0
+    .4byte ROM_BASE+0xD48A07
+    .incbin "baserom.gba", 0xD48A60, 0x19C
     .global gDataPtr_08D48BFC
 gDataPtr_08D48BFC:
-    .incbin "baserom.gba", 0xD48BFC, 0x5C
+    .incbin "baserom.gba", 0xD48BFC, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD48A60
+    .4byte ROM_BASE+0xD48ADD
+    .4byte ROM_BASE+0xD48B47
+    .incbin "baserom.gba", 0xD48C10, 0x48
     .global gDataPtr_08D48C58
 gDataPtr_08D48C58:
-    .incbin "baserom.gba", 0xD48C58, 0x38
+    .incbin "baserom.gba", 0xD48C58, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD48C10
+    .4byte ROM_BASE+0xD48C3D
+    .incbin "baserom.gba", 0xD48C68, 0x28
     .global gDataPtr_08D48C90
 gDataPtr_08D48C90:
-    .incbin "baserom.gba", 0xD48C90, 0x94
+    .incbin "baserom.gba", 0xD48C90, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD48C68
+    .4byte ROM_BASE+0xD48C77
+    .incbin "baserom.gba", 0xD48CA0, 0x84
     .global gDataPtr_08D48D24
 gDataPtr_08D48D24:
-    .incbin "baserom.gba", 0xD48D24, 0xBC
+    .incbin "baserom.gba", 0xD48D24, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD48CA0
+    .4byte ROM_BASE+0xD48CB0
+    .4byte ROM_BASE+0xD48CE4
+    .incbin "baserom.gba", 0xD48D38, 0xA8
     .global gDataPtr_08D48DE0
 gDataPtr_08D48DE0:
-    .incbin "baserom.gba", 0xD48DE0, 0x28
+    .incbin "baserom.gba", 0xD48DE0, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD48D38
+    .4byte ROM_BASE+0xD48D71
+    .incbin "baserom.gba", 0xD48DF0, 0x18
     .global gDataPtr_08D48E08
 gDataPtr_08D48E08:
-    .incbin "baserom.gba", 0xD48E08, 0x8C
+    .incbin "baserom.gba", 0xD48E08, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD48DF0
+    .incbin "baserom.gba", 0xD48E14, 0x80
     .global gDataPtr_08D48E94
 gDataPtr_08D48E94:
-    .incbin "baserom.gba", 0xD48E94, 0x98
+    .incbin "baserom.gba", 0xD48E94, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD48E14
+    .4byte ROM_BASE+0xD48E56
+    .incbin "baserom.gba", 0xD48EA4, 0x88
     .global gDataPtr_08D48F2C
 gDataPtr_08D48F2C:
-    .incbin "baserom.gba", 0xD48F2C, 0x158
+    .incbin "baserom.gba", 0xD48F2C, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD48EA4
+    .4byte ROM_BASE+0xD48EE9
+    .incbin "baserom.gba", 0xD48F3C, 0x148
     .global gDataPtr_08D49084
 gDataPtr_08D49084:
-    .incbin "baserom.gba", 0xD49084, 0x134
+    .incbin "baserom.gba", 0xD49084, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD48F3C
+    .4byte ROM_BASE+0xD48FC4
+    .incbin "baserom.gba", 0xD49094, 0x124
     .global gDataPtr_08D491B8
 gDataPtr_08D491B8:
-    .incbin "baserom.gba", 0xD491B8, 0x10C
+    .incbin "baserom.gba", 0xD491B8, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD49094
+    .4byte ROM_BASE+0xD4910B
+    .incbin "baserom.gba", 0xD491C8, 0xFC
     .global gDataPtr_08D492C4
 gDataPtr_08D492C4:
-    .incbin "baserom.gba", 0xD492C4, 0xC4
+    .incbin "baserom.gba", 0xD492C4, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD491C8
+    .4byte ROM_BASE+0xD49210
+    .incbin "baserom.gba", 0xD492D4, 0xB4
     .global gDataPtr_08D49388
 gDataPtr_08D49388:
-    .incbin "baserom.gba", 0xD49388, 0x98
+    .incbin "baserom.gba", 0xD49388, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD492D4
+    .4byte ROM_BASE+0xD492F5
+    .incbin "baserom.gba", 0xD49398, 0x88
     .global gDataPtr_08D49420
 gDataPtr_08D49420:
-    .incbin "baserom.gba", 0xD49420, 0x64
+    .incbin "baserom.gba", 0xD49420, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD49398
+    .4byte ROM_BASE+0xD493B4
+    .incbin "baserom.gba", 0xD49430, 0x54
     .global gDataPtr_08D49484
 gDataPtr_08D49484:
-    .incbin "baserom.gba", 0xD49484, 0xF4
+    .incbin "baserom.gba", 0xD49484, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD49430
+    .4byte ROM_BASE+0xD49443
+    .4byte ROM_BASE+0xD4946A
+    .incbin "baserom.gba", 0xD49498, 0xE0
     .global gDataPtr_08D49578
 gDataPtr_08D49578:
-    .incbin "baserom.gba", 0xD49578, 0x15E
+    .incbin "baserom.gba", 0xD49578, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD49498
+    .4byte ROM_BASE+0xD494A7
+    .4byte ROM_BASE+0xD494B2
+    .incbin "baserom.gba", 0xD4958C, 0x14A
     .global gDataPtr_08D496D6
 gDataPtr_08D496D6:
     .incbin "baserom.gba", 0xD496D6, 0x12
     .global gDataPtr_08D496E8
 gDataPtr_08D496E8:
-    .incbin "baserom.gba", 0xD496E8, 0x21C
+    .incbin "baserom.gba", 0xD496E8, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD4958C
+    .4byte ROM_BASE+0xD495E3
+    .4byte ROM_BASE+0xD496A5
+    .incbin "baserom.gba", 0xD496FC, 0x208
     .global gDataPtr_08D49904
 gDataPtr_08D49904:
-    .incbin "baserom.gba", 0xD49904, 0x1EC
+    .incbin "baserom.gba", 0xD49904, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD496FC
+    .4byte ROM_BASE+0xD4973D
+    .4byte ROM_BASE+0xD4981F
+    .incbin "baserom.gba", 0xD49918, 0x1D8
     .global gDataPtr_08D49AF0
 gDataPtr_08D49AF0:
-    .incbin "baserom.gba", 0xD49AF0, 0x24
+    .incbin "baserom.gba", 0xD49AF0, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD49918
+    .4byte ROM_BASE+0xD49A24
+    .incbin "baserom.gba", 0xD49B00, 0x14
     .global gDataPtr_08D49B14
 gDataPtr_08D49B14:
-    .incbin "baserom.gba", 0xD49B14, 0x20
+    .incbin "baserom.gba", 0xD49B14, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD49B00
+    .incbin "baserom.gba", 0xD49B20, 0x14
     .global gDataPtr_08D49B34
 gDataPtr_08D49B34:
-    .incbin "baserom.gba", 0xD49B34, 0x20
+    .incbin "baserom.gba", 0xD49B34, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD49B20
+    .incbin "baserom.gba", 0xD49B40, 0x14
     .global gDataPtr_08D49B54
 gDataPtr_08D49B54:
-    .incbin "baserom.gba", 0xD49B54, 0xDC
+    .incbin "baserom.gba", 0xD49B54, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD49B40
+    .incbin "baserom.gba", 0xD49B60, 0xD0
     .global gDataPtr_08D49C30
 gDataPtr_08D49C30:
-    .incbin "baserom.gba", 0xD49C30, 0x108
+    .incbin "baserom.gba", 0xD49C30, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD49B60
+    .4byte ROM_BASE+0xD49B7E
+    .incbin "baserom.gba", 0xD49C40, 0xF8
     .global gDataPtr_08D49D38
 gDataPtr_08D49D38:
-    .incbin "baserom.gba", 0xD49D38, 0x148
+    .incbin "baserom.gba", 0xD49D38, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD49C40
+    .4byte ROM_BASE+0xD49C64
+    .4byte ROM_BASE+0xD49C85
+    .incbin "baserom.gba", 0xD49D4C, 0x134
     .global gDataPtr_08D49E80
 gDataPtr_08D49E80:
-    .incbin "baserom.gba", 0xD49E80, 0x58
+    .incbin "baserom.gba", 0xD49E80, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD49D4C
+    .4byte ROM_BASE+0xD49D6B
+    .4byte ROM_BASE+0xD49E37
+    .incbin "baserom.gba", 0xD49E94, 0x44
     .global gDataPtr_08D49ED8
 gDataPtr_08D49ED8:
-    .incbin "baserom.gba", 0xD49ED8, 0x38
+    .incbin "baserom.gba", 0xD49ED8, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD49E94
+    .incbin "baserom.gba", 0xD49EE4, 0x2C
     .global gDataPtr_08D49F10
 gDataPtr_08D49F10:
-    .incbin "baserom.gba", 0xD49F10, 0x28
+    .incbin "baserom.gba", 0xD49F10, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD49EE4
+    .incbin "baserom.gba", 0xD49F1C, 0x1C
     .global gDataPtr_08D49F38
 gDataPtr_08D49F38:
-    .incbin "baserom.gba", 0xD49F38, 0x1C
+    .incbin "baserom.gba", 0xD49F38, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD49F1C
+    .incbin "baserom.gba", 0xD49F44, 0x10
     .global gDataPtr_08D49F54
 gDataPtr_08D49F54:
-    .incbin "baserom.gba", 0xD49F54, 0x1C
+    .incbin "baserom.gba", 0xD49F54, 0x4
+    .4byte ROM_BASE+0xAFB2CC
+    .4byte ROM_BASE+0xD49F44
+    .incbin "baserom.gba", 0xD49F60, 0x10
     .global gDataPtr_08D49F70
 gDataPtr_08D49F70:
-    .incbin "baserom.gba", 0xD49F70, 0x1C
+    .incbin "baserom.gba", 0xD49F70, 0x4
+    .4byte ROM_BASE+0xAFB2CC
+    .4byte ROM_BASE+0xD49F60
+    .incbin "baserom.gba", 0xD49F7C, 0x10
     .global gDataPtr_08D49F8C
 gDataPtr_08D49F8C:
-    .incbin "baserom.gba", 0xD49F8C, 0x1C
+    .incbin "baserom.gba", 0xD49F8C, 0x4
+    .4byte ROM_BASE+0xAFB2CC
+    .4byte ROM_BASE+0xD49F7C
+    .incbin "baserom.gba", 0xD49F98, 0x10
     .global gDataPtr_08D49FA8
 gDataPtr_08D49FA8:
-    .incbin "baserom.gba", 0xD49FA8, 0x1C
+    .incbin "baserom.gba", 0xD49FA8, 0x4
+    .4byte ROM_BASE+0xAFB2CC
+    .4byte ROM_BASE+0xD49F98
+    .incbin "baserom.gba", 0xD49FB4, 0x10
     .global gDataPtr_08D49FC4
 gDataPtr_08D49FC4:
-    .incbin "baserom.gba", 0xD49FC4, 0x1C
+    .incbin "baserom.gba", 0xD49FC4, 0x4
+    .4byte ROM_BASE+0xAFB2CC
+    .4byte ROM_BASE+0xD49FB4
+    .incbin "baserom.gba", 0xD49FD0, 0x10
     .global gDataPtr_08D49FE0
 gDataPtr_08D49FE0:
-    .incbin "baserom.gba", 0xD49FE0, 0x1C
+    .incbin "baserom.gba", 0xD49FE0, 0x4
+    .4byte ROM_BASE+0xAFB2CC
+    .4byte ROM_BASE+0xD49FD0
+    .incbin "baserom.gba", 0xD49FEC, 0x10
     .global gDataPtr_08D49FFC
 gDataPtr_08D49FFC:
-    .incbin "baserom.gba", 0xD49FFC, 0x1C
+    .incbin "baserom.gba", 0xD49FFC, 0x4
+    .4byte ROM_BASE+0xAFB2CC
+    .4byte ROM_BASE+0xD49FEC
+    .incbin "baserom.gba", 0xD4A008, 0x10
     .global gDataPtr_08D4A018
 gDataPtr_08D4A018:
-    .incbin "baserom.gba", 0xD4A018, 0x550
+    .incbin "baserom.gba", 0xD4A018, 0x4
+    .4byte ROM_BASE+0xAFB2CC
+    .4byte ROM_BASE+0xD4A008
+    .incbin "baserom.gba", 0xD4A024, 0x544
     .global gDataPtr_08D4A568
 gDataPtr_08D4A568:
     .incbin "baserom.gba", 0xD4A568, 0x4
     .4byte gDataPtr_08AF74C8
-    .incbin "baserom.gba", 0xD4A570, 0xE0
+    .4byte ROM_BASE+0xD4A024
+    .4byte ROM_BASE+0xD4A096
+    .4byte ROM_BASE+0xD4A0F2
+    .4byte ROM_BASE+0xD4A18D
+    .4byte ROM_BASE+0xD4A2F4
+    .4byte ROM_BASE+0xD4A35B
+    .4byte ROM_BASE+0xD4A394
+    .4byte ROM_BASE+0xD4A46F
+    .4byte ROM_BASE+0xD4A496
+    .4byte ROM_BASE+0xD4A4EE
+    .incbin "baserom.gba", 0xD4A598, 0xB8
     .global gDataPtr_08D4A650
 gDataPtr_08D4A650:
-    .incbin "baserom.gba", 0xD4A650, 0x2C
+    .incbin "baserom.gba", 0xD4A650, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD4A598
+    .4byte ROM_BASE+0xD4A5F9
+    .incbin "baserom.gba", 0xD4A660, 0x1C
     .global gDataPtr_08D4A67C
 gDataPtr_08D4A67C:
-    .incbin "baserom.gba", 0xD4A67C, 0x1C
+    .incbin "baserom.gba", 0xD4A67C, 0x4
+    .4byte ROM_BASE+0xAF98C8
+    .4byte ROM_BASE+0xD4A660
+    .incbin "baserom.gba", 0xD4A688, 0x10
     .global gDataPtr_08D4A698
 gDataPtr_08D4A698:
-    .incbin "baserom.gba", 0xD4A698, 0x4C
+    .incbin "baserom.gba", 0xD4A698, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD4A688
+    .incbin "baserom.gba", 0xD4A6A4, 0x40
     .global gDataPtr_08D4A6E4
 gDataPtr_08D4A6E4:
-    .incbin "baserom.gba", 0xD4A6E4, 0x50
+    .incbin "baserom.gba", 0xD4A6E4, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD4A6A4
+    .4byte ROM_BASE+0xD4A6B6
+    .incbin "baserom.gba", 0xD4A6F4, 0x40
     .global gDataPtr_08D4A734
 gDataPtr_08D4A734:
-    .incbin "baserom.gba", 0xD4A734, 0x10C
+    .incbin "baserom.gba", 0xD4A734, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD4A6F4
+    .incbin "baserom.gba", 0xD4A740, 0x100
     .global gDataPtr_08D4A840
 gDataPtr_08D4A840:
-    .incbin "baserom.gba", 0xD4A840, 0x48
+    .incbin "baserom.gba", 0xD4A840, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD4A740
+    .4byte ROM_BASE+0xD4A7A9
+    .4byte ROM_BASE+0xD4A7BD
+    .incbin "baserom.gba", 0xD4A854, 0x34
     .global gDataPtr_08D4A888
 gDataPtr_08D4A888:
-    .incbin "baserom.gba", 0xD4A888, 0x20
+    .incbin "baserom.gba", 0xD4A888, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD4A854
+    .4byte ROM_BASE+0xD4A86C
+    .incbin "baserom.gba", 0xD4A898, 0x10
     .global gDataPtr_08D4A8A8
 gDataPtr_08D4A8A8:
-    .incbin "baserom.gba", 0xD4A8A8, 0xD4
+    .incbin "baserom.gba", 0xD4A8A8, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD4A898
+    .incbin "baserom.gba", 0xD4A8B4, 0xC8
     .global gDataPtr_08D4A97C
 gDataPtr_08D4A97C:
-    .incbin "baserom.gba", 0xD4A97C, 0x6C
+    .incbin "baserom.gba", 0xD4A97C, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD4A8B4
+    .4byte ROM_BASE+0xD4A8C3
+    .incbin "baserom.gba", 0xD4A98C, 0x5C
     .global gDataPtr_08D4A9E8
 gDataPtr_08D4A9E8:
-    .incbin "baserom.gba", 0xD4A9E8, 0xB8
+    .incbin "baserom.gba", 0xD4A9E8, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD4A98C
+    .incbin "baserom.gba", 0xD4A9F4, 0xAC
     .global gDataPtr_08D4AAA0
 gDataPtr_08D4AAA0:
-    .incbin "baserom.gba", 0xD4AAA0, 0x88
+    .incbin "baserom.gba", 0xD4AAA0, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD4A9F4
+    .4byte ROM_BASE+0xD4AA6B
+    .4byte ROM_BASE+0xD4AA85
+    .incbin "baserom.gba", 0xD4AAB4, 0x74
     .global gDataPtr_08D4AB28
 gDataPtr_08D4AB28:
-    .incbin "baserom.gba", 0xD4AB28, 0x104
+    .incbin "baserom.gba", 0xD4AB28, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD4AAB4
+    .incbin "baserom.gba", 0xD4AB34, 0xF8
     .global gDataPtr_08D4AC2C
 gDataPtr_08D4AC2C:
-    .incbin "baserom.gba", 0xD4AC2C, 0x2D0
+    .incbin "baserom.gba", 0xD4AC2C, 0x4
+    .4byte ROM_BASE+0xAF8CC8
+    .4byte ROM_BASE+0xD4AB34
+    .4byte ROM_BASE+0xD4AB6D
+    .incbin "baserom.gba", 0xD4AC3C, 0x2C0
     .global gDataPtr_08D4AEFC
 gDataPtr_08D4AEFC:
-    .incbin "baserom.gba", 0xD4AEFC, 0x68C
+    .incbin "baserom.gba", 0xD4AEFC, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD4AC3C
+    .4byte ROM_BASE+0xD4ADE6
+    .4byte ROM_BASE+0xD4AE0B
+    .4byte ROM_BASE+0xD4AED0
+    .incbin "baserom.gba", 0xD4AF14, 0x674
     .global gDataPtr_08D4B588
 gDataPtr_08D4B588:
-    .incbin "baserom.gba", 0xD4B588, 0x1D8
+    .incbin "baserom.gba", 0xD4B588, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD4AF14
+    .4byte ROM_BASE+0xD4B0BD
+    .4byte ROM_BASE+0xD4B2AF
+    .4byte ROM_BASE+0xD4B318
+    .4byte ROM_BASE+0xD4B541
+    .4byte ROM_BASE+0xD4B565
+    .incbin "baserom.gba", 0xD4B5A8, 0x1B8
     .global gDataPtr_08D4B760
 gDataPtr_08D4B760:
-    .incbin "baserom.gba", 0xD4B760, 0x298
+    .incbin "baserom.gba", 0xD4B760, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD4B5A8
+    .4byte ROM_BASE+0xD4B5CC
+    .4byte ROM_BASE+0xD4B67D
+    .incbin "baserom.gba", 0xD4B774, 0x284
     .global gDataPtr_08D4B9F8
 gDataPtr_08D4B9F8:
-    .incbin "baserom.gba", 0xD4B9F8, 0xBE
+    .incbin "baserom.gba", 0xD4B9F8, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD4B774
+    .4byte ROM_BASE+0xD4B8BC
+    .incbin "baserom.gba", 0xD4BA08, 0xAE
     .global gDataPtr_08D4BAB6
 gDataPtr_08D4BAB6:
     .incbin "baserom.gba", 0xD4BAB6, 0x8DA
     .global gDataPtr_08D4C390
 gDataPtr_08D4C390:
-    .incbin "baserom.gba", 0xD4C390, 0x3E8
+    .incbin "baserom.gba", 0xD4C390, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD4BA08
+    .4byte ROM_BASE+0xD4BC4F
+    .4byte ROM_BASE+0xD4BECF
+    .4byte ROM_BASE+0xD4BFF3
+    .4byte ROM_BASE+0xD4C0D1
+    .4byte ROM_BASE+0xD4C1A2
+    .4byte ROM_BASE+0xD4C1CA
+    .4byte ROM_BASE+0xD4C1EB
+    .incbin "baserom.gba", 0xD4C3B8, 0x3C0
     .global gDataPtr_08D4C778
 gDataPtr_08D4C778:
-    .incbin "baserom.gba", 0xD4C778, 0x2C4
+    .incbin "baserom.gba", 0xD4C778, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD4C3B8
+    .4byte ROM_BASE+0xD4C4B7
+    .4byte ROM_BASE+0xD4C544
+    .4byte ROM_BASE+0xD4C641
+    .4byte ROM_BASE+0xD4C693
+    .4byte ROM_BASE+0xD4C6E9
+    .4byte ROM_BASE+0xD4C709
+    .incbin "baserom.gba", 0xD4C79C, 0x2A0
     .global gDataPtr_08D4CA3C
 gDataPtr_08D4CA3C:
-    .incbin "baserom.gba", 0xD4CA3C, 0x254
+    .incbin "baserom.gba", 0xD4CA3C, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD4C79C
+    .4byte ROM_BASE+0xD4C84B
+    .4byte ROM_BASE+0xD4C9A1
+    .incbin "baserom.gba", 0xD4CA50, 0x240
     .global gDataPtr_08D4CC90
 gDataPtr_08D4CC90:
-    .incbin "baserom.gba", 0xD4CC90, 0x34
+    .incbin "baserom.gba", 0xD4CC90, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD4CA50
+    .4byte ROM_BASE+0xD4CA8D
+    .4byte ROM_BASE+0xD4CB3C
+    .4byte ROM_BASE+0xD4CBDC
+    .4byte ROM_BASE+0xD4CC75
+    .incbin "baserom.gba", 0xD4CCAC, 0x18
     .global gDataPtr_08D4CCC4
 gDataPtr_08D4CCC4:
-    .incbin "baserom.gba", 0xD4CCC4, 0x210
+    .incbin "baserom.gba", 0xD4CCC4, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD4CCAC
+    .incbin "baserom.gba", 0xD4CCD0, 0x204
     .global gDataPtr_08D4CED4
 gDataPtr_08D4CED4:
     .incbin "baserom.gba", 0xD4CED4, 0xA06
@@ -42751,463 +46096,1236 @@ gDataPtr_08D4D8DA:
     .incbin "baserom.gba", 0xD4D8DA, 0x3CE
     .global gDataPtr_08D4DCA8
 gDataPtr_08D4DCA8:
-    .incbin "baserom.gba", 0xD4DCA8, 0x14A
+    .incbin "baserom.gba", 0xD4DCA8, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD4CCD0
+    .4byte ROM_BASE+0xD4DA45
+    .4byte ROM_BASE+0xD4DA99
+    .4byte ROM_BASE+0xD4DB52
+    .4byte ROM_BASE+0xD4DBEA
+    .4byte ROM_BASE+0xD4DC5D
+    .incbin "baserom.gba", 0xD4DCC8, 0x12A
     .global gDataPtr_08D4DDF2
 gDataPtr_08D4DDF2:
     .incbin "baserom.gba", 0xD4DDF2, 0x832
     .global gDataPtr_08D4E624
 gDataPtr_08D4E624:
-    .incbin "baserom.gba", 0xD4E624, 0x458
+    .incbin "baserom.gba", 0xD4E624, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD4DCC8
+    .4byte ROM_BASE+0xD4DCF9
+    .4byte ROM_BASE+0xD4E520
+    .4byte ROM_BASE+0xD4E56C
+    .4byte ROM_BASE+0xD4E599
+    .4byte ROM_BASE+0xD4E5CE
+    .incbin "baserom.gba", 0xD4E644, 0x438
     .global gDataPtr_08D4EA7C
 gDataPtr_08D4EA7C:
-    .incbin "baserom.gba", 0xD4EA7C, 0x29E0
+    .incbin "baserom.gba", 0xD4EA7C, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD4E644
+    .incbin "baserom.gba", 0xD4EA88, 0x29D4
     .global gDataPtr_08D5145C
 gDataPtr_08D5145C:
-    .incbin "baserom.gba", 0xD5145C, 0x2910
+    .incbin "baserom.gba", 0xD5145C, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD4EA88
+    .4byte ROM_BASE+0xD4F9CE
+    .4byte ROM_BASE+0xD50912
+    .4byte ROM_BASE+0xD511F1
+    .4byte ROM_BASE+0xD51279
+    .4byte ROM_BASE+0xD51316
+    .4byte ROM_BASE+0xD513A1
+    .incbin "baserom.gba", 0xD51480, 0x28EC
     .global gDataPtr_08D53D6C
 gDataPtr_08D53D6C:
-    .incbin "baserom.gba", 0xD53D6C, 0x250C
+    .incbin "baserom.gba", 0xD53D6C, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD51480
+    .4byte ROM_BASE+0xD523C6
+    .4byte ROM_BASE+0xD5330A
+    .4byte ROM_BASE+0xD53B14
+    .4byte ROM_BASE+0xD53BA5
+    .4byte ROM_BASE+0xD53C34
+    .4byte ROM_BASE+0xD53CC4
+    .incbin "baserom.gba", 0xD53D90, 0x24E8
     .global gDataPtr_08D56278
 gDataPtr_08D56278:
-    .incbin "baserom.gba", 0xD56278, 0x1C94
+    .incbin "baserom.gba", 0xD56278, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD53D90
+    .4byte ROM_BASE+0xD55018
+    .4byte ROM_BASE+0xD55FF8
+    .4byte ROM_BASE+0xD560A3
+    .4byte ROM_BASE+0xD56128
+    .4byte ROM_BASE+0xD56187
+    .4byte ROM_BASE+0xD56208
+    .incbin "baserom.gba", 0xD5629C, 0x1C70
     .global gDataPtr_08D57F0C
 gDataPtr_08D57F0C:
-    .incbin "baserom.gba", 0xD57F0C, 0xB74
+    .incbin "baserom.gba", 0xD57F0C, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD5629C
+    .4byte ROM_BASE+0xD56F8F
+    .4byte ROM_BASE+0xD57C80
+    .4byte ROM_BASE+0xD57D27
+    .4byte ROM_BASE+0xD57DAB
+    .4byte ROM_BASE+0xD57DED
+    .4byte ROM_BASE+0xD57E92
+    .incbin "baserom.gba", 0xD57F30, 0xB50
     .global gDataPtr_08D58A80
 gDataPtr_08D58A80:
-    .incbin "baserom.gba", 0xD58A80, 0xFB4
+    .incbin "baserom.gba", 0xD58A80, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD57F30
+    .4byte ROM_BASE+0xD57FA6
+    .4byte ROM_BASE+0xD58006
+    .4byte ROM_BASE+0xD58070
+    .4byte ROM_BASE+0xD583C4
+    .4byte ROM_BASE+0xD58743
+    .4byte ROM_BASE+0xD587E9
+    .4byte ROM_BASE+0xD5887D
+    .4byte ROM_BASE+0xD58938
+    .4byte ROM_BASE+0xD58A12
+    .incbin "baserom.gba", 0xD58AB0, 0xF84
     .global gDataPtr_08D59A34
 gDataPtr_08D59A34:
-    .incbin "baserom.gba", 0xD59A34, 0x1B00
+    .incbin "baserom.gba", 0xD59A34, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD58AB0
+    .4byte ROM_BASE+0xD58F10
+    .4byte ROM_BASE+0xD59461
+    .4byte ROM_BASE+0xD59588
+    .4byte ROM_BASE+0xD59651
+    .4byte ROM_BASE+0xD597AA
+    .4byte ROM_BASE+0xD59813
+    .4byte ROM_BASE+0xD5990C
+    .incbin "baserom.gba", 0xD59A5C, 0x1AD8
     .global gDataPtr_08D5B534
 gDataPtr_08D5B534:
-    .incbin "baserom.gba", 0xD5B534, 0xBC4
+    .incbin "baserom.gba", 0xD5B534, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD59A5C
+    .4byte ROM_BASE+0xD59E05
+    .4byte ROM_BASE+0xD5A1AC
+    .4byte ROM_BASE+0xD5AF8C
+    .4byte ROM_BASE+0xD5B0B3
+    .4byte ROM_BASE+0xD5B15A
+    .4byte ROM_BASE+0xD5B2AB
+    .4byte ROM_BASE+0xD5B322
+    .4byte ROM_BASE+0xD5B410
+    .incbin "baserom.gba", 0xD5B560, 0xB98
     .global gDataPtr_08D5C0F8
 gDataPtr_08D5C0F8:
-    .incbin "baserom.gba", 0xD5C0F8, 0x129C
+    .incbin "baserom.gba", 0xD5C0F8, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD5B560
+    .4byte ROM_BASE+0xD5BE53
+    .4byte ROM_BASE+0xD5BE92
+    .4byte ROM_BASE+0xD5BF94
+    .4byte ROM_BASE+0xD5BFE6
+    .4byte ROM_BASE+0xD5C03F
+    .incbin "baserom.gba", 0xD5C118, 0x127C
     .global gDataPtr_08D5D394
 gDataPtr_08D5D394:
-    .incbin "baserom.gba", 0xD5D394, 0x1130
+    .incbin "baserom.gba", 0xD5D394, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD5C118
+    .4byte ROM_BASE+0xD5C8E3
+    .4byte ROM_BASE+0xD5D088
+    .4byte ROM_BASE+0xD5D19E
+    .4byte ROM_BASE+0xD5D203
+    .4byte ROM_BASE+0xD5D31A
+    .incbin "baserom.gba", 0xD5D3B4, 0x1110
     .global gDataPtr_08D5E4C4
 gDataPtr_08D5E4C4:
     .incbin "baserom.gba", 0xD5E4C4, 0x14C
     .global gDataPtr_08D5E610
 gDataPtr_08D5E610:
-    .incbin "baserom.gba", 0xD5E610, 0x358
+    .incbin "baserom.gba", 0xD5E610, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD5D3B4
+    .4byte ROM_BASE+0xD5DB7F
+    .4byte ROM_BASE+0xD5E324
+    .4byte ROM_BASE+0xD5E42A
+    .4byte ROM_BASE+0xD5E48F
+    .4byte ROM_BASE+0xD5E590
+    .incbin "baserom.gba", 0xD5E630, 0x338
     .global gDataPtr_08D5E968
 gDataPtr_08D5E968:
-    .incbin "baserom.gba", 0xD5E968, 0x28C
+    .incbin "baserom.gba", 0xD5E968, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD5E630
+    .4byte ROM_BASE+0xD5E655
+    .4byte ROM_BASE+0xD5E775
+    .4byte ROM_BASE+0xD5E80E
+    .4byte ROM_BASE+0xD5E87F
+    .4byte ROM_BASE+0xD5E8FC
+    .incbin "baserom.gba", 0xD5E988, 0x26C
     .global gDataPtr_08D5EBF4
 gDataPtr_08D5EBF4:
-    .incbin "baserom.gba", 0xD5EBF4, 0x488
+    .incbin "baserom.gba", 0xD5EBF4, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD5E988
+    .4byte ROM_BASE+0xD5E9AD
+    .4byte ROM_BASE+0xD5EACD
+    .4byte ROM_BASE+0xD5EB32
+    .4byte ROM_BASE+0xD5EB90
+    .incbin "baserom.gba", 0xD5EC10, 0x46C
     .global gDataPtr_08D5F07C
 gDataPtr_08D5F07C:
-    .incbin "baserom.gba", 0xD5F07C, 0x2D4
+    .incbin "baserom.gba", 0xD5F07C, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD5EC10
+    .4byte ROM_BASE+0xD5EDC2
+    .4byte ROM_BASE+0xD5EDE5
+    .4byte ROM_BASE+0xD5EF05
+    .4byte ROM_BASE+0xD5EF88
+    .4byte ROM_BASE+0xD5EFFB
+    .incbin "baserom.gba", 0xD5F09C, 0x2B4
     .global gDataPtr_08D5F350
 gDataPtr_08D5F350:
-    .incbin "baserom.gba", 0xD5F350, 0x1BC
+    .incbin "baserom.gba", 0xD5F350, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD5F09C
+    .4byte ROM_BASE+0xD5F15E
+    .4byte ROM_BASE+0xD5F19E
+    .4byte ROM_BASE+0xD5F1B3
+    .4byte ROM_BASE+0xD5F279
+    .incbin "baserom.gba", 0xD5F36C, 0x1A0
     .global gDataPtr_08D5F50C
 gDataPtr_08D5F50C:
-    .incbin "baserom.gba", 0xD5F50C, 0x130
+    .incbin "baserom.gba", 0xD5F50C, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD5F36C
+    .4byte ROM_BASE+0xD5F40F
+    .4byte ROM_BASE+0xD5F440
+    .4byte ROM_BASE+0xD5F44B
+    .incbin "baserom.gba", 0xD5F524, 0x118
     .global gDataPtr_08D5F63C
 gDataPtr_08D5F63C:
-    .incbin "baserom.gba", 0xD5F63C, 0x34
+    .incbin "baserom.gba", 0xD5F63C, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD5F524
+    .4byte ROM_BASE+0xD5F540
+    .incbin "baserom.gba", 0xD5F64C, 0x24
     .global gDataPtr_08D5F670
 gDataPtr_08D5F670:
-    .incbin "baserom.gba", 0xD5F670, 0x68
+    .incbin "baserom.gba", 0xD5F670, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD5F64C
+    .4byte ROM_BASE+0xD5F662
+    .incbin "baserom.gba", 0xD5F680, 0x58
     .global gDataPtr_08D5F6D8
 gDataPtr_08D5F6D8:
-    .incbin "baserom.gba", 0xD5F6D8, 0x4C
+    .incbin "baserom.gba", 0xD5F6D8, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD5F680
+    .4byte ROM_BASE+0xD5F690
+    .4byte ROM_BASE+0xD5F6C6
+    .incbin "baserom.gba", 0xD5F6EC, 0x38
     .global gDataPtr_08D5F724
 gDataPtr_08D5F724:
-    .incbin "baserom.gba", 0xD5F724, 0x56C
+    .incbin "baserom.gba", 0xD5F724, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD5F6EC
+    .incbin "baserom.gba", 0xD5F730, 0x560
     .global gDataPtr_08D5FC90
 gDataPtr_08D5FC90:
-    .incbin "baserom.gba", 0xD5FC90, 0x5E4
+    .incbin "baserom.gba", 0xD5FC90, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD5F730
+    .4byte ROM_BASE+0xD5F9E3
+    .4byte ROM_BASE+0xD5FA4D
+    .incbin "baserom.gba", 0xD5FCA4, 0x5D0
     .global gDataPtr_08D60274
 gDataPtr_08D60274:
-    .incbin "baserom.gba", 0xD60274, 0x4B0
+    .incbin "baserom.gba", 0xD60274, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD5FCA4
+    .4byte ROM_BASE+0xD5FF82
+    .4byte ROM_BASE+0xD5FFB6
+    .incbin "baserom.gba", 0xD60288, 0x49C
     .global gDataPtr_08D60724
 gDataPtr_08D60724:
-    .incbin "baserom.gba", 0xD60724, 0x3F4
+    .incbin "baserom.gba", 0xD60724, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD60288
+    .4byte ROM_BASE+0xD604A5
+    .4byte ROM_BASE+0xD6053B
+    .incbin "baserom.gba", 0xD60738, 0x3E0
     .global gDataPtr_08D60B18
 gDataPtr_08D60B18:
-    .incbin "baserom.gba", 0xD60B18, 0x574
+    .incbin "baserom.gba", 0xD60B18, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD60738
+    .4byte ROM_BASE+0xD60908
+    .4byte ROM_BASE+0xD6093C
+    .incbin "baserom.gba", 0xD60B2C, 0x560
     .global gDataPtr_08D6108C
 gDataPtr_08D6108C:
-    .incbin "baserom.gba", 0xD6108C, 0x98
+    .incbin "baserom.gba", 0xD6108C, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD60B2C
+    .4byte ROM_BASE+0xD60DDF
+    .4byte ROM_BASE+0xD60E49
+    .incbin "baserom.gba", 0xD610A0, 0x84
     .global gDataPtr_08D61124
 gDataPtr_08D61124:
-    .incbin "baserom.gba", 0xD61124, 0x64
+    .incbin "baserom.gba", 0xD61124, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD610A0
+    .incbin "baserom.gba", 0xD61130, 0x58
     .global gDataPtr_08D61188
 gDataPtr_08D61188:
-    .incbin "baserom.gba", 0xD61188, 0xC
+    .incbin "baserom.gba", 0xD61188, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD61130
     .global gDataPtr_08D61194
 gDataPtr_08D61194:
     .incbin "baserom.gba", 0xD61194, 0xA4
     .global gDataPtr_08D61238
 gDataPtr_08D61238:
-    .incbin "baserom.gba", 0xD61238, 0xC8
+    .incbin "baserom.gba", 0xD61238, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6119C
+    .incbin "baserom.gba", 0xD61244, 0xBC
     .global gDataPtr_08D61300
 gDataPtr_08D61300:
-    .incbin "baserom.gba", 0xD61300, 0x68
+    .incbin "baserom.gba", 0xD61300, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD61244
+    .incbin "baserom.gba", 0xD6130C, 0x5C
     .global gDataPtr_08D61368
 gDataPtr_08D61368:
-    .incbin "baserom.gba", 0xD61368, 0x48
+    .incbin "baserom.gba", 0xD61368, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6130C
+    .incbin "baserom.gba", 0xD61374, 0x3C
     .global gDataPtr_08D613B0
 gDataPtr_08D613B0:
-    .incbin "baserom.gba", 0xD613B0, 0x34
+    .incbin "baserom.gba", 0xD613B0, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD61374
+    .4byte ROM_BASE+0xD6138A
+    .incbin "baserom.gba", 0xD613C0, 0x24
     .global gDataPtr_08D613E4
 gDataPtr_08D613E4:
-    .incbin "baserom.gba", 0xD613E4, 0x30
+    .incbin "baserom.gba", 0xD613E4, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD613C0
+    .4byte ROM_BASE+0xD613D6
+    .incbin "baserom.gba", 0xD613F4, 0x20
     .global gDataPtr_08D61414
 gDataPtr_08D61414:
-    .incbin "baserom.gba", 0xD61414, 0x130
+    .incbin "baserom.gba", 0xD61414, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD613F4
+    .incbin "baserom.gba", 0xD61420, 0x124
     .global gDataPtr_08D61544
 gDataPtr_08D61544:
-    .incbin "baserom.gba", 0xD61544, 0x128
+    .incbin "baserom.gba", 0xD61544, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD61420
+    .4byte ROM_BASE+0xD61452
+    .incbin "baserom.gba", 0xD61554, 0x118
     .global gDataPtr_08D6166C
 gDataPtr_08D6166C:
-    .incbin "baserom.gba", 0xD6166C, 0x84
+    .incbin "baserom.gba", 0xD6166C, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD61554
+    .4byte ROM_BASE+0xD61579
+    .incbin "baserom.gba", 0xD6167C, 0x74
     .global gDataPtr_08D616F0
 gDataPtr_08D616F0:
-    .incbin "baserom.gba", 0xD616F0, 0x40
+    .incbin "baserom.gba", 0xD616F0, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6167C
+    .4byte ROM_BASE+0xD616A8
+    .incbin "baserom.gba", 0xD61700, 0x30
     .global gDataPtr_08D61730
 gDataPtr_08D61730:
-    .incbin "baserom.gba", 0xD61730, 0x4C
+    .incbin "baserom.gba", 0xD61730, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD61700
+    .4byte ROM_BASE+0xD61722
+    .incbin "baserom.gba", 0xD61740, 0x3C
     .global gDataPtr_08D6177C
 gDataPtr_08D6177C:
-    .incbin "baserom.gba", 0xD6177C, 0x28
+    .incbin "baserom.gba", 0xD6177C, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD61740
+    .4byte ROM_BASE+0xD61755
+    .incbin "baserom.gba", 0xD6178C, 0x18
     .global gDataPtr_08D617A4
 gDataPtr_08D617A4:
-    .incbin "baserom.gba", 0xD617A4, 0x30
+    .incbin "baserom.gba", 0xD617A4, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6178C
+    .incbin "baserom.gba", 0xD617B0, 0x24
     .global gDataPtr_08D617D4
 gDataPtr_08D617D4:
-    .incbin "baserom.gba", 0xD617D4, 0xD4
+    .incbin "baserom.gba", 0xD617D4, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD617B0
+    .4byte ROM_BASE+0xD617C5
+    .incbin "baserom.gba", 0xD617E4, 0xC4
     .global gDataPtr_08D618A8
 gDataPtr_08D618A8:
-    .incbin "baserom.gba", 0xD618A8, 0x100
+    .incbin "baserom.gba", 0xD618A8, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD617E4
+    .4byte ROM_BASE+0xD61801
+    .4byte ROM_BASE+0xD61895
+    .incbin "baserom.gba", 0xD618BC, 0xEC
     .global gDataPtr_08D619A8
 gDataPtr_08D619A8:
-    .incbin "baserom.gba", 0xD619A8, 0x100
+    .incbin "baserom.gba", 0xD619A8, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD618BC
+    .incbin "baserom.gba", 0xD619B4, 0xF4
     .global gDataPtr_08D61AA8
 gDataPtr_08D61AA8:
-    .incbin "baserom.gba", 0xD61AA8, 0x11C
+    .incbin "baserom.gba", 0xD61AA8, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD619B4
+    .4byte ROM_BASE+0xD619D6
+    .incbin "baserom.gba", 0xD61AB8, 0x10C
     .global gDataPtr_08D61BC4
 gDataPtr_08D61BC4:
-    .incbin "baserom.gba", 0xD61BC4, 0xAC
+    .incbin "baserom.gba", 0xD61BC4, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD61AB8
+    .4byte ROM_BASE+0xD61AF4
+    .4byte ROM_BASE+0xD61B07
+    .4byte ROM_BASE+0xD61B3F
+    .incbin "baserom.gba", 0xD61BDC, 0x94
     .global gDataPtr_08D61C70
 gDataPtr_08D61C70:
-    .incbin "baserom.gba", 0xD61C70, 0x54
+    .incbin "baserom.gba", 0xD61C70, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD61BDC
+    .4byte ROM_BASE+0xD61BFB
+    .4byte ROM_BASE+0xD61C10
+    .4byte ROM_BASE+0xD61C5B
+    .incbin "baserom.gba", 0xD61C88, 0x3C
     .global gDataPtr_08D61CC4
 gDataPtr_08D61CC4:
-    .incbin "baserom.gba", 0xD61CC4, 0x38
+    .incbin "baserom.gba", 0xD61CC4, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD61C88
+    .4byte ROM_BASE+0xD61C9C
+    .4byte ROM_BASE+0xD61CAE
+    .incbin "baserom.gba", 0xD61CD8, 0x24
     .global gDataPtr_08D61CFC
 gDataPtr_08D61CFC:
-    .incbin "baserom.gba", 0xD61CFC, 0x398
+    .incbin "baserom.gba", 0xD61CFC, 0x4
+    .4byte ROM_BASE+0xAF9EB0
+    .4byte ROM_BASE+0xD61CD8
+    .incbin "baserom.gba", 0xD61D08, 0x38C
     .global gDataPtr_08D62094
 gDataPtr_08D62094:
-    .incbin "baserom.gba", 0xD62094, 0xE8
+    .incbin "baserom.gba", 0xD62094, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD61D08
+    .4byte ROM_BASE+0xD61E33
+    .4byte ROM_BASE+0xD61EE8
+    .4byte ROM_BASE+0xD61FC7
+    .incbin "baserom.gba", 0xD620AC, 0xD0
     .global gDataPtr_08D6217C
 gDataPtr_08D6217C:
-    .incbin "baserom.gba", 0xD6217C, 0x1CC
+    .incbin "baserom.gba", 0xD6217C, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD620AC
+    .4byte ROM_BASE+0xD620BD
+    .4byte ROM_BASE+0xD6211D
+    .incbin "baserom.gba", 0xD62190, 0x1B8
     .global gDataPtr_08D62348
 gDataPtr_08D62348:
-    .incbin "baserom.gba", 0xD62348, 0x2B8
+    .incbin "baserom.gba", 0xD62348, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD62190
+    .4byte ROM_BASE+0xD621A3
+    .4byte ROM_BASE+0xD6222E
+    .incbin "baserom.gba", 0xD6235C, 0x2A4
     .global gDataPtr_08D62600
 gDataPtr_08D62600:
     .incbin "baserom.gba", 0xD62600, 0x500
     .global gDataPtr_08D62B00
 gDataPtr_08D62B00:
-    .incbin "baserom.gba", 0xD62B00, 0x124
+    .incbin "baserom.gba", 0xD62B00, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6235C
+    .4byte ROM_BASE+0xD625D1
+    .4byte ROM_BASE+0xD62834
+    .4byte ROM_BASE+0xD628B0
+    .incbin "baserom.gba", 0xD62B18, 0x10C
     .global gDataPtr_08D62C24
 gDataPtr_08D62C24:
-    .incbin "baserom.gba", 0xD62C24, 0x2E0
+    .incbin "baserom.gba", 0xD62C24, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD62B18
+    .4byte ROM_BASE+0xD62B54
+    .4byte ROM_BASE+0xD62B67
+    .4byte ROM_BASE+0xD62B9F
+    .incbin "baserom.gba", 0xD62C3C, 0x2C8
     .global gDataPtr_08D62F04
 gDataPtr_08D62F04:
-    .incbin "baserom.gba", 0xD62F04, 0x2B8
+    .incbin "baserom.gba", 0xD62F04, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD62C3C
+    .4byte ROM_BASE+0xD62DBD
+    .4byte ROM_BASE+0xD62E5C
+    .4byte ROM_BASE+0xD62E69
+    .incbin "baserom.gba", 0xD62F1C, 0x2A0
     .global gDataPtr_08D631BC
 gDataPtr_08D631BC:
-    .incbin "baserom.gba", 0xD631BC, 0x1D8
+    .incbin "baserom.gba", 0xD631BC, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD62F1C
+    .4byte ROM_BASE+0xD63082
+    .4byte ROM_BASE+0xD63177
+    .4byte ROM_BASE+0xD63185
+    .incbin "baserom.gba", 0xD631D4, 0x1C0
     .global gDataPtr_08D63394
 gDataPtr_08D63394:
-    .incbin "baserom.gba", 0xD63394, 0x40
+    .incbin "baserom.gba", 0xD63394, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD631D4
+    .4byte ROM_BASE+0xD632B4
+    .incbin "baserom.gba", 0xD633A4, 0x30
     .global gDataPtr_08D633D4
 gDataPtr_08D633D4:
-    .incbin "baserom.gba", 0xD633D4, 0x40
+    .incbin "baserom.gba", 0xD633D4, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD633A4
+    .4byte ROM_BASE+0xD633C6
+    .incbin "baserom.gba", 0xD633E4, 0x30
     .global gDataPtr_08D63414
 gDataPtr_08D63414:
-    .incbin "baserom.gba", 0xD63414, 0x40
+    .incbin "baserom.gba", 0xD63414, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD633E4
+    .4byte ROM_BASE+0xD63406
+    .incbin "baserom.gba", 0xD63424, 0x30
     .global gDataPtr_08D63454
 gDataPtr_08D63454:
-    .incbin "baserom.gba", 0xD63454, 0x11C
+    .incbin "baserom.gba", 0xD63454, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD63424
+    .4byte ROM_BASE+0xD63446
+    .incbin "baserom.gba", 0xD63464, 0x10C
     .global gDataPtr_08D63570
 gDataPtr_08D63570:
-    .incbin "baserom.gba", 0xD63570, 0x958
+    .incbin "baserom.gba", 0xD63570, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD63464
+    .4byte ROM_BASE+0xD634A0
+    .4byte ROM_BASE+0xD634B3
+    .4byte ROM_BASE+0xD634EB
+    .incbin "baserom.gba", 0xD63588, 0x940
     .global gDataPtr_08D63EC8
 gDataPtr_08D63EC8:
-    .incbin "baserom.gba", 0xD63EC8, 0x114
+    .incbin "baserom.gba", 0xD63EC8, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD63588
+    .4byte ROM_BASE+0xD63A8E
+    .4byte ROM_BASE+0xD63CCF
+    .incbin "baserom.gba", 0xD63EDC, 0x100
     .global gDataPtr_08D63FDC
 gDataPtr_08D63FDC:
-    .incbin "baserom.gba", 0xD63FDC, 0xD0
+    .incbin "baserom.gba", 0xD63FDC, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD63EDC
+    .4byte ROM_BASE+0xD63EFE
+    .4byte ROM_BASE+0xD63F6B
+    .incbin "baserom.gba", 0xD63FF0, 0xBC
     .global gDataPtr_08D640AC
 gDataPtr_08D640AC:
-    .incbin "baserom.gba", 0xD640AC, 0x44
+    .incbin "baserom.gba", 0xD640AC, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD63FF0
+    .4byte ROM_BASE+0xD6409B
+    .incbin "baserom.gba", 0xD640BC, 0x34
     .global gDataPtr_08D640F0
 gDataPtr_08D640F0:
-    .incbin "baserom.gba", 0xD640F0, 0x30
+    .incbin "baserom.gba", 0xD640F0, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD640BC
+    .4byte ROM_BASE+0xD640D8
+    .incbin "baserom.gba", 0xD64100, 0x20
     .global gDataPtr_08D64120
 gDataPtr_08D64120:
-    .incbin "baserom.gba", 0xD64120, 0x58
+    .incbin "baserom.gba", 0xD64120, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD64100
+    .4byte ROM_BASE+0xD64114
+    .incbin "baserom.gba", 0xD64130, 0x48
     .global gDataPtr_08D64178
 gDataPtr_08D64178:
-    .incbin "baserom.gba", 0xD64178, 0x34
+    .incbin "baserom.gba", 0xD64178, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD64130
+    .4byte ROM_BASE+0xD64140
+    .incbin "baserom.gba", 0xD64188, 0x24
     .global gDataPtr_08D641AC
 gDataPtr_08D641AC:
-    .incbin "baserom.gba", 0xD641AC, 0x34
+    .incbin "baserom.gba", 0xD641AC, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD64188
+    .4byte ROM_BASE+0xD64196
+    .incbin "baserom.gba", 0xD641BC, 0x24
     .global gDataPtr_08D641E0
 gDataPtr_08D641E0:
-    .incbin "baserom.gba", 0xD641E0, 0x2C
+    .incbin "baserom.gba", 0xD641E0, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD641BC
+    .4byte ROM_BASE+0xD641CE
+    .incbin "baserom.gba", 0xD641F0, 0x1C
     .global gDataPtr_08D6420C
 gDataPtr_08D6420C:
-    .incbin "baserom.gba", 0xD6420C, 0x104
+    .incbin "baserom.gba", 0xD6420C, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD641F0
+    .4byte ROM_BASE+0xD64201
+    .incbin "baserom.gba", 0xD6421C, 0xF4
     .global gDataPtr_08D64310
 gDataPtr_08D64310:
-    .incbin "baserom.gba", 0xD64310, 0x54
+    .incbin "baserom.gba", 0xD64310, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6421C
+    .4byte ROM_BASE+0xD64287
+    .4byte ROM_BASE+0xD64303
+    .incbin "baserom.gba", 0xD64324, 0x40
     .global gDataPtr_08D64364
 gDataPtr_08D64364:
-    .incbin "baserom.gba", 0xD64364, 0x4C
+    .incbin "baserom.gba", 0xD64364, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD64324
+    .4byte ROM_BASE+0xD64350
+    .incbin "baserom.gba", 0xD64374, 0x3C
     .global gDataPtr_08D643B0
 gDataPtr_08D643B0:
-    .incbin "baserom.gba", 0xD643B0, 0x9DC
+    .incbin "baserom.gba", 0xD643B0, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD64374
+    .4byte ROM_BASE+0xD64389
+    .incbin "baserom.gba", 0xD643C0, 0x9CC
     .global gDataPtr_08D64D8C
 gDataPtr_08D64D8C:
-    .incbin "baserom.gba", 0xD64D8C, 0x864
+    .incbin "baserom.gba", 0xD64D8C, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD643C0
+    .4byte ROM_BASE+0xD64829
+    .4byte ROM_BASE+0xD64BDB
+    .4byte ROM_BASE+0xD64D2F
+    .incbin "baserom.gba", 0xD64DA4, 0x84C
     .global gDataPtr_08D655F0
 gDataPtr_08D655F0:
-    .incbin "baserom.gba", 0xD655F0, 0x3C
+    .incbin "baserom.gba", 0xD655F0, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD64DA4
+    .4byte ROM_BASE+0xD64FCA
+    .4byte ROM_BASE+0xD651C4
+    .4byte ROM_BASE+0xD65514
+    .incbin "baserom.gba", 0xD65608, 0x24
     .global gDataPtr_08D6562C
 gDataPtr_08D6562C:
-    .incbin "baserom.gba", 0xD6562C, 0x44
+    .incbin "baserom.gba", 0xD6562C, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD65608
+    .4byte ROM_BASE+0xD6561E
+    .incbin "baserom.gba", 0xD6563C, 0x34
     .global gDataPtr_08D65670
 gDataPtr_08D65670:
-    .incbin "baserom.gba", 0xD65670, 0x23C
+    .incbin "baserom.gba", 0xD65670, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6563C
+    .4byte ROM_BASE+0xD6564E
+    .incbin "baserom.gba", 0xD65680, 0x22C
     .global gDataPtr_08D658AC
 gDataPtr_08D658AC:
-    .incbin "baserom.gba", 0xD658AC, 0x40
+    .incbin "baserom.gba", 0xD658AC, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD65680
+    .4byte ROM_BASE+0xD6573C
+    .incbin "baserom.gba", 0xD658BC, 0x30
     .global gDataPtr_08D658EC
 gDataPtr_08D658EC:
-    .incbin "baserom.gba", 0xD658EC, 0x5C
+    .incbin "baserom.gba", 0xD658EC, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD658BC
+    .4byte ROM_BASE+0xD658CB
+    .incbin "baserom.gba", 0xD658FC, 0x4C
     .global gDataPtr_08D65948
 gDataPtr_08D65948:
-    .incbin "baserom.gba", 0xD65948, 0x90
+    .incbin "baserom.gba", 0xD65948, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD658FC
+    .4byte ROM_BASE+0xD6590B
+    .incbin "baserom.gba", 0xD65958, 0x80
     .global gDataPtr_08D659D8
 gDataPtr_08D659D8:
-    .incbin "baserom.gba", 0xD659D8, 0x68
+    .incbin "baserom.gba", 0xD659D8, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD65958
+    .4byte ROM_BASE+0xD65967
+    .incbin "baserom.gba", 0xD659E8, 0x58
     .global gDataPtr_08D65A40
 gDataPtr_08D65A40:
-    .incbin "baserom.gba", 0xD65A40, 0x48
+    .incbin "baserom.gba", 0xD65A40, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD659E8
+    .4byte ROM_BASE+0xD659F7
+    .4byte ROM_BASE+0xD65A32
+    .incbin "baserom.gba", 0xD65A54, 0x34
     .global gDataPtr_08D65A88
 gDataPtr_08D65A88:
-    .incbin "baserom.gba", 0xD65A88, 0x74
+    .incbin "baserom.gba", 0xD65A88, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD65A54
+    .4byte ROM_BASE+0xD65A64
+    .4byte ROM_BASE+0xD65A76
+    .incbin "baserom.gba", 0xD65A9C, 0x60
     .global gDataPtr_08D65AFC
 gDataPtr_08D65AFC:
-    .incbin "baserom.gba", 0xD65AFC, 0x2B4
+    .incbin "baserom.gba", 0xD65AFC, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD65A9C
+    .4byte ROM_BASE+0xD65AB8
+    .incbin "baserom.gba", 0xD65B0C, 0x2A4
     .global gDataPtr_08D65DB0
 gDataPtr_08D65DB0:
-    .incbin "baserom.gba", 0xD65DB0, 0x1FC
+    .incbin "baserom.gba", 0xD65DB0, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD65B0C
+    .4byte ROM_BASE+0xD65B8A
+    .4byte ROM_BASE+0xD65D75
+    .incbin "baserom.gba", 0xD65DC4, 0x1E8
     .global gDataPtr_08D65FAC
 gDataPtr_08D65FAC:
-    .incbin "baserom.gba", 0xD65FAC, 0x1CC
+    .incbin "baserom.gba", 0xD65FAC, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD65DC4
+    .4byte ROM_BASE+0xD65EB7
+    .incbin "baserom.gba", 0xD65FBC, 0x1BC
     .global gDataPtr_08D66178
 gDataPtr_08D66178:
-    .incbin "baserom.gba", 0xD66178, 0x178
+    .incbin "baserom.gba", 0xD66178, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD65FBC
+    .4byte ROM_BASE+0xD6605E
+    .4byte ROM_BASE+0xD660EE
+    .incbin "baserom.gba", 0xD6618C, 0x164
     .global gDataPtr_08D662F0
 gDataPtr_08D662F0:
-    .incbin "baserom.gba", 0xD662F0, 0x110
+    .incbin "baserom.gba", 0xD662F0, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6618C
+    .4byte ROM_BASE+0xD661FB
+    .4byte ROM_BASE+0xD66271
+    .incbin "baserom.gba", 0xD66304, 0xFC
     .global gDataPtr_08D66400
 gDataPtr_08D66400:
-    .incbin "baserom.gba", 0xD66400, 0xE4
+    .incbin "baserom.gba", 0xD66400, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD66304
+    .4byte ROM_BASE+0xD6634A
+    .4byte ROM_BASE+0xD66361
+    .4byte ROM_BASE+0xD663EF
+    .incbin "baserom.gba", 0xD66418, 0xCC
     .global gDataPtr_08D664E4
 gDataPtr_08D664E4:
-    .incbin "baserom.gba", 0xD664E4, 0xE4
+    .incbin "baserom.gba", 0xD664E4, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD66418
+    .4byte ROM_BASE+0xD6642C
+    .4byte ROM_BASE+0xD66443
+    .4byte ROM_BASE+0xD664D1
+    .incbin "baserom.gba", 0xD664FC, 0xCC
     .global gDataPtr_08D665C8
 gDataPtr_08D665C8:
-    .incbin "baserom.gba", 0xD665C8, 0x2BC
+    .incbin "baserom.gba", 0xD665C8, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD664FC
+    .4byte ROM_BASE+0xD66510
+    .4byte ROM_BASE+0xD66527
+    .4byte ROM_BASE+0xD665B5
+    .incbin "baserom.gba", 0xD665E0, 0x2A4
     .global gDataPtr_08D66884
 gDataPtr_08D66884:
-    .incbin "baserom.gba", 0xD66884, 0x2AC
+    .incbin "baserom.gba", 0xD66884, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD665E0
+    .4byte ROM_BASE+0xD66761
+    .4byte ROM_BASE+0xD667F5
+    .4byte ROM_BASE+0xD66801
+    .incbin "baserom.gba", 0xD6689C, 0x294
     .global gDataPtr_08D66B30
 gDataPtr_08D66B30:
-    .incbin "baserom.gba", 0xD66B30, 0x36C
+    .incbin "baserom.gba", 0xD66B30, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6689C
+    .4byte ROM_BASE+0xD6698B
+    .4byte ROM_BASE+0xD66A4D
+    .4byte ROM_BASE+0xD66AAC
+    .incbin "baserom.gba", 0xD66B48, 0x354
     .global gDataPtr_08D66E9C
 gDataPtr_08D66E9C:
-    .incbin "baserom.gba", 0xD66E9C, 0x2F4
+    .incbin "baserom.gba", 0xD66E9C, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD66B48
+    .4byte ROM_BASE+0xD66CB1
+    .4byte ROM_BASE+0xD66D45
+    .4byte ROM_BASE+0xD66DF7
+    .incbin "baserom.gba", 0xD66EB4, 0x2DC
     .global gDataPtr_08D67190
 gDataPtr_08D67190:
-    .incbin "baserom.gba", 0xD67190, 0x37C
+    .incbin "baserom.gba", 0xD67190, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD66EB4
+    .4byte ROM_BASE+0xD66FF3
+    .4byte ROM_BASE+0xD670BF
+    .4byte ROM_BASE+0xD6710A
+    .incbin "baserom.gba", 0xD671A8, 0x364
     .global gDataPtr_08D6750C
 gDataPtr_08D6750C:
-    .incbin "baserom.gba", 0xD6750C, 0x46C
+    .incbin "baserom.gba", 0xD6750C, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD671A8
+    .4byte ROM_BASE+0xD672D0
+    .4byte ROM_BASE+0xD6733A
+    .4byte ROM_BASE+0xD6744F
+    .incbin "baserom.gba", 0xD67524, 0x454
     .global gDataPtr_08D67978
 gDataPtr_08D67978:
-    .incbin "baserom.gba", 0xD67978, 0x8C
+    .incbin "baserom.gba", 0xD67978, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD67524
+    .4byte ROM_BASE+0xD676B4
+    .4byte ROM_BASE+0xD67750
+    .4byte ROM_BASE+0xD67903
+    .incbin "baserom.gba", 0xD67990, 0x74
     .global gDataPtr_08D67A04
 gDataPtr_08D67A04:
-    .incbin "baserom.gba", 0xD67A04, 0x910
+    .incbin "baserom.gba", 0xD67A04, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD67990
+    .4byte ROM_BASE+0xD679A7
+    .4byte ROM_BASE+0xD679F9
+    .incbin "baserom.gba", 0xD67A18, 0x8FC
     .global gDataPtr_08D68314
 gDataPtr_08D68314:
-    .incbin "baserom.gba", 0xD68314, 0x1C0
+    .incbin "baserom.gba", 0xD68314, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD67A18
+    .4byte ROM_BASE+0xD67CE5
+    .4byte ROM_BASE+0xD67F5C
+    .4byte ROM_BASE+0xD68179
+    .incbin "baserom.gba", 0xD6832C, 0x1A8
     .global gDataPtr_08D684D4
 gDataPtr_08D684D4:
-    .incbin "baserom.gba", 0xD684D4, 0x3E0
+    .incbin "baserom.gba", 0xD684D4, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6832C
+    .4byte ROM_BASE+0xD6837D
+    .4byte ROM_BASE+0xD683BF
+    .4byte ROM_BASE+0xD68469
+    .incbin "baserom.gba", 0xD684EC, 0x3C8
     .global gDataPtr_08D688B4
 gDataPtr_08D688B4:
-    .incbin "baserom.gba", 0xD688B4, 0x1F8
+    .incbin "baserom.gba", 0xD688B4, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD684EC
+    .4byte ROM_BASE+0xD68669
+    .4byte ROM_BASE+0xD687CE
+    .incbin "baserom.gba", 0xD688C8, 0x1E4
     .global gDataPtr_08D68AAC
 gDataPtr_08D68AAC:
-    .incbin "baserom.gba", 0xD68AAC, 0x35C
+    .incbin "baserom.gba", 0xD68AAC, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD688C8
+    .4byte ROM_BASE+0xD68920
+    .incbin "baserom.gba", 0xD68ABC, 0x34C
     .global gDataPtr_08D68E08
 gDataPtr_08D68E08:
-    .incbin "baserom.gba", 0xD68E08, 0x4BC
+    .incbin "baserom.gba", 0xD68E08, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD68ABC
+    .4byte ROM_BASE+0xD68CAF
+    .4byte ROM_BASE+0xD68D67
+    .4byte ROM_BASE+0xD68DF4
+    .incbin "baserom.gba", 0xD68E20, 0x4A4
     .global gDataPtr_08D692C4
 gDataPtr_08D692C4:
-    .incbin "baserom.gba", 0xD692C4, 0x508
+    .incbin "baserom.gba", 0xD692C4, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD68E20
+    .4byte ROM_BASE+0xD69003
+    .4byte ROM_BASE+0xD690A5
+    .4byte ROM_BASE+0xD690B0
+    .incbin "baserom.gba", 0xD692DC, 0x4F0
     .global gDataPtr_08D697CC
 gDataPtr_08D697CC:
-    .incbin "baserom.gba", 0xD697CC, 0x124
+    .incbin "baserom.gba", 0xD697CC, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD692DC
+    .4byte ROM_BASE+0xD693C3
+    .4byte ROM_BASE+0xD694D7
+    .4byte ROM_BASE+0xD6963A
+    .incbin "baserom.gba", 0xD697E4, 0x10C
     .global gDataPtr_08D698F0
 gDataPtr_08D698F0:
-    .incbin "baserom.gba", 0xD698F0, 0x738
+    .incbin "baserom.gba", 0xD698F0, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD697E4
+    .4byte ROM_BASE+0xD697F6
+    .4byte ROM_BASE+0xD69806
+    .4byte ROM_BASE+0xD698A6
+    .incbin "baserom.gba", 0xD69908, 0x720
     .global gDataPtr_08D6A028
 gDataPtr_08D6A028:
-    .incbin "baserom.gba", 0xD6A028, 0xA54
+    .incbin "baserom.gba", 0xD6A028, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD69908
+    .4byte ROM_BASE+0xD69F84
+    .4byte ROM_BASE+0xD69F9A
+    .4byte ROM_BASE+0xD69FB9
+    .4byte ROM_BASE+0xD69FCA
+    .incbin "baserom.gba", 0xD6A044, 0xA38
     .global gDataPtr_08D6AA7C
 gDataPtr_08D6AA7C:
-    .incbin "baserom.gba", 0xD6AA7C, 0x7BC
+    .incbin "baserom.gba", 0xD6AA7C, 0x4
+    .4byte ROM_BASE+0xAF9F40
+    .4byte ROM_BASE+0xD6A044
+    .4byte ROM_BASE+0xD6A320
+    .4byte ROM_BASE+0xD6A5C5
+    .4byte ROM_BASE+0xD6A7AB
+    .4byte ROM_BASE+0xD6A918
+    .incbin "baserom.gba", 0xD6AA98, 0x7A0
     .global gDataPtr_08D6B238
 gDataPtr_08D6B238:
-    .incbin "baserom.gba", 0xD6B238, 0x248
+    .incbin "baserom.gba", 0xD6B238, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6AA98
+    .4byte ROM_BASE+0xD6ADB7
+    .4byte ROM_BASE+0xD6ADD6
+    .4byte ROM_BASE+0xD6AE3F
+    .4byte ROM_BASE+0xD6AEE6
+    .incbin "baserom.gba", 0xD6B254, 0x22C
     .global gDataPtr_08D6B480
 gDataPtr_08D6B480:
-    .incbin "baserom.gba", 0xD6B480, 0x4AC
+    .incbin "baserom.gba", 0xD6B480, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6B254
+    .4byte ROM_BASE+0xD6B262
+    .4byte ROM_BASE+0xD6B306
+    .4byte ROM_BASE+0xD6B3A4
+    .4byte ROM_BASE+0xD6B3F3
+    .4byte ROM_BASE+0xD6B472
+    .incbin "baserom.gba", 0xD6B4A0, 0x48C
     .global gDataPtr_08D6B92C
 gDataPtr_08D6B92C:
-    .incbin "baserom.gba", 0xD6B92C, 0x3A8
+    .incbin "baserom.gba", 0xD6B92C, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6B4A0
+    .incbin "baserom.gba", 0xD6B938, 0x39C
     .global gDataPtr_08D6BCD4
 gDataPtr_08D6BCD4:
-    .incbin "baserom.gba", 0xD6BCD4, 0x158
+    .incbin "baserom.gba", 0xD6BCD4, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6B938
+    .4byte ROM_BASE+0xD6B9CD
+    .4byte ROM_BASE+0xD6BACE
+    .4byte ROM_BASE+0xD6BC1B
+    .incbin "baserom.gba", 0xD6BCEC, 0x140
     .global gDataPtr_08D6BE2C
 gDataPtr_08D6BE2C:
-    .incbin "baserom.gba", 0xD6BE2C, 0x6C
+    .incbin "baserom.gba", 0xD6BE2C, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6BCEC
+    .incbin "baserom.gba", 0xD6BE38, 0x60
     .global gDataPtr_08D6BE98
 gDataPtr_08D6BE98:
-    .incbin "baserom.gba", 0xD6BE98, 0x94
+    .incbin "baserom.gba", 0xD6BE98, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6BE38
+    .4byte ROM_BASE+0xD6BE63
+    .incbin "baserom.gba", 0xD6BEA8, 0x84
     .global gDataPtr_08D6BF2C
 gDataPtr_08D6BF2C:
-    .incbin "baserom.gba", 0xD6BF2C, 0x34
+    .incbin "baserom.gba", 0xD6BF2C, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6BEA8
+    .4byte ROM_BASE+0xD6BEFB
+    .incbin "baserom.gba", 0xD6BF3C, 0x24
     .global gDataPtr_08D6BF60
 gDataPtr_08D6BF60:
-    .incbin "baserom.gba", 0xD6BF60, 0x30
+    .incbin "baserom.gba", 0xD6BF60, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6BF3C
+    .4byte ROM_BASE+0xD6BF4F
+    .incbin "baserom.gba", 0xD6BF70, 0x20
     .global gDataPtr_08D6BF90
 gDataPtr_08D6BF90:
-    .incbin "baserom.gba", 0xD6BF90, 0xF0
+    .incbin "baserom.gba", 0xD6BF90, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6BF70
+    .incbin "baserom.gba", 0xD6BF9C, 0xE4
     .global gDataPtr_08D6C080
 gDataPtr_08D6C080:
-    .incbin "baserom.gba", 0xD6C080, 0x2C
+    .incbin "baserom.gba", 0xD6C080, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6BF9C
+    .4byte ROM_BASE+0xD6C042
+    .incbin "baserom.gba", 0xD6C090, 0x1C
     .global gDataPtr_08D6C0AC
 gDataPtr_08D6C0AC:
-    .incbin "baserom.gba", 0xD6C0AC, 0x3C
+    .incbin "baserom.gba", 0xD6C0AC, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6C090
+    .4byte ROM_BASE+0xD6C09E
+    .incbin "baserom.gba", 0xD6C0BC, 0x2C
     .global gDataPtr_08D6C0E8
 gDataPtr_08D6C0E8:
-    .incbin "baserom.gba", 0xD6C0E8, 0x7C
+    .incbin "baserom.gba", 0xD6C0E8, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6C0BC
+    .incbin "baserom.gba", 0xD6C0F4, 0x70
     .global gDataPtr_08D6C164
 gDataPtr_08D6C164:
-    .incbin "baserom.gba", 0xD6C164, 0x5A8
+    .incbin "baserom.gba", 0xD6C164, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6C0F4
+    .4byte ROM_BASE+0xD6C12E
+    .incbin "baserom.gba", 0xD6C174, 0x598
     .global gDataPtr_08D6C70C
 gDataPtr_08D6C70C:
-    .incbin "baserom.gba", 0xD6C70C, 0x28
+    .incbin "baserom.gba", 0xD6C70C, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6C174
+    .4byte ROM_BASE+0xD6C2E0
+    .4byte ROM_BASE+0xD6C44A
+    .4byte ROM_BASE+0xD6C50F
+    .incbin "baserom.gba", 0xD6C724, 0x10
     .global gDataPtr_08D6C734
 gDataPtr_08D6C734:
-    .incbin "baserom.gba", 0xD6C734, 0x74
+    .incbin "baserom.gba", 0xD6C734, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD6C724
+    .incbin "baserom.gba", 0xD6C740, 0x68
     .global gDataPtr_08D6C7A8
 gDataPtr_08D6C7A8:
-    .incbin "baserom.gba", 0xD6C7A8, 0x64
+    .incbin "baserom.gba", 0xD6C7A8, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6C740
+    .4byte ROM_BASE+0xD6C74D
+    .4byte ROM_BASE+0xD6C75A
+    .incbin "baserom.gba", 0xD6C7BC, 0x50
     .global gDataPtr_08D6C80C
 gDataPtr_08D6C80C:
-    .incbin "baserom.gba", 0xD6C80C, 0x19C
+    .incbin "baserom.gba", 0xD6C80C, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6C7BC
+    .4byte ROM_BASE+0xD6C7E0
+    .incbin "baserom.gba", 0xD6C81C, 0x18C
     .global gDataPtr_08D6C9A8
 gDataPtr_08D6C9A8:
-    .incbin "baserom.gba", 0xD6C9A8, 0x58
+    .incbin "baserom.gba", 0xD6C9A8, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6C81C
+    .4byte ROM_BASE+0xD6C877
+    .4byte ROM_BASE+0xD6C95B
+    .incbin "baserom.gba", 0xD6C9BC, 0x44
     .global gDataPtr_08D6CA00
 gDataPtr_08D6CA00:
-    .incbin "baserom.gba", 0xD6CA00, 0x30
+    .incbin "baserom.gba", 0xD6CA00, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6C9BC
+    .4byte ROM_BASE+0xD6C9EE
+    .incbin "baserom.gba", 0xD6CA10, 0x20
     .global gDataPtr_08D6CA30
 gDataPtr_08D6CA30:
-    .incbin "baserom.gba", 0xD6CA30, 0x394
+    .incbin "baserom.gba", 0xD6CA30, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6CA10
+    .incbin "baserom.gba", 0xD6CA3C, 0x388
     .global gDataPtr_08D6CDC4
 gDataPtr_08D6CDC4:
-    .incbin "baserom.gba", 0xD6CDC4, 0x80
+    .incbin "baserom.gba", 0xD6CDC4, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6CA3C
+    .4byte ROM_BASE+0xD6CB2D
+    .4byte ROM_BASE+0xD6CBF1
+    .4byte ROM_BASE+0xD6CD27
+    .incbin "baserom.gba", 0xD6CDDC, 0x68
     .global gDataPtr_08D6CE44
 gDataPtr_08D6CE44:
-    .incbin "baserom.gba", 0xD6CE44, 0x19C
+    .incbin "baserom.gba", 0xD6CE44, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6CDDC
+    .4byte ROM_BASE+0xD6CDEB
+    .incbin "baserom.gba", 0xD6CE54, 0x18C
     .global gDataPtr_08D6CFE0
 gDataPtr_08D6CFE0:
-    .incbin "baserom.gba", 0xD6CFE0, 0x24
+    .incbin "baserom.gba", 0xD6CFE0, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD6CE54
+    .4byte ROM_BASE+0xD6CE7A
+    .4byte ROM_BASE+0xD6CEC8
+    .incbin "baserom.gba", 0xD6CFF4, 0x10
     .global gDataPtr_08D6D004
 gDataPtr_08D6D004:
-    .incbin "baserom.gba", 0xD6D004, 0x2938
+    .incbin "baserom.gba", 0xD6D004, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD6CFF4
+    .incbin "baserom.gba", 0xD6D010, 0x292C
     .global gDataPtr_08D6F93C
 gDataPtr_08D6F93C:
-    .incbin "baserom.gba", 0xD6F93C, 0x16D8
+    .incbin "baserom.gba", 0xD6F93C, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD6D010
+    .4byte ROM_BASE+0xD6DF06
+    .4byte ROM_BASE+0xD6EDFA
+    .4byte ROM_BASE+0xD6F69D
+    .4byte ROM_BASE+0xD6F733
+    .4byte ROM_BASE+0xD6F7DA
+    .4byte ROM_BASE+0xD6F871
+    .incbin "baserom.gba", 0xD6F960, 0x16B4
     .global gDataPtr_08D71014
 gDataPtr_08D71014:
     .incbin "baserom.gba", 0xD71014, 0xDB8
     .global gDataPtr_08D71DCC
 gDataPtr_08D71DCC:
-    .incbin "baserom.gba", 0xD71DCC, 0x1A80
+    .incbin "baserom.gba", 0xD71DCC, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD6F960
+    .4byte ROM_BASE+0xD70B9F
+    .4byte ROM_BASE+0xD71B35
+    .4byte ROM_BASE+0xD71BE6
+    .4byte ROM_BASE+0xD71C74
+    .4byte ROM_BASE+0xD71CD9
+    .4byte ROM_BASE+0xD71D5C
+    .incbin "baserom.gba", 0xD71DF0, 0x1A5C
     .global gDataPtr_08D7384C
 gDataPtr_08D7384C:
-    .incbin "baserom.gba", 0xD7384C, 0x4B8
+    .incbin "baserom.gba", 0xD7384C, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD71DF0
+    .4byte ROM_BASE+0xD72AE3
+    .4byte ROM_BASE+0xD737D4
+    .incbin "baserom.gba", 0xD73860, 0x4A4
     .global gDataPtr_08D73D04
 gDataPtr_08D73D04:
-    .incbin "baserom.gba", 0xD73D04, 0xA5C
+    .incbin "baserom.gba", 0xD73D04, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD73860
+    .4byte ROM_BASE+0xD738DB
+    .4byte ROM_BASE+0xD7393F
+    .4byte ROM_BASE+0xD739AF
+    .4byte ROM_BASE+0xD73A5F
+    .4byte ROM_BASE+0xD73AFB
+    .4byte ROM_BASE+0xD73BB9
+    .4byte ROM_BASE+0xD73C92
+    .incbin "baserom.gba", 0xD73D2C, 0xA34
     .global gDataPtr_08D74760
 gDataPtr_08D74760:
-    .incbin "baserom.gba", 0xD74760, 0x2EC
+    .incbin "baserom.gba", 0xD74760, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD73D2C
+    .4byte ROM_BASE+0xD7418E
+    .4byte ROM_BASE+0xD742B5
+    .4byte ROM_BASE+0xD7437E
+    .4byte ROM_BASE+0xD744D7
+    .4byte ROM_BASE+0xD74540
+    .4byte ROM_BASE+0xD74639
+    .incbin "baserom.gba", 0xD74784, 0x2C8
     .global gDataPtr_08D74A4C
 gDataPtr_08D74A4C:
-    .incbin "baserom.gba", 0xD74A4C, 0x3E8
+    .incbin "baserom.gba", 0xD74A4C, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD74784
+    .4byte ROM_BASE+0xD747AB
+    .4byte ROM_BASE+0xD748C5
+    .4byte ROM_BASE+0xD74995
+    .incbin "baserom.gba", 0xD74A64, 0x3D0
     .global gDataPtr_08D74E34
 gDataPtr_08D74E34:
-    .incbin "baserom.gba", 0xD74E34, 0x190
+    .incbin "baserom.gba", 0xD74E34, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD74A64
+    .4byte ROM_BASE+0xD74AA9
+    .4byte ROM_BASE+0xD74D30
+    .4byte ROM_BASE+0xD74D85
+    .incbin "baserom.gba", 0xD74E4C, 0x178
     .global gDataPtr_08D74FC4
 gDataPtr_08D74FC4:
-    .incbin "baserom.gba", 0xD74FC4, 0x1D0
+    .incbin "baserom.gba", 0xD74FC4, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD74E4C
+    .4byte ROM_BASE+0xD74E7E
+    .4byte ROM_BASE+0xD74F69
+    .4byte ROM_BASE+0xD74FAF
+    .incbin "baserom.gba", 0xD74FDC, 0x1B8
     .global gDataPtr_08D75194
 gDataPtr_08D75194:
-    .incbin "baserom.gba", 0xD75194, 0x1F8
+    .incbin "baserom.gba", 0xD75194, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD74FDC
+    .4byte ROM_BASE+0xD74FF3
+    .4byte ROM_BASE+0xD7500F
+    .4byte ROM_BASE+0xD7509D
+    .incbin "baserom.gba", 0xD751AC, 0x1E0
     .global gDataPtr_08D7538C
 gDataPtr_08D7538C:
-    .incbin "baserom.gba", 0xD7538C, 0x288
+    .incbin "baserom.gba", 0xD7538C, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD751AC
+    .4byte ROM_BASE+0xD751BC
+    .4byte ROM_BASE+0xD75303
+    .incbin "baserom.gba", 0xD753A0, 0x274
     .global gDataPtr_08D75614
 gDataPtr_08D75614:
-    .incbin "baserom.gba", 0xD75614, 0x458
+    .incbin "baserom.gba", 0xD75614, 0x4
+    .4byte ROM_BASE+0xAFA540
+    .4byte ROM_BASE+0xD753A0
+    .4byte ROM_BASE+0xD75482
+    .incbin "baserom.gba", 0xD75624, 0x448
     .global gDataPtr_08D75A6C
 gDataPtr_08D75A6C:
-    .incbin "baserom.gba", 0xD75A6C, 0x870
+    .incbin "baserom.gba", 0xD75A6C, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD75624
+    .4byte ROM_BASE+0xD756EB
+    .4byte ROM_BASE+0xD758AA
+    .incbin "baserom.gba", 0xD75A80, 0x85C
     .global gDataPtr_08D762DC
 gDataPtr_08D762DC:
-    .incbin "baserom.gba", 0xD762DC, 0xA0
+    .incbin "baserom.gba", 0xD762DC, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD75A80
+    .4byte ROM_BASE+0xD75F86
+    .4byte ROM_BASE+0xD76266
+    .incbin "baserom.gba", 0xD762F0, 0x8C
     .global gDataPtr_08D7637C
 gDataPtr_08D7637C:
-    .incbin "baserom.gba", 0xD7637C, 0xBC
+    .incbin "baserom.gba", 0xD7637C, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD762F0
+    .incbin "baserom.gba", 0xD76388, 0xB0
     .global gDataPtr_08D76438
 gDataPtr_08D76438:
-    .incbin "baserom.gba", 0xD76438, 0x4C
+    .incbin "baserom.gba", 0xD76438, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD76388
+    .4byte ROM_BASE+0xD76403
+    .incbin "baserom.gba", 0xD76448, 0x3C
     .global gDataPtr_08D76484
 gDataPtr_08D76484:
-    .incbin "baserom.gba", 0xD76484, 0x10
+    .incbin "baserom.gba", 0xD76484, 0x4
+    .4byte ROM_BASE+0xAF92C8
+    .4byte ROM_BASE+0xD76448
+    .4byte ROM_BASE+0xD7645E
     .global gDataPtr_08D76494
 gDataPtr_08D76494:
     .incbin "baserom.gba", 0xD76494, 0xD0
@@ -43277,26 +47395,103 @@ gDataPtr_08D76DE0:
 gDataPtr_08D77714:
     .incbin "baserom.gba", 0xD77714, 0x4
     .4byte gDataPtr_08AF6EC8
-    .incbin "baserom.gba", 0xD7771C, 0x59C
+    .4byte ROM_BASE+0xD76E24
+    .4byte ROM_BASE+0xD76EF5
+    .4byte ROM_BASE+0xD76F80
+    .4byte ROM_BASE+0xD7704D
+    .4byte ROM_BASE+0xD77162
+    .4byte ROM_BASE+0xD7727A
+    .4byte ROM_BASE+0xD772E3
+    .4byte ROM_BASE+0xD77311
+    .4byte ROM_BASE+0xD77362
+    .4byte ROM_BASE+0xD7738D
+    .4byte ROM_BASE+0xD77560
+    .4byte ROM_BASE+0xD775B0
+    .incbin "baserom.gba", 0xD7774C, 0x56C
     .global gDataPtr_08D77CB8
 gDataPtr_08D77CB8:
-    .incbin "baserom.gba", 0xD77CB8, 0x70C
+    .incbin "baserom.gba", 0xD77CB8, 0x4
+    .4byte ROM_BASE+0xAF56C8
+    .4byte ROM_BASE+0xD7774C
+    .4byte ROM_BASE+0xD7777E
+    .4byte ROM_BASE+0xD77850
+    .4byte ROM_BASE+0xD7788D
+    .4byte ROM_BASE+0xD77912
+    .4byte ROM_BASE+0xD77992
+    .4byte ROM_BASE+0xD779F7
+    .4byte ROM_BASE+0xD77A20
+    .4byte ROM_BASE+0xD77A50
+    .4byte ROM_BASE+0xD77B39
+    .4byte ROM_BASE+0xD77BA7
+    .4byte ROM_BASE+0xD77C13
+    .incbin "baserom.gba", 0xD77CF0, 0x6D4
     .global gDataPtr_08D783C4
 gDataPtr_08D783C4:
-    .incbin "baserom.gba", 0xD783C4, 0x82C
+    .incbin "baserom.gba", 0xD783C4, 0x4
+    .4byte ROM_BASE+0xAF56C8
+    .4byte ROM_BASE+0xD77CF0
+    .4byte ROM_BASE+0xD77D4D
+    .4byte ROM_BASE+0xD77DFD
+    .4byte ROM_BASE+0xD77E9F
+    .4byte ROM_BASE+0xD77F03
+    .4byte ROM_BASE+0xD77F89
+    .4byte ROM_BASE+0xD77FE2
+    .4byte ROM_BASE+0xD78041
+    .4byte ROM_BASE+0xD7809A
+    .4byte ROM_BASE+0xD781B9
+    .4byte ROM_BASE+0xD78249
+    .4byte ROM_BASE+0xD78294
+    .4byte ROM_BASE+0xD78314
+    .4byte ROM_BASE+0xD78369
+    .incbin "baserom.gba", 0xD78404, 0x7EC
     .global gDataPtr_08D78BF0
 gDataPtr_08D78BF0:
     .incbin "baserom.gba", 0xD78BF0, 0x4
     .4byte gDataPtr_08AF50C8
-    .incbin "baserom.gba", 0xD78BF8, 0x1068
+    .4byte ROM_BASE+0xD78404
+    .4byte ROM_BASE+0xD7851B
+    .4byte ROM_BASE+0xD785C1
+    .4byte ROM_BASE+0xD78833
+    .4byte ROM_BASE+0xD788BD
+    .4byte ROM_BASE+0xD7891E
+    .4byte ROM_BASE+0xD78A42
+    .4byte ROM_BASE+0xD78AA1
+    .4byte ROM_BASE+0xD78AE6
+    .4byte ROM_BASE+0xD78B43
+    .4byte ROM_BASE+0xD78B9E
+    .incbin "baserom.gba", 0xD78C24, 0x103C
     .global gDataPtr_08D79C60
 gDataPtr_08D79C60:
     .incbin "baserom.gba", 0xD79C60, 0x4
     .4byte gDataPtr_08AF68C8
-    .incbin "baserom.gba", 0xD79C68, 0x4A8
+    .4byte ROM_BASE+0xD78C24
+    .4byte ROM_BASE+0xD78D28
+    .4byte ROM_BASE+0xD78DCB
+    .4byte ROM_BASE+0xD78EF2
+    .4byte ROM_BASE+0xD79216
+    .4byte ROM_BASE+0xD79346
+    .4byte ROM_BASE+0xD7940C
+    .4byte ROM_BASE+0xD79762
+    .4byte ROM_BASE+0xD79824
+    .4byte ROM_BASE+0xD798D8
+    .4byte ROM_BASE+0xD79A3B
+    .4byte ROM_BASE+0xD79A89
+    .4byte ROM_BASE+0xD79B12
+    .4byte ROM_BASE+0xD79BD3
+    .incbin "baserom.gba", 0xD79CA0, 0x470
     .global gDataPtr_08D7A110
 gDataPtr_08D7A110:
-    .incbin "baserom.gba", 0xD7A110, 0x2C
+    .incbin "baserom.gba", 0xD7A110, 0x4
+    .4byte ROM_BASE+0xAF56C8
+    .4byte ROM_BASE+0xD79CA0
+    .4byte ROM_BASE+0xD79D55
+    .4byte ROM_BASE+0xD79DE2
+    .4byte ROM_BASE+0xD79E49
+    .4byte ROM_BASE+0xD79ECA
+    .4byte ROM_BASE+0xD79F0A
+    .4byte ROM_BASE+0xD79F4C
+    .4byte ROM_BASE+0xD7A000
+    .4byte ROM_BASE+0xD7A081
     .global gDataPtr_08D7A13C
 gDataPtr_08D7A13C:
     .incbin "baserom.gba", 0xD7A13C, 0x58
@@ -43370,12 +47565,37 @@ gDataPtr_08D7ADBC:
 gDataPtr_08D7B590:
     .incbin "baserom.gba", 0xD7B590, 0x4
     .4byte gDataPtr_08AF6EC8
-    .incbin "baserom.gba", 0xD7B598, 0x494
+    .4byte ROM_BASE+0xD7AE04
+    .4byte ROM_BASE+0xD7AE71
+    .4byte ROM_BASE+0xD7AECA
+    .4byte ROM_BASE+0xD7B08A
+    .4byte ROM_BASE+0xD7B1C1
+    .4byte ROM_BASE+0xD7B25C
+    .4byte ROM_BASE+0xD7B314
+    .4byte ROM_BASE+0xD7B347
+    .4byte ROM_BASE+0xD7B3FD
+    .4byte ROM_BASE+0xD7B443
+    .4byte ROM_BASE+0xD7B489
+    .4byte ROM_BASE+0xD7B4B6
+    .4byte ROM_BASE+0xD7B50C
+    .4byte ROM_BASE+0xD7B54C
+    .incbin "baserom.gba", 0xD7B5D0, 0x45C
     .global gDataPtr_08D7BA2C
 gDataPtr_08D7BA2C:
     .incbin "baserom.gba", 0xD7BA2C, 0x4
     .4byte gDataPtr_08AF6EC8
-    .incbin "baserom.gba", 0xD7BA34, 0x30
+    .4byte ROM_BASE+0xD7B5D0
+    .4byte ROM_BASE+0xD7B5FE
+    .4byte ROM_BASE+0xD7B6C1
+    .4byte ROM_BASE+0xD7B782
+    .4byte ROM_BASE+0xD7B7D7
+    .4byte ROM_BASE+0xD7B82D
+    .4byte ROM_BASE+0xD7B856
+    .4byte ROM_BASE+0xD7B8BF
+    .4byte ROM_BASE+0xD7B8EF
+    .4byte ROM_BASE+0xD7B919
+    .4byte ROM_BASE+0xD7B986
+    .4byte ROM_BASE+0xD7B9DC
     .global gDataPtr_08D7BA64
 gDataPtr_08D7BA64:
     .incbin "baserom.gba", 0xD7BA64, 0x78
@@ -43532,15 +47752,48 @@ gDataPtr_08D7D3E8:
 gDataPtr_08D7D740:
     .incbin "baserom.gba", 0xD7D740, 0x4
     .4byte gDataPtr_08AF6EC8
-    .incbin "baserom.gba", 0xD7D748, 0x698
+    .4byte ROM_BASE+0xD7D430
+    .4byte ROM_BASE+0xD7D455
+    .4byte ROM_BASE+0xD7D474
+    .4byte ROM_BASE+0xD7D4FC
+    .4byte ROM_BASE+0xD7D531
+    .4byte ROM_BASE+0xD7D578
+    .4byte ROM_BASE+0xD7D5B8
+    .4byte ROM_BASE+0xD7D5DF
+    .4byte ROM_BASE+0xD7D62F
+    .4byte ROM_BASE+0xD7D6B1
+    .4byte ROM_BASE+0xD7D6F9
+    .4byte ROM_BASE+0xD7D71D
+    .incbin "baserom.gba", 0xD7D778, 0x668
     .global gDataPtr_08D7DDE0
 gDataPtr_08D7DDE0:
     .incbin "baserom.gba", 0xD7DDE0, 0x4
     .4byte gDataPtr_08AF6EC8
-    .incbin "baserom.gba", 0xD7DDE8, 0x338
+    .4byte ROM_BASE+0xD7D778
+    .4byte ROM_BASE+0xD7D7BA
+    .4byte ROM_BASE+0xD7D85B
+    .4byte ROM_BASE+0xD7D8D8
+    .4byte ROM_BASE+0xD7D97B
+    .4byte ROM_BASE+0xD7DAA6
+    .4byte ROM_BASE+0xD7DAE6
+    .4byte ROM_BASE+0xD7DB14
+    .4byte ROM_BASE+0xD7DC72
+    .4byte ROM_BASE+0xD7DD1A
+    .4byte ROM_BASE+0xD7DD9B
+    .incbin "baserom.gba", 0xD7DE14, 0x30C
     .global gDataPtr_08D7E120
 gDataPtr_08D7E120:
-    .incbin "baserom.gba", 0xD7E120, 0x2C
+    .incbin "baserom.gba", 0xD7E120, 0x4
+    .4byte ROM_BASE+0xAF56C8
+    .4byte ROM_BASE+0xD7DE14
+    .4byte ROM_BASE+0xD7DE48
+    .4byte ROM_BASE+0xD7DEAE
+    .4byte ROM_BASE+0xD7DEE9
+    .4byte ROM_BASE+0xD7DF42
+    .4byte ROM_BASE+0xD7DFA1
+    .4byte ROM_BASE+0xD7DFDE
+    .4byte ROM_BASE+0xD7E06E
+    .4byte ROM_BASE+0xD7E0C3
     .global gDataPtr_08D7E14C
 gDataPtr_08D7E14C:
     .incbin "baserom.gba", 0xD7E14C, 0x7C
@@ -43693,7 +47946,20 @@ gDataPtr_08D824DE:
 gDataPtr_08D82A9C:
     .incbin "baserom.gba", 0xD82A9C, 0x4
     .4byte gDataPtr_08AF62C8
-    .incbin "baserom.gba", 0xD82AA4, 0x38
+    .4byte ROM_BASE+0xD817D0
+    .4byte ROM_BASE+0xD81A52
+    .4byte ROM_BASE+0xD81B36
+    .4byte ROM_BASE+0xD81C61
+    .4byte ROM_BASE+0xD81CFE
+    .4byte ROM_BASE+0xD81E50
+    .4byte ROM_BASE+0xD821BE
+    .4byte ROM_BASE+0xD823B8
+    .4byte ROM_BASE+0xD82484
+    .4byte ROM_BASE+0xD825A5
+    .4byte ROM_BASE+0xD8263D
+    .4byte ROM_BASE+0xD826D0
+    .4byte ROM_BASE+0xD827B3
+    .4byte ROM_BASE+0xD82A31
     .global gDataPtr_08D82ADC
 gDataPtr_08D82ADC:
     .incbin "baserom.gba", 0xD82ADC, 0xFC
@@ -43835,7 +48101,20 @@ gDataPtr_08D85380:
 gDataPtr_08D86C44:
     .incbin "baserom.gba", 0xD86C44, 0x4
     .4byte gDataPtr_08AF74C8
-    .incbin "baserom.gba", 0xD86C4C, 0x38
+    .4byte ROM_BASE+0xD853C8
+    .4byte ROM_BASE+0xD855B2
+    .4byte ROM_BASE+0xD85840
+    .4byte ROM_BASE+0xD858E9
+    .4byte ROM_BASE+0xD859BC
+    .4byte ROM_BASE+0xD85B2C
+    .4byte ROM_BASE+0xD85CA5
+    .4byte ROM_BASE+0xD85D51
+    .4byte ROM_BASE+0xD86095
+    .4byte ROM_BASE+0xD86235
+    .4byte ROM_BASE+0xD86688
+    .4byte ROM_BASE+0xD86725
+    .4byte ROM_BASE+0xD8695E
+    .4byte ROM_BASE+0xD86AE2
     .global gDataPtr_08D86C84
 gDataPtr_08D86C84:
     .incbin "baserom.gba", 0xD86C84, 0x15A
@@ -44648,36 +48927,123 @@ gDataPtr_08D98518:
 gDataPtr_08D989E0:
     .incbin "baserom.gba", 0xD989E0, 0x4
     .4byte gDataPtr_08AF6EC8
-    .incbin "baserom.gba", 0xD989E8, 0x1B0
+    .4byte ROM_BASE+0xD9855C
+    .4byte ROM_BASE+0xD985DF
+    .4byte ROM_BASE+0xD9865A
+    .4byte ROM_BASE+0xD986C7
+    .4byte ROM_BASE+0xD98738
+    .4byte ROM_BASE+0xD987C3
+    .4byte ROM_BASE+0xD987FE
+    .4byte ROM_BASE+0xD9881E
+    .4byte ROM_BASE+0xD98847
+    .4byte ROM_BASE+0xD98866
+    .4byte ROM_BASE+0xD9892D
+    .4byte ROM_BASE+0xD98978
+    .incbin "baserom.gba", 0xD98A18, 0x180
     .global gDataPtr_08D98B98
 gDataPtr_08D98B98:
     .incbin "baserom.gba", 0xD98B98, 0x4
     .4byte gDataPtr_08AF6EC8
-    .incbin "baserom.gba", 0xD98BA0, 0x210
+    .4byte ROM_BASE+0xD98A18
+    .4byte ROM_BASE+0xD98A48
+    .4byte ROM_BASE+0xD98A83
+    .4byte ROM_BASE+0xD98AA5
+    .4byte ROM_BASE+0xD98AC8
+    .4byte ROM_BASE+0xD98AE4
+    .4byte ROM_BASE+0xD98B00
+    .4byte ROM_BASE+0xD98B19
+    .4byte ROM_BASE+0xD98B5A
+    .incbin "baserom.gba", 0xD98BC4, 0x1EC
     .global gDataPtr_08D98DB0
 gDataPtr_08D98DB0:
     .incbin "baserom.gba", 0xD98DB0, 0x4
     .4byte gDataPtr_08AF6EC8
-    .incbin "baserom.gba", 0xD98DB8, 0x4CC
+    .4byte ROM_BASE+0xD98BC4
+    .4byte ROM_BASE+0xD98BE3
+    .4byte ROM_BASE+0xD98C10
+    .4byte ROM_BASE+0xD98C52
+    .4byte ROM_BASE+0xD98CA4
+    .4byte ROM_BASE+0xD98CE3
+    .4byte ROM_BASE+0xD98CFE
+    .4byte ROM_BASE+0xD98D17
+    .4byte ROM_BASE+0xD98D40
+    .4byte ROM_BASE+0xD98D7F
+    .incbin "baserom.gba", 0xD98DE0, 0x4A4
     .global gDataPtr_08D99284
 gDataPtr_08D99284:
     .incbin "baserom.gba", 0xD99284, 0x4
     .4byte gDataPtr_08AF6EC8
-    .incbin "baserom.gba", 0xD9928C, 0x71C
+    .4byte ROM_BASE+0xD98DE0
+    .4byte ROM_BASE+0xD98E17
+    .4byte ROM_BASE+0xD98EBD
+    .4byte ROM_BASE+0xD98F06
+    .4byte ROM_BASE+0xD98F93
+    .4byte ROM_BASE+0xD99055
+    .4byte ROM_BASE+0xD9907E
+    .4byte ROM_BASE+0xD99100
+    .4byte ROM_BASE+0xD99192
+    .4byte ROM_BASE+0xD99217
+    .incbin "baserom.gba", 0xD992B4, 0x6F4
     .global gDataPtr_08D999A8
 gDataPtr_08D999A8:
     .incbin "baserom.gba", 0xD999A8, 0x4
     .4byte gDataPtr_08AF6EC8
-    .incbin "baserom.gba", 0xD999B0, 0x4AC
+    .4byte ROM_BASE+0xD992B4
+    .4byte ROM_BASE+0xD992EA
+    .4byte ROM_BASE+0xD9934E
+    .4byte ROM_BASE+0xD9942B
+    .4byte ROM_BASE+0xD99521
+    .4byte ROM_BASE+0xD995C9
+    .4byte ROM_BASE+0xD99642
+    .4byte ROM_BASE+0xD9974C
+    .4byte ROM_BASE+0xD997B5
+    .4byte ROM_BASE+0xD997E3
+    .4byte ROM_BASE+0xD9985D
+    .4byte ROM_BASE+0xD998D3
+    .incbin "baserom.gba", 0xD999E0, 0x47C
     .global gDataPtr_08D99E5C
 gDataPtr_08D99E5C:
-    .incbin "baserom.gba", 0xD99E5C, 0x31C
+    .incbin "baserom.gba", 0xD99E5C, 0x4
+    .4byte ROM_BASE+0xAF26C8
+    .4byte ROM_BASE+0xD999E0
+    .4byte ROM_BASE+0xD99A04
+    .4byte ROM_BASE+0xD99B11
+    .4byte ROM_BASE+0xD99BDC
+    .4byte ROM_BASE+0xD99C15
+    .4byte ROM_BASE+0xD99D05
+    .4byte ROM_BASE+0xD99D1D
+    .4byte ROM_BASE+0xD99D55
+    .4byte ROM_BASE+0xD99E37
+    .incbin "baserom.gba", 0xD99E88, 0x2F0
     .global gDataPtr_08D9A178
 gDataPtr_08D9A178:
-    .incbin "baserom.gba", 0xD9A178, 0x27C
+    .incbin "baserom.gba", 0xD9A178, 0x4
+    .4byte ROM_BASE+0xAF2CC8
+    .4byte ROM_BASE+0xD99E88
+    .4byte ROM_BASE+0xD99ED4
+    .4byte ROM_BASE+0xD99F14
+    .4byte ROM_BASE+0xD99F63
+    .4byte ROM_BASE+0xD99FD7
+    .4byte ROM_BASE+0xD9A029
+    .4byte ROM_BASE+0xD9A063
+    .4byte ROM_BASE+0xD9A086
+    .4byte ROM_BASE+0xD9A09E
+    .4byte ROM_BASE+0xD9A0EB
+    .4byte ROM_BASE+0xD9A12D
+    .4byte ROM_BASE+0xD9A152
+    .incbin "baserom.gba", 0xD9A1B0, 0x244
     .global gDataPtr_08D9A3F4
 gDataPtr_08D9A3F4:
-    .incbin "baserom.gba", 0xD9A3F4, 0x2DC
+    .incbin "baserom.gba", 0xD9A3F4, 0x4
+    .4byte ROM_BASE+0xAF32C8
+    .4byte ROM_BASE+0xD9A1B0
+    .4byte ROM_BASE+0xD9A207
+    .4byte ROM_BASE+0xD9A23C
+    .4byte ROM_BASE+0xD9A289
+    .4byte ROM_BASE+0xD9A335
+    .4byte ROM_BASE+0xD9A379
+    .4byte ROM_BASE+0xD9A3B1
+    .incbin "baserom.gba", 0xD9A418, 0x2B8
     .global gDataPtr_08D9A6D0
 gDataPtr_08D9A6D0:
     .incbin "baserom.gba", 0xD9A6D0, 0x2924
