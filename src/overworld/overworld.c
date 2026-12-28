@@ -999,6 +999,9 @@ void LoadSpriteGraphics (void) {
 #if MOD_DUEL_ICON
   DrawDuelIcons();
 #endif
+#if MOD_SHINY_ZONES
+  DrawShinySparkles();
+#endif
 }
 
 void SetOamEntryPositionWithOffset (struct OamData* arg0, u8 arg1, u8 arg2) {
@@ -1018,6 +1021,9 @@ void RefreshOverworldSpritesWithoutAnimation (void) {
 #if MOD_DUEL_ICON
   DrawDuelIcons();
 #endif
+#if MOD_SHINY_ZONES
+  DrawShinySparkles();
+#endif
   SetVBlankCallback(RefreshOverworldOffsetsAndOamOnVBlank);
   WaitForVBlank();
   CpuFastCopy(gBgVram.cbb4, (void*)0x6010000, 0x4000);
@@ -1036,6 +1042,9 @@ void RefreshOverworldSpritesAfterMovement (void) {
   WriteAllObjectSpriteAndShadowOam();
 #if MOD_DUEL_ICON
   DrawDuelIcons();
+#endif
+#if MOD_SHINY_ZONES
+  DrawShinySparkles();
 #endif
   SetVBlankCallback(RefreshOverworldOffsetsAndOamOnVBlank);
   WaitForVBlank();

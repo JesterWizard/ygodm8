@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ui_mods.h"
 #include "packed_data.h"
 #include "mods.h"
 
@@ -362,6 +363,10 @@ void TryTalking (void) {
   u8 temp = gOverworld.objects[0].x + gHorizontalDisplacements[gOverworld.objects[0].direction];
   u8 temp2 = gOverworld.objects[0].y + gMoveDeltaY8[gOverworld.objects[0].direction];
   objId = GetObjectIdInFrontOfPlayer(temp, temp2, gOverworld.objects[0].direction);
+#if MOD_SHINY_ZONES
+  if (objId == -1 && TryShinyZone(temp, temp2))
+    return;
+#endif
   if (objId == -1)
     return;
   PlayMusic(SFX_DIALOGUE);

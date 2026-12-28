@@ -36,3 +36,6 @@ _kernel_malloc_ewram gDuelTurnNumber, 4
 @ mods build only (include/ui_mods.h)
 _kernel_malloc_ewram gCardDetailNav, 4
 _kernel_malloc_ewram gShopDrops, 8
+_kernel_malloc_ewram gShinyZoneFlags, 16
+_kernel_malloc_ewram gShinySparkleTimer, 4
+_kernel_malloc_ewram gMillenniumItemsOwned, 8
