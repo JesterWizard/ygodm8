@@ -125,3 +125,54 @@ Residue (what the check still reports):
   the target.
 - A third path (not yet built): a smoke test in an emulator for the shifted
   image, to catch pointer errors that a byte test cannot see.
+
+## Status after the task 2-7 pass
+
+Static (`shift_check.py` at 0x00800000):
+
+```
+relocated=35067  relocated-mirror=1  fixed-symbol=4  fixed-other=3869  other=0
+reviewed-fixed-symbol=157  reviewed-fixed-other=29053
+```
+
+`fixed-symbol=4` are code literals that must stay literal until the C is
+changed (gTargetedSlashState x2, gLinkDuelSpriteGroupIndices,
+gLinkDuelItemIndexTable). `fixed-other=3869` are words in runs of two or more
+fixed-other words; they need owner types (task 6b). The 29053 isolated words
+and 157 symbol coincidences are reviewed as data by value
+(`reviewed_residue.txt`, task 6a).
+
+The check exits 1 until those are resolved. Reviewed words are listed in
+`tools/decomp/shiftable/reviewed_residue.txt`, which the check reads.
+
+Converted in this pass (all byte-identical, `make` restores the retail sha1):
+the two unwalked Script records, the MP2K literal pool at 0x08059210, 38
+pointer words in record tables, the RAM-resident helper literal pool, and the
+SoundMainRAM blob (three literal pointers, one of them a 0x09 mirror pointer
+now written as `ROM_MIRROR_BASE+0x54368`).
+
+## Runtime check (task 7)
+
+- `make shifted-rom` builds `shiftable-work/ygodm8_shifted.gba`: a 32 MiB
+  cartridge image. The shifted image is at file offset 0x800000, and the
+  header at 0 has its entry branch changed to the shifted crt0. There is no
+  code stub; a stub adds cycles, which changes VCOUNT-timed loops.
+- `tools/decomp/shiftable/mgba_frames.c` uses the libmgba C API (libmgba-dev).
+  The Python `mgba` bindings are not available here (no PyPI package, and the
+  apt package has only the C library).
+- `tools/decomp/shiftable/boot_shifted.py` runs retail and the shifted image
+  through the same input for 900 frames and compares video and IWRAM hashes.
+
+Result: FAILS. The shifted image boots and runs init. Video matches retail for
+frames 0-9, then the screen stays blank, and retail shows the title by frame
+~150. The first IWRAM difference is frame 5. The shifted run never reaches
+`InitializeInterruptHandlers` on the same schedule (retail copies IntrMain to
+IWRAM there). Causes not yet found.
+
+Blind spots to close before a PASS:
+- `shift_check` ignores retail words in the 0x09 window except mirror
+  relocations. 90 retail words in 0x09 match a symbol through the mirror; most
+  look like coincidences, but none has been checked.
+- Interior pointers into data blobs that the value test accepted as data. The
+  runtime test found three (all in SoundMainRAM); more may exist.
+- The 3,869 run words are unclassified.

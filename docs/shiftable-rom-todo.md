@@ -3,6 +3,26 @@
 Hand-off for continuing the shiftable-ROM work (step 3). Read
 `docs/shiftable-rom.md` first for what the check measures and what is done.
 
+## Progress (after the task 1-7 pass)
+
+- Task 1 (clean re-verify): counts match the table below before the pass.
+- Task 2: done. Two Script records converted (commit d5de0cc4).
+- Task 3: done. Literal pool 0x08059210 is `.4byte gRomPtr_58`.
+- Task 4: partly done. 41 pointer words converted; 0x08070808/0x08070806
+  byte envelopes left as data; 4 code literals blocked (need C changes).
+- Task 5: no open-ended `.incbin` lines remain. The 12 skipped targets no
+  longer reproduce: the screen step returns no fields for the current tree.
+- Task 6: option (a) chosen per the user's YES. Isolated words and coincidence
+  symbol matches are listed in `reviewed_residue.txt`; `shift_check.py` gates
+  on the list. 3,869 words in runs remain unreviewed (need task 6b).
+- Task 7: boot image (`make shifted-rom`, no stub), frame-compare harness and
+  driver are in. The runtime check FAILS (see docs/shiftable-rom.md).
+- Task 8: counts updated in docs/shiftable-rom.md.
+- Branch rename and master/mods swap: NOT done. The condition ("once that is
+  accomplished") is not met, and the branch notes say it is vanilla-only.
+
+Current counts: `relocated=35067 relocated-mirror=1 fixed-symbol=4 fixed-other=3869 other=0`.
+
 ## Goal and done-when
 
 The ROM is shiftable when `python3 tools/decomp/shift_check.py` exits 0,
