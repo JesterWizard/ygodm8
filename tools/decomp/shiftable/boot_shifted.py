@@ -57,7 +57,11 @@ def write_script(path):
 
 
 def run(rom, frames, script, shift):
-    r = subprocess.run([BIN, rom, str(frames), script, hex(shift)], capture_output=True, text=True)
+    # The harness hashes IWRAM with ROM-looking words unshifted. The SoundMainRAM
+    # copy at 0x03000064 is code (two Thumb instructions), not a pointer, so it is
+    # hashed raw. See mgba_frames.c (IWRAM_RAW).
+    env = dict(os.environ, IWRAM_RAW="03000064")
+    r = subprocess.run([BIN, rom, str(frames), script, hex(shift)], capture_output=True, text=True, env=env)
     rows = {}
     for line in r.stdout.splitlines():
         m = LINE.match(line)

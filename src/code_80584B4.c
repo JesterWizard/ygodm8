@@ -304,7 +304,7 @@ void MPlayOpen (struct MusicPlayerInfo *info, struct MusicPlayerTrack *tracks, u
     soundInfo->MPlayMainHead = NULL;
   }
   soundInfo->musicPlayerHead = info;
-  soundInfo->MPlayMainHead = (MPlayMainFunc)0x08058FB5;
+  soundInfo->MPlayMainHead = MPlayMain;
   soundInfo->ident = ID_NUMBER;
   info->ident = ID_NUMBER;
 }

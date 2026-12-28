@@ -3,7 +3,13 @@
     .incbin "baserom.gba", 0xDF1B28, 0x102
     .global gFont1bpp
 gFont1bpp:
-    .incbin "baserom.gba", 0xDF1C2A, 0x1FD6
+    .incbin "baserom.gba", 0xDF1C2A, 0xC2
+    .global gDataPtr_08DF1CEC
+gDataPtr_08DF1CEC:
+    .incbin "baserom.gba", 0xDF1CEC, 0x12F0
+    .global gDataPtr_08DF2FDC
+gDataPtr_08DF2FDC:
+    .incbin "baserom.gba", 0xDF2FDC, 0xC24
     .global gLargeFont1bpp
 gLargeFont1bpp:
     .incbin "baserom.gba", 0xDF3C00, 0x394C
@@ -299,7 +305,10 @@ gTrunkCursorAttrB:
     .incbin "baserom.gba", 0xDFB647, 0xD
     .global gDuelistLevelTooLowText
 gDuelistLevelTooLowText:
-    .incbin "baserom.gba", 0xDFB654, 0x254
+    .incbin "baserom.gba", 0xDFB654, 0xA8
+    .global gDataPtr_08DFB6FC
+gDataPtr_08DFB6FC:
+    .incbin "baserom.gba", 0xDFB6FC, 0x1AC
     .global gTypeSummonCostTilesFrench
 gTypeSummonCostTilesFrench:
     .incbin "baserom.gba", 0xDFB8A8, 0x240
@@ -1283,6 +1292,8 @@ gCardDescriptionPtrs:
     .4byte gDataPtr_080AD3DC
     .4byte gDataPtr_080AD3D0
     .4byte gDataPtr_080AD3C4
+    .global gDataPtr_08DFD1AC
+gDataPtr_08DFD1AC:
     .4byte gDataPtr_080AD3B8
     .4byte gDataPtr_080AD3AC
     .4byte gDataPtr_080AD3A0
@@ -1614,6 +1625,8 @@ gCardDescriptionPtrs:
     .4byte gDataPtr_080ABE58
     .4byte gDataPtr_080ABE48
     .4byte gDataPtr_080ABE38
+    .global gDataPtr_08DFD6D8
+gDataPtr_08DFD6D8:
     .4byte gDataPtr_080ABE28
     .4byte gDataPtr_080ABE20
     .4byte gDataPtr_080ABE14
@@ -1940,7 +1953,10 @@ gOamTemplatePtrTable:
      .incbin "baserom.gba", 0xE00880, 0x34
      .global gLifePointCounter
 gLifePointCounter:
-     .incbin "baserom.gba", 0xE008B4, 0x1EC
+     .incbin "baserom.gba", 0xE008B4, 0x62
+     .global gDataPtr_08E00916
+gDataPtr_08E00916:
+     .incbin "baserom.gba", 0xE00916, 0x18A
      .global gDirectSlashState
 gDirectSlashState:
      .incbin "baserom.gba", 0xE00AA0, 0x4
@@ -2381,7 +2397,10 @@ gLicensedLogoTiles:
 
     .global gLicensedLogoRows
 gLicensedLogoRows:
-    .incbin "baserom.gba", 0xE01750, 0x500
+    .incbin "baserom.gba", 0xE01750, 0x1AC
+    .global gDataPtr_08E018FC
+gDataPtr_08E018FC:
+    .incbin "baserom.gba", 0xE018FC, 0x354
     .global gPaletteBlockC
 gPaletteBlockC:
     .incbin "baserom.gba", 0xE01C50, 0x200
@@ -2392,7 +2411,10 @@ gKonamiLogoBlockA:
 
     .global gSbb1FRowsF
 gSbb1FRowsF:
-    .incbin "baserom.gba", 0xE02610, 0x800
+    .incbin "baserom.gba", 0xE02610, 0x4FE
+    .global gDataPtr_08E02B0E
+gDataPtr_08E02B0E:
+    .incbin "baserom.gba", 0xE02B0E, 0x302
     .global gPaletteBlockB
 gPaletteBlockB:
     .incbin "baserom.gba", 0xE02E10, 0x40
@@ -2955,13 +2977,37 @@ gSaveBuffer:
 
     .global gStringTilePtrs
 gStringTilePtrs:
-    .incbin "baserom.gba", 0xE0CD14, 0x6C
+    .incbin "baserom.gba", 0xE0CD14, 0x1C
+    .global gDataPtr_08E0CD30
+gDataPtr_08E0CD30:
+    .incbin "baserom.gba", 0xE0CD30, 0x10
+    .global gDataPtr_08E0CD40
+gDataPtr_08E0CD40:
+    .incbin "baserom.gba", 0xE0CD40, 0x10
+    .global gDataPtr_08E0CD50
+gDataPtr_08E0CD50:
+    .incbin "baserom.gba", 0xE0CD50, 0x10
+    .global gDataPtr_08E0CD60
+gDataPtr_08E0CD60:
+    .incbin "baserom.gba", 0xE0CD60, 0x10
+    .global gDataPtr_08E0CD70
+gDataPtr_08E0CD70:
+    .incbin "baserom.gba", 0xE0CD70, 0x8
+    .global gDataPtr_08E0CD78
+gDataPtr_08E0CD78:
+    .incbin "baserom.gba", 0xE0CD78, 0x8
     .global gTitleSpriteGroups
 gTitleSpriteGroups:
-    .incbin "baserom.gba", 0xE0CD80, 0x1C
+    .4byte gDataPtr_080DD438
+    .4byte gDataPtr_080DD448
+    .4byte gDataPtr_080DD458
+    .4byte gDataPtr_080DD468
+    .4byte gDataPtr_080DD478
+    .4byte gDataPtr_080DD488
+    .incbin "baserom.gba", 0xE0CD98, 0x4
     .global gTitleSpriteTiles
 gTitleSpriteTiles:
-    .incbin "baserom.gba", 0xE0CD9C, 0x4
+    .4byte gDataPtr_080D2D80
     .global gTitlePalette
 gTitlePalette:
     .incbin "baserom.gba", 0xE0CDA0, 0x4
@@ -3172,7 +3218,13 @@ gFrameWaitList:
     .incbin "baserom.gba", 0xE0E854, 0x11
     .global gBlendListE
 gBlendListE:
-    .incbin "baserom.gba", 0xE0E865, 0xC8F
+    .incbin "baserom.gba", 0xE0E865, 0x957
+    .global gDataPtr_08E0F1BC
+gDataPtr_08E0F1BC:
+    .incbin "baserom.gba", 0xE0F1BC, 0x16E
+    .global gDataPtr_08E0F32A
+gDataPtr_08E0F32A:
+    .incbin "baserom.gba", 0xE0F32A, 0x1CA
     .global gRandomTextPtrs
 gRandomTextPtrs:
     .4byte gDataPtr_0810584C

@@ -3980,7 +3980,10 @@ gDataPtr_08E1E21E:
     .incbin "baserom.gba", 0xE1E21E, 0x9A
     .global gDataPtr_08E1E2B8
 gDataPtr_08E1E2B8:
-    .incbin "baserom.gba", 0xE1E2B8, 0x450
+    .incbin "baserom.gba", 0xE1E2B8, 0x44A
+    .global gDataPtr_08E1E702
+gDataPtr_08E1E702:
+    .incbin "baserom.gba", 0xE1E702, 0x6
     .global gDataPtr_08E1E708
 gDataPtr_08E1E708:
     .incbin "baserom.gba", 0xE1E708, 0x38C
@@ -3998,7 +4001,10 @@ gDataPtr_08E1F36F:
     .incbin "baserom.gba", 0xE1F36F, 0x4
     .global gDataPtr_08E1F373
 gDataPtr_08E1F373:
-    .incbin "baserom.gba", 0xE1F373, 0xC87
+    .incbin "baserom.gba", 0xE1F373, 0x6A1
+    .global gDataPtr_08E1FA14
+gDataPtr_08E1FA14:
+    .incbin "baserom.gba", 0xE1FA14, 0x5E6
     .global gDataPtr_08E1FFFA
 gDataPtr_08E1FFFA:
     .incbin "baserom.gba", 0xE1FFFA, 0x651
@@ -4016,10 +4022,16 @@ gDataPtr_08E20E13:
     .incbin "baserom.gba", 0xE20E13, 0x8
     .global gDataPtr_08E20E1B
 gDataPtr_08E20E1B:
-    .incbin "baserom.gba", 0xE20E1B, 0x8B8
+    .incbin "baserom.gba", 0xE20E1B, 0x403
+    .global gDataPtr_08E2121E
+gDataPtr_08E2121E:
+    .incbin "baserom.gba", 0xE2121E, 0x4B5
     .global gDataPtr_08E216D3
 gDataPtr_08E216D3:
-    .incbin "baserom.gba", 0xE216D3, 0x2A6
+    .incbin "baserom.gba", 0xE216D3, 0x55
+    .global gDataPtr_08E21728
+gDataPtr_08E21728:
+    .incbin "baserom.gba", 0xE21728, 0x251
     .global gDataPtr_08E21979
 gDataPtr_08E21979:
     .incbin "baserom.gba", 0xE21979, 0x10B
@@ -4028,7 +4040,10 @@ gDataPtr_08E21A84:
     .incbin "baserom.gba", 0xE21A84, 0x6DE
     .global gDataPtr_08E22162
 gDataPtr_08E22162:
-    .incbin "baserom.gba", 0xE22162, 0x18AD
+    .incbin "baserom.gba", 0xE22162, 0x8D2
+    .global gDataPtr_08E22A34
+gDataPtr_08E22A34:
+    .incbin "baserom.gba", 0xE22A34, 0xFDB
     .global gDataPtr_08E23A0F
 gDataPtr_08E23A0F:
     .incbin "baserom.gba", 0xE23A0F, 0x28F
@@ -4094,7 +4109,10 @@ gDataPtr_08E270F4:
     .incbin "baserom.gba", 0xE270F4, 0xC10
     .global gDataPtr_08E27D04
 gDataPtr_08E27D04:
-    .incbin "baserom.gba", 0xE27D04, 0xF79
+    .incbin "baserom.gba", 0xE27D04, 0xD8E
+    .global gDataPtr_08E28A92
+gDataPtr_08E28A92:
+    .incbin "baserom.gba", 0xE28A92, 0x1EB
     .global gDataPtr_08E28C7D
 gDataPtr_08E28C7D:
     .incbin "baserom.gba", 0xE28C7D, 0x1C6
@@ -4166,13 +4184,19 @@ gDataPtr_08E2F02A:
     .incbin "baserom.gba", 0xE2F02A, 0x121
     .global gDataPtr_08E2F14B
 gDataPtr_08E2F14B:
-    .incbin "baserom.gba", 0xE2F14B, 0xFF
+    .incbin "baserom.gba", 0xE2F14B, 0xCD
+    .global gDataPtr_08E2F218
+gDataPtr_08E2F218:
+    .incbin "baserom.gba", 0xE2F218, 0x32
     .global gDataPtr_08E2F24A
 gDataPtr_08E2F24A:
     .incbin "baserom.gba", 0xE2F24A, 0x1B8
     .global gDataPtr_08E2F402
 gDataPtr_08E2F402:
-    .incbin "baserom.gba", 0xE2F402, 0x13E
+    .incbin "baserom.gba", 0xE2F402, 0x10C
+    .global gDataPtr_08E2F50E
+gDataPtr_08E2F50E:
+    .incbin "baserom.gba", 0xE2F50E, 0x32
     .global gDataPtr_08E2F540
 gDataPtr_08E2F540:
     .incbin "baserom.gba", 0xE2F540, 0x1C5
@@ -4184,7 +4208,10 @@ gDataPtr_08E2F709:
     .incbin "baserom.gba", 0xE2F709, 0x48C
     .global gDataPtr_08E2FB95
 gDataPtr_08E2FB95:
-    .incbin "baserom.gba", 0xE2FB95, 0x256
+    .incbin "baserom.gba", 0xE2FB95, 0x81
+    .global gDataPtr_08E2FC16
+gDataPtr_08E2FC16:
+    .incbin "baserom.gba", 0xE2FC16, 0x1D5
     .global gDataPtr_08E2FDEB
 gDataPtr_08E2FDEB:
     .incbin "baserom.gba", 0xE2FDEB, 0x4
@@ -4193,7 +4220,10 @@ gDataPtr_08E2FDEF:
     .incbin "baserom.gba", 0xE2FDEF, 0x2EF
     .global gDataPtr_08E300DE
 gDataPtr_08E300DE:
-    .incbin "baserom.gba", 0xE300DE, 0x78C
+    .incbin "baserom.gba", 0xE300DE, 0x632
+    .global gDataPtr_08E30710
+gDataPtr_08E30710:
+    .incbin "baserom.gba", 0xE30710, 0x15A
     .global gDataPtr_08E3086A
 gDataPtr_08E3086A:
     .incbin "baserom.gba", 0xE3086A, 0x1E2
@@ -4985,22 +5015,67 @@ gDataPtr_08E3C239:
     .incbin "baserom.gba", 0xE3C239, 0x1FB
     .global gDataPtr_08E3C434
 gDataPtr_08E3C434:
-    .incbin "baserom.gba", 0xE3C434, 0xC64
+    .incbin "baserom.gba", 0xE3C434, 0x564
+    .global gDataPtr_08E3C998
+gDataPtr_08E3C998:
+    .incbin "baserom.gba", 0xE3C998, 0x4A
+    .global gDataPtr_08E3C9E2
+gDataPtr_08E3C9E2:
+    .incbin "baserom.gba", 0xE3C9E2, 0x4EC
+    .global gDataPtr_08E3CECE
+gDataPtr_08E3CECE:
+    .incbin "baserom.gba", 0xE3CECE, 0x128
+    .global gDataPtr_08E3CFF6
+gDataPtr_08E3CFF6:
+    .incbin "baserom.gba", 0xE3CFF6, 0xA2
     .global gDataPtr_08E3D098
 gDataPtr_08E3D098:
     .incbin "baserom.gba", 0xE3D098, 0x37D
     .global gDataPtr_08E3D415
 gDataPtr_08E3D415:
-    .incbin "baserom.gba", 0xE3D415, 0x881
+    .incbin "baserom.gba", 0xE3D415, 0x3C5
+    .global gDataPtr_08E3D7DA
+gDataPtr_08E3D7DA:
+    .incbin "baserom.gba", 0xE3D7DA, 0x4BC
     .global gDataPtr_08E3DC96
 gDataPtr_08E3DC96:
-    .incbin "baserom.gba", 0xE3DC96, 0xFAD
+    .incbin "baserom.gba", 0xE3DC96, 0xA78
+    .global gDataPtr_08E3E70E
+gDataPtr_08E3E70E:
+    .incbin "baserom.gba", 0xE3E70E, 0x3F4
+    .global gDataPtr_08E3EB02
+gDataPtr_08E3EB02:
+    .incbin "baserom.gba", 0xE3EB02, 0x141
     .global gDataPtr_08E3EC43
 gDataPtr_08E3EC43:
-    .incbin "baserom.gba", 0xE3EC43, 0x2429
+    .incbin "baserom.gba", 0xE3EC43, 0x3CF
+    .global gDataPtr_08E3F012
+gDataPtr_08E3F012:
+    .incbin "baserom.gba", 0xE3F012, 0x122A
+    .global gDataPtr_08E4023C
+gDataPtr_08E4023C:
+    .incbin "baserom.gba", 0xE4023C, 0x4DA
+    .global gDataPtr_08E40716
+gDataPtr_08E40716:
+    .incbin "baserom.gba", 0xE40716, 0xEC
+    .global gDataPtr_08E40802
+gDataPtr_08E40802:
+    .incbin "baserom.gba", 0xE40802, 0x222
+    .global gDataPtr_08E40A24
+gDataPtr_08E40A24:
+    .incbin "baserom.gba", 0xE40A24, 0x438
+    .global gDataPtr_08E40E5C
+gDataPtr_08E40E5C:
+    .incbin "baserom.gba", 0xE40E5C, 0xC0
+    .global gDataPtr_08E40F1C
+gDataPtr_08E40F1C:
+    .incbin "baserom.gba", 0xE40F1C, 0x150
     .global gDataPtr_08E4106C
 gDataPtr_08E4106C:
-    .incbin "baserom.gba", 0xE4106C, 0x2CB
+    .incbin "baserom.gba", 0xE4106C, 0xAA
+    .global gDataPtr_08E41116
+gDataPtr_08E41116:
+    .incbin "baserom.gba", 0xE41116, 0x221
     .global gDataPtr_08E41337
 gDataPtr_08E41337:
     .incbin "baserom.gba", 0xE41337, 0x326
@@ -5380,7 +5455,10 @@ gDataPtr_08E45809:
     .incbin "baserom.gba", 0xE45809, 0xD
     .global gDataPtr_08E45816
 gDataPtr_08E45816:
-    .incbin "baserom.gba", 0xE45816, 0x189
+    .incbin "baserom.gba", 0xE45816, 0x154
+    .global gDataPtr_08E4596A
+gDataPtr_08E4596A:
+    .incbin "baserom.gba", 0xE4596A, 0x35
     .global gDataPtr_08E4599F
 gDataPtr_08E4599F:
     .incbin "baserom.gba", 0xE4599F, 0x1F5
@@ -5392,7 +5470,10 @@ gDataPtr_08E45B98:
     .incbin "baserom.gba", 0xE45B98, 0x4
     .global gDataPtr_08E45B9C
 gDataPtr_08E45B9C:
-    .incbin "baserom.gba", 0xE45B9C, 0x24E
+    .incbin "baserom.gba", 0xE45B9C, 0x184
+    .global gDataPtr_08E45D20
+gDataPtr_08E45D20:
+    .incbin "baserom.gba", 0xE45D20, 0xCA
     .global gDataPtr_08E45DEA
 gDataPtr_08E45DEA:
     .incbin "baserom.gba", 0xE45DEA, 0x165
@@ -6322,7 +6403,10 @@ gDataPtr_08E4D1D4:
     .4byte gNullScript
     .global gDataPtr_08E4D1E0
 gDataPtr_08E4D1E0:
-    .incbin "baserom.gba", 0xE4D1E0, 0x205
+    .incbin "baserom.gba", 0xE4D1E0, 0x11C
+    .global gDataPtr_08E4D2FC
+gDataPtr_08E4D2FC:
+    .incbin "baserom.gba", 0xE4D2FC, 0xE9
     .global gDataPtr_08E4D3E5
 gDataPtr_08E4D3E5:
     .incbin "baserom.gba", 0xE4D3E5, 0x4
@@ -6337,7 +6421,10 @@ gDataPtr_08E4D714:
     .incbin "baserom.gba", 0xE4D714, 0x28D
     .global gDataPtr_08E4D9A1
 gDataPtr_08E4D9A1:
-    .incbin "baserom.gba", 0xE4D9A1, 0x247
+    .incbin "baserom.gba", 0xE4D9A1, 0x139
+    .global gDataPtr_08E4DADA
+gDataPtr_08E4DADA:
+    .incbin "baserom.gba", 0xE4DADA, 0x10E
     .global gDataPtr_08E4DBE8
 gDataPtr_08E4DBE8:
     .incbin "baserom.gba", 0xE4DBE8, 0x4
@@ -6355,7 +6442,10 @@ gDataPtr_08E4DEB4:
     .incbin "baserom.gba", 0xE4DEB4, 0x243
     .global gDataPtr_08E4E0F7
 gDataPtr_08E4E0F7:
-    .incbin "baserom.gba", 0xE4E0F7, 0x125
+    .incbin "baserom.gba", 0xE4E0F7, 0x1D
+    .global gDataPtr_08E4E114
+gDataPtr_08E4E114:
+    .incbin "baserom.gba", 0xE4E114, 0x108
     .global gDataPtr_08E4E21C
 gDataPtr_08E4E21C:
     .incbin "baserom.gba", 0xE4E21C, 0x1DB
@@ -6418,7 +6508,10 @@ gDataPtr_08E4FAA0:
     .incbin "baserom.gba", 0xE4FAA0, 0x1E9
     .global gDataPtr_08E4FC89
 gDataPtr_08E4FC89:
-    .incbin "baserom.gba", 0xE4FC89, 0xC8
+    .incbin "baserom.gba", 0xE4FC89, 0x87
+    .global gDataPtr_08E4FD10
+gDataPtr_08E4FD10:
+    .incbin "baserom.gba", 0xE4FD10, 0x41
     .global gDataPtr_08E4FD51
 gDataPtr_08E4FD51:
     .incbin "baserom.gba", 0xE4FD51, 0xF2
@@ -6442,10 +6535,22 @@ gDataPtr_08E5032E:
     .incbin "baserom.gba", 0xE5032E, 0x144
     .global gDataPtr_08E50472
 gDataPtr_08E50472:
-    .incbin "baserom.gba", 0xE50472, 0x2EA
+    .incbin "baserom.gba", 0xE50472, 0x1A8
+    .global gDataPtr_08E5061A
+gDataPtr_08E5061A:
+    .incbin "baserom.gba", 0xE5061A, 0xF4
+    .global gDataPtr_08E5070E
+gDataPtr_08E5070E:
+    .incbin "baserom.gba", 0xE5070E, 0x4E
     .global gDataPtr_08E5075C
 gDataPtr_08E5075C:
-    .incbin "baserom.gba", 0xE5075C, 0x74C
+    .incbin "baserom.gba", 0xE5075C, 0x1DA
+    .global gDataPtr_08E50936
+gDataPtr_08E50936:
+    .incbin "baserom.gba", 0xE50936, 0x1DA
+    .global gDataPtr_08E50B10
+gDataPtr_08E50B10:
+    .incbin "baserom.gba", 0xE50B10, 0x398
     .global gDataPtr_08E50EA8
 gDataPtr_08E50EA8:
     .4byte gDataPtr_08E4D1E0
@@ -6679,7 +6784,13 @@ gDataPtr_08E518A7:
     .incbin "baserom.gba", 0xE518A7, 0x1D
     .global gDataPtr_08E518C4
 gDataPtr_08E518C4:
-    .incbin "baserom.gba", 0xE518C4, 0x847
+    .incbin "baserom.gba", 0xE518C4, 0x1A
+    .global gDataPtr_08E518DE
+gDataPtr_08E518DE:
+    .incbin "baserom.gba", 0xE518DE, 0x14E
+    .global gDataPtr_08E51A2C
+gDataPtr_08E51A2C:
+    .incbin "baserom.gba", 0xE51A2C, 0x6DF
     .global gDataPtr_08E5210B
 gDataPtr_08E5210B:
     .incbin "baserom.gba", 0xE5210B, 0x21A
@@ -7096,7 +7207,10 @@ gDataPtr_08E5D831:
     .incbin "baserom.gba", 0xE5D831, 0x4
     .global gDataPtr_08E5D835
 gDataPtr_08E5D835:
-    .incbin "baserom.gba", 0xE5D835, 0x2EB
+    .incbin "baserom.gba", 0xE5D835, 0x1C7
+    .global gDataPtr_08E5D9FC
+gDataPtr_08E5D9FC:
+    .incbin "baserom.gba", 0xE5D9FC, 0x124
     .global gDataPtr_08E5DB20
 gDataPtr_08E5DB20:
     .incbin "baserom.gba", 0xE5DB20, 0x2DB
@@ -7117,7 +7231,10 @@ gDataPtr_08E5E2B8:
     .incbin "baserom.gba", 0xE5E2B8, 0x5D4
     .global gDataPtr_08E5E88C
 gDataPtr_08E5E88C:
-    .incbin "baserom.gba", 0xE5E88C, 0x40E
+    .incbin "baserom.gba", 0xE5E88C, 0x388
+    .global gDataPtr_08E5EC14
+gDataPtr_08E5EC14:
+    .incbin "baserom.gba", 0xE5EC14, 0x86
     .global gDataPtr_08E5EC9A
 gDataPtr_08E5EC9A:
     .incbin "baserom.gba", 0xE5EC9A, 0x227
@@ -7126,7 +7243,10 @@ gDataPtr_08E5EEC1:
     .incbin "baserom.gba", 0xE5EEC1, 0xE7
     .global gDataPtr_08E5EFA8
 gDataPtr_08E5EFA8:
-    .incbin "baserom.gba", 0xE5EFA8, 0x20A
+    .incbin "baserom.gba", 0xE5EFA8, 0x4C
+    .global gDataPtr_08E5EFF4
+gDataPtr_08E5EFF4:
+    .incbin "baserom.gba", 0xE5EFF4, 0x1BE
     .global gDataPtr_08E5F1B2
 gDataPtr_08E5F1B2:
     .incbin "baserom.gba", 0xE5F1B2, 0x4
@@ -7138,7 +7258,10 @@ gDataPtr_08E5F1BA:
     .incbin "baserom.gba", 0xE5F1BA, 0x9D
     .global gDataPtr_08E5F257
 gDataPtr_08E5F257:
-    .incbin "baserom.gba", 0xE5F257, 0x2F2
+    .incbin "baserom.gba", 0xE5F257, 0x2C3
+    .global gDataPtr_08E5F51A
+gDataPtr_08E5F51A:
+    .incbin "baserom.gba", 0xE5F51A, 0x2F
     .global gDataPtr_08E5F549
 gDataPtr_08E5F549:
     .incbin "baserom.gba", 0xE5F549, 0x4
@@ -7159,7 +7282,10 @@ gDataPtr_08E5F760:
     .incbin "baserom.gba", 0xE5F760, 0x6E
     .global gDataPtr_08E5F7CE
 gDataPtr_08E5F7CE:
-    .incbin "baserom.gba", 0xE5F7CE, 0x47
+    .incbin "baserom.gba", 0xE5F7CE, 0x42
+    .global gDataPtr_08E5F810
+gDataPtr_08E5F810:
+    .incbin "baserom.gba", 0xE5F810, 0x5
     .global gDataPtr_08E5F815
 gDataPtr_08E5F815:
     .incbin "baserom.gba", 0xE5F815, 0x4
@@ -7806,7 +7932,13 @@ gDataPtr_08E6C805:
     .incbin "baserom.gba", 0xE6C805, 0x8FD
     .global gDataPtr_08E6D102
 gDataPtr_08E6D102:
-    .incbin "baserom.gba", 0xE6D102, 0xDFD
+    .incbin "baserom.gba", 0xE6D102, 0x5EC
+    .global gDataPtr_08E6D6EE
+gDataPtr_08E6D6EE:
+    .incbin "baserom.gba", 0xE6D6EE, 0x502
+    .global gDataPtr_08E6DBF0
+gDataPtr_08E6DBF0:
+    .incbin "baserom.gba", 0xE6DBF0, 0x30F
     .global gDataPtr_08E6DEFF
 gDataPtr_08E6DEFF:
     .incbin "baserom.gba", 0xE6DEFF, 0x45C
@@ -8114,7 +8246,10 @@ gDataPtr_08E708F7:
     .incbin "baserom.gba", 0xE708F7, 0xB6
     .global gDataPtr_08E709AD
 gDataPtr_08E709AD:
-    .incbin "baserom.gba", 0xE709AD, 0x7F
+    .incbin "baserom.gba", 0xE709AD, 0x5B
+    .global gDataPtr_08E70A08
+gDataPtr_08E70A08:
+    .incbin "baserom.gba", 0xE70A08, 0x24
     .global gDataPtr_08E70A2C
 gDataPtr_08E70A2C:
     .incbin "baserom.gba", 0xE70A2C, 0x19E
@@ -9629,7 +9764,10 @@ gDataPtr_08E7E08C:
     .incbin "baserom.gba", 0xE7E08C, 0x17
     .global gDataPtr_08E7E0A3
 gDataPtr_08E7E0A3:
-    .incbin "baserom.gba", 0xE7E0A3, 0x2A3
+    .incbin "baserom.gba", 0xE7E0A3, 0x24F
+    .global gDataPtr_08E7E2F2
+gDataPtr_08E7E2F2:
+    .incbin "baserom.gba", 0xE7E2F2, 0x54
     .global gDataPtr_08E7E346
 gDataPtr_08E7E346:
     .incbin "baserom.gba", 0xE7E346, 0x237
@@ -9638,13 +9776,19 @@ gDataPtr_08E7E57D:
     .incbin "baserom.gba", 0xE7E57D, 0x13
     .global gDataPtr_08E7E590
 gDataPtr_08E7E590:
-    .incbin "baserom.gba", 0xE7E590, 0x3A5
+    .incbin "baserom.gba", 0xE7E590, 0x58
+    .global gDataPtr_08E7E5E8
+gDataPtr_08E7E5E8:
+    .incbin "baserom.gba", 0xE7E5E8, 0x34D
     .global gDataPtr_08E7E935
 gDataPtr_08E7E935:
     .incbin "baserom.gba", 0xE7E935, 0xE3
     .global gDataPtr_08E7EA18
 gDataPtr_08E7EA18:
-    .incbin "baserom.gba", 0xE7EA18, 0x166
+    .incbin "baserom.gba", 0xE7EA18, 0x10A
+    .global gDataPtr_08E7EB22
+gDataPtr_08E7EB22:
+    .incbin "baserom.gba", 0xE7EB22, 0x5C
     .global gDataPtr_08E7EB7E
 gDataPtr_08E7EB7E:
     .incbin "baserom.gba", 0xE7EB7E, 0x4
@@ -9782,10 +9926,16 @@ gDataPtr_08E7F8BA:
     .incbin "baserom.gba", 0xE7F8BA, 0x1C1
     .global gDataPtr_08E7FA7B
 gDataPtr_08E7FA7B:
-    .incbin "baserom.gba", 0xE7FA7B, 0xFE
+    .incbin "baserom.gba", 0xE7FA7B, 0x83
+    .global gDataPtr_08E7FAFE
+gDataPtr_08E7FAFE:
+    .incbin "baserom.gba", 0xE7FAFE, 0x7B
     .global gDataPtr_08E7FB79
 gDataPtr_08E7FB79:
-    .incbin "baserom.gba", 0xE7FB79, 0x11B
+    .incbin "baserom.gba", 0xE7FB79, 0x4F
+    .global gDataPtr_08E7FBC8
+gDataPtr_08E7FBC8:
+    .incbin "baserom.gba", 0xE7FBC8, 0xCC
     .global gDataPtr_08E7FC94
 gDataPtr_08E7FC94:
     .incbin "baserom.gba", 0xE7FC94, 0x2E7
@@ -9815,7 +9965,10 @@ gDataPtr_08E8026D:
     .incbin "baserom.gba", 0xE8026D, 0x104
     .global gDataPtr_08E80371
 gDataPtr_08E80371:
-    .incbin "baserom.gba", 0xE80371, 0x1FF
+    .incbin "baserom.gba", 0xE80371, 0x8F
+    .global gDataPtr_08E80400
+gDataPtr_08E80400:
+    .incbin "baserom.gba", 0xE80400, 0x170
     .global gDataPtr_08E80570
 gDataPtr_08E80570:
     .incbin "baserom.gba", 0xE80570, 0x1DA
@@ -9932,6 +10085,8 @@ gDataPtr_08E80AFC:
 gDataPtr_08E80B08:
     .4byte gDataPtr_08E80263
     .4byte gDataPtr_08E80B20
+    .global gDataPtr_08E80B10
+gDataPtr_08E80B10:
     .4byte gNullScript
     .global gDataPtr_08E80B14
 gDataPtr_08E80B14:
@@ -9982,16 +10137,25 @@ gDataPtr_08E80BB1:
     .incbin "baserom.gba", 0xE80BB1, 0x3B2
     .global gDataPtr_08E80F63
 gDataPtr_08E80F63:
-    .incbin "baserom.gba", 0xE80F63, 0x352
+    .incbin "baserom.gba", 0xE80F63, 0xAD
+    .global gDataPtr_08E81010
+gDataPtr_08E81010:
+    .incbin "baserom.gba", 0xE81010, 0x2A5
     .global gDataPtr_08E812B5
 gDataPtr_08E812B5:
-    .incbin "baserom.gba", 0xE812B5, 0xC3
+    .incbin "baserom.gba", 0xE812B5, 0x67
+    .global gDataPtr_08E8131C
+gDataPtr_08E8131C:
+    .incbin "baserom.gba", 0xE8131C, 0x5C
     .global gDataPtr_08E81378
 gDataPtr_08E81378:
     .incbin "baserom.gba", 0xE81378, 0x3CB
     .global gDataPtr_08E81743
 gDataPtr_08E81743:
-    .incbin "baserom.gba", 0xE81743, 0x2D4
+    .incbin "baserom.gba", 0xE81743, 0x1BB
+    .global gDataPtr_08E818FE
+gDataPtr_08E818FE:
+    .incbin "baserom.gba", 0xE818FE, 0x119
     .global gDataPtr_08E81A17
 gDataPtr_08E81A17:
     .incbin "baserom.gba", 0xE81A17, 0x186
@@ -10009,7 +10173,10 @@ gDataPtr_08E8251C:
     .incbin "baserom.gba", 0xE8251C, 0x105
     .global gDataPtr_08E82621
 gDataPtr_08E82621:
-    .incbin "baserom.gba", 0xE82621, 0x82E
+    .incbin "baserom.gba", 0xE82621, 0xF9
+    .global gDataPtr_08E8271A
+gDataPtr_08E8271A:
+    .incbin "baserom.gba", 0xE8271A, 0x735
     .global gDataPtr_08E82E4F
 gDataPtr_08E82E4F:
     .incbin "baserom.gba", 0xE82E4F, 0x26B
@@ -10480,13 +10647,19 @@ gDataPtr_08E8AE35:
     .incbin "baserom.gba", 0xE8AE35, 0x151
     .global gDataPtr_08E8AF86
 gDataPtr_08E8AF86:
-    .incbin "baserom.gba", 0xE8AF86, 0x586
+    .incbin "baserom.gba", 0xE8AF86, 0x36C
+    .global gDataPtr_08E8B2F2
+gDataPtr_08E8B2F2:
+    .incbin "baserom.gba", 0xE8B2F2, 0x21A
     .global gDataPtr_08E8B50C
 gDataPtr_08E8B50C:
     .incbin "baserom.gba", 0xE8B50C, 0x431
     .global gDataPtr_08E8B93D
 gDataPtr_08E8B93D:
-    .incbin "baserom.gba", 0xE8B93D, 0x1173
+    .incbin "baserom.gba", 0xE8B93D, 0xB89
+    .global gDataPtr_08E8C4C6
+gDataPtr_08E8C4C6:
+    .incbin "baserom.gba", 0xE8C4C6, 0x5EA
     .global gDataPtr_08E8CAB0
 gDataPtr_08E8CAB0:
     .4byte gDataPtr_08E86408
@@ -10655,13 +10828,25 @@ gDataPtr_08E8E128:
     .incbin "baserom.gba", 0xE8E128, 0x27C
     .global gDataPtr_08E8E3A4
 gDataPtr_08E8E3A4:
-    .incbin "baserom.gba", 0xE8E3A4, 0x344
+    .incbin "baserom.gba", 0xE8E3A4, 0x60
+    .global gDataPtr_08E8E404
+gDataPtr_08E8E404:
+    .incbin "baserom.gba", 0xE8E404, 0x2E4
     .global gDataPtr_08E8E6E8
 gDataPtr_08E8E6E8:
-    .incbin "baserom.gba", 0xE8E6E8, 0x64F
+    .incbin "baserom.gba", 0xE8E6E8, 0x2F4
+    .global gDataPtr_08E8E9DC
+gDataPtr_08E8E9DC:
+    .incbin "baserom.gba", 0xE8E9DC, 0x5C
+    .global gDataPtr_08E8EA38
+gDataPtr_08E8EA38:
+    .incbin "baserom.gba", 0xE8EA38, 0x2FF
     .global gDataPtr_08E8ED37
 gDataPtr_08E8ED37:
-    .incbin "baserom.gba", 0xE8ED37, 0x1E5
+    .incbin "baserom.gba", 0xE8ED37, 0xDF
+    .global gDataPtr_08E8EE16
+gDataPtr_08E8EE16:
+    .incbin "baserom.gba", 0xE8EE16, 0x106
     .global gDataPtr_08E8EF1C
 gDataPtr_08E8EF1C:
     .incbin "baserom.gba", 0xE8EF1C, 0x26
@@ -10670,7 +10855,10 @@ gDataPtr_08E8EF42:
     .incbin "baserom.gba", 0xE8EF42, 0xAC5
     .global gDataPtr_08E8FA07
 gDataPtr_08E8FA07:
-    .incbin "baserom.gba", 0xE8FA07, 0x50
+    .incbin "baserom.gba", 0xE8FA07, 0x19
+    .global gDataPtr_08E8FA20
+gDataPtr_08E8FA20:
+    .incbin "baserom.gba", 0xE8FA20, 0x37
     .global gDataPtr_08E8FA57
 gDataPtr_08E8FA57:
     .incbin "baserom.gba", 0xE8FA57, 0x25E
@@ -10682,13 +10870,22 @@ gDataPtr_08E903EE:
     .incbin "baserom.gba", 0xE903EE, 0xCC
     .global gDataPtr_08E904BA
 gDataPtr_08E904BA:
-    .incbin "baserom.gba", 0xE904BA, 0x470
+    .incbin "baserom.gba", 0xE904BA, 0x48
+    .global gDataPtr_08E90502
+gDataPtr_08E90502:
+    .incbin "baserom.gba", 0xE90502, 0x6
+    .global gDataPtr_08E90508
+gDataPtr_08E90508:
+    .incbin "baserom.gba", 0xE90508, 0x422
     .global gDataPtr_08E9092A
 gDataPtr_08E9092A:
     .incbin "baserom.gba", 0xE9092A, 0x1C8
     .global gDataPtr_08E90AF2
 gDataPtr_08E90AF2:
-    .incbin "baserom.gba", 0xE90AF2, 0x2CB
+    .incbin "baserom.gba", 0xE90AF2, 0x2A
+    .global gDataPtr_08E90B1C
+gDataPtr_08E90B1C:
+    .incbin "baserom.gba", 0xE90B1C, 0x2A1
     .global gDataPtr_08E90DBD
 gDataPtr_08E90DBD:
     .incbin "baserom.gba", 0xE90DBD, 0x1B7
@@ -10742,7 +10939,10 @@ gDataPtr_08E94746:
     .incbin "baserom.gba", 0xE94746, 0xB0
     .global gDataPtr_08E947F6
 gDataPtr_08E947F6:
-    .incbin "baserom.gba", 0xE947F6, 0x1AC
+    .incbin "baserom.gba", 0xE947F6, 0x150
+    .global gDataPtr_08E94946
+gDataPtr_08E94946:
+    .incbin "baserom.gba", 0xE94946, 0x5C
     .global gDataPtr_08E949A2
 gDataPtr_08E949A2:
     .incbin "baserom.gba", 0xE949A2, 0x1F6
@@ -11344,7 +11544,10 @@ gDataPtr_08E9D3C9:
     .incbin "baserom.gba", 0xE9D3C9, 0x10E
     .global gDataPtr_08E9D4D7
 gDataPtr_08E9D4D7:
-    .incbin "baserom.gba", 0xE9D4D7, 0x105
+    .incbin "baserom.gba", 0xE9D4D7, 0xE7
+    .global gDataPtr_08E9D5BE
+gDataPtr_08E9D5BE:
+    .incbin "baserom.gba", 0xE9D5BE, 0x1E
     .global gDataPtr_08E9D5DC
 gDataPtr_08E9D5DC:
     .incbin "baserom.gba", 0xE9D5DC, 0x4
@@ -11362,7 +11565,10 @@ gDataPtr_08E9D938:
     .incbin "baserom.gba", 0xE9D938, 0xB61
     .global gDataPtr_08E9E499
 gDataPtr_08E9E499:
-    .incbin "baserom.gba", 0xE9E499, 0x2B7
+    .incbin "baserom.gba", 0xE9E499, 0x24F
+    .global gDataPtr_08E9E6E8
+gDataPtr_08E9E6E8:
+    .incbin "baserom.gba", 0xE9E6E8, 0x68
     .global gDataPtr_08E9E750
 gDataPtr_08E9E750:
     .incbin "baserom.gba", 0xE9E750, 0x40A
@@ -11401,7 +11607,13 @@ gDataPtr_08EA0045:
     .incbin "baserom.gba", 0xEA0045, 0x4
     .global gDataPtr_08EA0049
 gDataPtr_08EA0049:
-    .incbin "baserom.gba", 0xEA0049, 0x52A
+    .incbin "baserom.gba", 0xEA0049, 0x493
+    .global gDataPtr_08EA04DC
+gDataPtr_08EA04DC:
+    .incbin "baserom.gba", 0xEA04DC, 0x2C
+    .global gDataPtr_08EA0508
+gDataPtr_08EA0508:
+    .incbin "baserom.gba", 0xEA0508, 0x6B
     .global gDataPtr_08EA0573
 gDataPtr_08EA0573:
     .incbin "baserom.gba", 0xEA0573, 0x790
@@ -11410,13 +11622,19 @@ gDataPtr_08EA0D03:
     .incbin "baserom.gba", 0xEA0D03, 0x4
     .global gDataPtr_08EA0D07
 gDataPtr_08EA0D07:
-    .incbin "baserom.gba", 0xEA0D07, 0x372
+    .incbin "baserom.gba", 0xEA0D07, 0x30B
+    .global gDataPtr_08EA1012
+gDataPtr_08EA1012:
+    .incbin "baserom.gba", 0xEA1012, 0x67
     .global gDataPtr_08EA1079
 gDataPtr_08EA1079:
     .incbin "baserom.gba", 0xEA1079, 0x6C1
     .global gDataPtr_08EA173A
 gDataPtr_08EA173A:
-    .incbin "baserom.gba", 0xEA173A, 0x419
+    .incbin "baserom.gba", 0xEA173A, 0x3A0
+    .global gDataPtr_08EA1ADA
+gDataPtr_08EA1ADA:
+    .incbin "baserom.gba", 0xEA1ADA, 0x79
     .global gDataPtr_08EA1B53
 gDataPtr_08EA1B53:
     .incbin "baserom.gba", 0xEA1B53, 0x12B
@@ -12182,13 +12400,31 @@ gDataPtr_08EACC4F:
     .incbin "baserom.gba", 0xEACC4F, 0xC6
     .global gDataPtr_08EACD15
 gDataPtr_08EACD15:
-    .incbin "baserom.gba", 0xEACD15, 0x59F
+    .incbin "baserom.gba", 0xEACD15, 0x32B
+    .global gDataPtr_08EAD040
+gDataPtr_08EAD040:
+    .incbin "baserom.gba", 0xEAD040, 0x274
     .global gDataPtr_08EAD2B4
 gDataPtr_08EAD2B4:
-    .incbin "baserom.gba", 0xEAD2B4, 0x2F4
+    .incbin "baserom.gba", 0xEAD2B4, 0xE
+    .global gDataPtr_08EAD2C2
+gDataPtr_08EAD2C2:
+    .incbin "baserom.gba", 0xEAD2C2, 0x106
+    .global gDataPtr_08EAD3C8
+gDataPtr_08EAD3C8:
+    .incbin "baserom.gba", 0xEAD3C8, 0x102
+    .global gDataPtr_08EAD4CA
+gDataPtr_08EAD4CA:
+    .incbin "baserom.gba", 0xEAD4CA, 0xA
+    .global gDataPtr_08EAD4D4
+gDataPtr_08EAD4D4:
+    .incbin "baserom.gba", 0xEAD4D4, 0xD4
     .global gDataPtr_08EAD5A8
 gDataPtr_08EAD5A8:
-    .incbin "baserom.gba", 0xEAD5A8, 0x258
+    .incbin "baserom.gba", 0xEAD5A8, 0x30
+    .global gDataPtr_08EAD5D8
+gDataPtr_08EAD5D8:
+    .incbin "baserom.gba", 0xEAD5D8, 0x228
     .global gDataPtr_08EAD800
 gDataPtr_08EAD800:
     .incbin "baserom.gba", 0xEAD800, 0x1EC
@@ -12243,7 +12479,10 @@ gDataPtr_08EADD1E:
     .incbin "baserom.gba", 0xEADD1E, 0x4
     .global gDataPtr_08EADD22
 gDataPtr_08EADD22:
-    .incbin "baserom.gba", 0xEADD22, 0x274
+    .incbin "baserom.gba", 0xEADD22, 0x1CA
+    .global gDataPtr_08EADEEC
+gDataPtr_08EADEEC:
+    .incbin "baserom.gba", 0xEADEEC, 0xAA
     .global gDataPtr_08EADF96
 gDataPtr_08EADF96:
     .incbin "baserom.gba", 0xEADF96, 0x109
@@ -12261,13 +12500,19 @@ gDataPtr_08EAE4D4:
     .incbin "baserom.gba", 0xEAE4D4, 0xDC
     .global gDataPtr_08EAE5B0
 gDataPtr_08EAE5B0:
-    .incbin "baserom.gba", 0xEAE5B0, 0x288
+    .incbin "baserom.gba", 0xEAE5B0, 0x142
+    .global gDataPtr_08EAE6F2
+gDataPtr_08EAE6F2:
+    .incbin "baserom.gba", 0xEAE6F2, 0x146
     .global gDataPtr_08EAE838
 gDataPtr_08EAE838:
     .incbin "baserom.gba", 0xEAE838, 0x3F1
     .global gDataPtr_08EAEC29
 gDataPtr_08EAEC29:
-    .incbin "baserom.gba", 0xEAEC29, 0x60B
+    .incbin "baserom.gba", 0xEAEC29, 0x2F7
+    .global gDataPtr_08EAEF20
+gDataPtr_08EAEF20:
+    .incbin "baserom.gba", 0xEAEF20, 0x314
     .global gDataPtr_08EAF234
 gDataPtr_08EAF234:
     .incbin "baserom.gba", 0xEAF234, 0x828
@@ -12291,7 +12536,10 @@ gDataPtr_08EB005A:
     .incbin "baserom.gba", 0xEB005A, 0x692
     .global gDataPtr_08EB06EC
 gDataPtr_08EB06EC:
-    .incbin "baserom.gba", 0xEB06EC, 0x176
+    .incbin "baserom.gba", 0xEB06EC, 0x2E
+    .global gDataPtr_08EB071A
+gDataPtr_08EB071A:
+    .incbin "baserom.gba", 0xEB071A, 0x148
     .global gDataPtr_08EB0862
 gDataPtr_08EB0862:
     .incbin "baserom.gba", 0xEB0862, 0x3FC
@@ -12822,7 +13070,10 @@ gDataPtr_08EBAC3C:
     .incbin "baserom.gba", 0xEBAC3C, 0x200
     .global gDataPtr_08EBAE3C
 gDataPtr_08EBAE3C:
-    .incbin "baserom.gba", 0xEBAE3C, 0x74D
+    .incbin "baserom.gba", 0xEBAE3C, 0x67A
+    .global gDataPtr_08EBB4B6
+gDataPtr_08EBB4B6:
+    .incbin "baserom.gba", 0xEBB4B6, 0xD3
     .global gDataPtr_08EBB589
 gDataPtr_08EBB589:
     .incbin "baserom.gba", 0xEBB589, 0x43A
@@ -12870,10 +13121,16 @@ gDataPtr_08EBD260:
     .incbin "baserom.gba", 0xEBD260, 0xBA
     .global gDataPtr_08EBD31A
 gDataPtr_08EBD31A:
-    .incbin "baserom.gba", 0xEBD31A, 0x2AE
+    .incbin "baserom.gba", 0xEBD31A, 0x1B6
+    .global gDataPtr_08EBD4D0
+gDataPtr_08EBD4D0:
+    .incbin "baserom.gba", 0xEBD4D0, 0xF8
     .global gDataPtr_08EBD5C8
 gDataPtr_08EBD5C8:
-    .incbin "baserom.gba", 0xEBD5C8, 0x7E8
+    .incbin "baserom.gba", 0xEBD5C8, 0x33E
+    .global gDataPtr_08EBD906
+gDataPtr_08EBD906:
+    .incbin "baserom.gba", 0xEBD906, 0x4AA
     .global gDataPtr_08EBDDB0
 gDataPtr_08EBDDB0:
     .incbin "baserom.gba", 0xEBDDB0, 0x10
@@ -12882,7 +13139,13 @@ gDataPtr_08EBDDC0:
     .incbin "baserom.gba", 0xEBDDC0, 0x14F
     .global gDataPtr_08EBDF0F
 gDataPtr_08EBDF0F:
-    .incbin "baserom.gba", 0xEBDF0F, 0xBB6
+    .incbin "baserom.gba", 0xEBDF0F, 0x407
+    .global gDataPtr_08EBE316
+gDataPtr_08EBE316:
+    .incbin "baserom.gba", 0xEBE316, 0xEC
+    .global gDataPtr_08EBE402
+gDataPtr_08EBE402:
+    .incbin "baserom.gba", 0xEBE402, 0x6C3
     .global gDataPtr_08EBEAC5
 gDataPtr_08EBEAC5:
     .incbin "baserom.gba", 0xEBEAC5, 0x7
@@ -13082,7 +13345,10 @@ gDataPtr_08EBF165:
     .incbin "baserom.gba", 0xEBF165, 0x4
     .global gDataPtr_08EBF169
 gDataPtr_08EBF169:
-    .incbin "baserom.gba", 0xEBF169, 0xDD
+    .incbin "baserom.gba", 0xEBF169, 0x87
+    .global gDataPtr_08EBF1F0
+gDataPtr_08EBF1F0:
+    .incbin "baserom.gba", 0xEBF1F0, 0x56
     .global gDataPtr_08EBF246
 gDataPtr_08EBF246:
     .incbin "baserom.gba", 0xEBF246, 0x25A
@@ -13106,10 +13372,16 @@ gDataPtr_08EBFE31:
     .incbin "baserom.gba", 0xEBFE31, 0x4
     .global gDataPtr_08EBFE35
 gDataPtr_08EBFE35:
-    .incbin "baserom.gba", 0xEBFE35, 0x37B
+    .incbin "baserom.gba", 0xEBFE35, 0x1DB
+    .global gDataPtr_08EC0010
+gDataPtr_08EC0010:
+    .incbin "baserom.gba", 0xEC0010, 0x1A0
     .global gDataPtr_08EC01B0
 gDataPtr_08EC01B0:
-    .incbin "baserom.gba", 0xEC01B0, 0x10B
+    .incbin "baserom.gba", 0xEC01B0, 0x50
+    .global gDataPtr_08EC0200
+gDataPtr_08EC0200:
+    .incbin "baserom.gba", 0xEC0200, 0xBB
     .global gDataPtr_08EC02BB
 gDataPtr_08EC02BB:
     .incbin "baserom.gba", 0xEC02BB, 0x14B
@@ -13127,16 +13399,25 @@ gDataPtr_08EC097C:
     .incbin "baserom.gba", 0xEC097C, 0x11E
     .global gDataPtr_08EC0A9A
 gDataPtr_08EC0A9A:
-    .incbin "baserom.gba", 0xEC0A9A, 0x10E
+    .incbin "baserom.gba", 0xEC0A9A, 0x6E
+    .global gDataPtr_08EC0B08
+gDataPtr_08EC0B08:
+    .incbin "baserom.gba", 0xEC0B08, 0xA0
     .global gDataPtr_08EC0BA8
 gDataPtr_08EC0BA8:
     .incbin "baserom.gba", 0xEC0BA8, 0x11D
     .global gDataPtr_08EC0CC5
 gDataPtr_08EC0CC5:
-    .incbin "baserom.gba", 0xEC0CC5, 0x1B8
+    .incbin "baserom.gba", 0xEC0CC5, 0x6D
+    .global gDataPtr_08EC0D32
+gDataPtr_08EC0D32:
+    .incbin "baserom.gba", 0xEC0D32, 0x14B
     .global gDataPtr_08EC0E7D
 gDataPtr_08EC0E7D:
-    .incbin "baserom.gba", 0xEC0E7D, 0x6BC
+    .incbin "baserom.gba", 0xEC0E7D, 0x87
+    .global gDataPtr_08EC0F04
+gDataPtr_08EC0F04:
+    .incbin "baserom.gba", 0xEC0F04, 0x635
     .global gDataPtr_08EC1539
 gDataPtr_08EC1539:
     .incbin "baserom.gba", 0xEC1539, 0x4
@@ -13157,7 +13438,10 @@ gDataPtr_08EC1C68:
     .incbin "baserom.gba", 0xEC1C68, 0x168
     .global gDataPtr_08EC1DD0
 gDataPtr_08EC1DD0:
-    .incbin "baserom.gba", 0xEC1DD0, 0x1F7
+    .incbin "baserom.gba", 0xEC1DD0, 0x122
+    .global gDataPtr_08EC1EF2
+gDataPtr_08EC1EF2:
+    .incbin "baserom.gba", 0xEC1EF2, 0xD5
     .global gDataPtr_08EC1FC7
 gDataPtr_08EC1FC7:
     .incbin "baserom.gba", 0xEC1FC7, 0x1EE
@@ -13364,7 +13648,10 @@ gDataPtr_08EC2CE0:
     .incbin "baserom.gba", 0xEC2CE0, 0x4
     .global gDataPtr_08EC2CE4
 gDataPtr_08EC2CE4:
-    .incbin "baserom.gba", 0xEC2CE4, 0x5AE
+    .incbin "baserom.gba", 0xEC2CE4, 0x322
+    .global gDataPtr_08EC3006
+gDataPtr_08EC3006:
+    .incbin "baserom.gba", 0xEC3006, 0x28C
     .global gDataPtr_08EC3292
 gDataPtr_08EC3292:
     .incbin "baserom.gba", 0xEC3292, 0xC6
@@ -13747,10 +14034,16 @@ gDataPtr_08ECC7FE:
     .incbin "baserom.gba", 0xECC7FE, 0x21C
     .global gDataPtr_08ECCA1A
 gDataPtr_08ECCA1A:
-    .incbin "baserom.gba", 0xECCA1A, 0xA52
+    .incbin "baserom.gba", 0xECCA1A, 0x6C2
+    .global gDataPtr_08ECD0DC
+gDataPtr_08ECD0DC:
+    .incbin "baserom.gba", 0xECD0DC, 0x390
     .global gDataPtr_08ECD46C
 gDataPtr_08ECD46C:
-    .incbin "baserom.gba", 0xECD46C, 0x36C
+    .incbin "baserom.gba", 0xECD46C, 0x15E
+    .global gDataPtr_08ECD5CA
+gDataPtr_08ECD5CA:
+    .incbin "baserom.gba", 0xECD5CA, 0x20E
     .global gDataPtr_08ECD7D8
 gDataPtr_08ECD7D8:
     .4byte gDataPtr_08EC9CC0
@@ -13858,7 +14151,10 @@ gDataPtr_08ECD8C8:
     .4byte gNullScript
     .global gDataPtr_08ECD8D4
 gDataPtr_08ECD8D4:
-    .incbin "baserom.gba", 0xECD8D4, 0x192
+    .incbin "baserom.gba", 0xECD8D4, 0x10A
+    .global gDataPtr_08ECD9DE
+gDataPtr_08ECD9DE:
+    .incbin "baserom.gba", 0xECD9DE, 0x88
     .global gDataPtr_08ECDA66
 gDataPtr_08ECDA66:
     .incbin "baserom.gba", 0xECDA66, 0x1B4
@@ -13870,7 +14166,10 @@ gDataPtr_08ECDC1E:
     .incbin "baserom.gba", 0xECDC1E, 0x361
     .global gDataPtr_08ECDF7F
 gDataPtr_08ECDF7F:
-    .incbin "baserom.gba", 0xECDF7F, 0x141
+    .incbin "baserom.gba", 0xECDF7F, 0x43
+    .global gDataPtr_08ECDFC2
+gDataPtr_08ECDFC2:
+    .incbin "baserom.gba", 0xECDFC2, 0xFE
     .global gDataPtr_08ECE0C0
 gDataPtr_08ECE0C0:
     .incbin "baserom.gba", 0xECE0C0, 0x20A
@@ -13891,25 +14190,52 @@ gDataPtr_08ECE868:
     .incbin "baserom.gba", 0xECE868, 0x169
     .global gDataPtr_08ECE9D1
 gDataPtr_08ECE9D1:
-    .incbin "baserom.gba", 0xECE9D1, 0x9C0
+    .incbin "baserom.gba", 0xECE9D1, 0x131
+    .global gDataPtr_08ECEB02
+gDataPtr_08ECEB02:
+    .incbin "baserom.gba", 0xECEB02, 0x204
+    .global gDataPtr_08ECED06
+gDataPtr_08ECED06:
+    .incbin "baserom.gba", 0xECED06, 0x22A
+    .global gDataPtr_08ECEF30
+gDataPtr_08ECEF30:
+    .incbin "baserom.gba", 0xECEF30, 0xF2
+    .global gDataPtr_08ECF022
+gDataPtr_08ECF022:
+    .incbin "baserom.gba", 0xECF022, 0x36F
     .global gDataPtr_08ECF391
 gDataPtr_08ECF391:
-    .incbin "baserom.gba", 0xECF391, 0x156
+    .incbin "baserom.gba", 0xECF391, 0x7F
+    .global gDataPtr_08ECF410
+gDataPtr_08ECF410:
+    .incbin "baserom.gba", 0xECF410, 0xD7
     .global gDataPtr_08ECF4E7
 gDataPtr_08ECF4E7:
-    .incbin "baserom.gba", 0xECF4E7, 0x2B4
+    .incbin "baserom.gba", 0xECF4E7, 0x31
+    .global gDataPtr_08ECF518
+gDataPtr_08ECF518:
+    .incbin "baserom.gba", 0xECF518, 0x1EC
+    .global gDataPtr_08ECF704
+gDataPtr_08ECF704:
+    .incbin "baserom.gba", 0xECF704, 0x97
     .global gDataPtr_08ECF79B
 gDataPtr_08ECF79B:
     .incbin "baserom.gba", 0xECF79B, 0x570
     .global gDataPtr_08ECFD0B
 gDataPtr_08ECFD0B:
-    .incbin "baserom.gba", 0xECFD0B, 0x87D
+    .incbin "baserom.gba", 0xECFD0B, 0x703
+    .global gDataPtr_08ED040E
+gDataPtr_08ED040E:
+    .incbin "baserom.gba", 0xED040E, 0x17A
     .global gDataPtr_08ED0588
 gDataPtr_08ED0588:
     .incbin "baserom.gba", 0xED0588, 0x15E
     .global gDataPtr_08ED06E6
 gDataPtr_08ED06E6:
-    .incbin "baserom.gba", 0xED06E6, 0x1C9
+    .incbin "baserom.gba", 0xED06E6, 0x134
+    .global gDataPtr_08ED081A
+gDataPtr_08ED081A:
+    .incbin "baserom.gba", 0xED081A, 0x95
     .global gDataPtr_08ED08AF
 gDataPtr_08ED08AF:
     .incbin "baserom.gba", 0xED08AF, 0x16C
@@ -13933,10 +14259,16 @@ gDataPtr_08ED0D2D:
     .incbin "baserom.gba", 0xED0D2D, 0x1F0
     .global gDataPtr_08ED0F1D
 gDataPtr_08ED0F1D:
-    .incbin "baserom.gba", 0xED0F1D, 0x41E
+    .incbin "baserom.gba", 0xED0F1D, 0x1CD
+    .global gDataPtr_08ED10EA
+gDataPtr_08ED10EA:
+    .incbin "baserom.gba", 0xED10EA, 0x251
     .global gDataPtr_08ED133B
 gDataPtr_08ED133B:
-    .incbin "baserom.gba", 0xED133B, 0x17F
+    .incbin "baserom.gba", 0xED133B, 0xCF
+    .global gDataPtr_08ED140A
+gDataPtr_08ED140A:
+    .incbin "baserom.gba", 0xED140A, 0xB0
     .global gDataPtr_08ED14BA
 gDataPtr_08ED14BA:
     .incbin "baserom.gba", 0xED14BA, 0x65
@@ -14090,7 +14422,10 @@ gDataPtr_08ED1790:
     .4byte gNullScript
     .global gDataPtr_08ED179C
 gDataPtr_08ED179C:
-    .incbin "baserom.gba", 0xED179C, 0x68C
+    .incbin "baserom.gba", 0xED179C, 0x70
+    .global gDataPtr_08ED180C
+gDataPtr_08ED180C:
+    .incbin "baserom.gba", 0xED180C, 0x61C
     .global gDataPtr_08ED1E28
 gDataPtr_08ED1E28:
     .incbin "baserom.gba", 0xED1E28, 0xE3
@@ -14806,7 +15141,10 @@ gDataPtr_08EDD976:
     .incbin "baserom.gba", 0xEDD976, 0x184
     .global gDataPtr_08EDDAFA
 gDataPtr_08EDDAFA:
-    .incbin "baserom.gba", 0xEDDAFA, 0xA
+    .incbin "baserom.gba", 0xEDDAFA, 0x8
+    .global gDataPtr_08EDDB02
+gDataPtr_08EDDB02:
+    .incbin "baserom.gba", 0xEDDB02, 0x2
     .global gDataPtr_08EDDB04
 gDataPtr_08EDDB04:
     .incbin "baserom.gba", 0xEDDB04, 0x1B9
@@ -14818,7 +15156,10 @@ gDataPtr_08EDDCCC:
     .incbin "baserom.gba", 0xEDDCCC, 0xF
     .global gDataPtr_08EDDCDB
 gDataPtr_08EDDCDB:
-    .incbin "baserom.gba", 0xEDDCDB, 0xBC1
+    .incbin "baserom.gba", 0xEDDCDB, 0x809
+    .global gDataPtr_08EDE4E4
+gDataPtr_08EDE4E4:
+    .incbin "baserom.gba", 0xEDE4E4, 0x3B8
     .global gDataPtr_08EDE89C
 gDataPtr_08EDE89C:
     .4byte gDataPtr_08EDB09C
@@ -14949,7 +15290,10 @@ gDataPtr_08EDE9C8:
     .incbin "baserom.gba", 0xEDE9C8, 0x12D
     .global gDataPtr_08EDEAF5
 gDataPtr_08EDEAF5:
-    .incbin "baserom.gba", 0xEDEAF5, 0xDE
+    .incbin "baserom.gba", 0xEDEAF5, 0x1D
+    .global gDataPtr_08EDEB12
+gDataPtr_08EDEB12:
+    .incbin "baserom.gba", 0xEDEB12, 0xC1
     .global gDataPtr_08EDEBD3
 gDataPtr_08EDEBD3:
     .incbin "baserom.gba", 0xEDEBD3, 0x5
@@ -14976,7 +15320,16 @@ gDataPtr_08EDF012:
     .incbin "baserom.gba", 0xEDF012, 0x176
     .global gDataPtr_08EDF188
 gDataPtr_08EDF188:
-    .incbin "baserom.gba", 0xEDF188, 0xCAA
+    .incbin "baserom.gba", 0xEDF188, 0x88
+    .global gDataPtr_08EDF210
+gDataPtr_08EDF210:
+    .incbin "baserom.gba", 0xEDF210, 0x5F0
+    .global gDataPtr_08EDF800
+gDataPtr_08EDF800:
+    .incbin "baserom.gba", 0xEDF800, 0xF8
+    .global gDataPtr_08EDF8F8
+gDataPtr_08EDF8F8:
+    .incbin "baserom.gba", 0xEDF8F8, 0x53A
     .global gDataPtr_08EDFE32
 gDataPtr_08EDFE32:
     .incbin "baserom.gba", 0xEDFE32, 0x4
@@ -15000,7 +15353,10 @@ gDataPtr_08EDFE4A:
     .incbin "baserom.gba", 0xEDFE4A, 0x1E9
     .global gDataPtr_08EE0033
 gDataPtr_08EE0033:
-    .incbin "baserom.gba", 0xEE0033, 0x14F
+    .incbin "baserom.gba", 0xEE0033, 0xB3
+    .global gDataPtr_08EE00E6
+gDataPtr_08EE00E6:
+    .incbin "baserom.gba", 0xEE00E6, 0x9C
     .global gDataPtr_08EE0182
 gDataPtr_08EE0182:
     .incbin "baserom.gba", 0xEE0182, 0x2EE
@@ -15075,7 +15431,10 @@ gDataPtr_08EE0530:
     .incbin "baserom.gba", 0xEE053C, 0x23C
     .global gDataPtr_08EE0778
 gDataPtr_08EE0778:
-    .incbin "baserom.gba", 0xEE0778, 0xBE
+    .incbin "baserom.gba", 0xEE0778, 0xA2
+    .global gDataPtr_08EE081A
+gDataPtr_08EE081A:
+    .incbin "baserom.gba", 0xEE081A, 0x1C
     .global gDataPtr_08EE0836
 gDataPtr_08EE0836:
     .incbin "baserom.gba", 0xEE0836, 0x4
@@ -15126,13 +15485,19 @@ gDataPtr_08EE0E9E:
     .incbin "baserom.gba", 0xEE0E9E, 0x4
     .global gDataPtr_08EE0EA2
 gDataPtr_08EE0EA2:
-    .incbin "baserom.gba", 0xEE0EA2, 0x201
+    .incbin "baserom.gba", 0xEE0EA2, 0x188
+    .global gDataPtr_08EE102A
+gDataPtr_08EE102A:
+    .incbin "baserom.gba", 0xEE102A, 0x79
     .global gDataPtr_08EE10A3
 gDataPtr_08EE10A3:
     .incbin "baserom.gba", 0xEE10A3, 0x184
     .global gDataPtr_08EE1227
 gDataPtr_08EE1227:
-    .incbin "baserom.gba", 0xEE1227, 0x273
+    .incbin "baserom.gba", 0xEE1227, 0x115
+    .global gDataPtr_08EE133C
+gDataPtr_08EE133C:
+    .incbin "baserom.gba", 0xEE133C, 0x15E
     .global gDataPtr_08EE149A
 gDataPtr_08EE149A:
     .incbin "baserom.gba", 0xEE149A, 0x105
@@ -15192,10 +15557,16 @@ gDataPtr_08EE1CA5:
     .incbin "baserom.gba", 0xEE1CA5, 0x4
     .global gDataPtr_08EE1CA9
 gDataPtr_08EE1CA9:
-    .incbin "baserom.gba", 0xEE1CA9, 0x323
+    .incbin "baserom.gba", 0xEE1CA9, 0x227
+    .global gDataPtr_08EE1ED0
+gDataPtr_08EE1ED0:
+    .incbin "baserom.gba", 0xEE1ED0, 0xFC
     .global gDataPtr_08EE1FCC
 gDataPtr_08EE1FCC:
-    .incbin "baserom.gba", 0xEE1FCC, 0x27E
+    .incbin "baserom.gba", 0xEE1FCC, 0x164
+    .global gDataPtr_08EE2130
+gDataPtr_08EE2130:
+    .incbin "baserom.gba", 0xEE2130, 0x11A
     .global gDataPtr_08EE224A
 gDataPtr_08EE224A:
     .incbin "baserom.gba", 0xEE224A, 0x284
@@ -15868,7 +16239,10 @@ gDataPtr_08EEB486:
     .incbin "baserom.gba", 0xEEB486, 0x1D
     .global gDataPtr_08EEB4A3
 gDataPtr_08EEB4A3:
-    .incbin "baserom.gba", 0xEEB4A3, 0x106A
+    .incbin "baserom.gba", 0xEEB4A3, 0x1015
+    .global gDataPtr_08EEC4B8
+gDataPtr_08EEC4B8:
+    .incbin "baserom.gba", 0xEEC4B8, 0x55
     .global gDataPtr_08EEC50D
 gDataPtr_08EEC50D:
     .incbin "baserom.gba", 0xEEC50D, 0x8
@@ -15877,10 +16251,25 @@ gDataPtr_08EEC515:
     .incbin "baserom.gba", 0xEEC515, 0x8
     .global gDataPtr_08EEC51D
 gDataPtr_08EEC51D:
-    .incbin "baserom.gba", 0xEEC51D, 0x1A71
+    .incbin "baserom.gba", 0xEEC51D, 0x4BB
+    .global gDataPtr_08EEC9D8
+gDataPtr_08EEC9D8:
+    .incbin "baserom.gba", 0xEEC9D8, 0x1128
+    .global gDataPtr_08EEDB00
+gDataPtr_08EEDB00:
+    .incbin "baserom.gba", 0xEEDB00, 0x48E
     .global gDataPtr_08EEDF8E
 gDataPtr_08EEDF8E:
-    .incbin "baserom.gba", 0xEEDF8E, 0x116C
+    .incbin "baserom.gba", 0xEEDF8E, 0x73C
+    .global gDataPtr_08EEE6CA
+gDataPtr_08EEE6CA:
+    .incbin "baserom.gba", 0xEEE6CA, 0x422
+    .global gDataPtr_08EEEAEC
+gDataPtr_08EEEAEC:
+    .incbin "baserom.gba", 0xEEEAEC, 0x412
+    .global gDataPtr_08EEEEFE
+gDataPtr_08EEEEFE:
+    .incbin "baserom.gba", 0xEEEEFE, 0x1FC
     .global gDataPtr_08EEF0FA
 gDataPtr_08EEF0FA:
     .incbin "baserom.gba", 0xEEF0FA, 0x8
@@ -15898,10 +16287,22 @@ gDataPtr_08EEF632:
     .incbin "baserom.gba", 0xEEF632, 0xD
     .global gDataPtr_08EEF63F
 gDataPtr_08EEF63F:
-    .incbin "baserom.gba", 0xEEF63F, 0x97D
+    .incbin "baserom.gba", 0xEEF63F, 0x1C9
+    .global gDataPtr_08EEF808
+gDataPtr_08EEF808:
+    .incbin "baserom.gba", 0xEEF808, 0x7B4
     .global gDataPtr_08EEFFBC
 gDataPtr_08EEFFBC:
-    .incbin "baserom.gba", 0xEEFFBC, 0x518
+    .incbin "baserom.gba", 0xEEFFBC, 0x244
+    .global gDataPtr_08EF0200
+gDataPtr_08EF0200:
+    .incbin "baserom.gba", 0xEF0200, 0x10C
+    .global gDataPtr_08EF030C
+gDataPtr_08EF030C:
+    .incbin "baserom.gba", 0xEF030C, 0xFE
+    .global gDataPtr_08EF040A
+gDataPtr_08EF040A:
+    .incbin "baserom.gba", 0xEF040A, 0xCA
     .global gDataPtr_08EF04D4
 gDataPtr_08EF04D4:
     .4byte gDataPtr_08EE9C9C
@@ -15984,10 +16385,19 @@ gDataPtr_08EF0588:
     .4byte gNullScript
     .global gDataPtr_08EF0594
 gDataPtr_08EF0594:
-    .incbin "baserom.gba", 0xEF0594, 0x17A
+    .incbin "baserom.gba", 0xEF0594, 0x50
+    .global gDataPtr_08EF05E4
+gDataPtr_08EF05E4:
+    .incbin "baserom.gba", 0xEF05E4, 0x12A
     .global gDataPtr_08EF070E
 gDataPtr_08EF070E:
-    .incbin "baserom.gba", 0xEF070E, 0x240
+    .incbin "baserom.gba", 0xEF070E, 0xE4
+    .global gDataPtr_08EF07F2
+gDataPtr_08EF07F2:
+    .incbin "baserom.gba", 0xEF07F2, 0x4
+    .global gDataPtr_08EF07F6
+gDataPtr_08EF07F6:
+    .incbin "baserom.gba", 0xEF07F6, 0x158
     .global gDataPtr_08EF094E
 gDataPtr_08EF094E:
     .incbin "baserom.gba", 0xEF094E, 0x161
@@ -15999,7 +16409,10 @@ gDataPtr_08EF0C30:
     .incbin "baserom.gba", 0xEF0C30, 0x1CA
     .global gDataPtr_08EF0DFA
 gDataPtr_08EF0DFA:
-    .incbin "baserom.gba", 0xEF0DFA, 0x247
+    .incbin "baserom.gba", 0xEF0DFA, 0x206
+    .global gDataPtr_08EF1000
+gDataPtr_08EF1000:
+    .incbin "baserom.gba", 0xEF1000, 0x41
     .global gDataPtr_08EF1041
 gDataPtr_08EF1041:
     .incbin "baserom.gba", 0xEF1041, 0x129
@@ -16020,7 +16433,10 @@ gDataPtr_08EF1535:
     .incbin "baserom.gba", 0xEF1535, 0x1B1
     .global gDataPtr_08EF16E6
 gDataPtr_08EF16E6:
-    .incbin "baserom.gba", 0xEF16E6, 0xB0
+    .incbin "baserom.gba", 0xEF16E6, 0x14
+    .global gDataPtr_08EF16FA
+gDataPtr_08EF16FA:
+    .incbin "baserom.gba", 0xEF16FA, 0x9C
     .global gDataPtr_08EF1796
 gDataPtr_08EF1796:
     .incbin "baserom.gba", 0xEF1796, 0xDA
@@ -16044,7 +16460,10 @@ gDataPtr_08EF2256:
     .incbin "baserom.gba", 0xEF2256, 0x29F
     .global gDataPtr_08EF24F5
 gDataPtr_08EF24F5:
-    .incbin "baserom.gba", 0xEF24F5, 0x227
+    .incbin "baserom.gba", 0xEF24F5, 0x20F
+    .global gDataPtr_08EF2704
+gDataPtr_08EF2704:
+    .incbin "baserom.gba", 0xEF2704, 0x18
     .global gDataPtr_08EF271C
 gDataPtr_08EF271C:
     .incbin "baserom.gba", 0xEF271C, 0x12C
@@ -16295,7 +16714,10 @@ gDataPtr_08EFC69B:
     .incbin "baserom.gba", 0xEFC69B, 0x172
     .global gDataPtr_08EFC80D
 gDataPtr_08EFC80D:
-    .incbin "baserom.gba", 0xEFC80D, 0x38F
+    .incbin "baserom.gba", 0xEFC80D, 0x2CD
+    .global gDataPtr_08EFCADA
+gDataPtr_08EFCADA:
+    .incbin "baserom.gba", 0xEFCADA, 0xC2
     .global gDataPtr_08EFCB9C
 gDataPtr_08EFCB9C:
     .incbin "baserom.gba", 0xEFCB9C, 0x662
@@ -16392,19 +16814,49 @@ gDataPtr_08EFDAF4:
     .4byte gNullScript
     .global gDataPtr_08EFDB00
 gDataPtr_08EFDB00:
-    .incbin "baserom.gba", 0xEFDB00, 0x1052
+    .incbin "baserom.gba", 0xEFDB00, 0x40A
+    .global gDataPtr_08EFDF0A
+gDataPtr_08EFDF0A:
+    .incbin "baserom.gba", 0xEFDF0A, 0x4
+    .global gDataPtr_08EFDF0E
+gDataPtr_08EFDF0E:
+    .incbin "baserom.gba", 0xEFDF0E, 0xC44
     .global gDataPtr_08EFEB52
 gDataPtr_08EFEB52:
     .incbin "baserom.gba", 0xEFEB52, 0x5FE
     .global gDataPtr_08EFF150
 gDataPtr_08EFF150:
-    .incbin "baserom.gba", 0xEFF150, 0x730
+    .incbin "baserom.gba", 0xEFF150, 0x26A
+    .global gDataPtr_08EFF3BA
+gDataPtr_08EFF3BA:
+    .incbin "baserom.gba", 0xEFF3BA, 0x146
+    .global gDataPtr_08EFF500
+gDataPtr_08EFF500:
+    .incbin "baserom.gba", 0xEFF500, 0x10E
+    .global gDataPtr_08EFF60E
+gDataPtr_08EFF60E:
+    .incbin "baserom.gba", 0xEFF60E, 0x1F2
+    .global gDataPtr_08EFF800
+gDataPtr_08EFF800:
+    .incbin "baserom.gba", 0xEFF800, 0x80
     .global gDataPtr_08EFF880
 gDataPtr_08EFF880:
     .incbin "baserom.gba", 0xEFF880, 0x1B3
     .global gDataPtr_08EFFA33
 gDataPtr_08EFFA33:
-    .incbin "baserom.gba", 0xEFFA33, 0x158D
+    .incbin "baserom.gba", 0xEFFA33, 0x2E1
+    .global gDataPtr_08EFFD14
+gDataPtr_08EFFD14:
+    .incbin "baserom.gba", 0xEFFD14, 0x2
+    .global gDataPtr_08EFFD16
+gDataPtr_08EFFD16:
+    .incbin "baserom.gba", 0xEFFD16, 0x300
+    .global gDataPtr_08F00016
+gDataPtr_08F00016:
+    .incbin "baserom.gba", 0xF00016, 0xD08
+    .global gDataPtr_08F00D1E
+gDataPtr_08F00D1E:
+    .incbin "baserom.gba", 0xF00D1E, 0x2A2
     .global gDataPtr_08F00FC0
 gDataPtr_08F00FC0:
     .incbin "baserom.gba", 0xF00FC0, 0x23C
@@ -19538,7 +19990,10 @@ gDataPtr_08F0C3B9:
     .incbin "baserom.gba", 0xF0C3B9, 0x118
     .global gDataPtr_08F0C4D1
 gDataPtr_08F0C4D1:
-    .incbin "baserom.gba", 0xF0C4D1, 0x118
+    .incbin "baserom.gba", 0xF0C4D1, 0xF9
+    .global gDataPtr_08F0C5CA
+gDataPtr_08F0C5CA:
+    .incbin "baserom.gba", 0xF0C5CA, 0x1F
     .global gDataPtr_08F0C5E9
 gDataPtr_08F0C5E9:
     .incbin "baserom.gba", 0xF0C5E9, 0x118
@@ -19589,7 +20044,10 @@ gDataPtr_08F0E297:
     .incbin "baserom.gba", 0xF0E297, 0x149
     .global gDataPtr_08F0E3E0
 gDataPtr_08F0E3E0:
-    .incbin "baserom.gba", 0xF0E3E0, 0x149
+    .incbin "baserom.gba", 0xF0E3E0, 0x1C
+    .global gDataPtr_08F0E3FC
+gDataPtr_08F0E3FC:
+    .incbin "baserom.gba", 0xF0E3FC, 0x12D
     .global gDataPtr_08F0E529
 gDataPtr_08F0E529:
     .incbin "baserom.gba", 0xF0E529, 0x155
@@ -19598,16 +20056,25 @@ gDataPtr_08F0E67E:
     .incbin "baserom.gba", 0xF0E67E, 0x155
     .global gDataPtr_08F0E7D3
 gDataPtr_08F0E7D3:
-    .incbin "baserom.gba", 0xF0E7D3, 0x155
+    .incbin "baserom.gba", 0xF0E7D3, 0x107
+    .global gDataPtr_08F0E8DA
+gDataPtr_08F0E8DA:
+    .incbin "baserom.gba", 0xF0E8DA, 0x4E
     .global gDataPtr_08F0E928
 gDataPtr_08F0E928:
     .incbin "baserom.gba", 0xF0E928, 0x163
     .global gDataPtr_08F0EA8B
 gDataPtr_08F0EA8B:
-    .incbin "baserom.gba", 0xF0EA8B, 0x16D
+    .incbin "baserom.gba", 0xF0EA8B, 0x6F
+    .global gDataPtr_08F0EAFA
+gDataPtr_08F0EAFA:
+    .incbin "baserom.gba", 0xF0EAFA, 0xFE
     .global gDataPtr_08F0EBF8
 gDataPtr_08F0EBF8:
-    .incbin "baserom.gba", 0xF0EBF8, 0x16D
+    .incbin "baserom.gba", 0xF0EBF8, 0x114
+    .global gDataPtr_08F0ED0C
+gDataPtr_08F0ED0C:
+    .incbin "baserom.gba", 0xF0ED0C, 0x59
     .global gDataPtr_08F0ED65
 gDataPtr_08F0ED65:
     .incbin "baserom.gba", 0xF0ED65, 0x16D
@@ -19622,7 +20089,10 @@ gDataPtr_08F0F39C:
     .incbin "baserom.gba", 0xF0F39C, 0x1AE
     .global gDataPtr_08F0F54A
 gDataPtr_08F0F54A:
-    .incbin "baserom.gba", 0xF0F54A, 0x1BD
+    .incbin "baserom.gba", 0xF0F54A, 0x19C
+    .global gDataPtr_08F0F6E6
+gDataPtr_08F0F6E6:
+    .incbin "baserom.gba", 0xF0F6E6, 0x21
     .global gDataPtr_08F0F707
 gDataPtr_08F0F707:
     .incbin "baserom.gba", 0xF0F707, 0x1
@@ -19682,7 +20152,10 @@ gDataPtr_08F0F86D:
     .incbin "baserom.gba", 0xF0F86D, 0x1
     .global gDataPtr_08F0F86E
 gDataPtr_08F0F86E:
-    .incbin "baserom.gba", 0xF0F86E, 0x1F5
+    .incbin "baserom.gba", 0xF0F86E, 0x94
+    .global gDataPtr_08F0F902
+gDataPtr_08F0F902:
+    .incbin "baserom.gba", 0xF0F902, 0x161
     .global gDataPtr_08F0FA63
 gDataPtr_08F0FA63:
     .incbin "baserom.gba", 0xF0FA63, 0xFA
@@ -19733,7 +20206,10 @@ gDataPtr_08F0FF04:
     .incbin "baserom.gba", 0xF0FF04, 0x1
     .global gDataPtr_08F0FF05
 gDataPtr_08F0FF05:
-    .incbin "baserom.gba", 0xF0FF05, 0x214
+    .incbin "baserom.gba", 0xF0FF05, 0x129
+    .global gDataPtr_08F1002E
+gDataPtr_08F1002E:
+    .incbin "baserom.gba", 0xF1002E, 0xEB
     .global gDataPtr_08F10119
 gDataPtr_08F10119:
     .incbin "baserom.gba", 0xF10119, 0x1
@@ -19769,7 +20245,10 @@ gDataPtr_08F10336:
     .incbin "baserom.gba", 0xF10336, 0x1
     .global gDataPtr_08F10337
 gDataPtr_08F10337:
-    .incbin "baserom.gba", 0xF10337, 0x230
+    .incbin "baserom.gba", 0xF10337, 0xD1
+    .global gDataPtr_08F10408
+gDataPtr_08F10408:
+    .incbin "baserom.gba", 0xF10408, 0x15F
     .global gDataPtr_08F10567
 gDataPtr_08F10567:
     .incbin "baserom.gba", 0xF10567, 0x1
@@ -19778,7 +20257,10 @@ gDataPtr_08F10568:
     .incbin "baserom.gba", 0xF10568, 0x1
     .global gDataPtr_08F10569
 gDataPtr_08F10569:
-    .incbin "baserom.gba", 0xF10569, 0x17D
+    .incbin "baserom.gba", 0xF10569, 0xA9
+    .global gDataPtr_08F10612
+gDataPtr_08F10612:
+    .incbin "baserom.gba", 0xF10612, 0xD4
     .global gDataPtr_08F106E6
 gDataPtr_08F106E6:
     .incbin "baserom.gba", 0xF106E6, 0x1
@@ -19808,7 +20290,13 @@ gDataPtr_08F106EE:
     .incbin "baserom.gba", 0xF106EE, 0x1
     .global gDataPtr_08F106EF
 gDataPtr_08F106EF:
-    .incbin "baserom.gba", 0xF106EF, 0x21E
+    .incbin "baserom.gba", 0xF106EF, 0x31
+    .global gDataPtr_08F10720
+gDataPtr_08F10720:
+    .incbin "baserom.gba", 0xF10720, 0xE6
+    .global gDataPtr_08F10806
+gDataPtr_08F10806:
+    .incbin "baserom.gba", 0xF10806, 0x107
     .global gDataPtr_08F1090D
 gDataPtr_08F1090D:
     .incbin "baserom.gba", 0xF1090D, 0x1
@@ -20189,7 +20677,10 @@ gDataPtr_08F11742:
     .incbin "baserom.gba", 0xF11742, 0x1
     .global gDataPtr_08F11743
 gDataPtr_08F11743:
-    .incbin "baserom.gba", 0xF11743, 0x2E0
+    .incbin "baserom.gba", 0xF11743, 0xD3
+    .global gDataPtr_08F11816
+gDataPtr_08F11816:
+    .incbin "baserom.gba", 0xF11816, 0x20D
     .global gDataPtr_08F11A23
 gDataPtr_08F11A23:
     .incbin "baserom.gba", 0xF11A23, 0x16F
@@ -20531,7 +21022,10 @@ gDataPtr_08F144D8:
     .incbin "baserom.gba", 0xF144D8, 0x119
     .global gDataPtr_08F145F1
 gDataPtr_08F145F1:
-    .incbin "baserom.gba", 0xF145F1, 0x1B0
+    .incbin "baserom.gba", 0xF145F1, 0x125
+    .global gDataPtr_08F14716
+gDataPtr_08F14716:
+    .incbin "baserom.gba", 0xF14716, 0x8B
     .global gDataPtr_08F147A1
 gDataPtr_08F147A1:
     .incbin "baserom.gba", 0xF147A1, 0x119
@@ -21596,6 +22090,8 @@ gCardTextPtrTable:
     .4byte gDataPtr_08F135DF
     .4byte gDataPtr_08F135E0
     .4byte gDataPtr_08F13868
+    .global gDataPtr_08F1C1C0
+gDataPtr_08F1C1C0:
     .4byte gDataPtr_08F13869
     .4byte gDataPtr_08F1386A
     .4byte gDataPtr_08F1386B
@@ -21790,7 +22286,10 @@ gDataPtr_08F1C996:
     .incbin "baserom.gba", 0xF1C996, 0x26C
     .global gDataPtr_08F1CC02
 gDataPtr_08F1CC02:
-    .incbin "baserom.gba", 0xF1CC02, 0x22C
+    .incbin "baserom.gba", 0xF1CC02, 0x1D4
+    .global gDataPtr_08F1CDD6
+gDataPtr_08F1CDD6:
+    .incbin "baserom.gba", 0xF1CDD6, 0x58
     .global gDataPtr_08F1CE2E
 gDataPtr_08F1CE2E:
     .incbin "baserom.gba", 0xF1CE2E, 0x26D
@@ -21805,16 +22304,25 @@ gDataPtr_08F1D5C0:
     .incbin "baserom.gba", 0xF1D5C0, 0x281
     .global gDataPtr_08F1D841
 gDataPtr_08F1D841:
-    .incbin "baserom.gba", 0xF1D841, 0x292
+    .incbin "baserom.gba", 0xF1D841, 0x195
+    .global gDataPtr_08F1D9D6
+gDataPtr_08F1D9D6:
+    .incbin "baserom.gba", 0xF1D9D6, 0xFD
     .global gDataPtr_08F1DAD3
 gDataPtr_08F1DAD3:
     .incbin "baserom.gba", 0xF1DAD3, 0x216
     .global gDataPtr_08F1DCE9
 gDataPtr_08F1DCE9:
-    .incbin "baserom.gba", 0xF1DCE9, 0x263
+    .incbin "baserom.gba", 0xF1DCE9, 0x139
+    .global gDataPtr_08F1DE22
+gDataPtr_08F1DE22:
+    .incbin "baserom.gba", 0xF1DE22, 0x12A
     .global gDataPtr_08F1DF4C
 gDataPtr_08F1DF4C:
-    .incbin "baserom.gba", 0xF1DF4C, 0x29E
+    .incbin "baserom.gba", 0xF1DF4C, 0x294
+    .global gDataPtr_08F1E1E0
+gDataPtr_08F1E1E0:
+    .incbin "baserom.gba", 0xF1E1E0, 0xA
     .global gDataPtr_08F1E1EA
 gDataPtr_08F1E1EA:
     .incbin "baserom.gba", 0xF1E1EA, 0x23C
@@ -21826,22 +22334,37 @@ gDataPtr_08F1E6CC:
     .incbin "baserom.gba", 0xF1E6CC, 0x281
     .global gDataPtr_08F1E94D
 gDataPtr_08F1E94D:
-    .incbin "baserom.gba", 0xF1E94D, 0x25B
+    .incbin "baserom.gba", 0xF1E94D, 0xC7
+    .global gDataPtr_08F1EA14
+gDataPtr_08F1EA14:
+    .incbin "baserom.gba", 0xF1EA14, 0xDA
+    .global gDataPtr_08F1EAEE
+gDataPtr_08F1EAEE:
+    .incbin "baserom.gba", 0xF1EAEE, 0xBA
     .global gDataPtr_08F1EBA8
 gDataPtr_08F1EBA8:
     .incbin "baserom.gba", 0xF1EBA8, 0x28B
     .global gDataPtr_08F1EE33
 gDataPtr_08F1EE33:
-    .incbin "baserom.gba", 0xF1EE33, 0x28B
+    .incbin "baserom.gba", 0xF1EE33, 0xD1
+    .global gDataPtr_08F1EF04
+gDataPtr_08F1EF04:
+    .incbin "baserom.gba", 0xF1EF04, 0x1BA
     .global gDataPtr_08F1F0BE
 gDataPtr_08F1F0BE:
     .incbin "baserom.gba", 0xF1F0BE, 0x28B
     .global gDataPtr_08F1F349
 gDataPtr_08F1F349:
-    .incbin "baserom.gba", 0xF1F349, 0x28B
+    .incbin "baserom.gba", 0xF1F349, 0x1BB
+    .global gDataPtr_08F1F504
+gDataPtr_08F1F504:
+    .incbin "baserom.gba", 0xF1F504, 0xD0
     .global gDataPtr_08F1F5D4
 gDataPtr_08F1F5D4:
-    .incbin "baserom.gba", 0xF1F5D4, 0x28B
+    .incbin "baserom.gba", 0xF1F5D4, 0x1A
+    .global gDataPtr_08F1F5EE
+gDataPtr_08F1F5EE:
+    .incbin "baserom.gba", 0xF1F5EE, 0x271
     .global gDataPtr_08F1F85F
 gDataPtr_08F1F85F:
     .incbin "baserom.gba", 0xF1F85F, 0x265
@@ -21853,16 +22376,31 @@ gDataPtr_08F1FD3C:
     .incbin "baserom.gba", 0xF1FD3C, 0x289
     .global gDataPtr_08F1FFC5
 gDataPtr_08F1FFC5:
-    .incbin "baserom.gba", 0xF1FFC5, 0x2A6
+    .incbin "baserom.gba", 0xF1FFC5, 0x3B
+    .global gDataPtr_08F20000
+gDataPtr_08F20000:
+    .incbin "baserom.gba", 0xF20000, 0x20C
+    .global gDataPtr_08F2020C
+gDataPtr_08F2020C:
+    .incbin "baserom.gba", 0xF2020C, 0x5F
     .global gDataPtr_08F2026B
 gDataPtr_08F2026B:
-    .incbin "baserom.gba", 0xF2026B, 0x2AB
+    .incbin "baserom.gba", 0xF2026B, 0x299
+    .global gDataPtr_08F20504
+gDataPtr_08F20504:
+    .incbin "baserom.gba", 0xF20504, 0x12
     .global gDataPtr_08F20516
 gDataPtr_08F20516:
     .incbin "baserom.gba", 0xF20516, 0x283
     .global gDataPtr_08F20799
 gDataPtr_08F20799:
-    .incbin "baserom.gba", 0xF20799, 0x284
+    .incbin "baserom.gba", 0xF20799, 0x167
+    .global gDataPtr_08F20900
+gDataPtr_08F20900:
+    .incbin "baserom.gba", 0xF20900, 0xF2
+    .global gDataPtr_08F209F2
+gDataPtr_08F209F2:
+    .incbin "baserom.gba", 0xF209F2, 0x2B
     .global gDataPtr_08F20A1D
 gDataPtr_08F20A1D:
     .incbin "baserom.gba", 0xF20A1D, 0x292
@@ -21877,10 +22415,16 @@ gDataPtr_08F211F2:
     .incbin "baserom.gba", 0xF211F2, 0x27D
     .global gDataPtr_08F2146F
 gDataPtr_08F2146F:
-    .incbin "baserom.gba", 0xF2146F, 0x27B
+    .incbin "baserom.gba", 0xF2146F, 0x9F
+    .global gDataPtr_08F2150E
+gDataPtr_08F2150E:
+    .incbin "baserom.gba", 0xF2150E, 0x1DC
     .global gDataPtr_08F216EA
 gDataPtr_08F216EA:
-    .incbin "baserom.gba", 0xF216EA, 0x275
+    .incbin "baserom.gba", 0xF216EA, 0x1FA
+    .global gDataPtr_08F218E4
+gDataPtr_08F218E4:
+    .incbin "baserom.gba", 0xF218E4, 0x7B
     .global gDataPtr_08F2195F
 gDataPtr_08F2195F:
     .incbin "baserom.gba", 0xF2195F, 0x23B
@@ -22129,16 +22673,43 @@ gDataPtr_08F2E0DA:
     .incbin "baserom.gba", 0xF2E0DA, 0x2A7
     .global gDataPtr_08F2E381
 gDataPtr_08F2E381:
-    .incbin "baserom.gba", 0xF2E381, 0x2B5
+    .incbin "baserom.gba", 0xF2E381, 0x263
+    .global gDataPtr_08F2E5E4
+gDataPtr_08F2E5E4:
+    .incbin "baserom.gba", 0xF2E5E4, 0x52
     .global gDataPtr_08F2E636
 gDataPtr_08F2E636:
-    .incbin "baserom.gba", 0xF2E636, 0x2AF
+    .incbin "baserom.gba", 0xF2E636, 0xB6
+    .global gDataPtr_08F2E6EC
+gDataPtr_08F2E6EC:
+    .incbin "baserom.gba", 0xF2E6EC, 0x8
+    .global gDataPtr_08F2E6F4
+gDataPtr_08F2E6F4:
+    .incbin "baserom.gba", 0xF2E6F4, 0x1F1
     .global gDataPtr_08F2E8E5
 gDataPtr_08F2E8E5:
-    .incbin "baserom.gba", 0xF2E8E5, 0x282
+    .incbin "baserom.gba", 0xF2E8E5, 0x7
+    .global gDataPtr_08F2E8EC
+gDataPtr_08F2E8EC:
+    .incbin "baserom.gba", 0xF2E8EC, 0xFC
+    .global gDataPtr_08F2E9E8
+gDataPtr_08F2E9E8:
+    .incbin "baserom.gba", 0xF2E9E8, 0xC
+    .global gDataPtr_08F2E9F4
+gDataPtr_08F2E9F4:
+    .incbin "baserom.gba", 0xF2E9F4, 0x173
     .global gDataPtr_08F2EB67
 gDataPtr_08F2EB67:
-    .incbin "baserom.gba", 0xF2EB67, 0x298
+    .incbin "baserom.gba", 0xF2EB67, 0x7F
+    .global gDataPtr_08F2EBE6
+gDataPtr_08F2EBE6:
+    .incbin "baserom.gba", 0xF2EBE6, 0x10
+    .global gDataPtr_08F2EBF6
+gDataPtr_08F2EBF6:
+    .incbin "baserom.gba", 0xF2EBF6, 0xFE
+    .global gDataPtr_08F2ECF4
+gDataPtr_08F2ECF4:
+    .incbin "baserom.gba", 0xF2ECF4, 0x10B
     .global gDataPtr_08F2EDFF
 gDataPtr_08F2EDFF:
     .incbin "baserom.gba", 0xF2EDFF, 0x25A
@@ -22147,49 +22718,91 @@ gDataPtr_08F2F059:
     .incbin "baserom.gba", 0xF2F059, 0x260
     .global gDataPtr_08F2F2B9
 gDataPtr_08F2F2B9:
-    .incbin "baserom.gba", 0xF2F2B9, 0x275
+    .incbin "baserom.gba", 0xF2F2B9, 0x14F
+    .global gDataPtr_08F2F408
+gDataPtr_08F2F408:
+    .incbin "baserom.gba", 0xF2F408, 0x104
+    .global gDataPtr_08F2F50C
+gDataPtr_08F2F50C:
+    .incbin "baserom.gba", 0xF2F50C, 0x22
     .global gDataPtr_08F2F52E
 gDataPtr_08F2F52E:
-    .incbin "baserom.gba", 0xF2F52E, 0x25F
+    .incbin "baserom.gba", 0xF2F52E, 0xE2
+    .global gDataPtr_08F2F610
+gDataPtr_08F2F610:
+    .incbin "baserom.gba", 0xF2F610, 0x17D
     .global gDataPtr_08F2F78D
 gDataPtr_08F2F78D:
     .incbin "baserom.gba", 0xF2F78D, 0x23F
     .global gDataPtr_08F2F9CC
 gDataPtr_08F2F9CC:
-    .incbin "baserom.gba", 0xF2F9CC, 0x249
+    .incbin "baserom.gba", 0xF2F9CC, 0x23E
+    .global gDataPtr_08F2FC0A
+gDataPtr_08F2FC0A:
+    .incbin "baserom.gba", 0xF2FC0A, 0xB
     .global gDataPtr_08F2FC15
 gDataPtr_08F2FC15:
-    .incbin "baserom.gba", 0xF2FC15, 0x297
+    .incbin "baserom.gba", 0xF2FC15, 0x1E7
+    .global gDataPtr_08F2FDFC
+gDataPtr_08F2FDFC:
+    .incbin "baserom.gba", 0xF2FDFC, 0x1E
+    .global gDataPtr_08F2FE1A
+gDataPtr_08F2FE1A:
+    .incbin "baserom.gba", 0xF2FE1A, 0x92
     .global gDataPtr_08F2FEAC
 gDataPtr_08F2FEAC:
-    .incbin "baserom.gba", 0xF2FEAC, 0x28D
+    .incbin "baserom.gba", 0xF2FEAC, 0x154
+    .global gDataPtr_08F30000
+gDataPtr_08F30000:
+    .incbin "baserom.gba", 0xF30000, 0x139
     .global gDataPtr_08F30139
 gDataPtr_08F30139:
-    .incbin "baserom.gba", 0xF30139, 0x28B
+    .incbin "baserom.gba", 0xF30139, 0xDD
+    .global gDataPtr_08F30216
+gDataPtr_08F30216:
+    .incbin "baserom.gba", 0xF30216, 0xF2
+    .global gDataPtr_08F30308
+gDataPtr_08F30308:
+    .incbin "baserom.gba", 0xF30308, 0xBC
     .global gDataPtr_08F303C4
 gDataPtr_08F303C4:
-    .incbin "baserom.gba", 0xF303C4, 0x299
+    .incbin "baserom.gba", 0xF303C4, 0x40
+    .global gDataPtr_08F30404
+gDataPtr_08F30404:
+    .incbin "baserom.gba", 0xF30404, 0x259
     .global gDataPtr_08F3065D
 gDataPtr_08F3065D:
     .incbin "baserom.gba", 0xF3065D, 0x1EE
     .global gDataPtr_08F3084B
 gDataPtr_08F3084B:
-    .incbin "baserom.gba", 0xF3084B, 0x1F4
+    .incbin "baserom.gba", 0xF3084B, 0x1B5
+    .global gDataPtr_08F30A00
+gDataPtr_08F30A00:
+    .incbin "baserom.gba", 0xF30A00, 0x3F
     .global gDataPtr_08F30A3F
 gDataPtr_08F30A3F:
     .incbin "baserom.gba", 0xF30A3F, 0x254
     .global gDataPtr_08F30C93
 gDataPtr_08F30C93:
-    .incbin "baserom.gba", 0xF30C93, 0x281
+    .incbin "baserom.gba", 0xF30C93, 0x83
+    .global gDataPtr_08F30D16
+gDataPtr_08F30D16:
+    .incbin "baserom.gba", 0xF30D16, 0x1FE
     .global gDataPtr_08F30F14
 gDataPtr_08F30F14:
-    .incbin "baserom.gba", 0xF30F14, 0x2A0
+    .incbin "baserom.gba", 0xF30F14, 0xE2
+    .global gDataPtr_08F30FF6
+gDataPtr_08F30FF6:
+    .incbin "baserom.gba", 0xF30FF6, 0x1BE
     .global gDataPtr_08F311B4
 gDataPtr_08F311B4:
     .incbin "baserom.gba", 0xF311B4, 0x28C
     .global gDataPtr_08F31440
 gDataPtr_08F31440:
-    .incbin "baserom.gba", 0xF31440, 0x29C
+    .incbin "baserom.gba", 0xF31440, 0x1B6
+    .global gDataPtr_08F315F6
+gDataPtr_08F315F6:
+    .incbin "baserom.gba", 0xF315F6, 0xE6
     .global gDataPtr_08F316DC
 gDataPtr_08F316DC:
     .incbin "baserom.gba", 0xF316DC, 0x280
@@ -22225,7 +22838,10 @@ gDataPtr_08F33088:
     .incbin "baserom.gba", 0xF33088, 0x285
     .global gDataPtr_08F3330D
 gDataPtr_08F3330D:
-    .incbin "baserom.gba", 0xF3330D, 0x2AE
+    .incbin "baserom.gba", 0xF3330D, 0x157
+    .global gDataPtr_08F33464
+gDataPtr_08F33464:
+    .incbin "baserom.gba", 0xF33464, 0x157
     .global gDataPtr_08F335BB
 gDataPtr_08F335BB:
     .incbin "baserom.gba", 0xF335BB, 0x22D
@@ -22402,13 +23018,19 @@ gDataPtr_08F3C335:
     .incbin "baserom.gba", 0xF3C335, 0x274
     .global gDataPtr_08F3C5A9
 gDataPtr_08F3C5A9:
-    .incbin "baserom.gba", 0xF3C5A9, 0x2B1
+    .incbin "baserom.gba", 0xF3C5A9, 0x129
+    .global gDataPtr_08F3C6D2
+gDataPtr_08F3C6D2:
+    .incbin "baserom.gba", 0xF3C6D2, 0x188
     .global gDataPtr_08F3C85A
 gDataPtr_08F3C85A:
     .incbin "baserom.gba", 0xF3C85A, 0x274
     .global gDataPtr_08F3CACE
 gDataPtr_08F3CACE:
-    .incbin "baserom.gba", 0xF3CACE, 0x26C
+    .incbin "baserom.gba", 0xF3CACE, 0x6
+    .global gDataPtr_08F3CAD4
+gDataPtr_08F3CAD4:
+    .incbin "baserom.gba", 0xF3CAD4, 0x266
     .global gDataPtr_08F3CD3A
 gDataPtr_08F3CD3A:
     .incbin "baserom.gba", 0xF3CD3A, 0x281
@@ -22429,58 +23051,124 @@ gDataPtr_08F3D9CE:
     .incbin "baserom.gba", 0xF3D9CE, 0x2B4
     .global gDataPtr_08F3DC82
 gDataPtr_08F3DC82:
-    .incbin "baserom.gba", 0xF3DC82, 0x275
+    .incbin "baserom.gba", 0xF3DC82, 0x252
+    .global gDataPtr_08F3DED4
+gDataPtr_08F3DED4:
+    .incbin "baserom.gba", 0xF3DED4, 0x23
     .global gDataPtr_08F3DEF7
 gDataPtr_08F3DEF7:
     .incbin "baserom.gba", 0xF3DEF7, 0x29F
     .global gDataPtr_08F3E196
 gDataPtr_08F3E196:
-    .incbin "baserom.gba", 0xF3E196, 0x280
+    .incbin "baserom.gba", 0xF3E196, 0x24E
+    .global gDataPtr_08F3E3E4
+gDataPtr_08F3E3E4:
+    .incbin "baserom.gba", 0xF3E3E4, 0x4
+    .global gDataPtr_08F3E3E8
+gDataPtr_08F3E3E8:
+    .incbin "baserom.gba", 0xF3E3E8, 0x2E
     .global gDataPtr_08F3E416
 gDataPtr_08F3E416:
     .incbin "baserom.gba", 0xF3E416, 0x247
     .global gDataPtr_08F3E65D
 gDataPtr_08F3E65D:
-    .incbin "baserom.gba", 0xF3E65D, 0x296
+    .incbin "baserom.gba", 0xF3E65D, 0xA1
+    .global gDataPtr_08F3E6FE
+gDataPtr_08F3E6FE:
+    .incbin "baserom.gba", 0xF3E6FE, 0x1F5
     .global gDataPtr_08F3E8F3
 gDataPtr_08F3E8F3:
-    .incbin "baserom.gba", 0xF3E8F3, 0x28E
+    .incbin "baserom.gba", 0xF3E8F3, 0x115
+    .global gDataPtr_08F3EA08
+gDataPtr_08F3EA08:
+    .incbin "baserom.gba", 0xF3EA08, 0xDC
+    .global gDataPtr_08F3EAE4
+gDataPtr_08F3EAE4:
+    .incbin "baserom.gba", 0xF3EAE4, 0x36
+    .global gDataPtr_08F3EB1A
+gDataPtr_08F3EB1A:
+    .incbin "baserom.gba", 0xF3EB1A, 0x67
     .global gDataPtr_08F3EB81
 gDataPtr_08F3EB81:
-    .incbin "baserom.gba", 0xF3EB81, 0x295
+    .incbin "baserom.gba", 0xF3EB81, 0x279
+    .global gDataPtr_08F3EDFA
+gDataPtr_08F3EDFA:
+    .incbin "baserom.gba", 0xF3EDFA, 0x1C
     .global gDataPtr_08F3EE16
 gDataPtr_08F3EE16:
-    .incbin "baserom.gba", 0xF3EE16, 0x2B7
+    .incbin "baserom.gba", 0xF3EE16, 0xCA
+    .global gDataPtr_08F3EEE0
+gDataPtr_08F3EEE0:
+    .incbin "baserom.gba", 0xF3EEE0, 0x1E
+    .global gDataPtr_08F3EEFE
+gDataPtr_08F3EEFE:
+    .incbin "baserom.gba", 0xF3EEFE, 0x114
+    .global gDataPtr_08F3F012
+gDataPtr_08F3F012:
+    .incbin "baserom.gba", 0xF3F012, 0xBB
     .global gDataPtr_08F3F0CD
 gDataPtr_08F3F0CD:
     .incbin "baserom.gba", 0xF3F0CD, 0x26E
     .global gDataPtr_08F3F33B
 gDataPtr_08F3F33B:
-    .incbin "baserom.gba", 0xF3F33B, 0x2A3
+    .incbin "baserom.gba", 0xF3F33B, 0x1C7
+    .global gDataPtr_08F3F502
+gDataPtr_08F3F502:
+    .incbin "baserom.gba", 0xF3F502, 0x10
+    .global gDataPtr_08F3F512
+gDataPtr_08F3F512:
+    .incbin "baserom.gba", 0xF3F512, 0xCC
     .global gDataPtr_08F3F5DE
 gDataPtr_08F3F5DE:
-    .incbin "baserom.gba", 0xF3F5DE, 0x28F
+    .incbin "baserom.gba", 0xF3F5DE, 0x2E
+    .global gDataPtr_08F3F60C
+gDataPtr_08F3F60C:
+    .incbin "baserom.gba", 0xF3F60C, 0x1E4
+    .global gDataPtr_08F3F7F0
+gDataPtr_08F3F7F0:
+    .incbin "baserom.gba", 0xF3F7F0, 0x7D
     .global gDataPtr_08F3F86D
 gDataPtr_08F3F86D:
-    .incbin "baserom.gba", 0xF3F86D, 0x246
+    .incbin "baserom.gba", 0xF3F86D, 0xA3
+    .global gDataPtr_08F3F910
+gDataPtr_08F3F910:
+    .incbin "baserom.gba", 0xF3F910, 0x1A3
     .global gDataPtr_08F3FAB3
 gDataPtr_08F3FAB3:
-    .incbin "baserom.gba", 0xF3FAB3, 0x2A2
+    .incbin "baserom.gba", 0xF3FAB3, 0x249
+    .global gDataPtr_08F3FCFC
+gDataPtr_08F3FCFC:
+    .incbin "baserom.gba", 0xF3FCFC, 0x59
     .global gDataPtr_08F3FD55
 gDataPtr_08F3FD55:
-    .incbin "baserom.gba", 0xF3FD55, 0x236
+    .incbin "baserom.gba", 0xF3FD55, 0x1A1
+    .global gDataPtr_08F3FEF6
+gDataPtr_08F3FEF6:
+    .incbin "baserom.gba", 0xF3FEF6, 0x95
     .global gDataPtr_08F3FF8B
 gDataPtr_08F3FF8B:
-    .incbin "baserom.gba", 0xF3FF8B, 0x27A
+    .incbin "baserom.gba", 0xF3FF8B, 0x77
+    .global gDataPtr_08F40002
+gDataPtr_08F40002:
+    .incbin "baserom.gba", 0xF40002, 0xF2
+    .global gDataPtr_08F400F4
+gDataPtr_08F400F4:
+    .incbin "baserom.gba", 0xF400F4, 0x111
     .global gDataPtr_08F40205
 gDataPtr_08F40205:
     .incbin "baserom.gba", 0xF40205, 0x2B9
     .global gDataPtr_08F404BE
 gDataPtr_08F404BE:
-    .incbin "baserom.gba", 0xF404BE, 0x2A6
+    .incbin "baserom.gba", 0xF404BE, 0x2A
+    .global gDataPtr_08F404E8
+gDataPtr_08F404E8:
+    .incbin "baserom.gba", 0xF404E8, 0x27C
     .global gDataPtr_08F40764
 gDataPtr_08F40764:
-    .incbin "baserom.gba", 0xF40764, 0x27E
+    .incbin "baserom.gba", 0xF40764, 0x9E
+    .global gDataPtr_08F40802
+gDataPtr_08F40802:
+    .incbin "baserom.gba", 0xF40802, 0x1E0
     .global gDataPtr_08F409E2
 gDataPtr_08F409E2:
     .incbin "baserom.gba", 0xF409E2, 0x2A9
@@ -22498,7 +23186,10 @@ gDataPtr_08F4146E:
     .incbin "baserom.gba", 0xF4146E, 0x2AE
     .global gDataPtr_08F4171C
 gDataPtr_08F4171C:
-    .incbin "baserom.gba", 0xF4171C, 0x244
+    .incbin "baserom.gba", 0xF4171C, 0xE4
+    .global gDataPtr_08F41800
+gDataPtr_08F41800:
+    .incbin "baserom.gba", 0xF41800, 0x160
     .global gDataPtr_08F41960
 gDataPtr_08F41960:
     .incbin "baserom.gba", 0xF41960, 0x270
@@ -22735,10 +23426,25 @@ gDataPtr_08F4D962:
     .incbin "baserom.gba", 0xF4D962, 0x265
     .global gDataPtr_08F4DBC7
 gDataPtr_08F4DBC7:
-    .incbin "baserom.gba", 0xF4DBC7, 0x290
+    .incbin "baserom.gba", 0xF4DBC7, 0xFB
+    .global gDataPtr_08F4DCC2
+gDataPtr_08F4DCC2:
+    .incbin "baserom.gba", 0xF4DCC2, 0x195
     .global gDataPtr_08F4DE57
 gDataPtr_08F4DE57:
-    .incbin "baserom.gba", 0xF4DE57, 0x292
+    .incbin "baserom.gba", 0xF4DE57, 0x7D
+    .global gDataPtr_08F4DED4
+gDataPtr_08F4DED4:
+    .incbin "baserom.gba", 0xF4DED4, 0xFA
+    .global gDataPtr_08F4DFCE
+gDataPtr_08F4DFCE:
+    .incbin "baserom.gba", 0xF4DFCE, 0x2
+    .global gDataPtr_08F4DFD0
+gDataPtr_08F4DFD0:
+    .incbin "baserom.gba", 0xF4DFD0, 0x22
+    .global gDataPtr_08F4DFF2
+gDataPtr_08F4DFF2:
+    .incbin "baserom.gba", 0xF4DFF2, 0xF7
     .global gDataPtr_08F4E0E9
 gDataPtr_08F4E0E9:
     .incbin "baserom.gba", 0xF4E0E9, 0x296
@@ -22750,46 +23456,94 @@ gDataPtr_08F4E59A:
     .incbin "baserom.gba", 0xF4E59A, 0x230
     .global gDataPtr_08F4E7CA
 gDataPtr_08F4E7CA:
-    .incbin "baserom.gba", 0xF4E7CA, 0x25E
+    .incbin "baserom.gba", 0xF4E7CA, 0x13C
+    .global gDataPtr_08F4E906
+gDataPtr_08F4E906:
+    .incbin "baserom.gba", 0xF4E906, 0x122
     .global gDataPtr_08F4EA28
 gDataPtr_08F4EA28:
-    .incbin "baserom.gba", 0xF4EA28, 0x26D
+    .incbin "baserom.gba", 0xF4EA28, 0x1D0
+    .global gDataPtr_08F4EBF8
+gDataPtr_08F4EBF8:
+    .incbin "baserom.gba", 0xF4EBF8, 0x9D
     .global gDataPtr_08F4EC95
 gDataPtr_08F4EC95:
-    .incbin "baserom.gba", 0xF4EC95, 0x283
+    .incbin "baserom.gba", 0xF4EC95, 0x59
+    .global gDataPtr_08F4ECEE
+gDataPtr_08F4ECEE:
+    .incbin "baserom.gba", 0xF4ECEE, 0x22A
     .global gDataPtr_08F4EF18
 gDataPtr_08F4EF18:
-    .incbin "baserom.gba", 0xF4EF18, 0x27E
+    .incbin "baserom.gba", 0xF4EF18, 0x100
+    .global gDataPtr_08F4F018
+gDataPtr_08F4F018:
+    .incbin "baserom.gba", 0xF4F018, 0x17E
     .global gDataPtr_08F4F196
 gDataPtr_08F4F196:
-    .incbin "baserom.gba", 0xF4F196, 0x296
+    .incbin "baserom.gba", 0xF4F196, 0x7A
+    .global gDataPtr_08F4F210
+gDataPtr_08F4F210:
+    .incbin "baserom.gba", 0xF4F210, 0x6
+    .global gDataPtr_08F4F216
+gDataPtr_08F4F216:
+    .incbin "baserom.gba", 0xF4F216, 0xE2
+    .global gDataPtr_08F4F2F8
+gDataPtr_08F4F2F8:
+    .incbin "baserom.gba", 0xF4F2F8, 0xF6
+    .global gDataPtr_08F4F3EE
+gDataPtr_08F4F3EE:
+    .incbin "baserom.gba", 0xF4F3EE, 0x22
+    .global gDataPtr_08F4F410
+gDataPtr_08F4F410:
+    .incbin "baserom.gba", 0xF4F410, 0x1C
     .global gDataPtr_08F4F42C
 gDataPtr_08F4F42C:
     .incbin "baserom.gba", 0xF4F42C, 0x293
     .global gDataPtr_08F4F6BF
 gDataPtr_08F4F6BF:
-    .incbin "baserom.gba", 0xF4F6BF, 0x299
+    .incbin "baserom.gba", 0xF4F6BF, 0x139
+    .global gDataPtr_08F4F7F8
+gDataPtr_08F4F7F8:
+    .incbin "baserom.gba", 0xF4F7F8, 0x160
     .global gDataPtr_08F4F958
 gDataPtr_08F4F958:
-    .incbin "baserom.gba", 0xF4F958, 0x29C
+    .incbin "baserom.gba", 0xF4F958, 0x1AA
+    .global gDataPtr_08F4FB02
+gDataPtr_08F4FB02:
+    .incbin "baserom.gba", 0xF4FB02, 0xF2
     .global gDataPtr_08F4FBF4
 gDataPtr_08F4FBF4:
-    .incbin "baserom.gba", 0xF4FBF4, 0x2B3
+    .incbin "baserom.gba", 0xF4FBF4, 0x6
+    .global gDataPtr_08F4FBFA
+gDataPtr_08F4FBFA:
+    .incbin "baserom.gba", 0xF4FBFA, 0x2AD
     .global gDataPtr_08F4FEA7
 gDataPtr_08F4FEA7:
-    .incbin "baserom.gba", 0xF4FEA7, 0x263
+    .incbin "baserom.gba", 0xF4FEA7, 0x147
+    .global gDataPtr_08F4FFEE
+gDataPtr_08F4FFEE:
+    .incbin "baserom.gba", 0xF4FFEE, 0x11C
     .global gDataPtr_08F5010A
 gDataPtr_08F5010A:
     .incbin "baserom.gba", 0xF5010A, 0x2BA
     .global gDataPtr_08F503C4
 gDataPtr_08F503C4:
-    .incbin "baserom.gba", 0xF503C4, 0x278
+    .incbin "baserom.gba", 0xF503C4, 0x3C
+    .global gDataPtr_08F50400
+gDataPtr_08F50400:
+    .incbin "baserom.gba", 0xF50400, 0x4
+    .global gDataPtr_08F50404
+gDataPtr_08F50404:
+    .incbin "baserom.gba", 0xF50404, 0x238
     .global gDataPtr_08F5063C
 gDataPtr_08F5063C:
     .incbin "baserom.gba", 0xF5063C, 0x263
     .global gDataPtr_08F5089F
 gDataPtr_08F5089F:
-    .incbin "baserom.gba", 0xF5089F, 0x254
+    .incbin "baserom.gba", 0xF5089F, 0x161
+    .global gDataPtr_08F50A00
+gDataPtr_08F50A00:
+    .incbin "baserom.gba", 0xF50A00, 0xF3
     .global gDataPtr_08F50AF3
 gDataPtr_08F50AF3:
     .incbin "baserom.gba", 0xF50AF3, 0x226
@@ -22798,10 +23552,16 @@ gDataPtr_08F50D19:
     .incbin "baserom.gba", 0xF50D19, 0x21F
     .global gDataPtr_08F50F38
 gDataPtr_08F50F38:
-    .incbin "baserom.gba", 0xF50F38, 0x22C
+    .incbin "baserom.gba", 0xF50F38, 0x184
+    .global gDataPtr_08F510BC
+gDataPtr_08F510BC:
+    .incbin "baserom.gba", 0xF510BC, 0xA8
     .global gDataPtr_08F51164
 gDataPtr_08F51164:
-    .incbin "baserom.gba", 0xF51164, 0x21E
+    .incbin "baserom.gba", 0xF51164, 0xA4
+    .global gDataPtr_08F51208
+gDataPtr_08F51208:
+    .incbin "baserom.gba", 0xF51208, 0x17A
     .global gDataPtr_08F51382
 gDataPtr_08F51382:
     .incbin "baserom.gba", 0xF51382, 0x230
@@ -22816,13 +23576,19 @@ gDataPtr_08F51AB4:
     .incbin "baserom.gba", 0xF51AB4, 0x267
     .global gDataPtr_08F51D1B
 gDataPtr_08F51D1B:
-    .incbin "baserom.gba", 0xF51D1B, 0x28C
+    .incbin "baserom.gba", 0xF51D1B, 0x235
+    .global gDataPtr_08F51F50
+gDataPtr_08F51F50:
+    .incbin "baserom.gba", 0xF51F50, 0x57
     .global gDataPtr_08F51FA7
 gDataPtr_08F51FA7:
     .incbin "baserom.gba", 0xF51FA7, 0x27B
     .global gDataPtr_08F52222
 gDataPtr_08F52222:
-    .incbin "baserom.gba", 0xF52222, 0x294
+    .incbin "baserom.gba", 0xF52222, 0xA0
+    .global gDataPtr_08F522C2
+gDataPtr_08F522C2:
+    .incbin "baserom.gba", 0xF522C2, 0x1F4
     .global gDataPtr_08F524B6
 gDataPtr_08F524B6:
     .incbin "baserom.gba", 0xF524B6, 0x285
@@ -22831,7 +23597,10 @@ gDataPtr_08F5273B:
     .incbin "baserom.gba", 0xF5273B, 0x26B
     .global gDataPtr_08F529A6
 gDataPtr_08F529A6:
-    .incbin "baserom.gba", 0xF529A6, 0x29A
+    .incbin "baserom.gba", 0xF529A6, 0xBA
+    .global gDataPtr_08F52A60
+gDataPtr_08F52A60:
+    .incbin "baserom.gba", 0xF52A60, 0x1E0
     .global gDataPtr_08F52C40
 gDataPtr_08F52C40:
     .incbin "baserom.gba", 0xF52C40, 0x28D
@@ -23026,13 +23795,19 @@ gDataPtr_08F5C906:
     .incbin "baserom.gba", 0xF5C906, 0x292
     .global gDataPtr_08F5CB98
 gDataPtr_08F5CB98:
-    .incbin "baserom.gba", 0xF5CB98, 0x26B
+    .incbin "baserom.gba", 0xF5CB98, 0x24A
+    .global gDataPtr_08F5CDE2
+gDataPtr_08F5CDE2:
+    .incbin "baserom.gba", 0xF5CDE2, 0x21
     .global gDataPtr_08F5CE03
 gDataPtr_08F5CE03:
     .incbin "baserom.gba", 0xF5CE03, 0x23F
     .global gDataPtr_08F5D042
 gDataPtr_08F5D042:
-    .incbin "baserom.gba", 0xF5D042, 0x285
+    .incbin "baserom.gba", 0xF5D042, 0x186
+    .global gDataPtr_08F5D1C8
+gDataPtr_08F5D1C8:
+    .incbin "baserom.gba", 0xF5D1C8, 0xFF
     .global gDataPtr_08F5D2C7
 gDataPtr_08F5D2C7:
     .incbin "baserom.gba", 0xF5D2C7, 0x22F
@@ -23047,13 +23822,25 @@ gDataPtr_08F5D9A9:
     .incbin "baserom.gba", 0xF5D9A9, 0x25E
     .global gDataPtr_08F5DC07
 gDataPtr_08F5DC07:
-    .incbin "baserom.gba", 0xF5DC07, 0x22E
+    .incbin "baserom.gba", 0xF5DC07, 0xC5
+    .global gDataPtr_08F5DCCC
+gDataPtr_08F5DCCC:
+    .incbin "baserom.gba", 0xF5DCCC, 0x169
     .global gDataPtr_08F5DE35
 gDataPtr_08F5DE35:
     .incbin "baserom.gba", 0xF5DE35, 0x25B
     .global gDataPtr_08F5E090
 gDataPtr_08F5E090:
-    .incbin "baserom.gba", 0xF5E090, 0x25E
+    .incbin "baserom.gba", 0xF5E090, 0x54
+    .global gDataPtr_08F5E0E4
+gDataPtr_08F5E0E4:
+    .incbin "baserom.gba", 0xF5E0E4, 0xFC
+    .global gDataPtr_08F5E1E0
+gDataPtr_08F5E1E0:
+    .incbin "baserom.gba", 0xF5E1E0, 0x26
+    .global gDataPtr_08F5E206
+gDataPtr_08F5E206:
+    .incbin "baserom.gba", 0xF5E206, 0xE8
     .global gDataPtr_08F5E2EE
 gDataPtr_08F5E2EE:
     .incbin "baserom.gba", 0xF5E2EE, 0x27F
@@ -23062,49 +23849,121 @@ gDataPtr_08F5E56D:
     .incbin "baserom.gba", 0xF5E56D, 0x28F
     .global gDataPtr_08F5E7FC
 gDataPtr_08F5E7FC:
-    .incbin "baserom.gba", 0xF5E7FC, 0x25F
+    .incbin "baserom.gba", 0xF5E7FC, 0xDE
+    .global gDataPtr_08F5E8DA
+gDataPtr_08F5E8DA:
+    .incbin "baserom.gba", 0xF5E8DA, 0x181
     .global gDataPtr_08F5EA5B
 gDataPtr_08F5EA5B:
-    .incbin "baserom.gba", 0xF5EA5B, 0x29A
+    .incbin "baserom.gba", 0xF5EA5B, 0x85
+    .global gDataPtr_08F5EAE0
+gDataPtr_08F5EAE0:
+    .incbin "baserom.gba", 0xF5EAE0, 0x11E
+    .global gDataPtr_08F5EBFE
+gDataPtr_08F5EBFE:
+    .incbin "baserom.gba", 0xF5EBFE, 0x8
+    .global gDataPtr_08F5EC06
+gDataPtr_08F5EC06:
+    .incbin "baserom.gba", 0xF5EC06, 0xEF
     .global gDataPtr_08F5ECF5
 gDataPtr_08F5ECF5:
-    .incbin "baserom.gba", 0xF5ECF5, 0x29C
+    .incbin "baserom.gba", 0xF5ECF5, 0xF5
+    .global gDataPtr_08F5EDEA
+gDataPtr_08F5EDEA:
+    .incbin "baserom.gba", 0xF5EDEA, 0x8
+    .global gDataPtr_08F5EDF2
+gDataPtr_08F5EDF2:
+    .incbin "baserom.gba", 0xF5EDF2, 0x34
+    .global gDataPtr_08F5EE26
+gDataPtr_08F5EE26:
+    .incbin "baserom.gba", 0xF5EE26, 0x16B
     .global gDataPtr_08F5EF91
 gDataPtr_08F5EF91:
-    .incbin "baserom.gba", 0xF5EF91, 0x284
+    .incbin "baserom.gba", 0xF5EF91, 0x71
+    .global gDataPtr_08F5F002
+gDataPtr_08F5F002:
+    .incbin "baserom.gba", 0xF5F002, 0x213
     .global gDataPtr_08F5F215
 gDataPtr_08F5F215:
-    .incbin "baserom.gba", 0xF5F215, 0x26C
+    .incbin "baserom.gba", 0xF5F215, 0x1FD
+    .global gDataPtr_08F5F412
+gDataPtr_08F5F412:
+    .incbin "baserom.gba", 0xF5F412, 0x6F
     .global gDataPtr_08F5F481
 gDataPtr_08F5F481:
-    .incbin "baserom.gba", 0xF5F481, 0x27F
+    .incbin "baserom.gba", 0xF5F481, 0x6D
+    .global gDataPtr_08F5F4EE
+gDataPtr_08F5F4EE:
+    .incbin "baserom.gba", 0xF5F4EE, 0x18
+    .global gDataPtr_08F5F506
+gDataPtr_08F5F506:
+    .incbin "baserom.gba", 0xF5F506, 0x114
+    .global gDataPtr_08F5F61A
+gDataPtr_08F5F61A:
+    .incbin "baserom.gba", 0xF5F61A, 0xE6
     .global gDataPtr_08F5F700
 gDataPtr_08F5F700:
-    .incbin "baserom.gba", 0xF5F700, 0x27A
+    .incbin "baserom.gba", 0xF5F700, 0x10A
+    .global gDataPtr_08F5F80A
+gDataPtr_08F5F80A:
+    .incbin "baserom.gba", 0xF5F80A, 0x170
     .global gDataPtr_08F5F97A
 gDataPtr_08F5F97A:
     .incbin "baserom.gba", 0xF5F97A, 0x27C
     .global gDataPtr_08F5FBF6
 gDataPtr_08F5FBF6:
-    .incbin "baserom.gba", 0xF5FBF6, 0x23C
+    .incbin "baserom.gba", 0xF5FBF6, 0x120
+    .global gDataPtr_08F5FD16
+gDataPtr_08F5FD16:
+    .incbin "baserom.gba", 0xF5FD16, 0x11C
     .global gDataPtr_08F5FE32
 gDataPtr_08F5FE32:
-    .incbin "baserom.gba", 0xF5FE32, 0x270
+    .incbin "baserom.gba", 0xF5FE32, 0xCA
+    .global gDataPtr_08F5FEFC
+gDataPtr_08F5FEFC:
+    .incbin "baserom.gba", 0xF5FEFC, 0x1A6
     .global gDataPtr_08F600A2
 gDataPtr_08F600A2:
-    .incbin "baserom.gba", 0xF600A2, 0x236
+    .incbin "baserom.gba", 0xF600A2, 0x178
+    .global gDataPtr_08F6021A
+gDataPtr_08F6021A:
+    .incbin "baserom.gba", 0xF6021A, 0xBE
     .global gDataPtr_08F602D8
 gDataPtr_08F602D8:
-    .incbin "baserom.gba", 0xF602D8, 0x2AA
+    .incbin "baserom.gba", 0xF602D8, 0x234
+    .global gDataPtr_08F6050C
+gDataPtr_08F6050C:
+    .incbin "baserom.gba", 0xF6050C, 0x76
     .global gDataPtr_08F60582
 gDataPtr_08F60582:
-    .incbin "baserom.gba", 0xF60582, 0x251
+    .incbin "baserom.gba", 0xF60582, 0x74
+    .global gDataPtr_08F605F6
+gDataPtr_08F605F6:
+    .incbin "baserom.gba", 0xF605F6, 0x2
+    .global gDataPtr_08F605F8
+gDataPtr_08F605F8:
+    .incbin "baserom.gba", 0xF605F8, 0x1DB
     .global gDataPtr_08F607D3
 gDataPtr_08F607D3:
-    .incbin "baserom.gba", 0xF607D3, 0x26F
+    .incbin "baserom.gba", 0xF607D3, 0x2B
+    .global gDataPtr_08F607FE
+gDataPtr_08F607FE:
+    .incbin "baserom.gba", 0xF607FE, 0x106
+    .global gDataPtr_08F60904
+gDataPtr_08F60904:
+    .incbin "baserom.gba", 0xF60904, 0x13E
     .global gDataPtr_08F60A42
 gDataPtr_08F60A42:
-    .incbin "baserom.gba", 0xF60A42, 0x266
+    .incbin "baserom.gba", 0xF60A42, 0xCE
+    .global gDataPtr_08F60B10
+gDataPtr_08F60B10:
+    .incbin "baserom.gba", 0xF60B10, 0xD2
+    .global gDataPtr_08F60BE2
+gDataPtr_08F60BE2:
+    .incbin "baserom.gba", 0xF60BE2, 0x20
+    .global gDataPtr_08F60C02
+gDataPtr_08F60C02:
+    .incbin "baserom.gba", 0xF60C02, 0xA6
     .global gDataPtr_08F60CA8
 gDataPtr_08F60CA8:
     .incbin "baserom.gba", 0xF60CA8, 0x254
@@ -23116,10 +23975,16 @@ gDataPtr_08F61188:
     .incbin "baserom.gba", 0xF61188, 0x256
     .global gDataPtr_08F613DE
 gDataPtr_08F613DE:
-    .incbin "baserom.gba", 0xF613DE, 0x2A1
+    .incbin "baserom.gba", 0xF613DE, 0x12
+    .global gDataPtr_08F613F0
+gDataPtr_08F613F0:
+    .incbin "baserom.gba", 0xF613F0, 0x28F
     .global gDataPtr_08F6167F
 gDataPtr_08F6167F:
-    .incbin "baserom.gba", 0xF6167F, 0x27D
+    .incbin "baserom.gba", 0xF6167F, 0x7F
+    .global gDataPtr_08F616FE
+gDataPtr_08F616FE:
+    .incbin "baserom.gba", 0xF616FE, 0x1FE
     .global gDataPtr_08F618FC
 gDataPtr_08F618FC:
     .incbin "baserom.gba", 0xF618FC, 0x2BD
@@ -23134,7 +23999,10 @@ gDataPtr_08F62098:
     .incbin "baserom.gba", 0xF62098, 0x247
     .global gDataPtr_08F622DF
 gDataPtr_08F622DF:
-    .incbin "baserom.gba", 0xF622DF, 0x2A2
+    .incbin "baserom.gba", 0xF622DF, 0x37
+    .global gDataPtr_08F62316
+gDataPtr_08F62316:
+    .incbin "baserom.gba", 0xF62316, 0x26B
     .global gDataPtr_08F62581
 gDataPtr_08F62581:
     .incbin "baserom.gba", 0xF62581, 0x27A
@@ -23344,7 +24212,10 @@ gDataPtr_08F6CC83:
     .incbin "baserom.gba", 0xF6CC83, 0x293
     .global gDataPtr_08F6CF16
 gDataPtr_08F6CF16:
-    .incbin "baserom.gba", 0xF6CF16, 0x25E
+    .incbin "baserom.gba", 0xF6CF16, 0x1A2
+    .global gDataPtr_08F6D0B8
+gDataPtr_08F6D0B8:
+    .incbin "baserom.gba", 0xF6D0B8, 0xBC
     .global gDataPtr_08F6D174
 gDataPtr_08F6D174:
     .incbin "baserom.gba", 0xF6D174, 0x27F
@@ -23353,7 +24224,10 @@ gDataPtr_08F6D3F3:
     .incbin "baserom.gba", 0xF6D3F3, 0x24B
     .global gDataPtr_08F6D63E
 gDataPtr_08F6D63E:
-    .incbin "baserom.gba", 0xF6D63E, 0x265
+    .incbin "baserom.gba", 0xF6D63E, 0x196
+    .global gDataPtr_08F6D7D4
+gDataPtr_08F6D7D4:
+    .incbin "baserom.gba", 0xF6D7D4, 0xCF
     .global gDataPtr_08F6D8A3
 gDataPtr_08F6D8A3:
     .incbin "baserom.gba", 0xF6D8A3, 0x29D
@@ -23365,58 +24239,118 @@ gDataPtr_08F6DD8B:
     .incbin "baserom.gba", 0xF6DD8B, 0x272
     .global gDataPtr_08F6DFFD
 gDataPtr_08F6DFFD:
-    .incbin "baserom.gba", 0xF6DFFD, 0x279
+    .incbin "baserom.gba", 0xF6DFFD, 0x1FD
+    .global gDataPtr_08F6E1FA
+gDataPtr_08F6E1FA:
+    .incbin "baserom.gba", 0xF6E1FA, 0x7C
     .global gDataPtr_08F6E276
 gDataPtr_08F6E276:
     .incbin "baserom.gba", 0xF6E276, 0x297
     .global gDataPtr_08F6E50D
 gDataPtr_08F6E50D:
-    .incbin "baserom.gba", 0xF6E50D, 0x23F
+    .incbin "baserom.gba", 0xF6E50D, 0xD3
+    .global gDataPtr_08F6E5E0
+gDataPtr_08F6E5E0:
+    .incbin "baserom.gba", 0xF6E5E0, 0x16C
     .global gDataPtr_08F6E74C
 gDataPtr_08F6E74C:
     .incbin "baserom.gba", 0xF6E74C, 0x204
     .global gDataPtr_08F6E950
 gDataPtr_08F6E950:
-    .incbin "baserom.gba", 0xF6E950, 0x2A6
+    .incbin "baserom.gba", 0xF6E950, 0x96
+    .global gDataPtr_08F6E9E6
+gDataPtr_08F6E9E6:
+    .incbin "baserom.gba", 0xF6E9E6, 0x210
     .global gDataPtr_08F6EBF6
 gDataPtr_08F6EBF6:
-    .incbin "baserom.gba", 0xF6EBF6, 0x277
+    .incbin "baserom.gba", 0xF6EBF6, 0xDC
+    .global gDataPtr_08F6ECD2
+gDataPtr_08F6ECD2:
+    .incbin "baserom.gba", 0xF6ECD2, 0x19B
     .global gDataPtr_08F6EE6D
 gDataPtr_08F6EE6D:
-    .incbin "baserom.gba", 0xF6EE6D, 0x28A
+    .incbin "baserom.gba", 0xF6EE6D, 0x85
+    .global gDataPtr_08F6EEF2
+gDataPtr_08F6EEF2:
+    .incbin "baserom.gba", 0xF6EEF2, 0x205
     .global gDataPtr_08F6F0F7
 gDataPtr_08F6F0F7:
     .incbin "baserom.gba", 0xF6F0F7, 0x272
     .global gDataPtr_08F6F369
 gDataPtr_08F6F369:
-    .incbin "baserom.gba", 0xF6F369, 0x26C
+    .incbin "baserom.gba", 0xF6F369, 0x91
+    .global gDataPtr_08F6F3FA
+gDataPtr_08F6F3FA:
+    .incbin "baserom.gba", 0xF6F3FA, 0xE
+    .global gDataPtr_08F6F408
+gDataPtr_08F6F408:
+    .incbin "baserom.gba", 0xF6F408, 0x1CD
     .global gDataPtr_08F6F5D5
 gDataPtr_08F6F5D5:
-    .incbin "baserom.gba", 0xF6F5D5, 0x259
+    .incbin "baserom.gba", 0xF6F5D5, 0x11B
+    .global gDataPtr_08F6F6F0
+gDataPtr_08F6F6F0:
+    .incbin "baserom.gba", 0xF6F6F0, 0x11C
+    .global gDataPtr_08F6F80C
+gDataPtr_08F6F80C:
+    .incbin "baserom.gba", 0xF6F80C, 0x22
     .global gDataPtr_08F6F82E
 gDataPtr_08F6F82E:
     .incbin "baserom.gba", 0xF6F82E, 0x28D
     .global gDataPtr_08F6FABB
 gDataPtr_08F6FABB:
-    .incbin "baserom.gba", 0xF6FABB, 0x25A
+    .incbin "baserom.gba", 0xF6FABB, 0x155
+    .global gDataPtr_08F6FC10
+gDataPtr_08F6FC10:
+    .incbin "baserom.gba", 0xF6FC10, 0xF2
+    .global gDataPtr_08F6FD02
+gDataPtr_08F6FD02:
+    .incbin "baserom.gba", 0xF6FD02, 0x13
     .global gDataPtr_08F6FD15
 gDataPtr_08F6FD15:
     .incbin "baserom.gba", 0xF6FD15, 0x295
     .global gDataPtr_08F6FFAA
 gDataPtr_08F6FFAA:
-    .incbin "baserom.gba", 0xF6FFAA, 0x20C
+    .incbin "baserom.gba", 0xF6FFAA, 0x56
+    .global gDataPtr_08F70000
+gDataPtr_08F70000:
+    .incbin "baserom.gba", 0xF70000, 0x2
+    .global gDataPtr_08F70002
+gDataPtr_08F70002:
+    .incbin "baserom.gba", 0xF70002, 0x106
+    .global gDataPtr_08F70108
+gDataPtr_08F70108:
+    .incbin "baserom.gba", 0xF70108, 0xAE
     .global gDataPtr_08F701B6
 gDataPtr_08F701B6:
-    .incbin "baserom.gba", 0xF701B6, 0x272
+    .incbin "baserom.gba", 0xF701B6, 0x5E
+    .global gDataPtr_08F70214
+gDataPtr_08F70214:
+    .incbin "baserom.gba", 0xF70214, 0x214
     .global gDataPtr_08F70428
 gDataPtr_08F70428:
     .incbin "baserom.gba", 0xF70428, 0x252
     .global gDataPtr_08F7067A
 gDataPtr_08F7067A:
-    .incbin "baserom.gba", 0xF7067A, 0x216
+    .incbin "baserom.gba", 0xF7067A, 0x180
+    .global gDataPtr_08F707FA
+gDataPtr_08F707FA:
+    .incbin "baserom.gba", 0xF707FA, 0x4
+    .global gDataPtr_08F707FE
+gDataPtr_08F707FE:
+    .incbin "baserom.gba", 0xF707FE, 0x22
+    .global gDataPtr_08F70820
+gDataPtr_08F70820:
+    .incbin "baserom.gba", 0xF70820, 0x70
     .global gDataPtr_08F70890
 gDataPtr_08F70890:
-    .incbin "baserom.gba", 0xF70890, 0x25F
+    .incbin "baserom.gba", 0xF70890, 0x70
+    .global gDataPtr_08F70900
+gDataPtr_08F70900:
+    .incbin "baserom.gba", 0xF70900, 0x12
+    .global gDataPtr_08F70912
+gDataPtr_08F70912:
+    .incbin "baserom.gba", 0xF70912, 0x1DD
     .global gDataPtr_08F70AEF
 gDataPtr_08F70AEF:
     .incbin "baserom.gba", 0xF70AEF, 0x2A0
@@ -23425,7 +24359,10 @@ gDataPtr_08F70D8F:
     .incbin "baserom.gba", 0xF70D8F, 0x286
     .global gDataPtr_08F71015
 gDataPtr_08F71015:
-    .incbin "baserom.gba", 0xF71015, 0x257
+    .incbin "baserom.gba", 0xF71015, 0x1F7
+    .global gDataPtr_08F7120C
+gDataPtr_08F7120C:
+    .incbin "baserom.gba", 0xF7120C, 0x60
     .global gDataPtr_08F7126C
 gDataPtr_08F7126C:
     .incbin "baserom.gba", 0xF7126C, 0x284
@@ -23476,7 +24413,10 @@ gDataPtr_08F73755:
     .incbin "baserom.gba", 0xF73755, 0x284
     .global gDataPtr_08F739D9
 gDataPtr_08F739D9:
-    .incbin "baserom.gba", 0xF739D9, 0x23F
+    .incbin "baserom.gba", 0xF739D9, 0x3F
+    .global gDataPtr_08F73A18
+gDataPtr_08F73A18:
+    .incbin "baserom.gba", 0xF73A18, 0x200
     .global gDataPtr_08F73C18
 gDataPtr_08F73C18:
     .incbin "baserom.gba", 0xF73C18, 0x284
@@ -23488,7 +24428,10 @@ gDataPtr_08F74111:
     .incbin "baserom.gba", 0xF74111, 0x28E
     .global gDataPtr_08F7439F
 gDataPtr_08F7439F:
-    .incbin "baserom.gba", 0xF7439F, 0x279
+    .incbin "baserom.gba", 0xF7439F, 0x269
+    .global gDataPtr_08F74608
+gDataPtr_08F74608:
+    .incbin "baserom.gba", 0xF74608, 0x10
     .global gDataPtr_08F74618
 gDataPtr_08F74618:
     .incbin "baserom.gba", 0xF74618, 0x2A1
@@ -23614,7 +24557,10 @@ gDataPtr_08F7AB09:
     .incbin "baserom.gba", 0xF7AB09, 0x26F
     .global gDataPtr_08F7AD78
 gDataPtr_08F7AD78:
-    .incbin "baserom.gba", 0xF7AD78, 0x26A
+    .incbin "baserom.gba", 0xF7AD78, 0x162
+    .global gDataPtr_08F7AEDA
+gDataPtr_08F7AEDA:
+    .incbin "baserom.gba", 0xF7AEDA, 0x108
     .global gDataPtr_08F7AFE2
 gDataPtr_08F7AFE2:
     .incbin "baserom.gba", 0xF7AFE2, 0x255
@@ -23650,13 +24596,19 @@ gDataPtr_08F7C8F1:
     .incbin "baserom.gba", 0xF7C8F1, 0x26F
     .global gDataPtr_08F7CB60
 gDataPtr_08F7CB60:
-    .incbin "baserom.gba", 0xF7CB60, 0x248
+    .incbin "baserom.gba", 0xF7CB60, 0xD2
+    .global gDataPtr_08F7CC32
+gDataPtr_08F7CC32:
+    .incbin "baserom.gba", 0xF7CC32, 0x176
     .global gDataPtr_08F7CDA8
 gDataPtr_08F7CDA8:
     .incbin "baserom.gba", 0xF7CDA8, 0x2B2
     .global gDataPtr_08F7D05A
 gDataPtr_08F7D05A:
-    .incbin "baserom.gba", 0xF7D05A, 0x23D
+    .incbin "baserom.gba", 0xF7D05A, 0x182
+    .global gDataPtr_08F7D1DC
+gDataPtr_08F7D1DC:
+    .incbin "baserom.gba", 0xF7D1DC, 0xBB
     .global gDataPtr_08F7D297
 gDataPtr_08F7D297:
     .incbin "baserom.gba", 0xF7D297, 0x280
@@ -23668,13 +24620,25 @@ gDataPtr_08F7D79B:
     .incbin "baserom.gba", 0xF7D79B, 0x2A0
     .global gDataPtr_08F7DA3B
 gDataPtr_08F7DA3B:
-    .incbin "baserom.gba", 0xF7DA3B, 0x282
+    .incbin "baserom.gba", 0xF7DA3B, 0x191
+    .global gDataPtr_08F7DBCC
+gDataPtr_08F7DBCC:
+    .incbin "baserom.gba", 0xF7DBCC, 0x20
+    .global gDataPtr_08F7DBEC
+gDataPtr_08F7DBEC:
+    .incbin "baserom.gba", 0xF7DBEC, 0xD1
     .global gDataPtr_08F7DCBD
 gDataPtr_08F7DCBD:
     .incbin "baserom.gba", 0xF7DCBD, 0x298
     .global gDataPtr_08F7DF55
 gDataPtr_08F7DF55:
-    .incbin "baserom.gba", 0xF7DF55, 0x240
+    .incbin "baserom.gba", 0xF7DF55, 0x17F
+    .global gDataPtr_08F7E0D4
+gDataPtr_08F7E0D4:
+    .incbin "baserom.gba", 0xF7E0D4, 0x2E
+    .global gDataPtr_08F7E102
+gDataPtr_08F7E102:
+    .incbin "baserom.gba", 0xF7E102, 0x93
     .global gDataPtr_08F7E195
 gDataPtr_08F7E195:
     .incbin "baserom.gba", 0xF7E195, 0x295
@@ -23686,13 +24650,28 @@ gDataPtr_08F7E6D3:
     .incbin "baserom.gba", 0xF7E6D3, 0x207
     .global gDataPtr_08F7E8DA
 gDataPtr_08F7E8DA:
-    .incbin "baserom.gba", 0xF7E8DA, 0x2A6
+    .incbin "baserom.gba", 0xF7E8DA, 0x4
+    .global gDataPtr_08F7E8DE
+gDataPtr_08F7E8DE:
+    .incbin "baserom.gba", 0xF7E8DE, 0x100
+    .global gDataPtr_08F7E9DE
+gDataPtr_08F7E9DE:
+    .incbin "baserom.gba", 0xF7E9DE, 0x1A2
     .global gDataPtr_08F7EB80
 gDataPtr_08F7EB80:
-    .incbin "baserom.gba", 0xF7EB80, 0x23F
+    .incbin "baserom.gba", 0xF7EB80, 0x168
+    .global gDataPtr_08F7ECE8
+gDataPtr_08F7ECE8:
+    .incbin "baserom.gba", 0xF7ECE8, 0xD7
     .global gDataPtr_08F7EDBF
 gDataPtr_08F7EDBF:
-    .incbin "baserom.gba", 0xF7EDBF, 0x28B
+    .incbin "baserom.gba", 0xF7EDBF, 0x161
+    .global gDataPtr_08F7EF20
+gDataPtr_08F7EF20:
+    .incbin "baserom.gba", 0xF7EF20, 0xE8
+    .global gDataPtr_08F7F008
+gDataPtr_08F7F008:
+    .incbin "baserom.gba", 0xF7F008, 0x42
     .global gDataPtr_08F7F04A
 gDataPtr_08F7F04A:
     .incbin "baserom.gba", 0xF7F04A, 0x26D
@@ -23701,25 +24680,55 @@ gDataPtr_08F7F2B7:
     .incbin "baserom.gba", 0xF7F2B7, 0x2A3
     .global gDataPtr_08F7F55A
 gDataPtr_08F7F55A:
-    .incbin "baserom.gba", 0xF7F55A, 0x282
+    .incbin "baserom.gba", 0xF7F55A, 0x1AE
+    .global gDataPtr_08F7F708
+gDataPtr_08F7F708:
+    .incbin "baserom.gba", 0xF7F708, 0xD4
     .global gDataPtr_08F7F7DC
 gDataPtr_08F7F7DC:
     .incbin "baserom.gba", 0xF7F7DC, 0x254
     .global gDataPtr_08F7FA30
 gDataPtr_08F7FA30:
-    .incbin "baserom.gba", 0xF7FA30, 0x285
+    .incbin "baserom.gba", 0xF7FA30, 0xCA
+    .global gDataPtr_08F7FAFA
+gDataPtr_08F7FAFA:
+    .incbin "baserom.gba", 0xF7FAFA, 0x1BB
     .global gDataPtr_08F7FCB5
 gDataPtr_08F7FCB5:
-    .incbin "baserom.gba", 0xF7FCB5, 0x28D
+    .incbin "baserom.gba", 0xF7FCB5, 0x261
+    .global gDataPtr_08F7FF16
+gDataPtr_08F7FF16:
+    .incbin "baserom.gba", 0xF7FF16, 0xA
+    .global gDataPtr_08F7FF20
+gDataPtr_08F7FF20:
+    .incbin "baserom.gba", 0xF7FF20, 0x22
     .global gDataPtr_08F7FF42
 gDataPtr_08F7FF42:
-    .incbin "baserom.gba", 0xF7FF42, 0x2B6
+    .incbin "baserom.gba", 0xF7FF42, 0xBE
+    .global gDataPtr_08F80000
+gDataPtr_08F80000:
+    .incbin "baserom.gba", 0xF80000, 0xC
+    .global gDataPtr_08F8000C
+gDataPtr_08F8000C:
+    .incbin "baserom.gba", 0xF8000C, 0xE8
+    .global gDataPtr_08F800F4
+gDataPtr_08F800F4:
+    .incbin "baserom.gba", 0xF800F4, 0x102
+    .global gDataPtr_08F801F6
+gDataPtr_08F801F6:
+    .incbin "baserom.gba", 0xF801F6, 0x2
     .global gDataPtr_08F801F8
 gDataPtr_08F801F8:
-    .incbin "baserom.gba", 0xF801F8, 0x25A
+    .incbin "baserom.gba", 0xF801F8, 0x2C
+    .global gDataPtr_08F80224
+gDataPtr_08F80224:
+    .incbin "baserom.gba", 0xF80224, 0x22E
     .global gDataPtr_08F80452
 gDataPtr_08F80452:
-    .incbin "baserom.gba", 0xF80452, 0x299
+    .incbin "baserom.gba", 0xF80452, 0xBC
+    .global gDataPtr_08F8050E
+gDataPtr_08F8050E:
+    .incbin "baserom.gba", 0xF8050E, 0x1DD
     .global gDataPtr_08F806EB
 gDataPtr_08F806EB:
     .incbin "baserom.gba", 0xF806EB, 0x259
@@ -23731,13 +24740,22 @@ gDataPtr_08F80B47:
     .incbin "baserom.gba", 0xF80B47, 0x23E
     .global gDataPtr_08F80D85
 gDataPtr_08F80D85:
-    .incbin "baserom.gba", 0xF80D85, 0x28B
+    .incbin "baserom.gba", 0xF80D85, 0xA5
+    .global gDataPtr_08F80E2A
+gDataPtr_08F80E2A:
+    .incbin "baserom.gba", 0xF80E2A, 0x1E6
     .global gDataPtr_08F81010
 gDataPtr_08F81010:
-    .incbin "baserom.gba", 0xF81010, 0x27A
+    .incbin "baserom.gba", 0xF81010, 0x100
+    .global gDataPtr_08F81110
+gDataPtr_08F81110:
+    .incbin "baserom.gba", 0xF81110, 0x17A
     .global gDataPtr_08F8128A
 gDataPtr_08F8128A:
-    .incbin "baserom.gba", 0xF8128A, 0x270
+    .incbin "baserom.gba", 0xF8128A, 0x1B2
+    .global gDataPtr_08F8143C
+gDataPtr_08F8143C:
+    .incbin "baserom.gba", 0xF8143C, 0xBE
     .global gDataPtr_08F814FA
 gDataPtr_08F814FA:
     .incbin "baserom.gba", 0xF814FA, 0x24C
@@ -23956,7 +24974,10 @@ gDataPtr_08F8C6ED:
     .incbin "baserom.gba", 0xF8C6ED, 0x2B1
     .global gDataPtr_08F8C99E
 gDataPtr_08F8C99E:
-    .incbin "baserom.gba", 0xF8C99E, 0x2A8
+    .incbin "baserom.gba", 0xF8C99E, 0x23A
+    .global gDataPtr_08F8CBD8
+gDataPtr_08F8CBD8:
+    .incbin "baserom.gba", 0xF8CBD8, 0x6E
     .global gDataPtr_08F8CC46
 gDataPtr_08F8CC46:
     .incbin "baserom.gba", 0xF8CC46, 0x27C
@@ -23980,61 +25001,139 @@ gDataPtr_08F8DBD4:
     .incbin "baserom.gba", 0xF8DBD4, 0x285
     .global gDataPtr_08F8DE59
 gDataPtr_08F8DE59:
-    .incbin "baserom.gba", 0xF8DE59, 0x286
+    .incbin "baserom.gba", 0xF8DE59, 0x9F
+    .global gDataPtr_08F8DEF8
+gDataPtr_08F8DEF8:
+    .incbin "baserom.gba", 0xF8DEF8, 0x1E7
     .global gDataPtr_08F8E0DF
 gDataPtr_08F8E0DF:
-    .incbin "baserom.gba", 0xF8E0DF, 0x23F
+    .incbin "baserom.gba", 0xF8E0DF, 0xE7
+    .global gDataPtr_08F8E1C6
+gDataPtr_08F8E1C6:
+    .incbin "baserom.gba", 0xF8E1C6, 0x158
     .global gDataPtr_08F8E31E
 gDataPtr_08F8E31E:
     .incbin "baserom.gba", 0xF8E31E, 0x26F
     .global gDataPtr_08F8E58D
 gDataPtr_08F8E58D:
-    .incbin "baserom.gba", 0xF8E58D, 0x281
+    .incbin "baserom.gba", 0xF8E58D, 0x4F
+    .global gDataPtr_08F8E5DC
+gDataPtr_08F8E5DC:
+    .incbin "baserom.gba", 0xF8E5DC, 0x1FE
+    .global gDataPtr_08F8E7DA
+gDataPtr_08F8E7DA:
+    .incbin "baserom.gba", 0xF8E7DA, 0x34
     .global gDataPtr_08F8E80E
 gDataPtr_08F8E80E:
     .incbin "baserom.gba", 0xF8E80E, 0x27F
     .global gDataPtr_08F8EA8D
 gDataPtr_08F8EA8D:
-    .incbin "baserom.gba", 0xF8EA8D, 0x2AE
+    .incbin "baserom.gba", 0xF8EA8D, 0x49
+    .global gDataPtr_08F8EAD6
+gDataPtr_08F8EAD6:
+    .incbin "baserom.gba", 0xF8EAD6, 0x265
     .global gDataPtr_08F8ED3B
 gDataPtr_08F8ED3B:
-    .incbin "baserom.gba", 0xF8ED3B, 0x27D
+    .incbin "baserom.gba", 0xF8ED3B, 0x1BD
+    .global gDataPtr_08F8EEF8
+gDataPtr_08F8EEF8:
+    .incbin "baserom.gba", 0xF8EEF8, 0xE
+    .global gDataPtr_08F8EF06
+gDataPtr_08F8EF06:
+    .incbin "baserom.gba", 0xF8EF06, 0xB2
     .global gDataPtr_08F8EFB8
 gDataPtr_08F8EFB8:
-    .incbin "baserom.gba", 0xF8EFB8, 0x257
+    .incbin "baserom.gba", 0xF8EFB8, 0x14A
+    .global gDataPtr_08F8F102
+gDataPtr_08F8F102:
+    .incbin "baserom.gba", 0xF8F102, 0xFE
+    .global gDataPtr_08F8F200
+gDataPtr_08F8F200:
+    .incbin "baserom.gba", 0xF8F200, 0xF
     .global gDataPtr_08F8F20F
 gDataPtr_08F8F20F:
-    .incbin "baserom.gba", 0xF8F20F, 0x271
+    .incbin "baserom.gba", 0xF8F20F, 0xD5
+    .global gDataPtr_08F8F2E4
+gDataPtr_08F8F2E4:
+    .incbin "baserom.gba", 0xF8F2E4, 0x12
+    .global gDataPtr_08F8F2F6
+gDataPtr_08F8F2F6:
+    .incbin "baserom.gba", 0xF8F2F6, 0x10E
+    .global gDataPtr_08F8F404
+gDataPtr_08F8F404:
+    .incbin "baserom.gba", 0xF8F404, 0x7C
     .global gDataPtr_08F8F480
 gDataPtr_08F8F480:
-    .incbin "baserom.gba", 0xF8F480, 0x2A7
+    .incbin "baserom.gba", 0xF8F480, 0x17E
+    .global gDataPtr_08F8F5FE
+gDataPtr_08F8F5FE:
+    .incbin "baserom.gba", 0xF8F5FE, 0x129
     .global gDataPtr_08F8F727
 gDataPtr_08F8F727:
-    .incbin "baserom.gba", 0xF8F727, 0x273
+    .incbin "baserom.gba", 0xF8F727, 0xD9
+    .global gDataPtr_08F8F800
+gDataPtr_08F8F800:
+    .incbin "baserom.gba", 0xF8F800, 0xCA
+    .global gDataPtr_08F8F8CA
+gDataPtr_08F8F8CA:
+    .incbin "baserom.gba", 0xF8F8CA, 0x2E
+    .global gDataPtr_08F8F8F8
+gDataPtr_08F8F8F8:
+    .incbin "baserom.gba", 0xF8F8F8, 0xA2
     .global gDataPtr_08F8F99A
 gDataPtr_08F8F99A:
-    .incbin "baserom.gba", 0xF8F99A, 0x249
+    .incbin "baserom.gba", 0xF8F99A, 0x58
+    .global gDataPtr_08F8F9F2
+gDataPtr_08F8F9F2:
+    .incbin "baserom.gba", 0xF8F9F2, 0x10C
+    .global gDataPtr_08F8FAFE
+gDataPtr_08F8FAFE:
+    .incbin "baserom.gba", 0xF8FAFE, 0x2
+    .global gDataPtr_08F8FB00
+gDataPtr_08F8FB00:
+    .incbin "baserom.gba", 0xF8FB00, 0xE3
     .global gDataPtr_08F8FBE3
 gDataPtr_08F8FBE3:
-    .incbin "baserom.gba", 0xF8FBE3, 0x28D
+    .incbin "baserom.gba", 0xF8FBE3, 0x1B
+    .global gDataPtr_08F8FBFE
+gDataPtr_08F8FBFE:
+    .incbin "baserom.gba", 0xF8FBFE, 0x20A
+    .global gDataPtr_08F8FE08
+gDataPtr_08F8FE08:
+    .incbin "baserom.gba", 0xF8FE08, 0x68
     .global gDataPtr_08F8FE70
 gDataPtr_08F8FE70:
-    .incbin "baserom.gba", 0xF8FE70, 0x27F
+    .incbin "baserom.gba", 0xF8FE70, 0x88
+    .global gDataPtr_08F8FEF8
+gDataPtr_08F8FEF8:
+    .incbin "baserom.gba", 0xF8FEF8, 0x110
+    .global gDataPtr_08F90008
+gDataPtr_08F90008:
+    .incbin "baserom.gba", 0xF90008, 0xE7
     .global gDataPtr_08F900EF
 gDataPtr_08F900EF:
-    .incbin "baserom.gba", 0xF900EF, 0x27E
+    .incbin "baserom.gba", 0xF900EF, 0x10F
+    .global gDataPtr_08F901FE
+gDataPtr_08F901FE:
+    .incbin "baserom.gba", 0xF901FE, 0x16F
     .global gDataPtr_08F9036D
 gDataPtr_08F9036D:
     .incbin "baserom.gba", 0xF9036D, 0x284
     .global gDataPtr_08F905F1
 gDataPtr_08F905F1:
-    .incbin "baserom.gba", 0xF905F1, 0x243
+    .incbin "baserom.gba", 0xF905F1, 0xB
+    .global gDataPtr_08F905FC
+gDataPtr_08F905FC:
+    .incbin "baserom.gba", 0xF905FC, 0x238
     .global gDataPtr_08F90834
 gDataPtr_08F90834:
     .incbin "baserom.gba", 0xF90834, 0x24C
     .global gDataPtr_08F90A80
 gDataPtr_08F90A80:
-    .incbin "baserom.gba", 0xF90A80, 0x2AA
+    .incbin "baserom.gba", 0xF90A80, 0x80
+    .global gDataPtr_08F90B00
+gDataPtr_08F90B00:
+    .incbin "baserom.gba", 0xF90B00, 0x22A
     .global gDataPtr_08F90D2A
 gDataPtr_08F90D2A:
     .incbin "baserom.gba", 0xF90D2A, 0x298
@@ -24049,7 +25148,13 @@ gDataPtr_08F914A2:
     .incbin "baserom.gba", 0xF914A2, 0x2A2
     .global gDataPtr_08F91744
 gDataPtr_08F91744:
-    .incbin "baserom.gba", 0xF91744, 0x285
+    .incbin "baserom.gba", 0xF91744, 0xDC
+    .global gDataPtr_08F91820
+gDataPtr_08F91820:
+    .incbin "baserom.gba", 0xF91820, 0x32
+    .global gDataPtr_08F91852
+gDataPtr_08F91852:
+    .incbin "baserom.gba", 0xF91852, 0x177
     .global gDataPtr_08F919C9
 gDataPtr_08F919C9:
     .incbin "baserom.gba", 0xF919C9, 0x2B4
@@ -27411,6 +28516,8 @@ gCardEffectTextB:
     .4byte gDataPtr_08F99606
     .4byte gDataPtr_08F99607
     .4byte gDataPtr_08F99608
+    .global gDataPtr_08F9E3BC
+gDataPtr_08F9E3BC:
     .4byte gDataPtr_08F99609
     .4byte gDataPtr_08F9960A
     .4byte gDataPtr_08F9960B
@@ -27485,6 +28592,8 @@ gCardEffectTextB:
     .4byte gDataPtr_08F99DBF
     .4byte gDataPtr_08F99DC0
     .4byte gDataPtr_08F99DC1
+    .global gDataPtr_08F9E4E4
+gDataPtr_08F9E4E4:
     .4byte gDataPtr_08F99DC2
     .4byte gDataPtr_08F99DC3
     .4byte gDataPtr_08F99F49
@@ -27932,6 +29041,8 @@ gCardEffectTextB:
     .4byte gDataPtr_08F9B9DA
     .4byte gDataPtr_08F9B9DB
     .4byte gDataPtr_08F9BC7B
+    .global gDataPtr_08F9EBE0
+gDataPtr_08F9EBE0:
     .4byte gDataPtr_08F9BC7C
     .4byte gDataPtr_08F9BC7D
     .4byte gDataPtr_08F9BC7E
@@ -28967,7 +30078,22 @@ gDataPtr_08F9F425:
     .incbin "baserom.gba", 0xF9F425, 0x1
     .global gDataPtr_08F9F426
 gDataPtr_08F9F426:
-    .incbin "baserom.gba", 0xF9F426, 0x1ED
+    .incbin "baserom.gba", 0xF9F426, 0xC6
+    .global gDataPtr_08F9F4EC
+gDataPtr_08F9F4EC:
+    .incbin "baserom.gba", 0xF9F4EC, 0xE
+    .global gDataPtr_08F9F4FA
+gDataPtr_08F9F4FA:
+    .incbin "baserom.gba", 0xF9F4FA, 0x4
+    .global gDataPtr_08F9F4FE
+gDataPtr_08F9F4FE:
+    .incbin "baserom.gba", 0xF9F4FE, 0x104
+    .global gDataPtr_08F9F602
+gDataPtr_08F9F602:
+    .incbin "baserom.gba", 0xF9F602, 0x2
+    .global gDataPtr_08F9F604
+gDataPtr_08F9F604:
+    .incbin "baserom.gba", 0xF9F604, 0xF
     .global gDataPtr_08F9F613
 gDataPtr_08F9F613:
     .incbin "baserom.gba", 0xF9F613, 0x1
@@ -29939,7 +31065,10 @@ gDataPtr_08F9F755:
     .incbin "baserom.gba", 0xF9F755, 0x1
     .global gDataPtr_08F9F756
 gDataPtr_08F9F756:
-    .incbin "baserom.gba", 0xF9F756, 0x1C2
+    .incbin "baserom.gba", 0xF9F756, 0x98
+    .global gDataPtr_08F9F7EE
+gDataPtr_08F9F7EE:
+    .incbin "baserom.gba", 0xF9F7EE, 0x12A
     .global gDataPtr_08F9F918
 gDataPtr_08F9F918:
     .incbin "baserom.gba", 0xF9F918, 0x1
@@ -29990,7 +31119,10 @@ gDataPtr_08F9F927:
     .incbin "baserom.gba", 0xF9F927, 0x1
     .global gDataPtr_08F9F928
 gDataPtr_08F9F928:
-    .incbin "baserom.gba", 0xF9F928, 0x163
+    .incbin "baserom.gba", 0xF9F928, 0xD8
+    .global gDataPtr_08F9FA00
+gDataPtr_08F9FA00:
+    .incbin "baserom.gba", 0xF9FA00, 0x8B
     .global gDataPtr_08F9FA8B
 gDataPtr_08F9FA8B:
     .incbin "baserom.gba", 0xF9FA8B, 0x1
@@ -30008,7 +31140,13 @@ gDataPtr_08F9FC46:
     .incbin "baserom.gba", 0xF9FC46, 0x174
     .global gDataPtr_08F9FDBA
 gDataPtr_08F9FDBA:
-    .incbin "baserom.gba", 0xF9FDBA, 0x201
+    .incbin "baserom.gba", 0xF9FDBA, 0x32
+    .global gDataPtr_08F9FDEC
+gDataPtr_08F9FDEC:
+    .incbin "baserom.gba", 0xF9FDEC, 0x16
+    .global gDataPtr_08F9FE02
+gDataPtr_08F9FE02:
+    .incbin "baserom.gba", 0xF9FE02, 0x1B9
     .global gDataPtr_08F9FFBB
 gDataPtr_08F9FFBB:
     .incbin "baserom.gba", 0xF9FFBB, 0x1
@@ -30059,7 +31197,22 @@ gDataPtr_08F9FFCA:
     .incbin "baserom.gba", 0xF9FFCA, 0x1
     .global gDataPtr_08F9FFCB
 gDataPtr_08F9FFCB:
-    .incbin "baserom.gba", 0xF9FFCB, 0x1AC
+    .incbin "baserom.gba", 0xF9FFCB, 0x35
+    .global gDataPtr_08FA0000
+gDataPtr_08FA0000:
+    .incbin "baserom.gba", 0xFA0000, 0x2
+    .global gDataPtr_08FA0002
+gDataPtr_08FA0002:
+    .incbin "baserom.gba", 0xFA0002, 0xF2
+    .global gDataPtr_08FA00F4
+gDataPtr_08FA00F4:
+    .incbin "baserom.gba", 0xFA00F4, 0x10
+    .global gDataPtr_08FA0104
+gDataPtr_08FA0104:
+    .incbin "baserom.gba", 0xFA0104, 0x14
+    .global gDataPtr_08FA0118
+gDataPtr_08FA0118:
+    .incbin "baserom.gba", 0xFA0118, 0x5F
     .global gDataPtr_08FA0177
 gDataPtr_08FA0177:
     .incbin "baserom.gba", 0xFA0177, 0x1
@@ -30092,7 +31245,13 @@ gDataPtr_08FA0180:
     .incbin "baserom.gba", 0xFA0180, 0x1
     .global gDataPtr_08FA0181
 gDataPtr_08FA0181:
-    .incbin "baserom.gba", 0xFA0181, 0x19F
+    .incbin "baserom.gba", 0xFA0181, 0x179
+    .global gDataPtr_08FA02FA
+gDataPtr_08FA02FA:
+    .incbin "baserom.gba", 0xFA02FA, 0x6
+    .global gDataPtr_08FA0300
+gDataPtr_08FA0300:
+    .incbin "baserom.gba", 0xFA0300, 0x20
     .global gDataPtr_08FA0320
 gDataPtr_08FA0320:
     .incbin "baserom.gba", 0xFA0320, 0x1
@@ -30131,7 +31290,10 @@ gDataPtr_08FA04CA:
     .incbin "baserom.gba", 0xFA04CA, 0x1A4
     .global gDataPtr_08FA066E
 gDataPtr_08FA066E:
-    .incbin "baserom.gba", 0xFA066E, 0xDC
+    .incbin "baserom.gba", 0xFA066E, 0x78
+    .global gDataPtr_08FA06E6
+gDataPtr_08FA06E6:
+    .incbin "baserom.gba", 0xFA06E6, 0x64
     .global gDataPtr_08FA074A
 gDataPtr_08FA074A:
     .incbin "baserom.gba", 0xFA074A, 0x1
@@ -31426,7 +32588,10 @@ gDataPtr_08FA1C84:
     .incbin "baserom.gba", 0xFA1C84, 0x100
     .global gDataPtr_08FA1D84
 gDataPtr_08FA1D84:
-    .incbin "baserom.gba", 0xFA1D84, 0x124
+    .incbin "baserom.gba", 0xFA1D84, 0x3E
+    .global gDataPtr_08FA1DC2
+gDataPtr_08FA1DC2:
+    .incbin "baserom.gba", 0xFA1DC2, 0xE6
     .global gDataPtr_08FA1EA8
 gDataPtr_08FA1EA8:
     .incbin "baserom.gba", 0xFA1EA8, 0x111
@@ -32477,7 +33642,10 @@ gDataPtr_08FA4994:
     .incbin "baserom.gba", 0xFA4994, 0xBB0
     .global gDataPtr_08FA5544
 gDataPtr_08FA5544:
-    .incbin "baserom.gba", 0xFA5544, 0x230
+    .incbin "baserom.gba", 0xFA5544, 0x1AE
+    .global gDataPtr_08FA56F2
+gDataPtr_08FA56F2:
+    .incbin "baserom.gba", 0xFA56F2, 0x82
     .global gDataPtr_08FA5774
 gDataPtr_08FA5774:
     .incbin "baserom.gba", 0xFA5774, 0xBB0
@@ -32549,25 +33717,103 @@ gDataPtr_08FADB68:
     .incbin "baserom.gba", 0xFADB68, 0x138
     .global gDataPtr_08FADCA0
 gDataPtr_08FADCA0:
-    .incbin "baserom.gba", 0xFADCA0, 0x7CC
+    .incbin "baserom.gba", 0xFADCA0, 0x648
+    .global gDataPtr_08FAE2E8
+gDataPtr_08FAE2E8:
+    .incbin "baserom.gba", 0xFAE2E8, 0x184
     .global gDataPtr_08FAE46C
 gDataPtr_08FAE46C:
     .incbin "baserom.gba", 0xFAE46C, 0x31C
     .global gDataPtr_08FAE788
 gDataPtr_08FAE788:
-    .incbin "baserom.gba", 0xFAE788, 0xF64
+    .incbin "baserom.gba", 0xFAE788, 0x17A
+    .global gDataPtr_08FAE902
+gDataPtr_08FAE902:
+    .incbin "baserom.gba", 0xFAE902, 0x3AA
+    .global gDataPtr_08FAECAC
+gDataPtr_08FAECAC:
+    .incbin "baserom.gba", 0xFAECAC, 0x12C
+    .global gDataPtr_08FAEDD8
+gDataPtr_08FAEDD8:
+    .incbin "baserom.gba", 0xFAEDD8, 0x14
+    .global gDataPtr_08FAEDEC
+gDataPtr_08FAEDEC:
+    .incbin "baserom.gba", 0xFAEDEC, 0x10A
+    .global gDataPtr_08FAEEF6
+gDataPtr_08FAEEF6:
+    .incbin "baserom.gba", 0xFAEEF6, 0x4
+    .global gDataPtr_08FAEEFA
+gDataPtr_08FAEEFA:
+    .incbin "baserom.gba", 0xFAEEFA, 0x1F8
+    .global gDataPtr_08FAF0F2
+gDataPtr_08FAF0F2:
+    .incbin "baserom.gba", 0xFAF0F2, 0x30E
+    .global gDataPtr_08FAF400
+gDataPtr_08FAF400:
+    .incbin "baserom.gba", 0xFAF400, 0xFC
+    .global gDataPtr_08FAF4FC
+gDataPtr_08FAF4FC:
+    .incbin "baserom.gba", 0xFAF4FC, 0x102
+    .global gDataPtr_08FAF5FE
+gDataPtr_08FAF5FE:
+    .incbin "baserom.gba", 0xFAF5FE, 0xEE
     .global gDataPtr_08FAF6EC
 gDataPtr_08FAF6EC:
-    .incbin "baserom.gba", 0xFAF6EC, 0x454
+    .incbin "baserom.gba", 0xFAF6EC, 0x114
+    .global gDataPtr_08FAF800
+gDataPtr_08FAF800:
+    .incbin "baserom.gba", 0xFAF800, 0xF6
+    .global gDataPtr_08FAF8F6
+gDataPtr_08FAF8F6:
+    .incbin "baserom.gba", 0xFAF8F6, 0x10A
+    .global gDataPtr_08FAFA00
+gDataPtr_08FAFA00:
+    .incbin "baserom.gba", 0xFAFA00, 0x8
+    .global gDataPtr_08FAFA08
+gDataPtr_08FAFA08:
+    .incbin "baserom.gba", 0xFAFA08, 0x138
     .global gDataPtr_08FAFB40
 gDataPtr_08FAFB40:
-    .incbin "baserom.gba", 0xFAFB40, 0xAB0
+    .incbin "baserom.gba", 0xFAFB40, 0xB4
+    .global gDataPtr_08FAFBF4
+gDataPtr_08FAFBF4:
+    .incbin "baserom.gba", 0xFAFBF4, 0x2C
+    .global gDataPtr_08FAFC20
+gDataPtr_08FAFC20:
+    .incbin "baserom.gba", 0xFAFC20, 0xF0
+    .global gDataPtr_08FAFD10
+gDataPtr_08FAFD10:
+    .incbin "baserom.gba", 0xFAFD10, 0xD4
+    .global gDataPtr_08FAFDE4
+gDataPtr_08FAFDE4:
+    .incbin "baserom.gba", 0xFAFDE4, 0x124
+    .global gDataPtr_08FAFF08
+gDataPtr_08FAFF08:
+    .incbin "baserom.gba", 0xFAFF08, 0xF8
+    .global gDataPtr_08FB0000
+gDataPtr_08FB0000:
+    .incbin "baserom.gba", 0xFB0000, 0x104
+    .global gDataPtr_08FB0104
+gDataPtr_08FB0104:
+    .incbin "baserom.gba", 0xFB0104, 0xFC
+    .global gDataPtr_08FB0200
+gDataPtr_08FB0200:
+    .incbin "baserom.gba", 0xFB0200, 0xFC
+    .global gDataPtr_08FB02FC
+gDataPtr_08FB02FC:
+    .incbin "baserom.gba", 0xFB02FC, 0x2F4
     .global gDataPtr_08FB05F0
 gDataPtr_08FB05F0:
     .incbin "baserom.gba", 0xFB05F0, 0x238
     .global gDataPtr_08FB0828
 gDataPtr_08FB0828:
-    .incbin "baserom.gba", 0xFB0828, 0xE28
+    .incbin "baserom.gba", 0xFB0828, 0x6D4
+    .global gDataPtr_08FB0EFC
+gDataPtr_08FB0EFC:
+    .incbin "baserom.gba", 0xFB0EFC, 0x112
+    .global gDataPtr_08FB100E
+gDataPtr_08FB100E:
+    .incbin "baserom.gba", 0xFB100E, 0x642
     .global gDataPtr_08FB1650
 gDataPtr_08FB1650:
     .incbin "baserom.gba", 0xFB1650, 0xF4
@@ -32657,13 +33903,19 @@ gDataPtr_08FBB6F0:
     .incbin "baserom.gba", 0xFBB6F0, 0x1B80
     .global gDataPtr_08FBD270
 gDataPtr_08FBD270:
-    .incbin "baserom.gba", 0xFBD270, 0x280
+    .incbin "baserom.gba", 0xFBD270, 0x1FE
+    .global gDataPtr_08FBD46E
+gDataPtr_08FBD46E:
+    .incbin "baserom.gba", 0xFBD46E, 0x82
     .global gDataPtr_08FBD4F0
 gDataPtr_08FBD4F0:
     .incbin "baserom.gba", 0xFBD4F0, 0x370
     .global gDataPtr_08FBD860
 gDataPtr_08FBD860:
-    .incbin "baserom.gba", 0xFBD860, 0x49C
+    .incbin "baserom.gba", 0xFBD860, 0x2A6
+    .global gDataPtr_08FBDB06
+gDataPtr_08FBDB06:
+    .incbin "baserom.gba", 0xFBDB06, 0x1F6
     .global gDataPtr_08FBDCFC
 gDataPtr_08FBDCFC:
     .incbin "baserom.gba", 0xFBDCFC, 0x3A4
@@ -32678,25 +33930,52 @@ gDataPtr_08FBE2D0:
     .incbin "baserom.gba", 0xFBE2D0, 0x34
     .global gDataPtr_08FBE304
 gDataPtr_08FBE304:
-    .incbin "baserom.gba", 0xFBE304, 0x540
+    .incbin "baserom.gba", 0xFBE304, 0x4E8
+    .global gDataPtr_08FBE7EC
+gDataPtr_08FBE7EC:
+    .incbin "baserom.gba", 0xFBE7EC, 0x58
     .global gDataPtr_08FBE844
 gDataPtr_08FBE844:
-    .incbin "baserom.gba", 0xFBE844, 0x63C
+    .incbin "baserom.gba", 0xFBE844, 0x4CE
+    .global gDataPtr_08FBED12
+gDataPtr_08FBED12:
+    .incbin "baserom.gba", 0xFBED12, 0xCE
+    .global gDataPtr_08FBEDE0
+gDataPtr_08FBEDE0:
+    .incbin "baserom.gba", 0xFBEDE0, 0x14
+    .global gDataPtr_08FBEDF4
+gDataPtr_08FBEDF4:
+    .incbin "baserom.gba", 0xFBEDF4, 0x8C
     .global gDataPtr_08FBEE80
 gDataPtr_08FBEE80:
-    .incbin "baserom.gba", 0xFBEE80, 0x124
+    .incbin "baserom.gba", 0xFBEE80, 0x4E
+    .global gDataPtr_08FBEECE
+gDataPtr_08FBEECE:
+    .incbin "baserom.gba", 0xFBEECE, 0x26
+    .global gDataPtr_08FBEEF4
+gDataPtr_08FBEEF4:
+    .incbin "baserom.gba", 0xFBEEF4, 0x4
+    .global gDataPtr_08FBEEF8
+gDataPtr_08FBEEF8:
+    .incbin "baserom.gba", 0xFBEEF8, 0xAC
     .global gDataPtr_08FBEFA4
 gDataPtr_08FBEFA4:
     .incbin "baserom.gba", 0xFBEFA4, 0x18C
     .global gDataPtr_08FBF130
 gDataPtr_08FBF130:
-    .incbin "baserom.gba", 0xFBF130, 0x194
+    .incbin "baserom.gba", 0xFBF130, 0xD0
+    .global gDataPtr_08FBF200
+gDataPtr_08FBF200:
+    .incbin "baserom.gba", 0xFBF200, 0xC4
     .global gDataPtr_08FBF2C4
 gDataPtr_08FBF2C4:
     .incbin "baserom.gba", 0xFBF2C4, 0x14
     .global gDataPtr_08FBF2D8
 gDataPtr_08FBF2D8:
-    .incbin "baserom.gba", 0xFBF2D8, 0x74
+    .incbin "baserom.gba", 0xFBF2D8, 0x3A
+    .global gDataPtr_08FBF312
+gDataPtr_08FBF312:
+    .incbin "baserom.gba", 0xFBF312, 0x3A
     .global gDataPtr_08FBF34C
 gDataPtr_08FBF34C:
     .incbin "baserom.gba", 0xFBF34C, 0x2C
@@ -32705,13 +33984,94 @@ gDataPtr_08FBF378:
     .incbin "baserom.gba", 0xFBF378, 0x68
     .global gDataPtr_08FBF3E0
 gDataPtr_08FBF3E0:
-    .incbin "baserom.gba", 0xFBF3E0, 0x29C
+    .incbin "baserom.gba", 0xFBF3E0, 0x10
+    .global gDataPtr_08FBF3F0
+gDataPtr_08FBF3F0:
+    .incbin "baserom.gba", 0xFBF3F0, 0xC
+    .global gDataPtr_08FBF3FC
+gDataPtr_08FBF3FC:
+    .incbin "baserom.gba", 0xFBF3FC, 0x4
+    .global gDataPtr_08FBF400
+gDataPtr_08FBF400:
+    .incbin "baserom.gba", 0xFBF400, 0xE8
+    .global gDataPtr_08FBF4E8
+gDataPtr_08FBF4E8:
+    .incbin "baserom.gba", 0xFBF4E8, 0x4
+    .global gDataPtr_08FBF4EC
+gDataPtr_08FBF4EC:
+    .incbin "baserom.gba", 0xFBF4EC, 0x4
+    .global gDataPtr_08FBF4F0
+gDataPtr_08FBF4F0:
+    .incbin "baserom.gba", 0xFBF4F0, 0xA
+    .global gDataPtr_08FBF4FA
+gDataPtr_08FBF4FA:
+    .incbin "baserom.gba", 0xFBF4FA, 0x6
+    .global gDataPtr_08FBF500
+gDataPtr_08FBF500:
+    .incbin "baserom.gba", 0xFBF500, 0x2
+    .global gDataPtr_08FBF502
+gDataPtr_08FBF502:
+    .incbin "baserom.gba", 0xFBF502, 0xEE
+    .global gDataPtr_08FBF5F0
+gDataPtr_08FBF5F0:
+    .incbin "baserom.gba", 0xFBF5F0, 0x8
+    .global gDataPtr_08FBF5F8
+gDataPtr_08FBF5F8:
+    .incbin "baserom.gba", 0xFBF5F8, 0xA
+    .global gDataPtr_08FBF602
+gDataPtr_08FBF602:
+    .incbin "baserom.gba", 0xFBF602, 0x7A
     .global gDataPtr_08FBF67C
 gDataPtr_08FBF67C:
-    .incbin "baserom.gba", 0xFBF67C, 0x190
+    .incbin "baserom.gba", 0xFBF67C, 0x88
+    .global gDataPtr_08FBF704
+gDataPtr_08FBF704:
+    .incbin "baserom.gba", 0xFBF704, 0x104
+    .global gDataPtr_08FBF808
+gDataPtr_08FBF808:
+    .incbin "baserom.gba", 0xFBF808, 0x4
     .global gDataPtr_08FBF80C
 gDataPtr_08FBF80C:
-    .incbin "baserom.gba", 0xFBF80C, 0xEC0
+    .incbin "baserom.gba", 0xFBF80C, 0xF8
+    .global gDataPtr_08FBF904
+gDataPtr_08FBF904:
+    .incbin "baserom.gba", 0xFBF904, 0x6
+    .global gDataPtr_08FBF90A
+gDataPtr_08FBF90A:
+    .incbin "baserom.gba", 0xFBF90A, 0x1F8
+    .global gDataPtr_08FBFB02
+gDataPtr_08FBFB02:
+    .incbin "baserom.gba", 0xFBFB02, 0xF8
+    .global gDataPtr_08FBFBFA
+gDataPtr_08FBFBFA:
+    .incbin "baserom.gba", 0xFBFBFA, 0x206
+    .global gDataPtr_08FBFE00
+gDataPtr_08FBFE00:
+    .incbin "baserom.gba", 0xFBFE00, 0x8
+    .global gDataPtr_08FBFE08
+gDataPtr_08FBFE08:
+    .incbin "baserom.gba", 0xFBFE08, 0xF8
+    .global gDataPtr_08FBFF00
+gDataPtr_08FBFF00:
+    .incbin "baserom.gba", 0xFBFF00, 0x2
+    .global gDataPtr_08FBFF02
+gDataPtr_08FBFF02:
+    .incbin "baserom.gba", 0xFBFF02, 0x100
+    .global gDataPtr_08FC0002
+gDataPtr_08FC0002:
+    .incbin "baserom.gba", 0xFC0002, 0x1F4
+    .global gDataPtr_08FC01F6
+gDataPtr_08FC01F6:
+    .incbin "baserom.gba", 0xFC01F6, 0x208
+    .global gDataPtr_08FC03FE
+gDataPtr_08FC03FE:
+    .incbin "baserom.gba", 0xFC03FE, 0xFE
+    .global gDataPtr_08FC04FC
+gDataPtr_08FC04FC:
+    .incbin "baserom.gba", 0xFC04FC, 0xC8
+    .global gDataPtr_08FC05C4
+gDataPtr_08FC05C4:
+    .incbin "baserom.gba", 0xFC05C4, 0x108
     .global gDataPtr_08FC06CC
 gDataPtr_08FC06CC:
     .incbin "baserom.gba", 0xFC06CC, 0xD8
@@ -32720,7 +34080,13 @@ gDataPtr_08FC07A4:
     .incbin "baserom.gba", 0xFC07A4, 0x124
     .global gDataPtr_08FC08C8
 gDataPtr_08FC08C8:
-    .incbin "baserom.gba", 0xFC08C8, 0x268
+    .incbin "baserom.gba", 0xFC08C8, 0x2A
+    .global gDataPtr_08FC08F2
+gDataPtr_08FC08F2:
+    .incbin "baserom.gba", 0xFC08F2, 0x20
+    .global gDataPtr_08FC0912
+gDataPtr_08FC0912:
+    .incbin "baserom.gba", 0xFC0912, 0x21E
     .global gDataPtr_08FC0B30
 gDataPtr_08FC0B30:
     .incbin "baserom.gba", 0xFC0B30, 0x3F0
@@ -32735,10 +34101,16 @@ gDataPtr_08FC1180:
     .incbin "baserom.gba", 0xFC1180, 0x150
     .global gDataPtr_08FC12D0
 gDataPtr_08FC12D0:
-    .incbin "baserom.gba", 0xFC12D0, 0x1D0
+    .incbin "baserom.gba", 0xFC12D0, 0x3A
+    .global gDataPtr_08FC130A
+gDataPtr_08FC130A:
+    .incbin "baserom.gba", 0xFC130A, 0x196
     .global gDataPtr_08FC14A0
 gDataPtr_08FC14A0:
-    .incbin "baserom.gba", 0xFC14A0, 0xF1C
+    .incbin "baserom.gba", 0xFC14A0, 0x836
+    .global gDataPtr_08FC1CD6
+gDataPtr_08FC1CD6:
+    .incbin "baserom.gba", 0xFC1CD6, 0x6E6
     .global gDataPtr_08FC23BC
 gDataPtr_08FC23BC:
     .incbin "baserom.gba", 0xFC23BC, 0x12CC
@@ -33423,28 +34795,139 @@ gDataPtr_08FCA700:
     .incbin "baserom.gba", 0xFCA75C, 0x33C
     .global gDataPtr_08FCAA98
 gDataPtr_08FCAA98:
-    .incbin "baserom.gba", 0xFCAA98, 0x1308
+    .incbin "baserom.gba", 0xFCAA98, 0x52
+    .global gDataPtr_08FCAAEA
+gDataPtr_08FCAAEA:
+    .incbin "baserom.gba", 0xFCAAEA, 0x12B6
     .global gDataPtr_08FCBDA0
 gDataPtr_08FCBDA0:
     .incbin "baserom.gba", 0xFCBDA0, 0x14A0
     .global gDataPtr_08FCD240
 gDataPtr_08FCD240:
-    .incbin "baserom.gba", 0xFCD240, 0x1180
+    .incbin "baserom.gba", 0xFCD240, 0x9AC
+    .global gDataPtr_08FCDBEC
+gDataPtr_08FCDBEC:
+    .incbin "baserom.gba", 0xFCDBEC, 0x5E6
+    .global gDataPtr_08FCE1D2
+gDataPtr_08FCE1D2:
+    .incbin "baserom.gba", 0xFCE1D2, 0x1EE
     .global gDataPtr_08FCE3C0
 gDataPtr_08FCE3C0:
-    .incbin "baserom.gba", 0xFCE3C0, 0x2170
+    .incbin "baserom.gba", 0xFCE3C0, 0x612
+    .global gDataPtr_08FCE9D2
+gDataPtr_08FCE9D2:
+    .incbin "baserom.gba", 0xFCE9D2, 0x22
+    .global gDataPtr_08FCE9F4
+gDataPtr_08FCE9F4:
+    .incbin "baserom.gba", 0xFCE9F4, 0xC
+    .global gDataPtr_08FCEA00
+gDataPtr_08FCEA00:
+    .incbin "baserom.gba", 0xFCEA00, 0x1DA
+    .global gDataPtr_08FCEBDA
+gDataPtr_08FCEBDA:
+    .incbin "baserom.gba", 0xFCEBDA, 0x722
+    .global gDataPtr_08FCF2FC
+gDataPtr_08FCF2FC:
+    .incbin "baserom.gba", 0xFCF2FC, 0x6
+    .global gDataPtr_08FCF302
+gDataPtr_08FCF302:
+    .incbin "baserom.gba", 0xFCF302, 0xEC
+    .global gDataPtr_08FCF3EE
+gDataPtr_08FCF3EE:
+    .incbin "baserom.gba", 0xFCF3EE, 0x20E
+    .global gDataPtr_08FCF5FC
+gDataPtr_08FCF5FC:
+    .incbin "baserom.gba", 0xFCF5FC, 0x1FC
+    .global gDataPtr_08FCF7F8
+gDataPtr_08FCF7F8:
+    .incbin "baserom.gba", 0xFCF7F8, 0xA
+    .global gDataPtr_08FCF802
+gDataPtr_08FCF802:
+    .incbin "baserom.gba", 0xFCF802, 0x2
+    .global gDataPtr_08FCF804
+gDataPtr_08FCF804:
+    .incbin "baserom.gba", 0xFCF804, 0x100
+    .global gDataPtr_08FCF904
+gDataPtr_08FCF904:
+    .incbin "baserom.gba", 0xFCF904, 0x10A
+    .global gDataPtr_08FCFA0E
+gDataPtr_08FCFA0E:
+    .incbin "baserom.gba", 0xFCFA0E, 0xF4
+    .global gDataPtr_08FCFB02
+gDataPtr_08FCFB02:
+    .incbin "baserom.gba", 0xFCFB02, 0xF8
+    .global gDataPtr_08FCFBFA
+gDataPtr_08FCFBFA:
+    .incbin "baserom.gba", 0xFCFBFA, 0x2
+    .global gDataPtr_08FCFBFC
+gDataPtr_08FCFBFC:
+    .incbin "baserom.gba", 0xFCFBFC, 0x12
+    .global gDataPtr_08FCFC0E
+gDataPtr_08FCFC0E:
+    .incbin "baserom.gba", 0xFCFC0E, 0x1F4
+    .global gDataPtr_08FCFE02
+gDataPtr_08FCFE02:
+    .incbin "baserom.gba", 0xFCFE02, 0xC
+    .global gDataPtr_08FCFE0E
+gDataPtr_08FCFE0E:
+    .incbin "baserom.gba", 0xFCFE0E, 0x2E6
+    .global gDataPtr_08FD00F4
+gDataPtr_08FD00F4:
+    .incbin "baserom.gba", 0xFD00F4, 0x6
+    .global gDataPtr_08FD00FA
+gDataPtr_08FD00FA:
+    .incbin "baserom.gba", 0xFD00FA, 0x8
+    .global gDataPtr_08FD0102
+gDataPtr_08FD0102:
+    .incbin "baserom.gba", 0xFD0102, 0x6
+    .global gDataPtr_08FD0108
+gDataPtr_08FD0108:
+    .incbin "baserom.gba", 0xFD0108, 0x2E6
+    .global gDataPtr_08FD03EE
+gDataPtr_08FD03EE:
+    .incbin "baserom.gba", 0xFD03EE, 0xE
+    .global gDataPtr_08FD03FC
+gDataPtr_08FD03FC:
+    .incbin "baserom.gba", 0xFD03FC, 0x134
     .global gDataPtr_08FD0530
 gDataPtr_08FD0530:
-    .incbin "baserom.gba", 0xFD0530, 0x18D0
+    .incbin "baserom.gba", 0xFD0530, 0xC2
+    .global gDataPtr_08FD05F2
+gDataPtr_08FD05F2:
+    .incbin "baserom.gba", 0xFD05F2, 0x2
+    .global gDataPtr_08FD05F4
+gDataPtr_08FD05F4:
+    .incbin "baserom.gba", 0xFD05F4, 0xE
+    .global gDataPtr_08FD0602
+gDataPtr_08FD0602:
+    .incbin "baserom.gba", 0xFD0602, 0x610
+    .global gDataPtr_08FD0C12
+gDataPtr_08FD0C12:
+    .incbin "baserom.gba", 0xFD0C12, 0x4F2
+    .global gDataPtr_08FD1104
+gDataPtr_08FD1104:
+    .incbin "baserom.gba", 0xFD1104, 0x2F8
+    .global gDataPtr_08FD13FC
+gDataPtr_08FD13FC:
+    .incbin "baserom.gba", 0xFD13FC, 0x21A
+    .global gDataPtr_08FD1616
+gDataPtr_08FD1616:
+    .incbin "baserom.gba", 0xFD1616, 0x7EA
     .global gDataPtr_08FD1E00
 gDataPtr_08FD1E00:
-    .incbin "baserom.gba", 0xFD1E00, 0x2050
+    .incbin "baserom.gba", 0xFD1E00, 0xD10
+    .global gDataPtr_08FD2B10
+gDataPtr_08FD2B10:
+    .incbin "baserom.gba", 0xFD2B10, 0x1340
     .global gDataPtr_08FD3E50
 gDataPtr_08FD3E50:
     .incbin "baserom.gba", 0xFD3E50, 0x320
     .global gDataPtr_08FD4170
 gDataPtr_08FD4170:
-    .incbin "baserom.gba", 0xFD4170, 0x26E8
+    .incbin "baserom.gba", 0xFD4170, 0x1196
+    .global gDataPtr_08FD5306
+gDataPtr_08FD5306:
+    .incbin "baserom.gba", 0xFD5306, 0x1552
     .global gDataPtr_08FD6858
 gDataPtr_08FD6858:
     .incbin "baserom.gba", 0xFD6858, 0x520
@@ -33713,4 +35196,406 @@ gDataPtr_08FDCF94:
     .4byte gDataPtr_08E09CF8
     .4byte gDataPtr_08E09D08
     .4byte gDataPtr_08E09D18
-    .incbin "baserom.gba", 0xFDD658, 0x229A8
+    .incbin "baserom.gba", 0xFDD658, 0x4AA
+    .global gDataPtr_08FDDB02
+gDataPtr_08FDDB02:
+    .incbin "baserom.gba", 0xFDDB02, 0x4DA
+    .global gDataPtr_08FDDFDC
+gDataPtr_08FDDFDC:
+    .incbin "baserom.gba", 0xFDDFDC, 0x728
+    .global gDataPtr_08FDE704
+gDataPtr_08FDE704:
+    .incbin "baserom.gba", 0xFDE704, 0xF0
+    .global gDataPtr_08FDE7F4
+gDataPtr_08FDE7F4:
+    .incbin "baserom.gba", 0xFDE7F4, 0x2EC
+    .global gDataPtr_08FDEAE0
+gDataPtr_08FDEAE0:
+    .incbin "baserom.gba", 0xFDEAE0, 0xE8
+    .global gDataPtr_08FDEBC8
+gDataPtr_08FDEBC8:
+    .incbin "baserom.gba", 0xFDEBC8, 0x40
+    .global gDataPtr_08FDEC08
+gDataPtr_08FDEC08:
+    .incbin "baserom.gba", 0xFDEC08, 0x1D8
+    .global gDataPtr_08FDEDE0
+gDataPtr_08FDEDE0:
+    .incbin "baserom.gba", 0xFDEDE0, 0x200
+    .global gDataPtr_08FDEFE0
+gDataPtr_08FDEFE0:
+    .incbin "baserom.gba", 0xFDEFE0, 0x2
+    .global gDataPtr_08FDEFE2
+gDataPtr_08FDEFE2:
+    .incbin "baserom.gba", 0xFDEFE2, 0x102
+    .global gDataPtr_08FDF0E4
+gDataPtr_08FDF0E4:
+    .incbin "baserom.gba", 0xFDF0E4, 0x12
+    .global gDataPtr_08FDF0F6
+gDataPtr_08FDF0F6:
+    .incbin "baserom.gba", 0xFDF0F6, 0x1F6
+    .global gDataPtr_08FDF2EC
+gDataPtr_08FDF2EC:
+    .incbin "baserom.gba", 0xFDF2EC, 0x4
+    .global gDataPtr_08FDF2F0
+gDataPtr_08FDF2F0:
+    .incbin "baserom.gba", 0xFDF2F0, 0xFE
+    .global gDataPtr_08FDF3EE
+gDataPtr_08FDF3EE:
+    .incbin "baserom.gba", 0xFDF3EE, 0x6
+    .global gDataPtr_08FDF3F4
+gDataPtr_08FDF3F4:
+    .incbin "baserom.gba", 0xFDF3F4, 0xC
+    .global gDataPtr_08FDF400
+gDataPtr_08FDF400:
+    .incbin "baserom.gba", 0xFDF400, 0xC
+    .global gDataPtr_08FDF40C
+gDataPtr_08FDF40C:
+    .incbin "baserom.gba", 0xFDF40C, 0xE6
+    .global gDataPtr_08FDF4F2
+gDataPtr_08FDF4F2:
+    .incbin "baserom.gba", 0xFDF4F2, 0x22
+    .global gDataPtr_08FDF514
+gDataPtr_08FDF514:
+    .incbin "baserom.gba", 0xFDF514, 0xE6
+    .global gDataPtr_08FDF5FA
+gDataPtr_08FDF5FA:
+    .incbin "baserom.gba", 0xFDF5FA, 0x106
+    .global gDataPtr_08FDF700
+gDataPtr_08FDF700:
+    .incbin "baserom.gba", 0xFDF700, 0x2
+    .global gDataPtr_08FDF702
+gDataPtr_08FDF702:
+    .incbin "baserom.gba", 0xFDF702, 0x1F6
+    .global gDataPtr_08FDF8F8
+gDataPtr_08FDF8F8:
+    .incbin "baserom.gba", 0xFDF8F8, 0xF0
+    .global gDataPtr_08FDF9E8
+gDataPtr_08FDF9E8:
+    .incbin "baserom.gba", 0xFDF9E8, 0x16
+    .global gDataPtr_08FDF9FE
+gDataPtr_08FDF9FE:
+    .incbin "baserom.gba", 0xFDF9FE, 0x4
+    .global gDataPtr_08FDFA02
+gDataPtr_08FDFA02:
+    .incbin "baserom.gba", 0xFDFA02, 0x18
+    .global gDataPtr_08FDFA1A
+gDataPtr_08FDFA1A:
+    .incbin "baserom.gba", 0xFDFA1A, 0xE0
+    .global gDataPtr_08FDFAFA
+gDataPtr_08FDFAFA:
+    .incbin "baserom.gba", 0xFDFAFA, 0x6
+    .global gDataPtr_08FDFB00
+gDataPtr_08FDFB00:
+    .incbin "baserom.gba", 0xFDFB00, 0x102
+    .global gDataPtr_08FDFC02
+gDataPtr_08FDFC02:
+    .incbin "baserom.gba", 0xFDFC02, 0xEA
+    .global gDataPtr_08FDFCEC
+gDataPtr_08FDFCEC:
+    .incbin "baserom.gba", 0xFDFCEC, 0x16
+    .global gDataPtr_08FDFD02
+gDataPtr_08FDFD02:
+    .incbin "baserom.gba", 0xFDFD02, 0x4
+    .global gDataPtr_08FDFD06
+gDataPtr_08FDFD06:
+    .incbin "baserom.gba", 0xFDFD06, 0x8
+    .global gDataPtr_08FDFD0E
+gDataPtr_08FDFD0E:
+    .incbin "baserom.gba", 0xFDFD0E, 0xEC
+    .global gDataPtr_08FDFDFA
+gDataPtr_08FDFDFA:
+    .incbin "baserom.gba", 0xFDFDFA, 0x6
+    .global gDataPtr_08FDFE00
+gDataPtr_08FDFE00:
+    .incbin "baserom.gba", 0xFDFE00, 0x4
+    .global gDataPtr_08FDFE04
+gDataPtr_08FDFE04:
+    .incbin "baserom.gba", 0xFDFE04, 0xEA
+    .global gDataPtr_08FDFEEE
+gDataPtr_08FDFEEE:
+    .incbin "baserom.gba", 0xFDFEEE, 0xE
+    .global gDataPtr_08FDFEFC
+gDataPtr_08FDFEFC:
+    .incbin "baserom.gba", 0xFDFEFC, 0x2
+    .global gDataPtr_08FDFEFE
+gDataPtr_08FDFEFE:
+    .incbin "baserom.gba", 0xFDFEFE, 0x6
+    .global gDataPtr_08FDFF04
+gDataPtr_08FDFF04:
+    .incbin "baserom.gba", 0xFDFF04, 0xD6
+    .global gDataPtr_08FDFFDA
+gDataPtr_08FDFFDA:
+    .incbin "baserom.gba", 0xFDFFDA, 0x26
+    .global gDataPtr_08FE0000
+gDataPtr_08FE0000:
+    .incbin "baserom.gba", 0xFE0000, 0x2
+    .global gDataPtr_08FE0002
+gDataPtr_08FE0002:
+    .incbin "baserom.gba", 0xFE0002, 0xA
+    .global gDataPtr_08FE000C
+gDataPtr_08FE000C:
+    .incbin "baserom.gba", 0xFE000C, 0xFC
+    .global gDataPtr_08FE0108
+gDataPtr_08FE0108:
+    .incbin "baserom.gba", 0xFE0108, 0x4
+    .global gDataPtr_08FE010C
+gDataPtr_08FE010C:
+    .incbin "baserom.gba", 0xFE010C, 0xEE
+    .global gDataPtr_08FE01FA
+gDataPtr_08FE01FA:
+    .incbin "baserom.gba", 0xFE01FA, 0xE
+    .global gDataPtr_08FE0208
+gDataPtr_08FE0208:
+    .incbin "baserom.gba", 0xFE0208, 0x1F2
+    .global gDataPtr_08FE03FA
+gDataPtr_08FE03FA:
+    .incbin "baserom.gba", 0xFE03FA, 0xF8
+    .global gDataPtr_08FE04F2
+gDataPtr_08FE04F2:
+    .incbin "baserom.gba", 0xFE04F2, 0x14
+    .global gDataPtr_08FE0506
+gDataPtr_08FE0506:
+    .incbin "baserom.gba", 0xFE0506, 0x1F8
+    .global gDataPtr_08FE06FE
+gDataPtr_08FE06FE:
+    .incbin "baserom.gba", 0xFE06FE, 0xFE
+    .global gDataPtr_08FE07FC
+gDataPtr_08FE07FC:
+    .incbin "baserom.gba", 0xFE07FC, 0x208
+    .global gDataPtr_08FE0A04
+gDataPtr_08FE0A04:
+    .incbin "baserom.gba", 0xFE0A04, 0xCE8
+    .global gDataPtr_08FE16EC
+gDataPtr_08FE16EC:
+    .incbin "baserom.gba", 0xFE16EC, 0x6FE
+    .global gDataPtr_08FE1DEA
+gDataPtr_08FE1DEA:
+    .incbin "baserom.gba", 0xFE1DEA, 0x252
+    .global gDataPtr_08FE203C
+gDataPtr_08FE203C:
+    .incbin "baserom.gba", 0xFE203C, 0x4E6
+    .global gDataPtr_08FE2522
+gDataPtr_08FE2522:
+    .incbin "baserom.gba", 0xFE2522, 0x802
+    .global gDataPtr_08FE2D24
+gDataPtr_08FE2D24:
+    .incbin "baserom.gba", 0xFE2D24, 0x7C0E
+    .global gDataPtr_08FEA932
+gDataPtr_08FEA932:
+    .incbin "baserom.gba", 0xFEA932, 0x2EAA
+    .global gDataPtr_08FED7DC
+gDataPtr_08FED7DC:
+    .incbin "baserom.gba", 0xFED7DC, 0x810
+    .global gDataPtr_08FEDFEC
+gDataPtr_08FEDFEC:
+    .incbin "baserom.gba", 0xFEDFEC, 0xE1A
+    .global gDataPtr_08FEEE06
+gDataPtr_08FEEE06:
+    .incbin "baserom.gba", 0xFEEE06, 0x1E4
+    .global gDataPtr_08FEEFEA
+gDataPtr_08FEEFEA:
+    .incbin "baserom.gba", 0xFEEFEA, 0x10
+    .global gDataPtr_08FEEFFA
+gDataPtr_08FEEFFA:
+    .incbin "baserom.gba", 0xFEEFFA, 0xE2
+    .global gDataPtr_08FEF0DC
+gDataPtr_08FEF0DC:
+    .incbin "baserom.gba", 0xFEF0DC, 0xC
+    .global gDataPtr_08FEF0E8
+gDataPtr_08FEF0E8:
+    .incbin "baserom.gba", 0xFEF0E8, 0xFA
+    .global gDataPtr_08FEF1E2
+gDataPtr_08FEF1E2:
+    .incbin "baserom.gba", 0xFEF1E2, 0x10A
+    .global gDataPtr_08FEF2EC
+gDataPtr_08FEF2EC:
+    .incbin "baserom.gba", 0xFEF2EC, 0x8
+    .global gDataPtr_08FEF2F4
+gDataPtr_08FEF2F4:
+    .incbin "baserom.gba", 0xFEF2F4, 0x1F6
+    .global gDataPtr_08FEF4EA
+gDataPtr_08FEF4EA:
+    .incbin "baserom.gba", 0xFEF4EA, 0x30
+    .global gDataPtr_08FEF51A
+gDataPtr_08FEF51A:
+    .incbin "baserom.gba", 0xFEF51A, 0xE2
+    .global gDataPtr_08FEF5FC
+gDataPtr_08FEF5FC:
+    .incbin "baserom.gba", 0xFEF5FC, 0xE
+    .global gDataPtr_08FEF60A
+gDataPtr_08FEF60A:
+    .incbin "baserom.gba", 0xFEF60A, 0xF6
+    .global gDataPtr_08FEF700
+gDataPtr_08FEF700:
+    .incbin "baserom.gba", 0xFEF700, 0xEE
+    .global gDataPtr_08FEF7EE
+gDataPtr_08FEF7EE:
+    .incbin "baserom.gba", 0xFEF7EE, 0x18
+    .global gDataPtr_08FEF806
+gDataPtr_08FEF806:
+    .incbin "baserom.gba", 0xFEF806, 0xEE
+    .global gDataPtr_08FEF8F4
+gDataPtr_08FEF8F4:
+    .incbin "baserom.gba", 0xFEF8F4, 0x2
+    .global gDataPtr_08FEF8F6
+gDataPtr_08FEF8F6:
+    .incbin "baserom.gba", 0xFEF8F6, 0x4
+    .global gDataPtr_08FEF8FA
+gDataPtr_08FEF8FA:
+    .incbin "baserom.gba", 0xFEF8FA, 0x6
+    .global gDataPtr_08FEF900
+gDataPtr_08FEF900:
+    .incbin "baserom.gba", 0xFEF900, 0x10
+    .global gDataPtr_08FEF910
+gDataPtr_08FEF910:
+    .incbin "baserom.gba", 0xFEF910, 0xEC
+    .global gDataPtr_08FEF9FC
+gDataPtr_08FEF9FC:
+    .incbin "baserom.gba", 0xFEF9FC, 0x100
+    .global gDataPtr_08FEFAFC
+gDataPtr_08FEFAFC:
+    .incbin "baserom.gba", 0xFEFAFC, 0x104
+    .global gDataPtr_08FEFC00
+gDataPtr_08FEFC00:
+    .incbin "baserom.gba", 0xFEFC00, 0x1FA
+    .global gDataPtr_08FEFDFA
+gDataPtr_08FEFDFA:
+    .incbin "baserom.gba", 0xFEFDFA, 0x6
+    .global gDataPtr_08FEFE00
+gDataPtr_08FEFE00:
+    .incbin "baserom.gba", 0xFEFE00, 0x2
+    .global gDataPtr_08FEFE02
+gDataPtr_08FEFE02:
+    .incbin "baserom.gba", 0xFEFE02, 0x102
+    .global gDataPtr_08FEFF04
+gDataPtr_08FEFF04:
+    .incbin "baserom.gba", 0xFEFF04, 0x1FC
+    .global gDataPtr_08FF0100
+gDataPtr_08FF0100:
+    .incbin "baserom.gba", 0xFF0100, 0x6
+    .global gDataPtr_08FF0106
+gDataPtr_08FF0106:
+    .incbin "baserom.gba", 0xFF0106, 0x6
+    .global gDataPtr_08FF010C
+gDataPtr_08FF010C:
+    .incbin "baserom.gba", 0xFF010C, 0x2F4
+    .global gDataPtr_08FF0400
+gDataPtr_08FF0400:
+    .incbin "baserom.gba", 0xFF0400, 0x206
+    .global gDataPtr_08FF0606
+gDataPtr_08FF0606:
+    .incbin "baserom.gba", 0xFF0606, 0x200
+    .global gDataPtr_08FF0806
+gDataPtr_08FF0806:
+    .incbin "baserom.gba", 0xFF0806, 0x2F8
+    .global gDataPtr_08FF0AFE
+gDataPtr_08FF0AFE:
+    .incbin "baserom.gba", 0xFF0AFE, 0x220
+    .global gDataPtr_08FF0D1E
+gDataPtr_08FF0D1E:
+    .incbin "baserom.gba", 0xFF0D1E, 0x5F8
+    .global gDataPtr_08FF1316
+gDataPtr_08FF1316:
+    .incbin "baserom.gba", 0xFF1316, 0x7F8
+    .global gDataPtr_08FF1B0E
+gDataPtr_08FF1B0E:
+    .incbin "baserom.gba", 0xFF1B0E, 0x428
+    .global gDataPtr_08FF1F36
+gDataPtr_08FF1F36:
+    .incbin "baserom.gba", 0xFF1F36, 0x9C
+    .global gDataPtr_08FF1FD2
+gDataPtr_08FF1FD2:
+    .incbin "baserom.gba", 0xFF1FD2, 0x1646
+    .global gDataPtr_08FF3618
+gDataPtr_08FF3618:
+    .incbin "baserom.gba", 0xFF3618, 0x98B2
+    .global gDataPtr_08FFCECA
+gDataPtr_08FFCECA:
+    .incbin "baserom.gba", 0xFFCECA, 0xC10
+    .global gDataPtr_08FFDADA
+gDataPtr_08FFDADA:
+    .incbin "baserom.gba", 0xFFDADA, 0xAF2
+    .global gDataPtr_08FFE5CC
+gDataPtr_08FFE5CC:
+    .incbin "baserom.gba", 0xFFE5CC, 0x634
+    .global gDataPtr_08FFEC00
+gDataPtr_08FFEC00:
+    .incbin "baserom.gba", 0xFFEC00, 0x3E8
+    .global gDataPtr_08FFEFE8
+gDataPtr_08FFEFE8:
+    .incbin "baserom.gba", 0xFFEFE8, 0x1FE
+    .global gDataPtr_08FFF1E6
+gDataPtr_08FFF1E6:
+    .incbin "baserom.gba", 0xFFF1E6, 0x114
+    .global gDataPtr_08FFF2FA
+gDataPtr_08FFF2FA:
+    .incbin "baserom.gba", 0xFFF2FA, 0xE8
+    .global gDataPtr_08FFF3E2
+gDataPtr_08FFF3E2:
+    .incbin "baserom.gba", 0xFFF3E2, 0x4
+    .global gDataPtr_08FFF3E6
+gDataPtr_08FFF3E6:
+    .incbin "baserom.gba", 0xFFF3E6, 0x20A
+    .global gDataPtr_08FFF5F0
+gDataPtr_08FFF5F0:
+    .incbin "baserom.gba", 0xFFF5F0, 0xFC
+    .global gDataPtr_08FFF6EC
+gDataPtr_08FFF6EC:
+    .incbin "baserom.gba", 0xFFF6EC, 0x6
+    .global gDataPtr_08FFF6F2
+gDataPtr_08FFF6F2:
+    .incbin "baserom.gba", 0xFFF6F2, 0x102
+    .global gDataPtr_08FFF7F4
+gDataPtr_08FFF7F4:
+    .incbin "baserom.gba", 0xFFF7F4, 0xE
+    .global gDataPtr_08FFF802
+gDataPtr_08FFF802:
+    .incbin "baserom.gba", 0xFFF802, 0x14
+    .global gDataPtr_08FFF816
+gDataPtr_08FFF816:
+    .incbin "baserom.gba", 0xFFF816, 0xDE
+    .global gDataPtr_08FFF8F4
+gDataPtr_08FFF8F4:
+    .incbin "baserom.gba", 0xFFF8F4, 0x4
+    .global gDataPtr_08FFF8F8
+gDataPtr_08FFF8F8:
+    .incbin "baserom.gba", 0xFFF8F8, 0x2
+    .global gDataPtr_08FFF8FA
+gDataPtr_08FFF8FA:
+    .incbin "baserom.gba", 0xFFF8FA, 0x6
+    .global gDataPtr_08FFF900
+gDataPtr_08FFF900:
+    .incbin "baserom.gba", 0xFFF900, 0x1F6
+    .global gDataPtr_08FFFAF6
+gDataPtr_08FFFAF6:
+    .incbin "baserom.gba", 0xFFFAF6, 0x6
+    .global gDataPtr_08FFFAFC
+gDataPtr_08FFFAFC:
+    .incbin "baserom.gba", 0xFFFAFC, 0x20A
+    .global gDataPtr_08FFFD06
+gDataPtr_08FFFD06:
+    .incbin "baserom.gba", 0xFFFD06, 0xF4
+    .global gDataPtr_08FFFDFA
+gDataPtr_08FFFDFA:
+    .incbin "baserom.gba", 0xFFFDFA, 0x2
+    .global gDataPtr_08FFFDFC
+gDataPtr_08FFFDFC:
+    .incbin "baserom.gba", 0xFFFDFC, 0xA
+    .global gDataPtr_08FFFE06
+gDataPtr_08FFFE06:
+    .incbin "baserom.gba", 0xFFFE06, 0xF6
+    .global gDataPtr_08FFFEFC
+gDataPtr_08FFFEFC:
+    .incbin "baserom.gba", 0xFFFEFC, 0x2
+    .global gDataPtr_08FFFEFE
+gDataPtr_08FFFEFE:
+    .incbin "baserom.gba", 0xFFFEFE, 0xC
+    .global gDataPtr_08FFFF0A
+gDataPtr_08FFFF0A:
+    .incbin "baserom.gba", 0xFFFF0A, 0xE8
+    .global gDataPtr_08FFFFF2
+gDataPtr_08FFFFF2:
+    .incbin "baserom.gba", 0xFFFFF2, 0xC
+    .global gDataPtr_08FFFFFE
+gDataPtr_08FFFFFE:
+    .incbin "baserom.gba", 0xFFFFFE, 0x2

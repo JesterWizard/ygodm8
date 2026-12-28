@@ -47,7 +47,30 @@ static uint32_t canon(uint32_t w, uint32_t shift) {
 	return w;
 }
 
+/* IWRAM_RAW=<hex>,<hex>,... lists IWRAM words whose bytes are code (not
+ * pointers): they are hashed raw, so a ROM-looking half-word is not unshifted. */
+static uint32_t raw_addrs[64];
+static int raw_count;
+
+static void parse_raw_addrs(void) {
+	const char* env = getenv("IWRAM_RAW");
+	if (!env) return;
+	char* copy = strdup(env);
+	for (char* t = strtok(copy, ","); t && raw_count < 64; t = strtok(NULL, ",")) {
+		raw_addrs[raw_count++] = (uint32_t)strtoul(t, NULL, 16);
+	}
+	free(copy);
+}
+
+static int is_raw_addr(uint32_t addr) {
+	for (int i = 0; i < raw_count; i++) {
+		if (raw_addrs[i] == addr) return 1;
+	}
+	return 0;
+}
+
 int main(int argc, char** argv) {
+	parse_raw_addrs();
 	if (argc < 3) {
 		fprintf(stderr, "usage: %s <rom.gba> <frames> [input-script]\n", argv[0]);
 		return 2;
@@ -129,7 +152,7 @@ int main(int argc, char** argv) {
 		uint32_t* iwram = calloc(1, iwram_size);
 		for (size_t i = 0; i < iwram_size / 4; i++) {
 			uint32_t w = core->rawRead32(core, 0x03000000 + 4 * i, -1);
-			w = canon(w, shift);
+			if (!is_raw_addr(0x03000000 + 4 * i)) w = canon(w, shift);
 			iwram[i] = w;
 		}
 		uint32_t ih = fnv1a(iwram, iwram_size);
