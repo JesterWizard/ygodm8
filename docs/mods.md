@@ -32,6 +32,24 @@ The mods ROM is 32 MiB. `ldscript.ld` decides what goes where:
 Move an object's line in `ldscript.ld` to place it somewhere else. The `0x09`
 mirror of retail does not exist in a 32 MiB ROM; no data word relies on it.
 
+## Packed data
+
+`PACK_DATA` (on with `MODS`) repacks bulky data to free about 2.4 MiB of ROM.
+`tools/mods/pack_rom_data.py` writes it at build time, and the code that reads
+it is gated by `#ifdef PACK_DATA`.
+
+| Data | Stored as |
+|---|---|
+| Overworld sprite sheets | Each distinct 8x8 tile and 32x32 frame once, with 18 frames listed per sheet. |
+| Map collision | Each distinct 4x4 block once, with 30x20 block ids per map. |
+| Low and high map tilemaps | LZ77, unpacked straight to VRAM. |
+
+To edit a sprite, change its PNG as before. Collision maps and tilemaps are
+still read from `baserom.gba`, so a mod that changes them has to change the
+script's input. A new sprite sheet needs an `INCBIN` in `entities.c` and an
+entry in `gOverworldEntitySprites`. `make MODS=1 PACK_DATA=0` builds without
+packing (run `make MODS=1 clean` when switching).
+
 ## Checking that it still moves
 
 ```bash

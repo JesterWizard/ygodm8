@@ -1,4 +1,5 @@
 #include "global.h"
+#include "packed_data.h"
 #include <limits.h>
 
 extern const u16 gRomData_001[]; // reaction bubble tile num
@@ -393,8 +394,13 @@ void CopyOverworldBgGraphics (void) {
     case OVERWORLD_BACKGROUND_NORMAL:
       LZ77UnCompWram(gMapTilesets[gOverworld.map.id], gBgVram.cbb0); //copy tileset
       CopyAllOverworldPalettesToBuffer(); // copy font palette, bg palette, and entity (object) palettes
+#ifdef PACK_DATA
+      LZ77UnCompVram(gLowLayerTilemaps[gOverworld.map.id], gBgVram.sbb1F); //unpack bg2 tilemap
+      LZ77UnCompVram(gHighLayerTilemaps[gOverworld.map.id], gBgVram.sbb1E); //unpack bg1 tilemap
+#else
       CpuCopy16(gLowLayerTilemaps[gOverworld.map.id], gBgVram.sbb1F, 0x800); //copy bg2 tilemap
       CpuCopy16(gHighLayerTilemaps[gOverworld.map.id], gBgVram.sbb1E, 0x800); //copy bg1 tilemap
+#endif
       if (gOverworld.map.id == 0x29) //pegasus island cable car bg
         CpuCopy16(gCableCarTilemap, ((struct Sbb*)&gBgVram)->sbb17, 0x800); //bg3 tilemap
       break;
@@ -443,12 +449,16 @@ static void LoadAllObjectFrameTilesAndReactions (void) {
 }
 
 static inline void CopyOverworldSpriteFrameTilesInline (unsigned spriteId, u8 arg1, u8* dest) {
+#ifdef PACK_DATA
+  CopyPackedSpriteFrame(spriteId, arg1, dest);
+#else
   u32 i, j;
   u8* src = gOverworldEntitySprites[spriteId] + gEntitySpriteTileOffsets[arg1] * 32;
 
   for (i = 0; i < 4; dest += 0x380, src += 0x180, i++)
     for (j = 0; j < 128; j++)
       *dest++ = *src++;
+#endif
 }
 
 void LoadObjectCurrentSpriteFrame (int objectId) {
@@ -1063,12 +1073,16 @@ void CopyReactionBubbleTilesToObjectVram (u8 arg0) {
 void CopyOverworldSpriteFrameTiles (int spriteId, int arg1, u8* dest) {
   u16 spriteId_u16 = spriteId;
   u8 arg1_u8 = arg1;
+#ifdef PACK_DATA
+  CopyPackedSpriteFrame(spriteId_u16, arg1_u8, dest);
+#else
   u32 i, j;
   u8* src = gOverworldEntitySprites[spriteId_u16] + gEntitySpriteTileOffsets[arg1_u8] * 32;
 
   for (i = 0; i < 4; dest += 0x380, src += 0x180, i++)
     for (j = 0; j < 128; j++)
       *dest++ = *src++;
+#endif
 }
 
 // inline?

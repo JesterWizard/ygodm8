@@ -1,4 +1,5 @@
 #include "global.h"
+#include "packed_data.h"
 #include "mods.h"
 
 //TODO: change 120 constants to 240 / 2? (SCREEN_WIDTH?)
@@ -136,7 +137,7 @@ static s8 ProbeCardinalWalkCollisionStep (u8 newXPos, u8 newYPos, u8 direction, 
       if (FindObjectBlockingPosition(temp, temp2, obj) == -1) {
         temp = gMoveOffsetX4[i][direction] + newXPos;
         temp2 = gMoveOffsetY4[i][direction] + newYPos;
-        if ((unsigned char)IsImpassable(gOverworld.collisionData[temp2 * 120 + temp]) != 1)
+        if ((unsigned char)IsImpassable(COLLISION_AT(gOverworld.collisionData, temp, temp2)) != 1)
           return i + 1;
       }
     }
@@ -190,7 +191,7 @@ static s8 ProbeFollowerCollisionStep (u8 newXPos, u8 newYPos, u8 direction, u8 o
         collisionData = &gOverworld.collisionData;
         temp = gMoveOffsetX9[i][direction] + newXPos;
         temp2 = gMoveOffsetY9[i][direction] + newYPos;
-        if ((unsigned char)IsImpassable((*collisionData)[temp2 * 120 + temp]) != 1)
+        if ((unsigned char)IsImpassable(COLLISION_AT(*collisionData, temp, temp2)) != 1)
           return i + 1;
       }
     }
@@ -242,7 +243,7 @@ static void ApplyCardinalStepToObject (u8 obj, u8 direction) {
   gOverworld.objects[obj].y += displacement[1];
   x = gOverworld.objects[obj].x;
   y = gOverworld.objects[obj].y;
-  gOverworld.objects[obj].collisionTile = gOverworld.collisionData[y * 120 + x];
+  gOverworld.objects[obj].collisionTile = COLLISION_AT(gOverworld.collisionData, x, y);
   UpdateObjectElevation(obj); // set y modifier based on collision data (elevation stuff)
   // TODO: hmmm... second arg only accesses the lower and upper bytes of updated x
   UpdatePlayerOamFromMovement(pos, (u8*)&gOverworld.objects[obj].x);
@@ -400,13 +401,13 @@ void UpdateObjectElevation (u8 obj) {
   if (IsXYInMapBoundsInline(0, gOverworld.objects[obj].x, gOverworld.objects[obj].y)) {
     u8 y = gOverworld.objects[obj].y;
     u8 x = gOverworld.objects[obj].x;
-    u16 temp = gOverworld.collisionData[y * 120 + x];
+    u16 temp = COLLISION_AT(gOverworld.collisionData, x, y);
     gOverworld.objects[obj].elevation = (temp & 254) >> 1; //y modifier (7 bits)
   }
 }
 
 u16 GetCollisionTileAtPosition (u8 x, u8 y) {
-  return gOverworld.collisionData[y * 120 + x];
+  return COLLISION_AT(gOverworld.collisionData, x, y);
 }
 
 static void UpdatePlayerOamFromMovement (u8* arg0, u8* arg1) {
