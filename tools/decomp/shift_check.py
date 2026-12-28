@@ -18,6 +18,13 @@ Each 32-bit word that differs from retail falls into one of these classes:
 Words are attributed to the object file that owns them via ygodm8.map, so
 data blobs (data/*.o) and code (everything else) are reported separately.
 
+Reviewed residue: tools/decomp/shiftable/reviewed_residue.txt lists the
+fixed-symbol and fixed-other words that were reviewed as data (value-based,
+task 6a). A listed word is counted as reviewed-<class>, not as <class>. Any
+word of those classes that is not listed is unreviewed and fails the check,
+so new unreviewed residue is visible. Regenerate the list with
+tools/decomp/shiftable/write_reviewed_residue.py.
+
 Usage:
   python3 tools/decomp/shift_check.py [--shift 0x00800000] [--no-build]
                                       [--list N]
@@ -90,6 +97,26 @@ def owner_of(owners, starts, addr):
     return "?"
 
 
+REVIEWED_PATH = os.path.join(ROOT, "tools", "decomp", "shiftable", "reviewed_residue.txt")
+
+
+def load_reviewed(path=REVIEWED_PATH):
+    """Return {class: set(retail addresses)} from the reviewed-residue list.
+    A missing file means nothing is reviewed."""
+    reviewed = {"fixed-symbol": set(), "fixed-other": set()}
+    if not os.path.exists(path):
+        return reviewed
+    tags = {"fs": "fixed-symbol", "fo": "fixed-other"}
+    with open(path) as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            tag, addr = line.split()[:2]
+            reviewed[tags[tag]].add(int(addr, 16))
+    return reviewed
+
+
 def retail_symbol_addresses():
     """Addresses of every symbol in the retail (default-origin) ELF, with the
     Thumb bit cleared, so a Thumb function pointer and its symbol compare equal."""
@@ -127,6 +154,7 @@ def main():
 
     # Symbol addresses from the retail build: a true ROM pointer lands on one.
     sym_addrs = retail_symbol_addresses()
+    reviewed = load_reviewed()
     if not args.no_build:
         build_shifted(shift)
     retail = open(os.path.join(ROOT, "baserom.gba"), "rb").read()
@@ -153,6 +181,8 @@ def main():
         else:
             cls = "other"
         addr = RETAIL_BASE + off
+        if cls in ("fixed-symbol", "fixed-other") and addr in reviewed[cls]:
+            cls = "reviewed-" + cls
         # The map comes from the shifted build, so look up the shifted address.
         obj = owner_of(owners, starts, addr + shift)
         classes[cls] += 1
@@ -163,12 +193,14 @@ def main():
     print(f"shift = 0x{shift:08X}  (ROM_BASE = 0x{RETAIL_BASE + shift:08X})")
     print(f"relocated={classes['relocated']}  fixed-symbol={classes['fixed-symbol']}  "
           f"fixed-other={classes['fixed-other']}  other={classes['other']}")
+    print(f"reviewed-fixed-symbol={classes['reviewed-fixed-symbol']}  "
+          f"reviewed-fixed-other={classes['reviewed-fixed-other']}  (unreviewed = the counts above)")
     print("\nby owning object:")
     for obj, c in sorted(by_owner.items(), key=lambda kv: -sum(kv[1].values())):
         if c.get("fixed-symbol") or c.get("fixed-other") or c.get("other"):
             print(f"  {obj:45s} fixed-symbol={c.get('fixed-symbol',0):5d} fixed-other={c.get('fixed-other',0):5d} "
                   f"other={c.get('other',0):5d} relocated={c.get('relocated',0):5d}")
-    for cls in ("fixed-symbol", "other"):
+    for cls in ("fixed-symbol", "fixed-other", "other"):
         if examples[cls]:
             print(f"\n{cls} examples:")
             for addr, r, s, obj in examples[cls]:
@@ -177,7 +209,10 @@ def main():
     if not args.no_build:
         run("make clean >/dev/null 2>&1; make >/dev/null 2>&1")
         print("\ndefault ROM rebuilt (retail origin)")
-    return 0 if classes["fixed-symbol"] == 0 and classes["other"] == 0 else 1
+    # Exit 0 only when every fixed-symbol and fixed-other word is reviewed, and
+    # no word changed by the shift (other must be 0).
+    return 0 if (classes["fixed-symbol"] == 0 and classes["fixed-other"] == 0
+                 and classes["other"] == 0) else 1
 
 
 if __name__ == "__main__":
