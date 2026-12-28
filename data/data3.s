@@ -5060,40 +5060,50 @@ gMenuTextTilesG:
     .section .rodata3
     .global gFlameAnimFrames
 gFlameAnimFrames:
-    .incbin "baserom.gba", 0xB0D20, 0x30
+    .incbin "baserom.gba", 0xB0D20, 0x4
+    .4byte gDataPtr_08E005F4
+    .incbin "baserom.gba", 0xB0D28, 0x4
+    .4byte gDataPtr_08E005FC
+    .incbin "baserom.gba", 0xB0D30, 0x4
+    .4byte gDataPtr_08E00604
+    .incbin "baserom.gba", 0xB0D38, 0x4
+    .4byte gDataPtr_08E0060C
+    .incbin "baserom.gba", 0xB0D40, 0x4
+    .4byte gDataPtr_08E0060C
+    .incbin "baserom.gba", 0xB0D48, 0x8
     .global gCycleTableA
 gCycleTableA:
     .incbin "baserom.gba", 0xB0D50, 0x4
     .global gDirectSlashFramesB
 gDirectSlashFramesB:
     .incbin "baserom.gba", 0xB0D54, 0x4
-    .4byte ROM_BASE+0xE00630
+    .4byte gFlameLfsrSeeds+0x10
     .incbin "baserom.gba", 0xB0D5C, 0x4
-    .4byte ROM_BASE+0xE00670
+    .4byte gFlameLfsrSeeds+0x50
     .incbin "baserom.gba", 0xB0D64, 0x4
-    .4byte ROM_BASE+0xE006E8
+    .4byte gFlameLfsrSeeds+0xC8
     .incbin "baserom.gba", 0xB0D6C, 0x4
-    .4byte ROM_BASE+0xE00790
+    .4byte gFlameLfsrSeeds+0x170
     .incbin "baserom.gba", 0xB0D74, 0x4
-    .4byte ROM_BASE+0xE00790
+    .4byte gFlameLfsrSeeds+0x170
     .incbin "baserom.gba", 0xB0D7C, 0xC
-    .4byte ROM_BASE+0xE00820
+    .4byte gTargetedSlashState+0x4
     .incbin "baserom.gba", 0xB0D8C, 0xC
-    .4byte ROM_BASE+0xE00828
+    .4byte gTargetedSlashState+0xC
     .incbin "baserom.gba", 0xB0D9C, 0xC
-    .4byte ROM_BASE+0xE00830
+    .4byte gTargetedSlashState+0x14
     .incbin "baserom.gba", 0xB0DAC, 0xC
-    .4byte ROM_BASE+0xE00838
+    .4byte gTargetedSlashState+0x1C
     .incbin "baserom.gba", 0xB0DBC, 0xC
-    .4byte ROM_BASE+0xE00840
+    .4byte gTargetedSlashState+0x24
     .incbin "baserom.gba", 0xB0DCC, 0xC
-    .4byte ROM_BASE+0xE00848
+    .4byte gTargetedSlashState+0x2C
     .incbin "baserom.gba", 0xB0DDC, 0xC
-    .4byte ROM_BASE+0xE00850
+    .4byte gTargetedSlashState+0x34
     .incbin "baserom.gba", 0xB0DEC, 0xC
-    .4byte ROM_BASE+0xE00858
+    .4byte gTargetedSlashState+0x3C
     .incbin "baserom.gba", 0xB0DFC, 0xC
-    .4byte ROM_BASE+0xE00860
+    .4byte gTargetedSlashState+0x44
     .incbin "baserom.gba", 0xB0E0C, 0x4
     .global gDataPtr_080B0E10
 gDataPtr_080B0E10:
@@ -5101,26 +5111,26 @@ gDataPtr_080B0E10:
     .global gDataPtr_080B0E12
 gDataPtr_080B0E12:
     .incbin "baserom.gba", 0xB0E12, 0x6
-    .4byte ROM_BASE+0xE00868
+    .4byte gTargetedSlashState+0x4C
     .global gDataPtr_080B0E1A
 gDataPtr_080B0E1A = . - 2
     .incbin "baserom.gba", 0xB0E1C, 0xC
-    .4byte ROM_BASE+0xE00870
+    .4byte gTargetedSlashState+0x54
     .incbin "baserom.gba", 0xB0E2C, 0xC
-    .4byte ROM_BASE+0xE00878
+    .4byte gTargetedSlashState+0x5C
     .incbin "baserom.gba", 0xB0E3C, 0x8
     .global gDirectSlashFramesA
 gDirectSlashFramesA:
     .incbin "baserom.gba", 0xB0E44, 0x4
-    .4byte ROM_BASE+0xE008B8
+    .4byte gLifePointCounter+0x4
     .incbin "baserom.gba", 0xB0E4C, 0x4
-    .4byte ROM_BASE+0xE008F8
+    .4byte gLifePointCounter+0x44
     .incbin "baserom.gba", 0xB0E54, 0x4
-    .4byte ROM_BASE+0xE00970
+    .4byte gDataPtr_08E00916+0x5A
     .incbin "baserom.gba", 0xB0E5C, 0x4
-    .4byte ROM_BASE+0xE00A18
+    .4byte gDataPtr_08E00916+0x102
     .incbin "baserom.gba", 0xB0E64, 0x4
-    .4byte ROM_BASE+0xE00A18
+    .4byte gDataPtr_08E00916+0x102
     .incbin "baserom.gba", 0xB0E6C, 0x8
     .global sFlameTiles
 sFlameTiles:
