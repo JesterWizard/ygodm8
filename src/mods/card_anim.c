@@ -80,6 +80,7 @@ static const struct CardAnimEntry sCardAnims[] = {
   {HOSHININGEN, CardAnim_PrepareHoshiningen, CardAnim_Hoshiningen},
   {WITCHS_APPRENTICE, CardAnim_PrepareWitchsApprentice, CardAnim_WitchsApprentice},
   {SWORDS_OF_REVEALING_LIGHT, CardAnim_PrepareSwords, CardAnim_Swords},
+  {SPELLBINDING_CIRCLE, CardAnim_PrepareBinding, CardAnim_Binding},
 };
 
 s16 CardAnim_Sin(u8 angle) {

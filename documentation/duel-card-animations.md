@@ -18,7 +18,7 @@ over the duel board when their effect happens. The switch is `MOD_CARD_ANIMATION
 `make MODS=1`, absent from the retail build).
 
 Hourglass of Life, Jinzo, Crush Card Virus, Obelisk the Tormentor, Hoshiningen,
-Witch's Apprentice and Swords of Revealing Light have one.
+Witch's Apprentice, Swords of Revealing Light and Spellbinding Circle have one.
 
 ## Player Flow
 
@@ -76,6 +76,12 @@ the seal spins up, and the swords fly over to the other side. They hang above
 the monsters, fall one after another and stand joined by bars of light while the
 face-down ones are turned up. There is a sword to each of their monsters, and
 never fewer than three. The card then goes to the graveyard.
+
+Spellbinding Circle: the circle on the card rises out of it, its wheel of
+jewels turning one way and its middle the other. It swells, then throws a small
+circle onto each of the other side's monsters. The circles close, the new ATK and
+DEF appear with a down arrow, and everything sinks back. The card then goes to
+the graveyard.
 
 ### Speed
 
@@ -146,6 +152,9 @@ it must not add any (only the tiles of cards already on screen are copied).
 | `CardAnim_EaseOut`, `CardAnim_EaseInOut`, `CardAnim_Mix` | Easing from one value to another. |
 | `CardAnim_Pan` | How far to slide the board to bring the targets into view. |
 
+The screen can only draw about eight large rotated sprites on one line; past
+that the higher ids lose pieces.
+
 Budget: 48 sprites, 24 matrices, three palettes, and the tiles in columns 0-15
 of rows 0-11. A context also lends 1 KB of working memory (`work`) and 4 KB for
 sprites cut ahead of time (`frames`). An animation cannot be skipped.
@@ -180,6 +189,7 @@ stored, as parts are cut from the art the game already has.
 | Hoshiningen and Witch's Apprentice script and parts | `src/mods/card_anim_field.c`, `tools/mods/gen_field_gfx.py` |
 | Hoshiningen and Witch's Apprentice hook | `AnimateFieldBoost` in `src/duel/permanent_effect.c` |
 | Swords of Revealing Light script, parts and hook | `src/mods/card_anim_swords.c`, `tools/mods/gen_swords_gfx.py`, `EffectSwordsOfRevealingLight` in `src/duel/spell_effects.c` |
+| Spellbinding Circle script, parts and hook | `src/mods/card_anim_binding.c`, `tools/mods/gen_binding_gfx.py`, `EffectSpellBindingCircle` in `src/duel/spell_effects.c` |
 | Speed entry in the duel B menu | `src/duel/code_80421CC.c` (`gCardAnimSpeed` in `asm/ram_map_ewram.s`) |
 | Hook for monster effects, text skip | `ActivateMonsterEffect` in `src/duel/monster_effects.c` |
 

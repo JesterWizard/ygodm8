@@ -172,5 +172,7 @@ void CardAnim_PrepareWitchsApprentice(const struct CardAnimContext *ctx);
 void CardAnim_WitchsApprentice(const struct CardAnimContext *ctx);
 void CardAnim_PrepareSwords(const struct CardAnimContext *ctx);
 void CardAnim_Swords(const struct CardAnimContext *ctx);
+void CardAnim_PrepareBinding(const struct CardAnimContext *ctx);
+void CardAnim_Binding(const struct CardAnimContext *ctx);
 
 #endif // GUARD_CARD_ANIM_H

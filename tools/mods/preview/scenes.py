@@ -79,4 +79,14 @@ SCENES = {
                          (1200, "A")],
         "activate": 1200,
     },
+    "binding": {
+        "board": """
+    gTurnZones[3][2]->id = SPELLBINDING_CIRCLE;
+    gTurnZones[1][0]->id = JINZO; gTurnZones[1][0]->isFaceUp = 1;
+    gTurnZones[1][2]->id = DARK_MAGICIAN; gTurnZones[1][2]->isFaceUp = 1;
+    gTurnZones[1][3]->id = MYSTICAL_ELF; gTurnZones[1][3]->isFaceUp = 1;""",
+        "keys": START + [(1100, "UP"), (1130, "RIGHT"), (1160, "RIGHT"),
+                         (1200, "A")],
+        "activate": 1200,
+    },
 }

@@ -1085,15 +1085,15 @@ static void ApplySwordsOfRevealingLight (void) {
       gTurnZones[1][i]->isFaceUp = 1;
 }
 
-/* Says whether an animation took care of the whole effect. */
-static u8 AnimateSwordsOfRevealingLight (void) {
+/* An animated spell on the other side's monsters. Says whether it took care
+   of the whole effect. */
+static u8 AnimateRowSpell (u16 cardId, void (*apply) (void)) {
   struct DuelCard *source = gTurnZones[gSpellEffectData.row1][gSpellEffectData.col1];
 
   FlipCardFaceUp(source);
-  if (!PlayCardAnimation(SWORDS_OF_REVEALING_LIGHT, source, gTurnZones[1],
-                         MAX_ZONES_IN_ROW, ApplySwordsOfRevealingLight))
+  if (!PlayCardAnimation(cardId, source, gTurnZones[1], MAX_ZONES_IN_ROW, apply))
     return FALSE;
-  /* The card stays for the picture to go back into, and is spent after. */
+  /* The card stays for the animation to go back into, and is spent after. */
   ClearZoneAndSendMonToGraveyard(source, ACTIVE_DUELIST);
   RefreshAllFieldMiniCardsAndOam();
   UpdateDuelGfxExceptField();
@@ -1105,7 +1105,7 @@ static void EffectSwordsOfRevealingLight (void) {
   u8 i;
 
 #if MOD_CARD_ANIMATIONS
-  if (AnimateSwordsOfRevealingLight())
+  if (AnimateRowSpell(SWORDS_OF_REVEALING_LIGHT, ApplySwordsOfRevealingLight))
     return;
 #endif
   InitSorlTurns(1);
@@ -1139,9 +1139,23 @@ static void EffectDarkPiercingLight (void) {
   }
 }
 
+#if MOD_CARD_ANIMATIONS
+static void ApplySpellBindingCircle (void) {
+  u8 i;
+
+  for (i = 0; i < MAX_ZONES_IN_ROW; i++)
+    if (gTurnZones[1][i]->id != CARD_NONE)
+      DecrementPermStage(gTurnZones[1][i]);
+}
+
+#endif
 static void EffectSpellBindingCircle (void) {
   u8 i;
 
+#if MOD_CARD_ANIMATIONS
+  if (AnimateRowSpell(SPELLBINDING_CIRCLE, ApplySpellBindingCircle))
+    return;
+#endif
   for (i = 0; i < MAX_ZONES_IN_ROW; i++)
     if (gTurnZones[1][i]->id != CARD_NONE)
       DecrementPermStage(gTurnZones[1][i]);
