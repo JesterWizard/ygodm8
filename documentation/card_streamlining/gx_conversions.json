@@ -1,0 +1,1274 @@
+{
+  "comment": "GX-era conversion pass (2026-10-31): the designer-approved suggestion applied to each converted card. Entries live in tools/effect_scripts_manifest.json; notes in tools/effect_scripts_notes.json. Full research for all 393 GX cards (READY and BLOCKED) is summarised in README.md.",
+  "cards": [
+    {
+      "batch": "G1",
+      "cardId": "ANCIENT_GEAR_CANNON",
+      "approved_text": "You can Tribute this card; inflict 500 damage to your opponent.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "Trap lock dropped (designer cut)."
+    },
+    {
+      "batch": "G1",
+      "cardId": "ARMED_DRAGON_LV10",
+      "approved_text": "Cannot be Normal Summoned/Set. Must be Special Summoned (from your hand) by Tributing 1 Armed Dragon LV7. You can send 1 card from your hand to the GY; destroy all face-up monsters your opponent controls.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "none (the discard is a cost, so the card is sent first)."
+    },
+    {
+      "batch": "G1",
+      "cardId": "DARKNESS_NEOSPHERE",
+      "approved_text": "Once per turn, you can return all face-up Trap Cards you control to the hand.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "none for the effect. The summon procedure is not changed."
+    },
+    {
+      "batch": "G1",
+      "cardId": "DARK_ARMED_DRAGON",
+      "approved_text": "You can banish 1 DARK monster from your Graveyard, then target 1 card on the field; destroy that target.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "none (attribute SHADOW is the game's DARK; the entry uses the card-data name)."
+    },
+    {
+      "batch": "G1",
+      "cardId": "DARK_END_DRAGON",
+      "approved_text": "Once per turn: You can target 1 monster your opponent controls; this card loses 500 ATK and DEF, and you send that target to the Graveyard.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "Target is destroyed, not sent to the GY through a send op (equivalent in practice); the stage loss is the same as the code (500)."
+    },
+    {
+      "batch": "G1",
+      "cardId": "DEMISE_KING_OF_ARMAGEDDON",
+      "approved_text": "You can pay 2000 LP; destroy all other cards on the field.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "SK_REQUIRE lp_min 2000 allows LP exactly 2000 (code requires more). The gate refuses when no other card is on the field."
+    },
+    {
+      "batch": "G1",
+      "cardId": "DESTINY_HERO_DASHER",
+      "approved_text": "Once per turn: You can Tribute 1 other monster you control; this card gains 1000 ATK until the End Phase.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "Legacy uses a destroy for the Tribute. The skeleton uses a real Tribute cost (SK_TRIBUTE), which matches the printed text."
+    },
+    {
+      "batch": "G1",
+      "cardId": "DESTINY_HERO_PLASMA",
+      "approved_text": "Once per turn: You can target 1 monster your opponent controls; destroy that target.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "Text differs from printed. The printed equip and the negate are not built."
+    },
+    {
+      "batch": "G1",
+      "cardId": "ELEMENTAL_HERO_GLOW_NEOS",
+      "approved_text": "Once per turn, during your Main Phase 1: You can target 1 face-up card your opponent controls; destroy that target.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "Face-up filter is stricter than the code (code also takes face-down non-Set monsters). Type branch dropped."
+    },
+    {
+      "batch": "G1",
+      "cardId": "ELEMENTAL_HERO_GRAND_NEOS",
+      "approved_text": "Once per turn: You can target 1 monster your opponent controls; return that target to the hand.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "Code also refuses when the opponent hand is full; the skeleton omits that gate (not printed)."
+    },
+    {
+      "batch": "G2",
+      "cardId": "ELEMENTAL_HERO_STORM_NEOS",
+      "approved_text": "Once per turn: You can destroy all Spell and Trap Cards on the field.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "EP field shuffle dropped (not implemented in code)."
+    },
+    {
+      "batch": "G2",
+      "cardId": "ELEMENTAL_HERO_WILD_WINGMAN",
+      "approved_text": "You can discard 1 card; destroy 1 Spell/Trap Card on the field.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "Fusion-only summon clause not expressed (procedure, not an effect). Discard is a cursor pick for the human in the skeleton; the C discard choice was not traced."
+    },
+    {
+      "batch": "G2",
+      "cardId": "EVIL_HERO_LIGHTNING_GOLEM",
+      "approved_text": "Elemental HERO Sparkman + Elemental HERO Clayman Must be Special Summoned with Dark Fusion and cannot be Special Summoned by other ways. Once per turn: You can target 1 monster on the field; destroy that target.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "The skeleton pick includes this card as a target, which the printed text allows (code excluded it)."
+    },
+    {
+      "batch": "G2",
+      "cardId": "HONEST",
+      "approved_text": "During your Main Phase: You can return this face-up card from the field to the hand.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "No once-per-turn limit (opt false), unlike the code."
+    },
+    {
+      "batch": "G2",
+      "cardId": "JUDGMENT_DRAGON",
+      "approved_text": "You can pay 1000 LP; destroy all other cards on the field.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "SK_DESTROY skips God cards, so a God on the field survives (printed 'all other cards' would destroy it)."
+    },
+    {
+      "batch": "G2",
+      "cardId": "LUMINA_LIGHTSWORN_SUMMONER",
+      "approved_text": "Once per turn: You can discard 1 card, then target 1 Level 4 or lower Lightsworn monster in your GY; Special Summon that target.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "SK_SPECIAL_SUMMON picks the newest matching GY card automatically (no target menu). Lightsworn matched by name_contains 'Lightsworn', the same test the code uses (Duel_CardNameContains)."
+    },
+    {
+      "batch": "G2",
+      "cardId": "LYLA_LIGHTSWORN_SORCERESS",
+      "approved_text": "You can target 1 Spell/Trap your opponent controls; change this card you control from face-up Attack Position to face-up Defense Position, and if you do, destroy that target.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "while self_position ATTACK guarantees the position change before the destroy. The position lock is not implemented."
+    },
+    {
+      "batch": "G2",
+      "cardId": "MASTER_HYPERION",
+      "approved_text": "Once per turn: You can banish 1 LIGHT Fairy-Type monster from your Graveyard, then target 1 card on the field; destroy that target.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "Once-per-turn only: the Sanctuary twice-per-turn clause is not built. For the AI, the destroy target is automatic (not the cursor)."
+    },
+    {
+      "batch": "G2",
+      "cardId": "NEO_SPACIAN_AIR_HUMMINGBIRD",
+      "approved_text": "Once per turn: You can gain 500 LP for each card in your opponent's hand.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "none"
+    },
+    {
+      "batch": "G2",
+      "cardId": "RED_EYES_DARKNESS_METAL_DRAGON",
+      "approved_text": "During your Main Phase: You can Special Summon 1 Dragon monster from your hand. You can only use this effect of Red-Eyes Darkness Metal Dragon once per turn.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "IGNITION has no Main Phase gate in the trigger table, so the entry may also be usable in other phases (not verified). Only the hand source is used."
+    },
+    {
+      "batch": "G3",
+      "cardId": "THE_BIG_SATURN",
+      "approved_text": "Once per turn: You can discard 1 card and pay 1000 Life Points; this card gains 1000 ATK until the End Phase.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "+1000 is two stages, so DEF also gains +1000 until the End Phase (printed says ATK). IGNITION is once per turn by default, as printed."
+    },
+    {
+      "batch": "G3",
+      "cardId": "URIA_LORD_OF_SEARING_FLAMES",
+      "approved_text": "Once per turn: You can target 1 Set Spell/Trap your opponent controls; destroy that target.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "The no-response clause is dropped. The player picks the target (code's human path picks by score)."
+    },
+    {
+      "batch": "G3",
+      "cardId": "LEGENDARY_FLAME_LORD",
+      "approved_text": "Each time you or your opponent activates 1 Spell Card, put 1 Spell Counter on this card. Remove 3 Spell Counters from this card to destroy all monsters on the field except this card.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "SK_DESTROY skips God cards. The Ritual Summon condition is not part of the entries."
+    },
+    {
+      "batch": "G3",
+      "cardId": "MAGICAL_MARIONETTE",
+      "approved_text": "Each time a Spell Card is activated, place 1 Spell Counter on this card. You can remove 2 Spell Counters from this card, then target 1 monster on the field; destroy that target.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "Counter is placed at Spell activation (code: at resolve). ATK gain per counter is dropped."
+    },
+    {
+      "batch": "G3",
+      "cardId": "AMAZONESS_SAGE",
+      "approved_text": "When this card attacks: Target 1 Spell/Trap your opponent controls; destroy that target.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "Fires at attack declaration (before damage), not at the end of the Damage Step."
+    },
+    {
+      "batch": "G3",
+      "cardId": "CHAINSAW_INSECT",
+      "approved_text": "At the end of the Damage Step, if this card attacked or was attacked: Your opponent draws 1 card.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "Attacker entry fires at attack declaration, not at the end of the Damage Step."
+    },
+    {
+      "batch": "G3",
+      "cardId": "EVIL_HERO_DARK_GAIA",
+      "approved_text": "When this card declares an attack: You can change all Defense Position monsters your opponent controls to face-up Attack Position. (Flip Effects are not activated at this time.)",
+      "kept": null,
+      "dropped": null,
+      "deviation": "SK_CHANGE_POSITION changes face-up monsters only, so face-down Set Defense monsters are not changed (printed text includes them). It also does not activate or block flip effects by itself."
+    },
+    {
+      "batch": "G3",
+      "cardId": "LIGHT_END_DRAGON",
+      "approved_text": "At the start of an attack declaration, if this card attacks a monster: You can have this card lose 500 ATK and DEF (permanently), and the monster this card is attacking loses 1500 ATK and DEF until the End Phase.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "'You can' is made mandatory (no optional choice in the entry). Timing is declaration, printed is at attack declaration too (so this matches). A direct attack has no event target and does nothing; the -1500 applies before the battle, which is the printed order."
+    },
+    {
+      "batch": "G3",
+      "cardId": "YUBEL_THE_ULTIMATE_NIGHTMARE",
+      "approved_text": "When this face-up Attack Position card attacks an opponent's monster: inflict damage to your opponent equal to that monster's ATK, and destroy that monster.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "Timing: ON_ATTACK_DECLARED destroys the monster before the battle (the attack is voided), printed says end of Damage Step after the battle. LAST CARD reads base ATK from card data, printed says the monster's ATK. Position check (Attack Position) is not in the entry (ON_ATTACK_DECLARED has no position filter); the attacker must be face-up."
+    },
+    {
+      "batch": "G3",
+      "cardId": "EVIL_HERO_WILD_CYCLONE",
+      "approved_text": "When this card inflicts Battle Damage to your opponent: Destroy all face-down Spell and Trap Cards your opponent controls.",
+      "kept": null,
+      "dropped": null,
+      "deviation": "Deviation: none against code. The attack lock is removed from the card."
+    },
+    {
+      "batch": "G4",
+      "cardId": "X_SABER_AIRBELLUM",
+      "approved_text": "If this card inflicts battle damage to your opponent: Discard 1 random card from your opponent's hand.",
+      "kept": "Battle damage: opponent discards 1 random card.",
+      "dropped": [
+        "Direct-attack condition (not expressible on ON_BATTLE_DAMAGE)"
+      ],
+      "deviation": "Fires on any battle damage this card inflicts (no direct-attack check)."
+    },
+    {
+      "batch": "G4",
+      "cardId": "CYBER_PHOENIX",
+      "approved_text": "When this card is destroyed by battle and sent to the Graveyard: You can draw 1 card.",
+      "kept": "When destroyed by battle and sent to the GY: draw 1 card.",
+      "dropped": [
+        "Attack-position Spell/Trap target block (works in code, but the printed text is 'negate')"
+      ],
+      "deviation": "Draw is mandatory in the suggestion (printed 'can' is optional); the code also makes it mandatory."
+    },
+    {
+      "batch": "G4",
+      "cardId": "DESTINY_HERO_DREAD_SERVANT",
+      "approved_text": "When this card is destroyed by battle and sent to the GY: You can target 1 Spell/Trap you control; destroy that target.",
+      "kept": "Battle-destroy: destroy 1 Spell/Trap you control.",
+      "dropped": [
+        "Normal Summon: 1 Clock Tower Counter on each Clock Tower Prison"
+      ],
+      "deviation": "The legacy destroy has no choice (first column). The suggestion gives the human a pick, as printed."
+    },
+    {
+      "batch": "G4",
+      "cardId": "TROOP_DRAGON",
+      "approved_text": "If this card is destroyed by battle and sent to the GY: Special Summon 1 Troop Dragon from your Deck.",
+      "kept": "Battle-destroyed Special Summon of a Troop Dragon from the Deck.",
+      "dropped": [],
+      "deviation": "none"
+    },
+    {
+      "batch": "G4",
+      "cardId": "WOUGHTWEILER",
+      "approved_text": "When this card is destroyed by battle and sent to the Graveyard: Add 1 Elemental HERO card and 1 Polymerization from your Graveyard to your hand.",
+      "kept": "The battle-destroyed search from the Graveyard, two targets.",
+      "dropped": [],
+      "deviation": "Printed targets are chosen, the skeleton takes the first match by Graveyard order (the first Elemental HERO found). name_contains matches any card with 'Elemental HERO' in its name."
+    },
+    {
+      "batch": "G4",
+      "cardId": "DARKBLAZE_DRAGON",
+      "approved_text": "If this card destroys a monster by battle and sends it to the Graveyard: Inflict damage to your opponent equal to that monster's original ATK.",
+      "kept": "Battle-destroy burn equal to the destroyed monster's original ATK.",
+      "dropped": [
+        "Double ATK/DEF when Special Summoned from the GY (not implemented)"
+      ],
+      "deviation": "none"
+    },
+    {
+      "batch": "G4",
+      "cardId": "ELEMENTAL_HERO_FLAME_WINGMAN",
+      "approved_text": "When this card destroys a monster by battle and sends it to the Graveyard: Inflict damage to your opponent equal to the ATK of that destroyed monster in the Graveyard.",
+      "kept": "Burn equal to the destroyed monster's ATK.",
+      "dropped": [],
+      "deviation": "none"
+    },
+    {
+      "batch": "G4",
+      "cardId": "ELEMENTAL_HERO_SHINING_FLARE_WINGMAN",
+      "approved_text": "When this card destroys a monster by battle and sends it to the Graveyard: Inflict damage to your opponent equal to the ATK of that destroyed monster in the Graveyard.",
+      "kept": "Battle burn equal to the destroyed monster's ATK.",
+      "dropped": [
+        "+300 ATK per Elemental HERO in your GY (stages are 500 each)"
+      ],
+      "deviation": "The ATK gain is dropped."
+    },
+    {
+      "batch": "G4",
+      "cardId": "ELEMENTAL_HERO_STEAM_HEALER",
+      "approved_text": "When this card destroys a monster by battle and sends it to the Graveyard: Gain Life Points equal to the ATK of that destroyed monster in the Graveyard.",
+      "kept": "LP gain equal to the destroyed monster's ATK.",
+      "dropped": [],
+      "deviation": "none"
+    },
+    {
+      "batch": "G4",
+      "cardId": "GLADIATOR_BEAST_GAIODIAZ",
+      "approved_text": "When this card destroys a monster by battle and sends it to the Graveyard, inflict damage to your opponent equal to the DEF of the destroyed monster.",
+      "kept": [
+        "Battle burn equal to destroyed monster DEF"
+      ],
+      "dropped": [
+        "BP-end tag-out (shared)"
+      ],
+      "deviation": "LAST CARD DEF is base DEF (card data), while the code uses the DEF in the battle record. Matches for unmodified monsters."
+    },
+    {
+      "batch": "G5",
+      "cardId": "GLADIATOR_BEAST_SAMNITE",
+      "approved_text": "When this card destroys an opponent's monster by battle and sends it to the Graveyard, you can add 1 Gladiator Beast card from your Deck to your hand.",
+      "kept": [
+        "Search 1 GB monster on battle kill"
+      ],
+      "dropped": [
+        "BP-end tag-out (shared)",
+        "Printed Special Summon condition (not in code either)"
+      ],
+      "deviation": "Printed Special Summon condition is dropped (not implemented in code either)."
+    },
+    {
+      "batch": "G5",
+      "cardId": "HAMON_LORD_OF_STRIKING_THUNDER",
+      "approved_text": "If this card destroys an opponent's monster by battle and sends it to the Graveyard: Inflict 1000 damage to your opponent.",
+      "kept": "If this card destroys an opponent's monster by battle and sends it to the GY: inflict 1000 damage to your opponent.",
+      "dropped": [
+        "Defense Position forced-attack restriction (a second continuous rule)",
+        "Special Summon cost (C path)"
+      ],
+      "deviation": "none for the burn. The DEF-position forced-attack restriction is dropped."
+    },
+    {
+      "batch": "G5",
+      "cardId": "GRAVEKEEPERS_RECRUITER",
+      "approved_text": "If this card you control is sent to your GY: Add 1 Gravekeeper's monster with 1500 or less DEF from your Deck to your hand.",
+      "kept": "The sent-to-GY search for a Gravekeeper with DEF 1500 or less.",
+      "dropped": [],
+      "deviation": "Destroy only: a tribute or other non-destroy send does not trigger it (same as code). Search is automatic (first match in Deck order), not chosen."
+    },
+    {
+      "batch": "G5",
+      "cardId": "THE_WICKED_ERASER",
+      "approved_text": "When this card is destroyed and sent to the Graveyard from the field: destroy all cards on the field.",
+      "kept": "Destroy all cards on the field when this card is sent from the field to the Graveyard.",
+      "dropped": [
+        "ATK/DEF equal to 1000 x opponent's cards (a stat rule, works in code)",
+        "Main Phase self-destroy (IGNITION)",
+        "Summon restriction"
+      ],
+      "deviation": "Trigger is ON_DESTROYED (any destroy, including by card effects), printed says destroyed and sent to the GY; both are the same send here. The 'destroy all' now happens during the trigger, not at battle finish as in the code."
+    },
+    {
+      "batch": "G5",
+      "cardId": "ULTIMATE_ANCIENT_GEAR_GOLEM",
+      "approved_text": "If this card is destroyed: You can target 1 Ancient Gear Golem in your Graveyard; Special Summon it, ignoring its Summoning conditions.",
+      "kept": "When destroyed: Special Summon 1 Ancient Gear Golem from the GY.",
+      "dropped": [
+        "Piercing (not implemented)",
+        "Attack S/T lock (partial, Traps only)"
+      ],
+      "deviation": "Only ANCIENT_GEAR_GOLEM by card id (as in code), automatic GY choice; ON_DESTROYED covers battle and effect destruction."
+    },
+    {
+      "batch": "G5",
+      "cardId": "WARM_WORM",
+      "approved_text": "If this card is destroyed, send the top 3 cards of your opponent's Deck to the Graveyard.",
+      "kept": "Mill 3 from the opponent's Deck when destroyed.",
+      "dropped": [],
+      "deviation": "none"
+    },
+    {
+      "batch": "G5",
+      "cardId": "DESTINY_HERO_DEFENDER",
+      "approved_text": "During each of your opponent's Standby Phases: Your opponent draws 1 card. This card must be in face-up Defense Position to activate and to resolve this effect.",
+      "kept": "Standby draw for the opponent while face-up in Defense Position.",
+      "dropped": [],
+      "deviation": "Legacy draws for the Defender's own controller (defender.c:34). The skeleton draws for the opponent, as printed. Designer to confirm the direction change."
+    },
+    {
+      "batch": "G5",
+      "cardId": "ELEMENTAL_HERO_LADY_HEAT",
+      "approved_text": "During each of your End Phases: Inflict 200 damage to your opponent for each face-up Elemental HERO monster you control.",
+      "kept": "200 damage per face-up Elemental HERO you control, at your End Phase.",
+      "dropped": [
+        "Menu activation"
+      ],
+      "deviation": "none"
+    },
+    {
+      "batch": "G5",
+      "cardId": "EVIL_DRAGON_ANANTA",
+      "approved_text": "During each of your End Phases, destroy 1 card on the field.",
+      "kept": "The End Phase destroy of 1 card on the field, chosen with the cursor for a human.",
+      "dropped": [
+        "The ATK and DEF of 600 per Reptile (600 is not a stage multiple; stages are 500 ATK)",
+        "The summon procedure text stays in card data, not in the entry"
+      ],
+      "deviation": "Deviation: the controller can pick the card (the code picks the opponent's first card). The ATK and DEF stat is removed from the card. Card text keeps the summon restriction line only if the designer wants it."
+    },
+    {
+      "batch": "G5",
+      "cardId": "JAIN_LIGHTSWORN_PALADIN",
+      "approved_text": "Once per turn, during your End Phase: Send the top 2 cards of your Deck to the Graveyard.",
+      "kept": [
+        "Mill 2 at your End Phase"
+      ],
+      "dropped": [
+        "Damage Step +300 ATK (damage-step-only modifier)",
+        "Popup-only Piercing"
+      ],
+      "deviation": "OPT added to match the printed \"once per turn\" (code has no OPT check)."
+    },
+    {
+      "batch": "G6",
+      "cardId": "YUBEL_TERROR_INCARNATE",
+      "approved_text": "During your End Phase: Destroy all other monsters on the field.",
+      "kept": "At your End Phase, destroy all other monsters on the field (n1).",
+      "dropped": [
+        "Reflect ATK when attacked (n2)",
+        "Summon Yubel - The Ultimate Nightmare on leave (n3)"
+      ],
+      "deviation": "Matches the printed text. The code's End Phase path was read at function level only, so confirm the destroy loop. ON_END_PHASE is the controller's own End Phase."
+    },
+    {
+      "batch": "G6",
+      "cardId": "RYKO_LIGHTSWORN_HUNTER",
+      "approved_text": "FLIP: You can destroy 1 card on the field. Send the top 3 cards of your Deck to the GY.",
+      "kept": "Destroy 1 card on the field and mill 3.",
+      "dropped": [],
+      "deviation": "Trigger changes from ignition (code) to ON_FLIP (printed). Step order (destroy, then mill) approximates 'simultaneously'. fires_without_target keeps the mill when the field is empty."
+    },
+    {
+      "batch": "G6",
+      "cardId": "DARK_HORUS",
+      "approved_text": "Once per turn, during your opponent's turn, when a Spell Card is activated: You can Special Summon 1 Level 4 DARK monster from your Graveyard.",
+      "kept": "Once per turn, Special Summon 1 Level 4 DARK monster from the GY.",
+      "dropped": [
+        "Ignition on your own turn (code behavior)",
+        "Resolution-timing (printed 'after resolving')"
+      ],
+      "deviation": "Fires at Spell activation (before it resolves), on any phase of the opponent's turn; GY target is the newest eligible monster, no menu."
+    },
+    {
+      "batch": "G6",
+      "cardId": "ELEMENTAL_HERO_OCEAN",
+      "approved_text": "Once per turn, during your Standby Phase: You can target 1 HERO monster you control; return that target to the hand.",
+      "kept": "Return 1 HERO monster you control to hand, once per turn, Standby Phase.",
+      "dropped": [
+        "Graveyard target (no return-from-GY op)",
+        "Menu activation"
+      ],
+      "deviation": "Field only: the GY target is dropped. Cursor pick for the controller."
+    },
+    {
+      "batch": "G6",
+      "cardId": "ELEMENTAL_HERO_WOODSMAN",
+      "approved_text": "Once per turn, during your Standby Phase: You can add 1 Polymerization from your Deck to your hand.",
+      "kept": "Polymerization search from the Deck, once per turn.",
+      "dropped": [
+        "Graveyard fallback (no either-zone search step; two steps would add two)",
+        "Menu activation"
+      ],
+      "deviation": "Deck only: the Graveyard fallback is dropped."
+    },
+    {
+      "batch": "G6",
+      "cardId": "THE_AGENT_OF_WISDOM_MERCURY",
+      "approved_text": "During your Standby Phase, if you have no cards in your hand: Draw 1 card.",
+      "kept": "The draw-1 effect when the hand is empty.",
+      "dropped": [
+        "The menu activation form (usable at any time while the hand is empty)",
+        "The check on the opponent's last End Phase (approximated by the hand at your Standby)"
+      ],
+      "deviation": "The hand is checked at your Standby Phase, not at the end of the opponent's last End Phase as printed. The printed wording says 'had no cards', the new text says 'have no cards'."
+    },
+    {
+      "batch": "G6",
+      "cardId": "ARCANA_FORCE_EX_THE_DARK_RULER",
+      "approved_text": "When this card is Summoned, toss a coin: Heads: Destroy all other cards on the field.",
+      "kept": "Summon coin: destroy all other cards on the field.",
+      "dropped": [
+        "Second-attack unlock.",
+        "End Phase re-set."
+      ],
+      "deviation": "INVERTED COIN FACE: the code wipes on tails; SK_COIN runs the next step on heads only, so this entry wipes on heads. The designer must confirm which face wipes; a tails wipe needs a skeleton inverse coin."
+    },
+    {
+      "batch": "G6",
+      "cardId": "ARCANA_FORCE_EX_THE_LIGHT_RULER",
+      "approved_text": "When this card is Summoned, toss a coin: Heads: Add 1 card from your Graveyard to your hand.",
+      "kept": "Summon coin: heads adds 1 card from the GY to hand.",
+      "dropped": [
+        "Tails branch (quick negate and battle add)."
+      ],
+      "deviation": "Printed heads text is 'protect' (per popup); the code's heads (GY to hand) is kept as the working effect. The designer should confirm the printed text."
+    },
+    {
+      "batch": "G6",
+      "cardId": "CAIUS_THE_SHADOW_MONARCH",
+      "approved_text": "When this card is Tribute Summoned: target and banish 1 card on the field.",
+      "kept": "Tribute Summon trigger: target and banish 1 card (cursor, else AI pick).",
+      "dropped": [
+        "DARK 1000 damage rider (no attribute test on the banished card)",
+        "Printed ATK / protection / negation / End Phase clauses (not implemented)"
+      ],
+      "deviation": "ON_SUMMON fires on any summon mode, not only Tribute Summon (no summon-mode filter). The DARK burn is dropped. Filter excludes the card itself."
+    },
+    {
+      "batch": "G6",
+      "cardId": "ELEMENTAL_HERO_STRATOS",
+      "approved_text": "When this card is Normal or Special Summoned: Add 1 HERO monster from your Deck to your hand.",
+      "kept": "On summon, add 1 HERO monster from the Deck to hand (n1).",
+      "dropped": [
+        "Destroy Spell/Trap cards up to the number of other HERO monsters (n2)"
+      ],
+      "deviation": "Search is automatic (topmost matching card), not the code's deck menu. Destroy mode dropped. ON_SUMMON also fires for every summon mode, as printed."
+    },
+    {
+      "batch": "G7",
+      "cardId": "GLADIATOR_BEAST_GYZARUS",
+      "approved_text": "When this card is Special Summoned: You can target up to 2 cards on the field; destroy those targets.",
+      "kept": [],
+      "dropped": [
+        "IGNITION form (activated on the field)",
+        "BP-end tag-out (shared)"
+      ],
+      "deviation": "Trigger changed from IGNITION (code) to ON_SUMMON (printed). Code destroys monsters only, printed any card."
+    },
+    {
+      "batch": "G7",
+      "cardId": "GLADIATOR_BEAST_SPARTACUS",
+      "approved_text": "When this card is Special Summoned, add 1 Gladiator Beast Equip Spell card from your Deck to your hand.",
+      "kept": [
+        "Search 1 GB Equip Spell on summon"
+      ],
+      "dropped": [
+        "BP-end tag-out (shared)",
+        "Summon restriction (not a skeleton flag)"
+      ],
+      "deviation": "Equip check is by name (\"Gladiator Beast's Battle\"), which matches the four Battle equips only."
+    },
+    {
+      "batch": "G7",
+      "cardId": "HERO_KID",
+      "approved_text": "When this card is Special Summoned: You can Special Summon any number of Hero Kid(s) from your Deck.",
+      "kept": "Special Summon every Hero Kid from the Deck while monster zones are free.",
+      "dropped": [],
+      "deviation": "ON_SUMMON is emitted for every summon mode, so it also fires on Normal Summon and Set placement; the printed text says Special Summoned only. The legacy code has the same reach (hero_kid.c:97-121)."
+    },
+    {
+      "batch": "G7",
+      "cardId": "THE_AGENT_OF_CREATION_VENUS",
+      "approved_text": "When this card is Normal Summoned, you can add 1 \"The Agent\" monster from your Deck to your hand.",
+      "kept": "",
+      "dropped": [
+        "IGNITION 500 LP Shine Ball summon (works today)",
+        "Mystery - Earth exception",
+        "Sanctuary in the Sky alternative (needs a field-spell while, not in the list)"
+      ],
+      "deviation": "ON_SUMMON fires for any summon mode, so it also searches after a Special Summon (printed: Normal Summon only). The Mystery - Earth exception is not expressible (no exclude-card key in filters), so it can fetch Mystery - Earth. The Sanctuary alternative is dropped."
+    },
+    {
+      "batch": "G7",
+      "cardId": "THE_SPLENDID_VENUS",
+      "approved_text": "All non-Fairy monsters lose 500 ATK/DEF.",
+      "kept": "All non-Fairy monsters you and your opponent control lose 500 ATK and DEF (n1).",
+      "dropped": [
+        "Spell/Trap activations cannot be negated (n2)"
+      ],
+      "deviation": "A -1 stage is 500 ATK and DEF, as printed for both stats. Non-Fairy is written as a types list of every other monster type (no NOT key), so it must be updated if a monster type is added. Skill Drain is not checked by the skeleton (the C code checks it)."
+    },
+    {
+      "batch": "G7",
+      "cardId": "VENNOMINAGA_THE_DEITY_OF_POISONOUS_SNAKES",
+      "approved_text": "This card's ATK is 500 for each Reptile-Type monster in your Graveyard.",
+      "kept": "ATK +500 per Reptile-Type monster in your GY (live stat overlay).",
+      "dropped": [
+        "Immune.",
+        "3 Hyper-Venom: you win."
+      ],
+      "deviation": "Stage-based ATK (500 per Reptile) rather than a direct stat set; same value. Immune and the win condition are dropped by policy."
+    },
+    {
+      "batch": "G7",
+      "cardId": "ZERIEL",
+      "approved_text": "While face-up, all Fairy-Type monsters you control gain 500 ATK.",
+      "kept": "All Fairy-Type monsters you control gain 500 ATK while this card is face-up (n1).",
+      "dropped": [],
+      "deviation": "A stage is 500 ATK and also 500 DEF (code adds ATK only). Includes Zeriel itself, as the code does."
+    },
+    {
+      "batch": "G7",
+      "cardId": "ANCIENT_GEAR_GOLEM",
+      "approved_text": "If this card attacks a Defense Position monster, inflict piercing battle damage.",
+      "kept": "Piercing battle damage against Defense Position monsters.",
+      "dropped": [
+        "Attack-time Spell/Trap lock (see BLOCKED ATTACK_SPELL_TRAP_LOCK)",
+        "Cannot be Special Summoned (procedure, not an effect)"
+      ],
+      "deviation": "RULE PIERCING applies to any attack from this card, not only attacks on Defense Position monsters. Verify the card reaches the piercing check (simple_piercers.c:90)."
+    },
+    {
+      "batch": "G7",
+      "cardId": "CYBER_END_DRAGON",
+      "approved_text": "If this card attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
+      "kept": "Piercing battle damage.",
+      "dropped": [],
+      "deviation": "The PIERCING flag does not check the defender's position (same as the code today); the printed Defense-only clause is not enforced."
+    },
+    {
+      "batch": "G7",
+      "cardId": "CYBER_TWIN_DRAGON",
+      "approved_text": "This card can make a second attack during each Battle Phase.",
+      "kept": "Second attack (EXTRA_ATTACK).",
+      "dropped": [],
+      "deviation": "none"
+    },
+    {
+      "batch": "G8",
+      "cardId": "DESTINY_HERO_DOUBLE_DUDE",
+      "approved_text": "This card can attack twice during each Battle Phase.",
+      "kept": "Second attack each Battle Phase (passive).",
+      "dropped": [
+        "Standby token summon from the GY (2 tokens after destruction)",
+        "Cannot be Special Summoned"
+      ],
+      "deviation": "The token summon is not built. The Double Dude Token is a MOON_TOKEN stand-in in legacy code."
+    },
+    {
+      "batch": "G8",
+      "cardId": "ELEMENTAL_HERO_BLADEDGE",
+      "approved_text": "If this card attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
+      "kept": "Piercing battle damage.",
+      "dropped": [],
+      "deviation": "The PIERCING flag does not check the defender's position (same as the code today); the printed Defense-only clause is not enforced."
+    },
+    {
+      "batch": "G8",
+      "cardId": "ELEMENTAL_HERO_PHOENIX_ENFORCER",
+      "approved_text": "This card cannot be destroyed by battle.",
+      "kept": "Cannot be destroyed by battle.",
+      "dropped": [],
+      "deviation": "none"
+    },
+    {
+      "batch": "G8",
+      "cardId": "ELEMENTAL_HERO_SHINING_PHOENIX_ENFORCER",
+      "approved_text": "This card cannot be destroyed by battle.",
+      "kept": "Cannot be destroyed by battle (RULE CANNOT_BE_DESTROYED_BY_BATTLE).",
+      "dropped": [
+        "+300 ATK per Elemental HERO in your GY (stages are 500 ATK each; no 300-step op)"
+      ],
+      "deviation": "The ATK gain is dropped."
+    },
+    {
+      "batch": "G8",
+      "cardId": "ENRAGED_BATTLE_OX",
+      "approved_text": "While this card is face-up on the field, face-up Beast, Beast-Warrior, and Winged Beast-Type monsters you control have piercing battle damage.",
+      "kept": "Piercing battle damage (grant to Beast-type monsters).",
+      "dropped": [
+        "Attack-into-Defense condition (PIERCING works on any attack that destroys a Defense monster)"
+      ],
+      "deviation": "Piercing is a grant on all face-up matching monsters (incl. the Ox), not only when attacking Defense monsters."
+    },
+    {
+      "batch": "G8",
+      "cardId": "EVIL_HERO_MALICIOUS_EDGE",
+      "approved_text": "If your opponent controls a monster, you can Tribute Summon this card face-up with 1 Tribute. If this card attacks a Defense Position monster, inflict piercing battle damage.",
+      "kept": "The piercing damage line.",
+      "dropped": [
+        "The one-Tribute summon restriction (summon procedure, stays in code)"
+      ],
+      "deviation": "None. The summon procedure is outside the skeleton and stays in code."
+    },
+    {
+      "batch": "G8",
+      "cardId": "GLADIATOR_BEAST_NEROKIUS",
+      "approved_text": "Cannot be destroyed by battle.",
+      "kept": [
+        "Cannot be destroyed by battle (new)"
+      ],
+      "dropped": [
+        "BP-end tag-out (shared mechanic, kept as C)",
+        "Damage Step activation lock (not expressible)"
+      ],
+      "deviation": "Suggestion adds a battle-protection flag that the code does not have today."
+    },
+    {
+      "batch": "G8",
+      "cardId": "HELIOS_TRICE_MEGISTUS",
+      "approved_text": "After this card attacks, it can attack once more if your opponent controls a monster.",
+      "kept": "The extra attack, as a passive flag.",
+      "dropped": [
+        "Continuous ATK 300 per banished monster (blocked)",
+        "End Phase revival after battle destruction (blocked)",
+        "Hand Special Summon by tributing Helios Duo (hand)"
+      ],
+      "deviation": "The flag is checked live (while the opponent controls a monster); code only marks it at placement. Printed text is kept."
+    },
+    {
+      "batch": "G8",
+      "cardId": "MAJESTIC_MECH_GORYU",
+      "approved_text": "If this card attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
+      "kept": "Piercing battle damage vs Defense Position monsters (passive).",
+      "dropped": [
+        "End Phase: send this card to the GY (only if Tribute Summoned)",
+        "Tribute Summon with 1 Tribute (procedure)"
+      ],
+      "deviation": "Legacy sends it to the GY at every End Phase (any summon), which the suggestion drops."
+    },
+    {
+      "batch": "G8",
+      "cardId": "HUMID_WINDS",
+      "approved_text": "During your opponent's turn: You can pay 1000 LP; add 1 Aroma monster from your Deck to your hand. You can only use this effect of Humid Winds once per turn.",
+      "kept": "Pay 1000 LP to add 1 Aroma monster from the Deck to hand.",
+      "dropped": [
+        "Gain 500 LP when your LP is lower than your opponent's."
+      ],
+      "deviation": "Printed text gives a 1000 LP payment; the skeleton uses SK_REQUIRE lp_min 1001 so LP stays above 1000, matching humid_winds.c:91. The +500 LP effect is dropped by the one-effect policy."
+    },
+    {
+      "batch": "G9",
+      "cardId": "ANCIENT_GEAR_WORKSHOP",
+      "approved_text": "Add 1 Ancient Gear monster from your Graveyard to your hand.",
+      "kept": "Add 1 Ancient Gear monster from the GY to hand.",
+      "dropped": [],
+      "deviation": "Automatic choice (newest GY match), no menu. Printed 'target' is a menu pick in C."
+    },
+    {
+      "batch": "G9",
+      "cardId": "AQUA_JET",
+      "approved_text": "Target 1 face-up Fish, Sea Serpent, or Aqua-Type monster you control; it gains 1000 ATK.",
+      "kept": "Target 1 Fish/Sea Serpent/Aqua face-up monster: +1000 ATK.",
+      "dropped": [],
+      "deviation": "Temp stage (as code); printed has no duration."
+    },
+    {
+      "batch": "G9",
+      "cardId": "A_WINGBEAT_OF_GIANT_DRAGON",
+      "approved_text": "Return 1 Level 5 or higher Dragon-Type monster you control to the hand, and if you do, destroy all Spell and Trap Cards on the field.",
+      "kept": "Return 1 Level 5+ Dragon you control to hand; if you do, destroy all Spell and Trap cards on the field.",
+      "dropped": [],
+      "deviation": "The second step runs whenever the first finds a target (the gate guarantees one). This Spell is also on the field, so it is destroyed by the wipe, as the printed text says."
+    },
+    {
+      "batch": "G9",
+      "cardId": "CHAIN_STRIKE",
+      "approved_text": "Inflict 800 damage to your opponent.",
+      "kept": "Burn the opponent (currently fixed 800).",
+      "dropped": [
+        "400 x Chain Link scaling",
+        "Chain Link 2+ activation rule",
+        "Same-name-in-chain rule"
+      ],
+      "deviation": "Fixed 800, as the code does; the chain-link scaling is not expressible."
+    },
+    {
+      "batch": "G9",
+      "cardId": "DARK_CITY_AT_MIDNIGHT",
+      "approved_text": "During your Main Phase, if this card was activated this turn: You can add 1 Destiny HERO monster, or 1 card that mentions a Destiny HERO monster's card name, from your Deck to your hand. You can only use this effect of Dark City at Midnight once per turn.",
+      "kept": "On activation: add 1 Destiny HERO monster, or 1 card naming one, from the Deck to hand; once per turn.",
+      "dropped": [
+        "Warrior +300 ATK on a Level 8+ Destiny HERO summon",
+        "Deck summon on destruction"
+      ],
+      "deviation": "No Main Phase gate in the entry (the phase check is not in the skeleton)."
+    },
+    {
+      "batch": "G9",
+      "cardId": "DARK_CONTACT",
+      "approved_text": "Add 1 Dark Fusion from your Deck to your hand. (You can only activate this card once per turn.)",
+      "kept": "Mode B search for Dark Fusion, once per turn.",
+      "dropped": [
+        "Mode A: Fusion Summon of a Dark Fusion-summoned Fusion Monster (needs a fusion op)",
+        "Supreme King's Castle as a search target"
+      ],
+      "deviation": "Deviation: the Fusion mode is removed, and so is the Supreme King's Castle option. Designer should confirm which mode is kept."
+    },
+    {
+      "batch": "G9",
+      "cardId": "D_BURST",
+      "approved_text": "Target 1 face-up Spell you control; destroy it, and if you do, draw 1 card. You can only activate 1 D - Burst per turn.",
+      "kept": "Destroy 1 face-up Spell you control (targeted), then draw 1 card. Once per turn.",
+      "dropped": [
+        "Destiny HERO Special Summon after the draw (needs an 'if you control' check)",
+        "Second attack from the GY"
+      ],
+      "deviation": "The draw is not gated by 'if you do' beyond the target gate (the gate needs the target). The Destiny HERO Special Summon is dropped."
+    },
+    {
+      "batch": "G9",
+      "cardId": "D_FORCE",
+      "approved_text": "When this card is activated: You can add 1 Destiny HERO - Plasma from your Deck or GY to your hand.",
+      "kept": "On activation: add 1 Destiny HERO - Plasma from your Deck to your hand.",
+      "dropped": [
+        "Continuous Plasma rules (no draw, no targeting, ATK bonus, extra attack)",
+        "GY as a source (skeleton search is Deck only)"
+      ],
+      "deviation": "The GY source is dropped (searches the Deck only). Printed 'can' is made mandatory in the entry."
+    },
+    {
+      "batch": "G9",
+      "cardId": "E_EMERGENCY_CALL",
+      "approved_text": "Add 1 Elemental HERO monster from your Deck to your hand.",
+      "kept": "Search 1 E-HERO monster from the Deck (n1).",
+      "dropped": [],
+      "deviation": "SK_SEARCH is automatic: it takes the first matching card from the top of the Deck, with no menu. The code (and printed play) lets the player choose."
+    },
+    {
+      "batch": "G9",
+      "cardId": "GLADIATOR_PROVING_GROUND",
+      "approved_text": "Add 1 Level 4 or lower Gladiator Beast monster from your Deck to your hand.",
+      "kept": "Add 1 Level 4 or lower Gladiator Beast from Deck to hand.",
+      "dropped": [],
+      "deviation": "Automatic choice (first eligible in deck order), no menu."
+    },
+    {
+      "batch": "G10",
+      "cardId": "O_OVERSOUL",
+      "approved_text": "Target 1 Elemental HERO Normal Monster in your Graveyard; Special Summon that target.",
+      "kept": "Special Summon 1 E-HERO Normal monster from the GY (n1).",
+      "dropped": [],
+      "deviation": "Automatic: the newest eligible GY card, with no menu. The Archlord Kristya lock is C-only (confirm the skeleton summon respects it)."
+    },
+    {
+      "batch": "G10",
+      "cardId": "SPELL_GEAR",
+      "approved_text": "Special Summon up to 1 Ancient Gear Golem from your hand and up to 1 from your Deck, ignoring its Summoning conditions.",
+      "kept": "Special Summon up to 1 AG Golem from hand and up to 1 from Deck.",
+      "dropped": [
+        "Cost: send 3 Ancient Gear you control to the GY",
+        "Destroy all monsters except AG Golems",
+        "Normal Summon/Set lock until end of next turn"
+      ],
+      "deviation": "Printed send-3 cost, mass destroy and NS lock are dropped. Each summon step takes at most 1 (up to 1 from each zone). Golem chosen by card id, not by name."
+    },
+    {
+      "batch": "G10",
+      "cardId": "TWLIGHT_TWIN_DRAGONS",
+      "approved_text": "If you control Punishment Dragon: Target 1 Judgment Dragon in your GY; add it to your hand, then send the top 4 cards of your Deck to the GY.",
+      "kept": "Add 1 Judgment Dragon from the GY to hand, then mill 4.",
+      "dropped": [
+        "Lightsworn Deck-to-GY send branch (add Punishment Dragon, banish top 4)"
+      ],
+      "deviation": "SK_ADD_FROM_GY picks the newest Judgment Dragon automatically (the code uses a menu, twlight_twin_dragons.c:85-132)."
+    },
+    {
+      "batch": "G10",
+      "cardId": "ANCIENT_GEAR_TANK",
+      "approved_text": "When this card is destroyed and sent to the Graveyard: Inflict 600 damage to your opponent.",
+      "kept": "Destroy-burn 600 to the opponent.",
+      "dropped": [
+        "Equip +600 ATK (equip link is legacy C, not a skeleton op)"
+      ],
+      "deviation": "Equip ATK bonus stays in legacy C (dynamic_equip.c); the entry carries only the destroy burn."
+    },
+    {
+      "batch": "G10",
+      "cardId": "NEO_SPACE",
+      "approved_text": "Elemental HERO Neos you control gain 500 ATK.",
+      "kept": "+500 ATK to Elemental HERO Neos.",
+      "dropped": [
+        "+500 ATK to Fusion Monsters that list Neos",
+        "End Phase Extra Deck return exception"
+      ],
+      "deviation": "Fusion Monsters that list Neos are not in this entry (no filter by a fusion recipe)."
+    },
+    {
+      "batch": "G10",
+      "cardId": "GIFT_CARD",
+      "approved_text": "Your opponent gains 3000 Life Points.",
+      "kept": "Opponent gains 3000 LP when activated at the start of their turn.",
+      "dropped": [],
+      "deviation": "Timing is the turn start in both the legacy code and the skeleton (the printed text has no timing)."
+    },
+    {
+      "batch": "E1",
+      "cardId": "DEDICATION_THROUGH_LIGHT_AND_DARKNESS",
+      "approved_text": "Tribute 1 Dark Magician; Special Summon 1 Dark Magician of Chaos from your hand, Deck, or Graveyard.",
+      "kept": "Tribute Dark Magician (card id); Special Summon Dark Magician of Chaos from HAND, DECK, GRAVEYARD (the first zone in that order with a copy).",
+      "dropped": [],
+      "deviation": "The spell goes to the Graveyard after the steps (generated SK_DESTROY_SELF), where the legacy destroyed it first. The legacy also needed a free monster zone before the Tribute; the skeleton frees one by the Tribute."
+    },
+    {
+      "batch": "E1",
+      "cardId": "DIVINE_SANCTUARY",
+      "approved_text": "Battle damage to the controller of a Fairy monster from a battle involving that monster becomes 0.",
+      "kept": "Battle damage to the controller of a Fairy is 0 (RULE BATTLE_DAMAGE_ZERO_FOR_TYPE, param FAIRY, read while the custom Field Spell is active).",
+      "dropped": [
+        "500 ATK penalty on non-Fairy monsters (legacy divine_sanctuary.c)",
+        "One-less-Tribute override for Fairy monsters (legacy tribute_hooks.c)"
+      ],
+      "deviation": "Follows description.pages, not the legacy popup. popup_1 changed to the approved text. The Field Spell activation file (field_spell_effects/divine_sanctuary.c) and the field lifecycle line (field_spell_effect_hooks.c) stay; the activated-zone check is inline in duel_activated_backrow.c."
+    },
+    {
+      "batch": "E1",
+      "cardId": "ELEMENTAL_HERO_VOLTIC",
+      "approved_text": "When this card inflicts battle damage to your opponent: You can target 1 of your banished Elemental HERO monsters; Special Summon that target.",
+      "kept": "Battle damage it inflicts: Special Summon the first banished Elemental HERO (SK_SPECIAL_SUMMON from BANISHED).",
+      "dropped": [],
+      "deviation": "Optional row: the player may decline (legacy summoned automatically). No pick, as the legacy (first match in list order)."
+    },
+    {
+      "batch": "E1",
+      "cardId": "GRAVEKEEPERS_COMMANDANT",
+      "approved_text": "You can discard this card to the Graveyard; add 1 Necrovalley from your Deck to your hand.",
+      "kept": "Hand activation: discard it (cost), add Necrovalley from the Deck.",
+      "dropped": [],
+      "deviation": "HAND_IGNITION (opt false, the text has no once-per-turn sentence). The legacy hook was the player's hand A press only; the AI now uses it in its own turn."
+    },
+    {
+      "batch": "E1",
+      "cardId": "HECATRICE",
+      "approved_text": "You can discard this card to the GY; add 1 Valhalla, Hall of the Fallen from your Deck to your hand.",
+      "kept": "Hand activation: discard it (cost), add Valhalla from the Deck.",
+      "dropped": [],
+      "deviation": "HAND_IGNITION (opt false). The legacy hook was the player's hand A press only; the AI now uses it in its own turn."
+    },
+    {
+      "batch": "E1",
+      "cardId": "HERALD_OF_CREATION",
+      "approved_text": "Once per turn: You can discard 1 card, then target 1 Level 7 or higher monster in your Graveyard; add that target to your hand.",
+      "kept": "Once per turn: discard 1 card (pick), then add a Level 7+ monster from the Graveyard (pick).",
+      "dropped": [],
+      "deviation": "The legacy herald_of_creation.c was never wired (no caller), so the card had no effect before. AI pick: first match, newest first (SK_ADD_FROM_GY); legacy was the highest-ATK match."
+    },
+    {
+      "batch": "E2",
+      "cardId": "SOLAR_RECHARGE",
+      "approved_text": "Discard 1 Lightsworn monster; draw 2 cards, then send the top 2 cards of your Deck to the GY.",
+      "kept": "Discard a Lightsworn monster (exact, pick; filter MONSTER name_contains 'Lightsworn'), draw 2, mill 2.",
+      "dropped": [],
+      "deviation": "The discard gate and the name test are the legacy ones (a Lightsworn monster in hand; substring 'Lightsworn'). Replaces spell_effects/solar_recharge.c."
+    },
+    {
+      "batch": "E2",
+      "cardId": "TRADE_IN",
+      "approved_text": "Discard 1 Level 8 monster; draw 2 cards.",
+      "kept": "Discard a Level 8 monster (exact, pick; filter MONSTER level_min 8 and level_max 8), draw 2.",
+      "dropped": [],
+      "deviation": "Exactly Level 8, as the legacy TRADE_IN_DISCARD_LEVEL test. Replaces spell_effects/trade_in.c."
+    },
+    {
+      "batch": "E2",
+      "cardId": "VALHALLA_HALL_OF_THE_FALLEN",
+      "approved_text": "Once per turn: You can Special Summon 1 Fairy monster from your hand. You must control no monsters to activate and to resolve this effect.",
+      "kept": "ACTIVATE (stays on the field, no steps); SPELL_IGNITION once per turn: SK_REQUIRE no_own_monster, then SK_SPECIAL_SUMMON 1 FAIRY from HAND (pick).",
+      "dropped": [],
+      "deviation": "The ignition is a second activation of the placed Spell (the E2 Spell model, as Call of the Mummy). The legacy resolved it during the placement. Replaces spell_effects/valhalla_hall_of_the_fallen.c and its code_8043EF4 / code_803F02C hook sites."
+    },
+    {
+      "batch": "E2",
+      "cardId": "WATERHAZARD",
+      "approved_text": "Once per turn: You can Special Summon 1 Level 4 or lower WATER monster from your hand. You must control no monsters to activate and to resolve this effect.",
+      "kept": "ACTIVATE (stays on the field, no steps); SPELL_IGNITION once per turn: SK_REQUIRE no_own_monster, then SK_SPECIAL_SUMMON 1 WATER Level 4 or lower from HAND (pick).",
+      "dropped": [],
+      "deviation": "As Valhalla: the ignition is a second activation of the placed Spell, not resolved during the placement. Replaces spell_effects/waterhazard.c (its card_hooks.c stays-on-field entry removed)."
+    },
+    {
+      "batch": "B1",
+      "cardId": "ANCIENT_GEAR_SOLDIER",
+      "approved_text": "If this card attacks, your opponent cannot activate any Spell/Trap Cards until the end of the Damage Step.",
+      "kept": "While this monster is the attacker (from the declaration to the end of the Damage Step), the opponent cannot activate Spells or Traps (RULE ATTACK_LOCKS_OPP_SPELL_TRAP, bit 39).",
+      "dropped": [],
+      "deviation": "The legacy lock skipped the attack-window Trap check only (Traps, declaration only). The converted lock also refuses Spells until the Damage Step ends, as the text says. The other Ancient Gear cards (Beast, Knight, Engineer, Gadjiltron Dragon, Golem) keep the shared AncientGear_AttackerBlocksOppSpellTrap check."
+    },
+    {
+      "batch": "INF2",
+      "cardId": "H_HEATED_HEART",
+      "approved_text": "Target 1 face-up monster you control; until the end of this turn, it gains 500 ATK, and if it attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
+      "kept": "Picked face-up monster you control gets +500 ATK until the End Phase (SK_STAT_DELTA pick UNTIL_EOT, who SELF); PIERCING bind on the same monster until the End Phase (SK_BIND target PICKED).",
+      "dropped": [],
+      "deviation": "Legacy was an equip that stayed on the field. The approved text (until end of turn) wins. The piercing battle damage is not yet proven in the emulator (see INF2 notes)."
+    },
+    {
+      "batch": "INF3",
+      "cardId": "CONVERT_CONTACT",
+      "approved_text": "If you control no monsters: Send 2 Neo-Spacian monsters (1 from your hand and 1 from your Deck) to the GY, then draw 2 cards.",
+      "kept": "The whole Spell: no_own_monster gate, a hand Neo-Spacian pick sent to the GY (SK_DISCARD pick), a Deck Neo-Spacian pick (SK_SEND_FROM_DECK), draw 2.",
+      "dropped": [],
+      "deviation": "The hand send is a discard path (it also counts as a discard, which no card here reads). The legacy Deck pick and the spell destroy are the generic resolve."
+    },
+    {
+      "batch": "INF3",
+      "cardId": "DARK_GREPHER",
+      "approved_text": "You can Special Summon this card (from your hand) by discarding 1 Level 5 or higher DARK monster. Once per turn: You can discard 1 DARK monster; send 1 DARK monster from your Deck to the GY.",
+      "kept": "Once per turn IGNITION: discard a DARK monster from the hand (pick), then send a DARK monster from the Deck (pick). Hand Special Summon stays in C (activated_effects/dark_grepher.c).",
+      "dropped": [],
+      "deviation": "The legacy Deck mill took the first DARK monster; the pick lets the player choose (and the AI takes the first match). The hand Special Summon is unchanged."
+    },
+    {
+      "batch": "INF3",
+      "cardId": "VIPERS_REBIRTH",
+      "approved_text": "Activate only if all monsters in your Graveyard are Reptile-Type. Select 1 non-Tuner monster in your Graveyard. Special Summon it. Destroy it during the End Phase.",
+      "kept": "The whole Spell: SK_REQUIRE gy_all (Reptile-Type), a Graveyard pick of a non-Tuner monster (SK_SPECIAL_SUMMON pick from GRAVEYARD), and SK_DESTROY_AT_END_PHASE target LAST_CARD.",
+      "dropped": [],
+      "deviation": "The legacy StampedZone state (gVipersStampRow/Col/Id) is removed; the cell record is gEffectDelayedDestroyIds, cleared when the cell is cleared."
+    },
+    {
+      "batch": "INF4",
+      "cardId": "ARMAGEDDON_KNIGHT",
+      "approved_text": "When this card is Summoned: You can send 1 DARK monster from your Deck to the GY.",
+      "kept": "ON_SUMMON optional row: SK_SEND_FROM_DECK pick (MONSTER, SHADOW), the player picks on the Deck menu; the AI takes the first match in Deck order.",
+      "dropped": [],
+      "deviation": "Legacy sent the first DARK monster from the Deck automatically at the next permanent scan (zone flag unk4). The row now fires on the Summon itself, asks \"You can\" (Yes/No; the AI accepts) and lets the player pick. The AI choice (first match in Deck order) is the legacy choice."
+    },
+    {
+      "batch": "INF4",
+      "cardId": "IOFIEL",
+      "approved_text": "When Summoned, send 1 Level 1 Fairy-Type monster from your Deck to the Graveyard to gain 1000 ATK.",
+      "kept": "ON_SUMMON: SK_SEND_FROM_DECK pick (MONSTER, FAIRY, level 1), then SK_STAT_DELTA ATK +1000 LASTING on this card (the +1000 stays while Iofiel is on the field).",
+      "dropped": [],
+      "deviation": "Legacy gained two Stages (500 each) through TEMP stages, which ResetTempStagesForAllCards clears at the next permanent scan. The row is a LASTING ATK delta, so the +1000 holds while Iofiel stays on the field. The AI pick is the first Level 1 Fairy in Deck order; the legacy AI took the lowest ATK. Legacy Skill Drain negation is now the central skeleton check (INF4 engine fix 2)."
+    },
+    {
+      "batch": "INF4",
+      "cardId": "SERAPHIM_BLASTER",
+      "approved_text": "Gains 300 ATK for each other Fairy monster on the field.",
+      "kept": "PERMANENT SCAN: SK_STAT_DELTA ATK 300 on this card, per BOTH Fairy monsters, exclude_self.",
+      "dropped": [],
+      "deviation": "Legacy recounted on every stat read (dynamic zone stat). The scan recounts at every action and at every battle resolution (INF4 engine fix 1), so the drop after a battle is immediate. A Fairy removed by an effect in the middle of an action is counted again at the end of that action."
+    },
+    {
+      "batch": "INF4",
+      "cardId": "SHATIEL",
+      "approved_text": "For every other Fairy on your side of the field, your Fairy monsters gain 400 ATK and DEF.",
+      "kept": "PERMANENT SCAN: SK_STAT_DELTA BOTH 400 on your Fairy monsters (who SELF, Fairy), per SELF monsters Fairy exclude_self.",
+      "dropped": [],
+      "deviation": "Legacy counted Fairies in Shatiel's row and recounted on every stat read. The scan counts the same way and reruns after a battle. Legacy counted face-down Fairies too, and so does the row (no face-up filter on the count)."
+    },
+    {
+      "batch": "INF4",
+      "cardId": "THE_A_FORCES",
+      "approved_text": "All Warrior-Type monsters you control gain 200 ATK for each Warrior or Spellcaster-Type monster you control.",
+      "kept": "ACTIVATE (stays_on_field, no steps) for the placement, and PERMANENT SCAN: SK_STAT_DELTA ATK 200 on your face-up Warriors, per your face-up Warrior or Spellcaster monsters.",
+      "dropped": [],
+      "deviation": "Legacy spell_effects/the_a_forces.c was an activation with an on-the-fly stat overlay. The count includes the Warrior itself, as the legacy did. Two rows (ACTIVATE and PERMANENT) for the one card, as Mage Power and United We Stand have."
+    },
+    {
+      "batch": "INF5",
+      "cardId": "POT_OF_AVARICE",
+      "approved_text": "Target 5 monsters in your GY; shuffle all 5 into the Deck, then draw 2 cards.",
+      "kept": "SPELL ACTIVATE row: SK_RETURN_TO_DECK zone GRAVEYARD pick count 5 (MONSTER filter, the human's Graveyard menu; the AI takes the five lowest-ATK monsters), then SK_DRAW 2.",
+      "dropped": [],
+      "deviation": "Legacy took the five most recent monsters with no choice; the approved text says Target, so the player chooses. The AI choice is the lowest-ATK five, not the most recent. The legacy file is unreachable now but still in place (its removal needs approval)."
+    },
+    {
+      "batch": "INF6",
+      "cardId": "ELEMENTAL_HERO_HEAT",
+      "approved_text": "This card gains 200 ATK for each Elemental HERO monster you control.",
+      "kept": "PERMANENT SCAN row: SK_STAT_DELTA ATK 200 this_card, per SELF MONSTERS (face-up), filter MONSTER name_contains Elemental HERO (counts itself).",
+      "dropped": [],
+      "deviation": "Face-down HERO monsters no longer count (the text says face-up monsters you control). Legacy permanent_effects/elemental_hero_heat.c deleted."
+    },
+    {
+      "batch": "INF6",
+      "cardId": "GOLDEN_HOMUNCULUS",
+      "approved_text": "This card gains 300 ATK and DEF for each card you have banished.",
+      "kept": "PERMANENT SCAN row: SK_STAT_DELTA BOTH 300 this_card, per SELF BANISHED (all banished cards).",
+      "dropped": [],
+      "deviation": "Base is the printed 1500/1500 (legacy showed base 0). Visible change. Legacy activated_effects/golden_homunculus.c and header deleted. Proven in layouts 452/453."
+    },
+    {
+      "batch": "INF6",
+      "cardId": "HELIOS_THE_PRIMORDIAL_SUN",
+      "approved_text": "This card's ATK and DEF are each equal to the number of removed from play monsters x 100.",
+      "kept": "PERMANENT SCAN row: SK_STAT_DELTA BOTH 100 this_card, per BOTH BANISHED, filter MONSTER.",
+      "dropped": [],
+      "deviation": "Counts both duelists' banished monsters (the legacy did too). Legacy activated_effects/helios_the_primordial_sun.c and header deleted. Proven in layouts 454/455."
+    },
+    {
+      "batch": "INF7",
+      "cardId": "VICTORIA",
+      "approved_text": "Once per turn: You can target 1 Dragon-Type monster in your opponent's Graveyard; Special Summon that target to your side of the field. Your opponent cannot target face-up Fairy-Type monsters for attacks, except this one.",
+      "kept": "IGNITION row: SK_SPECIAL_SUMMON from GRAVEYARD, from_who OPP, pick, filter DRAGON. RULE grant CANNOT_BE_ATTACKED to your other face-up Fairy monsters.",
+      "dropped": [],
+      "deviation": "The Fairy lock is field-wide (the legacy checked only Victoria's own row). IGNITION proven in layouts 456/457; the grant proven in layouts 474-476; the AI IGNITION not seen in layout 473. Legacy activated_effects/victoria.c, include/victoria.h and the attack-zone check deleted."
+    },
+    {
+      "batch": "INF7",
+      "cardId": "SUBSTITOAD",
+      "approved_text": "You can Tribute 1 monster to Special Summon 1 Frog monster from your Deck, except Frog the Jam. Frog monsters, except Frog the Jam, cannot be destroyed by battle.",
+      "kept": "IGNITION row: SK_TRIBUTE pick (any monster), then SK_SPECIAL_SUMMON from DECK, card_id TREEBORN_FROG. RULE grant CANNOT_BE_DESTROYED_BY_BATTLE to face-up TREEBORN_FROG.",
+      "dropped": [],
+      "deviation": "The legacy tribute was a destroy, not a real Tribute. The Frog filter is card_id (the pool's only Frog besides Frog the Jam). Legacy activated_effects/substitoad.c, include/substitoad.h and the battle-destroy hook deleted. Proven in layouts 458-461."
+    },
+    {
+      "batch": "INF7",
+      "cardId": "REAPER_SCYTHE_DREADSCYTHE",
+      "approved_text": "Equip only to Guardian Dreadscythe. It gains 500 ATK for each monster in the Graveyards.",
+      "kept": "SK_EQUIP stat_row (filter card_id GUARDIAN_DREADSCYTHE), ACTIVATE; PERMANENT SCAN SK_STAT_DELTA ATK 500 equipped, per BOTH GRAVEYARD MONSTER.",
+      "dropped": [
+        "the legacy DEF stages (1 stage per monster)"
+      ],
+      "deviation": "ATK only, as printed. The live count replaces the count taken at equip time; guardian_dreadscythe.c no longer applies the static stages. Proven in layouts 466-468."
+    },
+    {
+      "batch": "INF9",
+      "cardId": "ELEMENTAL_HERO_CAPTAIN_GOLD",
+      "approved_text": "You can discard this card to the Graveyard; add 1 Skyscraper from your Deck to your hand. If Skyscraper is not face-up on the field, destroy this card.",
+      "kept": "HAND_IGNITION (opt false): SK_DISCARD_SELF then SK_SEARCH count 1 for SKYSCRAPER; PERMANENT: while field_not CUSTOM_SKYSCRAPER, SK_DESTROY this_card (face-up only, as the legacy).",
+      "dropped": [
+        "popup_2 text 'Destroy this card.' (the PERMANENT row shows no text)"
+      ],
+      "deviation": "canActivate CanActivateELEMENTAL_HERO_CAPTAIN_GOLD (activated_effects/elemental_hero_captain_gold_gate.c): player's turn only (the legacy hand path was player-only, the AI never used it) and a Skyscraper in the Deck (the legacy gate). The legacy also refused the hand discard while Skyscraper was active; the approved text allows it, so the row does. The gate runs before the discard (EffectCond_SkeletonGate), so the cost is not paid without a Deck Skyscraper (layout 495). Legacy removed: permanent_effects/elemental_hero_captain_gold.c, its sPermanentEffects row, the code_8043EF4_hooks.c hand branch."
+    },
+    {
+      "batch": "INF9",
+      "cardId": "CYBERNETIC_MAGICIAN",
+      "approved_text": "You can discard 1 card to target 1 face-up monster on the field; that target's ATK becomes 2000 until the End Phase.",
+      "kept": "IGNITION: SK_DISCARD SELF count 1 pick (the hand menu), then SK_STAT_DELTA ATK set_to 2000, UNTIL_EOT, who BOTH, pick, face-up monsters.",
+      "dropped": [],
+      "deviation": "New block: set_to N with pick (effect_skeleton_ops.c StatDeltaOp, the pick branch: N minus the picked monster's final ATK). The legacy's 500-point temp stages gave 2200 from a 1700 base; the exact change gives 2000. The AI pick is the legacy AiPickTarget (highest final ATK of both sides, the opponent's row first on a tie; StatDeltaSetToAiPick). Once per turn as the skeleton IGNITION (OPT). Legacy removed: activated_effects/cybernetic_magician.c and the monster-effect branch."
+    },
+    {
+      "batch": "INF9",
+      "cardId": "MORAY_OF_GREED",
+      "approved_text": "Shuffle 2 WATER monsters from your hand into the Deck, then draw 3 cards.",
+      "kept": "ACTIVATE SPELL: SK_RETURN_TO_DECK zone HAND, who SELF, count 2, exact, pick, filter MONSTER AQUA (the hand menu, one card after another, the Deck shuffled), then SK_DRAW 3.",
+      "dropped": [],
+      "deviation": "New block: exact and SELF pick for SK_RETURN_TO_DECK HAND (effect_skeleton_ops.c ReturnHandToDeckPickSelf, ReturnHandToDeckFor exact, and the gate counts count matches). The AI takes the first two matches by column (the legacy). Each card goes to the top of the Deck in turn, and PutCardOnTopOfDeck shuffles the undrawn part after each (the legacy shuffled once, after both): the same distribution, a different random sequence. Legacy removed: spell_effects/moray_of_greed.c and its gate and dispatch rows."
+    },
+    {
+      "batch": "INF18",
+      "cardId": "ZERADIAS_HERALD_OF_HEAVEN",
+      "approved_text": "You can discard this card to the GY; add 1 The Sanctuary in the Sky from your Deck to your hand. If The Sanctuary in the Sky is not on the field, destroy this card.",
+      "kept": "HAND_IGNITION (opt false, canActivate player-turn gate): SK_DISCARD_SELF then SK_SEARCH count 1 for THE_SANCTUARY_IN_THE_SKY; PERMANENT while field_not CUSTOM_SANCTUARY_IN_THE_SKY: SK_DESTROY this_card.",
+      "dropped": [],
+      "deviation": "The discard is a discard (SK_DISCARD_SELF), not the legacy Duel_DestroyZone (Sangan-style triggers see a discard). The Sanctuary test is the active custom field, not a face-up backrow (the Captain Gold shape). The AI never used the legacy hand path (the monster gate returned FALSE), so the player-turn gate keeps it.",
+      "proof": "Layouts 581 (hand yes), 582 (Dark Magician on top control), 583 (field destroy), 584 (Sanctuary field control)."
+    },
+    {
+      "batch": "INF18",
+      "cardId": "KING_OF_THE_SWAMP",
+      "approved_text": "You can discard this card to the Graveyard; add 1 Polymerization from your Deck to your hand.",
+      "kept": "HAND_IGNITION (opt false, canActivate player-turn gate): SK_DISCARD_SELF then SK_SEARCH count 1 for POLYMERIZATION.",
+      "dropped": [
+        "substitute clause (first sentence of the text) not implemented, as before"
+      ],
+      "deviation": "No legacy row (the card had no effect). The AI cannot use it (player-turn gate, Captain Gold shape; designer decision).",
+      "proof": "Layouts 587 (hand yes), 588 (Dark Magician on top control)."
+    },
+    {
+      "cardId": "ANCIENT_GEAR",
+      "approved_text": "If you control an Ancient Gear, you can Special Summon this card (from your hand) in face-up Attack Position.",
+      "kept": "HAND_IGNITION (opt false, canActivate player-turn gate): SK_REQUIRE own_monster name_contains \"Ancient Gear\"; SK_SPECIAL_SUMMON from HAND count 1 (card_id ANCIENT_GEAR), default face-up Attack.",
+      "dropped": [],
+      "deviation": "The row does not require the Ancient Gear to be face-up (the legacy ControlsAncientGearMonster did not check it; the text does not either). The Archlord Kristya lock and the empty zone are checked by the summon step (as the legacy). The AI never used the legacy hand summon; the player-turn gate keeps that.",
+      "proof": "Layouts 592 (yes), 593 (Kuriboh control), 594 (AI Ancient Gear control).",
+      "batch": "INF18"
+    },
+    {
+      "cardId": "NEO_SPACIAN_FLARE_SCARAB",
+      "approved_text": "Gains 400 ATK for each Spell/Trap your opponent controls.",
+      "kept": "PERMANENT SK_STAT_DELTA ATK 400 SCAN this_card, per who OPP zone SPELL_TRAP.",
+      "dropped": [],
+      "deviation": "None in value. The legacy counted the opponent backrow slots (face-up or face-down, not monsters); the per counts the same zone.",
+      "proof": "Layouts 595 (800) and 596 (control, 0).",
+      "batch": "INF18"
+    },
+    {
+      "cardId": "ELEMENTAL_HERO_KNOSPE",
+      "approved_text": "Each time this card inflicts Battle Damage to your opponent: It gains 100 ATK and loses 100 DEF. While you control another face-up Elemental HERO monster, your opponent cannot target this card for an attack, and this card can attack your opponent directly.",
+      "kept": "ON_BATTLE_DAMAGE (no optional, no opt): SK_STAT_DELTA ATK +100 LASTING this_card, then SK_STAT_DELTA DEF -100 LASTING this_card. RULE CANNOT_BE_ATTACKED and DIRECT_ATTACK, while self_controls_monster (MONSTER, name_contains Elemental HERO, face_up_only; the owner is excluded, so 'another').",
+      "dropped": [],
+      "deviation": "(1) The legacy HERO test read zone->isFaceUp, which is 0 for an Attack Position monster until the End Phase flip; the row reads the face-up rule of the effects (EffectZone_IsFaceUpForEffects), so a HERO Summoned this turn now gives Knospe its protection, as the text says. (2) The legacy applied the stage in the AI simulation too; the ON_BATTLE_DAMAGE event is not emitted in the simulation (gHideEffectText), as for every battle-damage row, so the AI's predicted Knospe stat does not include the gain. (3) The legacy direct-attack popup (ActivatePermanentEffectCardText from TryShowElementalHeroKnospeDirectAttackText) is dropped, as for every RULE row. The battle popup is the trigger's SHOW_TEXT (popup_1). (4) The legacy capped the stage at 127 hits; the row has no cap (ATK is clamped to s16, DEF floors at 0 as before). (5) The name test is the same substring as Duel_IsElementalHeroCard (\"Elemental HERO\"), so Evil HERO is not matched, as the legacy.",
+      "proof": "Layouts 597 to 603 (inf19_1 to inf19_7): 597 battle (LP 7400, ATK cell +100, DEF cell -100), 598 control (Kuriboh: LP 7700, both cells 0), 599 persistence after the turn change (+100 / -100 at the AI turn and the next turn), 600 direct attack with Bubbleman (LP 7400, Knospe attacks an empty AI column), 601 control without Bubbleman (no attack, LP 8000), 602 Knospe refused as a target with Bubbleman (no battle, both LP 8000), 603 control without Bubbleman (the Kuriboh attack goes through).",
+      "batch": "INF19"
+    },
+    {
+      "cardId": "ELEMENTAL_HERO_POISON_ROSE",
+      "approved_text": "Each time this card inflicts Battle Damage to your opponent: It gains 200 ATK and loses 200 DEF. Your opponent can only target Elemental HERO Poison Rose for attacks.",
+      "kept": "ON_BATTLE_DAMAGE (no optional, no opt): SK_STAT_DELTA ATK +200 LASTING this_card, then SK_STAT_DELTA DEF -200 LASTING this_card. RULE MUST_BE_ATTACKED (no while: the rule holds while the card is face-up, as the zone rule reader requires).",
+      "dropped": [],
+      "deviation": "(1) The legacy forced-attack test read zone->isFaceUp, which is 0 for an Attack Position monster until the End Phase flip; the rule reads face-up for effects (EffectZone_IsFaceUpForEffects), so a Rose Special Summoned this turn now forces the attacks, as the text says. (2) The legacy stage is not applied in the AI simulation (ON_BATTLE_DAMAGE is not emitted there, gHideEffectText), as for every battle-damage row. (3) The legacy stage cap (127 hits) is not kept; DEF floors at 0 as before. (4) The forced-attack rule is read by the same helpers as the legacy (Duel_GetForcedAttackTarget, Duel_MonsterMayBeAttacked, Duel_ForcedAttackBlocksDirect), so the human and AI attack paths refuse the same targets. The Rose's own summon restriction (Rose Bud only) is not touched.",
+      "proof": "Layouts 604 to 610 (inf19_8 to inf19_14): 604 the Rose can be attacked (battle: player LP 6400, the Kuriboh is destroyed); 605 the Kuriboh behind it is refused (no battle); 606 control with no Rose (battle goes ahead); 607 direct attack refused while the Rose stands (AI LP 8000); 608 control with no Rose (direct attack, AI LP 7700); 609 battle damage (AI LP 6100, ATK cell +200, DEF cell -200); 610 control with Kuriboh (LP 7700, both cells 0).",
+      "batch": "INF19"
+    },
+    {
+      "cardId": "COURT_OF_JUSTICE",
+      "approved_text": "Once per turn: You can Special Summon 1 Fairy-Type monster from your hand. You must control a face-up Level 1 Fairy-Type monster to activate and to resolve this effect. You can only activate the effect of one Court of Justice per turn.",
+      "kept": "ACTIVATE (stays_on_field, no steps). SPELL_IGNITION (stays_on_field, opt true): SK_REQUIRE own_monster {MONSTER, FAIRY, level_max 1, face_up_only}, then SK_SPECIAL_SUMMON from HAND count 1, pick, filter MONSTER FAIRY (the Valhalla shape, E2).",
+      "dropped": [],
+      "deviation": "(1) Timing (the Valhalla shape, E2): the legacy resolved the summon during the Spell's activation from the hand (when the conditions held) and during the hand placement of a Fairy; the printed effect is activated from the field, so the summon is a second activation of the placed Spell. The hand activation no longer summons (layout 613). (2) The legacy AI used the activation-time summon; the AI now uses the field ignition (layout 615: the AI Special Summons Guardian Angel Joan from its hand; the control 616 does not). (3) 'Only one Court per turn' is the per-entry OPT shared by copies (the same card name). (4) The legacy's hand-placement lock (the Fairy hand cards locked until the ignition was available) is removed with the legacy; a hand Fairy is placed normally.",
+      "proof": "Layouts 611 to 616 (inf19_15 to inf19_20): 611 ignition (Dancing Elf, a face-up Level 1 Fairy, on the field; Dark Witch summoned from the hand); 612 control with Kuriboh (no summon, Dark Witch stays in hand); 613 hand activation (Court placed, Dark Witch stays in hand); 614 once per turn (one summon; the second ignition is refused, Dancing Elf stays in hand); 615 AI turn (the AI Special Summons Guardian Angel Joan from its hand, Court face-up on the AI backrow); 616 AI control without the Court (no Joan).",
+      "batch": "INF19"
+    },
+    {
+      "cardId": "ELEMENTAL_HERO_BUBBLEMAN",
+      "approved_text": "If this is the only card in your hand, you can Special Summon it (from your hand). When this card is Summoned: You can draw 2 cards. You must control no other cards and have no cards in your hand to activate and to resolve this effect.",
+      "kept": "HAND_IGNITION (opt false, no canActivate): SK_REQUIRE hand_max 1 (the card is the only one in hand), then SK_SPECIAL_SUMMON from HAND count 1 (card_id ELEMENTAL_HERO_BUBBLEMAN). ON_SUMMON (optional, all summon modes): SK_REQUIRE hand_max 0, SK_REQUIRE no_other_own_cards (the new INF19 key: no other monster and no Spell/Trap zone card of the controller, the source excluded), then SK_DRAW 2.",
+      "dropped": [
+        "The legacy field-menu effect (activated_effects/elemental_hero_bubbleman.c, MONSTER_EFFECT_BUBBLEMAN): a draw 2 usable at any time in the Main Phase while Bubbleman is alone on the field with an empty hand. The approved text has no such effect (it is a Summon trigger plus the hand Special Summon), so the legacy menu effect is not kept. The designer note in the research (inf9_research.md, item 4) named this loss; the text is followed."
+      ],
+      "deviation": "(1) The draw is a Summon trigger, so it fires after any Summon of Bubbleman (Normal, Tribute, Special) when the conditions hold, as the text says. (2) The hand Special Summon is HAND_IGNITION: with Bubbleman alone in hand, A on it Special Summons it (the Normal Summon choice is not offered), as for the other HAND_IGNITION cards (Ancient Gear, INF18). (3) Neither the hand Special Summon nor the Summon draw is player-only: the legacy had neither, and the text does not restrict them, so the AI may now use both. (4) The 'to activate and to resolve' clause: the SK_REQUIRE steps are script steps (RequireHolds runs when the script resolves), so the requirement is checked again at resolve; not separately tested (the layouts test the activation). (5) The field Spell is not one of 'the cards you control' (it is not in a monster or Spell/Trap zone of the row).",
+      "proof": "Layouts 617 to 619 (inf19_21 to inf19_23): 617 Bubbleman alone in hand is Special Summoned to row 2 col 0 and the optional draw adds 2 cards to the hand (hand: 2 cards); 618 control with Kuriboh also in hand: no Special Summon (Bubbleman and Kuriboh stay in hand); 619 control with Kuriboh face-up on the field: Bubbleman is Special Summoned (the hand is alone) but no draw (the hand stays empty; no other own card is allowed).",
+      "batch": "INF19"
+    },
+    {
+      "cardId": "DESTINY_HERO_DISK_COMMANDER",
+      "approved_text": "If this card is Special Summoned from the GY: You can draw 2 cards. You can only use this effect of Destiny HERO - Disk Commander once per Duel.",
+      "kept": "ON_SUMMON, summon_mode SPECIAL, summon_from GRAVEYARD, optional (the controller decides), once_per_duel (per entry and per fixed duelist), SK_DRAW SELF 2.",
+      "dropped": [
+        "The legacy stand-in: the once-per-turn EffectOpt mark and the any-placement trigger (activated_effects/destiny_hero_disk_commander.c, TryDestinyHeroDiskCommanderOnMonsterPlacement). The per-turn mark is replaced by the once-per-Duel mark, as the text says."
+      ],
+      "deviation": "(1) The once per Duel is a per-entry mark (EffectOncePerDuel, keyed like OPT), not a shared bit: Exchange of the Spirit has its own mark. (2) The text clause 'Cannot be Special Summoned from the GY the turn this card was sent to the GY' is not built (neither the legacy nor the row checks it); see the INF20 section, unsure items.",
+      "proof": "Layouts 620 to 624 (inf20_1 to inf20_5): 620 Premature Burial (800 LP) Special Summons Disk Commander from the GY and draws 2 (mark count 1, key 0x8203); 621 control with Kuriboh in the GY: Kuriboh summoned, no draw; 622 turn 2 draw 2, Disk Commander destroyed by attacking Kuriboh, turn 4 Premature Burial again: summoned with no draw (count and mask unchanged); 623 Exchange of the Spirit after the Disk Commander use: LP 6200, both Graveyards swapped (the Exchange key 0x8233 has its own mark); 624 control Exchange without the Disk Commander: LP 7000, both Graveyards swapped.",
+      "batch": "INF20"
+    },
+    {
+      "cardId": "INSTANT_FUSION",
+      "approved_text": "Pay 1000 LP; Special Summon 1 Level 5 or lower Fusion Monster from your Extra Deck, but it cannot attack, also it is destroyed during the End Phase. (This is treated as a Fusion Summon.) You can only activate 1 Instant Fusion per turn.",
+      "kept": "ACTIVATE SPELL, opt. Cost: SK_REQUIRE lp_min 1000 and SK_CHANGE_LP -1000 (both cost: a player with 999 LP cannot activate it). SK_SPECIAL_SUMMON from EXTRA_DECK (count 1, filter FUSION, level_max 5, face-up Attack). SK_BIND LAST_CARD (binder false, CANNOT_ATTACK, until the turn boundary). SK_DESTROY_AT_END_PHASE LAST_CARD.",
+      "dropped": [
+        "The 'treated as a Fusion Summon' clause is not built (the legacy did not treat the summon as a Fusion Summon either)."
+      ],
+      "deviation": "(1) The Extra Deck pick is mandatory when more than one Level 5 or lower Fusion qualifies (the skeleton's PlayerPickExtraCard; the legacy's deck menu could be cancelled, which paid the LP and summoned nothing). (2) The lock is a monster lock (EFFECT_BIND_NO_BINDER) rather than a binder bind: a Spell that leaves the field cannot bind (INF7). (3) The Extra Deck is read as the player's active Extra Deck even with enable_extra_deck off (the legacy used the recipe list then).",
+      "proof": "Layouts 625 to 628 (inf20_6 to inf20_9): 625 LP 8000 to 7000, Flame Swordsman Special Summoned to row 2 col 0, the Extra Deck entry removed, the attack refused (AI LP stays 8000) and Flame Swordsman destroyed in the End Phase (Graveyard with Instant Fusion); 626 999 LP refused (Instant Fusion face-up on the backrow, LP 999, Extra Deck unchanged); 627 500 LP refused; 628 control: Flame Swordsman (placed by the layout) attacks the empty AI column: AI LP 8000 to 6200.",
+      "batch": "INF20"
+    },
+    {
+      "cardId": "EVIL_HERO_INFERNO_WING",
+      "approved_text": "Elemental HERO Avian + Elemental HERO Burstinatrix Must be Special Summoned with Dark Fusion and cannot be Special Summoned by other ways. If this card attacks a Defense Position monster, inflict piercing Battle Damage to your opponent. When this card destroys a monster by battle and sends it to the Graveyard: Inflict damage to your opponent equal to either the ATK or DEF (whichever is higher) of the destroyed monster in the Graveyard.",
+      "kept": "RULE PIERCING. ON_BATTLE_DESTROYS: SK_CHANGE_LP OPP, LAST_CARD MAX_ATK_DEF sign -1 (printed ATK and DEF of the destroyed monster, the higher one).",
+      "dropped": [
+        "The Dark Fusion summon restriction is not built (neither the legacy nor the row checks it)."
+      ],
+      "deviation": "The burn reads the printed ATK or DEF (card data), which is what the Graveyard holds. The legacy did the same (MaxAtkOrDef). The GY check is not a separate key: a battle-destroyed monster goes to the Graveyard.",
+      "proof": "Layouts 632 to 635 (inf20_13 to inf20_16): 632 piercing: Inferno Wing (2100) on Giant Soldier of Stone in DEF (2000): AI LP 8000 to 5900 (100 piercing + 2000 burn); 633 control with Flame Swordsman: AI LP 8000 (no piercing, the attacker takes 200); 634 Inferno Wing on Giant Soldier in ATK (1300): AI LP 5200 (800 battle + 2000 burn = the DEF, not the ATK); 635 control with Flame Swordsman: AI LP 7500 (500, no burn).",
+      "batch": "INF20"
+    },
+    {
+      "cardId": "LIGHTSWORN_BARRIER",
+      "approved_text": "When a Lightsworn monster you control is targeted for an attack: You can send the top 2 cards of your Deck to the Graveyard, then target the attacking monster; negate the attack.",
+      "kept": "TRAP_ON_ATTACK, stays_on_field (a continuous Trap), event_filter MONSTER name_contains Lightsworn (the attacked monster), SK_MILL SELF 2, SK_NEGATE_ATTACK.",
+      "dropped": [
+        "The legacy lock of the attacking monsters (LockMonsterCardsInRow) is replaced by the negation the text asks for."
+      ],
+      "deviation": "(1) The Trap is activated through the attack window (the player's choice, the 'You can' of the text), where the legacy mill and lock ran automatically on every attack and for the AI too. (2) The legacy turn-start activation of the Set Trap is not kept (the window activates it). (3) 'Your Deck' is the controller's Deck (the Trap's owner, the defender).",
+      "proof": "Layouts 629 to 631 (inf20_10 to inf20_12): 629 the AI Barrier (Set on its row 0) and Wulf, Lightsworn Beast (AI row 1) attacked by your Summoned Skull: the Barrier window fires, the AI Deck's top 2 (Blue-Eyes White Dragon, Dark Magician) go to its Graveyard, the attack is negated (LP 8000 both, Wulf and Skull stay); 630 the same board with Kuriboh attacked: no window, Kuriboh destroyed, AI LP 5800 (2200 battle damage), no mill; 631 no Barrier: the attack resolves (Summoned Skull, SHADOW-rule loss to Wulf LIGHT: destroyed with no damage, Wulf stays).",
+      "batch": "INF20"
+    }
+  ]
+}

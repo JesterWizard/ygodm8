@@ -1,0 +1,114 @@
+{
+  "comment": "ZEXAL-era conversion pass (2026-10-31): the designer-approved suggestion applied to each converted card (Escuridao and Magna Drago rounded to 500-ATK stages by designer decision).",
+  "cards": [
+    {
+      "batch": "Z1",
+      "cardId": "ELEMENTAL_HERO_ESCURIDAO",
+      "approved_text": "This card gains 500 ATK and DEF for each Elemental HERO monster in your Graveyard.",
+      "kept": "Continuous ATK gain per E-HERO in your Graveyard (one 500-ATK stage per E-HERO)",
+      "dropped": [],
+      "deviation": "100 ATK per E-HERO -> 500 ATK and DEF per E-HERO (rounded up to the 500 minimum, so 5x the printed gain). The stage also moves DEF by 500 per E-HERO, which the printed text does not give."
+    },
+    {
+      "batch": "Z1",
+      "cardId": "ELEMENTAL_HERO_NECROID_SHAMAN",
+      "approved_text": "When this card is Fusion Summoned: Target 1 monster your opponent controls; destroy that target, then Special Summon 1 monster from your opponent's Graveyard to their side of the field.",
+      "kept": "Fusion Summon: destroy 1 opponent monster, then revive 1 monster from the opponent's GY",
+      "dropped": [],
+      "deviation": "The printed revive is the player's choice from the opponent's GY. The skeleton takes the newest monster automatically (SK_SPECIAL_SUMMON has no pick). A full opponent monster row is a risk: the gate counts zones before the destroy (EffectSkeleton_StepFreesMonsterZone covers only SK_SEND_SELF_TO_GY). Please verify."
+    },
+    {
+      "batch": "Z1",
+      "cardId": "ELEMENTAL_HERO_BLAZEMAN",
+      "approved_text": "If this card is Normal or Special Summoned: You can add 1 Polymerization from your Deck to your hand.",
+      "kept": "On-summon: add 1 Polymerization from the Deck to hand",
+      "dropped": [
+        "IGNITION: discard 1 E-HERO to copy ATK, DEF and Attribute (cut to one effect)",
+        "Special Summon lock to Fusion Monsters (no code)"
+      ],
+      "deviation": "The printed 'You can' is optional. The skeleton adds it automatically, as the current code does."
+    },
+    {
+      "batch": "Z1",
+      "cardId": "ROCKET_HERMOS_CANNON",
+      "approved_text": "It can make a second attack during each Battle Phase.",
+      "kept": "",
+      "dropped": [
+        "Equip to 1 other face-up monster (EQUIP_LINK, not in the skeleton)",
+        "Piercing when attacking a Defense Position monster"
+      ],
+      "deviation": "EXTRA_ATTACK unlocks one more attack via the once-per-turn mark (docs, effect-data-system: 'EXTRA_ATTACK shares a bit with once-per-turn effects'), not a per-Battle-Phase unlock. Equip and piercing are dropped."
+    },
+    {
+      "batch": "Z1",
+      "cardId": "RETURN_OF_THE_DRAGON_LORDS",
+      "approved_text": "Target 1 Level 7 or 8 Dragon monster in your Graveyard; Special Summon it.",
+      "kept": "Target 1 Level 7 or 8 Dragon in your GY; Special Summon it",
+      "dropped": [
+        "If a Dragon you control would be destroyed, you can banish this card from the GY instead (replacement)"
+      ],
+      "deviation": "The player's choice from a GY menu (when several eligible Dragons) becomes the newest-first automatic pick. The GY-banish replacement is dropped."
+    },
+    {
+      "batch": "Z1",
+      "cardId": "THE_MELODY_OF_AWAKENING_DRAGON",
+      "approved_text": "Discard 1 card; add up to 2 Dragon monsters with 3000 or more ATK and 2500 or less DEF from your Deck to your hand.",
+      "kept": "Discard 1; add up to 2 Dragons with 3000+ ATK and 2500- DEF from Deck to hand",
+      "dropped": [],
+      "deviation": "The code lets the player pick the two Dragons from a Deck menu. SK_SEARCH takes the first matches from the top of the Deck automatically."
+    },
+    {
+      "batch": "Z1",
+      "cardId": "MICHAEL_THE_ARCH_LIGHTSWORN",
+      "approved_text": "Once per turn: You can pay 1000 LP, then target 1 card on the field; banish that target.",
+      "kept": "The once-per-turn LP banish (IGNITION). Fully expressible: SK_REQUIRE, pick banish, LP cost.",
+      "dropped": [
+        "Destroy trigger: shuffle other Lightsworn from GY and gain 300 LP each (michael:98-122)",
+        "End Phase mill 3 (michael:268-284, turn_effect_hooks.c:446)"
+      ],
+      "deviation": "Order: the entry picks the target first and pays 1000 LP after it, as the current C does (so a cancelled pick costs no LP). The printed text says pay first. The pick is a cursor choice; the AI picks automatically. Once per turn comes from the IGNITION OPT mark."
+    },
+    {
+      "batch": "Z1",
+      "cardId": "CORAL_DRAGON",
+      "approved_text": "Once per turn: You can discard 1 card, then target 1 card your opponent controls; destroy it.",
+      "kept": "The once-per-turn discard-then-destroy IGNITION.",
+      "dropped": [
+        "Leave-field draw 1 (coral_dragon.c:24-52, subscription 44-52)"
+      ],
+      "deviation": "The discard is a player pick (IGNITION cancel aborts) and the destroy is a cursor pick; the AI picks automatically. The FIELD zone includes monsters first, then Spells and Traps, as the C does. Gods are skipped by SK_DESTROY."
+    },
+    {
+      "batch": "Z1",
+      "cardId": "MAGNA_DRAGO",
+      "approved_text": "If this card inflicts battle damage to your opponent: It gains 500 ATK and DEF.",
+      "kept": "Permanent ATK gain per battle damage inflicted, one 500-ATK stage per hit.",
+      "dropped": [],
+      "deviation": "200 ATK per hit -> 500 ATK and DEF per hit (rounded up to the 500 minimum, 2.5x the printed gain). The stage also moves DEF by 500 per hit, which the printed text does not give."
+    },
+    {
+      "batch": "B1",
+      "cardId": "FORBIDDEN_LANCE",
+      "approved_text": "Target 1 face-up monster on the field; until the end of this turn, that target loses 800 ATK, but is unaffected by the effects of other Spells/Traps.",
+      "kept": "-800 ATK until the End Phase on the picked face-up monster (either side); the target cannot be affected by Spells until the End Phase (SK_BIND IMMUNE_TO_SPELLS, END_OF_TURN on the picked target); the Lance goes to the Graveyard.",
+      "dropped": [],
+      "deviation": "Spell immunity only, as the legacy (the legacy mark was read only by the Spell checks). The AI's pick is the automatic order (the opponent's side first, then monsters by final ATK), not the legacy's highest-ATK rule. The pick takes face-up monsters only (the legacy also took a face-down attack-position monster that was not yet flipped). Gods are skipped."
+    },
+    {
+      "batch": "B3",
+      "cardId": "THUNDER_END_DRAGON",
+      "approved_text": "Once per turn: You can detach 1 Xyz Material from this card; destroy all other monsters on the field.",
+      "kept": "Detach 1 Xyz Material as the cost (SK_DETACH_MATERIAL), then destroy all other monsters on both sides.",
+      "dropped": [],
+      "deviation": "Recorded late: converted in B3 (commit c52bc6c), recorded in INF2. Gods are skipped by SK_DESTROY."
+    },
+    {
+      "batch": "INF9",
+      "cardId": "ATLANTEAN_ATTACK_SQUAD",
+      "approved_text": "This card gains 800 ATK while you control a face-up Fish, Sea Serpent, or Aqua-Type monster other than this card.",
+      "kept": "PERMANENT row: SK_STAT_DELTA ATK 800, SCAN, this_card, with the while self_controls_monster (types FISH, SEA_SERPENT, AQUA; face_up_only).",
+      "dropped": [],
+      "deviation": "The legacy tested zone.isFaceUp, so a freshly Summoned Attack Position monster did not count until the end-of-turn flip; the skeleton face-up test (EffectZone_IsFaceUpForEffects) counts it. The stat is a SCAN, so it can read stale until the next action point (as INF6-8). The legacy file activated_effects/atlantean_attack_squad.c, its header, the sDynamicZoneStats row and the monster-effect branch are removed."
+    }
+  ]
+}

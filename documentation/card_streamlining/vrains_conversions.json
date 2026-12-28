@@ -1,0 +1,528 @@
+{
+  "comment": "VRAINS-and-later conversion pass (2026-10-31 to 2026-11-01): the suggestion applied to each converted card, batches V1 to V5. The designer approved the suggestions; final card texts may differ slightly where the drafted text did not match the entry (see the README section).",
+  "cards": [
+    {
+      "batch": "V1",
+      "cardId": "ELEMENTAL_HERO_SUNRISE",
+      "suggested_text": "If this card is Special Summoned: You can add 1 Miracle Fusion from your Deck to your hand.",
+      "kept": "search effect",
+      "dropped": [
+        "attack-declared destroy (the 'involving another HERO' condition)",
+        "200 ATK per Attribute (C stat)"
+      ],
+      "deviation": "ON_SUMMON fires for any summon mode; the card is always Special Summoned (Fusion), so no difference in practice. The attack-declared destroy is dropped."
+    },
+    {
+      "batch": "V1",
+      "cardId": "DESTINY_HERO_CELESTIAL",
+      "suggested_text": "When this card declares an attack: You can target 1 face-up Spell your opponent controls; destroy it, and if you do, inflict 500 damage to your opponent.",
+      "kept": "attack-declared Spell destroy + 500 damage",
+      "dropped": [
+        "GY banish and draw 2 (GY activation)",
+        "field menu duplicate of the attack effect"
+      ],
+      "deviation": "The 500 damage runs after the destroy in the same row; the gate guarantees the Spell exists, so the 'if you do' holds. The GY banish-draw is dropped."
+    },
+    {
+      "batch": "V1",
+      "cardId": "DESTINY_HERO_DESTROYER_PHOENIX_ENFORCER",
+      "suggested_text": "You can destroy both this card and 1 other card on the field.",
+      "kept": "monster-menu destroy of this card and 1 other card",
+      "dropped": [
+        "ATK loss on opponent monsters (stat, no op)",
+        "GY Special Summon on destruction (Standby delay)"
+      ],
+      "deviation": "Printed Quick Effect is an own-turn IGNITION here (code's timing). The GY summon and ATK loss are dropped. If no other card is on the field, the second step finds nothing (the gate counts this card)."
+    },
+    {
+      "batch": "V1",
+      "cardId": "DESTINY_HERO_DOMINANCE",
+      "suggested_text": "When this card destroys an opponent's monster by battle: You can draw 1 card.",
+      "kept": "battle-destroy draw",
+      "dropped": [
+        "Main Phase top-5 reorder (no op)",
+        "Up to 3 different-name Special Summon from GY (multi-pick)"
+      ],
+      "deviation": "The up-to-3 different-name GY Special Summon is dropped; the Main Phase reorder too."
+    },
+    {
+      "batch": "V1",
+      "cardId": "DESTINY_HERO_DREADNOUGHT_MASTER",
+      "suggested_text": "If this card is Special Summoned: You can add 2 Destiny HERO monsters from your Deck to your hand.",
+      "kept": "Special Summon search of 2 Destiny HERO monsters from the Deck",
+      "dropped": [
+        "'and/or cards that mention a Destiny HERO name' (the name filter only matches names)",
+        "ATK = total of others (C stat)"
+      ],
+      "deviation": "Only monsters with 'Destiny HERO' in the name (spells that mention the name are not matched). The code's EffectOpt mark is not in the printed text, so the entry has no limit."
+    },
+    {
+      "batch": "V1",
+      "cardId": "DESTINY_HERO_DRILLDARK",
+      "suggested_text": "If this card is Normal or Special Summoned: You can Special Summon 1 Destiny HERO monster from your hand with ATK less than or equal to this card's ATK.",
+      "kept": "summon: SS 1 D-HERO from hand with ATK <= 1600",
+      "dropped": [
+        "Piercing vs Defense Position (RULE PIERCING would also pierce ATK-position defenders; see deviation)"
+      ],
+      "deviation": "ATK cap is the fixed base ATK 1600 (printed cap is this card's current ATK). Piercing dropped."
+    },
+    {
+      "batch": "V1",
+      "cardId": "ELEMENTAL_HERO_MARINE_NEOS",
+      "suggested_text": "Once per turn: You can destroy 1 random card in your opponent's hand.",
+      "kept": "The IGNITION (random hand destroy), once per turn.",
+      "dropped": [
+        "The summon procedure text (summon procedure, C)"
+      ],
+      "deviation": "Printed 'destroy' is done as a random discard from the opponent's hand. Both put the card in the GY. The entry's SK_REQUIRE opp_hand_min 1 is a gate only."
+    },
+    {
+      "batch": "V1",
+      "cardId": "ELEMENTAL_HERO_SHINING_NEOS_WINGMAN",
+      "suggested_text": "If this card destroys a monster by battle: Inflict damage to your opponent equal to that monster's original ATK.",
+      "kept": "Nothing that works today (the code's destroy-by-Attribute count is not expressible).",
+      "dropped": [
+        "IGNITION destroy by Attribute count (dynamic count; not expressible)",
+        "+300 ATK per GY monster (no code)",
+        "Cannot be destroyed by card effects (no flag)"
+      ],
+      "deviation": "ON_BATTLE_DESTROYS fires only when one monster is destroyed and this card survives (the event is not emitted when both are destroyed), so a battle where both die does not deal the damage. The print has no such exception. The text is the printed clause only, not the destroy-by-Attribute effect."
+    },
+    {
+      "batch": "V1",
+      "cardId": "VISION_FUSION",
+      "suggested_text": "Fusion Summon 1 HERO Fusion Monster from your Extra Deck, using monsters from your hand or field as Fusion Material. You can only activate 1 Vision Fusion per turn.",
+      "kept": "The Fusion Summon with hand and field monsters",
+      "dropped": [
+        "Backrow monsters treated as Continuous Traps as materials (banished)"
+      ],
+      "deviation": "The printed clause that lets up to 2 Continuous-Trap monsters in the S/T Zone be banished as materials is not written (SK_FUSION_SUMMON takes monsters only). Once per turn is the ACTIVATE opt flag."
+    },
+    {
+      "batch": "V1",
+      "cardId": "VISION_HERO_FARIS",
+      "suggested_text": "Once per turn: You can add 1 other Vision HERO monster from your Deck to your hand.",
+      "kept": "The IGNITION add from the Deck (the one the code runs)",
+      "dropped": [
+        "Printed on-summon placement as a Continuous Trap",
+        "Extra Deck summon lock"
+      ],
+      "deviation": "Written as the code runs it (IGNITION from the Effect menu, not the printed on-summon). Faris copies in the Deck also match (the code excludes Faris by identity; the skeleton has no 'not this card' key for the Deck). Once per turn comes from the IGNITION default."
+    },
+    {
+      "batch": "V2",
+      "cardId": "THE_UNSTOPPABLE_EXODIA_INCARNATE",
+      "suggested_text": "During your Standby Phase: Lose 1000 LP.",
+      "kept": "Standby LP loss (the one working effect)",
+      "dropped": [
+        "Once per turn negate of Spell/Trap activations (no code, no op)",
+        "End Phase Set from Deck (no op)",
+        "ATK = LP during Damage Step (stays a C stat, not an entry)"
+      ],
+      "deviation": "Printed ATK = LP applies only during the Damage Step; the C stat applies it at all times (not in the entry). The negate and End Phase Set are dropped."
+    },
+    {
+      "batch": "V2",
+      "cardId": "BLUE_EYES_ALTERNATIVE_ULTIMATE_DRAGON",
+      "suggested_text": "Once per turn: You can target 1 card your opponent controls; destroy it.",
+      "kept": "IGNITION destroy",
+      "dropped": [
+        "Card-effect immunity (no flag)",
+        "Up to 3 cards branch (no material condition)",
+        "Cannot attack that turn (lock flag, not entry)"
+      ],
+      "deviation": "Drops the up-to-3 destroy when Blue-Eyes Alternative White Dragon was used as material, and the card-effect immunity. Cannot-attack clause is not in the entry."
+    },
+    {
+      "batch": "V2",
+      "cardId": "EGYPTIAN_GOD_SLIME",
+      "suggested_text": "Your opponent's monsters cannot target for attacks, and your opponent cannot target with card effects, any monsters you control, except Egyptian God Slime.",
+      "kept": "",
+      "dropped": [
+        "Cannot be destroyed by battle (self RULE; only one RULE entry per card)",
+        "Tribute-as-1-or-3 (tribute rule, not in the skeleton)"
+      ],
+      "deviation": "Monster-effect targeting is not covered (UNTARGETABLE_BY_SPELLS is Spell/Trap only). The self-protection 'cannot be destroyed by battle' is not in the entry. The grant makes the other monsters untargetable by Spells and Traps, which is a narrower rule than printed."
+    },
+    {
+      "batch": "V2",
+      "cardId": "LEGENDARY_KNIGHT_CRITIAS",
+      "suggested_text": "When this card is Special Summoned: You can target 1 face-up Spell/Trap on the field; banish that target.",
+      "kept": "",
+      "dropped": [
+        "Attack-declared effect (targeted-for-attack Set / copy; not expressible)",
+        "Once-per-turn menu version (replaced by the on-summon trigger)"
+      ],
+      "deviation": "ON_SUMMON fires for any summon mode; the card can only be Special Summoned (by Legend of Heart), so no difference. The attack effect is dropped. The working IGNITION in code is replaced by the on-summon row."
+    },
+    {
+      "batch": "V2",
+      "cardId": "LEGENDARY_KNIGHT_HERMOS",
+      "suggested_text": "When this card is Special Summoned: You can target 1 face-up Spell/Trap on the field; banish that target.",
+      "kept": "",
+      "dropped": [
+        "Attack-declared effect (targeted-for-attack Set / copy; not expressible)",
+        "Once-per-turn menu version (replaced by the on-summon trigger)"
+      ],
+      "deviation": "ON_SUMMON fires for any summon mode; the card can only be Special Summoned (by Legend of Heart), so no difference. The attack effect is dropped. The working IGNITION in code is replaced by the on-summon row."
+    },
+    {
+      "batch": "V2",
+      "cardId": "LEGENDARY_KNIGHT_TIMAEUS",
+      "suggested_text": "When this card is Special Summoned: You can target 1 face-up Spell/Trap on the field; banish that target.",
+      "kept": "",
+      "dropped": [
+        "Attack-declared effect (targeted-for-attack Set / copy; not expressible)",
+        "Once-per-turn menu version (replaced by the on-summon trigger)"
+      ],
+      "deviation": "ON_SUMMON fires for any summon mode; the card can only be Special Summoned (by Legend of Heart), so no difference. The attack effect is dropped. The working IGNITION in code is replaced by the on-summon row."
+    },
+    {
+      "batch": "V2",
+      "cardId": "ORICHALCOS_SHUNOROS",
+      "suggested_text": "This card gains 1000 ATK for each monster your opponent controls.",
+      "kept": "continuous +1000 ATK per opponent monster",
+      "dropped": [
+        "Hand Special Summon when a Normal monster is destroyed (TRIG_HAND_ACTIVATE-like)",
+        "Level 4 Normal immunity (no flag)",
+        "IGNITION stand-in (duplicate stat)"
+      ],
+      "deviation": "Stages are temp stages (refreshed each scan), so the boost follows the opponent's monster count. Dropped: the hand Special Summon and the Level 4 immunity."
+    },
+    {
+      "batch": "V2",
+      "cardId": "THUNDER_DRAGON_TITAN",
+      "suggested_text": "You can destroy 1 card on the field.",
+      "kept": "The field destroy effect (the working IGNITION)",
+      "dropped": [
+        "Hand Quick Effect trigger",
+        "Destruction replacement clause"
+      ],
+      "deviation": "Written as a field IGNITION, the way the code runs it today (not the printed hand Quick Effect). Once per turn comes from the IGNITION default (code also marks it used). Gods are skipped by SK_DESTROY, as in the code."
+    },
+    {
+      "batch": "V2",
+      "cardId": "ENLIGHTENMENT_DRAGON",
+      "suggested_text": "Once per turn: You can pay 2000 LP; banish all other cards on the field and in the GYs.",
+      "kept": "The LP-paid banish of all other cards (the working nuke).",
+      "dropped": [
+        "Mill-4 fallback (second effect)",
+        "End Phase mill 4 (no code)",
+        "Destroyed-by-opponent recovery (no code)"
+      ],
+      "deviation": "Printed Quick Effect is an IGNITION here (own turn only), as the code is today. The printed mill-4 End Phase effect and the destroyed-by-opponent recovery are dropped. Gate: refused when there is no other card on the field and the GYs are empty. Necrovalley would stop the GY banish."
+    },
+    {
+      "batch": "V2",
+      "cardId": "CRIMSON_DRAGON",
+      "suggested_text": "If this card is Special Summoned: You can add 1 Spell/Trap that mentions Crimson Dragon from your Deck to your hand. You can only use each effect of Crimson Dragon once per turn.",
+      "kept": "The on-Special-Summon search of a Crimson Dragon Spell/Trap (the working effect).",
+      "dropped": [
+        "Quick effect (Extra Deck Synchro return and summon; stand-in in code)",
+        "IGNITION duplicate of the search"
+      ],
+      "deviation": "'Mentions Crimson Dragon' is matched by name (name_contains 'Crimson Dragon'), as the legacy code does, so Spell/Trap cards that mention it without the name are missed."
+    },
+    {
+      "batch": "V3",
+      "cardId": "DARK_BURNING_ATTACK",
+      "suggested_text": "If you control a Dark Magician Girl monster: Destroy all face-up monsters your opponent controls.",
+      "kept": "The destroy of all face-up opposing monsters",
+      "dropped": [
+        "Name variants of Dark Magician Girl (not matched by card_on_field)"
+      ],
+      "deviation": "The card_on_field test matches the exact Dark Magician Girl constant; the code also accepts other cards whose name contains 'Dark Magician Girl'. Like the code, the spell cannot be activated without one."
+    },
+    {
+      "batch": "V3",
+      "cardId": "DARK_BURNING_MAGIC",
+      "suggested_text": "If you control monsters whose original names are Dark Magician and Dark Magician Girl: Destroy all cards your opponent controls.",
+      "kept": "The destroy of all opposing cards",
+      "dropped": [
+        "Name variants of Dark Magician Girl (not matched by card_on_field)"
+      ],
+      "deviation": "The Girl gate matches the exact constant; the code also accepts any card whose name contains 'Dark Magician Girl'. Both gates refuse the activation, as the code does."
+    },
+    {
+      "batch": "V3",
+      "cardId": "MASTER_OF_CHAOS",
+      "suggested_text": "You can Tribute 1 LIGHT and 1 DARK monster; banish all monsters your opponent controls. You can only use this effect of Master of Chaos once per turn.",
+      "kept": "Tribute-and-banish branch stays in C until it is replaced (activated_effects/master_of_chaos.c:148-181). The skeleton version would replace it.",
+      "dropped": [
+        "Special Summon from the GY branch (the first branch of the same IGNITION in C)",
+        "Fusion Summon trigger wording (the printed on-Fusion-Summon GY summon)",
+        "Battle or effect destroy: add a Spell from the GY (no code found)"
+      ],
+      "deviation": "(1) Dark is ATTRIBUTE_SHADOW in this ruleset (include/card.h), so the filter is attribute SHADOW. (2) With no opponent monster the activation is refused by the gate (SK_BANISH counts as a target step), while the printed effect can be used. (3) The Special Summon-from-GY branch and the Fusion-Summon trigger are not in the entry (they stay in C, or are dropped)."
+    },
+    {
+      "batch": "V3",
+      "cardId": "DARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICE",
+      "suggested_text": "If this card is Normal or Special Summoned: You can add 1 Shining Sarcophagus from your Deck to your hand. You can only use this effect of Dark Magician Girl the Magician's Apprentice once per turn.",
+      "kept": "The Sarcophagus search on summon (the working effect).",
+      "dropped": [
+        "IGNITION duplicate",
+        "300 ATK per GY monster (not implemented here)",
+        "Hand Special Summon (procedure, stays in C)"
+      ],
+      "deviation": "none (the printed 'Normal or Special Summoned' is every summon mode; ON_SUMMON fires for each)."
+    },
+    {
+      "batch": "V3",
+      "cardId": "LIGHTSWORN_DRAGONLING",
+      "suggested_text": "If this card is sent to the GY: You can add 1 Dragon monster with 3000 ATK/2600 DEF from your Deck to your hand. You can only use each effect of Lightsworn Dragonling once per turn.",
+      "kept": "The GY-sent search (the printed third effect).",
+      "dropped": [
+        "Special Summon mill 1 Lightsworn (works; cut to one effect)",
+        "Hand Special Summon (summon procedure, stays in C)",
+        "Blue-Eyes White Dragon fallback (designer cut: 3000/2600 only)",
+        "IGNITION send-to-GY (not printed)"
+      ],
+      "deviation": "ON_DESTROYED fires only when the card is destroyed (by an effect or in battle). Banish, return to hand and tribute do not trigger it, so it is narrower than 'sent to the GY'. The Blue-Eyes White Dragon fallback is dropped. The filter uses base ATK and DEF from card data."
+    },
+    {
+      "batch": "V3",
+      "cardId": "ANCIENT_GEAR_ADVANCE",
+      "suggested_text": "When this card is activated: Add 1 Ancient Gear Spell/Trap from your Deck to your hand, except Ancient Gear Advance.",
+      "kept": "The on-activation search of 1 Ancient Gear Spell/Trap.",
+      "dropped": [
+        "Once-per-turn tribute, draw, tribute-free summon, cannot-Set ability (second effect)"
+      ],
+      "deviation": "There is no 'not this card' filter key, so the search could take a second copy of Ancient Gear Advance from the Deck (only possible with 2+ copies). The printed 'except Ancient Gear Advance' is therefore not exact."
+    },
+    {
+      "batch": "V3",
+      "cardId": "ANCIENT_GEAR_TANKER",
+      "suggested_text": "If this card is Normal or Special Summoned: You can Special Summon 1 Ancient Gear monster from your hand, except Ancient Gear Tanker, ignoring its Summoning conditions. You can only use each effect of Ancient Gear Tanker once per turn.",
+      "kept": "The summon from hand (the first printed effect, moved to the summon trigger).",
+      "dropped": [
+        "GY summon clause ('if your opponent controls a monster')",
+        "Destroy and +600 ATK effect (second effect)"
+      ],
+      "deviation": "The GY clause ('if your opponent controls a monster, from your GY instead') is dropped, so the text says hand only. The filter matches by name (Ancient Gear). ON_SUMMON fires for any summon of this card, which matches 'Normal or Special Summoned'."
+    },
+    {
+      "batch": "V3",
+      "cardId": "POWER_TOOL_BRAVER_DRAGON",
+      "suggested_text": "Once per turn: You can target 1 face-up Effect Monster on the field; change its battle position.",
+      "kept": "The battle-position change on a monster (the working IGNITION).",
+      "dropped": [
+        "Special Summon equip of up to 3 Equip Spells (not implemented)",
+        "Negate-by-sending-an-equipped-Equip-Spell choice (no negate op for a chosen monster)"
+      ],
+      "deviation": "The printed 'either change its battle position, or negate its effects' is cut to the position change (designer-visible drop). Targets are face-up Effect Monsters only (SK_CHANGE_POSITION skips face-down monsters); the legacy code also flipped a face-down target. Targets are chosen with the cursor on either side; the AI takes the opponent's first."
+    },
+    {
+      "batch": "V3",
+      "cardId": "TEST_PANTHER",
+      "suggested_text": "If this card is Link Summoned: You can add 1 Gladiator Beast card from your Deck to your hand. You can only use this effect of Test Panther once per turn.",
+      "kept": "The Gladiator Beast search (moved from the IGNITION to the summon trigger).",
+      "dropped": [
+        "Bounce-and-Special-Summon effect (second effect, cut)",
+        "IGNITION activation"
+      ],
+      "deviation": "ON_SUMMON fires for any summon of this card, not only Link Summon. Link Monsters cannot be Normal Summoned, so the only extra case is a Special Summon. The search takes any card (card_kind ANY) whose name contains Gladiator Beast."
+    },
+    {
+      "batch": "V4",
+      "cardId": "AMAZONESS_AUGUSTA",
+      "suggested_text": "If this card is Fusion Summoned: You can Special Summon 1 Amazoness monster from your Deck. You can only use this effect of Amazoness Augusta once per turn.",
+      "kept": "The Fusion Summon trigger that Special Summons an Amazoness from the Deck (the one effect the skeleton can carry).",
+      "dropped": [
+        "Protection of other Amazonesses (works in C; no RULE flag covers it)",
+        "Second attack (not traced)"
+      ],
+      "deviation": "ON_SUMMON fires for every summon mode of this card, not only Fusion Summon (Augusta can only be Fusion Summoned in practice). The name test is 'Amazoness' (the legacy code uses Duel_IsAmazonessCard). The protection stays in C."
+    },
+    {
+      "batch": "V4",
+      "cardId": "AMAZONESS_PRINCESS",
+      "suggested_text": "If this card is Normal or Special Summoned: You can add 1 Amazoness Spell/Trap from your Deck to your hand. You can only use this effect of Amazoness Princess once per turn.",
+      "kept": "The on-summon search of an Amazoness Spell or Trap (the first effect).",
+      "dropped": [
+        "Attack-declared send and Special Summon (second effect)",
+        "IGNITION duplicate"
+      ],
+      "deviation": "The 'Amazoness' name test replaces Duel_IsAmazonessCard (the legacy hook uses the name too for Spells and Traps). The once-per-turn limit is now enforced by the skeleton (the legacy hook had none)."
+    },
+    {
+      "batch": "V4",
+      "cardId": "AMAZONESS_QUEEN",
+      "suggested_text": "Amazoness monsters you control cannot be destroyed by battle.",
+      "kept": "The battle-destruction protection for Amazoness monsters (the working continuous effect).",
+      "dropped": [
+        "Empress and Augusta protection of other Amazonesses (their cards' effects, not this card's)"
+      ],
+      "deviation": "The filter is name_contains 'Amazoness' (the legacy check is Duel_IsAmazonessCard, which may also cover a few Amazoness cards without the name). The grant covers face-up monsters only, as the legacy check does."
+    },
+    {
+      "batch": "V4",
+      "cardId": "AMAZONESS_CALL",
+      "suggested_text": "Activate this card to add 1 Amazoness card from your Deck to your hand, except Amazoness Call.",
+      "kept": "Effect 1 (Deck search on activation, once per turn).",
+      "dropped": [
+        "Send-to-GY option",
+        "Main Phase GY-banish attack-all (effect 2)"
+      ],
+      "deviation": "Printed 'except Amazoness Call' is not expressed. A second Amazoness Call copy in the Deck would be a legal target. Hand only (no GY option)."
+    },
+    {
+      "batch": "V4",
+      "cardId": "AMAZONESS_SECRET_ARTS",
+      "suggested_text": "Fusion Summon 1 Amazoness Fusion Monster from your Extra Deck, using monsters from your hand or field as Fusion Material. You can only activate 1 Amazoness Secret Arts per turn.",
+      "kept": "Effect 1, the Spell Fusion Summon.",
+      "dropped": [
+        "Main Phase GY banish with Extra Deck material (effect 2)"
+      ],
+      "deviation": "The Extra Deck material of the printed text is not expressed (SK_FUSION_SUMMON has no Extra Deck material source). The GY banish effect is dropped. Material sources are hand and field only, as in the code's Fusion flow. The name_contains filter assumes every Amazoness Fusion Monster carries 'Amazoness' in its name (Duel_IsAmazonessCard is name based, so the C code agrees)."
+    },
+    {
+      "batch": "V4",
+      "cardId": "AMAZONESS_SPIRITUALIST",
+      "suggested_text": "If this card is Special Summoned: You can add 1 Polymerization from your Deck to your hand.",
+      "kept": "The Polymerization search.",
+      "dropped": [
+        "Hand/GY bounce and Special Summon (effect with hand activation)",
+        "Extra Deck summon restriction"
+      ],
+      "deviation": "ON_SUMMON fires for any summon mode (also a Normal Summon), not only a Special Summon. The hand/GY bounce clause is dropped."
+    },
+    {
+      "batch": "V4",
+      "cardId": "AROMALILITH_ROSEMARY",
+      "suggested_text": "If this card is Special Summoned: You can add 1 Aroma card from your Deck to your hand.",
+      "kept": "The add 1 Aroma card from the Deck (the same action, printed trigger)",
+      "dropped": [
+        "IGNITION timing (code)",
+        "LP-gain Special Summon from hand",
+        "Tribute and banish for 1000 LP"
+      ],
+      "deviation": "Trigger changed from the code's IGNITION to the printed on-Special-Summon. Link monsters are only Special Summoned, so the trigger fires as printed. Once per turn is the ON_SUMMON opt flag. The LP-gain and tribute clauses are not written."
+    },
+    {
+      "batch": "V4",
+      "cardId": "CELESTIAL_KNIGHTLORD_PARSHATH",
+      "suggested_text": "You can discard 1 card; add 1 The Sanctuary in the Sky from your Deck to your hand. You can only use this effect of Celestial Knightlord Parshath once per turn.",
+      "kept": "Effect 1 (discard, add The Sanctuary in the Sky).",
+      "dropped": [
+        "Mentioning-card alternative",
+        "Fairy alternative when The Sanctuary is on the field",
+        "Effect 2 (GY banish, Special Summon from hand)"
+      ],
+      "deviation": "Only The Sanctuary in the Sky by name (not cards that mention it); no Fairy alternative. Effect 2 dropped."
+    },
+    {
+      "batch": "V5",
+      "cardId": "GRAVEKEEPERS_HEADMAN",
+      "suggested_text": "If this card is Summoned: You can target 1 Level 4 Gravekeeper's monster in your GY; Special Summon it in Attack Position. You can only use this effect of Gravekeeper's Headman once per turn.",
+      "kept": "The on-summon Special Summon from the GY.",
+      "dropped": [
+        "Face-down Defense option",
+        "IGNITION (not printed)",
+        "Necrovalley immunity"
+      ],
+      "deviation": "Summons in Attack Position only (the printed face-down Defense choice is not expressed). ON_SUMMON fires on any summon mode, which matches 'Summoned'. The Necrovalley immunity is dropped."
+    },
+    {
+      "batch": "V5",
+      "cardId": "GRAVEKEEPERS_ORACLE",
+      "suggested_text": "When this card is Tribute Summoned: All monsters your opponent currently controls lose 2000 ATK/DEF.",
+      "kept": "The IGNITION destroy (not printed).",
+      "dropped": [
+        "IGNITION destroy 2 cards (not printed)",
+        "ATK gain from Tribute levels",
+        "Destroy Set monsters",
+        "Tribute-count limit"
+      ],
+      "deviation": "ON_SUMMON fires for any summon mode, not only the Tribute Summon (the card can only be Tribute Summoned, so this matches in practice). Other printed modes dropped. The -2000 ATK/DEF is -4 stages (500 each), and a stage moves DEF by 500 too, so DEF matches as printed."
+    },
+    {
+      "batch": "V5",
+      "cardId": "GRAVEKEEPERS_SUPERNATURALIST",
+      "suggested_text": "During your Main Phase: You can add 1 Gravekeeper's monster from your Deck to your hand. You can only use this effect of Gravekeeper's Supernaturalist once per turn.",
+      "kept": "The Deck search (IGNITION, once per turn).",
+      "dropped": [
+        "Necrovalley card option",
+        "End Phase timing",
+        "ATK/DEF from Fusion materials",
+        "Destruction protection while Necrovalley is face-up"
+      ],
+      "deviation": "Gravekeeper's monsters only (the Necrovalley card option is dropped). The search is immediate, not at the End Phase. The ATK/DEF gain and the destruction protection are not expressed."
+    },
+    {
+      "batch": "V5",
+      "cardId": "NECROVALLEY_THRONE",
+      "suggested_text": "Add 1 Gravekeeper's monster from your Deck to your hand. You can only activate 1 Necrovalley Throne per turn.",
+      "kept": "The search mode.",
+      "dropped": [
+        "Normal Summon mode"
+      ],
+      "deviation": "The Normal Summon mode is dropped. Printed 'activate 1 of these effects' becomes the single search mode."
+    },
+    {
+      "batch": "V5",
+      "cardId": "MASTERFLARE_HYPERION",
+      "suggested_text": "When your opponent activates a card or effect (Quick Effect): You can banish 1 Fairy monster from your GY, then target 1 card on the field; banish it. You can only use this effect of Masterflare Hyperion once per turn.",
+      "kept": "The Quick banish (printed), replacing the IGNITION destroy.",
+      "dropped": [
+        "Copy effect (name and effects of The Agent)",
+        "Mill option (not printed)",
+        "Hand banish cost"
+      ],
+      "deviation": "ON_OPP_ACTIVATE responds to Spell activations only (emitted in ActivateSpellEffect), not to Trap or monster effects. The cost is the GY only (no hand). Field target is one cursor choice across both sides. Same trigger pattern as STARDUST_DRAGON in the manifest. Copy effect dropped."
+    },
+    {
+      "batch": "V5",
+      "cardId": "PROTECTOR_OF_THE_AGENTS_MOON",
+      "suggested_text": "You can Tribute 1 Fairy monster, then target 1 card your opponent controls; destroy it. You can only use this effect of Protector of The Agents - Moon once per turn.",
+      "kept": "The Tribute-and-destroy IGNITION.",
+      "dropped": [
+        "Link Summon mill trigger",
+        "Agent of Mystery - Earth add",
+        "Sanctuary-mention mill"
+      ],
+      "deviation": "The Link Summon mill trigger and the Agent of Mystery - Earth add are dropped. The Protector can be its own Tribute as a Fairy, as in the code and the printed text."
+    },
+    {
+      "batch": "V5",
+      "cardId": "SILENT_SWORDSMAN",
+      "suggested_text": "Once per turn, during the Standby Phase: This card gains 500 ATK.",
+      "kept": "The Standby ATK gain (effect 1).",
+      "dropped": [
+        "Spell negation (not implemented)",
+        "Revive on destruction (not implemented)",
+        "IGNITION destroy-a-Spell (code, not printed)"
+      ],
+      "deviation": "A stage is 500 ATK and also 500 DEF (designer rounding rule; the printed text gives ATK only). The printed negation and revive are dropped. The IGNITION is not printed."
+    },
+    {
+      "batch": "V5",
+      "cardId": "SILENT_SWORDSMAN_ZERO",
+      "suggested_text": "During the Standby Phase: This card gains 500 ATK. You can only use this effect of Silent Swordsman Zero once per turn.",
+      "kept": "The Standby ATK gain, as one stage.",
+      "dropped": [
+        "Level +1 (no op changes Level)",
+        "Level-based ATK formula",
+        "Sarcophagus negation",
+        "IGNITION (not printed)"
+      ],
+      "deviation": "Stage, not Level: the card's Level does not change, and the stage also adds 500 DEF (designer rounding rule). The printed text's Level-based ATK formula is replaced by one stage per Standby. The IGNITION is not printed. Negation dropped."
+    },
+    {
+      "batch": "V5",
+      "cardId": "SUMMONERS_ART",
+      "suggested_text": "Add 1 Level 5 or higher Normal Monster from your Deck to your hand.",
+      "kept": "The Deck search, as in code.",
+      "dropped": [],
+      "deviation": "none"
+    },
+    {
+      "batch": "INF3",
+      "cardId": "TEST_TIGER",
+      "approved_text": "If you control a face-up Gladiator Beast monster, you can Special Summon this card (from your hand). You can Tribute this card to target 1 face-up Gladiator Beast monster you control; shuffle that target into the Deck, then Special Summon 1 Gladiator Beast from your Deck, and treat it as if it was Special Summoned by the effect of a Gladiator Beast monster.",
+      "kept": "IGNITION: pick the face-up Gladiator Beast (SK_RETURN_TO_DECK pick), Tribute this card (SK_SEND_SELF_TO_GY), Special Summon a Gladiator Beast from the Deck with summon_tag GB. Hand Special Summon stays in C (activated_effects/test_tiger.c).",
+      "dropped": [],
+      "deviation": "The Tribute now sends the card to the Graveyard (the legacy cleared the zone with no send). The pick comes first, so a cancelled pick costs nothing, as the legacy order did."
+    }
+  ]
+}
