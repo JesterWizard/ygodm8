@@ -1,4 +1,6 @@
 #include "global.h"
+#include "mods.h"
+#include "duel_mods.h"
 
 enum DuelTextboxToken {
   MODE_TEXT, // normal text, no token
@@ -359,6 +361,9 @@ void LoadAllDuelGfxBuffers (void) {
   LoadBgOffsets();
   LoadOam();
   LoadPalettes();
+#if MOD_BOARD_HUD
+  DrawDuelBoardHud();
+#endif
 }
 
 void HideOamSprite (struct OamData* oam) {

@@ -73,8 +73,9 @@ arrow, so their attribute isn't given away.
 
 ### Speed
 
-The duel B menu has a fourth entry under Discard, `Anim x1`. Pressing A on it
-cycles x1, x1.5 and x2 and keeps the menu open. The choice lasts until the game
+Pressing R in the duel B menu cycles x1, x1.5 and x2; the bottom right place
+shows the choice until the cursor moves. (With `MOD_SURRENDER` off, that place
+is an `Anim x1` entry instead, chosen with A.) The choice lasts until the game
 is powered off (the save format is unchanged). A faster speed shows fewer of a
 script's frames, so scripts need no changes; unpacking the card art takes the
 same time at any speed.

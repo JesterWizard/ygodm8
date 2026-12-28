@@ -31,3 +31,5 @@ SET_DATA UsedFreeEwramSpaceTop, FreeEwramSpaceBottom
 
 @ mods build only (include/card_anim.h); the retail ROM never touches it
 _kernel_malloc_ewram gCardAnimSpeed, 4
+@ mods build only (include/duel_mods.h)
+_kernel_malloc_ewram gDuelTurnNumber, 4

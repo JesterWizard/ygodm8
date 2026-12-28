@@ -1064,6 +1064,20 @@ static void ApplyDuelistLevelShopDiscount(void)
 }
 #endif
 
+#if MOD_DYNAMIC_SHOP_PRICES
+extern u32 gCardCosts[];
+
+/* A card's shop price before stock is taken into account: 40 per deck cost. */
+static u64 GetShopBasePrice(u16 cardId)
+{
+    u64 price = (u64)gCardCosts[cardId] * 40;
+
+    return price ? price : 1;
+}
+#else
+#define GetShopBasePrice(cardId) gCardBasePrices[cardId]
+#endif
+
 // TODO: rename to ScaleBuyPriceToQty -- dependency in code3.s
 // the more of a card the shop has, the lower the buying price
 void ScaleBuyPriceToQty(void)
@@ -1073,7 +1087,7 @@ void ScaleBuyPriceToQty(void)
 
     if (val < 250)
     {
-        gShopSelectedCard.buyPrice = gCardBasePrices[gShopSelectedCard.cardId] * (251 - gShopSelectedCard.shopQty) / 250;
+        gShopSelectedCard.buyPrice = GetShopBasePrice(gShopSelectedCard.cardId) * (251 - gShopSelectedCard.shopQty) / 250;
         if (!gShopSelectedCard.buyPrice)
             gShopSelectedCard.buyPrice = 1;
     }
@@ -1089,9 +1103,9 @@ void ScaleBuyPriceToQty(void)
 void ScaleSellPriceToQty(void)
 {
     if (gShopSelectedCard.shopQty < 250)
-        gShopSelectedCard.sellPrice = gCardBasePrices[gShopSelectedCard.cardId] * (250 - gShopSelectedCard.shopQty) / 5000;
+        gShopSelectedCard.sellPrice = GetShopBasePrice(gShopSelectedCard.cardId) * (250 - gShopSelectedCard.shopQty) / 5000;
     else
-        gShopSelectedCard.sellPrice = gCardBasePrices[gShopSelectedCard.cardId] / 5000;
+        gShopSelectedCard.sellPrice = GetShopBasePrice(gShopSelectedCard.cardId) / 5000;
     if (!gShopSelectedCard.sellPrice)
         gShopSelectedCard.sellPrice = 1;
 }

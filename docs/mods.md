@@ -1,6 +1,6 @@
 # Mods
 
-The mods from `master` are being ported here one group at a time. On `master`
+The mods from `old-mods` (the former `master`) are being ported here one group at a time. On `old-mods`
 they were injected with LynJump. Here they are edits to the C source, gated by
 a switch.
 
@@ -67,7 +67,7 @@ wrong graphics or text in a mods build and not in retail.
 
 ## Ported
 
-| Switch | What it does | `master` setting |
+| Switch | What it does | `old-mods` setting |
 |---|---|---|
 | `MOD_FASTER_WALKING` | Walking moves two steps per input. | `faster_walking_speed` |
 | `MOD_SKIP_OPENING` | No intro cutscene or opening scene. | `skip_opening_sequence` |
@@ -83,12 +83,16 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_START_TO_WIN` | START on the duel board wins the duel. | `instant_win_with_start_button` |
 | `MOD_NO_VISUAL_SCANNER` | No effect scanner; the board scrolls instantly. | `turn_off_visual_scanner` |
 | `MOD_CARD_ANIMATIONS` | [Animated card effects](../documentation/duel-card-animations.md). | new |
+| `MOD_DYNAMIC_SHOP_PRICES` | A card's shop price is 40 times its deck cost, scaled by stock as before. | `dynamic_card_shop_costs` |
+| `MOD_SURRENDER` | Surrender in the duel B menu (not in link duels). With card animations on, their speed changes with R in that menu. | `enable_surrender_in_duel_b_menu` |
+| `MOD_DUEL_RETRY` | After a lost duel, "Retry duel?" replays it. Choosing No takes the ante as usual. | `offer_duel_retry_after_defeat` |
+| `MOD_BOARD_HUD` | Both life points and the turn number on the duel board. | `show_duel_life_points_on_board`, `show_duel_turn_counter_on_board` |
 
-`documentation/` and `.claude/` are copied from `master` and describe `master`
+`documentation/` and `.claude/` are copied from `old-mods` and describe it
 except where a page says otherwise.
 
 ## Not ported yet
 
-Everything else on `master`: the rest of `configs/runtime.c`, custom cards and
+Everything else on `old-mods`: the rest of `configs/runtime.c`, custom cards and
 card effects, AI changes, custom events, maps, art, music, voices and the debug
 menu. The new-game mods apply only to a new save. The save format is unchanged.
