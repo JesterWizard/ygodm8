@@ -86,7 +86,7 @@ the graveyard.
 
 ### Shows
 
-In a show the subject of the card art is drawn again for the animation and
+In a show the card art itself is drawn again, traced over the original, and
 played frame by frame. It grows out of the card, winds up, lets go an effect at
 the cards it acts on (or the other player's life points), and goes back into the
 card. Each takes about two and a half seconds.
@@ -121,7 +121,7 @@ that paints one frame from the loop phase, how far it has wound up and how far i
 has let go. `tools/mods/figlib.py` is the painter (15 colours, shading and
 outlines) and `tools/mods/gen_show_figures.py` writes 30 frames a card as LZ77
 compressed 96x96 tiles. `--sheet DIR` saves every frame and `--only Name` draws
-one card. The figures add about 1.2 MB to the ROM, around 55 KB a card. The
+one card. The figures add about 1.4 MB to the ROM, around 64 KB a card. The
 effect sprites come from `tools/mods/gen_show_gfx.py`.
 
 ### Drawn figures

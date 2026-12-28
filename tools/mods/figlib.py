@@ -245,3 +245,36 @@ class Frame:
         t = self.px.reshape(SIZE // 8, 8, SIZE // 8, 8).transpose(0, 2, 1, 3)
         t = t.reshape(-1, 2)
         return (t[:, 0] | t[:, 1] << 4).astype(np.uint8).tobytes()
+
+
+ART = SIZE / 80  # the card art is 80 pixels square
+
+
+def A(*v):
+    """Points traced on the card art, x1, y1, x2, y2, ..."""
+    return [(v[i] * ART, v[i + 1] * ART) for i in range(0, len(v), 2)]
+
+
+def E(x, y, rx, ry, tilt=0):
+    """An ellipse in art coordinates."""
+    return ell(x * ART, y * ART, rx * ART, ry * ART, tilt)
+
+
+def S(*v):
+    """A smooth closed shape through points on the art."""
+    return smooth(A(*v))
+
+
+def C(a, m, b, w0, w1):
+    """A tapering curve on the art, widths in art pixels."""
+    return band(bez(*A(*a, *m, *b), steps=14), w0 * ART, w1 * ART)
+
+
+def Q(*v):
+    """A curve through three points on the art, for lines."""
+    return bez(*A(*v), steps=14)
+
+
+def Z(w0, w1, *v):
+    """A jagged band along points on the art: lightning, rays."""
+    return band(A(*v), w0 * ART, w1 * ART)

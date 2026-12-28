@@ -1,303 +1,380 @@
 """Raigeki, Stop Defense, Heavy Storm, Final Destiny, Cyclon Laser and
-Torrential Tribute. See figures_fire.py for what draw(f, p, w, b) takes."""
+Torrential Tribute, traced over their card art (all coordinates are art
+pixels). See figures_fire.py for what draw(f, p, w, b) takes."""
 import math
 
-from figlib import (Palette, add, band, bez, ell, flip, mix, mv, polar, rot,
-                    smooth, star)
-
-
-def jag(a, b, n, amp, seed):
-    """A zig-zag from a to b."""
-    pts = [a]
-    for i in range(1, n):
-        t = i / n
-        k = ((seed * 7 + i * 13) % 9 - 4) / 4
-        side_ = (i % 2 * 2 - 1) * amp * (0.6 + 0.4 * k)
-        q = mix(a, b, t)
-        pts.append((q[0] + side_, q[1] + k * 2))
-    return pts + [b]
+from figlib import ART, A, C, E, Q, S, Z, Palette, mv, polar, rot
 
 
 def raigeki_draw(f, p, w, b):
     step = int(p * 8 / (2 * math.pi) + 0.5)
-    hit = (48, 80)
-    # the storm it falls from
-    for i, (x, y, r) in enumerate(((20, 14, 12), (40, 9, 14), (62, 11, 15),
-                                   (80, 17, 11), (30, 19, 11), (52, 20, 13),
-                                   (71, 22, 10))):
-        f.part("cloud1", ell(x + math.sin(p + i) * 1.5, y, r, r * 0.66),
-               ("cloud2", ell(x - 2, y - 3, r * 0.6, r * 0.35)))
-    charge = w * (1 - b)
-    if charge > 0.2:
-        f.part("bolt1", ell(48, 22, 5 + 6 * charge, 4 + 5 * charge), vol=0)
-        f.flat("bolt3", ell(48, 22, 3 + 3 * charge, 2 + 3 * charge))
-    wide = 0.7 + 0.2 * math.sin(p * 2) + 0.9 * b - 0.18 * w
-    for n, (end, amp, thick) in enumerate((((16, 66), 4, 5), ((82, 62), 4, 5),
-                                           (hit, 6, 11))):
-        path = jag((48 + (n - 2 if n < 2 else 0) * 0, 20), end, 7, amp,
-                   step + n * 3)
-        t = thick * wide
-        f.part("bolt0", band(path, t * 1.5, t * 0.7), vol=0, line=False)
-        f.flat("bolt1", band(path, t, t * 0.45))
-        f.flat("bolt3", band(path, t * 0.45, 1.2))
-    # where it strikes
-    r = 12 + 5 * math.sin(p * 2) + 16 * b - 6 * w
-    f.part("bolt1", star(hit, r * 1.5, r * 0.45, 9, p * 12), vol=0)
-    f.flat("bolt2", star(hit, r, r * 0.4, 9, p * 12 + 20))
-    f.flat("bolt3", ell(hit[0], hit[1], r * 0.45, r * 0.32))
-    for i in range(6):
-        k = (p / (2 * math.pi) + i / 6) % 1
-        a = 190 + i * 32
-        q = polar(hit, a, 8 + k * 34)
-        f.line([polar(hit, a, 4 + k * 30), q], "bolt2", on=False)
+    # the dark violet sky the bolts tear through
+    f.part("sky0", S(4, 4, 24, 0, 56, 0, 76, 6, 80, 36, 76, 66, 62, 78, 18, 78,
+                     4, 66, 0, 32), vol=0, line=False)
+    for x in (10, 20, 56, 72):
+        f.part("sky1", Z(5, 2, x, 2, x + 4, 30, x + 12, 56), vol=0, line=False)
+    fat = 0.82 + 0.16 * math.sin(p * 2) + 0.5 * b - 0.35 * w
+
+    def bolt(wide, *v):
+        j = []
+        for i in range(0, len(v), 2):
+            move = ((step * 3 + i) % 5 - 2) * 0.8 if 0 < i < len(v) - 2 else 0
+            j += [v[i] + move, v[i + 1]]
+        f.part("sky2", Z((wide + 4) * fat, 3 * fat, *j), vol=0, line=False)
+        f.part("bolt0", Z((wide + 1.6) * fat, 1.6 * fat, *j), vol=0, line=False)
+        f.flat("bolt1", Z(wide * fat, 1 * fat, *j))
+        f.flat("bolt3", Z(wide * 0.45 * fat, 0.6, *j))
+
+    bolt(3, 0, 12, 6, 24, 11, 31, 17, 41, 24, 48, 27, 58, 35, 68)
+    bolt(2.6, 0, 40, 9, 46, 13, 52, 22, 56, 26, 64, 36, 69)
+    bolt(3, 64, 0, 62, 17, 70, 25, 63, 30, 64, 40, 55, 46, 53, 56, 44, 68)
+    bolt(3, 80, 27, 74, 36, 75, 44, 68, 52, 68, 60, 58, 66, 46, 71)
+    bolt(2.6, 45, 14, 48, 30, 44, 40, 48, 48, 43, 58, 42, 68)
+    bolt(10, 36, 0, 39, 10, 33, 22, 38, 34, 34, 48, 39, 58, 38, 70)
+    # the burst where they all meet the ground
+    r = 1 + 0.08 * math.sin(p * 3) + 0.28 * b - 0.2 * w
+
+    def burst(k, col):
+        pts = (2, 66, 20, 66, 16, 54, 29, 62, 29, 48, 36, 62, 44, 50, 45, 63,
+               60, 55, 54, 66, 77, 62, 60, 72, 46, 78, 26, 77, 16, 71)
+        f.part(col, A(*[38 + (v - 38) * r * k if i % 2 == 0 else
+                        71 + (v - 71) * r * k for i, v in enumerate(pts)]),
+               vol=0, line=False)
+
+    burst(1.06, "bolt0")
+    burst(0.9, "bolt1")
+    burst(0.66, "bolt2")
+    burst(0.4, "bolt3")
+    f.part("bolt2", E(17, 43, 2.4 * fat, 2.4 * fat), vol=0)
 
 
 def stop_defense_draw(f, p, w, b):
-    # a knight in blue, shield up, flung open
-    breathe = math.sin(p) * 1.2
-    open_ = b
+    breathe = math.sin(p) * 0.7
+    stagger = 4 * b - 2 * w
 
-    def t(pts, dy=0.0):
-        return mv(pts, -4 * open_ + 2 * w, breathe * 0.5 + 3 * w - 3 * open_ + dy)
+    def t(pts):
+        return rot(mv(pts, stagger, breathe + 1.5 * w - stagger * 0.5), (48, 90), 4 * b)
 
-    f.part("red1", t(smooth([(40, 36), (60, 32), (78 + 3 * math.sin(p), 48),
-                             (86 + 4 * math.sin(p + 1), 74), (64, 68), (48, 60)])))
-    for hip, knee, foot in (((44, 62), (34 - 4 * open_, 72), (30 - 7 * open_, 86)),
-                            ((54, 62), (64 + 4 * open_, 74), (68 + 7 * open_, 87))):
-        f.part("blue1", t(band([hip, knee], 12, 9)))
-        f.part("blue1", t(band([knee, foot], 10, 7)))
-        f.part("steel1", t(ell(knee[0], knee[1], 6, 6)))
-        f.part("steel1", t(smooth([(foot[0] - 7, foot[1] + 4), (foot[0] - 3, foot[1] - 4),
-                                   (foot[0] + 4, foot[1] - 3), (foot[0] + 5, foot[1] + 4)])))
-    f.part("blue2", t(smooth([(36, 34), (48, 30), (62, 34), (58, 50), (57, 63),
-                              (41, 64), (41, 50)])),
-           ("blue1", t([(49, 30), (64, 34), (58, 64), (49, 64)])))
-    f.line(t([(49, 36), (49, 56)]), "steel2")
-    f.part("steel1", t([(39, 58), (59, 58), (60, 64), (38, 64)]))
-    f.flat("gold1", t(ell(49, 61, 3, 3)))
-    # sword arm, behind the shield when at rest
-    sh = (61, 37)
-    el = (70 + 6 * open_, 48 - 20 * open_ + 4 * w)
-    hand = (66 + 16 * open_, 60 - 40 * open_ + 4 * w)
-    f.part("blue1", t(band([sh, el], 10, 8)))
-    f.part("steel1", t(band([el, hand], 9, 7)))
-    tip = polar(hand, -60 - 20 * open_ + 100 * w, 30)
-    f.part("steel2", t(band([hand, mix(hand, tip, 0.85), tip], 5, 1)), vol=0)
-    f.line(t([hand, tip]), "steel1")
-    f.part("gold1", t(band([polar(hand, 30, 6), polar(hand, 210, 6)], 3, 3)))
-    f.part("steel1", t(ell(hand[0], hand[1], 4, 4)))
-    f.part("steel2", t(ell(62, 34, 9, 7, 20)), ("steel1", t(ell(64, 37, 7, 4, 20))))
-    # head
-    f.part("blue2", t(smooth([(40, 17), (47, 10), (57, 14), (59, 27), (51, 32),
-                              (41, 28)])), ("blue1", t([(51, 10), (60, 14),
-                                                          (59, 30), (52, 30)])))
-    f.part("skin1", t([(42, 22), (50, 22), (49, 30), (44, 29)]))
-    f.part("blue3", t([(40, 18), (55, 19), (54, 23), (40, 22)]))
-    f.dot(*t([(44, 26)])[0], "ink")
-    f.dot(*t([(48, 26)])[0], "ink")
-    f.part("red1", t([(52, 11), (68 + 3 * math.sin(p), 6), (62, 16), (57, 19)]))
-    f.part("steel2", t(ell(38, 36, 9, 7, -20)), ("steel1", t(ell(40, 39, 7, 4, -20))))
-    # shield arm
-    el = (26 - 3 * open_, 46 - 6 * open_)
-    hand = (38 - 17 * open_, 52 - 10 * open_ + 8 * w)
-    f.part("blue1", t(band([(36, 38), el], 10, 8)))
-    f.part("steel1", t(band([el, hand], 9, 7)))
-    c = (hand[0] - 1, hand[1])
-    turn = -50 * open_ + 4 * math.sin(p)
-    f.part("steel2", t(rot(smooth([(c[0] - 15, c[1] - 17), (c[0], c[1] - 21),
-                                   (c[0] + 15, c[1] - 17), (c[0] + 12, c[1] + 8),
-                                   (c[0], c[1] + 21), (c[0] - 12, c[1] + 8)]), c, turn)),
-           ("steel1", t(rot([(c[0], c[1] - 24), (c[0] + 18, c[1] - 18),
-                             (c[0] + 12, c[1] + 12), (c[0], c[1] + 24)], c, turn))))
-    f.part("blue2", t(ell(c[0], c[1] - 1, 8, 9, turn)))
-    f.part("gold1", t(ell(c[0], c[1] - 1, 4.5, 4.5)))
-    f.flat("gold2", t(ell(c[0] - 1, c[1] - 2, 1.8, 1.8)))
+    # the violet burst behind
+    for i in range(14):
+        a = i * 360 / 14 + 8
+        f.part("back%d" % (i % 2), [A(40, 40)[0], polar(A(40, 40)[0], a - 9, 50),
+                                    polar(A(40, 40)[0], a + 9, 50)], vol=0, line=False)
+    # the arm at the left, bladed
+    f.part("blue1", t(S(20, 30, 27, 34, 24, 46, 16, 56, 10, 62, 7, 56, 12, 44)),
+           ("blue2", t(A(18, 34, 23, 36, 12, 56, 9, 55))))
+    for blade in (A(14, 50, 22, 52, 5, 73), A(20, 52, 27, 55, 17, 73),
+                  A(26, 56, 30, 58, 24, 70)):
+        f.part("blue3", t(blade), ("blue2", t(A(22, 52, 27, 55, 17, 73))))
+    # hips and legs
+    f.part("blue1", t(S(26, 52, 46, 50, 48, 66, 40, 74, 30, 66)),
+           ("blue0", t(A(36, 56, 46, 52, 46, 66, 40, 72))))
+    f.part("blue2", t(S(44, 52, 62, 50, 70, 62, 72, 72, 58, 74, 48, 66)),
+           ("blue1", t(A(56, 54, 70, 62, 72, 74, 60, 72))))
+    f.part("blue3", t(S(47, 62, 56, 64, 62, 75, 52, 76)))
+    f.part("blue3", t(S(28, 66, 36, 60, 34, 74, 26, 76)))
+    # torso and collar
+    f.part("blue2", t(S(24, 26, 38, 24, 52, 24, 54, 40, 46, 56, 30, 54, 24, 42)),
+           ("blue1", t(A(24, 30, 31, 34, 30, 54, 24, 44))),
+           ("blue3", t(A(36, 30, 50, 30, 45, 46, 38, 40))))
+    f.part("red1", t(S(17, 22, 23, 20, 26, 28, 24, 34, 18, 32)))
+    f.part("blue2", t(S(18, 12, 26, 8, 31, 14, 30, 24, 20, 24, 14, 18)),
+           ("blue1", t(A(14, 18, 24, 14, 26, 24, 18, 23))))
+    f.part("red1", t(S(30, 21, 38, 25, 45, 20, 48, 24, 40, 30, 31, 27)))
+    # helmet: blue crown, white cheek, black visor over the face
+    f.part("skin1", t(S(34, 15, 43, 14, 43, 22, 38, 25, 34, 21)))
+    f.part("blue2", t(S(27, 9, 30, 2, 37, -1, 43, 2, 45, 8, 40, 11, 33, 12, 29, 18)),
+           ("blue1", t(A(27, 8, 31, 3, 32, 16, 28, 18))))
+    f.part("white1", t(S(41, 2, 47, 8, 47, 19, 44, 23, 42, 14, 38, 9)))
+    f.part("ink", t(A(31, 13, 36, 11, 43, 10, 42, 15, 36, 16, 32, 18)), vol=0)
+    f.dot(*t(A(37, 18))[0], "ink")
+    f.line(t(A(37, 22, 41, 21)), "skin0")
+    # the white pauldron, the shield boss and the rod behind it
+    f.part("white1", t(S(47, 24, 55, 19, 64, 20, 71, 32, 73, 42, 62, 41, 54, 34,
+                         48, 35)), ("white0", t(A(58, 30, 70, 34, 73, 42, 62, 40))))
+    f.part("blue2", t(S(52, 36, 68, 38, 70, 52, 62, 60, 50, 54, 46, 44)),
+           ("blue1", t(A(62, 40, 72, 42, 68, 58, 60, 56))))
+    f.part("gold0", t(A(56.5, 27, 59.5, 27, 59.5, 67, 56.5, 67)))
+    f.part("gold1", t(E(58, 29, 2.2, 3)))
+    f.part("gold1", t(E(57, 43.5, 9.6, 9.6)))
+    f.part("blue2", t(E(57, 43.5, 7.6, 7.6)), ("blue1", t(E(58, 45, 5.5, 5.5))))
+    f.part("gold1", t(E(57, 43.5, 3, 3)))
+    f.dot(*t(A(56, 42.5))[0], "white1")
+    f.part("gold1", t(A(65, 42.5, 70, 43.5, 65, 45)))
+    # the white cross struck over everything
+    grow = 1 + 0.02 * math.sin(p * 2) + 0.07 * b - 0.05 * w
+
+    def bar(x0, y0, x1, y1):
+        pts = [(40 + (x - 40) * grow, 39 + (y - 39) * grow)
+               for x, y in ((x0, y0), (x1, y1))]
+        f.part("white1", Z(4.6, 4.6, *pts[0], *pts[1]), vol=0)
+
+    bar(6, 6, 73, 72)
+    bar(72, 5, 8, 73)
+    if b > 0.5:
+        for q in ((6, 6), (73, 72), (72, 5), (8, 73), (40, 39)):
+            f.twinkle(A(*q)[0], "white1", int(2 + 3 * b))
 
 
 def heavy_storm_draw(f, p, w, b):
-    # the funnel, and the man it has caught
-    spin = p * 180 / math.pi
-    for i in range(10, -1, -1):
-        k = i / 10
-        y = 88 - 76 * k
-        rx = 5 + 33 * k + 4 * w - 2 * b + 4 * b * k
-        x = 48 + math.sin(p + i * 0.8) * (2 + 3 * (1 - k))
-        col = "wind%d" % (1 + i % 2)
-        f.part(col, ell(x, y, rx, 5 + 4 * k),
-               ("wind0", ell(x + rx * 0.2, y - 1, rx * 0.66, 2.5 + 2 * k)))
-        a = spin * 2 + i * 67
-        f.line([polar((x, y), a + d * 14, 1) if False else
-                (x + math.cos(math.radians(a + d * 14)) * rx * 0.86,
-                 y + math.sin(math.radians(a + d * 14)) * (4 + 3 * k))
-                for d in range(6)], "wind3")
-    reach = 1 + 0.25 * b - 0.12 * w
-    for i in range(6):
-        a = spin + i * 60
-        c = (48 + math.cos(math.radians(a)) * (33 + i % 2 * 9) * reach,
-             42 + math.sin(math.radians(a)) * (24 + i % 3 * 7) * reach)
-        r = 3.5 + i % 3 * 1.6
-        f.part("rock1", rot([(c[0] - r, c[1]), (c[0] - r * 0.3, c[1] - r),
-                             (c[0] + r, c[1] - r * 0.4), (c[0] + r * 0.6, c[1] + r),
-                             (c[0] - r * 0.5, c[1] + r * 0.8)], c, a * 2))
-    c = (62 + math.cos(p) * 5 + 8 * b, 52 + math.sin(p) * 6 - 6 * w - 8 * b)
-    turn = -25 + 25 * math.sin(p) + 90 * b - 30 * w
+    centre = (34, 29)
+    swell = 1 + 0.02 * math.sin(p * 2) + 0.05 * b - 0.05 * w
+    # the whirlpool of wind, pale at its eye
+    f.part("wind0", E(40, 40, 40 * swell, 39 * swell), vol=0)
+    for n, (r, col) in enumerate(((37, "wind1"), (32, "wind0"), (28, "wind1"),
+                                  (24, "wind2"), (20, "wind1"), (17, "wind3"),
+                                  (13, "wind2"), (10, "wind3"))):
+        q = (centre[0] + (37 - r) * 0.04 + math.cos(p + n) * 0.8,
+             centre[1] + (37 - r) * 0.04 + math.sin(p + n) * 0.8)
+        f.part(col, E(q[0], q[1], r * swell, r * 0.92 * swell), vol=0, line=False)
+    turn = p * 180 / math.pi
+    for i in range(22):
+        a = i * 67 + turn * (1 + (i % 3 == 0))
+        r = 12 + (i * 11) % 30
+        f.line([polar(A(*centre)[0], a + k * 9, r * ART + k * 0.6) for k in range(5)],
+               ("wind3", "wind0", "ink")[i % 3])
+    # splinters caught in the eye
+    black = rot(S(27, 20, 31, 16, 34, 18, 38, 14, 36, 20, 40, 22, 33, 22, 28, 25),
+                A(33, 20)[0], 30 * math.sin(p) + 60 * b)
+    f.flat("ink", black)
+    f.flat("ink", E(36 + 2 * math.sin(p), 32 + 2 * math.cos(p), 1.6, 2))
+
+    # debris circling: brown slabs and black stones where the art has them
+    def rock(x, y, r, col, n):
+        dx, dy = x - centre[0], y - centre[1]
+        a = math.sin(p + n) * 7 + 22 * b - 10 * w
+        x, y = rot([(x, y)], centre, a)[0]
+        f.part(col, rot(A(x - r, y + r * 0.4, x - r * 0.3, y - r, x + r, y - r * 0.6,
+                          x + r * 0.5, y + r * 0.7, x - r * 0.2, y + r),
+                        A(x, y)[0], a * 3 + n * 40), ("rock0", A(x, y, x + r, y - r,
+                                                                  x + r, y + r)))
+
+    for n, (x, y, r, col) in enumerate((
+            (10, 16, 7, "rock2"), (20, 42, 6.5, "rock0"), (22, 54, 5, "rock0"),
+            (47, 8, 8, "rock2"), (60, 19, 7, "rock2"), (14, 68, 7, "rock1"),
+            (42, 24, 2, "rock1"), (31, 49, 1.6, "rock1"))):
+        rock(x, y, r, col, n)
+
+    # the man in red, thrown head downwards
+    c = A(60, 50)[0]
+    turn = 10 * math.sin(p) + 25 * b - 14 * w
+    lift = -3 * b + math.sin(p) * 1.5
 
     def t(pts):
-        return rot(mv(pts, *c), c, turn)
+        return mv(rot(pts, c, turn), 0, lift)
 
-    flail = math.sin(p * 2) * 4
-    f.part("coat0", t(band([(-2, 6), (-10, 12), (-12 - flail, 23)], 7, 4.5)))
-    f.part("coat1", t(band([(4, 6), (13, 11), (12 + flail, 23)], 7, 4.5)))
-    f.part("coat2", t(smooth([(-8, -9), (6, -11), (8, 2), (5, 9), (-4, 9), (-8, 0)])),
-           ("coat1", t([(1, -12), (10, -10), (8, 10), (1, 10)])))
-    f.part("coat1", t(band([(-6, -7), (-15, -6 - flail), (-21, -14 - flail)], 6, 3.5)))
-    f.part("coat2", t(band([(6, -8), (14, -13 + flail), (13, -22 + flail)], 6, 3.5)))
-    for hand in ((-22, -16 - flail), (13, -24 + flail)):
-        f.part("skin1", t(ell(hand[0], hand[1], 2.6, 2.6)))
-    f.part("skin1", t(ell(-1, -16, 5.5, 6)))
-    f.part("rock0", t(smooth([(-7, -19), (-1, -24), (7, -21), (11, -26), (8, -16),
-                              (2, -18), (-4, -17)])))
-    f.flat("ink", t(ell(-2, -13.5, 1.5, 2)))
+    flail = math.sin(p * 2) * 2.5
+    f.part("coat0", t(C((60, 36), (72, 26), (78 + flail, 34), 9, 5)))
+    f.part("ink", t(E(78 + flail, 36, 3.6, 2.6, 30)), vol=0)
+    f.part("coat1", t(C((56, 38), (64, 28), (70 - flail, 30), 10, 7)))
+    f.part("ink", t(S(56, 30, 66, 29, 72, 34, 62, 40)), vol=0)
+    f.part("coat2", t(S(47, 36, 56, 32, 62, 40, 62, 54, 57, 62, 49, 60, 46, 48)),
+           ("coat1", t(A(55, 34, 64, 42, 62, 58, 55, 62))))
+    f.part("coat1", t(C((58, 46), (70, 42), (76, 52 + flail), 7, 5)))
+    f.part("coat0", t(C((76, 52 + flail), (78, 58), (73, 62 + flail), 5, 3.6)))
+    f.part("skin1", t(E(73, 63 + flail, 2.4, 2.4)))
+    f.part("coat1", t(C((50, 52), (46, 62), (48 - flail, 72), 7, 4.6)))
+    f.part("skin1", t(E(49 - flail, 73, 2.6, 2.6)))
+    f.part("rock1", t(S(52, 56, 62, 54, 65, 60, 62, 68, 55, 66)))
+    f.part("skin1", t(S(53, 59, 60, 59, 60, 65, 56, 67, 53, 64)))
+    f.line(t(A(54, 61, 56, 61)), "ink")
+    f.line(t(A(58, 61, 59, 61)), "ink")
+    f.part("rock2", t(A(50, 58, 54, 56, 55, 62)))
 
 
 def destiny_draw(f, p, w, b):
-    grow = 0.82 + 0.1 * math.sin(p) * 0.3 - 0.14 * w + 0.17 * b
-    foot = 80
+    grow = 1 + 0.025 * math.sin(p * 2) - 0.1 * w + 0.12 * b
 
-    def y(v):
-        return foot - (foot - v) * grow
+    # the scorched sky and plain
+    frame = S(4, 6, 24, 0, 56, 0, 76, 6, 80, 40, 76, 74, 56, 80, 24, 80, 4, 74,
+              0, 40)
+    f.part("sky0", frame,
+           ("red0", A(0, 20, 20, 24, 40, 30, 60, 22, 80, 20, 80, 52, 0, 52)),
+           ("red1", A(0, 34, 26, 36, 34, 46, 52, 46, 58, 34, 80, 36, 80, 50, 0, 50)),
+           ("glow0", A(0, 46, 20, 52, 60, 52, 80, 46, 80, 62, 0, 62)),
+           ("earth1", A(0, 60, 80, 60, 80, 80, 0, 80)),
+           ("earth0", A(0, 70, 30, 66, 50, 68, 80, 66, 80, 80, 0, 80)), vol=0)
+    for i in range(16):
+        x = 4 + (i * 23) % 72
+        y = 63 + (i * 7) % 14
+        f.line(A(x, y, x + 4, y + 1), "earth2" if i % 2 else "ink")
+    # ridges of dust on the horizon
+    for x, y, r in ((8, 30, 9), (20, 28, 7), (64, 28, 8), (74, 32, 9)):
+        f.part("red0", E(x, y + math.sin(p + x) * 1, r, 4), vol=1, line=False)
+    # light at the foot of the column
+    f.part("glow1", E(41, 52, (17 + 14 * b) * grow, 8 + 4 * b), vol=0, line=False)
+    f.part("glow2", E(41, 52, (10 + 9 * b) * grow, 5 + 3 * b), vol=0, line=False)
 
-    def puff(x, v, r, i, base="ash"):
-        r *= 0.85 + 0.25 * grow
-        x = 48 + (x - 48) * (0.75 + 0.3 * grow) + math.sin(p + i) * 1.4
-        v = y(v) + math.cos(p + i) * 1.2
-        f.part(base + "1", ell(x, v, r, r * 0.86),
-               (base + "2", ell(x - r * 0.22, v - r * 0.25, r * 0.6, r * 0.45)),
-               (base + "3", ell(x - r * 0.3, v - r * 0.34, r * 0.3, r * 0.2)))
+    def g(*v):
+        return A(*[41 + (x - 41) * grow if i % 2 == 0 else 54 - (54 - x) * grow
+                   for i, x in enumerate(v)])
 
-    # the shock ring along the ground
-    f.part("red1", ell(48, 82, 30 + 12 * b + 3 * math.sin(p), 7),
-           ("red2", ell(48, 82, 22 + 10 * b, 4.5)))
-    f.part("ash1", [(41, foot), (44, y(56)), (41, y(36)), (55, y(36)), (52, y(56)),
-                    (55, foot)], ("ash0", [(50, y(36)), (55, y(36)), (52, y(56)),
-                                             (55, foot), (50, foot)]))
-    f.line([(46, foot - 2), (47, y(56)), (45, y(40))], "ash3")
-    for i, (x, v, r) in enumerate(((38, 78, 7), (58, 78, 8), (48, 79, 8),
-                                   (42, 52, 6), (55, 56, 6))):
-        puff(x, v, r, i)
-    for i, (x, v, r) in enumerate(((22, 34, 10), (74, 34, 10), (32, 22, 13),
-                                   (64, 22, 13), (48, 15, 15), (33, 36, 10),
-                                   (63, 36, 10), (48, 32, 12), (48, 24, 11))):
-        puff(x, v, r, i + 3, "ash" if i < 7 else "glow")
-    for i in range(8):
-        k = (p / (2 * math.pi) + i / 8) % 1
-        side_ = 1 if i % 2 else -1
-        f.dot(48 + side_ * (8 + k * 36 + 6 * b), 84 - (i % 4) * 2, "glow3")
-    f.part("dark0", [(0, 86), (30, 84), (66, 85), (96, 83), (96, 92), (0, 92)],
-           ("dark1", [(0, 86), (30, 84), (66, 85), (96, 83), (96, 86), (0, 88)]))
-    f.part("dark0", ell(24, 76, 2, 2.4))
-    f.part("dark0", band([(24, 78), (24, 85)], 3, 4))
+    # the stem, flaring into the ground
+    f.part("ash1", g(34, 12, 50, 12, 47, 24, 47, 40, 52, 48, 60, 54, 22, 54, 31, 48,
+                     36, 40, 36, 24),
+           ("ash2", g(37, 14, 41, 14, 40, 46, 33, 52, 39, 40, 39, 24)),
+           ("ash0", g(46, 14, 50, 12, 47, 40, 55, 52, 45, 48, 44, 30)))
+    for k in range(5):
+        y = 48 - (k * 8 + p * 8 / (2 * math.pi)) % 40
+        f.line(g(37, y + 3, 41, y, 46, y + 2), "ash3")
+    # the wide flat cap, billowing
+    roll = p
+    for i, (x, y, rx, ry) in enumerate((
+            (16, 10, 8, 6), (64, 10, 8, 6), (26, 7, 11, 8), (55, 7, 11, 8),
+            (41, 5, 14, 9), (32, 13, 9, 5), (51, 13, 9, 5), (41, 14, 8, 4))):
+        x += math.sin(roll + i) * 0.9
+        y += math.cos(roll + i * 2) * 0.7
+        f.part("ash1", g(*[v for q in zip(
+            [x + math.cos(k * math.pi / 8) * rx for k in range(16)],
+            [y + math.sin(k * math.pi / 8) * ry for k in range(16)]) for v in q]),
+            ("ash2", g(x - rx * 0.7, y - ry * 0.3, x, y - ry * 0.8, x + rx * 0.5,
+                       y - ry * 0.4, x, y)),
+            ("ash3", g(x - rx * 0.4, y - ry * 0.4, x, y - ry * 0.6, x + rx * 0.1,
+                       y - ry * 0.2)))
+    f.part("red1", g(38, 4, 44, 3, 43, 8, 39, 8), vol=0, line=False)
+    # the runner and the stake, black against the blast
+    lean = math.sin(p * 2)
+    f.part("ink", E(37.5 + lean, 49, 1.8, 2), vol=0, line=False)
+    f.part("ink", Z(3, 2.6, 37.5 + lean, 50, 36.5, 56), vol=0)
+    f.part("ink", Z(1.8, 1.2, 36.5, 56, 33 - lean, 59), vol=0, line=False)
+    f.part("ink", Z(1.8, 1.2, 36.5, 56, 39 + lean, 61), vol=0, line=False)
+    f.part("ink", Z(1.4, 1, 33 + lean, 54, 37, 52, 41, 53 - lean), vol=0, line=False)
+    f.line(A(19, 46, 18, 58), "ink", on=False)
+    f.line(A(17, 49, 21, 50), "ink", on=False)
+    f.part("ink", A(15, 60, 18, 56, 22, 58), vol=0, line=False)
 
 
 def laser_draw(f, p, w, b):
     step = int(p * 8 / (2 * math.pi) + 0.5)
-    kick = 9 * b - 3 * w
+    kick = 3 * b - 1.2 * w
 
     def t(pts):
-        return mv(pts, kick, kick * 0.7)
+        return mv(pts, kick * 1.2, kick)
 
-    muzzle = t([(42, 48)])[0]
-    # the cannon, aimed up and to the left
-    f.part("red1", t([(52, 56), (62, 46), (92, 70), (96, 80), (84, 92), (76, 86)]),
-           ("red0", t([(66, 66), (96, 80), (84, 92), (76, 86)])))
-    f.part("steel1", t([(44, 50), (54, 40), (66, 50), (56, 62)]),
-           ("steel0", t([(56, 62), (66, 50), (62, 46), (52, 56)])))
-    f.part("steel2", t(band([(44, 50), (54, 40)], 6, 6)))
-    for k in (0, 1, 2):
-        a = (58 + k * 9, 52 + k * 7.5)
-        f.part("gold1", t(band([(a[0] - 5, a[1] + 6), (a[0] + 5, a[1] - 5)], 3.4, 3.4)))
-    f.part("steel1", t(band([(70, 80), (64, 92)], 9, 8)))
-    f.part("steel0", t(ell(70, 68, 5, 5)))
-    f.flat("bolt2", t(ell(70, 68, 2 + w * 1.5, 2 + w * 1.5)))
-    # the charge and the beam it throws off
-    r = 5 + 9 * w * (1 - b) + 4 * b + math.sin(p * 2)
-    reach = 26 + 8 * math.sin(p) + 30 * b
-    end = (muzzle[0] - reach * 0.78, muzzle[1] - reach * 0.66)
-    mid = mix(muzzle, end, 0.5)
-    for n in range(3):
-        off = (n - 1) * (7 + 3 * b)
-        path = [muzzle]
-        for i in range(1, 7):
-            q = mix(muzzle, (end[0] - off * 0.66, end[1] + off * 0.78), i / 6)
-            z = ((step * 5 + i * 7 + n * 3) % 7 - 3) * 1.8
-            path.append((q[0] - z * 0.66, q[1] + z * 0.78))
-        f.part("bolt1", band(path, 5.5, 1.5), vol=0)
-        f.flat("bolt3", band(path, 2.2, 1))
-    f.part("bolt0", band([muzzle, mid, end], 12 * (0.4 + b), 3), vol=0, line=False)
-    f.flat("bolt2", band([muzzle, end], 7 * (0.4 + b), 1.5))
-    f.part("bolt1", star(muzzle, r * 1.7, r * 0.7, 8, p * 20), vol=0)
-    f.flat("bolt2", ell(muzzle[0], muzzle[1], r, r))
-    f.flat("bolt3", ell(muzzle[0], muzzle[1], r * 0.55, r * 0.55))
+    # the deep blue rush behind
+    f.part("sea0", S(6, 6, 40, 0, 72, 6, 80, 40, 76, 72, 40, 80, 8, 74, 0, 38),
+           vol=0, line=False)
+    for i in range(14):
+        a = 200 + i * 12 + step * 3
+        f.line([polar(A(70, 76)[0], a + k * 3, 30 + (i * 13) % 60 + k) for k in range(6)],
+               "sea1")
+    # the cannon across the bottom corner
+    f.part("red1", t(A(26, 74, 40, 66, 60, 60, 80, 56, 80, 80, 28, 80)),
+           ("red0", t(A(50, 72, 80, 66, 80, 80, 44, 80))),
+           ("red2", t(A(30, 73, 44, 66, 60, 61, 56, 66))))
+    f.part("gold1", t(A(27, 76, 36, 72, 40, 80, 30, 80)))
+    f.part("gold1", t(A(62, 63, 74, 60, 76, 70, 64, 71)), ("gold0", t(A(68, 66, 76, 64, 76, 70, 68, 71))))
+    f.part("iron0", t(S(32, 56, 40, 48, 50, 42, 60, 40, 68, 46, 66, 62, 56, 66,
+                        46, 62, 40, 66)),
+           ("iron1", t(A(40, 52, 54, 46, 58, 52, 44, 60))),
+           ("red0", t(A(56, 42, 66, 46, 64, 56, 54, 52))))
+    for x, y, c, r in ((39, 51, "red1", 3.6), (60, 47, "gold1", 2.8), (65, 55, "gold1", 2.2),
+                       (42, 60, "gold0", 2), (52, 46, "red2", 2), (56, 60, "iron2", 2.6)):
+        f.part(c, t(E(x, y, r, r * 0.8, 35)))
+    f.part("iron1", t(A(52, 60, 58, 62, 56, 76, 50, 74)))
+    # electricity looping off the coils
+    reach = 1 + 0.03 * math.sin(p * 2) + 0.12 * b - 0.14 * w
+    base = (60, 56)
+
+    def arc(wide, *v):
+        pts = []
+        for i in range(0, len(v), 2):
+            j = ((step * 3 + i) % 5 - 2) * 0.7
+            pts += [base[0] + (v[i] - base[0]) * reach + j,
+                    base[1] + (v[i + 1] - base[1]) * reach - j]
+        f.part("zap1", t(Z(wide + 2, wide + 1, *pts)), vol=0, line=False)
+        f.flat("zap2", t(Z(wide, wide * 0.8, *pts)))
+        f.flat("zap3", t(Z(wide * 0.4, wide * 0.3, *pts)))
+
+    arc(3.4, 40, 58, 22, 56, 8, 50, 4, 42, 12, 40, 18, 46, 26, 50, 34, 56)
+    arc(3.2, 36, 52, 24, 48, 16, 40, 17, 34, 24, 37, 28, 44, 38, 44, 46, 48)
+    arc(3.4, 44, 46, 36, 38, 30, 28, 33, 23, 40, 28, 40, 36, 48, 38, 56, 42)
+    arc(3.2, 50, 42, 46, 30, 44, 17, 49, 15, 52, 22, 58, 24, 56, 34, 62, 38)
+    arc(3, 56, 40, 56, 28, 66, 24, 70, 28, 68, 36, 76, 42, 78, 50, 70, 46)
+    arc(2.4, 66, 44, 74, 40, 72, 52, 64, 50, 56, 56, 46, 52, 36, 62, 30, 58)
+    for i in range(6):
+        k = (p / (2 * math.pi) + i / 6) % 1
+        q = polar(A(*base)[0], 180 + i * 22, (20 + 34 * k + 8 * b) * ART)
+        f.twinkle(q, "zap3", 1 + (k < 0.4))
 
 
 def torrential_draw(f, p, w, b):
-    base = (48, 84)
-    tall = 0.75 - 0.22 * w + 0.24 * b
-    spikes = ((-64, 40, 9), (-42, 54, 11), (-23, 66, 12), (-6, 78, 14),
-              (12, 70, 13), (30, 58, 11), (48, 48, 10), (68, 36, 8))
-    for front in (0, 1):
-        for i, (a, long, wide) in enumerate(spikes):
-            if (i % 2 == 0) != (front == 0):
-                continue
-            n = long * tall * (1 + 0.14 * math.sin(p * 2 + i * 1.7))
-            root = (48 + a * 0.3, 84)
-            tip = polar(root, -90 + a * 0.75, n)
-            m = polar(root, -90 + a * 0.55, n * 0.55)
-            f.part("water1", band(bez(root, m, tip, 10), wide * 1.25, 0.8),
-                   ("water0", band(bez(add(root, (3, 0)), add(m, (3, 1)), tip, 10),
-                                   wide * 0.45, 0.6)), vol=0)
-            f.flat("water2", band(bez(add(root, (-2, 0)), add(m, (-2, 0)), tip, 10),
-                                  wide * 0.5, 0.6))
-            f.line(bez(add(root, (-2, 0)), add(m, (-2, -1)), tip, 10), "water3")
-            k = (p / (2 * math.pi) + i * 0.29) % 1
-            drop = polar(root, -90 + a * 0.8, n * (0.9 + 0.35 * k))
-            f.part("water2", ell(drop[0], drop[1] + 12 * k * k, 2.2, 2.8), vol=0)
-    for i in range(9):
-        x = 10 + i * 9.5
-        f.part("water2", ell(x, 85 + 2 * math.sin(p + i), 8 + 2 * math.sin(p * 2 + i), 6 + 3 * b),
-               ("water3", ell(x - 2, 83 + 2 * math.sin(p + i), 4, 2.5)))
+    tall = 1 + 0.03 * math.sin(p * 2) - 0.2 * w + 0.07 * b
+    root = (42, 82)
+
+    def q(x, y):
+        return (root[0] + (x - root[0]) * (1 + 0.05 * b), root[1] + (y - root[1]) * tall)
+
+    # the violet and green dusk at the sides of the art
+    f.part("dusk0", S(0, 8, 14, 2, 24, 14, 18, 34, 0, 44), vol=0, line=False)
+    f.part("dusk1", S(52, 6, 72, 2, 80, 20, 78, 46, 62, 30), vol=0, line=False)
+
+    def spike(col, x, y, wide, seed):
+        sway = math.sin(p * 2 + seed) * 1.6
+        tip = q(x + sway, y + math.sin(p + seed * 2) * 2)
+        base = (root[0] + (x - root[0]) * 0.22, root[1])
+        mid = ((base[0] + tip[0]) / 2 + (x - 42) * 0.05, (base[1] + tip[1]) / 2)
+        f.part(col, C(base, mid, tip, wide, 0.4), vol=0, line=col == "water1")
+
+    for n, (x, y, wd) in enumerate((
+            (-2, 26, 9), (10, 6, 10), (24, -1, 11), (38, -1, 12), (50, 0, 9),
+            (62, 4, 10), (74, 14, 9), (82, 32, 8), (-4, 52, 9), (82, 56, 9))):
+        spike("water0", x, y, wd, n)
+    for n, (x, y, wd) in enumerate((
+            (4, 16, 8), (18, 8, 9), (33, 6, 10), (46, 14, 9), (58, 10, 8),
+            (70, 24, 8), (0, 40, 8), (78, 46, 8))):
+        spike("water1", x, y, wd, n + 3)
+    for n, (x, y, wd) in enumerate((
+            (8, 30, 8), (14, 44, 9), (27, 24, 8), (40, 28, 9), (54, 26, 8),
+            (66, 38, 9), (72, 54, 8), (2, 62, 8), (31, 46, 8), (52, 44, 8))):
+        spike("water2", x, y, wd, n + 7)
+    for n, (x, y, wd) in enumerate((
+            (10, 42, 4), (20, 36, 4), (36, 46, 5), (48, 52, 4), (60, 50, 4),
+            (70, 62, 4), (16, 62, 5), (44, 36, 3), (6, 72, 5))):
+        spike("water3", x, y, wd, n + 11)
+    # the white heart where it bursts out
+    f.part("water2", S(8, 80, 20, 66, 30, 68, 38, 56, 46, 66, 56, 62, 64, 72, 76, 80),
+           vol=0, line=False)
+    f.part("water3", S(16, 80, 28, 70, 36, 72, 41, 62, 47, 72, 54, 70, 66, 80),
+           vol=0, line=False)
+    for i in range(14):
+        k = (p / (2 * math.pi) + i * 0.27) % 1
+        d = polar(A(*root)[0], 190 + i * 12.5, (30 + 44 * k) * ART * tall)
+        f.twinkle(d, "water3" if i % 2 else "water2", 1)
 
 
-BOLT = [(176, 56, 24), (248, 152, 24), (255, 224, 88), (255, 255, 224)]
-BEAM = [(24, 64, 200), (32, 144, 248), (136, 224, 255), (255, 255, 255)]
-STEEL = [(72, 80, 112), (152, 168, 200), (240, 244, 255)]
+BOLT = [(200, 64, 40), (248, 144, 32), (255, 216, 72), (255, 255, 232)]
 
 FIGURES = {
-    "Raigeki": (Palette(bolt=BOLT, cloud=[(32, 24, 64), (64, 48, 112),
-                                          (112, 88, 168)]), raigeki_draw),
-    "StopDefense": (Palette(blue=[(16, 48, 112), (32, 96, 176), (56, 152, 232),
-                                  (176, 232, 255)],
-                            steel=STEEL, red=[(128, 24, 56), (200, 40, 72)],
-                            gold=[(184, 128, 24), (248, 200, 56), (255, 248, 176)],
-                            skin=[(168, 104, 80), (248, 200, 168)]),
+    "Raigeki": (Palette(bolt=BOLT, sky=[(24, 16, 40), (48, 32, 112), (112, 48, 144)]),
+                raigeki_draw),
+    "StopDefense": (Palette(blue=[(16, 56, 120), (24, 104, 192), (64, 152, 240),
+                                  (184, 232, 255)],
+                            white=[(176, 200, 232), (248, 248, 248)],
+                            back=[(112, 32, 176), (168, 24, 176)],
+                            red=[(128, 16, 48), (232, 32, 72)],
+                            gold=[(152, 112, 32), (232, 208, 80)],
+                            skin=[(176, 112, 88), (248, 208, 168)]),
                     stop_defense_draw),
-    "HeavyStorm": (Palette(wind=[(24, 72, 128), (56, 136, 192), (112, 192, 232),
-                                 (224, 248, 255)],
-                           rock=[(48, 32, 32), (120, 88, 64), (184, 144, 96)],
-                           coat=[(96, 24, 32), (168, 40, 40), (224, 72, 56)],
-                           skin=[(168, 104, 72), (240, 184, 136)]),
-                   heavy_storm_draw),
-    "FinalDestiny": (Palette(ash=[(88, 56, 72), (144, 96, 96), (200, 152, 128),
-                                  (240, 208, 176)],
-                             glow=[(176, 64, 40), (232, 112, 48), (255, 176, 80),
-                                   (255, 240, 184)],
-                             red=[(104, 16, 48), (168, 32, 56), (232, 80, 72)],
-                             dark=[(32, 16, 24), (72, 40, 40)]),
-                     destiny_draw),
-    "CyclonLaser": (Palette(bolt=BEAM, steel=STEEL,
-                            red=[(128, 16, 24), (216, 40, 40), (255, 112, 88)],
-                            gold=[(176, 120, 24), (248, 200, 48), (255, 248, 160)]),
+    "HeavyStorm": (Palette(wind=[(48, 96, 144), (56, 168, 224), (120, 208, 240),
+                                 (208, 248, 255)],
+                           rock=[(32, 24, 40), (112, 80, 56), (200, 144, 56)],
+                           coat=[(96, 24, 32), (184, 32, 48), (240, 72, 72)],
+                           skin=[(240, 184, 136)]), heavy_storm_draw),
+    "FinalDestiny": (Palette(sky=[(48, 64, 104)],
+                             red=[(128, 48, 88), (192, 24, 64)],
+                             glow=[(224, 112, 96), (248, 168, 128), (255, 224, 184)],
+                             earth=[(96, 48, 48), (160, 88, 72), (208, 136, 104)],
+                             ash=[(120, 88, 104), (168, 112, 112), (224, 152, 120),
+                                  (255, 216, 184)]), destiny_draw),
+    "CyclonLaser": (Palette(sea=[(0, 0, 112), (0, 16, 208)],
+                            zap=[(0, 112, 216), (8, 168, 248), (96, 232, 255),
+                                 (240, 255, 255)],
+                            red=[(120, 0, 8), (224, 8, 16), (255, 104, 80)],
+                            gold=[(192, 128, 8), (255, 216, 40)],
+                            iron=[(24, 16, 32), (72, 56, 80), (144, 136, 168)]),
                     laser_draw),
-    "Torrential": (Palette(water=[(32, 80, 176), (48, 144, 224), (128, 216, 248),
-                                  (248, 255, 255)]), torrential_draw),
+    "Torrential": (Palette(water=[(24, 64, 152), (16, 128, 224), (56, 216, 248),
+                                  (240, 255, 255)],
+                           dusk=[(112, 80, 144), (104, 136, 112)]), torrential_draw),
 }

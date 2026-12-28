@@ -9,11 +9,32 @@ Read `documentation/duel-card-animations.md` first. It holds the engine calls,
 the hooks, the budget and the code locations. This skill is the process and the
 bar Lucy holds the result to.
 
+## The first rule: it is the card's art, moving
+
+The animation must be **heavily based on the original card art**. Someone who
+knows the card should recognise that picture at once. Lucy's 37-effect video is
+the example of how to draw on the art: the sprite is plainly the thing on the
+card, redrawn cleanly so it can move.
+
+Take from the art, do not reinvent:
+
+- **Composition**: where each thing sits in the frame, its size and tilt. Trace
+  outlines in the art's own 80x80 coordinates.
+- **Colours**: sample them from the art. No palette of your own.
+- **Silhouette and pose**: every limb, prop and shape where the art has it.
+- **Signature details**: the marks that identify the card (the white X of Stop
+  Defense, the dragon face on the jar, the radiating bolts of Raigeki), including
+  background elements that carry the picture.
+- **Nothing the art lacks**: no invented clouds, faces, props or creatures.
+
+The animation is that picture coming alive: its own parts move, its own effect
+grows and bursts. Frame 0 should read as the card art with the background gone.
+
 ## What Lucy expects
 
-- The figure is **redrawn for the animation**, with the card art as reference:
-  its colours, pose, silhouette and mood. Not a cut-out of the art, and not a
-  trace or copy of it. Cut-out "shows" were judged not good enough.
+- The figure is **redrawn for the animation**, traced over the art. Not pixels
+  cut from the art (those "shows" were judged not good enough), and not a loose
+  reinterpretation (also rejected).
 - Higher quality than a first pass: volume shading, coloured outlines,
   supersampled shapes.
 - Anatomy holds up. Hands grip what they hold, limbs stay attached, elbows and
@@ -28,12 +49,15 @@ bar Lucy holds the result to.
 
 1. **Read the effect** in the card's code: what it does, who it targets, which
    hook runs it. Do not assume the real card game's effect.
-2. **Look at the art.** `tools/mods/dump_card_art.py CARD_ID art.png`, enlarged.
-   Note the palette, the pose, where the weapon and hands sit, what is in shadow.
+2. **Study the art.** `tools/mods/dump_card_art.py CARD_ID art.png`, enlarged
+   8x with a grid every 10 art pixels. List its parts, their coordinates and
+   colours, and which parts will move.
 3. **Draw the figure.** For a card that fits the shared effects (verbs in
    `card_anim_show.c`), add a `draw` function to a `tools/mods/figures_*.py`
    file, a line in `sShows`, and run `gen_show_figures.py --stills out.png`.
-   No new script is needed. For its own choreography, write a generator like
+   No new script is needed. Write coordinates in art
+   pixels with the `figlib` helpers: `A` outlines, `S` smooth shapes, `E`
+   ellipses, `C` tapering curves, `Z` jagged bands. For its own choreography, write a generator like
    `tools/mods/gen_reaper_frames.py`:
    16 colours, 96x96, a small rig posed per frame, weapon and hand positions
    computed from one grip point so they cannot drift apart. Small hand-made
@@ -44,8 +68,8 @@ bar Lucy holds the result to.
    `card_anim_reaper.c`): rise from the card, play frames, lunge, impact
    effects on the targets, `CardAnim_RevealBoard`, return. Register it in
    `sCardAnims` and `include/card_anim.h`.
-6. **Review the frames** with `--sheet out.png`. Compare the rest pose with the
-   art side by side, then zoom into the hands on every fast frame. Fix clipping
+6. **Review the frames** with `--sheet out.png`. Put the rest pose beside the
+   art for every card and fix anything in the wrong place, shape or colour. Then then zoom into the hands on every fast frame. Fix clipping
    at the edges of the 96x96 box.
 7. **Preview in game**: add a scene to `tools/mods/preview/scenes.py`, then
    `tools/mods/preview_anim.py SCENE`. Check real frames from the video. For a
@@ -62,6 +86,6 @@ bar Lucy holds the result to.
   pending copy before decompressing into the same buffer.
 - No static variables in mod code, C89 only, warnings are errors.
 - A file using a `MOD_*` switch must include `mods.h`, or it is silently off.
-- A full-frame figure costs about 90 KB of ROM; say so when it matters.
+- A figure costs 50 to 90 KB of ROM; say so when it matters.
 - An effect's `apply` must only change duel state. Redraw field graphics after
   the animation, not before (the Castle field showed early).
