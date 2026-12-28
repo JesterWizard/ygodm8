@@ -258,3 +258,31 @@ relocated, because the runtime checks pass.
 
 Not covered yet: screens and inputs beyond these random schedules, the 0x09
 window words, and the rest of the unclassified fixed-other words.
+
+## Status after the in-game route test
+
+A 60,000-frame route (`/tmp/play/s_rand.txt`, seeded directional, A and B
+presses from the title through the plaza) was run retail against shifted,
+splitting video and IWRAM per frame.
+
+- Fixed in this pass (`make compare` green): the 0x09000000 mirror literals in
+  ten data words (c5176455); the world-map cursor frames 0043-0055 and location
+  frames 0056-0068, 130 raw sprite pointers in incbin blocks (decd414b). After
+  these, the world map, a shop-style interior, the Trunk and NPC dialogue match
+  in video.
+- IWRAM hashes differ only where ROM pointers are shifted (0x08xxxxxx vs
+  0x088xxxxx); each differing word maps to the same ROM offset. The canonical
+  check finds no other IWRAM difference.
+- Open: the first video difference is at frame 56931, in a duel. The effect
+  graphics that load at 0x06014000 (LoadCharblock5, from LoadEffectTilesAndPalette)
+  never start in the shifted build. The EWRAM sound channels (0x02024618, 0x40-byte
+  stride) differ from frame 637 on. A channel envelope clamp in the sound driver
+  (IWRAM 0x0300014E) is skipped in the shifted build, so the sound state diverges
+  before the duel. The cause is not yet found; the ADSR and voicegroup reads are
+  the next suspects.
+- The 0x03007F88 word is written by the stack sort in SortOverworldObjectsByY,
+  with the same raw value in both builds; the earlier flag was a checker error.
+
+Shifted for full decomp is not yet proven. The duel, card shop and full
+world-map route need a clean run once the sound driver's envelope state
+matches.
