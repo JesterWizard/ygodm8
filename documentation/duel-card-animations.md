@@ -17,7 +17,7 @@ This page describes the `mods` branch. Chosen cards play a sprite animation
 over the duel board when their effect happens. The switch is `MOD_CARD_ANIMATIONS` in `include/mods.h` (on in
 `make MODS=1`, absent from the retail build).
 
-Hourglass of Life and Jinzo have one.
+Hourglass of Life, Jinzo and Crush Card Virus have one.
 
 ## Player Flow
 
@@ -44,6 +44,11 @@ Traps, wherever they are, and the board slides if their row is near the edge of
 the screen. Other cards in that row are left alone. It takes about two and a
 half seconds. Jinzo's effect is continuous, so this plays on its own whenever it
 finds a Trap to destroy, for either player.
+
+Crush Card Virus: the card's big virus grows out of it, throws off small ones
+that circle it, and one flies to each of the other player's monsters with 1500
+ATK or more, swells on it and bursts. The rest shrinks back into the card, which
+then goes to the graveyard. It takes about two and a half seconds.
 
 ### Speed
 
@@ -112,9 +117,15 @@ Scripts must not use static variables: the mods sections in `ldscript.ld` hold
 code and constants only. The card art is unpacked into the shared scratch
 buffer.
 
-Monster effects and Jinzo's continuous effect call `PlayCardAnimation`. A spell
-or trap needs the same call where its effect is dispatched, with its own zone as
+Monster effects, Jinzo's continuous effect and Crush Card call `PlayCardAnimation`. Any
+other spell or trap needs the same call where its effect is dispatched, with its own zone as
 `source`.
+
+## Size
+
+Each animation adds 5 to 8 KB to the ROM: about 3 to 5 KB of script and 2 to 3 KB of
+masks and drawn sprites. The shared player is about 5 KB, once. No card art is
+stored, as parts are cut from the art the game already has.
 
 ## Code Locations
 
@@ -127,12 +138,13 @@ or trap needs the same call where its effect is dispatched, with its own zone as
 | Jinzo script | `src/mods/card_anim_jinzo.c` |
 | Jinzo parts and sprites (generator and output) | `tools/mods/gen_jinzo_gfx.py`, `src/mods/card_anim_jinzo_gfx.c` |
 | Jinzo hook | `Jinzo` in `src/duel/permanent_effect.c` |
+| Crush Card Virus script, parts and hook | `src/mods/card_anim_crush.c`, `tools/mods/gen_crush_gfx.py`, `EffectCrushCard` in `src/duel/spell_effects.c` |
 | Speed entry in the duel B menu | `src/duel/code_80421CC.c` (`gCardAnimSpeed` in `asm/ram_map_ewram.s`) |
 | Hook for monster effects, text skip | `ActivateMonsterEffect` in `src/duel/monster_effects.c` |
 
 ## TODO
 
-- Call the player from spell and trap activation.
+- Call the player from other spells and from traps.
 - Animate more cards.
 
 ## Limitations & Bugs

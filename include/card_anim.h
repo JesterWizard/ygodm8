@@ -150,5 +150,7 @@ void CardAnim_PrepareHourglassOfLife(const struct CardAnimContext *ctx);
 void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx);
 void CardAnim_PrepareJinzo(const struct CardAnimContext *ctx);
 void CardAnim_Jinzo(const struct CardAnimContext *ctx);
+void CardAnim_PrepareCrushCard(const struct CardAnimContext *ctx);
+void CardAnim_CrushCard(const struct CardAnimContext *ctx);
 
 #endif // GUARD_CARD_ANIM_H

@@ -1,4 +1,6 @@
 #include "global.h"
+#include "mods.h"
+#include "card_anim.h"
 
 void ActivateTrapEffect(); //TODO
 
@@ -1507,8 +1509,57 @@ static void EffectBrightCastle (void) {
     PlayMusic(SFX_FORBIDDEN);
 }
 
+#if MOD_CARD_ANIMATIONS
+void UpdateDuelGfxExceptField (void);
+
+/* Whether Crush Card destroys the monster here. */
+static u8 CrushCardKills (struct DuelCard *zone) {
+  if (zone->id == CARD_NONE || IsGodCard(zone->id) == 1)
+    return FALSE;
+  gStatMod.card = zone->id;
+  gStatMod.field = gDuel.field;
+  gStatMod.stage = GetFinalStage(zone);
+  SetFinalStat(&gStatMod);
+  return gCardInfo.atk >= 1500;
+}
+
+static void DestroyCrushCardTargets (void) {
+  u8 i;
+
+  for (i = 0; i < MAX_ZONES_IN_ROW; i++)
+    if (CrushCardKills(gTurnZones[1][i]))
+      ClearZoneAndSendMonToGraveyard(gTurnZones[1][i], INACTIVE_DUELIST);
+}
+
+/* Says whether an animation took care of the whole effect. */
+static u8 AnimateCrushCard (void) {
+  struct DuelCard *targets[MAX_ZONES_IN_ROW];
+  struct DuelCard *source = gTurnZones[gSpellEffectData.row1][gSpellEffectData.col1];
+  u8 i;
+  u8 count = 0;
+
+  for (i = 0; i < MAX_ZONES_IN_ROW; i++)
+    if (CrushCardKills(gTurnZones[1][i]))
+      targets[count++] = gTurnZones[1][i];
+  FlipCardFaceUp(source);
+  if (!PlayCardAnimation(CRUSH_CARD, source, targets, count,
+                         DestroyCrushCardTargets))
+    return FALSE;
+  /* The card stays for the virus to go back into, and is spent after. */
+  ClearZoneAndSendMonToGraveyard(source, ACTIVE_DUELIST);
+  RefreshAllFieldMiniCardsAndOam();
+  UpdateDuelGfxExceptField();
+  return TRUE;
+}
+
+#endif
 static void EffectCrushCard (void) {
   u8 i;
+
+#if MOD_CARD_ANIMATIONS
+  if (AnimateCrushCard())
+    return;
+#endif
 
   for (i = 0; i < MAX_ZONES_IN_ROW; i++)
   {

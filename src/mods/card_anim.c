@@ -73,6 +73,7 @@ struct CardAnimEntry {
 static const struct CardAnimEntry sCardAnims[] = {
   {HOURGLASS_OF_LIFE, CardAnim_PrepareHourglassOfLife, CardAnim_HourglassOfLife},
   {JINZO, CardAnim_PrepareJinzo, CardAnim_Jinzo},
+  {CRUSH_CARD, CardAnim_PrepareCrushCard, CardAnim_CrushCard},
 };
 
 s16 CardAnim_Sin(u8 angle) {
@@ -555,8 +556,10 @@ static struct CardAnimPoint CardCenter(struct DuelCard *zone, u8 *card) {
   u8 row;
   u8 col;
 
+  /* The only zones that aren't on the board are the opponent's hand. */
   point.x = DISPLAY_WIDTH / 2;
-  point.y = DISPLAY_HEIGHT / 2;
+  point.y = 0;
+  *card = 0;
   for (row = 0; row < 5; row++) {
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
       if (gFixedZones[row][col] == zone) {
