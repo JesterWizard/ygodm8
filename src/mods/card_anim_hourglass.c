@@ -308,14 +308,6 @@ static void SampleSand(u8 *art, struct Sand *s) {
   }
 }
 
-/* Whether the art pixel is inside the glass, just within its rim. */
-static u32 InGlass(u8 x, u8 y) {
-  u8 bx = x - gHourglassAnimGlass.left;
-  u32 bits = gHourglassAnimGlass.mask[y - gHourglassAnimGlass.top];
-
-  return bx >= 1 && bx < 31 && (bits >> (bx - 1) & 1) && (bits >> (bx + 1) & 1);
-}
-
 /* state 0: all the sand is up; 3: it has all run down. */
 static void PaintSand(u8 *art, const struct Sand *s, u8 state) {
   static const u8 sTopLevel[SAND_STATES] = {22, 26, 31, 37};
@@ -324,12 +316,17 @@ static void PaintSand(u8 *art, const struct Sand *s, u8 state) {
   u8 y;
 
   for (y = 20; y <= 66; y++) {
+    u32 mask;
+    u32 inside; /* the glass, just within its rim */
+
     if (y > 36 && y < 42)
       continue; /* the neck */
-    for (x = 27; x < 56; x++) {
+    mask = gHourglassAnimGlass.mask[y - gHourglassAnimGlass.top];
+    inside = mask & (mask << 1) & (mask >> 1);
+    for (x = gHourglassAnimGlass.left; x < gHourglassAnimGlass.left + 32; x++) {
       u8 full;
 
-      if (!InGlass(x, y))
+      if (!(inside >> (x - gHourglassAnimGlass.left) & 1))
         continue;
       full = y < 40 ? y >= sTopLevel[state] : y >= sBottomLevel[state];
       if (full || (y >= 42 && x == 40 && state > 0 && state < 3))
@@ -342,33 +339,45 @@ static void PaintSand(u8 *art, const struct Sand *s, u8 state) {
 
 /* ---- the script ------------------------------------------------------ */
 
-#define CHARGE_FRAMES 18
-#define POP_FRAMES 20
-#define LAND_FRAMES 24
-#define BEAT_FRAMES 14
+#define CHARGE_FRAMES 8
+#define POP_FRAMES 14
+#define LAND_FRAMES 12
+#define BEAT_FRAMES 8
 #define BEATS 3 /* one for each step of the sand */
-#define CROUCH_FRAMES 12
-#define SPIN_FRAMES 26
-#define DROP_FRAMES 6
-#define SLAM_FRAMES 22
-#define SEND_FRAMES 18
-#define BLESS_FRAMES 24
-#define EXIT_FRAMES 22
+#define CROUCH_FRAMES 8
+#define SPIN_FRAMES 16
+#define DROP_FRAMES 4
+#define SLAM_FRAMES 12
+#define SEND_FRAMES 12
+#define BLESS_FRAMES 14
+#define EXIT_FRAMES 14
 #define RELEASE_Y 54
 
-void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
+/* what preparing leaves for the script */
+struct Work {
+  const u8 *glass; /* one sprite for each stage of the sand */
+};
+
+#define GLASS_BYTES (32 * 64 / 2)
+
+static void ShowGlass(const struct Work *work, u8 state) {
+  struct CardAnimGfx gfx;
+
+  gfx.tiles = work->glass + state * GLASS_BYTES;
+  gfx.width = 4;
+  gfx.height = 8;
+  CardAnim_Upload(&gfx, TILE_GLASS);
+}
+
+void CardAnim_PrepareHourglassOfLife(const struct CardAnimContext *ctx) {
+  struct Work *work = ctx->work;
   const struct CardAnimLayer *wings[2];
   const struct CardAnimLayer *body[3];
   u8 wingColors[64];
   u8 bodyColors[64];
   struct Sand sand;
-  struct Pose p;
   u8 *art;
-  u16 frame = 0;
-  u16 t;
-  u8 i;
-  s16 sx = ctx->source.x;
-  s16 sy = ctx->source.y;
+  u8 state;
 
   CardAnim_SetPalette(PAL_FX, gHourglassAnimPalette);
   CardAnim_Upload(&gHourglassAnimRays, TILE_RAYS);
@@ -385,52 +394,48 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
   body[0] = &gHourglassAnimGlass;
   body[1] = &gHourglassAnimTop;
   body[2] = &gHourglassAnimBase;
-  art = 0;
+  art = CardAnim_LoadArt(HOURGLASS_OF_LIFE);
+  CardAnim_ArtPalette(HOURGLASS_OF_LIFE, art, wings, 2, PAL_WINGS, wingColors);
+  CardAnim_ArtPalette(HOURGLASS_OF_LIFE, art, body, 3, PAL_BODY, bodyColors);
+  CardAnim_UploadLayer(HOURGLASS_OF_LIFE, art, wings[0], wingColors, 64, TILE_WING_L);
+  CardAnim_UploadLayer(HOURGLASS_OF_LIFE, art, wings[1], wingColors, 64, TILE_WING_R);
+  CardAnim_UploadLayer(HOURGLASS_OF_LIFE, art, body[1], bodyColors, 32, TILE_TOP);
+  CardAnim_UploadLayer(HOURGLASS_OF_LIFE, art, body[2], bodyColors, 32, TILE_BASE);
+  SampleSand(art, &sand);
+  /* backwards, so that the first stage is the one left to start with */
+  for (state = SAND_STATES; state-- > 0;) {
+    PaintSand(art, &sand, state);
+    CardAnim_RenderLayer(HOURGLASS_OF_LIFE, art, body[0], bodyColors, 64,
+                         ctx->frames + state * GLASS_BYTES);
+  }
+  work->glass = ctx->frames;
+  ShowGlass(work, 0);
+}
+
+void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
+  struct Work *work = ctx->work;
+  struct Pose p;
+  u16 frame = 0;
+  u16 t;
+  u8 i;
+  s16 sx = ctx->source.x;
+  s16 sy = ctx->source.y;
+
   Reset(&p);
 
-  /* The card trembles as light gathers in it. Cutting the character out of
-     the art takes a while, so it is done a step at a time under this. */
+  /* light gathers in the card */
   PlayMusic(SFX_MONSTER_EFFECT_ACTIVATION);
   for (t = 0; t < CHARGE_FRAMES; t++, frame++) {
     CardAnim_Frame();
-    Rays(sx, sy, Mix(40, 420, EaseOut(t, CHARGE_FRAMES)), frame * 6);
+    Rays(sx, sy, Mix(40, 420, EaseOut(t, CHARGE_FRAMES)), frame * 8);
     for (i = 0; i < 8; i++) {
-      u8 angle = i * 32 + frame * 4;
+      u8 angle = i * 32 + frame * 7;
       s16 radius = Mix(44, 4, t * 256 / CHARGE_FRAMES);
 
       Spark(i, sx + radius * CardAnim_Cos(angle) / 256,
             sy + radius * CardAnim_Sin(angle) / 256, i & 1);
     }
-    CardAnim_Shake(t > 8 && (t & 2) ? 1 : 0);
-
-    switch (t) {
-    case 2:
-      art = CardAnim_LoadArt(HOURGLASS_OF_LIFE);
-      break;
-    case 4:
-      CardAnim_ArtPalette(HOURGLASS_OF_LIFE, art, wings, 2, PAL_WINGS, wingColors);
-      break;
-    case 6:
-      CardAnim_ArtPalette(HOURGLASS_OF_LIFE, art, body, 3, PAL_BODY, bodyColors);
-      break;
-    case 8:
-      CardAnim_UploadLayer(HOURGLASS_OF_LIFE, art, wings[0], wingColors, 64, TILE_WING_L);
-      break;
-    case 10:
-      CardAnim_UploadLayer(HOURGLASS_OF_LIFE, art, wings[1], wingColors, 64, TILE_WING_R);
-      break;
-    case 12:
-      CardAnim_UploadLayer(HOURGLASS_OF_LIFE, art, body[1], bodyColors, 32, TILE_TOP);
-      CardAnim_UploadLayer(HOURGLASS_OF_LIFE, art, body[2], bodyColors, 32, TILE_BASE);
-      break;
-    case 14:
-      SampleSand(art, &sand);
-      PaintSand(art, &sand, 0);
-      CardAnim_UploadLayer(HOURGLASS_OF_LIFE, art, body[0], bodyColors, 64, TILE_GLASS);
-      break;
-    }
   }
-  CardAnim_Shake(0);
   HideRange(ID_SPARKS, SPARK_COUNT);
 
   /* it pops out, stretched by its own speed */
@@ -467,17 +472,17 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
     p.sx = 256 + wobble;
     p.sy = 256 - wobble * 3 / 4;
     p.y = CENTER_Y + wobble * 40 / 256;
-    p.fold = Mix(150, 256, Overshoot(t, 14));
-    p.flap = Mix(-28, 0, EaseOut(t, 10)) + Spring(t, LAND_FRAMES, 30, 14) * (t > 4);
-    p.hop = Arc(t - 2, 18, 16) * (t >= 2) + Arc(t - 16, 8, 5) * (t >= 16);
+    p.fold = Mix(150, 256, Overshoot(t, 9));
+    p.flap = Mix(-28, 0, EaseOut(t, 7)) + Spring(t, LAND_FRAMES, 30, 14) * (t > 4);
+    p.hop = Arc(t - 1, 8, 14) * (t >= 1) + Arc(t - 9, 3, 5) * (t >= 9);
     Character(&p);
-    Burst(p.x, p.y, t, 20);
+    Burst(p.x, p.y, t, 12);
     Rays(p.x, p.y, 512, frame);
     for (i = 0; i < 10; i++) {
       u8 angle = i * 26 + 8;
-      s16 radius = Mix(16, 84, EaseOut(t, 24));
+      s16 radius = Mix(16, 84, EaseOut(t, LAND_FRAMES));
 
-      if (t < 24 && !(t > 16 && ((t + i) & 1)))
+      if (!(t > 8 && ((t + i) & 1)))
         Spark(i, p.x + radius * CardAnim_Cos(angle) / 256,
               p.y + radius * CardAnim_Sin(angle) / 320, i & 1);
       else
@@ -494,8 +499,7 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
 
     CardAnim_Frame();
     if (t % BEAT_FRAMES == 0) {
-      PaintSand(art, &sand, t / BEAT_FRAMES + 1);
-      CardAnim_UploadLayer(HOURGLASS_OF_LIFE, art, body[0], bodyColors, 64, TILE_GLASS);
+      ShowGlass(work, t / BEAT_FRAMES + 1);
       PlayMusic(SFX_MOVE_CURSOR);
     }
     Reset(&p);
@@ -523,7 +527,7 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
     p.sx = Mix(256, 320, down);
     p.sy = Mix(256, 180, down);
     p.y = Mix(CENTER_Y, CENTER_Y + 18, down);
-    p.x = CENTER_X + (t > 6 ? (t & 2) - 1 : 0); /* it shivers */
+    p.x = CENTER_X + (t > 3 ? (t & 2) - 1 : 0); /* it shivers */
     p.flap = Mix(0, 34, down);
     Character(&p);
     Rays(p.x, p.y, Mix(512, 200, down), frame * 4);
@@ -533,12 +537,11 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
   HideRange(ID_FEATHERS, FEATHERS);
 
   /* and leaps into a spin: the sand is back on top */
-  PaintSand(art, &sand, 0);
   PlayMusic(SFX_TRIBUTE);
   for (t = 0; t < SPIN_FRAMES; t++, frame++) {
     CardAnim_Frame();
     if (t == SPIN_FRAMES / 2)
-      CardAnim_UploadLayer(HOURGLASS_OF_LIFE, art, body[0], bodyColors, 64, TILE_GLASS);
+      ShowGlass(work, 0);
     Reset(&p);
     p.y = Mix(CENTER_Y + 18, 56, Overshoot(t, SPIN_FRAMES));
     p.sx = 256 - Spring(t, 16, 70, 8);
@@ -550,7 +553,7 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
     Character(&p);
     Rays(p.x, p.y, 440, frame * 8);
     SparkCircle(frame, p.x, p.y, Mix(20, 66, EaseOut(t, SPIN_FRAMES)), 10, 9);
-    Dust(CENTER_X, GROUND_Y - 6, t, 18);
+    Dust(CENTER_X, GROUND_Y - 6, t, 14);
   }
   HideRange(ID_SPARKS, SPARK_COUNT);
 
@@ -571,31 +574,31 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
     s16 squash = Spring(t, SLAM_FRAMES, 120, 17);
 
     CardAnim_Frame();
-    CardAnim_TintBoard(t < 8 ? WHITE : TEAL,
-                       t < 8 ? CardAnim_Lerp(15, 0, t, 8) : CardAnim_Lerp(0, 9, t - 8, 6));
-    CardAnim_Shake(Spring(t, 20, 7, 64));
+    CardAnim_TintBoard(t < 5 ? WHITE : TEAL,
+                       t < 5 ? CardAnim_Lerp(15, 0, t, 5) : CardAnim_Lerp(0, 9, t - 5, 4));
+    CardAnim_Shake(Spring(t, 12, 7, 64));
     Reset(&p);
     p.sx = 256 + squash;
     p.sy = 256 - squash * 3 / 4;
-    p.y = Mix(88, RELEASE_Y, EaseOut(t < 12 ? 0 : t - 12, SLAM_FRAMES - 12)) +
+    p.y = Mix(88, RELEASE_Y, EaseOut(t < 5 ? 0 : t - 5, SLAM_FRAMES - 5)) +
           squash * 36 / 256;
     p.flap = Spring(t, SLAM_FRAMES, -30, 17);
-    p.hop = Arc(t, 22, 20);
+    p.hop = Arc(t, 14, 18);
     Character(&p);
-    Burst(CENTER_X, 104, t, 18);
-    Dust(CENTER_X, GROUND_Y - 6, t, 26);
+    Burst(CENTER_X, 104, t, 12);
+    Dust(CENTER_X, GROUND_Y - 6, t, SLAM_FRAMES);
     for (i = 0; i < 12; i++) {
       u8 angle = 128 + i * 11 + 4; /* a fountain */
 
-      if (t < 26 && !(t > 18 && ((t + i) & 1)))
-        Spark(i, CENTER_X + Mix(8, 100, EaseOut(t, 26)) * CardAnim_Cos(angle) / 256,
-              104 + (48 + (i % 3) * 14) * CardAnim_Sin(angle) / 256 * EaseOut(t, 14) / 256 +
-                t * t / 24,
+      if (!(t > 9 && ((t + i) & 1)))
+        Spark(i, CENTER_X + Mix(8, 100, EaseOut(t, SLAM_FRAMES)) * CardAnim_Cos(angle) / 256,
+              104 + (48 + (i % 3) * 14) * CardAnim_Sin(angle) / 256 * EaseOut(t, 8) / 256 +
+                t * t / 10,
               i & 1);
       else
         CardAnim_Hide(ID_SPARKS + i);
     }
-    Rays(p.x, p.y, Mix(100, 512, EaseOut(t, 16)), frame * 2);
+    Rays(p.x, p.y, Mix(100, 512, EaseOut(t, 10)), frame * 2);
   }
   CardAnim_Shake(0);
   CardAnim_TintBoard(TEAL, 9);
@@ -614,7 +617,7 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
     p.sx = 256 - kick;
     p.sy = 256 + kick;
     p.flap = Spring(t, SEND_FRAMES, 36, 20);
-    p.hop = Arc(t, 12, 8);
+    p.hop = Arc(t, 8, 8);
     Character(&p);
     Rays(p.x, p.y, 512, frame * 3);
     for (i = 0; i < ctx->targetCount; i++) {
@@ -622,8 +625,8 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
 
       /* a big spark and two little ones behind it, on an arc */
       for (tail = 0; tail < 3; tail++) {
-        u16 at = t > tail * 3 ? t - tail * 3 : 0;
-        u16 flight = SEND_FRAMES - 6;
+        u16 at = t > tail * 2 ? t - tail * 2 : 0;
+        u16 flight = SEND_FRAMES - 4;
         s32 along;
 
         if (at > flight)
@@ -651,33 +654,34 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
     for (i = 0; i < ctx->targetCount; i++) {
       s16 x = ctx->targets[i].x;
       s16 y = ctx->targets[i].y;
-      s16 ring = Mix(60, 330, EaseOut(t, 16));
-      s16 grow = Mix(32, 256, Overshoot(t, 12));
+      s16 ring = Mix(60, 330, EaseOut(t, 12));
+      s16 grow = Mix(32, 256, Overshoot(t, 9));
 
-      if (t < 20)
+      if (t < 14)
         CardAnim_AffineSprite(ID_RINGS + i, x, y, 32, 32, TILE_RING, PAL_FX,
-                              t > 10 ? CARD_ANIM_BLEND : 0, MTX_RINGS + i,
+                              t > 7 ? CARD_ANIM_BLEND : 0, MTX_RINGS + i,
                               ring, ring * 3 / 4, 0);
       else
         CardAnim_Hide(ID_RINGS + i);
       CardAnim_AffineSprite(ID_PLUS + i, x, y - Mix(0, 20, EaseOut(t, BLESS_FRAMES)),
                             16, 16, TILE_PLUS, PAL_FX, 0, MTX_PLUS + i,
-                            grow + Spring(t, 24, 50, 24), grow - Spring(t, 24, 50, 24),
-                            Spring(t, 24, 20, 20));
+                            grow + Spring(t, 16, 50, 32), grow - Spring(t, 16, 50, 32),
+                            Spring(t, 16, 20, 28));
       Spark(i * 2, x - 11, y + 8 - t / 2, (t / 4) & 1);
       Spark(i * 2 + 1, x + 11, y + 12 - t * 2 / 3, !((t / 4) & 1));
     }
   }
   HideRange(ID_SPARKS, SPARK_COUNT);
   HideRange(ID_PLUS, 5);
+  HideRange(ID_RINGS, 5);
 
   /* a last crouch, and away */
   PlayMusic(SFX_TRIBUTE);
   for (t = 0; t < EXIT_FRAMES; t++, frame++) {
     CardAnim_Frame();
     Reset(&p);
-    if (t < 12) {
-      s32 down = EaseOut(t, 12);
+    if (t < 6) {
+      s32 down = EaseOut(t, 6);
 
       p.y = Mix(RELEASE_Y, RELEASE_Y + 16, down);
       p.sx = Mix(256, 310, down);
@@ -685,23 +689,18 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
       p.flap = Mix(0, 34, down);
     }
     else {
-      s32 gone = (t - 12) * (t - 12) * 256 / 144;
+      s32 gone = (t - 6) * (t - 6) * 256 / 49;
 
       p.y = RELEASE_Y + 16 - (gone > 512 ? 260 : gone * 130 / 256);
       p.sx = 180;
       p.sy = 340;
       p.flap = -30;
-      p.hop = t - 12;
-      Feathers(t - 12, CENTER_X, RELEASE_Y);
-      Dust(CENTER_X, RELEASE_Y + 36, t - 12, 18);
+      p.hop = t - 6;
+      Feathers(t - 6, CENTER_X, RELEASE_Y);
+      Dust(CENTER_X, RELEASE_Y + 36, t - 6, EXIT_FRAMES - 6);
     }
     Character(&p);
     Rays(CENTER_X, RELEASE_Y, CardAnim_Lerp(300, 0, t, EXIT_FRAMES), frame * 4);
   }
   HideCharacter();
-  /* let the last feathers fall */
-  for (t = EXIT_FRAMES - 12; t < EXIT_FRAMES; t++, frame++) {
-    CardAnim_Frame();
-    Feathers(t, CENTER_X, RELEASE_Y);
-  }
 }

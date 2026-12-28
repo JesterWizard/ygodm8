@@ -31,8 +31,9 @@ Hourglass of Life is the first card.
 Hourglass of Life: the winged hourglass from the card art bursts out of the
 card, lands with a wobble and throws its wings open, flaps while its sand runs
 down, crouches, spins back to a full top, slams down, sends sparks to each of
-the owner's monsters, and flies off leaving feathers. It runs for about five
-seconds at normal speed.
+the owner's monsters, and flies off leaving feathers. It takes under three
+seconds at normal speed, including a short still moment while the art is cut
+up.
 
 ### Speed
 
@@ -51,10 +52,12 @@ Animations are built from the card's own art.
    mask per part and draws the small effect sprites (glow, dust, sparks). No
    card art is stored: the parts are cut from it while the game runs. Run it
    with an image of the art to preview the cuts.
-2. Write `src/mods/card_anim_<card>.c` with one function taking a
+2. Write `src/mods/card_anim_<card>.c` with two functions taking a
    `const struct CardAnimContext *` (the centre of the activating card and of
-   the owner's monsters).
-3. Declare it in `include/card_anim.h` and add a line to `sCardAnims` in
+   the owner's monsters): one prepares, with the board still, and one plays.
+   Load every graphic and do all art work while preparing. Work done while
+   playing shows as dropped frames.
+3. Declare them in `include/card_anim.h` and add a line to `sCardAnims` in
    `src/mods/card_anim.c`.
 
 A monster effect with an animation has its text box skipped in
@@ -66,6 +69,7 @@ should show it some other way.
 | `CardAnim_LoadArt`, `CardAnim_ArtPixel` | Unpack the card art, and repaint it (the draining sand). |
 | `CardAnim_ArtPalette` | Reduce the colours of some parts to one 16-colour palette. |
 | `CardAnim_UploadLayer` | Cut a part out of the art into a sprite, 32 pixels wide. |
+| `CardAnim_RenderLayer` | The same into memory, to upload later (the stages of the sand). |
 | `CardAnim_SetPalette`, `CardAnim_Upload` | Load drawn graphics to a tile slot, `CARD_ANIM_TILE(col, row)`. |
 | `CardAnim_Frame` | Wait for the next frame and show the sprites. |
 | `CardAnim_Sprite` | Place a sprite by its centre. |
@@ -75,8 +79,8 @@ should show it some other way.
 | `CardAnim_Lerp`, `CardAnim_Sin`, `CardAnim_Cos` | Movement. |
 
 Budget: 48 sprites, 24 matrices, three palettes, and the tiles in columns 0-15
-of rows 0-11. Cutting parts out takes several frames, so do it a step at a
-time under an opening effect. An animation cannot be skipped.
+of rows 0-11. A context also lends 1 KB of working memory (`work`) and 4 KB for
+sprites cut ahead of time (`frames`). An animation cannot be skipped.
 
 Scripts must not use static variables: the mods sections in `ldscript.ld` hold
 code and constants only. The card art is unpacked into the shared scratch

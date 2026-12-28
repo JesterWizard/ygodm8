@@ -33,6 +33,8 @@ struct CardAnimContext {
   struct CardAnimPoint source;                  /* centre of the activating card */
   struct CardAnimPoint targets[MAX_ZONES_IN_ROW]; /* centres of the owner's monsters */
   u8 targetCount;
+  void *work; /* 1 KB of the script's own, from preparing to the end */
+  u8 *frames; /* and 4 KB, word aligned, for sprites cut ahead of time */
 };
 
 /* A graphic is 4bpp, width x height tiles, tiles in row-major order. */
@@ -99,7 +101,9 @@ void CardAnim_ArtPalette(u16 cardId, const u8 *art,
                          const struct CardAnimLayer *const *layers,
                          u8 layerCount, u8 palette, u8 *lut);
 /* Cuts a layer out of the art into a 32 pixel wide sprite of the given
-   height. */
+   height. Rendering keeps the tiles in memory, to be uploaded later. */
+void CardAnim_RenderLayer(u16 cardId, u8 *art, const struct CardAnimLayer *layer,
+                          const u8 *lut, u8 spriteHeight, void *tiles);
 void CardAnim_UploadLayer(u16 cardId, u8 *art, const struct CardAnimLayer *layer,
                           const u8 *lut, u8 spriteHeight, u16 tile);
 
@@ -120,6 +124,9 @@ s16 CardAnim_Cos(u8 angle);
 
 /* ---- animation scripts ----------------------------------------------- */
 
+/* Each card has a prepare step (load graphics; the board is still) and a
+   play step (the motion). */
+void CardAnim_PrepareHourglassOfLife(const struct CardAnimContext *ctx);
 void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx);
 
 #endif // GUARD_CARD_ANIM_H

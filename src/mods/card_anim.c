@@ -41,8 +41,12 @@
 
 /* Script frames shown per screen frame, in quarters: x1, x1.5 and x2. */
 #define SPEEDS 3
+/* 4 KB for a script's sprites that are cut ahead of time */
+#define SCRATCH_FRAMES (gSharedMem + 0x1000)
+/* room for a script to keep things between preparing and playing */
+#define SCRATCH_WORK (SCRATCH_TILES + 32 * 64 / 2 + 8)
 
-#define FADE_STEPS 8
+#define FADE_STEPS 4
 #define TINT 9
 #define TINT_COLOR CARD_ANIM_RGB(1, 5, 8) /* a deep teal */
 
@@ -59,12 +63,13 @@ void UpdateDuelGfxExceptField(void);
 
 struct CardAnimEntry {
   u16 cardId;
+  void (*prepare)(const struct CardAnimContext *);
   void (*play)(const struct CardAnimContext *);
 };
 
 /* To animate another card, add its script here. */
 static const struct CardAnimEntry sCardAnims[] = {
-  {HOURGLASS_OF_LIFE, CardAnim_HourglassOfLife},
+  {HOURGLASS_OF_LIFE, CardAnim_PrepareHourglassOfLife, CardAnim_HourglassOfLife},
 };
 
 s16 CardAnim_Sin(u8 angle) {
@@ -208,31 +213,47 @@ u8 *CardAnim_LoadArt(u16 cardId) {
   return SCRATCH_ART;
 }
 
-/* The art colour at x,y of a layer's box, or 0 if it is not part of it. */
-static u8 LayerPixel(u8 *art, const u16 *colors,
-                     const struct CardAnimLayer *layer, u8 x, u8 y) {
-  u8 artX = layer->left + x;
-  u8 artY = layer->top + y;
-  u8 index;
-  u16 c;
-  s16 r;
-  s16 g;
-  s16 b;
+/* What each art colour becomes under a layer's background test: itself, or
+   0 for background. */
+static void KeyColors(const u16 *colors, u8 key, u8 *map) {
+  u8 i;
 
-  if (y >= layer->height || artX >= CARD_ANIM_ART_SIZE || artY >= CARD_ANIM_ART_SIZE)
-    return 0;
-  if (!(layer->mask[y] >> x & 1))
-    return 0;
-  index = *CardAnim_ArtPixel(art, artX, artY) % ART_COLORS;
-  c = colors[index];
-  r = c & 31;
-  g = (c >> 5) & 31;
-  b = (c >> 10) & 31;
-  if (layer->key == CARD_ANIM_KEY_BLUE && (g > b + 1 || r > b + 2))
-    return 0;
-  if (layer->key == CARD_ANIM_KEY_NOT_GREEN && g > b + 2)
-    return 0;
-  return index;
+  for (i = 0; i < ART_COLORS; i++) {
+    u16 c = colors[i];
+    s16 r = c & 31;
+    s16 g = (c >> 5) & 31;
+    s16 b = (c >> 10) & 31;
+
+    map[i] = i;
+    if (key == CARD_ANIM_KEY_BLUE && (g > b + 1 || r > b + 2))
+      map[i] = 0;
+    if (key == CARD_ANIM_KEY_NOT_GREEN && g > b + 2)
+      map[i] = 0;
+  }
+  map[0] = 0;
+}
+
+/* The art colours of one row of a layer's box, 0 where it is empty. This is
+   the slow part of cutting a card up, so it does as little as it can per
+   pixel. */
+static void LayerRow(const u8 *art, const struct CardAnimLayer *layer,
+                     const u8 *map, u8 y, u8 *out) {
+  u8 artY = layer->top + y;
+  u32 bits = 0;
+  const u8 *row;
+  u32 artX;
+  u32 x;
+
+  if (y < layer->height && artY < CARD_ANIM_ART_SIZE)
+    bits = layer->mask[y];
+  row = art + (artY / 8) * (CARD_ANIM_ART_SIZE / 8) * 64 + (artY % 8) * 8;
+  artX = layer->left;
+  for (x = 0; x < 32; x++, artX++, bits >>= 1) {
+    if ((bits & 1) && artX < CARD_ANIM_ART_SIZE)
+      out[x] = map[row[(artX >> 3) * 64 + (artX & 7)] & (ART_COLORS - 1)];
+    else
+      out[x] = 0;
+  }
 }
 
 static u32 Distance(u16 a, u16 b) {
@@ -273,6 +294,8 @@ void CardAnim_ArtPalette(u16 cardId, const u8 *art,
   u32 cost[ART_COLORS];
   u8 nearest[ART_COLORS];
   u8 mergedInto[ART_COLORS];
+  u8 map[ART_COLORS];
+  u8 row[32];
   u16 out[16];
   u8 used = 0;
   u8 n;
@@ -285,13 +308,17 @@ void CardAnim_ArtPalette(u16 cardId, const u8 *art,
     count[i] = 0;
     mergedInto[i] = i;
   }
-  for (n = 0; n < layerCount; n++)
-    for (y = 0; y < layers[n]->height; y++)
+  for (n = 0; n < layerCount; n++) {
+    KeyColors(colors, layers[n]->key, map);
+    for (y = 0; y < layers[n]->height; y++) {
+      LayerRow(art, layers[n], map, y, row);
       for (x = 0; x < 32; x++) {
-        i = LayerPixel((u8 *)art, colors, layers[n], x, y);
+        i = row[x];
         if (i && !count[i]++)
           used++;
       }
+    }
+  }
 
   /* Merging only makes colours heavier, so a colour's cheapest partner stays
      the cheapest unless it was one of the two just merged. */
@@ -342,25 +369,34 @@ void CardAnim_ArtPalette(u16 cardId, const u8 *art,
   CardAnim_SetPalette(palette, out);
 }
 
-void CardAnim_UploadLayer(u16 cardId, u8 *art, const struct CardAnimLayer *layer,
-                          const u8 *lut, u8 spriteHeight, u16 tile) {
-  const u16 *colors = gCardArtPalettes[cardId];
-  u32 *out = (u32 *)SCRATCH_TILES;
-  struct CardAnimGfx gfx;
-  u8 ty;
-  u8 tx;
+void CardAnim_RenderLayer(u16 cardId, u8 *art, const struct CardAnimLayer *layer,
+                          const u8 *lut, u8 spriteHeight, void *tiles) {
+  u32 *out = tiles;
+  u8 map[ART_COLORS];
+  u8 row[32];
   u8 y;
   u8 x;
 
-  for (ty = 0; ty < spriteHeight / 8; ty++)
-    for (tx = 0; tx < 4; tx++)
-      for (y = 0; y < 8; y++) {
-        u32 row = 0;
+  KeyColors(gCardArtPalettes[cardId], layer->key, map);
+  for (x = 0; x < ART_COLORS; x++)
+    map[x] = lut[map[x]];
+  /* 4 tiles to a row of tiles, a word to each row of a tile */
+  for (y = 0; y < spriteHeight; y++) {
+    u32 *dest = out + (y / 8) * 32 + y % 8;
 
-        for (x = 0; x < 8; x++)
-          row |= lut[LayerPixel(art, colors, layer, tx * 8 + x, ty * 8 + y)] << (x * 4);
-        *out++ = row;
-      }
+    LayerRow(art, layer, map, y, row);
+    for (x = 0; x < 32; x += 8, dest += 8)
+      *dest = row[x] | (row[x + 1] << 4) | (row[x + 2] << 8) | (row[x + 3] << 12) |
+              (row[x + 4] << 16) | (row[x + 5] << 20) | (row[x + 6] << 24) |
+              (row[x + 7] << 28);
+  }
+}
+
+void CardAnim_UploadLayer(u16 cardId, u8 *art, const struct CardAnimLayer *layer,
+                          const u8 *lut, u8 spriteHeight, u16 tile) {
+  struct CardAnimGfx gfx;
+
+  CardAnim_RenderLayer(cardId, art, layer, lut, spriteHeight, SCRATCH_TILES);
   gfx.tiles = SCRATCH_TILES;
   gfx.width = 4;
   gfx.height = spriteHeight / 8;
@@ -454,7 +490,7 @@ static struct CardAnimPoint CardCenter(struct DuelCard *zone) {
   return point;
 }
 
-static void Play(void (*play)(const struct CardAnimContext *), struct DuelCard *source) {
+static void Play(const struct CardAnimEntry *entry, struct DuelCard *source) {
   struct CardAnimContext ctx;
   u16 saved[CARD_ANIM_SPRITES * 3];
   u16 cursor[OAM_CURSOR_ENTRIES];
@@ -463,6 +499,8 @@ static void Play(void (*play)(const struct CardAnimContext *), struct DuelCard *
   /* The card was just turned face up: show it before anything else. */
   UpdateDuelGfxExceptField();
 
+  ctx.work = SCRATCH_WORK;
+  ctx.frames = SCRATCH_FRAMES;
   ctx.source = CardCenter(source);
   ctx.targetCount = 0;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++)
@@ -489,12 +527,14 @@ static void Play(void (*play)(const struct CardAnimContext *), struct DuelCard *
   REG_DISPCNT = DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
   REG_BLDCNT = 0x2400; /* what half transparent sprites show: BG2, backdrop */
   REG_BLDALPHA = 0x0808;
+  /* anything slow happens while nothing is moving yet */
+  entry->prepare(&ctx);
   for (i = 0; i <= FADE_STEPS; i++) {
     CardAnim_Frame();
     CardAnim_TintBoard(TINT_COLOR, CardAnim_Lerp(0, TINT, i, FADE_STEPS));
   }
 
-  play(&ctx);
+  entry->play(&ctx);
   CardAnim_Shake(0);
 
   for (i = 0; i < CARD_ANIM_SPRITES; i++)
@@ -520,7 +560,7 @@ u8 PlayCardAnimation(u16 cardId, struct DuelCard *source) {
     return FALSE;
   for (i = 0; i < ARRAY_COUNT(sCardAnims); i++) {
     if (sCardAnims[i].cardId == cardId) {
-      Play(sCardAnims[i].play, source);
+      Play(&sCardAnims[i], source);
       return TRUE;
     }
   }
