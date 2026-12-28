@@ -335,6 +335,17 @@ not their target. Now (all `make compare` green):
   references. `pointer_audit.py` checks the sound data from its structures.
 - `gDisplacementX`/`Y` hold all nine directions; their tails were separate
   objects.
-- C code that needs a numeric ROM address uses `ROM_DATA()` (`include/mods.h`).
+- Seven numeric addresses in `trade_menu.c` and `duel_main.c` cannot be
+  written as symbols in C without losing the match, so
+  `symbolize_literals.py` rewrites them in the compiled assembly.
 
-`gap_test.py` is the check for this. See [mods.md](mods.md) for its limits.
+Functions and data may now change size in a plain `make`; the ROM grows past
+16 MiB when they do.
+
+`tools/decomp/shiftable/gap_test.py` is the check: it pads every data block and
+compares the result with the normal build, frame by frame, under random input.
+It does not reach duels, the card shop, trade or link play. Pointers outside
+the sound data are not proven structurally, so a missed one on an untested
+screen would show as wrong graphics or text after a size change.
+
+The mods build uses the same sources; see [mods.md](mods.md).

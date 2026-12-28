@@ -16,8 +16,9 @@ make MODS=1     # mods on (ygodm8_mods.gba, 32 MiB)
 - Edit the vanilla source directly. Functions and tables may change size; the
   linker moves everything after them and fixes the references.
 - New files go in `src/mods/`.
-- Never write a ROM address as a number. Use the symbol, or `ROM_DATA()` where
-  retail codegen needs the number.
+- Never write a ROM address as a number. Use the symbol. Where retail
+  codegen needs the number, also list it in
+  `tools/decomp/shiftable/symbolize_literals.py`.
 
 ## Placement
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that code and data can change size.
 
-Builds the MODS ROM twice: as is, and with random padding between every data
+Builds the ROM twice (with the mods on, where the tree has them): as is, and with random padding between every data
 block and before the code. Both run the same random input in mGBA, and every
 video frame must match. A frame that differs points to a pointer that did not
 follow its target, or to a table split across two objects.
@@ -18,6 +18,9 @@ import subprocess
 import sys
 
 WORK = "shiftable-work"
+MODS = os.path.exists("include/mods.h")
+MAKE = ["make"] + (["MODS=1"] if MODS else [])
+ROM = "ygodm8_mods.gba" if MODS else "ygodm8.gba"
 BLOCK = re.compile(r"^([ \t]+)(?:data|src|\*lib)\S*\(\S+\);", re.M)
 
 
@@ -37,9 +40,9 @@ def gapped_script(seed):
 
 
 def build(name, script):
-    sh("make", "MODS=1", f"LDSCRIPT={script}")
+    sh(*MAKE, f"LDSCRIPT={script}")
     rom = f"{WORK}/{name}.gba"
-    shutil.copy("ygodm8_mods.gba", rom)
+    shutil.copy(ROM, rom)
     return rom
 
 

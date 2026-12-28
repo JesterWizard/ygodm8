@@ -24,15 +24,4 @@
 
 #define MOD_WALK_STEPS 2
 
-/*
- * A ROM address that the retail code writes as a number (changing that would
- * change retail codegen). The mods build moves data, so it uses the symbol.
- */
-#ifdef MODS
-#define ROM_DATA(literal, symbol, offset) \
-    ({ extern u8 rom_data_[] __asm__(#symbol); (void *)(rom_data_ + (offset)); })
-#else
-#define ROM_DATA(literal, symbol, offset) ((void *)(literal))
-#endif
-
 #endif

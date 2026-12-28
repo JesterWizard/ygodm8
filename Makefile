@@ -111,6 +111,9 @@ SUBDIRS := $(sort $(dir $(ALL_OBJS)))
 LIB := -L $(CURDIR)/tools/agbcc/lib -lc -lgcc
 GEN_LDSCRIPT := $(BUILD_DIR)/ldscript.ld
 
+# Sources with numeric ROM addresses; their compiled literals become symbols.
+LITERAL_SRCS := src/trade_menu.c src/duel/duel_main.c
+
 #### Recipes ####
 $(shell mkdir -p $(SUBDIRS))
 
@@ -163,6 +166,7 @@ $(C_BUILDDIR)/%.o: $(C_SUBDIR)/%.c include/constants/card_ids.h | tools/preproc/
 	@mkdir -p $(dir $@)
 	$(CPP) $(CPPFLAGS) -MMD -MP -MT $@ -MF $(C_BUILDDIR)/$*.d $< -o $(C_BUILDDIR)/$*.i
 	@$(PREPROC) $(C_BUILDDIR)/$*.i charmap.txt | $(CC1) $(CFLAGS) -o $(C_BUILDDIR)/$*.s
+	$(if $(filter $<,$(LITERAL_SRCS)),python3 tools/decomp/shiftable/symbolize_literals.py $< $(C_BUILDDIR)/$*.s)
 	@echo ".text\n\t.align\t2, 0\n" >> $(C_BUILDDIR)/$*.s
 	@echo "AS      $@"
 	$(AS) $(ASFLAGS) $(C_BUILDDIR)/$*.s -o $@

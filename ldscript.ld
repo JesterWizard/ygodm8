@@ -1283,8 +1283,6 @@ SECTIONS
     {
         src/mods/upper?*.o(.text .rodata);
     }
-#else
-    ASSERT(__append_end == ROM_BASE + 0x01000000, "the retail layout changed size")
 #endif
 
 
