@@ -1,5 +1,7 @@
 #include "global.h"
 #include "mods.h"
+#include "ui_mods.h"
+#include "mods.h"
 #include "duel_mods.h"
 
 extern const unsigned char gRomPtr_55[];
@@ -223,6 +225,9 @@ void ResetDuelTextData (struct DuelText* arg0) {
 
 static void OpponentTurnTextAndVoice (void) {
   TryPlayingMyTurnVoice();
+#if MOD_VOICE_PORTRAITS
+  ShowVoicePortrait();
+#endif
   DisplayDuelTextStringWithCards(gMyTurnStrings[gDuelData.opponent], 0, 0, 0, 0);
 }
 

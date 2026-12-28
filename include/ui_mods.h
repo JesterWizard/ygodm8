@@ -60,4 +60,6 @@ void ResetModSaveData(void);
 void SaveModData(u32 copy);
 void LoadModData(u32 copy);
 
+void ShowVoicePortrait(void);
+
 #endif
