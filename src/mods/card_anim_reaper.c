@@ -34,13 +34,6 @@
 #define CENTER_X 120
 #define HOME_Y 84
 
-/* drawn frames that the script keys its effects to */
-#define F_REST 0
-#define F_IDLE 8  /* frames of hovering */
-#define F_HELD 13 /* drawn back, eyes alight */
-#define F_BLOW 16
-#define F_HIT 19
-
 #define RISE 18
 #define LEAVE 18
 
@@ -52,7 +45,7 @@ void CardAnim_PrepareReaper(const struct CardAnimContext *ctx) {
   CardAnim_Upload(&gReaperSlash, TILE_STROKE);
   CardAnim_Upload(&gShowAnimBurstViolet, TILE_BURST);
   CardAnim_Upload(&gShowAnimSparkViolet, TILE_SPARK);
-  LZ77UnCompWram(gReaperFrames[F_REST].tiles, ctx->large);
+  LZ77UnCompWram(gReaperFrames[0].tiles, ctx->large);
   CardAnim_QueueTiles(ctx->large, FIGURE_TILE, REAPER_FRAME_TILES,
                       REAPER_FRAME_TILES);
 }
@@ -158,7 +151,7 @@ void CardAnim_Reaper(const struct CardAnimContext *ctx) {
   w.mirrored = w.aimed && w.target.x > CENTER_X;
   w.pan = w.aimed && w.target.y < 48 ? 48 - w.target.y : 0;
   for (i = 0; i < REAPER_FRAMES; i++) {
-    if (i == F_BLOW)
+    if (i == REAPER_BLOW)
       blow = length;
     length += gReaperFrames[i].ticks;
   }
@@ -224,7 +217,7 @@ void CardAnim_Reaper(const struct CardAnimContext *ctx) {
 
     if (sinceHit >= 0)
       sinceHit++;
-    else if (frame == F_HIT)
+    else if (frame >= REAPER_HIT)
       sinceHit = 0;
     Cut(&w, sinceHit, slid);
 

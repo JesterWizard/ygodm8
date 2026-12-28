@@ -11,25 +11,46 @@ import sys
 from PIL import Image, ImageDraw
 
 SIZE = 96
-SS = 4  # drawn this many times larger, then sampled down
+SS = 6  # drawn this many times larger, then sampled down
 
 PALETTE = [
-    (255, 0, 255), (16, 8, 18), (40, 22, 46), (68, 38, 70), (102, 62, 98),
-    (150, 104, 140), (112, 92, 72), (178, 156, 118), (232, 218, 176),
-    (62, 30, 16), (128, 70, 32), (92, 106, 132), (164, 184, 204),
-    (244, 250, 255), (96, 236, 255), (184, 128, 255),
+    (255, 0, 255), (12, 6, 18),
+    # robe, darkest to rim light
+    (34, 17, 44), (56, 28, 64), (84, 43, 88), (120, 66, 118), (170, 108, 158),
+    # bone and leather
+    (84, 56, 48), (148, 116, 88), (204, 180, 136), (244, 232, 194),
+    # steel
+    (78, 88, 120), (146, 164, 196), (246, 250, 255),
+    # the eyes and the light off the blade
+    (80, 232, 255), (182, 112, 255),
 ]
-(CLEAR, INK, ROBE0, ROBE1, ROBE2, ROBE3, BONE0, BONE1, BONE2, WOOD0, WOOD1,
+(CLEAR, INK, ROBE0, ROBE1, ROBE2, ROBE3, ROBE4, BONE0, BONE1, BONE2, BONE3,
  STEEL0, STEEL1, WHITE, EYE, GLOW) = range(16)
+WOOD0, WOOD1 = ROBE0, BONE0
+
+# each material from dark to light, for the shading that gives parts volume
+RAMPS = ((ROBE0, ROBE1, ROBE2, ROBE3, ROBE4), (BONE0, BONE1, BONE2, BONE3),
+         (STEEL0, STEEL1, WHITE))
+
+
+def shade(colour, steps):
+    for ramp in RAMPS:
+        if colour in ramp:
+            i = ramp.index(colour) + steps
+            return ramp[min(max(i, 0), len(ramp) - 1)]
+    return colour
 
 
 class Frame:
     def __init__(self):
         self.px = [[CLEAR] * SIZE for _ in range(SIZE)]
 
-    def paint(self, shapes, outline=INK):
+    def paint(self, shapes, outline=True, volume=1):
         """One part: shapes are (colour, polygon) drawn in order; all but the
-        first are clipped to the first. The part gets a one pixel outline."""
+        first are clipped to the first. Light falls from the upper left: with
+        volume the edges facing it brighten and those away from it darken. The
+        outline is near black against the background and only a shade darker
+        where the part crosses the figure itself."""
         big = SIZE * SS
         base = Image.new("L", (big, big), 0)
         ImageDraw.Draw(base).polygon([(x * SS, y * SS) for x, y in shapes[0][1]],
@@ -38,26 +59,55 @@ class Frame:
         d = ImageDraw.Draw(colour)
         for c, poly in shapes[1:]:
             d.polygon([(x * SS, y * SS) for x, y in poly], fill=c)
-        solid = set()
+        solid = {}
         mask, col = base.load(), colour.load()
-        for y in range(SIZE):
-            for x in range(SIZE):
+        box = base.getbbox()
+        if not box:
+            return
+        for y in range(box[1] // SS, min(box[3] // SS + 1, SIZE)):
+            for x in range(box[0] // SS, min(box[2] // SS + 1, SIZE)):
                 hits = [col[x * SS + i, y * SS + j]
                         for i in range(SS) for j in range(SS)
                         if mask[x * SS + i, y * SS + j]]
                 if len(hits) >= SS * SS * 0.45:
-                    solid.add((x, y))
-                    self.px[y][x] = max(set(hits), key=hits.count)
-        if outline is not None:
-            for x, y in solid:
-                for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                    if 0 <= nx < SIZE and 0 <= ny < SIZE and (nx, ny) not in solid:
-                        self.px[ny][nx] = outline
+                    solid[x, y] = max(set(hits), key=hits.count)
+        for (x, y), c in solid.items():
+            if volume:
+                if (x - 1, y - 1) not in solid or (x, y - 1) not in solid:
+                    c = shade(c, volume)
+                elif (x + 1, y + 1) not in solid or (x + 2, y + 1) not in solid:
+                    c = shade(c, -volume)
+                elif (x + 3, y + 2) not in solid and (x + y) & 1:
+                    c = shade(c, -volume)  # a soft edge to the shadow
+            self.px[y][x] = c
+        if not outline:
+            return
+        for (x, y), c in solid.items():
+            for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if 0 <= nx < SIZE and 0 <= ny < SIZE and (nx, ny) not in solid:
+                    under = self.px[ny][nx]
+                    if under == CLEAR:
+                        # lit edges get a coloured line rather than a black one
+                        lit = nx < x or ny < y
+                        self.px[ny][nx] = shade(c, -2) if lit else INK
+                    else:
+                        self.px[ny][nx] = shade(under, -2) if under != INK else INK
 
     def dot(self, x, y, c):
         x, y = int(round(x)), int(round(y))
         if 0 <= x < SIZE and 0 <= y < SIZE:
             self.px[y][x] = c
+
+    def line(self, points, c, only=None):
+        """A one pixel line, on the figure only."""
+        for a, b in zip(points, points[1:]):
+            n = int(max(abs(b[0] - a[0]), abs(b[1] - a[1]))) + 1
+            for i in range(n + 1):
+                x = int(round(a[0] + (b[0] - a[0]) * i / n))
+                y = int(round(a[1] + (b[1] - a[1]) * i / n))
+                if (0 <= x < SIZE and 0 <= y < SIZE and self.px[y][x] != CLEAR
+                        and (only is None or self.px[y][x] in only)):
+                    self.px[y][x] = c
 
 
 def add(a, b):
@@ -110,14 +160,20 @@ def elbow(shoulder, hand, upper, fore, bend):
 
 
 def tail(f, root, tip, sway, width, colour, light):
-    """A ragged strip of robe that trails from the body."""
+    """A ragged strip of robe that trails from the body, forked at the end."""
     d = sub(tip, root)
     n = perp(unit(d))
     mid = add(add(root, mul(d, 0.5)), mul(n, sway))
     end = add(tip, mul(n, -sway * 0.8))
-    path = bezier(root, mid, end)
+    path = bezier(root, mid, end, 16)
+    fork = add(add(path[11], mul(n, width * 0.55)), mul(unit(d), 4))
+    f.paint([(colour, stroke(path[8:13] + [fork], width * 0.45, 0.6))])
     f.paint([(colour, stroke(path, width, 0.6)),
-             (light, stroke(path[1:8], width * 0.3, 0.4))])
+             (light, stroke(path[1:11], width * 0.34, 0.4))])
+    f.line(path[3:13], shade(colour, -1), only=(colour, light))
+
+
+ROBE_ROWS = (ROBE0, ROBE1, ROBE2, ROBE3, ROBE4)
 
 
 def robe(f, c, lean, phase):
@@ -128,22 +184,43 @@ def robe(f, c, lean, phase):
     wave = lambda i, a: a * math.sin(phase + i * 1.3)
     # trailing strips, behind the body
     for i, (rx, ry, tx, ty, w) in enumerate((
-            (10, -4, 34, -8, 11), (12, 6, 38, 14, 12), (8, 12, 30, 30, 13),
-            (2, 14, 14, 40, 12), (-6, 14, -6, 40, 11), (-10, 10, -20, 32, 9))):
-        tail(f, at(rx, ry), at(tx + wave(i, 2), ty + wave(i + 2, 2.5)),
-             wave(i, 6), w, ROBE0 if i % 2 else ROBE1, ROBE1 if i % 2 else ROBE2)
+            (10, -4, 35, -10, 11), (12, 6, 39, 12, 12), (8, 12, 32, 29, 13),
+            (2, 14, 15, 39, 12), (-6, 14, -5, 39, 11), (-10, 10, -21, 31, 9))):
+        tail(f, at(rx, ry), at(tx + wave(i, 2.5), ty + wave(i + 2, 3)),
+             wave(i, 7), w, ROBE0 if i % 2 else ROBE1, ROBE1 if i % 2 else ROBE2)
     body = [at(-13, -10), at(-4, -15), at(10, -13), at(17, -4), at(16, 8),
-            at(20 + wave(1, 2), 20), at(11, 17), at(9 + wave(2, 2), 30),
-            at(3, 20), at(-2 + wave(3, 2), 32), at(-6, 19),
-            at(-14 + wave(4, 2), 25), at(-11, 10), at(-16, 1)]
+            at(20 + wave(1, 2), 20), at(11, 17), at(9 + wave(2, 2), 31),
+            at(5, 22), at(2 + wave(5, 2), 27), at(1, 20),
+            at(-3 + wave(3, 2), 33), at(-6, 19),
+            at(-14 + wave(4, 2), 26), at(-11, 10), at(-16, 1)]
     f.paint([
-        (ROBE1, body),
-        (ROBE0, [at(2, -6), at(18, -2), at(22, 34), at(4, 34), at(7, 8)]),
-        (ROBE0, [at(-8, 6), at(-4, 14), at(-8, 30), at(-12, 24)]),
-        (ROBE2, [at(-13, -10), at(-4, -14), at(-7, -2), at(-9, 16), at(-13, 3)]),
-        (ROBE2, [at(0, 4), at(4, 8), at(0, 26), at(-2, 12)]),
-        (ROBE3, [at(-13, -9), at(-6, -13), at(-11, -3), at(-13, 2)]),
+        (ROBE2, body),
+        (ROBE1, [at(1, -6), at(18, -2), at(22, 34), at(5, 34), at(7, 8)]),
+        (ROBE0, [at(9, 0), at(18, 2), at(21, 24), at(11, 30), at(12, 10)]),
     ])
+    # folds that run down from the chest: a dark trough and a lit ridge
+    for i, (x0, y0, x1, y1, w) in enumerate(((-7, -2, -12, 22, 4), (-1, 2, -3, 29, 5),
+                                             (5, 4, 9, 27, 4), (10, -2, 17, 18, 3))):
+        path = bezier(at(x0, y0), at(x0 + wave(i, 2.5), (y0 + y1) / 2),
+                      at(x1 + wave(i + 1, 2), y1), 10)
+        f.paint([(ROBE1, stroke(path, 0.8, w))], outline=False, volume=0)
+        ridge = [add(p, (-w * 0.55 - 0.6, 0)) for p in path[1:9]]
+        f.paint([(ROBE3, stroke(ridge, 0.6, 1.8))], outline=False, volume=0)
+        f.line(path[2:], ROBE0, only=ROBE_ROWS)
+    # a torn mantle over the shoulders and its bone clasp
+    mantle = [at(-15, -8), at(-6, -15), at(8, -14), at(18, -6), at(16, 3),
+              at(12, -2), at(9, 5 + wave(0, 1)), at(5, -3), at(1, 4 + wave(2, 1)),
+              at(-3, -3), at(-8, 3 + wave(4, 1)), at(-10, -3), at(-14, 0)]
+    f.paint([(ROBE2, mantle),
+             (ROBE3, [at(-13, -8), at(-6, -13), at(3, -12), at(-4, -8), at(-12, -3)])])
+    clasp = at(-3, -5)
+    f.paint([(BONE2, [add(clasp, p) for p in ((-2.5, -2), (2.5, -2), (3, 1),
+                                              (0, 3.5), (-3, 1))])])
+    f.dot(clasp[0] - 1, clasp[1], INK)
+    f.dot(clasp[0] + 1, clasp[1], INK)
+    for k in range(1, 6):
+        f.dot(clasp[0] + 2 + k * 2, clasp[1] + 1 + math.sin(k * 0.8) * 2 + k * 0.3,
+              BONE1 if k & 1 else BONE2)
 
 
 def hood(f, c, tilt, flare, phase):
@@ -156,37 +233,52 @@ def hood(f, c, tilt, flare, phase):
 
     tip = 1.5 * math.sin(phase)
     f.paint([
-        (ROBE1, [at(-12, 6), at(-12, -5), at(-6, -13), at(4, -15), at(13, -10),
-                 at(20, -3 + tip), at(29, -1 + tip), at(17, 3), at(14, 11),
-                 at(3, 14), at(-7, 13)]),
-        (ROBE0, [at(6, -16), at(30, -4), at(16, 14), at(6, 14), at(11, 0)]),
-        (ROBE2, [at(-11, -5), at(-6, -12), at(4, -14), at(10, -11), at(0, -10),
-                 at(-7, -5), at(-9, 3)]),
-        (ROBE3, [at(-9, -6), at(-5, -11), at(2, -13), at(-4, -8), at(-8, -2)]),
+        (ROBE2, [at(-12, 7), at(-13, -4), at(-7, -13), at(3, -16), at(13, -11),
+                 at(20, -4 + tip), at(30, -2 + tip), at(21, 0), at(17, 4),
+                 at(14, 11), at(3, 15), at(-7, 14)]),
+        (ROBE1, [at(6, -16), at(32, -4), at(16, 15), at(6, 15), at(11, 0)]),
+        (ROBE0, [at(9, -2), at(16, 1), at(11, 12), at(7, 9)]),
+        (ROBE3, [at(-11, -5), at(-6, -13), at(4, -15), at(10, -12), at(0, -11),
+                 at(-7, -6), at(-9, 3)]),
     ])
-    # the dark inside the hood, and a skull in it
-    f.paint([(INK, [at(-10, -1), at(-5, -8), at(3, -8), at(7, -1), at(5, 9),
-                    at(-4, 11), at(-9, 7)])], outline=ROBE2)
+    for path in (bezier(at(-6, -12), at(8, -13), at(18, -3 + tip)),
+                 bezier(at(1, -10), at(10, -7), at(10, 6))):
+        f.line(path, ROBE1, only=(ROBE2, ROBE3))
+        f.line([add(p, (0, -1)) for p in path], ROBE3, only=(ROBE2,))
+    # the hood's rolled edge and the dark inside it
+    f.paint([(ROBE3, [at(-11, -1), at(-6, -10), at(3, -10), at(8, -2), at(6, 10),
+                      at(-4, 13), at(-10, 8)])])
+    f.paint([(INK, [at(-9, -1), at(-5, -8), at(2, -8), at(6, -1), at(4, 9),
+                    at(-4, 11), at(-8, 7)])], outline=False, volume=0)
+    # the skull
     f.paint([
-        (BONE1, [at(-8, -2), at(-5, -6), at(1, -6), at(4, -2), at(3, 3),
-                 at(0, 4), at(0, 8), at(-5, 8), at(-5, 4), at(-8, 3)]),
-        (BONE2, [at(-7, -3), at(-4, -5), at(0, -5), at(-2, -2), at(-7, 0)]),
-        (BONE0, [at(1, -5), at(5, -2), at(4, 4), at(0, 5), at(1, 9), at(-2, 9)]),
-    ])
-    for x in (-5, 1):
-        f.paint([(INK, [at(x - 2.2, -2), at(x + 1.8, -2), at(x + 1.2, 2),
-                        at(x - 1.6, 2)])], outline=None)
+        (BONE2, [at(-8, -3), at(-5, -6), at(0, -7), at(4, -3), at(4, 2),
+                 at(2, 4), at(2, 6), at(-5, 6), at(-6, 3), at(-8, 2)]),
+        (BONE3, [at(-7, -4), at(-4, -6), at(0, -6), at(1, -4), at(-3, -3), at(-7, -1)]),
+        (BONE1, [at(2, -5), at(5, -2), at(4, 3), at(1, 4), at(2, 0)]),
+    ], outline=False)
+    f.paint([(BONE1, [at(-5, 6), at(2, 6), at(1, 9), at(-1, 10), at(-4, 9)])],
+            volume=0)
+    f.line([at(-5, 6), at(2, 6)], INK)
+    for x in (-4, -2, 0):
+        f.dot(*at(x, 7), BONE3)
+        f.dot(*at(x + 1, 7), INK)
+    f.line([at(-7, -2.5), at(-3, -2)], BONE0)
+    f.line([at(0, -2), at(3, -3)], BONE0)
+    for x in (-5, 1.5):
+        f.paint([(INK, [at(x - 2.2, -2), at(x + 1.8, -2), at(x + 1.4, 1.8),
+                        at(x - 1.4, 2.2)])], outline=False, volume=0)
         p = at(x - 0.3, 0)
         f.dot(*p, EYE)
         f.dot(p[0] + 1, p[1], WHITE if flare > 0.3 else EYE)
         if flare > 0.6:
             for dx, dy in ((-1, 0), (2, 0), (0, -1), (1, -1), (0, 1)):
                 f.dot(p[0] + dx, p[1] + dy, EYE)
-            for k in range(2, 2 + int(flare * 4)):
-                f.dot(p[0] + 1 + k, p[1] - k * 0.5, EYE if k < 4 else GLOW)
-    f.dot(*at(-2.5, 3), INK)
-    for x in (-4, -2):
-        f.dot(*at(x, 6), INK)
+            for k in range(2, 2 + int(flare * 5)):
+                f.dot(p[0] + 1 + k, p[1] - k * 0.45, EYE if k < 4 else GLOW)
+    f.dot(*at(-2, 3), INK)
+    f.dot(*at(-2.8, 3.8), INK)
+    f.line([at(3, -6), at(2, -4), at(3, -2)], BONE0)
 
 
 def scythe(f, grip, angle, glint):
@@ -194,24 +286,47 @@ def scythe(f, grip, angle, glint):
     n = perp(d)
     butt = add(grip, mul(d, -17))
     head = add(grip, mul(d, 33))
-    shaft = bezier(butt, add(add(grip, mul(d, 12)), mul(n, -4)), head, 14)
-    f.paint([(WOOD0, stroke(shaft, 5, 4.2)),
-             (WOOD1, stroke([add(p, mul(n, 0.9)) for p in shaft], 2, 1.6))])
-    # the blade leads the swing
+    shaft = bezier(butt, add(add(grip, mul(d, 12)), mul(n, -4)), head, 24)
+    f.paint([(WOOD1, stroke(shaft, 5, 4.2))], volume=0)
+    f.line([add(p, mul(n, 1)) for p in shaft], BONE1, only=(WOOD1,))
+    f.line([add(p, mul(n, -0.8)) for p in shaft], WOOD0, only=(WOOD1,))
+    for i in (1, 3, 5, 18, 20):  # leather bindings
+        f.line([add(shaft[i], mul(n, -2)), add(shaft[i + 1], mul(n, 2))], INK)
+        f.line([add(shaft[i], mul(n, -1.5)), add(shaft[i], mul(n, 1.5))], BONE2)
+    f.paint([(STEEL1, stroke([butt, add(butt, mul(d, -5))], 4, 0.6))])
+
     def at(along, across):
         return add(add(head, mul(d, along * 0.8)), mul(n, across * 0.8))
 
-    back = bezier(at(3, -5), at(11, 14), at(-10, 38))
-    edge = bezier(at(-10, 38), at(1, 15), at(-6, 2))
+    back = bezier(at(4, -5), at(12, 15), at(-10, 39), 20)
+    edge = bezier(at(-10, 39), at(1, 15), at(-6, 2), 20)
+    ridge = bezier(at(-1, -2), at(6, 14), at(-10, 39), 20)
     f.paint([(STEEL1, back + edge[1:]),
-             (STEEL0, back[:-1] + bezier(at(-7, 34), at(5, 14), at(-1, -2))[::1][::-1]),
-             (WHITE, stroke(edge, 0.5, 2.2))])
-    f.paint([(ROBE3, [at(-6, -3), at(3, -5), at(5, 1), at(0, 4), at(-7, 3)])])
+             (STEEL0, back + ridge[::-1])], volume=0)
+    f.line(back[2:18], STEEL1, only=(STEEL0,))
+    f.line(edge[1:], WHITE, only=(STEEL1, STEEL0))
+    f.line(ridge[2:17], WHITE, only=(STEEL0, STEEL1))
+    for i in (13, 16):  # nicks in the edge
+        f.dot(*edge[i], INK)
+    for i, p in enumerate(ridge[3:10]):  # runes
+        if i % 2 == 0:
+            q = add(p, mul(unit(sub(edge[10], ridge[10])), 2.5))
+            f.dot(*q, GLOW)
+    # the socket, with horns and a jewel
+    f.paint([(BONE1, [at(-7, -3), at(2, -6), at(9, -10), at(6, -3), at(5, 2),
+                      at(0, 4), at(-8, 3)]),
+             (BONE2, [at(-7, -2), at(1, -5), at(4, -3), at(-3, 0)])])
+    jewel = at(-1, -1)
+    f.dot(*jewel, GLOW)
+    f.dot(jewel[0] + 1, jewel[1], GLOW)
+    f.dot(jewel[0], jewel[1] - 1, WHITE)
     if glint is not None:
-        p = bezier(at(-10, 38), at(1, 15), at(-6, 2), 20)[glint]
+        p = edge[glint]
         for k in range(-3, 4):
             f.dot(p[0] + k, p[1], WHITE)
             f.dot(p[0], p[1] + k, WHITE)
+        for dx, dy in ((-1, -1), (1, 1), (-1, 1), (1, -1)):
+            f.dot(p[0] + dx, p[1] + dy, EYE)
     return d
 
 
@@ -219,16 +334,23 @@ def arm(f, shoulder, hand, bend, near, phase):
     joint = elbow(shoulder, hand, 17, 16, bend)
     # sleeve to past the elbow, then bare bone to the hand
     cuff = add(joint, mul(sub(hand, joint), 0.35))
-    f.paint([(ROBE1 if near else ROBE0,
-              stroke([shoulder, joint, cuff], 9, 11)),
-             (ROBE2 if near else ROBE1,
-              stroke([add(p, (-1.5, -2)) for p in (shoulder, joint, cuff)], 3, 3))])
+    cloth = ROBE2 if near else ROBE1
+    f.paint([(cloth, stroke([shoulder, joint, cuff], 9, 11.5)),
+             (shade(cloth, 1),
+              stroke([add(p, (-1.5, -2.2)) for p in (shoulder, joint, cuff)], 2.5, 2.5))])
+    f.line([add(shoulder, (1, 2)), add(joint, (0.5, 1.5))], shade(cloth, -1))
+    f.line([add(joint, (-3, -1)), add(joint, (1, 3))], shade(cloth, -1))
     # the ragged end of the sleeve hangs
-    drop = add(cuff, (4 + 2 * math.sin(phase), 11))
-    f.paint([(ROBE1 if near else ROBE0,
-              [add(cuff, (-4, 1)), add(cuff, (5, -1)), drop,
-               add(cuff, (0, 5)), add(cuff, (-3, 9))])])
-    f.paint([(BONE1 if near else BONE0, stroke([cuff, hand], 3.6, 3))])
+    drop = add(cuff, (4 + 2.5 * math.sin(phase), 12))
+    f.paint([(cloth, [add(cuff, (-4, 1)), add(cuff, (5, -1)), drop,
+                      add(cuff, (2, 6)), add(cuff, (0, 4)),
+                      add(cuff, (-3 + math.sin(phase + 2), 10))])])
+    f.line([add(cuff, (-4, 0)), add(cuff, (5, -2))], shade(cloth, 1))
+    # the two bones of the forearm
+    n = perp(unit(sub(hand, cuff)))
+    for side, c in ((1.3, BONE2 if near else BONE1), (-1.3, BONE1 if near else BONE0)):
+        f.paint([(c, stroke([add(cuff, mul(n, side)), add(hand, mul(n, side * 0.6))],
+                            2.4, 2))], volume=0)
 
 
 def fist(f, hand, d, near):
@@ -238,31 +360,56 @@ def fist(f, hand, d, near):
     def at(along, across):
         return add(add(hand, mul(d, along)), mul(n, across))
 
-    f.paint([(BONE1 if near else BONE0,
-              [at(-4, -3), at(4, -3.5), at(5, 1), at(3, 4), at(-4, 3.5)]),
-             (BONE2 if near else BONE1, [at(-3, -3), at(3, -3), at(2, 0), at(-3, 0)])])
-    for along in (-1.5, 1.2):
-        for k in range(1, 4):
-            f.dot(*at(along, k), INK)
+    back = BONE2 if near else BONE1
+    f.paint([(back, [at(-4, -3.5), at(3.5, -4), at(4, 0), at(-4, 0.5)])])
+    # four fingers, each two joints, curled round the far side
+    for k, along in enumerate((-3.4, -1.1, 1.2, 3.5)):
+        path = [at(along, -0.5), at(along + 0.3, 2.6), at(along - 0.4, 4.6 - (k == 3))]
+        f.paint([(back, stroke(path, 2.3, 1.7))], volume=0)
+        f.dot(*path[0], shade(back, 1))
+        f.dot(*path[1], shade(back, 1))
+    f.paint([(shade(back, 1), stroke([at(-3, -3), at(1, -4.5), at(3.5, -2.5)], 2.6, 1.6))],
+            volume=0)
 
 
 def smear(f, grip, a0, a1):
     """The arc the blade has just cut through."""
     if abs(a1 - a0) < 8:
         return
-    outer, inner = [], []
-    for i in range(17):
-        t = i / 16
-        a = math.radians(a0 + (a1 - a0) * t)
-        d = (math.cos(a), math.sin(a))
-        outer.append(add(grip, mul(d, 33 + 11 * t)))
-        inner.append(add(grip, mul(d, 33 - 5 * t)))
-    f.paint([(GLOW, outer + inner[::-1]),
-             (EYE, outer[6:] + [add(p, mul(sub(q, p), 0.55))
-                                for p, q in zip(outer[6:], inner[6:])][::-1]),
-             (WHITE, outer[11:] + [add(p, mul(sub(q, p), 0.3))
-                                   for p, q in zip(outer[11:], inner[11:])][::-1])],
-            outline=None)
+    steps = 24
+
+    def arc(radius, t0=0.0):
+        out = []
+        for i in range(steps + 1):
+            t = t0 + (1 - t0) * i / steps
+            a = math.radians(a0 + (a1 - a0) * t)
+            out.append(add(grip, mul((math.cos(a), math.sin(a)), radius(t))))
+        return out
+
+    for colour, start, inner, outer in (
+            (GLOW, 0.0, 8, 12), (EYE, 0.3, 5, 11), (WHITE, 0.6, 2, 10)):
+        width = lambda t: (t - start) / (1 - start)
+        hi = arc(lambda t: 33 + outer * t, start)
+        lo = arc(lambda t: 33 + outer * t - (outer + inner) * width(t) ** 1.4, start)
+        f.paint([(colour, hi + lo[::-1])], outline=False, volume=0)
+    for k, radius in enumerate((26, 21, 50)):
+        line = arc(lambda t: radius + 3 * t, 0.25 + 0.12 * k)
+        for i in range(0, steps - 2, 2):
+            x, y = line[i]
+            if 0 <= x < SIZE and 0 <= y < SIZE and f.px[int(y)][int(x)] == CLEAR:
+                f.dot(x, y, GLOW if i < steps // 2 else EYE)
+
+
+def mist(f, c, phase):
+    """Wisps that rise round the hem, drawn only where the figure isn't."""
+    for i in range(14):
+        t = (phase / (2 * math.pi) + i * 0.37) % 1
+        x = c[0] - 26 + (i * 17) % 56 + 3 * math.sin(phase + i)
+        y = c[1] + 38 - 30 * t
+        for k in range(3 if t < 0.6 else 1):
+            px, py = int(x + math.sin(t * 9 + k)), int(y + k)
+            if 0 <= px < SIZE and 0 <= py < SIZE and f.px[py][px] == CLEAR:
+                f.px[py][px] = GLOW if t < 0.5 else ROBE3
 
 
 def draw(pose, phase):
@@ -290,6 +437,7 @@ def draw(pose, phase):
     fist(f, off, d, False)
     arm(f, near_shoulder, grip, pose.get("bend", -1), True, phase)
     fist(f, grip, d, True)
+    mist(f, chest, phase)
     return f
 
 
@@ -308,9 +456,9 @@ FULL = key(x=48, y=59, lean=6, gx=73, gy=45, angle=-62, tilt=12, eyes=1.0,
            behind=True, bend=-1)
 STRIKE = key(x=55, y=55, lean=-4, gx=43, gy=55, angle=-118, tilt=-10, eyes=0.8)
 THROUGH = key(x=59, y=57, lean=-9, gx=45, gy=60, angle=-182, nod=1, tilt=-14,
-              eyes=0.6, bend=1)
+              eyes=0.6, bend=-1)
 SETTLE = key(x=60, y=58, lean=-10, gx=46, gy=61, angle=-193, nod=2, tilt=-16,
-             eyes=0.3, bend=1)
+             eyes=0.3, bend=-1)
 
 
 def ease(t):
@@ -329,31 +477,35 @@ def performance():
     frames = []
     turn = 2 * math.pi
     # hovering: one full flap of the cloth, the body rising and falling
-    for i in range(8):
-        bob = math.sin(turn * i / 8)
+    for i in range(12):
+        bob = math.sin(turn * i / 12)
         frames.append((key(y=56 + 2 * bob, gy=58 + 2.5 * bob,
                            angle=-78 + 3 * bob,
-                           glint=(4 + i * 5) if i < 4 else None),
-                       turn * i / 8, 4))
+                           glint=(2 + i * 3) if i < 6 else None),
+                       turn * i / 12, 2))
     # drawing back
-    for i, t in enumerate((0.12, 0.35, 0.65, 0.9, 1.0)):
-        frames.append((tween(REST, WINDUP, ease(t)), 0.7 * i, 3))
+    for i, t in enumerate((0.06, 0.16, 0.3, 0.46, 0.62, 0.77, 0.9, 1.0)):
+        frames.append((tween(REST, WINDUP, ease(t)), 0.45 * i, 2))
     # the held beat before the blow, eyes alight
-    for i, t in enumerate((0.5, 1.0, 0.85)):
-        frames.append((tween(WINDUP, FULL, t), 3.5 + 0.9 * i, 4))
-    # the blow: few frames, each with the arc it cut
-    for pose, trail, ticks in ((tween(FULL, STRIKE, 0.55), -30, 2),
-                               (STRIKE, -45, 2),
-                               (tween(STRIKE, THROUGH, 0.6), -80, 2),
-                               (THROUGH, -130, 3),
-                               (SETTLE, -185, 4)):
-        frames.append((dict(pose, trail=trail), 6 + len(frames) * 0.8, ticks))
-    for i in range(3):
-        frames.append((tween(SETTLE, THROUGH, 0.25 * i), 1 + 0.9 * i, 5))
+    for i, t in enumerate((0.3, 0.65, 0.9, 1.0, 0.92, 0.8)):
+        frames.append((tween(WINDUP, FULL, t), 3.5 + 0.6 * i, 2))
+    blow = len(frames)
+    # the blow: each frame with the arc it cut
+    for pose, trail, ticks in ((tween(FULL, STRIKE, 0.35), -40, 1),
+                               (tween(FULL, STRIKE, 0.7), -42, 1),
+                               (STRIKE, -50, 2),
+                               (tween(STRIKE, THROUGH, 0.35), -68, 1),
+                               (tween(STRIKE, THROUGH, 0.7), -90, 2),
+                               (THROUGH, -125, 2),
+                               (tween(THROUGH, SETTLE, 0.6), -165, 2),
+                               (SETTLE, -186, 2)):
+        frames.append((dict(pose, trail=trail), 7 + (len(frames) - blow) * 0.6, ticks))
+    for i, t in enumerate((0.15, 0.4, 0.55, 0.6)):
+        frames.append((tween(SETTLE, THROUGH, t), 1 + 0.55 * i, 3))
     # coming back to rest
-    for i, t in enumerate((0.15, 0.4, 0.65, 0.85, 1.0)):
-        frames.append((tween(THROUGH, REST, ease(t)), 3 + 0.9 * i, 3))
-    return frames
+    for i, t in enumerate((0.07, 0.17, 0.3, 0.45, 0.6, 0.74, 0.87, 0.96, 1.0)):
+        frames.append((tween(THROUGH, REST, ease(t)), 3 + 0.55 * i, 2))
+    return frames, blow
 
 
 # ---- output ------------------------------------------------------------------
@@ -432,7 +584,7 @@ def rgb555(c):
     return c[0] >> 3 | (c[1] >> 3) << 5 | (c[2] >> 3) << 10
 
 
-def write(frames):
+def write(frames, blow):
     with open("src/mods/card_anim_reaper_frames.c", "w") as f:
         f.write('/* Generated by tools/mods/gen_reaper_frames.py. */\n'
                 '#include "global.h"\n#include "card_anim_reaper_frames.h"\n\n')
@@ -465,6 +617,9 @@ def write(frames):
 /* %d x %d pixel frames, LZ77 compressed 4bpp tiles in row order. */
 #define REAPER_FRAME_TILES %d
 #define REAPER_FRAMES %d
+/* the first frame of the blow, and the one whose cut lands */
+#define REAPER_BLOW %d
+#define REAPER_HIT %d
 
 struct ReaperFrame {
   const u8 *tiles;
@@ -476,12 +631,12 @@ extern const struct ReaperFrame gReaperFrames[];
 extern const struct CardAnimGfx gReaperSlash; /* 32x32, in the same colours */
 
 #endif
-""" % (SIZE, SIZE, SIZE // 8, len(frames)))
+""" % (SIZE, SIZE, SIZE // 8, len(frames), blow, blow + 5))
     print(len(frames), "frames,", total, "bytes compressed")
 
 
 def main():
-    script = performance()
+    script, blow = performance()
     frames = [(draw(pose, phase), ticks) for pose, phase, ticks in script]
     if "--sheet" in sys.argv:
         out = sys.argv[sys.argv.index("--sheet") + 1]
@@ -491,7 +646,7 @@ def main():
             ImageDraw.Draw(sheet).text((n % 6 * 290 + 3, n // 6 * 290 + 3), str(n),
                                        fill=(255, 255, 0))
         sheet.save(out)
-    write(frames)
+    write(frames, blow)
 
 
 if __name__ == "__main__":

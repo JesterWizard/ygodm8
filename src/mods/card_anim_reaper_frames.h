@@ -6,7 +6,10 @@
 
 /* 96 x 96 pixel frames, LZ77 compressed 4bpp tiles in row order. */
 #define REAPER_FRAME_TILES 12
-#define REAPER_FRAMES 29
+#define REAPER_FRAMES 47
+/* the first frame of the blow, and the one whose cut lands */
+#define REAPER_BLOW 26
+#define REAPER_HIT 31
 
 struct ReaperFrame {
   const u8 *tiles;
