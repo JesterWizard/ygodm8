@@ -37,6 +37,7 @@
 #define MOD_OPPONENT_HAND_SCROLL     1 /* scroll up to the opponent's hand in a duel */
 #define MOD_FAST_AI                  1 /* the opponent thinks faster */
 #define MOD_VOICE_PORTRAITS          1 /* the opponent's face beside their turn-start line */
+#define MOD_NARROW_FONT              1 /* card descriptions in a narrower font */
 #else
 #define MOD_FASTER_WALKING 0
 #define MOD_SKIP_OPENING 0
@@ -68,6 +69,7 @@
 #define MOD_OPPONENT_HAND_SCROLL 0
 #define MOD_FAST_AI 0
 #define MOD_VOICE_PORTRAITS 0
+#define MOD_NARROW_FONT 0
 #endif
 
 #define MOD_WALK_STEPS 2

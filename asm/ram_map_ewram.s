@@ -39,3 +39,6 @@ _kernel_malloc_ewram gShopDrops, 8
 _kernel_malloc_ewram gShinyZoneFlags, 16
 _kernel_malloc_ewram gShinySparkleTimer, 4
 _kernel_malloc_ewram gMillenniumItemsOwned, 8
+_kernel_malloc_ewram gNarrowProseBuffer, 0x400
+_kernel_malloc_ewram gNarrowWrapBuffer, 0x400
+_kernel_malloc_ewram gNarrowPageStarts, 0x24

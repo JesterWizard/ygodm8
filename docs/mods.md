@@ -99,6 +99,7 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_OPPONENT_HAND_SCROLL` | Up from the opponent's back row shows their hand (not in link duels). | `enable_opponent_hand_field_scroll` |
 | `MOD_FAST_AI` | The opponent simulates fewer actions per decision: one destination zone, direct and face-down attacks scored without a simulation, at most 16 other simulations. | `fast_ai` |
 | `MOD_VOICE_PORTRAITS` | The opponent's portrait shows with their turn-start line. | `show_duel_voice_portraits` |
+| `MOD_NARROW_FONT` | Card descriptions use a narrower font, re-wrapped to fit more per page. | `card_description_font` |
 
 `documentation/` and `.claude/` are copied from `old-mods` and describe it
 except where a page says otherwise.
