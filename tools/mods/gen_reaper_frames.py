@@ -14,19 +14,19 @@ SIZE = 96
 SS = 6  # drawn this many times larger, then sampled down
 
 PALETTE = [
-    (255, 0, 255), (12, 6, 18),
-    # robe, darkest to rim light
-    (34, 17, 44), (56, 28, 64), (84, 43, 88), (120, 66, 118), (170, 108, 158),
-    # bone and leather
-    (84, 56, 48), (148, 116, 88), (204, 180, 136), (244, 232, 194),
+    (255, 0, 255), (14, 8, 14),
+    # robe, darkest to rim light: the card's dusky, greyed plum
+    (30, 20, 30), (52, 34, 46), (76, 50, 66), (102, 72, 90), (144, 118, 134),
+    # wood, then gaunt skin
+    (68, 40, 30), (122, 88, 68), (178, 146, 120), (224, 200, 172),
     # steel
-    (78, 88, 120), (146, 164, 196), (246, 250, 255),
+    (84, 100, 116), (160, 182, 194), (240, 248, 250),
     # the eyes and the light off the blade
-    (80, 232, 255), (182, 112, 255),
+    (178, 232, 240), (164, 130, 214),
 ]
 (CLEAR, INK, ROBE0, ROBE1, ROBE2, ROBE3, ROBE4, BONE0, BONE1, BONE2, BONE3,
  STEEL0, STEEL1, WHITE, EYE, GLOW) = range(16)
-WOOD0, WOOD1 = ROBE0, BONE0
+WOOD0, WOOD1 = INK, BONE0
 
 # each material from dark to light, for the shading that gives parts volume
 RAMPS = ((ROBE0, ROBE1, ROBE2, ROBE3, ROBE4), (BONE0, BONE1, BONE2, BONE3),
@@ -152,17 +152,15 @@ def stroke(points, w0, w1):
 
 
 def tail(f, root, tip, sway, width, colour, light):
-    """A ragged strip of robe that trails from the body, forked at the end."""
+    """A long pointed strip of robe that curls away from the body."""
     d = sub(tip, root)
     n = perp(unit(d))
-    mid = add(add(root, mul(d, 0.5)), mul(n, sway))
-    end = add(tip, mul(n, -sway * 0.8))
-    path = bezier(root, mid, end, 16)
-    fork = add(add(path[11], mul(n, width * 0.55)), mul(unit(d), 4))
-    f.paint([(colour, stroke(path[8:13] + [fork], width * 0.45, 0.6))])
-    f.paint([(colour, stroke(path, width, 0.6)),
-             (light, stroke(path[1:11], width * 0.34, 0.4))])
-    f.line(path[3:13], shade(colour, -1), only=(colour, light))
+    mid = add(add(root, mul(d, 0.55)), mul(n, sway))
+    path = bezier(root, mid, tip, 16)
+    f.paint([(colour, stroke(path, width, 0.4)),
+             (light, stroke([add(p, mul(n, -width * 0.16)) for p in path[1:12]],
+                            width * 0.3, 0.3))])
+    f.line(path[3:14], shade(colour, -1), only=(colour, light))
 
 
 ROBE_ROWS = (ROBE0, ROBE1, ROBE2, ROBE3, ROBE4)
@@ -174,17 +172,18 @@ def robe(f, c, lean, phase):
         return (c[0] + x + lean * max(0, -y) / 20, c[1] + y)
 
     wave = lambda i, a: a * math.sin(phase + i * 1.3)
-    # trailing strips, behind the body
+    # trailing strips, behind the body, streaming away from the scythe
     for i, (rx, ry, tx, ty, w) in enumerate((
-            (10, -4, 35, -10, 11), (12, 6, 39, 12, 12), (8, 12, 32, 29, 13),
-            (2, 14, 15, 39, 12), (-6, 14, -5, 39, 11), (-10, 10, -21, 31, 9))):
+            (8, -10, 30, -12, 8), (12, -4, 38, -1, 11), (13, 4, 39, 11, 13),
+            (10, 10, 39, 27, 13), (6, 15, 27, 38, 13), (0, 15, 11, 41, 11),
+            (-7, 12, -10, 34, 8))):
         tail(f, at(rx, ry), at(tx + wave(i, 2.5), ty + wave(i + 2, 3)),
-             wave(i, 7), w, ROBE0 if i % 2 else ROBE1, ROBE1 if i % 2 else ROBE2)
-    body = [at(-13, -10), at(-4, -15), at(10, -13), at(17, -4), at(16, 8),
-            at(20 + wave(1, 2), 20), at(11, 17), at(9 + wave(2, 2), 31),
-            at(5, 22), at(2 + wave(5, 2), 27), at(1, 20),
-            at(-3 + wave(3, 2), 33), at(-6, 19),
-            at(-14 + wave(4, 2), 26), at(-11, 10), at(-16, 1)]
+             -7 + wave(i, 4), w, ROBE0 if i % 2 else ROBE1, ROBE1 if i % 2 else ROBE2)
+    body = [at(-11, -9), at(-3, -16), at(9, -18), at(19, -11), at(22, 1),
+            at(21, 10), at(27 + wave(1, 2), 21), at(16, 18),
+            at(17 + wave(2, 2), 32), at(9, 22), at(6 + wave(5, 2), 29),
+            at(3, 20), at(-2 + wave(3, 2), 34), at(-5, 20),
+            at(-12 + wave(4, 2), 25), at(-10, 9), at(-14, -1)]
     f.paint([
         (ROBE2, body),
         (ROBE1, [at(1, -6), at(18, -2), at(22, 34), at(5, 34), at(7, 8)]),
@@ -199,20 +198,11 @@ def robe(f, c, lean, phase):
         ridge = [add(p, (-w * 0.55 - 0.6, 0)) for p in path[1:9]]
         f.paint([(ROBE3, stroke(ridge, 0.6, 1.8))], outline=False, volume=0)
         f.line(path[2:], ROBE0, only=ROBE_ROWS)
-    # a torn mantle over the shoulders and its bone clasp
-    mantle = [at(-15, -8), at(-6, -15), at(8, -14), at(18, -6), at(16, 3),
-              at(12, -2), at(9, 5 + wave(0, 1)), at(5, -3), at(1, 4 + wave(2, 1)),
-              at(-3, -3), at(-8, 3 + wave(4, 1)), at(-10, -3), at(-14, 0)]
-    f.paint([(ROBE2, mantle),
-             (ROBE3, [at(-13, -8), at(-6, -13), at(3, -12), at(-4, -8), at(-12, -3)])])
-    clasp = at(-3, -5)
-    f.paint([(BONE2, [add(clasp, p) for p in ((-2.5, -2), (2.5, -2), (3, 1),
-                                              (0, 3.5), (-3, 1))])])
-    f.dot(clasp[0] - 1, clasp[1], INK)
-    f.dot(clasp[0] + 1, clasp[1], INK)
-    for k in range(1, 6):
-        f.dot(clasp[0] + 2 + k * 2, clasp[1] + 1 + math.sin(k * 0.8) * 2 + k * 0.3,
-              BONE1 if k & 1 else BONE2)
+    # the heavy fold over the far shoulder
+    fold = bezier(at(-2, -13), at(18, -14), at(19 + wave(0, 2), 8), 12)
+    f.paint([(ROBE2, stroke(fold, 9, 2))])
+    f.paint([(ROBE3, stroke([add(p, (-1, -2.4)) for p in fold[1:9]], 1.5, 2))],
+            outline=False, volume=0)
 
 
 def hood(f, c, tilt, flare, phase):
@@ -223,93 +213,78 @@ def hood(f, c, tilt, flare, phase):
         return (c[0] + x * math.cos(a) - y * math.sin(a),
                 c[1] + x * math.sin(a) + y * math.cos(a))
 
-    tip = 1.5 * math.sin(phase)
+    tip = math.sin(phase)
     f.paint([
-        (ROBE2, [at(-12, 7), at(-13, -4), at(-7, -13), at(3, -16), at(13, -11),
-                 at(20, -4 + tip), at(30, -2 + tip), at(21, 0), at(17, 4),
-                 at(14, 11), at(3, 15), at(-7, 14)]),
-        (ROBE1, [at(6, -16), at(32, -4), at(16, 15), at(6, 15), at(11, 0)]),
-        (ROBE0, [at(9, -2), at(16, 1), at(11, 12), at(7, 9)]),
-        (ROBE3, [at(-11, -5), at(-6, -13), at(4, -15), at(10, -12), at(0, -11),
-                 at(-7, -6), at(-9, 3)]),
+        (ROBE2, [at(-13, 6), at(-14, -5), at(-9, -13), at(-1, -19 + tip),
+                 at(5, -20 + tip), at(8, -16), at(14, -10), at(17, -1),
+                 at(22, 9 + tip), at(13, 12), at(8, 17), at(1, 13), at(-7, 15)]),
+        (ROBE1, [at(8, -22), at(26, -6), at(26, 14), at(7, 18), at(9, 0)]),
+        (ROBE0, [at(9, -5), at(14, -1), at(16, 9), at(9, 12)]),
+        (ROBE3, [at(-12, -6), at(-8, -13), at(-1, -18), at(4, -18), at(-3, -13),
+                 at(-9, -7), at(-11, 2)]),
     ])
-    for path in (bezier(at(-6, -12), at(8, -13), at(18, -3 + tip)),
-                 bezier(at(1, -10), at(10, -7), at(10, 6))):
-        f.line(path, ROBE1, only=(ROBE2, ROBE3))
-        f.line([add(p, (0, -1)) for p in path], ROBE3, only=(ROBE2,))
-    # the hood's rolled edge and the dark inside it
-    f.paint([(ROBE3, [at(-11, -1), at(-6, -10), at(3, -10), at(8, -2), at(6, 10),
-                      at(-4, 13), at(-10, 8)])])
-    f.paint([(INK, [at(-9, -1), at(-5, -8), at(2, -8), at(6, -1), at(4, 9),
-                    at(-4, 11), at(-8, 7)])], outline=False, volume=0)
-    # the skull
-    f.paint([
-        (BONE2, [at(-8, -3), at(-5, -6), at(0, -7), at(4, -3), at(4, 2),
-                 at(2, 4), at(2, 6), at(-5, 6), at(-6, 3), at(-8, 2)]),
-        (BONE3, [at(-7, -4), at(-4, -6), at(0, -6), at(1, -4), at(-3, -3), at(-7, -1)]),
-        (BONE1, [at(2, -5), at(5, -2), at(4, 3), at(1, 4), at(2, 0)]),
-    ], outline=False)
-    f.paint([(BONE1, [at(-5, 6), at(2, 6), at(1, 9), at(-1, 10), at(-4, 9)])],
-            volume=0)
-    f.line([at(-5, 6), at(2, 6)], INK)
-    for x in (-4, -2, 0):
-        f.dot(*at(x, 7), BONE3)
-        f.dot(*at(x + 1, 7), INK)
-    f.line([at(-7, -2.5), at(-3, -2)], BONE0)
-    f.line([at(0, -2), at(3, -3)], BONE0)
-    for x in (-5, 1.5):
-        f.paint([(INK, [at(x - 2.2, -2), at(x + 1.8, -2), at(x + 1.4, 1.8),
-                        at(x - 1.4, 2.2)])], outline=False, volume=0)
-        p = at(x - 0.3, 0)
-        f.dot(*p, EYE)
-        f.dot(p[0] + 1, p[1], WHITE if flare > 0.3 else EYE)
+    for path in (bezier(at(1, -18), at(12, -10), at(14, 7)),
+                 bezier(at(-6, -12), at(5, -12), at(7, 0))):
+        f.line(path, ROBE0, only=(ROBE1, ROBE2, ROBE3))
+        f.line([add(p, (-1, 0)) for p in path], ROBE3, only=(ROBE2,))
+    # the opening, and the brim that hangs over it
+    f.paint([(ROBE3, [at(-13, -1), at(-9, -9), at(-1, -11), at(6, -5), at(6, 7),
+                      at(-2, 14), at(-10, 11)])])
+    f.paint([(INK, [at(-11, 0), at(-8, -6), at(-1, -8), at(3, -3), at(3, 6),
+                    at(-3, 11), at(-9, 8)])], outline=False, volume=0)
+    f.paint([(ROBE1, [at(-13, -2), at(-9, -9), at(0, -11), at(6, -4), at(2, -4),
+                      at(-3, -6), at(-8, -4)])], volume=0)
+    # only the faintest suggestion of a face
+    f.line([at(-9, 3), at(-6, 7), at(-2, 8)], ROBE0)
+    f.line([at(-4, -2), at(-5, 3)], ROBE0)
+    # pale eyes, and a third point of light below them
+    for x, y in ((-8, -1), (-1.5, -1.5)):
+        p = at(x, y)
+        for dx in (0, 1):
+            f.dot(p[0] + dx, p[1], EYE)
+            f.dot(p[0] + dx, p[1] + 1, STEEL1)
+        f.dot(p[0] + (flare > 0.3), p[1], WHITE)
         if flare > 0.6:
-            for dx, dy in ((-1, 0), (2, 0), (0, -1), (1, -1), (0, 1)):
+            for dx, dy in ((-1, 0), (2, 0), (0, -1), (1, -1)):
                 f.dot(p[0] + dx, p[1] + dy, EYE)
             for k in range(2, 2 + int(flare * 5)):
                 f.dot(p[0] + 1 + k, p[1] - k * 0.45, EYE if k < 4 else GLOW)
-    f.dot(*at(-2, 3), INK)
-    f.dot(*at(-2.8, 3.8), INK)
-    f.line([at(3, -6), at(2, -4), at(3, -2)], BONE0)
+    p = at(-5, 5)
+    f.dot(p[0], p[1], EYE)
+    f.dot(p[0], p[1] + 1, STEEL0)
 
 
 def scythe(f, grip, angle, glint):
     d = (math.cos(math.radians(angle)), math.sin(math.radians(angle)))
     n = perp(d)
     butt = add(grip, mul(d, -13))
-    head = add(grip, mul(d, 43))
-    shaft = bezier(butt, add(add(grip, mul(d, 12)), mul(n, -1.2)), head, 24)
-    f.paint([(WOOD1, stroke(shaft, 5, 4.2))], volume=0)
-    f.line([add(p, mul(n, -0.8)) for p in shaft], WOOD0, only=(WOOD1,))
+    head = add(grip, mul(d, 49))
+    shaft = bezier(butt, add(add(grip, mul(d, 16)), mul(n, -2.2)), head, 24)
+    f.paint([(WOOD1, stroke(shaft, 4.8, 4))], volume=0)
+    f.line([add(p, mul(n, 1)) for p in shaft], BONE1, only=(WOOD1,))
     for i in (1, 3, 18, 20):  # leather bindings
         f.line([add(shaft[i], mul(n, -2)), add(shaft[i + 1], mul(n, 2))], INK)
     f.paint([(STEEL1, stroke([butt, add(butt, mul(d, -5))], 4, 0.6))])
 
     def at(along, across):
-        return add(add(head, mul(d, along * 0.72)), mul(n, across * 0.72))
+        return add(add(head, mul(d, along * 0.62)), mul(n, across * 0.62))
 
-    back = bezier(at(4, -5), at(12, 15), at(-10, 39), 20)
-    edge = bezier(at(-10, 39), at(1, 15), at(-6, 2), 20)
-    ridge = bezier(at(-1, -2), at(6, 14), at(-10, 39), 20)
+    back = bezier(at(4, -4), at(13, 20), at(-5, 53), 20)
+    edge = bezier(at(-5, 53), at(3, 21), at(-4, 3), 20)
+    ridge = bezier(at(0, -1), at(8, 20), at(-5, 53), 20)
     f.paint([(STEEL1, back + edge[1:]),
              (STEEL0, back + ridge[::-1])], volume=0)
     f.line(back[2:18], STEEL1, only=(STEEL0,))
     f.line(edge[1:], WHITE, only=(STEEL1, STEEL0))
     f.line(ridge[2:17], WHITE, only=(STEEL0, STEEL1))
-    for i in (13, 16):  # nicks in the edge
+    for i in (14,):  # a nick in the edge
         f.dot(*edge[i], INK)
-    for i, p in enumerate(ridge[3:10]):  # runes
-        if i % 2 == 0:
-            q = add(p, mul(unit(sub(edge[10], ridge[10])), 2.5))
-            f.dot(*q, GLOW)
-    # the socket, with horns and a jewel
-    f.paint([(BONE1, [at(-7, -3), at(2, -6), at(9, -10), at(6, -3), at(5, 2),
-                      at(0, 4), at(-8, 3)]),
-             (BONE2, [at(-7, -2), at(1, -5), at(4, -3), at(-3, 0)])])
-    jewel = at(-1, -1)
-    f.dot(*jewel, GLOW)
-    f.dot(jewel[0] + 1, jewel[1], GLOW)
-    f.dot(jewel[0], jewel[1] - 1, WHITE)
+    # the wrapping that holds the blade on
+    f.paint([(ROBE3, [at(-9, -3), at(-2, -6), at(7, -8), at(7, -1), at(3, 4),
+                      at(-5, 4), at(-9, 2)]),
+             (ROBE4, [at(-8, -3), at(-1, -5), at(5, -6), at(-2, -2)])])
+    for along in (-5, -1):
+        f.line([at(along, -4), at(along + 2, 3)], ROBE0)
     if glint is not None:
         p = edge[glint]
         for k in range(-3, 4):
@@ -379,7 +354,7 @@ HAND_SHAFT = 4.5  # where the middle of the shaft runs, across the drawing
 HAND_MIDDLE = 7.0
 
 
-def fist(f, hand, d, u):
+def fist(f, hand, d, u, ring=False):
     """The drawn hand, turned to lie along the shaft: d runs to the blade and u
     to the side the wrist is on."""
     colours = {"K": INK, "H": BONE3, "M": BONE2, "S": BONE1}
@@ -419,8 +394,8 @@ def smear(f, grip, a0, a1):
     for colour, start, inner, outer in (
             (GLOW, 0.0, 8, 12), (EYE, 0.3, 5, 11), (WHITE, 0.6, 2, 10)):
         width = lambda t: (t - start) / (1 - start)
-        hi = arc(lambda t: 43 + outer * t * 0.6, start)
-        lo = arc(lambda t: 43 + outer * t * 0.6 - (outer + inner) * width(t) ** 1.4, start)
+        hi = arc(lambda t: 45 + outer * t * 0.6, start)
+        lo = arc(lambda t: 45 + outer * t * 0.6 - (outer + inner) * width(t) ** 1.4, start)
         f.paint([(colour, hi + lo[::-1])], outline=False, volume=0)
     for k, radius in enumerate((26, 21, 50)):
         line = arc(lambda t: radius + 8 + 3 * t, 0.25 + 0.12 * k)
@@ -449,9 +424,9 @@ def draw(pose, phase):
     grip = (pose["gx"], pose["gy"])
     a = pose["angle"]
     d = (math.cos(math.radians(a)), math.sin(math.radians(a)))
-    off = add(grip, mul(d, 20))
-    near_shoulder = (chest[0] - 12 + lean * 0.5, chest[1] - 7)
-    far_shoulder = (chest[0] + 10 + lean * 0.5, chest[1] - 9)
+    off = add(grip, mul(d, 15))
+    near_shoulder = (chest[0] - 9 + lean * 0.5, chest[1] - 3)
+    far_shoulder = (chest[0] + 9 + lean * 0.5, chest[1] - 6)
     behind = pose.get("behind", False)
 
     if pose.get("trail") is not None:
@@ -459,7 +434,7 @@ def draw(pose, phase):
     if behind:
         scythe(f, grip, a, pose.get("glint"))
     robe(f, chest, lean, phase)
-    hood(f, (chest[0] - 1 + lean, chest[1] - 17 + pose.get("nod", 0)),
+    hood(f, (chest[0] - 4 + lean, chest[1] - 14 + pose.get("nod", 0)),
          pose.get("tilt", -8), pose.get("eyes", 0), phase)
     if behind:
         arm(f, far_shoulder, grip, d, 6, False, phase + 2)
@@ -473,34 +448,37 @@ def draw(pose, phase):
         # the hands hold is in front of the body
         shaft = stroke([add(grip, mul(d, -13)), add(off, mul(d, 7))], 4.6, 4.4)
         f.paint([(WOOD1, shaft)], volume=0, ink=True)
-        for k in (7, 10, 13):  # leather bindings between the hands
+        for k in (6, 9):  # leather bindings between the hands
             p = add(grip, mul(d, k))
             f.line([add(p, mul(perp(d), -2)), add(add(p, mul(d, 1.5)), mul(perp(d), 2))],
                    INK)
     # hands last: a grip has to be seen
     fist(f, grip, d, wrist_side(d))
     fist(f, off, d, wrist_side(d))
+    for k in (0, 1):  # the ring on the upper hand
+        p = add(add(off, mul(d, 0.8)), mul(wrist_side(d), -1.5 - k))
+        f.dot(p[0], p[1], GLOW)
     mist(f, chest, phase)
     return f
 
 
 # ---- the performance -------------------------------------------------------
 
-REST = dict(x=56, y=56, lean=0, gx=42, gy=70, angle=-104, nod=0, tilt=-8, eyes=0)
+REST = dict(x=57, y=55, lean=-2, gx=33, gy=67, angle=-82, nod=0, tilt=-13, eyes=0)
 
 
 def key(**changes):
     return dict(REST, **changes)
 
 
-WINDUP = key(x=52, y=57, lean=4, gx=55, gy=70, angle=-64, tilt=8, eyes=0.5,
+WINDUP = key(x=54, y=56, lean=4, gx=52, gy=68, angle=-57, tilt=4, eyes=0.5,
              behind=True)
-FULL = key(x=50, y=59, lean=6, gx=60, gy=69, angle=-55, tilt=12, eyes=1.0,
+FULL = key(x=52, y=58, lean=6, gx=57, gy=67, angle=-48, tilt=9, eyes=1.0,
            behind=True)
-STRIKE = key(x=57, y=55, lean=-4, gx=48, gy=68, angle=-124, tilt=-10, eyes=0.8)
-THROUGH = key(x=61, y=57, lean=-9, gx=55, gy=66, angle=-182, nod=1, tilt=-14,
+STRIKE = key(x=58, y=54, lean=-5, gx=51, gy=62, angle=-120, tilt=-15, eyes=0.8)
+THROUGH = key(x=62, y=55, lean=-9, gx=59, gy=59, angle=-178, nod=1, tilt=-19,
               eyes=0.6)
-SETTLE = key(x=62, y=58, lean=-10, gx=56, gy=66, angle=-191, nod=2, tilt=-16,
+SETTLE = key(x=63, y=56, lean=-10, gx=61, gy=59, angle=-187, nod=2, tilt=-21,
              eyes=0.3)
 
 
@@ -522,8 +500,8 @@ def performance():
     # hovering: one full flap of the cloth, the body rising and falling
     for i in range(12):
         bob = math.sin(turn * i / 12)
-        frames.append((key(y=56 + 2 * bob, gy=70 + 2.5 * bob,
-                           angle=-104 + 3 * bob,
+        frames.append((key(y=55 + 2 * bob, gy=67 + 2.5 * bob,
+                           angle=-82 + 3 * bob,
                            glint=(2 + i * 3) if i < 6 else None),
                        turn * i / 12, 2))
     # drawing back
