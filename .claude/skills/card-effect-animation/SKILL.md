@@ -32,9 +32,13 @@ grows and bursts. Frame 0 should read as the card art with the background gone.
 
 ## What Lucy expects
 
-- The figure is **redrawn for the animation**, traced over the art. Not pixels
-  cut from the art (those "shows" were judged not good enough), and not a loose
-  reinterpretation (also rejected).
+- The figure is **redrawn for the animation**, traced over the art. Flat
+  cut-outs of the art sliding about were judged not good enough, and a loose
+  reinterpretation was also rejected.
+- **As much detail as the art.** Flat traced shapes were not detailed enough.
+  In a show, `tools/mods/figtexture.py` gives each traced shape the art's own
+  pixels and carries them with it, in 15 colours per card. Say so when
+  reporting: the interior detail is the art's, not hand drawn.
 - Higher quality than a first pass: volume shading, coloured outlines,
   supersampled shapes.
 - Anatomy holds up. Hands grip what they hold, limbs stay attached, elbows and
@@ -68,6 +72,9 @@ grows and bursts. Frame 0 should read as the card art with the background gone.
    `card_anim_reaper.c`): rise from the card, play frames, lunge, impact
    effects on the targets, `CardAnim_RevealBoard`, return. Register it in
    `sCardAnims` and `include/card_anim.h`.
+   Detail comes from the art only where the trace sits on it. Trace every part
+   that moves closely and a little generously, or bits of it stay behind as
+   ghosts. Lines that are not in the art take `on=False`.
 6. **Review the frames** with `--sheet out.png`. Put the rest pose beside the
    art for every card and fix anything in the wrong place, shape or colour. Then then zoom into the hands on every fast frame. Fix clipping
    at the edges of the 96x96 box.
@@ -86,6 +93,6 @@ grows and bursts. Frame 0 should read as the card art with the background gone.
   pending copy before decompressing into the same buffer.
 - No static variables in mod code, C89 only, warnings are errors.
 - A file using a `MOD_*` switch must include `mods.h`, or it is silently off.
-- A figure costs 50 to 90 KB of ROM; say so when it matters.
+- A show figure costs about 105 KB of ROM with art detail; say so when it matters.
 - An effect's `apply` must only change duel state. Redraw field graphics after
   the animation, not before (the Castle field showed early).
