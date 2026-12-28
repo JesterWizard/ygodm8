@@ -77,6 +77,8 @@ static const struct CardAnimEntry sCardAnims[] = {
   {JINZO, CardAnim_PrepareJinzo, CardAnim_Jinzo},
   {CRUSH_CARD, CardAnim_PrepareCrushCard, CardAnim_CrushCard},
   {OBELISK_THE_TORMENTOR, CardAnim_PrepareObelisk, CardAnim_Obelisk},
+  {HOSHININGEN, CardAnim_PrepareHoshiningen, CardAnim_Hoshiningen},
+  {WITCHS_APPRENTICE, CardAnim_PrepareWitchsApprentice, CardAnim_WitchsApprentice},
 };
 
 s16 CardAnim_Sin(u8 angle) {

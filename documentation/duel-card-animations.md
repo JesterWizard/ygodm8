@@ -17,7 +17,8 @@ This page describes the `mods` branch. Chosen cards play a sprite animation
 over the duel board when their effect happens. The switch is `MOD_CARD_ANIMATIONS` in `include/mods.h` (on in
 `make MODS=1`, absent from the retail build).
 
-Hourglass of Life, Jinzo, Crush Card Virus and Obelisk the Tormentor have one.
+Hourglass of Life, Jinzo, Crush Card Virus, Obelisk the Tormentor, Hoshiningen
+and Witch's Apprentice have one.
 
 ## Player Flow
 
@@ -55,6 +56,20 @@ flung wide, gathers light in its fists and punches at the other side with one
 and then the other, which destroys their monsters (Ra survives), -4000 is struck
 up on their side, and it sinks back into the card. It takes about two and a half
 seconds.
+
+Hoshiningen: the star tumbles out of its card with its ribbons waving, rocks and
+kicks its boots, turns a cartwheel and flings gold stars at the LIGHT monsters
+and blue ones at the SHADOW monsters. Each gets an arrow up or down as its ATK
+and DEF change.
+
+Witch's Apprentice: she rises out of her card, opens and beats her wings, draws
+the broom back and sweeps it, sending violet orbs to the SHADOW monsters and
+dark ones to the LIGHT monsters, with the same arrows.
+
+Both effects are continuous and are worked out again after every move, so the
+animation plays only when the card is first turned face up. After that the
+effect applies with no text box. The other player's face-down monsters get no
+arrow, so their attribute isn't given away.
 
 ### Speed
 
@@ -96,7 +111,7 @@ A monster effect with an animation has its text box skipped in
 `ActivateMonsterEffect`, so an effect that needs the box to explain itself
 should show it some other way.
 
-The caller of `PlayCardAnimation` chooses the targets: at most five zones, with
+The caller of `PlayCardAnimation` chooses the targets: at most ten zones (both monster rows), with
 the empty ones skipped. Scripts loop over `targetCount`, so they follow the
 board.
 
@@ -156,6 +171,8 @@ stored, as parts are cut from the art the game already has.
 | Jinzo hook | `Jinzo` in `src/duel/permanent_effect.c` |
 | Crush Card Virus script, parts and hook | `src/mods/card_anim_crush.c`, `tools/mods/gen_crush_gfx.py`, `EffectCrushCard` in `src/duel/spell_effects.c` |
 | Obelisk script and parts | `src/mods/card_anim_obelisk.c`, `tools/mods/gen_obelisk_gfx.py` |
+| Hoshiningen and Witch's Apprentice script and parts | `src/mods/card_anim_field.c`, `tools/mods/gen_field_gfx.py` |
+| Hoshiningen and Witch's Apprentice hook | `AnimateFieldBoost` in `src/duel/permanent_effect.c` |
 | Speed entry in the duel B menu | `src/duel/code_80421CC.c` (`gCardAnimSpeed` in `asm/ram_map_ewram.s`) |
 | Hook for monster effects, text skip | `ActivateMonsterEffect` in `src/duel/monster_effects.c` |
 

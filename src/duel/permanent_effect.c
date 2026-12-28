@@ -875,10 +875,75 @@ void LabyrinthTank (void) {
   }
 }
 
+#if MOD_CARD_ANIMATIONS
+/* One field boost: a stage up for monsters of one attribute, down for the
+   other's. */
+static void BoostField (u8 raised, u8 lowered) {
+  unsigned char row;
+  unsigned char i;
+
+  for (row = 1; row <= 2; row++)
+    for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
+      if (gTurnZones[row][i]->id == CARD_NONE)
+        continue;
+      SetCardInfo(gTurnZones[row][i]->id);
+      if (gCardInfo.attribute == lowered)
+        DecrementTempStage(gTurnZones[row][i]);
+      else if (gCardInfo.attribute == raised)
+        IncrementTempStage(gTurnZones[row][i]);
+    }
+}
+
+static void ApplyHoshiningen (void) {
+  BoostField(ATTRIBUTE_LIGHT, ATTRIBUTE_SHADOW);
+}
+
+static void ApplyWitchsApprentice (void) {
+  BoostField(ATTRIBUTE_SHADOW, ATTRIBUTE_LIGHT);
+}
+
+/* Hoshiningen and Witch's Apprentice are worked out again after every move. The
+   animation plays when the card is first turned face up; after that they apply
+   without a word. Says FALSE where there is no animation (a link duel, or the
+   AI trying moves out). */
+static u8 AnimateFieldBoost (void (*apply) (void)) {
+  struct DuelCard *targets[CARD_ANIM_TARGETS];
+  struct DuelCard *card = gTurnZones[gActiveEffect.turnRow][gActiveEffect.col];
+  unsigned char row;
+  unsigned char i;
+  u8 count = 0;
+
+  if (gHideEffectText || gDuelType != DUEL_TYPE_INGAME)
+    return FALSE;
+  if (IsCardFaceUp(card)) {
+    apply();
+    return TRUE;
+  }
+  /* only LIGHT and SHADOW monsters change, and the animation mustn't give away
+     the other player's face-down ones */
+  for (row = 1; row <= 2; row++)
+    for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
+      struct DuelCard *zone = gTurnZones[row][i];
+
+      if (zone->id == CARD_NONE || (gTurnZones[row] != gFixedZones[2] && !IsCardFaceUp(zone)))
+        continue;
+      SetCardInfo(zone->id);
+      if (gCardInfo.attribute == ATTRIBUTE_LIGHT || gCardInfo.attribute == ATTRIBUTE_SHADOW)
+        targets[count++] = zone;
+    }
+  FlipCardFaceUp(card);
+  return PlayCardAnimation(card->id, card, targets, count, apply);
+}
+
+#endif
 void Hoshiningen (void) {
   unsigned char i;
   if (gActiveEffect.turnRow != 1 && gActiveEffect.turnRow != 2)
     return;
+#if MOD_CARD_ANIMATIONS
+  if (AnimateFieldBoost(ApplyHoshiningen))
+    return;
+#endif
   FlipCardFaceUp(gTurnZones[gActiveEffect.turnRow][gActiveEffect.col]);
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     if (gTurnZones[1][i]->id == CARD_NONE)
@@ -908,6 +973,10 @@ void WitchsApprentice (void) {
   unsigned char i;
   if (gActiveEffect.turnRow != 1 && gActiveEffect.turnRow != 2)
     return;
+#if MOD_CARD_ANIMATIONS
+  if (AnimateFieldBoost(ApplyWitchsApprentice))
+    return;
+#endif
   FlipCardFaceUp(gTurnZones[gActiveEffect.turnRow][gActiveEffect.col]);
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     if (gTurnZones[1][i]->id == CARD_NONE)
