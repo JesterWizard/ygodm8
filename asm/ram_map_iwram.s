@@ -12,3 +12,7 @@ SET_DATA UsedFreeRamSpaceTop, FreeRamSpaceBottom
     .set UsedFreeRamSpaceTop, UsedFreeRamSpaceTop - \size
     SET_DATA \name, UsedFreeRamSpaceTop
 .endm
+
+@ Set across the restart that follows the intro video.
+_kernel_malloc gIntroVideoMagic, 4
+_kernel_malloc gIntroVideoPlayed, 4

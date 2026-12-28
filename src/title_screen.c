@@ -1,4 +1,6 @@
 #include "global.h"
+#include "mods.h"
+#include "title_mods.h"
 
 #define OPTION_NEW_GAME 0
 #define OPTION_CONTINUE 1
@@ -104,6 +106,9 @@ unsigned char TitleScreenChooseOption (void) {
       WaitForVBlank();
     }
     else {
+#if MOD_TITLE_VIDEO
+      TickTitleVideoTimer();
+#endif
       UpdateTitleScreenBlendCycle();
       SetVBlankCallback(VBlankCbNoInput);
       WaitForVBlank();
@@ -206,6 +211,12 @@ void TitleScreenMain (void) {
 
 static void CopyGfxAndInitGfxRegs (void) {
   CopyBgGfx();
+#if MOD_CUSTOM_TITLE
+  LoadCustomTitleBackground();
+#endif
+#if MOD_TITLE_VIDEO
+  ResetTitleVideoTimer();
+#endif
   CopySpriteTilesAndPalette();
   ClearTitleScreenOamBuffer();
   SetVBlankCallback(VBlankCbInitGfxRegs);
@@ -229,6 +240,9 @@ unsigned char TitleScreenNewGameOnly (void) {
     LfsrNextByte();
     if (ProcessInput() == 1)
       break;
+#if MOD_TITLE_VIDEO
+    TickTitleVideoTimer();
+#endif
     UpdateTitleScreenBlendCycle();
     SetVBlankCallback(VBlankCbNoInput);
     WaitForVBlank();
