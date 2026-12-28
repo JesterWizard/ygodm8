@@ -42,6 +42,7 @@
 #define MOD_CUSTOM_TITLE             1 /* a new title screen picture */
 #define MOD_TITLE_VIDEO              1 /* a video after 5 idle seconds on the title */
 #define MOD_SUMMON_ANIMATIONS        1 /* full art when a signature monster is summoned */
+#define MOD_EXPANDED_GRAVEYARD       1 /* graveyards keep every monster; SELECT/START in the duel B menu */
 #else
 #define MOD_FASTER_WALKING 0
 #define MOD_SKIP_OPENING 0
@@ -78,6 +79,7 @@
 #define MOD_CUSTOM_TITLE 0
 #define MOD_TITLE_VIDEO 0
 #define MOD_SUMMON_ANIMATIONS 0
+#define MOD_EXPANDED_GRAVEYARD 0
 #endif
 
 #define MOD_WALK_STEPS 2

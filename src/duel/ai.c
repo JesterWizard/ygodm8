@@ -1,6 +1,7 @@
 #include "global.h"
 #include "common-chax.h"
 #include "mods.h"
+#include "graveyard.h"
 #include "summon_animations.h"
 
 #define AI_PRIORITY_DISABLE 0x7EDE89F9
@@ -5977,6 +5978,9 @@ static void SaveDuelDataForAiTestExecution(void)
     u8 i;
 
     gAiData->duel = gDuel;
+#if MOD_EXPANDED_GRAVEYARD
+    SaveGraveyardHistory();
+#endif
     for (i = 0; i < 2; i++)
     {
         gAiData->duelDecks[i].cardsDrawn = gDuelDecks[i].cardsDrawn;
@@ -5990,6 +5994,9 @@ static void RestoreDuelDataAfterAiTestExecution(void)
     u8 i;
 
     gDuel = gAiData->duel;
+#if MOD_EXPANDED_GRAVEYARD
+    RestoreGraveyardHistory();
+#endif
     for (i = 0; i < 2; i++)
     {
         gDuelDecks[i].cardsDrawn = gAiData->duelDecks[i].cardsDrawn;

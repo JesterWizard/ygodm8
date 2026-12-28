@@ -7,6 +7,7 @@
 #endif
 #include "mods.h"
 #include "card_anim.h"
+#include "graveyard.h"
 
 //TODO: rename to something other than B menu
 enum B_MenuOption {
@@ -333,6 +334,16 @@ void BMenuMain (void) {
       }
       break;
     }
+#if MOD_EXPANDED_GRAVEYARD
+    else if (gNewButtons & (SELECT_BUTTON | START_BUTTON)) {
+      if (ShowGraveyard(gNewButtons & SELECT_BUTTON ? DUEL_PLAYER : DUEL_OPPONENT)) {
+        UpdateAllDuelGfx();
+        return;
+      }
+      PlayMusic(SFX_FORBIDDEN);
+      WaitForVBlank();
+    }
+#endif
     else if (gNewButtons & B_BUTTON) {
       PlayMusic(SFX_CANCEL);
       break;

@@ -1,5 +1,6 @@
 #include "global.h"
 #include "mods.h"
+#include "graveyard.h"
 #define FLAG_GRAVEYARD_PLAYER 1
 #define FLAG_GRAVEYARD_OPPONENT 2
 #define FLAG_LOSER_PLAYER 4
@@ -759,6 +760,9 @@ static CONST_DATA unsigned char gBoardDefendingTable[][5] = {
 void InitBoard (void) {
   unsigned char i, j;
   InitDuelZonePtrs(2);
+#if MOD_EXPANDED_GRAVEYARD
+  ResetGraveyards();
+#endif
   for (i = 0; i < 4; i++)
     for (j = 0; j < 5; j++)
       ClearZone(&gDuel.board[i][j]);

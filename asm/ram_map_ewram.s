@@ -46,3 +46,5 @@ _kernel_malloc_ewram gShopPackView, 4
 _kernel_malloc_ewram gShopPackStock, 0x10
 _kernel_malloc_ewram gShopPackSavedCursor, 4
 _kernel_malloc_ewram gTitleIdleFrames, 4
+_kernel_malloc_ewram gGraveyards, 0xA4
+_kernel_malloc_ewram gGraveyardsSaved, 0xA4
