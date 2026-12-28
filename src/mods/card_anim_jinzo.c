@@ -8,7 +8,7 @@
 /*
  * Jinzo: its parts slide together out of the card, its eyes light up, sights
  * lock on to each Trap it is about to destroy, beams run from its eyes to
- * them, the Traps shatter and it powers down.
+ * them, the Traps shatter and it goes back into the card.
  *
  * The figure is cut out of the card art (head, torso, legs and two arms).
  * The sights, beams and shards follow however many Traps there are.
@@ -63,7 +63,7 @@
 #define AT_FIRE 56
 #define AT_HIT 66    /* the Traps break */
 #define AT_LEAVE 90
-#define AT_END 108
+#define AT_END 114
 
 #define SPRITES_USED 48
 
@@ -222,12 +222,13 @@ void CardAnim_Jinzo(const struct CardAnimContext *ctx) {
       p.spread = 256;
     }
     else {
-      /* it comes apart and draws into a point */
+      /* it goes back into its card, the way it came out */
       s32 along = EaseInOut(t - AT_LEAVE, AT_END - AT_LEAVE - 4);
+      s16 from = CENTER_Y + CardAnim_Sin((AT_LEAVE - AT_SCAN) * 4) * 2 / 256;
 
-      p.x = CENTER_X;
-      p.y = Mix(CENTER_Y, CENTER_Y - 12, along);
-      p.size = Mix(256, 8, along);
+      p.x = Mix(CENTER_X, sx, along);
+      p.y = Mix(from, sy + slid, along);
+      p.size = Mix(256, 48, along);
       p.spread = Mix(256, 420, along);
     }
     if (t < AT_FORM || t >= AT_END - 4)

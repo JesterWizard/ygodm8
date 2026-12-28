@@ -39,7 +39,7 @@ up.
 
 Jinzo: its parts slide together out of the card, its eyes light up, a sight
 locks on to each Trap in the other player's back row, beams run from its eyes
-to them, and they shatter. There are as many sights and beams as there are
+to them, they shatter, and it draws back into its card. There are as many sights and beams as there are
 Traps, wherever they are, and the board slides if their row is near the edge of
 the screen. Other cards in that row are left alone. It takes about two and a
 half seconds. Jinzo's effect is continuous, so this plays on its own whenever it
