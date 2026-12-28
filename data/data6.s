@@ -15318,7 +15318,9 @@ gDataPtr_08EE3C88:
     .incbin "baserom.gba", 0xEE3C88, 0x10
     .global gDataPtr_08EE3C98
 gDataPtr_08EE3C98:
-    .incbin "baserom.gba", 0xEE3C98, 0xC
+    .incbin "baserom.gba", 0xEE3C98, 0x4
+    .4byte gDataPtr_08EE3CA4
+    .4byte gDataPtr_08F0404C
     .global gDataPtr_08EE3CA4
 gDataPtr_08EE3CA4:
     .4byte gDataPtr_08EE0778

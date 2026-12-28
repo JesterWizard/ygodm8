@@ -2233,25 +2233,33 @@ gC18BC:
     .incbin "baserom.gba", 0xC18BC, 0x1C
     .global gLinkPacketTableE
 gLinkPacketTableE:
-    .incbin "baserom.gba", 0xC18D8, 0x38
+    .incbin "baserom.gba", 0xC18D8, 0x28
+    .4byte gLinkHeaderBytes
+    .incbin "baserom.gba", 0xC1904, 0xC
     .global gLinkPacketTableD
 gLinkPacketTableD:
     .incbin "baserom.gba", 0xC1910, 0x38
     .global gLinkPacketChunksC
 gLinkPacketChunksC:
-    .incbin "baserom.gba", 0xC1948, 0x90
+    .incbin "baserom.gba", 0xC1948, 0x80
+    .4byte gLinkHeaderBytes
+    .incbin "baserom.gba", 0xC19CC, 0xC
     .global gLinkPacketSegmentsA
 gLinkPacketSegmentsA:
     .incbin "baserom.gba", 0xC19D8, 0x90
     .global gLinkPacketChunksA
 gLinkPacketChunksA:
-    .incbin "baserom.gba", 0xC1A68, 0xB0
+    .incbin "baserom.gba", 0xC1A68, 0xA0
+    .4byte gLinkHeaderBytes
+    .incbin "baserom.gba", 0xC1B0C, 0xC
     .global gLinkPacketTableC
 gLinkPacketTableC:
     .incbin "baserom.gba", 0xC1B18, 0xB0
     .global gLinkPacketChunksB
 gLinkPacketChunksB:
-    .incbin "baserom.gba", 0xC1BC8, 0x98
+    .incbin "baserom.gba", 0xC1BC8, 0x88
+    .4byte gLinkHeaderBytes
+    .incbin "baserom.gba", 0xC1C54, 0xC
     .global gLinkPacketSegmentsB
 gLinkPacketSegmentsB:
     .incbin "baserom.gba", 0xC1C60, 0x98
@@ -34950,10 +34958,16 @@ gDataPtr_08AE7D6C:
     .incbin "baserom.gba", 0xAE7D6C, 0xA0
     .global gDataPtr_08AE7E0C
 gDataPtr_08AE7E0C:
-    .incbin "baserom.gba", 0xAE7E0C, 0x7C8
+    .incbin "baserom.gba", 0xAE7E0C, 0x64C
+    .4byte gDataPtr_08FA7B70
+    .incbin "baserom.gba", 0xAE845C, 0xDC
+    .4byte gDataPtr_08FA85E0
+    .incbin "baserom.gba", 0xAE853C, 0x98
     .global gDataPtr_08AE85D4
 gDataPtr_08AE85D4:
-    .incbin "baserom.gba", 0xAE85D4, 0x714
+    .incbin "baserom.gba", 0xAE85D4, 0x194
+    .4byte gDataPtr_08FABFD0
+    .incbin "baserom.gba", 0xAE876C, 0x57C
     .global gDataPtr_08AE8CE8
 gDataPtr_08AE8CE8:
     .incbin "baserom.gba", 0xAE8CE8, 0x5DC
@@ -34962,7 +34976,19 @@ gDataPtr_08AE92C4:
     .incbin "baserom.gba", 0xAE92C4, 0x354
     .global gDataPtr_08AE9618
 gDataPtr_08AE9618:
-    .incbin "baserom.gba", 0xAE9618, 0x1044
+    .incbin "baserom.gba", 0xAE9618, 0x1D0
+    .4byte gDataPtr_08FB79D4
+    .incbin "baserom.gba", 0xAE97EC, 0x8C
+    .4byte gDataPtr_08FB92A4
+    .incbin "baserom.gba", 0xAE987C, 0xA4
+    .4byte gDataPtr_08FBB2F4
+    .incbin "baserom.gba", 0xAE9924, 0x38C
+    .4byte gDataPtr_08FBE21C
+    .incbin "baserom.gba", 0xAE9CB4, 0x8C
+    .4byte gDataPtr_08FBE21C
+    .incbin "baserom.gba", 0xAE9D44, 0x8FC
+    .4byte gDataPtr_08FC4360
+    .incbin "baserom.gba", 0xAEA644, 0x18
     .global gRomPtr_57
 gRomPtr_57:
     .4byte ply_fine+1
@@ -35378,7 +35404,9 @@ gMusicPlayerInfoTable:
     .incbin "baserom.gba", 0xAFBD0C, 0xD8
     .global gSongInfoTable
 gSongInfoTable:
-    .incbin "baserom.gba", 0xAFBDE4, 0x22F510
+    .incbin "baserom.gba", 0xAFBDE4, 0x22D37C
+    .4byte gDataPtr_08AF44C8
+    .incbin "baserom.gba", 0xD29164, 0x2190
     .global gDataPtr_08D2B2F4
 gDataPtr_08D2B2F4:
     .incbin "baserom.gba", 0xD2B2F4, 0x1EE
@@ -35510,7 +35538,9 @@ gDataPtr_08D2E391:
     .4byte gDataPtr_08D2E253
     .4byte gDataPtr_08D2E293
     .4byte gDataPtr_08D2E391
-    .incbin "baserom.gba", 0xD2E438, 0x13BC
+    .incbin "baserom.gba", 0xD2E438, 0x138C
+    .4byte gDataPtr_08AF6EC8
+    .incbin "baserom.gba", 0xD2F7C8, 0x2C
     .global gDataPtr_08D2F7F4
 gDataPtr_08D2F7F4:
     .incbin "baserom.gba", 0xD2F7F4, 0x51
@@ -36016,7 +36046,9 @@ gDataPtr_08D37E94:
     .4byte gDataPtr_08D37D15
     .4byte gDataPtr_08D37DD7
     .4byte gDataPtr_08D37E94
-    .incbin "baserom.gba", 0xD37FE4, 0x69C
+    .incbin "baserom.gba", 0xD37FE4, 0x66C
+    .4byte gDataPtr_08AF6EC8
+    .incbin "baserom.gba", 0xD38654, 0x2C
     .global gDataPtr_08D38680
 gDataPtr_08D38680:
     .incbin "baserom.gba", 0xD38680, 0x8D
@@ -36078,7 +36110,11 @@ gDataPtr_08D3981F:
     .4byte gDataPtr_08D39540
     .4byte gDataPtr_08D3962B
     .4byte gDataPtr_08D3981F
-    .incbin "baserom.gba", 0xD39918, 0x1FC4
+    .incbin "baserom.gba", 0xD39918, 0xED4
+    .4byte gDataPtr_08AF6EC8
+    .incbin "baserom.gba", 0xD3A7F0, 0x10B4
+    .4byte gDataPtr_08AF68C8
+    .incbin "baserom.gba", 0xD3B8A8, 0x34
     .global gDataPtr_08D3B8DC
 gDataPtr_08D3B8DC:
     .incbin "baserom.gba", 0xD3B8DC, 0x122
@@ -36209,7 +36245,11 @@ gDataPtr_08D3D985:
     .4byte gDataPtr_08D3D890
     .4byte gDataPtr_08D3D922
     .4byte gDataPtr_08D3D985
-    .incbin "baserom.gba", 0xD3DAF8, 0x1000
+    .incbin "baserom.gba", 0xD3DAF8, 0xA28
+    .4byte gDataPtr_08AF6EC8
+    .incbin "baserom.gba", 0xD3E524, 0x5B8
+    .4byte gDataPtr_08AF6EC8
+    .incbin "baserom.gba", 0xD3EAE0, 0x18
     .global gDataPtr_08D3EAF8
 gDataPtr_08D3EAF8:
     .incbin "baserom.gba", 0xD3EAF8, 0x1CA
@@ -36271,7 +36311,9 @@ gDataPtr_08D3FB42:
     .4byte gDataPtr_08D3FA4D
     .4byte gDataPtr_08D3FAE1
     .4byte gDataPtr_08D3FB42
-    .incbin "baserom.gba", 0xD3FC38, 0x3928
+    .incbin "baserom.gba", 0xD3FC38, 0x2898
+    .4byte gDataPtr_08AF6EC8
+    .incbin "baserom.gba", 0xD424D4, 0x108C
     .global gDataPtr_08D43560
 gDataPtr_08D43560:
     .incbin "baserom.gba", 0xD43560, 0x9A
@@ -36468,7 +36510,9 @@ gDataPtr_08D48448:
     .4byte gDataPtr_08D482CB
     .4byte gDataPtr_08D48313
     .4byte gDataPtr_08D48448
-    .incbin "baserom.gba", 0xD485E8, 0x2DEAC
+    .incbin "baserom.gba", 0xD485E8, 0x1F84
+    .4byte gDataPtr_08AF74C8
+    .incbin "baserom.gba", 0xD4A570, 0x2BF24
     .global gDataPtr_08D76494
 gDataPtr_08D76494:
     .incbin "baserom.gba", 0xD76494, 0xD0
@@ -36530,7 +36574,13 @@ gDataPtr_08D76D80:
     .4byte gDataPtr_08D76C8C
     .4byte gDataPtr_08D76D1C
     .4byte gDataPtr_08D76D80
-    .incbin "baserom.gba", 0xD76E24, 0x3318
+    .incbin "baserom.gba", 0xD76E24, 0x8F4
+    .4byte gDataPtr_08AF6EC8
+    .incbin "baserom.gba", 0xD7771C, 0x14D8
+    .4byte gDataPtr_08AF50C8
+    .incbin "baserom.gba", 0xD78BF8, 0x106C
+    .4byte gDataPtr_08AF68C8
+    .incbin "baserom.gba", 0xD79C68, 0x4D4
     .global gDataPtr_08D7A13C
 gDataPtr_08D7A13C:
     .incbin "baserom.gba", 0xD7A13C, 0x58
@@ -36596,7 +36646,11 @@ gDataPtr_08D7ACEC:
     .4byte gDataPtr_08D7AC14
     .4byte gDataPtr_08D7AC52
     .4byte gDataPtr_08D7ACEC
-    .incbin "baserom.gba", 0xD7AE04, 0xC60
+    .incbin "baserom.gba", 0xD7AE04, 0x790
+    .4byte gDataPtr_08AF6EC8
+    .incbin "baserom.gba", 0xD7B598, 0x498
+    .4byte gDataPtr_08AF6EC8
+    .incbin "baserom.gba", 0xD7BA34, 0x30
     .global gDataPtr_08D7BA64
 gDataPtr_08D7BA64:
     .incbin "baserom.gba", 0xD7BA64, 0x78
@@ -36727,7 +36781,11 @@ gDataPtr_08D7D386:
     .4byte gDataPtr_08D7D24B
     .4byte gDataPtr_08D7D28B
     .4byte gDataPtr_08D7D386
-    .incbin "baserom.gba", 0xD7D430, 0xD1C
+    .incbin "baserom.gba", 0xD7D430, 0x314
+    .4byte gDataPtr_08AF6EC8
+    .incbin "baserom.gba", 0xD7D748, 0x69C
+    .4byte gDataPtr_08AF6EC8
+    .incbin "baserom.gba", 0xD7DDE8, 0x364
     .global gDataPtr_08D7E14C
 gDataPtr_08D7E14C:
     .incbin "baserom.gba", 0xD7E14C, 0x7C
@@ -36854,7 +36912,9 @@ gDataPtr_08D8138E:
     .4byte gDataPtr_08D81000
     .4byte gDataPtr_08D81305
     .4byte gDataPtr_08D8138E
-    .incbin "baserom.gba", 0xD817D0, 0x130C
+    .incbin "baserom.gba", 0xD817D0, 0x12D0
+    .4byte gDataPtr_08AF62C8
+    .incbin "baserom.gba", 0xD82AA4, 0x38
     .global gDataPtr_08D82ADC
 gDataPtr_08D82ADC:
     .incbin "baserom.gba", 0xD82ADC, 0xFC
@@ -36985,7 +37045,9 @@ gDataPtr_08D852F9:
     .4byte gDataPtr_08D84DB2
     .4byte gDataPtr_08D84FEC
     .4byte gDataPtr_08D852F9
-    .incbin "baserom.gba", 0xD853C8, 0x18BC
+    .incbin "baserom.gba", 0xD853C8, 0x1880
+    .4byte gDataPtr_08AF74C8
+    .incbin "baserom.gba", 0xD86C4C, 0x38
     .global gDataPtr_08D86C84
 gDataPtr_08D86C84:
     .incbin "baserom.gba", 0xD86C84, 0x15A
@@ -37742,7 +37804,17 @@ gDataPtr_08D98441:
     .4byte gDataPtr_08D982C1
     .4byte gDataPtr_08D9830E
     .4byte gDataPtr_08D98441
-    .incbin "baserom.gba", 0xD9855C, 0x4333C
+    .incbin "baserom.gba", 0xD9855C, 0x488
+    .4byte gDataPtr_08AF6EC8
+    .incbin "baserom.gba", 0xD989E8, 0x1B4
+    .4byte gDataPtr_08AF6EC8
+    .incbin "baserom.gba", 0xD98BA0, 0x214
+    .4byte gDataPtr_08AF6EC8
+    .incbin "baserom.gba", 0xD98DB8, 0x4D0
+    .4byte gDataPtr_08AF6EC8
+    .incbin "baserom.gba", 0xD9928C, 0x720
+    .4byte gDataPtr_08AF6EC8
+    .incbin "baserom.gba", 0xD999B0, 0x41EE8
     .global gRomPtr_24
 gRomPtr_24:
     .incbin "baserom.gba", 0xDDB898, 0x4A38
