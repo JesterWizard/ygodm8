@@ -1072,9 +1072,42 @@ static void EffectStopDefense (void) {
   }
 }
 
+#if MOD_CARD_ANIMATIONS
+void UpdateDuelGfxExceptField(void);
+void RefreshAllFieldMiniCardsAndOam(void);
+
+static void ApplySwordsOfRevealingLight (void) {
+  u8 i;
+
+  InitSorlTurns(1);
+  for (i = 0; i < MAX_ZONES_IN_ROW; i++)
+    if (gTurnZones[1][i]->id != CARD_NONE)
+      gTurnZones[1][i]->isFaceUp = 1;
+}
+
+/* Says whether an animation took care of the whole effect. */
+static u8 AnimateSwordsOfRevealingLight (void) {
+  struct DuelCard *source = gTurnZones[gSpellEffectData.row1][gSpellEffectData.col1];
+
+  FlipCardFaceUp(source);
+  if (!PlayCardAnimation(SWORDS_OF_REVEALING_LIGHT, source, gTurnZones[1],
+                         MAX_ZONES_IN_ROW, ApplySwordsOfRevealingLight))
+    return FALSE;
+  /* The card stays for the picture to go back into, and is spent after. */
+  ClearZoneAndSendMonToGraveyard(source, ACTIVE_DUELIST);
+  RefreshAllFieldMiniCardsAndOam();
+  UpdateDuelGfxExceptField();
+  return TRUE;
+}
+
+#endif
 static void EffectSwordsOfRevealingLight (void) {
   u8 i;
 
+#if MOD_CARD_ANIMATIONS
+  if (AnimateSwordsOfRevealingLight())
+    return;
+#endif
   InitSorlTurns(1);
 
   for (i = 0; i < MAX_ZONES_IN_ROW; i++)

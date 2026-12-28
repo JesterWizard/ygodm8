@@ -17,8 +17,8 @@ This page describes the `mods` branch. Chosen cards play a sprite animation
 over the duel board when their effect happens. The switch is `MOD_CARD_ANIMATIONS` in `include/mods.h` (on in
 `make MODS=1`, absent from the retail build).
 
-Hourglass of Life, Jinzo, Crush Card Virus, Obelisk the Tormentor, Hoshiningen
-and Witch's Apprentice have one.
+Hourglass of Life, Jinzo, Crush Card Virus, Obelisk the Tormentor, Hoshiningen,
+Witch's Apprentice and Swords of Revealing Light have one.
 
 ## Player Flow
 
@@ -70,6 +70,12 @@ Both effects are continuous and are worked out again after every move, so the
 animation plays only when the card is first turned face up. After that the
 effect applies with no text box. The other player's face-down monsters get no
 arrow, so their attribute isn't given away.
+
+Swords of Revealing Light: the seal and three swords on the card rise out of it,
+the seal spins up, and the swords fly over to the other side. They hang above
+the monsters, fall one after another and stand joined by bars of light while the
+face-down ones are turned up. There is a sword to each of their monsters, and
+never fewer than three. The card then goes to the graveyard.
 
 ### Speed
 
@@ -148,7 +154,7 @@ Scripts must not use static variables: the mods sections in `ldscript.ld` hold
 code and constants only. The card art is unpacked into the shared scratch
 buffer.
 
-Monster effects, Jinzo's continuous effect and Crush Card call `PlayCardAnimation`. Any
+Monster effects, Jinzo's continuous effect, Crush Card and Swords of Revealing Light call `PlayCardAnimation`. Any
 other spell or trap needs the same call where its effect is dispatched, with its own zone as
 `source`.
 
@@ -173,6 +179,7 @@ stored, as parts are cut from the art the game already has.
 | Obelisk script and parts | `src/mods/card_anim_obelisk.c`, `tools/mods/gen_obelisk_gfx.py` |
 | Hoshiningen and Witch's Apprentice script and parts | `src/mods/card_anim_field.c`, `tools/mods/gen_field_gfx.py` |
 | Hoshiningen and Witch's Apprentice hook | `AnimateFieldBoost` in `src/duel/permanent_effect.c` |
+| Swords of Revealing Light script, parts and hook | `src/mods/card_anim_swords.c`, `tools/mods/gen_swords_gfx.py`, `EffectSwordsOfRevealingLight` in `src/duel/spell_effects.c` |
 | Speed entry in the duel B menu | `src/duel/code_80421CC.c` (`gCardAnimSpeed` in `asm/ram_map_ewram.s`) |
 | Hook for monster effects, text skip | `ActivateMonsterEffect` in `src/duel/monster_effects.c` |
 

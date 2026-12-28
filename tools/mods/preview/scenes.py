@@ -68,4 +68,15 @@ SCENES = {
         "keys": START,
         "activate": 900,
     },
+    "swords": {
+        "board": """
+    gTurnZones[3][2]->id = SWORDS_OF_REVEALING_LIGHT;
+    gTurnZones[1][0]->id = JINZO;
+    gTurnZones[1][1]->id = WICKED_MIRROR;
+    gTurnZones[1][3]->id = DARK_MAGICIAN;
+    gTurnZones[1][4]->id = MYSTICAL_ELF;""",
+        "keys": START + [(1100, "UP"), (1130, "RIGHT"), (1160, "RIGHT"),
+                         (1200, "A")],
+        "activate": 1200,
+    },
 }
