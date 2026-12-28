@@ -178,6 +178,10 @@ def main():
             cls = "fixed-symbol" if (r & ~1) in sym_addrs else "fixed-other"
         elif in_rom and s == ((r + shift) & 0xFFFFFFFF):
             cls = "relocated"
+        elif (r >> 24) == 0x09 and s == ((r - 0x01000000 + shift) & 0xFFFFFFFF):
+            # A 0x09 mirror of ROM data, moved to its 0x08 alias: the same bytes
+            # (ROM_MIRROR_BASE in the linker). Correct, counted separately.
+            cls = "relocated-mirror"
         else:
             cls = "other"
         addr = RETAIL_BASE + off
@@ -193,6 +197,7 @@ def main():
     print(f"shift = 0x{shift:08X}  (ROM_BASE = 0x{RETAIL_BASE + shift:08X})")
     print(f"relocated={classes['relocated']}  fixed-symbol={classes['fixed-symbol']}  "
           f"fixed-other={classes['fixed-other']}  other={classes['other']}")
+    print(f"relocated-mirror={classes['relocated-mirror']}  (0x09 mirror moved to its 0x08 alias)")
     print(f"reviewed-fixed-symbol={classes['reviewed-fixed-symbol']}  "
           f"reviewed-fixed-other={classes['reviewed-fixed-other']}  (unreviewed = the counts above)")
     print("\nby owning object:")
