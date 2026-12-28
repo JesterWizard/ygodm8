@@ -17,7 +17,7 @@ This page describes the `mods` branch. Chosen cards play a sprite animation
 over the duel board when their effect happens. The switch is `MOD_CARD_ANIMATIONS` in `include/mods.h` (on in
 `make MODS=1`, absent from the retail build).
 
-Hourglass of Life, Jinzo and Crush Card Virus have one.
+Hourglass of Life, Jinzo, Crush Card Virus and Obelisk the Tormentor have one.
 
 ## Player Flow
 
@@ -49,6 +49,11 @@ Crush Card Virus: the card's big virus grows out of it, throws off small ones
 that circle it, and one flies to each of the other player's monsters with 1500
 ATK or more, swells on it and bursts. The rest shrinks back into the card, which
 then goes to the graveyard. It takes about two and a half seconds.
+
+Obelisk the Tormentor: the god rises out of its card, gathers light into its
+chest and drives it at the other side in a wave that destroys their monsters
+(Ra survives), -4000 is struck up on their side, and it sinks back into the
+card. It takes about two and a half seconds.
 
 ### Speed
 
@@ -106,7 +111,7 @@ it must not add any (only the tiles of cards already on screen are copied).
 | `CardAnim_Line` | A stretched beam between any two points. |
 | `CardAnim_JitterCard`, `CardAnim_HideCard` | Shake or remove one of the target cards. |
 | `CardAnim_RevealBoard` | Show the field cards as the effect left them. |
-| `CardAnim_TintBoard`, `CardAnim_Shake` | Colour flashes and screen shake. |
+| `CardAnim_TintBoard`, `CardAnim_Shake` | Colour flashes and screen shake, shown with the next `CardAnim_Frame` so neither tears. |
 | `CardAnim_Lerp`, `CardAnim_Sin`, `CardAnim_Cos` | Movement. |
 
 Budget: 48 sprites, 24 matrices, three palettes, and the tiles in columns 0-15
@@ -139,6 +144,7 @@ stored, as parts are cut from the art the game already has.
 | Jinzo parts and sprites (generator and output) | `tools/mods/gen_jinzo_gfx.py`, `src/mods/card_anim_jinzo_gfx.c` |
 | Jinzo hook | `Jinzo` in `src/duel/permanent_effect.c` |
 | Crush Card Virus script, parts and hook | `src/mods/card_anim_crush.c`, `tools/mods/gen_crush_gfx.py`, `EffectCrushCard` in `src/duel/spell_effects.c` |
+| Obelisk script and parts | `src/mods/card_anim_obelisk.c`, `tools/mods/gen_obelisk_gfx.py` |
 | Speed entry in the duel B menu | `src/duel/code_80421CC.c` (`gCardAnimSpeed` in `asm/ram_map_ewram.s`) |
 | Hook for monster effects, text skip | `ActivateMonsterEffect` in `src/duel/monster_effects.c` |
 

@@ -57,6 +57,7 @@ enum CardAnimKey {
   CARD_ANIM_KEY_BLUE,      /* drop greens and yellows */
   CARD_ANIM_KEY_NOT_GREEN, /* drop greens */
   CARD_ANIM_KEY_NOT_PINK,  /* drop pinks and purples */
+  CARD_ANIM_KEY_NOT_WARM,  /* drop reds, oranges and browns */
 };
 
 /* A part cut out of the card art: a box 32 pixels wide at left,top with one
@@ -152,5 +153,7 @@ void CardAnim_PrepareJinzo(const struct CardAnimContext *ctx);
 void CardAnim_Jinzo(const struct CardAnimContext *ctx);
 void CardAnim_PrepareCrushCard(const struct CardAnimContext *ctx);
 void CardAnim_CrushCard(const struct CardAnimContext *ctx);
+void CardAnim_PrepareObelisk(const struct CardAnimContext *ctx);
+void CardAnim_Obelisk(const struct CardAnimContext *ctx);
 
 #endif // GUARD_CARD_ANIM_H

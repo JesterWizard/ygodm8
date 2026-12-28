@@ -38,6 +38,8 @@
 /* the current screen shake, kept in scratch memory */
 #define SHAKE_STATE ((s16 *)(SCRATCH_TILES + 32 * 64 / 2))
 #define PACE_STATE ((u16 *)(SCRATCH_TILES + 32 * 64 / 2) + 1)
+/* whether a tint in TINT_BUFFER is waiting for the next vertical blank */
+#define TINT_PENDING ((u16 *)(SCRATCH_TILES + 32 * 64 / 2) + 2)
 
 /* Script frames shown per screen frame, in quarters: x1, x1.5 and x2. */
 #define SPEEDS 3
@@ -74,6 +76,7 @@ static const struct CardAnimEntry sCardAnims[] = {
   {HOURGLASS_OF_LIFE, CardAnim_PrepareHourglassOfLife, CardAnim_HourglassOfLife},
   {JINZO, CardAnim_PrepareJinzo, CardAnim_Jinzo},
   {CRUSH_CARD, CardAnim_PrepareCrushCard, CardAnim_CrushCard},
+  {OBELISK_THE_TORMENTOR, CardAnim_PrepareObelisk, CardAnim_Obelisk},
 };
 
 s16 CardAnim_Sin(u8 angle) {
@@ -275,6 +278,8 @@ static void KeyColors(const u16 *colors, u8 key, u8 *map) {
       map[i] = 0;
     if (key == CARD_ANIM_KEY_NOT_PINK && r > g + 2 && b >= g)
       map[i] = 0;
+    if (key == CARD_ANIM_KEY_NOT_WARM && r > b + 2)
+      map[i] = 0;
   }
   map[0] = 0;
 }
@@ -468,10 +473,30 @@ static void TintColors(const u16 *src, u16 *dest, u16 count, u16 color, u8 amoun
   }
 }
 
+/* The background palettes, then every sprite palette but ours. */
+#define TINT_BUFFER ((u16 *)SCRATCH_TILES) /* art is only cut while preparing */
+#define TINT_OBJ_COLORS (EFFECT_PALETTE * 16)
+
+/* Palette memory written while the screen is drawn tears it, and working the
+   colors out takes longer than the blank: they are made ready here and copied
+   by the next frame. */
 void CardAnim_TintBoard(u16 color, u8 amount) {
-  TintColors(gPaletteBuffer, (u16 *)BG_PLTT, 256, color, amount);
-  /* every sprite palette but ours */
-  TintColors(gPaletteBuffer + 256, (u16 *)OBJ_PLTT, EFFECT_PALETTE * 16, color, amount);
+  TintColors(gPaletteBuffer, TINT_BUFFER, 256, color, amount);
+  TintColors(gPaletteBuffer + 256, TINT_BUFFER + 256, TINT_OBJ_COLORS, color,
+             amount);
+  *TINT_PENDING = 1;
+}
+
+/* Run by the interrupt as the blank starts: by the time WaitForVBlank returns,
+   the sound has been mixed and the screen is being drawn again. */
+static void ShowFrame(void) {
+  LoadOam();
+  REG_BG2VOFS = gBG2VOFS - *SHAKE_STATE;
+  if (*TINT_PENDING == 0)
+    return;
+  *TINT_PENDING = 0;
+  DmaCopy16(3, TINT_BUFFER, (u16 *)BG_PLTT, 256 * 2);
+  DmaCopy16(3, TINT_BUFFER + 256, (u16 *)OBJ_PLTT, TINT_OBJ_COLORS * 2);
 }
 
 void CardAnim_HideCard(u8 card) {
@@ -545,9 +570,8 @@ void CardAnim_Frame(void) {
   if (*PACE_STATE < quarters)
     return;
   *PACE_STATE -= quarters;
-  SetVBlankCallback(LoadOam);
+  SetVBlankCallback(ShowFrame);
   WaitForVBlank();
-  REG_BG2VOFS = gBG2VOFS - *SHAKE_STATE;
 }
 
 /* The zone's place on screen, and its sprite's number. */
@@ -610,6 +634,7 @@ static void Play(const struct CardAnimEntry *entry, struct DuelCard *source,
 
   *SHAKE_STATE = 0;
   *PACE_STATE = 0;
+  *TINT_PENDING = 0;
   CardAnim_RevealBoard();
   CardAnim_Frame();
   /* The board and the sprites only: the info bar and its window are off. */
@@ -635,6 +660,8 @@ static void Play(const struct CardAnimEntry *entry, struct DuelCard *source,
     CardAnim_Frame();
     CardAnim_TintBoard(TINT_COLOR, CardAnim_Lerp(TINT, 0, i, FADE_STEPS));
   }
+  SetVBlankCallback(ShowFrame); /* the last step of the fade */
+  WaitForVBlank();
 
   for (i = 0; i < CARD_ANIM_SPRITES; i++)
     WriteSprite(i, saved[i * 3], saved[i * 3 + 1], saved[i * 3 + 2]);

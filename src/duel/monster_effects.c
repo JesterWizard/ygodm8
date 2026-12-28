@@ -1598,6 +1598,25 @@ static void ApplyAnimatedEffect (void)
     gMonEffects[gCardInfo.monsterEffect]();
 }
 
+/* The zones an animated effect acts on: the owner's monsters, or for Obelisk
+   the other player's, all but Ra. */
+static u8 PlayMonsterAnimation (void)
+{
+    struct DuelCard *targets[MAX_ZONES_IN_ROW];
+    u8 i;
+    u8 count = 0;
+
+    for (i = 0; i < MAX_ZONES_IN_ROW; i++)
+    {
+        if (gMonEffect.id != OBELISK_THE_TORMENTOR)
+            targets[count++] = gTurnZones[2][i];
+        else if (IsWingedDragonOfRa(gTurnZones[1][i]->id) != TRUE)
+            targets[count++] = gTurnZones[1][i];
+    }
+    return PlayCardAnimation(gMonEffect.id, gTurnZones[gMonEffect.row][gMonEffect.zone],
+                             targets, count, ApplyAnimatedEffect);
+}
+
 #endif
 void ActivateMonsterEffect (void)
 {
@@ -1605,9 +1624,7 @@ void ActivateMonsterEffect (void)
     SetCardEffectTextType(2);
     SetCardInfo(gMonEffect.id);
 #if MOD_CARD_ANIMATIONS
-    /* the animated monster effects act on the owner's monsters */
-    if (PlayCardAnimation(gMonEffect.id, gTurnZones[gMonEffect.row][gMonEffect.zone],
-                          gTurnZones[2], MAX_ZONES_IN_ROW, ApplyAnimatedEffect))
+    if (PlayMonsterAnimation())
         return;
     SetCardInfo(gMonEffect.id);
 #endif
