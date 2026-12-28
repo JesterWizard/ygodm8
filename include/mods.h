@@ -25,6 +25,10 @@
 #define MOD_SURRENDER                1 /* Surrender in the duel B menu */
 #define MOD_DUEL_RETRY               1 /* a lost duel can be replayed at once */
 #define MOD_BOARD_HUD                1 /* life points and turn number on the duel board */
+#define MOD_DUEL_ICON                1 /* an icon over NPCs you can duel */
+#define MOD_PASSWORD_FEEDBACK        1 /* password result popup; no charge for a wrong one */
+#define MOD_CARD_DETAIL_NAV          1 /* left and right change card in the detail view */
+#define MOD_SHOP_DROP_TEXT           1 /* lists what a win added to the card shop */
 #else
 #define MOD_FASTER_WALKING 0
 #define MOD_SKIP_OPENING 0
@@ -44,6 +48,10 @@
 #define MOD_SURRENDER 0
 #define MOD_DUEL_RETRY 0
 #define MOD_BOARD_HUD 0
+#define MOD_DUEL_ICON 0
+#define MOD_PASSWORD_FEEDBACK 0
+#define MOD_CARD_DETAIL_NAV 0
+#define MOD_SHOP_DROP_TEXT 0
 #endif
 
 #define MOD_WALK_STEPS 2

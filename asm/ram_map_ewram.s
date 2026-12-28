@@ -33,3 +33,6 @@ SET_DATA UsedFreeEwramSpaceTop, FreeEwramSpaceBottom
 _kernel_malloc_ewram gCardAnimSpeed, 4
 @ mods build only (include/duel_mods.h)
 _kernel_malloc_ewram gDuelTurnNumber, 4
+@ mods build only (include/ui_mods.h)
+_kernel_malloc_ewram gCardDetailNav, 4
+_kernel_malloc_ewram gShopDrops, 8

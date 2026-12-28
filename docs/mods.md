@@ -87,6 +87,10 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_SURRENDER` | Surrender in the duel B menu (not in link duels). With card animations on, their speed changes with R in that menu. | `enable_surrender_in_duel_b_menu` |
 | `MOD_DUEL_RETRY` | After a lost duel, "Retry duel?" replays it. Choosing No takes the ante as usual. | `offer_duel_retry_after_defeat` |
 | `MOD_BOARD_HUD` | Both life points and the turn number on the duel board. | `show_duel_life_points_on_board`, `show_duel_turn_counter_on_board` |
+| `MOD_DUEL_ICON` | A small icon over every NPC you can duel. | `enable_repeatable_duel_icon` |
+| `MOD_PASSWORD_FEEDBACK` | "Password accepted." or "Password not found." popup; only an accepted password is charged. | `enable_password_terminal_feedback` |
+| `MOD_CARD_DETAIL_NAV` | Left and right step through cards in the detail view opened from the trunk or deck. | `enable_card_detail_navigation` |
+| `MOD_SHOP_DROP_TEXT` | After a win, a textbox lists the cards added to the shop. | `show_duel_shop_card_drops` |
 
 `documentation/` and `.claude/` are copied from `old-mods` and describe it
 except where a page says otherwise.

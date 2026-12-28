@@ -1,5 +1,6 @@
 #include "global.h"
 #include "mods.h"
+#include "ui_mods.h"
 
 static unsigned char sA_SubmenuCursorState;
 
@@ -350,7 +351,13 @@ static void A_Submenu_MoveDown (void) {
 static void ShowCardDetailsFromDeckASubmenu (void) {
   SetCardInfo(GetSelectedCardWithOffset(2));
   PlayMusic(SFX_SELECT);
+#if MOD_CARD_DETAIL_NAV
+  gCardDetailNav = CARD_NAV_DECK;
+#endif
   ShowCardDetailView();
+#if MOD_CARD_DETAIL_NAV
+  gCardDetailNav = CARD_NAV_NONE;
+#endif
   RefreshDeckMenuDisplay(0);
   RefreshDeckMenuDisplay(2);
   SetDeckMenuVBlankCallbackForMode(1);
