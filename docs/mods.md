@@ -13,27 +13,38 @@ make MODS=1     # mods on (ygodm8_mods.gba, 32 MiB)
 
 - Add a `MOD_*` switch to `include/mods.h` (1 under `MODS`, 0 otherwise) and
   gate the change with it. `make compare` must stay green.
-- Small changes go in the vanilla function. Functions may grow.
-- New code and every new constant table go in `src/mods/`.
+- Edit the vanilla source directly. Functions and tables may change size; the
+  linker moves everything after them and fixes the references.
+- New files go in `src/mods/`.
+- Never write a ROM address as a number. Use the symbol, or `ROM_DATA()` where
+  retail codegen needs the number.
 
-## Why data does not move
+## Placement
 
-The ROM can be relocated as a whole, but data still holds words that are not
-safe to move individually: thousands are written as `ROM_BASE+offset`, and
-some are plain data that was labelled as a pointer. Inserting code before the
-data would silently corrupt them.
+The mods ROM is 32 MiB. `ldscript.ld` decides what goes where:
 
-So the `MODS=1` link keeps all data at its retail address and links the code
-(everything after `crt0`) at `ROM_BASE + 16 MiB`, where it can grow. The old
-code slot is zero-filled. Code pointers in data are symbols, so they follow.
-The `0x09` mirror does not exist in a 32 MiB ROM, so `ROM_MIRROR` is 0.
+- The retail objects keep their order from `0x08000000`, and grow in place.
+- `src/mods/` follows them.
+- `src/mods/upper/` starts at `0x09000000`, or right after the lower half if
+  that has grown past 16 MiB.
 
-The link fails with "retail data moved" if a mod adds `.rodata` to a vanilla
-file. Put the table in `src/mods/`.
+Move an object's line in `ldscript.ld` to place it somewhere else. The `0x09`
+mirror of retail does not exist in a 32 MiB ROM; no data word relies on it.
 
-With no mods switched on, this layout matched retail frame for frame (video,
-and IWRAM apart from the unused tail of the interrupt handler copy) over four
-random 20,000-frame input runs.
+## Checking that it still moves
+
+```bash
+python3 tools/decomp/shiftable/gap_test.py     # padding between every block
+python3 tools/decomp/shiftable/pointer_audit.py  # sound data pointers
+```
+
+`gap_test.py` compares a padded mods build with an unpadded one, frame by frame,
+under random input. It only covers what the input reaches: new games, menus,
+dialogue and the overworld, but no duel unless the build starts one, and no
+card shop, trade or link play. Sound pointers are checked structure by
+structure by `pointer_audit.py`. Pointers in other data were typed by hand and
+by value, so an untested screen can still hold a missed one: it shows up as
+wrong graphics or text in a mods build and not in retail.
 
 ## Ported
 

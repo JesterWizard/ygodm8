@@ -241,14 +241,6 @@ SECTIONS
     .text :
     {
         asm/crt0.o(.text);
-#ifdef MODS
-        /* MODS build: every function after crt0 moves past the retail 16 MiB,
-           so it can grow without moving any data. The old slot stays empty. */
-    } =0
-    . = ROM_BASE + 0x01000000 + SIZEOF(.text);
-    .mods_code :
-    {
-#endif
 
         src/cutscene.o(.text);
         src/cutscene.o(.text_8004260);
@@ -1188,14 +1180,6 @@ SECTIONS
         *libc.a:realloc.o(.text);
 
 
-#ifdef MODS
-        /* Code and constants of the new mod files. */
-        src/mods?*.o(.text .text.* .rodata .rodata.*);
-    } =0
-    . = ROM_BASE + 0x0005D2B0;
-    .rom_data :
-    {
-#endif
         /*.rodata*/
 
         data/data.o(.rodata);
@@ -1285,10 +1269,23 @@ SECTIONS
      * bytes (voice/music PCM at 0x08FE3400+) are owned by data/data6.o
      * (.data section above, incbin from baserom), not by append regions. */
     __append_end = .;
-    /* Data never moves: it must still end where the retail ROM ends. A mod
-       that changes .rodata in a vanilla file trips this; put new constants
-       in src/mods/. */
-    ASSERT(__append_end == ROM_BASE + 0x01000000, "retail data moved")
+#ifdef MODS
+    /* Lower half: new files in src/mods/ follow the vanilla data. Upper half:
+       src/mods/upper/ starts at 16 MiB, or right after the lower half if that
+       has grown past it. To place anything else, move its line between the
+       two sections. */
+    .mods_lower :
+    {
+        src/mods?*.o(EXCLUDE_FILE(src/mods/upper?*.o) .text EXCLUDE_FILE(src/mods/upper?*.o) .rodata);
+    }
+    . = MAX(., ROM_BASE + 0x01000000);
+    .mods_upper :
+    {
+        src/mods/upper?*.o(.text .rodata);
+    }
+#else
+    ASSERT(__append_end == ROM_BASE + 0x01000000, "the retail layout changed size")
+#endif
 
 
 

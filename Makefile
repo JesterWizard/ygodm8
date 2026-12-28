@@ -77,7 +77,7 @@ LDSCRIPT     := ldscript.ld
 # image is padded to ROM_BASE + 16 MiB so retail stays the default.
 ROM_BASE     ?= 0x08000000
 ifeq ($(MODS),1)
-# 32 MiB: the code lives past the retail 16 MiB.
+# 32 MiB, so that both halves of the cartridge can be used.
 ROM_PAD_TO   := $(shell printf '0x%X' $$(( $(ROM_BASE) + 0x2000000 )))
 else
 ROM_PAD_TO   := $(shell printf '0x%X' $$(( $(ROM_BASE) + 0x1000000 )))
@@ -86,8 +86,7 @@ endif
 # chip. A shifted image refers to the same bytes through 0x08xxxxxx, because
 # the mirror is past the shifted image. ROM_MIRROR is 0x01000000 for retail
 # and 0 for a shifted image, so the literal is 0x09 in retail and 0x08 when shifted.
-# The mods ROM is 32 MiB, so it has no 0x09 mirror either.
-ROM_MIRROR   := $(if $(filter 0x08000000-0,$(ROM_BASE)-$(MODS)),0x01000000,0)
+ROM_MIRROR   := $(if $(filter 0x08000000,$(ROM_BASE)),0x01000000,0)
 ROM_MIRROR_BASE := $(shell printf '0x%X' $$(( $(ROM_BASE) + $(ROM_MIRROR) )))
 ROM_BASE_STAMP := $(BUILD_DIR)/rom_base.txt
 

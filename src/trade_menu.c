@@ -1,4 +1,5 @@
 #include "global.h"
+#include "mods.h"
 
 extern const unsigned char gRomPtr_35[];
 extern const unsigned char gRomPtr_36[];
@@ -1997,7 +1998,7 @@ __attribute__((section(".text6_803A378")))
 void LoadTradeTrunkColumnHeaderText (void) {
   u8 *base;
   CpuFill16(0, base = (void *)0x02004400, 32);
-  CopyStringTilesToVRAMBuffer(base + 0x20, (const u8 *)0x080DDF7C, 0x901);
+  CopyStringTilesToVRAMBuffer(base + 0x20, ROM_DATA(0x080DDF7C, gRomPtr_36, 0x30), 0x901);
   CpuFill16(0x5000, base + 0x3000, 0x800);
   DrawTradeTrunkSortModeLabel();
 }
@@ -3539,9 +3540,9 @@ void LoadTradeTrunkSortMenuHeader (void) {
   u8 *base;
 
   CpuFill16(0, base = (void *)0x02008400, 32);
-  CopyStringTilesToVRAMBuffer(base + 0x20, (const u8 *)0x080DDB6C, 0x901);
+  CopyStringTilesToVRAMBuffer(base + 0x20, ROM_DATA(0x080DDB6C, gTradeTextTilesJ, 0x190), 0x901);
   base += 0x1920;
-  CopyStringTilesToVRAMBuffer(base, (const u8 *)0x080DDDD8, 0x901);
+  CopyStringTilesToVRAMBuffer(base, ROM_DATA(0x080DDDD8, gTradeTextTilesJ, 0x3FC), 0x901);
   i = 0;
   off = 0;
   do {
@@ -3583,7 +3584,7 @@ void LoadTradeReceivedBackgroundTiles (void) {
   u32 off;
   void *dst;
   const void *src;
-  LZ77UnCompWram((void *)0x08A396EC, (void *)0x02000400);
+  LZ77UnCompWram(ROM_DATA(0x08A396EC, gTitleBgRowsG, 0x960), (void *)0x02000400);
   i = 0;
   off = 0;
   do {
@@ -3594,7 +3595,7 @@ void LoadTradeReceivedBackgroundTiles (void) {
     CpuSet(src, dst, 0x1E);
     off += 0x3C;
   } while (++i <= 0x13);
-  CpuSet((void *)0x08A3C184, (void *)gPaletteBuffer, 0x40);
+  CpuSet(ROM_DATA(0x08A3C184, gTitleBlobA, 0x4B0), (void *)gPaletteBuffer, 0x40);
 }
 
 __attribute__((section(".text6_803BE78")))

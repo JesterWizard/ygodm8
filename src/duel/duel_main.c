@@ -1,4 +1,5 @@
 #include "global.h"
+#include "mods.h"
 
 extern const unsigned char gRomPtr_55[];
 extern const unsigned char gRomPtr_56[];
@@ -1888,7 +1889,7 @@ void WriteLinkDuelMenuOptionSpritesMessageDisplay(void) {
     u32 *oam;
     u32 j;
     if (i == gLinkDuelMenuData.selectedMenuItem) {
-      idx = ((unsigned char *)0x080C184B)[i];
+      idx = ((unsigned char *)ROM_DATA(0x080C184B, gLinkDuelSpriteGroupIndices, 0))[i];
       entry = gSpriteAnimEntryTable[idx];
       oam = oam2;
       for (j = 0; j < entry->spriteCount; j++) {
@@ -1899,7 +1900,7 @@ void WriteLinkDuelMenuOptionSpritesMessageDisplay(void) {
         oam++;
       }
     } else {
-      idx = ((unsigned char *)0x080C1844)[i];
+      idx = ((unsigned char *)ROM_DATA(0x080C1844, gLinkDuelItemIndexTable, 0))[i];
       entry = gSpriteAnimEntryTable[idx];
       oam = oam2;
       for (j = 0; j < entry->spriteCount; j++) {

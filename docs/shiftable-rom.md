@@ -322,3 +322,19 @@ four routes entered CardShopBuyMain (0x0802BF70) or CardShopSellMain (0x0802C5B4
 The shop opens from a script special (command 17 buy, 18 sell), so a route
 has to reach its NPC first. Until a shop run matches, full-decomp is not
 proven fully shiftable.
+
+## Update: data can change size
+
+Moving the whole image was not enough: padding in front of the data broke the
+title screen, because words written as `ROM_BASE+offset` follow the origin and
+not their target. Now (all `make compare` green):
+
+- `ROM_BASE+offset` words are symbol references (`symbolize_rom_base.py`).
+- Words in samples, tile data, palettes and level tables that had been
+  labelled as pointers are plain numbers again, and raw pointer tables are
+  references. `pointer_audit.py` checks the sound data from its structures.
+- `gDisplacementX`/`Y` hold all nine directions; their tails were separate
+  objects.
+- C code that needs a numeric ROM address uses `ROM_DATA()` (`include/mods.h`).
+
+`gap_test.py` is the check for this. See [mods.md](mods.md) for its limits.
