@@ -1,160 +1,13 @@
 #!/usr/bin/env python3
-"""Write the data for the card "shows": the effects built from card_anim_show.c.
+"""Write the effect sprites of the card "shows" (card_anim_show.c). The
+figures themselves come from gen_show_figures.py.
 
-PARTS are outlines traced on each card's own art, in art pixels; the pixels are
-cut from the art while the game runs. The effect sprites are drawn here.
-
-Usage: gen_show_gfx.py [preview.png [art.png]]   (run from the repository
-root; tools/mods/dump_card_art.py makes art.png)
+Usage: gen_show_gfx.py [preview.png]   (run from the repository root)
 """
 import math
 
 from card_anim_gfx import canvas, disc, generate, inside
 
-
-def P(*v):
-    return [(v[i], v[i + 1]) for i in range(0, len(v), 2)]
-
-
-def part(left, top, height, *polys):
-    return (left, top, height, "solid", list(polys))
-
-
-def two(name, poly, left, right, top, height=64):
-    """A subject wider than a sprite, in two overlapping halves."""
-    return {name + "L": part(left, top, height, poly),
-            name + "R": part(right, top, height, poly)}
-
-
-KNIGHT = P(22,0, 44,0, 52,12, 64,14, 72,24, 74,40, 66,44, 70,68, 60,74, 48,70,
-           30,74, 14,72, 8,66, 12,44, 18,30, 14,22, 24,16)
-JAR = P(24,22, 32,20, 56,20, 62,24, 60,30, 67,40, 66,52, 58,62, 56,72, 54,79,
-        31,79, 28,70, 22,60, 19,50, 20,40, 26,30)
-LID = P(8,10, 12,1, 21,1, 29,11, 30,0, 50,0, 49,12, 56,3, 66,4, 67,20, 56,22,
-        30,22, 20,16, 15,9)
-NECRO = P(36,2, 46,2, 50,16, 52,28, 58,26, 56,36, 56,50, 59,58, 54,72, 52,80,
-          26,80, 22,70, 21,56, 26,44, 24,38, 30,24, 32,14)
-CLOAK = P(30,26, 36,20, 42,17, 50,24, 54,28, 62,30, 70,28, 72,44, 76,48, 78,58,
-          66,58, 62,70, 52,74, 50,80, 44,74, 34,72, 30,60, 36,52, 32,40, 30,34)
-CASTLE = P(8,14, 12,14, 12,36, 20,34, 22,16, 26,32, 30,30, 33,0, 38,14, 46,14,
-           48,0, 52,16, 56,24, 60,1, 64,26, 68,28, 76,36, 74,44, 60,46, 60,60,
-           72,62, 62,68, 50,72, 46,80, 32,80, 28,72, 18,68, 12,62, 14,52, 6,46,
-           7,30)
-POT = P(12,40, 22,24, 28,20, 26,8, 28,2, 60,2, 62,16, 68,22, 72,30, 80,44,
-        76,56, 60,68, 62,78, 30,78, 30,68, 14,58, 10,48)
-CLAW = P(16,24, 20,14, 30,6, 44,8, 56,6, 66,12, 74,30, 70,44, 60,52, 52,56,
-         46,48, 56,38, 58,26, 50,16, 40,16, 32,22, 28,34, 22,44, 14,52, 10,46,
-         18,36)
-HOUSE = P(20,3, 30,1, 34,14, 42,16, 50,8, 56,10, 62,22, 68,34, 68,58, 56,56,
-          50,50, 14,56, 16,40, 12,40, 18,28, 24,14)
-WORMS = P(6,34, 14,28, 30,16, 40,20, 46,12, 58,18, 62,26, 56,34, 68,36, 70,52,
-          62,66, 44,70, 20,66, 10,54, 6,44)
-WIRED = P(24,4, 34,0, 46,8, 50,22, 50,32, 62,42, 56,46, 50,44, 56,56, 56,60,
-          64,62, 68,74, 62,74, 58,64, 46,58, 40,60, 32,58, 28,66, 20,62, 20,52,
-          26,44, 28,34, 20,28, 20,18)
-FALLER = P(28,20, 50,16, 58,20, 56,36, 68,54, 58,52, 46,44, 40,56, 34,70, 14,62,
-           16,56, 26,56, 22,42, 28,40, 24,36)
-POOL = P(12,30, 24,30, 40,40, 60,26, 70,34, 72,56, 66,72, 48,80, 24,74, 10,56,
-         10,40)
-CLOUD = P(8,34, 12,20, 24,8, 36,2, 52,6, 64,12, 68,24, 74,32, 78,48, 80,64,
-          70,76, 52,80, 20,80, 10,68, 4,56)
-SPRAY = P(4,80, 12,44, 24,10, 31,32, 40,0, 46,28, 58,8, 58,40, 72,24, 70,60,
-          80,80)
-FLAIL = P(14,6, 22,4, 36,6, 38,20, 40,30, 50,38, 60,46, 66,62, 70,72, 62,72,
-          50,58, 46,62, 36,62, 36,44, 28,38, 16,38, 10,26, 12,16, 20,12)
-SWIRL = P(14,14, 24,6, 42,2, 54,6, 66,16, 72,30, 68,44, 58,50, 54,46, 62,32,
-          60,20, 50,10, 44,14, 36,30, 24,36, 14,28)
-BLAZE = P(0,56, 12,46, 18,62, 30,58, 44,50, 56,60, 66,48, 80,44, 80,80, 0,80)
-ARMY = P(0,80, 0,56, 14,40, 30,36, 38,18, 44,34, 60,22, 70,40, 80,50, 80,80)
-MAN = P(50,34, 58,32, 62,44, 70,42, 78,50, 76,62, 70,52, 64,50, 62,60, 58,66,
-        56,78, 48,78, 48,60, 46,46)
-
-PARTS = {}
-PARTS.update({
-    "Bolt": part(22, 2, 64, P(26,0, 48,0, 46,14, 49,32, 44,48, 46,60, 38,66,
-                              29,58, 33,42, 29,24, 30,12)),
-    "BoltBase": part(22, 48, 32, P(10,68, 28,60, 36,64, 46,64, 58,56, 56,68,
-                                   70,66, 50,76, 38,79, 24,74)),
-    "BoltL": part(0, 0, 64, P(0,2, 5,6, 10,20, 18,34, 25,50, 19,50, 12,40,
-                              8,34, 0,14)),
-    "BoltR": part(48, 0, 64, P(60,0, 67,0, 66,16, 73,24, 67,32, 66,42, 58,46,
-                               55,56, 53,50, 60,38, 62,30, 67,24, 60,20)),
-})
-PARTS.update(two("Knight", KNIGHT, 10, 42, 6))
-PARTS.update(two("Jar", JAR, 18, 37, 16))
-PARTS.update({"LidL": part(8, 0, 32, LID), "LidR": part(37, 0, 32, LID)})
-PARTS.update({
-    "Man": part(47, 24, 64, MAN),
-    "RockA": part(0, 22, 32, P(10,36, 17,35, 22,40, 20,47, 12,47)),
-    "RockB": part(6, 38, 32, P(18,50, 24,49, 26,55, 23,59, 18,57)),
-    "RockC": part(40, 2, 32, P(47,14, 58,13, 60,20, 55,24, 49,21)),
-    "RockD": part(0, 0, 32, P(5,13, 12,10, 17,13, 13,18, 5,18)),
-})
-PARTS.update({
-    "LaserL": part(0, 8, 64, P(2,40, 16,32, 32,42, 34,66, 20,60, 6,52)),
-    "LaserM": part(28, 8, 64, P(30,22, 42,12, 60,22, 62,52, 46,64, 34,66, 28,44)),
-    "LaserR": part(48, 14, 64, P(48,18, 66,24, 80,44, 80,56, 60,58, 50,50)),
-    "GunL": part(16, 48, 32, P(12,80, 30,72, 49,64, 80,56, 80,80)),
-    "GunR": part(48, 48, 32, P(12,80, 30,72, 49,64, 80,56, 80,80)),
-})
-PARTS.update({"NecroHead": part(24, 0, 32, NECRO)})
-PARTS.update(two("Necro", NECRO, 20, 29, 16))
-PARTS.update(two("Keep", CASTLE, 7, 39, 0))
-PARTS.update({"KeepRock": part(24, 48, 32, CASTLE)})
-PARTS.update(two("Pot", POT, 10, 41, 8))
-PARTS.update({"Handle": part(0, 0, 64, P(2,8, 8,2, 16,4, 20,12, 27,12, 25,19,
-                                         14,15, 8,11, 9,30, 15,36, 10,46, 4,44,
-                                         6,34, 0,24))})
-PARTS.update(two("Claw", CLAW, 10, 42, 0))
-PARTS.update(two("House", HOUSE, 12, 39, 0))
-PARTS.update({"Glue": part(38, 48, 32, P(48,50, 58,54, 64,64, 72,72, 68,79,
-                                         52,77, 42,70, 28,80, 30,72, 44,66,
-                                         54,62))})
-JAWTOP = P(1,34, 1,18, 10,5, 22,0, 36,0, 47,8, 52,17, 44,18, 38,14, 28,13,
-           18,19, 13,27, 13,35, 6,37)
-JAWLOW = P(30,65, 48,70, 61,63, 65,53, 74,59, 73,72, 60,80, 40,80, 30,74)
-PARTS.update({
-    "JawTopL": part(0, 0, 32, JAWTOP), "JawTopR": part(22, 0, 32, JAWTOP),
-    "JawLowL": part(30, 48, 32, JAWLOW), "JawLowR": part(46, 48, 32, JAWLOW),
-})
-PARTS.update(two("Worms", WORMS, 6, 38, 10))
-PARTS.update(two("Wired", WIRED, 18, 40, 8))
-PARTS.update(two("Faller", FALLER, 14, 40, 10))
-PARTS.update(two("Pool", POOL, 9, 41, 16))
-PARTS.update(two("Cloud", CLOUD, 9, 40, 0))
-PARTS.update({"CloudBL": part(9, 48, 32, CLOUD), "CloudBR": part(40, 48, 32, CLOUD)})
-PARTS.update({"SprayL": part(2, 14, 64, SPRAY), "SprayM": part(26, 0, 64, SPRAY),
-              "SprayR": part(49, 8, 64, SPRAY)})
-PARTS.update({
-    "CapL": part(9, 0, 32, P(8,4, 20,0, 41,0, 41,17, 33,16, 20,18, 10,12)),
-    "CapR": part(40, 0, 32, P(39,0, 60,0, 76,4, 74,14, 60,19, 48,16, 39,17)),
-    "Stem": part(24, 14, 64, P(34,15, 47,15, 49,44, 56,58, 56,66, 24,66, 24,58,
-                               33,44)),
-})
-PARTS.update(two("Swirl", SWIRL, 12, 42, 0, 64))
-PARTS.update({"BlazeL": part(0, 46, 32, BLAZE), "BlazeM": part(24, 46, 32, BLAZE),
-              "BlazeR": part(48, 46, 32, BLAZE)})
-PARTS.update({
-    "MeteorA": part(1, 0, 32, P(4,13, 10,7, 23,2, 29,8, 18,20, 10,24, 5,20)),
-    "MeteorB": part(5, 37, 32, P(6,56, 11,49, 24,39, 37,41, 23,62, 14,67, 8,64)),
-    "MeteorC": part(42, 48, 32, P(36,74, 44,60, 62,50, 80,48, 72,80, 40,80)),
-    "MeteorD": part(50, 0, 32, P(54,8, 57,3, 68,0, 67,7, 61,12, 55,12)),
-})
-PARTS.update(two("Flail", FLAIL, 10, 39, 6))
-PARTS.update({
-    "Temple": part(24, 16, 64, P(24,40, 34,30, 44,29, 52,38, 62,24, 74,30,
-                                 70,40, 56,40, 55,66, 24,66)),
-    "FireL": part(0, 16, 64, P(0,30, 10,40, 18,28, 24,38, 22,60, 32,78, 0,80)),
-    "FireR": part(48, 16, 64, P(56,66, 62,44, 70,36, 80,28, 80,80, 52,80)),
-    "FallerA": part(5, 2, 64, P(10,8, 30,11, 32,22, 26,28, 25,40, 12,48, 14,36,
-                                14,26)),
-    "FallerB": part(40, 4, 64, P(50,11, 70,16, 62,22, 59,30, 62,36, 50,48,
-                                 46,40, 50,30, 46,28, 48,18)),
-    "FallerC": part(48, 46, 32, P(56,50, 78,47, 80,60, 71,78, 62,78, 59,72,
-                                  48,74, 60,64)),
-    "ArmyL": part(0, 16, 64, ARMY), "ArmyM": part(24, 16, 64, ARMY),
-    "ArmyR": part(48, 16, 64, ARMY),
-})
 
 PALETTE = [
     (0, 0, 0),        # 0 transparent
@@ -328,8 +181,7 @@ def glyph(bits):
 
 
 GRAPHICS = [
-    ("GlowGold", orb((5, 4, 3, 2))), ("GlowBlue", orb((9, 8, 7, 2))),
-    ("GlowViolet", orb((1, 11, 10, 2))), ("GlowGreen", orb((1, 13, 12, 2))),
+    ("GlowViolet", orb((1, 11, 10, 2))),
     ("Fireball", orb((6, 5, 4, 3))),
     ("BurstFire", burst(6, 5, 4)), ("BurstIce", burst(9, 8, 7)),
     ("BurstViolet", burst(11, 10, 2)), ("BurstDirt", burst(15, 14, 3, 6)),
@@ -345,4 +197,4 @@ GRAPHICS = [
 
 if __name__ == "__main__":
     generate("tools/mods/gen_show_gfx.py", "card_anim_show", "ShowAnim",
-             PALETTE, GRAPHICS, PARTS)
+             PALETTE, GRAPHICS, {})

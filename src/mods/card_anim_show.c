@@ -3,30 +3,19 @@
 #include "duel.h"
 #include "constants/card_ids.h"
 #include "constants/music_ids.h"
+#include "gba/syscall.h"
 #include "card_anim.h"
 #include "card_anim_show.h"
+#include "card_anim_show_figures.h"
 
 /*
  * "Shows": card animations built from shared pieces, one table entry a card.
  *
- * The subject of the card's art is cut into parts, each with a motion of its
- * own. It grows out of the card, winds up, and lets go an effect (a verb) at
- * the cards it acts on, or at the other player's life points, then goes back
- * into the card.
+ * The subject of the card's art is drawn anew, frame by frame (see
+ * tools/mods/gen_show_figures.py). It grows out of the card, winds up, and lets
+ * go an effect (a verb) at the cards it acts on, or at the other player's life
+ * points, then goes back into the card.
  */
-
-enum ShowMotion {
-  M_STILL,
-  M_SWAY,    /* turns to and fro about its joint */
-  M_STRIKE,  /* draws back, then swings through */
-  M_ORBIT,   /* goes round its pivot */
-  M_CHOMP,   /* opens up and down, then snaps shut */
-  M_CLAW,    /* opens sideways, then snaps shut */
-  M_BOB,     /* rises and falls */
-  M_PULSE,   /* swells */
-  M_FLICKER, /* jumps sideways like lightning */
-  M_SURGE,   /* stretches upwards */
-};
 
 enum ShowVerb {
   V_NONE,
@@ -52,205 +41,67 @@ enum ShowVerb {
 enum ShowGlow { GLOW_GOLD, GLOW_BLUE, GLOW_VIOLET, GLOW_GREEN };
 
 enum ShowFigure {
-  F_SHAKE = 1,  /* trembles as it winds up */
-  F_TUMBLE = 2, /* turns once on the way out */
-  F_LAUGH = 4,  /* squashes and stretches */
-  F_HOLD = 8,   /* stays in the middle: nothing on the board to clear */
-};
-
-struct ShowPart {
-  const struct CardAnimLayer *layer;
-  u8 motion;
-  u8 x; /* the joint or pivot, in art pixels */
-  u8 y;
-  s8 amount;
-  u8 speed;
-  u8 phase;
+  F_SHAKE = 1, /* trembles as it winds up */
+  F_HOLD = 2,  /* stays in the middle: nothing on the board to clear */
 };
 
 struct Show {
   u16 card;
-  const struct ShowPart *parts;
-  u8 count;
+  const struct ShowDrawing *drawing;
   u8 verb;
-  u8 glow;
+  u8 glow; /* the colour of the flash */
   u8 figure;
   u8 number; /* how many fireballs */
 };
 
-#define PART(name, motion, x, y, amount, speed, phase)                          \
-  {&gShowAnim##name, motion, x, y, amount, speed, phase}
-#define COUNT(parts) parts, ARRAY_COUNT(parts)
-
-/* ---- the cards: parts front to back ------------------------------------- */
-
-static const struct ShowPart sRaigeki[] = {
-  PART(BoltBase, M_PULSE, 40, 72, 60, 20, 0),
-  PART(Bolt, M_FLICKER, 40, 0, 2, 0, 0),
-  PART(BoltL, M_SWAY, 24, 56, 16, 13, 0),
-  PART(BoltR, M_SWAY, 56, 56, 16, 13, 128),
-};
-static const struct ShowPart sStopDefense[] = {
-  PART(KnightL, M_STRIKE, 42, 60, 10, 0, 0),
-  PART(KnightR, M_STRIKE, 42, 60, 10, 0, 0),
-};
-static const struct ShowPart sJar[] = {
-  PART(LidL, M_SWAY, 40, 22, 14, 14, 0),
-  PART(LidR, M_SWAY, 40, 22, 14, 14, 96),
-  PART(JarL, M_SWAY, 42, 76, 12, 9, 0),
-  PART(JarR, M_SWAY, 42, 76, 12, 9, 0),
-};
-static const struct ShowPart sStorm[] = {
-  PART(Man, M_ORBIT, 40, 40, 0, 4, 0),
-  PART(RockA, M_ORBIT, 40, 36, 0, 7, 0),
-  PART(RockB, M_ORBIT, 40, 36, 0, 8, 0),
-  PART(RockC, M_ORBIT, 40, 36, 0, 6, 0),
-  PART(RockD, M_ORBIT, 40, 36, 0, 9, 0),
-};
-static const struct ShowPart sLaser[] = {
-  PART(LaserL, M_PULSE, 30, 56, 30, 26, 0),
-  PART(LaserM, M_PULSE, 46, 56, 30, 26, 85),
-  PART(LaserR, M_PULSE, 60, 56, 30, 26, 170),
-  PART(GunL, M_STRIKE, 70, 76, 6, 0, 0),
-  PART(GunR, M_STRIKE, 70, 76, 6, 0, 0),
-};
-static const struct ShowPart sNecrofear[] = {
-  PART(NecroHead, M_BOB, 40, 16, 3, 8, 64),
-  PART(NecroL, M_SWAY, 40, 70, 7, 7, 0),
-  PART(NecroR, M_SWAY, 40, 70, 7, 7, 0),
-};
-static const struct ShowPart sCastle[] = {
-  PART(KeepL, M_BOB, 40, 40, 3, 6, 0),
-  PART(KeepR, M_BOB, 40, 40, 3, 6, 0),
-  PART(KeepRock, M_BOB, 40, 56, 5, 6, 40),
-};
-static const struct ShowPart sPot[] = {
-  PART(PotL, M_STILL, 40, 70, 0, 0, 0),
-  PART(PotR, M_STILL, 40, 70, 0, 0, 0),
-  PART(Handle, M_SWAY, 24, 14, 18, 16, 0),
-};
-static const struct ShowPart sBeckon[] = {
-  PART(ClawL, M_CLAW, 24, 20, -10, 0, 0),
-  PART(ClawR, M_CLAW, 60, 20, 10, 0, 0),
-};
-static const struct ShowPart sAdhesive[] = {
-  PART(Glue, M_PULSE, 52, 64, 40, 14, 0),
-  PART(HouseL, M_SWAY, 40, 54, 8, 11, 0),
-  PART(HouseR, M_SWAY, 40, 54, 8, 11, 0),
-};
-static const struct ShowPart sEatgaboon[] = {
-  PART(JawTopL, M_CHOMP, 26, 16, -12, 0, 0),
-  PART(JawTopR, M_CHOMP, 26, 16, -12, 0, 0),
-  PART(JawLowL, M_CHOMP, 54, 70, 10, 0, 0),
-  PART(JawLowR, M_CHOMP, 54, 70, 10, 0, 0),
-  PART(WormsL, M_SWAY, 38, 44, 8, 15, 0),
-  PART(WormsR, M_SWAY, 38, 44, 8, 15, 128),
-};
-static const struct ShowPart sWire[] = {
-  PART(WiredL, M_SWAY, 40, 4, 10, 17, 0),
-  PART(WiredR, M_SWAY, 40, 4, 10, 17, 0),
-};
-static const struct ShowPart sAcid[] = {
-  PART(FallerL, M_SWAY, 40, 30, 16, 9, 0),
-  PART(FallerR, M_SWAY, 40, 30, 16, 9, 0),
-  PART(PoolL, M_PULSE, 41, 50, 24, 16, 0),
-  PART(PoolR, M_PULSE, 41, 50, 24, 16, 0),
-};
-static const struct ShowPart sRuin[] = {
-  PART(CloudBL, M_PULSE, 40, 60, 24, 18, 0),
-  PART(CloudBR, M_PULSE, 40, 60, 24, 18, 100),
-  PART(CloudL, M_PULSE, 40, 40, 20, 15, 50),
-  PART(CloudR, M_PULSE, 40, 40, 20, 15, 180),
-};
-static const struct ShowPart sTorrent[] = {
-  PART(SprayM, M_SURGE, 42, 76, 80, 0, 0),
-  PART(SprayL, M_SURGE, 24, 76, 56, 0, 0),
-  PART(SprayR, M_SURGE, 60, 76, 56, 0, 0),
-};
-static const struct ShowPart sDestiny[] = {
-  PART(CapL, M_PULSE, 40, 10, 24, 12, 0),
-  PART(CapR, M_PULSE, 40, 10, 24, 12, 0),
-  PART(Stem, M_SURGE, 40, 66, 48, 0, 0),
-};
-static const struct ShowPart sSparks[] = {
-  PART(BlazeL, M_SURGE, 16, 78, 64, 0, 0),
-  PART(BlazeM, M_SURGE, 40, 78, 48, 0, 0),
-  PART(BlazeR, M_SURGE, 64, 78, 64, 0, 0),
-  PART(SwirlL, M_SWAY, 42, 30, 20, 11, 0),
-  PART(SwirlR, M_SWAY, 42, 30, 20, 11, 0),
-};
-static const struct ShowPart sHinotama[] = {
-  PART(MeteorA, M_BOB, 12, 14, 7, 14, 0),
-  PART(MeteorB, M_BOB, 16, 56, 7, 14, 90),
-  PART(MeteorC, M_BOB, 56, 66, 6, 14, 180),
-  PART(MeteorD, M_BOB, 60, 8, 7, 14, 40),
-};
-static const struct ShowPart sFinalFlame[] = {
-  PART(FlailL, M_SWAY, 40, 36, 22, 8, 0),
-  PART(FlailR, M_SWAY, 40, 36, 22, 8, 0),
-};
-static const struct ShowPart sOokazi[] = {
-  PART(FireL, M_SURGE, 14, 78, 56, 0, 0),
-  PART(FireR, M_SURGE, 66, 78, 56, 0, 0),
-  PART(Temple, M_STILL, 40, 66, 0, 0, 0),
-};
-static const struct ShowPart sTremendous[] = {
-  PART(FallerA, M_SWAY, 20, 24, 24, 9, 0),
-  PART(FallerB, M_SWAY, 56, 24, 24, 9, 90),
-  PART(FallerC, M_SWAY, 64, 62, 24, 9, 180),
-};
-static const struct ShowPart sRevolution[] = {
-  PART(ArmyL, M_BOB, 16, 60, 3, 18, 0),
-  PART(ArmyM, M_BOB, 40, 60, 4, 18, 90),
-  PART(ArmyR, M_BOB, 64, 60, 3, 18, 180),
-};
+#define DRAWN(name) &gShowDrawing##name
 
 static const struct Show sShows[] = {
-  {RAIGEKI, COUNT(sRaigeki), V_STRIKE, GLOW_GOLD, F_SHAKE, 0},
-  {STOP_DEFENSE, COUNT(sStopDefense), V_CROSS, GLOW_VIOLET, 0, 0},
-  {DRAGON_CAPTURE_JAR, COUNT(sJar), V_LOCK, GLOW_BLUE, F_SHAKE, 0},
-  {HEAVY_STORM, COUNT(sStorm), V_STORM, GLOW_BLUE, F_TUMBLE, 0},
-  {CYCLON_LASER, COUNT(sLaser), V_BEAM, GLOW_BLUE, F_SHAKE, 0},
-  {DARK_NECROFEAR, COUNT(sNecrofear), V_SOUL, GLOW_VIOLET, 0, 0},
-  {CASTLE_OF_DARK_ILLUSIONS, COUNT(sCastle), V_DARK, GLOW_VIOLET, F_SHAKE, 0},
-  {POT_OF_GREED, COUNT(sPot), V_CARDS, GLOW_GREEN, F_LAUGH | F_HOLD, 0},
-  {BECKON_TO_DARKNESS, COUNT(sBeckon), V_GRAB, GLOW_VIOLET, 0, 0},
-  {HOUSE_OF_ADHESIVE_TAPE, COUNT(sAdhesive), V_GOO, GLOW_GOLD, F_LAUGH, 0},
-  {EATGABOON, COUNT(sEatgaboon), V_SNAP, GLOW_GREEN, F_SHAKE, 0},
-  {INVISIBLE_WIRE, COUNT(sWire), V_WIRE, GLOW_BLUE, F_SHAKE, 0},
-  {ACID_TRAP_HOLE, COUNT(sAcid), V_POOL, GLOW_GREEN, 0, 0},
-  {WIDESPREAD_RUIN, COUNT(sRuin), V_BLAST, GLOW_GOLD, F_SHAKE, 0},
-  {TORRENTIAL_TRIBUTE, COUNT(sTorrent), V_GEYSER, GLOW_BLUE, F_SHAKE, 0},
-  {FINAL_DESTINY, COUNT(sDestiny), V_BLAST, GLOW_GOLD, F_SHAKE, 0},
-  {SPARKS, COUNT(sSparks), V_BURN, GLOW_GOLD, F_HOLD, 2},
-  {HINOTAMA, COUNT(sHinotama), V_BURN, GLOW_GOLD, F_HOLD, 3},
-  {FINAL_FLAME, COUNT(sFinalFlame), V_BURN, GLOW_GOLD, F_HOLD | F_SHAKE, 4},
-  {OOKAZI, COUNT(sOokazi), V_BURN, GLOW_GOLD, F_HOLD | F_SHAKE, 6},
-  {TREMENDOUS_FIRE, COUNT(sTremendous), V_BURN, GLOW_GOLD, F_HOLD | F_SHAKE, 8},
-  {RESTRUCTER_REVOLUTION, COUNT(sRevolution), V_BURN, GLOW_GOLD, F_HOLD, 5},
+  {RAIGEKI, DRAWN(Raigeki), V_STRIKE, GLOW_GOLD, F_SHAKE, 0},
+  {STOP_DEFENSE, DRAWN(StopDefense), V_CROSS, GLOW_VIOLET, 0, 0},
+  {DRAGON_CAPTURE_JAR, DRAWN(Jar), V_LOCK, GLOW_BLUE, F_SHAKE, 0},
+  {HEAVY_STORM, DRAWN(HeavyStorm), V_STORM, GLOW_BLUE, 0, 0},
+  {CYCLON_LASER, DRAWN(CyclonLaser), V_BEAM, GLOW_BLUE, F_SHAKE, 0},
+  {DARK_NECROFEAR, DRAWN(Necrofear), V_SOUL, GLOW_VIOLET, 0, 0},
+  {CASTLE_OF_DARK_ILLUSIONS, DRAWN(Castle), V_DARK, GLOW_VIOLET, F_SHAKE, 0},
+  {POT_OF_GREED, DRAWN(Pot), V_CARDS, GLOW_GREEN, F_HOLD, 0},
+  {BECKON_TO_DARKNESS, DRAWN(Beckon), V_GRAB, GLOW_VIOLET, 0, 0},
+  {HOUSE_OF_ADHESIVE_TAPE, DRAWN(Adhesive), V_GOO, GLOW_GOLD, 0, 0},
+  {EATGABOON, DRAWN(Eatgaboon), V_SNAP, GLOW_GREEN, F_SHAKE, 0},
+  {INVISIBLE_WIRE, DRAWN(Wire), V_WIRE, GLOW_BLUE, F_SHAKE, 0},
+  {ACID_TRAP_HOLE, DRAWN(AcidHole), V_POOL, GLOW_GREEN, 0, 0},
+  {WIDESPREAD_RUIN, DRAWN(Ruin), V_BLAST, GLOW_GOLD, F_SHAKE, 0},
+  {TORRENTIAL_TRIBUTE, DRAWN(Torrential), V_GEYSER, GLOW_BLUE, F_SHAKE, 0},
+  {FINAL_DESTINY, DRAWN(FinalDestiny), V_BLAST, GLOW_GOLD, F_SHAKE, 0},
+  {SPARKS, DRAWN(Sparks), V_BURN, GLOW_GOLD, F_HOLD, 2},
+  {HINOTAMA, DRAWN(Hinotama), V_BURN, GLOW_GOLD, F_HOLD, 3},
+  {FINAL_FLAME, DRAWN(FinalFlame), V_BURN, GLOW_GOLD, F_HOLD | F_SHAKE, 4},
+  {OOKAZI, DRAWN(Ookazi), V_BURN, GLOW_GOLD, F_HOLD | F_SHAKE, 6},
+  {TREMENDOUS_FIRE, DRAWN(Tremendous), V_BURN, GLOW_GOLD, F_HOLD | F_SHAKE, 8},
+  {RESTRUCTER_REVOLUTION, DRAWN(Revolution), V_BURN, GLOW_GOLD, F_HOLD, 5},
 };
 
 /* ---- layout ------------------------------------------------------------- */
 
-#define TILE_A CARD_ANIM_TILE(0, 8)
-#define TILE_B CARD_ANIM_TILE(4, 8)
-#define TILE_GLOW CARD_ANIM_TILE(8, 8)
+/* the figure has columns 0-11; the effects share 12-15 */
+#define FIGURE_TILE CARD_ANIM_TILE(0, 0)
+#define TILE_A CARD_ANIM_TILE(12, 0)
+#define TILE_B CARD_ANIM_TILE(12, 4)
 #define TILE_SMALL(n) CARD_ANIM_TILE(12 + ((n) & 1) * 2, 8 + ((n) >> 1) * 2)
 
 /* sprite ids, front to back */
 #define ID_DIGITS 0 /* 5 */
 #define ID_FX 6     /* 20 */
-#define ID_PARTS 26 /* 8 */
-#define ID_GLOW 34
+#define ID_FIGURE 26 /* 4 */
 #define ID_SPARKS 35 /* 8 */
 #define SPRITES_USED 43
 
-/* matrices: the parts have 0..7 */
+/* matrices */
+#define MTX_FIGURE 0
 #define MTX_FX 8 /* 12 */
-#define MTX_GLOW 20
 #define MTX_DIGITS 21
 
-#define PAL_ART CARD_ANIM_PAL_A
+#define PAL_FIGURE CARD_ANIM_PAL_A
 #define PAL_FX CARD_ANIM_PAL_C
 
 #define CENTER_X 120
@@ -280,29 +131,6 @@ u8 CardAnim_HasShow(u16 card) {
 }
 
 /* ---- preparing ---------------------------------------------------------- */
-
-/* Where each part's tiles go: the sprite area above row 8 is four columns of
-   two halves; a tall part takes a column. */
-static void Place(const struct Show *show, u16 *tiles) {
-  u8 half = 0;
-  u8 i;
-
-  for (i = 0; i < show->count; i++)
-    if (show->parts[i].layer->height == 64) {
-      tiles[i] = CARD_ANIM_TILE(half / 2 * 4, 0);
-      half += 2;
-    }
-  for (i = 0; i < show->count; i++)
-    if (show->parts[i].layer->height != 64) {
-      tiles[i] = CARD_ANIM_TILE(half / 2 * 4, (half & 1) * 4);
-      half++;
-    }
-}
-
-static const struct CardAnimGfx *const sGlows[] = {
-  &gShowAnimGlowGold, &gShowAnimGlowBlue, &gShowAnimGlowViolet,
-  &gShowAnimGlowGreen,
-};
 
 static const struct CardAnimGfx *const sDigits[] = {
   &gShowAnimDigit0, &gShowAnimDigit1, &gShowAnimDigit2, &gShowAnimDigit3,
@@ -385,33 +213,22 @@ static void LoadNumber(u16 n, struct Number *number) {
 void CardAnim_PrepareShow(const struct CardAnimContext *ctx) {
   const struct Show *show = FindShow(ctx->cardId);
   const struct VerbGfx *gfx = &sVerbGfx[show->verb];
-  const struct CardAnimLayer *layers[8];
-  u16 tiles[8];
-  u8 colors[64];
-  u8 *art;
-  u8 i;
 
   CardAnim_SetPalette(PAL_FX, gShowAnimPalette);
   if (gfx->a)
     CardAnim_Upload(gfx->a, TILE_A);
   if (gfx->b)
     CardAnim_Upload(gfx->b, TILE_B);
-  CardAnim_Upload(sGlows[show->glow], TILE_GLOW);
   if (show->verb == V_BURN)
     LoadNumber(ctx->damage, ctx->work);
   if (gfx->small0)
     CardAnim_Upload(gfx->small0, TILE_SMALL(0));
   if (gfx->small1)
     CardAnim_Upload(gfx->small1, TILE_SMALL(1));
-
-  art = CardAnim_LoadArt(show->card);
-  for (i = 0; i < show->count; i++)
-    layers[i] = show->parts[i].layer;
-  CardAnim_ArtPalette(show->card, art, layers, show->count, PAL_ART, colors);
-  Place(show, tiles);
-  for (i = 0; i < show->count; i++)
-    CardAnim_UploadLayer(show->card, art, layers[i], colors, layers[i]->height,
-                         tiles[i]);
+  CardAnim_SetPalette(PAL_FIGURE, show->drawing->palette);
+  LZ77UnCompWram(show->drawing->frames[0], ctx->large);
+  CardAnim_QueueTiles(ctx->large, FIGURE_TILE, SHOW_FIGURE_TILES,
+                      SHOW_FIGURE_TILES);
 }
 
 /* ---- the figure --------------------------------------------------------- */
@@ -419,95 +236,29 @@ void CardAnim_PrepareShow(const struct CardAnimContext *ctx) {
 struct Pose {
   s16 x;
   s16 y;
-  s16 size; /* 256 is the size of the art */
-  s16 squash;
-  u8 angle;
+  s16 size; /* 256 is the size it was drawn */
 };
 
-/* 0 before the wind-up, 256 when fully drawn back, then -256 as it lets go and
-   0 again. */
-static s16 Wind(u16 t) {
-  if (t < AT_CAST)
-    return CardAnim_EaseInOut(t - AT_SHOW, AT_CAST - AT_SHOW - 2);
-  if (t < AT_CAST + 8)
-    return CardAnim_Mix(256, -256, CardAnim_EaseOut(t - AT_CAST, 8));
-  return CardAnim_Mix(-256, 0, CardAnim_EaseInOut(t - AT_CAST - 14, 20));
-}
+/* The 96 pixel square frame as four sprites. */
+static void Figure(const struct Pose *p) {
+  static const s8 sParts[4][4] = {
+    /* from the middle: x, y; width, height */
+    {-16, -16, 64, 64},
+    {32, -16, 32, 64},
+    {-16, 32, 64, 32},
+    {32, 32, 32, 32},
+  };
+  static const u16 sTiles[4] = {
+    CARD_ANIM_TILE(0, 0), CARD_ANIM_TILE(8, 0),
+    CARD_ANIM_TILE(0, 8), CARD_ANIM_TILE(8, 8),
+  };
+  u8 i;
 
-static void DrawPart(const struct ShowPart *part, u8 n, u16 tile,
-                     const struct Pose *p, u16 t) {
-  const struct CardAnimLayer *layer = part->layer;
-  s32 x = layer->left + 16 - part->x;
-  s32 y = layer->top + layer->height / 2 - part->y;
-  s16 wind = Wind(t);
-  s16 wave = CardAnim_Sin(t * part->speed + part->phase);
-  s16 dx = 0;
-  s16 dy = 0;
-  s16 sx = 256;
-  s16 sy = 256;
-  u8 turn = 0;
-  u8 orbit = 0;
-  s32 ax;
-  s32 ay;
-
-  switch (part->motion) {
-  case M_SWAY:
-    turn = wave * part->amount / 256;
-    break;
-  case M_STRIKE:
-    turn = -wind * part->amount / 256;
-    break;
-  case M_ORBIT:
-    orbit = turn = t * part->speed / 2;
-    break;
-  case M_CHOMP:
-    dy = (wind > 0 ? wind : wind / 4) * part->amount / 256;
-    break;
-  case M_CLAW:
-    dx = (wind > 0 ? wind : wind / 3) * part->amount / 256;
-    turn = wind * part->amount / 768;
-    break;
-  case M_BOB:
-    dy = wave * part->amount / 256;
-    break;
-  case M_PULSE:
-    sx = sy = 256 + wave * part->amount / 256;
-    break;
-  case M_FLICKER:
-    dx = (t & 2 ? 1 : -1) * part->amount;
-    sx = 256 + ((t & 4) ? 48 : -16);
-    break;
-  case M_SURGE:
-    sy = 256 + (wind > 0 ? wind : -wind) * part->amount / 256 +
-         CardAnim_Sin(t * 20 + n * 70) / 12;
-    y = y * sy / 256;
-    break;
-  }
-  if (orbit) {
-    s32 ox = (x * CardAnim_Cos(orbit) - y * CardAnim_Sin(orbit)) / 256;
-    s32 oy = (x * CardAnim_Sin(orbit) + y * CardAnim_Cos(orbit)) / 256;
-
-    x = ox;
-    y = oy;
-  }
-  else if (turn) {
-    s32 ox = (x * CardAnim_Cos(turn) - y * CardAnim_Sin(turn)) / 256;
-    s32 oy = (x * CardAnim_Sin(turn) + y * CardAnim_Cos(turn)) / 256;
-
-    x = ox;
-    y = oy;
-  }
-  /* about the middle of the art, then the whole figure's pose */
-  ax = (part->x - 40 + x + dx) * p->squash / 256;
-  ay = (part->y - 40 + y + dy) * (512 - p->squash) / 256;
-  x = (ax * CardAnim_Cos(p->angle) - ay * CardAnim_Sin(p->angle)) / 256;
-  y = (ax * CardAnim_Sin(p->angle) + ay * CardAnim_Cos(p->angle)) / 256;
-  CardAnim_AffineSprite(ID_PARTS + n, p->x + x * p->size / 256,
-                        p->y + y * p->size / 256, 32, layer->height, tile,
-                        PAL_ART, 0, n,
-                        p->size * sx / 256 * p->squash / 256,
-                        p->size * sy / 256 * (512 - p->squash) / 256,
-                        p->angle + turn);
+  for (i = 0; i < 4; i++)
+    CardAnim_AffineSprite(ID_FIGURE + i, p->x + sParts[i][0] * p->size / 256,
+                          p->y + sParts[i][1] * p->size / 256, sParts[i][2],
+                          sParts[i][3], sTiles[i], PAL_FIGURE, 0, MTX_FIGURE,
+                          p->size, p->size, 0);
 }
 
 /* ---- verbs -------------------------------------------------------------- */
@@ -842,7 +593,9 @@ void CardAnim_Show(const struct CardAnimContext *ctx) {
   const struct Show *show = FindShow(ctx->cardId);
   struct Stage stage;
   struct Pose p;
-  u16 tiles[8];
+  u8 frame = 0;
+  u8 held = 0; /* ticks the frame has been up */
+  u8 shown = 0;
   s16 sx = ctx->source.x;
   s16 sy = ctx->source.y;
   s16 pan = 0;
@@ -850,7 +603,6 @@ void CardAnim_Show(const struct CardAnimContext *ctx) {
   u16 t;
   u8 i;
 
-  Place(show, tiles);
   for (i = 0; i < ctx->targetCount; i++)
     if (ctx->targets[i].y < highest)
       highest = ctx->targets[i].y;
@@ -881,20 +633,14 @@ void CardAnim_Show(const struct CardAnimContext *ctx) {
       clear = CardAnim_EaseInOut(t - AT_CAST + 4, 16);
     homeY = CardAnim_Mix(CENTER_Y, 122, clear);
     homeSize = CardAnim_Mix(256, 168, clear);
-    p.squash = 256;
-    p.angle = 0;
     if (t < AT_LEAVE) {
       s32 along = CardAnim_EaseInOut(t - AT_RISE, AT_SHOW - AT_RISE);
 
       p.x = CardAnim_Mix(sx, CENTER_X, along);
       p.y = CardAnim_Mix(sy + slid, homeY, along) + CardAnim_Sin(t * 7) * 2 / 256;
       p.size = CardAnim_Mix(40, homeSize, along);
-      if (show->figure & F_TUMBLE)
-        p.angle = CardAnim_Mix(0, 256, CardAnim_EaseOut(t - AT_RISE, AT_SHOW - AT_RISE));
       if (t >= AT_SHOW && t < AT_CAST && (show->figure & F_SHAKE))
         p.x += (t & 2 ? 1 : -1) * (t - AT_SHOW) / 12;
-      if (t >= AT_SHOW && (show->figure & F_LAUGH))
-        p.squash = 256 + CardAnim_Sin((t - AT_SHOW) * 18) * 30 / 256;
       /* it swells as it lets go */
       if (t >= AT_CAST - 2 && t < AT_CAST + 16)
         p.size += CardAnim_Sin((t - AT_CAST + 2) * 128 / 18) * 36 / 256;
@@ -907,24 +653,25 @@ void CardAnim_Show(const struct CardAnimContext *ctx) {
       p.size = CardAnim_Mix(homeSize, 40, along);
     }
 
-    if (t < AT_RISE || t >= AT_END - 4)
-      CardAnim_HideRange(ID_PARTS, 8);
-    else
-      for (i = 0; i < show->count; i++)
-        DrawPart(&show->parts[i], i, tiles[i], &p, t);
-
-    /* light behind it: gathering, then bursting */
-    if (t >= AT_SHOW && t < AT_CAST + 14) {
-      s16 scale = t < AT_CAST
-                    ? CardAnim_Mix(64, 320, CardAnim_EaseInOut(t - AT_SHOW, AT_CAST - AT_SHOW)) +
-                        (t & 2 ? 20 : -20)
-                    : CardAnim_Mix(320, 500, CardAnim_EaseOut(t - AT_CAST, 14));
-
-      CardAnim_AffineSprite(ID_GLOW, p.x, p.y, 32, 32, TILE_GLOW, PAL_FX,
-                            CARD_ANIM_BLEND, MTX_GLOW, scale, scale, 0);
+    /* the next frame is unpacked here and copied to the sprite tiles in the
+       next blank */
+    if (t > AT_RISE && frame < SHOW_FIGURE_FRAMES - 1 &&
+        ++held >= gShowFigureTicks[frame]) {
+      frame++;
+      held = 0;
     }
+    if (frame != shown) {
+      /* a copy still waiting (a skipped frame) mustn't read half of this one */
+      CardAnim_QueueTiles(ctx->large, FIGURE_TILE, 0, 0);
+      LZ77UnCompWram(show->drawing->frames[frame], ctx->large);
+      CardAnim_QueueTiles(ctx->large, FIGURE_TILE, SHOW_FIGURE_TILES,
+                          SHOW_FIGURE_TILES);
+      shown = frame;
+    }
+    if (t < AT_RISE || t >= AT_END - 4)
+      CardAnim_HideRange(ID_FIGURE, 4);
     else
-      CardAnim_Hide(ID_GLOW);
+      Figure(&p);
 
     stage.t = t;
     stage.slid = slid;

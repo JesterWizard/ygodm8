@@ -30,7 +30,11 @@ bar Lucy holds the result to.
    hook runs it. Do not assume the real card game's effect.
 2. **Look at the art.** `tools/mods/dump_card_art.py CARD_ID art.png`, enlarged.
    Note the palette, the pose, where the weapon and hands sit, what is in shadow.
-3. **Draw the figure** in a generator like `tools/mods/gen_reaper_frames.py`:
+3. **Draw the figure.** For a card that fits the shared effects (verbs in
+   `card_anim_show.c`), add a `draw` function to a `tools/mods/figures_*.py`
+   file, a line in `sShows`, and run `gen_show_figures.py --stills out.png`.
+   No new script is needed. For its own choreography, write a generator like
+   `tools/mods/gen_reaper_frames.py`:
    16 colours, 96x96, a small rig posed per frame, weapon and hand positions
    computed from one grip point so they cannot drift apart. Small hand-made
    pixel templates read better than tiny computed fingers.

@@ -86,10 +86,10 @@ the graveyard.
 
 ### Shows
 
-In a show the subject of the card art is cut into parts that each move on their
-own. It grows out of the card, winds up, lets go an effect at the cards it acts
-on (or the other player's life points), and goes back into the card. Each takes
-about two and a half seconds.
+In a show the subject of the card art is drawn again for the animation and
+played frame by frame. It grows out of the card, winds up, lets go an effect at
+the cards it acts on (or the other player's life points), and goes back into the
+card. Each takes about two and a half seconds.
 
 | Card | Subject | What it does |
 |---|---|---|
@@ -110,18 +110,23 @@ Dragon Capture Jar and Castle of Dark Illusions are continuous, so their show
 plays only when the card is turned face up. Traps play when they spring. At most
 five targets get an effect drawn on them; further cards just leave at the reveal.
 
-`src/mods/card_anim_show.c` holds one table of parts and motions per card and
-one line each in `sShows`, so a new card needs no code unless it wants a new
-motion or effect. The parts are traced in `tools/mods/gen_show_gfx.py`. The
-hooks are `AnimateSpell` (`spell_effects.c`), `AnimateTrap` (`trap_effects.c`),
-`AnimateCaptureJar` (`permanent_effect.c`), `AnimateCastle` (`turn_effect.c`)
-and `PlayMonsterAnimation` (`monster_effects.c`). The shows add about 39 KB to
-the ROM, under 2 KB a card.
+`src/mods/card_anim_show.c` has one line a card in `sShows`: its drawing, the
+effect it lets go (a verb) and the flash colour. The hooks are `AnimateSpell`
+(`spell_effects.c`), `AnimateTrap` (`trap_effects.c`), `AnimateCaptureJar`
+(`permanent_effect.c`), `AnimateCastle` (`turn_effect.c`) and
+`PlayMonsterAnimation` (`monster_effects.c`).
+
+Each figure is a `draw` function in `tools/mods/figures_{fire,board,trap,other}.py`
+that paints one frame from the loop phase, how far it has wound up and how far it
+has let go. `tools/mods/figlib.py` is the painter (15 colours, shading and
+outlines) and `tools/mods/gen_show_figures.py` writes 30 frames a card as LZ77
+compressed 96x96 tiles. `--sheet DIR` saves every frame and `--only Name` draws
+one card. The figures add about 1.2 MB to the ROM, around 55 KB a card. The
+effect sprites come from `tools/mods/gen_show_gfx.py`.
 
 ### Drawn figures
 
-Reaper of the Cards is the test of a second style: the figure is not cut from the
-card art but drawn for the animation, in its colours and pose, and played frame
+Reaper of the Cards has a script of its own. The figure is drawn for the animation, in its colours and pose, and played frame
 by frame. `tools/mods/gen_reaper_frames.py` poses a small rig (robe, hood,
 two-bone arms that reach for the scythe's shaft) and writes each frame as LZ77
 compressed tiles: 47 frames of 96x96 pixels, about 92 KB. The script unpacks one
