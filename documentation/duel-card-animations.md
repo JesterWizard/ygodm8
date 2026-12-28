@@ -37,7 +37,7 @@ against it. It takes under three
 seconds at normal speed, including a short still moment while the art is cut
 up.
 
-Jinzo: its parts slide together out of the card, its eyes light up, a sight
+Jinzo: it grows out of the card as one figure, its eyes light up, a sight
 locks on to each Trap in the other player's back row, beams run from its eyes
 to them, they shatter, and it draws back into its card. There are as many sights and beams as there are
 Traps, wherever they are, and the board slides if their row is near the edge of

@@ -6,11 +6,12 @@
 #include "card_anim_jinzo.h"
 
 /*
- * Jinzo: its parts slide together out of the card, its eyes light up, sights
+ * Jinzo: the figure grows out of the card, its eyes light up, sights
  * lock on to each Trap it is about to destroy, beams run from its eyes to
  * them, the Traps shatter and it goes back into the card.
  *
- * The figure is cut out of the card art (head, torso, legs and two arms).
+ * The figure is cut out of the card art. It is drawn as five sprites (head,
+ * torso, legs and two arms) that always move and scale as one.
  * The sights, beams and shards follow however many Traps there are.
  */
 
@@ -58,7 +59,7 @@
 #define CENTER_Y 84
 
 /* the frame each part of the animation starts on */
-#define AT_FORM 6    /* the parts come out of the card */
+#define AT_FORM 6    /* it comes out of the card */
 #define AT_SCAN 30   /* sights find the Traps */
 #define AT_FIRE 56
 #define AT_HIT 66    /* the Traps break */
@@ -94,8 +95,7 @@ static s16 Mix(s16 from, s16 to, s32 amount) {
 struct Pose {
   s16 x;
   s16 y;
-  s16 size;   /* 256 is the size of the art */
-  s16 spread; /* how far apart the parts are: 256 is assembled */
+  s16 size; /* 256 is the size of the art */
 };
 
 /* The figure's middle, in art pixels. */
@@ -104,8 +104,8 @@ struct Pose {
 
 static void Part(const struct Pose *p, u8 id, s16 artX, s16 artY, u8 height,
                  u16 tile, u8 palette, u8 matrix) {
-  s32 x = (artX - MID_X) * p->size / 256 * p->spread / 256;
-  s32 y = (artY - MID_Y) * p->size / 256 * p->spread / 256;
+  s32 x = (artX - MID_X) * p->size / 256;
+  s32 y = (artY - MID_Y) * p->size / 256;
 
   CardAnim_AffineSprite(id, p->x + x, p->y + y, 32, height, tile, palette, 0,
                         MTX_PARTS + matrix, p->size, p->size, 0);
@@ -184,7 +184,6 @@ void CardAnim_Jinzo(const struct CardAnimContext *ctx) {
   else if (pan < -64)
     pan = -64;
 
-  p.spread = 256;
   PlayMusic(SFX_MONSTER_EFFECT_ACTIVATION);
   for (t = 0; t < AT_END; t++) {
     s16 slid; /* how far the board has moved */
@@ -203,13 +202,12 @@ void CardAnim_Jinzo(const struct CardAnimContext *ctx) {
 
     /* ---- the figure */
     if (t < AT_SCAN) {
-      /* out of the card: growing, and the parts closing up */
+      /* out of the card, growing */
       s32 along = EaseInOut(t - AT_FORM, AT_SCAN - AT_FORM);
 
       p.x = Mix(sx, CENTER_X, along);
       p.y = Mix(sy + slid, CENTER_Y, along);
       p.size = Mix(48, 256, along);
-      p.spread = Mix(560, 256, EaseInOut(t - AT_FORM - 4, AT_SCAN - AT_FORM - 4));
     }
     else if (t < AT_LEAVE) {
       s16 kick = 0; /* it rocks back as it fires */
@@ -219,7 +217,6 @@ void CardAnim_Jinzo(const struct CardAnimContext *ctx) {
       p.x = CENTER_X;
       p.y = CENTER_Y + CardAnim_Sin((t - AT_SCAN) * 4) * 2 / 256 + kick;
       p.size = 256;
-      p.spread = 256;
     }
     else {
       /* it goes back into its card, the way it came out */
@@ -229,7 +226,6 @@ void CardAnim_Jinzo(const struct CardAnimContext *ctx) {
       p.x = Mix(CENTER_X, sx, along);
       p.y = Mix(from, sy + slid, along);
       p.size = Mix(256, 48, along);
-      p.spread = Mix(256, 420, along);
     }
     if (t < AT_FORM || t >= AT_END - 4)
       HideRange(ID_HEAD, 5);
