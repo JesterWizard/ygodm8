@@ -149,7 +149,13 @@ gDataBlock_0027:
 
     .global gDataBlock_0028
 gDataBlock_0028:
-    .incbin "baserom.gba", 0x701A0, 0xF00
+    .incbin "baserom.gba", 0x701A0, 0x666
+    .global gDataPtr_08070806
+gDataPtr_08070806:
+    .incbin "baserom.gba", 0x70806, 0x2
+    .global gDataPtr_08070808
+gDataPtr_08070808:
+    .incbin "baserom.gba", 0x70808, 0x898
 
     .global gDataBlock_0029
 gDataBlock_0029:

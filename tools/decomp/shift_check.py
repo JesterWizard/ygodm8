@@ -102,8 +102,16 @@ def retail_symbol_addresses():
     addrs = set()
     for line in out.splitlines():
         parts = line.split()
-        if len(parts) == 3:
-            addrs.add(int(parts[0], 16) & ~1)
+        # Absolute symbols (type 'A', e.g. ROM_BASE from --defsym) are not
+        # addresses in the image: skip them, or the value 0x08000000 would
+        # count every data word equal to the ROM base as a symbol pointer.
+        if len(parts) == 3 and parts[1] != "A":
+            addr = int(parts[0], 16) & ~1
+            # 0x08000000 is the ROM header entry (`Start`). Data words equal to
+            # it are sentinels or bit patterns, not pointers to the header; a
+            # shifted ROM must leave them alone, so they are not symbol pointers.
+            if addr != 0x08000000:
+                addrs.add(addr)
     return addrs
 
 
