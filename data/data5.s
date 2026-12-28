@@ -1938,25 +1938,44 @@ gCardBasePrices:
 
 .section .mon_attack_screen
 
-     .incbin "baserom.gba", 0xE005F4, 0x28
+     .incbin "baserom.gba", 0xE005F4, 0x20
+     .4byte ROM_BASE+0xB0D20
+     .incbin "baserom.gba", 0xE00618, 0x4
      .global gFlameParticles
 gFlameParticles:
      .incbin "baserom.gba", 0xE0061C, 0x4
      .global gFlameLfsrSeeds
 gFlameLfsrSeeds:
-     .incbin "baserom.gba", 0xE00620, 0x1FC
+     .incbin "baserom.gba", 0xE00620, 0x1F0
+     .4byte ROM_BASE+0xB0D54
+     .incbin "baserom.gba", 0xE00814, 0x4
+     .4byte ROM_BASE+0xA0804
      .global gTargetedSlashState
 gTargetedSlashState:
      .incbin "baserom.gba", 0xE0081C, 0x64
      .global gOamTemplatePtrTable
 gOamTemplatePtrTable:
-     .incbin "baserom.gba", 0xE00880, 0x34
+     .4byte ROM_BASE+0xB0D84
+     .4byte ROM_BASE+0xB0D94
+     .4byte ROM_BASE+0xB0DA4
+     .4byte ROM_BASE+0xB0DB4
+     .4byte ROM_BASE+0xB0DC4
+     .4byte ROM_BASE+0xB0DD4
+     .4byte ROM_BASE+0xB0DE4
+     .4byte ROM_BASE+0xB0DF4
+     .4byte ROM_BASE+0xB0E04
+     .4byte ROM_BASE+0xB0E14
+     .4byte ROM_BASE+0xB0E24
+     .4byte ROM_BASE+0xB0E34
+     .incbin "baserom.gba", 0xE008B0, 0x4
      .global gLifePointCounter
 gLifePointCounter:
      .incbin "baserom.gba", 0xE008B4, 0x62
      .global gDataPtr_08E00916
 gDataPtr_08E00916:
-     .incbin "baserom.gba", 0xE00916, 0x18A
+     .incbin "baserom.gba", 0xE00916, 0x182
+     .4byte ROM_BASE+0xB0E44
+     .incbin "baserom.gba", 0xE00A9C, 0x4
      .global gDirectSlashState
 gDirectSlashState:
      .incbin "baserom.gba", 0xE00AA0, 0x4
@@ -1965,7 +1984,7 @@ gDirectSlashState:
      .incbin "baserom.gba", 0xE00B2E, 0x2
      .global gDuelistTable
 gDuelistTable:
-     .incbin "baserom.gba", 0xE00B30, 0x4
+     .4byte ROM_BASE+0xBCA00
      .4byte gDataPtr_080BCA2C
      .4byte gDataPtr_080BCA58
      .4byte gDataPtr_080BCA84

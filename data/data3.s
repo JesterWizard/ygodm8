@@ -5066,19 +5066,62 @@ gCycleTableA:
     .incbin "baserom.gba", 0xB0D50, 0x4
     .global gDirectSlashFramesB
 gDirectSlashFramesB:
-    .incbin "baserom.gba", 0xB0D54, 0xBC
+    .incbin "baserom.gba", 0xB0D54, 0x4
+    .4byte ROM_BASE+0xE00630
+    .incbin "baserom.gba", 0xB0D5C, 0x4
+    .4byte ROM_BASE+0xE00670
+    .incbin "baserom.gba", 0xB0D64, 0x4
+    .4byte ROM_BASE+0xE006E8
+    .incbin "baserom.gba", 0xB0D6C, 0x4
+    .4byte ROM_BASE+0xE00790
+    .incbin "baserom.gba", 0xB0D74, 0x4
+    .4byte ROM_BASE+0xE00790
+    .incbin "baserom.gba", 0xB0D7C, 0xC
+    .4byte ROM_BASE+0xE00820
+    .incbin "baserom.gba", 0xB0D8C, 0xC
+    .4byte ROM_BASE+0xE00828
+    .incbin "baserom.gba", 0xB0D9C, 0xC
+    .4byte ROM_BASE+0xE00830
+    .incbin "baserom.gba", 0xB0DAC, 0xC
+    .4byte ROM_BASE+0xE00838
+    .incbin "baserom.gba", 0xB0DBC, 0xC
+    .4byte ROM_BASE+0xE00840
+    .incbin "baserom.gba", 0xB0DCC, 0xC
+    .4byte ROM_BASE+0xE00848
+    .incbin "baserom.gba", 0xB0DDC, 0xC
+    .4byte ROM_BASE+0xE00850
+    .incbin "baserom.gba", 0xB0DEC, 0xC
+    .4byte ROM_BASE+0xE00858
+    .incbin "baserom.gba", 0xB0DFC, 0xC
+    .4byte ROM_BASE+0xE00860
+    .incbin "baserom.gba", 0xB0E0C, 0x4
     .global gDataPtr_080B0E10
 gDataPtr_080B0E10:
     .incbin "baserom.gba", 0xB0E10, 0x2
     .global gDataPtr_080B0E12
 gDataPtr_080B0E12:
-    .incbin "baserom.gba", 0xB0E12, 0x8
+    .incbin "baserom.gba", 0xB0E12, 0x4
+    .4byte ROM_BASE+0x680000
     .global gDataPtr_080B0E1A
 gDataPtr_080B0E1A:
-    .incbin "baserom.gba", 0xB0E1A, 0x2A
+    .incbin "baserom.gba", 0xB0E1A, 0xC
+    .4byte ROM_BASE+0x700000
+    .incbin "baserom.gba", 0xB0E2A, 0xC
+    .4byte ROM_BASE+0x780000
+    .incbin "baserom.gba", 0xB0E3A, 0xA
     .global gDirectSlashFramesA
 gDirectSlashFramesA:
-    .incbin "baserom.gba", 0xB0E44, 0x30
+    .incbin "baserom.gba", 0xB0E44, 0x4
+    .4byte ROM_BASE+0xE008B8
+    .incbin "baserom.gba", 0xB0E4C, 0x4
+    .4byte ROM_BASE+0xE008F8
+    .incbin "baserom.gba", 0xB0E54, 0x4
+    .4byte ROM_BASE+0xE00970
+    .incbin "baserom.gba", 0xB0E5C, 0x4
+    .4byte ROM_BASE+0xE00A18
+    .incbin "baserom.gba", 0xB0E64, 0x4
+    .4byte ROM_BASE+0xE00A18
+    .incbin "baserom.gba", 0xB0E6C, 0x8
     .global sFlameTiles
 sFlameTiles:
     .incbin "baserom.gba", 0xB0E74, 0x9A
