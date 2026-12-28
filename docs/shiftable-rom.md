@@ -170,6 +170,19 @@ now written as `ROM_MIRROR_BASE+0x54368`).
 Result: FAILS, first difference at frame 636 (was frame 5). Video and IWRAM
 match retail for frames 0-635; the first difference is a pointer read.
 
+Progress since the first write-up (all `make compare` green, pushed to
+claude/project-thread-cavgbm):
+- Record-shaped wave/keysplit pointers (record types 0x00-0x0F and the 0x40
+  keysplit flag, 1,700 fields) and three unaligned track-stream addresses at
+  0x08D28821/0x08D2882B/0x08D28835 are ROM-relative references. The first
+  control-flow split moved from frame ~718 to frame ~1393 (lockstep).
+- The first visible difference is still frame 636. The earliest memory split is
+  the palette source buffer at EWRAM 0x02000000, written differently at frame
+  634 (retail 0x000038C0, shifted 0xFFFFFFFF). IWRAM DMA source pointers
+  (0x03007EE8/0x03007EEC) are correctly relocated, so the bad data is in a ROM
+  read or a DMA source, not in those pointers. The writer is not yet identified.
+  Next: trace the DMA/BIOS copy into 0x02000000 during frames 633-634.
+
 Method (lockstep): run retail and shifted cores one instruction at a time with
 the same key schedule, compare canonical PCs, and on the first split print the
 registers. The unrelocated value is then traced to the data word that holds it.
