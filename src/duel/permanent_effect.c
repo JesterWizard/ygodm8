@@ -1,6 +1,7 @@
 #include "global.h"
 #include "mods.h"
 
+#include "card_anim.h"
 #define SHOW_SCANNER (!gHideEffectText && !MOD_NO_VISUAL_SCANNER)
 
 static unsigned char CheckForMothEvolution (u16);
@@ -366,8 +367,47 @@ static void CheckBoardForPermanentEffects (void) {
   StopSongByNumber(0x177);
 }
 
+#if MOD_CARD_ANIMATIONS
+/* The back row Jinzo destroys Traps in: the opponent's from its side. */
+static u8 JinzoTrapRow (void) {
+  return gActiveEffect.turnRow == 1 ? 3 : 0;
+}
+
+static void DestroyJinzoTraps (void) {
+  unsigned char i;
+  u8 row = JinzoTrapRow();
+
+  for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
+    SetCardInfo(gTurnZones[row][i]->id);
+    if (gCardInfo.trapEffect)
+      ClearZoneAndSendMonToGraveyard(gTurnZones[row][i],
+                                     row == 3 ? ACTIVE_DUELIST : INACTIVE_DUELIST);
+  }
+}
+
+/* Says whether an animation took care of the whole effect. */
+static u8 AnimateJinzo (void) {
+  struct DuelCard *traps[MAX_ZONES_IN_ROW];
+  struct DuelCard *jinzo = gTurnZones[gActiveEffect.turnRow][gActiveEffect.col];
+  unsigned char i;
+  u8 count = 0;
+
+  for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
+    SetCardInfo(gTurnZones[JinzoTrapRow()][i]->id);
+    if (gCardInfo.trapEffect)
+      traps[count++] = gTurnZones[JinzoTrapRow()][i];
+  }
+  FlipCardFaceUp(jinzo);
+  return PlayCardAnimation(JINZO, jinzo, traps, count, DestroyJinzoTraps);
+}
+
+#endif
 void Jinzo (void) {
   unsigned char i;
+#if MOD_CARD_ANIMATIONS
+  if ((gActiveEffect.turnRow == 1 || gActiveEffect.turnRow == 2) && AnimateJinzo())
+    return;
+#endif
   if (gActiveEffect.turnRow == 1) {
     FlipCardFaceUp(gTurnZones[1][gActiveEffect.col]);
     for (i = 0; i < MAX_ZONES_IN_ROW; i++) {

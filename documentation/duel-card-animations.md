@@ -14,18 +14,18 @@
 ## Introduction
 
 This page describes the `mods` branch. Chosen cards play a sprite animation
-over the duel board when their effect is activated, before the effect changes
-anything. The switch is `MOD_CARD_ANIMATIONS` in `include/mods.h` (on in
+over the duel board when their effect happens. The switch is `MOD_CARD_ANIMATIONS` in `include/mods.h` (on in
 `make MODS=1`, absent from the retail build).
 
-Hourglass of Life is the first card.
+Hourglass of Life and Jinzo have one.
 
 ## Player Flow
 
 1. The card is turned face up.
 2. The info bar and cursor disappear and the board turns a deep teal.
 3. The card's animation plays. Partway through, the board shows the effect's
-   result (for Hourglass of Life, the new ATK and DEF as the rings appear).
+   result (the new ATK and DEF for Hourglass of Life, the destroyed Traps for
+   Jinzo).
 4. The board's colours return. There is no text box: the animation says what
    happened.
 
@@ -36,6 +36,14 @@ climbs away leaving a few feathers. The body is rigid and only the wings move
 against it. It takes under three
 seconds at normal speed, including a short still moment while the art is cut
 up.
+
+Jinzo: its parts slide together out of the card, its eyes light up, a sight
+locks on to each Trap in the other player's back row, beams run from its eyes
+to them, and they shatter. There are as many sights and beams as there are
+Traps, wherever they are, and the board slides if their row is near the edge of
+the screen. Other cards in that row are left alone. It takes about two and a
+half seconds. Jinzo's effect is continuous, so this plays on its own whenever it
+finds a Trap to destroy, for either player.
 
 ### Speed
 
@@ -50,13 +58,16 @@ same time at any speed.
 Animations are built from the card's own art.
 
 1. Trace the parts that should move independently, in art pixels (the art is
-   80x80), in a script like `tools/mods/gen_hourglass_gfx.py`. It writes one
-   mask per part and draws the small effect sprites (glow, dust, sparks). No
-   card art is stored: the parts are cut from it while the game runs. Run it
-   with an image of the art to preview the cuts.
+   80x80), in a script like `tools/mods/gen_hourglass_gfx.py`. It lists one
+   outline per part and draws the small effect sprites (glow, sights, shards);
+   `tools/mods/card_anim_gfx.py` turns both into C. No card art is stored: the
+   parts are cut from it while the game runs. Get the art as an image with
+   `tools/mods/dump_card_art.py CARD_ID art.png`, and run the generator with it
+   to preview the cuts.
 2. Write `src/mods/card_anim_<card>.c` with two functions taking a
-   `const struct CardAnimContext *` (the centre of the activating card and of
-   the owner's monsters): one prepares, with the board still, and one plays.
+   `const struct CardAnimContext *` (the centre of the activating card, and
+   the centres of the cards the effect acts on): one prepares, with the board
+   still, and one plays.
    Load every graphic and do all art work while preparing. Work done while
    playing shows as dropped frames.
 3. Declare them in `include/card_anim.h` and add a line to `sCardAnims` in
@@ -66,11 +77,15 @@ A monster effect with an animation has its text box skipped in
 `ActivateMonsterEffect`, so an effect that needs the box to explain itself
 should show it some other way.
 
+The caller of `PlayCardAnimation` chooses the targets: at most five zones, with
+the empty ones skipped. Scripts loop over `targetCount`, so they follow the
+board.
+
 The effect itself runs while preparing, through the `apply` argument of
 `PlayCardAnimation`; the script calls `CardAnim_RevealBoard` when its result
 should appear. So an animated effect must only change the duel's state, with no
-screens of its own, and must not add or remove cards from the field (only the
-tiles of the cards are copied at the reveal).
+screens of its own. Cards it removes from the field disappear at the reveal;
+it must not add any (only the tiles of cards already on screen are copied).
 
 | Call | Use |
 |---|---|
@@ -83,6 +98,8 @@ tiles of the cards are copied at the reveal).
 | `CardAnim_Sprite` | Place a sprite by its centre. |
 | `CardAnim_AffineSprite` | The same, with separate width and height scale (squash and stretch) and rotation. |
 | `CardAnim_Hide` | Remove a sprite. |
+| `CardAnim_Line` | A stretched beam between any two points. |
+| `CardAnim_JitterCard`, `CardAnim_HideCard` | Shake or remove one of the target cards. |
 | `CardAnim_RevealBoard` | Show the field cards as the effect left them. |
 | `CardAnim_TintBoard`, `CardAnim_Shake` | Colour flashes and screen shake. |
 | `CardAnim_Lerp`, `CardAnim_Sin`, `CardAnim_Cos` | Movement. |
@@ -95,8 +112,9 @@ Scripts must not use static variables: the mods sections in `ldscript.ld` hold
 code and constants only. The card art is unpacked into the shared scratch
 buffer.
 
-Only monster effects call `PlayCardAnimation` so far. A spell or trap needs
-the same call where its effect is dispatched, with its own zone as `source`.
+Monster effects and Jinzo's continuous effect call `PlayCardAnimation`. A spell
+or trap needs the same call where its effect is dispatched, with its own zone as
+`source`.
 
 ## Code Locations
 
@@ -106,6 +124,9 @@ the same call where its effect is dispatched, with its own zone as `source`.
 | Script interface | `include/card_anim.h` |
 | Hourglass of Life script | `src/mods/card_anim_hourglass.c` |
 | Hourglass of Life parts and sprites (generator and output) | `tools/mods/gen_hourglass_gfx.py`, `src/mods/card_anim_hourglass_gfx.c` |
+| Jinzo script | `src/mods/card_anim_jinzo.c` |
+| Jinzo parts and sprites (generator and output) | `tools/mods/gen_jinzo_gfx.py`, `src/mods/card_anim_jinzo_gfx.c` |
+| Jinzo hook | `Jinzo` in `src/duel/permanent_effect.c` |
 | Speed entry in the duel B menu | `src/duel/code_80421CC.c` (`gCardAnimSpeed` in `asm/ram_map_ewram.s`) |
 | Hook for monster effects, text skip | `ActivateMonsterEffect` in `src/duel/monster_effects.c` |
 

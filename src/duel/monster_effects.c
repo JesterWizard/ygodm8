@@ -1605,8 +1605,9 @@ void ActivateMonsterEffect (void)
     SetCardEffectTextType(2);
     SetCardInfo(gMonEffect.id);
 #if MOD_CARD_ANIMATIONS
+    /* the animated monster effects act on the owner's monsters */
     if (PlayCardAnimation(gMonEffect.id, gTurnZones[gMonEffect.row][gMonEffect.zone],
-                          ApplyAnimatedEffect))
+                          gTurnZones[2], MAX_ZONES_IN_ROW, ApplyAnimatedEffect))
         return;
     SetCardInfo(gMonEffect.id);
 #endif

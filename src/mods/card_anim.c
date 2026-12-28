@@ -72,6 +72,7 @@ struct CardAnimEntry {
 /* To animate another card, add its script here. */
 static const struct CardAnimEntry sCardAnims[] = {
   {HOURGLASS_OF_LIFE, CardAnim_PrepareHourglassOfLife, CardAnim_HourglassOfLife},
+  {JINZO, CardAnim_PrepareJinzo, CardAnim_Jinzo},
 };
 
 s16 CardAnim_Sin(u8 angle) {
@@ -163,13 +164,13 @@ static s32 Abs(s32 value) {
   return value < 0 ? -value : value;
 }
 
-void CardAnim_AffineSprite(u8 id, s16 x, s16 y, u8 width, u8 height, u16 tile,
-                           u8 palette, u8 flags, u8 matrix, s16 scaleX,
-                           s16 scaleY, u8 angle) {
+/* As CardAnim_AffineSprite, with the rotation given as its cosine and sine
+   (256 is 1). */
+static void TurnedSprite(u8 id, s16 x, s16 y, u8 width, u8 height, u16 tile,
+                         u8 palette, u8 flags, u8 matrix, s16 scaleX,
+                         s16 scaleY, s32 cosine, s32 sine) {
   u8 index = MATRIX_FIRST + matrix;
   u16 *params = gOamBuffer + index * 16 + 3;
-  s32 sine = CardAnim_Sin(angle);
-  s32 cosine = CardAnim_Cos(angle);
   s32 extentX;
   s32 extentY;
   s16 boxX = width / 2;
@@ -206,6 +207,46 @@ void CardAnim_AffineSprite(u8 id, s16 x, s16 y, u8 width, u8 height, u16 tile,
               tile | ((EFFECT_PALETTE + palette) << 12));
 }
 
+void CardAnim_AffineSprite(u8 id, s16 x, s16 y, u8 width, u8 height, u16 tile,
+                           u8 palette, u8 flags, u8 matrix, s16 scaleX,
+                           s16 scaleY, u8 angle) {
+  TurnedSprite(id, x, y, width, height, tile, palette, flags, matrix, scaleX,
+               scaleY, CardAnim_Cos(angle), CardAnim_Sin(angle));
+}
+
+/* Rounded down. */
+static s32 Root(s32 value) {
+  s32 root = 0;
+  s32 bit;
+
+  for (bit = 0x200; bit != 0; bit >>= 1)
+    if ((root + bit) * (root + bit) <= value)
+      root += bit;
+  return root;
+}
+
+void CardAnim_Line(u8 id, u8 pieces, s16 x0, s16 y0, s16 x1, s16 y1, u16 tile,
+                   u8 palette, u8 matrix, s16 thickness) {
+  s32 dx = x1 - x0;
+  s32 dy = y1 - y0;
+  s32 length = Root(dx * dx + dy * dy);
+  s32 scale;
+  u8 i;
+
+  if (length < 2) {
+    for (i = 0; i < pieces; i++)
+      CardAnim_Hide(id + i);
+    return;
+  }
+  scale = length * 256 / (pieces * 32);
+  if (scale > 512)
+    scale = 512;
+  for (i = 0; i < pieces; i++)
+    TurnedSprite(id + i, x0 + dx * (2 * i + 1) / (2 * pieces),
+                 y0 + dy * (2 * i + 1) / (2 * pieces), 32, 32, tile, palette, 0,
+                 matrix, scale, thickness, dx * 256 / length, dy * 256 / length);
+}
+
 u8 *CardAnim_ArtPixel(u8 *art, u8 x, u8 y) {
   return art + ((y / 8) * (CARD_ANIM_ART_SIZE / 8) + x / 8) * 64 + (y % 8) * 8 + x % 8;
 }
@@ -230,6 +271,8 @@ static void KeyColors(const u16 *colors, u8 key, u8 *map) {
     if (key == CARD_ANIM_KEY_BLUE && (g > b + 1 || r > b + 2))
       map[i] = 0;
     if (key == CARD_ANIM_KEY_NOT_GREEN && g > b + 2)
+      map[i] = 0;
+    if (key == CARD_ANIM_KEY_NOT_PINK && r > g + 2 && b >= g)
       map[i] = 0;
   }
   map[0] = 0;
@@ -430,6 +473,17 @@ void CardAnim_TintBoard(u16 color, u8 amount) {
   TintColors(gPaletteBuffer + 256, (u16 *)OBJ_PLTT, EFFECT_PALETTE * 16, color, amount);
 }
 
+void CardAnim_HideCard(u8 card) {
+  gOamBuffer[(OAM_CARDS_FIRST + card) * 4] = SPRITE_OFF;
+}
+
+void CardAnim_JitterCard(u8 card, s8 dx) {
+  u16 *attr1 = gOamBuffer + (OAM_CARDS_FIRST + card) * 4 + 1;
+  s16 x = GetFieldCardXCoord(card % MAX_ZONES_IN_ROW, card / MAX_ZONES_IN_ROW);
+
+  *attr1 = (*attr1 & ~0x1FF) | ((x + dx) & 0x1FF);
+}
+
 /* The cards were redrawn into the buffers when the effect ran; copy their
    tiles (32x32, 8bpp, 2D mapping) to sprite memory. */
 void CardAnim_RevealBoard(void) {
@@ -439,8 +493,10 @@ void CardAnim_RevealBoard(void) {
   for (i = 0; i < OAM_CARDS; i++) {
     u32 offset;
 
-    if (gFixedZones[i / MAX_ZONES_IN_ROW][i % MAX_ZONES_IN_ROW]->id == CARD_NONE)
+    if (gFixedZones[i / MAX_ZONES_IN_ROW][i % MAX_ZONES_IN_ROW]->id == CARD_NONE) {
+      CardAnim_HideCard(i); /* the effect removed it */
       continue;
+    }
     offset = gMiniCardTileOffsets[i] * TILE_SIZE_4BPP;
     for (row = 0; row < 4; row++)
       CpuCopy32(gBgVram.cbb4 + offset + row * 32 * TILE_SIZE_4BPP,
@@ -493,7 +549,8 @@ void CardAnim_Frame(void) {
   REG_BG2VOFS = gBG2VOFS - *SHAKE_STATE;
 }
 
-static struct CardAnimPoint CardCenter(struct DuelCard *zone) {
+/* The zone's place on screen, and its sprite's number. */
+static struct CardAnimPoint CardCenter(struct DuelCard *zone, u8 *card) {
   struct CardAnimPoint point;
   u8 row;
   u8 col;
@@ -505,6 +562,7 @@ static struct CardAnimPoint CardCenter(struct DuelCard *zone) {
       if (gFixedZones[row][col] == zone) {
         point.x = GetFieldCardXCoord(col, row) + 16;
         point.y = GetFieldCardScrolledYCoord(col, row) + 16;
+        *card = row * MAX_ZONES_IN_ROW + col;
       }
     }
   }
@@ -512,6 +570,7 @@ static struct CardAnimPoint CardCenter(struct DuelCard *zone) {
 }
 
 static void Play(const struct CardAnimEntry *entry, struct DuelCard *source,
+                 struct DuelCard *const *targets, u8 targetCount,
                  void (*apply)(void)) {
   struct CardAnimContext ctx;
   u16 saved[CARD_ANIM_SPRITES * 3];
@@ -519,15 +578,19 @@ static void Play(const struct CardAnimEntry *entry, struct DuelCard *source,
   u8 i;
 
   /* The card was just turned face up: show it before anything else. */
+  RefreshAllFieldMiniCardsAndOam();
   UpdateDuelGfxExceptField();
 
   ctx.work = SCRATCH_WORK;
   ctx.frames = SCRATCH_FRAMES;
-  ctx.source = CardCenter(source);
+  ctx.source = CardCenter(source, &i);
   ctx.targetCount = 0;
-  for (i = 0; i < MAX_ZONES_IN_ROW; i++)
-    if (gTurnZones[2][i]->id != CARD_NONE)
-      ctx.targets[ctx.targetCount++] = CardCenter(gTurnZones[2][i]);
+  for (i = 0; i < targetCount; i++)
+    if (targets[i]->id != CARD_NONE) {
+      ctx.targets[ctx.targetCount] =
+        CardCenter(targets[i], &ctx.targetCards[ctx.targetCount]);
+      ctx.targetCount++;
+    }
 
   for (i = 0; i < OAM_CURSOR_ENTRIES; i++) {
     cursor[i] = gOamBuffer[i * 4];
@@ -544,6 +607,7 @@ static void Play(const struct CardAnimEntry *entry, struct DuelCard *source,
 
   *SHAKE_STATE = 0;
   *PACE_STATE = 0;
+  CardAnim_RevealBoard();
   CardAnim_Frame();
   /* The board and the sprites only: the info bar and its window are off. */
   REG_DISPCNT = DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
@@ -576,7 +640,9 @@ static void Play(const struct CardAnimEntry *entry, struct DuelCard *source,
   UpdateDuelGfxExceptField();
 }
 
-u8 PlayCardAnimation(u16 cardId, struct DuelCard *source, void (*apply)(void)) {
+u8 PlayCardAnimation(u16 cardId, struct DuelCard *source,
+                     struct DuelCard *const *targets, u8 targetCount,
+                     void (*apply)(void)) {
   u8 i;
 
   /* The AI runs effects with text hidden to see what they would do. A link
@@ -585,7 +651,7 @@ u8 PlayCardAnimation(u16 cardId, struct DuelCard *source, void (*apply)(void)) {
     return FALSE;
   for (i = 0; i < ARRAY_COUNT(sCardAnims); i++) {
     if (sCardAnims[i].cardId == cardId) {
-      Play(&sCardAnims[i], source, apply);
+      Play(&sCardAnims[i], source, targets, targetCount, apply);
       return TRUE;
     }
   }

@@ -9,11 +9,14 @@ struct DuelCard;
 
 /* Plays the animation registered for this card, if any, and says whether it
    did. Call it when the card's effect is activated, before the effect changes
-   the board; source is the zone holding the card. apply carries out the
+   the board; source is the zone holding the card and targets the zones the
+   effect will act on (at most MAX_ZONES_IN_ROW; empty ones are skipped). apply carries out the
    effect: an animation calls it itself, so that the script can reveal the
    result at the right moment. It must only change the duel's state (no text
    or screens of its own). */
-u8 PlayCardAnimation(u16 cardId, struct DuelCard *source, void (*apply)(void));
+u8 PlayCardAnimation(u16 cardId, struct DuelCard *source,
+                     struct DuelCard *const *targets, u8 targetCount,
+                     void (*apply)(void));
 
 /* The player's choice of animation speed: 0, 1 or 2. */
 u8 CardAnim_Speed(void);
@@ -34,7 +37,8 @@ struct CardAnimPoint {
 
 struct CardAnimContext {
   struct CardAnimPoint source;                  /* centre of the activating card */
-  struct CardAnimPoint targets[MAX_ZONES_IN_ROW]; /* centres of the owner's monsters */
+  struct CardAnimPoint targets[MAX_ZONES_IN_ROW]; /* centres of the targets */
+  u8 targetCards[MAX_ZONES_IN_ROW];             /* for the CardAnim_*Card calls */
   u8 targetCount;
   void *work; /* 1 KB of the script's own, from preparing to the end */
   u8 *frames; /* and 4 KB, word aligned, for sprites cut ahead of time */
@@ -52,6 +56,7 @@ enum CardAnimKey {
   CARD_ANIM_KEY_NONE,      /* keep everything in the mask */
   CARD_ANIM_KEY_BLUE,      /* drop greens and yellows */
   CARD_ANIM_KEY_NOT_GREEN, /* drop greens */
+  CARD_ANIM_KEY_NOT_PINK,  /* drop pinks and purples */
 };
 
 /* A part cut out of the card art: a box 32 pixels wide at left,top with one
@@ -112,11 +117,21 @@ void CardAnim_UploadLayer(u16 cardId, u8 *art, const struct CardAnimLayer *layer
 
 /* ---- screen ---------------------------------------------------------- */
 
+/* A field card (from targetCards) pushed sideways by dx pixels, or taken off
+   the screen. */
+void CardAnim_JitterCard(u8 card, s8 dx);
+void CardAnim_HideCard(u8 card);
+/* A line from one point to another, drawn as 1 or more stretched pieces of a
+   32x32 graphic that runs left to right. Each piece covers at most 64 pixels
+   and uses one sprite id from id up. thickness is a scale, 256 as drawn. */
+void CardAnim_Line(u8 id, u8 pieces, s16 x0, s16 y0, s16 x1, s16 y1, u16 tile,
+                   u8 palette, u8 matrix, s16 thickness);
 /* Shows the field cards as the effect left them. */
 void CardAnim_RevealBoard(void);
 /* Blends the board towards a colour: 0 is untouched, 16 is that colour. */
 void CardAnim_TintBoard(u16 color, u8 amount);
-/* Moves the board and its cards down by this many pixels. */
+/* Moves the board and its cards down by this many pixels, to shake them or to
+   bring a far row into view. */
 void CardAnim_Shake(s8 offset);
 void CardAnim_Frame(void);
 
@@ -133,5 +148,7 @@ s16 CardAnim_Cos(u8 angle);
    play step (the motion). */
 void CardAnim_PrepareHourglassOfLife(const struct CardAnimContext *ctx);
 void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx);
+void CardAnim_PrepareJinzo(const struct CardAnimContext *ctx);
+void CardAnim_Jinzo(const struct CardAnimContext *ctx);
 
 #endif // GUARD_CARD_ANIM_H
