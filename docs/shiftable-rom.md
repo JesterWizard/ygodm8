@@ -273,16 +273,52 @@ splitting video and IWRAM per frame.
 - IWRAM hashes differ only where ROM pointers are shifted (0x08xxxxxx vs
   0x088xxxxx); each differing word maps to the same ROM offset. The canonical
   check finds no other IWRAM difference.
-- Open: the first video difference is at frame 56931, in a duel. The effect
-  graphics that load at 0x06014000 (LoadCharblock5, from LoadEffectTilesAndPalette)
-  never start in the shifted build. The EWRAM sound channels (0x02024618, 0x40-byte
-  stride) differ from frame 637 on. A channel envelope clamp in the sound driver
-  (IWRAM 0x0300014E) is skipped in the shifted build, so the sound state diverges
-  before the duel. The cause is not yet found; the ADSR and voicegroup reads are
-  the next suspects.
+- Resolved later (see the update below): the sound envelope divergence and the
+  duel effect difference.
 - The 0x03007F88 word is written by the stack sort in SortOverworldObjectsByY,
   with the same raw value in both builds; the earlier flag was a checker error.
 
 Shifted for full decomp is not yet proven. The duel, card shop and full
 world-map route need a clean run once the sound driver's envelope state
 matches.
+
+## Update: sound, mini-icon, slash and template fixes
+
+Fixes after the route test above, all with `make compare` green:
+
+- Sound driver: `asm/code_80584B4.s:138` holds a code word (`muls r0,r5` /
+  `lsrs r5,r0,#4`), not a pointer. A `ROM_MIRROR_BASE` macro turned it into a
+  pointer in the shifted build, so the second instruction became `lsrs r5,r0,#2`
+  and the envelope state diverged. The word is kept raw (7aa5311b).
+- Mini-icon attribute tiles: all 12 `gMiniIconAttributeTiles` pointers are now
+  ROM-relative (bcb8e391, data5.s).
+- Direct monster slash: the slash table pointers and the data block at
+  0xE00614 are ROM-relative (899fab73).
+- OAM template pointers: the `oam` pointer at +4 of each template struct
+  (0x080B0D88..0x080B0E38) is ROM-relative (170dbbe7). The pointer at 0x080B0E18
+  straddles `gDataPtr_080B0E1A`; that label is defined as `. - 2` so the word can
+  be emitted whole.
+
+Lesson: convert only 4-byte-aligned words. Three unaligned "pointers" in
+data3.s (0x080B0E16, 0x080B0E26, 0x080B0E36) were bytes inside an aligned
+pointer word, so converting them corrupted the OAM template pointer in the
+shifted build. Those were reverted.
+
+Route results (retail against shifted, 60,000 frames, video frames differing):
+
+- seed 7 (`s_rand.txt`): 0
+- seed 11 (`s_rand11.txt`): 0
+- seed 21 (`s_rand21.txt`): 0
+  (seeds 7, 11 and 21 ran before the last template pointer fix and were not rerun)
+- seed 22 (`s_rand22.txt`): 0, after the template fix
+
+The IWRAM hash count is not a valid check here: the raw 0x09054368 code word
+differs from the shifted build's byte pattern, so every frame reports a
+difference. Use the canonical IWRAM check for that.
+
+Not yet covered: a card shop run. Random routes never write the shop state
+(`gShopSelectedCard`, 0x02021AF0, and `sCardShop`, 0x02022450), so none of the
+four routes entered CardShopBuyMain (0x0802BF70) or CardShopSellMain (0x0802C5B4).
+The shop opens from a script special (command 17 buy, 18 sell), so a route
+has to reach its NPC first. Until a shop run matches, full-decomp is not
+proven fully shiftable.
