@@ -50,10 +50,11 @@ that circle it, and one flies to each of the other player's monsters with 1500
 ATK or more, swells on it and bursts. The rest shrinks back into the card, which
 then goes to the graveyard. It takes about two and a half seconds.
 
-Obelisk the Tormentor: the god rises out of its card, gathers light into its
-chest and drives it at the other side in a wave that destroys their monsters
-(Ra survives), -4000 is struck up on their side, and it sinks back into the
-card. It takes about two and a half seconds.
+Obelisk the Tormentor: the god rises out of its card and roars with its arms
+flung wide, gathers light in its fists and punches at the other side with one
+and then the other, which destroys their monsters (Ra survives), -4000 is struck
+up on their side, and it sinks back into the card. It takes about two and a half
+seconds.
 
 ### Speed
 
@@ -64,6 +65,14 @@ script's frames, so scripts need no changes; unpacking the card art takes the
 same time at any speed.
 
 ## Adding a Card
+
+`tools/mods/preview_anim.py SCENE` builds a throwaway copy of the game that
+starts in a duel with the cards of the scene, drives it and writes a video and a
+sheet of frames to `/tmp/anim-preview/`, in a few seconds. Add a scene for a new
+card to `tools/mods/preview/scenes.py`.
+
+Parts that move on their own (arms, fists, wings) read as alive far better than
+one picture that grows and shrinks: cut them out separately.
 
 Animations are built from the card's own art.
 
@@ -113,6 +122,8 @@ it must not add any (only the tiles of cards already on screen are copied).
 | `CardAnim_RevealBoard` | Show the field cards as the effect left them. |
 | `CardAnim_TintBoard`, `CardAnim_Shake` | Colour flashes and screen shake, shown with the next `CardAnim_Frame` so neither tears. |
 | `CardAnim_Lerp`, `CardAnim_Sin`, `CardAnim_Cos` | Movement. |
+| `CardAnim_EaseOut`, `CardAnim_EaseInOut`, `CardAnim_Mix` | Easing from one value to another. |
+| `CardAnim_Pan` | How far to slide the board to bring the targets into view. |
 
 Budget: 48 sprites, 24 matrices, three palettes, and the tiles in columns 0-15
 of rows 0-11. A context also lends 1 KB of working memory (`work`) and 4 KB for

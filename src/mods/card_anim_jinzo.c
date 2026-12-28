@@ -70,26 +70,6 @@
 
 void PlayMusic(int);
 
-/* ---- motion ---------------------------------------------------------- */
-
-/* 0 to 256, fast at first. */
-static s32 EaseOut(s16 t, u16 total) {
-  s32 left = 256 - (t >= total ? 256 : t <= 0 ? 0 : t * 256 / total);
-
-  return 256 - left * left / 256;
-}
-
-/* 0 to 256, slow at both ends. */
-static s32 EaseInOut(s16 t, u16 total) {
-  s32 u = t >= total ? 256 : t <= 0 ? 0 : t * 256 / total;
-
-  return u * u / 256 * (768 - 2 * u) / 256;
-}
-
-static s16 Mix(s16 from, s16 to, s32 amount) {
-  return from + (to - from) * amount / 256;
-}
-
 /* ---- the figure ------------------------------------------------------ */
 
 struct Pose {
@@ -117,13 +97,6 @@ static void Figure(const struct Pose *p) {
   Part(p, ID_LEGS, 40, 72, 32, TILE_LEGS, PAL_BODY, 2);
   Part(p, ID_ARM_L, 22, 70, 64, TILE_ARM_L, PAL_ARMS, 3);
   Part(p, ID_ARM_R, 58, 70, 64, TILE_ARM_R, PAL_ARMS, 4);
-}
-
-static void HideRange(u8 first, u8 count) {
-  u8 i;
-
-  for (i = 0; i < count; i++)
-    CardAnim_Hide(first + i);
 }
 
 /* ---- preparing ------------------------------------------------------- */
@@ -166,23 +139,12 @@ void CardAnim_Jinzo(const struct CardAnimContext *ctx) {
   struct Pose p;
   s16 sx = ctx->source.x;
   s16 sy = ctx->source.y;
-  s16 pan = 0;
+  s16 pan;
   u16 t;
   u8 i;
   u8 n;
 
-  /* If the Traps are in a row near or past the edge of the screen, the board
-     slides to bring them into view. */
-  for (i = 0; i < ctx->targetCount; i++) {
-    if (28 - ctx->targets[i].y > pan)
-      pan = 28 - ctx->targets[i].y;
-    else if (132 - ctx->targets[i].y < pan)
-      pan = 132 - ctx->targets[i].y;
-  }
-  if (pan > 64)
-    pan = 64;
-  else if (pan < -64)
-    pan = -64;
+  pan = CardAnim_Pan(ctx);
 
   PlayMusic(SFX_MONSTER_EFFECT_ACTIVATION);
   for (t = 0; t < AT_END; t++) {
@@ -192,8 +154,8 @@ void CardAnim_Jinzo(const struct CardAnimContext *ctx) {
 
     CardAnim_Frame();
 
-    slid = Mix(0, pan, t < AT_LEAVE ? EaseInOut(t - 8, 22)
-                                    : 256 - EaseInOut(t - AT_LEAVE, AT_END - AT_LEAVE - 2));
+    slid = CardAnim_Mix(0, pan, t < AT_LEAVE ? CardAnim_EaseInOut(t - 8, 22)
+                                    : 256 - CardAnim_EaseInOut(t - AT_LEAVE, AT_END - AT_LEAVE - 2));
     CardAnim_Shake(slid);
     for (i = 0; i < ctx->targetCount; i++) {
       targets[i].x = ctx->targets[i].x;
@@ -203,32 +165,32 @@ void CardAnim_Jinzo(const struct CardAnimContext *ctx) {
     /* ---- the figure */
     if (t < AT_SCAN) {
       /* out of the card, growing */
-      s32 along = EaseInOut(t - AT_FORM, AT_SCAN - AT_FORM);
+      s32 along = CardAnim_EaseInOut(t - AT_FORM, AT_SCAN - AT_FORM);
 
-      p.x = Mix(sx, CENTER_X, along);
-      p.y = Mix(sy + slid, CENTER_Y, along);
-      p.size = Mix(48, 256, along);
+      p.x = CardAnim_Mix(sx, CENTER_X, along);
+      p.y = CardAnim_Mix(sy + slid, CENTER_Y, along);
+      p.size = CardAnim_Mix(48, 256, along);
     }
     else if (t < AT_LEAVE) {
       s16 kick = 0; /* it rocks back as it fires */
 
       if (t >= AT_FIRE && t < AT_HIT + 8)
-        kick = Mix(5, 0, EaseOut(t - AT_FIRE, AT_HIT + 8 - AT_FIRE));
+        kick = CardAnim_Mix(5, 0, CardAnim_EaseOut(t - AT_FIRE, AT_HIT + 8 - AT_FIRE));
       p.x = CENTER_X;
       p.y = CENTER_Y + CardAnim_Sin((t - AT_SCAN) * 4) * 2 / 256 + kick;
       p.size = 256;
     }
     else {
       /* it goes back into its card, the way it came out */
-      s32 along = EaseInOut(t - AT_LEAVE, AT_END - AT_LEAVE - 4);
+      s32 along = CardAnim_EaseInOut(t - AT_LEAVE, AT_END - AT_LEAVE - 4);
       s16 from = CENTER_Y + CardAnim_Sin((AT_LEAVE - AT_SCAN) * 4) * 2 / 256;
 
-      p.x = Mix(CENTER_X, sx, along);
-      p.y = Mix(from, sy + slid, along);
-      p.size = Mix(256, 48, along);
+      p.x = CardAnim_Mix(CENTER_X, sx, along);
+      p.y = CardAnim_Mix(from, sy + slid, along);
+      p.size = CardAnim_Mix(256, 48, along);
     }
     if (t < AT_FORM || t >= AT_END - 4)
-      HideRange(ID_HEAD, 5);
+      CardAnim_HideRange(ID_HEAD, 5);
     else
       Figure(&p);
     eyeX = p.x;
@@ -236,15 +198,15 @@ void CardAnim_Jinzo(const struct CardAnimContext *ctx) {
 
     /* the light it forms from and returns to */
     if (t < AT_FORM + 12) {
-      s16 scale = t < AT_FORM ? Mix(32, 400, EaseOut(t, AT_FORM))
-                              : Mix(400, 0, EaseInOut(t - AT_FORM, 12));
+      s16 scale = t < AT_FORM ? CardAnim_Mix(32, 400, CardAnim_EaseOut(t, AT_FORM))
+                              : CardAnim_Mix(400, 0, CardAnim_EaseInOut(t - AT_FORM, 12));
 
       CardAnim_AffineSprite(ID_CORE, t < AT_FORM ? sx : p.x, t < AT_FORM ? sy + slid : p.y,
                             32, 32, TILE_BURST, PAL_FX, CARD_ANIM_BLEND, MTX_CORE,
                             scale, scale, t * 5);
     }
     else if (t >= AT_END - 10) {
-      s16 scale = Mix(360, 0, EaseInOut(t - (AT_END - 10), 10));
+      s16 scale = CardAnim_Mix(360, 0, CardAnim_EaseInOut(t - (AT_END - 10), 10));
 
       CardAnim_AffineSprite(ID_CORE, p.x, p.y, 32, 32, TILE_BURST, PAL_FX,
                             CARD_ANIM_BLEND, MTX_CORE, scale, scale, t * 5);
@@ -257,7 +219,7 @@ void CardAnim_Jinzo(const struct CardAnimContext *ctx) {
       for (i = 0; i < 8; i++) {
         u8 age = (t + i * 5) % 20;
         u8 angle = i * 32 + t;
-        s16 radius = Mix(46, 4, EaseInOut(age, 20));
+        s16 radius = CardAnim_Mix(46, 4, CardAnim_EaseInOut(age, 20));
 
         CardAnim_Sprite(ID_SHARDS + i, eyeX + radius * CardAnim_Cos(angle) / 256,
                         eyeY + radius * CardAnim_Sin(angle) / 320, 16, 16,
@@ -265,7 +227,7 @@ void CardAnim_Jinzo(const struct CardAnimContext *ctx) {
       }
     }
     if (t == AT_FIRE)
-      HideRange(ID_SHARDS, 20);
+      CardAnim_HideRange(ID_SHARDS, 20);
 
     /* ---- the eyes: they light up, and flare when it fires */
     if (t >= AT_SCAN - 4 && t < AT_LEAVE && !(t < AT_SCAN + 4 && (t & 2))) {
@@ -273,7 +235,7 @@ void CardAnim_Jinzo(const struct CardAnimContext *ctx) {
       CardAnim_Sprite(ID_EYES + 1, eyeX + 3, eyeY, 16, 16, TILE_EYE, PAL_FX, 0);
     }
     else
-      HideRange(ID_EYES, 2);
+      CardAnim_HideRange(ID_EYES, 2);
 
     /* ---- sights find each Trap, one after another */
     for (i = 0; i < ctx->targetCount; i++) {
@@ -286,29 +248,29 @@ void CardAnim_Jinzo(const struct CardAnimContext *ctx) {
       if (age == 10)
         PlayMusic(SFX_DUEL_COMPUTER_BEEP);
       CardAnim_AffineSprite(ID_SIGHTS + i,
-                            Mix(eyeX, targets[i].x, EaseOut(age, 10)),
-                            Mix(eyeY, targets[i].y, EaseOut(age, 10)), 32, 32,
+                            CardAnim_Mix(eyeX, targets[i].x, CardAnim_EaseOut(age, 10)),
+                            CardAnim_Mix(eyeY, targets[i].y, CardAnim_EaseOut(age, 10)), 32, 32,
                             TILE_SIGHT, PAL_FX, 0, MTX_SIGHTS + i,
-                            Mix(440, 256, EaseOut(age, 14)),
-                            Mix(440, 256, EaseOut(age, 14)),
-                            Mix(96, 0, EaseOut(age, 14)));
+                            CardAnim_Mix(440, 256, CardAnim_EaseOut(age, 14)),
+                            CardAnim_Mix(440, 256, CardAnim_EaseOut(age, 14)),
+                            CardAnim_Mix(96, 0, CardAnim_EaseOut(age, 14)));
     }
 
     /* ---- beams from the eyes */
     if (t == AT_FIRE)
       PlayMusic(SFX_ATTACK_SUCCESSFUL);
     for (i = 0; i < ctx->targetCount; i++) {
-      s32 reach = EaseOut(t - AT_FIRE, 8);
+      s32 reach = CardAnim_EaseOut(t - AT_FIRE, 8);
 
       if (t < AT_FIRE || t >= AT_HIT + 8) {
-        HideRange(ID_BEAMS + i * 2, 2);
+        CardAnim_HideRange(ID_BEAMS + i * 2, 2);
         continue;
       }
       CardAnim_Line(ID_BEAMS + i * 2, 2, eyeX, eyeY,
-                    Mix(eyeX, targets[i].x, reach), Mix(eyeY, targets[i].y, reach),
+                    CardAnim_Mix(eyeX, targets[i].x, reach), CardAnim_Mix(eyeY, targets[i].y, reach),
                     TILE_BEAM, PAL_FX, MTX_BEAMS + i,
                     t < AT_HIT ? 256 + (t & 2 ? 48 : -48)
-                               : Mix(304, 16, EaseInOut(t - AT_HIT, 8)));
+                               : CardAnim_Mix(304, 16, CardAnim_EaseInOut(t - AT_HIT, 8)));
     }
 
     /* the Traps shake under the beams */
@@ -325,7 +287,7 @@ void CardAnim_Jinzo(const struct CardAnimContext *ctx) {
       s16 age = t - AT_HIT;
 
       for (i = 0; i < ctx->targetCount; i++) {
-        s16 scale = Mix(96, 400, EaseOut(age, 10));
+        s16 scale = CardAnim_Mix(96, 400, CardAnim_EaseOut(age, 10));
 
         if (age < 12)
           CardAnim_AffineSprite(ID_BURSTS + i, targets[i].x, targets[i].y, 32, 32,
@@ -348,7 +310,7 @@ void CardAnim_Jinzo(const struct CardAnimContext *ctx) {
       }
     }
     if (t == AT_LEAVE) {
-      HideRange(ID_SHARDS, 20);
+      CardAnim_HideRange(ID_SHARDS, 20);
       PlayMusic(SFX_TRIBUTE);
     }
 
@@ -362,6 +324,6 @@ void CardAnim_Jinzo(const struct CardAnimContext *ctx) {
                          t < AT_HIT + 4 ? CardAnim_Lerp(9, 0, t - AT_HIT, 4)
                                         : CardAnim_Lerp(0, 9, t - AT_HIT - 4, 6));
   }
-  HideRange(0, SPRITES_USED);
+  CardAnim_HideRange(0, SPRITES_USED);
   CardAnim_Shake(0);
 }

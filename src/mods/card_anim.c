@@ -552,6 +552,42 @@ void CardAnim_Shake(s8 offset) {
   *SHAKE_STATE = offset;
 }
 
+s32 CardAnim_EaseOut(s16 t, u16 total) {
+  s32 left = 256 - (t >= total ? 256 : t <= 0 ? 0 : t * 256 / total);
+
+  return 256 - left * left / 256;
+}
+
+s32 CardAnim_EaseInOut(s16 t, u16 total) {
+  s32 u = t >= total ? 256 : t <= 0 ? 0 : t * 256 / total;
+
+  return u * u / 256 * (768 - 2 * u) / 256;
+}
+
+s16 CardAnim_Mix(s16 from, s16 to, s32 amount) {
+  return from + (to - from) * amount / 256;
+}
+
+void CardAnim_HideRange(u8 first, u8 count) {
+  u8 i;
+
+  for (i = 0; i < count; i++)
+    CardAnim_Hide(first + i);
+}
+
+s16 CardAnim_Pan(const struct CardAnimContext *ctx) {
+  s16 pan = 0;
+  u8 i;
+
+  for (i = 0; i < ctx->targetCount; i++) {
+    if (28 - ctx->targets[i].y > pan)
+      pan = 28 - ctx->targets[i].y;
+    else if (132 - ctx->targets[i].y < pan)
+      pan = 132 - ctx->targets[i].y;
+  }
+  return pan > 64 ? 64 : pan < -64 ? -64 : pan;
+}
+
 u8 CardAnim_Speed(void) {
   return gCardAnimSpeed < SPEEDS ? gCardAnimSpeed : 0;
 }

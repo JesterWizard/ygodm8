@@ -147,6 +147,16 @@ s16 CardAnim_Cos(u8 angle);
 
 /* Each card has a prepare step (load graphics; the board is still) and a
    play step (the motion). */
+/* Motion. t runs from 0 to total and the result from 0 to 256: fast at first,
+   or slow at both ends. CardAnim_Mix moves that far from one value to another. */
+s32 CardAnim_EaseOut(s16 t, u16 total);
+s32 CardAnim_EaseInOut(s16 t, u16 total);
+s16 CardAnim_Mix(s16 from, s16 to, s32 amount);
+void CardAnim_HideRange(u8 first, u8 count);
+/* How far to slide the board (with CardAnim_Shake) so that targets in a row
+   near or past the edge of the screen come into view. */
+s16 CardAnim_Pan(const struct CardAnimContext *ctx);
+
 void CardAnim_PrepareHourglassOfLife(const struct CardAnimContext *ctx);
 void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx);
 void CardAnim_PrepareJinzo(const struct CardAnimContext *ctx);

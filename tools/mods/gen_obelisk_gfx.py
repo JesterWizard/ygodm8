@@ -21,11 +21,27 @@ OUTLINE = [(x / 8, y / 8) for x, y in (
     (60, 512), (25, 440), (30, 400), (0, 320), (40, 250), (15, 180), (0, 110),
     (80, 140))]
 
-# three parts, as a part is 32 pixels wide
+def traced(*points):
+    return [(x / 8, y / 8) for x, y in points]
+
+
+# the parts that move on their own, traced the same way
+ARM = ((20, 55), (110, 65), (180, 105), (232, 110), (232, 210), (200, 320),
+       (175, 400), (110, 420), (40, 420), (0, 320), (40, 250), (15, 180),
+       (0, 110), (80, 140))
+BODY = traced((182, 105), (235, 85), (235, 35), (300, 0), (340, 0), (400, 40),
+              (458, 90), (452, 300), (450, 505), (400, 512), (320, 495),
+              (230, 512), (190, 505), (190, 300))
+
 PARTS = {
-    "Left": (0, 0, 64, "cold", [OUTLINE]),
-    "Middle": (24, 0, 64, "cold", [OUTLINE]),
-    "Right": (48, 0, 64, "cold", [OUTLINE]),
+    "Body": (24, 0, 64, "cold", [BODY]),
+    "ArmL": (0, 0, 64, "cold", [traced(*ARM)]),
+    "ArmR": (48, 0, 64, "cold", [traced(*[(640 - x, y) for x, y in ARM])]),
+    "FistL": (1, 48, 32, "cold", [traced(
+        (40, 395), (120, 385), (200, 455), (215, 530), (205, 640), (60, 640),
+        (35, 480))]),
+    "FistR": (49, 46, 32, "cold", [traced(
+        (545, 375), (615, 368), (640, 460), (632, 640), (520, 640), (505, 470))]),
 }
 
 PALETTE = [
@@ -73,7 +89,7 @@ def glow():
     return img
 
 
-# the damage figures, 3 pixels to a dot, outlined and shaded
+# the damage figures, 2 pixels to a dot, outlined and shaded
 GLYPHS = {
     "-": ("....", "....", "....", "####", "....", "....", "...."),
     "4": ("...#", "..##", ".#.#", "#..#", "####", "...#", "...#"),
@@ -82,27 +98,27 @@ GLYPHS = {
 
 
 def glyph(name):
-    img = canvas(32, 32)
+    img = canvas(16, 16)
     for y, row in enumerate(GLYPHS[name]):
         for x, dot in enumerate(row):
             if dot == "#":
-                for py in range(3):
-                    for px in range(3):
-                        yy = 6 + y * 3 + py
-                        img[yy][10 + x * 3 + px] = (
-                            11 if yy < 11 else 10 if yy < 17 else 9 if yy < 22 else 8)
+                for py in range(2):
+                    for px in range(2):
+                        yy = 1 + y * 2 + py
+                        img[yy][4 + x * 2 + px] = (
+                            11 if yy < 4 else 10 if yy < 8 else 9 if yy < 12 else 8)
     ink = [row[:] for row in img]
-    for y in range(32):
-        for x in range(32):
+    for y in range(16):
+        for x in range(16):
             if not ink[y][x] and any(
-                    0 <= y + j < 32 and 0 <= x + i < 32 and ink[y + j][x + i]
+                    0 <= y + j < 16 and 0 <= x + i < 16 and ink[y + j][x + i]
                     for i in (-1, 0, 1) for j in (-1, 0, 1)):
                 img[y][x] = 12
     return img
 
 
-GRAPHICS = [("Burst", burst()), ("Glow", glow()),
-            ("Minus", glyph("-")), ("Four", glyph("4")), ("Zero", glyph("0"))]
+GRAPHICS = [("Burst", burst()), ("Glow", glow()), ("Minus", glyph("-")),
+            ("Four", glyph("4")), ("Zero", glyph("0"))]
 
 
 if __name__ == "__main__":

@@ -61,33 +61,6 @@
 
 void PlayMusic(int);
 
-/* ---- motion ---------------------------------------------------------- */
-
-/* 0 to 256, fast at first. */
-static s32 EaseOut(s16 t, u16 total) {
-  s32 left = 256 - (t >= total ? 256 : t <= 0 ? 0 : t * 256 / total);
-
-  return 256 - left * left / 256;
-}
-
-/* 0 to 256, slow at both ends. */
-static s32 EaseInOut(s16 t, u16 total) {
-  s32 u = t >= total ? 256 : t <= 0 ? 0 : t * 256 / total;
-
-  return u * u / 256 * (768 - 2 * u) / 256;
-}
-
-static s16 Mix(s16 from, s16 to, s32 amount) {
-  return from + (to - from) * amount / 256;
-}
-
-static void HideRange(u8 first, u8 count) {
-  u8 i;
-
-  for (i = 0; i < count; i++)
-    CardAnim_Hide(first + i);
-}
-
 /* A whole virus at one scale: its halves overlap by eight pixels. */
 static void Big(s16 x, s16 y, s16 size) {
   CardAnim_AffineSprite(ID_BIG, x - 12 * size / 256, y, 32, 64, TILE_BIG_L,
@@ -133,23 +106,12 @@ void CardAnim_CrushCard(const struct CardAnimContext *ctx) {
   struct CardAnimPoint targets[MAX_ZONES_IN_ROW];
   s16 sx = ctx->source.x;
   s16 sy = ctx->source.y;
-  s16 pan = 0;
+  s16 pan;
   u16 t;
   u8 i;
   u8 n;
 
-  /* If the targets are in a row near or past the edge of the screen, the board
-     slides to bring them into view. */
-  for (i = 0; i < ctx->targetCount; i++) {
-    if (28 - ctx->targets[i].y > pan)
-      pan = 28 - ctx->targets[i].y;
-    else if (132 - ctx->targets[i].y < pan)
-      pan = 132 - ctx->targets[i].y;
-  }
-  if (pan > 64)
-    pan = 64;
-  else if (pan < -64)
-    pan = -64;
+  pan = CardAnim_Pan(ctx);
 
   PlayMusic(SFX_MONSTER_EFFECT_ACTIVATION);
   for (t = 0; t < AT_END; t++) {
@@ -161,9 +123,9 @@ void CardAnim_CrushCard(const struct CardAnimContext *ctx) {
 
     CardAnim_Frame();
 
-    slid = Mix(0, pan, t < AT_LEAVE
-                         ? EaseInOut(t - AT_BUD, 24)
-                         : 256 - EaseInOut(t - AT_LEAVE, AT_END - AT_LEAVE - 4));
+    slid = CardAnim_Mix(0, pan, t < AT_LEAVE
+                         ? CardAnim_EaseInOut(t - AT_BUD, 24)
+                         : 256 - CardAnim_EaseInOut(t - AT_LEAVE, AT_END - AT_LEAVE - 4));
     CardAnim_Shake(slid);
     for (i = 0; i < ctx->targetCount; i++) {
       targets[i].x = ctx->targets[i].x;
@@ -174,30 +136,30 @@ void CardAnim_CrushCard(const struct CardAnimContext *ctx) {
     throb = CardAnim_Sin((t - AT_BUD) * 8) * 10 / 256;
     y = CENTER_Y + CardAnim_Sin((t - AT_BUD) * 4) * 2 / 256;
     if (t < AT_BUD) {
-      s32 along = EaseInOut(t - AT_FORM, AT_BUD - AT_FORM);
+      s32 along = CardAnim_EaseInOut(t - AT_FORM, AT_BUD - AT_FORM);
 
-      x = Mix(sx, CENTER_X, along);
-      y = Mix(sy + slid, CENTER_Y, along);
-      size = Mix(40, 256, along);
+      x = CardAnim_Mix(sx, CENTER_X, along);
+      y = CardAnim_Mix(sy + slid, CENTER_Y, along);
+      size = CardAnim_Mix(40, 256, along);
     }
     else if (t < AT_LEAVE)
       size += throb;
     else {
-      s32 along = EaseInOut(t - AT_LEAVE, AT_END - AT_LEAVE - 4);
+      s32 along = CardAnim_EaseInOut(t - AT_LEAVE, AT_END - AT_LEAVE - 4);
 
-      x = Mix(CENTER_X, sx, along);
-      y = Mix(y, sy + slid, along);
-      size = Mix(256, 40, along);
+      x = CardAnim_Mix(CENTER_X, sx, along);
+      y = CardAnim_Mix(y, sy + slid, along);
+      size = CardAnim_Mix(256, 40, along);
     }
     if (t < AT_FORM || t >= AT_END - 4)
-      HideRange(ID_BIG, 2);
+      CardAnim_HideRange(ID_BIG, 2);
     else
       Big(x, y, size);
 
     /* a haze hangs behind it */
     for (i = 0; i < 3; i++) {
       u8 angle = i * 85 + t * 2;
-      s16 scale = Mix(0, 440, EaseInOut(t - AT_FORM, 30)) * size / 256;
+      s16 scale = CardAnim_Mix(0, 440, CardAnim_EaseInOut(t - AT_FORM, 30)) * size / 256;
 
       if (t < AT_FORM || t >= AT_END - 6)
         CardAnim_Hide(ID_HAZE + i);
@@ -213,10 +175,10 @@ void CardAnim_CrushCard(const struct CardAnimContext *ctx) {
       PlayMusic(SFX_TRIBUTE);
     for (i = 0; i < 4; i++) {
       u8 angle = i * 64 + (t - AT_BUD) * 3;
-      s16 out = Mix(8, 46, EaseOut(t - AT_BUD - i * 2, 16));
+      s16 out = CardAnim_Mix(8, 46, CardAnim_EaseOut(t - AT_BUD - i * 2, 16));
 
       if (t >= AT_LEAVE)
-        out = Mix(46, 0, EaseInOut(t - AT_LEAVE, 14));
+        out = CardAnim_Mix(46, 0, CardAnim_EaseInOut(t - AT_LEAVE, 14));
       if (t < AT_BUD + i * 2 || t >= AT_LEAVE + 14)
         CardAnim_Hide(ID_ORBIT + i);
       else
@@ -229,7 +191,7 @@ void CardAnim_CrushCard(const struct CardAnimContext *ctx) {
       PlayMusic(SFX_ATTACK_SUCCESSFUL);
     for (i = 0; i < ctx->targetCount; i++) {
       s16 age = t - AT_FLY - i * 2;
-      s32 along = EaseInOut(age, 18);
+      s32 along = CardAnim_EaseInOut(age, 18);
       s16 bend = CardAnim_Sin(along / 2) * (targets[i].x < CENTER_X ? -18 : 18) / 256;
 
       if (age < 0 || t >= AT_HIT) {
@@ -237,8 +199,8 @@ void CardAnim_CrushCard(const struct CardAnimContext *ctx) {
         continue;
       }
       Small(ID_SMALL + i, MTX_SMALL + i, i,
-            Mix(CENTER_X, targets[i].x, along) + bend,
-            Mix(y, targets[i].y, along),
+            CardAnim_Mix(CENTER_X, targets[i].x, along) + bend,
+            CardAnim_Mix(y, targets[i].y, along),
             age < 18 ? 304 : 304 + (age - 18) * 8 + (t & 4 ? 24 : 0), t * 6);
       /* the monster shakes once it is infected */
       if (age >= 18)
@@ -255,7 +217,7 @@ void CardAnim_CrushCard(const struct CardAnimContext *ctx) {
       s16 age = t - AT_HIT;
 
       for (i = 0; i < ctx->targetCount; i++) {
-        s16 scale = Mix(96, 400, EaseOut(age, 10));
+        s16 scale = CardAnim_Mix(96, 400, CardAnim_EaseOut(age, 10));
 
         if (age < 12)
           CardAnim_AffineSprite(ID_BURSTS + i, targets[i].x, targets[i].y, 32, 32,
@@ -279,7 +241,7 @@ void CardAnim_CrushCard(const struct CardAnimContext *ctx) {
       }
     }
     if (t == AT_LEAVE + 6)
-      HideRange(ID_SPLATS, 25);
+      CardAnim_HideRange(ID_SPLATS, 25);
 
     /* ---- flashes */
     if (t >= AT_BUD && t < AT_BUD + 6)
@@ -289,6 +251,6 @@ void CardAnim_CrushCard(const struct CardAnimContext *ctx) {
                          t < AT_HIT + 4 ? CardAnim_Lerp(9, 0, t - AT_HIT, 4)
                                         : CardAnim_Lerp(0, 9, t - AT_HIT - 4, 6));
   }
-  HideRange(0, SPRITES_USED);
+  CardAnim_HideRange(0, SPRITES_USED);
   CardAnim_Shake(0);
 }
