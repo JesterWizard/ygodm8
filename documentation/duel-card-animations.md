@@ -29,10 +29,11 @@ Hourglass of Life is the first card.
 4. The board's colours return. There is no text box: the animation says what
    happened.
 
-Hourglass of Life: the winged hourglass from the card art bursts out of the
-card, lands softly and opens its wings, flaps while its sand runs
-down, crouches, spins back to a full top, slams down, sends sparks to each of
-the owner's monsters, and flies off leaving feathers. It takes under three
+Hourglass of Life: the winged hourglass from the card art flies out of the
+card, hovers on steady wing beats while its sand runs down, raises its wings,
+sends its light to each of the owner's monsters with one strong stroke, and
+climbs away leaving a few feathers. The body is rigid and only the wings move
+against it. It takes under three
 seconds at normal speed, including a short still moment while the art is cut
 up.
 

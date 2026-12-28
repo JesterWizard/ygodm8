@@ -6,12 +6,15 @@
 #include "card_anim_hourglass.h"
 
 /*
- * Hourglass of Life: the winged hourglass from the card art bursts out of
- * the card, flaps while its sand runs down, spins over, slams down and
- * sends its light to each of the owner's monsters before flying off.
+ * Hourglass of Life: the winged hourglass from the card art flies out of the
+ * card, hovers while its sand runs down, gathers itself with a high wing
+ * stroke, sends its light to each of the owner's monsters and flies away.
  *
  * The character is cut into five parts of the art (two wings, the glass, the
- * moon cap and the pedestal) that move together, each with its own matrix.
+ * moon cap and the pedestal). Glass and metal don't bend, so they move as one
+ * rigid body; only the wings move against it. One wing beat runs through the
+ * whole animation and the body eases towards where it should be, so nothing
+ * ever jumps.
  */
 
 #define TILE_WING_L CARD_ANIM_TILE(0, 0)
@@ -22,7 +25,6 @@
 #define TILE_RAYS CARD_ANIM_TILE(0, 8)
 #define TILE_RING CARD_ANIM_TILE(4, 8)
 #define TILE_SHADOW CARD_ANIM_TILE(8, 8)
-#define TILE_PUFF CARD_ANIM_TILE(8, 10)
 #define TILE_STAR_SMALL CARD_ANIM_TILE(10, 10)
 #define TILE_STAR_BIG CARD_ANIM_TILE(12, 8)
 #define TILE_FEATHER CARD_ANIM_TILE(14, 8)
@@ -30,7 +32,6 @@
 
 /* sprite ids, front to back */
 #define ID_SPARKS 0    /* 16 */
-#define ID_PUFFS 16    /* 6 */
 #define ID_PLUS 22     /* 5 */
 #define ID_RINGS 27    /* 5 */
 #define ID_TOP 32
@@ -44,7 +45,6 @@
 #define ID_RAYS 45
 
 #define SPARK_COUNT 16
-#define PUFFS 6
 #define FEATHERS 6
 
 /* matrices */
@@ -96,16 +96,6 @@ static void Reset(struct Pose *p) {
 
 /* ---- motion ---------------------------------------------------------- */
 
-/* A swing of +-amount that dies away over 'total' frames. */
-static s16 Spring(u16 t, u16 total, s16 amount, u8 speed) {
-  s32 left;
-
-  if (t >= total)
-    return 0;
-  left = (total - t) * 256 / total;
-  return amount * CardAnim_Cos(t * speed) / 256 * (left * left / 256) / 256;
-}
-
 /* 0 to 256, fast at first. */
 static s32 EaseOut(u16 t, u16 total) {
   s32 left = 256 - (t >= total ? 256 : t * 256 / total);
@@ -113,12 +103,11 @@ static s32 EaseOut(u16 t, u16 total) {
   return 256 - left * left / 256;
 }
 
-/* 0 to 256, going past the end and coming back. */
-static s32 Overshoot(u16 t, u16 total) {
-  s32 u = (t >= total ? 256 : t * 256 / total) - 256;
-  s32 square = u * u / 256;
+/* 0 to 256, slow at both ends. */
+static s32 EaseInOut(u16 t, u16 total) {
+  s32 u = t >= total ? 256 : t * 256 / total;
 
-  return 256 + 2 * (square * u / 256) + square;
+  return u * u / 256 * (768 - 2 * u) / 256;
 }
 
 static s16 Mix(s16 from, s16 to, s32 amount) {
@@ -176,7 +165,7 @@ static void Character(const struct Pose *p) {
   s16 height = GROUND_Y - p->y;
   s16 size;
 
-  Part(p, ID_TOP, 41, 16 - p->hop, 32, TILE_TOP, PAL_BODY, MTX_TOP);
+  Part(p, ID_TOP, 41, 17 - p->hop, 32, TILE_TOP, PAL_BODY, MTX_TOP);
   Part(p, ID_BASE, 37, 79, 32, TILE_BASE, PAL_BODY, MTX_BASE);
   Part(p, ID_GLASS, 41, 49, 64, TILE_GLASS, PAL_BODY, MTX_GLASS);
   Wing(p, -1, ID_WING_L, 17, 33, TILE_WING_L, MTX_WING_L);
@@ -244,41 +233,20 @@ static void HideRange(u8 first, u8 count) {
     CardAnim_Hide(first + i);
 }
 
-/* Dust clouds rolling out to both sides. */
-static void Dust(s16 x, s16 y, u16 t, u16 total) {
-  u8 i;
-
-  if (t >= total) {
-    HideRange(ID_PUFFS, PUFFS);
-    return;
-  }
-  for (i = 0; i < PUFFS; i++) {
-    s16 side = i & 1 ? 1 : -1;
-    s16 reach = 12 + (i / 2) * 14;
-
-    /* flicker out at the end */
-    if (t > total * 2 / 3 && ((t + i / 2) & 1))
-      CardAnim_Hide(ID_PUFFS + i);
-    else
-      CardAnim_Sprite(ID_PUFFS + i, x + side * (6 + reach * EaseOut(t, total) / 256),
-                      y - Arc(t, total, 4 + i), 16, 16, TILE_PUFF, PAL_FX, 0);
-  }
-}
-
-/* Feathers shaken loose, swaying as they fall. */
-static void Feathers(u16 t, s16 x, s16 y) {
+/* A few feathers shaken loose, swaying as they drift down. */
+static void Feathers(s16 age, s16 x, s16 y) {
   u8 i;
 
   for (i = 0; i < FEATHERS; i++) {
-    s16 age = t - i * 5;
+    s16 own = age - i * 5;
     s16 side = i & 1 ? 1 : -1;
 
-    if (age < 0 || age > 56)
+    if (own < 0 || own > 40)
       CardAnim_Hide(ID_FEATHERS + i);
     else
       CardAnim_Sprite(ID_FEATHERS + i,
-                      x + side * (30 + i * 3) + CardAnim_Sin(age * 5 + i * 40) / 24,
-                      y - 8 + age, 16, 16, TILE_FEATHER, PAL_FX, 0);
+                      x + side * (28 + i * 4 + own / 4) + CardAnim_Sin(own * 6 + i * 40) / 40,
+                      y - 6 + own * 3 / 4, 16, 16, TILE_FEATHER, PAL_FX, 0);
   }
 }
 
@@ -339,19 +307,20 @@ static void PaintSand(u8 *art, const struct Sand *s, u8 state) {
 
 /* ---- the script ------------------------------------------------------ */
 
-#define CHARGE_FRAMES 8
-#define POP_FRAMES 14
-#define LAND_FRAMES 12
-#define BEAT_FRAMES 8
-#define BEATS 3 /* one for each step of the sand */
-#define CROUCH_FRAMES 8
-#define SPIN_FRAMES 16
-#define DROP_FRAMES 4
-#define SLAM_FRAMES 12
-#define SEND_FRAMES 12
-#define BLESS_FRAMES 14
-#define EXIT_FRAMES 14
-#define RELEASE_Y 54
+/* the frame each part of the animation starts on */
+#define AT_FLY 8          /* out of the card */
+#define AT_HOVER 30
+#define AT_GATHER 66      /* wings up */
+#define AT_RELEASE 76     /* one strong stroke, and the light goes out */
+#define AT_REVEAL 92      /* it reaches the monsters */
+#define AT_LEAVE 112
+#define AT_END 138
+
+#define SAND_STEP 11      /* frames for each stage of the sand */
+#define BEAT 22           /* frames for a wing beat */
+#define HOVER_Y 72
+#define RELEASE_Y 56
+#define SEND_FRAMES (AT_REVEAL - AT_RELEASE)
 
 /* what preparing leaves for the script */
 struct Work {
@@ -383,7 +352,6 @@ void CardAnim_PrepareHourglassOfLife(const struct CardAnimContext *ctx) {
   CardAnim_Upload(&gHourglassAnimRays, TILE_RAYS);
   CardAnim_Upload(&gHourglassAnimRing, TILE_RING);
   CardAnim_Upload(&gHourglassAnimShadow, TILE_SHADOW);
-  CardAnim_Upload(&gHourglassAnimPuff, TILE_PUFF);
   CardAnim_Upload(&gHourglassAnimStarSmall, TILE_STAR_SMALL);
   CardAnim_Upload(&gHourglassAnimStarBig, TILE_STAR_BIG);
   CardAnim_Upload(&gHourglassAnimFeather, TILE_FEATHER);
@@ -412,298 +380,183 @@ void CardAnim_PrepareHourglassOfLife(const struct CardAnimContext *ctx) {
   ShowGlass(work, 0);
 }
 
+/* Closes part of the distance to the target, fast at first and settling
+   gently. All in 1/256 pixels. */
+static s32 Follow(s32 value, s32 target, u8 slowness) {
+  return value + (target - value) / slowness;
+}
+
 void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
   struct Work *work = ctx->work;
   struct Pose p;
-  u16 frame = 0;
   u16 t;
   u8 i;
   s16 sx = ctx->source.x;
   s16 sy = ctx->source.y;
+  u8 phase = 0;               /* of the wing beat */
+  s32 height = HOVER_Y * 256; /* where it hovers, before the beat lifts it */
+  s32 reach = 24 * 256;       /* how far the wings swing */
 
   Reset(&p);
-
-  /* light gathers in the card */
   PlayMusic(SFX_MONSTER_EFFECT_ACTIVATION);
-  for (t = 0; t < CHARGE_FRAMES; t++, frame++) {
-    CardAnim_Frame();
-    Rays(sx, sy, Mix(40, 420, EaseOut(t, CHARGE_FRAMES)), frame * 8);
-    for (i = 0; i < 8; i++) {
-      u8 angle = i * 32 + frame * 7;
-      s16 radius = Mix(44, 4, t * 256 / CHARGE_FRAMES);
+  for (t = 0; t < AT_END; t++) {
+    s16 beat;
+    s16 size = 256;
 
-      Spark(i, sx + radius * CardAnim_Cos(angle) / 256,
-            sy + radius * CardAnim_Sin(angle) / 256, i & 1);
+    CardAnim_Frame();
+
+    /* ---- where it wants to be, and how hard it beats */
+    if (t >= AT_LEAVE) {
+      /* climbing away, gathering speed */
+      height -= (t - AT_LEAVE) * 96;
+      reach = Follow(reach, 30 * 256, 4);
     }
-  }
-  HideRange(ID_SPARKS, SPARK_COUNT);
-
-  /* it pops out, stretched by its own speed */
-  PlayMusic(SFX_TRIBUTE);
-  for (t = 0; t <= POP_FRAMES; t++, frame++) {
-    s32 along = EaseOut(t, POP_FRAMES);
-    s16 size = Mix(40, 256, Overshoot(t, POP_FRAMES));
-    s16 stretch = Arc(t, POP_FRAMES, 30);
-
-    CardAnim_Frame();
-    CardAnim_TintBoard(t < 8 ? WHITE : TEAL,
-                       t < 8 ? CardAnim_Lerp(14, 0, t, 8) : CardAnim_Lerp(0, 9, t - 8, 8));
-    p.x = Mix(sx, CENTER_X, along);
-    p.y = Mix(sy, CENTER_Y, along) - Arc(t, POP_FRAMES, 14);
-    p.sx = size * (256 - stretch) / 256;
-    p.sy = size * (256 + stretch) / 256;
-    p.lean = (sx < CENTER_X ? 1 : -1) * Arc(t, POP_FRAMES, 10);
-    p.flap = -28;
-    p.fold = 150;
-    Character(&p);
-    Dust(sx, sy + 8, t, POP_FRAMES);
-    Burst(sx, sy, t, 14);
-    Rays(p.x, p.y, size, frame * 6);
-  }
-  HideRange(ID_PUFFS, PUFFS);
-
-  /* it lands in mid air with a wobble and throws its wings open */
-  PlayMusic(SFX_FIELD_ACTIVATED);
-  for (t = 0; t < LAND_FRAMES; t++, frame++) {
-    s16 wobble = Spring(t, LAND_FRAMES, 40, 18);
-
-    CardAnim_Frame();
-    Reset(&p);
-    p.sx = 256 + wobble;
-    p.sy = 256 - wobble * 3 / 4;
-    p.y = CENTER_Y + wobble * 40 / 256;
-    p.fold = Mix(150, 256, Overshoot(t, 9));
-    p.flap = Mix(-28, 0, EaseOut(t, 7)) + Spring(t, LAND_FRAMES, 12, 14) * (t > 4);
-    p.hop = Arc(t - 1, 8, 6) * (t >= 1);
-    Character(&p);
-    Burst(p.x, p.y, t, 12);
-    Rays(p.x, p.y, 512, frame);
-    for (i = 0; i < 10; i++) {
-      u8 angle = i * 26 + 8;
-      s16 radius = Mix(16, 84, EaseOut(t, LAND_FRAMES));
-
-      if (!(t > 8 && ((t + i) & 1)))
-        Spark(i, p.x + radius * CardAnim_Cos(angle) / 256,
-              p.y + radius * CardAnim_Sin(angle) / 320, i & 1);
-      else
-        CardAnim_Hide(ID_SPARKS + i);
+    else if (t >= AT_RELEASE) {
+      height = Follow(height, RELEASE_Y * 256, 6);
+      reach = Follow(reach, 22 * 256, 8);
     }
-  }
-  HideRange(ID_SPARKS, SPARK_COUNT);
-  CardAnim_Hide(ID_BURST);
-
-  /* it flaps while the sand runs down */
-  for (t = 0; t < BEAT_FRAMES * BEATS; t++, frame++) {
-    u8 phase = (t % BEAT_FRAMES) * 256 / BEAT_FRAMES;
-    s16 beat = CardAnim_Sin(phase);
-
-    CardAnim_Frame();
-    if (t % BEAT_FRAMES == 0) {
-      ShowGlass(work, t / BEAT_FRAMES + 1);
-      PlayMusic(SFX_MOVE_CURSOR);
+    else if (t >= AT_GATHER) {
+      height = Follow(height, (HOVER_Y - 8) * 256, 6);
+      reach = Follow(reach, 34 * 256, 4);
     }
+    else
+      height = Follow(height, HOVER_Y * 256, 6);
+
+    if (t == AT_GATHER)
+      phase = 0;
+    if (t >= AT_GATHER && t < AT_RELEASE)
+      phase += (64 - phase) / 3; /* the wings rise and hang there */
+    else
+      phase += 256 / BEAT;
+    beat = CardAnim_Sin(phase);
+
+    /* ---- the pose */
     Reset(&p);
-    p.flap = beat * 26 / 256;
-    p.fold = 256 - (beat > 0 ? beat * 40 / 256 : 0);
-    /* the down stroke lifts it */
-    p.y = CENTER_Y + CardAnim_Cos(phase) * 5 / 256;
-    p.sx = 256 - CardAnim_Cos(phase - 32) * 6 / 256;
-    p.sy = 256 + CardAnim_Cos(phase - 32) * 6 / 256;
-    p.lean = CardAnim_Sin(t * 256 / (BEAT_FRAMES * 2)) * 6 / 256;
-    p.hop = CardAnim_Sin(phase - 56) * 3 / 256 + 2;
-    Character(&p);
-    Rays(p.x, p.y, 512, frame);
-    SparkCircle(frame, p.x, p.y + 8, 52, 6, 3);
-    Feathers(t, p.x, p.y);
-  }
+    p.flap = beat * (reach / 256) / 256;
+    /* feathers close up a little on the way up and spread to push down */
+    p.fold = 256 - (CardAnim_Cos(phase) > 0 ? CardAnim_Cos(phase) * 44 / 256 : 0);
+    /* each down stroke lifts the body, a moment behind the wings */
+    p.y = height / 256 + CardAnim_Sin(phase - 16) * 4 / 256;
+    p.x = CENTER_X + CardAnim_Sin(t * 2) * 3 / 256;
+    p.lean = CardAnim_Sin(t * 2 + 40) * 4 / 256;
 
-  /* it crouches, drawing everything in */
-  PlayMusic(SFX_MONSTER_EFFECT_ACTIVATION);
-  for (t = 0; t < CROUCH_FRAMES; t++, frame++) {
-    s32 down = EaseOut(t, CROUCH_FRAMES);
+    if (t >= AT_FLY && t < AT_HOVER) {
+      /* out of the card on a curve, growing as it comes towards us */
+      s32 along = EaseInOut(t - AT_FLY, AT_HOVER - AT_FLY);
 
-    CardAnim_Frame();
-    Reset(&p);
-    p.sx = Mix(256, 284, down);
-    p.sy = Mix(256, 228, down);
-    p.y = Mix(CENTER_Y, CENTER_Y + 12, down);
-    p.x = CENTER_X + (t > 3 ? (t & 2) - 1 : 0); /* it shivers */
-    p.flap = Mix(0, 34, down);
-    Character(&p);
-    Rays(p.x, p.y, Mix(512, 200, down), frame * 4);
-    SparkCircle(frame, p.x, p.y + 4, Mix(64, 14, down), 12, 7);
-    Feathers(t + BEAT_FRAMES * BEATS, CENTER_X, CENTER_Y);
-  }
-  HideRange(ID_FEATHERS, FEATHERS);
-
-  /* and leaps into a spin: the sand is back on top */
-  PlayMusic(SFX_TRIBUTE);
-  for (t = 0; t < SPIN_FRAMES; t++, frame++) {
-    CardAnim_Frame();
-    if (t == SPIN_FRAMES / 2)
-      ShowGlass(work, 0);
-    Reset(&p);
-    p.y = Mix(CENTER_Y + 12, 56, Overshoot(t, SPIN_FRAMES));
-    p.sx = 256 - Spring(t, 16, 28, 8);
-    p.sy = 256 + Spring(t, 16, 36, 8);
-    p.lean = EaseOut(t, SPIN_FRAMES);
-    p.fold = 256 - Arc(t, SPIN_FRAMES, 150);
-    p.flap = -Arc(t, SPIN_FRAMES, 24);
-    p.hop = Arc(t, SPIN_FRAMES, 6);
-    Character(&p);
-    Rays(p.x, p.y, 440, frame * 8);
-    SparkCircle(frame, p.x, p.y, Mix(20, 66, EaseOut(t, SPIN_FRAMES)), 10, 9);
-    Dust(CENTER_X, GROUND_Y - 6, t, 14);
-  }
-  HideRange(ID_SPARKS, SPARK_COUNT);
-
-  /* it slams down */
-  for (t = 0; t < DROP_FRAMES; t++, frame++) {
-    CardAnim_Frame();
-    Reset(&p);
-    p.y = Mix(56, 88, t * t * 256 / (DROP_FRAMES * DROP_FRAMES));
-    p.sx = 232;
-    p.sy = 284;
-    p.flap = 34;
-    p.hop = t * 3;
-    Character(&p);
-    CardAnim_Hide(ID_RAYS);
-  }
-  PlayMusic(SFX_FIELD_ACTIVATED);
-  for (t = 0; t < SLAM_FRAMES; t++, frame++) {
-    s16 squash = Spring(t, SLAM_FRAMES, 50, 17);
-
-    CardAnim_Frame();
-    CardAnim_TintBoard(t < 5 ? WHITE : TEAL,
-                       t < 5 ? CardAnim_Lerp(15, 0, t, 5) : CardAnim_Lerp(0, 9, t - 5, 4));
-    CardAnim_Shake(Spring(t, 12, 3, 64));
-    Reset(&p);
-    p.sx = 256 + squash;
-    p.sy = 256 - squash * 3 / 4;
-    p.y = Mix(88, RELEASE_Y, EaseOut(t < 5 ? 0 : t - 5, SLAM_FRAMES - 5)) +
-          squash * 36 / 256;
-    p.flap = Spring(t, SLAM_FRAMES, -14, 17);
-    p.hop = Arc(t, 14, 7);
-    Character(&p);
-    Burst(CENTER_X, 104, t, 12);
-    Dust(CENTER_X, GROUND_Y - 6, t, SLAM_FRAMES);
-    for (i = 0; i < 12; i++) {
-      u8 angle = 128 + i * 11 + 4; /* a fountain */
-
-      if (!(t > 9 && ((t + i) & 1)))
-        Spark(i, CENTER_X + Mix(8, 100, EaseOut(t, SLAM_FRAMES)) * CardAnim_Cos(angle) / 256,
-              104 + (48 + (i % 3) * 14) * CardAnim_Sin(angle) / 256 * EaseOut(t, 8) / 256 +
-                t * t / 10,
-              i & 1);
-      else
-        CardAnim_Hide(ID_SPARKS + i);
+      size = Mix(48, 256, EaseOut(t - AT_FLY, AT_HOVER - AT_FLY));
+      p.x = Mix(sx, p.x, along);
+      p.y = Mix(sy, p.y, along) - Arc(t - AT_FLY, AT_HOVER - AT_FLY, 14);
+      p.lean += (sx < CENTER_X ? 1 : -1) * Arc(t - AT_FLY, AT_HOVER - AT_FLY, 12);
     }
-    Rays(p.x, p.y, Mix(100, 512, EaseOut(t, 10)), frame * 2);
-  }
-  CardAnim_Shake(0);
-  CardAnim_TintBoard(TEAL, 9);
-  HideRange(ID_PUFFS, PUFFS);
-  HideRange(ID_SPARKS, SPARK_COUNT);
-  CardAnim_Hide(ID_BURST);
+    p.sx = size;
+    p.sy = size;
 
-  /* it throws its light to each monster */
-  PlayMusic(SFX_HEAL_LP);
-  for (t = 0; t <= SEND_FRAMES; t++, frame++) {
-    s16 kick = Spring(t, SEND_FRAMES, 24, 20);
+    if (t < AT_FLY)
+      HideCharacter();
+    else
+      Character(&p);
 
-    CardAnim_Frame();
-    Reset(&p);
-    p.y = RELEASE_Y;
-    p.sx = 256 - kick;
-    p.sy = 256 + kick;
-    p.flap = Spring(t, SEND_FRAMES, 20, 20);
-    p.hop = Arc(t, 8, 8);
-    Character(&p);
-    Rays(p.x, p.y, 512, frame * 3);
-    for (i = 0; i < ctx->targetCount; i++) {
-      u8 tail;
+    /* ---- the sand */
+    if (t >= AT_HOVER && t <= AT_GATHER && (t - AT_HOVER) % SAND_STEP == 0) {
+      ShowGlass(work, (t - AT_HOVER) / SAND_STEP);
+      if (t > AT_HOVER)
+        PlayMusic(SFX_MOVE_CURSOR);
+    }
+    if (t == AT_RELEASE) {
+      ShowGlass(work, 0); /* life restored */
+      PlayMusic(SFX_HEAL_LP);
+    }
+    if (t == AT_LEAVE)
+      PlayMusic(SFX_TRIBUTE);
 
-      /* a big spark and two little ones behind it, on an arc */
-      for (tail = 0; tail < 3; tail++) {
-        u16 at = t > tail * 2 ? t - tail * 2 : 0;
-        u16 flight = SEND_FRAMES - 4;
-        s32 along;
+    /* ---- light */
+    if (t < AT_HOVER) {
+      /* it gathers in the card and follows the hourglass out */
+      s16 glow = t < AT_FLY ? Mix(40, 400, EaseOut(t, AT_FLY)) : Mix(400, 160, EaseInOut(t - AT_FLY, 14));
 
-        if (at > flight)
-          at = flight;
-        along = at * at * 256 / (flight * flight);
-        Spark(i * 3 + tail, Mix(p.x, ctx->targets[i].x, along),
-              Mix(p.y, ctx->targets[i].y, along) - Arc(at, flight, 30), tail == 0);
+      Rays(t < AT_FLY ? sx : p.x, t < AT_FLY ? sy : p.y, glow, t * 3);
+    }
+    else if (t < AT_LEAVE)
+      Rays(p.x, p.y, 400, t);
+    else
+      Rays(p.x, p.y, Mix(440, 0, EaseInOut(t - AT_LEAVE, 16)), t);
+
+    if (t >= AT_HOVER && t < AT_GATHER)
+      HideRange(ID_SPARKS, SPARK_COUNT); /* nothing in front while the sand runs */
+    else if (t < AT_RELEASE) {
+      /* motes drawn in from all round */
+      for (i = 0; i < 6; i++) {
+        u8 angle = i * 43 + t * 3;
+        u8 age = (t + i * 7) % 28;
+        s16 radius = Mix(52, 14, EaseInOut(age, 28));
+        s16 cx = t < AT_FLY ? sx : p.x;
+        s16 cy = t < AT_FLY ? sy : p.y;
+
+        Spark(i, cx + radius * CardAnim_Cos(angle) / 256,
+              cy + radius * CardAnim_Sin(angle) / 320, age > 14);
       }
     }
-  }
-  HideRange(ID_SPARKS, SPARK_COUNT);
+    else if (t < AT_REVEAL) {
+      u8 tail;
 
-  /* each monster is strengthened: the new numbers show in a flash */
-  PlayMusic(SFX_HEAL_LP);
-  CardAnim_RevealBoard();
-  for (t = 0; t < BLESS_FRAMES; t++, frame++) {
-    u8 phase = (t % BEAT_FRAMES) * 256 / BEAT_FRAMES;
+      HideRange(ID_SPARKS, SPARK_COUNT);
+      /* a stream of light to each monster */
+      for (i = 0; i < ctx->targetCount; i++)
+        for (tail = 0; tail < 3; tail++) {
+          s16 age = t - AT_RELEASE - tail * 2;
+          s32 along;
 
-    CardAnim_Frame();
-    CardAnim_TintBoard(t < 6 ? WHITE : TEAL,
-                       t < 6 ? CardAnim_Lerp(8, 0, t, 6) : CardAnim_Lerp(0, 9, t - 6, 8));
-    Reset(&p);
-    p.y = RELEASE_Y + CardAnim_Cos(phase) * 5 / 256;
-    p.flap = CardAnim_Sin(phase) * 24 / 256;
-    p.hop = CardAnim_Sin(phase - 56) * 3 / 256 + 2;
-    Character(&p);
-    Rays(p.x, p.y, Mix(512, 300, t * 256 / BLESS_FRAMES), frame * 2);
-    for (i = 0; i < ctx->targetCount; i++) {
-      s16 x = ctx->targets[i].x;
-      s16 y = ctx->targets[i].y;
-      s16 ring = Mix(60, 330, EaseOut(t, 12));
-      s16 grow = Mix(32, 256, Overshoot(t, 9));
-
-      if (t < 14)
-        CardAnim_AffineSprite(ID_RINGS + i, x, y, 32, 32, TILE_RING, PAL_FX,
-                              t > 7 ? CARD_ANIM_BLEND : 0, MTX_RINGS + i,
-                              ring, ring * 3 / 4, 0);
-      else
-        CardAnim_Hide(ID_RINGS + i);
-      CardAnim_AffineSprite(ID_PLUS + i, x, y - Mix(0, 20, EaseOut(t, BLESS_FRAMES)),
-                            16, 16, TILE_PLUS, PAL_FX, 0, MTX_PLUS + i,
-                            grow + Spring(t, 16, 20, 32), grow - Spring(t, 16, 20, 32),
-                            Spring(t, 16, 8, 28));
-      Spark(i * 2, x - 11, y + 8 - t / 2, (t / 4) & 1);
-      Spark(i * 2 + 1, x + 11, y + 12 - t * 2 / 3, !((t / 4) & 1));
+          if (age < 0)
+            continue;
+          if (age > SEND_FRAMES - 4)
+            age = SEND_FRAMES - 4;
+          along = EaseInOut(age, SEND_FRAMES - 4);
+          Spark(i * 3 + tail, Mix(p.x, ctx->targets[i].x, along),
+                Mix(p.y, ctx->targets[i].y, along) - Arc(age, SEND_FRAMES - 4, 24), tail == 0);
+        }
+      Burst(p.x, p.y, t - AT_RELEASE, SEND_FRAMES);
     }
-  }
-  HideRange(ID_SPARKS, SPARK_COUNT);
-  HideRange(ID_PLUS, 5);
-  HideRange(ID_RINGS, 5);
 
-  /* a last crouch, and away */
-  PlayMusic(SFX_TRIBUTE);
-  for (t = 0; t < EXIT_FRAMES; t++, frame++) {
-    CardAnim_Frame();
-    Reset(&p);
-    if (t < 6) {
-      s32 down = EaseOut(t, 6);
-
-      p.y = Mix(RELEASE_Y, RELEASE_Y + 16, down);
-      p.sx = Mix(256, 280, down);
-      p.sy = Mix(256, 232, down);
-      p.flap = Mix(0, 34, down);
+    /* ---- each monster is strengthened: a soft flash shows the new numbers */
+    if (t == AT_REVEAL) {
+      HideRange(ID_SPARKS, SPARK_COUNT);
+      CardAnim_Hide(ID_BURST);
+      CardAnim_RevealBoard();
     }
-    else {
-      s32 gone = (t - 6) * (t - 6) * 256 / 49;
+    if (t >= AT_REVEAL && t < AT_END - 8) {
+      u16 age = t - AT_REVEAL;
 
-      p.y = RELEASE_Y + 16 - (gone > 512 ? 260 : gone * 130 / 256);
-      p.sx = 224;
-      p.sy = 296;
-      p.flap = -30;
-      p.hop = t - 6;
-      Feathers(t - 6, CENTER_X, RELEASE_Y);
-      Dust(CENTER_X, RELEASE_Y + 36, t - 6, EXIT_FRAMES - 6);
+      if (age <= 12)
+        CardAnim_TintBoard(age < 4 ? WHITE : TEAL,
+                           age < 4 ? CardAnim_Lerp(5, 0, age, 4) : CardAnim_Lerp(0, 9, age - 4, 8));
+      for (i = 0; i < ctx->targetCount; i++) {
+        s16 x = ctx->targets[i].x;
+        s16 y = ctx->targets[i].y;
+        s16 ring = Mix(80, 320, EaseOut(age, 18));
+        s16 grow = Mix(64, 256, EaseOut(age, 8));
+
+        if (age < 18)
+          CardAnim_AffineSprite(ID_RINGS + i, x, y, 32, 32, TILE_RING, PAL_FX,
+                                age > 6 ? CARD_ANIM_BLEND : 0, MTX_RINGS + i,
+                                ring, ring * 3 / 4, 0);
+        else
+          CardAnim_Hide(ID_RINGS + i);
+        if (age < 26)
+          CardAnim_AffineSprite(ID_PLUS + i, x, y - Mix(0, 18, EaseOut(age, 26)), 16, 16,
+                                TILE_PLUS, PAL_FX, 0, MTX_PLUS + i, grow, grow, 0);
+        else
+          CardAnim_Hide(ID_PLUS + i);
+      }
     }
-    Character(&p);
-    Rays(CENTER_X, RELEASE_Y, CardAnim_Lerp(300, 0, t, EXIT_FRAMES), frame * 4);
+
+    /* a few feathers come loose on the strong stroke and as it leaves */
+    if (t >= AT_LEAVE)
+      Feathers(t - AT_LEAVE, CENTER_X, RELEASE_Y);
+    else if (t >= AT_RELEASE)
+      Feathers(t - AT_RELEASE, CENTER_X, RELEASE_Y);
   }
   HideCharacter();
+  HideRange(ID_PLUS, 5);
+  HideRange(ID_RINGS, 5);
 }

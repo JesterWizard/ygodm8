@@ -5,7 +5,6 @@ extern const u16 gHourglassAnimPalette[16];
 extern const struct CardAnimGfx gHourglassAnimRays;
 extern const struct CardAnimGfx gHourglassAnimRing;
 extern const struct CardAnimGfx gHourglassAnimShadow;
-extern const struct CardAnimGfx gHourglassAnimPuff;
 extern const struct CardAnimGfx gHourglassAnimStarSmall;
 extern const struct CardAnimGfx gHourglassAnimStarBig;
 extern const struct CardAnimGfx gHourglassAnimFeather;

@@ -3,7 +3,7 @@
 
 The character is cut out of the card's own art at run time, so only the
 outlines of its parts are stored here: they are traced below in art pixels
-(the art is 80x80). The small effect sprites (glow, dust, sparks) are drawn
+(the art is 80x80). The small effect sprites (glow, rings, sparks) are drawn
 by this script.
 
 Usage: gen_hourglass_gfx.py [preview.png [art.png]]   (run from the
@@ -112,16 +112,6 @@ def shadow():
     return img
 
 
-def puff():
-    img = canvas(16, 16)
-    for cx, cy, r in ((5, 10, 4.5), (11, 10, 4), (8, 7, 4.5)):
-        disc(img, cx, cy, r + 1, r + 1, 12)
-    for cx, cy, r in ((5, 10, 4.5), (11, 10, 4), (8, 7, 4.5)):
-        disc(img, cx, cy, r, r, 13)
-    disc(img, 7, 6, 2.5, 2, 5)
-    return img
-
-
 def star(radius, color):
     img = canvas(16, 16)
     for y in range(16):
@@ -163,7 +153,7 @@ def plus():
 
 
 GRAPHICS = [
-    ("Rays", rays()), ("Ring", ring()), ("Shadow", shadow()), ("Puff", puff()),
+    ("Rays", rays()), ("Ring", ring()), ("Shadow", shadow()),
     ("StarSmall", star(5, 4)), ("StarBig", star(8, 15)),
     ("Feather", feather()), ("Plus", plus()),
 ]
