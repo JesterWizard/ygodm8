@@ -3641,7 +3641,13 @@ g7CompletedTargets:
     .incbin "baserom.gba", 0x106D48, 0x65
     .global gCyclonLaserTargets
 gCyclonLaserTargets:
-    .incbin "baserom.gba", 0x106DAD, 0x9F
+    .incbin "baserom.gba", 0x106DAD, 0x73
+    .4byte CopyBytesRamResident+1
+    .incbin "baserom.gba", 0x106E24, 0x4
+    .4byte CopyBytesRomResident+1
+    .incbin "baserom.gba", 0x106E2C, 0x10
+    .4byte InstallRamResidentByteHelpers+1
+    .incbin "baserom.gba", 0x106E40, 0xC
 
 .section .ow_entities
     .global gEmptyTextboxTiles
