@@ -1,4 +1,5 @@
 #include "global.h"
+#include "mods.h"
 
 
 void RefreshScrollbarAndCursorGraphics (u8);
@@ -179,6 +180,9 @@ void DrawDeckCardsByDisplayMode (void) {
 
 u8 IsCardWithinDeckQuantityLimit (u16 cardId) {
   u8 qty = GetDeckCardQty(cardId);
+#if MOD_NO_BAN_LIST
+  return 1;
+#endif
   if (IsCardIdInTerminatedList(cardId, gTerminatedCardListB) == 1) {
     if (qty)
       return 0;

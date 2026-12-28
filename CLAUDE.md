@@ -6,6 +6,12 @@ byte-comparable baseline. The custom game lives on `master` (`src_custom/`,
 LynJump, manifests) — **do not reintroduce it here**, and do not merge this branch
 back wholesale; cherry-pick matching fixes instead.
 
+## The `mods` branch
+
+`mods` is this tree plus the mods being ported from `master`. Mods are allowed
+here only when gated by `include/mods.h`, so the default build stays retail.
+Read [docs/mods.md](docs/mods.md) first.
+
 ## Hard rules
 
 - **`make compare` must stay green.** It rebuilds from clean and checks

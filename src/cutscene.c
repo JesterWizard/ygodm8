@@ -1,4 +1,5 @@
 #include "global.h"
+#include "mods.h"
 
 extern const signed short sin_cos_table[]; //TODO: move to header
 
@@ -514,7 +515,11 @@ void StartCutscene (u8 cutscene) {
       RunPegasusBeforeCreditsCutscene();
       break;
     case INTRO_CUTSCENE:
+#if MOD_SKIP_OPENING
+      SetFlag(0x8); // the new-game script then goes straight to free roam
+#else
       RunFullIntroCutscene();
+#endif
       break;
   }
   REG_DISPCNT = 0;
