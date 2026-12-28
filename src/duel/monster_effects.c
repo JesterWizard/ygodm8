@@ -1589,16 +1589,26 @@ static void EffectFGD(void)
     }
 }
 
+#if MOD_CARD_ANIMATIONS
+/* An animated effect speaks for itself: no text box. */
+static void ApplyAnimatedEffect (void)
+{
+    SetCardEffectTextType(0);
+    SetCardInfo(gMonEffect.id); /* drawing the board looks up other cards */
+    gMonEffects[gCardInfo.monsterEffect]();
+}
+
+#endif
 void ActivateMonsterEffect (void)
 {
     ResetCardEffectTextData();
     SetCardEffectTextType(2);
     SetCardInfo(gMonEffect.id);
 #if MOD_CARD_ANIMATIONS
-    /* an animated effect speaks for itself: no text box */
-    if (PlayCardAnimation(gMonEffect.id, gTurnZones[gMonEffect.row][gMonEffect.zone]))
-        SetCardEffectTextType(0);
-    SetCardInfo(gMonEffect.id); /* redrawing the board looks up other cards */
+    if (PlayCardAnimation(gMonEffect.id, gTurnZones[gMonEffect.row][gMonEffect.zone],
+                          ApplyAnimatedEffect))
+        return;
+    SetCardInfo(gMonEffect.id);
 #endif
     gMonEffects[gCardInfo.monsterEffect]();
 }

@@ -60,6 +60,8 @@ int GetFieldCardXCoord(unsigned char col, unsigned char row);
 int GetFieldCardScrolledYCoord(unsigned char col, unsigned char row);
 void PlayMusic(int);
 void UpdateDuelGfxExceptField(void);
+void RefreshAllFieldMiniCardsAndOam(void);
+extern u16 gMiniCardTileOffsets[];
 
 struct CardAnimEntry {
   u16 cardId;
@@ -428,6 +430,25 @@ void CardAnim_TintBoard(u16 color, u8 amount) {
   TintColors(gPaletteBuffer + 256, (u16 *)OBJ_PLTT, EFFECT_PALETTE * 16, color, amount);
 }
 
+/* The cards were redrawn into the buffers when the effect ran; copy their
+   tiles (32x32, 8bpp, 2D mapping) to sprite memory. */
+void CardAnim_RevealBoard(void) {
+  u8 i;
+  u8 row;
+
+  for (i = 0; i < OAM_CARDS; i++) {
+    u32 offset;
+
+    if (gFixedZones[i / MAX_ZONES_IN_ROW][i % MAX_ZONES_IN_ROW]->id == CARD_NONE)
+      continue;
+    offset = gMiniCardTileOffsets[i] * TILE_SIZE_4BPP;
+    for (row = 0; row < 4; row++)
+      CpuCopy32(gBgVram.cbb4 + offset + row * 32 * TILE_SIZE_4BPP,
+                (u8 *)OBJ_VRAM0 + offset + row * 32 * TILE_SIZE_4BPP,
+                8 * TILE_SIZE_4BPP);
+  }
+}
+
 /* The duel screen keeps the field cards' rows in gOamBuffer, so they are
    moved by the change from the last offset. */
 static void MoveCards(s16 delta) {
@@ -490,7 +511,8 @@ static struct CardAnimPoint CardCenter(struct DuelCard *zone) {
   return point;
 }
 
-static void Play(const struct CardAnimEntry *entry, struct DuelCard *source) {
+static void Play(const struct CardAnimEntry *entry, struct DuelCard *source,
+                 void (*apply)(void)) {
   struct CardAnimContext ctx;
   u16 saved[CARD_ANIM_SPRITES * 3];
   u16 cursor[OAM_CURSOR_ENTRIES];
@@ -527,7 +549,10 @@ static void Play(const struct CardAnimEntry *entry, struct DuelCard *source) {
   REG_DISPCNT = DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
   REG_BLDCNT = 0x2400; /* what half transparent sprites show: BG2, backdrop */
   REG_BLDALPHA = 0x0808;
-  /* anything slow happens while nothing is moving yet */
+  /* anything slow happens while nothing is moving yet. The effect runs now
+     too, but its result stays off the screen until the script reveals it. */
+  apply();
+  RefreshAllFieldMiniCardsAndOam();
   entry->prepare(&ctx);
   for (i = 0; i <= FADE_STEPS; i++) {
     CardAnim_Frame();
@@ -551,7 +576,7 @@ static void Play(const struct CardAnimEntry *entry, struct DuelCard *source) {
   UpdateDuelGfxExceptField();
 }
 
-u8 PlayCardAnimation(u16 cardId, struct DuelCard *source) {
+u8 PlayCardAnimation(u16 cardId, struct DuelCard *source, void (*apply)(void)) {
   u8 i;
 
   /* The AI runs effects with text hidden to see what they would do. A link
@@ -560,7 +585,7 @@ u8 PlayCardAnimation(u16 cardId, struct DuelCard *source) {
     return FALSE;
   for (i = 0; i < ARRAY_COUNT(sCardAnims); i++) {
     if (sCardAnims[i].cardId == cardId) {
-      Play(&sCardAnims[i], source);
+      Play(&sCardAnims[i], source, apply);
       return TRUE;
     }
   }

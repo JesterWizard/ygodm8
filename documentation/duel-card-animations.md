@@ -24,9 +24,10 @@ Hourglass of Life is the first card.
 
 1. The card is turned face up.
 2. The info bar and cursor disappear and the board turns a deep teal.
-3. The card's animation plays.
-4. The board's colours return and the effect happens, without its text box:
-   the animation says what happened.
+3. The card's animation plays. Partway through, the board shows the effect's
+   result (for Hourglass of Life, the new ATK and DEF as the rings appear).
+4. The board's colours return. There is no text box: the animation says what
+   happened.
 
 Hourglass of Life: the winged hourglass from the card art bursts out of the
 card, lands with a wobble and throws its wings open, flaps while its sand runs
@@ -64,6 +65,12 @@ A monster effect with an animation has its text box skipped in
 `ActivateMonsterEffect`, so an effect that needs the box to explain itself
 should show it some other way.
 
+The effect itself runs while preparing, through the `apply` argument of
+`PlayCardAnimation`; the script calls `CardAnim_RevealBoard` when its result
+should appear. So an animated effect must only change the duel's state, with no
+screens of its own, and must not add or remove cards from the field (only the
+tiles of the cards are copied at the reveal).
+
 | Call | Use |
 |---|---|
 | `CardAnim_LoadArt`, `CardAnim_ArtPixel` | Unpack the card art, and repaint it (the draining sand). |
@@ -75,6 +82,7 @@ should show it some other way.
 | `CardAnim_Sprite` | Place a sprite by its centre. |
 | `CardAnim_AffineSprite` | The same, with separate width and height scale (squash and stretch) and rotation. |
 | `CardAnim_Hide` | Remove a sprite. |
+| `CardAnim_RevealBoard` | Show the field cards as the effect left them. |
 | `CardAnim_TintBoard`, `CardAnim_Shake` | Colour flashes and screen shake. |
 | `CardAnim_Lerp`, `CardAnim_Sin`, `CardAnim_Cos` | Movement. |
 

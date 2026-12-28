@@ -639,12 +639,15 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
   }
   HideRange(ID_SPARKS, SPARK_COUNT);
 
-  /* each monster is strengthened */
+  /* each monster is strengthened: the new numbers show in a flash */
   PlayMusic(SFX_HEAL_LP);
+  CardAnim_RevealBoard();
   for (t = 0; t < BLESS_FRAMES; t++, frame++) {
     u8 phase = (t % BEAT_FRAMES) * 256 / BEAT_FRAMES;
 
     CardAnim_Frame();
+    CardAnim_TintBoard(t < 6 ? WHITE : TEAL,
+                       t < 6 ? CardAnim_Lerp(8, 0, t, 6) : CardAnim_Lerp(0, 9, t - 6, 8));
     Reset(&p);
     p.y = RELEASE_Y + CardAnim_Cos(phase) * 5 / 256;
     p.flap = CardAnim_Sin(phase) * 24 / 256;

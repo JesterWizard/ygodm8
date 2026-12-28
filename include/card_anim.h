@@ -9,8 +9,11 @@ struct DuelCard;
 
 /* Plays the animation registered for this card, if any, and says whether it
    did. Call it when the card's effect is activated, before the effect changes
-   the board; source is the zone holding the card. */
-u8 PlayCardAnimation(u16 cardId, struct DuelCard *source);
+   the board; source is the zone holding the card. apply carries out the
+   effect: an animation calls it itself, so that the script can reveal the
+   result at the right moment. It must only change the duel's state (no text
+   or screens of its own). */
+u8 PlayCardAnimation(u16 cardId, struct DuelCard *source, void (*apply)(void));
 
 /* The player's choice of animation speed: 0, 1 or 2. */
 u8 CardAnim_Speed(void);
@@ -109,6 +112,8 @@ void CardAnim_UploadLayer(u16 cardId, u8 *art, const struct CardAnimLayer *layer
 
 /* ---- screen ---------------------------------------------------------- */
 
+/* Shows the field cards as the effect left them. */
+void CardAnim_RevealBoard(void);
 /* Blends the board towards a colour: 0 is untouched, 16 is that colour. */
 void CardAnim_TintBoard(u16 color, u8 amount);
 /* Moves the board and its cards down by this many pixels. */
