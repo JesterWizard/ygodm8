@@ -1,4 +1,6 @@
 #include "global.h"
+#include "mods.h"
+#include "ui_mods.h"
 extern const unsigned char gFacedownCardTiles[]; //facedown card tiles
 extern const unsigned char gCardLockIconTile[]; //card lock tile (E symbol)
 extern const unsigned char gMiniCardPalette[]; //mini-card palette
@@ -891,10 +893,18 @@ static void CopyMiniCardPaletteToPaletteBufferOffset256 (void) {
 }
 
 int GetFieldCardXCoord (unsigned char arg0, unsigned char arg1) {
+#if MOD_OPPONENT_HAND_SCROLL
+  if (arg1 == OPPONENT_HAND_ROW)
+    arg1 = 4;
+#endif
   return gSpriteOffsetTable5[arg1][arg0];
 }
 
 int GetFieldCardScrolledYCoord (unsigned char arg0_unused, unsigned char arg1) {
+#if MOD_OPPONENT_HAND_SCROLL
+  if (arg1 == OPPONENT_HAND_ROW)
+    return (signed short)(0x20 - gBG2VOFS);
+#endif
   return (signed short)(gBg2OffsetTable[arg1] - gBG2VOFS);
 }
 
@@ -966,6 +976,10 @@ void RefreshAllFieldMiniCardsAndOam (void) {
     for (j = 0; j < 5; j++)
       if (gFixedZones[i][j]->id != CARD_NONE)
         SetFieldMiniCardOam(j, i);
+#if MOD_OPPONENT_HAND_SCROLL
+  if (gDuelCursor.currentY == OPPONENT_HAND_ROW)
+    DrawOpponentHand();
+#endif
 }
 
 void UpdateAllFieldMiniCardOamPositions (void) {
@@ -974,6 +988,10 @@ void UpdateAllFieldMiniCardOamPositions (void) {
     for (j = 0; j < 5; j++)
       if (gFixedZones[i][j]->id != CARD_NONE)
         SetFieldMiniCardOam(j, i);
+#if MOD_OPPONENT_HAND_SCROLL
+  if (gDuelCursor.currentY == OPPONENT_HAND_ROW)
+    DrawOpponentHand();
+#endif
 }
 
 

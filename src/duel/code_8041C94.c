@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ui_mods.h"
 #include "mods.h"
 
 static CONST_DATA unsigned char gTrapTextA[] = _(
@@ -45,7 +46,11 @@ static CONST_DATA unsigned char gBoardActionTable[][5] = {
   {1, 1, 1, 0, 2},
   {1, 1, 1, 1, 0}
 };
-static CONST_DATA unsigned char gBg2OffsetThresholdsB[] = {76, 92, 92, 92, 138};
+static CONST_DATA unsigned char gBg2OffsetThresholdsB[] = {76, 92, 92, 92, 138,
+#if MOD_OPPONENT_HAND_SCROLL
+  OPPONENT_HAND_VOFS,
+#endif
+};
 static CONST_DATA signed short gBg2OffsetThresholds[] = {76, 92, 92, 92, 138};
 static CONST_DATA unsigned char gDigitCharStrings[] = _("0123456789　");
 static CONST_DATA unsigned char gText_Facedown[] = _(
@@ -206,6 +211,12 @@ void ResetBackgroundRowToHandRow (void) {
 
 void AdjustBackgroundForCursorRowChange (u8 arg0, u8 arg1) {
   gDuelBackgroundRow = arg1;
+#if MOD_OPPONENT_HAND_SCROLL /* the table stops at the player's hand */
+  if (arg0 == OPPONENT_HAND_ROW || arg1 == OPPONENT_HAND_ROW) {
+    ScrollForOpponentHand(arg0, arg1);
+    return;
+  }
+#endif
   switch (gBoardActionTable[arg0][arg1]) {
     case 0:
       UpdateBoardCursorOam();
@@ -269,11 +280,16 @@ void AdjustBackgroundForCursorRowChange (u8 arg0, u8 arg1) {
 //   FlushDuelBoardGfx();
 // }
 
+#if MOD_OPPONENT_HAND_SCROLL
+#define CURSOR_CARD CardAtCursor(gDuelCursor.currentY, gDuelCursor.currentX)
+#else
+#define CURSOR_CARD gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]
+#endif
 void DisplayCardInfoBar (void) {
   if (CanPlayerSeeCard(gDuelCursor.currentY, gDuelCursor.currentX) == 1) {
-    gStatMod.card = gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id;
+    gStatMod.card = CURSOR_CARD->id;
     gStatMod.field = gDuel.field;
-    gStatMod.stage = GetFinalStage(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
+    gStatMod.stage = GetFinalStage(CURSOR_CARD);
     SetFinalStat(&gStatMod);
   }
   else {

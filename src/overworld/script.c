@@ -1,4 +1,6 @@
 #include "global.h"
+#include "mods.h"
+#include "ui_mods.h"
 #include "common-chax.h"
 
 static void RunScriptLoop (struct ScriptCtx*);
@@ -353,6 +355,13 @@ void ExecuteScriptCommand(struct ScriptCtx *script)
             CmdConditionCheck(script, script->currentScript.start[script->pointer + 1]);
             script->pointer += 2;
             break;
+#if MOD_MILLENNIUM_TRACKER
+        case 'B': /* item, owned */
+            SetMillenniumItemOwned(script->currentScript.start[script->pointer + 1],
+                                   script->currentScript.start[script->pointer + 2]);
+            script->pointer += 3;
+            break;
+#endif
         }
         break;
     case 0x7C:

@@ -521,10 +521,26 @@ static u8 ProcessInput (void) {
     return WALK_LEFT;
   if (gPressedButtons & DPAD_RIGHT)
     return WALK_RIGHT;
-  if (gRepeatedOrNewButtons & SELECT_BUTTON)
+  if (gRepeatedOrNewButtons & SELECT_BUTTON) {
+#if MOD_ANTE_VIEWER
+    if (TryAnteViewer()) {
+      OverworldLoadGraphics();
+      PlayOverworldMusic();
+      return UNK0;
+    }
+#endif
     return START_MENU;
-  if (gRepeatedOrNewButtons & START_BUTTON)
+  }
+  if (gRepeatedOrNewButtons & START_BUTTON) {
+#if MOD_DECK_VIEWER
+    if (TryDeckViewer()) {
+      OverworldLoadGraphics();
+      PlayOverworldMusic();
+      return UNK0;
+    }
+#endif
     return START_MENU;
+  }
   if (gRepeatedOrNewButtons & L_BUTTON)
     return START_MENU;
   return UNK0;
@@ -999,6 +1015,9 @@ void LoadSpriteGraphics (void) {
 #if MOD_DUEL_ICON
   DrawDuelIcons();
 #endif
+#if MOD_SHINY_ZONES
+  DrawShinySparkles();
+#endif
 }
 
 void SetOamEntryPositionWithOffset (struct OamData* arg0, u8 arg1, u8 arg2) {
@@ -1018,6 +1037,9 @@ void RefreshOverworldSpritesWithoutAnimation (void) {
 #if MOD_DUEL_ICON
   DrawDuelIcons();
 #endif
+#if MOD_SHINY_ZONES
+  DrawShinySparkles();
+#endif
   SetVBlankCallback(RefreshOverworldOffsetsAndOamOnVBlank);
   WaitForVBlank();
   CpuFastCopy(gBgVram.cbb4, (void*)0x6010000, 0x4000);
@@ -1036,6 +1058,9 @@ void RefreshOverworldSpritesAfterMovement (void) {
   WriteAllObjectSpriteAndShadowOam();
 #if MOD_DUEL_ICON
   DrawDuelIcons();
+#endif
+#if MOD_SHINY_ZONES
+  DrawShinySparkles();
 #endif
   SetVBlankCallback(RefreshOverworldOffsetsAndOamOnVBlank);
   WaitForVBlank();

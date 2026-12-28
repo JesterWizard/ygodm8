@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ui_mods.h"
 #include "packed_data.h"
 #include "mods.h"
 
@@ -322,7 +323,10 @@ static inline u8 IsObjectRightOfFrontTileInline (int y, int x) {
   return 0;
 }
 
-static s8 GetObjectIdInFrontOfPlayer (u8 x, u8 y, u8 playerDirection) {
+#if !(MOD_DECK_VIEWER || MOD_ANTE_VIEWER)
+static
+#endif
+s8 GetObjectIdInFrontOfPlayer (u8 x, u8 y, u8 playerDirection) {
   u8 i, objExists;
   for (i = 1; i < 15; i++) {
     switch (playerDirection) {
@@ -362,6 +366,10 @@ void TryTalking (void) {
   u8 temp = gOverworld.objects[0].x + gHorizontalDisplacements[gOverworld.objects[0].direction];
   u8 temp2 = gOverworld.objects[0].y + gMoveDeltaY8[gOverworld.objects[0].direction];
   objId = GetObjectIdInFrontOfPlayer(temp, temp2, gOverworld.objects[0].direction);
+#if MOD_SHINY_ZONES
+  if (objId == -1 && TryShinyZone(temp, temp2))
+    return;
+#endif
   if (objId == -1)
     return;
   PlayMusic(SFX_DIALOGUE);
