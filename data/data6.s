@@ -1,4 +1,5 @@
     .section .data
+.ifndef PACK_DATA
     .global gOverworldEntitySprites //overworld sprite pointers
 gOverworldEntitySprites:
     .4byte YugiUnused_todo
@@ -154,6 +155,7 @@ gOverworldEntitySprites:
     .4byte s150
     .4byte s151
     .4byte YugiWithMillenniumPuzzle
+.endif
     .global gMapTilesets
 gMapTilesets:
     .4byte gDataPtr_082ADCAC
@@ -217,6 +219,7 @@ gMapTilesets:
     .4byte gDataPtr_082ADCAC
     .4byte gDataPtr_084B6D88
     .4byte gDataPtr_084C0880
+.ifndef PACK_DATA
     .global gLowLayerTilemaps
 gLowLayerTilemaps:
     .4byte gDataPtr_082B6628
@@ -280,6 +283,8 @@ gLowLayerTilemaps:
     .4byte gDataPtr_082B6628
     .4byte gDataPtr_084BF6A0
     .4byte gDataPtr_084C8DDC
+.endif
+.ifndef PACK_DATA
     .global gHighLayerTilemaps
 gHighLayerTilemaps:
     .4byte gDataPtr_082B6E28
@@ -343,6 +348,7 @@ gHighLayerTilemaps:
     .4byte gDataPtr_082B6E28
     .4byte gDataPtr_084BFEA0
     .4byte gDataPtr_084C95DC
+.endif
     .global gMapPaletteTable
 gMapPaletteTable:
     .4byte gDataPtr_082B7628
@@ -406,6 +412,7 @@ gMapPaletteTable:
     .4byte gDataPtr_082B7628
     .4byte gDataPtr_084C06A0
     .4byte gDataPtr_084C9DDC
+.ifndef PACK_DATA
     .global gMapCollisions
 gMapCollisions:
     .4byte gDataPtr_084E3814
@@ -469,6 +476,7 @@ gMapCollisions:
     .4byte gDataPtr_084E3814
     .4byte gDataPtr_085F3614
     .4byte gDataPtr_085F8114
+.endif
 
 
 

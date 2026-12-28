@@ -1,5 +1,6 @@
 #include "global.h"
 
+#ifndef PACK_DATA /* packed by tools/mods/pack_rom_data.py */
 const unsigned char YugiUnused_todo[] = INCBIN_U8("src/overworld/entities/yugi_unused.4bpp");
 const unsigned char Yugi[] = INCBIN_U8("src/overworld/entities/yugi.4bpp");
 const unsigned char Atem[] = INCBIN_U8("src/overworld/entities/atem.4bpp");
@@ -163,6 +164,7 @@ const unsigned char Butterfly[] = INCBIN_U8("src/overworld/entities/butterfly.4b
 const unsigned char s150[] = INCBIN_U8("src/overworld/entities/150.4bpp");
 const unsigned char s151[] = INCBIN_U8("src/overworld/entities/151.4bpp");
 const unsigned char YugiWithMillenniumPuzzle[] = INCBIN_U8("src/overworld/entities/yugi_with_millennium_puzzle.4bpp");
+#endif
 const unsigned char ShadowTiles[] = INCBIN_U8("src/overworld/entities/shadow.4bpp");
 static const unsigned char Unknown_82A902C[] = INCBIN_U8("src/overworld/entities/unknown_82A902C.4bpp");
 const unsigned char ReactionBubbleTiles[] = INCBIN_U8("src/overworld/entities/reaction_bubbles.4bpp");
