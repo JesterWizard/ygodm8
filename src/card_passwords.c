@@ -1,4 +1,7 @@
 #include "global.h"
+#include "mods.h"
+#include "ui_mods.h"
+#include "money.h"
 
 #define NUM_PASSWORD_DIGITS 8
 
@@ -893,6 +896,10 @@ void CardPasswordMain (void)
     SearchForMatchingCard();
     if (sPasswordData.result == RESULT_MATCH)
     {
+#if MOD_PASSWORD_FEEDBACK
+        ShowPasswordResult(TRUE);
+        RemoveMoney(1000);
+#endif
         SetCardInfo(sPasswordData.cardId);
         PlayMusic(SFX_CODE_ENTRY_SUCCESS);
         ShowCardDetailView();
@@ -904,6 +911,10 @@ void CardPasswordMain (void)
     CheckForSpecialPassword1();
     if (sPasswordData.result == RESULT_MATCH)
     {
+#if MOD_PASSWORD_FEEDBACK
+        ShowPasswordResult(TRUE);
+        RemoveMoney(1000);
+#endif
         if (!CheckSpecialPasswordFlag1(sPasswordData.cardId))
         {
             ApplySpecialPasswordFlag1(sPasswordData.cardId);
@@ -918,11 +929,20 @@ void CardPasswordMain (void)
     CheckForSpecialPassword2();
     if (sPasswordData.result == RESULT_MATCH)
     {
+#if MOD_PASSWORD_FEEDBACK
+        ShowPasswordResult(TRUE);
+        RemoveMoney(1000);
+#endif
         ApplySpecialPasswordFlag2(sPasswordData.cardId);
         TryPlaySuccessSfx(sPasswordData.cardId);
     }
     else
+    {
+#if MOD_PASSWORD_FEEDBACK
+        ShowPasswordResult(FALSE);
+#endif
         PlayMusic(SFX_FORBIDDEN);
+    }
 
     end:
     FadeInBlendEffect();

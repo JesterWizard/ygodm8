@@ -1,5 +1,7 @@
 #include "global.h"
 #include "packed_data.h"
+#include "mods.h"
+#include "ui_mods.h"
 #include <limits.h>
 
 extern const u16 gRomData_001[]; // reaction bubble tile num
@@ -994,6 +996,9 @@ void LoadSpriteGraphics (void) {
   SortOverworldObjectsByY();
   LoadAllObjectFrameTilesAndReactions();
   WriteAllObjectSpriteAndShadowOam();
+#if MOD_DUEL_ICON
+  DrawDuelIcons();
+#endif
 }
 
 void SetOamEntryPositionWithOffset (struct OamData* arg0, u8 arg1, u8 arg2) {
@@ -1010,6 +1015,9 @@ void SetOamPriorityFromCollisionTile (struct OamData* arg0, u16 arg1) {
 void RefreshOverworldSpritesWithoutAnimation (void) {
   SortOverworldObjectsByY();
   WriteAllObjectSpriteAndShadowOam();
+#if MOD_DUEL_ICON
+  DrawDuelIcons();
+#endif
   SetVBlankCallback(RefreshOverworldOffsetsAndOamOnVBlank);
   WaitForVBlank();
   CpuFastCopy(gBgVram.cbb4, (void*)0x6010000, 0x4000);
@@ -1026,6 +1034,9 @@ void RefreshOverworldSpritesAfterMovement (void) {
   UpdateScreenShakeBackgroundOffsets();
   SortOverworldObjectsByY();
   WriteAllObjectSpriteAndShadowOam();
+#if MOD_DUEL_ICON
+  DrawDuelIcons();
+#endif
   SetVBlankCallback(RefreshOverworldOffsetsAndOamOnVBlank);
   WaitForVBlank();
   CpuFastCopy(gBgVram.cbb4, (void*)0x6010000, 0x4000);
