@@ -35019,15 +35019,51 @@ gPalette48Colors:
 
     .global gDataBlock_1862
 gDataBlock_1862:
-    .incbin "baserom.gba", 0xA524F0, 0x38
+    .incbin "baserom.gba", 0xA524F0, 0x14
+    .4byte ROM_BASE+0xFA35D0
+    .incbin "baserom.gba", 0xA52508, 0x4
+    .4byte ROM_BASE+0xFA35E8
+    .incbin "baserom.gba", 0xA52510, 0x4
+    .4byte ROM_BASE+0xFA3600
+    .incbin "baserom.gba", 0xA52518, 0x4
+    .4byte ROM_BASE+0xFA3618
+    .incbin "baserom.gba", 0xA52520, 0x8
 
     .global gDataBlock_1863
 gDataBlock_1863:
-    .incbin "baserom.gba", 0xA52528, 0x10
+    .incbin "baserom.gba", 0xA52528, 0x4
+    .4byte ROM_BASE+0xFA3638
+    .incbin "baserom.gba", 0xA52530, 0x8
 
     .global gDataBlock_1864
 gDataBlock_1864:
-    .incbin "baserom.gba", 0xA52538, 0xE0
+    .incbin "baserom.gba", 0xA52538, 0x4
+    .4byte ROM_BASE+0xFA3778
+    .incbin "baserom.gba", 0xA52540, 0xC
+    .4byte ROM_BASE+0xFA3780
+    .incbin "baserom.gba", 0xA52550, 0xC
+    .4byte ROM_BASE+0xFA3788
+    .incbin "baserom.gba", 0xA52560, 0xC
+    .4byte ROM_BASE+0xFA3790
+    .incbin "baserom.gba", 0xA52570, 0xC
+    .4byte ROM_BASE+0xFA3798
+    .incbin "baserom.gba", 0xA52580, 0xC
+    .4byte ROM_BASE+0xFA37A0
+    .incbin "baserom.gba", 0xA52590, 0xC
+    .4byte ROM_BASE+0xFA37A8
+    .incbin "baserom.gba", 0xA525A0, 0xC
+    .4byte ROM_BASE+0xFA37B0
+    .incbin "baserom.gba", 0xA525B0, 0xC
+    .4byte ROM_BASE+0xFA37B8
+    .incbin "baserom.gba", 0xA525C0, 0xC
+    .4byte ROM_BASE+0xFA37C0
+    .incbin "baserom.gba", 0xA525D0, 0xC
+    .4byte ROM_BASE+0xFA37C8
+    .incbin "baserom.gba", 0xA525E0, 0xC
+    .4byte ROM_BASE+0xFA37D0
+    .incbin "baserom.gba", 0xA525F0, 0xC
+    .4byte ROM_BASE+0xFA37D8
+    .incbin "baserom.gba", 0xA52600, 0x18
 
     .global gLzTilesC
 gLzTilesC:
