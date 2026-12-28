@@ -42,3 +42,6 @@ _kernel_malloc_ewram gMillenniumItemsOwned, 8
 _kernel_malloc_ewram gNarrowProseBuffer, 0x400
 _kernel_malloc_ewram gNarrowWrapBuffer, 0x400
 _kernel_malloc_ewram gNarrowPageStarts, 0x24
+_kernel_malloc_ewram gShopPackView, 4
+_kernel_malloc_ewram gShopPackStock, 0x10
+_kernel_malloc_ewram gShopPackSavedCursor, 4

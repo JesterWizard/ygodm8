@@ -100,7 +100,7 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_FAST_AI` | The opponent simulates fewer actions per decision: one destination zone, direct and face-down attacks scored without a simulation, at most 16 other simulations. | `fast_ai` |
 | `MOD_VOICE_PORTRAITS` | The opponent's portrait shows with their turn-start line. | `show_duel_voice_portraits` |
 | `MOD_NARROW_FONT` | Card descriptions use a narrower font, re-wrapped to fit more per page. | `card_description_font` |
-
+| `MOD_SHOP_PACKS` | R in the buy shop swaps single cards for 16 packs; a pack gives five random cards from its list. Lists, names and prices are in `tools/mods/card_pack_manifest.json` (then run `tools/mods/build_card_packs.py`). | `enable_shop_card_pack_view` |\n
 `documentation/` and `.claude/` are copied from `old-mods` and describe it
 except where a page says otherwise.
 

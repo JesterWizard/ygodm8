@@ -38,6 +38,7 @@
 #define MOD_FAST_AI                  1 /* the opponent thinks faster */
 #define MOD_VOICE_PORTRAITS          1 /* the opponent's face beside their turn-start line */
 #define MOD_NARROW_FONT              1 /* card descriptions in a narrower font */
+#define MOD_SHOP_PACKS               1 /* R in the buy shop: card packs */
 #else
 #define MOD_FASTER_WALKING 0
 #define MOD_SKIP_OPENING 0
@@ -70,6 +71,7 @@
 #define MOD_FAST_AI 0
 #define MOD_VOICE_PORTRAITS 0
 #define MOD_NARROW_FONT 0
+#define MOD_SHOP_PACKS 0
 #endif
 
 #define MOD_WALK_STEPS 2
