@@ -5100,15 +5100,15 @@ gDataPtr_080B0E10:
     .incbin "baserom.gba", 0xB0E10, 0x2
     .global gDataPtr_080B0E12
 gDataPtr_080B0E12:
-    .incbin "baserom.gba", 0xB0E12, 0x4
-    .4byte ROM_BASE+0x680000
+    .incbin "baserom.gba", 0xB0E12, 0x6
+    .4byte ROM_BASE+0xE00868
     .global gDataPtr_080B0E1A
-gDataPtr_080B0E1A:
-    .incbin "baserom.gba", 0xB0E1A, 0xC
-    .4byte ROM_BASE+0x700000
-    .incbin "baserom.gba", 0xB0E2A, 0xC
-    .4byte ROM_BASE+0x780000
-    .incbin "baserom.gba", 0xB0E3A, 0xA
+gDataPtr_080B0E1A = . - 2
+    .incbin "baserom.gba", 0xB0E1C, 0xC
+    .4byte ROM_BASE+0xE00870
+    .incbin "baserom.gba", 0xB0E2C, 0xC
+    .4byte ROM_BASE+0xE00878
+    .incbin "baserom.gba", 0xB0E3C, 0x8
     .global gDirectSlashFramesA
 gDirectSlashFramesA:
     .incbin "baserom.gba", 0xB0E44, 0x4
