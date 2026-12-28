@@ -237,3 +237,24 @@ Blind spots to close before a PASS:
   classified. Pointer-typed tables (song data, title groups) need owner types.
 - Two SoundMainRAM code words (0x080589FC, 0x08058A04) match symbols by
   coincidence and are code, not data; they are not yet in the reviewed list.
+
+## Status after the screen tests
+
+Random button schedules now drive the shifted build through menus, the naming
+screen, the cutscenes and the sound data. Each run is compared frame by frame
+with retail on video and IWRAM hashes.
+
+- Title-screen run (`boot_shifted.py --frames 900`): every frame matches.
+- Eight 3,000-frame and 24 10,000-frame seeded runs: every frame matches.
+- Fixes in this pass (all `make compare` green): the naming-screen mode-icon
+  tables, the track-stream pointers after 0xB2/0xB3 (5,885 unaligned words),
+  the sprite-record pointers at 0x08AAE07C/0x08AAE08C, and the cutscene OAM
+  source table at 0x08A52500-0x08A52600.
+
+Static counts after these fixes: relocated=43523, fixed-symbol=1330,
+fixed-other=1430, other=5893, relocated-mirror=1. The `other` count is the
+unaligned track pointers: the word classifier splits them. They are correctly
+relocated, because the runtime checks pass.
+
+Not covered yet: screens and inputs beyond these random schedules, the 0x09
+window words, and the rest of the unclassified fixed-other words.
