@@ -196,6 +196,91 @@ void DeckMenuMain (void) {
   SetDeckMenuVBlankCallbackForMode(2);
 }
 
+#if MOD_DECK_VIEWER
+/* The deck screen over someone else's cards: sort and inspect, no moving. */
+static void ShowViewedCardDetails (void) {
+  SetCardInfo(GetSelectedCardWithOffset(2));
+  PlayMusic(SFX_SELECT);
+#if MOD_CARD_DETAIL_NAV
+  gCardDetailNav = CARD_NAV_DECK;
+#endif
+  ShowCardDetailView();
+#if MOD_CARD_DETAIL_NAV
+  gCardDetailNav = CARD_NAV_NONE;
+#endif
+  RefreshDeckMenuDisplay(0);
+  RefreshDeckMenuDisplay(2);
+  SetDeckMenuVBlankCallbackForMode(1);
+  LoadVRAMForDeckMenu();
+  SetDeckMenuVBlankCallbackForMode(3);
+}
+
+void DeckMenuMainReadOnly (void) {
+  unsigned keepProcessing = 1;
+  DeckMenuDefaultSort();
+  InitDeckMenuDisplay();
+  while (keepProcessing) {
+    switch (ProcessInput()) {
+      case DPAD_UP:
+        RefreshDeckMenuAfterMoveUp();
+        RefreshDeckMenuGraphicsAfterCursorMove();
+        SetDeckMenuVBlankCallbackForMode(4);
+        break;
+      case DPAD_UP | R_BUTTON:
+        RefreshDeckMenuAfterMoveUp10();
+        RefreshDeckMenuGraphicsAfterCursorMove();
+        SetDeckMenuVBlankCallbackForMode(4);
+        break;
+      case DPAD_DOWN:
+        RefreshDeckMenuAfterMoveDown();
+        RefreshDeckMenuGraphicsAfterCursorMove();
+        SetDeckMenuVBlankCallbackForMode(4);
+        break;
+      case DPAD_DOWN | R_BUTTON:
+        RefreshDeckMenuAfterMoveDown10();
+        RefreshDeckMenuGraphicsAfterCursorMove();
+        SetDeckMenuVBlankCallbackForMode(4);
+        break;
+      case L_BUTTON:
+        ToggleDeckDisplayModeAndRefresh();
+        RefreshDeckMenuGraphicsAfterCursorMove();
+        SetDeckMenuVBlankCallbackForMode(4);
+        break;
+      case NEW_A_BUTTON:
+        ShowViewedCardDetails();
+        break;
+      case NEW_B_BUTTON:
+        keepProcessing = 0;
+        PlayMusic(SFX_CANCEL);
+        break;
+      case NEW_START_BUTTON:
+        RunDeckSortingMenu();
+        RefreshDeckMenuDisplay(7);
+        SetDeckMenuVBlankCallbackForMode(9);
+        ReloadDeckCharblocksAfterSortMenu();
+        break;
+      case NEW_SELECT_BUTTON:
+        ToggleDeckSortModeAndRefresh();
+        RefreshDeckMenuDisplay(6);
+        PlayMusic(SFX_SELECT);
+        SetDeckMenuVBlankCallbackForMode(8);
+        ReloadDeckCharblocksAfterSortToggle();
+        break;
+      default:
+        RefreshDeckMenuDisplay(5);
+        EmptyFunc_801F62C();
+        SetDeckMenuVBlankCallbackForMode(5);
+        break;
+    }
+  }
+  RunPlayerDeckTask(8);
+  RefreshDeckMenuDisplay(1);
+  RunTrunkTask(9);
+  EmptyFunc_801F5EC();
+  SetDeckMenuVBlankCallbackForMode(2);
+}
+#endif
+
 static unsigned short ProcessInput (void) {
   unsigned char i;
   unsigned short mask;

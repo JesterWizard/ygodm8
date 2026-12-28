@@ -32,6 +32,8 @@
 #define MOD_OWNED_FIRST_SORT         1 /* owned cards first in shop and trunk sorts */
 #define MOD_SHINY_ZONES              1 /* one-time card pickups on the overworld */
 #define MOD_MILLENNIUM_TRACKER       1 /* the seven Millennium Items on the status screen */
+#define MOD_DECK_VIEWER              1 /* START facing a duelist shows their deck */
+#define MOD_ANTE_VIEWER              1 /* SELECT facing a duelist shows their ante pools */
 #else
 #define MOD_FASTER_WALKING 0
 #define MOD_SKIP_OPENING 0
@@ -58,6 +60,8 @@
 #define MOD_OWNED_FIRST_SORT 0
 #define MOD_SHINY_ZONES 0
 #define MOD_MILLENNIUM_TRACKER 0
+#define MOD_DECK_VIEWER 0
+#define MOD_ANTE_VIEWER 0
 #endif
 
 #define MOD_WALK_STEPS 2

@@ -40,6 +40,10 @@ extern u8 gMillenniumItemsOwned[8];
 void SetMillenniumItemOwned(u8 item, u8 owned);
 void DrawMillenniumTracker(void);
 
+/* MOD_DECK_VIEWER and MOD_ANTE_VIEWER: FALSE if no duelist is faced. */
+bool8 TryDeckViewer(void);
+bool8 TryAnteViewer(void);
+
 /* State the two mods above keep in SRAM; copy is 0 or 1. */
 void ResetModSaveData(void);
 void SaveModData(u32 copy);

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "mods.h"
 
 
 static void LoadStartMenuGraphics (void);
@@ -244,3 +245,10 @@ static void InitStartMenuData (void) {
   InitTrunkData();
   InitDeckData();
 }
+
+#if MOD_ANTE_VIEWER
+/* The start menu's window setup, for the ante list drawn over its background. */
+void StartMenuWindowsVBlank (void) {
+  VBlankCbStartMenuDisplay();
+}
+#endif
