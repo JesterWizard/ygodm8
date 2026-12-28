@@ -131,9 +131,13 @@ Residue (what the check still reports):
 Static (`shift_check.py` at 0x00800000):
 
 ```
-relocated=35067  relocated-mirror=1  fixed-symbol=4  fixed-other=3869  other=0
-reviewed-fixed-symbol=157  reviewed-fixed-other=29053
+relocated=37394  relocated-mirror=1  fixed-symbol=1372  fixed-other=3382  other=0
+reviewed-fixed-symbol=157  reviewed-fixed-other=25845
 ```
+
+(Counts after the runtime-driven fixes below. `fixed-symbol` rose because the
+interior labels created for those fixes are now symbols; their unconverted
+pointer candidates are in the unreviewed count.)
 
 `fixed-symbol=4` are code literals that must stay literal until the C is
 changed (gTargetedSlashState x2, gLinkDuelSpriteGroupIndices,
@@ -163,16 +167,44 @@ now written as `ROM_MIRROR_BASE+0x54368`).
 - `tools/decomp/shiftable/boot_shifted.py` runs retail and the shifted image
   through the same input for 900 frames and compares video and IWRAM hashes.
 
-Result: FAILS. The shifted image boots and runs init. Video matches retail for
-frames 0-9, then the screen stays blank, and retail shows the title by frame
-~150. The first IWRAM difference is frame 5. The shifted run never reaches
-`InitializeInterruptHandlers` on the same schedule (retail copies IntrMain to
-IWRAM there). Causes not yet found.
+Result: FAILS, first difference at frame 636 (was frame 5). Video and IWRAM
+match retail for frames 0-635; the first difference is a pointer read.
+
+Method (lockstep): run retail and shifted cores one instruction at a time with
+the same key schedule, compare canonical PCs, and on the first split print the
+registers. The unrelocated value is then traced to the data word that holds it.
+
+Pointers the runtime test found and fixed (each byte-identical, `make compare`
+green after each step):
+- `MPlayOpen` wrote the MPlayMain Thumb address as a literal integer. MPlayMain
+  is now a symbol in `asm/code_80584B4.s`.
+- Two words of the SoundMainRAM blob are Thumb code, not pointers (0x08C91976
+  and 0x0849C601 at blob offsets 0x64 and 0x6C). They are back to retail bytes.
+  The harness hashes IWRAM 0x03000064 raw (`IWRAM_RAW`, set by boot_shifted.py).
+- `gTitleSpriteTiles`, the title sprite group table (6 struct pointers, 6
+  sub-sprite pointers), the song table (`gSongInfoTable`, 2274 pointers), and
+  the pointer table at 0x08D2915C (41 pointers) are now references.
+
+Why the value-based review is not a gate: `reviewed_residue.txt` lists 25,845
+fixed-other words as data, judged by value. Many of them are real pointers.
+About 5,900 of them sit in the song table, and the runtime test reads them. The
+static check passing does not show the shifted build is correct.
+
+Converting every candidate (the `fixed-symbol` set, 1,240 fields) moved the
+first difference earlier, to frame 629, so that set is not all pointers. A
+clustered bulk conversion (9,215 fields) broke byte identity through label
+placement, and was reverted.
 
 Blind spots to close before a PASS:
+- The reviewed "data" list (`reviewed_residue.txt`) accepted real pointers. It
+  is not a gate; the runtime check is. Do not regenerate it to make the static
+  check pass.
 - `shift_check` ignores retail words in the 0x09 window except mirror
   relocations. 90 retail words in 0x09 match a symbol through the mirror; most
   look like coincidences, but none has been checked.
-- Interior pointers into data blobs that the value test accepted as data. The
-  runtime test found three (all in SoundMainRAM); more may exist.
-- The 3,869 run words are unclassified.
+- The runtime check covers only the title screen (900 frames, Start/A
+  presses). Pointers on other screens are untested.
+- The 3,382 unreviewed fixed-other words and 1,372 fixed-symbol words are not
+  classified. Pointer-typed tables (song data, title groups) need owner types.
+- Two SoundMainRAM code words (0x080589FC, 0x08058A04) match symbols by
+  coincidence and are code, not data; they are not yet in the reviewed list.
