@@ -4315,7 +4315,10 @@ gDataPtr_08493D68:
     .incbin "baserom.gba", 0x493D68, 0x8124
     .global gDataPtr_0849BE8C
 gDataPtr_0849BE8C:
-    .incbin "baserom.gba", 0x49BE8C, 0x800
+    .incbin "baserom.gba", 0x49BE8C, 0x775
+    .global gDataPtr_0849C601
+gDataPtr_0849C601:
+    .incbin "baserom.gba", 0x49C601, 0x8B
     .global gDataPtr_0849C68C
 gDataPtr_0849C68C:
     .incbin "baserom.gba", 0x49C68C, 0x800
@@ -35410,7 +35413,10 @@ gMusicPlayerInfoTable:
     .incbin "baserom.gba", 0xAFBD0C, 0xD8
     .global gSongInfoTable
 gSongInfoTable:
-    .incbin "baserom.gba", 0xAFBDE4, 0x22D37C
+    .incbin "baserom.gba", 0xAFBDE4, 0x195B92
+    .global gDataPtr_08C91976
+gDataPtr_08C91976:
+    .incbin "baserom.gba", 0xC91976, 0x977EA
     .4byte gDataPtr_08AF44C8
     .incbin "baserom.gba", 0xD29164, 0x2190
     .global gDataPtr_08D2B2F4

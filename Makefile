@@ -65,6 +65,12 @@ LDSCRIPT     := ldscript.ld
 # image is padded to ROM_BASE + 16 MiB so retail stays the default.
 ROM_BASE     ?= 0x08000000
 ROM_PAD_TO   := $(shell printf '0x%X' $$(( $(ROM_BASE) + 0x1000000 )))
+# Retail code refers to ROM data through the 0x09xxxxxx mirror of the 16 MiB
+# chip. A shifted image refers to the same bytes through 0x08xxxxxx, because
+# the mirror is past the shifted image. ROM_MIRROR is 0x01000000 for retail
+# and 0 for a shifted image, so the literal is 0x09 in retail and 0x08 when shifted.
+ROM_MIRROR   := $(if $(filter 0x08000000,$(ROM_BASE)),0x01000000,0)
+ROM_MIRROR_BASE := $(shell printf '0x%X' $$(( $(ROM_BASE) + $(ROM_MIRROR) )))
 ROM_BASE_STAMP := $(BUILD_DIR)/rom_base.txt
 
 C_SRCS := $(wildcard $(C_SUBDIR)/*.c $(C_SUBDIR)/*/*.c $(C_SUBDIR)/*/*/*.c)
@@ -96,6 +102,22 @@ $(ROM_BASE_STAMP): FORCE
 baserom.gba:
 	@test -f $@ || (echo "error: baserom.gba is required — place a clean retail ROM dump in the project root" >&2; exit 1)
 
+# Bootable shifted image (task 7): links the ROM at SHIFT_BASE, then wraps it
+# with a header and jump stub so the BIOS can boot from 0x08000000. The
+# shifted build is written to shiftable-work/, and the default ROM is rebuilt
+# at the retail origin afterwards.
+SHIFT        ?= 0x00800000
+SHIFT_BASE   := $(shell printf '0x%X' $$(( 0x08000000 + $(SHIFT) )))
+SHIFTED_ROM  := shiftable-work/ygodm8_shifted.gba
+
+# Always rebuilt: the image depends on every object, so it is not a file rule.
+shifted-rom: FORCE
+	@mkdir -p shiftable-work
+	$(MAKE) ROM_BASE=$(SHIFT_BASE) $(ROM)
+	cp $(ROM) shiftable-work/ygodm8_shift_image.gba
+	python3 tools/decomp/shiftable/make_boot_stub.py shiftable-work/ygodm8_shift_image.gba $(SHIFTED_ROM) --shift $(SHIFT)
+	$(MAKE) ROM_BASE=0x08000000 $(ROM)
+
 compare: clean $(ROM)
 	sha1sum -c $(BUILD_NAME).sha1
 
@@ -108,7 +130,7 @@ $(ROM): $(ELF) | tools-rules
 
 $(ELF): $(ALL_OBJS) $(LDSCRIPT) generated/card_counts.ld $(ROM_BASE_STAMP)
 	@echo "LINK    $@"
-	cd $(BUILD_DIR) && $(LD) --defsym=ROM_BASE=$(ROM_BASE) -T ../$(LDSCRIPT) -T ../generated/card_counts.ld -Map ../$(MAP) -o ../$@ $(patsubst $(BUILD_DIR)/%,%,$(ALL_OBJS)) $(LIB)
+	cd $(BUILD_DIR) && $(LD) --defsym=ROM_BASE=$(ROM_BASE) --defsym=ROM_MIRROR_BASE=$(ROM_MIRROR_BASE) -T ../$(LDSCRIPT) -T ../generated/card_counts.ld -Map ../$(MAP) -o ../$@ $(patsubst $(BUILD_DIR)/%,%,$(ALL_OBJS)) $(LIB)
 
 $(C_BUILDDIR)/%.o: $(C_SUBDIR)/%.c include/constants/card_ids.h | tools/preproc/preproc
 	@echo "CC      $<"
@@ -270,7 +292,7 @@ $(DATA_ASM_BUILDDIR)/%.o: $(DATA_ASM_SUBDIR)/%.s baserom.gba
 $(C_BUILDDIR)/card.o: $(CARD_RENDER_ASSETS)
 $(C_BUILDDIR)/overworld/entities/entities.o: $(OVERWORLD_ENTITY_TILES) src/overworld/entities/palette.gbapal
 
-.PHONY: all clean compare
+.PHONY: all clean compare shifted-rom
 
 clean:
 	rm -rf $(BUILD_DIR)
