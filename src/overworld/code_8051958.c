@@ -85,26 +85,17 @@ static CONST_DATA signed short gDisplacementX[] = {
   [DIRECTION_DOWN] = -1,
   [DIRECTION_LEFT] = 0,
   [DIRECTION_UP] = 1,
-  [DIRECTION_RIGHT] = -1
-};
-
-//unused?
-static signed short sE0E40C[] = {
-  0, 1, -1, 0, 1
+  [DIRECTION_RIGHT] = -1,
+  0, 1, -1, 0, 1 // diagonals
 };
 
 static CONST_DATA signed short gDisplacementY[] = {
   [DIRECTION_DOWN] = -1,
   [DIRECTION_LEFT] = -1,
   [DIRECTION_UP] = -1,
-  [DIRECTION_RIGHT] = 0
+  [DIRECTION_RIGHT] = 0,
+  0, 0, 1, 1, 1 // diagonals
 };
-/*
-//unused?
-static signed short sE0E41E[] = {
-  0, 0, 1, 1, 1
-};
-*/
 extern s16 gMoveOffsetX9[3][9];
 extern s16 gMoveOffsetY9[3][9];
 
