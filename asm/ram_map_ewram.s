@@ -28,3 +28,6 @@ SET_DATA UsedFreeEwramSpaceTop, FreeEwramSpaceBottom
     .set UsedFreeEwramSpaceTop, UsedFreeEwramSpaceTop & ~3
     SET_ARRAY \name, UsedFreeEwramSpaceTop, \size
 .endm
+
+@ mods build only (include/card_anim.h); the retail ROM never touches it
+_kernel_malloc_ewram gCardAnimSpeed, 4

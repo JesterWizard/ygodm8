@@ -1595,7 +1595,9 @@ void ActivateMonsterEffect (void)
     SetCardEffectTextType(2);
     SetCardInfo(gMonEffect.id);
 #if MOD_CARD_ANIMATIONS
-    PlayCardAnimation(gMonEffect.id, gTurnZones[gMonEffect.row][gMonEffect.zone]);
+    /* an animated effect speaks for itself: no text box */
+    if (PlayCardAnimation(gMonEffect.id, gTurnZones[gMonEffect.row][gMonEffect.zone]))
+        SetCardEffectTextType(0);
     SetCardInfo(gMonEffect.id); /* redrawing the board looks up other cards */
 #endif
     gMonEffects[gCardInfo.monsterEffect]();

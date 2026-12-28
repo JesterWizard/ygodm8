@@ -25,13 +25,22 @@ Hourglass of Life is the first card.
 1. The card is turned face up.
 2. The info bar and cursor disappear and the board turns a deep teal.
 3. The card's animation plays.
-4. The board's colours return, and the effect and its text happen as usual.
+4. The board's colours return and the effect happens, without its text box:
+   the animation says what happened.
 
 Hourglass of Life: the winged hourglass from the card art bursts out of the
 card, lands with a wobble and throws its wings open, flaps while its sand runs
 down, crouches, spins back to a full top, slams down, sends sparks to each of
-the owner's monsters, and flies off leaving feathers. It runs for about seven
-seconds.
+the owner's monsters, and flies off leaving feathers. It runs for about five
+seconds at normal speed.
+
+### Speed
+
+The duel B menu has a fourth entry under Discard, `Anim x1`. Pressing A on it
+cycles x1, x1.5 and x2 and keeps the menu open. The choice lasts until the game
+is powered off (the save format is unchanged). A faster speed shows fewer of a
+script's frames, so scripts need no changes; unpacking the card art takes the
+same time at any speed.
 
 ## Adding a Card
 
@@ -47,6 +56,10 @@ Animations are built from the card's own art.
    the owner's monsters).
 3. Declare it in `include/card_anim.h` and add a line to `sCardAnims` in
    `src/mods/card_anim.c`.
+
+A monster effect with an animation has its text box skipped in
+`ActivateMonsterEffect`, so an effect that needs the box to explain itself
+should show it some other way.
 
 | Call | Use |
 |---|---|
@@ -80,7 +93,8 @@ the same call where its effect is dispatched, with its own zone as `source`.
 | Script interface | `include/card_anim.h` |
 | Hourglass of Life script | `src/mods/card_anim_hourglass.c` |
 | Hourglass of Life parts and sprites (generator and output) | `tools/mods/gen_hourglass_gfx.py`, `src/mods/card_anim_hourglass_gfx.c` |
-| Hook for monster effects | `ActivateMonsterEffect` in `src/duel/monster_effects.c` |
+| Speed entry in the duel B menu | `src/duel/code_80421CC.c` (`gCardAnimSpeed` in `asm/ram_map_ewram.s`) |
+| Hook for monster effects, text skip | `ActivateMonsterEffect` in `src/duel/monster_effects.c` |
 
 ## TODO
 

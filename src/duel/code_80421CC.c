@@ -1,10 +1,15 @@
 #include "global.h"
+#include "mods.h"
+#include "card_anim.h"
 
 //TODO: rename to something other than B menu
 enum B_MenuOption {
   B_MENU_DETAILS,
   B_MENU_TURN_END,
-  B_MENU_DISCARD
+  B_MENU_DISCARD,
+#if MOD_CARD_ANIMATIONS
+  B_MENU_ANIM_SPEED, /* the free bottom right place */
+#endif
 };
 
 enum MonsterAction {
@@ -51,30 +56,51 @@ static CONST_DATA unsigned char gText_DetailsTurnEndDiscard[] = _(
     "ディテール" "ターン終わり" "すてる"
 );
 
-static CONST_DATA unsigned short gTileClearOffsetsB[] = {0xE844, 0xE8C4, 0xE85C};
+static CONST_DATA unsigned short gTileClearOffsetsB[] = {
+  0xE844, 0xE8C4, 0xE85C,
+#if MOD_CARD_ANIMATIONS
+  0xE8DC,
+#endif
+};
 
 static CONST_DATA enum B_MenuOption gNextUpB_MenuOption[] = {
   [B_MENU_DETAILS] = B_MENU_DETAILS,
   [B_MENU_TURN_END] = B_MENU_DETAILS,
-  [B_MENU_DISCARD] = B_MENU_DISCARD
+  [B_MENU_DISCARD] = B_MENU_DISCARD,
+#if MOD_CARD_ANIMATIONS
+  [B_MENU_ANIM_SPEED] = B_MENU_DISCARD,
+#endif
 };
 
 static CONST_DATA enum B_MenuOption gNextDownB_MenuOption[] = {
   [B_MENU_DETAILS] = B_MENU_TURN_END,
   [B_MENU_TURN_END] = B_MENU_TURN_END,
+#if MOD_CARD_ANIMATIONS
+  [B_MENU_DISCARD] = B_MENU_ANIM_SPEED,
+  [B_MENU_ANIM_SPEED] = B_MENU_ANIM_SPEED
+#else
   [B_MENU_DISCARD] = B_MENU_TURN_END
+#endif
 };
 
 static CONST_DATA enum B_MenuOption gNextRightB_MenuOption[] = {
   [B_MENU_DETAILS] = B_MENU_DISCARD,
+#if MOD_CARD_ANIMATIONS
+  [B_MENU_TURN_END] = B_MENU_ANIM_SPEED,
+  [B_MENU_ANIM_SPEED] = B_MENU_ANIM_SPEED,
+#else
   [B_MENU_TURN_END] = B_MENU_DISCARD,
+#endif
   [B_MENU_DISCARD] = B_MENU_DISCARD
 };
 
 static CONST_DATA enum B_MenuOption gNextLeftB_MenuOption[] = {
   [B_MENU_DETAILS] = B_MENU_DETAILS,
   [B_MENU_TURN_END] = B_MENU_TURN_END,
-  [B_MENU_DISCARD] = B_MENU_DETAILS
+  [B_MENU_DISCARD] = B_MENU_DETAILS,
+#if MOD_CARD_ANIMATIONS
+  [B_MENU_ANIM_SPEED] = B_MENU_TURN_END,
+#endif
 };
 
 static CONST_DATA unsigned char gText_AttackDefendTributeEffect[] = __(
@@ -127,6 +153,9 @@ static CONST_DATA unsigned char gDigitCharStringsB[] = __("0123456789　"); //di
 static void InitBMenu (unsigned char);
 static void UpdateBMenuHighlight (unsigned char);
 static void InitMonsterActionMenu (unsigned char);
+#if MOD_CARD_ANIMATIONS
+static void DrawAnimSpeed (void);
+#endif
 static void UpdateMonsterActionMenuHighlight (unsigned char);
 
 
@@ -191,6 +220,16 @@ void BMenuMain (void) {
       WaitForVBlank();
       FlushDuelTextboxTiles();
     }
+#if MOD_CARD_ANIMATIONS
+    else if ((gNewButtons & A_BUTTON) && cursorState == B_MENU_ANIM_SPEED) {
+      /* the menu stays open so the new speed can be read */
+      PlayMusic(SFX_SELECT);
+      CardAnim_NextSpeed();
+      DrawAnimSpeed();
+      WaitForVBlank();
+      FlushDuelTextboxTiles();
+    }
+#endif
     else if (gNewButtons & A_BUTTON) {
       switch (cursorState) {
         case B_MENU_DETAILS:
@@ -368,6 +407,13 @@ static void InitBMenu (unsigned char arg0) {
   ConvertU16ToDigitBuffer(cardsLeft, DIGIT_FLAG_NONE);
   for (i = 0; i < 2; i++)
     ((union N*)&gBgVram)->b[0x74CA - i] = gDigitBufferU16[4 - i] + 65 | 0x3000;
+#if MOD_CARD_ANIMATIONS
+  for (i = 0; i < 10; i++) {
+    SetTileInTileMapBuffer(i + 17, 3, 0xE800, gTrunkTileIndexTable[i] + 228 | tileBase);
+    SetTileInTileMapBuffer(i + 17, 4, 0xE800, gTrunkTileIndexTable[i] + 230 | tileBase);
+  }
+  DrawAnimSpeed();
+#endif
   UpdateBMenuHighlight(arg0);
   WaitForVBlank();
   FlushDuelTextboxTiles();
@@ -379,9 +425,18 @@ static void InitBMenu (unsigned char arg0) {
   REG_WINOUT = 31;
 }
 
+#if MOD_CARD_ANIMATIONS
+/* this file's .rodata is discarded, hence CONST_DATA */
+static CONST_DATA unsigned char sAnimSpeedLabels[3][11] = {"Anim x1   ", "Anim x1.5 ", "Anim x2   "};
+
+static void DrawAnimSpeed (void) {
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x9C80, sAnimSpeedLabels[CardAnim_Speed()], 0x901);
+}
+
+#endif
 static void UpdateBMenuHighlight (unsigned char arg0) {
   unsigned char i;
-  for (i = 0; i < 3; i++) {
+  for (i = 0; i < ARRAY_COUNT(gTileClearOffsetsB); i++) {
     if (arg0 != i) {
       gVr.b[gTileClearOffsetsB[i] / 2 + 1] = 0x7000;
       gVr.b[gTileClearOffsetsB[i] / 2 + 2] = 0x7000;

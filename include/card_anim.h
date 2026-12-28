@@ -7,10 +7,14 @@
 
 struct DuelCard;
 
-/* Plays the animation registered for this card, if any. Call it when the
-   card's effect is activated, before the effect changes the board; source is
-   the zone holding the card. */
-void PlayCardAnimation(u16 cardId, struct DuelCard *source);
+/* Plays the animation registered for this card, if any, and says whether it
+   did. Call it when the card's effect is activated, before the effect changes
+   the board; source is the zone holding the card. */
+u8 PlayCardAnimation(u16 cardId, struct DuelCard *source);
+
+/* The player's choice of animation speed: 0, 1 or 2. */
+u8 CardAnim_Speed(void);
+void CardAnim_NextSpeed(void);
 
 /* ---- for animation scripts ------------------------------------------- */
 

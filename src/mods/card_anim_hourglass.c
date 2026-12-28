@@ -270,7 +270,7 @@ static void Feathers(u16 t, s16 x, s16 y) {
   u8 i;
 
   for (i = 0; i < FEATHERS; i++) {
-    s16 age = t - i * 7;
+    s16 age = t - i * 5;
     s16 side = i & 1 ? 1 : -1;
 
     if (age < 0 || age > 56)
@@ -342,18 +342,18 @@ static void PaintSand(u8 *art, const struct Sand *s, u8 state) {
 
 /* ---- the script ------------------------------------------------------ */
 
-#define CHARGE_FRAMES 22
+#define CHARGE_FRAMES 18
 #define POP_FRAMES 20
-#define LAND_FRAMES 36
-#define BEAT_FRAMES 20
+#define LAND_FRAMES 24
+#define BEAT_FRAMES 14
 #define BEATS 3 /* one for each step of the sand */
-#define CROUCH_FRAMES 16
-#define SPIN_FRAMES 32
+#define CROUCH_FRAMES 12
+#define SPIN_FRAMES 26
 #define DROP_FRAMES 6
-#define SLAM_FRAMES 30
-#define SEND_FRAMES 22
-#define BLESS_FRAMES 30
-#define EXIT_FRAMES 30
+#define SLAM_FRAMES 22
+#define SEND_FRAMES 18
+#define BLESS_FRAMES 24
+#define EXIT_FRAMES 22
 #define RELEASE_Y 54
 
 void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
@@ -469,7 +469,7 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
     p.y = CENTER_Y + wobble * 40 / 256;
     p.fold = Mix(150, 256, Overshoot(t, 14));
     p.flap = Mix(-28, 0, EaseOut(t, 10)) + Spring(t, LAND_FRAMES, 30, 14) * (t > 4);
-    p.hop = Arc(t - 2, 18, 16) * (t >= 2) + Arc(t - 20, 10, 5) * (t >= 20);
+    p.hop = Arc(t - 2, 18, 16) * (t >= 2) + Arc(t - 16, 8, 5) * (t >= 16);
     Character(&p);
     Burst(p.x, p.y, t, 20);
     Rays(p.x, p.y, 512, frame);
@@ -700,7 +700,7 @@ void CardAnim_HourglassOfLife(const struct CardAnimContext *ctx) {
   }
   HideCharacter();
   /* let the last feathers fall */
-  for (t = EXIT_FRAMES - 12; t < EXIT_FRAMES + 12; t++, frame++) {
+  for (t = EXIT_FRAMES - 12; t < EXIT_FRAMES; t++, frame++) {
     CardAnim_Frame();
     Feathers(t, CENTER_X, RELEASE_Y);
   }

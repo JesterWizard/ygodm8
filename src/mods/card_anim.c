@@ -37,13 +37,18 @@
 #define ART_COLORS 64
 /* the current screen shake, kept in scratch memory */
 #define SHAKE_STATE ((s16 *)(SCRATCH_TILES + 32 * 64 / 2))
+#define PACE_STATE ((u16 *)(SCRATCH_TILES + 32 * 64 / 2) + 1)
 
-#define FADE_STEPS 12
+/* Script frames shown per screen frame, in quarters: x1, x1.5 and x2. */
+#define SPEEDS 3
+
+#define FADE_STEPS 8
 #define TINT 9
 #define TINT_COLOR CARD_ANIM_RGB(1, 5, 8) /* a deep teal */
 
 extern u16 gOamBuffer[]; /* four halfwords per entry; the fourth is affine */
 extern const s16 sin_cos_table[];
+extern u8 gCardAnimSpeed; /* chosen in the duel B menu, until power off */
 extern u8 gSharedMem[];
 extern const u8 *gCardArts[];
 extern const u16 *gCardArtPalettes[];
@@ -406,12 +411,29 @@ void CardAnim_Shake(s8 offset) {
 
   MoveCards(offset - previous);
   *SHAKE_STATE = offset;
-  REG_BG2VOFS = gBG2VOFS - offset;
 }
 
+u8 CardAnim_Speed(void) {
+  return gCardAnimSpeed < SPEEDS ? gCardAnimSpeed : 0;
+}
+
+void CardAnim_NextSpeed(void) {
+  gCardAnimSpeed = (CardAnim_Speed() + 1) % SPEEDS;
+}
+
+/* A faster speed runs more of the script between the frames that are shown,
+   so scripts don't need to know about it. */
 void CardAnim_Frame(void) {
+  static const u8 sQuarters[SPEEDS] = {4, 6, 8};
+  u8 quarters = sQuarters[CardAnim_Speed()];
+
+  *PACE_STATE += 4;
+  if (*PACE_STATE < quarters)
+    return;
+  *PACE_STATE -= quarters;
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
+  REG_BG2VOFS = gBG2VOFS - *SHAKE_STATE;
 }
 
 static struct CardAnimPoint CardCenter(struct DuelCard *zone) {
@@ -461,6 +483,7 @@ static void Play(void (*play)(const struct CardAnimContext *), struct DuelCard *
   }
 
   *SHAKE_STATE = 0;
+  *PACE_STATE = 0;
   CardAnim_Frame();
   /* The board and the sprites only: the info bar and its window are off. */
   REG_DISPCNT = DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
@@ -488,17 +511,18 @@ static void Play(void (*play)(const struct CardAnimContext *), struct DuelCard *
   UpdateDuelGfxExceptField();
 }
 
-void PlayCardAnimation(u16 cardId, struct DuelCard *source) {
+u8 PlayCardAnimation(u16 cardId, struct DuelCard *source) {
   u8 i;
 
   /* The AI runs effects with text hidden to see what they would do. A link
      duel has two consoles that must stay in step. */
   if (gHideEffectText || gDuelType != DUEL_TYPE_INGAME)
-    return;
+    return FALSE;
   for (i = 0; i < ARRAY_COUNT(sCardAnims); i++) {
     if (sCardAnims[i].cardId == cardId) {
       Play(sCardAnims[i].play, source);
-      return;
+      return TRUE;
     }
   }
+  return FALSE;
 }
