@@ -83,53 +83,44 @@ struct Pose {
   s16 flare; /* how far each arm is swung out, in 256ths of a turn */
 };
 
-/* Where a point of the art is, once its arm (side -1 left, 1 right) has swung
-   out about the shoulder. */
-static struct CardAnimPoint OnArm(const struct Pose *p, s8 side, s16 artX,
-                                  s16 artY) {
-  struct CardAnimPoint point;
-  u8 angle = -side * p->flare;
-  s16 shoulderX = MID_X + side * 18;
-  s16 dx = artX - shoulderX;
-  s16 dy = artY - 22;
-  s16 x = shoulderX + (dx * CardAnim_Cos(angle) - dy * CardAnim_Sin(angle)) / 256;
-  s16 y = 22 + (dx * CardAnim_Sin(angle) + dy * CardAnim_Cos(angle)) / 256;
-
-  point.x = p->x + (x - MID_X) * p->size / 256;
-  point.y = p->y + (y - MID_Y) * p->size / 256;
-  return point;
-}
-
 static void Body(const struct Pose *p) {
-  u8 i;
-
   CardAnim_AffineSprite(ID_BODY, p->x, p->y + (32 - MID_Y) * p->size / 256, 32,
                         64, TILE_BODY, PAL_GOD, 0, MTX_BODY, p->size, p->size, 0);
-  for (i = 0; i < 2; i++) {
-    s8 side = i ? 1 : -1;
-    struct CardAnimPoint at = OnArm(p, side, MID_X + side * 24, 32);
-
-    CardAnim_AffineSprite(ID_ARMS + i, at.x, at.y, 32, 64,
-                          i ? TILE_ARM_R : TILE_ARM_L, PAL_GOD, 0, MTX_ARMS + i,
-                          p->size, p->size, -side * p->flare);
-  }
 }
 
-/* A fist on the end of its arm, or on its way to strike: out is 0 on the arm
-   and 256 where it lands, twice the size. Returns where it is. */
-static struct CardAnimPoint Fist(const struct Pose *p, u8 which, s32 out,
-                                 s8 toward, s16 lift) {
+/* An arm and its fist, moving as one from the shoulder (which 0 left, 1
+   right). swing is how far out and up it has turned, in 256ths of a turn; reach
+   stretches it toward the viewer. Returns where the fist is. */
+static struct CardAnimPoint Arm(const struct Pose *p, u8 which, s16 swing,
+                                s16 reach) {
   s8 side = which ? 1 : -1;
-  struct CardAnimPoint at = OnArm(p, side, MID_X + side * 25, which ? 62 : 64);
-  s16 size = CardAnim_Mix(p->size, 512, out);
+  u8 angle = -side * swing;
+  s16 cosine = CardAnim_Cos(angle);
+  s16 sine = CardAnim_Sin(angle);
+  s16 size = p->size * reach / 256;
+  s16 fistSize = size + (size - p->size) / 2; /* nearer, so larger */
+  s16 shoulderX = p->x + side * 18 * p->size / 256;
+  s16 shoulderY = p->y + (22 - MID_Y) * p->size / 256;
+  struct CardAnimPoint at;
+  s16 x;
+  s16 y;
 
-  at.y += lift;
-  at.x = CardAnim_Mix(at.x, CENTER_X + side * 36, out);
-  at.y = CardAnim_Mix(at.y, CENTER_Y + toward * 36, out);
+  /* the middle of the arm's part, from the shoulder */
+  x = side * 6;
+  y = 10;
+  CardAnim_AffineSprite(ID_ARMS + which,
+                        shoulderX + (x * cosine - y * sine) / 256 * size / 256,
+                        shoulderY + (x * sine + y * cosine) / 256 * size / 256, 32,
+                        64, which ? TILE_ARM_R : TILE_ARM_L, PAL_GOD, 0,
+                        MTX_ARMS + which, size, size, angle);
+  /* and of the fist's */
+  x = side * 7;
+  y = which ? 40 : 42;
+  at.x = shoulderX + (x * cosine - y * sine) / 256 * size / 256;
+  at.y = shoulderY + (x * sine + y * cosine) / 256 * size / 256;
   CardAnim_AffineSprite(ID_FISTS + which, at.x, at.y, 32, 32,
                         which ? TILE_FIST_R : TILE_FIST_L, PAL_GOD, 0,
-                        MTX_FISTS + which, size, size,
-                        -side * CardAnim_Mix(p->flare, 0, out));
+                        MTX_FISTS + which, fistSize, fistSize, angle);
   return at;
 }
 
@@ -245,19 +236,17 @@ void CardAnim_Obelisk(const struct CardAnimContext *ctx) {
     else if (t < AT_PUNCH) {
       s32 along = CardAnim_EaseInOut(t - AT_CHARGE, AT_PUNCH - AT_CHARGE - 3);
 
+      /* and it moves back, to have room to swing */
       p.flare = CardAnim_Mix(30, -6, along);
       p.size = CardAnim_Mix(288, 240, along);
-      p.y -= toward * CardAnim_Mix(0, 8, along);
+      p.y -= toward * CardAnim_Mix(0, 18, along);
     }
     else if (t < AT_LEAVE) {
       /* it throws its weight behind the blows */
       p.size = CardAnim_Mix(240, 256, CardAnim_EaseOut(t - AT_PUNCH, 8));
-      if (t < AT_SECOND + 14) {
-        p.y += toward * 8;
-        p.x += t < AT_SECOND ? -6 : 6;
-      }
-      else
-        p.y += toward * CardAnim_Mix(8, 0, CardAnim_EaseInOut(t - AT_SECOND - 14, 12));
+      p.y -= toward * (t < AT_SECOND + 14
+                         ? 18
+                         : CardAnim_Mix(18, 0, CardAnim_EaseInOut(t - AT_SECOND - 14, 12)));
     }
     else {
       s32 along = CardAnim_EaseInOut(t - AT_LEAVE, AT_END - AT_LEAVE - 4);
@@ -280,12 +269,11 @@ void CardAnim_Obelisk(const struct CardAnimContext *ctx) {
         s16 punch = t - (i ? AT_PUNCH : AT_SECOND);
         s32 out = punch < 6 ? CardAnim_EaseInOut(punch, 6)
                             : 256 - CardAnim_EaseInOut(punch - 10, 10);
-        s16 lift = 0; /* drawn back before it goes */
-        struct CardAnimPoint at;
-
-        if (t >= AT_CHARGE && punch < 0)
-          lift = -toward * CardAnim_Mix(0, 14, CardAnim_EaseOut(t - AT_CHARGE, 12));
-        at = Fist(&p, i, out, toward, lift);
+        /* all the way over the head, or straight down, whichever way the
+           other side is */
+        struct CardAnimPoint at =
+          Arm(&p, i, CardAnim_Mix(p.flare, toward < 0 ? 114 : 14, out),
+              CardAnim_Mix(256, 336, out));
 
         /* light gathers on it */
         if (t >= AT_CHARGE && punch < 6) {
