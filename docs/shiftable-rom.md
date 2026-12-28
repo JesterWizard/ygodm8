@@ -45,33 +45,55 @@ Words are attributed to their object through `ygodm8.map`, so data blobs
 ## Status (shift 0x00800000)
 
 ```
-relocated=26073  fixed-symbol=380  fixed-other=41697  other=0
+relocated=35017  fixed-symbol=207  fixed-other=32926  other=0
 ```
 
-Progress since the first measurement (relocated 7836, fixed-symbol 2875):
+`other = 0` holds, and `make compare` is byte-identical. The counts moved
+from `relocated=7836  fixed-symbol=2875  fixed-other=57439` at the first
+measurement.
 
-- Typed function-pointer tables (PR #216): 605 entries.
-- `gMapData` fields and the `Script` structs they reach (PR #217): 15865 fields.
-- `gNullScript` region (this change): the 588-record `Script` array at
-  `0x08F04040` (plus 31 records reached from it by flag pointers, validated
-  as `Script` records) is 1767 more fields. `gNullScript` itself is a
-  `struct Script` object, not a pointer.
+Converted so far (each is a `.4byte` reference, so the linker moves it):
 
-- `other = 0`: no byte changes beyond the pointer moves. The linker relocates
-  every reference that goes through a symbol.
-- `fixed-symbol = 380`:
-  - 368 are in data blobs (`data/data4.o` holds 334 of them; not yet decoded).
-  - 12 are in code-section objects:
-    - `asm/code_80584B4.o` (`0x08059210`): a literal pool hand-encoded as
-      `.byte` lines, holding `0x08AEA8D0`. The `.4byte` pool
-      conversion does not reach it.
-    - `src/duel/duel_main.o` (2): the table reads at `0x080C184B` and
-      `0x080C1844`, which stay literal (see below).
-    - `src/monster_attack_screen.o` (2): a pointer table inside a C object's
-      `.text` section.
-    - `src/card_passwords.o` (3) and `src/data/cards_data.o` (4): the cards
-      data words holding `0x08000000` may be a sentinel rather than a pointer
-      to ROM start. Needs a decision per table.
+- Typed function-pointer tables: 605 entries (PR #216).
+- `gMapData` and the `MapData`/`Script` structs it reaches: 15865 fields
+  (PR #217).
+- The 588-record `Script` array at `0x08F04040` plus 31 records reached from
+  it: 1767 fields (PR #218).
+- Deck records (`gDataBlock_0143`, 164 records of 44 bytes, four pointers
+  each): 656 fields.
+- Pointer tables whose runs are at least 16 words long and whose owners are
+  declared as pointer arrays in C (card text and graphics tables, duelist
+  table, sprite animation table, map tilesets, and similar): about 8200
+  fields. Targets inside `.4byte` regions get labels too.
+- The MP2K command tables `gRomPtr_57` (36) and `gXcmdTable` (12). Two asm
+  labels became `.global` (`ply_fine`, `ply_goto`), and one interior asm
+  address got a label (`_08058D3C`). No bytes changed.
+
+Residue (what the check still reports):
+
+- `fixed-symbol = 207`. 201 are single words whose value equals a symbol by
+  coincidence, such as `0x08040404` = `DecrementTempStage` in a graphics blob.
+  They stay as data. The rest are two-word pairs:
+  - `gNullScript` flags in two `Script` records (`0x08E7E020`, `0x08EFB48C`)
+    that no walk reaches. A `Script` pointer table in the 588-record array
+    refers to them.
+  - `gDataPtr_08070806` and `gDataPtr_08EE3CA4`/`08F0404C` pairs in data.
+  - `asm/code_80584B4.s` `0x08059210`: a hand-encoded `.byte` literal pool
+    holding `0x08AEA8D0`.
+- `fixed-other = 32926`:
+  - 29057 isolated words. Many fall in graphics, palette and music blobs,
+    where the high halfword of `u16` data often reads as `0x08xx`. They
+    look like coincidences, but this is not proven, and the check cannot
+    prove it either.
+  - 1143 runs of two or three words, and 182 runs of four to fifteen words.
+    These need owner types before any conversion.
+  - 4 runs of sixteen or more words. The largest is the `__clz_tab` byte
+    table (`0x08080808`), which is not a pointer table.
+  - 8200 targets are not inside an incbin piece. Some are code, which needs
+    `.global` symbols in the asm; the rest are inside `.4byte` regions, which
+    the converter labels only when the target starts an item it can anchor.
+  - Sentinel words equal to `0x08000000` (ROM header address) are now
+    excluded from symbol matching; they stay as data.
 
 ## What is blocking the rest
 
