@@ -559,7 +559,7 @@ _08058FB0: .4byte 0x84400004
 JumpViaR3: @ 0x0805920C
 	bx r3
 	.byte 0x00, 0x00
-	.byte 0xD0, 0xA8, 0xAE, 0x08
+	.4byte gRomPtr_58
 _08059214: .4byte 0x03007FF0
 _08059218: .4byte 0x68736D53
 
