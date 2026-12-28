@@ -35478,11 +35478,15 @@ gDataBlock_1933:
 gDataBlock_1934:
     .4byte 0
     .4byte 0
-    .incbin "baserom.gba", 0xAAE078, 0x10
+    .incbin "baserom.gba", 0xAAE078, 0x4
+    .4byte ROM_BASE+0xFA396C
+    .incbin "baserom.gba", 0xAAE080, 0x8
 
     .global gDataBlock_1935
 gDataBlock_1935:
-    .incbin "baserom.gba", 0xAAE088, 0x10
+    .incbin "baserom.gba", 0xAAE088, 0x4
+    .4byte ROM_BASE+0xFA39F4
+    .incbin "baserom.gba", 0xAAE090, 0x8
     .global gDataPtr_08AAE098
 gDataPtr_08AAE098:
     .incbin "baserom.gba", 0xAAE098, 0x960
