@@ -64,12 +64,6 @@ static const struct Show sShows[] = {
   {DARK_NECROFEAR, DRAWN(Necrofear), V_SOUL, GLOW_VIOLET, 0, 0},
   {CASTLE_OF_DARK_ILLUSIONS, DRAWN(Castle), V_DARK, GLOW_VIOLET, F_SHAKE, 0},
   {BECKON_TO_DARKNESS, DRAWN(Beckon), V_GRAB, GLOW_VIOLET, 0, 0},
-  {HOUSE_OF_ADHESIVE_TAPE, DRAWN(Adhesive), V_GOO, GLOW_GOLD, 0, 0},
-  {EATGABOON, DRAWN(Eatgaboon), V_SNAP, GLOW_GREEN, F_SHAKE, 0},
-  {INVISIBLE_WIRE, DRAWN(Wire), V_WIRE, GLOW_BLUE, F_SHAKE, 0},
-  {ACID_TRAP_HOLE, DRAWN(AcidHole), V_POOL, GLOW_GREEN, 0, 0},
-  {WIDESPREAD_RUIN, DRAWN(Ruin), V_BLAST, GLOW_GOLD, F_SHAKE, 0},
-  {TORRENTIAL_TRIBUTE, DRAWN(Torrential), V_GEYSER, GLOW_BLUE, F_SHAKE, 0},
 };
 
 /* ---- layout ------------------------------------------------------------- */

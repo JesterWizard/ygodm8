@@ -104,6 +104,12 @@ static const struct CardAnimEntry sCardAnims[] = {
   {OOKAZI, CardAnim_PrepareBurn, CardAnim_Burn},
   {TREMENDOUS_FIRE, CardAnim_PrepareBurn, CardAnim_Burn},
   {RESTRUCTER_REVOLUTION, CardAnim_PrepareBurn, CardAnim_Burn},
+  {HOUSE_OF_ADHESIVE_TAPE, CardAnim_PrepareTrap, CardAnim_Trap},
+  {EATGABOON, CardAnim_PrepareTrap, CardAnim_Trap},
+  {INVISIBLE_WIRE, CardAnim_PrepareTrap, CardAnim_Trap},
+  {ACID_TRAP_HOLE, CardAnim_PrepareTrap, CardAnim_Trap},
+  {WIDESPREAD_RUIN, CardAnim_PrepareTrap, CardAnim_Trap},
+  {TORRENTIAL_TRIBUTE, CardAnim_PrepareTrap, CardAnim_Trap},
 };
 
 s16 CardAnim_Sin(u8 angle) {

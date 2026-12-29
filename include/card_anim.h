@@ -233,6 +233,8 @@ void CardAnim_PrepareBrain(const struct CardAnimContext *ctx);
 void CardAnim_Brain(const struct CardAnimContext *ctx);
 void CardAnim_PrepareBurn(const struct CardAnimContext *ctx);
 void CardAnim_Burn(const struct CardAnimContext *ctx);
+void CardAnim_PrepareTrap(const struct CardAnimContext *ctx);
+void CardAnim_Trap(const struct CardAnimContext *ctx);
 void CardAnim_PrepareHole(const struct CardAnimContext *ctx);
 void CardAnim_Hole(const struct CardAnimContext *ctx);
 
