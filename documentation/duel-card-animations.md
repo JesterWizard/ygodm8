@@ -96,7 +96,7 @@ card. Each takes about two and a half seconds.
 | Sparks, Hinotama, Final Flame, Ookazi, Tremendous Fire, Restructer Revolution | the art's flames, meteors, burning figure, temple, falling figures, army | 2 to 8 fireballs fly at the life points and the damage is struck up |
 | Raigeki | the great bolt | a bolt falls on each monster |
 | Stop Defense | the knight | a white X slams onto each monster |
-| Heavy Storm, Final Destiny | the tumbling man, the mushroom cloud | rocks or fireballs sweep the board |
+| Heavy Storm | the tumbling man | rocks sweep the board |
 | Cyclon Laser | the laser | a beam to the monster and an arrow up |
 | Torrential Tribute | the sheets of water | a geyser under each monster |
 | Dragon Capture Jar | the jar and its lid | a ring draws shut on each dragon |
@@ -143,6 +143,14 @@ down to show the hand, and each card turns over on the way and settles as the
 hand's own sprite (`drawn` in the context, `CardAnim_CardSprite`,
 `CardAnim_TakeCard` and `CardAnim_ReturnCard`). The hand is a
 separate sprite behind the figure, which is how the fingers vanish inside.
+
+Final Destiny has its own too (`card_anim_destiny.c`, `gen_destiny_frames.py`,
+about 30 KB). It destroys every card on the board and in the hand: the card's
+picture grows from its slot, the column goes up under a sky tinted in the art's
+red, and a ring of fire races out. Each card burns as the ring reaches it
+(`gone` in the context lists every sprite the effect removed), the board slides
+to the hand and then the far side, and the cloud falls back into the card,
+which burns last. God cards are not in the list, so they stay.
 
 ### Speed
 

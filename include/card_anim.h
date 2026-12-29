@@ -56,6 +56,9 @@ struct CardAnimContext {
   struct CardAnimPoint drawn[2]; /* the player's hand slots the effect filled */
   u8 drawnCards[2];
   u8 drawnCount;
+  u8 gone[25]; /* sprites of the field and hand cards the effect removed, */
+  u8 goneCount; /* other than the activating card's */
+  u8 sourceCard;
   void *work; /* 1 KB of the script's own, from preparing to the end */
   u8 *frames; /* and 4 KB, word aligned, for sprites cut ahead of time */
   u8 *large; /* 6 KB that hold the card art until preparing is over */
@@ -173,6 +176,8 @@ s32 CardAnim_EaseOut(s16 t, u16 total);
 s32 CardAnim_EaseInOut(s16 t, u16 total);
 s16 CardAnim_Mix(s16 from, s16 to, s32 amount);
 void CardAnim_HideRange(u8 first, u8 count);
+/* A card sprite's place on screen with the board where the game has it. */
+struct CardAnimPoint CardAnim_CardCenter(u8 card);
 /* A field or hand card's own picture as an effect sprite, turned and scaled
    like CardAnim_AffineSprite. */
 void CardAnim_CardSprite(u8 id, s16 x, s16 y, u8 card, u8 matrix, s16 scaleX,
@@ -205,5 +210,7 @@ void CardAnim_PrepareBinding(const struct CardAnimContext *ctx);
 void CardAnim_Binding(const struct CardAnimContext *ctx);
 void CardAnim_PreparePot(const struct CardAnimContext *ctx);
 void CardAnim_Pot(const struct CardAnimContext *ctx);
+void CardAnim_PrepareDestiny(const struct CardAnimContext *ctx);
+void CardAnim_Destiny(const struct CardAnimContext *ctx);
 
 #endif // GUARD_CARD_ANIM_H

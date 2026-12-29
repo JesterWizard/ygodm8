@@ -2489,8 +2489,8 @@ static u8 AnimateSpell (void) {
   u8 count = 0;
   u8 i;
 
-  /* Pot of Greed has code of its own to play it but none to run its effect */
-  if (!(id == POT_OF_GREED || CardAnim_HasShow(id)) || !CardAnim_Has(id))
+  /* these two have code of their own to play them but none to run them */
+  if (!(id == POT_OF_GREED || id == FINAL_DESTINY || CardAnim_HasShow(id)) || !CardAnim_Has(id))
     return FALSE;
   switch (id) {
   case RAIGEKI:

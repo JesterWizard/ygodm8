@@ -93,6 +93,7 @@ static const struct CardAnimEntry sCardAnims[] = {
   {SWORDS_OF_REVEALING_LIGHT, CardAnim_PrepareSwords, CardAnim_Swords},
   {SPELLBINDING_CIRCLE, CardAnim_PrepareBinding, CardAnim_Binding},
   {POT_OF_GREED, CardAnim_PreparePot, CardAnim_Pot},
+  {FINAL_DESTINY, CardAnim_PrepareDestiny, CardAnim_Destiny},
 };
 
 s16 CardAnim_Sin(u8 angle) {
@@ -693,11 +694,21 @@ static struct CardAnimPoint CardCenter(struct DuelCard *zone, u8 *card) {
   return point;
 }
 
+struct CardAnimPoint CardAnim_CardCenter(u8 card) {
+  struct CardAnimPoint point;
+
+  point.x = GetFieldCardXCoord(card % MAX_ZONES_IN_ROW, card / MAX_ZONES_IN_ROW) + 16;
+  point.y = GetFieldCardScrolledYCoord(card % MAX_ZONES_IN_ROW,
+                                       card / MAX_ZONES_IN_ROW) + 16;
+  return point;
+}
+
 static void Play(u16 cardId, const struct CardAnimEntry *entry, struct DuelCard *source,
                  struct DuelCard *const *targets, u8 targetCount,
                  void (*apply)(void)) {
   struct CardAnimContext ctx;
   u16 held[MAX_ZONES_IN_ROW];
+  u32 filled = 0;
   u16 saved[CARD_ANIM_SPRITES * 3];
   u16 cursor[OAM_CURSOR_ENTRIES];
   u8 i;
@@ -712,6 +723,7 @@ static void Play(u16 cardId, const struct CardAnimEntry *entry, struct DuelCard 
   ctx.large = SCRATCH_ART;
   ctx.source = CardCenter(source, &i);
   *SOURCE_STATE = i;
+  ctx.sourceCard = i;
   ctx.targetCount = 0;
   for (i = 0; i < targetCount; i++)
     if (targets[i]->id != CARD_NONE) {
@@ -752,7 +764,15 @@ static void Play(u16 cardId, const struct CardAnimEntry *entry, struct DuelCard 
     before[1] = gDuelLifePoints[1];
     for (i = 0; i < MAX_ZONES_IN_ROW; i++)
       held[i] = gFixedZones[4][i]->id;
+    for (i = 0; i < OAM_CARDS; i++)
+      if (gFixedZones[i / MAX_ZONES_IN_ROW][i % MAX_ZONES_IN_ROW]->id != CARD_NONE)
+        filled |= 1 << i;
     apply();
+    ctx.goneCount = 0;
+    for (i = 0; i < OAM_CARDS; i++)
+      if (i != ctx.sourceCard && filled & (1 << i) &&
+          gFixedZones[i / MAX_ZONES_IN_ROW][i % MAX_ZONES_IN_ROW]->id == CARD_NONE)
+        ctx.gone[ctx.goneCount++] = i;
     ctx.drawnCount = 0;
     for (i = 0; i < MAX_ZONES_IN_ROW; i++)
       if (held[i] == CARD_NONE && gFixedZones[4][i]->id != CARD_NONE &&
