@@ -1,16 +1,10 @@
-# Agent notes — finishing the ygodm8 matching decomp
+# Agent notes — ygodm8 mods
 
-This branch (`decomp/finish-matching`) is the **vanilla-only** tree: all ROM-hack
-custom functionality was stripped so decompilation work happens against a clean,
-byte-comparable baseline. The custom game lives on `master` (`src_custom/`,
-LynJump, manifests) — **do not reintroduce it here**, and do not merge this branch
-back wholesale; cherry-pick matching fixes instead.
-
-## The `mods` branch
-
-`mods` is this tree plus the mods being ported from `master`. Mods are allowed
-here only when gated by `include/mods.h`, so the default build stays retail.
-Read [docs/mods.md](docs/mods.md) first.
+This is the `mods` branch: the matching decompilation on `master` plus mods
+ported from `old-mods` (the earlier ROM hack, which used `src_custom/` and
+LynJump). Mods are allowed here only when gated by `include/mods.h`, so the
+default build stays retail. Read [docs/mods.md](docs/mods.md) first. Do not
+reintroduce the `old-mods` layout.
 
 ## Hard rules
 
@@ -21,13 +15,12 @@ Read [docs/mods.md](docs/mods.md) first.
   (`baserom.gba` is required locally, never committed).
 - **Always run `make` after editing and report the result explicitly.**
 - Vanilla code lives in `src/`, `asm/`, `data/`, `include/`. The linker script
-  (`ldscript.ld`) pins every object at its retail address — placement is the
-  matching mechanism (see `docs/decomp-pipeline.md`).
-- Convert asm→C one function at a time: write the C in the owning `src/` file,
-  delete the asm body, keep `make compare` green. Sizes in README's remaining
-  table are the work queue (largest first; smallest are good warm-ups).
-- Regenerate the README table after each batch:
-  `python3 tools/decomp/remaining_functions.py` (needs a built `ygodm8.elf`).
+  (`ldscript.ld`) keeps objects in retail order — placement is the matching
+  mechanism (see `docs/decomp-pipeline.md`). Refer to ROM data by symbol, never
+  by numeric address, so it can move (`docs/shiftable-rom.md`).
+- All game functions are C; only hand-written SDK asm remains.
+  `python3 tools/decomp/remaining_functions.py` (needs a built `ygodm8.elf`)
+  confirms it.
 - On any same-size DIFF, read `docs/lessons/agbcc-matching-tricks.md` first,
   then `docs/lessons/workflow.md`. Root-cause with a normalized objdump diff
   (retail bytes vs `arm-none-eabi-objdump -d ygodm8.elf`) instead of guessing.
@@ -37,23 +30,3 @@ Read [docs/mods.md](docs/mods.md) first.
 - No C99-isms in matching paths beyond what agbcc accepts here; no
   `register` locals, offset-casts, or asm-mimicry in semantic C. Write readable
   C; if it won't byte-match yet, it stays asm (that's what the queue is for).
-
-## Status snapshot (at branch creation)
-
-- `make compare`: **OK** (byte-identical to retail).
-- Remaining asm→C: **482 functions, 22,576 bytes** — full size-sorted list in
-  `README.md`.
-- Already matching C but still `sub_XXXXXXXX`-named: ~2,213 functions (naming
-  is a separate axis; bodies already byte-match).
-- ROM data blobs (`data/*.s` incbins: graphics/music/text/maps) are placed
-  byte-identically but mostly not yet structured as C data.
-
-## Session loop
-
-```bash
-python3 tools/decomp/remaining_functions.py --c-subs   # naming backlog, by size
-make compare                                           # baseline must be OK
-# pick next function from README table, decompile, delete asm body
-make compare                                           # must stay OK
-python3 tools/decomp/remaining_functions.py > /tmp/opencode/remaining_asm.md  # refresh queue
-```
