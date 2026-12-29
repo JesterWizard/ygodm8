@@ -169,8 +169,8 @@ close on it and drag it across, turning it round, to the zone it now holds
 
 Pressing R in the duel B menu cycles x1, x1.5, x2 and off; the bottom right place
 shows the choice until the cursor moves. (With `MOD_SURRENDER` off, that place
-is an `Anim x1` entry instead, chosen with A.) "Card animations" in the
-debug menu (R on the overworld) turns them on or off and keeps the speed. The
+is an `Anim x1` entry instead, chosen with A.) System > Card Animations in
+the debug menu (R on the overworld) turns them on or off and keeps the speed. The
 choice is stored when the player saves (`src/mods/extra_save.c`). While they are
 off, `CardAnim_Has` and `PlayCardAnimation` say FALSE and each effect runs with its
 text boxes as in the retail game. Summon animations are a separate mod and stay.

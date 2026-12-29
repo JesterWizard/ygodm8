@@ -107,7 +107,7 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_EXPANDED_GRAVEYARD` | Each graveyard keeps up to 40 monsters instead of one, so taking the top card uncovers the next. In the duel B menu, SELECT lists yours and START the opponent's. | `expand_graveyard` |
 | `MOD_CUSTOM_VOICES` | Many opponents speak a new line on their turn and some on an attack, with the line in the textbox. The music dips while they talk. Clips are in `tools/mods/voice_manifest.json`; `tools/mods/build_audio.py` turns the `old-mods` WAVs into `sound/mods/`. | custom voices |
 | `MOD_CUSTOM_MUSIC` | Extra tracks (`tools/mods/music_manifest.json`), heard from the debug menu. | custom music |
-| `MOD_DEBUG_MENU` | R on the overworld, facing no one: start a duel, warp to a map, play music and voice clips, look at portraits and the full-art scenes, turn card animations on or off. A debug duel pays out like any other. | `enable_debug_menu` |
+| `MOD_DEBUG_MENU` | R on the overworld, facing no one, opens the [glass-panel debug menu](../documentation/debug-menu.md): music, portrait, sprite, reaction, graphic and voice viewers, map teleport, scene viewer, start a duel, AI both sides, card animations on or off, save anywhere. A debug duel pays out like any other. | `enable_debug_menu` |
 `documentation/` and `.claude/` are copied from `old-mods` and describe it
 except where a page says otherwise.
 
@@ -117,8 +117,7 @@ except where a page says otherwise.
 banishes a card, so the zone would stay empty.
 
 Everything else on `old-mods`: the rest of `configs/runtime.c`, custom cards and
-card effects, AI changes, custom events, maps and art. The debug menu's sprite,
-reaction, cursor and scene viewers, match setter, AI mode, rulesets, deck
-presets, timed duels, mechanics scenes, runtime config and save anywhere are
-also not ported. The new-game mods apply only to a new save. The retail save data is unchanged;
+card effects, AI changes, custom events, maps and art. Of the debug menu, the cursor
+viewer, match setter, rulesets, deck presets, timed duels, mechanics scenes and
+runtime config are not ported. The new-game mods apply only to a new save. The retail save data is unchanged;
 `src/mods/extra_save.c` keeps a few bytes of mod state after it.

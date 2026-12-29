@@ -1,23 +1,15 @@
-/* R on the overworld, facing no one: a cut-down port of the old mods' debug menu. */
+/* R on the overworld, facing no one: the old mods' debug menu. */
 #include "global.h"
 #include "mods.h"
 #include "card_anim.h"
 #include "constants/music_ids.h"
 #include "debug_menu.h"
+#include "debug_panel.h"
 #include "duel.h"
-#include "gfx_reg_buffers.h"
-#include "list_screen.h"
 #include "mods_audio.h"
 #include "overworld.h"
-#include "text.h"
 
 #if MOD_DEBUG_MENU
-
-#define PORTRAIT_BYTES      0x1000
-#define PORTRAIT_X          164
-/* Characters of a name that fit beside a portrait. */
-#define PORTRAIT_CHARS      15
-#define PICTURE_OAM_SLOT    1
 
 struct Entry {
   u16 id;
@@ -26,226 +18,551 @@ struct Entry {
 
 #include "debug_menu_tables.inc"
 
+enum {
+  PAGE_ROOT,
+  PAGE_VIEWERS,
+  PAGE_WORLD,
+  PAGE_DUEL,
+  PAGE_SYSTEM,
+  MENU_PAGES,
+  PAGE_MUSIC = MENU_PAGES,
+  PAGE_PORTRAITS,
+  PAGE_SPRITES,
+  PAGE_REACTIONS,
+  PAGE_GRAPHICS,
+  PAGE_VOICES,
+  PAGE_MAPS,
+  PAGE_SCENES,
+  PAGE_DUELISTS,
+  PAGE_COUNT,
+  /* rows that do something at once */
+  DO_CARD_ANIMATIONS = PAGE_COUNT,
+  DO_ANIMATION_SPEED,
+  DO_AI_BOTH_SIDES,
+  DO_SAVE
+};
+
+struct MenuRow {
+  const char *label;
+  const char *desc;
+  u8 target;
+};
+
+struct Page {
+  const char *title;
+  const char *desc;  /* lists only; a menu's rows have their own */
+  const char *hintA; /* what A does, or NULL */
+  u8 parent;
+  u8 count;          /* 0 if it has to be worked out */
+  const struct MenuRow *rows;
+  const struct Entry *entries;
+};
+
+static const struct MenuRow sRootRows[] = {
+  {"Viewers", "Music, voices, characters and scenes", PAGE_VIEWERS},
+  {"World", "Go to any map or story scene", PAGE_WORLD},
+  {"Duel", "Start a duel, or watch one", PAGE_DUEL},
+  {"System", "Settings and saving", PAGE_SYSTEM},
+};
+static const struct MenuRow sViewerRows[] = {
+  {"Music", "Listen to the soundtrack", PAGE_MUSIC},
+  {"Portrait", "Faces from the text boxes", PAGE_PORTRAITS},
+  {"Sprite", "Characters without a portrait", PAGE_SPRITES},
+  {"Reaction", "Reaction bubbles", PAGE_REACTIONS},
+  {"Graphic", "Full screen effects", PAGE_GRAPHICS},
+#if MOD_CUSTOM_VOICES
+  {"Voice", "Duel voice clips", PAGE_VOICES},
+#endif
+};
+static const struct MenuRow sWorldRows[] = {
+  {"Map Teleport", "Warp to a map", PAGE_MAPS},
+  {"Scene Viewer", "Play the scene of a map and state", PAGE_SCENES},
+};
+static const struct MenuRow sDuelRows[] = {
+  {"Start a Duel", "Duel anyone from here", PAGE_DUELISTS},
+  {"AI Both Sides", "The AI plays your turns as well", DO_AI_BOTH_SIDES},
+};
+static const struct MenuRow sSystemRows[] = {
+#if MOD_CARD_ANIMATIONS
+  {"Card Animations", "Off shows the retail text boxes", DO_CARD_ANIMATIONS},
+  {"Animation Speed", "How fast card animations play", DO_ANIMATION_SPEED},
+#endif
+  {"Save Anywhere", "Save, and continue from this spot", DO_SAVE},
+};
+
+#define MENU(title, rows) {title, NULL, "Open", PAGE_ROOT, ARRAY_COUNT(rows), rows, NULL}
+#define LIST(title, desc, hintA, parent, entries) \
+  {title, desc, hintA, parent, ARRAY_COUNT(entries), NULL, entries}
+
+static const struct Page sPages[PAGE_COUNT] = {
+  MENU("Debug Menu", sRootRows),
+  MENU("Debug > Viewers", sViewerRows),
+  MENU("Debug > World", sWorldRows),
+  MENU("Debug > Duel", sDuelRows),
+  MENU("Debug > System", sSystemRows),
+  {"Viewers > Music", "Listen to the soundtrack", "Play", PAGE_VIEWERS, 0, NULL, NULL},
+  LIST("Viewers > Portrait", "Faces from the text boxes", NULL, PAGE_VIEWERS, sPortraits),
+  LIST("Viewers > Sprite", "Characters without a portrait", NULL, PAGE_VIEWERS, sSprites),
+  LIST("Viewers > Reaction", "Reaction bubbles", NULL, PAGE_VIEWERS, sReactions),
+  LIST("Viewers > Graphic", "Full screen effects", "Play", PAGE_VIEWERS, sArt),
+  {"Viewers > Voice", "Duel voice clips", "Play", PAGE_VIEWERS, 0, NULL, NULL},
+  LIST("World > Map Teleport", "Warp to a map", "Go", PAGE_WORLD, sMaps),
+  {"World > Scene Viewer", "Can change the story: save first", "Play", PAGE_WORLD,
+   ARRAY_COUNT(sScenes), NULL, NULL},
+  LIST("Duel > Start a Duel", "Duel anyone from here", "Duel", PAGE_DUEL, sDuelists),
+};
+
+/* The picture beside a list. */
+#define PORTRAIT_BYTES    0x1000
+#define PORTRAIT_SIZE     64
+#define CHARACTER_SIZE       32
+#define BUBBLE_TILE       8 /* beside the character */
+#define BUBBLE_X          14
+#define BUBBLE_Y          -4
+#define OBJ_ROW_BYTES     0x400
+#define FACING_DOWN       0
+
+#define NOTHING_PLAYING   0xFFFF
+
+struct DebugMenu {
+  u16 index[PAGE_COUNT];
+  u16 top[PAGE_COUNT];
+  u16 visited;  /* a bit for each list opened since the game started */
+  u16 playing;  /* the track started here */
+  u8 page;
+  u8 saved;
+  u8 bubbleStep;
+  u8 bubbleTimer;
+  char sceneNames[PANEL_LIST_ROWS][12];
+};
+
+extern struct DebugMenu gDebugMenu;
+extern u8 gDebugWarp;
+extern u8 gAiBothSides;
 extern u8 **gPortraitTileTable[];
 extern u16 **gPortraitPaletteTable[];
+extern const u8 gSpritePaletteNums[];
+extern const u8 gReactionBubblePaletteNums[];
+extern const struct { int bubble, frames; } gReactionPathTable[][27];
 extern u8 gSharedMem[];
 extern struct OamData gOamBuffer[];
+extern u16 gPressedButtons;
 extern u16 gNewButtons;
 extern u16 gRepeatedOrNewButtons;
 
+typedef char MenuFitsItsMemory[sizeof(struct DebugMenu) <= 0xC0 ? 1 : -1];
+
 s8 GetObjectIdInFrontOfPlayer(u8 x, u8 y, u8 playerDirection);
 void RunScriptGfxEffect(struct ScriptCtx *script, unsigned char effect);
+void CopyOverworldSpriteFrameTiles(int spriteId, int frame, u8 *dest);
 void OverworldLoadGraphics(void);
+void PlayOverworldMusic(void);
 void DuelMain(void);
 void LZ77UnCompWram(const void *src, void *dest);
 
-enum { PAGE_ROOT, PAGE_DUEL, PAGE_WARP, PAGE_MUSIC, PAGE_VOICES, PAGE_PORTRAITS, PAGE_ART, PAGE_COUNT };
-
-/* The pages in order, then the settings. */
-static const char *const sRoot[] = {
-  "Duel", "Warp", "Music", "Voices", "Portraits", "Full art",
-#if MOD_CARD_ANIMATIONS
-  "Card animations: On",
-#endif
-};
-#define ROOT_CARD_ANIMATIONS (PAGE_COUNT - 1)
-
 static u32 PageCount(u32 page) {
   switch (page) {
-  case PAGE_DUEL:
-    return ARRAY_COUNT(sDuelists);
-  case PAGE_WARP:
-    return ARRAY_COUNT(sMaps);
   case PAGE_MUSIC:
     return ARRAY_COUNT(sMusic) + ModMusicCount();
+#if MOD_CUSTOM_VOICES
   case PAGE_VOICES:
     return ModVoiceCount();
-  case PAGE_PORTRAITS:
-    return ARRAY_COUNT(sPortraits);
-  case PAGE_ART:
-    return ARRAY_COUNT(sArt);
+#endif
   default:
-    return ARRAY_COUNT(sRoot);
+    return sPages[page].count;
   }
 }
 
-static const char *PageName(u32 page, u32 index) {
+static const char *MapName(u32 map) {
+  u32 i;
+
+  for (i = 0; i < ARRAY_COUNT(sMaps); i++)
+    if (sMaps[i].id == map)
+      return sMaps[i].name;
+  return "Unknown map";
+}
+
+static const char *EntryName(u32 page, u32 index) {
   switch (page) {
-  case PAGE_DUEL:
-    return sDuelists[index].name;
-  case PAGE_WARP:
-    return sMaps[index].name;
   case PAGE_MUSIC:
     if (index < ARRAY_COUNT(sMusic))
       return sMusic[index].name;
     return ModMusicTitle(index - ARRAY_COUNT(sMusic));
+#if MOD_CUSTOM_VOICES
   case PAGE_VOICES:
     return ModVoiceTitle(index);
-  case PAGE_PORTRAITS:
-    return sPortraits[index].name;
-  case PAGE_ART:
-    return sArt[index].name;
-  default:
-#if MOD_CARD_ANIMATIONS
-    if (index == ROOT_CARD_ANIMATIONS && !CardAnim_Enabled())
-      return "Card animations: Off";
 #endif
-    return sRoot[index];
+  case PAGE_SCENES:
+    return MapName(sScenes[index][0]);
+  default:
+    if (page < MENU_PAGES)
+      return sPages[page].rows[index].label;
+    return sPages[page].entries[index].name;
   }
 }
 
-static void DrawPage(u32 page, u32 top) {
-  const u8 *names[LIST_ROWS];
-  u32 row;
+/* "State 12", in the row's own buffer. */
+static const char *SceneName(u32 row, u32 state) {
+  char *text = gDebugMenu.sceneNames[row];
 
-  for (row = 0; row < LIST_ROWS; row++)
-    names[row] = top + row < PageCount(page) ? (const u8 *)PageName(page, top + row) : NULL;
-  DrawListRows(names, 0, page == PAGE_PORTRAITS ? PORTRAIT_CHARS : LIST_CHARS);
+  strcpy(text, "State ");
+  text += 6;
+  if (state >= 10)
+    *text++ = '0' + state / 10;
+  *text++ = '0' + state % 10;
+  *text = '\0';
+  return gDebugMenu.sceneNames[row];
 }
 
-static void LoadPortrait(u32 portrait) {
+/* What a menu's row shows at the right, and whether it is lit. */
+static void FillMenuRow(struct PanelView *view, u32 row, u32 target) {
+  static const char *const sOnOff[] = {"Off", "On"};
+  static const char *const sSpeeds[] = {"x1", "x1.5", "x2"};
+  bool32 on;
+
+  switch (target) {
+#if MOD_CARD_ANIMATIONS
+  case DO_CARD_ANIMATIONS:
+    on = CardAnim_Enabled();
+    view->values[row] = sOnOff[on];
+    break;
+  case DO_ANIMATION_SPEED:
+    on = CardAnim_Enabled();
+    view->values[row] = sSpeeds[CardAnim_Speed()];
+    break;
+#endif
+  case DO_AI_BOTH_SIDES:
+    on = gAiBothSides;
+    view->values[row] = sOnOff[on];
+    break;
+  case DO_SAVE:
+    on = TRUE;
+    if (gDebugMenu.saved)
+      view->ticks |= 1 << row;
+    break;
+  default:
+    on = FALSE;
+    view->chevrons |= 1 << row;
+    if (target >= MENU_PAGES && gDebugMenu.visited & (1 << (target - MENU_PAGES)))
+      view->ticks |= 1 << row;
+    break;
+  }
+  if (on)
+    view->lit |= 1 << row;
+}
+
+static void DrawPage(void) {
+  struct DebugMenu *menu = &gDebugMenu;
+  u32 pageId = menu->page;
+  const struct Page *page = &sPages[pageId];
+  struct PanelView view;
+  u32 row;
+
+  view.title = page->title;
+  view.desc = page->desc;
+  view.hintA = page->hintA;
+  view.hintB = pageId == PAGE_ROOT ? "Close" : "Back";
+  view.lit = 0;
+  view.ticks = 0;
+  view.chevrons = 0;
+  view.picture = pageId == PAGE_PORTRAITS || pageId == PAGE_SPRITES || pageId == PAGE_REACTIONS;
+  view.index = menu->index[pageId];
+  view.count = PageCount(pageId);
+  view.row = view.index - menu->top[pageId];
+
+  for (row = 0; row < PANEL_LIST_ROWS; row++) {
+    u32 index = menu->top[pageId] + row;
+
+    view.labels[row] = NULL;
+    view.values[row] = NULL;
+    if (index >= view.count)
+      continue;
+    view.labels[row] = EntryName(pageId, index);
+    if (pageId < MENU_PAGES)
+      FillMenuRow(&view, row, page->rows[index].target);
+    else if (pageId == PAGE_SCENES)
+      view.values[row] = SceneName(row, sScenes[index][1]);
+    else if (pageId == PAGE_MUSIC && index == menu->playing)
+      view.ticks |= 1 << row;
+  }
+  if (pageId < MENU_PAGES) {
+    const struct MenuRow *selected = &page->rows[view.index];
+
+    view.desc = selected->desc;
+    if (selected->target >= PAGE_COUNT)
+      view.hintA = selected->target == DO_SAVE ? "Save" : "Change";
+    if (selected->target == DO_SAVE && menu->saved)
+      view.desc = "Saved. Continue starts right here";
+  }
+  ShowPanel(&view);
+}
+
+/* ---- The picture ---- */
+
+static void PlacePicture(u32 slot, s32 x, s32 y, u32 size, u32 tile, u32 palette) {
+  struct OamData *oam = &gOamBuffer[slot];
+
+  HideOamSprite(oam);
+  oam->affineMode = ST_OAM_AFFINE_OFF;
+  oam->bpp = 0;
+  oam->shape = ST_OAM_SQUARE;
+  oam->size = size;
+  oam->tileNum = PANEL_PICTURE_TILE + tile;
+  oam->priority = 0;
+  oam->x = x;
+  oam->y = y;
+  oam->paletteNum = palette;
+}
+
+static void ShowPortrait(u32 portrait) {
   u32 row;
 
   LZ77UnCompWram(gPortraitTileTable[portrait][0], gSharedMem);
   for (row = 0; row < 8; row++)
     CpuCopy16(gSharedMem + row * (PORTRAIT_BYTES / 8),
-              gBgVram.cbb4 + LIST_PICTURE_OFFSET + row * 0x400, PORTRAIT_BYTES / 8);
-  CpuCopy16(*gPortraitPaletteTable[portrait], gPaletteBuffer + 256 + 0xC0, 128);
-  ListPictureChanged();
+              gBgVram.cbb4 + PANEL_PICTURE_OFFSET + row * OBJ_ROW_BYTES, PORTRAIT_BYTES / 8);
+  CpuCopy16(*gPortraitPaletteTable[portrait], gPaletteBuffer + 256 + 12 * 16, 128);
+  PanelPictureChanged();
+  PlacePicture(0, PANEL_PICTURE_X - PORTRAIT_SIZE / 2, PANEL_PICTURE_Y - PORTRAIT_SIZE / 2,
+               ST_OAM_SIZE_3, 0, 12);
+  gOamBuffer[0].bpp = 1;
 }
 
-static void PlacePortrait(void) {
-  struct OamData *oam = &gOamBuffer[PICTURE_OAM_SLOT];
-
-  HideOamSprite(oam);
-  oam->affineMode = ST_OAM_AFFINE_OFF;
-  oam->bpp = 1;
-  oam->shape = ST_OAM_SQUARE;
-  oam->size = 3; /* 64x64 */
-  oam->tileNum = LIST_PICTURE_OFFSET / 32;
-  oam->x = PORTRAIT_X;
-  oam->y = 48;
-  oam->paletteNum = 12;
+static void ShowSprite(u32 sprite) {
+  CopyOverworldSpriteFrameTiles(sprite, FACING_DOWN, gBgVram.cbb4 + PANEL_PICTURE_OFFSET);
+  PanelPictureChanged();
+  PlacePicture(1, PANEL_PICTURE_X - CHARACTER_SIZE / 2, PANEL_PICTURE_Y - CHARACTER_SIZE / 2,
+               ST_OAM_SIZE_2, 0, gSpritePaletteNums[sprite]);
 }
 
-static void ShowPreview(u32 page, u32 cursor) {
-  if (page == PAGE_PORTRAITS)
-    LoadPortrait(sPortraits[cursor].id);
+static void ShowBubble(u32 bubble) {
+  u8 *dest = gBgVram.cbb4 + PANEL_PICTURE_OFFSET + BUBBLE_TILE * 32;
+  const u8 *src = &ReactionBubbleTiles[gReactionBubbleOffsets[bubble] * 32];
+
+  if (bubble == 0) {
+    HideOamSprite(&gOamBuffer[0]);
+    return;
+  }
+  CpuCopy16(src, dest, 64);
+  CpuCopy16(src + 0x200, dest + OBJ_ROW_BYTES, 64);
+  PanelPictureChanged();
+  PlacePicture(0, PANEL_PICTURE_X - CHARACTER_SIZE / 2 + BUBBLE_X,
+               PANEL_PICTURE_Y - CHARACTER_SIZE / 2 + BUBBLE_Y, ST_OAM_SIZE_1, BUBBLE_TILE,
+               gReactionBubblePaletteNums[bubble]);
 }
 
-static void Open(u32 page, u32 cursor, u32 top) {
-  OpenListScreen();
-  DrawPage(page, top);
-  ShowPreview(page, cursor);
+/* Plays the reaction over and over. */
+static void StepReaction(void) {
+  struct DebugMenu *menu = &gDebugMenu;
+  u32 reaction = sReactions[menu->index[PAGE_REACTIONS]].id;
+
+  if (menu->bubbleTimer != 0) {
+    menu->bubbleTimer--;
+    return;
+  }
+  if (gReactionPathTable[reaction][menu->bubbleStep].bubble == -1)
+    menu->bubbleStep = 0;
+  ShowBubble(gReactionPathTable[reaction][menu->bubbleStep].bubble);
+  menu->bubbleTimer = gReactionPathTable[reaction][menu->bubbleStep].frames;
+  if (menu->bubbleTimer != 0)
+    menu->bubbleTimer--;
+  menu->bubbleStep++;
 }
 
-static void ShowArt(u32 effect) {
+static void ShowPicture(void) {
+  struct DebugMenu *menu = &gDebugMenu;
+  u32 index = menu->index[menu->page];
+
+  switch (menu->page) {
+  case PAGE_PORTRAITS:
+    ShowPortrait(sPortraits[index].id);
+    break;
+  case PAGE_SPRITES:
+    ShowSprite(sSprites[index].id);
+    break;
+  case PAGE_REACTIONS:
+    ShowSprite(SPRITE_PLAYER);
+    menu->bubbleStep = 0;
+    menu->bubbleTimer = 0;
+    StepReaction();
+    break;
+  }
+}
+
+/* ---- What the entries do ---- */
+
+static void ReturnToPanel(void) {
+  OverworldLoadGraphics();
+  PlayOverworldMusic();
+  gDebugMenu.playing = NOTHING_PLAYING;
+  OpenPanel();
+}
+
+static void PlayGraphic(u32 effect) {
   struct ScriptCtx script;
 
-  CloseListScreen(A_BUTTON);
+  ClosePanel();
   CpuFill16(0, &script, sizeof(script));
-  OverworldLoadGraphics();
   RunScriptGfxEffect(&script, effect);
+  ReturnToPanel();
 }
 
-/* What A does. Returns TRUE if the menu's screen has to be drawn again. */
-static bool8 Choose(u32 page, u32 index) {
+static void StartDuel(u32 duelist) {
+  ClosePanel();
+  while (gPressedButtons & A_BUTTON)
+    WaitForVBlank();
+  gDuelData.opponent = duelist;
+  DuelMain();
+  ReturnToPanel();
+}
+
+/* Leaves this map as a script's warp does, without its exit script. */
+static void Warp(u32 map, u32 state) {
+  gOverworld.map.nextMapId = map;
+  gOverworld.map.nextMapState = state;
+  gOverworld.map.nextConnection = 0;
+  gOverworld.flags |= OVERWORLD_FLAG_MAP_TRANSITION;
+  gDebugWarp = TRUE;
+}
+
+static void OpenPage(u32 page) {
+  gDebugMenu.page = page;
+  if (page >= MENU_PAGES) {
+    gDebugMenu.visited |= 1 << (page - MENU_PAGES);
+    gDebugMenu.index[page] = 0;
+    gDebugMenu.top[page] = 0;
+  }
+  ShowPicture();
+}
+
+static void ChooseRow(u32 target) {
+  switch (target) {
+#if MOD_CARD_ANIMATIONS
+  case DO_CARD_ANIMATIONS:
+    CardAnim_Toggle();
+    break;
+  case DO_ANIMATION_SPEED:
+    CardAnim_NextSpeed();
+    if (!CardAnim_Enabled())
+      CardAnim_NextSpeed();
+    break;
+#endif
+  case DO_AI_BOTH_SIDES:
+    gAiBothSides ^= TRUE;
+    break;
+  case DO_SAVE:
+    SaveAnywhere();
+    gDebugMenu.saved = TRUE;
+    break;
+  default:
+    OpenPage(target);
+    break;
+  }
+}
+
+/* A on an entry. Returns TRUE if the menu is done. */
+static bool32 Choose(void) {
+  u32 page = gDebugMenu.page;
+  u32 index = gDebugMenu.index[page];
+
   switch (page) {
-  case PAGE_DUEL:
-    WaitForListRelease(A_BUTTON); /* the duel fades the menu out itself */
-    gDuelData.opponent = sDuelists[index].id;
-    DuelMain();
-    OverworldLoadGraphics();
-    return TRUE;
   case PAGE_MUSIC:
     if (index < ARRAY_COUNT(sMusic))
       PlayMusic(sMusic[index].id);
     else
       PlayModMusic(index - ARRAY_COUNT(sMusic));
-    return FALSE;
+    gDebugMenu.playing = index;
+    break;
+#if MOD_CUSTOM_VOICES
   case PAGE_VOICES:
     PlayModVoice(index);
-    return FALSE;
-  case PAGE_ART:
-    ShowArt(sArt[index].id);
+    break;
+#endif
+  case PAGE_GRAPHICS:
+    PlayGraphic(sArt[index].id);
+    break;
+  case PAGE_DUELISTS:
+    StartDuel(sDuelists[index].id);
+    break;
+  case PAGE_MAPS:
+    PlayMusic(SFX_SELECT);
+    Warp(sMaps[index].id, 0);
     return TRUE;
+  case PAGE_SCENES:
+    PlayMusic(SFX_SELECT);
+    Warp(sScenes[index][0], sScenes[index][1]);
+    return TRUE;
+  default:
+    if (page < MENU_PAGES) {
+      PlayMusic(SFX_SELECT);
+      ChooseRow(sPages[page].rows[index].target);
+    }
+    break;
   }
   return FALSE;
 }
 
-static s32 RunMenu(void) {
-  u32 page = PAGE_ROOT;
-  u32 rootCursor = 0;
-  u32 cursor = 0;
-  u32 top = 0;
+static u32 MoveCursor(u32 index, u32 count) {
+  u32 buttons = gNewButtons | gRepeatedOrNewButtons;
 
-  Open(page, cursor, top);
+  if (buttons & DPAD_UP)
+    return index != 0 ? index - 1 : count - 1;
+  if (buttons & DPAD_DOWN)
+    return index + 1 < count ? index + 1 : 0;
+  if (buttons & (DPAD_LEFT | L_BUTTON))
+    return index >= PANEL_LIST_ROWS ? index - PANEL_LIST_ROWS : 0;
+  if (buttons & (DPAD_RIGHT | R_BUTTON))
+    return index + PANEL_LIST_ROWS < count ? index + PANEL_LIST_ROWS : count - 1;
+  return index;
+}
+
+static void RunMenu(void) {
+  struct DebugMenu *menu = &gDebugMenu;
+
+  menu->playing = NOTHING_PLAYING;
+  menu->saved = FALSE;
+  OpenPanel();
+  OpenPage(PAGE_ROOT);
   while (1) {
-    u32 count = PageCount(page);
-    u32 to = cursor;
+    u32 page = menu->page;
+    u32 index;
 
+    DrawPage();
     if (gNewButtons & B_BUTTON) {
       PlayMusic(SFX_CANCEL);
       if (page == PAGE_ROOT)
         break;
-      page = PAGE_ROOT;
-      cursor = to = rootCursor;
-      top = cursor >= LIST_ROWS ? cursor - (LIST_ROWS - 1) : 0;
-      HideOamSprite(&gOamBuffer[PICTURE_OAM_SLOT]);
-      DrawPage(page, top);
-    } else if (gNewButtons & A_BUTTON) {
-      if (page == PAGE_ROOT && cursor >= ROOT_CARD_ANIMATIONS) {
-        PlayMusic(SFX_SELECT);
-        CardAnim_Toggle();
-        DrawPage(page, top);
-      } else if (page == PAGE_ROOT) {
-        PlayMusic(SFX_SELECT);
-        rootCursor = cursor;
-        page = cursor + 1;
-        cursor = to = top = 0;
-        DrawPage(page, top);
-        ShowPreview(page, cursor);
-      } else if (page == PAGE_WARP) {
-        PlayMusic(SFX_SELECT);
-        RestoreModMusicVolume();
-        CloseListScreen(A_BUTTON);
-        return sMaps[cursor].id;
-      } else if (Choose(page, cursor)) {
-        Open(page, cursor, top);
-      }
-    } else if (gRepeatedOrNewButtons & DPAD_UP) {
-      to = cursor != 0 ? cursor - 1 : count - 1;
-    } else if (gRepeatedOrNewButtons & DPAD_DOWN) {
-      to = cursor + 1 < count ? cursor + 1 : 0;
-    } else if (gRepeatedOrNewButtons & DPAD_LEFT) {
-      to = cursor >= LIST_ROWS ? cursor - LIST_ROWS : 0;
-    } else if (gRepeatedOrNewButtons & DPAD_RIGHT) {
-      to = cursor + LIST_ROWS < count ? cursor + LIST_ROWS : count - 1;
+      HidePanelPicture();
+      OpenPage(sPages[page].parent);
+      continue;
     }
-
-    if (to != cursor) {
+    if (gNewButtons & A_BUTTON) {
+      if (Choose())
+        break;
+      continue;
+    }
+    index = MoveCursor(menu->index[page], PageCount(page));
+    if (index != menu->index[page]) {
       PlayMusic(SFX_MOVE_CURSOR);
-      cursor = to;
-      if (cursor < top)
-        top = cursor;
-      if (cursor >= top + LIST_ROWS)
-        top = cursor - (LIST_ROWS - 1);
-      DrawPage(page, top);
-      ShowPreview(page, cursor);
+      menu->index[page] = index;
+      if (index < menu->top[page])
+        menu->top[page] = index;
+      if (index >= menu->top[page] + PANEL_LIST_ROWS)
+        menu->top[page] = index - (PANEL_LIST_ROWS - 1);
+      ShowPicture();
+    } else if (page == PAGE_REACTIONS) {
+      StepReaction();
     }
     UpdateModVoiceDuck();
-    if (page == PAGE_PORTRAITS)
-      PlacePortrait();
-    ShowListFrame(cursor - top);
   }
 
   /* Nothing on the overworld would turn the music back up under a clip. */
   RestoreModMusicVolume();
-  CloseListScreen(B_BUTTON);
-  return DEBUG_MENU_CLOSED;
+  ClosePanel();
+  PlayOverworldMusic();
 }
 
-s32 TryDebugMenu(void) {
+bool8 TryDebugMenu(void) {
   static const s8 sStepX[] = {0, -1, 0, 1};
   static const s8 sStepY[] = {1, 0, -1, 0};
   const struct Object *player = &gOverworld.objects[0];
@@ -253,9 +570,10 @@ s32 TryDebugMenu(void) {
   u8 y = player->y + sStepY[player->direction];
 
   if (GetObjectIdInFrontOfPlayer(x, y, player->direction) != -1)
-    return DEBUG_MENU_NOT_OPENED;
+    return FALSE;
   PlayMusic(SFX_SELECT);
-  return RunMenu();
+  RunMenu();
+  return TRUE;
 }
 
 #endif

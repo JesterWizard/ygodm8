@@ -1,5 +1,6 @@
 #include "global.h"
 #include "mods.h"
+#include "debug_menu.h"
 #include "mods_audio.h"
 #include "duel_mods.h"
 
@@ -499,6 +500,16 @@ void RenderNextTextToken (struct DuelTextbox* textbox) {
 
 //waiting for player to press A, B, or R to close text box.
 void WaitForTextboxAdvanceInput (struct DuelTextbox* textbox) {
+#if MOD_DEBUG_MENU
+  if (gAiBothSides && gDuelType != DUEL_TYPE_LINK) {
+    textbox->textCursor++;
+    textbox->tileCursor = 0;
+    textbox->blinkFrameCounter = 0;
+    textbox->mode = 0;
+    CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x88A0, gText_Spaces, 0x101);
+    return;
+  }
+#endif
   if (gNewButtons & (A_BUTTON | B_BUTTON | R_BUTTON)) {
     PlayMusic(SFX_DIALOGUE);
     textbox->textCursor++;

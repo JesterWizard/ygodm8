@@ -1,6 +1,7 @@
 #include "global.h"
 #include "common-chax.h"
 #include "mods.h"
+#include "debug_menu.h"
 #include "mods_audio.h"
 #include "graveyard.h"
 #include "summon_animations.h"
@@ -5606,6 +5607,40 @@ static void ExecuteAiPermCardAttackPosition(void)
     gTurnZones[row2][col2]->isFaceUp = TRUE;
     gTurnZones[row2][col2]->isLocked = TRUE;
 }
+
+#if MOD_DEBUG_MENU
+/* The opponent's monsters lie mirrored in gFixedZones and the player's don't,
+   which matters when the AI plays the player's turn. */
+static u8 FixedColumn(const struct DuelCard *zone, u32 row)
+{
+    u32 i;
+
+    for (i = 0; i < MAX_ZONES_IN_ROW; i++)
+        if (gFixedZones[row][i] == zone)
+            return i;
+    return 0;
+}
+
+static void AiAttack(const struct DuelCard *attacker, const struct DuelCard *target)
+{
+    bool32 isPlayer = WhoseTurn() == DUEL_PLAYER;
+
+    if (target == NULL)
+        SetAttackActionDirectAttack(FixedColumn(attacker, isPlayer ? 2 : 1));
+    else if (isPlayer)
+        SetAttackAction(FixedColumn(attacker, 2), FixedColumn(target, 1));
+    else
+        SetAttackAction(FixedColumn(target, 2), FixedColumn(attacker, 1));
+}
+
+#define AI_DIRECT_ATTACK(row, col) AiAttack(gTurnZones[row][col], NULL)
+#define AI_ATTACK(row, col, targetRow, targetCol) \
+    AiAttack(gTurnZones[row][col], gTurnZones[targetRow][targetCol])
+#else
+#define AI_DIRECT_ATTACK(row, col) SetAttackActionDirectAttack(4 - (col))
+#define AI_ATTACK(row, col, targetRow, targetCol) SetAttackAction(targetCol, 4 - (col))
+#endif
+
 //7
 static void ExecuteAiDirectAttackNoTrap(void)
 {
@@ -5615,7 +5650,7 @@ static void ExecuteAiDirectAttackNoTrap(void)
     gTurnZones[row2][col2]->isDefending = FALSE;
     gTurnZones[row2][col2]->isFaceUp = TRUE;
     gTurnZones[row2][col2]->isLocked = TRUE;
-    SetAttackActionDirectAttack(4 - col2);
+    AI_DIRECT_ATTACK(row2, col2);
     HandleAtkAndLifePointsAction();
     CheckGraveyardAndLoserFlags();
 }
@@ -5628,7 +5663,7 @@ static void ExecuteAiPermCardDirectAttackNoTrap(void)
     gTurnZones[row2][col2]->isDefending = FALSE;
     gTurnZones[row2][col2]->isFaceUp = TRUE;
     gTurnZones[row2][col2]->isLocked = TRUE;
-    SetAttackActionDirectAttack(4 - col2);
+    AI_DIRECT_ATTACK(row2, col2);
     HandleAtkAndLifePointsAction();
     CheckGraveyardAndLoserFlags();
 }
@@ -5644,7 +5679,7 @@ static void ExecuteAiAttackFaceUpNoTrap(void)
     gTurnZones[row2][col2]->isFaceUp = TRUE;
     gTurnZones[row2][col2]->isLocked = TRUE;
     gTurnZones[row3][col3]->isFaceUp = TRUE;
-    SetAttackAction(col3, 4 - col2);
+    AI_ATTACK(row2, col2, row3, col3);
     HandleAtkAndLifePointsAction();
     CheckGraveyardAndLoserFlags();
 }
@@ -5660,7 +5695,7 @@ static void ExecuteAiPermCardAttackFaceUpNoTrap(void)
     gTurnZones[row2][col2]->isFaceUp = TRUE;
     gTurnZones[row2][col2]->isLocked = TRUE;
     gTurnZones[row3][col3]->isFaceUp = TRUE;
-    SetAttackAction(col3, 4 - col2);
+    AI_ATTACK(row2, col2, row3, col3);
     HandleAtkAndLifePointsAction();
     CheckGraveyardAndLoserFlags();
 }
@@ -11832,6 +11867,9 @@ void AI_Main (void) {
     if (temp == 0) // end AI's turn
       break;
     InitAICommandData(temp);
+#if MOD_DEBUG_MENU
+    if (WhoseTurn() != DUEL_PLAYER) /* they are the opponent's lines */
+#endif
     TryAttackVoicing();
     ExecuteHighestPriorityAiAction(); // actually execute highest priority action
     if (gBattleResultData.resultCode) {

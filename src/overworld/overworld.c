@@ -369,6 +369,9 @@ static void TryInitiatingWorldMap (void) {
 }
 
 void OverworldMain (void) {
+#if MOD_DEBUG_MENU
+  bool8 resumed;
+#endif
   if (!CheckFlag(0x2b)) {
     NamingScreenMain();
     StartCutscene(8); // CUTSCENE_INTRO
@@ -376,13 +379,26 @@ void OverworldMain (void) {
     SaveGame();
   }
   SetMapIdAndState(9, 1, 0);
+#if MOD_DEBUG_MENU
+  resumed = GoToSavedMap();
+#endif
   InitOverworld();
   gOverworld.flags &= ~OVERWORLD_FLAG_EXIT_OVERWORLD;
   do {
     TryInitiatingWorldMap();
     ResetScreenShakeState(); // reset screen shake data/vars?
+#if MOD_DEBUG_MENU
+    if (resumed)
+      StandOnSavedSpot();
+#endif
     OverworldLoadGraphics();
     gOverworld.flags &= ~OVERWORLD_FLAG_MAP_TRANSITION;
+#if MOD_DEBUG_MENU
+    /* The map's scene was over when the game was saved. */
+    if (resumed)
+      resumed = FALSE;
+    else
+#endif
     InitiateScript(gOverworld.entryScripts[gOverworld.map.entryConnection]);
     if (!(gOverworld.flags & OVERWORLD_FLAG_MAP_TRANSITION)) {
       PlayOverworldMusic();
@@ -623,24 +639,8 @@ static void OverworldProcessInput (void) {
         break;
       case TRY_DUELING:
 #if MOD_DEBUG_MENU
-      {
-        s32 choice = TryDebugMenu();
-
-        if (choice != DEBUG_MENU_NOT_OPENED) {
-          if (choice == DEBUG_MENU_CLOSED) {
-            OverworldLoadGraphics_inline();
-            PlayOverworldMusic();
-          } else {
-            /* Leave this map as a script's warp does, without its exit script. */
-            gOverworld.map.nextMapId = choice;
-            gOverworld.map.nextMapState = 0;
-            gOverworld.map.nextConnection = 0;
-            gOverworld.flags |= OVERWORLD_FLAG_MAP_TRANSITION;
-            gDebugWarp = TRUE;
-          }
+        if (TryDebugMenu())
           break;
-        }
-      }
 #endif
         TryDueling();
         RefreshOverworldSpritesWithoutAnimation();

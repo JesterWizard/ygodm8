@@ -53,3 +53,7 @@ _kernel_malloc_ewram gModMusicSong, 0x40
 _kernel_malloc_ewram gModBgmDucked, 4
 _kernel_malloc_ewram gDebugWarp, 4
 _kernel_malloc_ewram gListScreen, 0x28
+_kernel_malloc_ewram gAiBothSides, 4
+_kernel_malloc_ewram gSavedSpot, 0xC
+_kernel_malloc_ewram gDebugMenu, 0xC0
+_kernel_malloc_ewram gDebugPanel, 0x5800
