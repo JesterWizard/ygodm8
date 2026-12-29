@@ -2491,7 +2491,8 @@ static u8 AnimateSpell (void) {
 
   /* these have code of their own to play them but none to run them */
   if (!(id == POT_OF_GREED || id == FINAL_DESTINY ||
-        id == DARK_HOLE || id == MONSTER_REBORN || CardAnim_HasShow(id)) || !CardAnim_Has(id))
+        id == DARK_HOLE || id == MONSTER_REBORN ||
+        id == THE_INEXPERIENCED_SPY || CardAnim_HasShow(id)) || !CardAnim_Has(id))
     return FALSE;
   switch (id) {
   case RAIGEKI:
@@ -2527,6 +2528,7 @@ static u8 AnimateSpell (void) {
         gTurnDuelistBattleState[DUEL_OPPONENT]->graveyard == CARD_NONE)
       return FALSE;
     break;
+  case THE_INEXPERIENCED_SPY:
   case POT_OF_GREED:
   case DARK_HOLE:
   case SPARKS:
