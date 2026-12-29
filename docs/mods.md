@@ -100,11 +100,18 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_FAST_AI` | The opponent simulates fewer actions per decision: one destination zone, direct and face-down attacks scored without a simulation, at most 16 other simulations. | `fast_ai` |
 | `MOD_VOICE_PORTRAITS` | The opponent's portrait shows with their turn-start line. | `show_duel_voice_portraits` |
 | `MOD_NARROW_FONT` | Card descriptions use a narrower font, re-wrapped to fit more per page. | `card_description_font` |
-| `MOD_SHOP_PACKS` | R in the buy shop swaps single cards for 16 packs; a pack gives five random cards from its list. Lists, names and prices are in `tools/mods/card_pack_manifest.json` (then run `tools/mods/build_card_packs.py`). | `enable_shop_card_pack_view` |\n
+| `MOD_SHOP_PACKS` | R in the buy shop swaps single cards for 16 packs; a pack gives five random cards from its list. Lists, names and prices are in `tools/mods/card_pack_manifest.json` (then run `tools/mods/build_card_packs.py`). | `enable_shop_card_pack_view` |
+| `MOD_CUSTOM_TITLE` | A new title screen picture (`graphics/mods/title_screen.png`). | `enable_custom_title_screen` |
+| `MOD_TITLE_VIDEO` | Five idle seconds on the title screen play the intro video; START skips it. The player and video are a 3.5 MB program in the upper half (`tools/mods/build_intro_video.py`). | `enable_title_screen_video` |
+| `MOD_SUMMON_ANIMATIONS` | Summoning a signature monster from the hand (Blue-Eyes, Red-Eyes, Dark Magician, Jinzo, the god cards and a few more) slides its full art across the board. Not in link duels. Yubel's popup comes with custom cards. | `enable_summon_animations` |
+| `MOD_EXPANDED_GRAVEYARD` | Each graveyard keeps up to 40 monsters instead of one, so taking the top card uncovers the next. In the duel B menu, SELECT lists yours and START the opponent's. | `expand_graveyard` |
 `documentation/` and `.claude/` are copied from `old-mods` and describe it
 except where a page says otherwise.
 
 ## Not ported yet
+
+`enable_removed_from_play_zone` waits for the custom cards: no retail effect
+banishes a card, so the zone would stay empty.
 
 Everything else on `old-mods`: the rest of `configs/runtime.c`, custom cards and
 card effects, AI changes, custom events, maps, art, music, voices and the debug

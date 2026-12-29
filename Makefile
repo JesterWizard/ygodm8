@@ -336,6 +336,13 @@ $(PACKED_OBJ): $(BUILD_DIR)/packed/data.s
 	$(AS) $(ASFLAGS) $< -o $@
 endif
 
+ifneq (,$(findstring mods,$(BUILD_DIR)))
+TITLE_ART := graphics/mods/title_screen.8bpp.lz graphics/mods/title_screen.gbapal
+$(C_BUILDDIR)/mods/title_screen_mods.o: $(TITLE_ART)
+graphics/mods/title_screen.8bpp.lz: graphics/mods/title_screen.8bpp | tools-rules
+	tools/gbagfx/gbagfx $< $@
+endif
+
 $(C_BUILDDIR)/card.o: $(CARD_RENDER_ASSETS)
 $(C_BUILDDIR)/overworld/entities/entities.o: $(OVERWORLD_ENTITY_TILES) src/overworld/entities/palette.gbapal
 

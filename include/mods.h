@@ -39,6 +39,10 @@
 #define MOD_VOICE_PORTRAITS          1 /* the opponent's face beside their turn-start line */
 #define MOD_NARROW_FONT              1 /* card descriptions in a narrower font */
 #define MOD_SHOP_PACKS               1 /* R in the buy shop: card packs */
+#define MOD_CUSTOM_TITLE             1 /* a new title screen picture */
+#define MOD_TITLE_VIDEO              1 /* a video after 5 idle seconds on the title */
+#define MOD_SUMMON_ANIMATIONS        1 /* full art when a signature monster is summoned */
+#define MOD_EXPANDED_GRAVEYARD       1 /* graveyards keep every monster; SELECT/START in the duel B menu */
 #else
 #define MOD_FASTER_WALKING 0
 #define MOD_SKIP_OPENING 0
@@ -72,6 +76,10 @@
 #define MOD_VOICE_PORTRAITS 0
 #define MOD_NARROW_FONT 0
 #define MOD_SHOP_PACKS 0
+#define MOD_CUSTOM_TITLE 0
+#define MOD_TITLE_VIDEO 0
+#define MOD_SUMMON_ANIMATIONS 0
+#define MOD_EXPANDED_GRAVEYARD 0
 #endif
 
 #define MOD_WALK_STEPS 2

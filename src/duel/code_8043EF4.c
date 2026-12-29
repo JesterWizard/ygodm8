@@ -1,6 +1,7 @@
 #include "global.h"
 #include "mods.h"
 #include "ui_mods.h"
+#include "summon_animations.h"
 
 static CONST_DATA signed char gCardXTable[] = {
   [BOARD_CURSOR_TOP_LEFT] = - 17,
@@ -561,11 +562,20 @@ static void TryPlaceSelectedCardOnField (void) {
 }
 
 void PlaceSelectedCardAtCursor (void) {
+#if MOD_SUMMON_ANIMATIONS
+  u16 summoned = CARD_NONE;
+
+  if (gDuelCursor.destY == PLAYER_HAND && gDuelType != DUEL_TYPE_LINK)
+    summoned = gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->id;
+#endif
   ClearZone(gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
   CopySelectedCardToZone(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
   gDuelCursor.state = 0;
   ResetCursorDestToCurrentPos();
   UpdateDuelGfxExceptField();
+#if MOD_SUMMON_ANIMATIONS
+  PlaySummonAnimation(summoned);
+#endif
 }
 
 void OpenBMenu (void) {
