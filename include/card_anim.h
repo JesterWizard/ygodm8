@@ -53,6 +53,9 @@ struct CardAnimContext {
   struct CardAnimPoint targets[CARD_ANIM_TARGETS]; /* centres of the targets */
   u8 targetCards[CARD_ANIM_TARGETS];             /* for the CardAnim_*Card calls */
   u8 targetCount;
+  struct CardAnimPoint drawn[2]; /* the player's hand slots the effect filled */
+  u8 drawnCards[2];
+  u8 drawnCount;
   void *work; /* 1 KB of the script's own, from preparing to the end */
   u8 *frames; /* and 4 KB, word aligned, for sprites cut ahead of time */
   u8 *large; /* 6 KB that hold the card art until preparing is over */
@@ -170,6 +173,14 @@ s32 CardAnim_EaseOut(s16 t, u16 total);
 s32 CardAnim_EaseInOut(s16 t, u16 total);
 s16 CardAnim_Mix(s16 from, s16 to, s32 amount);
 void CardAnim_HideRange(u8 first, u8 count);
+/* A field or hand card's own picture as an effect sprite, turned and scaled
+   like CardAnim_AffineSprite. */
+void CardAnim_CardSprite(u8 id, s16 x, s16 y, u8 card, u8 matrix, s16 scaleX,
+                         s16 scaleY, s16 angle);
+/* Takes a card's own sprite off the board, and puts it back; offset is what
+   CardAnim_Shake was last given. */
+u16 CardAnim_TakeCard(u8 card);
+void CardAnim_ReturnCard(u8 card, u16 taken, s16 offset);
 /* How far to slide the board (with CardAnim_Shake) so that targets in a row
    near or past the edge of the screen come into view. */
 s16 CardAnim_Pan(const struct CardAnimContext *ctx);

@@ -10,8 +10,9 @@
  * Pot of Greed: draw two cards. The pot is alive, and in the card game's lore
  * it bursts when the hand that reached into it comes out. It grows out of the
  * card, chuckling; a hand reaches into it and draws two cards out; its eyes
- * snap open, it cracks and shatters, the cards go to the hand and the shards
- * fall back into the card. See tools/mods/gen_pot_frames.py.
+ * snap open, it cracks and shatters, the cards drift into the hand slots they
+ * fill (the board slides down to show them) and the shards fall back into the
+ * card. See tools/mods/gen_pot_frames.py.
  */
 
 #define FIGURE_TILE CARD_ANIM_TILE(0, 0)
@@ -39,8 +40,14 @@
 #define AT_THROW 88 /* it lets them go */
 #define AT_BREAK 100
 #define AT_BACK 114 /* the shards start back to the card */
-#define AT_DRAWN 116
-#define AT_END 136
+#define FLIGHT 24
+#define AT_DRAWN (AT_THROW + 4 + FLIGHT) /* both cards have landed */
+#define AT_END 140
+/* a landed card stays in front of the passing shards until then */
+#define AT_SETTLE (AT_END - 8)
+
+/* the height the hand row is slid up to, so that all of a card shows */
+#define HAND_ROW_Y 140
 
 /* the hand's centre: out of sight, over the pot, inside it, holding up */
 #define HAND_AWAY -34
@@ -51,6 +58,12 @@
 void PlayMusic(int);
 
 void CardAnim_PreparePot(const struct CardAnimContext *ctx) {
+  u16 *taken = ctx->work; /* the drawn cards' sprites, until they land */
+  u8 i;
+
+  CardAnim_RevealBoard(); /* their pictures, while they are off the board */
+  for (i = 0; i < ctx->drawnCount; i++)
+    taken[i] = CardAnim_TakeCard(ctx->drawnCards[i]);
   CardAnim_SetPalette(PAL_FIGURE, gPotPalette);
   CardAnim_SetPalette(PAL_HAND, gPotHandPalette);
   CardAnim_Upload(&gPotHandOpen, TILE_HAND);
@@ -111,28 +124,61 @@ static void Hand(u16 t) {
     CardAnim_Sprite(ID_HAND, x, y, 32, 64, TILE_HAND, PAL_HAND, 0);
 }
 
-/* The two cards, from the fingers to the hand they were drawn into. */
-static void Cards(u16 t, u8 top) {
+/* How far up the board has slid to show the hand. */
+static s16 Pan(const struct CardAnimContext *ctx, u16 t) {
+  s16 full = ctx->drawnCount ? ctx->drawn[0].y - HAND_ROW_Y : 0;
+
+  if (full <= 0)
+    return 0;
+  if (t < AT_DRAWN + 4)
+    return Move(t, AT_THROW - 6, AT_THROW + 14, 0, full);
+  return Move(t, AT_DRAWN + 4, AT_END - 2, full, 0);
+}
+
+/* The two cards, from the fingers to the hand. Each turns over on the way to
+   show what it is, and settles as the hand's own sprite. The other player's hand
+   is off the screen, and a card with no room in the hand fades away. */
+static void Cards(const struct CardAnimContext *ctx, u16 t, s16 offset,
+                  u8 top) {
+  const u16 *taken = ctx->work;
   u8 i;
 
   for (i = 0; i < 2; i++) {
     s16 start = AT_THROW + i * 4;
-    s32 along = CardAnim_EaseInOut(t - start, AT_DRAWN - AT_THROW - 4);
+    s32 along = CardAnim_EaseInOut(t - start, FLIGHT);
     s16 side = i ? 1 : -1;
-    s16 scale = CardAnim_Mix(256, 320, along);
+    u8 kept = i < ctx->drawnCount;
+    s16 x = CENTER_X + side * 44;
+    s16 y = top ? -8 : HAND_ROW_Y;
+    s16 size = CardAnim_Mix(256, kept ? 256 : top ? 192 : 16, along);
+    s16 turn = side * CardAnim_Mix(-10, 0, along) +
+               CardAnim_Sin(along / 2) * side * 24 / 256;
 
-    if (t < AT_THROW || t >= AT_DRAWN)
+    if (kept) {
+      x = ctx->drawn[i].x;
+      y = ctx->drawn[i].y + offset;
+    }
+    x = CardAnim_Mix(MOUTH_X + side * 5, x, along);
+    y = CardAnim_Mix(HAND_UP + 17, y, along) -
+        CardAnim_Sin(along / 2) * 24 / 256;
+
+    if (t == AT_SETTLE && kept)
+      CardAnim_ReturnCard(ctx->drawnCards[i], taken[i], offset);
+    if (t < AT_THROW || t >= (kept ? AT_SETTLE : start + FLIGHT))
       CardAnim_Hide(ID_CARDS + i);
-    else
-      CardAnim_AffineSprite(ID_CARDS + i,
-                            CardAnim_Mix(MOUTH_X + side * 5,
-                                         CENTER_X + side * 44, along),
-                            CardAnim_Mix(HAND_UP + 17, top ? 14 : 144, along) -
-                              CardAnim_Sin(along / 2) * 24 / 256,
-                            32, 32, TILE_CARD, PAL_HAND, 0, MTX_CARDS + i,
-                            scale, scale,
-                            side * CardAnim_Mix(-10, 0, along) +
-                              CardAnim_Sin(along / 2) * side * 24 / 256);
+    else if (!kept || along < 128) {
+      /* the back, turning edge on halfway if it is to be seen */
+      s16 wide = kept ? size * (128 - along) / 128 : size;
+
+      CardAnim_AffineSprite(ID_CARDS + i, x, y, 32, 32, TILE_CARD, PAL_HAND, 0,
+                            MTX_CARDS + i, wide < 16 ? 16 : wide, size, turn);
+    }
+    else {
+      s16 wide = size * (along - 128) / 128;
+
+      CardAnim_CardSprite(ID_CARDS + i, x, y, ctx->drawnCards[i], MTX_CARDS + i,
+                          wide < 16 ? 16 : wide, size, turn);
+    }
   }
 }
 
@@ -150,11 +196,12 @@ void CardAnim_Pot(const struct CardAnimContext *ctx) {
     s16 x = CENTER_X;
     s16 y = HOME_Y;
     s16 size = 256;
+    s16 offset = -Pan(ctx, t);
 
     CardAnim_Frame();
-    CardAnim_Shake(t >= AT_BREAK && t < AT_BREAK + 12
-                     ? (t & 2 ? 1 : -1) * ((AT_BREAK + 15 - t) / 3)
-                     : 0);
+    if (t >= AT_BREAK && t < AT_BREAK + 12)
+      offset += (t & 2 ? 1 : -1) * ((AT_BREAK + 15 - t) / 3);
+    CardAnim_Shake(offset);
     if (t < RISE) {
       s32 along = CardAnim_EaseInOut(t, RISE);
 
@@ -170,7 +217,7 @@ void CardAnim_Pot(const struct CardAnimContext *ctx) {
 
       size = CardAnim_Mix(256, 352, CardAnim_EaseOut(t - AT_BREAK, 14));
       x = CardAnim_Mix(CENTER_X, sx, along);
-      y = CardAnim_Mix(HOME_Y, sy, along);
+      y = CardAnim_Mix(HOME_Y, sy + offset, along);
       size = CardAnim_Mix(size, 40, along);
     }
 
@@ -199,7 +246,7 @@ void CardAnim_Pot(const struct CardAnimContext *ctx) {
     if (t == AT_THROW)
       CardAnim_Upload(&gPotHandOpen, TILE_HAND);
     Hand(t);
-    Cards(t, top);
+    Cards(ctx, t, offset, top);
 
     if (t == AT_PULL)
       PlayMusic(SFX_TRIBUTE);

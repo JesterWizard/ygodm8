@@ -151,6 +151,10 @@ SCENES.update({
                "activate": 1340},
     "pot": _spell("POT_OF_GREED", """
     gTurnZones[4][3]->id = CARD_NONE; gTurnZones[4][4]->id = CARD_NONE;"""),
+    "potgaps": _spell("POT_OF_GREED", """
+    gTurnZones[4][0]->id = CARD_NONE; gTurnZones[4][2]->id = CARD_NONE;"""),
+    "potone": _spell("POT_OF_GREED", """
+    gTurnZones[4][1]->id = CARD_NONE;"""),
     "beckon": _spell("BECKON_TO_DARKNESS", _foes()),
     "sparks": _spell("SPARKS", _foes()),
     "hinotama": _spell("HINOTAMA", _foes()),

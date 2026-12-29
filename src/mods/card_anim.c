@@ -528,6 +528,30 @@ static void ShowFrame(void) {
   DmaCopy16(3, TINT_BUFFER + 256, (u16 *)OBJ_PLTT, TINT_OBJ_COLORS * 2);
 }
 
+void CardAnim_CardSprite(u8 id, s16 x, s16 y, u8 card, u8 matrix, s16 scaleX,
+                         s16 scaleY, s16 angle) {
+  u16 *oam = gOamBuffer + (OAM_FIRST + id) * 4;
+
+  CardAnim_AffineSprite(id, x, y, 32, 32, 0, 0, 0, matrix, scaleX, scaleY,
+                        angle);
+  if (oam[0] == SPRITE_OFF)
+    return;
+  oam[0] |= 0x2000; /* 256 colours */
+  oam[2] = gOamBuffer[(OAM_CARDS_FIRST + card) * 4 + 2] & 0x3FF;
+}
+
+u16 CardAnim_TakeCard(u8 card) {
+  u16 taken = gOamBuffer[(OAM_CARDS_FIRST + card) * 4];
+
+  CardAnim_HideCard(card);
+  return taken;
+}
+
+void CardAnim_ReturnCard(u8 card, u16 taken, s16 offset) {
+  gOamBuffer[(OAM_CARDS_FIRST + card) * 4] =
+    (taken & 0xFF00) | ((taken + offset) & 0xFF);
+}
+
 void CardAnim_HideCard(u8 card) {
   gOamBuffer[(OAM_CARDS_FIRST + card) * 4] = SPRITE_OFF;
 }
@@ -673,6 +697,7 @@ static void Play(u16 cardId, const struct CardAnimEntry *entry, struct DuelCard 
                  struct DuelCard *const *targets, u8 targetCount,
                  void (*apply)(void)) {
   struct CardAnimContext ctx;
+  u16 held[MAX_ZONES_IN_ROW];
   u16 saved[CARD_ANIM_SPRITES * 3];
   u16 cursor[OAM_CURSOR_ENTRIES];
   u8 i;
@@ -725,7 +750,17 @@ static void Play(u16 cardId, const struct CardAnimEntry *entry, struct DuelCard 
 
     before[0] = gDuelLifePoints[0];
     before[1] = gDuelLifePoints[1];
+    for (i = 0; i < MAX_ZONES_IN_ROW; i++)
+      held[i] = gFixedZones[4][i]->id;
     apply();
+    ctx.drawnCount = 0;
+    for (i = 0; i < MAX_ZONES_IN_ROW; i++)
+      if (held[i] == CARD_NONE && gFixedZones[4][i]->id != CARD_NONE &&
+          ctx.drawnCount < ARRAY_COUNT(ctx.drawn)) {
+        ctx.drawn[ctx.drawnCount] =
+          CardCenter(gFixedZones[4][i], &ctx.drawnCards[ctx.drawnCount]);
+        ctx.drawnCount++;
+      }
     ctx.damage = 0;
     for (i = 0; i < 2; i++)
       if (before[i] > gDuelLifePoints[i])
