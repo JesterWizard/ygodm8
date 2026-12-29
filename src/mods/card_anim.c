@@ -92,6 +92,7 @@ static const struct CardAnimEntry sCardAnims[] = {
   {WITCHS_APPRENTICE, CardAnim_PrepareWitchsApprentice, CardAnim_WitchsApprentice},
   {SWORDS_OF_REVEALING_LIGHT, CardAnim_PrepareSwords, CardAnim_Swords},
   {SPELLBINDING_CIRCLE, CardAnim_PrepareBinding, CardAnim_Binding},
+  {POT_OF_GREED, CardAnim_PreparePot, CardAnim_Pot},
 };
 
 s16 CardAnim_Sin(u8 angle) {

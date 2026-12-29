@@ -2489,7 +2489,8 @@ static u8 AnimateSpell (void) {
   u8 count = 0;
   u8 i;
 
-  if (!CardAnim_HasShow(id) || !CardAnim_Has(id))
+  /* Pot of Greed has code of its own to play it but none to run its effect */
+  if (!(id == POT_OF_GREED || CardAnim_HasShow(id)) || !CardAnim_Has(id))
     return FALSE;
   switch (id) {
   case RAIGEKI:

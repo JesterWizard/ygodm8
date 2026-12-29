@@ -27,7 +27,6 @@ enum ShowVerb {
   V_SOUL,   /* a dark light carries it across */
   V_SLASH,  /* a blade sweeps across */
   V_DARK,   /* shadow closes over */
-  V_CARDS,  /* two cards to the hand */
   V_GRAB,   /* tethered and dragged under */
   V_GOO,    /* something sticky falls on it */
   V_SNAP,   /* jaws close */
@@ -64,7 +63,6 @@ static const struct Show sShows[] = {
   {CYCLON_LASER, DRAWN(CyclonLaser), V_BEAM, GLOW_BLUE, F_SHAKE, 0},
   {DARK_NECROFEAR, DRAWN(Necrofear), V_SOUL, GLOW_VIOLET, 0, 0},
   {CASTLE_OF_DARK_ILLUSIONS, DRAWN(Castle), V_DARK, GLOW_VIOLET, F_SHAKE, 0},
-  {POT_OF_GREED, DRAWN(Pot), V_CARDS, GLOW_GREEN, F_HOLD, 0},
   {BECKON_TO_DARKNESS, DRAWN(Beckon), V_GRAB, GLOW_VIOLET, 0, 0},
   {HOUSE_OF_ADHESIVE_TAPE, DRAWN(Adhesive), V_GOO, GLOW_GOLD, 0, 0},
   {EATGABOON, DRAWN(Eatgaboon), V_SNAP, GLOW_GREEN, F_SHAKE, 0},
@@ -158,7 +156,6 @@ static const struct VerbGfx sVerbGfx[] = {
   [V_SOUL] = {&gShowAnimGlowViolet, &gShowAnimBurstViolet, &gShowAnimSparkViolet, 0},
   [V_SLASH] = {&gShowAnimStroke, &gShowAnimBurstViolet, &gShowAnimSparkViolet, 0},
   [V_DARK] = {&gShowAnimRingViolet, &gShowAnimBurstViolet, &gShowAnimSparkViolet, 0},
-  [V_CARDS] = {0, &gShowAnimBurstFire, &gShowAnimSparkGold, &gShowAnimCard},
   [V_GRAB] = {0, &gShowAnimRingViolet, &gShowAnimSparkViolet, 0},
   [V_GOO] = {&gShowAnimGoo, &gShowAnimBurstDirt, &gShowAnimSparkGold, 0},
   [V_SNAP] = {&gShowAnimJaw, &gShowAnimBurstFire, &gShowAnimSparkGold, 0},
@@ -558,28 +555,6 @@ static void Burn(const struct Stage *s) {
   }
 }
 
-/* Two cards out of the pot and down to the hand. */
-static void Cards(const struct Stage *s) {
-  u8 i;
-
-  for (i = 0; i < 2; i++) {
-    s16 cast = s->t - AT_CAST - i * 8;
-    s32 along = CardAnim_EaseInOut(cast, 24);
-    s16 side = i ? 1 : -1;
-    s16 scale = CardAnim_Mix(128, 420, along);
-
-    if (cast < 0 || s->t >= AT_LEAVE)
-      CardAnim_Hide(ID_FX + 10 + i);
-    else
-      CardAnim_AffineSprite(ID_FX + 10 + i,
-                            CardAnim_Mix(s->pose->x, CENTER_X + side * 56, along),
-                            CardAnim_Mix(s->pose->y, 138, along) -
-                              CardAnim_Sin(along / 2) * 90 / 256,
-                            16, 16, TILE_SMALL(1), PAL_FX, 0, MTX_FX + i, scale,
-                            scale, side * CardAnim_Mix(96, 0, along));
-  }
-}
-
 /* ---- the script --------------------------------------------------------- */
 
 #define TINT_NIGHT CARD_ANIM_RGB(1, 3, 8)
@@ -677,8 +652,6 @@ void CardAnim_Show(const struct CardAnimContext *ctx) {
     stage.slid = slid;
     if (show->verb == V_BURN)
       Burn(&stage);
-    else if (show->verb == V_CARDS)
-      Cards(&stage);
     else {
       /* motes drawn in while it winds up */
       for (i = 0; i < 8; i++) {

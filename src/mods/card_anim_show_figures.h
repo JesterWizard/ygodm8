@@ -34,7 +34,6 @@ extern const struct ShowDrawing gShowDrawingRuin;
 extern const struct ShowDrawing gShowDrawingJar;
 extern const struct ShowDrawing gShowDrawingNecrofear;
 extern const struct ShowDrawing gShowDrawingCastle;
-extern const struct ShowDrawing gShowDrawingPot;
 extern const struct ShowDrawing gShowDrawingBeckon;
 
 #endif

@@ -192,5 +192,7 @@ void CardAnim_PrepareReaper(const struct CardAnimContext *ctx);
 void CardAnim_Reaper(const struct CardAnimContext *ctx);
 void CardAnim_PrepareBinding(const struct CardAnimContext *ctx);
 void CardAnim_Binding(const struct CardAnimContext *ctx);
+void CardAnim_PreparePot(const struct CardAnimContext *ctx);
+void CardAnim_Pot(const struct CardAnimContext *ctx);
 
 #endif // GUARD_CARD_ANIM_H

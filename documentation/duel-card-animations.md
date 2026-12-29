@@ -103,7 +103,6 @@ card. Each takes about two and a half seconds.
 | House of Adhesive Tape, Eatgaboon, Invisible Wire, Acid Trap Hole, Widespread Ruin | house and glue, plant and worms, caught figure, pool, explosion | glue falls, jaws snap, wires cross, a pit opens, a fireball bursts |
 | Dark Necrofear | the doll and its spirit | a dark light takes their monster across |
 | Castle of Dark Illusions | the floating castle | shadow closes over the other monsters |
-| Pot of Greed | the laughing pot | two cards to the hand |
 | Beckon to Darkness | the two claws | a chain of dark lights drags the monster under |
 
 Dragon Capture Jar and Castle of Dark Illusions are continuous, so their show
@@ -132,6 +131,13 @@ two-bone arms that reach for the scythe's shaft) and writes each frame as LZ77
 compressed tiles: 47 frames of 96x96 pixels, about 92 KB. The script unpacks one
 frame ahead and `CardAnim_QueueTiles` copies it to the sprite tiles in the blank
 that shows it. Run the generator with `--sheet out.png` to see every frame.
+
+Pot of Greed has its own too (`card_anim_pot.c`, `gen_pot_frames.py`, about
+90 KB). The card draws two cards, and in its lore the pot is alive and bursts
+once a hand that reached into it comes out: the pot chuckles, a hand goes in
+behind the rim, draws two cards, the eyes snap open, it cracks and shatters,
+the cards go to the hand and the shards fall back into the card. The hand is a
+separate sprite behind the figure, which is how the fingers vanish inside.
 
 ### Speed
 
