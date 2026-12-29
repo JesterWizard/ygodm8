@@ -229,6 +229,8 @@ void CardAnim_PrepareReborn(const struct CardAnimContext *ctx);
 void CardAnim_Reborn(const struct CardAnimContext *ctx);
 void CardAnim_PrepareSpy(const struct CardAnimContext *ctx);
 void CardAnim_Spy(const struct CardAnimContext *ctx);
+void CardAnim_PrepareBrain(const struct CardAnimContext *ctx);
+void CardAnim_Brain(const struct CardAnimContext *ctx);
 void CardAnim_PrepareHole(const struct CardAnimContext *ctx);
 void CardAnim_Hole(const struct CardAnimContext *ctx);
 

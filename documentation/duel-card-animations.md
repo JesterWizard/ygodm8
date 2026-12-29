@@ -176,6 +176,12 @@ backs are drawn into the player's hand slots' tiles while that row is off the
 screen (`CardAnim_SlotSprite`, `CardAnim_LoadSlot`); the hand is redrawn at the
 end. When the opponent plays it, the hand at the bottom is read instead.
 
+Brain Control has its own too (`card_anim_brain.c`, `gen_brain_frames.py`,
+about 5 KB). The brain from its art rises out of the card and beats, its two
+green hands (one drawing and its mirror) go out to the monster being taken,
+close on it and drag it across, turning it round, to the zone it now holds
+(`gone` and `raisedCard` in the context).
+
 ### Speed
 
 Pressing R in the duel B menu cycles x1, x1.5 and x2; the bottom right place

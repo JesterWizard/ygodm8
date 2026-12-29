@@ -2492,7 +2492,8 @@ static u8 AnimateSpell (void) {
   /* these have code of their own to play them but none to run them */
   if (!(id == POT_OF_GREED || id == FINAL_DESTINY ||
         id == DARK_HOLE || id == MONSTER_REBORN ||
-        id == THE_INEXPERIENCED_SPY || CardAnim_HasShow(id)) || !CardAnim_Has(id))
+        id == THE_INEXPERIENCED_SPY || id == BRAIN_CONTROL ||
+        CardAnim_HasShow(id)) || !CardAnim_Has(id))
     return FALSE;
   switch (id) {
   case RAIGEKI:
@@ -2521,6 +2522,11 @@ static u8 AnimateSpell (void) {
       return FALSE;
     targets[count++] = source;
     source = gTurnZones[gSpellEffectData.row2][gSpellEffectData.col2];
+    break;
+  case BRAIN_CONTROL:
+    if (!NumEmptyZonesInRow(gTurnZones[2]) ||
+        NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
+      return FALSE;
     break;
   case MONSTER_REBORN:
     /* nothing comes back: leave it to the text */

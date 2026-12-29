@@ -96,6 +96,7 @@ static const struct CardAnimEntry sCardAnims[] = {
   {FINAL_DESTINY, CardAnim_PrepareDestiny, CardAnim_Destiny},
   {DARK_HOLE, CardAnim_PrepareHole, CardAnim_Hole},
   {MONSTER_REBORN, CardAnim_PrepareReborn, CardAnim_Reborn},
+  {BRAIN_CONTROL, CardAnim_PrepareBrain, CardAnim_Brain},
   {THE_INEXPERIENCED_SPY, CardAnim_PrepareSpy, CardAnim_Spy},
 };
 
