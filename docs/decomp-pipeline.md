@@ -10,7 +10,7 @@ ygodm8's existing layout instead of its day-zero bootstrap layout.
 | Template piece | Here |
 |---|---|
 | `docs/lessons/agbcc-matching-tricks.md`, `workflow.md` | Copied verbatim into `docs/lessons/` (MIT). Tool names inside refer to the template's pipeline; the *tricks* (codegen tells) apply unchanged. |
-| Size-ordered queue (`next_queue.py`/`function_scores.py`) | `tools/decomp/remaining_functions.py` — same idea, computed from `ygodm8.elf` symbols + `asm/*.s` labels, sorted by byte size descending. Output is embedded in `README.md`. |
+| Size-ordered queue (`next_queue.py`/`function_scores.py`) | `tools/decomp/remaining_functions.py` — same idea, computed from `ygodm8.elf` symbols + `asm/*.s` labels, sorted by byte size descending. It prints the list to stdout. |
 | Per-function objects at fixed VMAs (`rom_layout.ld`) | **Already the model here**, differently implemented: `ldscript.ld` lists every vanilla object in retail order inside one `.text` section, with absolute symbols for RAM/ROM data. No re-split into ~4,000 per-function objects — the file-level layout already byte-matches. |
 | `make compare` gate | Same: clean rebuild + sha1 vs retail. |
 | RAM symbols via `asm/ram_map*.s`, no hard-coded addresses | Same (fragments stripped to free-space markers on this branch). |
@@ -18,7 +18,7 @@ ygodm8's existing layout instead of its day-zero bootstrap layout.
 
 ## Conversion loop for one asm function
 
-1. Pick from the README table. Note its file in `asm/` and retail address.
+1. Pick from the `remaining_functions.py` list. Note its file in `asm/` and retail address.
 2. Disassemble retail bytes (from `baserom.gba` at `addr-0x08000000`) and the
    current asm source side by side.
 3. Write semantic C in the owning `src/` file (grouped by subsystem file, the
