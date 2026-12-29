@@ -26,6 +26,9 @@ Take from the art, do not reinvent:
   Defense, the dragon face on the jar, the radiating bolts of Raigeki), including
   background elements that carry the picture.
 - **Nothing the art lacks**: no invented clouds, faces, props or creatures.
+  The exception is what it takes to act out the card's effect (see below), such
+  as the hand that draws out of the Pot of Greed. The figure itself stays the
+  art's.
 
 The animation is that picture coming alive: its own parts move, its own effect
 grows and bursts. Frame 0 should read as the card art with the background gone.
@@ -52,6 +55,25 @@ grows and bursts. Frame 0 should read as the card art with the background gone.
 - The result (damage, destruction, new stats) shows just before the end.
 - It grows out of the card's actual slot as one figure and fades back into it.
 - Effects aim at wherever the targets really are.
+
+## Show what the card does (lessons from the Pot of Greed redesign)
+
+- **Tell the effect as a short story**, not a figure that poses and throws
+  sparks: a hand reaches in, pulls two cards out, the pot pays for it by
+  bursting, you get the cards.
+- **One beat at a time.** The hand holds the cards clear while the pot breaks,
+  and only then lets them go. Cards flying through the shatter competed with it.
+- **End in the real game state.** Cards go to the hand slots they actually fill,
+  whichever those are, turn face up on the way and settle as the game's own
+  sprites (`drawn` in the context, `CardAnim_CardSprite`, `CardAnim_TakeCard`,
+  `CardAnim_ReturnCard`). Never fly to a fixed spot. Slide the board
+  (`CardAnim_Shake`) if the destination is off screen.
+- **Keep what matters in front.** The hand sits behind the figure while it
+  reaches in and moves in front once it is out, so debris doesn't cover it.
+- **Break things into a few large pieces** with pale broken edges, kept inside
+  the frame. Many small outlined pieces read as noise.
+- **Preview the board states that change the ending**: gaps in different hand
+  slots, only one empty slot, a full hand, the opponent playing it.
 
 ## Steps
 
@@ -99,5 +121,7 @@ grows and bursts. Frame 0 should read as the card art with the background gone.
 - No static variables in mod code, C89 only, warnings are errors.
 - A file using a `MOD_*` switch must include `mods.h`, or it is silently off.
 - A figure costs 50 to 120 KB of ROM; say so when it matters.
+- A spell moved from `sShows` to its own script must still pass the gate in
+  `AnimateSpell` (`spell_effects.c`), or it silently plays the text box.
 - An effect's `apply` must only change duel state. Redraw field graphics after
   the animation, not before (the Castle field showed early).
