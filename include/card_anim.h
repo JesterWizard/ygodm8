@@ -56,6 +56,9 @@ struct CardAnimContext {
   struct CardAnimPoint drawn[2]; /* the player's hand slots the effect filled */
   u8 drawnCards[2];
   u8 drawnCount;
+  u8 gone[25]; /* sprites of the field and hand cards the effect removed, */
+  u8 goneCount; /* other than the activating card's */
+  u8 sourceCard;
   void *work; /* 1 KB of the script's own, from preparing to the end */
   u8 *frames; /* and 4 KB, word aligned, for sprites cut ahead of time */
   u8 *large; /* 6 KB that hold the card art until preparing is over */
@@ -173,13 +176,21 @@ s32 CardAnim_EaseOut(s16 t, u16 total);
 s32 CardAnim_EaseInOut(s16 t, u16 total);
 s16 CardAnim_Mix(s16 from, s16 to, s32 amount);
 void CardAnim_HideRange(u8 first, u8 count);
+/* A card sprite's place on screen with the board where the game has it. */
+struct CardAnimPoint CardAnim_CardCenter(u8 card);
 /* A field or hand card's own picture as an effect sprite, turned and scaled
    like CardAnim_AffineSprite. */
 void CardAnim_CardSprite(u8 id, s16 x, s16 y, u8 card, u8 matrix, s16 scaleX,
                          s16 scaleY, s16 angle);
 /* Takes a card's own sprite off the board, and puts it back; offset is what
    CardAnim_Shake was last given. */
+/* As CardAnim_TintBoard with an amount of its own for the sprites, so cards
+   in flight can stay brighter than the board. */
+void CardAnim_TintApart(u16 color, u8 board, u8 sprites);
 u16 CardAnim_TakeCard(u8 card);
+/* How a card lies on the board, as an angle for CardAnim_CardSprite: the other
+   player's are upside down and a defender is on its side. */
+s16 CardAnim_CardAngle(u8 card);
 void CardAnim_ReturnCard(u8 card, u16 taken, s16 offset);
 /* How far to slide the board (with CardAnim_Shake) so that targets in a row
    near or past the edge of the screen come into view. */
@@ -205,5 +216,9 @@ void CardAnim_PrepareBinding(const struct CardAnimContext *ctx);
 void CardAnim_Binding(const struct CardAnimContext *ctx);
 void CardAnim_PreparePot(const struct CardAnimContext *ctx);
 void CardAnim_Pot(const struct CardAnimContext *ctx);
+void CardAnim_PrepareDestiny(const struct CardAnimContext *ctx);
+void CardAnim_Destiny(const struct CardAnimContext *ctx);
+void CardAnim_PrepareHole(const struct CardAnimContext *ctx);
+void CardAnim_Hole(const struct CardAnimContext *ctx);
 
 #endif // GUARD_CARD_ANIM_H

@@ -96,7 +96,7 @@ card. Each takes about two and a half seconds.
 | Sparks, Hinotama, Final Flame, Ookazi, Tremendous Fire, Restructer Revolution | the art's flames, meteors, burning figure, temple, falling figures, army | 2 to 8 fireballs fly at the life points and the damage is struck up |
 | Raigeki | the great bolt | a bolt falls on each monster |
 | Stop Defense | the knight | a white X slams onto each monster |
-| Heavy Storm, Final Destiny | the tumbling man, the mushroom cloud | rocks or fireballs sweep the board |
+| Heavy Storm | the tumbling man | rocks sweep the board |
 | Cyclon Laser | the laser | a beam to the monster and an arrow up |
 | Torrential Tribute | the sheets of water | a geyser under each monster |
 | Dragon Capture Jar | the jar and its lid | a ring draws shut on each dragon |
@@ -143,6 +143,23 @@ down to show the hand, and each card turns over on the way and settles as the
 hand's own sprite (`drawn` in the context, `CardAnim_CardSprite`,
 `CardAnim_TakeCard` and `CardAnim_ReturnCard`). The hand is a
 separate sprite behind the figure, which is how the fingers vanish inside.
+
+Final Destiny has its own too (`card_anim_destiny.c`, `gen_destiny_frames.py`,
+about 32 KB), in the same style. The board goes dark, the card flies up out of
+its slot, turns to a point of light and drops; after a white flash the mushroom
+cloud from its art goes up, and a ring of fire throws every card it reaches
+(`gone` in the context lists every sprite the effect removed), with the board
+sliding to the hand and then the far side. The cloud comes apart into smoke and
+embers. God cards are not in the list, so they stay.
+
+Dark Hole has its own too (`card_anim_hole.c`, `gen_hole_frames.py`, about
+32 KB), and is the model for the shared style. The board goes almost black, the
+card flies out of its slot and becomes a knot between the rows, and lightning
+bursts it open into a slanted whirl. Each monster the effect removed is torn off
+as its own sprite (`gone`, `CardAnim_CardSprite` and `CardAnim_CardAngle`, so
+upside down and defending cards start as they lay) and circles the whirl, passing
+behind and in front, on its way in. The whirl closes to a line, sparks and sends
+out a ring as the board comes back.
 
 ### Speed
 

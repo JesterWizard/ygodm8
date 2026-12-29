@@ -56,6 +56,41 @@ grows and bursts. Frame 0 should read as the card art with the background gone.
 - It grows out of the card's actual slot as one figure and fades back into it.
 - Effects aim at wherever the targets really are.
 
+## The shared style (Lucy's reference video)
+
+Lucy asked (2026-12-29) for every effect from now on to copy the style of their
+effects reel, pointing at its Dark Hole (`gen_hole_frames.py` and
+`card_anim_hole.c` are ours). It is a lit, soft-edged spectacle over a dark
+board, not a cartoon figure. It replaces the earlier outlined, hand painted
+look. For Dark Hole and new work this also outranks "trace the art": the card's
+art gives the subject, shapes and colours, drawn as the effect itself.
+
+- **Render large, then average down.** Paint on `fxrender.Canvas` (4x
+  supersampled, with alpha): soft gradients, glows, tapered streaks, then
+  `frame(palette)` reduces to 15 colours. No ink outlines, no dither.
+- **Few hues, long ramps**: a grey ramp for light and shadow plus two accents
+  from the art (Dark Hole: teal and violet).
+- **Depth.** Lay rings, pools and orbits on a tilted plane (about -24 degrees,
+  flattened to 0.6). Things circling pass behind and in front.
+- **The stage goes dark.** Tint the board nearly to black, but the cards in play
+  much less (`CardAnim_TintApart`), so they stay readable.
+- **The card is the start.** It leaves its slot and turns into the effect.
+- **Energy and release**: jagged lightning with a glow to open, a collapse to a
+  line, a spark, then a thin ring sweeping out as the light returns.
+- **Fast.** The reference takes about a second; keep the whole effect near 2 s,
+  with something new every few frames and no held pose.
+- Loop a few frames for anything that keeps turning, and move and scale with
+  affine sprites between them.
+
+Compare against the reference side by side before showing it. Its video can only
+be read as extracted stills, so say that. Older effects have not been redone.
+
+Two limits found with Final Destiny: stretched sprites are costly, so many of
+them on one scanline make the hardware drop parts of the figure (check full size
+frames for missing strips); and there are 24 matrices for up to 24 cards, so
+share them. `gen_destiny_frames.py` shows soft fire and smoke (value noise
+carried round a circle, so the loop closes).
+
 ## Show what the card does (lessons from the Pot of Greed redesign)
 
 - **Tell the effect as a short story**, not a figure that poses and throws

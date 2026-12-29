@@ -23,7 +23,6 @@ extern const struct ShowDrawing gShowDrawingRevolution;
 extern const struct ShowDrawing gShowDrawingRaigeki;
 extern const struct ShowDrawing gShowDrawingStopDefense;
 extern const struct ShowDrawing gShowDrawingHeavyStorm;
-extern const struct ShowDrawing gShowDrawingFinalDestiny;
 extern const struct ShowDrawing gShowDrawingCyclonLaser;
 extern const struct ShowDrawing gShowDrawingTorrential;
 extern const struct ShowDrawing gShowDrawingAdhesive;

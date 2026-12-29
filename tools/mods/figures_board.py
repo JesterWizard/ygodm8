@@ -301,92 +301,6 @@ def heavy_storm_draw(f, p, w, b):
     f.line(t(Q(54, 65, 56.5, 66, 59, 64)), "coat0")
 
 
-def destiny_draw(f, p, w, b):
-    grow = 1 + 0.025 * math.sin(p * 2) - 0.1 * w + 0.12 * b
-
-    # the scorched sky and plain
-    frame = S(4, 6, 24, 0, 56, 0, 76, 6, 80, 40, 76, 74, 56, 80, 24, 80, 4, 74,
-              0, 40)
-    f.part("sky0", frame,
-           ("red0", A(0, 20, 20, 24, 40, 30, 60, 22, 80, 20, 80, 52, 0, 52)),
-           ("red1", A(0, 34, 26, 36, 34, 46, 52, 46, 58, 34, 80, 36, 80, 50, 0, 50)),
-           ("glow0", A(0, 46, 20, 52, 60, 52, 80, 46, 80, 62, 0, 62)),
-           ("earth1", A(0, 60, 80, 60, 80, 80, 0, 80)),
-           ("earth0", A(0, 70, 30, 66, 50, 68, 80, 66, 80, 80, 0, 80)), vol=0)
-    for i in range(16):
-        x = 4 + (i * 23) % 72
-        y = 63 + (i * 7) % 14
-        f.line(A(x, y, x + 4, y + 1), "earth2" if i % 2 else "ink")
-    # ridges of dust on the horizon
-    for x, y, r in ((8, 30, 9), (20, 28, 7), (64, 28, 8), (74, 32, 9)):
-        f.part("red0", E(x, y + math.sin(p + x) * 1, r, 4), vol=1, line=False)
-    for col, over, box_, n, seed in (
-            ("red0", "sky0", (0, 4, 80, 30), 70, 91), ("red1", "red0", (0, 18, 80, 36), 70, 92),
-            ("sky0", "red0", (0, 18, 80, 36), 40, 93), ("glow0", "red1", (0, 34, 80, 50), 60, 94),
-            ("red0", "red1", (0, 34, 80, 50), 50, 95), ("glow1", "glow0", (0, 46, 80, 60), 70, 96),
-            ("earth2", "earth1", (0, 58, 80, 80), 90, 97), ("earth0", "earth1", (0, 58, 80, 80), 80, 98),
-            ("ink", "earth0", (0, 64, 80, 80), 40, 99)):
-        x0, y0, x1, y1 = box_
-        f.grain(col, over, A(x0, y0, x1, y0, x1, y1, x0, y1), n, 8, 4, seed)
-    for i in range(14):
-        a = 188 + i * 12.6
-        f.line([polar(A(41, 60)[0], a, (10 + 4 * b) * ART), polar(A(41, 60)[0], a, (24 + (i * 5) % 14 + 16 * b) * ART)],
-               "glow2" if i % 2 else "glow1")
-    # light at the foot of the column
-    f.part("glow1", E(41, 52, (17 + 14 * b) * grow, 8 + 4 * b), vol=0, line=False)
-    f.part("glow2", E(41, 52, (10 + 9 * b) * grow, 5 + 3 * b), vol=0, line=False)
-
-    def g(*v):
-        return A(*[41 + (x - 41) * grow if i % 2 == 0 else 54 - (54 - x) * grow
-                   for i, x in enumerate(v)])
-
-    # the stem, flaring into the ground
-    f.part("ash1", g(34, 12, 50, 12, 47, 24, 47, 40, 52, 48, 60, 54, 22, 54, 31, 48,
-                     36, 40, 36, 24),
-           ("ash2", g(37, 14, 41, 14, 40, 46, 33, 52, 39, 40, 39, 24)),
-           ("ash0", g(46, 14, 50, 12, 47, 40, 55, 52, 45, 48, 44, 30)))
-    for k in range(5):
-        y = 48 - (k * 8 + p * 8 / (2 * math.pi)) % 40
-        f.line(g(37, y + 3, 41, y, 46, y + 2), "ash3")
-    for x, lean_ in ((38, -2), (41, 0), (44, 2), (46, 4)):
-        f.line(g(x, 14, x - 0.6, 32, x + lean_, 50), "ash0" if x > 42 else "ash2")
-    f.grain("ash0", "ash1", g(34, 12, 50, 12, 52, 48, 31, 48), 30, 92, 4, 101)
-    f.grain("glow1", "ash1", g(34, 30, 50, 30, 56, 52, 28, 52), 20, 95, 3, 102)
-    # the wide flat cap, billowing
-    roll = p
-    for i, (x, y, rx, ry) in enumerate((
-            (16, 10, 8, 6), (64, 10, 8, 6), (26, 7, 11, 8), (55, 7, 11, 8),
-            (41, 5, 14, 9), (32, 13, 9, 5), (51, 13, 9, 5), (41, 14, 8, 4))):
-        x += math.sin(roll + i) * 0.9
-        y += math.cos(roll + i * 2) * 0.7
-        f.part("ash1", g(*[v for q in zip(
-            [x + math.cos(k * math.pi / 8) * rx for k in range(16)],
-            [y + math.sin(k * math.pi / 8) * ry for k in range(16)]) for v in q]),
-            ("ash2", g(x - rx * 0.7, y - ry * 0.3, x, y - ry * 0.8, x + rx * 0.5,
-                       y - ry * 0.4, x, y)),
-            ("ash3", g(x - rx * 0.4, y - ry * 0.4, x, y - ry * 0.6, x + rx * 0.1,
-                       y - ry * 0.2)))
-    f.part("red1", g(38, 4, 44, 3, 43, 8, 39, 8), vol=0, line=False)
-    cap = g(6, 0, 76, 0, 76, 20, 6, 20)
-    f.grain("ash2", "ash1", cap, 60, 30, 3, 103)
-    f.grain("ash0", "ash1", cap, 50, 150, 3, 104)
-    f.grain("ash3", "ash2", cap, 40, 20, 2, 105)
-    f.grain("glow0", "ash1", cap, 24, 90, 2, 106)
-    for i in range(26):
-        x, y = 4 + (i * 31) % 72, 62 + (i * 11) % 15
-        f.part("earth%d" % (i % 3), E(x, y, 1.8 + i % 2, 1.2), vol=1)
-    # the runner and the stake, black against the blast
-    lean = math.sin(p * 2)
-    f.part("ink", E(37.5 + lean, 49, 1.8, 2), vol=0, line=False)
-    f.part("ink", Z(3, 2.6, 37.5 + lean, 50, 36.5, 56), vol=0)
-    f.part("ink", Z(1.8, 1.2, 36.5, 56, 33 - lean, 59), vol=0, line=False)
-    f.part("ink", Z(1.8, 1.2, 36.5, 56, 39 + lean, 61), vol=0, line=False)
-    f.part("ink", Z(1.4, 1, 33 + lean, 54, 37, 52, 41, 53 - lean), vol=0, line=False)
-    f.line(A(19, 46, 18, 58), "ink", on=False)
-    f.line(A(17, 49, 21, 50), "ink", on=False)
-    f.part("ink", A(15, 60, 18, 56, 22, 58), vol=0, line=False)
-
-
 def laser_draw(f, p, w, b):
     step = int(p * 8 / (2 * math.pi) + 0.5)
     kick = 3 * b - 1.2 * w
@@ -552,12 +466,6 @@ FIGURES = {
                            rock=[(32, 24, 40), (112, 80, 56), (200, 144, 56)],
                            coat=[(96, 24, 32), (184, 32, 48), (240, 72, 72)],
                            skin=[(240, 184, 136)]), heavy_storm_draw),
-    "FinalDestiny": (Palette(sky=[(48, 64, 104)],
-                             red=[(128, 48, 88), (192, 24, 64)],
-                             glow=[(224, 112, 96), (248, 168, 128), (255, 224, 184)],
-                             earth=[(96, 48, 48), (160, 88, 72), (208, 136, 104)],
-                             ash=[(120, 88, 104), (168, 112, 112), (224, 152, 120),
-                                  (255, 216, 184)]), destiny_draw),
     "CyclonLaser": (Palette(sea=[(0, 0, 112), (0, 16, 208)],
                             zap=[(0, 112, 216), (8, 168, 248), (96, 232, 255),
                                  (240, 255, 255)],
