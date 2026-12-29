@@ -2490,15 +2490,15 @@ static u8 AnimateSpell (void) {
   u8 i;
 
   /* these have code of their own to play them but none to run them */
-  if (!(id == POT_OF_GREED || id == FINAL_DESTINY ||
-        id == DARK_HOLE || id == MONSTER_REBORN ||
-        id == THE_INEXPERIENCED_SPY || CardAnim_HasShow(id)) || !CardAnim_Has(id))
+  if (!CardAnim_Has(id))
     return FALSE;
   switch (id) {
   case RAIGEKI:
   case STOP_DEFENSE:
+    /* Raigeki: gods survive. Stop Defense: only those defending turn. */
     for (i = 0; i < MAX_ZONES_IN_ROW; i++)
-      if (id != RAIGEKI || !IsGodCard(gTurnZones[1][i]->id)) /* gods survive */
+      if (id == RAIGEKI ? !IsGodCard(gTurnZones[1][i]->id)
+                        : gTurnZones[1][i]->isDefending)
         targets[count++] = gTurnZones[1][i];
     break;
   case BECKON_TO_DARKNESS:
@@ -2521,6 +2521,11 @@ static u8 AnimateSpell (void) {
       return FALSE;
     targets[count++] = source;
     source = gTurnZones[gSpellEffectData.row2][gSpellEffectData.col2];
+    break;
+  case BRAIN_CONTROL:
+    if (!NumEmptyZonesInRow(gTurnZones[2]) ||
+        NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)
+      return FALSE;
     break;
   case MONSTER_REBORN:
     /* nothing comes back: leave it to the text */

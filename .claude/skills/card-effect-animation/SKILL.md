@@ -121,16 +121,12 @@ carried round a circle, so the loop closes).
 3. **Study the art.** `tools/mods/dump_card_art.py CARD_ID art.png`, enlarged
    8x with a grid every 10 art pixels. List its parts, their coordinates and
    colours, and which parts will move.
-4. **Draw the figure.** For a card that fits the shared effects (verbs in
-   `card_anim_show.c`), add a `draw` function to a `tools/mods/figures_*.py`
-   file, a line in `sShows`, and run `gen_show_figures.py --stills out.png`.
-   No new script is needed. Write coordinates in art
-   pixels with the `figlib` helpers: `A` outlines, `S` smooth shapes, `E`
-   ellipses, `C` tapering curves, `Z` jagged bands. For its own choreography, write a generator like
-   `tools/mods/gen_reaper_frames.py`:
-   16 colours, 96x96, a small rig posed per frame, weapon and hand positions
-   computed from one grip point so they cannot drift apart. Small hand-made
-   pixel templates read better than tiny computed fingers.
+4. **Paint it.** Add a frame function to `tools/mods/gen_burn_frames.py`,
+   `gen_trap_frames.py` or `gen_spell_frames.py` (or a new generator on
+   `fxkit.py`): liquid, fire, cloud and light are fields of heat with `Churn`
+   turbulence, characters and objects are outlined parts and limbs. Add a table
+   line in the matching `card_anim_{burn,trap,spell}.c`. A card that needs its
+   own choreography gets its own script.
 5. **Pose the performance**: idle, wind-up, a short held beat, a fast blow with
    smear, follow-through, recover to the first pose.
 6. **Script it** in `src/mods/card_anim_<card>.c` (see
@@ -148,6 +144,18 @@ carried round a circle, so the loop closes).
 10. **Show the video** (scaled with nearest neighbour) before doing more cards in
    the same style, and record new feedback in this file.
 
+## Limits met with the painted set
+
+- Many rotated sprites over a large figure overrun a scanline and parts of the
+  figure vanish: with more than four fireballs, drop rotation past full size and
+  trails.
+- A target near the top needs the board slid down (`CardAnim_Shake`) by the
+  whole animation, with the card copies moved with it.
+- Cards the effect only changes must be taken with `CardAnim_TakeCard` and
+  returned; only destroyed cards are simply hidden.
+- The preview keeps a copy of the tree: delete `/tmp/anim-preview/tree` after
+  removing a source file.
+
 ## Pitfalls already met
 
 - Art work belongs in the prepare step. Work during play drops frames.
@@ -155,8 +163,9 @@ carried round a circle, so the loop closes).
   pending copy before decompressing into the same buffer.
 - No static variables in mod code, C89 only, warnings are errors.
 - A file using a `MOD_*` switch must include `mods.h`, or it is silently off.
-- A figure costs 50 to 120 KB of ROM; say so when it matters.
-- A spell moved from `sShows` to its own script must still pass the gate in
+- A painted card costs about 15 KB of ROM; a figure redrawn every frame 60 to
+  90 KB. Loop a few frames and move them in code.
+- A spell added to `sCardAnims` also needs its `case` in
   `AnimateSpell` (`spell_effects.c`), or it silently plays the text box.
 - An effect's `apply` must only change duel state. Redraw field graphics after
   the animation, not before (the Castle field showed early).
