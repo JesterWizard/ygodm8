@@ -22,7 +22,7 @@ enum B_MenuOption {
 };
 
 /* One of the two takes the bottom right place. With both, Surrender does and
-   the animation speed changes with R. */
+   the animation speed, or off, changes with R. */
 #define B_MENU_FOURTH (MOD_SURRENDER || MOD_CARD_ANIMATIONS)
 #if MOD_SURRENDER
 #define B_MENU_BOTTOM_RIGHT B_MENU_SURRENDER
@@ -504,10 +504,10 @@ static void InitBMenu (unsigned char arg0) {
 
 #if MOD_CARD_ANIMATIONS
 /* this file's .rodata is discarded, hence CONST_DATA */
-static CONST_DATA unsigned char sAnimSpeedLabels[3][11] = {"Anim x1   ", "Anim x1.5 ", "Anim x2   "};
+static CONST_DATA unsigned char sAnimSpeedLabels[4][11] = {"Anim x1   ", "Anim x1.5 ", "Anim x2   ", "Anim off  "};
 
 static void DrawAnimSpeed (void) {
-  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x9C80, sAnimSpeedLabels[CardAnim_Speed()], 0x901);
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x9C80, sAnimSpeedLabels[CardAnim_Enabled() ? CardAnim_Speed() : 3], 0x901);
 }
 
 #endif

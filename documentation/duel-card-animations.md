@@ -165,12 +165,16 @@ green hands (one drawing and its mirror) go out to the monster being taken,
 close on it and drag it across, turning it round, to the zone it now holds
 (`gone` and `raisedCard` in the context).
 
-### Speed
+### Speed and turning them off
 
-Pressing R in the duel B menu cycles x1, x1.5 and x2; the bottom right place
+Pressing R in the duel B menu cycles x1, x1.5, x2 and off; the bottom right place
 shows the choice until the cursor moves. (With `MOD_SURRENDER` off, that place
-is an `Anim x1` entry instead, chosen with A.) The choice lasts until the game
-is powered off (the save format is unchanged). A faster speed shows fewer of a
+is an `Anim x1` entry instead, chosen with A.) "Card animations" in the
+debug menu (R on the overworld) turns them on or off and keeps the speed. The
+choice is stored when the player saves (`src/mods/extra_save.c`). While they are
+off, `CardAnim_Has` and `PlayCardAnimation` say FALSE and each effect runs with its
+text boxes as in the retail game. Summon animations are a separate mod and stay.
+A faster speed shows fewer of a
 script's frames, so scripts need no changes; unpacking the card art takes the
 same time at any speed.
 
@@ -277,6 +281,8 @@ stored, as parts are cut from the art the game already has.
 | Painted effects (scripts) | `src/mods/card_anim_burn.c`, `card_anim_trap.c`, `card_anim_spell.c`, `card_anim_fx.c` |
 | Painted effects (frames) | `tools/mods/fxkit.py`, `gen_burn_frames.py`, `gen_trap_frames.py`, `gen_spell_frames.py` |
 | Speed entry in the duel B menu | `src/duel/code_80421CC.c` (`gCardAnimSpeed` in `asm/ram_map_ewram.s`) |
+| On/off entry in the debug menu | `src/mods/debug_menu.c` |
+| Saved setting | `src/mods/extra_save.c` |
 | Hook for monster effects, text skip | `ActivateMonsterEffect` in `src/duel/monster_effects.c` |
 
 ## TODO

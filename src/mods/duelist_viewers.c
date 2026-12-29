@@ -107,6 +107,7 @@ bool8 TryDeckViewer(void) {
 #define MAX_CARDS    128
 #define MINI_TILE    0x180
 #define MINI_BYTES   0x1000
+#define NAME_CHARS   17 /* up to the mini card */
 
 extern struct OamData gOamBuffer[];
 extern u16 gNewButtons;
@@ -115,11 +116,9 @@ extern u16 gRepeatedOrNewButtons;
 void CopyMiniCardTiles(void *, u16);
 void ClearGraphicsBuffers(void);
 void LoadVRAM(void);
-void LoadObjVRAM(void);
 void LoadPalettes(void);
 void LoadOam(void);
 void DisableDisplay(void);
-void WaitForVBlank(void);
 void ShowCardDetailView(void);
 
 struct AnteList {
@@ -150,8 +149,7 @@ static void LoadMiniCard(u16 cardId) {
   CopyMiniCardTiles(gBgVram.cbb4 + MINI_TILE * 32, cardId);
   CopyMiniCardPalette(gPaletteBuffer + 256);
   LoadListCursorPalette();
-  LoadObjVRAM();
-  LoadPalettes();
+  ListPictureChanged();
 }
 
 static void DrawRows(const struct AnteList *list, u32 top) {
@@ -168,13 +166,12 @@ static void DrawRows(const struct AnteList *list, u32 top) {
         gold |= 1 << row;
     }
   }
-  DrawListRows(names, gold);
+  DrawListRows(names, gold, NAME_CHARS);
 }
 
-static void PlaceSprites(u32 row) {
+static void PlaceMiniCard(void) {
   u32 *oam = (u32 *)gOamBuffer;
 
-  PlaceListCursor(row);
   /* 8bpp 32x32 mini card at (180, 64) */
   oam[2] = 0x2000 | 64 | (180 << 16) | 0x80000000;
   oam[3] = MINI_TILE | 0x800;
@@ -217,9 +214,8 @@ static void RunAnteList(const struct AnteList *list) {
       ShowCardDetailView();
       OpenScreen(list, cursor, top);
     }
-    PlaceSprites(cursor - top);
-    LoadOam();
-    WaitForVBlank();
+    PlaceMiniCard();
+    ShowListFrame(cursor - top);
   }
 
   PlayMusic(SFX_CANCEL);

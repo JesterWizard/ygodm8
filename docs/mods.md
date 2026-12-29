@@ -82,9 +82,9 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_BIGGER_WIN_REWARDS` | 5 or 15 capacity per win; triple capacity and money if the opponent has LP left. | `repeatable_opponent_capacity_reward`, `story_opponent_capacity_reward`, `alternate_win_reward_multiplier` |
 | `MOD_START_TO_WIN` | START on the duel board wins the duel. | `instant_win_with_start_button` |
 | `MOD_NO_VISUAL_SCANNER` | No effect scanner; the board scrolls instantly. | `turn_off_visual_scanner` |
-| `MOD_CARD_ANIMATIONS` | [Animated card effects](../documentation/duel-card-animations.md). | new |
+| `MOD_CARD_ANIMATIONS` | [Animated card effects](../documentation/duel-card-animations.md). The player can turn them off in the debug menu or the duel B menu. | new |
 | `MOD_DYNAMIC_SHOP_PRICES` | A card's shop price is 40 times its deck cost, scaled by stock as before. | `dynamic_card_shop_costs` |
-| `MOD_SURRENDER` | Surrender in the duel B menu (not in link duels). With card animations on, their speed changes with R in that menu. | `enable_surrender_in_duel_b_menu` |
+| `MOD_SURRENDER` | Surrender in the duel B menu (not in link duels). With `MOD_CARD_ANIMATIONS`, R in that menu goes through the animation speeds and off. | `enable_surrender_in_duel_b_menu` |
 | `MOD_DUEL_RETRY` | After a lost duel, "Retry duel?" replays it. Choosing No takes the ante as usual. | `offer_duel_retry_after_defeat` |
 | `MOD_BOARD_HUD` | Both life points and the turn number on the duel board. | `show_duel_life_points_on_board`, `show_duel_turn_counter_on_board` |
 | `MOD_DUEL_ICON` | A small icon over every NPC you can duel. | `enable_repeatable_duel_icon` |
@@ -107,7 +107,7 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_EXPANDED_GRAVEYARD` | Each graveyard keeps up to 40 monsters instead of one, so taking the top card uncovers the next. In the duel B menu, SELECT lists yours and START the opponent's. | `expand_graveyard` |
 | `MOD_CUSTOM_VOICES` | Many opponents speak a new line on their turn and some on an attack, with the line in the textbox. The music dips while they talk. Clips are in `tools/mods/voice_manifest.json`; `tools/mods/build_audio.py` turns the `old-mods` WAVs into `sound/mods/`. | custom voices |
 | `MOD_CUSTOM_MUSIC` | Extra tracks (`tools/mods/music_manifest.json`), heard from the debug menu. | custom music |
-| `MOD_DEBUG_MENU` | R on the overworld, facing no one: start a duel, warp to a map, play music and voice clips, look at portraits and the full-art scenes. A debug duel pays out like any other. | `enable_debug_menu` |
+| `MOD_DEBUG_MENU` | R on the overworld, facing no one: start a duel, warp to a map, play music and voice clips, look at portraits and the full-art scenes, turn card animations on or off. A debug duel pays out like any other. | `enable_debug_menu` |
 `documentation/` and `.claude/` are copied from `old-mods` and describe it
 except where a page says otherwise.
 
@@ -120,4 +120,5 @@ Everything else on `old-mods`: the rest of `configs/runtime.c`, custom cards and
 card effects, AI changes, custom events, maps and art. The debug menu's sprite,
 reaction, cursor and scene viewers, match setter, AI mode, rulesets, deck
 presets, timed duels, mechanics scenes, runtime config and save anywhere are
-also not ported. The new-game mods apply only to a new save. The save format is unchanged.
+also not ported. The new-game mods apply only to a new save. The retail save data is unchanged;
+`src/mods/extra_save.c` keeps a few bytes of mod state after it.
