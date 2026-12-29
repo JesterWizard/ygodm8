@@ -68,4 +68,117 @@ SCENES = {
         "keys": START,
         "activate": 900,
     },
+    "swords": {
+        "board": """
+    gTurnZones[3][2]->id = SWORDS_OF_REVEALING_LIGHT;
+    gTurnZones[1][0]->id = JINZO;
+    gTurnZones[1][1]->id = WICKED_MIRROR;
+    gTurnZones[1][3]->id = DARK_MAGICIAN;
+    gTurnZones[1][4]->id = MYSTICAL_ELF;""",
+        "keys": START + [(1100, "UP"), (1130, "RIGHT"), (1160, "RIGHT"),
+                         (1200, "A")],
+        "activate": 1200,
+    },
+    "binding": {
+        "board": """
+    gTurnZones[3][2]->id = SPELLBINDING_CIRCLE;
+    gTurnZones[1][0]->id = JINZO; gTurnZones[1][0]->isFaceUp = 1;
+    gTurnZones[1][2]->id = DARK_MAGICIAN; gTurnZones[1][2]->isFaceUp = 1;
+    gTurnZones[1][3]->id = MYSTICAL_ELF; gTurnZones[1][3]->isFaceUp = 1;""",
+        "keys": START + [(1100, "UP"), (1130, "RIGHT"), (1160, "RIGHT"),
+                         (1200, "A")],
+        "activate": 1200,
+    },
 }
+
+
+# ---- the cards that share card_anim_show.c ---------------------------------
+
+def _foes(extra=""):
+    return """
+    gTurnZones[1][0]->id = JINZO; gTurnZones[1][0]->isFaceUp = 1;
+    gTurnZones[1][2]->id = DARK_MAGICIAN; gTurnZones[1][2]->isFaceUp = 1;
+    gTurnZones[1][4]->id = MYSTICAL_ELF;""" + extra
+
+
+def _spell(card, board):
+    return {"board": f"""
+    gTurnZones[3][2]->id = {card};""" + board,
+            "keys": START + [(1100, "UP"), (1130, "RIGHT"), (1160, "RIGHT"),
+                             (1200, "A")],
+            "activate": 1200}
+
+
+def _monster(card, board):
+    return {"board": f"""
+    gTurnZones[2][2]->id = {card};""" + board,
+            "keys": SCENES["obelisk"]["keys"], "activate": 1380}
+
+
+def _trap(card, attacker):
+    # an attack can't be made on the first turn, so spring the trap directly
+    return {"board": f"""
+    gTurnZones[2][2]->id = {attacker}; gTurnZones[2][2]->isFaceUp = 1;
+    gTurnZones[0][1]->id = {card};
+    UpdateDuelGfxExceptField();
+    {{
+      extern unsigned IsTrapTriggered(void);
+      extern void ActivateTrapEffect();
+      gTrapEffectData.originRow = 2; gTrapEffectData.originCol = 2;
+      gTrapEffectData.originCardId = {attacker};
+      IsTrapTriggered();
+      ActivateTrapEffect(0);
+    }}""",
+            "keys": START, "activate": 900}
+
+
+SCENES.update({
+    "raigeki": _spell("RAIGEKI", _foes()),
+    "stopdefense": _spell("STOP_DEFENSE", """
+    gTurnZones[1][0]->id = JINZO; gTurnZones[1][0]->isDefending = 1;
+    gTurnZones[1][2]->id = DARK_MAGICIAN; gTurnZones[1][2]->isDefending = 1;
+    gTurnZones[1][3]->id = MYSTICAL_ELF; gTurnZones[1][3]->isDefending = 1;"""),
+    "heavystorm": _spell("HEAVY_STORM", _foes("""
+    gTurnZones[0][1]->id = 1; gTurnZones[2][4]->id = 2;""")),
+    "finaldestiny": _spell("FINAL_DESTINY", _foes("""
+    gTurnZones[0][3]->id = 1; gTurnZones[2][0]->id = 2;""")),
+    "cyclon": {"board": """
+    gTurnZones[3][2]->id = CYCLON_LASER;
+    gTurnZones[2][2]->id = GRADIUS; gTurnZones[2][2]->isFaceUp = 1;""",
+               "keys": START + [(1100, "UP"), (1130, "RIGHT"), (1160, "RIGHT"),
+                                (1200, "A"),
+                                (1340, "A")],
+               "activate": 1340},
+    "pot": _spell("POT_OF_GREED", """
+    gTurnZones[4][3]->id = CARD_NONE; gTurnZones[4][4]->id = CARD_NONE;"""),
+    "potgaps": _spell("POT_OF_GREED", """
+    gTurnZones[4][0]->id = CARD_NONE; gTurnZones[4][2]->id = CARD_NONE;"""),
+    "potone": _spell("POT_OF_GREED", """
+    gTurnZones[4][1]->id = CARD_NONE;"""),
+    "beckon": _spell("BECKON_TO_DARKNESS", _foes()),
+    "sparks": _spell("SPARKS", _foes()),
+    "hinotama": _spell("HINOTAMA", _foes()),
+    "finalflame": _spell("FINAL_FLAME", _foes()),
+    "ookazi": _spell("OOKAZI", _foes()),
+    "tremendous": _spell("TREMENDOUS_FIRE", _foes()),
+    "restructer": _spell("RESTRUCTER_REVOLUTION", _foes()),
+    "necrofear": _monster("DARK_NECROFEAR", _foes()),
+    "reaper": _monster("REAPER_OF_THE_CARDS", """
+    gTurnZones[0][0]->id = 1; gTurnZones[0][3]->id = WIDESPREAD_RUIN;"""),
+    "jar": {"board": """
+    gTurnZones[2][0]->id = BLUE_EYES_WHITE_DRAGON; gTurnZones[2][0]->isFaceUp = 1;
+    gTurnZones[2][2]->id = DARK_MAGICIAN; gTurnZones[2][2]->isFaceUp = 1;
+    gTurnZones[2][3]->id = BLUE_EYES_WHITE_DRAGON; gTurnZones[2][3]->isFaceUp = 1;
+    gTurnZones[0][2]->id = DRAGON_CAPTURE_JAR;""",
+            "keys": START, "activate": 900},
+    "castle": {"board": _foes() + """
+    gTurnZones[2][2]->id = CASTLE_OF_DARK_ILLUSIONS;
+    gTurnZones[2][0]->id = JINZO; gTurnZones[2][0]->isFaceUp = 1;""",
+               "keys": START, "activate": 900},
+    "adhesive": _trap("HOUSE_OF_ADHESIVE_TAPE", "KURIBOH"),
+    "eatgaboon": _trap("EATGABOON", "KURIBOH"),
+    "wire": _trap("INVISIBLE_WIRE", "MYSTICAL_ELF"),
+    "acid": _trap("ACID_TRAP_HOLE", "DARK_MAGICIAN"),
+    "ruin": _trap("WIDESPREAD_RUIN", "DARK_MAGICIAN"),
+    "torrential": _trap("TORRENTIAL_TRIBUTE", "DARK_MAGICIAN"),
+})

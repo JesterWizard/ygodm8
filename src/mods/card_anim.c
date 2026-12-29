@@ -38,15 +38,25 @@
 /* the current screen shake, kept in scratch memory */
 #define SHAKE_STATE ((s16 *)(SCRATCH_TILES + 32 * 64 / 2))
 #define PACE_STATE ((u16 *)(SCRATCH_TILES + 32 * 64 / 2) + 1)
+/* the activating card's sprite, which stays until the animation ends */
+#define SOURCE_STATE ((u16 *)(SCRATCH_TILES + 32 * 64 / 2) + 3)
 /* whether a tint in TINT_BUFFER is waiting for the next vertical blank */
 #define TINT_PENDING ((u16 *)(SCRATCH_TILES + 32 * 64 / 2) + 2)
 
+struct TileCopy {
+  const u8 *source;
+  u16 tile;
+  u8 width;
+  u8 rows;
+};
+/* tiles waiting for the next vertical blank; rows is 0 when there are none */
+#define TILE_QUEUE ((struct TileCopy *)(SCRATCH_TILES + 32 * 64 / 2 + 8))
 /* Script frames shown per screen frame, in quarters: x1, x1.5 and x2. */
 #define SPEEDS 3
 /* 4 KB for a script's sprites that are cut ahead of time */
 #define SCRATCH_FRAMES (gSharedMem + 0x1000)
 /* room for a script to keep things between preparing and playing */
-#define SCRATCH_WORK (SCRATCH_TILES + 32 * 64 / 2 + 8)
+#define SCRATCH_WORK (SCRATCH_TILES + 32 * 64 / 2 + 16)
 
 #define FADE_STEPS 4
 #define TINT 9
@@ -73,12 +83,16 @@ struct CardAnimEntry {
 
 /* To animate another card, add its script here. */
 static const struct CardAnimEntry sCardAnims[] = {
+  {REAPER_OF_THE_CARDS, CardAnim_PrepareReaper, CardAnim_Reaper},
   {HOURGLASS_OF_LIFE, CardAnim_PrepareHourglassOfLife, CardAnim_HourglassOfLife},
   {JINZO, CardAnim_PrepareJinzo, CardAnim_Jinzo},
   {CRUSH_CARD, CardAnim_PrepareCrushCard, CardAnim_CrushCard},
   {OBELISK_THE_TORMENTOR, CardAnim_PrepareObelisk, CardAnim_Obelisk},
   {HOSHININGEN, CardAnim_PrepareHoshiningen, CardAnim_Hoshiningen},
   {WITCHS_APPRENTICE, CardAnim_PrepareWitchsApprentice, CardAnim_WitchsApprentice},
+  {SWORDS_OF_REVEALING_LIGHT, CardAnim_PrepareSwords, CardAnim_Swords},
+  {SPELLBINDING_CIRCLE, CardAnim_PrepareBinding, CardAnim_Binding},
+  {POT_OF_GREED, CardAnim_PreparePot, CardAnim_Pot},
 };
 
 s16 CardAnim_Sin(u8 angle) {
@@ -494,11 +508,48 @@ void CardAnim_TintBoard(u16 color, u8 amount) {
 static void ShowFrame(void) {
   LoadOam();
   REG_BG2VOFS = gBG2VOFS - *SHAKE_STATE;
+  if (TILE_QUEUE->rows) {
+    const u8 *source = TILE_QUEUE->source;
+    u8 row;
+
+    for (row = 0; row < TILE_QUEUE->rows; row++) {
+      DmaCopy32(3, source,
+                (u8 *)OBJ_VRAM0 +
+                  (TILE_QUEUE->tile + row * 32) * TILE_SIZE_4BPP,
+                TILE_QUEUE->width * TILE_SIZE_4BPP);
+      source += TILE_QUEUE->width * TILE_SIZE_4BPP;
+    }
+    TILE_QUEUE->rows = 0;
+  }
   if (*TINT_PENDING == 0)
     return;
   *TINT_PENDING = 0;
   DmaCopy16(3, TINT_BUFFER, (u16 *)BG_PLTT, 256 * 2);
   DmaCopy16(3, TINT_BUFFER + 256, (u16 *)OBJ_PLTT, TINT_OBJ_COLORS * 2);
+}
+
+void CardAnim_CardSprite(u8 id, s16 x, s16 y, u8 card, u8 matrix, s16 scaleX,
+                         s16 scaleY, s16 angle) {
+  u16 *oam = gOamBuffer + (OAM_FIRST + id) * 4;
+
+  CardAnim_AffineSprite(id, x, y, 32, 32, 0, 0, 0, matrix, scaleX, scaleY,
+                        angle);
+  if (oam[0] == SPRITE_OFF)
+    return;
+  oam[0] |= 0x2000; /* 256 colours */
+  oam[2] = gOamBuffer[(OAM_CARDS_FIRST + card) * 4 + 2] & 0x3FF;
+}
+
+u16 CardAnim_TakeCard(u8 card) {
+  u16 taken = gOamBuffer[(OAM_CARDS_FIRST + card) * 4];
+
+  CardAnim_HideCard(card);
+  return taken;
+}
+
+void CardAnim_ReturnCard(u8 card, u16 taken, s16 offset) {
+  gOamBuffer[(OAM_CARDS_FIRST + card) * 4] =
+    (taken & 0xFF00) | ((taken + offset) & 0xFF);
 }
 
 void CardAnim_HideCard(u8 card) {
@@ -522,7 +573,8 @@ void CardAnim_RevealBoard(void) {
     u32 offset;
 
     if (gFixedZones[i / MAX_ZONES_IN_ROW][i % MAX_ZONES_IN_ROW]->id == CARD_NONE) {
-      CardAnim_HideCard(i); /* the effect removed it */
+      if (i != *SOURCE_STATE) /* it goes back into this one */
+        CardAnim_HideCard(i); /* the effect removed it */
       continue;
     }
     offset = gMiniCardTileOffsets[i] * TILE_SIZE_4BPP;
@@ -598,6 +650,13 @@ void CardAnim_NextSpeed(void) {
   gCardAnimSpeed = (CardAnim_Speed() + 1) % SPEEDS;
 }
 
+void CardAnim_QueueTiles(const void *source, u16 tile, u8 width, u8 rows) {
+  TILE_QUEUE->source = source;
+  TILE_QUEUE->tile = tile;
+  TILE_QUEUE->width = width;
+  TILE_QUEUE->rows = rows;
+}
+
 /* A faster speed runs more of the script between the frames that are shown,
    so scripts don't need to know about it. */
 void CardAnim_Frame(void) {
@@ -634,10 +693,11 @@ static struct CardAnimPoint CardCenter(struct DuelCard *zone, u8 *card) {
   return point;
 }
 
-static void Play(const struct CardAnimEntry *entry, struct DuelCard *source,
+static void Play(u16 cardId, const struct CardAnimEntry *entry, struct DuelCard *source,
                  struct DuelCard *const *targets, u8 targetCount,
                  void (*apply)(void)) {
   struct CardAnimContext ctx;
+  u16 held[MAX_ZONES_IN_ROW];
   u16 saved[CARD_ANIM_SPRITES * 3];
   u16 cursor[OAM_CURSOR_ENTRIES];
   u8 i;
@@ -646,9 +706,12 @@ static void Play(const struct CardAnimEntry *entry, struct DuelCard *source,
   RefreshAllFieldMiniCardsAndOam();
   UpdateDuelGfxExceptField();
 
+  ctx.cardId = cardId;
   ctx.work = SCRATCH_WORK;
   ctx.frames = SCRATCH_FRAMES;
+  ctx.large = SCRATCH_ART;
   ctx.source = CardCenter(source, &i);
+  *SOURCE_STATE = i;
   ctx.targetCount = 0;
   for (i = 0; i < targetCount; i++)
     if (targets[i]->id != CARD_NONE) {
@@ -673,6 +736,7 @@ static void Play(const struct CardAnimEntry *entry, struct DuelCard *source,
   *SHAKE_STATE = 0;
   *PACE_STATE = 0;
   *TINT_PENDING = 0;
+  TILE_QUEUE->rows = 0;
   CardAnim_RevealBoard();
   CardAnim_Frame();
   /* The board and the sprites only: the info bar and its window are off. */
@@ -681,7 +745,27 @@ static void Play(const struct CardAnimEntry *entry, struct DuelCard *source,
   REG_BLDALPHA = 0x0808;
   /* anything slow happens while nothing is moving yet. The effect runs now
      too, but its result stays off the screen until the script reveals it. */
-  apply();
+  {
+    u16 before[2];
+
+    before[0] = gDuelLifePoints[0];
+    before[1] = gDuelLifePoints[1];
+    for (i = 0; i < MAX_ZONES_IN_ROW; i++)
+      held[i] = gFixedZones[4][i]->id;
+    apply();
+    ctx.drawnCount = 0;
+    for (i = 0; i < MAX_ZONES_IN_ROW; i++)
+      if (held[i] == CARD_NONE && gFixedZones[4][i]->id != CARD_NONE &&
+          ctx.drawnCount < ARRAY_COUNT(ctx.drawn)) {
+        ctx.drawn[ctx.drawnCount] =
+          CardCenter(gFixedZones[4][i], &ctx.drawnCards[ctx.drawnCount]);
+        ctx.drawnCount++;
+      }
+    ctx.damage = 0;
+    for (i = 0; i < 2; i++)
+      if (before[i] > gDuelLifePoints[i])
+        ctx.damage = before[i] - gDuelLifePoints[i];
+  }
   RefreshAllFieldMiniCardsAndOam();
   entry->prepare(&ctx);
   for (i = 0; i <= FADE_STEPS; i++) {
@@ -708,20 +792,32 @@ static void Play(const struct CardAnimEntry *entry, struct DuelCard *source,
   UpdateDuelGfxExceptField();
 }
 
-u8 PlayCardAnimation(u16 cardId, struct DuelCard *source,
-                     struct DuelCard *const *targets, u8 targetCount,
-                     void (*apply)(void)) {
+static const struct CardAnimEntry sShow = {0, CardAnim_PrepareShow, CardAnim_Show};
+
+static const struct CardAnimEntry *FindAnim(u16 cardId) {
   u8 i;
 
   /* The AI runs effects with text hidden to see what they would do. A link
      duel has two consoles that must stay in step. */
   if (gHideEffectText || gDuelType != DUEL_TYPE_INGAME)
+    return NULL;
+  for (i = 0; i < ARRAY_COUNT(sCardAnims); i++)
+    if (sCardAnims[i].cardId == cardId)
+      return &sCardAnims[i];
+  return CardAnim_HasShow(cardId) ? &sShow : NULL;
+}
+
+u8 CardAnim_Has(u16 cardId) {
+  return FindAnim(cardId) != NULL;
+}
+
+u8 PlayCardAnimation(u16 cardId, struct DuelCard *source,
+                     struct DuelCard *const *targets, u8 targetCount,
+                     void (*apply)(void)) {
+  const struct CardAnimEntry *entry = FindAnim(cardId);
+
+  if (!entry)
     return FALSE;
-  for (i = 0; i < ARRAY_COUNT(sCardAnims); i++) {
-    if (sCardAnims[i].cardId == cardId) {
-      Play(&sCardAnims[i], source, targets, targetCount, apply);
-      return TRUE;
-    }
-  }
-  return FALSE;
+  Play(cardId, entry, source, targets, targetCount, apply);
+  return TRUE;
 }

@@ -17,8 +17,9 @@ This page describes the `mods` branch. Chosen cards play a sprite animation
 over the duel board when their effect happens. The switch is `MOD_CARD_ANIMATIONS` in `include/mods.h` (on in
 `make MODS=1`, absent from the retail build).
 
-Hourglass of Life, Jinzo, Crush Card Virus, Obelisk the Tormentor, Hoshiningen
-and Witch's Apprentice have one.
+Hourglass of Life, Jinzo, Crush Card Virus, Obelisk the Tormentor, Hoshiningen,
+Witch's Apprentice, Swords of Revealing Light and Spellbinding Circle have one
+of their own. Twenty-three more are [shows](#shows), built from shared pieces.
 
 ## Player Flow
 
@@ -70,6 +71,78 @@ Both effects are continuous and are worked out again after every move, so the
 animation plays only when the card is first turned face up. After that the
 effect applies with no text box. The other player's face-down monsters get no
 arrow, so their attribute isn't given away.
+
+Swords of Revealing Light: the seal and three swords on the card rise out of it,
+the seal spins up, and the swords fly over to the other side. They hang above
+the monsters, fall one after another and stand joined by bars of light while the
+face-down ones are turned up. There is a sword to each of their monsters, and
+never fewer than three. The card then goes to the graveyard.
+
+Spellbinding Circle: the circle on the card rises out of it, its wheel of
+jewels turning one way and its middle the other. It swells, then throws a small
+circle onto each of the other side's monsters. The circles close, the new ATK and
+DEF appear with a down arrow, and everything sinks back. The card then goes to
+the graveyard.
+
+### Shows
+
+In a show the card art itself is drawn again, traced over the original, and
+played frame by frame. It grows out of the card, winds up, lets go an effect at
+the cards it acts on (or the other player's life points), and goes back into the
+card. Each takes about two and a half seconds.
+
+| Card | Subject | What it does |
+|---|---|---|
+| Sparks, Hinotama, Final Flame, Ookazi, Tremendous Fire, Restructer Revolution | the art's flames, meteors, burning figure, temple, falling figures, army | 2 to 8 fireballs fly at the life points and the damage is struck up |
+| Raigeki | the great bolt | a bolt falls on each monster |
+| Stop Defense | the knight | a white X slams onto each monster |
+| Heavy Storm, Final Destiny | the tumbling man, the mushroom cloud | rocks or fireballs sweep the board |
+| Cyclon Laser | the laser | a beam to the monster and an arrow up |
+| Torrential Tribute | the sheets of water | a geyser under each monster |
+| Dragon Capture Jar | the jar and its lid | a ring draws shut on each dragon |
+| House of Adhesive Tape, Eatgaboon, Invisible Wire, Acid Trap Hole, Widespread Ruin | house and glue, plant and worms, caught figure, pool, explosion | glue falls, jaws snap, wires cross, a pit opens, a fireball bursts |
+| Dark Necrofear | the doll and its spirit | a dark light takes their monster across |
+| Castle of Dark Illusions | the floating castle | shadow closes over the other monsters |
+| Beckon to Darkness | the two claws | a chain of dark lights drags the monster under |
+
+Dragon Capture Jar and Castle of Dark Illusions are continuous, so their show
+plays only when the card is turned face up. Traps play when they spring. At most
+five targets get an effect drawn on them; further cards just leave at the reveal.
+
+`src/mods/card_anim_show.c` has one line a card in `sShows`: its drawing, the
+effect it lets go (a verb) and the flash colour. The hooks are `AnimateSpell`
+(`spell_effects.c`), `AnimateTrap` (`trap_effects.c`), `AnimateCaptureJar`
+(`permanent_effect.c`), `AnimateCastle` (`turn_effect.c`) and
+`PlayMonsterAnimation` (`monster_effects.c`).
+
+Each figure is a `draw` function in `tools/mods/figures_{fire,board,trap,other}.py`
+that paints one frame from the loop phase, how far it has wound up and how far it
+has let go. `tools/mods/figlib.py` is the painter (15 colours, shading and
+outlines) and `tools/mods/gen_show_figures.py` writes 30 frames a card as LZ77
+compressed 96x96 tiles. `--sheet DIR` saves every frame and `--only Name` draws
+one card. The figures add about 1.7 MB to the ROM, around 80 KB a card. The
+effect sprites come from `tools/mods/gen_show_gfx.py`.
+
+### Drawn figures
+
+Reaper of the Cards has a script of its own. The figure is drawn for the animation, in its colours and pose, and played frame
+by frame. `tools/mods/gen_reaper_frames.py` poses a small rig (robe, hood,
+two-bone arms that reach for the scythe's shaft) and writes each frame as LZ77
+compressed tiles: 47 frames of 96x96 pixels, about 92 KB. The script unpacks one
+frame ahead and `CardAnim_QueueTiles` copies it to the sprite tiles in the blank
+that shows it. Run the generator with `--sheet out.png` to see every frame.
+
+Pot of Greed has its own too (`card_anim_pot.c`, `gen_pot_frames.py`, about
+90 KB). The card draws two cards, and in its lore the pot is alive and bursts
+once a hand that reached into it comes out: the pot chuckles, a hand goes in
+behind the rim, draws two cards, the eyes snap open, it cracks and shatters while the hand holds
+the cards clear, then
+the cards drift into the
+hand slots they fill and the shards fall back into the card. The board slides
+down to show the hand, and each card turns over on the way and settles as the
+hand's own sprite (`drawn` in the context, `CardAnim_CardSprite`,
+`CardAnim_TakeCard` and `CardAnim_ReturnCard`). The hand is a
+separate sprite behind the figure, which is how the fingers vanish inside.
 
 ### Speed
 
@@ -141,6 +214,9 @@ it must not add any (only the tiles of cards already on screen are copied).
 | `CardAnim_EaseOut`, `CardAnim_EaseInOut`, `CardAnim_Mix` | Easing from one value to another. |
 | `CardAnim_Pan` | How far to slide the board to bring the targets into view. |
 
+The screen can only draw about eight large rotated sprites on one line; past
+that the higher ids lose pieces.
+
 Budget: 48 sprites, 24 matrices, three palettes, and the tiles in columns 0-15
 of rows 0-11. A context also lends 1 KB of working memory (`work`) and 4 KB for
 sprites cut ahead of time (`frames`). An animation cannot be skipped.
@@ -149,9 +225,8 @@ Scripts must not use static variables: the mods sections in `ldscript.ld` hold
 code and constants only. The card art is unpacked into the shared scratch
 buffer.
 
-Monster effects, Jinzo's continuous effect and Crush Card call `PlayCardAnimation`. Any
-other spell or trap needs the same call where its effect is dispatched, with its own zone as
-`source`.
+A card that is not dispatched by one of the hooks above needs a call to
+`PlayCardAnimation` where its effect is run, with its own zone as `source`.
 
 ## Size
 
@@ -174,12 +249,13 @@ stored, as parts are cut from the art the game already has.
 | Obelisk script and parts | `src/mods/card_anim_obelisk.c`, `tools/mods/gen_obelisk_gfx.py` |
 | Hoshiningen and Witch's Apprentice script and parts | `src/mods/card_anim_field.c`, `tools/mods/gen_field_gfx.py` |
 | Hoshiningen and Witch's Apprentice hook | `AnimateFieldBoost` in `src/duel/permanent_effect.c` |
+| Swords of Revealing Light script, parts and hook | `src/mods/card_anim_swords.c`, `tools/mods/gen_swords_gfx.py`, `EffectSwordsOfRevealingLight` in `src/duel/spell_effects.c` |
+| Spellbinding Circle script, parts and hook | `src/mods/card_anim_binding.c`, `tools/mods/gen_binding_gfx.py`, `EffectSpellBindingCircle` in `src/duel/spell_effects.c` |
 | Speed entry in the duel B menu | `src/duel/code_80421CC.c` (`gCardAnimSpeed` in `asm/ram_map_ewram.s`) |
 | Hook for monster effects, text skip | `ActivateMonsterEffect` in `src/duel/monster_effects.c` |
 
 ## TODO
 
-- Call the player from other spells and from traps.
 - Animate more cards.
 
 ## Limitations & Bugs

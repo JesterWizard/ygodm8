@@ -1,0 +1,127 @@
+---
+name: card-effect-animation
+description: Use when adding or improving a visual effect or animation for a card in ygodm8 (duel card animations on the mods branch), including redraws of a card's figure and feedback on a preview video.
+---
+
+# Card effect animations (ygodm8, `mods` branch)
+
+Read `documentation/duel-card-animations.md` first. It holds the engine calls,
+the hooks, the budget and the code locations. This skill is the process and the
+bar Lucy holds the result to.
+
+## The first rule: it is the card's art, moving
+
+The animation must be **heavily based on the original card art**. Someone who
+knows the card should recognise that picture at once. Lucy's 37-effect video is
+the example of how to draw on the art: the sprite is plainly the thing on the
+card, redrawn cleanly so it can move.
+
+Take from the art, do not reinvent:
+
+- **Composition**: where each thing sits in the frame, its size and tilt. Trace
+  outlines in the art's own 80x80 coordinates.
+- **Colours**: sample them from the art. No palette of your own.
+- **Silhouette and pose**: every limb, prop and shape where the art has it.
+- **Signature details**: the marks that identify the card (the white X of Stop
+  Defense, the dragon face on the jar, the radiating bolts of Raigeki), including
+  background elements that carry the picture.
+- **Nothing the art lacks**: no invented clouds, faces, props or creatures.
+  The exception is what it takes to act out the card's effect (see below), such
+  as the hand that draws out of the Pot of Greed. The figure itself stays the
+  art's.
+
+The animation is that picture coming alive: its own parts move, its own effect
+grows and bursts. Frame 0 should read as the card art with the background gone.
+
+## What Lucy expects
+
+- The figure is **redrawn for the animation**, traced over the art. Not pixels
+  cut from the art (those "shows" were judged not good enough), and not a loose
+  reinterpretation (also rejected).
+- **Detail is drawn by hand, as whole parts.** Pasting the art's own pixels
+  onto the traced shapes was rejected: it does not animate (parts tear and
+  leave ghosts). Draw each moving thing complete, including what is hidden at
+  rest, with its own shading, creases, teeth and highlights, and give it a
+  movement of its own (`pot_draw` in `figures_other.py` is the example).
+  `Frame.grain` (seeded brush strokes over one colour) and `Frame.soft`
+  (dithered edges) carry flame, water, cloud and stone; plates, creases and
+  highlights are drawn as lines and small parts.
+- Higher quality than a first pass: volume shading, coloured outlines,
+  supersampled shapes.
+- Anatomy holds up. Hands grip what they hold, limbs stay attached, elbows and
+  wrists never flip sides between frames. **Check every frame.**
+- Parts move on their own. Natural motion, not bouncy, no stutter.
+- About 3 s or less. No effect text box. Honours the duel menu's speed setting.
+- The result (damage, destruction, new stats) shows just before the end.
+- It grows out of the card's actual slot as one figure and fades back into it.
+- Effects aim at wherever the targets really are.
+
+## Show what the card does (lessons from the Pot of Greed redesign)
+
+- **Tell the effect as a short story**, not a figure that poses and throws
+  sparks: a hand reaches in, pulls two cards out, the pot pays for it by
+  bursting, you get the cards.
+- **One beat at a time.** The hand holds the cards clear while the pot breaks,
+  and only then lets them go. Cards flying through the shatter competed with it.
+- **End in the real game state.** Cards go to the hand slots they actually fill,
+  whichever those are, turn face up on the way and settle as the game's own
+  sprites (`drawn` in the context, `CardAnim_CardSprite`, `CardAnim_TakeCard`,
+  `CardAnim_ReturnCard`). Never fly to a fixed spot. Slide the board
+  (`CardAnim_Shake`) if the destination is off screen.
+- **Keep what matters in front.** The hand sits behind the figure while it
+  reaches in and moves in front once it is out, so debris doesn't cover it.
+- **Break things into a few large pieces** with pale broken edges, kept inside
+  the frame. Many small outlined pieces read as noise.
+- **Preview the board states that change the ending**: gaps in different hand
+  slots, only one empty slot, a full hand, the opponent playing it.
+
+## Steps
+
+1. **Read the effect** in the card's code: what it does, who it targets, which
+   hook runs it. Do not assume the real card game's effect.
+2. **Stage what the card does.** For a redesign, read up on the card (effect,
+   lore, inspiration; say which parts are only fan theory) and let the pose
+   tell the effect, as `gen_pot_frames.py` does with a hand drawing two cards.
+   A separate sprite behind the figure lets something reach into it.
+3. **Study the art.** `tools/mods/dump_card_art.py CARD_ID art.png`, enlarged
+   8x with a grid every 10 art pixels. List its parts, their coordinates and
+   colours, and which parts will move.
+4. **Draw the figure.** For a card that fits the shared effects (verbs in
+   `card_anim_show.c`), add a `draw` function to a `tools/mods/figures_*.py`
+   file, a line in `sShows`, and run `gen_show_figures.py --stills out.png`.
+   No new script is needed. Write coordinates in art
+   pixels with the `figlib` helpers: `A` outlines, `S` smooth shapes, `E`
+   ellipses, `C` tapering curves, `Z` jagged bands. For its own choreography, write a generator like
+   `tools/mods/gen_reaper_frames.py`:
+   16 colours, 96x96, a small rig posed per frame, weapon and hand positions
+   computed from one grip point so they cannot drift apart. Small hand-made
+   pixel templates read better than tiny computed fingers.
+5. **Pose the performance**: idle, wind-up, a short held beat, a fast blow with
+   smear, follow-through, recover to the first pose.
+6. **Script it** in `src/mods/card_anim_<card>.c` (see
+   `card_anim_reaper.c`): rise from the card, play frames, lunge, impact
+   effects on the targets, `CardAnim_RevealBoard`, return. Register it in
+   `sCardAnims` and `include/card_anim.h`.
+7. **Review the frames** with `--sheet out.png`. Put the rest pose beside the
+   art for every card and fix anything in the wrong place, shape or colour. Then then zoom into the hands on every fast frame. Fix clipping
+   at the edges of the 96x96 box.
+8. **Preview in game**: add a scene to `tools/mods/preview/scenes.py`, then
+   `tools/mods/preview_anim.py SCENE`. Check real frames from the video. For a
+   Trap, spring it directly, since a turn-1 attack is not possible.
+9. **Verify**: `make -j4 MODS=1` with no warnings, then `make compare` run
+   **without `-j`** (it races its own clean), which must be OK.
+10. **Show the video** (scaled with nearest neighbour) before doing more cards in
+   the same style, and record new feedback in this file.
+
+## Pitfalls already met
+
+- Art work belongs in the prepare step. Work during play drops frames.
+- Unpack a frame one ahead and copy tiles with `CardAnim_QueueTiles`; cancel a
+  pending copy before decompressing into the same buffer.
+- No static variables in mod code, C89 only, warnings are errors.
+- A file using a `MOD_*` switch must include `mods.h`, or it is silently off.
+- A figure costs 50 to 120 KB of ROM; say so when it matters.
+- A spell moved from `sShows` to its own script must still pass the gate in
+  `AnimateSpell` (`spell_effects.c`), or it silently plays the text box.
+- An effect's `apply` must only change duel state. Redraw field graphics after
+  the animation, not before (the Castle field showed early).

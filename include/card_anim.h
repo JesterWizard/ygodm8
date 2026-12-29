@@ -6,6 +6,7 @@
 /* Animated card effects (mods build). See documentation/duel-card-animations.md. */
 
 struct DuelCard;
+struct CardAnimContext;
 
 /* Plays the animation registered for this card, if any, and says whether it
    did. Call it when the card's effect is activated, before the effect changes
@@ -17,6 +18,15 @@ struct DuelCard;
 u8 PlayCardAnimation(u16 cardId, struct DuelCard *source,
                      struct DuelCard *const *targets, u8 targetCount,
                      void (*apply)(void));
+
+/* Whether this card's animation would play now: it has one, the effect isn't
+   only being tried out by the AI, and this isn't a link duel. */
+u8 CardAnim_Has(u16 cardId);
+
+/* The cards animated by card_anim_show.c. */
+u8 CardAnim_HasShow(u16 cardId);
+void CardAnim_PrepareShow(const struct CardAnimContext *ctx);
+void CardAnim_Show(const struct CardAnimContext *ctx);
 
 /* The player's choice of animation speed: 0, 1 or 2. */
 u8 CardAnim_Speed(void);
@@ -37,12 +47,18 @@ struct CardAnimPoint {
 };
 
 struct CardAnimContext {
+  u16 cardId;
+  u16 damage; /* life points the effect took from a player */
   struct CardAnimPoint source;                  /* centre of the activating card */
   struct CardAnimPoint targets[CARD_ANIM_TARGETS]; /* centres of the targets */
   u8 targetCards[CARD_ANIM_TARGETS];             /* for the CardAnim_*Card calls */
   u8 targetCount;
+  struct CardAnimPoint drawn[2]; /* the player's hand slots the effect filled */
+  u8 drawnCards[2];
+  u8 drawnCount;
   void *work; /* 1 KB of the script's own, from preparing to the end */
   u8 *frames; /* and 4 KB, word aligned, for sprites cut ahead of time */
+  u8 *large; /* 6 KB that hold the card art until preparing is over */
 };
 
 /* A graphic is 4bpp, width x height tiles, tiles in row-major order. */
@@ -136,6 +152,9 @@ void CardAnim_TintBoard(u16 color, u8 amount);
    bring a far row into view. */
 void CardAnim_Shake(s8 offset);
 void CardAnim_Frame(void);
+/* Copies a block of tiles, its rows one after another, into the sprite area in
+   the same blank that next shows the sprites. source must stay as it is. */
+void CardAnim_QueueTiles(const void *source, u16 tile, u8 width, u8 rows);
 
 /* ---- maths ----------------------------------------------------------- */
 
@@ -154,6 +173,14 @@ s32 CardAnim_EaseOut(s16 t, u16 total);
 s32 CardAnim_EaseInOut(s16 t, u16 total);
 s16 CardAnim_Mix(s16 from, s16 to, s32 amount);
 void CardAnim_HideRange(u8 first, u8 count);
+/* A field or hand card's own picture as an effect sprite, turned and scaled
+   like CardAnim_AffineSprite. */
+void CardAnim_CardSprite(u8 id, s16 x, s16 y, u8 card, u8 matrix, s16 scaleX,
+                         s16 scaleY, s16 angle);
+/* Takes a card's own sprite off the board, and puts it back; offset is what
+   CardAnim_Shake was last given. */
+u16 CardAnim_TakeCard(u8 card);
+void CardAnim_ReturnCard(u8 card, u16 taken, s16 offset);
 /* How far to slide the board (with CardAnim_Shake) so that targets in a row
    near or past the edge of the screen come into view. */
 s16 CardAnim_Pan(const struct CardAnimContext *ctx);
@@ -170,5 +197,13 @@ void CardAnim_PrepareHoshiningen(const struct CardAnimContext *ctx);
 void CardAnim_Hoshiningen(const struct CardAnimContext *ctx);
 void CardAnim_PrepareWitchsApprentice(const struct CardAnimContext *ctx);
 void CardAnim_WitchsApprentice(const struct CardAnimContext *ctx);
+void CardAnim_PrepareSwords(const struct CardAnimContext *ctx);
+void CardAnim_Swords(const struct CardAnimContext *ctx);
+void CardAnim_PrepareReaper(const struct CardAnimContext *ctx);
+void CardAnim_Reaper(const struct CardAnimContext *ctx);
+void CardAnim_PrepareBinding(const struct CardAnimContext *ctx);
+void CardAnim_Binding(const struct CardAnimContext *ctx);
+void CardAnim_PreparePot(const struct CardAnimContext *ctx);
+void CardAnim_Pot(const struct CardAnimContext *ctx);
 
 #endif // GUARD_CARD_ANIM_H

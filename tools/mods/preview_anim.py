@@ -71,20 +71,17 @@ def build(scene):
     edit(TREE + "/src/duel/code_803F02C.c", "\n  TryActivatingTurnEffects();", f"""
   {{
     extern u8 gPreviewPlaced;
-    if (!gPreviewPlaced) {{
-      gPreviewPlaced = 1;{SCENES[scene]["board"]}
+    if (gPreviewPlaced != 0x5A) {{
+      gPreviewPlaced = 0x5A;{SCENES[scene]["board"]}
       UpdateDuelGfxExceptField();
     }}
   }}
   TryActivatingTurnEffects();""")
-    # a spare byte of EWRAM for the flag, cleared at power on
-    with open(TREE + "/src/duel/code_803F02C.c") as f:
-        text = f.read()
-    with open(TREE + "/src/duel/code_803F02C.c", "w") as f:
-        f.write(text.replace("extern u8 gPreviewPlaced;",
-                             "vu8 *flag = (vu8 *)0x0203FFF8;")
-                .replace("if (!gPreviewPlaced)", "if (*flag != 1)")
-                .replace("gPreviewPlaced = 1;", "*flag = 1;"))
+    # the flag gets EWRAM of its own, so it can't land on a mod's variable
+    name = "asm/ram_map_ewram.s"
+    shutil.copyfile(os.path.join(ROOT, name), os.path.join(TREE, name))
+    with open(os.path.join(TREE, name), "a") as f:
+        f.write("_kernel_malloc_ewram gPreviewPlaced, 4\n")
     run("make", "-j4", "MODS=1", cwd=TREE)
 
 

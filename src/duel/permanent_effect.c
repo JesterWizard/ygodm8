@@ -466,8 +466,39 @@ void SliferTheSkyDragon (void) {
   }
 }
 
+#if MOD_CARD_ANIMATIONS
+/* The animation plays when the jar is first turned face up; from then on the
+   effect applies without a word. */
+void DragonCaptureJar (void);
+
+static u8 AnimateCaptureJar (void) {
+  struct DuelCard *targets[MAX_ZONES_IN_ROW];
+  struct DuelCard *jar = gTurnZones[gActiveEffect.turnRow][gActiveEffect.col];
+  unsigned char row = gActiveEffect.turnRow == 0 ? 2 : 1;
+  unsigned char i;
+  u8 count = 0;
+
+  if (!CardAnim_Has(DRAGON_CAPTURE_JAR))
+    return FALSE;
+  SetCardEffectTextType(0);
+  if (IsCardFaceUp(jar))
+    return FALSE;
+  for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
+    SetCardInfo(gTurnZones[row][i]->id);
+    if (gTurnZones[row][i]->id != CARD_NONE && gCardInfo.type == TYPE_DRAGON)
+      targets[count++] = gTurnZones[row][i];
+  }
+  FlipCardFaceUp(jar);
+  return PlayCardAnimation(DRAGON_CAPTURE_JAR, jar, targets, count, DragonCaptureJar);
+}
+
+#endif
 void DragonCaptureJar (void) {
   unsigned char i;
+#if MOD_CARD_ANIMATIONS
+  if ((gActiveEffect.turnRow == 0 || gActiveEffect.turnRow == 3) && AnimateCaptureJar())
+    return;
+#endif
   if (gActiveEffect.turnRow == 0) {
     FlipCardFaceUp(gTurnZones[0][gActiveEffect.col]);
     for (i = 0; i < MAX_ZONES_IN_ROW; i++) {

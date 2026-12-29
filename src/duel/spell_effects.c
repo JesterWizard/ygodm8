@@ -1072,9 +1072,42 @@ static void EffectStopDefense (void) {
   }
 }
 
+#if MOD_CARD_ANIMATIONS
+void UpdateDuelGfxExceptField(void);
+void RefreshAllFieldMiniCardsAndOam(void);
+
+static void ApplySwordsOfRevealingLight (void) {
+  u8 i;
+
+  InitSorlTurns(1);
+  for (i = 0; i < MAX_ZONES_IN_ROW; i++)
+    if (gTurnZones[1][i]->id != CARD_NONE)
+      gTurnZones[1][i]->isFaceUp = 1;
+}
+
+/* An animated spell on the other side's monsters. Says whether it took care
+   of the whole effect. */
+static u8 AnimateRowSpell (u16 cardId, void (*apply) (void)) {
+  struct DuelCard *source = gTurnZones[gSpellEffectData.row1][gSpellEffectData.col1];
+
+  FlipCardFaceUp(source);
+  if (!PlayCardAnimation(cardId, source, gTurnZones[1], MAX_ZONES_IN_ROW, apply))
+    return FALSE;
+  /* The card stays for the animation to go back into, and is spent after. */
+  ClearZoneAndSendMonToGraveyard(source, ACTIVE_DUELIST);
+  RefreshAllFieldMiniCardsAndOam();
+  UpdateDuelGfxExceptField();
+  return TRUE;
+}
+
+#endif
 static void EffectSwordsOfRevealingLight (void) {
   u8 i;
 
+#if MOD_CARD_ANIMATIONS
+  if (AnimateRowSpell(SWORDS_OF_REVEALING_LIGHT, ApplySwordsOfRevealingLight))
+    return;
+#endif
   InitSorlTurns(1);
 
   for (i = 0; i < MAX_ZONES_IN_ROW; i++)
@@ -1106,9 +1139,23 @@ static void EffectDarkPiercingLight (void) {
   }
 }
 
+#if MOD_CARD_ANIMATIONS
+static void ApplySpellBindingCircle (void) {
+  u8 i;
+
+  for (i = 0; i < MAX_ZONES_IN_ROW; i++)
+    if (gTurnZones[1][i]->id != CARD_NONE)
+      DecrementPermStage(gTurnZones[1][i]);
+}
+
+#endif
 static void EffectSpellBindingCircle (void) {
   u8 i;
 
+#if MOD_CARD_ANIMATIONS
+  if (AnimateRowSpell(SPELLBINDING_CIRCLE, ApplySpellBindingCircle))
+    return;
+#endif
   for (i = 0; i < MAX_ZONES_IN_ROW; i++)
     if (gTurnZones[1][i]->id != CARD_NONE)
       DecrementPermStage(gTurnZones[1][i]);
@@ -2430,10 +2477,87 @@ static void EffectCyclonLaser (void) {
     PlayMusic(SFX_FORBIDDEN);
 }
 
+#if MOD_CARD_ANIMATIONS
+/* The animations that need no code of their own: the card's effect runs, in
+   silence, while the animation is being prepared. Says FALSE to run it as
+   usual. */
+static u8 AnimateSpell (void) {
+  struct DuelCard *source = gTurnZones[gSpellEffectData.row1][gSpellEffectData.col1];
+  struct DuelCard *targets[CARD_ANIM_TARGETS];
+  static const u8 sBoardRows[] = {1, 2, 0, 3};
+  u16 id = gSpellEffectData.id;
+  u8 count = 0;
+  u8 i;
+
+  /* Pot of Greed has code of its own to play it but none to run its effect */
+  if (!(id == POT_OF_GREED || CardAnim_HasShow(id)) || !CardAnim_Has(id))
+    return FALSE;
+  switch (id) {
+  case RAIGEKI:
+  case STOP_DEFENSE:
+    for (i = 0; i < MAX_ZONES_IN_ROW; i++)
+      if (id != RAIGEKI || !IsGodCard(gTurnZones[1][i]->id)) /* gods survive */
+        targets[count++] = gTurnZones[1][i];
+    break;
+  case BECKON_TO_DARKNESS:
+    if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) != MAX_ZONES_IN_ROW)
+      targets[count++] = gTurnZones[1][(u8)HighestAtkMonInRowExceptGodCards(gTurnZones[1])];
+    break;
+  case HEAVY_STORM:
+  case FINAL_DESTINY:
+    for (i = 0; i < 4 * MAX_ZONES_IN_ROW; i++) {
+      struct DuelCard *zone =
+        gTurnZones[sBoardRows[i / MAX_ZONES_IN_ROW]][i % MAX_ZONES_IN_ROW];
+
+      if (zone != source && zone->id != CARD_NONE && !IsGodCard(zone->id) && count < 5)
+        targets[count++] = zone;
+    }
+    break;
+  case CYCLON_LASER:
+    /* here the first card is the monster and the second the laser */
+    if (ConditionCyclonLaser(source->id) != TRUE)
+      return FALSE;
+    targets[count++] = source;
+    source = gTurnZones[gSpellEffectData.row2][gSpellEffectData.col2];
+    break;
+  case POT_OF_GREED:
+  case SPARKS:
+  case HINOTAMA:
+  case FINAL_FLAME:
+  case OOKAZI:
+  case TREMENDOUS_FIRE:
+  case RESTRUCTER_REVOLUTION:
+    break;
+  default:
+    return FALSE;
+  }
+  /* a trap that answers this card takes over, with its own animation */
+  gTrapEffectData.originRow = gSpellEffectData.row1;
+  gTrapEffectData.originCol = gSpellEffectData.col1;
+  if (id == CYCLON_LASER) {
+    gTrapEffectData.originRow = gSpellEffectData.row2;
+    gTrapEffectData.originCol = gSpellEffectData.col2;
+  }
+  gTrapEffectData.originCardId = id;
+  if (IsTrapTriggered() == TRUE)
+    return FALSE;
+  FlipCardFaceUp(source);
+  SetCardEffectTextType(0); /* the animation says what happened */
+  SetCardInfo(id);
+  return PlayCardAnimation(id, source, targets, count,
+                           gSpellEffects[gCardInfo.spellEffect]);
+}
+
+#endif
 void ActivateSpellEffect (void) {
   ResetCardEffectTextData();
   SetCardEffectTextType(1);
   SetCardInfo(gSpellEffectData.id);
+#if MOD_CARD_ANIMATIONS
+  if (AnimateSpell())
+    return;
+  SetCardInfo(gSpellEffectData.id);
+#endif
   gSpellEffects[gCardInfo.spellEffect]();
 }
 
