@@ -85,6 +85,12 @@ art gives the subject, shapes and colours, drawn as the effect itself.
 Compare against the reference side by side before showing it. Its video can only
 be read as extracted stills, so say that. Older effects have not been redone.
 
+Two limits found with Final Destiny: stretched sprites are costly, so many of
+them on one scanline make the hardware drop parts of the figure (check full size
+frames for missing strips); and there are 24 matrices for up to 24 cards, so
+share them. `gen_destiny_frames.py` shows soft fire and smoke (value noise
+carried round a circle, so the loop closes).
+
 ## Show what the card does (lessons from the Pot of Greed redesign)
 
 - **Tell the effect as a short story**, not a figure that poses and throws

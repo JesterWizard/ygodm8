@@ -4,15 +4,21 @@
 
 #include "card_anim.h"
 
-/* 96 x 96 pixel frames, LZ77 compressed 4bpp tiles in row order: the first
-   light, the column rising, then the cloud turning over, which loops. */
+/* 96 x 96 pixel frames, LZ77 compressed 4bpp tiles in row order: the point of
+   light, the dome, the column rising, the cloud turning over (which loops) and
+   its smoke coming apart. */
 #define DESTINY_FRAME_TILES 12
-#define DESTINY_BLOOM 8
-#define DESTINY_ROLL 6
+#define DESTINY_IGNITE 1
+#define DESTINY_RISE (DESTINY_IGNITE + 2)
+#define DESTINY_RISE_FRAMES 5
+#define DESTINY_ROLL (DESTINY_RISE + DESTINY_RISE_FRAMES)
+#define DESTINY_ROLL_FRAMES 6
+#define DESTINY_FADE (DESTINY_ROLL + DESTINY_ROLL_FRAMES)
+#define DESTINY_FADE_FRAMES 3
 
 extern const u16 gDestinyPalette[16];
 extern const u8 *const gDestinyFrames[];
-/* 32x32: three puffs of the wave, then a burnt card whole and crumbling */
+/* 32x32: three puffs of the wave */
 extern const struct CardAnimGfx gDestinySprites[];
 
 #endif

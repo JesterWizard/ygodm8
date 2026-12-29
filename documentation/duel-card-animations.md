@@ -145,12 +145,12 @@ hand's own sprite (`drawn` in the context, `CardAnim_CardSprite`,
 separate sprite behind the figure, which is how the fingers vanish inside.
 
 Final Destiny has its own too (`card_anim_destiny.c`, `gen_destiny_frames.py`,
-about 30 KB). It destroys every card on the board and in the hand: the card's
-picture grows from its slot, the column goes up under a sky tinted in the art's
-red, and a ring of fire races out. Each card burns as the ring reaches it
-(`gone` in the context lists every sprite the effect removed), the board slides
-to the hand and then the far side, and the cloud falls back into the card,
-which burns last. God cards are not in the list, so they stay.
+about 32 KB), in the same style. The board goes dark, the card flies up out of
+its slot, turns to a point of light and drops; after a white flash the mushroom
+cloud from its art goes up, and a ring of fire throws every card it reaches
+(`gone` in the context lists every sprite the effect removed), with the board
+sliding to the hand and then the far side. The cloud comes apart into smoke and
+embers. God cards are not in the list, so they stay.
 
 Dark Hole has its own too (`card_anim_hole.c`, `gen_hole_frames.py`, about
 32 KB), and is the model for the shared style. The board goes almost black, the
