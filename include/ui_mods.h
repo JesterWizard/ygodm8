@@ -1,0 +1,65 @@
+#ifndef GUARD_UI_MODS_H
+#define GUARD_UI_MODS_H
+
+/* MOD_DUEL_ICON */
+void DrawDuelIcons(void);
+
+/* MOD_PASSWORD_FEEDBACK */
+void ShowPasswordResult(bool8 accepted);
+
+/* MOD_CARD_DETAIL_NAV: the list the card detail view was opened from. */
+#define CARD_NAV_NONE 0
+#define CARD_NAV_DECK 1
+#define CARD_NAV_TRUNK 2
+
+extern u8 gCardDetailNav;
+
+bool8 StepCardDetailNav(void);
+
+/* MOD_SHOP_DROP_TEXT: cards the last win added to the shop. */
+extern u16 gShopDrops[3];
+
+void AddRecordedCardDrop(u32 slot, u16 cardId);
+void DisplayShopDropText(void);
+
+/* MOD_OWNED_FIRST_SORT */
+void SortOwnedCardsFirst(void);
+
+/* MOD_SHINY_ZONES */
+extern u8 gShinyZoneFlags[16];
+extern u8 gShinySparkleTimer;
+
+bool8 TryShinyZone(u8 x, u8 y);
+void DrawShinySparkles(void);
+
+/* MOD_MILLENNIUM_TRACKER: puzzle, ring, key, scale, rod, eye, necklace. */
+#define MILLENNIUM_ITEM_COUNT 7
+
+extern u8 gMillenniumItemsOwned[8];
+
+void SetMillenniumItemOwned(u8 item, u8 owned);
+void DrawMillenniumTracker(void);
+
+/* MOD_DECK_VIEWER and MOD_ANTE_VIEWER: FALSE if no duelist is faced. */
+bool8 TryDeckViewer(void);
+bool8 TryAnteViewer(void);
+
+/* MOD_OPPONENT_HAND_SCROLL: a cursor row above the opponent's back row. */
+#define OPPONENT_HAND_ROW  5
+#define OPPONENT_HAND_VOFS 16
+
+struct DuelCard;
+
+struct DuelCard *OpponentHandCard(u32 column);
+struct DuelCard *CardAtCursor(u32 row, u32 column);
+void DrawOpponentHand(void);
+void ScrollForOpponentHand(u32 from, u32 to);
+
+/* State the two mods above keep in SRAM; copy is 0 or 1. */
+void ResetModSaveData(void);
+void SaveModData(u32 copy);
+void LoadModData(u32 copy);
+
+void ShowVoicePortrait(void);
+
+#endif

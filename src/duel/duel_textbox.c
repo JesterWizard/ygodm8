@@ -1,4 +1,7 @@
 #include "global.h"
+#include "mods.h"
+#include "mods_audio.h"
+#include "duel_mods.h"
 
 enum DuelTextboxToken {
   MODE_TEXT, // normal text, no token
@@ -329,6 +332,9 @@ void UpdateAllDuelGfx (void) {
 }
 
 void UpdateDuelGfxExceptField (void) {
+#if MOD_CUSTOM_VOICES
+  UpdateModVoiceDuck();
+#endif
   InitBg1InfoBarGfx(); // init bg1 for b button menu and card details at the bottom
   DisplayCardInfoBar();
   InitDuelOamAffineParams();
@@ -359,6 +365,9 @@ void LoadAllDuelGfxBuffers (void) {
   LoadBgOffsets();
   LoadOam();
   LoadPalettes();
+#if MOD_BOARD_HUD
+  DrawDuelBoardHud();
+#endif
 }
 
 void HideOamSprite (struct OamData* oam) {

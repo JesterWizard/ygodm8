@@ -1,4 +1,9 @@
 #include "global.h"
+#include "mods.h"
+#include "mods_audio.h"
+#include "ui_mods.h"
+#include "mods.h"
+#include "duel_mods.h"
 
 extern const unsigned char gRomPtr_55[];
 extern const unsigned char gRomPtr_56[];
@@ -13,6 +18,10 @@ static void OpponentTurnTextAndVoice (void);
 static void TryPlayingMyTurnVoice (void);
 static bool8 DoesDuelistHaveTurnVoice (struct TurnVoice*);
 static void DuelEnd (void);
+static void FadeToBlack (void);
+#if MOD_DUEL_RETRY
+u16 LfsrNextWord(void);
+#endif
 static void InitDuelMetaData (void);
 static void LoadOamAndEnableMosaic (void);
 static void ReloadPalettesOnVBlank (void);
@@ -77,8 +86,18 @@ void DuelMain (void) {
   struct DuelText duelText;
   MosaicEffect();
   InitIngameDuel();
+#if MOD_DUEL_RETRY
+retry:
+#endif
+#if MOD_BOARD_HUD
+  gDuelTurnNumber = 0;
+#endif
   while (1) {
     unsigned char turn = WhoseTurn();
+#if MOD_BOARD_HUD
+    if (gDuelTurnNumber < 999)
+      gDuelTurnNumber++;
+#endif
     UpdateDuelGfxExceptField();
     if (turn == DUEL_PLAYER)
       AdjustBackgroundBeforeTurnStart(gDuelCursor.currentY);
@@ -127,6 +146,24 @@ void DuelMain (void) {
     UnlockCardsInRow(ACTIVE_DUELIST_MONSTER_ROW);
     UnlockCardsInRow(ACTIVE_DUELIST_HAND);
   }
+#if MOD_DUEL_RETRY
+  if (gDuelistStatus[DUEL_OPPONENT] != DUELIST_STATUS_DEFEAT) {
+    bool8 replay;
+
+    gDuelData.winner = DUEL_WINNER_OPPONENT;
+    replay = OfferDuelRetry();
+    if (!replay && gAnte != CARD_NONE)
+      RemoveCardQtyFromTrunk(gAnte, 1);
+    if (!replay)
+      FadeOutMusic(2);
+    FadeToBlack();
+    if (!replay)
+      return;
+    LfsrNextWord(); /* a new shuffle */
+    InitIngameDuel();
+    goto retry;
+  }
+#endif
   DuelEnd();
 }
 
@@ -188,7 +225,20 @@ void ResetDuelTextData (struct DuelText* arg0) {
 }
 
 static void OpponentTurnTextAndVoice (void) {
+#if MOD_CUSTOM_VOICES
+  const u8 *line = ModTurnText();
+
+  if (!TryModTurnVoice())
+#endif
   TryPlayingMyTurnVoice();
+#if MOD_VOICE_PORTRAITS
+  ShowVoicePortrait();
+#endif
+#if MOD_CUSTOM_VOICES
+  if (line != NULL)
+    DisplayDuelTextStringWithCards((u8 *)line, 0, 0, 0, 0);
+  else
+#endif
   DisplayDuelTextStringWithCards(gMyTurnStrings[gDuelData.opponent], 0, 0, 0, 0);
 }
 

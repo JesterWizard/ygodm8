@@ -31,3 +31,24 @@ SET_DATA UsedFreeEwramSpaceTop, FreeEwramSpaceBottom
 
 @ mods build only (include/card_anim.h); the retail ROM never touches it
 _kernel_malloc_ewram gCardAnimSpeed, 4
+@ mods build only (include/duel_mods.h)
+_kernel_malloc_ewram gDuelTurnNumber, 4
+@ mods build only (include/ui_mods.h)
+_kernel_malloc_ewram gCardDetailNav, 4
+_kernel_malloc_ewram gShopDrops, 8
+_kernel_malloc_ewram gShinyZoneFlags, 16
+_kernel_malloc_ewram gShinySparkleTimer, 4
+_kernel_malloc_ewram gMillenniumItemsOwned, 8
+_kernel_malloc_ewram gNarrowProseBuffer, 0x400
+_kernel_malloc_ewram gNarrowWrapBuffer, 0x400
+_kernel_malloc_ewram gNarrowPageStarts, 0x24
+_kernel_malloc_ewram gShopPackView, 4
+_kernel_malloc_ewram gShopPackStock, 0x10
+_kernel_malloc_ewram gShopPackSavedCursor, 4
+_kernel_malloc_ewram gTitleIdleFrames, 4
+_kernel_malloc_ewram gGraveyards, 0xA4
+_kernel_malloc_ewram gGraveyardsSaved, 0xA4
+_kernel_malloc_ewram gModVoiceSong, 0x40
+_kernel_malloc_ewram gModMusicSong, 0x40
+_kernel_malloc_ewram gModBgmDucked, 4
+_kernel_malloc_ewram gDebugWarp, 4

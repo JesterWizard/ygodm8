@@ -1277,6 +1277,7 @@ SECTIONS
     .mods_lower :
     {
         src/mods?*.o(EXCLUDE_FILE(src/mods/upper?*.o) .text EXCLUDE_FILE(src/mods/upper?*.o) .rodata);
+        packed?*.o(.rodata);
     }
     . = MAX(., ROM_BASE + 0x01000000);
     .mods_upper :

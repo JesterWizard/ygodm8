@@ -1,16 +1,34 @@
 #include "global.h"
+#include "ui_mods.h"
+#if MOD_OPPONENT_HAND_SCROLL
+#define CURSOR_CARD CardAtCursor(gDuelCursor.currentY, gDuelCursor.currentX)
+#else
+#define CURSOR_CARD gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]
+#endif
 #include "mods.h"
 #include "card_anim.h"
+#include "graveyard.h"
 
 //TODO: rename to something other than B menu
 enum B_MenuOption {
   B_MENU_DETAILS,
   B_MENU_TURN_END,
   B_MENU_DISCARD,
-#if MOD_CARD_ANIMATIONS
+#if MOD_SURRENDER
+  B_MENU_SURRENDER, /* the free bottom right place */
+#elif MOD_CARD_ANIMATIONS
   B_MENU_ANIM_SPEED, /* the free bottom right place */
 #endif
 };
+
+/* One of the two takes the bottom right place. With both, Surrender does and
+   the animation speed changes with R. */
+#define B_MENU_FOURTH (MOD_SURRENDER || MOD_CARD_ANIMATIONS)
+#if MOD_SURRENDER
+#define B_MENU_BOTTOM_RIGHT B_MENU_SURRENDER
+#elif MOD_CARD_ANIMATIONS
+#define B_MENU_BOTTOM_RIGHT B_MENU_ANIM_SPEED
+#endif
 
 enum MonsterAction {
   MONSTER_ACTION_ATTACK,
@@ -58,7 +76,7 @@ static CONST_DATA unsigned char gText_DetailsTurnEndDiscard[] = _(
 
 static CONST_DATA unsigned short gTileClearOffsetsB[] = {
   0xE844, 0xE8C4, 0xE85C,
-#if MOD_CARD_ANIMATIONS
+#if B_MENU_FOURTH
   0xE8DC,
 #endif
 };
@@ -67,17 +85,17 @@ static CONST_DATA enum B_MenuOption gNextUpB_MenuOption[] = {
   [B_MENU_DETAILS] = B_MENU_DETAILS,
   [B_MENU_TURN_END] = B_MENU_DETAILS,
   [B_MENU_DISCARD] = B_MENU_DISCARD,
-#if MOD_CARD_ANIMATIONS
-  [B_MENU_ANIM_SPEED] = B_MENU_DISCARD,
+#if B_MENU_FOURTH
+  [B_MENU_BOTTOM_RIGHT] = B_MENU_DISCARD,
 #endif
 };
 
 static CONST_DATA enum B_MenuOption gNextDownB_MenuOption[] = {
   [B_MENU_DETAILS] = B_MENU_TURN_END,
   [B_MENU_TURN_END] = B_MENU_TURN_END,
-#if MOD_CARD_ANIMATIONS
-  [B_MENU_DISCARD] = B_MENU_ANIM_SPEED,
-  [B_MENU_ANIM_SPEED] = B_MENU_ANIM_SPEED
+#if B_MENU_FOURTH
+  [B_MENU_DISCARD] = B_MENU_BOTTOM_RIGHT,
+  [B_MENU_BOTTOM_RIGHT] = B_MENU_BOTTOM_RIGHT
 #else
   [B_MENU_DISCARD] = B_MENU_TURN_END
 #endif
@@ -85,9 +103,9 @@ static CONST_DATA enum B_MenuOption gNextDownB_MenuOption[] = {
 
 static CONST_DATA enum B_MenuOption gNextRightB_MenuOption[] = {
   [B_MENU_DETAILS] = B_MENU_DISCARD,
-#if MOD_CARD_ANIMATIONS
-  [B_MENU_TURN_END] = B_MENU_ANIM_SPEED,
-  [B_MENU_ANIM_SPEED] = B_MENU_ANIM_SPEED,
+#if B_MENU_FOURTH
+  [B_MENU_TURN_END] = B_MENU_BOTTOM_RIGHT,
+  [B_MENU_BOTTOM_RIGHT] = B_MENU_BOTTOM_RIGHT,
 #else
   [B_MENU_TURN_END] = B_MENU_DISCARD,
 #endif
@@ -98,8 +116,8 @@ static CONST_DATA enum B_MenuOption gNextLeftB_MenuOption[] = {
   [B_MENU_DETAILS] = B_MENU_DETAILS,
   [B_MENU_TURN_END] = B_MENU_TURN_END,
   [B_MENU_DISCARD] = B_MENU_DETAILS,
-#if MOD_CARD_ANIMATIONS
-  [B_MENU_ANIM_SPEED] = B_MENU_TURN_END,
+#if B_MENU_FOURTH
+  [B_MENU_BOTTOM_RIGHT] = B_MENU_TURN_END,
 #endif
 };
 
@@ -157,6 +175,9 @@ static void InitMonsterActionMenu (unsigned char);
 static void DrawAnimSpeed (void);
 #endif
 static void UpdateMonsterActionMenuHighlight (unsigned char);
+#if MOD_SURRENDER
+static void DrawSurrenderLabel (void);
+#endif
 
 
 extern u16 gRepeatedOrNewButtons;
@@ -196,6 +217,9 @@ void BMenuMain (void) {
       PlayMusic(SFX_MOVE_CURSOR);
       cursorState = gNextUpB_MenuOption[cursorState];
       UpdateBMenuHighlight(cursorState);
+#if MOD_SURRENDER
+      DrawSurrenderLabel();
+#endif
       WaitForVBlank();
       FlushDuelTextboxTiles();
     }
@@ -203,6 +227,9 @@ void BMenuMain (void) {
       PlayMusic(SFX_MOVE_CURSOR);
       cursorState = gNextDownB_MenuOption[cursorState];
       UpdateBMenuHighlight(cursorState);
+#if MOD_SURRENDER
+      DrawSurrenderLabel();
+#endif
       WaitForVBlank();
       FlushDuelTextboxTiles();
     }
@@ -210,6 +237,9 @@ void BMenuMain (void) {
       PlayMusic(SFX_MOVE_CURSOR);
       cursorState = gNextRightB_MenuOption[cursorState];
       UpdateBMenuHighlight(cursorState);
+#if MOD_SURRENDER
+      DrawSurrenderLabel();
+#endif
       WaitForVBlank();
       FlushDuelTextboxTiles();
     }
@@ -217,10 +247,22 @@ void BMenuMain (void) {
       PlayMusic(SFX_MOVE_CURSOR);
       cursorState = gNextLeftB_MenuOption[cursorState];
       UpdateBMenuHighlight(cursorState);
+#if MOD_SURRENDER
+      DrawSurrenderLabel();
+#endif
       WaitForVBlank();
       FlushDuelTextboxTiles();
     }
-#if MOD_CARD_ANIMATIONS
+#if MOD_CARD_ANIMATIONS && MOD_SURRENDER
+    else if (gNewButtons & R_BUTTON) {
+      /* shows the speed in the bottom right place until the cursor moves */
+      PlayMusic(SFX_SELECT);
+      CardAnim_NextSpeed();
+      DrawAnimSpeed();
+      WaitForVBlank();
+      FlushDuelTextboxTiles();
+    }
+#elif MOD_CARD_ANIMATIONS
     else if ((gNewButtons & A_BUTTON) && cursorState == B_MENU_ANIM_SPEED) {
       /* the menu stays open so the new speed can be read */
       PlayMusic(SFX_SELECT);
@@ -234,11 +276,11 @@ void BMenuMain (void) {
       switch (cursorState) {
         case B_MENU_DETAILS:
           if (CanPlayerSeeCard(gDuelCursor.currentY, gDuelCursor.currentX) == 1
-          && GetTypeGroup(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)) {
+          && GetTypeGroup(CURSOR_CARD->id)) {
             PlayMusic(SFX_SELECT);
-            gStatMod.card = gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id;
+            gStatMod.card = CURSOR_CARD->id;
             gStatMod.field = gDuel.field;
-            gStatMod.stage = GetFinalStage(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
+            gStatMod.stage = GetFinalStage(CURSOR_CARD);
             SetFinalStat(&gStatMod);
             ShowCardDetailView();
             UpdateAllDuelGfx();
@@ -250,11 +292,20 @@ void BMenuMain (void) {
           return;
         case B_MENU_TURN_END:
           PlayMusic(SFX_SELECT);
+#if MOD_OPPONENT_HAND_SCROLL /* the next turn starts on the field */
+          if (gDuelCursor.currentY == OPPONENT_HAND_ROW) {
+            gDuelCursor.currentY = gDuelCursor.destY = 0;
+            gBG2VOFS = 76;
+          }
+#endif
           gIsPlayerTurnOver = 1;
           UpdateDuelGfxExceptField();
           return;
         case B_MENU_DISCARD:
           if (gDuelCursor.currentY > 1 &&
+#if MOD_OPPONENT_HAND_SCROLL
+              gDuelCursor.currentY != OPPONENT_HAND_ROW &&
+#endif
               gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id != CARD_NONE &&
               !gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->willChangeSides)
             {
@@ -268,9 +319,31 @@ void BMenuMain (void) {
             UpdateDuelGfxExceptField();
           }
           return;
+#if MOD_SURRENDER
+        case B_MENU_SURRENDER:
+          if (gDuelType == DUEL_TYPE_LINK) {
+            PlayMusic(SFX_FORBIDDEN);
+            UpdateDuelGfxExceptField();
+            return;
+          }
+          PlayMusic(SFX_SELECT);
+          DeclareLoser(DUEL_PLAYER);
+          UpdateDuelGfxExceptField();
+          return;
+#endif
       }
       break;
     }
+#if MOD_EXPANDED_GRAVEYARD
+    else if (gNewButtons & (SELECT_BUTTON | START_BUTTON)) {
+      if (ShowGraveyard(gNewButtons & SELECT_BUTTON ? DUEL_PLAYER : DUEL_OPPONENT)) {
+        UpdateAllDuelGfx();
+        return;
+      }
+      PlayMusic(SFX_FORBIDDEN);
+      WaitForVBlank();
+    }
+#endif
     else if (gNewButtons & B_BUTTON) {
       PlayMusic(SFX_CANCEL);
       break;
@@ -407,12 +480,16 @@ static void InitBMenu (unsigned char arg0) {
   ConvertU16ToDigitBuffer(cardsLeft, DIGIT_FLAG_NONE);
   for (i = 0; i < 2; i++)
     ((union N*)&gBgVram)->b[0x74CA - i] = gDigitBufferU16[4 - i] + 65 | 0x3000;
-#if MOD_CARD_ANIMATIONS
+#if B_MENU_FOURTH
   for (i = 0; i < 10; i++) {
     SetTileInTileMapBuffer(i + 17, 3, 0xE800, gTrunkTileIndexTable[i] + 228 | tileBase);
     SetTileInTileMapBuffer(i + 17, 4, 0xE800, gTrunkTileIndexTable[i] + 230 | tileBase);
   }
+#if MOD_SURRENDER
+  DrawSurrenderLabel();
+#else
   DrawAnimSpeed();
+#endif
 #endif
   UpdateBMenuHighlight(arg0);
   WaitForVBlank();
@@ -431,6 +508,15 @@ static CONST_DATA unsigned char sAnimSpeedLabels[3][11] = {"Anim x1   ", "Anim x
 
 static void DrawAnimSpeed (void) {
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x9C80, sAnimSpeedLabels[CardAnim_Speed()], 0x901);
+}
+
+#endif
+#if MOD_SURRENDER
+/* this file's .rodata is discarded, hence CONST_DATA */
+static CONST_DATA unsigned char sSurrenderLabel[] = "Surrender ";
+
+static void DrawSurrenderLabel (void) {
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x9C80, sSurrenderLabel, 0x901);
 }
 
 #endif

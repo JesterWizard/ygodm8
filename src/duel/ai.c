@@ -1,5 +1,9 @@
 #include "global.h"
 #include "common-chax.h"
+#include "mods.h"
+#include "mods_audio.h"
+#include "graveyard.h"
+#include "summon_animations.h"
 
 #define AI_PRIORITY_DISABLE 0x7EDE89F9
 
@@ -5411,10 +5415,42 @@ static inline u16 foo2 (void) {
   return sAI_Command.zone1Position & 0xF;
 }
 
+#if MOD_SUMMON_ANIMATIONS
+void UpdateAllDuelGfx(void);
+
+/* The hand card a summoning action is about to play, or CARD_NONE. */
+static u16 AiSummonedCard(void)
+{
+    switch (sAI_Command.action) {
+    case AI_ACTION_0_TRIBUTE_SUMMON:
+    case AI_ACTION_1_TRIBUTE_SUMMON:
+    case AI_ACTION_2_TRIBUTE_SUMMON:
+    case AI_ACTION_3_TRIBUTE_SUMMON:
+    case AI_ACTION_PERM_CARD_0_TRIBUTE_SUMMON:
+    case AI_ACTION_PERM_CARD_1_TRIBUTE_SUMMON:
+    case AI_ACTION_PERM_CARD_2_TRIBUTE_SUMMON:
+    case AI_ACTION_PERM_CARD_3_TRIBUTE_SUMMON:
+        return gTurnZones[sAI_Command.zone1Position >> 4][sAI_Command.zone1Position & 0xF]->id;
+    default:
+        return CARD_NONE;
+    }
+}
+#endif
+
 static void ExecuteHighestPriorityAiAction(void)
 {
+#if MOD_SUMMON_ANIMATIONS
+    u16 summoned = AiSummonedCard();
+#endif
+
     ClearBattleResultData();
     gActionExecuteFuncs[sAI_Command.action]();
+#if MOD_SUMMON_ANIMATIONS
+    if (summoned != CARD_NONE) {
+        UpdateAllDuelGfx();
+        PlaySummonAnimation(summoned);
+    }
+#endif
 }
 
 static void TestExecuteAiAction(void)
@@ -5943,6 +5979,9 @@ static void SaveDuelDataForAiTestExecution(void)
     u8 i;
 
     gAiData->duel = gDuel;
+#if MOD_EXPANDED_GRAVEYARD
+    SaveGraveyardHistory();
+#endif
     for (i = 0; i < 2; i++)
     {
         gAiData->duelDecks[i].cardsDrawn = gDuelDecks[i].cardsDrawn;
@@ -5956,6 +5995,9 @@ static void RestoreDuelDataAfterAiTestExecution(void)
     u8 i;
 
     gDuel = gAiData->duel;
+#if MOD_EXPANDED_GRAVEYARD
+    RestoreGraveyardHistory();
+#endif
     for (i = 0; i < 2; i++)
     {
         gDuelDecks[i].cardsDrawn = gAiData->duelDecks[i].cardsDrawn;
@@ -11751,6 +11793,10 @@ void PlayActionSoundEffect (void);
 void CheckWinConditionExodia (void);
 
 
+#if MOD_FAST_AI
+#include "../mods/fast_ai.inc"
+#endif
+
 void AI_Main (void) {
   unsigned char i;
   TryActivatingTurnEffects();
@@ -11764,6 +11810,10 @@ void AI_Main (void) {
     u16 temp;
     ClearAICommandData();
     ClearAiActionPriorities();
+#if MOD_FAST_AI
+    gHideEffectText = 1;
+    FastAiSimulateCandidates();
+#else
     for (i = 0, gHideEffectText = 1; i < 0x3B2; i++) {
       InitAICommandData(i);
       if (CheckInitialAiActionForCurrentAction() == 1) {
@@ -11776,6 +11826,7 @@ void AI_Main (void) {
         RestoreDuelDataAfterAiTestExecution(); // restore duel data
       }
     }
+#endif
     gHideEffectText = 0;
     temp = GetHighestPriorityAiAction(); //get highest priority action
     if (temp == 0) // end AI's turn
@@ -11840,6 +11891,10 @@ void TryAttackVoicing (void) {
     case AI_ACTION_ATTACK_FACE_DOWN_WITH_TRAP:
       attackVoicing.duelistId = gDuelData.duelist.id;
       attackVoicing.cardId = gTurnZones[row2][col2]->id;
+#if MOD_CUSTOM_VOICES
+      if (TryModAttackVoice(attackVoicing.cardId))
+        break;
+#endif
       PlayMatchingAttackVoicing(&attackVoicing);
       break;
     case 23:

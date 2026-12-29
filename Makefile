@@ -96,6 +96,14 @@ CPPFLAGS += -DMODS
 else
 C_SRCS := $(filter-out $(C_SUBDIR)/mods/%,$(C_SRCS))
 endif
+# PACK_DATA repacks bulky data (tools/mods/pack_rom_data.py). On with MODS;
+# `make MODS=1 clean` before changing it on its own.
+PACK_DATA ?= $(MODS)
+ifeq ($(PACK_DATA),1)
+CPPFLAGS += -DPACK_DATA
+ASFLAGS  += --defsym PACK_DATA=1
+PACKED_OBJ := $(BUILD_DIR)/packed/data.o
+endif
 C_OBJS := $(patsubst $(C_SUBDIR)/%.c,$(C_BUILDDIR)/%.o,$(C_SRCS))
 
 RAM_MAP_FRAGMENTS := $(ASM_SUBDIR)/ram_map_iwram.s $(ASM_SUBDIR)/ram_map_ewram.s $(ASM_SUBDIR)/ram_map_sram.s
@@ -105,7 +113,7 @@ ASM_OBJS := $(patsubst $(ASM_SUBDIR)/%.s,$(ASM_BUILDDIR)/%.o,$(ASM_SRCS))
 DATA_ASM_SRCS := $(wildcard $(DATA_ASM_SUBDIR)/*.s)
 DATA_ASM_OBJS := $(patsubst $(DATA_ASM_SUBDIR)/%.s,$(DATA_ASM_BUILDDIR)/%.o,$(DATA_ASM_SRCS))
 
-ALL_OBJS := $(C_OBJS) $(ASM_OBJS) $(DATA_ASM_OBJS)
+ALL_OBJS := $(C_OBJS) $(ASM_OBJS) $(DATA_ASM_OBJS) $(PACKED_OBJ)
 SUBDIRS := $(sort $(dir $(ALL_OBJS)))
 
 LIB := -L $(CURDIR)/tools/agbcc/lib -lc -lgcc
@@ -318,6 +326,22 @@ $(DATA_ASM_BUILDDIR)/%.o: $(DATA_ASM_SUBDIR)/%.s baserom.gba
 	@echo "AS      $<"
 	@mkdir -p $(dir $@)
 	$(AS) $(ASFLAGS) $< -o $@
+
+ifeq ($(PACK_DATA),1)
+$(BUILD_DIR)/packed/data.s: tools/mods/pack_rom_data.py $(OVERWORLD_ENTITY_TILES) src/overworld/entities/entities.c data/data4.s data/data6.s baserom.gba | tools-rules
+	@mkdir -p $(dir $@)
+	python3 tools/mods/pack_rom_data.py $@
+
+$(PACKED_OBJ): $(BUILD_DIR)/packed/data.s
+	$(AS) $(ASFLAGS) $< -o $@
+endif
+
+ifneq (,$(findstring mods,$(BUILD_DIR)))
+TITLE_ART := graphics/mods/title_screen.8bpp.lz graphics/mods/title_screen.gbapal
+$(C_BUILDDIR)/mods/title_screen_mods.o: $(TITLE_ART)
+graphics/mods/title_screen.8bpp.lz: graphics/mods/title_screen.8bpp | tools-rules
+	tools/gbagfx/gbagfx $< $@
+endif
 
 $(C_BUILDDIR)/card.o: $(CARD_RENDER_ASSETS)
 $(C_BUILDDIR)/overworld/entities/entities.o: $(OVERWORLD_ENTITY_TILES) src/overworld/entities/palette.gbapal

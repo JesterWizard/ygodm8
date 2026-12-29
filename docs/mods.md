@@ -1,6 +1,6 @@
 # Mods
 
-The mods from `master` are being ported here one group at a time. On `master`
+The mods from `old-mods` (the former `master`) are being ported here one group at a time. On `old-mods`
 they were injected with LynJump. Here they are edits to the C source, gated by
 a switch.
 
@@ -32,6 +32,24 @@ The mods ROM is 32 MiB. `ldscript.ld` decides what goes where:
 Move an object's line in `ldscript.ld` to place it somewhere else. The `0x09`
 mirror of retail does not exist in a 32 MiB ROM; no data word relies on it.
 
+## Packed data
+
+`PACK_DATA` (on with `MODS`) repacks bulky data to free about 2.4 MiB of ROM.
+`tools/mods/pack_rom_data.py` writes it at build time, and the code that reads
+it is gated by `#ifdef PACK_DATA`.
+
+| Data | Stored as |
+|---|---|
+| Overworld sprite sheets | Each distinct 8x8 tile and 32x32 frame once, with 18 frames listed per sheet. |
+| Map collision | Each distinct 4x4 block once, with 30x20 block ids per map. |
+| Low and high map tilemaps | LZ77, unpacked straight to VRAM. |
+
+To edit a sprite, change its PNG as before. Collision maps and tilemaps are
+still read from `baserom.gba`, so a mod that changes them has to change the
+script's input. A new sprite sheet needs an `INCBIN` in `entities.c` and an
+entry in `gOverworldEntitySprites`. `make MODS=1 PACK_DATA=0` builds without
+packing (run `make MODS=1 clean` when switching).
+
 ## Checking that it still moves
 
 ```bash
@@ -49,7 +67,7 @@ wrong graphics or text in a mods build and not in retail.
 
 ## Ported
 
-| Switch | What it does | `master` setting |
+| Switch | What it does | `old-mods` setting |
 |---|---|---|
 | `MOD_FASTER_WALKING` | Walking moves two steps per input. | `faster_walking_speed` |
 | `MOD_SKIP_OPENING` | No intro cutscene or opening scene. | `skip_opening_sequence` |
@@ -65,12 +83,41 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_START_TO_WIN` | START on the duel board wins the duel. | `instant_win_with_start_button` |
 | `MOD_NO_VISUAL_SCANNER` | No effect scanner; the board scrolls instantly. | `turn_off_visual_scanner` |
 | `MOD_CARD_ANIMATIONS` | [Animated card effects](../documentation/duel-card-animations.md). | new |
-
-`documentation/` and `.claude/` are copied from `master` and describe `master`
+| `MOD_DYNAMIC_SHOP_PRICES` | A card's shop price is 40 times its deck cost, scaled by stock as before. | `dynamic_card_shop_costs` |
+| `MOD_SURRENDER` | Surrender in the duel B menu (not in link duels). With card animations on, their speed changes with R in that menu. | `enable_surrender_in_duel_b_menu` |
+| `MOD_DUEL_RETRY` | After a lost duel, "Retry duel?" replays it. Choosing No takes the ante as usual. | `offer_duel_retry_after_defeat` |
+| `MOD_BOARD_HUD` | Both life points and the turn number on the duel board. | `show_duel_life_points_on_board`, `show_duel_turn_counter_on_board` |
+| `MOD_DUEL_ICON` | A small icon over every NPC you can duel. | `enable_repeatable_duel_icon` |
+| `MOD_PASSWORD_FEEDBACK` | "Password accepted." or "Password not found." popup; only an accepted password is charged. | `enable_password_terminal_feedback` |
+| `MOD_CARD_DETAIL_NAV` | Left and right step through cards in the detail view opened from the trunk or deck. | `enable_card_detail_navigation` |
+| `MOD_SHOP_DROP_TEXT` | After a win, a textbox lists the cards added to the shop. | `show_duel_shop_card_drops` |
+| `MOD_OWNED_FIRST_SORT` | Every shop and trunk sort lists owned cards first. | `dynamic_card_shop_and_trunk_sorting` |
+| `MOD_SHINY_ZONES` | One-time card pickups marked by a sparkle (three in the player's house). | `enable_shiny_zones` |
+| `MOD_MILLENNIUM_TRACKER` | Seven Millennium Items on the status screen. Only scripts give them, so none are owned until the custom events are ported. | `enable_millennium_item_tracker` |
+| `MOD_DECK_VIEWER` | START facing a duelist shows their deck. | `enable_duelist_deck_viewer` |
+| `MOD_ANTE_VIEWER` | SELECT facing a duelist lists their ante cards, the good pool in gold. | `enable_ante_card_viewer` |
+| `MOD_OPPONENT_HAND_SCROLL` | Up from the opponent's back row shows their hand (not in link duels). | `enable_opponent_hand_field_scroll` |
+| `MOD_FAST_AI` | The opponent simulates fewer actions per decision: one destination zone, direct and face-down attacks scored without a simulation, at most 16 other simulations. | `fast_ai` |
+| `MOD_VOICE_PORTRAITS` | The opponent's portrait shows with their turn-start line. | `show_duel_voice_portraits` |
+| `MOD_NARROW_FONT` | Card descriptions use a narrower font, re-wrapped to fit more per page. | `card_description_font` |
+| `MOD_SHOP_PACKS` | R in the buy shop swaps single cards for 16 packs; a pack gives five random cards from its list. Lists, names and prices are in `tools/mods/card_pack_manifest.json` (then run `tools/mods/build_card_packs.py`). | `enable_shop_card_pack_view` |
+| `MOD_CUSTOM_TITLE` | A new title screen picture (`graphics/mods/title_screen.png`). | `enable_custom_title_screen` |
+| `MOD_TITLE_VIDEO` | Five idle seconds on the title screen play the intro video; START skips it. The player and video are a 3.5 MB program in the upper half (`tools/mods/build_intro_video.py`). | `enable_title_screen_video` |
+| `MOD_SUMMON_ANIMATIONS` | Summoning a signature monster from the hand (Blue-Eyes, Red-Eyes, Dark Magician, Jinzo, the god cards and a few more) slides its full art across the board. Not in link duels. Yubel's popup comes with custom cards. | `enable_summon_animations` |
+| `MOD_EXPANDED_GRAVEYARD` | Each graveyard keeps up to 40 monsters instead of one, so taking the top card uncovers the next. In the duel B menu, SELECT lists yours and START the opponent's. | `expand_graveyard` |
+| `MOD_CUSTOM_VOICES` | Many opponents speak a new line on their turn and some on an attack, with the line in the textbox. The music dips while they talk. Clips are in `tools/mods/voice_manifest.json`; `tools/mods/build_audio.py` turns the `old-mods` WAVs into `sound/mods/`. | custom voices |
+| `MOD_CUSTOM_MUSIC` | Extra tracks (`tools/mods/music_manifest.json`), heard from the debug menu. | custom music |
+| `MOD_DEBUG_MENU` | R on the overworld, facing no one: start a duel, warp to a map, play music and voice clips, look at portraits and the full-art scenes. A debug duel pays out like any other. | `enable_debug_menu` |
+`documentation/` and `.claude/` are copied from `old-mods` and describe it
 except where a page says otherwise.
 
 ## Not ported yet
 
-Everything else on `master`: the rest of `configs/runtime.c`, custom cards and
-card effects, AI changes, custom events, maps, art, music, voices and the debug
-menu. The new-game mods apply only to a new save. The save format is unchanged.
+`enable_removed_from_play_zone` waits for the custom cards: no retail effect
+banishes a card, so the zone would stay empty.
+
+Everything else on `old-mods`: the rest of `configs/runtime.c`, custom cards and
+card effects, AI changes, custom events, maps and art. The debug menu's sprite,
+reaction, cursor and scene viewers, match setter, AI mode, rulesets, deck
+presets, timed duels, mechanics scenes, runtime config and save anywhere are
+also not ported. The new-game mods apply only to a new save. The save format is unchanged.

@@ -1,5 +1,7 @@
 #include "global.h"
 #include "mods.h"
+#include "ui_mods.h"
+#include "narrow_font.h"
 
 
 void RefreshScrollbarAndCursorGraphics (u8);
@@ -486,11 +488,18 @@ void ShowCardDetailView (void) {
   const u8 *text;
   u8 *separator;
   u8 buffer[144];
+#if MOD_CARD_DETAIL_NAV
+render:
+#endif
   for (i = 0; i < 2; i++)
     CpuFastFill16(0, gPageTileBuffers[i], 4480);
   text = gCardInfo.description;
   text += 2;
   text = GetCurrentLanguageString(text);
+#if MOD_NARROW_FONT
+  gNumPages = NarrowDescriptionPrepare(text);
+  NarrowDescriptionRender(gPageTileBuffers[0], 0, gNumPages);
+#else
   if (*text == '^') {
     text++;
     switch (*text) {
@@ -596,9 +605,13 @@ void ShowCardDetailView (void) {
     CopyStringTilesToVRAMBuffer(gPageTileBuffers[0], buffer, 0x901);
     gNumPages = 0;
   }
+#endif
   gCurrentPageIndex = 0;
   ClearBackgroundCbbsForCardDetailView();
   LoadCardDetailScreenGraphics(gPageTileBuffers[gCurrentPageIndex]);
+#if MOD_NARROW_FONT
+  NarrowFontApplyDescriptionTilemap();
+#endif
   InitCardDetailViewBlendAndOffsets();
   SetVBlankCallback(SetupCardDetailBackgroundRegistersInVBlank);
   WaitForVBlank();
@@ -609,15 +622,32 @@ void ShowCardDetailView (void) {
     if (gNewButtons & DPAD_UP && gNumPages > 1 && gCurrentPageIndex) {
       gCurrentPageIndex--;
       PlayMusic(SFX_MOVE_CURSOR);
+#if MOD_NARROW_FONT
+      NarrowDescriptionRender(gPageTileBuffers[0], gCurrentPageIndex, gNumPages);
+      CopyCardDescriptionTilesToVram(gPageTileBuffers[0]);
+#else
       CopyCardDescriptionTilesToVram(gPageTileBuffers[gCurrentPageIndex]);
+#endif
       LoadCharblock1();
     }
     if (gNewButtons & DPAD_DOWN && gNumPages > 1 && gCurrentPageIndex < gNumPages - 1) {
       gCurrentPageIndex++;
       PlayMusic(SFX_MOVE_CURSOR);
+#if MOD_NARROW_FONT
+      NarrowDescriptionRender(gPageTileBuffers[0], gCurrentPageIndex, gNumPages);
+      CopyCardDescriptionTilesToVram(gPageTileBuffers[0]);
+#else
       CopyCardDescriptionTilesToVram(gPageTileBuffers[gCurrentPageIndex]);
+#endif
       LoadCharblock1();
     }
+#if MOD_CARD_DETAIL_NAV
+    if (StepCardDetailNav()) {
+      PlayMusic(SFX_MOVE_CURSOR);
+      ClearBackgroundCbbsForCardDetailView();
+      goto render;
+    }
+#endif
     if (gNewButtons & B_BUTTON || gNewButtons & A_BUTTON)
       break;
     WaitForVBlank();
@@ -735,6 +765,9 @@ void HandleWin (void) {
     duelText.rewardAmount = gDuelData.capacityYield;
     DisplayDuelText(&duelText);
     DisplayMoneyRewardText();
+#if MOD_SHOP_DROP_TEXT
+    DisplayShopDropText();
+#endif
     for (i = 0; i < 10; i++) {
       if (!gDuelData.rewardCards[i])
         break;
@@ -891,8 +924,16 @@ u16 PickRandomAnteCardDrop (void) {
 void AddCardDropsToShop (void) {
   unsigned i;
   //TOOD: make define for the 3?
-  for (i = 0; i < 3; i++)
+  for (i = 0; i < 3; i++) {
+#if MOD_SHOP_DROP_TEXT
+    u16 cardId = PickRandomShopCardDrop();
+
+    AddRecordedCardDrop(i, cardId);
+    AddCardQtyToShop2(cardId, 1);
+#else
     AddCardQtyToShop2(PickRandomShopCardDrop(), 1);
+#endif
+  }
 }
 
 // TODO: is >= problematic here?

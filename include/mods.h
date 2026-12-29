@@ -21,6 +21,31 @@
 #define MOD_START_TO_WIN             1 /* START on the duel board wins the duel */
 #define MOD_NO_VISUAL_SCANNER        1 /* no effect scanner, instant board scroll */
 #define MOD_CARD_ANIMATIONS          1 /* animated card effects, src/mods/card_anim*.c */
+#define MOD_DYNAMIC_SHOP_PRICES      1 /* shop prices follow each card's deck cost */
+#define MOD_SURRENDER                1 /* Surrender in the duel B menu */
+#define MOD_DUEL_RETRY               1 /* a lost duel can be replayed at once */
+#define MOD_BOARD_HUD                1 /* life points and turn number on the duel board */
+#define MOD_DUEL_ICON                1 /* an icon over NPCs you can duel */
+#define MOD_PASSWORD_FEEDBACK        1 /* password result popup; no charge for a wrong one */
+#define MOD_CARD_DETAIL_NAV          1 /* left and right change card in the detail view */
+#define MOD_SHOP_DROP_TEXT           1 /* lists what a win added to the card shop */
+#define MOD_OWNED_FIRST_SORT         1 /* owned cards first in shop and trunk sorts */
+#define MOD_SHINY_ZONES              1 /* one-time card pickups on the overworld */
+#define MOD_MILLENNIUM_TRACKER       1 /* the seven Millennium Items on the status screen */
+#define MOD_DECK_VIEWER              1 /* START facing a duelist shows their deck */
+#define MOD_ANTE_VIEWER              1 /* SELECT facing a duelist shows their ante pools */
+#define MOD_OPPONENT_HAND_SCROLL     1 /* scroll up to the opponent's hand in a duel */
+#define MOD_FAST_AI                  1 /* the opponent thinks faster */
+#define MOD_VOICE_PORTRAITS          1 /* the opponent's face beside their turn-start line */
+#define MOD_NARROW_FONT              1 /* card descriptions in a narrower font */
+#define MOD_SHOP_PACKS               1 /* R in the buy shop: card packs */
+#define MOD_CUSTOM_TITLE             1 /* a new title screen picture */
+#define MOD_TITLE_VIDEO              1 /* a video after 5 idle seconds on the title */
+#define MOD_SUMMON_ANIMATIONS        1 /* full art when a signature monster is summoned */
+#define MOD_EXPANDED_GRAVEYARD       1 /* graveyards keep every monster; SELECT/START in the duel B menu */
+#define MOD_CUSTOM_VOICES            1 /* opponents speak the old mods' duel clips */
+#define MOD_CUSTOM_MUSIC             1 /* extra music tracks */
+#define MOD_DEBUG_MENU               1 /* R on the overworld */
 #else
 #define MOD_FASTER_WALKING 0
 #define MOD_SKIP_OPENING 0
@@ -36,6 +61,31 @@
 #define MOD_START_TO_WIN 0
 #define MOD_NO_VISUAL_SCANNER 0
 #define MOD_CARD_ANIMATIONS 0
+#define MOD_DYNAMIC_SHOP_PRICES 0
+#define MOD_SURRENDER 0
+#define MOD_DUEL_RETRY 0
+#define MOD_BOARD_HUD 0
+#define MOD_DUEL_ICON 0
+#define MOD_PASSWORD_FEEDBACK 0
+#define MOD_CARD_DETAIL_NAV 0
+#define MOD_SHOP_DROP_TEXT 0
+#define MOD_OWNED_FIRST_SORT 0
+#define MOD_SHINY_ZONES 0
+#define MOD_MILLENNIUM_TRACKER 0
+#define MOD_DECK_VIEWER 0
+#define MOD_ANTE_VIEWER 0
+#define MOD_OPPONENT_HAND_SCROLL 0
+#define MOD_FAST_AI 0
+#define MOD_VOICE_PORTRAITS 0
+#define MOD_NARROW_FONT 0
+#define MOD_SHOP_PACKS 0
+#define MOD_CUSTOM_TITLE 0
+#define MOD_TITLE_VIDEO 0
+#define MOD_SUMMON_ANIMATIONS 0
+#define MOD_EXPANDED_GRAVEYARD 0
+#define MOD_CUSTOM_VOICES 0
+#define MOD_CUSTOM_MUSIC 0
+#define MOD_DEBUG_MENU 0
 #endif
 
 #define MOD_WALK_STEPS 2

@@ -1,5 +1,6 @@
 #include "global.h"
 #include "mods.h"
+#include "ui_mods.h"
 
 // Extra spaces used so that all languages (except Japanese) use the same tilemap?
 static const unsigned char gStringTilesF[] = _(
@@ -473,7 +474,13 @@ static void SelectDetailsInTrunkSubmenu (void) {
   gStatMod.stage = 0;
   SetCardInfoWithWarning(&gStatMod.card);
   PlayMusic(SFX_SELECT);
+#if MOD_CARD_DETAIL_NAV
+  gCardDetailNav = CARD_NAV_TRUNK;
+#endif
   ShowCardDetailView();
+#if MOD_CARD_DETAIL_NAV
+  gCardDetailNav = CARD_NAV_NONE;
+#endif
   RefreshTrunkMenuDisplay(0);
   RefreshTrunkMenuDisplay(2);
   SetTrunkMenuVBlankCallbackForMode(1);

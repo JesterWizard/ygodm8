@@ -1,4 +1,6 @@
 #include "global.h"
+#include "mods.h"
+#include "title_mods.h"
 
 
 extern u16 gDigitValue;
@@ -21,6 +23,11 @@ void OverworldMain(void);
 //TODO: no return value
 int AgbMain (void)
 {
+#if MOD_TITLE_VIDEO
+    bool8 fromVideo = gIntroVideoMagic == INTRO_VIDEO_MAGIC;
+
+    gIntroVideoMagic = 0;
+#endif
     gOamTileIndex = 0;
     gDigitValue = 0;
     gLanguage = 0;
@@ -38,6 +45,10 @@ int AgbMain (void)
     ResetLfsrStateBit();
     CopyLinkInterruptHandlersToIwram();
     InitLinkSerialHardware();
+#if MOD_TITLE_VIDEO
+    gIntroVideoPlayed = fromVideo; /* once per power-on */
+    if (!fromVideo)
+#endif
     CopyrightScreensMain();
     TitleScreenMain();
     OverworldMain();

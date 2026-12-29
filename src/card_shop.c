@@ -123,6 +123,10 @@ static void CopySelectedCardAttributeAndTypeIcons (void);
 static void LoadShopBoardGfx (void);
 static void DrawAllShopBoardRows (void);
 void DrawShopBoardRow (int);
+#if MOD_SHOP_PACKS
+extern u8 gShopPackView;
+static void DrawPackRow (int);
+#endif
 static void CopyAttributeIconTile (u8*, u16);
 static void CopyNumTributesTile (u8*, u16);
 static void CopyShopCardAtkTiles (u8*, u16);
@@ -256,6 +260,10 @@ void CopyTypeIconPal (u8 type, void * dest);
 extern u8 gDigitBufferU64[];
 extern unsigned long long gMoney;
 
+#if MOD_SHOP_PACKS
+#include "mods/pack_shop.inc"
+#endif
+
 void CardShopBuyMain (void) {
   unsigned short cardId;
   unsigned keepProcessing;
@@ -279,7 +287,14 @@ void CardShopBuyMain (void) {
   WaitForVBlank();
   LoadShopMainScreenGfx();
   keepProcessing = 1;
+#if MOD_SHOP_PACKS
+  InitPackShop();
+#endif
   while (keepProcessing) {
+#if MOD_SHOP_PACKS
+    if (ProcessPackShop((unsigned short)ProcessInput()))
+      continue;
+#endif
     switch ((unsigned short)ProcessInput()) {
       case REPEAT_DPAD_UP:
         GoOneRowUpInBuyShop();
@@ -2623,6 +2638,12 @@ void DrawShopBoardRow (int arg0) {
   u8 r7 = GetShopPhysicalBoardRow((u8)arg0);
   u8* r5 = &gBgVram.cbb0[0x40 + r7 * 0x1C00];
 
+#if MOD_SHOP_PACKS
+  if (gShopPackView) {
+    DrawPackRow(arg0);
+    return;
+  }
+#endif
   for (i = 0; i < 7; r5 += 0x400, i++) {
     u16 cardId = sCardShop.boardCards[r7][i];
     if (cardId == CARD_NONE)

@@ -1,4 +1,12 @@
 #include "global.h"
+#include "packed_data.h"
+#include "mods.h"
+#include "debug_menu.h"
+
+#if MOD_DEBUG_MENU
+extern u8 gDebugWarp;
+#endif
+#include "ui_mods.h"
 #include <limits.h>
 
 extern const u16 gRomData_001[]; // reaction bubble tile num
@@ -379,6 +387,12 @@ void OverworldMain (void) {
     if (!(gOverworld.flags & OVERWORLD_FLAG_MAP_TRANSITION)) {
       PlayOverworldMusic();
       OverworldProcessInput();
+#if MOD_DEBUG_MENU
+      if (gDebugWarp) {
+        gDebugWarp = FALSE;
+        continue;
+      }
+#endif
       InitiateScript(gOverworld.exitScripts[gOverworld.map.connectionIndex]);
     }
   } while (!(gOverworld.flags & OVERWORLD_FLAG_EXIT_OVERWORLD));
@@ -393,8 +407,13 @@ void CopyOverworldBgGraphics (void) {
     case OVERWORLD_BACKGROUND_NORMAL:
       LZ77UnCompWram(gMapTilesets[gOverworld.map.id], gBgVram.cbb0); //copy tileset
       CopyAllOverworldPalettesToBuffer(); // copy font palette, bg palette, and entity (object) palettes
+#ifdef PACK_DATA
+      LZ77UnCompVram(gLowLayerTilemaps[gOverworld.map.id], gBgVram.sbb1F); //unpack bg2 tilemap
+      LZ77UnCompVram(gHighLayerTilemaps[gOverworld.map.id], gBgVram.sbb1E); //unpack bg1 tilemap
+#else
       CpuCopy16(gLowLayerTilemaps[gOverworld.map.id], gBgVram.sbb1F, 0x800); //copy bg2 tilemap
       CpuCopy16(gHighLayerTilemaps[gOverworld.map.id], gBgVram.sbb1E, 0x800); //copy bg1 tilemap
+#endif
       if (gOverworld.map.id == 0x29) //pegasus island cable car bg
         CpuCopy16(gCableCarTilemap, ((struct Sbb*)&gBgVram)->sbb17, 0x800); //bg3 tilemap
       break;
@@ -443,12 +462,16 @@ static void LoadAllObjectFrameTilesAndReactions (void) {
 }
 
 static inline void CopyOverworldSpriteFrameTilesInline (unsigned spriteId, u8 arg1, u8* dest) {
+#ifdef PACK_DATA
+  CopyPackedSpriteFrame(spriteId, arg1, dest);
+#else
   u32 i, j;
   u8* src = gOverworldEntitySprites[spriteId] + gEntitySpriteTileOffsets[arg1] * 32;
 
   for (i = 0; i < 4; dest += 0x380, src += 0x180, i++)
     for (j = 0; j < 128; j++)
       *dest++ = *src++;
+#endif
 }
 
 void LoadObjectCurrentSpriteFrame (int objectId) {
@@ -509,10 +532,26 @@ static u8 ProcessInput (void) {
     return WALK_LEFT;
   if (gPressedButtons & DPAD_RIGHT)
     return WALK_RIGHT;
-  if (gRepeatedOrNewButtons & SELECT_BUTTON)
+  if (gRepeatedOrNewButtons & SELECT_BUTTON) {
+#if MOD_ANTE_VIEWER
+    if (TryAnteViewer()) {
+      OverworldLoadGraphics();
+      PlayOverworldMusic();
+      return UNK0;
+    }
+#endif
     return START_MENU;
-  if (gRepeatedOrNewButtons & START_BUTTON)
+  }
+  if (gRepeatedOrNewButtons & START_BUTTON) {
+#if MOD_DECK_VIEWER
+    if (TryDeckViewer()) {
+      OverworldLoadGraphics();
+      PlayOverworldMusic();
+      return UNK0;
+    }
+#endif
     return START_MENU;
+  }
   if (gRepeatedOrNewButtons & L_BUTTON)
     return START_MENU;
   return UNK0;
@@ -583,6 +622,26 @@ static void OverworldProcessInput (void) {
         RefreshOverworldSpritesAfterMovement();
         break;
       case TRY_DUELING:
+#if MOD_DEBUG_MENU
+      {
+        s32 choice = TryDebugMenu();
+
+        if (choice != DEBUG_MENU_NOT_OPENED) {
+          if (choice == DEBUG_MENU_CLOSED) {
+            OverworldLoadGraphics_inline();
+            PlayOverworldMusic();
+          } else {
+            /* Leave this map as a script's warp does, without its exit script. */
+            gOverworld.map.nextMapId = choice;
+            gOverworld.map.nextMapState = 0;
+            gOverworld.map.nextConnection = 0;
+            gOverworld.flags |= OVERWORLD_FLAG_MAP_TRANSITION;
+            gDebugWarp = TRUE;
+          }
+          break;
+        }
+      }
+#endif
         TryDueling();
         RefreshOverworldSpritesWithoutAnimation();
         break;
@@ -984,6 +1043,12 @@ void LoadSpriteGraphics (void) {
   SortOverworldObjectsByY();
   LoadAllObjectFrameTilesAndReactions();
   WriteAllObjectSpriteAndShadowOam();
+#if MOD_DUEL_ICON
+  DrawDuelIcons();
+#endif
+#if MOD_SHINY_ZONES
+  DrawShinySparkles();
+#endif
 }
 
 void SetOamEntryPositionWithOffset (struct OamData* arg0, u8 arg1, u8 arg2) {
@@ -1000,6 +1065,12 @@ void SetOamPriorityFromCollisionTile (struct OamData* arg0, u16 arg1) {
 void RefreshOverworldSpritesWithoutAnimation (void) {
   SortOverworldObjectsByY();
   WriteAllObjectSpriteAndShadowOam();
+#if MOD_DUEL_ICON
+  DrawDuelIcons();
+#endif
+#if MOD_SHINY_ZONES
+  DrawShinySparkles();
+#endif
   SetVBlankCallback(RefreshOverworldOffsetsAndOamOnVBlank);
   WaitForVBlank();
   CpuFastCopy(gBgVram.cbb4, (void*)0x6010000, 0x4000);
@@ -1016,6 +1087,12 @@ void RefreshOverworldSpritesAfterMovement (void) {
   UpdateScreenShakeBackgroundOffsets();
   SortOverworldObjectsByY();
   WriteAllObjectSpriteAndShadowOam();
+#if MOD_DUEL_ICON
+  DrawDuelIcons();
+#endif
+#if MOD_SHINY_ZONES
+  DrawShinySparkles();
+#endif
   SetVBlankCallback(RefreshOverworldOffsetsAndOamOnVBlank);
   WaitForVBlank();
   CpuFastCopy(gBgVram.cbb4, (void*)0x6010000, 0x4000);
@@ -1063,12 +1140,16 @@ void CopyReactionBubbleTilesToObjectVram (u8 arg0) {
 void CopyOverworldSpriteFrameTiles (int spriteId, int arg1, u8* dest) {
   u16 spriteId_u16 = spriteId;
   u8 arg1_u8 = arg1;
+#ifdef PACK_DATA
+  CopyPackedSpriteFrame(spriteId_u16, arg1_u8, dest);
+#else
   u32 i, j;
   u8* src = gOverworldEntitySprites[spriteId_u16] + gEntitySpriteTileOffsets[arg1_u8] * 32;
 
   for (i = 0; i < 4; dest += 0x380, src += 0x180, i++)
     for (j = 0; j < 128; j++)
       *dest++ = *src++;
+#endif
 }
 
 // inline?

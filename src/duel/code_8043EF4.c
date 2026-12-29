@@ -1,4 +1,7 @@
 #include "global.h"
+#include "mods.h"
+#include "ui_mods.h"
+#include "summon_animations.h"
 
 static CONST_DATA signed char gCardXTable[] = {
   [BOARD_CURSOR_TOP_LEFT] = - 17,
@@ -90,6 +93,15 @@ void MirrorDuelCursorCoordinates (void) {
 //TODO: BoardMoveCursorUp? MoveBoardCursorUp?
 void MoveCursorUp (void) {
   PlayMusic(SFX_MOVE_CURSOR);
+#if MOD_OPPONENT_HAND_SCROLL
+  if (gDuelCursor.currentY == OPPONENT_HAND_ROW)
+    return;
+  /* Not while a card is being placed, or against another player. */
+  if (gDuelCursor.currentY == 0 && gDuelCursor.state == 0 && gDuelType == DUEL_TYPE_INGAME) {
+    gDuelCursor.currentY = OPPONENT_HAND_ROW;
+    return;
+  }
+#endif
   if (gDuelCursor.currentY == 0)
     gDuelCursor.currentY++;
   gDuelCursor.currentY--;
@@ -97,6 +109,12 @@ void MoveCursorUp (void) {
 
 void MoveCursorDown (void) {
   PlayMusic(SFX_MOVE_CURSOR);
+#if MOD_OPPONENT_HAND_SCROLL
+  if (gDuelCursor.currentY == OPPONENT_HAND_ROW) {
+    gDuelCursor.currentY = 0;
+    return;
+  }
+#endif
   if (++gDuelCursor.currentY > 4)
     gDuelCursor.currentY--;
 }
@@ -132,6 +150,10 @@ int InitDuelCursor (void) {
 
 u32 CanPlayerSeeCard (unsigned char y, unsigned char x) {
   switch (y) {
+#if MOD_OPPONENT_HAND_SCROLL
+    case OPPONENT_HAND_ROW:
+      return OpponentHandCard(x)->id != CARD_NONE && OpponentHandCard(x)->isFaceUp;
+#endif
     case 0:
     case 1:
       return !!gFixedZones[y][x]->isFaceUp;
@@ -143,6 +165,10 @@ u32 CanPlayerSeeCard (unsigned char y, unsigned char x) {
 }
 
 u32 CanOpponentSeeCard (unsigned char y, unsigned char x) {
+#if MOD_OPPONENT_HAND_SCROLL
+  if (y == OPPONENT_HAND_ROW)
+    return 1;
+#endif
   if (gFixedZones[y][x]->id == CARD_NONE)
     return 1;
   switch (y) {
@@ -536,11 +562,20 @@ static void TryPlaceSelectedCardOnField (void) {
 }
 
 void PlaceSelectedCardAtCursor (void) {
+#if MOD_SUMMON_ANIMATIONS
+  u16 summoned = CARD_NONE;
+
+  if (gDuelCursor.destY == PLAYER_HAND && gDuelType != DUEL_TYPE_LINK)
+    summoned = gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->id;
+#endif
   ClearZone(gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
   CopySelectedCardToZone(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
   gDuelCursor.state = 0;
   ResetCursorDestToCurrentPos();
   UpdateDuelGfxExceptField();
+#if MOD_SUMMON_ANIMATIONS
+  PlaySummonAnimation(summoned);
+#endif
 }
 
 void OpenBMenu (void) {
