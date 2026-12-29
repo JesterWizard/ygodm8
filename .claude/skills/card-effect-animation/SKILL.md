@@ -56,6 +56,23 @@ grows and bursts. Frame 0 should read as the card art with the background gone.
 - It grows out of the card's actual slot as one figure and fades back into it.
 - Effects aim at wherever the targets really are.
 
+## The shared hand painted style
+
+Lucy found the animations flat (2026-12-29). Every figure shares these rules;
+`gen_hole_frames.py` is the example.
+
+- Paint solids with `Frame.form`, not flat fills: one light from the upper left,
+  rounded volume in five tones, an ink edge, and a shadow cast on what lies
+  under it. Build a figure from overlapping solids, back to front, so it has
+  depth.
+- Ramps of five tones that shift in hue: shadows lean violet, lights lean warm
+  or mint. A darker copy of the same colour looks flat.
+- Texture is tapered brush strokes (`Frame.stroke`) that follow the form. No
+  dither, no noise, no procedural stripes.
+- Glossy things (eyes, glass, metal) get a hard-edged highlight.
+- Draw at the size shown: the figure rests at 256 (pixel for pixel). Resting at
+  another scale, or breathing, breaks the pixels up.
+
 ## Show what the card does (lessons from the Pot of Greed redesign)
 
 - **Tell the effect as a short story**, not a figure that poses and throws

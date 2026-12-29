@@ -14,89 +14,114 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from figlib import SIZE, TAU, Frame, Palette  # noqa: E402
+from figlib import SIZE, TAU, Frame, Palette, ell, polar, rot  # noqa: E402
 from gen_reaper_frames import lz77  # noqa: E402
 
-# the art's colours
-PAL = Palette(dark=[(16, 24, 32), (24, 44, 56)],
-              teal=[(24, 72, 72), (16, 120, 112), (32, 176, 152)],
-              violet=[(40, 40, 80), (64, 72, 120)],
-              grey=[(48, 56, 64), (80, 96, 112), (120, 144, 168), (160, 200, 216)],
-              white=[(192, 240, 240), (248, 255, 255)])
+# the art's colours, the shadows leaning violet and the lights mint
+PAL = Palette(teal=[(22, 20, 48), (22, 46, 78), (16, 92, 100), (28, 156, 138), (132, 232, 196)],
+              violet=[(40, 28, 72), (60, 52, 112), (100, 92, 168)],
+              eye=[(48, 52, 84), (86, 108, 136), (132, 172, 192), (184, 232, 232),
+                   (250, 255, 255)],
+              spark=[(255, 240, 200)])
 ARMS = 5   # the whirl repeats this often round
 TURN = 10  # frames that turn it one arm on
 OPEN = 5   # frames of the disc opening
 MID = 47.5
 
 
+def spiral(angle, r0, r1, wind, steps=14):
+    """Points from radius r0, at angle (degrees), in to radius r1."""
+    out = []
+    for i in range(steps + 1):
+        t = i / steps
+        r = r0 + (r1 - r0) * t
+        out.append(polar((MID, MID), angle + wind * t, r))
+    return out
+
+
+def ribbon(f, colour, path, widest, bevel):
+    """A thick streak of the whirl: a point at the rim, full by halfway, its
+    end tucked under the middle."""
+    n = len(path) - 1
+    left, right = [], []
+    for i, p in enumerate(path):
+        t = i / n
+        ahead, behind = path[min(i + 1, n)], path[max(i - 1, 0)]
+        d = (ahead[0] - behind[0], ahead[1] - behind[1])
+        k = math.hypot(*d) or 1
+        w = widest / 2 * math.sin(math.pi * min(0.9, 0.02 + t * 0.95)) ** 0.8
+        left.append((p[0] + d[1] / k * w, p[1] - d[0] / k * w))
+        right.append((p[0] - d[1] / k * w, p[1] + d[0] / k * w))
+    f.form(colour, left + right[::-1], bevel=bevel)
+
+
 def scene(phase, opened):
     """The whirl phase (0 to 1) of the way round one arm, the disc opened from
     0 to 1."""
     f = Frame(PAL)
-    yy, xx = np.indices((SIZE, SIZE))
-    dx, dy = xx - MID, yy - MID
-    r = np.hypot(dx, dy)
-    a = np.arctan2(dy, dx)
-    # streaks: thin lines along spirals that wind in toward the middle
-    wind = a / TAU + np.log(r + 3) * 0.62 - phase / ARMS
-    arm = (wind * ARMS) % 1
-    bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16
-    dither = np.tile(bayer, (SIZE // 4, SIZE // 4))
+    turn = phase * 360 / ARMS
+    # the funnel: rings stepping down into the dark
+    for r, colour in ((36, "teal1"), (31, "teal0"), (25, "violet0")):
+        f.flat(colour, ell(MID, MID, r, r))
+    # the far ribbons, narrow and dim
+    for i in range(ARMS):
+        a = turn + i * 360 / ARMS + 36
+        ribbon(f, "violet1", spiral(a, 45, 15, 150), 9, 3)
+        f.stroke(spiral(a + 4, 41, 20, 125), "violet2", 1.6)
+    # the near ones, thick, over them
+    for i in range(ARMS):
+        a = turn + i * 360 / ARMS
+        ribbon(f, "teal2", spiral(a, 47, 14, 165), 13, 4)
+        f.stroke(spiral(a + 9, 44, 24, 112), "teal3", 3)
+        f.stroke(spiral(a + 16, 40, 30, 62), "teal4", 1.8)
+        f.stroke(spiral(a - 8, 38, 17, 135), "teal1", 2.2)
 
-    px = np.zeros((SIZE, SIZE), np.uint8)
-    ragged = 41 + 6 * np.sin(wind * ARMS * TAU) + 2.5 * np.sin(wind * ARMS * 3 * TAU + 1)
-    body = r < ragged
-    px[body] = PAL["dark0"]
-    px[body & (arm > 0.45)] = PAL["dark1"]
-    # the broad violet and teal sweeps, then bright threads within them
-    for lo, hi, colour in ((0.02, 0.14, "violet0"), (0.14, 0.17, "violet1"),
-                           (0.30, 0.42, "teal0"), (0.34, 0.37, "teal1"), (0.55, 0.60, "teal1"),
-                           (0.72, 0.75, "violet1"), (0.84, 0.90, "teal0")):
-        px[body & (arm >= lo) & (arm < hi)] = PAL[colour]
-    fine = (wind * ARMS * 3) % 1
-    px[body & (fine < 0.09) & (arm > 0.28) & (arm < 0.62)] = PAL["teal1"]
-    px[body & (fine < 0.07) & (arm > 0.34) & (arm < 0.5) & (r > 24)] = PAL["teal2"]
-    px[body & (fine > 0.55) & (fine < 0.62) & (arm < 0.3)] = PAL["violet1"]
-    # it frays into the board at the rim
-    fray = np.clip((r - (ragged - 9)) / 9, 0, 1)
-    px[body & (fray > dither) & ((arm < 0.28) | (arm > 0.6) | (fray > 0.6))] = 0
-
-    # the disc: tilted as in the art, shut to a slit when not opened
-    t = math.radians(-24)
-    u = dx * math.cos(t) + dy * math.sin(t)
-    v = -dx * math.sin(t) + dy * math.cos(t)
-    wide, tall = 27.0, 1.0 + 16.0 * opened
-    d = np.hypot(u / wide, v / tall)
-    px[d < 1.22] = PAL["dark0"]
-    px[(d < 1.22) & (d >= 1.1) & (dither < 0.4)] = PAL["grey0"]
-    for limit, colour, over in ((1.06, "grey0", 0.5), (0.9, "grey1", 0.6), (0.68, "grey2", 0.55)):
-        px[d < limit] = np.where(dither < over, PAL[colour], px)[d < limit]
-        px[d < limit - 0.14] = PAL[colour]
-    # turning faintly inside it
-    swirl = (a / TAU * 3 + d * 1.4 - phase) % 1
-    px[(d < 0.8) & (swirl < 0.16)] = PAL["grey3"]
-    px[(d < 0.95) & (d > 0.55) & (swirl > 0.6) & (swirl < 0.68)] = PAL["grey1"]
-    # the glare under the heart
-    if opened > 0.25:
-        g = np.hypot((u + 1) / (13 * opened), (v - 6 * opened) / (7 * opened))
-        px[(g < 1.35) & (dither < 0.5) & (d < 1)] = PAL["grey3"]
-        px[(g < 1.1) & (d < 1)] = PAL["white0"]
-        px[(g < 0.65) & (d < 1)] = PAL["white1"]
+    # the disc: a glassy eye, tilted as in the art, shut to a slit when closed
+    tilt = -24
+    tall = 1.5 + 15.5 * opened
+    f.flat("violet0", ell(MID, MID, 30, tall + 4, tilt))
+    f.form("eye2", ell(MID, MID, 26, tall, tilt), bevel=9, cast=0)
+    if opened > 0.3:
+        def at(u, v):
+            return rot([(MID + u, MID + v * opened)], (MID, MID), tilt)[0]
+        # light welling up from below, as on the card
+        f.flat("eye3", ell(*at(-1, 6), 15 * opened, 7.5 * opened, tilt))
+        f.flat("eye4", ell(*at(-2, 7), 9 * opened, 4.5 * opened, tilt))
+        # threads of the whirl turning inside it
+        for i in range(3):
+            a = turn * 3 + i * 120
+            f.stroke(spiral(a, 17, 6, 130), "eye1" if i else "eye3", 2.4)
+        # the gloss
+        f.flat("eye4", ell(*at(-13, -6), 4 * opened, 2 * opened, tilt - 10))
+        f.flat("eye4", ell(*at(-7, -10), 1.3, 1.1))
     else:
-        px[(d < 0.7) & (np.abs(v) < 1.2)] = PAL["white0"]
-    f.px = px
+        f.stroke(rot([(MID - 24, MID), (MID - 8, MID), (MID + 8, MID), (MID + 24, MID)],
+                     (MID, MID), tilt), "eye4", 2.6, on=False)
+    # the whirl crosses over it, lids above and below
+    for k, (v, colour) in enumerate(((-1, "teal2"), (1, "violet1"))):
+        edge = tall + 2.5
+        lid = [rot([(MID + u, MID + v * (edge * math.sqrt(max(0, 1 - (u / 31) ** 2)) + 1))],
+                   (MID, MID), tilt)[0] for u in range(-30 + 6 * k, 33 - 3 * k, 4)]
+        ribbon(f, colour, lid, 6.5, 2.5)
+        f.stroke(lid[3:-3], "teal3" if not k else "violet2", 1.6)
+    # motes caught in it
+    for i in range(7):
+        t = (i * 0.37 + phase) % 1
+        p = polar((MID, MID), i * 53 + turn + 120 * t, 45 - 17 * t)
+        if i % 2:
+            f.twinkle(p, "spark0", 1)
+        else:
+            f.dot(p[0], p[1], "teal4")
     return f
 
 
 def heart():
     """The dark speck that looks about, 16 pixels square."""
     f = Frame(PAL)
-    yy, xx = np.indices((SIZE, SIZE))
-    r = np.hypot(xx - 7.5, yy - 7.5)
-    for limit, colour in ((6.2, "grey1"), (5.0, "dark1"), (4.0, "ink")):
-        f.px[r < limit] = PAL[colour]
-    for x, y in ((5, 5), (6, 5), (5, 6)):
-        f.px[y, x] = PAL["white1"]
+    f.form("violet0", ell(7.5, 7.5, 6.3, 6.3), bevel=5, cast=0)
+    f.flat("ink", ell(7.8, 7.8, 3.8, 3.8))
+    f.flat("eye4", ell(5.3, 5.2, 1.5, 1.3))
+    f.dot(10, 10, "teal4")
     return f
 
 

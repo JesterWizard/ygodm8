@@ -28,7 +28,7 @@
 
 #define PAL CARD_ANIM_PAL_A
 #define CENTER_X 120
-#define FULL 340 /* the whirl's size at its widest; 256 is 96 pixels */
+#define FULL 256 /* drawn size: pixel for pixel, so the painting stays crisp */
 /* monsters: two rows */
 #define MAX_PULLED (2 * MAX_ZONES_IN_ROW)
 
@@ -187,8 +187,6 @@ void CardAnim_Hole(const struct CardAnimContext *ctx) {
       y = CardAnim_Mix(cy, sy, along);
       size = CardAnim_Mix(FULL, 24, along);
     }
-    else /* it breathes, and swells as it feeds */
-      size += CardAnim_Sin(t * 7) * 10 / 256;
 
     if (t >= atShut) {
       s16 open = HOLE_OPEN - 1 - (t - atShut) / 2;

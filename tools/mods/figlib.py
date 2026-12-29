@@ -204,6 +204,70 @@ class Frame:
         over = ring & (under != 0)
         self.px[over] = self.pal.tables[-2][under[over]]
 
+    # ---- the shared hand painted style -------------------------------------
+    # One light, from the upper left, for every solid; flat clusters of tone,
+    # never dither; ink round the outside; each solid casts a shadow on what
+    # lies under it; texture is tapered brush strokes.
+
+    def form(self, colour, shape, *details, bevel=5, cast=2, line=True):
+        """A rounded solid. colour is the middle tone of its ramp: the light
+        picks two tones either side of it. details are flat colours laid on
+        first and lit with it."""
+        solid = self.inside(shape)
+        if not solid.any():
+            return
+        flat = Image.new("L", (SIZE, SIZE), self.pal[colour])
+        d = ImageDraw.Draw(flat)
+        for c, poly in details:
+            d.polygon(poly, fill=self.pal[c])
+        c = np.asarray(flat).copy()
+        # how deep in from the edge each pixel is gives a rounded height
+        depth = np.zeros((SIZE, SIZE))
+        left = solid.copy()
+        while left.any() and depth.max() < bevel:
+            depth += left
+            pad = np.pad(left, 1)
+            left = (left & pad[:-2, 1:-1] & pad[2:, 1:-1]
+                    & pad[1:-1, :-2] & pad[1:-1, 2:])
+        height = bevel * np.sqrt(np.clip(1 - (1 - depth / bevel) ** 2, 0, 1))
+        pad = np.pad(height, 1, mode="edge")
+        height = (pad[1:-1, 1:-1] * 2 + pad[:-2, 1:-1] + pad[2:, 1:-1]
+                  + pad[1:-1, :-2] + pad[1:-1, 2:]) / 6
+        gy, gx = np.gradient(height)
+        normal = np.sqrt(gx * gx + gy * gy + 1)
+        light = (0.55 * gx + 0.70 * gy + 0.60) / normal / 1.0712
+        step = np.select([light < 0.12, light < 0.38, light < 0.74, light < 0.92],
+                         [-2, -1, 0, 1], 2)
+        out = c.copy()
+        for k in (-2, -1, 1, 2):
+            out[step == k] = self.pal.tables[k][c[step == k]]
+        if cast:
+            shadow = np.zeros_like(solid)
+            shadow[cast:, cast:] = solid[:-cast, :-cast]
+            shadow &= ~solid & (self.px > 1)
+            self.px[shadow] = self.pal.tables[-2][self.px[shadow]]
+        self.px[solid] = out[solid]
+        if line:
+            pad = np.pad(solid, 1)
+            ring = (pad[:-2, 1:-1] | pad[2:, 1:-1] | pad[1:-1, :-2]
+                    | pad[1:-1, 2:]) & ~solid
+            self.px[ring] = 1
+
+    def stroke(self, points, colour, width, on=True):
+        """A brush stroke that swells from nothing and tapers away; with on,
+        only over what is already painted."""
+        n = len(points) - 1
+        left, right = [], []
+        for i, p in enumerate(points):
+            d = unit(sub(points[min(i + 1, n)], points[max(i - 1, 0)]))
+            w = width / 2 * math.sin(math.pi * (0.06 + 0.88 * i / n))
+            left.append(add(p, mul(side(d), w)))
+            right.append(sub(p, mul(side(d), w)))
+        hit = self.inside(left + right[::-1])
+        if on:
+            hit &= self.px > 1
+        self.px[hit] = self.pal[colour]
+
     def flat(self, colour, shape, line=False):
         self.part(colour, shape, vol=0, line=line)
 
