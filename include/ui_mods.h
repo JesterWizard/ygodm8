@@ -55,7 +55,8 @@ struct DuelCard *CardAtCursor(u32 row, u32 column);
 void DrawOpponentHand(void);
 void ScrollForOpponentHand(u32 from, u32 to);
 
-/* State the two mods above keep in SRAM; copy is 0 or 1. */
+/* State that mods keep in SRAM; copy is 0 or 1. */
+#define MOD_EXTRA_SAVE (MOD_SHINY_ZONES || MOD_MILLENNIUM_TRACKER || MOD_CARD_ANIMATIONS)
 void ResetModSaveData(void);
 void SaveModData(u32 copy);
 void LoadModData(u32 copy);

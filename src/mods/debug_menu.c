@@ -1,6 +1,7 @@
 /* R on the overworld, facing no one: a cut-down port of the old mods' debug menu. */
 #include "global.h"
 #include "mods.h"
+#include "card_anim.h"
 #include "constants/music_ids.h"
 #include "debug_menu.h"
 #include "duel.h"
@@ -12,9 +13,10 @@
 
 #if MOD_DEBUG_MENU
 
-/* OBJ tiles the list screen leaves free: rows 12-19 of the 2D sheet, left half. */
-#define PICTURE_VRAM_OFFSET 0x3000
-#define PICTURE_BYTES       0x1000
+#define PORTRAIT_BYTES      0x1000
+#define PORTRAIT_X          164
+/* Characters of a name that fit beside a portrait. */
+#define PORTRAIT_CHARS      15
 #define PICTURE_OAM_SLOT    1
 
 struct Entry {
@@ -36,14 +38,17 @@ void RunScriptGfxEffect(struct ScriptCtx *script, unsigned char effect);
 void OverworldLoadGraphics(void);
 void DuelMain(void);
 void LZ77UnCompWram(const void *src, void *dest);
-void LoadObjVRAM(void);
-void LoadPalettes(void);
-void LoadOam(void);
-void WaitForVBlank(void);
 
-enum { PAGE_ROOT, PAGE_DUEL, PAGE_WARP, PAGE_MUSIC, PAGE_VOICES, PAGE_PORTRAITS, PAGE_ART };
+enum { PAGE_ROOT, PAGE_DUEL, PAGE_WARP, PAGE_MUSIC, PAGE_VOICES, PAGE_PORTRAITS, PAGE_ART, PAGE_COUNT };
 
-static const char *const sRoot[] = {"Duel", "Warp", "Music", "Voices", "Portraits", "Full art"};
+/* The pages in order, then the settings. */
+static const char *const sRoot[] = {
+  "Duel", "Warp", "Music", "Voices", "Portraits", "Full art",
+#if MOD_CARD_ANIMATIONS
+  "Card animations: On",
+#endif
+};
+#define ROOT_CARD_ANIMATIONS (PAGE_COUNT - 1)
 
 static u32 PageCount(u32 page) {
   switch (page) {
@@ -81,6 +86,10 @@ static const char *PageName(u32 page, u32 index) {
   case PAGE_ART:
     return sArt[index].name;
   default:
+#if MOD_CARD_ANIMATIONS
+    if (index == ROOT_CARD_ANIMATIONS && !CardAnim_Enabled())
+      return "Card animations: Off";
+#endif
     return sRoot[index];
   }
 }
@@ -91,7 +100,7 @@ static void DrawPage(u32 page, u32 top) {
 
   for (row = 0; row < LIST_ROWS; row++)
     names[row] = top + row < PageCount(page) ? (const u8 *)PageName(page, top + row) : NULL;
-  DrawListRows(names, 0);
+  DrawListRows(names, 0, page == PAGE_PORTRAITS ? PORTRAIT_CHARS : LIST_CHARS);
 }
 
 static void LoadPortrait(u32 portrait) {
@@ -99,11 +108,10 @@ static void LoadPortrait(u32 portrait) {
 
   LZ77UnCompWram(gPortraitTileTable[portrait][0], gSharedMem);
   for (row = 0; row < 8; row++)
-    CpuCopy16(gSharedMem + row * (PICTURE_BYTES / 8),
-              gBgVram.cbb4 + PICTURE_VRAM_OFFSET + row * 0x400, PICTURE_BYTES / 8);
+    CpuCopy16(gSharedMem + row * (PORTRAIT_BYTES / 8),
+              gBgVram.cbb4 + LIST_PICTURE_OFFSET + row * 0x400, PORTRAIT_BYTES / 8);
   CpuCopy16(*gPortraitPaletteTable[portrait], gPaletteBuffer + 256 + 0xC0, 128);
-  LoadObjVRAM();
-  LoadPalettes();
+  ListPictureChanged();
 }
 
 static void PlacePortrait(void) {
@@ -114,8 +122,8 @@ static void PlacePortrait(void) {
   oam->bpp = 1;
   oam->shape = ST_OAM_SQUARE;
   oam->size = 3; /* 64x64 */
-  oam->tileNum = PICTURE_VRAM_OFFSET / 32;
-  oam->x = 152;
+  oam->tileNum = LIST_PICTURE_OFFSET / 32;
+  oam->x = PORTRAIT_X;
   oam->y = 48;
   oam->paletteNum = 12;
 }
@@ -144,7 +152,7 @@ static void ShowArt(u32 effect) {
 static bool8 Choose(u32 page, u32 index) {
   switch (page) {
   case PAGE_DUEL:
-    CloseListScreen(A_BUTTON);
+    WaitForListRelease(A_BUTTON); /* the duel fades the menu out itself */
     gDuelData.opponent = sDuelists[index].id;
     DuelMain();
     OverworldLoadGraphics();
@@ -186,7 +194,11 @@ static s32 RunMenu(void) {
       HideOamSprite(&gOamBuffer[PICTURE_OAM_SLOT]);
       DrawPage(page, top);
     } else if (gNewButtons & A_BUTTON) {
-      if (page == PAGE_ROOT) {
+      if (page == PAGE_ROOT && cursor >= ROOT_CARD_ANIMATIONS) {
+        PlayMusic(SFX_SELECT);
+        CardAnim_Toggle();
+        DrawPage(page, top);
+      } else if (page == PAGE_ROOT) {
         PlayMusic(SFX_SELECT);
         rootCursor = cursor;
         page = cursor + 1;
@@ -222,11 +234,9 @@ static s32 RunMenu(void) {
       ShowPreview(page, cursor);
     }
     UpdateModVoiceDuck();
-    PlaceListCursor(cursor - top);
     if (page == PAGE_PORTRAITS)
       PlacePortrait();
-    LoadOam();
-    WaitForVBlank();
+    ShowListFrame(cursor - top);
   }
 
   /* Nothing on the overworld would turn the music back up under a clip. */

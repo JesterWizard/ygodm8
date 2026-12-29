@@ -937,8 +937,8 @@ static void ApplyWitchsApprentice (void) {
 
 /* Hoshiningen and Witch's Apprentice are worked out again after every move. The
    animation plays when the card is first turned face up; after that they apply
-   without a word. Says FALSE where there is no animation (a link duel, or the
-   AI trying moves out). */
+   without a word. Says FALSE where there is no animation (a link duel, the AI
+   trying moves out, or animations turned off). */
 static u8 AnimateFieldBoost (void (*apply) (void)) {
   struct DuelCard *targets[CARD_ANIM_TARGETS];
   struct DuelCard *card = gTurnZones[gActiveEffect.turnRow][gActiveEffect.col];
@@ -946,7 +946,7 @@ static u8 AnimateFieldBoost (void (*apply) (void)) {
   unsigned char i;
   u8 count = 0;
 
-  if (gHideEffectText || gDuelType != DUEL_TYPE_INGAME)
+  if (!CardAnim_Has(card->id))
     return FALSE;
   if (IsCardFaceUp(card)) {
     apply();

@@ -64,7 +64,10 @@ struct TileCopy {
 
 extern u16 gOamBuffer[]; /* four halfwords per entry; the fourth is affine */
 extern const s16 sin_cos_table[];
-extern u8 gCardAnimSpeed; /* chosen in the duel B menu, until power off */
+/* The speed, chosen in the duel B menu, with SPEED_OFF set while animations are
+   off. Kept in the save (extra_save.c). */
+extern u8 gCardAnimSpeed;
+#define SPEED_OFF 0x80
 extern u8 gSharedMem[];
 extern const u8 *gCardArts[];
 extern const u16 *gCardArtPalettes[];
@@ -700,12 +703,27 @@ s16 CardAnim_Pan(const struct CardAnimContext *ctx) {
   return pan > 64 ? 64 : pan < -64 ? -64 : pan;
 }
 
+u8 CardAnim_Enabled(void) {
+  return !(gCardAnimSpeed & SPEED_OFF);
+}
+
+void CardAnim_Toggle(void) {
+  gCardAnimSpeed ^= SPEED_OFF;
+}
+
 u8 CardAnim_Speed(void) {
-  return gCardAnimSpeed < SPEEDS ? gCardAnimSpeed : 0;
+  u8 speed = gCardAnimSpeed & ~SPEED_OFF;
+
+  return speed < SPEEDS ? speed : 0;
 }
 
 void CardAnim_NextSpeed(void) {
-  gCardAnimSpeed = (CardAnim_Speed() + 1) % SPEEDS;
+  if (!CardAnim_Enabled())
+    gCardAnimSpeed = 0;
+  else if (CardAnim_Speed() == SPEEDS - 1)
+    gCardAnimSpeed = SPEED_OFF;
+  else
+    gCardAnimSpeed = CardAnim_Speed() + 1;
 }
 
 void CardAnim_QueueTiles(const void *source, u16 tile, u8 width, u8 rows) {
@@ -882,7 +900,7 @@ static const struct CardAnimEntry *FindAnim(u16 cardId) {
 
   /* The AI runs effects with text hidden to see what they would do. A link
      duel has two consoles that must stay in step. */
-  if (gHideEffectText || gDuelType != DUEL_TYPE_INGAME)
+  if (!CardAnim_Enabled() || gHideEffectText || gDuelType != DUEL_TYPE_INGAME)
     return NULL;
   for (i = 0; i < ARRAY_COUNT(sCardAnims); i++)
     if (sCardAnims[i].cardId == cardId)

@@ -105,7 +105,7 @@ void SaveGame (void) {
   MarkSecondSaveCopyWriteInProgress();
   WriteSecondSaveCopyToSram();
   WriteSecondSaveCopyChecksum(temp);
-#if MOD_SHINY_ZONES || MOD_MILLENNIUM_TRACKER
+#if MOD_EXTRA_SAVE
   SaveModData(0);
   SaveModData(1);
 #endif
@@ -133,7 +133,7 @@ void LoadFirstSaveCopyFromSram (void) {
   int temp = 0xE000040;
   gSaveAccessFunc(temp, temp2, 0x747);
   CopySaveBufferToRamSegments();
-#if MOD_SHINY_ZONES || MOD_MILLENNIUM_TRACKER
+#if MOD_EXTRA_SAVE
   LoadModData(0);
 #endif
 }
@@ -143,7 +143,7 @@ void LoadSecondSaveCopyFromSram (void) {
   int temp = 0xE004020;
   gSaveAccessFunc(temp, temp2, 0x747);
   CopySaveBufferToRamSegments();
-#if MOD_SHINY_ZONES || MOD_MILLENNIUM_TRACKER
+#if MOD_EXTRA_SAVE
   LoadModData(1);
 #endif
 }
@@ -159,7 +159,7 @@ void RestoreSecondSaveCopyFromFirst (void) {
   MarkSecondSaveCopyWriteInProgress();
   WriteBytesToSramVerified(gSaveBuffer, 0xE004020, 0x747);
   WriteSecondSaveCopyChecksum(temp);
-#if MOD_SHINY_ZONES || MOD_MILLENNIUM_TRACKER
+#if MOD_EXTRA_SAVE
   LoadModData(0);
   SaveModData(1);
 #endif
@@ -174,7 +174,7 @@ void RestoreFirstSaveCopyFromSecond (void) {
   MarkFirstSaveCopyWriteInProgress();
   WriteBytesToSramVerified(gSaveBuffer, 0xE000040, 0x747);
   WriteFirstSaveCopyChecksum(temp);
-#if MOD_SHINY_ZONES || MOD_MILLENNIUM_TRACKER
+#if MOD_EXTRA_SAVE
   LoadModData(1);
   SaveModData(0);
 #endif
@@ -248,7 +248,7 @@ void InitNewGame (void) {
   ClearSpecialPasswordFlags1();
   ClearPointedByteToZero(&gGodCardRemovalFlag);
   InitLifePoints();
-#if MOD_SHINY_ZONES || MOD_MILLENNIUM_TRACKER
+#if MOD_EXTRA_SAVE
   ResetModSaveData();
 #endif
 }
