@@ -58,6 +58,8 @@ struct CardAnimContext {
   u8 drawnCount;
   u8 gone[25]; /* sprites of the field and hand cards the effect removed, */
   u8 goneCount; /* other than the activating card's */
+  u8 raisedCard; /* sprite of a field zone the effect filled */
+  u8 raisedCount;
   u8 sourceCard;
   void *work; /* 1 KB of the script's own, from preparing to the end */
   u8 *frames; /* and 4 KB, word aligned, for sprites cut ahead of time */
@@ -218,6 +220,8 @@ void CardAnim_PreparePot(const struct CardAnimContext *ctx);
 void CardAnim_Pot(const struct CardAnimContext *ctx);
 void CardAnim_PrepareDestiny(const struct CardAnimContext *ctx);
 void CardAnim_Destiny(const struct CardAnimContext *ctx);
+void CardAnim_PrepareReborn(const struct CardAnimContext *ctx);
+void CardAnim_Reborn(const struct CardAnimContext *ctx);
 void CardAnim_PrepareHole(const struct CardAnimContext *ctx);
 void CardAnim_Hole(const struct CardAnimContext *ctx);
 

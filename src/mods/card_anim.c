@@ -95,6 +95,7 @@ static const struct CardAnimEntry sCardAnims[] = {
   {POT_OF_GREED, CardAnim_PreparePot, CardAnim_Pot},
   {FINAL_DESTINY, CardAnim_PrepareDestiny, CardAnim_Destiny},
   {DARK_HOLE, CardAnim_PrepareHole, CardAnim_Hole},
+  {MONSTER_REBORN, CardAnim_PrepareReborn, CardAnim_Reborn},
 };
 
 s16 CardAnim_Sin(u8 angle) {
@@ -786,6 +787,13 @@ static void Play(u16 cardId, const struct CardAnimEntry *entry, struct DuelCard 
       if (i != ctx.sourceCard && filled & (1 << i) &&
           gFixedZones[i / MAX_ZONES_IN_ROW][i % MAX_ZONES_IN_ROW]->id == CARD_NONE)
         ctx.gone[ctx.goneCount++] = i;
+    ctx.raisedCount = 0;
+    for (i = 0; i < 4 * MAX_ZONES_IN_ROW; i++)
+      if (!(filled & (1 << i)) &&
+          gFixedZones[i / MAX_ZONES_IN_ROW][i % MAX_ZONES_IN_ROW]->id != CARD_NONE) {
+        ctx.raisedCard = i;
+        ctx.raisedCount++;
+      }
     ctx.drawnCount = 0;
     for (i = 0; i < MAX_ZONES_IN_ROW; i++)
       if (held[i] == CARD_NONE && gFixedZones[4][i]->id != CARD_NONE &&
