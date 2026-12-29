@@ -235,10 +235,10 @@ def performance():
     out = []
     # it grins and chuckles, eyes shut with glee
     for i in range(8):
-        out.append((pot(TAU * i / 8, 0, 0), 4))
+        out.append((pot(TAU * i / 8, 0, 0), 3))
     # the hand is inside: it bulges and gulps
     for w in (0.2, 0.34, 0.1, 0.3):
-        out.append((pot(TAU * len(out) / 8, w, 0), 4))
+        out.append((pot(TAU * len(out) / 8, w, 0), 3))
     pulled = len(out)
     # the cards come out: its eyes snap open
     for b in (0.45, 0.65, 0.85, 1.0, 0.8, 0.9):

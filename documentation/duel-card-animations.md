@@ -135,7 +135,8 @@ that shows it. Run the generator with `--sheet out.png` to see every frame.
 Pot of Greed has its own too (`card_anim_pot.c`, `gen_pot_frames.py`, about
 90 KB). The card draws two cards, and in its lore the pot is alive and bursts
 once a hand that reached into it comes out: the pot chuckles, a hand goes in
-behind the rim, draws two cards, the eyes snap open, it cracks and shatters,
+behind the rim, draws two cards, the eyes snap open, it cracks and shatters while the hand holds
+the cards clear, then
 the cards drift into the
 hand slots they fill and the shards fall back into the card. The board slides
 down to show the hand, and each card turns over on the way and settles as the

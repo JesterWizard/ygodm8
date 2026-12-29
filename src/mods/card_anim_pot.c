@@ -10,9 +10,9 @@
  * Pot of Greed: draw two cards. The pot is alive, and in the card game's lore
  * it bursts when the hand that reached into it comes out. It grows out of the
  * card, chuckling; a hand reaches into it and draws two cards out; its eyes
- * snap open, it cracks and shatters, the cards drift into the hand slots they
- * fill (the board slides down to show them) and the shards fall back into the
- * card. See tools/mods/gen_pot_frames.py.
+ * snap open, it cracks and shatters while the hand holds the cards clear; then
+ * they drift into the hand slots they fill (the board slides down to show them)
+ * and the shards fall back into the card. See tools/mods/gen_pot_frames.py.
  */
 
 #define FIGURE_TILE CARD_ANIM_TILE(0, 0)
@@ -23,6 +23,7 @@
 #define ID_FIGURE 6 /* 4 */
 #define ID_HAND 10  /* behind the pot, so it can reach inside */
 #define SPRITES_USED 11
+#define ID_HAND_OUT 2 /* in front of the shards, once it is out */
 
 #define MTX_FIGURE 0
 #define MTX_CARDS 1 /* and 2 */
@@ -35,14 +36,14 @@
 #define MOUTH_X 126
 
 #define RISE 18
-#define AT_DIP 42   /* the hand goes in */
-#define AT_PULL 66  /* and comes out with the cards */
-#define AT_THROW 88 /* it lets them go */
-#define AT_BREAK 100
-#define AT_BACK 114 /* the shards start back to the card */
+#define AT_DIP 32  /* the hand goes in */
+#define AT_PULL 54 /* and comes out with the cards */
+#define AT_BREAK 88
+#define AT_BACK 102  /* the shards start back to the card */
+#define AT_THROW 108 /* the hand lets the cards go */
 #define FLIGHT 24
 #define AT_DRAWN (AT_THROW + 4 + FLIGHT) /* both cards have landed */
-#define AT_END 140
+#define AT_END 150
 /* a landed card stays in front of the passing shards until then */
 #define AT_SETTLE (AT_END - 8)
 
@@ -117,11 +118,14 @@ static void Hand(u16 t) {
     y = Move(t, AT_PULL, AT_PULL + 14, HAND_IN, HAND_UP);
   else
     y = Move(t, AT_THROW, AT_THROW + 14, HAND_UP, HAND_AWAY);
+  if (t >= AT_BREAK && t < AT_BREAK + 16) /* it flinches from the blast */
+    y -= CardAnim_Sin((t - AT_BREAK) * 8) * 5 / 256;
 
-  if (t < RISE + 4 || t >= AT_THROW + 14)
-    CardAnim_Hide(ID_HAND);
-  else
-    CardAnim_Sprite(ID_HAND, x, y, 32, 64, TILE_HAND, PAL_HAND, 0);
+  CardAnim_Hide(ID_HAND);
+  CardAnim_Hide(ID_HAND_OUT);
+  if (t >= RISE + 4 && t < AT_THROW + 14)
+    CardAnim_Sprite(t < AT_BREAK ? ID_HAND : ID_HAND_OUT, x, y, 32, 64,
+                    TILE_HAND, PAL_HAND, 0);
 }
 
 /* How far up the board has slid to show the hand. */
