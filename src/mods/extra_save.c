@@ -1,5 +1,6 @@
 #include "global.h"
 #include "mods.h"
+#include "debug_menu.h"
 #include "ui_mods.h"
 
 /*
@@ -15,6 +16,7 @@
  * setting, so that an older save without one keeps the default. */
 #define SETTING_OFFSET (sizeof(gShinyZoneFlags) + sizeof(gMillenniumItemsOwned))
 #define SETTING_MARK   0xA5
+#define SPOT_OFFSET    (SETTING_OFFSET + 2)
 
 extern u8 gCardAnimSpeed;
 
@@ -24,6 +26,9 @@ extern void (*gSaveAccessFunc)(int, u8 *, int);
 void ResetModSaveData(void) {
   CpuFill16(0, gShinyZoneFlags, sizeof(gShinyZoneFlags));
   CpuFill16(0, gMillenniumItemsOwned, sizeof(gMillenniumItemsOwned));
+#if MOD_DEBUG_MENU
+  ForgetSavedSpot();
+#endif
 }
 
 void SaveModData(u32 copy) {
@@ -36,6 +41,9 @@ void SaveModData(u32 copy) {
   setting[0] = SETTING_MARK;
   setting[1] = gCardAnimSpeed;
   WriteBytesToSramVerified(setting, address + SETTING_OFFSET, sizeof(setting));
+#if MOD_DEBUG_MENU
+  WriteBytesToSramVerified((u8 *)&gSavedSpot, address + SPOT_OFFSET, sizeof(gSavedSpot));
+#endif
 }
 
 void LoadModData(u32 copy) {
@@ -48,6 +56,9 @@ void LoadModData(u32 copy) {
   gSaveAccessFunc(address + SETTING_OFFSET, setting, sizeof(setting));
   if (setting[0] == SETTING_MARK)
     gCardAnimSpeed = setting[1];
+#if MOD_DEBUG_MENU
+  gSaveAccessFunc(address + SPOT_OFFSET, (u8 *)&gSavedSpot, sizeof(gSavedSpot));
+#endif
 }
 
 #endif

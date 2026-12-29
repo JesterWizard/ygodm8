@@ -4,6 +4,7 @@
 
 ## Index
 
+- [On the mods branch](#on-the-mods-branch)
 - [Introduction](#introduction)
 - [Related: Ante Card Viewer](#related-ante-card-viewer)
 - [Related: Duelist Deck Viewer](#related-duelist-deck-viewer)
@@ -25,6 +26,48 @@
 - [Code Locations](#code-locations)
 - [TODO](#todo)
 - [Limitations & Bugs](#limitations--bugs)
+
+## On the mods branch
+
+This section describes `mods`; the rest of the page describes `old-mods`.
+
+`MOD_DEBUG_MENU` in `include/mods.h` builds it. R on the overworld opens it when
+the player faces no one.
+
+| Page | Rows |
+|------|------|
+| Viewers | Music, Portrait, Sprite, Reaction, Graphic, Voice |
+| World | Map Teleport, Scene Viewer |
+| Duel | Start a Duel, AI Both Sides |
+| System | Card Animations, Animation Speed, Save Anywhere |
+
+A opens or chooses, B goes back or closes, Up and Down wrap, and L/R or
+Left/Right move a page. Every list is drawn in the panel; there are no sidebar
+screens as on `old-mods`. A tick marks the lists opened since power on.
+
+| File | Role |
+|------|------|
+| `src/mods/debug_menu.c` | Pages, input and what each row does |
+| `src/mods/debug_menu_tables.inc` | Names and ids for the lists |
+| `src/mods/debug_panel.c` | Draws the panel |
+| `src/mods/debug_panel_font.inc` | The font, from `tools/mods/gen_debug_panel_font.py` |
+| `src/mods/save_anywhere.c` | The saved spot |
+
+The panel is BG0 over the running overworld. Its tiles go into any tiles that the
+visible map does not use, and closing it puts back what was there, so the map is
+never reloaded. Write video memory only in the VBlank callback: `WaitForVBlank`
+returns in the middle of the screen.
+
+To add a row, give it a target in the enum and a line in its page's row table. A
+new list also needs an entry in `sPages`.
+
+- **AI Both Sides** plays the player's turns too, and duel text advances by
+  itself. It is off again after power off. It does nothing in link duels.
+- **Save Anywhere** saves at once, without the house prompt. Continue then starts
+  on that spot and skips the map's entry script. The next normal save goes back to
+  starting at the house.
+- **Scene Viewer** runs a map's entry script in a given story state, so it can
+  change the story.
 
 ## Introduction
 

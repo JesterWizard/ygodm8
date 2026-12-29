@@ -16,6 +16,8 @@
 
 ## Introduction
 
+This page describes `old-mods`. For `mods`, see [the debug menu page](debug-menu.md#on-the-mods-branch).
+
 **AI Both Sides** is a debug-menu option that lets the vanilla duel AI control **both** duelists. It is useful for stress-testing card effects, watching full duels without input, and reproducing AI attack paths on the player’s side of the board.
 
 With the option **Off** (default), behavior matches vanilla: you play your turns; the AI plays opponent turns only.

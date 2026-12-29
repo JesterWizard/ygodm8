@@ -1,5 +1,6 @@
 #include "global.h"
 #include "mods.h"
+#include "debug_menu.h"
 #include "ui_mods.h"
 
 extern unsigned char gSaveCheckBytes[];
@@ -105,6 +106,9 @@ void SaveGame (void) {
   MarkSecondSaveCopyWriteInProgress();
   WriteSecondSaveCopyToSram();
   WriteSecondSaveCopyChecksum(temp);
+#if MOD_DEBUG_MENU
+  ForgetSavedSpot();
+#endif
 #if MOD_EXTRA_SAVE
   SaveModData(0);
   SaveModData(1);

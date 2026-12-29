@@ -56,7 +56,8 @@ void DrawOpponentHand(void);
 void ScrollForOpponentHand(u32 from, u32 to);
 
 /* State that mods keep in SRAM; copy is 0 or 1. */
-#define MOD_EXTRA_SAVE (MOD_SHINY_ZONES || MOD_MILLENNIUM_TRACKER || MOD_CARD_ANIMATIONS)
+#define MOD_EXTRA_SAVE \
+  (MOD_SHINY_ZONES || MOD_MILLENNIUM_TRACKER || MOD_CARD_ANIMATIONS || MOD_DEBUG_MENU)
 void ResetModSaveData(void);
 void SaveModData(u32 copy);
 void LoadModData(u32 copy);

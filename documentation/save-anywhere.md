@@ -17,6 +17,8 @@
 
 ## Introduction
 
+This page describes `old-mods`. For `mods`, see [the debug menu page](debug-menu.md#on-the-mods-branch).
+
 **Save Anywhere** is a debug-menu tool that opens the same save prompt as the player’s house bed (LP restored, “Would you like to save?”, Yes/No), but from any overworld map and position.
 
 Vanilla **Continue** always loads map 9 (player house) and does not persist the player’s exact tile coordinates in the main save blob. This feature stores map id, map state, connection, player X/Y, and facing direction in a separate flash-backed struct so **Continue** can restore the field exactly where the save happened.

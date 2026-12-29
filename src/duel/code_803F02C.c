@@ -1,5 +1,6 @@
 #include "global.h"
 #include "mods.h"
+#include "debug_menu.h"
 #include "graveyard.h"
 #define FLAG_GRAVEYARD_PLAYER 1
 #define FLAG_GRAVEYARD_OPPONENT 2
@@ -1249,7 +1250,19 @@ void HandleBButtonAction (void);
 
 extern unsigned char gIsPlayerTurnOver;
 
+#if MOD_DEBUG_MENU
+void AI_Main(void);
+#endif
+
 void PlayerTurnMain (void) {
+#if MOD_DEBUG_MENU
+  if (gAiBothSides && gDuelType != DUEL_TYPE_LINK) {
+    AI_Main();
+    if (IsDuelOver() != TRUE)
+      UpdateDuelGfxExceptField();
+    return;
+  }
+#endif
   gIsPlayerTurnOver = 0;
   UpdateDuelGfxExceptField();
   TryActivatingTurnEffects();
