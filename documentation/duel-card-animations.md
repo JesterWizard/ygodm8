@@ -84,44 +84,27 @@ circle onto each of the other side's monsters. The circles close, the new ATK an
 DEF appear with a down arrow, and everything sinks back. The card then goes to
 the graveyard.
 
-### Shows
+### Painted effects
 
-In a show the card art itself is drawn again, traced over the original, and
-played frame by frame. It grows out of the card, winds up, lets go an effect at
-the cards it acts on (or the other player's life points), and goes back into the
-card. Each takes about two and a half seconds.
+Twenty cards are painted in one shared style and share their machinery. Each is
+its card's art come alive as a few looping or one-shot 96x96 frames, shown large
+over the dimmed board: the card flies out of its slot, opens into the picture,
+the picture does what the card does to the cards in play, and folds back into
+the slot.
 
-| Card | Subject | What it does |
+| Script | Cards | What happens |
 |---|---|---|
-| Sparks, Hinotama, Final Flame, Ookazi, Tremendous Fire, Restructer Revolution | the art's flames, meteors, burning figure, temple, falling figures, army | 2 to 8 fireballs fly at the life points and the damage is struck up |
-| Raigeki | the great bolt | a bolt falls on each monster |
-| Stop Defense | the knight | a white X slams onto each monster |
-| Heavy Storm | the tumbling man | rocks sweep the board |
-| Cyclon Laser | the laser | a beam to the monster and an arrow up |
-| Torrential Tribute | the sheets of water | a geyser under each monster |
-| Dragon Capture Jar | the jar and its lid | a ring draws shut on each dragon |
-| House of Adhesive Tape, Eatgaboon, Invisible Wire, Acid Trap Hole, Widespread Ruin | house and glue, plant and worms, caught figure, pool, explosion | glue falls, jaws snap, wires cross, a pit opens, a fireball bursts |
-| Dark Necrofear | the doll and its spirit | a dark light takes their monster across |
-| Castle of Dark Illusions | the floating castle | shadow closes over the other monsters |
-| Beckon to Darkness | the two claws | a chain of dark lights drags the monster under |
+| `card_anim_burn.c` | Sparks, Hinotama, Final Flame, Ookazi, Tremendous Fire, Restructer Revolution | 2 to 8 fireballs fly at the life points and the damage comes up |
+| `card_anim_trap.c` | House of Adhesive Tape, Eatgaboon, Invisible Wire, Acid Trap Hole, Widespread Ruin, Torrential Tribute | tape hauls the attacker into the house, jaws bite, wires cinch and cut, it sinks in the pool, a cloud blows it apart, water sweeps the row away |
+| `card_anim_spell.c` | Raigeki, Stop Defense, Heavy Storm, Cyclon Laser, Beckon to Darkness, Dragon Capture Jar, Dark Necrofear, Castle of Dark Illusions | bolts strike, a white X makes defenders stand, the whirl takes the field, the beam powers its monster, the claw drags one away, threads pull dragons into defence, she carries a monster across, darkness hides the row |
 
-Dragon Capture Jar and Castle of Dark Illusions are continuous, so their show
-plays only when the card is turned face up. Traps play when they spring. At most
-five targets get an effect drawn on them; further cards just leave at the reveal.
+The frames come from `tools/mods/gen_{burn,trap,spell}_frames.py`, painted with
+`tools/mods/fxkit.py` (looping turbulence, fields of heat, outlined figure
+parts) on `fxrender.Canvas`. `--sheet out.png` shows every frame.
+`card_anim_fx.c` puts a frame on screen.
 
-`src/mods/card_anim_show.c` has one line a card in `sShows`: its drawing, the
-effect it lets go (a verb) and the flash colour. The hooks are `AnimateSpell`
-(`spell_effects.c`), `AnimateTrap` (`trap_effects.c`), `AnimateCaptureJar`
-(`permanent_effect.c`), `AnimateCastle` (`turn_effect.c`) and
-`PlayMonsterAnimation` (`monster_effects.c`).
-
-Each figure is a `draw` function in `tools/mods/figures_{fire,board,trap,other}.py`
-that paints one frame from the loop phase, how far it has wound up and how far it
-has let go. `tools/mods/figlib.py` is the painter (15 colours, shading and
-outlines) and `tools/mods/gen_show_figures.py` writes 30 frames a card as LZ77
-compressed 96x96 tiles. `--sheet DIR` saves every frame and `--only Name` draws
-one card. The figures add about 1.7 MB to the ROM, around 80 KB a card. The
-effect sprites come from `tools/mods/gen_show_gfx.py`.
+Dragon Capture Jar and Castle of Dark Illusions are continuous, so theirs plays
+only when the card is turned face up. Traps play when they spring.
 
 ### Drawn figures
 
@@ -269,7 +252,9 @@ A card that is not dispatched by one of the hooks above needs a call to
 ## Size
 
 Each animation adds 5 to 8 KB to the ROM: about 3 to 5 KB of script and 2 to 3 KB of
-masks and drawn sprites. The shared player is about 5 KB, once. No card art is
+masks and drawn sprites. The painted effects are about 15 KB a card (285 KB
+for the twenty), and all animations together about 640 KB. The shared player is
+about 8 KB, once. No card art is
 stored, as parts are cut from the art the game already has.
 
 ## Code Locations
@@ -289,6 +274,8 @@ stored, as parts are cut from the art the game already has.
 | Hoshiningen and Witch's Apprentice hook | `AnimateFieldBoost` in `src/duel/permanent_effect.c` |
 | Swords of Revealing Light script, parts and hook | `src/mods/card_anim_swords.c`, `tools/mods/gen_swords_gfx.py`, `EffectSwordsOfRevealingLight` in `src/duel/spell_effects.c` |
 | Spellbinding Circle script, parts and hook | `src/mods/card_anim_binding.c`, `tools/mods/gen_binding_gfx.py`, `EffectSpellBindingCircle` in `src/duel/spell_effects.c` |
+| Painted effects (scripts) | `src/mods/card_anim_burn.c`, `card_anim_trap.c`, `card_anim_spell.c`, `card_anim_fx.c` |
+| Painted effects (frames) | `tools/mods/fxkit.py`, `gen_burn_frames.py`, `gen_trap_frames.py`, `gen_spell_frames.py` |
 | Speed entry in the duel B menu | `src/duel/code_80421CC.c` (`gCardAnimSpeed` in `asm/ram_map_ewram.s`) |
 | Hook for monster effects, text skip | `ActivateMonsterEffect` in `src/duel/monster_effects.c` |
 

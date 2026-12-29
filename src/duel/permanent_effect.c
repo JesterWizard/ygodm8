@@ -485,7 +485,9 @@ static u8 AnimateCaptureJar (void) {
     return FALSE;
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     SetCardInfo(gTurnZones[row][i]->id);
-    if (gTurnZones[row][i]->id != CARD_NONE && gCardInfo.type == TYPE_DRAGON)
+    /* those already defending have nowhere to turn */
+    if (gTurnZones[row][i]->id != CARD_NONE && gCardInfo.type == TYPE_DRAGON &&
+        !gTurnZones[row][i]->isDefending)
       targets[count++] = gTurnZones[row][i];
   }
   FlipCardFaceUp(jar);

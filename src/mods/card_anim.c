@@ -110,6 +110,14 @@ static const struct CardAnimEntry sCardAnims[] = {
   {ACID_TRAP_HOLE, CardAnim_PrepareTrap, CardAnim_Trap},
   {WIDESPREAD_RUIN, CardAnim_PrepareTrap, CardAnim_Trap},
   {TORRENTIAL_TRIBUTE, CardAnim_PrepareTrap, CardAnim_Trap},
+  {RAIGEKI, CardAnim_PrepareSpell, CardAnim_Spell},
+  {STOP_DEFENSE, CardAnim_PrepareSpell, CardAnim_Spell},
+  {HEAVY_STORM, CardAnim_PrepareSpell, CardAnim_Spell},
+  {CYCLON_LASER, CardAnim_PrepareSpell, CardAnim_Spell},
+  {BECKON_TO_DARKNESS, CardAnim_PrepareSpell, CardAnim_Spell},
+  {DRAGON_CAPTURE_JAR, CardAnim_PrepareSpell, CardAnim_Spell},
+  {DARK_NECROFEAR, CardAnim_PrepareSpell, CardAnim_Spell},
+  {CASTLE_OF_DARK_ILLUSIONS, CardAnim_PrepareSpell, CardAnim_Spell},
 };
 
 s16 CardAnim_Sin(u8 angle) {
@@ -868,7 +876,6 @@ static void Play(u16 cardId, const struct CardAnimEntry *entry, struct DuelCard 
   UpdateDuelGfxExceptField();
 }
 
-static const struct CardAnimEntry sShow = {0, CardAnim_PrepareShow, CardAnim_Show};
 
 static const struct CardAnimEntry *FindAnim(u16 cardId) {
   u8 i;
@@ -880,7 +887,7 @@ static const struct CardAnimEntry *FindAnim(u16 cardId) {
   for (i = 0; i < ARRAY_COUNT(sCardAnims); i++)
     if (sCardAnims[i].cardId == cardId)
       return &sCardAnims[i];
-  return CardAnim_HasShow(cardId) ? &sShow : NULL;
+  return NULL;
 }
 
 u8 CardAnim_Has(u16 cardId) {

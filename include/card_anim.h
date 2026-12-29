@@ -23,11 +23,6 @@ u8 PlayCardAnimation(u16 cardId, struct DuelCard *source,
    only being tried out by the AI, and this isn't a link duel. */
 u8 CardAnim_Has(u16 cardId);
 
-/* The cards animated by card_anim_show.c. */
-u8 CardAnim_HasShow(u16 cardId);
-void CardAnim_PrepareShow(const struct CardAnimContext *ctx);
-void CardAnim_Show(const struct CardAnimContext *ctx);
-
 /* The player's choice of animation speed: 0, 1 or 2. */
 u8 CardAnim_Speed(void);
 void CardAnim_NextSpeed(void);
@@ -235,6 +230,8 @@ void CardAnim_PrepareBurn(const struct CardAnimContext *ctx);
 void CardAnim_Burn(const struct CardAnimContext *ctx);
 void CardAnim_PrepareTrap(const struct CardAnimContext *ctx);
 void CardAnim_Trap(const struct CardAnimContext *ctx);
+void CardAnim_PrepareSpell(const struct CardAnimContext *ctx);
+void CardAnim_Spell(const struct CardAnimContext *ctx);
 void CardAnim_PrepareHole(const struct CardAnimContext *ctx);
 void CardAnim_Hole(const struct CardAnimContext *ctx);
 

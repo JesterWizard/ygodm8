@@ -92,7 +92,7 @@ SCENES = {
 }
 
 
-# ---- the cards that share card_anim_show.c ---------------------------------
+# ---- the painted effects ---------------------------------------------------
 
 def _foes(extra=""):
     return """

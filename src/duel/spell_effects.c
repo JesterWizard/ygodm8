@@ -2495,8 +2495,10 @@ static u8 AnimateSpell (void) {
   switch (id) {
   case RAIGEKI:
   case STOP_DEFENSE:
+    /* Raigeki: gods survive. Stop Defense: only those defending turn. */
     for (i = 0; i < MAX_ZONES_IN_ROW; i++)
-      if (id != RAIGEKI || !IsGodCard(gTurnZones[1][i]->id)) /* gods survive */
+      if (id == RAIGEKI ? !IsGodCard(gTurnZones[1][i]->id)
+                        : gTurnZones[1][i]->isDefending)
         targets[count++] = gTurnZones[1][i];
     break;
   case BECKON_TO_DARKNESS:

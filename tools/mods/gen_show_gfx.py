@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Write the effect sprites of the card "shows" (card_anim_show.c). The
-figures themselves come from gen_show_figures.py.
+"""Write the small effect sprites the Reaper of the Cards' animation uses.
 
 Usage: gen_show_gfx.py [preview.png]   (run from the repository root)
 """
@@ -180,19 +179,11 @@ def glyph(bits):
     return outlined(img)
 
 
+# only the Reaper of the Cards uses these now
 GRAPHICS = [
-    ("GlowViolet", orb((1, 11, 10, 2))),
-    ("Fireball", orb((6, 5, 4, 3))),
-    ("BurstFire", burst(6, 5, 4)), ("BurstIce", burst(9, 8, 7)),
-    ("BurstViolet", burst(11, 10, 2)), ("BurstDirt", burst(15, 14, 3, 6)),
-    ("Lightning", bolt(6, 5, 4, True)), ("Beam", bolt(9, 8, 7, False)),
-    ("Wire", bolt(0, 0, 7, False)), ("Stroke", bolt(1, 2, 2, False)),
-    ("RingViolet", ring(11, 10)), ("RingGold", ring(5, 4)),
-    ("Water", drop(9, 8, 7)), ("Goo", drop(13, 12, 6)), ("Puddle", puddle()),
-    ("Jaw", jaw()),
-    ("Debris", debris()), ("SparkGold", spark(4)), ("SparkViolet", spark(10)),
-    ("Up", up_arrow()), ("Card", cardback()),
-] + [(f"Digit{i}", glyph(bits)) for i, bits in enumerate(DIGITS)]
+    ("BurstViolet", burst(11, 10, 2)),
+    ("SparkViolet", spark(10)),
+]
 
 
 if __name__ == "__main__":
