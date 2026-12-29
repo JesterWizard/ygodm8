@@ -36,10 +36,10 @@ the player faces no one.
 
 | Page | Rows |
 |------|------|
-| Viewers | Music, Portrait, Sprite, Reaction, Graphic, Voice |
-| World | Map Teleport, Scene Viewer |
-| Duel | Start a Duel, AI Both Sides |
-| System | Card Animations, Animation Speed, Save Anywhere |
+| Viewers | Music, Portrait, Sprite, Reaction, Graphic, Voice, Cursor |
+| World | Map Teleport, Scene Viewer, Match Setter |
+| Duel | Start a Duel, AI Both Sides, Ruleset, Deck Presets, Timed Duels, Mechanics |
+| System | Card Animations, Animation Speed, Runtime Config, Save Anywhere |
 
 A opens or chooses, B goes back or closes, Up and Down wrap, and L/R or
 Left/Right move a page. Every list is drawn in the panel; there are no sidebar
@@ -52,6 +52,12 @@ screens as on `old-mods`. A tick marks the lists opened since power on.
 | `src/mods/debug_panel.c` | Draws the panel |
 | `src/mods/debug_panel_font.inc` | The font, from `tools/mods/gen_debug_panel_font.py` |
 | `src/mods/save_anywhere.c` | The saved spot |
+| `src/mods/menu_cursor.c` | The start menu cursors |
+| `src/mods/match_setter.c` | The duelist outside the house |
+| `src/mods/ruleset.c` | Duelist Kingdom rules |
+| `src/mods/deck_presets.c` | The ready-made decks |
+| `src/mods/puzzle_duel.c`, `puzzle_duel_data.inc` | Timed duels and tutorials |
+| `src/mods/mod_settings.c` | Runtime Config |
 
 The panel is BG0 over the running overworld. Its tiles go into any tiles that the
 visible map does not use, and closing it puts back what was there, so the map is
@@ -68,6 +74,21 @@ new list also needs an entry in `sPages`.
   starting at the house.
 - **Scene Viewer** runs a map's entry script in a given story state, so it can
   change the story.
+- **Cursor** picks the start menu's cursor. Original is the retail one.
+- **Match Setter** puts a duelist in the yard outside the player's house, with
+  the talk and duel scripts they have in the story. The choice is forgotten at
+  power off.
+- **Ruleset** offers Duelist Kingdom: 2000 LP, no tributes, one attack a turn, no
+  direct attacks, and whoever ends their own turn without a monster loses. Link
+  duels, timed duels and tutorials keep the game's own rules.
+- **Deck Presets** swap the player's deck and keep the original until Original
+  Deck brings it back. Decks hold retail cards only.
+- **Timed Duels** are won once each, for a card. Ending the turn or running out of
+  time loses, and a retry is offered. The clock keeps running in text boxes.
+- **Mechanics** holds two lessons, Boss Cut-Ins and Type Elements.
+- **Runtime Config** switches each mod on or off at once; the last row resets
+  them all. The switches, the ruleset and the cursor save themselves. Finished
+  timed duels and the original deck go with the normal save.
 
 ## Introduction
 

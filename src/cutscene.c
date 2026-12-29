@@ -1,5 +1,6 @@
 #include "global.h"
 #include "mods.h"
+#include "mod_settings.h"
 
 extern const signed short sin_cos_table[]; //TODO: move to header
 
@@ -516,10 +517,11 @@ void StartCutscene (u8 cutscene) {
       break;
     case INTRO_CUTSCENE:
 #if MOD_SKIP_OPENING
-      SetFlag(0x8); // the new-game script then goes straight to free roam
-#else
-      RunFullIntroCutscene();
+      if (MOD_ON(SKIP_OPENING))
+        SetFlag(0x8); // the new-game script then goes straight to free roam
+      else
 #endif
+      RunFullIntroCutscene();
       break;
   }
   REG_DISPCNT = 0;

@@ -1,6 +1,8 @@
 #include "global.h"
+#include "debug_tools.h"
 #include "common-chax.h"
 #include "mods.h"
+#include "mod_settings.h"
 #include "debug_menu.h"
 #include "mods_audio.h"
 #include "graveyard.h"
@@ -5438,6 +5440,43 @@ static u16 AiSummonedCard(void)
 }
 #endif
 
+#if MOD_DEBUG_MENU
+static bool32 IsAiDirectAttack(void)
+{
+    switch (sAI_Command.action) {
+    case AI_ACTION_DIRECT_ATTACK_NO_TRAP:
+    case AI_ACTION_DIRECT_ATTACK_WITH_TRAP:
+    case AI_ACTION_PERM_CARD_DIRECT_ATTACK_NO_TRAP:
+    case AI_ACTION_PERM_CARD_DIRECT_ATTACK_WITH_TRAP:
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static bool32 IsAiAttack(void)
+{
+    switch (sAI_Command.action) {
+    case AI_ACTION_ATTACK_FACE_UP_NO_TRAP:
+    case AI_ACTION_ATTACK_FACE_UP_WITH_TRAP:
+    case AI_ACTION_ATTACK_FACE_DOWN_NO_TRAP:
+    case AI_ACTION_ATTACK_FACE_DOWN_WITH_TRAP:
+    case AI_ACTION_PERM_CARD_ATTACK_FACE_UP_NO_TRAP:
+    case AI_ACTION_PERM_CARD_ATTACK_FACE_UP_WITH_TRAP:
+    case AI_ACTION_36: /* perm card, face down */
+    case AI_ACTION_37:
+        return TRUE;
+    }
+    return IsAiDirectAttack();
+}
+
+static bool32 RulesetAllowsAiAction(void)
+{
+    if (!IsAiAttack())
+        return TRUE;
+    return RulesetAllowsAttack() && (RulesetAllowsDirectAttack() || !IsAiDirectAttack());
+}
+#endif
+
 static void ExecuteHighestPriorityAiAction(void)
 {
 #if MOD_SUMMON_ANIMATIONS
@@ -5446,8 +5485,13 @@ static void ExecuteHighestPriorityAiAction(void)
 
     ClearBattleResultData();
     gActionExecuteFuncs[sAI_Command.action]();
+#if MOD_DEBUG_MENU
+    /* An attack that a trap stopped does not count. */
+    if (IsAiAttack() && gBattleResultData.resultCode)
+        RulesetAttackMade();
+#endif
 #if MOD_SUMMON_ANIMATIONS
-    if (summoned != CARD_NONE) {
+    if (summoned != CARD_NONE && MOD_ON(SUMMON_ANIMATIONS)) {
         UpdateAllDuelGfx();
         PlaySummonAnimation(summoned);
     }
@@ -11846,9 +11890,12 @@ void AI_Main (void) {
     ClearAICommandData();
     ClearAiActionPriorities();
 #if MOD_FAST_AI
-    gHideEffectText = 1;
-    FastAiSimulateCandidates();
-#else
+    if (MOD_ON(FAST_AI)) {
+      gHideEffectText = 1;
+      FastAiSimulateCandidates();
+    }
+    else
+#endif
     for (i = 0, gHideEffectText = 1; i < 0x3B2; i++) {
       InitAICommandData(i);
       if (CheckInitialAiActionForCurrentAction() == 1) {
@@ -11861,7 +11908,6 @@ void AI_Main (void) {
         RestoreDuelDataAfterAiTestExecution(); // restore duel data
       }
     }
-#endif
     gHideEffectText = 0;
     temp = GetHighestPriorityAiAction(); //get highest priority action
     if (temp == 0) // end AI's turn
@@ -11997,6 +12043,10 @@ static u8 FindVoicingSoundForDuelistAndCard (struct AttackVoicing* attackVoicing
 }
 
 static u8 CheckInitialAiActionForCurrentAction (void) {
+#if MOD_DEBUG_MENU
+  if (!RulesetAllowsAiAction())
+    return 0;
+#endif
   return gAiInitialCheckFuncs[sAI_Command.action]();
 }
 

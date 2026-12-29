@@ -1,5 +1,6 @@
 #include "global.h"
 #include "mods.h"
+#include "mod_settings.h"
 #include "ui_mods.h"
 
 static unsigned char sA_SubmenuCursorState;
@@ -503,7 +504,8 @@ unsigned char ShouldDuelistLevelIncrease (void);
 void InitDeckCapacity (void) {
   gDeckCapacity = 1600;
 #if MOD_MAX_DECK_CAPACITY
-  gDeckCapacity = 65000;
+  if (MOD_ON(MAX_DECK_CAPACITY))
+    gDeckCapacity = 65000;
 #endif
 }
 
@@ -529,7 +531,8 @@ unsigned GetDeckCapacity (void) {
 void InitDuelistLevel (void) {
   gDuelistLevel = 72;
 #if MOD_MAX_DUELIST_LEVEL
-  gDuelistLevel = 999;
+  if (MOD_ON(MAX_DUELIST_LEVEL))
+    gDuelistLevel = 999;
 #endif
 }
 

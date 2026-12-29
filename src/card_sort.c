@@ -1,5 +1,6 @@
 #include "global.h"
 #include "mods.h"
+#include "mod_settings.h"
 #include "ui_mods.h"
 
 //TODO: rename file to card_sort.c; are some of these funcs used elsewhere (not just trunk)?
@@ -851,7 +852,8 @@ void SortCardsAccordingToContext (void) {
   for (i = 0; i < gCardSortContext.cardCount; i++)
     gCardSortContext.cards[i] = gSortableEntries[i].cardId;
 #if MOD_OWNED_FIRST_SORT
-  SortOwnedCardsFirst();
+  if (MOD_ON(OWNED_FIRST_SORT))
+    SortOwnedCardsFirst();
 #endif
 }
 asm(".align 2, 0");

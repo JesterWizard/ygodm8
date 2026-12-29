@@ -1,5 +1,6 @@
 #include "global.h"
 #include "mods.h"
+#include "mod_settings.h"
 
 extern const unsigned char gRomPtr_01[];
 
@@ -292,7 +293,7 @@ void CardShopBuyMain (void) {
 #endif
   while (keepProcessing) {
 #if MOD_SHOP_PACKS
-    if (ProcessPackShop((unsigned short)ProcessInput()))
+    if (MOD_ON(SHOP_PACKS) && ProcessPackShop((unsigned short)ProcessInput()))
       continue;
 #endif
     switch ((unsigned short)ProcessInput()) {
@@ -789,7 +790,7 @@ void TrySellCard (void) {
   unsigned long long money;
 
   cardId = *sCardShop.boardCardPtrs[sCardShop.cursorRow][sCardShop.cursorColumn];
-  if (PlayerInShopHasAtLeastCardQty(cardId, MOD_SELL_LAST_COPY ? 1 : 2) == 1) {
+  if (PlayerInShopHasAtLeastCardQty(cardId, MOD_ON(SELL_LAST_COPY) ? 1 : 2) == 1) {
     money = gShopSelectedCard.sellPrice;
     RemoveCardQtyFromPlayerInShop(cardId, 1);
     AddMoney(money);

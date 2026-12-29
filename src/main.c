@@ -1,5 +1,6 @@
 #include "global.h"
 #include "mods.h"
+#include "mod_settings.h"
 #include "title_mods.h"
 
 
@@ -41,6 +42,9 @@ int AgbMain (void)
     m4aSoundInit();
     m4aSoundMode(0x0097FC00);
     InitializeSramAccessHelpers();
+#ifdef MODS
+    LoadModSettings();
+#endif
     RepairSaveDataIfCorrupt();
     ResetLfsrStateBit();
     CopyLinkInterruptHandlersToIwram();

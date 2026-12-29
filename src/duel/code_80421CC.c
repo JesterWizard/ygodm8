@@ -1,11 +1,12 @@
 #include "global.h"
+#include "mods.h"
+#include "mod_settings.h"
 #include "ui_mods.h"
 #if MOD_OPPONENT_HAND_SCROLL
 #define CURSOR_CARD CardAtCursor(gDuelCursor.currentY, gDuelCursor.currentX)
 #else
 #define CURSOR_CARD gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]
 #endif
-#include "mods.h"
 #include "card_anim.h"
 #include "graveyard.h"
 
@@ -254,7 +255,8 @@ void BMenuMain (void) {
       FlushDuelTextboxTiles();
     }
 #if MOD_CARD_ANIMATIONS && MOD_SURRENDER
-    else if (gNewButtons & R_BUTTON) {
+    else if (gNewButtons & R_BUTTON ||
+             (gNewButtons & A_BUTTON && cursorState == B_MENU_SURRENDER && !MOD_ON(SURRENDER))) {
       /* shows the speed in the bottom right place until the cursor moves */
       PlayMusic(SFX_SELECT);
       CardAnim_NextSpeed();
@@ -515,7 +517,14 @@ static void DrawAnimSpeed (void) {
 /* this file's .rodata is discarded, hence CONST_DATA */
 static CONST_DATA unsigned char sSurrenderLabel[] = "Surrender ";
 
+/* With Surrender switched off, the place shows the animation speed. */
 static void DrawSurrenderLabel (void) {
+#if MOD_CARD_ANIMATIONS
+  if (!MOD_ON(SURRENDER)) {
+    DrawAnimSpeed();
+    return;
+  }
+#endif
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + 0x9C80, sSurrenderLabel, 0x901);
 }
 

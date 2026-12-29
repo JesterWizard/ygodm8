@@ -1,5 +1,7 @@
 #include "global.h"
+#include "debug_tools.h"
 #include "mods.h"
+#include "mod_settings.h"
 #include "debug_menu.h"
 #include "mods_audio.h"
 #include "duel_mods.h"
@@ -299,6 +301,10 @@ void FlushDuelBoardGfx (void) {
 void FlushDuelTextboxTiles (void) {
   CpuCopy32(gBgVram.cbb0 + 0x87A0, (unsigned char*)BG_VRAM + 0x87A0, 0x1D00);
   CpuCopy32(gBgVram.cbb0 + 0xE800, (unsigned char*)BG_VRAM + 0xE800, 0x480);
+#if MOD_DEBUG_MENU
+  if (PuzzleClockChanged())
+    DrawPuzzleClock();
+#endif
 }
 
 void FlushDuelCardDetailGfx (void) {
@@ -367,7 +373,12 @@ void LoadAllDuelGfxBuffers (void) {
   LoadOam();
   LoadPalettes();
 #if MOD_BOARD_HUD
-  DrawDuelBoardHud();
+  if (MOD_ON(BOARD_HUD))
+    DrawDuelBoardHud();
+#endif
+#if MOD_DEBUG_MENU
+  if (IsTimedDuel())
+    DrawPuzzleClock();
 #endif
 }
 

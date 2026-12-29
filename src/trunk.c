@@ -1,5 +1,6 @@
 #include "global.h"
 #include "mods.h"
+#include "mod_settings.h"
 #include "ui_mods.h"
 
 // Extra spaces used so that all languages (except Japanese) use the same tilemap?
@@ -614,7 +615,7 @@ void InitTrunkCards(void)
     for (id = 0; id < NUM_CARDS; id++)
         gTrunkCardQty[id] = gStarterTrunk[id];
 #if MOD_THREE_COPIES
-    for (id = 1; id < NUM_CARDS; id++)
+    for (id = 1; id < NUM_CARDS && MOD_ON(THREE_COPIES); id++)
         gTrunkCardQty[id] = 3;
 #endif
 }

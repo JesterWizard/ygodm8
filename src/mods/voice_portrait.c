@@ -62,7 +62,10 @@ static void HideClashingSprites(void) {
 }
 
 void ShowVoicePortrait(void) {
-  u8 portrait = PortraitForOpponent();
+  ShowDuelPortrait(PortraitForOpponent());
+}
+
+void ShowDuelPortrait(u8 portrait) {
   struct OamData *oam = &gOamBuffer[PORTRAIT_OAM_SLOT];
   u32 row;
 

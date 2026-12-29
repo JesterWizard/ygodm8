@@ -1,4 +1,6 @@
 #include "global.h"
+#include "mods.h"
+#include "debug_tools.h"
 
 union {
   u8 tileSet[0x8000];
@@ -164,6 +166,9 @@ void WaitForVBlank (void) {
       break;
   }
   gVBlankCallback = DoNothingCallback;
+#if MOD_DEBUG_MENU
+  PuzzleTick();
+#endif
   UpdateButtonRepeatState();
 }
 

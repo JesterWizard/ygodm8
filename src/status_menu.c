@@ -1,5 +1,6 @@
 #include "global.h"
 #include "mods.h"
+#include "mod_settings.h"
 #include "ui_mods.h"
 
 extern u16 gRomTileRows_009[][30];
@@ -97,7 +98,8 @@ void StatusMenu(void)
   DrawStatusLifePoints();
   DrawStatusMoney();
 #if MOD_MILLENNIUM_TRACKER
-  DrawMillenniumTracker();
+  if (MOD_ON(MILLENNIUM_TRACKER))
+    DrawMillenniumTracker();
 #endif
   LoadCharblock3();
   LoadPalettes();
@@ -204,12 +206,16 @@ void VBlankCbStatusMenuDisplay(void)
   gBG3VOFS = 0;
   LoadBgOffsets();
 #if MOD_MILLENNIUM_TRACKER /* the panel reaches down over the icons */
-  REG_WIN0H = 0x08F0;
-  REG_WIN0V = 0x0878;
-#else
-  REG_WIN0H = 0x08C7;
-  REG_WIN0V = 0x084F;
+  if (MOD_ON(MILLENNIUM_TRACKER)) {
+    REG_WIN0H = 0x08F0;
+    REG_WIN0V = 0x0878;
+  }
+  else
 #endif
+  {
+    REG_WIN0H = 0x08C7;
+    REG_WIN0V = 0x084F;
+  }
   REG_WIN1H = 0x08EF;
   REG_WIN1V = 0x7F97;
   *((vu8 *)REG_ADDR_WININ) = 0x2C;
@@ -235,12 +241,16 @@ void VBlankCbStatusMenuLoading(void)
   gBG3VOFS = 0;
   LoadBgOffsets();
 #if MOD_MILLENNIUM_TRACKER /* the panel reaches down over the icons */
-  REG_WIN0H = 0x08F0;
-  REG_WIN0V = 0x0878;
-#else
-  REG_WIN0H = 0x08C7;
-  REG_WIN0V = 0x084F;
+  if (MOD_ON(MILLENNIUM_TRACKER)) {
+    REG_WIN0H = 0x08F0;
+    REG_WIN0V = 0x0878;
+  }
+  else
 #endif
+  {
+    REG_WIN0H = 0x08C7;
+    REG_WIN0V = 0x084F;
+  }
   REG_WIN1H = 0x08EF;
   REG_WIN1V = 0x7F97;
   *((vu8 *)REG_ADDR_WININ) = 8;

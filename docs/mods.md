@@ -16,6 +16,9 @@ make MODS=1     # mods on (ygodm8_mods.gba, 32 MiB)
 - Edit the vanilla source directly. Functions and tables may change size; the
   linker moves everything after them and fixes the references.
 - New files go in `src/mods/`.
+- A mod the player can turn off gets a row in `include/mod_settings.h` and
+  `src/mods/mod_settings.c`, and its code asks `MOD_ON(NAME)` as well. The debug
+  menu's Runtime Config lists every row.
 - Never write a ROM address as a number. Use the symbol. Where retail
   codegen needs the number, also list it in
   `tools/decomp/shiftable/symbolize_literals.py`.
@@ -107,7 +110,9 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_EXPANDED_GRAVEYARD` | Each graveyard keeps up to 40 monsters instead of one, so taking the top card uncovers the next. In the duel B menu, SELECT lists yours and START the opponent's. | `expand_graveyard` |
 | `MOD_CUSTOM_VOICES` | Many opponents speak a new line on their turn and some on an attack, with the line in the textbox. The music dips while they talk. Clips are in `tools/mods/voice_manifest.json`; `tools/mods/build_audio.py` turns the `old-mods` WAVs into `sound/mods/`. | custom voices |
 | `MOD_CUSTOM_MUSIC` | Extra tracks (`tools/mods/music_manifest.json`), heard from the debug menu. | custom music |
-| `MOD_DEBUG_MENU` | R on the overworld, facing no one, opens the [glass-panel debug menu](../documentation/debug-menu.md): music, portrait, sprite, reaction, graphic and voice viewers, map teleport, scene viewer, start a duel, AI both sides, card animations on or off, save anywhere. A debug duel pays out like any other. | `enable_debug_menu` |
+| `MOD_DEBUG_MENU` | R on the overworld, facing no one, opens the [glass-panel debug menu](../documentation/debug-menu.md): music, portrait, sprite, reaction, graphic and voice viewers, map teleport, scene viewer, match setter, cursor viewer, start a duel, AI both sides, rulesets, deck presets, timed duels, mechanics tutorials, card animations on or off, a switch for each mod (Runtime Config), save anywhere. A debug duel pays out like any other. | `enable_debug_menu` |
+| `MOD_NO_TRIBUTES` | Summon any monster without tributes (not in link duels). Off until Runtime Config turns it on. | `ignore_tribute_requirements` |
+
 `documentation/` and `.claude/` are copied from `old-mods` and describe it
 except where a page says otherwise.
 
@@ -117,7 +122,8 @@ except where a page says otherwise.
 banishes a card, so the zone would stay empty.
 
 Everything else on `old-mods`: the rest of `configs/runtime.c`, custom cards and
-card effects, AI changes, custom events, maps and art. Of the debug menu, the cursor
-viewer, match setter, rulesets, deck presets, timed duels, mechanics scenes and
-runtime config are not ported. The new-game mods apply only to a new save. The retail save data is unchanged;
-`src/mods/extra_save.c` keeps a few bytes of mod state after it.
+card effects, AI changes, custom events, maps and art. Of the debug menu, 15 deck
+presets built on custom cards and the screenshot test boards are not ported. The
+new-game mods apply only to a new save. The retail save data is unchanged;
+`src/mods/extra_save.c` keeps some mod state after it, and
+`src/mods/mod_settings.c` keeps the switches after that.

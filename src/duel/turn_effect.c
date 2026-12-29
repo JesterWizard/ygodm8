@@ -1,8 +1,9 @@
 #include "global.h"
 #include "mods.h"
+#include "mod_settings.h"
 #include "card_anim.h"
 
-#define SHOW_SCANNER (!gHideEffectText && !MOD_NO_VISUAL_SCANNER)
+#define SHOW_SCANNER (!gHideEffectText && !MOD_ON(NO_VISUAL_SCANNER))
 
 void CopySweepingCursorTilesAndPalette (void);
 void HideSweepingCursorSprites (void* arg);

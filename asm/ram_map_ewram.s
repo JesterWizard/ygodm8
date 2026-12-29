@@ -55,5 +55,14 @@ _kernel_malloc_ewram gDebugWarp, 4
 _kernel_malloc_ewram gListScreen, 0x28
 _kernel_malloc_ewram gAiBothSides, 4
 _kernel_malloc_ewram gSavedSpot, 0xC
-_kernel_malloc_ewram gDebugMenu, 0xC0
+_kernel_malloc_ewram gModSettings, 0x28
+_kernel_malloc_ewram gDebugMenu, 0xD0
+_kernel_malloc_ewram gRuleset, 4
+_kernel_malloc_ewram gRulesetAttacked, 4
+_kernel_malloc_ewram gMenuCursor, 4
+_kernel_malloc_ewram gMatchSetter, 4
+_kernel_malloc_ewram gMatchSetterSlot, 4
+_kernel_malloc_ewram gDeckBackup, 0x54
+_kernel_malloc_ewram gTimedDuelsDone, 4
+_kernel_malloc_ewram gPuzzleDuel, 0x10
 _kernel_malloc_ewram gDebugPanel, 0x5800

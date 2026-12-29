@@ -339,6 +339,8 @@ endif
 ifneq (,$(findstring mods,$(BUILD_DIR)))
 TITLE_ART := graphics/mods/title_screen.8bpp.lz graphics/mods/title_screen.gbapal
 $(C_BUILDDIR)/mods/title_screen_mods.o: $(TITLE_ART)
+CURSOR_PNGS := $(wildcard graphics/mods/cursors/*.png)
+$(C_BUILDDIR)/mods/menu_cursor.o: $(CURSOR_PNGS:.png=.4bpp) $(CURSOR_PNGS:.png=.gbapal)
 graphics/mods/title_screen.8bpp.lz: graphics/mods/title_screen.8bpp | tools-rules
 	tools/gbagfx/gbagfx $< $@
 endif

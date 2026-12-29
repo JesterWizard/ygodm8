@@ -2,6 +2,7 @@
  * through m4a with a song built in RAM, so no retail song table changes. */
 #include "global.h"
 #include "mods.h"
+#include "mod_settings.h"
 #include "ai.h"
 #include "constants/card_ids.h"
 #include "duel.h"
@@ -130,6 +131,8 @@ static const struct VoiceClip *FindClip(u32 trigger, u16 cardId) {
   const struct VoiceClip *found = NULL;
   u32 i;
 
+  if (!MOD_ON(CUSTOM_VOICES))
+    return NULL;
   for (i = 0; i < ARRAY_COUNT(sVoiceClips); i++) {
     const struct VoiceClip *clip = &sVoiceClips[i];
 

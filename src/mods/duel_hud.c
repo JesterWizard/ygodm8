@@ -4,6 +4,7 @@
 #include "digit.h"
 #include "text.h"
 #include "duel_mods.h"
+#include "debug_tools.h"
 
 #if MOD_BOARD_HUD
 
@@ -16,10 +17,19 @@
 
 extern u16 gDuelPaletteRow30[];
 
-/* Draws the last `digits` digits of value at column x, using char tiles from
- * `tile` on. */
-static void DrawNumber(u16 value, u8 digits, u8 x, u16 tile) {
+/* Draws text at column x, using char tiles from `tile` on. */
+static void DrawText(const u8 *text, u32 length, u32 x, u16 tile) {
   u16 *map = (u16 *)(gBgVram.cbb0 + MAP_OFFSET) + MAP_ROW * 32 + x;
+  u32 i;
+
+  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + tile * 32, (u8 *)text, 0x001);
+  for (i = 0; i < length; i++)
+    map[i] = (map[i] & 0x0C00) | TILE_ATTR | (tile + i);
+  CpuCopy16(gBgVram.cbb0 + tile * 32, (u8 *)BG_VRAM + tile * 32, length * 32);
+}
+
+/* Draws the last `digits` digits of value. */
+static void DrawNumber(u16 value, u8 digits, u8 x, u16 tile) {
   u8 text[MAX_U16_DIGITS + 1];
   u32 i;
 
@@ -30,22 +40,42 @@ static void DrawNumber(u16 value, u8 digits, u8 x, u16 tile) {
     text[i] = '0' + (digit == DIGIT_TERMINATOR ? 0 : digit);
   }
   text[digits] = 0;
-  CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + tile * 32, text, 0x001);
-  for (i = 0; i < digits; i++)
-    map[i] = (map[i] & 0x0C00) | TILE_ATTR | (tile + i);
-  CpuCopy16(gBgVram.cbb0 + tile * 32, (u8 *)BG_VRAM + tile * 32, digits * 32);
+  DrawText(text, digits, x, tile);
 }
+
+static void LoadPalette(void) {
+  CpuCopy16(gDuelPaletteRow30, gPaletteBuffer + 0x30, 32);
+  CpuCopy16(gDuelPaletteRow30, (u16 *)PLTT + 0x30, 32);
+}
+
+static void LoadMapRow(void) {
+  u32 row = MAP_OFFSET + MAP_ROW * 64;
+
+  CpuCopy16(gBgVram.cbb0 + row, (u8 *)BG_VRAM + row, 64);
+}
+
+#if MOD_DEBUG_MENU
+/* Where the turn number is otherwise. */
+void DrawPuzzleClock(void) {
+  const u8 *clock = PuzzleClock();
+  u32 length = strlen((const char *)clock);
+
+  LoadPalette();
+  DrawText(clock, length, 15 - length / 2, FIRST_TILE + 10);
+  LoadMapRow();
+}
+#endif
 
 /* Runs right after the duel's buffers are loaded, still in VBlank. */
 void DrawDuelBoardHud(void) {
-  u32 row = MAP_OFFSET + MAP_ROW * 64;
-
-  CpuCopy16(gDuelPaletteRow30, gPaletteBuffer + 0x30, 32);
-  CpuCopy16(gDuelPaletteRow30, (u16 *)PLTT + 0x30, 32);
+  LoadPalette();
   DrawNumber(gDuelLifePoints[DUEL_PLAYER], 5, 1, FIRST_TILE);
   DrawNumber(gDuelLifePoints[DUEL_OPPONENT], 5, 24, FIRST_TILE + 5);
+#if MOD_DEBUG_MENU
+  if (!IsTimedDuel())
+#endif
   DrawNumber(gDuelTurnNumber, 3, 14, FIRST_TILE + 10);
-  CpuCopy16(gBgVram.cbb0 + row, (u8 *)BG_VRAM + row, 64);
+  LoadMapRow();
 }
 
 #endif

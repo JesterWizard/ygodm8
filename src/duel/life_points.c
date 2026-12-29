@@ -1,9 +1,18 @@
 #include "global.h"
 #include "mods.h"
+#include "mod_settings.h"
+#include "debug_tools.h"
 
 static unsigned GetLifePointsOutsideDuel (void);
 
 void InitDuelLifePoints (void) {
+#if MOD_DEBUG_MENU
+  if (IsDuelistKingdom()) {
+    gDuelLifePoints[DUEL_PLAYER] = DUELIST_KINGDOM_LP;
+    gDuelLifePoints[DUEL_OPPONENT] = DUELIST_KINGDOM_LP;
+    return;
+  }
+#endif
   if (gDuelType == DUEL_TYPE_INGAME) {
     gDuelLifePoints[DUEL_PLAYER] = GetLifePointsOutsideDuel();
     gDuelLifePoints[DUEL_OPPONENT] = gDuelData.duelist.lifePoints;
@@ -37,10 +46,13 @@ void CapLifePointsAfterDuel (void) {
   gLifePointsOutsideDuel = gDuelLifePoints[DUEL_PLAYER];
 
 #if MOD_KEEP_LP_ABOVE_8000
-  if (gLifePointsOutsideDuel < 8000)
-#else
-  if (gLifePointsOutsideDuel > 8000)
+  if (MOD_ON(KEEP_LP_ABOVE_8000)) {
+    if (gLifePointsOutsideDuel < 8000)
+      gLifePointsOutsideDuel = 8000;
+    return;
+  }
 #endif
+  if (gLifePointsOutsideDuel > 8000)
     gLifePointsOutsideDuel = 8000;
 }
 

@@ -14,6 +14,8 @@
 
 ## Introduction
 
+This page describes `old-mods`. For `mods`, see [the debug menu page](debug-menu.md#on-the-mods-branch).
+
 **Timed duels** are puzzle challenges launched from the debug menu. Each entry starts a duel with a fixed board, hands, graveyards, life points, field, and either a **real-time countdown** (`timerSeconds`) or a **turn limit** (`turnNumber`). When `turnNumber` is `0`, the timer is used; otherwise the turn counter takes priority. The board HUD shows remaining time as **MM:SS** (timer mode) or remaining turns as digits (turn mode). Win before the budget hits zero; in timer mode, ending the turn without winning also counts as a loss.
 
 Completing a puzzle grants **one copy of a rare card** to the trunk. There is **no money** and **no deck-capacity** reward. Each puzzle can be cleared **once per save**; cleared entries appear in **yellow** in the debug menu list.
