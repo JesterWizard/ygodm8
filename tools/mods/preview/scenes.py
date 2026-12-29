@@ -155,6 +155,11 @@ SCENES.update({
     gTurnZones[4][0]->id = CARD_NONE; gTurnZones[4][2]->id = CARD_NONE;"""),
     "potone": _spell("POT_OF_GREED", """
     gTurnZones[4][1]->id = CARD_NONE;"""),
+    "darkhole": _spell("DARK_HOLE", _foes("""
+    gTurnZones[1][1]->id = WICKED_MIRROR; gTurnZones[1][1]->isDefending = 1;
+    gTurnZones[2][0]->id = DARK_MAGICIAN; gTurnZones[2][0]->isFaceUp = 1;
+    gTurnZones[2][4]->id = MYSTICAL_ELF; gTurnZones[2][4]->isDefending = 1;
+    gTurnZones[2][4]->isFaceUp = 1;""")),
     "beckon": _spell("BECKON_TO_DARKNESS", _foes()),
     "sparks": _spell("SPARKS", _foes()),
     "hinotama": _spell("HINOTAMA", _foes()),

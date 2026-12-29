@@ -185,6 +185,9 @@ void CardAnim_CardSprite(u8 id, s16 x, s16 y, u8 card, u8 matrix, s16 scaleX,
 /* Takes a card's own sprite off the board, and puts it back; offset is what
    CardAnim_Shake was last given. */
 u16 CardAnim_TakeCard(u8 card);
+/* How a card lies on the board, as an angle for CardAnim_CardSprite: the other
+   player's are upside down and a defender is on its side. */
+s16 CardAnim_CardAngle(u8 card);
 void CardAnim_ReturnCard(u8 card, u16 taken, s16 offset);
 /* How far to slide the board (with CardAnim_Shake) so that targets in a row
    near or past the edge of the screen come into view. */
@@ -212,5 +215,7 @@ void CardAnim_PreparePot(const struct CardAnimContext *ctx);
 void CardAnim_Pot(const struct CardAnimContext *ctx);
 void CardAnim_PrepareDestiny(const struct CardAnimContext *ctx);
 void CardAnim_Destiny(const struct CardAnimContext *ctx);
+void CardAnim_PrepareHole(const struct CardAnimContext *ctx);
+void CardAnim_Hole(const struct CardAnimContext *ctx);
 
 #endif // GUARD_CARD_ANIM_H

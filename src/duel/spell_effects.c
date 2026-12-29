@@ -2489,8 +2489,9 @@ static u8 AnimateSpell (void) {
   u8 count = 0;
   u8 i;
 
-  /* these two have code of their own to play them but none to run them */
-  if (!(id == POT_OF_GREED || id == FINAL_DESTINY || CardAnim_HasShow(id)) || !CardAnim_Has(id))
+  /* these have code of their own to play them but none to run them */
+  if (!(id == POT_OF_GREED || id == FINAL_DESTINY ||
+        id == DARK_HOLE || CardAnim_HasShow(id)) || !CardAnim_Has(id))
     return FALSE;
   switch (id) {
   case RAIGEKI:
@@ -2521,6 +2522,7 @@ static u8 AnimateSpell (void) {
     source = gTurnZones[gSpellEffectData.row2][gSpellEffectData.col2];
     break;
   case POT_OF_GREED:
+  case DARK_HOLE:
   case SPARKS:
   case HINOTAMA:
   case FINAL_FLAME:

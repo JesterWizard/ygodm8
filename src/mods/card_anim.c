@@ -94,6 +94,7 @@ static const struct CardAnimEntry sCardAnims[] = {
   {SPELLBINDING_CIRCLE, CardAnim_PrepareBinding, CardAnim_Binding},
   {POT_OF_GREED, CardAnim_PreparePot, CardAnim_Pot},
   {FINAL_DESTINY, CardAnim_PrepareDestiny, CardAnim_Destiny},
+  {DARK_HOLE, CardAnim_PrepareHole, CardAnim_Hole},
 };
 
 s16 CardAnim_Sin(u8 angle) {
@@ -539,6 +540,14 @@ void CardAnim_CardSprite(u8 id, s16 x, s16 y, u8 card, u8 matrix, s16 scaleX,
     return;
   oam[0] |= 0x2000; /* 256 colours */
   oam[2] = gOamBuffer[(OAM_CARDS_FIRST + card) * 4 + 2] & 0x3FF;
+}
+
+s16 CardAnim_CardAngle(u8 card) {
+  /* by the matrix the game gave the card's sprite, 1 to 4 */
+  static const s16 sAngles[] = {0, 0, 64, 128, -64};
+  u8 matrix = (gOamBuffer[(OAM_CARDS_FIRST + card) * 4 + 1] >> 9) & 31;
+
+  return matrix < ARRAY_COUNT(sAngles) ? sAngles[matrix] : 0;
 }
 
 u16 CardAnim_TakeCard(u8 card) {

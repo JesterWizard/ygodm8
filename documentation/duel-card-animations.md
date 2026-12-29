@@ -152,6 +152,13 @@ red, and a ring of fire races out. Each card burns as the ring reaches it
 to the hand and then the far side, and the cloud falls back into the card,
 which burns last. God cards are not in the list, so they stay.
 
+Dark Hole has its own too (`card_anim_hole.c`, `gen_hole_frames.py`, about
+40 KB). The art's whirl grows from the slot, its pale disc opens like an eye,
+and each monster the effect removed leaves its slot as its own sprite (`gone`,
+`CardAnim_CardSprite` and `CardAnim_CardAngle`, so upside down and defending
+cards start as they lay), winds round the whirl, stretches toward the middle
+and goes in. It then snaps shut into the card's slot and takes the card too.
+
 ### Speed
 
 Pressing R in the duel B menu cycles x1, x1.5 and x2; the bottom right place
