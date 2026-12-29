@@ -21,8 +21,8 @@
 #define ID_CARD 2
 #define ID_BRAIN 3
 #define ID_RINGS 4
-#define RINGS 3
-#define SPRITES_USED 7
+#define RINGS 2 /* more would cost too much drawing time */
+#define SPRITES_USED 6
 
 #define MTX_LEFT 0
 #define MTX_RIGHT 1
@@ -61,7 +61,7 @@ void CardAnim_PrepareBrain(const struct CardAnimContext *ctx) {
   CardAnim_QueueTiles(ctx->frames, TILE_BRAIN, 8, 8);
   CardAnim_Frame();
   LZ77UnCompWram(gBrainRing, ctx->frames);
-  CardAnim_QueueTiles(ctx->frames, TILE_RING, 4, 4);
+  CardAnim_QueueTiles(ctx->frames, TILE_RING, 8, 4);
   CardAnim_Frame();
   LZ77UnCompWram(gBrainHands[0], ctx->large);
   CardAnim_QueueTiles(ctx->large, TILE_HAND, 8, 8);
@@ -80,15 +80,30 @@ static void Rings(u16 t) {
   u8 i;
 
   for (i = 0; i < RINGS; i++) {
-    u8 k = (t + i * 8) % 24;
+    u8 k = (t + i * 12) % 24;
 
     if (t < AT_GRIP || t >= AT_DROP)
       CardAnim_Hide(ID_RINGS + i);
     else
-      CardAnim_AffineSprite(ID_RINGS + i, BRAIN_X, BRAIN_Y - k, 32, 32,
-                            TILE_RING, PAL, k > 14 ? CARD_ANIM_BLEND : 0,
-                            MTX_RINGS + i, 256 + k * 20, 256 + k * 14, 0);
+      /* twice its size at the most: any more would be clipped */
+      CardAnim_AffineSprite(ID_RINGS + i, BRAIN_X, BRAIN_Y - k / 2, 64, 32,
+                            TILE_RING, PAL, k > 16 ? CARD_ANIM_BLEND : 0,
+                            MTX_RINGS + i, 220 + k * 12, 220 + k * 12, 0);
   }
+}
+
+/* The fingers ripple while the hands travel, close, then keep adjusting their
+   grip while they drag. */
+static u8 Pose(u16 t) {
+  if (t >= AT_DROP + 4 || t < AT_GRIP)
+    return (t / 3) % 4;
+  if (t < AT_GRIP + 4)
+    return 4;
+  if (t < AT_DRAG)
+    return t < AT_TAKE ? 5 : 6;
+  if (t < AT_DROP)
+    return ((t - AT_DRAG) / 5) & 1 ? 5 : 6;
+  return 4;
 }
 
 void CardAnim_Brain(const struct CardAnimContext *ctx) {
@@ -103,11 +118,7 @@ void CardAnim_Brain(const struct CardAnimContext *ctx) {
   u16 t;
 
   for (t = 0; t < AT_END; t++) {
-    /* open, closing, clutching; open again to let go */
-    u8 pose = t >= AT_DROP + 4 ? 0
-              : t >= AT_GRIP + 5 ? 2
-              : t >= AT_GRIP     ? 1
-                                 : 0;
+    u8 pose = Pose(t);
     s16 cx = a.x;
     s16 cy = a.y;
     s16 size = 256;
@@ -184,7 +195,7 @@ void CardAnim_Brain(const struct CardAnimContext *ctx) {
       Hands(a.x + (t >= AT_GRIP + 6 ? ((t & 2) ? 1 : -1) : 0), a.y,
             CardAnim_Mix(56, APART, CardAnim_EaseOut(t - AT_GRIP, 8)), 256, 0);
     else if (t < AT_DROP)
-      Hands(cx, cy, APART + (size - 256) / 8, size, 0);
+      Hands(cx, cy, APART + (size - 256) / 8, 256, 0);
     else if (t < AT_END - 8) { /* they let go and draw back to the brain */
       s32 along = CardAnim_EaseInOut(t - AT_DROP, AT_END - 8 - AT_DROP);
 

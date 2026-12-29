@@ -4,13 +4,13 @@
 
 #include "card_anim.h"
 
-/* LZ77 compressed 4bpp tiles in row order. The left hand, 64x64: open,
-   closing, clutching. */
-#define BRAIN_HAND_POSES 3
+/* LZ77 compressed 4bpp tiles in row order. The left hand, 64x64: four of a
+   rippling of the fingers, closing, clutching and squeezing. */
+#define BRAIN_HAND_POSES 7
 
 extern const u16 gBrainPalette[16];
 extern const u8 *const gBrainHands[];
 extern const u8 *const gBrain;     /* 64x64 */
-extern const u8 *const gBrainRing; /* 32x32 */
+extern const u8 *const gBrainRing; /* 64x32 */
 
 #endif
