@@ -190,6 +190,11 @@ void CardAnim_CardSprite(u8 id, s16 x, s16 y, u8 card, u8 matrix, s16 scaleX,
    in flight can stay brighter than the board. */
 void CardAnim_TintApart(u16 color, u8 board, u8 sprites);
 u16 CardAnim_TakeCard(u8 card);
+/* The 32x32 picture in a card sprite's tiles, whatever is in them. */
+void CardAnim_SlotSprite(u8 id, s16 x, s16 y, u8 slot, u8 matrix, s16 scaleX,
+                         s16 scaleY);
+/* Copies a card sprite's tiles from the game's buffer to sprite memory. */
+void CardAnim_LoadSlot(u8 slot);
 /* How a card lies on the board, as an angle for CardAnim_CardSprite: the other
    player's are upside down and a defender is on its side. */
 s16 CardAnim_CardAngle(u8 card);
@@ -222,6 +227,8 @@ void CardAnim_PrepareDestiny(const struct CardAnimContext *ctx);
 void CardAnim_Destiny(const struct CardAnimContext *ctx);
 void CardAnim_PrepareReborn(const struct CardAnimContext *ctx);
 void CardAnim_Reborn(const struct CardAnimContext *ctx);
+void CardAnim_PrepareSpy(const struct CardAnimContext *ctx);
+void CardAnim_Spy(const struct CardAnimContext *ctx);
 void CardAnim_PrepareHole(const struct CardAnimContext *ctx);
 void CardAnim_Hole(const struct CardAnimContext *ctx);
 

@@ -96,6 +96,7 @@ static const struct CardAnimEntry sCardAnims[] = {
   {FINAL_DESTINY, CardAnim_PrepareDestiny, CardAnim_Destiny},
   {DARK_HOLE, CardAnim_PrepareHole, CardAnim_Hole},
   {MONSTER_REBORN, CardAnim_PrepareReborn, CardAnim_Reborn},
+  {THE_INEXPERIENCED_SPY, CardAnim_PrepareSpy, CardAnim_Spy},
 };
 
 s16 CardAnim_Sin(u8 angle) {
@@ -545,6 +546,27 @@ void CardAnim_CardSprite(u8 id, s16 x, s16 y, u8 card, u8 matrix, s16 scaleX,
     return;
   oam[0] |= 0x2000; /* 256 colours */
   oam[2] = gOamBuffer[(OAM_CARDS_FIRST + card) * 4 + 2] & 0x3FF;
+}
+
+void CardAnim_SlotSprite(u8 id, s16 x, s16 y, u8 slot, u8 matrix, s16 scaleX,
+                         s16 scaleY) {
+  u16 *oam = gOamBuffer + (OAM_FIRST + id) * 4;
+
+  CardAnim_AffineSprite(id, x, y, 32, 32, 0, 0, 0, matrix, scaleX, scaleY, 0);
+  if (oam[0] == SPRITE_OFF)
+    return;
+  oam[0] |= 0x2000; /* 256 colours */
+  oam[2] = gMiniCardTileOffsets[slot] & 0x3FF;
+}
+
+void CardAnim_LoadSlot(u8 slot) {
+  u32 offset = gMiniCardTileOffsets[slot] * TILE_SIZE_4BPP;
+  u8 row;
+
+  for (row = 0; row < 4; row++)
+    CpuCopy32(gBgVram.cbb4 + offset + row * 32 * TILE_SIZE_4BPP,
+              (u8 *)OBJ_VRAM0 + offset + row * 32 * TILE_SIZE_4BPP,
+              8 * TILE_SIZE_4BPP);
 }
 
 s16 CardAnim_CardAngle(u8 card) {

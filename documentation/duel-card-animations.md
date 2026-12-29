@@ -169,6 +169,13 @@ the effect filled is `raisedCard` in the context: its sprite is taken off in the
 prepare step and given back once it has risen. With nothing to bring back, the
 card plays its text as before.
 
+The Inexperienced Spy has its own too (`card_anim_spy.c`, `gen_spy_frames.py`,
+about 11 KB). The spy from its art pops out of the card, the board slides to the
+other hand, and each card turns face up as his light reaches it. The faces and
+backs are drawn into the player's hand slots' tiles while that row is off the
+screen (`CardAnim_SlotSprite`, `CardAnim_LoadSlot`); the hand is redrawn at the
+end. When the opponent plays it, the hand at the bottom is read instead.
+
 ### Speed
 
 Pressing R in the duel B menu cycles x1, x1.5 and x2; the bottom right place
