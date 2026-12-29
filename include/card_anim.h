@@ -184,6 +184,9 @@ void CardAnim_CardSprite(u8 id, s16 x, s16 y, u8 card, u8 matrix, s16 scaleX,
                          s16 scaleY, s16 angle);
 /* Takes a card's own sprite off the board, and puts it back; offset is what
    CardAnim_Shake was last given. */
+/* As CardAnim_TintBoard with an amount of its own for the sprites, so cards
+   in flight can stay brighter than the board. */
+void CardAnim_TintApart(u16 color, u8 board, u8 sprites);
 u16 CardAnim_TakeCard(u8 card);
 /* How a card lies on the board, as an angle for CardAnim_CardSprite: the other
    player's are upside down and a defender is on its side. */

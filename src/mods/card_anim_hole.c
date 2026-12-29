@@ -7,58 +7,62 @@
 #include "card_anim_hole_frames.h"
 
 /*
- * Dark Hole: every monster on the field is destroyed. The card's picture grows
- * out of its slot into a turning whirl, its disc opens like an eye, and one
- * after another the monsters are torn out of their slots, wound round it and
- * drawn out thin into its heart, which watches each of them go. It snaps shut,
- * falls back into the card and swallows that too. God cards stay where they
+ * Dark Hole: every monster on the field is destroyed. The board goes almost
+ * black; the card flies out of its slot and becomes a knot between the rows,
+ * which bursts in lightning into a slanted whirl. The monsters are torn off
+ * the board, circle it, behind and in front, and fall in. It closes to a line,
+ * sparks and leaves a ring that sweeps the board. God cards stay where they
  * are. See tools/mods/gen_hole_frames.py.
  */
 
 #define FIGURE_TILE CARD_ANIM_TILE(0, 0)
-#define TILE_HEART CARD_ANIM_TILE(12, 0)
 
-#define ID_HEART 0 /* the cards pass behind it */
-#define ID_CARDS 1 /* one to a monster */
-#define ID_FIGURE 40
-#define SPRITES_USED 44
+#define ID_FRONT 0   /* a card passing before the whirl; one id a monster */
+#define ID_FIGURE 20
+#define ID_BEHIND 30 /* and behind it */
+#define SPRITES_USED 41
 
 #define MTX_FIGURE 0
 #define MTX_CARDS 1 /* one to a monster, then the card itself */
 
 #define PAL CARD_ANIM_PAL_A
 #define CENTER_X 120
-#define FULL 256 /* drawn size: pixel for pixel, so the painting stays crisp */
 /* monsters: two rows */
 #define MAX_PULLED (2 * MAX_ZONES_IN_ROW)
 
-#define RISE 18
-#define AT_OPEN 18
-#define OPEN_TICKS 3
-#define AT_PULL 34
-#define FLIGHT 34    /* a monster's way in */
-#define SPREAD 36    /* from the first monster leaving to the last */
-#define TWIST 170    /* how far round it goes on the way; 256 is a turn */
+/* the whirl's slant and how flat it lies, out of 256 (gen_hole_frames.py) */
+#define SLANT_COS 234
+#define SLANT_SIN -104
+#define FLAT 154
+
+#define AT_BORN 9    /* the card reaches the middle */
+#define SEED_TICKS 4
+#define AT_BURST (AT_BORN + 2 * SEED_TICKS)
+#define BURST_TICKS 3
+#define AT_LOOP (AT_BURST + HOLE_BURST * BURST_TICKS)
+#define AT_PULL (AT_BURST + 3)
+#define FLIGHT 36    /* a monster's way in */
+#define SPREAD 8     /* from the first monster leaving to the last */
+#define TWIST 288    /* how far round it goes; 256 is a turn */
 
 void PlayMusic(int);
 
 struct Pulled {
   u8 card;
-  u8 angle; /* from the middle of the whirl; 256 is a turn */
+  u8 angle;   /* on the whirl's plane; 256 is a turn */
   s16 radius;
   s16 facing; /* how the card lay in its slot */
 };
 
 void CardAnim_PrepareHole(const struct CardAnimContext *ctx) {
   CardAnim_SetPalette(PAL, gHolePalette);
-  CardAnim_Upload(&gHoleHeart, TILE_HEART);
   LZ77UnCompWram(gHoleFrames[0], ctx->large);
   CardAnim_QueueTiles(ctx->large, FIGURE_TILE, HOLE_FRAME_TILES,
                       HOLE_FRAME_TILES);
 }
 
 /* The 96 pixel square frame as four sprites. */
-static void Figure(s16 x, s16 y, s16 size) {
+static void Figure(s16 x, s16 y, s16 size, u8 flags) {
   static const s8 sParts[4][4] = {
     /* from the middle: x, y; width, height */
     {-16, -16, 64, 64},
@@ -75,11 +79,20 @@ static void Figure(s16 x, s16 y, s16 size) {
   for (i = 0; i < 4; i++)
     CardAnim_AffineSprite(ID_FIGURE + i, x + sParts[i][0] * size / 256,
                           y + sParts[i][1] * size / 256, sParts[i][2],
-                          sParts[i][3], sTiles[i], PAL, 0, MTX_FIGURE, size,
+                          sParts[i][3], sTiles[i], PAL, flags, MTX_FIGURE, size,
                           size, 0);
 }
 
-/* Where each monster lies from the middle, the nearest first. */
+/* A point of the whirl's plane on the screen, from its middle. */
+static void OnScreen(s16 radius, u8 angle, s16 *x, s16 *y) {
+  s32 u = CardAnim_Cos(angle) * radius / 256;
+  s32 v = CardAnim_Sin(angle) * radius / 256 * FLAT / 256;
+
+  *x = (u * SLANT_COS - v * SLANT_SIN) / 256;
+  *y = (u * SLANT_SIN + v * SLANT_COS) / 256;
+}
+
+/* Where each monster lies on the whirl's plane. */
 static u8 Survey(const struct CardAnimContext *ctx, s16 cy,
                  struct Pulled *pulled) {
   u8 n = 0;
@@ -87,61 +100,67 @@ static u8 Survey(const struct CardAnimContext *ctx, s16 cy,
 
   for (i = 0; i < ctx->goneCount && n < MAX_PULLED; i++) {
     struct CardAnimPoint point = CardAnim_CardCenter(ctx->gone[i]);
-    s16 dx = point.x - CENTER_X;
-    s16 dy = point.y - cy;
-    struct Pulled one;
+    s32 dx = point.x - CENTER_X;
+    s32 dy = point.y - cy;
+    s32 u = (dx * SLANT_COS + dy * SLANT_SIN) / 256;
+    s32 v = (-dx * SLANT_SIN + dy * SLANT_COS) / FLAT;
+    struct Pulled *one = &pulled[n++];
     u16 angle;
-    u8 at;
 
-    one.card = ctx->gone[i];
-    one.angle = 0;
-    one.radius = 0;
-    one.facing = CardAnim_CardAngle(one.card);
+    one->card = ctx->gone[i];
+    one->angle = 0;
+    one->radius = 0;
+    one->facing = CardAnim_CardAngle(one->card);
     for (angle = 0; angle < 256; angle += 2) {
-      s16 along = (CardAnim_Cos(angle) * dx + CardAnim_Sin(angle) * dy) / 256;
+      s16 along = (CardAnim_Cos(angle) * u + CardAnim_Sin(angle) * v) / 256;
 
-      if (along > one.radius) {
-        one.radius = along;
-        one.angle = angle;
+      if (along > one->radius) {
+        one->radius = along;
+        one->angle = angle;
       }
     }
-    for (at = n++; at > 0 && pulled[at - 1].radius > one.radius; at--)
-      pulled[at] = pulled[at - 1];
-    pulled[at] = one;
   }
   return n;
 }
 
-/* A monster k ticks into being drawn in: slowly out of its slot, then faster,
-   turning its length toward the middle and drawn out thin. */
+/* A monster k ticks after it is torn off: it swings out on to the whirl, goes
+   round with it ever faster and shrinks into the middle. */
 static void Pull(u8 i, const struct Pulled *one, s16 k, s16 cy) {
   s32 p = k * 256 / FLIGHT;
   s32 gone = p * p / 256;
-  s16 radius = one->radius - one->radius * gone / 256;
-  u8 angle = one->angle + TWIST * gone / 256;
-  s16 lean = (s8)(angle - 64 - one->facing);
-  s32 blend = CardAnim_EaseInOut(k, FLIGHT / 2);
-  s16 wide;
-  s16 tall;
+  /* first in to the rim of the whirl, then down it */
+  s16 rim = one->radius < 60 ? one->radius : 60;
+  s16 radius = p < 64 ? CardAnim_Mix(one->radius, rim, CardAnim_EaseOut(p, 64))
+                      : rim - rim * (p - 64) * (p - 64) / (192 * 192);
+  u8 angle = one->angle + TWIST * (p + gone) / 512;
+  s16 size = CardAnim_Mix(256, 40, gone);
+  s16 turn = one->facing + k * k / 10;
+  u8 behind = CardAnim_Sin(angle) < 0 && k > 6;
+  s16 x;
+  s16 y;
 
-  if (gone < 150) {
-    wide = CardAnim_Mix(256, 150, gone * 256 / 150);
-    tall = CardAnim_Mix(256, 400, gone * 256 / 150);
-  }
-  else {
-    wide = CardAnim_Mix(150, 24, (gone - 150) * 256 / 106);
-    tall = CardAnim_Mix(400, 72, (gone - 150) * 256 / 106);
-  }
-  CardAnim_CardSprite(ID_CARDS + i,
-                      CENTER_X + CardAnim_Cos(angle) * radius / 256,
-                      cy + CardAnim_Sin(angle) * radius / 256, one->card,
-                      MTX_CARDS + i, wide, tall,
-                      one->facing + lean * blend / 256);
+  OnScreen(radius, angle, &x, &y);
+  CardAnim_Hide((behind ? ID_FRONT : ID_BEHIND) + i);
+  CardAnim_CardSprite((behind ? ID_BEHIND : ID_FRONT) + i, CENTER_X + x,
+                      cy + y, one->card, MTX_CARDS + i, size, size, turn);
+}
+
+static u8 FrameAt(u16 t, u16 atClose) {
+  if (t >= atClose + 11)
+    return HOLE_RING;
+  if (t >= atClose + 6)
+    return HOLE_SPARK;
+  if (t >= atClose)
+    return HOLE_COLLAPSE + (t - atClose) / 3;
+  if (t >= AT_LOOP)
+    return HOLE_SEED + HOLE_BURST + (t / 2) % HOLE_LOOP;
+  if (t >= AT_BURST)
+    return HOLE_SEED + (t - AT_BURST) / BURST_TICKS;
+  return t >= AT_BORN + SEED_TICKS;
 }
 
 void CardAnim_Hole(const struct CardAnimContext *ctx) {
   struct Pulled pulled[MAX_PULLED];
-  u8 frame = 0;
   u8 shown = 0;
   s16 sx = ctx->source.x;
   s16 sy = ctx->source.y;
@@ -150,65 +169,67 @@ void CardAnim_Hole(const struct CardAnimContext *ctx) {
             CardAnim_CardCenter(2 * MAX_ZONES_IN_ROW).y) / 2;
   u8 count = Survey(ctx, cy, pulled);
   u8 stagger = count > 1 ? SPREAD / (count - 1) : 0;
-  u16 atShut;
-  u16 atSwallow;
+  u16 atClose;
+  u16 atRing;
   u16 t;
   u8 i;
 
-  if (stagger > 10)
-    stagger = 10;
-  atShut = AT_PULL + (count ? stagger * (count - 1) : 0) + FLIGHT + 2;
-  atSwallow = atShut + 24;
+  if (stagger > 4)
+    stagger = 4;
+  atClose = AT_PULL + (count ? stagger * (count - 1) : 0) + FLIGHT + 2;
+  atRing = atClose + 11;
 
   PlayMusic(SFX_MONSTER_EFFECT_ACTIVATION);
-  for (t = 0; t < atSwallow + 18; t++) {
-    s16 x = CENTER_X;
-    s16 y = cy;
-    s16 size = FULL;
-    s16 lookX = 0;
-    s16 lookY = 0;
-
+  for (t = 0; t < atRing + 18; t++) {
     CardAnim_Frame();
-    CardAnim_Shake(t >= atShut + 8 && t < atShut + 20
-                     ? (t & 2 ? 1 : -1) * ((atShut + 23 - t) / 4)
+    CardAnim_Shake(t >= AT_BURST && t < AT_BURST + 12
+                     ? (t & 2 ? 1 : -1) * ((AT_BURST + 15 - t) / 4)
                      : 0);
 
-    if (t < RISE) {
-      s32 along = CardAnim_EaseInOut(t, RISE);
+    /* the card leaves its slot and spins away into the middle */
+    if (t == 0)
+      CardAnim_HideCard(ctx->sourceCard);
+    if (t < AT_BORN + 2) {
+      s32 along = CardAnim_EaseInOut(t, AT_BORN + 2);
 
-      x = CardAnim_Mix(sx, CENTER_X, along);
-      y = CardAnim_Mix(sy, cy, along);
-      size = CardAnim_Mix(40, FULL, along);
+      CardAnim_CardSprite(ID_FRONT + count, CardAnim_Mix(sx, CENTER_X, along),
+                          CardAnim_Mix(sy, cy, along), ctx->sourceCard,
+                          MTX_CARDS + count, CardAnim_Mix(256, 40, along),
+                          CardAnim_Mix(256, 40, along),
+                          CardAnim_Mix(0, 256, along));
     }
-    else if (t >= atShut + 8) {
-      s32 along = CardAnim_EaseInOut(t - atShut - 8, 16);
-
-      x = CardAnim_Mix(CENTER_X, sx, along);
-      y = CardAnim_Mix(cy, sy, along);
-      size = CardAnim_Mix(FULL, 24, along);
-    }
-
-    if (t >= atShut) {
-      s16 open = HOLE_OPEN - 1 - (t - atShut) / 2;
-
-      frame = open > 0 ? open : 0;
-    }
-    else if (t >= AT_OPEN + HOLE_OPEN * OPEN_TICKS)
-      frame = HOLE_OPEN + (t / 2) % HOLE_TURN;
-    else if (t >= AT_OPEN)
-      frame = (t - AT_OPEN) / OPEN_TICKS;
-    if (frame != shown) {
-      /* a copy still waiting (a skipped frame) mustn't read half of this one */
-      CardAnim_QueueTiles(ctx->large, FIGURE_TILE, 0, 0);
-      LZ77UnCompWram(gHoleFrames[frame], ctx->large);
-      CardAnim_QueueTiles(ctx->large, FIGURE_TILE, HOLE_FRAME_TILES,
-                          HOLE_FRAME_TILES);
-      shown = frame;
-    }
-    if (t >= atSwallow)
-      CardAnim_HideRange(ID_FIGURE, 4);
     else
-      Figure(x, y, size);
+      CardAnim_Hide(ID_FRONT + count);
+
+    if (t >= AT_BORN) {
+      u8 frame = FrameAt(t, atClose);
+
+      if (frame != shown) {
+        /* a copy still waiting (a skipped frame) mustn't read half of this
+           one */
+        CardAnim_QueueTiles(ctx->large, FIGURE_TILE, 0, 0);
+        LZ77UnCompWram(gHoleFrames[frame], ctx->large);
+        CardAnim_QueueTiles(ctx->large, FIGURE_TILE, HOLE_FRAME_TILES,
+                            HOLE_FRAME_TILES);
+        shown = frame;
+      }
+      if (t < AT_BURST)
+        Figure(CENTER_X, cy, CardAnim_Mix(64, 256, CardAnim_EaseOut(t - AT_BORN, 8)), 0);
+      else if (t < AT_LOOP) /* the lightning reaches well past it */
+        Figure(CENTER_X, cy, 336, 0);
+      else if (t < atClose)
+        Figure(CENTER_X, cy, 312, 0);
+      else if (t < atRing)
+        Figure(CENTER_X, cy, 256, 0);
+      else if (t < atRing + 16)
+        /* the ring rushes out past the board and thins away */
+        Figure(CENTER_X, cy, CardAnim_Mix(48, 576, CardAnim_EaseOut(t - atRing, 18)),
+               t > atRing + 7 ? CARD_ANIM_BLEND : 0);
+      else
+        CardAnim_HideRange(ID_FIGURE, 4);
+    }
+    else
+      CardAnim_HideRange(ID_FIGURE, 4);
 
     for (i = 0; i < count; i++) {
       s16 k = t - (AT_PULL + i * stagger);
@@ -217,52 +238,34 @@ void CardAnim_Hole(const struct CardAnimContext *ctx) {
         CardAnim_HideCard(pulled[i].card);
         PlayMusic(SFX_DESTROY_CARD);
       }
-      if (k >= 0 && k < FLIGHT) {
+      if (k >= 0 && k < FLIGHT)
         Pull(i, &pulled[i], k, cy);
-        /* the heart turns to the newest to leave */
-        lookX = CardAnim_Cos(pulled[i].angle + TWIST * k * k / FLIGHT / FLIGHT) * 5 / 256;
-        lookY = CardAnim_Sin(pulled[i].angle + TWIST * k * k / FLIGHT / FLIGHT) * 4 / 256;
+      else if (k >= FLIGHT) {
+        CardAnim_Hide(ID_FRONT + i);
+        CardAnim_Hide(ID_BEHIND + i);
       }
-      else
-        CardAnim_Hide(ID_CARDS + i);
+      else /* not yet torn off: it trembles in its slot */
+        CardAnim_JitterCard(pulled[i].card,
+                            t >= AT_BURST ? ((t + i) & 2 ? 1 : -1) : 0);
     }
 
-    if (t >= AT_OPEN + HOLE_OPEN * OPEN_TICKS - 4 && t < atShut)
-      CardAnim_Sprite(ID_HEART, x + 3 * size / 256 + lookX,
-                      y - 4 * size / 256 + lookY, 16, 16, TILE_HEART, PAL, 0);
-    else
-      CardAnim_Hide(ID_HEART);
-
-    /* last, the card goes into the point the whirl left */
-    if (t >= atSwallow && t < atSwallow + 14) {
-      s16 k = t - atSwallow;
-      s16 scale = CardAnim_Mix(256, 16, CardAnim_EaseInOut(k, 14));
-
-      if (k == 0) {
-        CardAnim_HideCard(ctx->sourceCard);
-        PlayMusic(SFX_DESTROY_CARD);
-      }
-      CardAnim_CardSprite(ID_CARDS + count, sx, sy, ctx->sourceCard,
-                          MTX_CARDS + count, scale, scale, k * k);
-    }
-    else if (t >= atSwallow + 14)
-      CardAnim_Hide(ID_CARDS + count);
-
-    if (t == atShut + 8)
+    if (t == AT_BURST)
       PlayMusic(SFX_ATTACK_EXPLOSION_1);
-    if (t == atSwallow + 14)
+    if (t == atRing)
+      PlayMusic(SFX_ATTACK_SUCCESSFUL);
+    if (t == atRing + 12)
       CardAnim_RevealBoard();
 
-    /* the night the streaks are painted on */
-    if (t >= AT_OPEN && t <= AT_PULL)
-      CardAnim_TintBoard(CARD_ANIM_RGB(1, 3, 6),
-                         CardAnim_Lerp(9, 7, t - AT_OPEN, AT_PULL - AT_OPEN));
-    else if (t >= atShut + 8 && t <= atShut + 16)
-      CardAnim_TintBoard(CARD_ANIM_RGB(22, 31, 31),
-                         CardAnim_Lerp(12, 0, t - atShut - 8, 8));
-    else if (t >= atShut + 18 && t <= atShut + 28)
-      CardAnim_TintBoard(CARD_ANIM_RGB(1, 5, 8),
-                         CardAnim_Lerp(0, 9, t - atShut - 18, 10));
+    /* the light goes out of the board, much less out of the cards, and comes
+       back behind the ring */
+    if (t <= AT_BURST)
+      CardAnim_TintApart(CARD_ANIM_RGB(0, 2, 3),
+                         CardAnim_Lerp(9, 13, t, AT_BURST),
+                         CardAnim_Lerp(9, 5, t, AT_BURST));
+    else if (t >= atRing && t <= atRing + 14)
+      CardAnim_TintApart(CARD_ANIM_RGB(1, 5, 8),
+                         CardAnim_Lerp(13, 9, t - atRing, 14),
+                         CardAnim_Lerp(5, 9, t - atRing, 14));
   }
   CardAnim_HideRange(0, SPRITES_USED);
   CardAnim_Shake(0);

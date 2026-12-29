@@ -4,14 +4,18 @@
 
 #include "card_anim.h"
 
-/* 96 x 96 pixel frames, LZ77 compressed 4bpp tiles in row order: the disc
-   opening, then the open whirl turning, which loops. */
+/* 96 x 96 pixel frames, LZ77 compressed 4bpp tiles in row order: the black
+   knot, the lightning, the whirl turning (which loops), two of it closing, a
+   spark and a ring. */
 #define HOLE_FRAME_TILES 12
-#define HOLE_OPEN 5
-#define HOLE_TURN 10
+#define HOLE_SEED 2
+#define HOLE_BURST 3
+#define HOLE_LOOP 8
+#define HOLE_COLLAPSE (HOLE_SEED + HOLE_BURST + HOLE_LOOP)
+#define HOLE_SPARK (HOLE_COLLAPSE + 2)
+#define HOLE_RING (HOLE_COLLAPSE + 3)
 
 extern const u16 gHolePalette[16];
 extern const u8 *const gHoleFrames[];
-extern const struct CardAnimGfx gHoleHeart; /* 16x16 */
 
 #endif

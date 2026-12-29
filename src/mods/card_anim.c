@@ -498,11 +498,15 @@ static void TintColors(const u16 *src, u16 *dest, u16 count, u16 color, u8 amoun
 /* Palette memory written while the screen is drawn tears it, and working the
    colors out takes longer than the blank: they are made ready here and copied
    by the next frame. */
-void CardAnim_TintBoard(u16 color, u8 amount) {
-  TintColors(gPaletteBuffer, TINT_BUFFER, 256, color, amount);
+void CardAnim_TintApart(u16 color, u8 board, u8 sprites) {
+  TintColors(gPaletteBuffer, TINT_BUFFER, 256, color, board);
   TintColors(gPaletteBuffer + 256, TINT_BUFFER + 256, TINT_OBJ_COLORS, color,
-             amount);
+             sprites);
   *TINT_PENDING = 1;
+}
+
+void CardAnim_TintBoard(u16 color, u8 amount) {
+  CardAnim_TintApart(color, amount, amount);
 }
 
 /* Run by the interrupt as the blank starts: by the time WaitForVBlank returns,
