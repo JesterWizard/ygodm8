@@ -2490,10 +2490,7 @@ static u8 AnimateSpell (void) {
   u8 i;
 
   /* these have code of their own to play them but none to run them */
-  if (!(id == POT_OF_GREED || id == FINAL_DESTINY ||
-        id == DARK_HOLE || id == MONSTER_REBORN ||
-        id == THE_INEXPERIENCED_SPY || id == BRAIN_CONTROL ||
-        CardAnim_HasShow(id)) || !CardAnim_Has(id))
+  if (!CardAnim_Has(id))
     return FALSE;
   switch (id) {
   case RAIGEKI:

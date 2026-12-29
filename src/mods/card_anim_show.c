@@ -70,12 +70,6 @@ static const struct Show sShows[] = {
   {ACID_TRAP_HOLE, DRAWN(AcidHole), V_POOL, GLOW_GREEN, 0, 0},
   {WIDESPREAD_RUIN, DRAWN(Ruin), V_BLAST, GLOW_GOLD, F_SHAKE, 0},
   {TORRENTIAL_TRIBUTE, DRAWN(Torrential), V_GEYSER, GLOW_BLUE, F_SHAKE, 0},
-  {SPARKS, DRAWN(Sparks), V_BURN, GLOW_GOLD, F_HOLD, 2},
-  {HINOTAMA, DRAWN(Hinotama), V_BURN, GLOW_GOLD, F_HOLD, 3},
-  {FINAL_FLAME, DRAWN(FinalFlame), V_BURN, GLOW_GOLD, F_HOLD | F_SHAKE, 4},
-  {OOKAZI, DRAWN(Ookazi), V_BURN, GLOW_GOLD, F_HOLD | F_SHAKE, 6},
-  {TREMENDOUS_FIRE, DRAWN(Tremendous), V_BURN, GLOW_GOLD, F_HOLD | F_SHAKE, 8},
-  {RESTRUCTER_REVOLUTION, DRAWN(Revolution), V_BURN, GLOW_GOLD, F_HOLD, 5},
 };
 
 /* ---- layout ------------------------------------------------------------- */

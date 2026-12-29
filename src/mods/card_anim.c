@@ -98,6 +98,12 @@ static const struct CardAnimEntry sCardAnims[] = {
   {MONSTER_REBORN, CardAnim_PrepareReborn, CardAnim_Reborn},
   {BRAIN_CONTROL, CardAnim_PrepareBrain, CardAnim_Brain},
   {THE_INEXPERIENCED_SPY, CardAnim_PrepareSpy, CardAnim_Spy},
+  {SPARKS, CardAnim_PrepareBurn, CardAnim_Burn},
+  {HINOTAMA, CardAnim_PrepareBurn, CardAnim_Burn},
+  {FINAL_FLAME, CardAnim_PrepareBurn, CardAnim_Burn},
+  {OOKAZI, CardAnim_PrepareBurn, CardAnim_Burn},
+  {TREMENDOUS_FIRE, CardAnim_PrepareBurn, CardAnim_Burn},
+  {RESTRUCTER_REVOLUTION, CardAnim_PrepareBurn, CardAnim_Burn},
 };
 
 s16 CardAnim_Sin(u8 angle) {
