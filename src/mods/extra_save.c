@@ -1,6 +1,8 @@
 #include "global.h"
 #include "mods.h"
+#include "mod_settings.h"
 #include "debug_menu.h"
+#include "debug_tools.h"
 #include "ui_mods.h"
 
 /*
@@ -17,17 +19,52 @@
 #define SETTING_OFFSET (sizeof(gShinyZoneFlags) + sizeof(gMillenniumItemsOwned))
 #define SETTING_MARK   0xA5
 #define SPOT_OFFSET    (SETTING_OFFSET + 2)
+/* The timed duels won and the deck that a preset replaced, after a mark. */
+#define TOOLS_OFFSET   (SPOT_OFFSET + sizeof(gSavedSpot))
+#define TOOLS_MARK     0xA7
 
 extern u8 gCardAnimSpeed;
 
 int WriteBytesToSramVerified(u8 *, int, int);
 extern void (*gSaveAccessFunc)(int, u8 *, int);
 
+#if MOD_DEBUG_MENU
+static void ResetTools(void) {
+  CpuFill16(0, &gDeckBackup, sizeof(gDeckBackup));
+  CpuFill16(0, gTimedDuelsDone, sizeof(gTimedDuelsDone));
+}
+
+static void SaveTools(int address) {
+  u8 mark = TOOLS_MARK;
+
+  WriteBytesToSramVerified(&mark, address, 1);
+  WriteBytesToSramVerified(gTimedDuelsDone, address + 1, sizeof(gTimedDuelsDone));
+  WriteBytesToSramVerified((u8 *)&gDeckBackup, address + 1 + sizeof(gTimedDuelsDone),
+                           sizeof(gDeckBackup));
+}
+
+static void LoadTools(int address) {
+  u8 mark;
+
+  gSaveAccessFunc(address, &mark, 1);
+  if (mark != TOOLS_MARK) { /* a save from before them */
+    ResetTools();
+    return;
+  }
+  gSaveAccessFunc(address + 1, gTimedDuelsDone, sizeof(gTimedDuelsDone));
+  gSaveAccessFunc(address + 1 + sizeof(gTimedDuelsDone), (u8 *)&gDeckBackup, sizeof(gDeckBackup));
+}
+#endif
+
 void ResetModSaveData(void) {
   CpuFill16(0, gShinyZoneFlags, sizeof(gShinyZoneFlags));
   CpuFill16(0, gMillenniumItemsOwned, sizeof(gMillenniumItemsOwned));
 #if MOD_DEBUG_MENU
   ForgetSavedSpot();
+  ResetTools();
+  gRuleset = RULESET_DEFAULT;
+  gMenuCursor = MENU_CURSOR_ORIGINAL;
+  SaveModSettings(); /* a new game wiped the SRAM */
 #endif
 }
 
@@ -43,6 +80,7 @@ void SaveModData(u32 copy) {
   WriteBytesToSramVerified(setting, address + SETTING_OFFSET, sizeof(setting));
 #if MOD_DEBUG_MENU
   WriteBytesToSramVerified((u8 *)&gSavedSpot, address + SPOT_OFFSET, sizeof(gSavedSpot));
+  SaveTools(address + TOOLS_OFFSET);
 #endif
 }
 
@@ -58,6 +96,7 @@ void LoadModData(u32 copy) {
     gCardAnimSpeed = setting[1];
 #if MOD_DEBUG_MENU
   gSaveAccessFunc(address + SPOT_OFFSET, (u8 *)&gSavedSpot, sizeof(gSavedSpot));
+  LoadTools(address + TOOLS_OFFSET);
 #endif
 }
 

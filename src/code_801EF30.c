@@ -1,5 +1,7 @@
 #include "global.h"
+#include "debug_tools.h"
 #include "mods.h"
+#include "mod_settings.h"
 #include "ui_mods.h"
 #include "narrow_font.h"
 
@@ -183,7 +185,8 @@ void DrawDeckCardsByDisplayMode (void) {
 u8 IsCardWithinDeckQuantityLimit (u16 cardId) {
   u8 qty = GetDeckCardQty(cardId);
 #if MOD_NO_BAN_LIST
-  return 1;
+  if (MOD_ON(NO_BAN_LIST))
+    return 1;
 #endif
   if (IsCardIdInTerminatedList(cardId, gTerminatedCardListB) == 1) {
     if (qty)
@@ -497,9 +500,12 @@ render:
   text += 2;
   text = GetCurrentLanguageString(text);
 #if MOD_NARROW_FONT
-  gNumPages = NarrowDescriptionPrepare(text);
-  NarrowDescriptionRender(gPageTileBuffers[0], 0, gNumPages);
-#else
+  if (MOD_ON(NARROW_FONT)) {
+    gNumPages = NarrowDescriptionPrepare(text);
+    NarrowDescriptionRender(gPageTileBuffers[0], 0, gNumPages);
+  }
+  else
+#endif
   if (*text == '^') {
     text++;
     switch (*text) {
@@ -605,12 +611,12 @@ render:
     CopyStringTilesToVRAMBuffer(gPageTileBuffers[0], buffer, 0x901);
     gNumPages = 0;
   }
-#endif
   gCurrentPageIndex = 0;
   ClearBackgroundCbbsForCardDetailView();
   LoadCardDetailScreenGraphics(gPageTileBuffers[gCurrentPageIndex]);
 #if MOD_NARROW_FONT
-  NarrowFontApplyDescriptionTilemap();
+  if (MOD_ON(NARROW_FONT))
+    NarrowFontApplyDescriptionTilemap();
 #endif
   InitCardDetailViewBlendAndOffsets();
   SetVBlankCallback(SetupCardDetailBackgroundRegistersInVBlank);
@@ -623,26 +629,30 @@ render:
       gCurrentPageIndex--;
       PlayMusic(SFX_MOVE_CURSOR);
 #if MOD_NARROW_FONT
-      NarrowDescriptionRender(gPageTileBuffers[0], gCurrentPageIndex, gNumPages);
-      CopyCardDescriptionTilesToVram(gPageTileBuffers[0]);
-#else
-      CopyCardDescriptionTilesToVram(gPageTileBuffers[gCurrentPageIndex]);
+      if (MOD_ON(NARROW_FONT)) {
+        NarrowDescriptionRender(gPageTileBuffers[0], gCurrentPageIndex, gNumPages);
+        CopyCardDescriptionTilesToVram(gPageTileBuffers[0]);
+      }
+      else
 #endif
+      CopyCardDescriptionTilesToVram(gPageTileBuffers[gCurrentPageIndex]);
       LoadCharblock1();
     }
     if (gNewButtons & DPAD_DOWN && gNumPages > 1 && gCurrentPageIndex < gNumPages - 1) {
       gCurrentPageIndex++;
       PlayMusic(SFX_MOVE_CURSOR);
 #if MOD_NARROW_FONT
-      NarrowDescriptionRender(gPageTileBuffers[0], gCurrentPageIndex, gNumPages);
-      CopyCardDescriptionTilesToVram(gPageTileBuffers[0]);
-#else
-      CopyCardDescriptionTilesToVram(gPageTileBuffers[gCurrentPageIndex]);
+      if (MOD_ON(NARROW_FONT)) {
+        NarrowDescriptionRender(gPageTileBuffers[0], gCurrentPageIndex, gNumPages);
+        CopyCardDescriptionTilesToVram(gPageTileBuffers[0]);
+      }
+      else
 #endif
+      CopyCardDescriptionTilesToVram(gPageTileBuffers[gCurrentPageIndex]);
       LoadCharblock1();
     }
 #if MOD_CARD_DETAIL_NAV
-    if (StepCardDetailNav()) {
+    if (MOD_ON(CARD_DETAIL_NAV) && StepCardDetailNav()) {
       PlayMusic(SFX_MOVE_CURSOR);
       ClearBackgroundCbbsForCardDetailView();
       goto render;
@@ -723,21 +733,29 @@ u16 PickRandomShopCardDrop (void);
 
 void HandleWin (void) {
   struct DuelText duelText;
+#if MOD_DEBUG_MENU
+  if (IsPuzzleDuel()) {
+    PuzzleWon();
+    return;
+  }
+#endif
   gDuelData.capacityYield = gDuelistTable[gDuelData.opponent]->capacityYield;
 #if MOD_BIGGER_WIN_REWARDS
-  if (gDuelData.capacityYield == 1)
-    gDuelData.capacityYield = MOD_REPEATABLE_CAPACITY_REWARD;
-  else if (gDuelData.capacityYield == 3)
-    gDuelData.capacityYield = MOD_STORY_CAPACITY_REWARD;
-  if (gDuelLifePoints[DUEL_OPPONENT])
-    gDuelData.capacityYield *= MOD_ALTERNATE_WIN_MULTIPLIER;
+  if (MOD_ON(BIGGER_WIN_REWARDS)) {
+    if (gDuelData.capacityYield == 1)
+      gDuelData.capacityYield = MOD_REPEATABLE_CAPACITY_REWARD;
+    else if (gDuelData.capacityYield == 3)
+      gDuelData.capacityYield = MOD_STORY_CAPACITY_REWARD;
+    if (gDuelLifePoints[DUEL_OPPONENT])
+      gDuelData.capacityYield *= MOD_ALTERNATE_WIN_MULTIPLIER;
+  }
 #endif
   IncreaseDeckCapacity(gDuelData.capacityYield);
   AddRewardCardToTrunk();
   AddCardDropsToShop();
   AddMoneyFromDuelVictory();
 #if MOD_BIGGER_WIN_REWARDS
-  if (gDuelLifePoints[DUEL_OPPONENT]) {
+  if (MOD_ON(BIGGER_WIN_REWARDS) && gDuelLifePoints[DUEL_OPPONENT]) {
     AddMoney(gDuelData.moneyReward * (MOD_ALTERNATE_WIN_MULTIPLIER - 1));
     gDuelData.moneyReward *= MOD_ALTERNATE_WIN_MULTIPLIER;
   }
@@ -766,7 +784,8 @@ void HandleWin (void) {
     DisplayDuelText(&duelText);
     DisplayMoneyRewardText();
 #if MOD_SHOP_DROP_TEXT
-    DisplayShopDropText();
+    if (MOD_ON(SHOP_DROP_TEXT))
+      DisplayShopDropText();
 #endif
     for (i = 0; i < 10; i++) {
       if (!gDuelData.rewardCards[i])

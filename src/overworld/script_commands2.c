@@ -1,5 +1,6 @@
 #include "global.h"
 #include "mods.h"
+#include "mod_settings.h"
 
 extern u8* gStringTilePtrs;
 extern u8 gScriptNameBuffer[];
@@ -819,9 +820,10 @@ void CmdSpecialCommand (u8 arg0, struct ScriptCtx* script) {
       StartCutscene(7); // PEGASUS_BEFORE_CREDITS
       break;
     case 35:
-#if !MOD_PASSWORD_FEEDBACK /* charged on a correct password instead */
-      RemoveMoney(1000); // password terminal activation?
+#if MOD_PASSWORD_FEEDBACK /* charged on a correct password instead */
+      if (!MOD_ON(PASSWORD_FEEDBACK))
 #endif
+      RemoveMoney(1000); // password terminal activation?
       break;
   }
 }

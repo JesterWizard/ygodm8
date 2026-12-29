@@ -1,5 +1,6 @@
 #include "global.h"
 #include "mods.h"
+#include "mod_settings.h"
 
 static unsigned char sUnusedByteA;
 static signed char sUnusedSignedByteA;
@@ -1053,7 +1054,7 @@ static void ApplyDuelistLevelShopDiscount(void)
 {
     u32 discount;
 
-    if (!gShopSelectedCard.buyPrice)
+    if (!gShopSelectedCard.buyPrice || !MOD_ON(SHOP_LEVEL_DISCOUNT))
         return;
     discount = (GetDuelistLevel() + 99) / 100 * 5;
     if (discount > 50)
@@ -1072,6 +1073,8 @@ static u64 GetShopBasePrice(u16 cardId)
 {
     u64 price = (u64)gCardCosts[cardId] * 40;
 
+    if (!MOD_ON(DYNAMIC_SHOP_PRICES))
+        return gCardBasePrices[cardId];
     return price ? price : 1;
 }
 #else
@@ -1495,7 +1498,7 @@ static void SetLowLevelAntePromptCursorOam (void) {
 unsigned char TrySelectingAnte (void) {
   unsigned selectionFailed = 1;
   unsigned short cardId = GetNthCardOnScreen(2);
-  if (GetTrunkCardQty(cardId) < (MOD_ANTE_LAST_COPY ? 1 : 2))
+  if (GetTrunkCardQty(cardId) < (MOD_ON(ANTE_LAST_COPY) ? 1 : 2))
     ShowSingleCardAnteForbiddenMessage(); // one of a kind card can't be made an ante
   else if (IsGodCard(cardId) == 1)
     ShowGodCardAnteForbiddenMessage();

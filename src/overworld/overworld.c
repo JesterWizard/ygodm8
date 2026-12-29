@@ -1,6 +1,8 @@
 #include "global.h"
+#include "debug_tools.h"
 #include "packed_data.h"
 #include "mods.h"
+#include "mod_settings.h"
 #include "debug_menu.h"
 
 #if MOD_DEBUG_MENU
@@ -329,6 +331,9 @@ static void InitOverworld (void)
         gOverworld.objects[i].wander = gMapData[gOverworld.map.id][gOverworld.map.state]->objects[j].wander;
         gOverworld.objects[i].wanderTimer = 0;
     }
+#if MOD_DEBUG_MENU
+    SpawnMatchDuelist();
+#endif
 }
 
 static void TryInitiatingWorldMap (void) {
@@ -550,7 +555,7 @@ static u8 ProcessInput (void) {
     return WALK_RIGHT;
   if (gRepeatedOrNewButtons & SELECT_BUTTON) {
 #if MOD_ANTE_VIEWER
-    if (TryAnteViewer()) {
+    if (MOD_ON(ANTE_VIEWER) && TryAnteViewer()) {
       OverworldLoadGraphics();
       PlayOverworldMusic();
       return UNK0;
@@ -560,7 +565,7 @@ static u8 ProcessInput (void) {
   }
   if (gRepeatedOrNewButtons & START_BUTTON) {
 #if MOD_DECK_VIEWER
-    if (TryDeckViewer()) {
+    if (MOD_ON(DECK_VIEWER) && TryDeckViewer()) {
       OverworldLoadGraphics();
       PlayOverworldMusic();
       return UNK0;
@@ -1044,10 +1049,12 @@ void LoadSpriteGraphics (void) {
   LoadAllObjectFrameTilesAndReactions();
   WriteAllObjectSpriteAndShadowOam();
 #if MOD_DUEL_ICON
-  DrawDuelIcons();
+  if (MOD_ON(DUEL_ICON))
+    DrawDuelIcons();
 #endif
 #if MOD_SHINY_ZONES
-  DrawShinySparkles();
+  if (MOD_ON(SHINY_ZONES))
+    DrawShinySparkles();
 #endif
 }
 
@@ -1066,10 +1073,12 @@ void RefreshOverworldSpritesWithoutAnimation (void) {
   SortOverworldObjectsByY();
   WriteAllObjectSpriteAndShadowOam();
 #if MOD_DUEL_ICON
-  DrawDuelIcons();
+  if (MOD_ON(DUEL_ICON))
+    DrawDuelIcons();
 #endif
 #if MOD_SHINY_ZONES
-  DrawShinySparkles();
+  if (MOD_ON(SHINY_ZONES))
+    DrawShinySparkles();
 #endif
   SetVBlankCallback(RefreshOverworldOffsetsAndOamOnVBlank);
   WaitForVBlank();
@@ -1088,10 +1097,12 @@ void RefreshOverworldSpritesAfterMovement (void) {
   SortOverworldObjectsByY();
   WriteAllObjectSpriteAndShadowOam();
 #if MOD_DUEL_ICON
-  DrawDuelIcons();
+  if (MOD_ON(DUEL_ICON))
+    DrawDuelIcons();
 #endif
 #if MOD_SHINY_ZONES
-  DrawShinySparkles();
+  if (MOD_ON(SHINY_ZONES))
+    DrawShinySparkles();
 #endif
   SetVBlankCallback(RefreshOverworldOffsetsAndOamOnVBlank);
   WaitForVBlank();

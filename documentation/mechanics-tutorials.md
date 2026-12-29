@@ -16,6 +16,8 @@
 
 ## Introduction
 
+This page describes `old-mods`. For `mods`, see [the debug menu page](debug-menu.md#on-the-mods-branch).
+
 **Mechanics tutorials** are guided fixed-board duels launched from the debug menu. They reuse the Timed Duel board layout format (`TimedDuelLayout` + `TD_*` macros) but have **no timer**, **no completion flags**, and **no rewards**.
 
 Narration is a list of textbox lines, each with an optional **dialogue portrait** (`PORTRAIT_YUGI`, `PORTRAIT_JOEY`, …). Soft guidance: set up the board, explain the mechanic, complete when the player performs the key action.

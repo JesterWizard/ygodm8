@@ -62,6 +62,8 @@ void ResetModSaveData(void);
 void SaveModData(u32 copy);
 void LoadModData(u32 copy);
 
-void ShowVoicePortrait(void);
+/* MOD_VOICE_PORTRAITS: top left, until the board is next redrawn. */
+void ShowVoicePortrait(void); /* the opponent's */
+void ShowDuelPortrait(u8 portrait);
 
 #endif

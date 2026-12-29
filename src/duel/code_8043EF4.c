@@ -1,5 +1,7 @@
 #include "global.h"
+#include "debug_tools.h"
 #include "mods.h"
+#include "mod_settings.h"
 #include "ui_mods.h"
 #include "summon_animations.h"
 
@@ -97,7 +99,7 @@ void MoveCursorUp (void) {
   if (gDuelCursor.currentY == OPPONENT_HAND_ROW)
     return;
   /* Not while a card is being placed, or against another player. */
-  if (gDuelCursor.currentY == 0 && gDuelCursor.state == 0 && gDuelType == DUEL_TYPE_INGAME) {
+  if (MOD_ON(OPPONENT_HAND_SCROLL) && gDuelCursor.currentY == 0 && gDuelCursor.state == 0 && gDuelType == DUEL_TYPE_INGAME) {
     gDuelCursor.currentY = OPPONENT_HAND_ROW;
     return;
   }
@@ -384,6 +386,15 @@ void MonsterActionMenu (void) {
 
 void InitiateMonsterAttack (void) {
   unsigned char turn = WhoseTurn();
+#if MOD_DEBUG_MENU
+  if (!RulesetAllowsAttack()
+      || (!RulesetAllowsDirectAttack() && NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW)) {
+    PlayMusic(SFX_FORBIDDEN);
+    gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isLocked = 1;
+    UpdateDuelGfxExceptField();
+    return;
+  }
+#endif
   if (GetDuelistStatus(turn) == DUELIST_STATUS_CANNOT_ATTACK || gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns) { // attacking forbidden
     PlayMusic(SFX_FORBIDDEN);
     gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isLocked = 1;
@@ -510,6 +521,9 @@ void TryAttackWithMonster (void) {
       gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->isLocked = 1;
       gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isFaceUp = 1;
       SetAttackAction(gDuelCursor.destX, gDuelCursor.currentX);
+#if MOD_DEBUG_MENU
+      RulesetAttackMade();
+#endif
       HandleAtkAndLifePointsAction();
       CheckGraveyardAndLoserFlags();
       gDuelCursor.state = 0;
@@ -574,7 +588,11 @@ void PlaceSelectedCardAtCursor (void) {
   ResetCursorDestToCurrentPos();
   UpdateDuelGfxExceptField();
 #if MOD_SUMMON_ANIMATIONS
-  PlaySummonAnimation(summoned);
+  if (MOD_ON(SUMMON_ANIMATIONS))
+    PlaySummonAnimation(summoned);
+#if MOD_DEBUG_MENU
+  PuzzleSummoned(summoned);
+#endif
 #endif
 }
 

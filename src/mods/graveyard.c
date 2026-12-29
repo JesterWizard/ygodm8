@@ -1,5 +1,6 @@
 #include "global.h"
 #include "mods.h"
+#include "mod_settings.h"
 #include "card.h"
 #include "constants/card_ids.h"
 #include "constants/music_ids.h"
@@ -45,6 +46,8 @@ void AddToGraveyardHistory(const u16 *zone, u16 card) {
 }
 
 u16 PopGraveyardHistory(u8 duelist) {
+  if (!MOD_ON(EXPANDED_GRAVEYARD))
+    gGraveyards.count[duelist] = 0;
   if (gGraveyards.count[duelist] != 0)
     gGraveyards.count[duelist]--;
   if (gGraveyards.count[duelist] == 0)
@@ -64,7 +67,7 @@ bool8 ShowGraveyard(u8 duelist) {
   u8 saved[sizeof(gDeckMenu)];
   u32 i;
 
-  if (gGraveyards.count[duelist] == 0)
+  if (!MOD_ON(EXPANDED_GRAVEYARD) || gGraveyards.count[duelist] == 0)
     return FALSE;
 
   /* The list screen works on gDeckMenu, so the player's deck is set aside. */

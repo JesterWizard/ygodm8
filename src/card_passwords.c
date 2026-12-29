@@ -1,5 +1,6 @@
 #include "global.h"
 #include "mods.h"
+#include "mod_settings.h"
 #include "ui_mods.h"
 #include "money.h"
 
@@ -897,8 +898,10 @@ void CardPasswordMain (void)
     if (sPasswordData.result == RESULT_MATCH)
     {
 #if MOD_PASSWORD_FEEDBACK
-        ShowPasswordResult(TRUE);
-        RemoveMoney(1000);
+        if (MOD_ON(PASSWORD_FEEDBACK)) {
+            ShowPasswordResult(TRUE);
+            RemoveMoney(1000);
+        }
 #endif
         SetCardInfo(sPasswordData.cardId);
         PlayMusic(SFX_CODE_ENTRY_SUCCESS);
@@ -912,8 +915,10 @@ void CardPasswordMain (void)
     if (sPasswordData.result == RESULT_MATCH)
     {
 #if MOD_PASSWORD_FEEDBACK
-        ShowPasswordResult(TRUE);
-        RemoveMoney(1000);
+        if (MOD_ON(PASSWORD_FEEDBACK)) {
+            ShowPasswordResult(TRUE);
+            RemoveMoney(1000);
+        }
 #endif
         if (!CheckSpecialPasswordFlag1(sPasswordData.cardId))
         {
@@ -930,8 +935,10 @@ void CardPasswordMain (void)
     if (sPasswordData.result == RESULT_MATCH)
     {
 #if MOD_PASSWORD_FEEDBACK
-        ShowPasswordResult(TRUE);
-        RemoveMoney(1000);
+        if (MOD_ON(PASSWORD_FEEDBACK)) {
+            ShowPasswordResult(TRUE);
+            RemoveMoney(1000);
+        }
 #endif
         ApplySpecialPasswordFlag2(sPasswordData.cardId);
         TryPlaySuccessSfx(sPasswordData.cardId);
@@ -939,7 +946,8 @@ void CardPasswordMain (void)
     else
     {
 #if MOD_PASSWORD_FEEDBACK
-        ShowPasswordResult(FALSE);
+        if (MOD_ON(PASSWORD_FEEDBACK))
+            ShowPasswordResult(FALSE);
 #endif
         PlayMusic(SFX_FORBIDDEN);
     }

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "debug_tools.h"
 #include "mods.h"
 
 
@@ -115,6 +116,9 @@ static void LoadStartMenuCursorAndTextGraphics (void) {
     DmaCopy16(3, gRomTileRows_006[i], gBgVram.sbb1C[i], 60);
   CpuCopy16(gStartMenuBgPalette, gPaletteBuffer, 32);
   CpuCopy16(gStartMenuCursorPalette, gPaletteBuffer + 256, 32);
+#if MOD_DEBUG_MENU
+  ApplyMenuCursor();
+#endif
   CopyStringTilesToVRAMBuffer(&gBgVram.cbb2[32], gText_DeckMustHave40Cards, 0x901);
   CopyStringTilesToVRAMBuffer(&gBgVram.cbb2[0x1020], gText_CardCostTotal, 0x901);
   CopyStringTilesToVRAMBuffer(&gBgVram.cbb2[0x5020], sText_Status, 0x901);

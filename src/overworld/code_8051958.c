@@ -2,6 +2,7 @@
 #include "ui_mods.h"
 #include "packed_data.h"
 #include "mods.h"
+#include "mod_settings.h"
 
 //TODO: change 120 constants to 240 / 2? (SCREEN_WIDTH?)
 //TODO: rename file to movement.c, interaction.c?
@@ -367,7 +368,7 @@ void TryTalking (void) {
   u8 temp2 = gOverworld.objects[0].y + gMoveDeltaY8[gOverworld.objects[0].direction];
   objId = GetObjectIdInFrontOfPlayer(temp, temp2, gOverworld.objects[0].direction);
 #if MOD_SHINY_ZONES
-  if (objId == -1 && TryShinyZone(temp, temp2))
+  if (MOD_ON(SHINY_ZONES) && objId == -1 && TryShinyZone(temp, temp2))
     return;
 #endif
   if (objId == -1)
@@ -466,7 +467,7 @@ void TryWalking (u8 direction) {
   ApplyCardinalStepToObject(0, direction);
   CheckMapTransition(); // check transitioning to a new map/the world map
 #if MOD_FASTER_WALKING
-  {
+  if (MOD_ON(FASTER_WALKING)) {
     u8 i;
 
     for (i = 1; i < MOD_WALK_STEPS && gOverworld.flags != OVERWORLD_FLAG_MAP_TRANSITION; i++) {

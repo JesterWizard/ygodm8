@@ -1,4 +1,7 @@
 #include "global.h"
+#include "mods.h"
+#include "mod_settings.h"
+#include "debug_tools.h"
 
 extern unsigned char gNumTributes;
 
@@ -27,6 +30,10 @@ void IncrementNumTributes (void) {
 }
 
 int GetMonsterNumRequiredTributes (unsigned short cardId) {
+#if MOD_NO_TRIBUTES
+  if ((MOD_ON(NO_TRIBUTES) && gDuelType != DUEL_TYPE_LINK) || IsDuelistKingdom())
+    return 0;
+#endif
   if (GetTypeGroup(cardId) == TYPE_GROUP_MONSTER) {
     int requiredTributes;
     SetCardInfo(cardId);

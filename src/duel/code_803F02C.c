@@ -1,5 +1,8 @@
 #include "global.h"
+#include "debug_tools.h"
+#include "duel_mods.h"
 #include "mods.h"
+#include "mod_settings.h"
 #include "debug_menu.h"
 #include "graveyard.h"
 #define FLAG_GRAVEYARD_PLAYER 1
@@ -1223,7 +1226,7 @@ static unsigned char ProcessInput (void) {
     return 8;
   if (gRepeatedOrNewButtons & START_BUTTON)
 #if MOD_START_TO_WIN
-    return 10; /* declares the opponent the loser */
+    return MOD_ON(START_TO_WIN) ? 10 : 0; /* 10 declares the opponent the loser */
 #else
     return 0;
 #endif
@@ -1258,6 +1261,7 @@ void PlayerTurnMain (void) {
 #if MOD_DEBUG_MENU
   if (gAiBothSides && gDuelType != DUEL_TYPE_LINK) {
     AI_Main();
+    RulesetTurnEnd();
     if (IsDuelOver() != TRUE)
       UpdateDuelGfxExceptField();
     return;
@@ -1319,9 +1323,16 @@ void PlayerTurnMain (void) {
         break;
       default:
         WaitForVBlank();
+#if MOD_DEBUG_MENU
+        if (PuzzleClockChanged())
+          DrawPuzzleClock();
+#endif
         break;
     }
   }
+#if MOD_DEBUG_MENU
+  RulesetTurnEnd();
+#endif
 }
 
 extern u16 gBlackTile[]; // black tile

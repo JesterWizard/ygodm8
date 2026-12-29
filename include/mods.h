@@ -46,6 +46,7 @@
 #define MOD_CUSTOM_VOICES            1 /* opponents speak the old mods' duel clips */
 #define MOD_CUSTOM_MUSIC             1 /* extra music tracks */
 #define MOD_DEBUG_MENU               1 /* R on the overworld */
+#define MOD_NO_TRIBUTES              1 /* summon without tributes; off until chosen in the debug menu */
 #else
 #define MOD_FASTER_WALKING 0
 #define MOD_SKIP_OPENING 0
@@ -86,6 +87,7 @@
 #define MOD_CUSTOM_VOICES 0
 #define MOD_CUSTOM_MUSIC 0
 #define MOD_DEBUG_MENU 0
+#define MOD_NO_TRIBUTES 0
 #endif
 
 #define MOD_WALK_STEPS 2

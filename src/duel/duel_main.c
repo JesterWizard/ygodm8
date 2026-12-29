@@ -1,5 +1,7 @@
 #include "global.h"
+#include "debug_tools.h"
 #include "mods.h"
+#include "mod_settings.h"
 #include "mods_audio.h"
 #include "ui_mods.h"
 #include "mods.h"
@@ -89,9 +91,6 @@ void DuelMain (void) {
 #if MOD_DUEL_RETRY
 retry:
 #endif
-#if MOD_BOARD_HUD
-  gDuelTurnNumber = 0;
-#endif
   while (1) {
     unsigned char turn = WhoseTurn();
 #if MOD_BOARD_HUD
@@ -117,6 +116,10 @@ retry:
     UnblockTurnSummoning(ACTIVE_DUELIST);
     ResetNumTributes();
     UpdateDuelZonePtrs(turn);
+#if MOD_DEBUG_MENU
+    RulesetTurnStart();
+    if (!PuzzleSkipsDraw(turn))
+#endif
     if (NumEmptyZonesInRow(gTurnZones[4]) > 0) {
       TryDrawingCard(turn);
       if (IsDuelOver() == TRUE)
@@ -129,10 +132,20 @@ retry:
       break;
     TryDisplaySorlTurnsRemainingText();
     TryEvolveMothCards();
+#if MOD_DEBUG_MENU
+    if (turn == DUEL_PLAYER)
+      PuzzleTurnStart();
+#endif
     if (turn == DUEL_PLAYER)
       PlayerTurnMain();
     else
       AI_Main();
+#if MOD_DEBUG_MENU
+    if (turn == DUEL_OPPONENT)
+      RulesetTurnEnd();
+    else if (IsDuelOver() != TRUE && PuzzleTurnEnd())
+      continue;
+#endif
     if (IsDuelOver() == TRUE)
       break;
     ReturnMonstersToOwner();
@@ -147,7 +160,7 @@ retry:
     UnlockCardsInRow(ACTIVE_DUELIST_HAND);
   }
 #if MOD_DUEL_RETRY
-  if (gDuelistStatus[DUEL_OPPONENT] != DUELIST_STATUS_DEFEAT) {
+  if ((MOD_ON(DUEL_RETRY) || IsTimedDuel()) && gDuelistStatus[DUEL_OPPONENT] != DUELIST_STATUS_DEFEAT) {
     bool8 replay;
 
     gDuelData.winner = DUEL_WINNER_OPPONENT;
@@ -189,6 +202,12 @@ static void InitIngameDuel (void) {
   InitBoard();
   InitDuelLifePoints();
   InitDuelistStatus();
+#if MOD_BOARD_HUD
+  gDuelTurnNumber = 0;
+#endif
+#if MOD_DEBUG_MENU
+  SetUpPuzzleDuel();
+#endif
   gHideEffectText = 0;
   InitDuelDisplay();
   PlayMusic(gDuelData.duelMusic);
@@ -232,7 +251,8 @@ static void OpponentTurnTextAndVoice (void) {
 #endif
   TryPlayingMyTurnVoice();
 #if MOD_VOICE_PORTRAITS
-  ShowVoicePortrait();
+  if (MOD_ON(VOICE_PORTRAITS))
+    ShowVoicePortrait();
 #endif
 #if MOD_CUSTOM_VOICES
   if (line != NULL)
