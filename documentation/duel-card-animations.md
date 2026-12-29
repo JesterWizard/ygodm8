@@ -161,6 +161,14 @@ upside down and defending cards start as they lay) and circles the whirl, passin
 behind and in front, on its way in. The whirl closes to a line, sparks and sends
 out a ring as the board comes back.
 
+Monster Reborn has its own too (`card_anim_reborn.c`, `gen_reborn_frames.py`,
+about 20 KB). The ankh from its art rises out of the card, hangs before turning
+blue rays over the zone to be filled and plunges into it; a dome of light opens,
+the monster rises out of the pool and the dome falls apart in drops. The zone
+the effect filled is `raisedCard` in the context: its sprite is taken off in the
+prepare step and given back once it has risen. With nothing to bring back, the
+card plays its text as before.
+
 ### Speed
 
 Pressing R in the duel B menu cycles x1, x1.5 and x2; the bottom right place

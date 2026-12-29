@@ -155,6 +155,8 @@ SCENES.update({
     gTurnZones[4][0]->id = CARD_NONE; gTurnZones[4][2]->id = CARD_NONE;"""),
     "potone": _spell("POT_OF_GREED", """
     gTurnZones[4][1]->id = CARD_NONE;"""),
+    "reborn": _spell("MONSTER_REBORN", _foes("""
+    gDuel.duelistbattleState[1].graveyard = BLUE_EYES_WHITE_DRAGON;""")),
     "darkhole": _spell("DARK_HOLE", _foes("""
     gTurnZones[1][1]->id = WICKED_MIRROR; gTurnZones[1][1]->isDefending = 1;
     gTurnZones[2][0]->id = DARK_MAGICIAN; gTurnZones[2][0]->isFaceUp = 1;
