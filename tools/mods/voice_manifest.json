@@ -1,0 +1,758 @@
+{
+  "sample_rate": 21024,
+  "song_id_base": 601,
+  "notes": [
+    "duelist: AI_DUELIST_* (include/ai.h) or DUELIST_* (include/overworld.h); use a JSON array for multiple story duelist IDs that share one clip. Raw int = vanilla voice id (opponent ANY); used for Serenity who has no story duel ID.",
+    "DUELIST_STRINGS_070 is Galapagos Strings (alias of mislabeled DUELIST_MAKO_070).",
+    "card_id uses CARD_* defines from include/constants/card_ids.h.",
+    "trigger: turn_start | attack_card | opponent_lp_below (alternate turn_start when opponent LP < lp_threshold).",
+    "replace_vanilla: when true, skip the vanilla clip for the same trigger type.",
+    "gain_db: optional per-clip loudness boost/cut in dB before peak normalization.",
+    "turn_text: optional duel textbox line on opponent turn (turn_start / opponent_lp_below only).",
+    "trim_silence: optional per-clip or manifest default; strips leading/trailing near-silence before DPCM (default true).",
+    "trim_silence_threshold: |s8| sample magnitude treated as silence at edges (default 8).",
+    "WAV files live under src_custom/assets/voices/ (mono or stereo; resampled at build)."
+  ],
+  "clips": [
+    {
+      "clip_id": "duke_1",
+      "duelist": ["DUELIST_DUKE_093", "DUELIST_DUKE_124"],
+      "wav": "duke/im_up.wav",
+      "trigger": "turn_start",
+      "title": "Duke: Im Up",
+      "turn_text": "I'm up",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "duke_2",
+      "duelist": ["DUELIST_DUKE_093", "DUELIST_DUKE_124"],
+      "wav": "duke/this_duel_isnt_over_yet.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Duke: Not Over",
+      "turn_text": "This duel isn't over yet.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "duke_3",
+      "duelist": ["DUELIST_DUKE_093", "DUELIST_DUKE_124"],
+      "wav": "duke/go_gradius.wav",
+      "trigger": "attack_card",
+      "card_id": "GRADIUS",
+      "title": "Duke: Go Gradius",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "tristan_1",
+      "duelist": ["DUELIST_TRISTAN_092", "DUELIST_TRISTAN_123","DUELIST_TRISTAN_125"],
+      "wav": "tristan/its_my_turn.wav",
+      "trigger": "turn_start",
+      "title": "Tristan: Its my turn",
+      "turn_text": "It's my turn.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "tristan_2",
+      "duelist": ["DUELIST_TRISTAN_092", "DUELIST_TRISTAN_123","DUELIST_TRISTAN_125"],
+      "wav": "tristan/im_done_for.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Tristan: Im Done For",
+      "turn_text": "I'm done for!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "tristan_3",
+      "duelist": ["DUELIST_TRISTAN_092", "DUELIST_TRISTAN_123","DUELIST_TRISTAN_125"],
+      "wav": "tristan/here_comes_cyber_commander.wav",
+      "trigger": "attack_card",
+      "card_id": "CYBER_COMMANDER",
+      "title": "Tristan: Here Comes Cyber Commander",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "mai_1",
+      "duelist": ["DUELIST_MAI_032", "DUELIST_MAI_033", "DUELIST_MAI_058", "DUELIST_MAI_097", "DUELIST_MAI_118", "DUELIST_MAI_147"],
+      "wav": "mai/draw.wav",
+      "trigger": "turn_start",
+      "title": "Mai: Draw",
+      "turn_text": "Draw!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "mai_2",
+      "duelist": ["DUELIST_MAI_032", "DUELIST_MAI_033", "DUELIST_MAI_058", "DUELIST_MAI_097", "DUELIST_MAI_118", "DUELIST_MAI_147"],
+      "wav": "mai/like_thats_gonna_keep_me_down.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Mai: Like Thats Gonna Keep Me Down",
+      "turn_text": "Like that's gonna keep me down!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "mai_3",
+      "duelist": ["DUELIST_MAI_032", "DUELIST_MAI_033", "DUELIST_MAI_058", "DUELIST_MAI_097", "DUELIST_MAI_118", "DUELIST_MAI_147"],
+      "wav": "mai/swoop_in_harpie_lady.wav",
+      "trigger": "attack_card",
+      "card_id": ["HARPIE_LADY", "CYBER_HARPIE","HARPIE_LADY_SISTERS"],
+      "title": "Mai: Swoop in Harpie Lady",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "tea_1",
+      "duelist": ["DUELIST_TEA_132"],
+      "wav": "tea/my_turn.wav",
+      "trigger": "turn_start",
+      "title": "Tea: My Turn",
+      "turn_text": "My turn.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "tea_2",
+      "duelist": ["DUELIST_TEA_132"],
+      "wav": "tea/dont_expect_me_to_give_up.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Tea: Dont Expect Me To Give Up",
+      "turn_text": "Don't expect me to give up!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "tea_3",
+      "duelist": ["DUELIST_TEA_132"],
+      "wav": "tea/i_attack_with_fairys_gift.wav",
+      "trigger": "attack_card",
+      "card_id": "FAIRYS_GIFT",
+      "title": "Tea: I attack with Fairy's Gift!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "weevil_1",
+      "duelist": ["DUELIST_WEEVIL_049", "DUELIST_WEEVIL_056", "DUELIST_WEEVIL_104", "DUELIST_WEEVIL_115", "DUELIST_WEEVIL_151"],
+      "wav": "weevil/my_turn.wav",
+      "trigger": "turn_start",
+      "title": "Weevil: My Turn",
+      "turn_text": "My turn.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "weevil_2",
+      "duelist": ["DUELIST_WEEVIL_049", "DUELIST_WEEVIL_056", "DUELIST_WEEVIL_104", "DUELIST_WEEVIL_115", "DUELIST_WEEVIL_151"],
+      "wav": "weevil/that_was_nothing.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Weevil: That Was Nothing",
+      "turn_text": "That was nothing!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "weevil_3",
+      "duelist": ["DUELIST_WEEVIL_049", "DUELIST_WEEVIL_056", "DUELIST_WEEVIL_104", "DUELIST_WEEVIL_115", "DUELIST_WEEVIL_151"],
+      "wav": "weevil/blow_em_away_great_moth.wav",
+      "trigger": "attack_card",
+      "card_id": "GREAT_MOTH",
+      "title": "Weevil: Blow Em Away Great Moth!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "rex_1",
+      "duelist": ["DUELIST_REX_046", "DUELIST_REX_054", "DUELIST_REX_066", "DUELIST_REX_102", "DUELIST_REX_114", "DUELIST_REX_149"],
+      "wav": "rex/my_turn.wav",
+      "trigger": "turn_start",
+      "title": "Rex: My Turn",
+      "turn_text": "My turn.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "rex_2",
+      "duelist": ["DUELIST_REX_046", "DUELIST_REX_054", "DUELIST_REX_066", "DUELIST_REX_102", "DUELIST_REX_114", "DUELIST_REX_149"],
+      "wav": "rex/this_is_far_from_over.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Rex: This Is Far From Over",
+      "turn_text": "This is far from over!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "rex_3",
+      "duelist": ["DUELIST_REX_046", "DUELIST_REX_054", "DUELIST_REX_066", "DUELIST_REX_102", "DUELIST_REX_114", "DUELIST_REX_149"],
+      "wav": "rex/two_headed_king_rex_attack.wav",
+      "trigger": "attack_card",
+      "card_id": "TWO_HEADED_KING_REX",
+      "title": "Rex: Two Headed King Rex Attack!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "mako_1",
+      "duelist": ["DUELIST_MAKO_048", "DUELIST_MAKO_062", "DUELIST_MAKO_070", "DUELIST_MAKO_103", "DUELIST_MAKO_116", "DUELIST_MAKO_150"],
+      "wav": "mako/its_my_turn.wav",
+      "trigger": "turn_start",
+      "title": "Mako: It's My Turn",
+      "turn_text": "It's my turn.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "mako_2",
+      "duelist": ["DUELIST_MAKO_048", "DUELIST_MAKO_062", "DUELIST_MAKO_070", "DUELIST_MAKO_103", "DUELIST_MAKO_116", "DUELIST_MAKO_150"],
+      "wav": "mako/this_duel_is_not_over_yet.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Mako: This Duel Is Not Over Yet",
+      "turn_text": "This duel is not over yet!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "mako_3",
+      "duelist": ["DUELIST_MAKO_048", "DUELIST_MAKO_062", "DUELIST_MAKO_070", "DUELIST_MAKO_103", "DUELIST_MAKO_116", "DUELIST_MAKO_150"],
+      "wav": "mako/i_attack_you_with_amphibian_beast.wav",
+      "trigger": "attack_card",
+      "card_id": "AMPHIBIAN_BEAST",
+      "title": "Mako: I Attack You With Amphibian Beast!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "dark_marik_1",
+      "duelist": ["DUELIST_DARK_MARIK_135"],
+      "wav": "dark_marik/my_turn.wav",
+      "trigger": "turn_start",
+      "title": "Dark Marik: My Turn",
+      "turn_text": "My turn.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "dark_marik_2",
+      "duelist": ["DUELIST_DARK_MARIK_135"],
+      "wav": "dark_marik/nothing_i_cant_handle.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Dark Marik: Nothing I Can Handle",
+      "turn_text": "Nothing I can handle!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "dark_marik_3",
+      "duelist": ["DUELIST_DARK_MARIK_135"],
+      "wav": "dark_marik/behold_my_great_beast.wav",
+      "trigger": "attack_card",
+      "card_id": "THE_WINGED_DRAGON_OF_RA_PHOENIX_MODE",
+      "title": "Dark Marik: Behold My Great Beast!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "dark_bakura_1",
+      "duelist": ["DUELIST_DARK_BAKURA_136"],
+      "wav": "dark_bakura/its_my_turn.wav",
+      "trigger": "turn_start",
+      "title": "Dark Bakura: It's My Turn",
+      "turn_text": "It's my turn.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "dark_bakura_2",
+      "duelist": ["DUELIST_DARK_BAKURA_136"],
+      "wav": "dark_bakura/how_dare_you.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Dark Bakura: How Dare You",
+      "turn_text": "How dare you!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "dark_bakura_3",
+      "duelist": ["DUELIST_DARK_BAKURA_136"],
+      "wav": "dark_bakura/puppet_master_attack.wav",
+      "trigger": "attack_card",
+      "card_id": "PUPPET_MASTER",
+      "title": "Dark Bakura: Puppet Master Attack!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "bandit_keith_1",
+      "duelist": ["DUELIST_BANDIT_KEITH_077"],
+      "wav": "bandit_keith/its_my_turn.wav",
+      "trigger": "turn_start",
+      "title": "Bandit Keith: It's My Turn",
+      "turn_text": "It's my turn.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "bandit_keith_2",
+      "duelist": ["DUELIST_BANDIT_KEITH_077"],
+      "wav": "bandit_keith/you_aint_won_yet.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Bandit Keith: You Ain't Won Yet",
+      "turn_text": "You ain't won yet!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "bandit_keith_3",
+      "duelist": ["DUELIST_BANDIT_KEITH_077"],
+      "wav": "bandit_keith/barrel_dragon_attack.wav",
+      "trigger": "attack_card",
+      "card_id": "BARREL_DRAGON",
+      "title": "Bandit Keith: Barrel Dragon Attack!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "ishizu_1",
+      "duelist": ["DUELIST_ISHIZU_121"],
+      "wav": "ishizu/my_turn.wav",
+      "trigger": "turn_start",
+      "title": "Ishizu: My Turn",
+      "turn_text": "My turn.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "ishizu_2",
+      "duelist": ["DUELIST_ISHIZU_121"],
+      "wav": "ishizu/you_will_regret_that.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Ishizu: You Will Regret That",
+      "turn_text": "You will regret that!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "ishizu_3",
+      "duelist": ["DUELIST_ISHIZU_121"],
+      "wav": "ishizu/i_attack_you_with_keldo.wav",
+      "trigger": "attack_card",
+      "card_id": "KELDO",
+      "title": "Ishizu: I Attack You With Keldo!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "odion_1",
+      "duelist": ["DUELIST_ODION_157"],
+      "wav": "odion/prepare_yourself.wav",
+      "trigger": "turn_start",
+      "title": "Odion: Prepare Yours",
+      "turn_text": "Prepare yours.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "odion_2",
+      "duelist": ["DUELIST_ODION_157"],
+      "wav": "odion/this_is_nothing.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Odion: This Is Nothing",
+      "turn_text": "This is nothing!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "odion_3",
+      "duelist": ["DUELIST_ODION_157"],
+      "wav": "odion/mystical_beast_of_serket.wav",
+      "trigger": "attack_card",
+      "card_id": "MYSTICAL_BEAST_SERKET",
+      "title": "Odion: Mystical Beast of Serket",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "sol_chevalsky_1",
+      "duelist": ["DUELIST_SOL_CHEVALSKY_140"],
+      "wav": "sol_chevalsky/my_turn.wav",
+      "trigger": "turn_start",
+      "title": "Sol Chevalsky: My Turn",
+      "turn_text": "My turn.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "sol_chevalsky_2",
+      "duelist": ["DUELIST_SOL_CHEVALSKY_140"],
+      "wav": "sol_chevalsky/that_was_nothing.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Sol Chevalsky: That Was Nothing",
+      "turn_text": "That was nothing!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "sol_chevalsky_3",
+      "duelist": ["DUELIST_SOL_CHEVALSKY_140"],
+      "wav": "sol_chevalsky/i_attack_you_with_blue_eyes_toon_dragon.wav",
+      "trigger": "attack_card",
+      "card_id": "BLUE_EYES_TOON_DRAGON",
+      "title": "Sol Chevalsky: I Attack You With Blue Eyes Toon Dragon!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "mokuba_1",
+      "duelist": ["DUELIST_MOKUBA_013"],
+      "wav": "mokuba/here_i_go.wav",
+      "trigger": "turn_start",
+      "title": "Mokuba: Here I Go",
+      "turn_text": "Here I go.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "mokuba_2",
+      "duelist": ["DUELIST_MOKUBA_013"],
+      "wav": "mokuba/it_aint_over_yet.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Mokuba: It Ain't Over Yet",
+      "turn_text": "It ain't over yet!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "mokuba_3",
+      "duelist": ["DUELIST_MOKUBA_013"],
+      "wav": "mokuba/krokodilus_attack.wav",
+      "trigger": "attack_card",
+      "card_id": "KROKODILUS",
+      "title": "Mokuba: Krokodilus Attack!",
+      "gain_db": 10.0
+    },
+
+    {
+      "clip_id": "para_1",
+      "duelist": ["DUELIST_PARA_039"],
+      "wav": "para/its_my_turn.wav",
+      "trigger": "turn_start",
+      "title": "Para: It's My Turn",
+      "turn_text": "It's my turn.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "para_2",
+      "duelist": ["DUELIST_PARA_039"],
+      "wav": "para/i_let_my_guard_down.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Para: I Let My Guard Down",
+      "turn_text": "I let my guard down!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "para_3",
+      "duelist": ["DUELIST_PARA_039"],
+      "wav": "para/jirai_gumo_attacks.wav",
+      "trigger": "attack_card",
+      "card_id": "JIRAI_GUMO",
+      "title": "Para: Jirai Gumo Attacks!",
+      "gain_db": 10.0
+    },
+
+    {
+      "clip_id": "dox_1",
+      "duelist": ["DUELIST_ID_087"],
+      "wav": "dox/you_dont_know_when_to_quit.wav",
+      "trigger": "turn_start",
+      "title": "Dox: You Don't Know When to Quit",
+      "turn_text": "You don't know when to quit!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "dox_2",
+      "duelist": ["DUELIST_ID_087"],
+      "wav": "dox/that_the_best_you_can_do.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Dox: That the Best You Can Do",
+      "turn_text": "That the best you can do?",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "dox_3",
+      "duelist": ["DUELIST_ID_087"],
+      "wav": "dox/jirai_gumo_attacks.wav",
+      "trigger": "attack_card",
+      "card_id": "JIRAI_GUMO",
+      "title": "Dox: Jirai Gumo Attacks!",
+      "gain_db": 10.0
+    },
+
+    {
+      "clip_id": "arkana_1",
+      "duelist": ["DUELIST_ARCANA_156"],
+      "wav": "arkana/time_to_spice_up_this_show.wav",
+      "trigger": "turn_start",
+      "title": "Arkana: Time to Spice Up This Show",
+      "turn_text": "Time to spice up this show!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "arkana_2",
+      "duelist": ["DUELIST_ARCANA_156"],
+      "wav": "arkana/i_will_make_you_suffer_twice_as_hard.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Arkana: I Will Make You Suffer Twice as Hard",
+      "turn_text": "I will make you suffer twice as hard!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "arkana_3",
+      "duelist": ["DUELIST_ARCANA_156"],
+      "wav": "arkana/dark_magic_attack.wav",
+      "trigger": "attack_card",
+      "card_id": "DARK_MAGICIAN",
+      "title": "Arkana: Dark Magic Attack!",
+      "gain_db": 10.0
+    },
+
+    {
+      "clip_id": "bonz_1",
+      "duelist": ["DUELIST_BONZ_036", "DUELIST_BONZ_060", "DUELIST_BONZ_100", "DUELIST_BONZ_113", "DUELIST_BONZ_148"],
+      "wav": "bonz/its_my_turn.wav",
+      "trigger": "turn_start",
+      "title": "Bonz: Its My Turn",
+      "turn_text": "It's my turn.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "bonz_2",
+      "duelist": ["DUELIST_BONZ_036", "DUELIST_BONZ_060", "DUELIST_BONZ_100", "DUELIST_BONZ_113", "DUELIST_BONZ_148"],
+      "wav": "bonz/oh_no.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Bonz: Oh No",
+      "turn_text": "Oh no!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "bonz_3",
+      "duelist": ["DUELIST_BONZ_036", "DUELIST_BONZ_060", "DUELIST_BONZ_100", "DUELIST_BONZ_113", "DUELIST_BONZ_148"],
+      "wav": "bonz/dragon_zombie_attacks.wav",
+      "trigger": "attack_card",
+      "card_id": "DRAGON_ZOMBIE",
+      "title": "Bonz: Dragon Zombie Attacks!",
+      "gain_db": 10.0
+    },
+
+    {
+      "clip_id": "espa_roba_1",
+      "duelist": ["DUELIST_ESPA_ROBA_064", "DUELIST_ESPA_ROBA_084", "DUELIST_ESPA_ROBA_117", "DUELIST_ESPA_ROBA_146"],
+      "wav": "espa_roba/its_my_turn.wav",
+      "trigger": "turn_start",
+      "title": "Espa Roba: Its My Turn",
+      "turn_text": "It's my turn.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "espa_roba_2",
+      "duelist": ["DUELIST_ESPA_ROBA_064", "DUELIST_ESPA_ROBA_084", "DUELIST_ESPA_ROBA_117", "DUELIST_ESPA_ROBA_146"],
+      "wav": "espa_roba/this_isnt_going_to_plan.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Espa Roba: This Isnt Going To Plan",
+      "turn_text": "This isn't going to plan!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "espa_roba_3",
+      "duelist": ["DUELIST_ESPA_ROBA_064", "DUELIST_ESPA_ROBA_084", "DUELIST_ESPA_ROBA_117", "DUELIST_ESPA_ROBA_146"],
+      "wav": "espa_roba/go_jinzo.wav",
+      "trigger": "attack_card",
+      "card_id": "JINZO",
+      "title": "Espa Roba: Go Jinzo!",
+      "gain_db": 10.0
+    },
+
+    {
+      "clip_id": "lumis_1",
+      "duelist": ["DUELIST_LUMIS_068"],
+      "wav": "lumis/its_my_turn.wav",
+      "trigger": "turn_start",
+      "title": "Lumis: Its My Turn",
+      "turn_text": "It's my turn.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "lumis_2",
+      "duelist": ["DUELIST_LUMIS_068"],
+      "wav": "lumis/you'll_pay_for_that.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Lumis: Youll Pay For That",
+      "turn_text": "You'll pay for that!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "lumis_3",
+      "duelist": ["DUELIST_LUMIS_068"],
+      "wav": "lumis/go_nuvia_attack.wav",
+      "trigger": "attack_card",
+      "card_id": "NUVIA_THE_WICKED",
+      "title": "Lumis: Go Nuvia Attack!",
+      "gain_db": 10.0
+    },
+
+    {
+      "clip_id": "umbra_1",
+      "duelist": ["DUELIST_UMBRA_069"],
+      "wav": "umbra/its_my_turn.wav",
+      "trigger": "turn_start",
+      "title": "Umbra: Its My Turn",
+      "turn_text": "It's my turn.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "umbra_2",
+      "duelist": ["DUELIST_UMBRA_069"],
+      "wav": "umbra/you_will_pay.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Umbra: You Will Pay",
+      "turn_text": "You will pay!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "umbra_3",
+      "duelist": ["DUELIST_UMBRA_069"],
+      "wav": "umbra/attack_nuvia.wav",
+      "trigger": "attack_card",
+      "card_id": "NUVIA_THE_WICKED",
+      "title": "Umbra: Attack Nuvia!",
+      "gain_db": 10.0
+    },
+
+    {
+      "clip_id": "marik_1",
+      "duelist": ["DUELIST_MARIK_158"],
+      "wav": "marik/get_ready.wav",
+      "trigger": "turn_start",
+      "title": "Marik: Get Ready",
+      "turn_text": "Get ready.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "marik_2",
+      "duelist": ["DUELIST_MARIK_158"],
+      "wav": "marik/my_game_is_only_getting_started.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Marik: My Game Is Only Getting Started",
+      "turn_text": "My game is only getting started!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "marik_3",
+      "duelist": ["DUELIST_MARIK_158"],
+      "wav": "marik/granadora_attack.wav",
+      "trigger": "attack_card",
+      "card_id": "GRANADORA",
+      "title": "Marik: Granadora Attack!",
+      "gain_db": 10.0
+    },
+
+    {
+      "clip_id": "noah_1",
+      "duelist": ["DUELIST_NOAH_134"],
+      "wav": "noah/its_my_turn.wav",
+      "trigger": "turn_start",
+      "title": "Noah: Its My Turn",
+      "turn_text": "It's my turn.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "noah_2",
+      "duelist": ["DUELIST_NOAH_134"],
+      "wav": "noah/was_that_supposed_to_hurt.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Noah: Was That Supposed To Hurt",
+      "turn_text": "Was that supposed to hurt?",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "noah_3",
+      "duelist": ["DUELIST_NOAH_134"],
+      "wav": "noah/yamata_dragon_attacks.wav",
+      "trigger": "attack_card",
+      "card_id": "YAMATA_DRAGON",
+      "title": "Noah: Yamata Dragon Attacks!",
+      "gain_db": 10.0
+    },
+
+    {
+      "clip_id": "rebecca_1",
+      "duelist": ["DUELIST_REBECCA_130"],
+      "wav": "rebecca/its_my_turn.wav",
+      "trigger": "turn_start",
+      "title": "Rebecca: Its My Turn",
+      "turn_text": "It's my turn.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "rebecca_2",
+      "duelist": ["DUELIST_REBECCA_130"],
+      "wav": "rebecca/whatever.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Rebecca: Whatever",
+      "turn_text": "Whatever.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "rebecca_3",
+      "duelist": ["DUELIST_REBECCA_130"],
+      "wav": "rebecca/attack_injection_fairy_lily.wav",
+      "trigger": "attack_card",
+      "card_id": "INJECTION_FAIRY_LILY",
+      "title": "Rebecca: Attack Injection Fairy Lily!",
+      "gain_db": 10.0
+    },
+
+    {
+      "clip_id": "strings_1",
+      "duelist": ["DUELIST_STRINGS_070"],
+      "wav": "strings/its_my_turn.wav",
+      "trigger": "turn_start",
+      "title": "Strings: Its My Turn",
+      "turn_text": "It's my turn.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "strings_2",
+      "duelist": ["DUELIST_STRINGS_070"],
+      "wav": "strings/impossible.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Strings: Impossible",
+      "turn_text": "Impossible!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "strings_3",
+      "duelist": ["DUELIST_STRINGS_070"],
+      "wav": "strings/attack_drillago.wav",
+      "trigger": "attack_card",
+      "card_id": "DRILLAGO",
+      "title": "Strings: Attack Drillago!",
+      "gain_db": 10.0
+    },
+
+    {
+      "clip_id": "serenity_1",
+      "duelist": 200,
+      "wav": "serenity/its_my_turn.wav",
+      "trigger": "turn_start",
+      "title": "Serenity: Its My Turn",
+      "turn_text": "It's my turn.",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "serenity_2",
+      "duelist": 200,
+      "wav": "serenity/just_dont_make_any_mistakes.wav",
+      "trigger": "opponent_lp_below",
+      "lp_threshold": 3000,
+      "title": "Serenity: Just Dont Make Any Mistakes",
+      "turn_text": "Just don't make any mistakes!",
+      "gain_db": 10.0
+    },
+    {
+      "clip_id": "serenity_3",
+      "duelist": 200,
+      "wav": "serenity/saint_joan_is_going_to_attack.wav",
+      "trigger": "attack_card",
+      "card_id": "ST_JOAN",
+      "title": "Serenity: Saint Joan Is Going To Attack!",
+      "gain_db": 10.0
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 #include "global.h"
 #include "common-chax.h"
 #include "mods.h"
+#include "mods_audio.h"
 #include "graveyard.h"
 #include "summon_animations.h"
 
@@ -11890,6 +11891,10 @@ void TryAttackVoicing (void) {
     case AI_ACTION_ATTACK_FACE_DOWN_WITH_TRAP:
       attackVoicing.duelistId = gDuelData.duelist.id;
       attackVoicing.cardId = gTurnZones[row2][col2]->id;
+#if MOD_CUSTOM_VOICES
+      if (TryModAttackVoice(attackVoicing.cardId))
+        break;
+#endif
       PlayMatchingAttackVoicing(&attackVoicing);
       break;
     case 23:

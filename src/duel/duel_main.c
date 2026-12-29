@@ -1,5 +1,6 @@
 #include "global.h"
 #include "mods.h"
+#include "mods_audio.h"
 #include "ui_mods.h"
 #include "mods.h"
 #include "duel_mods.h"
@@ -224,9 +225,19 @@ void ResetDuelTextData (struct DuelText* arg0) {
 }
 
 static void OpponentTurnTextAndVoice (void) {
+#if MOD_CUSTOM_VOICES
+  const u8 *line = ModTurnText();
+
+  if (!TryModTurnVoice())
+#endif
   TryPlayingMyTurnVoice();
 #if MOD_VOICE_PORTRAITS
   ShowVoicePortrait();
+#endif
+#if MOD_CUSTOM_VOICES
+  if (line != NULL)
+    DisplayDuelTextStringWithCards((u8 *)line, 0, 0, 0, 0);
+  else
 #endif
   DisplayDuelTextStringWithCards(gMyTurnStrings[gDuelData.opponent], 0, 0, 0, 0);
 }
