@@ -105,6 +105,9 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_TITLE_VIDEO` | Five idle seconds on the title screen play the intro video; START skips it. The player and video are a 3.5 MB program in the upper half (`tools/mods/build_intro_video.py`). | `enable_title_screen_video` |
 | `MOD_SUMMON_ANIMATIONS` | Summoning a signature monster from the hand (Blue-Eyes, Red-Eyes, Dark Magician, Jinzo, the god cards and a few more) slides its full art across the board. Not in link duels. Yubel's popup comes with custom cards. | `enable_summon_animations` |
 | `MOD_EXPANDED_GRAVEYARD` | Each graveyard keeps up to 40 monsters instead of one, so taking the top card uncovers the next. In the duel B menu, SELECT lists yours and START the opponent's. | `expand_graveyard` |
+| `MOD_CUSTOM_VOICES` | Many opponents speak a new line on their turn and some on an attack, with the line in the textbox. The music dips while they talk. Clips are in `tools/mods/voice_manifest.json`; `tools/mods/build_audio.py` turns the `old-mods` WAVs into `sound/mods/`. | custom voices |
+| `MOD_CUSTOM_MUSIC` | Extra tracks (`tools/mods/music_manifest.json`), heard from the debug menu. | custom music |
+| `MOD_DEBUG_MENU` | R on the overworld, facing no one: start a duel, warp to a map, play music and voice clips, look at portraits and the full-art scenes. A debug duel pays out like any other. | `enable_debug_menu` |
 `documentation/` and `.claude/` are copied from `old-mods` and describe it
 except where a page says otherwise.
 
@@ -114,5 +117,7 @@ except where a page says otherwise.
 banishes a card, so the zone would stay empty.
 
 Everything else on `old-mods`: the rest of `configs/runtime.c`, custom cards and
-card effects, AI changes, custom events, maps, art, music, voices and the debug
-menu. The new-game mods apply only to a new save. The save format is unchanged.
+card effects, AI changes, custom events, maps and art. The debug menu's sprite,
+reaction, cursor and scene viewers, match setter, AI mode, rulesets, deck
+presets, timed duels, mechanics scenes, runtime config and save anywhere are
+also not ported. The new-game mods apply only to a new save. The save format is unchanged.

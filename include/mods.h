@@ -43,6 +43,9 @@
 #define MOD_TITLE_VIDEO              1 /* a video after 5 idle seconds on the title */
 #define MOD_SUMMON_ANIMATIONS        1 /* full art when a signature monster is summoned */
 #define MOD_EXPANDED_GRAVEYARD       1 /* graveyards keep every monster; SELECT/START in the duel B menu */
+#define MOD_CUSTOM_VOICES            1 /* opponents speak the old mods' duel clips */
+#define MOD_CUSTOM_MUSIC             1 /* extra music tracks */
+#define MOD_DEBUG_MENU               1 /* R on the overworld */
 #else
 #define MOD_FASTER_WALKING 0
 #define MOD_SKIP_OPENING 0
@@ -80,6 +83,9 @@
 #define MOD_TITLE_VIDEO 0
 #define MOD_SUMMON_ANIMATIONS 0
 #define MOD_EXPANDED_GRAVEYARD 0
+#define MOD_CUSTOM_VOICES 0
+#define MOD_CUSTOM_MUSIC 0
+#define MOD_DEBUG_MENU 0
 #endif
 
 #define MOD_WALK_STEPS 2

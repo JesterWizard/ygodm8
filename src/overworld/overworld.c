@@ -1,6 +1,11 @@
 #include "global.h"
 #include "packed_data.h"
 #include "mods.h"
+#include "debug_menu.h"
+
+#if MOD_DEBUG_MENU
+extern u8 gDebugWarp;
+#endif
 #include "ui_mods.h"
 #include <limits.h>
 
@@ -382,6 +387,12 @@ void OverworldMain (void) {
     if (!(gOverworld.flags & OVERWORLD_FLAG_MAP_TRANSITION)) {
       PlayOverworldMusic();
       OverworldProcessInput();
+#if MOD_DEBUG_MENU
+      if (gDebugWarp) {
+        gDebugWarp = FALSE;
+        continue;
+      }
+#endif
       InitiateScript(gOverworld.exitScripts[gOverworld.map.connectionIndex]);
     }
   } while (!(gOverworld.flags & OVERWORLD_FLAG_EXIT_OVERWORLD));
@@ -611,6 +622,26 @@ static void OverworldProcessInput (void) {
         RefreshOverworldSpritesAfterMovement();
         break;
       case TRY_DUELING:
+#if MOD_DEBUG_MENU
+      {
+        s32 choice = TryDebugMenu();
+
+        if (choice != DEBUG_MENU_NOT_OPENED) {
+          if (choice == DEBUG_MENU_CLOSED) {
+            OverworldLoadGraphics_inline();
+            PlayOverworldMusic();
+          } else {
+            /* Leave this map as a script's warp does, without its exit script. */
+            gOverworld.map.nextMapId = choice;
+            gOverworld.map.nextMapState = 0;
+            gOverworld.map.nextConnection = 0;
+            gOverworld.flags |= OVERWORLD_FLAG_MAP_TRANSITION;
+            gDebugWarp = TRUE;
+          }
+          break;
+        }
+      }
+#endif
         TryDueling();
         RefreshOverworldSpritesWithoutAnimation();
         break;
