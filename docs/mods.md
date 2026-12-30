@@ -112,7 +112,7 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_CUSTOM_MUSIC` | Extra tracks (`tools/mods/music_manifest.json`), heard from the debug menu. | custom music |
 | `MOD_DEBUG_MENU` | R on the overworld, facing no one, opens the [glass-panel debug menu](../documentation/debug-menu.md): music, portrait, sprite, reaction, graphic and voice viewers, map teleport, scene viewer, match setter, cursor viewer, start a duel, AI both sides, rulesets, deck presets, timed duels, mechanics tutorials, card animations on or off, a switch for each mod (Runtime Config), save anywhere. A debug duel pays out like any other. | `enable_debug_menu` |
 | `MOD_NO_TRIBUTES` | Summon any monster without tributes (not in link duels). Off until Runtime Config turns it on. | `ignore_tribute_requirements` |
-| `MOD_HQ_MIXER` | [ipatix's sound mixer](../documentation/m4a-hq-mixer.md), run from IWRAM with its own buffer, for cleaner WAV playback. | new in this list |
+| `MOD_HQ_MIXER` | [ipatix's sound mixer](../documentation/m4a-hq-mixer.md), run from IWRAM with its own buffer, for cleaner WAV playback. | HQ mixer |
 | `MOD_RETURN_HOME` | Losing an overworld duel you would otherwise retry from the title screen sends you home instead. | `return_home_after_defeat` |
 | `MOD_DECK_TO_TRUNK` | A new game also puts one copy of each starting deck card in the trunk. `old-mods` had the switch but no code for it. | `add_all_cards_in_deck_to_trunk` |
 | `MOD_THOUGHT_BUBBLES` | L on the overworld shows a [thought bubble](../documentation/thought-bubbles.md) for the latest story event. | `enable_world_map_thought_bubbles` |
