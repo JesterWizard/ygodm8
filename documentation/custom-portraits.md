@@ -2,6 +2,13 @@
 
 ---
 
+## On the mods branch
+
+Gated by `MOD_PLAYER_PORTRAIT`: `src/mods/player_portrait.c` draws
+`graphics/mods/portraits/player.png` for `PORTRAIT_PLAYER`. Its only users on
+`old-mods` were rewritten event scripts, which are not ported, so no dialogue
+shows it yet.
+
 ## Index
 
 - [Introduction](#introduction)

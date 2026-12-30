@@ -2,6 +2,15 @@
 
 ---
 
+## On the mods branch
+
+Gated by `MOD_NEW_MAPS` ("Graveyard Map"; needs `PACK_DATA`). One map is ported,
+the graveyard north of the back alley (location 61). The rest of this page
+describes the `old-mods` pipeline, which is not here: the map's tiles, tilemaps,
+palette and collision are `graphics/mods/maps/graveyard/*.bin`, packed by
+`tools/mods/pack_rom_data.py`, and its objects and exits are in
+`src/mods/new_maps.c`.
+
 ## Index
 
 - [Introduction](#introduction)

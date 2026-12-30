@@ -11,6 +11,10 @@ default), `make MODS=1` builds, and the shift checks pass
 (`tools/decomp/shiftable/gap_test.py`, `pointer_audit.py`). No numeric ROM
 addresses; RAM goes through `asm/ram_map*.s`.
 
+Ported since this was written: the HQ mixer, return home after defeat, the
+starting deck in the trunk, thought bubbles, boot screens, the player portrait,
+the graveyard map, three decks and the casino. See [mods.md](mods.md).
+
 ## Phase 0 — Foundations, no behaviour change
 
 1. **Manifests in, inert.** Bring over the data sources as references under

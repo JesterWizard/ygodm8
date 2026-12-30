@@ -2,6 +2,19 @@
 
 ---
 
+## On the mods branch
+
+Gated by `MOD_CASINO` ("Casino"). The code is `src/mods/casino.c` (screen,
+stakes, both games) and `src/mods/casino_scripts.c`, which swaps the retail
+dealer and patron scripts for its own as they start (`InitiateScript`). SPECIAL
+36 and 37 are handled in `src/overworld/script_commands2.c`. Differences from
+`old-mods`:
+
+- The stake menu and the tables are drawn on a plain green screen.
+- The result, and a card won or lost, show on the table instead of in an
+  overworld textbox. A or B leaves the table.
+- Blackjack takes at most six cards a hand.
+
 ## Index
 
 - [Introduction](#introduction)

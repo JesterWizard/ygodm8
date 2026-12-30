@@ -1,5 +1,12 @@
 # Multiple player decks
 
+## On the mods branch
+
+Gated by `MOD_MULTIPLE_DECKS` ("Three Decks" in Runtime Config). The sections
+below describe `old-mods`; here the code is `src/mods/player_decks.c` and
+`src/mods/start_menu_decks.inc`. The retail save holds the active deck, and
+`src/mods/extra_save.c` keeps the other two and which one is active.
+
 ## Index
 
 - [Introduction](#introduction)

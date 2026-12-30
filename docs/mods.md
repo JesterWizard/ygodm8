@@ -112,6 +112,15 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_CUSTOM_MUSIC` | Extra tracks (`tools/mods/music_manifest.json`), heard from the debug menu. | custom music |
 | `MOD_DEBUG_MENU` | R on the overworld, facing no one, opens the [glass-panel debug menu](../documentation/debug-menu.md): music, portrait, sprite, reaction, graphic and voice viewers, map teleport, scene viewer, match setter, cursor viewer, start a duel, AI both sides, rulesets, deck presets, timed duels, mechanics tutorials, card animations on or off, a switch for each mod (Runtime Config), save anywhere. A debug duel pays out like any other. | `enable_debug_menu` |
 | `MOD_NO_TRIBUTES` | Summon any monster without tributes (not in link duels). Off until Runtime Config turns it on. | `ignore_tribute_requirements` |
+| `MOD_HQ_MIXER` | [ipatix's sound mixer](../documentation/m4a-hq-mixer.md), run from IWRAM with its own buffer, for cleaner WAV playback. | new in this list |
+| `MOD_RETURN_HOME` | Losing an overworld duel you would otherwise retry from the title screen sends you home instead. | `return_home_after_defeat` |
+| `MOD_DECK_TO_TRUNK` | A new game also puts one copy of each starting deck card in the trunk. `old-mods` had the switch but no code for it. | `add_all_cards_in_deck_to_trunk` |
+| `MOD_THOUGHT_BUBBLES` | L on the overworld shows a [thought bubble](../documentation/thought-bubbles.md) for the latest story event. | `enable_world_map_thought_bubbles` |
+| `MOD_BOOT_SCREENS` | Our own [boot splashes](../documentation/opening-screens.md). | `enable_custom_opening_screens` |
+| `MOD_PLAYER_PORTRAIT` | A [portrait](../documentation/custom-portraits.md) for the player in dialogue; nothing uses it until the custom events are ported. | custom portraits |
+| `MOD_NEW_MAPS` | The [graveyard map](../documentation/custom-maps.md), north of the back alley. | custom maps |
+| `MOD_MULTIPLE_DECKS` | [Three decks](../documentation/multiple-decks.md) in the start menu. | `enable_multiple_decks` |
+| `MOD_CASINO` | [Blackjack and Concentration](../documentation/domino-boat-casino.md) with the dealer and patron on the Domino Boat. | `enable_casino_minigames` |
 
 `documentation/` and `.claude/` are copied from `old-mods` and describe it
 except where a page says otherwise.
@@ -123,8 +132,9 @@ Sequenced in [mods-porting-plan.md](mods-porting-plan.md).
 `enable_removed_from_play_zone` waits for the custom cards: no retail effect
 banishes a card, so the zone would stay empty.
 
-Everything else on `old-mods`: the rest of `configs/runtime.c`, custom cards and
-card effects, AI changes, custom events, maps and art. Of the debug menu, 15 deck
+Everything else on `old-mods`: the rest of `configs/runtime.c` (including hands
+of more than five cards), custom cards and card effects, AI changes, custom
+events, the other map changes and art. Of the debug menu, 15 deck
 presets built on custom cards and the screenshot test boards are not ported. The
 new-game mods apply only to a new save. The retail save data is unchanged;
 `src/mods/extra_save.c` keeps some mod state after it, and

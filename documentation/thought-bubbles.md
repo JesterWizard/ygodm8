@@ -2,6 +2,13 @@
 
 ---
 
+## On the mods branch
+
+Gated by `MOD_THOUGHT_BUBBLES` ("Thought Bubbles"): L on the overworld shows or
+hides the bubble for the latest story event. The code is
+`src/mods/thought_bubbles.c` and the pictures are
+`graphics/mods/thought_bubbles/`.
+
 ## Index
 
 - [Introduction](#introduction)
