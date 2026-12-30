@@ -3,7 +3,7 @@
   "song_id_base": 0,
   "notes": [
     "song_id_base: 0 = auto (CUSTOM_VOICE_SONG_ID_MAX + 1). IDs must stay below 800 for PlayMusic().",
-    "wav: path relative to src_custom/assets/music/.",
+    "wav: path relative to sound/mods/wav/music/.",
     "loop: when true (default), the track loops via m4a GOTO (0xB2) after a tied note.",
     "codec: dpcm (default, compressed) or pcm8 (uncompressed fallback).",
     "gain_db: optional per-track loudness boost/cut in dB before peak normalization.",
