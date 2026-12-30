@@ -93,6 +93,7 @@ ROM_BASE_STAMP := $(BUILD_DIR)/rom_base.txt
 C_SRCS := $(wildcard $(C_SUBDIR)/*.c $(C_SUBDIR)/*/*.c $(C_SUBDIR)/*/*/*.c)
 ifeq ($(MODS),1)
 CPPFLAGS += -DMODS
+ASFLAGS  += --defsym MODS=1
 else
 C_SRCS := $(filter-out $(C_SUBDIR)/mods/%,$(C_SRCS))
 endif
@@ -107,7 +108,8 @@ endif
 C_OBJS := $(patsubst $(C_SUBDIR)/%.c,$(C_BUILDDIR)/%.o,$(C_SRCS))
 
 RAM_MAP_FRAGMENTS := $(ASM_SUBDIR)/ram_map_iwram.s $(ASM_SUBDIR)/ram_map_ewram.s $(ASM_SUBDIR)/ram_map_sram.s
-ASM_SRCS := $(filter-out $(RAM_MAP_FRAGMENTS) $(ASM_SUBDIR)/m4a_hq_mixer.s,$(wildcard $(ASM_SUBDIR)/*.s))
+# The HQ sound mixer (asm/m4a_hq_mixer.s) is a mod.
+ASM_SRCS := $(filter-out $(RAM_MAP_FRAGMENTS) $(if $(filter 1,$(MODS)),,$(ASM_SUBDIR)/m4a_hq_mixer.s),$(wildcard $(ASM_SUBDIR)/*.s))
 ASM_OBJS := $(patsubst $(ASM_SUBDIR)/%.s,$(ASM_BUILDDIR)/%.o,$(ASM_SRCS))
 
 DATA_ASM_SRCS := $(wildcard $(DATA_ASM_SUBDIR)/*.s)

@@ -1,4 +1,6 @@
 #include "global.h"
+#include "mods.h"
+#include "m4a_hq_mixer.h"
 
 extern struct MusicPlayer gMusicPlayerInfoTable[];
 
@@ -183,6 +185,9 @@ void m4aSoundInit (void)
   src = (u32)SoundMainRAM;
   mask = -2;
   CpuSet((const void *)(src & mask), (void *)gSoundMainIwramCopy, 0x04000100);
+#if MOD_HQ_MIXER
+  CpuSet(M4aHqMixerIwramStart, MixerBuffer, 0x04000000 | ((MixerSize + 3) / 4));
+#endif
   SoundInit((void *)0x020245C0);
   MPlayExtender((void *)0x02025600);
   m4aSoundMode(0x0097FC00);
