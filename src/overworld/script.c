@@ -4,6 +4,7 @@
 #include "mods.h"
 #include "ui_mods.h"
 #include "common-chax.h"
+#include "casino.h"
 
 static void RunScriptLoop (struct ScriptCtx*);
 void ExecuteScriptCommand (struct ScriptCtx *);
@@ -31,6 +32,9 @@ extern u16 gNewButtons;
 
 void InitiateScript (struct Script *script) {
   struct ScriptCtx scriptCtx;
+#if MOD_CASINO
+  script = CasinoMapScript(script);
+#endif
   scriptCtx.portraitId = PORTRAIT_NONE;
   scriptCtx.pointer = 0;
   scriptCtx.choiceSelection = 0;

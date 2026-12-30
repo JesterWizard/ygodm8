@@ -33,4 +33,8 @@ void LoadListCursorPalette(void);
 void WaitForListRelease(u16 button);
 void CloseListScreen(u16 button);
 
+/* The eye's 16x16 tiles (two rows of 64 bytes) and its eight colours. */
+extern const u8 gListCursorTiles[];
+extern const u16 gListCursorPalette[];
+
 #endif
