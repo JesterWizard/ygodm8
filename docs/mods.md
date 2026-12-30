@@ -118,6 +118,8 @@ except where a page says otherwise.
 
 ## Not ported yet
 
+Sequenced in [mods-porting-plan.md](mods-porting-plan.md).
+
 `enable_removed_from_play_zone` waits for the custom cards: no retail effect
 banishes a card, so the zone would stay empty.
 
