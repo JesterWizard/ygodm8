@@ -29,6 +29,8 @@ const struct ModSettingRow gModSettingRows[SETTING_COUNT] = {
   ROW(SURRENDER, "Surrender", "In the duel B menu"),
   ROW(START_TO_WIN, "START Wins Duel", "START on the board wins at once"),
   ROW(NO_TRIBUTES, "No Tributes", "Summon anything without tributes"),
+  ROW(RETURN_HOME, "Return Home", "A lost duel sends you home"),
+  ROW(THOUGHT_BUBBLES, "Thought Bubbles", "L shows what you are thinking"),
   ROW(EXPANDED_GRAVEYARD, "Full Graveyards", "Graveyards keep every monster"),
   ROW(OPPONENT_HAND_SCROLL, "Opponent's Hand", "Scroll up to the opponent's hand"),
   ROW(NO_VISUAL_SCANNER, "No Scanner", "No effect scanner, faster scrolling"),
@@ -43,6 +45,9 @@ const struct ModSettingRow gModSettingRows[SETTING_COUNT] = {
   ROW(FASTER_WALKING, "Faster Walking", "Double walking speed"),
   ROW(DUEL_ICON, "Duel Icons", "Marks people you can duel"),
   ROW(SHINY_ZONES, "Shiny Zones", "Sparkling cards on the ground"),
+  ROW(MULTIPLE_DECKS, "Three Decks", "Deck 1, 2 and 3 in the menu"),
+  ROW(CASINO, "Casino", "Card games on the Domino Boat"),
+  ROW(NEW_MAPS, "Graveyard Map", "North of the Maiden's Garden"),
   ROW(DECK_VIEWER, "Deck Viewer", "START facing a duelist"),
   ROW(ANTE_VIEWER, "Ante Viewer", "SELECT facing a duelist"),
   ROW(ANTE_LAST_COPY, "Ante Last Copy", "Lets your only copy be the ante"),
@@ -55,12 +60,14 @@ const struct ModSettingRow gModSettingRows[SETTING_COUNT] = {
   ROW(SELL_LAST_COPY, "Sell Last Copy", "The shop buys your only copy"),
   ROW(SHOP_PACKS, "Shop Packs", "R in the shop shows card packs"),
   ROW(PASSWORD_FEEDBACK, "Password Popup", "Wrong passwords cost nothing"),
+  ROW(BOOT_SCREENS, "Boot Screens", "New pictures at power on"),
   ROW(CUSTOM_TITLE, "Custom Title", "The new title screen picture"),
   ROW(TITLE_VIDEO, "Title Video", "Plays when the title is left idle"),
   ROW(SKIP_OPENING, "Skip Opening", "For the next new game"),
   ROW(MAX_DUELIST_LEVEL, "Max Level", "For the next new game"),
   ROW(MAX_DECK_CAPACITY, "Max Capacity", "For the next new game"),
   ROW(THREE_COPIES, "3 of Every Card", "For the next new game"),
+  ROW(DECK_TO_TRUNK, "Deck in Trunk", "For the next new game"),
 };
 
 static void SetDefaults(void) {

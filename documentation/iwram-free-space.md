@@ -1,5 +1,12 @@
 # IWRAM Free Space Map
 
+## On the mods branch
+
+Under `MODS` the `_kernel_malloc` region starts at `0x03007000`, not
+`0x03007E00`: everything above it is left to the stack. Starting at
+`0x03007E00` let allocations overlap the stack and rebooted the game after the
+boot screens.
+
 ## Introduction
 
 The game uses on-chip work RAM, or IWRAM, as a mix of fixed globals, stack, interrupt state, and temporary buffers.

@@ -2,6 +2,14 @@
 
 ---
 
+## On the mods branch
+
+Gated by `MOD_BOOT_SCREENS` ("Boot Screens"): `src/mods/boot_screens.c` shows
+`graphics/mods/boot_screens/screen_1.png` to `screen_3.png`, called from
+`src/copyright_screens.c`. The three pictures are the placeholders from
+`old-mods`, which are identical. The title screen and intro video are
+`MOD_CUSTOM_TITLE` and `MOD_TITLE_VIDEO`.
+
 ## Index
 
 - [Introduction](#introduction)

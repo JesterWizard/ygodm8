@@ -1,4 +1,6 @@
 #include "global.h"
+#include "mod_settings.h"
+#include "ui_mods.h"
 
 static void LoadCopyrightScreensGfx (void);
 static void EmptyFunc_8026BA4 (void);
@@ -44,6 +46,12 @@ extern u16 gPaletteBlockA[];
 
 void CopyrightScreensMain (void) {
   u8 i;
+#if MOD_BOOT_SCREENS
+  if (MOD_ON(BOOT_SCREENS)) {
+    ShowBootScreens();
+    return;
+  }
+#endif
   LoadCopyrightScreensGfx();
   SetVBlankCallback(VBlankCbLicensedByNintendoScreen);
   WaitForVBlank();

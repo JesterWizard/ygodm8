@@ -14,7 +14,7 @@
 
 | File | Region |
 |------|--------|
-| `asm/ram_map_iwram.s` | IWRAM (`0x03001678`–`0x03007E00`) |
+| `asm/ram_map_iwram.s` | IWRAM (`0x03001678`–`0x03007E00`; `0x03007000` under `MODS`, above which is stack) |
 | `asm/ram_map_ewram.s` | EWRAM (`0x02025840`–`0x02040000`) |
 | `asm/ram_map_sram.s` | Flash/SRAM (`0x0E000000`–`0x0E008000`) |
 

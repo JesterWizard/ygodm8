@@ -397,6 +397,12 @@ void TryDueling (void) {
   LoadObjectCurrentSpriteFrame(objId);
   RefreshOverworldSpritesAfterMovement();
   LoadObjVRAM();
+#if MOD_RETURN_HOME
+  if (MOD_ON(RETURN_HOME)) {
+    StartDuelScriptReturningHome(gOverworld.objects[objId].scriptR);
+    return;
+  }
+#endif
   InitiateScript(gOverworld.objects[objId].scriptR);
 }
 

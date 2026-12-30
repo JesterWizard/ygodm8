@@ -5,7 +5,7 @@
 #include "list_screen.h"
 #include "text.h"
 
-#if MOD_ANTE_VIEWER || MOD_DEBUG_MENU
+#if MOD_ANTE_VIEWER || MOD_DEBUG_MENU || MOD_CASINO
 
 #define TEXT_BLOCKS  (LIST_CHARS / 2)
 #define ROW_TILES    (TEXT_BLOCKS * 4)
@@ -61,7 +61,7 @@ void WaitForVBlank(void);
 void LZ77UnCompWram(const void *src, void *dest);
 
 /* From the old mods' cursor_eye.png. */
-static const u8 sCursorTiles[] = {
+const u8 gListCursorTiles[] = {
   0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x11,
   0x00, 0x00, 0x11, 0x22, 0x10, 0x11, 0x26, 0x77, 0x51, 0x27, 0x32, 0x62,
   0x21, 0x33, 0x56, 0x35, 0x14, 0x56, 0x11, 0x72, 0x00, 0x00, 0x00, 0x00,
@@ -74,7 +74,7 @@ static const u8 sCursorTiles[] = {
   0x62, 0x11, 0x44, 0x04, 0x11, 0x44, 0x00, 0x00, 0x44, 0x00, 0x00, 0x00,
   0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
-static const u16 sCursorPalette[] = {
+const u16 gListCursorPalette[] = {
   0x0000, 0x110C, 0x133E, 0x27BF, 0x08A7, 0x0DB1, 0x1278, 0x67BE,
 };
 
@@ -115,7 +115,7 @@ static void BlankScreen(void) {
 }
 
 void LoadListCursorPalette(void) {
-  CpuCopy16(sCursorPalette, gPaletteBuffer + 256 + CURSOR_PAL * 16, sizeof(sCursorPalette));
+  CpuCopy16(gListCursorPalette, gPaletteBuffer + 256 + CURSOR_PAL * 16, sizeof(gListCursorPalette));
 }
 
 void OpenListScreen(void) {
@@ -134,8 +134,8 @@ void OpenListScreen(void) {
   gPaletteBuffer[GOLD_PAL * 16 + 1] = 0x031F;
   LoadListCursorPalette();
   /* The cursor is 16x16 in 2D-mapped OBJ memory. */
-  CpuCopy16(sCursorTiles, gBgVram.cbb4, 64);
-  CpuCopy16(sCursorTiles + 64, gBgVram.cbb4 + 32 * 32, 64);
+  CpuCopy16(gListCursorTiles, gBgVram.cbb4, 64);
+  CpuCopy16(gListCursorTiles + 64, gBgVram.cbb4 + 32 * 32, 64);
   LoadVRAM();
 
   /* The first ShowListFrame turns the display on, with the names drawn. */

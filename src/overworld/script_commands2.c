@@ -1,6 +1,7 @@
 #include "global.h"
 #include "mods.h"
 #include "mod_settings.h"
+#include "casino.h"
 
 extern u8* gStringTilePtrs;
 extern u8 gScriptNameBuffer[];
@@ -825,6 +826,21 @@ void CmdSpecialCommand (u8 arg0, struct ScriptCtx* script) {
 #endif
       RemoveMoney(1000); // password terminal activation?
       break;
+#if MOD_CASINO
+    case CASINO_SPECIAL_BLACKJACK:
+    case CASINO_SPECIAL_CONCENTRATION:
+      if (!MOD_ON(CASINO))
+        break;
+      PlayMusic(SFX_TRANSITION_OVERWORLD_TO_ANTE);
+      MosaicEffect();
+      if (arg0 == CASINO_SPECIAL_BLACKJACK)
+        CasinoBlackjack();
+      else
+        CasinoConcentration();
+      OverworldLoadGraphics();
+      PlayOverworldMusic();
+      break;
+#endif
   }
 }
 

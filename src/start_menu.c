@@ -1,6 +1,13 @@
 #include "global.h"
 #include "debug_tools.h"
 #include "mods.h"
+#include "mod_settings.h"
+#include "ui_mods.h"
+
+#if MOD_MULTIPLE_DECKS
+static void DecksMenuInit (void);
+static void DecksMenuMain (void);
+#endif
 
 
 static void LoadStartMenuGraphics (void);
@@ -42,6 +49,12 @@ void ClearGraphicsBuffers (void);
 
 static void StartMenuMain (void) {
   u8 cursorState = 0;
+#if MOD_MULTIPLE_DECKS
+  if (MOD_ON(MULTIPLE_DECKS)) {
+    DecksMenuMain();
+    return;
+  }
+#endif
   while (1) {
     if (gNewButtons & B_BUTTON) {
       if (!IsPlayerDeckFull()) {
@@ -245,6 +258,12 @@ static void ApplyBlendAndWaitForButtonPress (void) {
 }
 
 static void InitStartMenuData (void) {
+#if MOD_MULTIPLE_DECKS
+  if (MOD_ON(MULTIPLE_DECKS)) {
+    DecksMenuInit();
+    return;
+  }
+#endif
   LoadStartMenuGraphics();
   InitTrunkData();
   InitDeckData();
@@ -255,4 +274,8 @@ static void InitStartMenuData (void) {
 void StartMenuWindowsVBlank (void) {
   VBlankCbStartMenuDisplay();
 }
+#endif
+
+#if MOD_MULTIPLE_DECKS
+#include "mods/start_menu_decks.inc"
 #endif

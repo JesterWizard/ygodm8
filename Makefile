@@ -93,6 +93,7 @@ ROM_BASE_STAMP := $(BUILD_DIR)/rom_base.txt
 C_SRCS := $(wildcard $(C_SUBDIR)/*.c $(C_SUBDIR)/*/*.c $(C_SUBDIR)/*/*/*.c)
 ifeq ($(MODS),1)
 CPPFLAGS += -DMODS
+ASFLAGS  += --defsym MODS=1
 else
 C_SRCS := $(filter-out $(C_SUBDIR)/mods/%,$(C_SRCS))
 endif
@@ -107,7 +108,8 @@ endif
 C_OBJS := $(patsubst $(C_SUBDIR)/%.c,$(C_BUILDDIR)/%.o,$(C_SRCS))
 
 RAM_MAP_FRAGMENTS := $(ASM_SUBDIR)/ram_map_iwram.s $(ASM_SUBDIR)/ram_map_ewram.s $(ASM_SUBDIR)/ram_map_sram.s
-ASM_SRCS := $(filter-out $(RAM_MAP_FRAGMENTS) $(ASM_SUBDIR)/m4a_hq_mixer.s,$(wildcard $(ASM_SUBDIR)/*.s))
+# The HQ sound mixer (asm/m4a_hq_mixer.s) is a mod.
+ASM_SRCS := $(filter-out $(RAM_MAP_FRAGMENTS) $(if $(filter 1,$(MODS)),,$(ASM_SUBDIR)/m4a_hq_mixer.s),$(wildcard $(ASM_SUBDIR)/*.s))
 ASM_OBJS := $(patsubst $(ASM_SUBDIR)/%.s,$(ASM_BUILDDIR)/%.o,$(ASM_SRCS))
 
 DATA_ASM_SRCS := $(wildcard $(DATA_ASM_SUBDIR)/*.s)
@@ -328,7 +330,7 @@ $(DATA_ASM_BUILDDIR)/%.o: $(DATA_ASM_SUBDIR)/%.s baserom.gba
 	$(AS) $(ASFLAGS) $< -o $@
 
 ifeq ($(PACK_DATA),1)
-$(BUILD_DIR)/packed/data.s: tools/mods/pack_rom_data.py $(OVERWORLD_ENTITY_TILES) src/overworld/entities/entities.c data/data4.s data/data6.s baserom.gba | tools-rules
+$(BUILD_DIR)/packed/data.s: tools/mods/pack_rom_data.py $(wildcard graphics/mods/maps/graveyard/*.bin) $(OVERWORLD_ENTITY_TILES) src/overworld/entities/entities.c data/data4.s data/data6.s baserom.gba | tools-rules
 	@mkdir -p $(dir $@)
 	python3 tools/mods/pack_rom_data.py $@
 
@@ -343,6 +345,27 @@ CURSOR_PNGS := $(wildcard graphics/mods/cursors/*.png)
 $(C_BUILDDIR)/mods/menu_cursor.o: $(CURSOR_PNGS:.png=.4bpp) $(CURSOR_PNGS:.png=.gbapal)
 graphics/mods/title_screen.8bpp.lz: graphics/mods/title_screen.8bpp | tools-rules
 	tools/gbagfx/gbagfx $< $@
+BUBBLE_PNGS := $(wildcard graphics/mods/thought_bubbles/*/thought.png)
+$(C_BUILDDIR)/mods/thought_bubbles.o: $(BUBBLE_PNGS:.png=.lz) $(BUBBLE_PNGS:.png=.gbapal)
+BOOT_PNGS := $(wildcard graphics/mods/boot_screens/*.png)
+$(C_BUILDDIR)/mods/boot_screens.o: $(BOOT_PNGS:.png=.8bpp.lz) $(BOOT_PNGS:.png=.gbapal)
+graphics/mods/boot_screens/%.8bpp: graphics/mods/boot_screens/%.png | tools-rules
+	tools/gbagfx/gbagfx $< $@ -num_tiles 600
+graphics/mods/boot_screens/%.8bpp.lz: graphics/mods/boot_screens/%.8bpp | tools-rules
+	tools/gbagfx/gbagfx $< $@
+$(C_BUILDDIR)/mods/player_portrait.o: graphics/mods/portraits/player.8bpp.lz graphics/mods/portraits/player.gbapal
+graphics/mods/portraits/player.8bpp.lz: graphics/mods/portraits/player.png tools/mods/offset_portrait_8bpp.py | tools-rules
+	tools/gbagfx/gbagfx $< graphics/mods/portraits/player.8bpp
+	python3 tools/mods/offset_portrait_8bpp.py graphics/mods/portraits/player.8bpp graphics/mods/portraits/player.shifted.8bpp
+	tools/gbagfx/gbagfx graphics/mods/portraits/player.shifted.8bpp $@
+$(C_BUILDDIR)/mods/new_maps.o: graphics/mods/maps/graveyard/tiles.lz graphics/mods/maps/graveyard/palette.bin
+graphics/mods/maps/graveyard/tiles.lz: graphics/mods/maps/graveyard/tiles.bin | tools-rules
+	tools/gbagfx/gbagfx $< $@
+# Two 64x64 objects' tiles, laid out as they sit in OBJ memory, then LZ77.
+graphics/mods/thought_bubbles/%.lz: graphics/mods/thought_bubbles/%.png tools/mods/repack_128x64_obj.py | tools-rules
+	tools/gbagfx/gbagfx $< $(@:.lz=.4bpp)
+	python3 tools/mods/repack_128x64_obj.py $(@:.lz=.4bpp) $(@:.lz=.obj.4bpp)
+	tools/gbagfx/gbagfx $(@:.lz=.obj.4bpp) $@
 endif
 
 $(C_BUILDDIR)/card.o: $(CARD_RENDER_ASSETS)

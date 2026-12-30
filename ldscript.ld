@@ -1278,6 +1278,7 @@ SECTIONS
     {
         src/mods?*.o(EXCLUDE_FILE(src/mods/upper?*.o) .text EXCLUDE_FILE(src/mods/upper?*.o) .rodata);
         packed?*.o(.rodata);
+        asm/m4a_hq_mixer.o(.text .rodata);
     }
     . = MAX(., ROM_BASE + 0x01000000);
     .mods_upper :

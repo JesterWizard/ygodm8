@@ -43,10 +43,18 @@
 #define MOD_TITLE_VIDEO              1 /* a video after 5 idle seconds on the title */
 #define MOD_SUMMON_ANIMATIONS        1 /* full art when a signature monster is summoned */
 #define MOD_EXPANDED_GRAVEYARD       1 /* graveyards keep every monster; SELECT/START in the duel B menu */
+#define MOD_HQ_MIXER                 1 /* ipatix mixer, run from IWRAM */
 #define MOD_CUSTOM_VOICES            1 /* opponents speak the old mods' duel clips */
 #define MOD_CUSTOM_MUSIC             1 /* extra music tracks */
 #define MOD_DEBUG_MENU               1 /* R on the overworld */
 #define MOD_NO_TRIBUTES              1 /* summon without tributes; off until chosen in the debug menu */
+#define MOD_RETURN_HOME              1 /* losing an overworld duel sends you home */
+#define MOD_THOUGHT_BUBBLES          1 /* L on the overworld shows the player's thought */
+#define MOD_BOOT_SCREENS             1 /* our own pictures in place of the boot splashes */
+#define MOD_PLAYER_PORTRAIT          1 /* PORTRAIT_PLAYER for dialogue scripts */
+#define MOD_MULTIPLE_DECKS           1 /* three decks in the start menu */
+#define MOD_DECK_TO_TRUNK            1 /* new games also put the starting deck in the trunk */
+#define MOD_CASINO                   1 /* blackjack and Concentration on the Domino Boat */
 #else
 #define MOD_FASTER_WALKING 0
 #define MOD_SKIP_OPENING 0
@@ -84,10 +92,25 @@
 #define MOD_TITLE_VIDEO 0
 #define MOD_SUMMON_ANIMATIONS 0
 #define MOD_EXPANDED_GRAVEYARD 0
+#define MOD_HQ_MIXER 0
 #define MOD_CUSTOM_VOICES 0
 #define MOD_CUSTOM_MUSIC 0
 #define MOD_DEBUG_MENU 0
 #define MOD_NO_TRIBUTES 0
+#define MOD_RETURN_HOME 0
+#define MOD_DECK_TO_TRUNK 0
+#define MOD_MULTIPLE_DECKS 0
+#define MOD_CASINO 0
+#define MOD_BOOT_SCREENS 0
+#define MOD_PLAYER_PORTRAIT 0
+#define MOD_THOUGHT_BUBBLES 0
+#endif
+
+/* New maps are stored in the packed tables, so they need PACK_DATA. */
+#if defined(MODS) && defined(PACK_DATA)
+#define MOD_NEW_MAPS 1               /* the graveyard north of the back alley */
+#else
+#define MOD_NEW_MAPS 0
 #endif
 
 #define MOD_WALK_STEPS 2

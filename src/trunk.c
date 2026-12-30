@@ -620,6 +620,19 @@ void InitTrunkCards(void)
 #endif
 }
 
+#if MOD_DECK_TO_TRUNK
+extern unsigned short gStarterDeck[];
+
+void AddStarterDeckToTrunk(void)
+{
+    u32 i;
+
+    for (i = 0; i < 40; i++)
+        if (gStarterDeck[i] != CARD_NONE)
+            AddCardQtyToTrunk(gStarterDeck[i], 1);
+}
+#endif
+
 void AddCardQtyToTrunk (unsigned cardId, unsigned quantity)
 {
     unsigned short id = cardId;

@@ -27,6 +27,10 @@ FRAME_KINDS = 18          # entries of gEntitySpriteTileOffsets
 SHEET_ROW = 16 * 32       # bytes in one row of tiles of a sheet
 MAP_W, MAP_H = 120, 80    # collision map size
 TILEMAP_SIZE = 0x800
+GRAVEYARD = "graphics/mods/maps/graveyard/"
+ALLEY = 11  # the back alley
+ALLEY_PATH = range(45, 50)  # x of its north path on row 0
+ALLEY_EXIT_TILE = 0x3100  # walkable, exit slot 1
 GBAGFX = "tools/gbagfx/gbagfx"
 
 
@@ -157,17 +161,31 @@ def main(out):
     names = table["gMapCollisions"]
     unique = list(dict.fromkeys(names))
     maps = [rom[where[n]:where[n] + MAP_W * MAP_H * 2] for n in unique]
-    blocks, packed = pack_collision(maps)
+    # Mods' maps (src/mods/new_maps.c): the graveyard, and the back alley
+    # with its north end turned into an exit.
+    alley = bytearray(rom[where[names[ALLEY]]:where[names[ALLEY]] + MAP_W * MAP_H * 2])
+    for x in ALLEY_PATH:
+        struct.pack_into("<H", alley, x * 2, ALLEY_EXIT_TILE)
+    graveyard = read(GRAVEYARD + "collision.bin")
+    blocks, packed = pack_collision(maps + [graveyard, bytes(alley)])
     asm.label("gPackedCollisionBlocks")
     asm.data(".2byte", (w for b in blocks for w in b))
     for name, ids in zip(unique, packed):
         asm.label("sPacked_" + name)
         asm.data(".2byte", ids, 30)
+    asm.label("sPacked_graveyard")
+    asm.data(".2byte", packed[-2], 30)
+    asm.label("gModAlleyExitCollision")
+    asm.data(".2byte", packed[-1], 30)
     asm.label("gMapCollisions")
-    asm.data(".4byte", ("sPacked_" + n for n in names), 1)
+    asm.data(".4byte", ["sPacked_" + n for n in names] + ["sPacked_graveyard"], 1)
 
     with tempfile.TemporaryDirectory() as workdir:
         done = set()
+        extra = {"gLowLayerTilemaps": "ground", "gHighLayerTilemaps": "roof"}
+        for layer in extra.values():
+            asm.label("sLz_graveyard_" + layer)
+            asm.data(".byte", lz77(read(GRAVEYARD + layer + ".bin"), workdir), 32)
         for tname in ("gLowLayerTilemaps", "gHighLayerTilemaps"):
             for name in table[tname]:
                 if name in done:
@@ -176,7 +194,8 @@ def main(out):
                 asm.label("sLz_" + name)
                 asm.data(".byte", lz77(rom[where[name]:where[name] + TILEMAP_SIZE], workdir), 32)
             asm.label(tname)
-            asm.data(".4byte", ("sLz_" + n for n in table[tname]), 1)
+            asm.data(".4byte", ["sLz_" + n for n in table[tname]]
+                     + ["sLz_graveyard_" + extra[tname]], 1)
 
     with open(out, "w") as f:
         f.write("\n".join(asm.lines) + "\n")

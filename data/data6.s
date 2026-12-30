@@ -219,6 +219,9 @@ gMapTilesets:
     .4byte gDataPtr_082ADCAC
     .4byte gDataPtr_084B6D88
     .4byte gDataPtr_084C0880
+.ifdef PACK_DATA
+    .4byte gModGraveyardTiles @ mods: the graveyard, src/mods/new_maps.c
+.endif
 .ifndef PACK_DATA
     .global gLowLayerTilemaps
 gLowLayerTilemaps:
@@ -412,6 +415,9 @@ gMapPaletteTable:
     .4byte gDataPtr_082B7628
     .4byte gDataPtr_084C06A0
     .4byte gDataPtr_084C9DDC
+.ifdef PACK_DATA
+    .4byte gModGraveyardPalette @ mods: the graveyard, src/mods/new_maps.c
+.endif
 .ifndef PACK_DATA
     .global gMapCollisions
 gMapCollisions:
@@ -3920,6 +3926,9 @@ gMapData:
     .4byte gDataPtr_08E19240
     .4byte gDataPtr_08E19244
     .4byte gDataPtr_08E1925C
+.ifdef PACK_DATA
+    .4byte gModGraveyardStates @ mods: the graveyard, src/mods/new_maps.c
+.endif
     .global gDataPtr_08E19368
 gDataPtr_08E19368:
     .incbin "baserom.gba", 0xE19368, 0x62C

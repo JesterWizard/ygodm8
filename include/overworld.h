@@ -260,7 +260,8 @@ enum OverworldLocation {
   LOCATION_KAIBA_LAND = 57,
   LOCATION_CLOCK_TOWER_SQUARE_NORTH_WEST2_TODO = 58,
   LOCATION_EGYPT = 59,
-  LOCATION_EGYPT_MARIK_ROOM = 60
+  LOCATION_EGYPT_MARIK_ROOM = 60,
+  LOCATION_GRAVEYARD = 61 /* mods: src/mods/new_maps.c */
 };
 
 #define CUSTOM_MAP_BASE 61  // first custom map ID after vanilla 0-60
