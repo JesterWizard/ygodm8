@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Turn the old mods' voice and music WAVs into ROM data.
+"""Turn the mods' voice and music WAVs into ROM data.
 
-    python3 tools/mods/build_audio.py <old-mods>/src_custom/assets
+    python3 tools/mods/build_audio.py
 
+The WAVs are in sound/mods/wav/ (copied from old-mods).
 Writes one m4a WaveData blob per clip under sound/mods/ (signed 8-bit mono at
 21024 Hz), src/mods/upper/audio_data.c that places them, and
 src/mods/audio_table.inc that says when each voice clip plays. The clips are
@@ -10,7 +11,6 @@ listed in voice_manifest.json and music_manifest.json beside this script.
 """
 import json
 import struct
-import sys
 import wave
 from pathlib import Path
 
@@ -84,7 +84,7 @@ def c_text(text):
 
 
 def main():
-    assets = Path(sys.argv[1])
+    assets = ROOT / "sound/mods/wav"
     out = ROOT / "sound/mods"
     blobs = []
     rows = []
