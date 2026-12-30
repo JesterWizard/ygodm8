@@ -55,7 +55,6 @@ struct DuelCard *CardAtCursor(u32 row, u32 column);
 void DrawOpponentHand(void);
 void ScrollForOpponentHand(u32 from, u32 to);
 
-/* State that mods keep in SRAM; copy is 0 or 1. */
 /* src/mods/return_home.c */
 struct Script;
 void StartDuelScriptReturningHome(struct Script *script);
@@ -75,8 +74,18 @@ bool8 TryNewMapExit(u16 slot);
 void SetUpNewMapEntry(void);
 void SetMapIdAndState(u16 id, u16 state, u16 connection);
 
+/* src/mods/player_decks.c */
+#define MOD_DECK_COUNT 3
+extern u16 gModDecks[MOD_DECK_COUNT][40];
+extern u8 gModActiveDeck;
+void SelectPlayerDeck(u32 deck);
+extern const u8 gModDeckNames[MOD_DECK_COUNT][7];
+void ResetPlayerDecks(void);
+
+/* State that mods keep in SRAM; copy is 0 or 1. */
 #define MOD_EXTRA_SAVE \
-  (MOD_SHINY_ZONES || MOD_MILLENNIUM_TRACKER || MOD_CARD_ANIMATIONS || MOD_DEBUG_MENU)
+  (MOD_SHINY_ZONES || MOD_MILLENNIUM_TRACKER || MOD_CARD_ANIMATIONS || MOD_DEBUG_MENU \
+   || MOD_MULTIPLE_DECKS)
 void ResetModSaveData(void);
 void SaveModData(u32 copy);
 void LoadModData(u32 copy);

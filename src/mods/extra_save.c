@@ -22,6 +22,9 @@
 /* The timed duels won and the deck that a preset replaced, after a mark. */
 #define TOOLS_OFFSET   (SPOT_OFFSET + sizeof(gSavedSpot))
 #define TOOLS_MARK     0xA7
+/* The decks not in use, after a mark and the number of the one in use. */
+#define DECKS_OFFSET   (TOOLS_OFFSET + 1 + sizeof(gTimedDuelsDone) + sizeof(gDeckBackup))
+#define DECKS_MARK     0xD3
 
 extern u8 gCardAnimSpeed;
 
@@ -56,7 +59,33 @@ static void LoadTools(int address) {
 }
 #endif
 
+#if MOD_MULTIPLE_DECKS
+static void SaveDecks(int address) {
+  u8 head[2];
+
+  head[0] = DECKS_MARK;
+  head[1] = gModActiveDeck;
+  WriteBytesToSramVerified(head, address, sizeof(head));
+  WriteBytesToSramVerified((u8 *)gModDecks, address + sizeof(head), sizeof(gModDecks));
+}
+
+static void LoadDecks(int address) {
+  u8 head[2];
+
+  gSaveAccessFunc(address, head, sizeof(head));
+  if (head[0] != DECKS_MARK || head[1] >= MOD_DECK_COUNT) { /* a save from before them */
+    ResetPlayerDecks();
+    return;
+  }
+  gModActiveDeck = head[1];
+  gSaveAccessFunc(address + sizeof(head), (u8 *)gModDecks, sizeof(gModDecks));
+}
+#endif
+
 void ResetModSaveData(void) {
+#if MOD_MULTIPLE_DECKS
+  ResetPlayerDecks();
+#endif
   CpuFill16(0, gShinyZoneFlags, sizeof(gShinyZoneFlags));
   CpuFill16(0, gMillenniumItemsOwned, sizeof(gMillenniumItemsOwned));
 #if MOD_DEBUG_MENU
@@ -82,6 +111,9 @@ void SaveModData(u32 copy) {
   WriteBytesToSramVerified((u8 *)&gSavedSpot, address + SPOT_OFFSET, sizeof(gSavedSpot));
   SaveTools(address + TOOLS_OFFSET);
 #endif
+#if MOD_MULTIPLE_DECKS
+  SaveDecks(address + DECKS_OFFSET);
+#endif
 }
 
 void LoadModData(u32 copy) {
@@ -97,6 +129,9 @@ void LoadModData(u32 copy) {
 #if MOD_DEBUG_MENU
   gSaveAccessFunc(address + SPOT_OFFSET, (u8 *)&gSavedSpot, sizeof(gSavedSpot));
   LoadTools(address + TOOLS_OFFSET);
+#endif
+#if MOD_MULTIPLE_DECKS
+  LoadDecks(address + DECKS_OFFSET);
 #endif
 }
 

@@ -45,6 +45,7 @@ const struct ModSettingRow gModSettingRows[SETTING_COUNT] = {
   ROW(FASTER_WALKING, "Faster Walking", "Double walking speed"),
   ROW(DUEL_ICON, "Duel Icons", "Marks people you can duel"),
   ROW(SHINY_ZONES, "Shiny Zones", "Sparkling cards on the ground"),
+  ROW(MULTIPLE_DECKS, "Three Decks", "Deck 1, 2 and 3 in the menu"),
   ROW(NEW_MAPS, "Graveyard Map", "North of the Maiden's Garden"),
   ROW(DECK_VIEWER, "Deck Viewer", "START facing a duelist"),
   ROW(ANTE_VIEWER, "Ante Viewer", "SELECT facing a duelist"),
