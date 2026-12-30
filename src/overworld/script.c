@@ -1,6 +1,8 @@
 #include "global.h"
 #include "mods.h"
 #include "ui_mods.h"
+#include "mods.h"
+#include "ui_mods.h"
 #include "common-chax.h"
 
 static void RunScriptLoop (struct ScriptCtx*);
@@ -78,9 +80,16 @@ void DisplayPortrait (struct ScriptCtx* scriptCtx) {
   SetVBlankCallback(LoadOam);
   WaitForVBlank();
   SetPortraitOam(oam, scriptCtx->portraitVariant);
-  LZ77UnCompWram(gPortraitTileTable[scriptCtx->portraitId][scriptCtx->portraitFrame], gSharedMem);
-  CopyPortraitTilesToVRAMInline(gBgVram.cbb4 + 0x2000, gSharedMem);
-  CpuCopy16(*gPortraitPaletteTable[scriptCtx->portraitId], gPaletteBuffer + 256 + 0xC0, 128);
+#if MOD_PLAYER_PORTRAIT
+  if (scriptCtx->portraitId == PORTRAIT_PLAYER)
+    LoadPlayerPortrait();
+  else
+#endif
+  {
+    LZ77UnCompWram(gPortraitTileTable[scriptCtx->portraitId][scriptCtx->portraitFrame], gSharedMem);
+    CopyPortraitTilesToVRAMInline(gBgVram.cbb4 + 0x2000, gSharedMem);
+    CpuCopy16(*gPortraitPaletteTable[scriptCtx->portraitId], gPaletteBuffer + 256 + 0xC0, 128);
+  }
   if (CheckFlag(0xF3))
     ConvertPaletteRangeToTintedGrayscale(gPaletteBuffer, 0x1C0, 0x1FF);
   WaitForVBlank();

@@ -347,6 +347,17 @@ graphics/mods/title_screen.8bpp.lz: graphics/mods/title_screen.8bpp | tools-rule
 	tools/gbagfx/gbagfx $< $@
 BUBBLE_PNGS := $(wildcard graphics/mods/thought_bubbles/*/thought.png)
 $(C_BUILDDIR)/mods/thought_bubbles.o: $(BUBBLE_PNGS:.png=.lz) $(BUBBLE_PNGS:.png=.gbapal)
+BOOT_PNGS := $(wildcard graphics/mods/boot_screens/*.png)
+$(C_BUILDDIR)/mods/boot_screens.o: $(BOOT_PNGS:.png=.8bpp.lz) $(BOOT_PNGS:.png=.gbapal)
+graphics/mods/boot_screens/%.8bpp: graphics/mods/boot_screens/%.png | tools-rules
+	tools/gbagfx/gbagfx $< $@ -num_tiles 600
+graphics/mods/boot_screens/%.8bpp.lz: graphics/mods/boot_screens/%.8bpp | tools-rules
+	tools/gbagfx/gbagfx $< $@
+$(C_BUILDDIR)/mods/player_portrait.o: graphics/mods/portraits/player.8bpp.lz graphics/mods/portraits/player.gbapal
+graphics/mods/portraits/player.8bpp.lz: graphics/mods/portraits/player.png tools/mods/offset_portrait_8bpp.py | tools-rules
+	tools/gbagfx/gbagfx $< graphics/mods/portraits/player.8bpp
+	python3 tools/mods/offset_portrait_8bpp.py graphics/mods/portraits/player.8bpp graphics/mods/portraits/player.shifted.8bpp
+	tools/gbagfx/gbagfx graphics/mods/portraits/player.shifted.8bpp $@
 # Two 64x64 objects' tiles, laid out as they sit in OBJ memory, then LZ77.
 graphics/mods/thought_bubbles/%.lz: graphics/mods/thought_bubbles/%.png tools/mods/repack_128x64_obj.py | tools-rules
 	tools/gbagfx/gbagfx $< $(@:.lz=.4bpp)

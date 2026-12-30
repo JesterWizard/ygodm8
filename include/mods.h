@@ -50,6 +50,8 @@
 #define MOD_NO_TRIBUTES              1 /* summon without tributes; off until chosen in the debug menu */
 #define MOD_RETURN_HOME              1 /* losing an overworld duel sends you home */
 #define MOD_THOUGHT_BUBBLES          1 /* L on the overworld shows the player's thought */
+#define MOD_BOOT_SCREENS             1 /* our own pictures in place of the boot splashes */
+#define MOD_PLAYER_PORTRAIT          1 /* PORTRAIT_PLAYER for dialogue scripts */
 #define MOD_DECK_TO_TRUNK            1 /* new games also put the starting deck in the trunk */
 #else
 #define MOD_FASTER_WALKING 0
@@ -95,6 +97,8 @@
 #define MOD_NO_TRIBUTES 0
 #define MOD_RETURN_HOME 0
 #define MOD_DECK_TO_TRUNK 0
+#define MOD_BOOT_SCREENS 0
+#define MOD_PLAYER_PORTRAIT 0
 #define MOD_THOUGHT_BUBBLES 0
 #endif
 

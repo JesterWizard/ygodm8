@@ -57,6 +57,7 @@ const struct ModSettingRow gModSettingRows[SETTING_COUNT] = {
   ROW(SELL_LAST_COPY, "Sell Last Copy", "The shop buys your only copy"),
   ROW(SHOP_PACKS, "Shop Packs", "R in the shop shows card packs"),
   ROW(PASSWORD_FEEDBACK, "Password Popup", "Wrong passwords cost nothing"),
+  ROW(BOOT_SCREENS, "Boot Screens", "New pictures at power on"),
   ROW(CUSTOM_TITLE, "Custom Title", "The new title screen picture"),
   ROW(TITLE_VIDEO, "Title Video", "Plays when the title is left idle"),
   ROW(SKIP_OPENING, "Skip Opening", "For the next new game"),

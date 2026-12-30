@@ -66,6 +66,10 @@ void AddStarterDeckToTrunk(void);
 bool8 ThoughtBubbleInput(void);
 void DrawThoughtBubble(void);
 
+/* src/mods/boot_screens.c, player_portrait.c */
+void ShowBootScreens(void);
+void LoadPlayerPortrait(void);
+
 #define MOD_EXTRA_SAVE \
   (MOD_SHINY_ZONES || MOD_MILLENNIUM_TRACKER || MOD_CARD_ANIMATIONS || MOD_DEBUG_MENU)
 void ResetModSaveData(void);
