@@ -345,6 +345,13 @@ CURSOR_PNGS := $(wildcard graphics/mods/cursors/*.png)
 $(C_BUILDDIR)/mods/menu_cursor.o: $(CURSOR_PNGS:.png=.4bpp) $(CURSOR_PNGS:.png=.gbapal)
 graphics/mods/title_screen.8bpp.lz: graphics/mods/title_screen.8bpp | tools-rules
 	tools/gbagfx/gbagfx $< $@
+BUBBLE_PNGS := $(wildcard graphics/mods/thought_bubbles/*/thought.png)
+$(C_BUILDDIR)/mods/thought_bubbles.o: $(BUBBLE_PNGS:.png=.lz) $(BUBBLE_PNGS:.png=.gbapal)
+# Two 64x64 objects' tiles, laid out as they sit in OBJ memory, then LZ77.
+graphics/mods/thought_bubbles/%.lz: graphics/mods/thought_bubbles/%.png tools/mods/repack_128x64_obj.py | tools-rules
+	tools/gbagfx/gbagfx $< $(@:.lz=.4bpp)
+	python3 tools/mods/repack_128x64_obj.py $(@:.lz=.4bpp) $(@:.lz=.obj.4bpp)
+	tools/gbagfx/gbagfx $(@:.lz=.obj.4bpp) $@
 endif
 
 $(C_BUILDDIR)/card.o: $(CARD_RENDER_ASSETS)

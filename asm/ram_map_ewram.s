@@ -50,6 +50,8 @@ _kernel_malloc_ewram gGraveyards, 0xA4
 _kernel_malloc_ewram gGraveyardsSaved, 0xA4
 _kernel_malloc_ewram gModVoiceSong, 0x40
 _kernel_malloc_ewram gModMusicSong, 0x40
+_kernel_malloc_ewram gThoughtBubbleShown, 4
+_kernel_malloc_ewram gThoughtBubbleFlag, 4
 _kernel_malloc_ewram gModBgmDucked, 4
 _kernel_malloc_ewram gDebugWarp, 4
 _kernel_malloc_ewram gListScreen, 0x28

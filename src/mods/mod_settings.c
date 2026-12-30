@@ -29,6 +29,8 @@ const struct ModSettingRow gModSettingRows[SETTING_COUNT] = {
   ROW(SURRENDER, "Surrender", "In the duel B menu"),
   ROW(START_TO_WIN, "START Wins Duel", "START on the board wins at once"),
   ROW(NO_TRIBUTES, "No Tributes", "Summon anything without tributes"),
+  ROW(RETURN_HOME, "Return Home", "A lost duel sends you home"),
+  ROW(THOUGHT_BUBBLES, "Thought Bubbles", "L shows what you are thinking"),
   ROW(EXPANDED_GRAVEYARD, "Full Graveyards", "Graveyards keep every monster"),
   ROW(OPPONENT_HAND_SCROLL, "Opponent's Hand", "Scroll up to the opponent's hand"),
   ROW(NO_VISUAL_SCANNER, "No Scanner", "No effect scanner, faster scrolling"),
@@ -61,6 +63,7 @@ const struct ModSettingRow gModSettingRows[SETTING_COUNT] = {
   ROW(MAX_DUELIST_LEVEL, "Max Level", "For the next new game"),
   ROW(MAX_DECK_CAPACITY, "Max Capacity", "For the next new game"),
   ROW(THREE_COPIES, "3 of Every Card", "For the next new game"),
+  ROW(DECK_TO_TRUNK, "Deck in Trunk", "For the next new game"),
 };
 
 static void SetDefaults(void) {

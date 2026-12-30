@@ -48,6 +48,9 @@
 #define MOD_CUSTOM_MUSIC             1 /* extra music tracks */
 #define MOD_DEBUG_MENU               1 /* R on the overworld */
 #define MOD_NO_TRIBUTES              1 /* summon without tributes; off until chosen in the debug menu */
+#define MOD_RETURN_HOME              1 /* losing an overworld duel sends you home */
+#define MOD_THOUGHT_BUBBLES          1 /* L on the overworld shows the player's thought */
+#define MOD_DECK_TO_TRUNK            1 /* new games also put the starting deck in the trunk */
 #else
 #define MOD_FASTER_WALKING 0
 #define MOD_SKIP_OPENING 0
@@ -90,6 +93,9 @@
 #define MOD_CUSTOM_MUSIC 0
 #define MOD_DEBUG_MENU 0
 #define MOD_NO_TRIBUTES 0
+#define MOD_RETURN_HOME 0
+#define MOD_DECK_TO_TRUNK 0
+#define MOD_THOUGHT_BUBBLES 0
 #endif
 
 #define MOD_WALK_STEPS 2

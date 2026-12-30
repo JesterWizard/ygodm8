@@ -56,6 +56,16 @@ void DrawOpponentHand(void);
 void ScrollForOpponentHand(u32 from, u32 to);
 
 /* State that mods keep in SRAM; copy is 0 or 1. */
+/* src/mods/return_home.c */
+struct Script;
+void StartDuelScriptReturningHome(struct Script *script);
+/* src/trunk.c */
+void AddStarterDeckToTrunk(void);
+
+/* src/mods/thought_bubbles.c */
+bool8 ThoughtBubbleInput(void);
+void DrawThoughtBubble(void);
+
 #define MOD_EXTRA_SAVE \
   (MOD_SHINY_ZONES || MOD_MILLENNIUM_TRACKER || MOD_CARD_ANIMATIONS || MOD_DEBUG_MENU)
 void ResetModSaveData(void);

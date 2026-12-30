@@ -1,5 +1,6 @@
 #include "global.h"
 #include "mods.h"
+#include "mod_settings.h"
 #include "debug_menu.h"
 #include "ui_mods.h"
 
@@ -241,6 +242,10 @@ void InitNewGame (void) {
   ClearPlayerName();
   InitTrunkCards();
   InitNewGameDeck();
+#if MOD_DECK_TO_TRUNK
+  if (MOD_ON(DECK_TO_TRUNK))
+    AddStarterDeckToTrunk();
+#endif
   InitDeckCapacity();
   InitDuelistLevel();
   InitDebugCounters();

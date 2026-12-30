@@ -531,6 +531,10 @@ static void LoadRunningObjectSpriteFrame (u8 objectId) {
 }
 
 static u8 ProcessInput (void) {
+#if MOD_THOUGHT_BUBBLES
+  if (ThoughtBubbleInput())
+    return UNK0;
+#endif
   if (gNewButtons & A_BUTTON)
     return TALK;
   if (gNewButtons & R_BUTTON)
@@ -1056,6 +1060,9 @@ void LoadSpriteGraphics (void) {
   if (MOD_ON(SHINY_ZONES))
     DrawShinySparkles();
 #endif
+#if MOD_THOUGHT_BUBBLES
+  DrawThoughtBubble();
+#endif
 }
 
 void SetOamEntryPositionWithOffset (struct OamData* arg0, u8 arg1, u8 arg2) {
@@ -1080,6 +1087,9 @@ void RefreshOverworldSpritesWithoutAnimation (void) {
   if (MOD_ON(SHINY_ZONES))
     DrawShinySparkles();
 #endif
+#if MOD_THOUGHT_BUBBLES
+  DrawThoughtBubble();
+#endif
   SetVBlankCallback(RefreshOverworldOffsetsAndOamOnVBlank);
   WaitForVBlank();
   CpuFastCopy(gBgVram.cbb4, (void*)0x6010000, 0x4000);
@@ -1103,6 +1113,9 @@ void RefreshOverworldSpritesAfterMovement (void) {
 #if MOD_SHINY_ZONES
   if (MOD_ON(SHINY_ZONES))
     DrawShinySparkles();
+#endif
+#if MOD_THOUGHT_BUBBLES
+  DrawThoughtBubble();
 #endif
   SetVBlankCallback(RefreshOverworldOffsetsAndOamOnVBlank);
   WaitForVBlank();
