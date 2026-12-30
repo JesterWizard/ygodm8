@@ -102,6 +102,13 @@
 #define MOD_THOUGHT_BUBBLES 0
 #endif
 
+/* New maps are stored in the packed tables, so they need PACK_DATA. */
+#if defined(MODS) && defined(PACK_DATA)
+#define MOD_NEW_MAPS 1               /* the graveyard north of the back alley */
+#else
+#define MOD_NEW_MAPS 0
+#endif
+
 #define MOD_WALK_STEPS 2
 
 /* Capacity for beating a repeatable (retail 1) or story (retail 3) opponent. */

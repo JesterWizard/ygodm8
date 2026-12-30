@@ -284,6 +284,9 @@ static void InitOverworld (void)
     gOverworld.objects[0].wander = 1;
     gOverworld.objects[0].x = gMapData[gOverworld.map.id][gOverworld.map.state]->playerInitialState[gOverworld.map.entryConnection].x;
     gOverworld.objects[0].y = gMapData[gOverworld.map.id][gOverworld.map.state]->playerInitialState[gOverworld.map.entryConnection].y;
+#if MOD_NEW_MAPS
+    SetUpNewMapEntry();
+#endif
     ((void (*)(u16))UpdateObjectElevation)(0);
 
     j = 13;

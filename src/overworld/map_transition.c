@@ -1,4 +1,6 @@
 #include "global.h"
+#include "mods.h"
+#include "ui_mods.h"
 
 
 void SetMapIdAndState (u16, u16, u16);
@@ -31,6 +33,10 @@ static inline void TransitionToWorldMapInline (u16 arg0) {
 
 static void TransitionToOtherMap (u16 arg0) {
   u8 temp, temp2;
+#if MOD_NEW_MAPS
+  if (TryNewMapExit((arg0 & 0x700) >> 8))
+    return;
+#endif
   gOverworld.map.connectionIndex = (arg0 & 0x700) >> 8;
   temp = GetConnectedMapIdInline(arg0);
   temp2 = gMapData[gOverworld.map.id][gOverworld.map.state]->exitScripts[gOverworld.map.connectionIndex].connectedMapConnection;

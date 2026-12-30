@@ -330,7 +330,7 @@ $(DATA_ASM_BUILDDIR)/%.o: $(DATA_ASM_SUBDIR)/%.s baserom.gba
 	$(AS) $(ASFLAGS) $< -o $@
 
 ifeq ($(PACK_DATA),1)
-$(BUILD_DIR)/packed/data.s: tools/mods/pack_rom_data.py $(OVERWORLD_ENTITY_TILES) src/overworld/entities/entities.c data/data4.s data/data6.s baserom.gba | tools-rules
+$(BUILD_DIR)/packed/data.s: tools/mods/pack_rom_data.py $(wildcard graphics/mods/maps/graveyard/*.bin) $(OVERWORLD_ENTITY_TILES) src/overworld/entities/entities.c data/data4.s data/data6.s baserom.gba | tools-rules
 	@mkdir -p $(dir $@)
 	python3 tools/mods/pack_rom_data.py $@
 
@@ -358,6 +358,9 @@ graphics/mods/portraits/player.8bpp.lz: graphics/mods/portraits/player.png tools
 	tools/gbagfx/gbagfx $< graphics/mods/portraits/player.8bpp
 	python3 tools/mods/offset_portrait_8bpp.py graphics/mods/portraits/player.8bpp graphics/mods/portraits/player.shifted.8bpp
 	tools/gbagfx/gbagfx graphics/mods/portraits/player.shifted.8bpp $@
+$(C_BUILDDIR)/mods/new_maps.o: graphics/mods/maps/graveyard/tiles.lz graphics/mods/maps/graveyard/palette.bin
+graphics/mods/maps/graveyard/tiles.lz: graphics/mods/maps/graveyard/tiles.bin | tools-rules
+	tools/gbagfx/gbagfx $< $@
 # Two 64x64 objects' tiles, laid out as they sit in OBJ memory, then LZ77.
 graphics/mods/thought_bubbles/%.lz: graphics/mods/thought_bubbles/%.png tools/mods/repack_128x64_obj.py | tools-rules
 	tools/gbagfx/gbagfx $< $(@:.lz=.4bpp)

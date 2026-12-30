@@ -70,6 +70,11 @@ void DrawThoughtBubble(void);
 void ShowBootScreens(void);
 void LoadPlayerPortrait(void);
 
+/* src/mods/new_maps.c */
+bool8 TryNewMapExit(u16 slot);
+void SetUpNewMapEntry(void);
+void SetMapIdAndState(u16 id, u16 state, u16 connection);
+
 #define MOD_EXTRA_SAVE \
   (MOD_SHINY_ZONES || MOD_MILLENNIUM_TRACKER || MOD_CARD_ANIMATIONS || MOD_DEBUG_MENU)
 void ResetModSaveData(void);
