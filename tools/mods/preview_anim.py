@@ -87,7 +87,8 @@ def build(scene):
 
 def script(scene):
     presses = [(f, "START") for f in range(60, 286, 25)]
-    presses += [(f, "A") for f in range(310, 761, 30)]
+    # into a new game; an A later than the fade would reach the duel
+    presses += [(f, "A") for f in (310, 340)]
     presses += SCENES[scene]["keys"]
     path = f"{WORK}/{scene}.keys"
     with open(path, "w") as f:

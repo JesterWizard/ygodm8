@@ -165,6 +165,16 @@ green hands (one drawing and its mirror) go out to the monster being taken,
 close on it and drag it across, turning it round, to the zone it now holds
 (`gone` and `raisedCard` in the context).
 
+Dian Keto the Cure Master has her own too (`card_anim_keto.c`,
+`gen_keto_frames.py`, 19 drawings, about 43 KB). The card lies down into a pool
+of light and she rises out of it as on her card, the orb in her hands. It swells
+twice, she opens her hands, and it flies to the life points of whoever played
+her, which count up on the board while the gain comes up over them; she sinks
+back into the light. She stands on the card, or beside it where she would cover
+the life points. For the opponent the board slides down and she stands on their
+side, and the orb goes to their figures on the right. It takes about 1.9
+seconds; the length of each beat is a constant at the top of the script.
+
 ### Speed and turning them off
 
 Pressing R in the duel B menu cycles x1, x1.5, x2 and off; the bottom right place
@@ -235,6 +245,8 @@ it must not add any (only the tiles of cards already on screen are copied).
 | `CardAnim_JitterCard`, `CardAnim_HideCard` | Shake or remove one of the target cards. |
 | `CardAnim_RevealBoard` | Show the field cards as the effect left them. |
 | `CardAnim_TintBoard`, `CardAnim_Shake` | Colour flashes and screen shake, shown with the next `CardAnim_Frame` so neither tears. |
+| `CardAnim_LifePoints`, `CardAnim_ShowLifePoints`, `CardAnim_TintLifePoints` | Where a player's life points are on the board, other figures in their place, and a tint of their own (`healed`, `healedPlayer` and `lifeBefore` in the context). |
+| `CardAnim_FxNumber` (`card_anim_fx.h`) | Load the figures of a gain or a loss. |
 | `CardAnim_Lerp`, `CardAnim_Sin`, `CardAnim_Cos` | Movement. |
 | `CardAnim_EaseOut`, `CardAnim_EaseInOut`, `CardAnim_Mix` | Easing from one value to another. |
 | `CardAnim_Pan` | How far to slide the board to bring the targets into view. |
@@ -280,6 +292,8 @@ stored, as parts are cut from the art the game already has.
 | Spellbinding Circle script, parts and hook | `src/mods/card_anim_binding.c`, `tools/mods/gen_binding_gfx.py`, `EffectSpellBindingCircle` in `src/duel/spell_effects.c` |
 | Painted effects (scripts) | `src/mods/card_anim_burn.c`, `card_anim_trap.c`, `card_anim_spell.c`, `card_anim_fx.c` |
 | Painted effects (frames) | `tools/mods/fxkit.py`, `gen_burn_frames.py`, `gen_trap_frames.py`, `gen_spell_frames.py` |
+| Dian Keto script and frames | `src/mods/card_anim_keto.c`, `tools/mods/gen_keto_frames.py` |
+| Life points on the board | `src/mods/duel_hud.c` |
 | Speed entry in the duel B menu | `src/duel/code_80421CC.c` (`gCardAnimSpeed` in `asm/ram_map_ewram.s`) |
 | On/off entry in the debug menu | `src/mods/debug_menu.c` |
 | Saved setting | `src/mods/extra_save.c` |

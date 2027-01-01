@@ -2542,6 +2542,7 @@ static u8 AnimateSpell (void) {
   case OOKAZI:
   case TREMENDOUS_FIRE:
   case RESTRUCTER_REVOLUTION:
+  case DIAN_KETO_THE_CURE_MASTER:
     break;
   default:
     return FALSE;

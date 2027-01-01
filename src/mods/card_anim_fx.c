@@ -23,6 +23,51 @@ void CardAnim_FxFrame(const struct CardAnimContext *ctx,
   *shown = frame;
 }
 
+#define SIGN 10 /* its place in the strip */
+
+static void LoadFigure(const struct CardAnimGfx *strip, u8 figure, u16 tile) {
+  struct CardAnimGfx one;
+
+  one.tiles = strip->tiles + figure * 4 * TILE_SIZE_4BPP;
+  one.width = 2;
+  one.height = 2;
+  CardAnim_Upload(&one, tile);
+}
+
+u8 CardAnim_FxNumber(const struct CardAnimGfx *strip, u16 n, const u16 *slots,
+                     u8 slotCount, u16 *tiles) {
+  u8 digits[5];
+  u8 loaded[5];
+  u8 used = 0;
+  u8 length = 0;
+  u8 i;
+  u8 j;
+
+  if (n == 0)
+    return 0;
+  while (n && length < 4) {
+    digits[4 - length++] = n % 10;
+    n /= 10;
+  }
+  digits[4 - length] = SIGN;
+  for (i = 0; i <= length; i++) {
+    u8 digit = digits[4 - length + i];
+
+    for (j = 0; j < used && loaded[j] != digit; j++)
+      ;
+    if (j == used) {
+      if (used == slotCount)
+        j = used - 1;
+      else {
+        loaded[used++] = digit;
+        LoadFigure(strip, digit, slots[j]);
+      }
+    }
+    tiles[i] = slots[j];
+  }
+  return length + 1;
+}
+
 void CardAnim_FxFigure(s16 x, s16 y, s16 scaleX, s16 scaleY, u8 flags) {
   static const s8 sParts[4][4] = {
     /* from the middle: x, y; width, height */

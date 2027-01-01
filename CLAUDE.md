@@ -27,6 +27,8 @@ reintroduce the `old-mods` layout.
 - Names/types/RAM: edit `include/*.h` and `ldscript.ld` symbols; new fixed
   addresses go through `asm/ram_map*.s` (template rule: no hard-coded
   IWRAM/EWRAM literals in C where a symbol belongs — see `docs/ram-map.md`).
+- New card animation (mods branch): first read `.claude/skills/card-animations`
+  (its `project.md` first) and `.claude/skills/sprites`.
 - No C99-isms in matching paths beyond what agbcc accepts here; no
   `register` locals, offset-casts, or asm-mimicry in semantic C. Write readable
   C; if it won't byte-match yet, it stays asm (that's what the queue is for).

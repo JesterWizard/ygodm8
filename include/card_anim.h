@@ -49,6 +49,9 @@ struct CardAnimPoint {
 struct CardAnimContext {
   u16 cardId;
   u16 damage; /* life points the effect took from a player */
+  u16 healed; /* and gave to one: to healedPlayer, who had lifeBefore */
+  u16 lifeBefore;
+  u8 healedPlayer;
   struct CardAnimPoint source;                  /* centre of the activating card */
   struct CardAnimPoint targets[CARD_ANIM_TARGETS]; /* centres of the targets */
   u8 targetCards[CARD_ANIM_TARGETS];             /* for the CardAnim_*Card calls */
@@ -156,6 +159,13 @@ void CardAnim_TintBoard(u16 color, u8 amount);
 /* Moves the board and its cards down by this many pixels, to shake them or to
    bring a far row into view. */
 void CardAnim_Shake(s8 offset);
+/* A player's life points on the board: the middle of the figures on screen
+   with the board where the game has it, other figures in their place (from the
+   next frame on), and a tint of their own, given after the board's. Where the
+   player has them turned off only the place is left. */
+struct CardAnimPoint CardAnim_LifePoints(u8 player);
+void CardAnim_ShowLifePoints(u8 player, u16 value);
+void CardAnim_TintLifePoints(u16 color, u8 amount);
 void CardAnim_Frame(void);
 /* Copies a block of tiles, its rows one after another, into the sprite area in
    the same blank that next shows the sprites. source must stay as it is. */
@@ -237,6 +247,8 @@ void CardAnim_PrepareTrap(const struct CardAnimContext *ctx);
 void CardAnim_Trap(const struct CardAnimContext *ctx);
 void CardAnim_PrepareSpell(const struct CardAnimContext *ctx);
 void CardAnim_Spell(const struct CardAnimContext *ctx);
+void CardAnim_PrepareKeto(const struct CardAnimContext *ctx);
+void CardAnim_Keto(const struct CardAnimContext *ctx);
 void CardAnim_PrepareHole(const struct CardAnimContext *ctx);
 void CardAnim_Hole(const struct CardAnimContext *ctx);
 

@@ -5,6 +5,9 @@ description: Use when adding or improving a visual effect or animation for a car
 
 # Card effect animations (ygodm8, `mods` branch)
 
+For a new animation follow Lucy's `card-animations` skill (and `sprites`) first;
+this one holds what they have said about earlier ones.
+
 Read `documentation/duel-card-animations.md` first. It holds the engine calls,
 the hooks, the budget and the code locations. This skill is the process and the
 bar Lucy holds the result to.
