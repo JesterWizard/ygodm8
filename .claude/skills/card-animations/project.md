@@ -1,8 +1,11 @@
 # This project: ygodm8, `mods` branch
 
 What the skill leaves to the project. The other files here are Lucy's, kept as
-they wrote them.
+they wrote them, except `motion-guide.md`.
 
+- **Before the brief's BEATS, read [motion-guide.md](motion-guide.md)**: timings
+  measured in Lucy's reel, a staging for each kind of effect, and what makes our
+  scenes look stiff. Check each draft with `tools/mods/motion_check.py VIDEO`.
 - **Also read** `.claude/skills/card-effect-animation/SKILL.md` (what Lucy has
   said about the look, and the pitfalls met) and
   `documentation/duel-card-animations.md` (engine calls, hooks, budget, files).
