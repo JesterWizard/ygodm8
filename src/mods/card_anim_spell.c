@@ -8,11 +8,11 @@
 #include "card_anim_spell_frames.h"
 
 /*
- * The cards that act on others on the field: Raigeki, Stop Defense, Heavy
- * Storm, Cyclon Laser, Beckon to Darkness, Dragon Capture Jar, Dark Necrofear
- * and Castle of Dark Illusions. The card flies out of its slot and opens into
- * its own art, which does what the card does to the cards in play, then goes
- * back. See tools/mods/gen_spell_frames.py.
+ * The cards that act on others on the field: Stop Defense, Heavy Storm,
+ * Cyclon Laser, Beckon to Darkness, Dragon Capture Jar, Dark Necrofear and
+ * Castle of Dark Illusions. The card flies out of its slot and opens into its
+ * own art, which does what the card does to the cards in play, then goes back.
+ * See tools/mods/gen_spell_frames.py.
  */
 
 #define TILE_BEAM CARD_ANIM_TILE(12, 0)
@@ -55,10 +55,6 @@ struct Spell {
   u16 flash;
 };
 
-static const struct Step sRaigeki[] = {
-  {0, 6}, {1, 6}, {2, 4}, {3, 4}, {4, 4}, {5, 4}, {2, 4},
-  {3, 4}, {4, 4}, {5, 4}, {2, 4}, {3, 4}, {1, 4}, {0, 4},
-};
 static const struct Step sKnight[] = {
   {0, 8}, {1, 8}, {0, 6}, {2, 8}, {3, 8}, {4, 10}, {3, 10}, {4, 10},
 };
@@ -78,7 +74,6 @@ static const struct Step sJar[] = {
 #define STEPS(x) x, ARRAY_COUNT(x)
 
 static const struct Spell sSpells[] = {
-  {RAIGEKI, &gFxRaigeki, STEPS(sRaigeki), 14, 320, CARD_ANIM_RGB(31, 29, 14)},
   {STOP_DEFENSE, &gFxKnight, STEPS(sKnight), 22, 232, CARD_ANIM_RGB(24, 18, 31)},
   {HEAVY_STORM, &gFxStorm, 0, 76, 40, 320, CARD_ANIM_RGB(18, 28, 31)},
   {CYCLON_LASER, &gFxLaser, STEPS(sLaser), 24, 352, CARD_ANIM_RGB(14, 26, 31)},
@@ -103,7 +98,7 @@ static const struct Spell *Find(u16 card) {
 void CardAnim_PrepareSpell(const struct CardAnimContext *ctx) {
   CardAnim_FxPrepare(ctx, Find(ctx->cardId)->scene);
   CardAnim_SetPalette(PAL, gFxSpellStampPalette);
-  CardAnim_Upload(ctx->cardId == RAIGEKI ? &gFxSpark : &gFxArc, TILE_BEAM);
+  CardAnim_Upload(&gFxArc, TILE_BEAM);
   CardAnim_Upload(ctx->cardId == STOP_DEFENSE ? &gFxCross : &gFxStrike,
                   TILE_STAMP);
   CardAnim_Upload(&gFxUp, TILE_UP);
@@ -140,41 +135,6 @@ static void Stamp(u8 id, u8 matrix, s16 x, s16 y, u16 tile, s16 scale,
 
 static void Little(u8 i, s16 x, s16 y, u16 tile, u8 flags) {
   CardAnim_Sprite(ID_SMALL + i, x, y, 16, 16, tile, PAL, flags);
-}
-
-/* Lightning on each card: the sky's bolt, a burst, and it burns away. */
-static void Raigeki(struct Show *s) {
-  u8 i;
-
-  for (i = 0; i < s->count; i++) {
-    s16 age = s->age - i * 3;
-    s16 x = s->at[i].x;
-    s16 y = s->at[i].y;
-
-    if (age >= -3 && age < 12 && (age & 3) != 3)
-      CardAnim_Line(ID_FX + i * 2, 2, s->x + (age & 2 ? 8 : -8),
-                    s->y + 34 * (s16)s->size / 256, x, y, TILE_BEAM, PAL,
-                    MTX_FX + i, age < 6 ? 224 : 112);
-    else
-      CardAnim_HideRange(ID_FX + i * 2, 2);
-    if (age >= 0 && age < 14) {
-      s16 scale = CardAnim_Mix(128, 400, CardAnim_EaseOut(age, 14));
-
-      Stamp(10 + i, 5 + i, x, y, TILE_STAMP, scale, age * 9,
-            age > 8 ? CARD_ANIM_BLEND : 0);
-    }
-    else
-      CardAnim_Hide(ID_FX + 10 + i);
-    if (age < 0)
-      Card(s, i, x, y, 256, 0);
-    else if (age < 18)
-      Card(s, i, x + (age & 2 ? 2 : -2), y, CardAnim_Mix(256, 0, CardAnim_EaseInOut(age - 6, 12)),
-           age > 6 ? (age - 6) * 4 : 0);
-    else
-      CardAnim_Hide(ID_CARD + i);
-    if (age == 0)
-      PlayMusic(SFX_ATTACK_EXPLOSION_1);
-  }
 }
 
 /* The white cross slams on each defender, which is made to stand. */
@@ -415,7 +375,6 @@ void CardAnim_Spell(const struct CardAnimContext *ctx) {
      changed */
   s.count = 0;
   switch (spell->card) {
-  case RAIGEKI:
   case HEAVY_STORM:
   case BECKON_TO_DARKNESS:
   case DARK_NECROFEAR:
@@ -484,8 +443,6 @@ void CardAnim_Spell(const struct CardAnimContext *ctx) {
       s.x = s.at[0].x + reach > 196 ? 196 : s.at[0].x + reach;
       s.y = s.at[0].y + reach > 116 ? 116 : s.at[0].y + reach;
     }
-    if (spell->card == RAIGEKI)
-      s.y = 90;
     if (spell->card == STOP_DEFENSE)
       s.y = 106;
     if (spell->card == CASTLE_OF_DARK_ILLUSIONS)
@@ -508,9 +465,6 @@ void CardAnim_Spell(const struct CardAnimContext *ctx) {
     }
     if (s.t >= AT_OPEN) {
       switch (spell->card) {
-      case RAIGEKI:
-        Raigeki(&s);
-        break;
       case STOP_DEFENSE:
         Cross(&s);
         break;

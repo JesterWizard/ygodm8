@@ -86,7 +86,7 @@ the graveyard.
 
 ### Painted effects
 
-Twenty cards are painted in one shared style and share their machinery. Each is
+Nineteen cards are painted in one shared style and share their machinery. Each is
 its card's art come alive as a few looping or one-shot 96x96 frames, shown large
 over the dimmed board: the card flies out of its slot, opens into the picture,
 the picture does what the card does to the cards in play, and folds back into
@@ -96,7 +96,7 @@ the slot.
 |---|---|---|
 | `card_anim_burn.c` | Sparks, Hinotama, Final Flame, Ookazi, Tremendous Fire, Restructer Revolution | 2 to 8 fireballs fly at the life points and the damage comes up |
 | `card_anim_trap.c` | House of Adhesive Tape, Eatgaboon, Invisible Wire, Acid Trap Hole, Widespread Ruin, Torrential Tribute | tape hauls the attacker into the house, jaws bite, wires cinch and cut, it sinks in the pool, a cloud blows it apart, water sweeps the row away |
-| `card_anim_spell.c` | Raigeki, Stop Defense, Heavy Storm, Cyclon Laser, Beckon to Darkness, Dragon Capture Jar, Dark Necrofear, Castle of Dark Illusions | bolts strike, a white X makes defenders stand, the whirl takes the field, the beam powers its monster, the claw drags one away, threads pull dragons into defence, she carries a monster across, darkness hides the row |
+| `card_anim_spell.c` | Stop Defense, Heavy Storm, Cyclon Laser, Beckon to Darkness, Dragon Capture Jar, Dark Necrofear, Castle of Dark Illusions | a white X makes defenders stand, the whirl takes the field, the beam powers its monster, the claw drags one away, threads pull dragons into defence, she carries a monster across, darkness hides the row |
 
 The frames come from `tools/mods/gen_{burn,trap,spell}_frames.py`, painted with
 `tools/mods/fxkit.py` (looping turbulence, fields of heat, outlined figure
@@ -175,6 +175,19 @@ the life points. For the opponent the board slides down and she stands on their
 side, and the orb goes to their figures on the right. It takes about 1.7
 seconds; the length of each beat is a constant at the top of the script.
 
+Raigeki has its own too (`card_anim_raigeki.c`, `gen_raigeki_frames.py`, 35
+drawings, about 130 KB). The card throws a bolt up out of its slot and the sky
+goes dark in rain as the board slides to the other side. A faint bolt feels its
+way down, and then the strikes come four frames apart, one to each monster
+destroyed: the card cracks in the light and flies to pieces as the next one
+lands. After a short dark breath the greatest bolt, the one in its art, takes
+the last, fails, and strikes again down the same path; the light comes back while
+the sparks fall. God cards are not in
+the list, so they stay; with nobody to destroy, the bolt goes into an empty
+zone. It takes under a second, and four or five monsters share fewer pieces and
+sparks to stay within the sprites. A new drawing goes up every tick, so they are
+stored plain: there is no time to unpack one.
+
 ### Speed and turning them off
 
 Pressing R in the duel B menu cycles x1, x1.5, x2 and off; the bottom right place
@@ -244,7 +257,9 @@ it must not add any (only the tiles of cards already on screen are copied).
 | `CardAnim_Hide` | Remove a sprite. |
 | `CardAnim_Line` | A stretched beam between any two points. |
 | `CardAnim_JitterCard`, `CardAnim_HideCard` | Shake or remove one of the target cards. |
+| `CardAnim_CutCard`, `CardAnim_CardPiece` | Cut a field card into pieces with drawn masks, and place a piece. |
 | `CardAnim_RevealBoard` | Show the field cards as the effect left them. |
+| `CardAnim_TintApart` | Tint the board and the cards on it by different amounts. It takes a good part of a frame, so call it only when an amount changes. |
 | `CardAnim_TintBoard`, `CardAnim_Shake` | Colour flashes and screen shake, shown with the next `CardAnim_Frame` so neither tears. |
 | `CardAnim_LifePoints`, `CardAnim_ShowLifePoints`, `CardAnim_TintLifePoints` | Where a player's life points are on the board, other figures in their place, and a tint of their own (`healed`, `healedPlayer` and `lifeBefore` in the context). |
 | `CardAnim_FxNumber` (`card_anim_fx.h`) | Load the figures of a gain or a loss. |
@@ -259,6 +274,11 @@ Budget: 48 sprites, 24 matrices, three palettes, and the tiles in columns 0-15
 of rows 0-11. A context also lends 1 KB of working memory (`work`) and 4 KB for
 sprites cut ahead of time (`frames`). An animation cannot be skipped.
 
+The player darkens the board before a script and lights it after. A script that
+should start at once sets `ownDusk` in its `sCardAnims` row and does both
+itself. `CardAnim_QueueTiles` holds one copy per frame: a second call in the same
+frame replaces the first.
+
 Scripts must not use static variables: the mods sections in `ldscript.ld` hold
 code and constants only. The card art is unpacked into the shared scratch
 buffer.
@@ -269,8 +289,9 @@ A card that is not dispatched by one of the hooks above needs a call to
 ## Size
 
 Each animation adds 5 to 8 KB to the ROM: about 3 to 5 KB of script and 2 to 3 KB of
-masks and drawn sprites. The painted effects are about 15 KB a card (285 KB
-for the twenty), and all animations together about 640 KB. The shared player is
+masks and drawn sprites. The painted effects are about 15 KB a card (270 KB
+for the nineteen), Raigeki is about 130 KB, and all animations together about
+800 KB. The shared player is
 about 8 KB, once. No card art is
 stored, as parts are cut from the art the game already has.
 
@@ -294,6 +315,7 @@ stored, as parts are cut from the art the game already has.
 | Painted effects (scripts) | `src/mods/card_anim_burn.c`, `card_anim_trap.c`, `card_anim_spell.c`, `card_anim_fx.c` |
 | Painted effects (frames) | `tools/mods/fxkit.py`, `gen_burn_frames.py`, `gen_trap_frames.py`, `gen_spell_frames.py` |
 | Dian Keto script and frames | `src/mods/card_anim_keto.c`, `tools/mods/gen_keto_frames.py` |
+| Raigeki script and frames | `src/mods/card_anim_raigeki.c`, `tools/mods/gen_raigeki_frames.py` |
 | Life points on the board | `src/mods/duel_hud.c` |
 | Speed entry in the duel B menu | `src/duel/code_80421CC.c` (`gCardAnimSpeed` in `asm/ram_map_ewram.s`) |
 | On/off entry in the debug menu | `src/mods/debug_menu.c` |

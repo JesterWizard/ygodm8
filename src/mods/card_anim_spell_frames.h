@@ -4,7 +4,6 @@
 
 #include "card_anim_fx.h"
 
-extern const struct FxScene gFxRaigeki;
 extern const struct FxScene gFxKnight;
 extern const struct FxScene gFxStorm;
 extern const struct FxScene gFxLaser;
@@ -12,7 +11,6 @@ extern const struct FxScene gFxClaw;
 extern const struct FxScene gFxJar;
 extern const struct FxScene gFxNecrofear;
 extern const struct FxScene gFxCastle;
-extern const struct CardAnimGfx gFxSpark;
 extern const struct CardAnimGfx gFxArc;
 extern const struct CardAnimGfx gFxStrike;
 extern const struct CardAnimGfx gFxCross;

@@ -101,12 +101,13 @@ def _foes(extra=""):
     gTurnZones[1][4]->id = MYSTICAL_ELF;""" + extra
 
 
-def _spell(card, board):
+def _spell(card, board, later=0):
+    """later: a full board takes the game longer to draw."""
     return {"board": f"""
     gTurnZones[3][2]->id = {card};""" + board,
-            "keys": START + [(1100, "UP"), (1130, "RIGHT"), (1160, "RIGHT"),
-                             (1200, "A")],
-            "activate": 1200}
+            "keys": START + [(1100 + later, "UP"), (1130 + later, "RIGHT"),
+                             (1160 + later, "RIGHT"), (1200 + later, "A")],
+            "activate": 1200 + later}
 
 
 def _monster(card, board):
@@ -175,6 +176,29 @@ SCENES.update({
     "ketotheirs": _theirs("DIAN_KETO_THE_CURE_MASTER", _foes(KETO_BOARD + """
     gTurnZones[3][1]->id = 1; gDuelLifePoints[1] = 700;""")),
     "raigeki": _spell("RAIGEKI", _foes()),
+    # a full row, a single card at the edge, a god among them, nobody
+    "raigekifull": _spell("RAIGEKI", _foes("""
+    gTurnZones[1][1]->id = WICKED_MIRROR; gTurnZones[1][1]->isDefending = 1;
+    gTurnZones[1][1]->isFaceUp = 1;
+    gTurnZones[1][3]->id = BLUE_EYES_WHITE_DRAGON; gTurnZones[1][3]->isFaceUp = 1;
+    gTurnZones[2][1]->id = KURIBOH; gTurnZones[2][1]->isFaceUp = 1;
+    gTurnZones[0][0]->id = 1; gTurnZones[0][2]->id = 1;"""), later=150),
+    "raigekione": {"board": """
+    gTurnZones[3][0]->id = RAIGEKI;
+    gTurnZones[1][4]->id = JINZO; gTurnZones[1][4]->isFaceUp = 1;""",
+                   "keys": START + [(1100, "UP"), (1200, "A")], "activate": 1200},
+    "raigekigod": _spell("RAIGEKI", """
+    gTurnZones[1][2]->id = OBELISK_THE_TORMENTOR; gTurnZones[1][2]->isFaceUp = 1;
+    gTurnZones[1][1]->id = JINZO; gTurnZones[1][1]->isFaceUp = 1;"""),
+    "raigekinone": _spell("RAIGEKI", """
+    gTurnZones[1][2]->id = OBELISK_THE_TORMENTOR; gTurnZones[1][2]->isFaceUp = 1;"""),
+    "raigekitrap": _spell("RAIGEKI", _foes("""
+    gTurnZones[0][2]->id = ANTI_RAIGEKI;""")),
+    "raigekitheirs": _theirs("RAIGEKI", _foes("""
+    gTurnZones[2][0]->id = DARK_MAGICIAN; gTurnZones[2][0]->isFaceUp = 1;
+    gTurnZones[2][1]->id = MYSTICAL_ELF; gTurnZones[2][1]->isDefending = 1;
+    gTurnZones[2][1]->isFaceUp = 1;
+    gTurnZones[2][3]->id = JINZO; gTurnZones[2][3]->isFaceUp = 1;""")),
     "stopdefense": _spell("STOP_DEFENSE", """
     gTurnZones[1][0]->id = JINZO; gTurnZones[1][0]->isDefending = 1;
     gTurnZones[1][2]->id = DARK_MAGICIAN; gTurnZones[1][2]->isDefending = 1;
