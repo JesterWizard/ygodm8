@@ -188,6 +188,18 @@ zone. It takes under a second, and four or five monsters share fewer pieces and
 sparks to stay within the sprites. A new drawing goes up every tick, so they are
 stored plain: there is no time to unpack one.
 
+Time Wizard too (`card_anim_timewizard.c`, `gen_timewizard_frames.py`, 26
+drawings, about 70 KB). The card turns edge-on over a clock dial and he leaps out
+of it, winds himself up, and throws up his staff. A curl of time flies from its
+wheel to each card that grows old, in turn: a dial opens under it, its hands race
+round, and the card whirls up on it, faster and faster, until it is edge-on and
+comes round as the card it becomes. He bows and leaps back into his card. The
+cards are those the effect changes, his owner's Baby Dragons and Dark Magicians;
+a face-down one of the opponent's changes without being shown. With nobody to
+age, the wheel sputters and he shrugs. It takes about 1.6 seconds with two cards.
+The dials are drawn lying flat, because a sprite squashed at run time
+costs the double-size box and four of them on one line lose the cards beside them.
+
 ### Speed and turning them off
 
 Pressing R in the duel B menu cycles x1, x1.5, x2 and off; the bottom right place
@@ -254,6 +266,8 @@ it must not add any (only the tiles of cards already on screen are copied).
 | `CardAnim_Frame` | Wait for the next frame and show the sprites. |
 | `CardAnim_Sprite` | Place a sprite by its centre. |
 | `CardAnim_AffineSprite` | The same, with separate width and height scale (squash and stretch) and rotation. |
+| `CardAnim_FlatSprite` | A round or turning thing lying on the board: turned first and then pressed flat (a dial's hand). |
+| `CardAnim_TilesQueued` | Whether this frame's tile copy is taken already. |
 | `CardAnim_Hide` | Remove a sprite. |
 | `CardAnim_Line` | A stretched beam between any two points. |
 | `CardAnim_JitterCard`, `CardAnim_HideCard` | Shake or remove one of the target cards. |
@@ -290,8 +304,8 @@ A card that is not dispatched by one of the hooks above needs a call to
 
 Each animation adds 5 to 8 KB to the ROM: about 3 to 5 KB of script and 2 to 3 KB of
 masks and drawn sprites. The painted effects are about 15 KB a card (270 KB
-for the nineteen), Raigeki is about 130 KB, and all animations together about
-800 KB. The shared player is
+for the nineteen), Raigeki is about 130 KB, Time Wizard about 70 KB, and all
+animations together about 870 KB. The shared player is
 about 8 KB, once. No card art is
 stored, as parts are cut from the art the game already has.
 
@@ -316,6 +330,7 @@ stored, as parts are cut from the art the game already has.
 | Painted effects (frames) | `tools/mods/fxkit.py`, `gen_burn_frames.py`, `gen_trap_frames.py`, `gen_spell_frames.py` |
 | Dian Keto script and frames | `src/mods/card_anim_keto.c`, `tools/mods/gen_keto_frames.py` |
 | Raigeki script and frames | `src/mods/card_anim_raigeki.c`, `tools/mods/gen_raigeki_frames.py` |
+| Time Wizard script, frames and hook | `src/mods/card_anim_timewizard.c`, `tools/mods/gen_timewizard_frames.py`, `PlayMonsterAnimation` in `src/duel/monster_effects.c` |
 | Life points on the board | `src/mods/duel_hud.c` |
 | Speed entry in the duel B menu | `src/duel/code_80421CC.c` (`gCardAnimSpeed` in `asm/ram_map_ewram.s`) |
 | On/off entry in the debug menu | `src/mods/debug_menu.c` |
