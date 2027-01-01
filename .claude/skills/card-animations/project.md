@@ -32,6 +32,8 @@ they wrote them, except `motion-guide.md`.
   matrices, tile columns 0-15 of rows 0-11.
 - **The dusk**: start and end on the engine's own fade (`TINT_COLOR` by 9) and
   keep one colour. Two tints that differ a little make the board change hue.
+  A quick effect can do its own (`ownDusk`) and lose the still start; see
+  `card_anim_raigeki.c`, the first made to the motion guide.
 - **The fresh eyes** of step 5: give a helper a neutral folder (`/tmp/r1`), no
   card name, the still and the strip first, and the rest only afterwards. For
   Dian Keto that found mirrored figures in the board's life points.

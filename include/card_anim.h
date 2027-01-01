@@ -112,8 +112,8 @@ enum CardAnimPalette {
 
 void CardAnim_SetPalette(u8 palette, const u16 *colors);
 void CardAnim_Upload(const struct CardAnimGfx *gfx, u16 tile);
-/* x,y is the sprite's centre. Sizes are 8, 16, 32 and 64, plus 32x16 and
-   32x64. */
+/* x,y is the sprite's centre. Sizes are 8, 16, 32 and 64, plus 8x16, 32x16
+   and 32x64. */
 void CardAnim_Sprite(u8 id, s16 x, s16 y, u8 width, u8 height, u16 tile,
                      u8 palette, u8 flags);
 /* As above, stretched (256 is full size, negative mirrors) and rotated (a
@@ -194,6 +194,13 @@ struct CardAnimPoint CardAnim_CardCenter(u8 card);
    like CardAnim_AffineSprite. */
 void CardAnim_CardSprite(u8 id, s16 x, s16 y, u8 card, u8 matrix, s16 scaleX,
                          s16 scaleY, s16 angle);
+/* A square piece of that picture, 8 or 16 pixels wide, from left, top of its
+   32. */
+void CardAnim_CardPiece(u8 id, s16 x, s16 y, u8 card, u8 left, u8 top, u8 size,
+                        u8 flags, u8 matrix, s16 scale, s16 angle);
+/* Takes pixels out of a card's picture for good (32 rows, bit 0 on the left):
+   only for a card the effect removed. */
+void CardAnim_CutCard(u8 card, const u32 *gaps);
 /* Takes a card's own sprite off the board, and puts it back; offset is what
    CardAnim_Shake was last given. */
 /* As CardAnim_TintBoard with an amount of its own for the sprites, so cards
@@ -249,6 +256,8 @@ void CardAnim_PrepareSpell(const struct CardAnimContext *ctx);
 void CardAnim_Spell(const struct CardAnimContext *ctx);
 void CardAnim_PrepareKeto(const struct CardAnimContext *ctx);
 void CardAnim_Keto(const struct CardAnimContext *ctx);
+void CardAnim_PrepareRaigeki(const struct CardAnimContext *ctx);
+void CardAnim_Raigeki(const struct CardAnimContext *ctx);
 void CardAnim_PrepareHole(const struct CardAnimContext *ctx);
 void CardAnim_Hole(const struct CardAnimContext *ctx);
 

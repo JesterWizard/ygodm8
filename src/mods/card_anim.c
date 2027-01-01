@@ -89,6 +89,8 @@ struct CardAnimEntry {
   u16 cardId;
   void (*prepare)(const struct CardAnimContext *);
   void (*play)(const struct CardAnimContext *);
+  u8 ownDusk; /* it darkens the board itself, from its first frame on, and
+                 gives it back as it was */
 };
 
 /* To animate another card, add its script here. */
@@ -121,7 +123,7 @@ static const struct CardAnimEntry sCardAnims[] = {
   {ACID_TRAP_HOLE, CardAnim_PrepareTrap, CardAnim_Trap},
   {WIDESPREAD_RUIN, CardAnim_PrepareTrap, CardAnim_Trap},
   {TORRENTIAL_TRIBUTE, CardAnim_PrepareTrap, CardAnim_Trap},
-  {RAIGEKI, CardAnim_PrepareSpell, CardAnim_Spell},
+  {RAIGEKI, CardAnim_PrepareRaigeki, CardAnim_Raigeki, TRUE},
   {STOP_DEFENSE, CardAnim_PrepareSpell, CardAnim_Spell},
   {HEAVY_STORM, CardAnim_PrepareSpell, CardAnim_Spell},
   {CYCLON_LASER, CardAnim_PrepareSpell, CardAnim_Spell},
@@ -170,8 +172,8 @@ static u16 ShapeBits(u8 width, u8 height) {
 static u16 SizeBits(u8 width, u8 height) {
   u8 longest = width > height ? width : height;
 
-  if (width != height) /* 32x16 is size 2, 32x64 size 3 */
-    return longest >= 64 ? 3 : 2;
+  if (width != height) /* 8x16 is size 0, 32x16 size 2, 32x64 size 3 */
+    return longest >= 64 ? 3 : longest >= 32 ? 2 : 0;
   if (longest >= 64)
     return 3;
   if (longest >= 32)
@@ -506,22 +508,20 @@ void CardAnim_UploadLayer(u16 cardId, u8 *art, const struct CardAnimLayer *layer
   CardAnim_Upload(&gfx, tile);
 }
 
+/* A colour's three parts pulled apart, with room between them, so that one sum
+   does for all three. */
+#define SPREAD(c) (((c) | ((c) << 16)) & 0x03E07C1F)
+
 static void TintColors(const u16 *src, u16 *dest, u16 count, u16 color, u8 amount) {
-  u16 i;
-  s16 r = color & 31;
-  s16 g = (color >> 5) & 31;
-  s16 b = (color >> 10) & 31;
+  u32 add = SPREAD((u32)color) * amount;
+  u32 keep = 16 - amount;
+  const u16 *end = src + count;
 
-  for (i = 0; i < count; i++) {
-    u16 c = src[i];
-    s16 cr = c & 31;
-    s16 cg = (c >> 5) & 31;
-    s16 cb = (c >> 10) & 31;
+  while (src < end) {
+    u32 c = *src++;
 
-    cr += ((r - cr) * amount) >> 4;
-    cg += ((g - cg) * amount) >> 4;
-    cb += ((b - cb) * amount) >> 4;
-    dest[i] = cr | (cg << 5) | (cb << 10);
+    c = ((SPREAD(c) * keep + add) >> 4) & 0x03E07C1F;
+    *dest++ = c | (c >> 16);
   }
 }
 
@@ -609,6 +609,37 @@ void CardAnim_CardSprite(u8 id, s16 x, s16 y, u8 card, u8 matrix, s16 scaleX,
     return;
   oam[0] |= 0x2000; /* 256 colours */
   oam[2] = gOamBuffer[(OAM_CARDS_FIRST + card) * 4 + 2] & 0x3FF;
+}
+
+void CardAnim_CardPiece(u8 id, s16 x, s16 y, u8 card, u8 left, u8 top, u8 size,
+                        u8 flags, u8 matrix, s16 scale, s16 angle) {
+  u16 *oam = gOamBuffer + (OAM_FIRST + id) * 4;
+
+  CardAnim_AffineSprite(id, x, y, size, size, 0, 0, flags, matrix, scale, scale,
+                        angle);
+  if (oam[0] == SPRITE_OFF)
+    return;
+  oam[0] |= 0x2000; /* 256 colours: a tile takes two places */
+  oam[2] = (gOamBuffer[(OAM_CARDS_FIRST + card) * 4 + 2] & 0x3FF) + top / 8 * 32 +
+           left / 8 * 2;
+}
+
+void CardAnim_CutCard(u8 card, const u32 *gaps) {
+  u16 *tiles = (u16 *)((u8 *)OBJ_VRAM0 +
+                       (gOamBuffer[(OAM_CARDS_FIRST + card) * 4 + 2] & 0x3FF) *
+                         TILE_SIZE_4BPP);
+  u8 x;
+  u8 y;
+
+  /* sprite memory takes no single bytes: two pixels at a time */
+  for (y = 0; y < 32; y++) {
+    u16 *row = tiles + y / 8 * (32 * TILE_SIZE_4BPP / 2) + y % 8 * 4;
+    u32 bits = gaps[y];
+
+    for (x = 0; bits; x += 2, bits >>= 2)
+      if (bits & 3)
+        row[x / 8 * 32 + x % 8 / 2] &= (bits & 1 ? 0 : 0xFF) | (bits & 2 ? 0 : 0xFF00);
+  }
 }
 
 void CardAnim_SlotSprite(u8 id, s16 x, s16 y, u8 slot, u8 matrix, s16 scaleX,
@@ -817,6 +848,13 @@ struct CardAnimPoint CardAnim_CardCenter(u8 card) {
   return point;
 }
 
+/* The board and the sprites only: the info bar and its window go. */
+static void ClearScreen(void) {
+  REG_DISPCNT = DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
+  REG_BLDCNT = 0x2400; /* what half transparent sprites show: BG2, backdrop */
+  REG_BLDALPHA = 0x0808;
+}
+
 static void Play(u16 cardId, const struct CardAnimEntry *entry, struct DuelCard *source,
                  struct DuelCard *const *targets, u8 targetCount,
                  void (*apply)(void)) {
@@ -866,10 +904,9 @@ static void Play(u16 cardId, const struct CardAnimEntry *entry, struct DuelCard 
   TILE_QUEUE->rows = 0;
   CardAnim_RevealBoard();
   CardAnim_Frame();
-  /* The board and the sprites only: the info bar and its window are off. */
-  REG_DISPCNT = DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
-  REG_BLDCNT = 0x2400; /* what half transparent sprites show: BG2, backdrop */
-  REG_BLDALPHA = 0x0808;
+  /* a script that starts at once keeps the info bar for the still moment */
+  if (!entry->ownDusk)
+    ClearScreen();
   /* anything slow happens while nothing is moving yet. The effect runs now
      too, but its result stays off the screen until the script reveals it. */
   {
@@ -918,20 +955,26 @@ static void Play(u16 cardId, const struct CardAnimEntry *entry, struct DuelCard 
   }
   RefreshAllFieldMiniCardsAndOam();
   entry->prepare(&ctx);
-  for (i = 0; i <= FADE_STEPS; i++) {
+  if (entry->ownDusk) {
     CardAnim_Frame();
-    CardAnim_TintBoard(TINT_COLOR, CardAnim_Lerp(0, TINT, i, FADE_STEPS));
+    ClearScreen();
   }
+  else
+    for (i = 0; i <= FADE_STEPS; i++) {
+      CardAnim_Frame();
+      CardAnim_TintBoard(TINT_COLOR, CardAnim_Lerp(0, TINT, i, FADE_STEPS));
+    }
 
   entry->play(&ctx);
   CardAnim_Shake(0);
 
   for (i = 0; i < CARD_ANIM_SPRITES; i++)
     CardAnim_Hide(i);
-  for (i = 0; i <= FADE_STEPS; i++) {
-    CardAnim_Frame();
-    CardAnim_TintBoard(TINT_COLOR, CardAnim_Lerp(TINT, 0, i, FADE_STEPS));
-  }
+  if (!entry->ownDusk)
+    for (i = 0; i <= FADE_STEPS; i++) {
+      CardAnim_Frame();
+      CardAnim_TintBoard(TINT_COLOR, CardAnim_Lerp(TINT, 0, i, FADE_STEPS));
+    }
   SetVBlankCallback(ShowFrame); /* the last step of the fade */
   WaitForVBlank();
 

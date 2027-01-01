@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Draws the spells and monsters that act on cards on the field: Raigeki, Stop
+"""Draws the spells and monsters that act on cards on the field: Stop
 Defense, Heavy Storm, Cyclon Laser, Beckon to Darkness, Dragon Capture Jar,
 Dark Necrofear and Castle of Dark Illusions, each as its card's art doing what
-it does, and the pieces they throw.
+it does, and the pieces they throw. Raigeki has its own, gen_raigeki_frames.py.
 
 usage: tools/mods/gen_spell_frames.py [--sheet out.png]
 Writes src/mods/card_anim_spell_frames.c and .h.
@@ -38,36 +38,6 @@ def forked(c, pal, pts, w, names):
     for name, scale in zip(names, (2.6, 1.4, 0.55)):
         for i, (p, q) in enumerate(zip(pts, pts[1:])):
             c.poly(thick(p, q, max(w * scale * (1 - 0.7 * i / n), 0.8)), k.colour(pal, name))
-
-
-# ---- Raigeki ----------------------------------------------------------------
-
-def raigeki(i):
-    """0, 1 gathering; 2-5 the card's bolts blazing up out of the strike."""
-    pal = Palette(night=[(34, 14, 62), (74, 30, 108)],
-                  gold=[(184, 62, 16), (248, 130, 16), (255, 200, 40), (255, 244, 130),
-                        (255, 255, 244)])
-    c = Canvas()
-    rng = np.random.default_rng(40 + i)
-    grow = [0.45, 0.7, 1, 1, 1, 1][i]
-    foot = (48, 82)
-    for x, y, w in ((8, 18, 2.6), (30, 2, 3.4), (52, 0, 6.5), (74, 6, 3.6), (92, 24, 3.0),
-                    (2, 52, 2.0), (94, 56, 2.2)):
-        end = (foot[0] + (x - foot[0]) * grow + (rng.random() - 0.5) * 6,
-               foot[1] + (y - foot[1]) * grow)
-        pts = zigzag(rng, foot, end, 26 * grow)
-        forked(c, pal, pts, w * grow, ("gold0", "gold2", "gold4"))
-        j = len(pts) // 2
-        side = (pts[j][0] + (rng.random() - 0.5) * 34, pts[j][1] - 8 - rng.random() * 14)
-        forked(c, pal, zigzag(rng, pts[j], side, 12, 3), 1.3, ("gold0", "gold2", "gold3"))
-    for a in range(11):
-        t = math.pi + a * math.pi / 10
-        r = (20 + 14 * rng.random()) * grow
-        k.line(c, pal, [foot, (foot[0] + math.cos(t) * r * 1.7, foot[1] + math.sin(t) * r * 0.7)],
-               5 * grow, "gold1")
-    for r, name in ((20, "gold1"), (15, "gold2"), (11, "gold3"), (7, "gold4")):
-        k.glow(c, pal, name, foot[0], foot[1], r * grow * 1.5, r * grow)
-    return c.frame(pal)
 
 
 # ---- Stop Defense -----------------------------------------------------------
@@ -502,7 +472,7 @@ def mote(c):
         k.glow(c, BITS, name, 48, 48, r)
 
 
-SCENES = (("Raigeki", raigeki, 6), ("Knight", knight, 5), ("Storm", storm, 6), ("Laser", laser, 6),
+SCENES = (("Knight", knight, 5), ("Storm", storm, 6), ("Laser", laser, 6),
           ("Claw", claw, 5), ("Jar", jar, 6), ("Necrofear", necrofear, 4), ("Castle", castle, 4))
 
 
@@ -511,8 +481,7 @@ def main():
     for name, draw, count in SCENES:
         frames = [draw(i) for i in range(count)]
         scenes[name] = (frames[0].pal, frames)
-    stamps = {"Spark": (32, [beam(("gold0", "gold1", "white0"))]),
-              "Arc": (32, [beam(("blue0", "blue1", "white0"))]),
+    stamps = {"Arc": (32, [beam(("blue0", "blue1", "white0"))]),
               "Strike": (32, [k.stamp(BITS, 32, strike, 0.45)]),
               "Cross": (32, [k.stamp(BITS, 32, cross, 0.45)]),
               "Up": (16, [k.stamp(BITS, 16, up, 0.45)]),
