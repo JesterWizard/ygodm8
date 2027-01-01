@@ -121,6 +121,11 @@ void CardAnim_Sprite(u8 id, s16 x, s16 y, u8 width, u8 height, u16 tile,
 void CardAnim_AffineSprite(u8 id, s16 x, s16 y, u8 width, u8 height, u16 tile,
                            u8 palette, u8 flags, u8 matrix, s16 scaleX,
                            s16 scaleY, u8 angle);
+/* Turned in its own plane and then pressed flat, for what lies on the board:
+   CardAnim_AffineSprite presses first. It must stay within width by height. */
+void CardAnim_FlatSprite(u8 id, s16 x, s16 y, u8 width, u8 height, u16 tile,
+                         u8 palette, u8 flags, u8 matrix, s16 scaleX, s16 scaleY,
+                         u8 angle);
 void CardAnim_Hide(u8 id);
 
 /* ---- card art -------------------------------------------------------- */
@@ -170,6 +175,8 @@ void CardAnim_Frame(void);
 /* Copies a block of tiles, its rows one after another, into the sprite area in
    the same blank that next shows the sprites. source must stay as it is. */
 void CardAnim_QueueTiles(const void *source, u16 tile, u8 width, u8 rows);
+/* Whether a copy still waits: a second one would take its place. */
+u8 CardAnim_TilesQueued(void);
 
 /* ---- maths ----------------------------------------------------------- */
 
@@ -258,6 +265,8 @@ void CardAnim_PrepareKeto(const struct CardAnimContext *ctx);
 void CardAnim_Keto(const struct CardAnimContext *ctx);
 void CardAnim_PrepareRaigeki(const struct CardAnimContext *ctx);
 void CardAnim_Raigeki(const struct CardAnimContext *ctx);
+void CardAnim_PrepareTimeWizard(const struct CardAnimContext *ctx);
+void CardAnim_TimeWizard(const struct CardAnimContext *ctx);
 void CardAnim_PrepareHole(const struct CardAnimContext *ctx);
 void CardAnim_Hole(const struct CardAnimContext *ctx);
 

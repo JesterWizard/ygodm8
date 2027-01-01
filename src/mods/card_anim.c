@@ -109,6 +109,7 @@ static const struct CardAnimEntry sCardAnims[] = {
   {DIAN_KETO_THE_CURE_MASTER, CardAnim_PrepareKeto, CardAnim_Keto},
   {DARK_HOLE, CardAnim_PrepareHole, CardAnim_Hole},
   {MONSTER_REBORN, CardAnim_PrepareReborn, CardAnim_Reborn},
+  {TIME_WIZARD, CardAnim_PrepareTimeWizard, CardAnim_TimeWizard, TRUE},
   {BRAIN_CONTROL, CardAnim_PrepareBrain, CardAnim_Brain},
   {THE_INEXPERIENCED_SPY, CardAnim_PrepareSpy, CardAnim_Spy},
   {SPARKS, CardAnim_PrepareBurn, CardAnim_Burn},
@@ -270,6 +271,31 @@ void CardAnim_AffineSprite(u8 id, s16 x, s16 y, u8 width, u8 height, u16 tile,
                            s16 scaleY, u8 angle) {
   TurnedSprite(id, x, y, width, height, tile, palette, flags, matrix, scaleX,
                scaleY, CardAnim_Cos(angle), CardAnim_Sin(angle));
+}
+
+/* A round thing lying on the board, seen from in front: turned in its own
+   plane first and only then pressed flat. */
+void CardAnim_FlatSprite(u8 id, s16 x, s16 y, u8 width, u8 height, u16 tile,
+                         u8 palette, u8 flags, u8 matrix, s16 scaleX, s16 scaleY,
+                         u8 angle) {
+  u8 index = MATRIX_FIRST + matrix;
+  u16 *params = gOamBuffer + index * 16 + 3;
+  s32 cosine = CardAnim_Cos(angle);
+  s32 sine = CardAnim_Sin(angle);
+
+  if (scaleX < 8 || scaleY < 8 || OffScreen(x, y, width / 2, height / 2)) {
+    CardAnim_Hide(id);
+    return;
+  }
+  params[0] = cosine * 256 / scaleX;
+  params[4] = sine * 256 / scaleY;
+  params[8] = -sine * 256 / scaleX;
+  params[12] = cosine * 256 / scaleY;
+  WriteSprite(id,
+              ((y - height / 2) & 0xFF) | ShapeBits(width, height) | 0x100 |
+                (flags & CARD_ANIM_BLEND ? 0x400 : 0),
+              ((x - width / 2) & 0x1FF) | (index << 9) | (SizeBits(width, height) << 14),
+              tile | ((EFFECT_PALETTE + palette) << 12));
 }
 
 /* Rounded down. */
@@ -801,6 +827,10 @@ void CardAnim_QueueTiles(const void *source, u16 tile, u8 width, u8 rows) {
   TILE_QUEUE->tile = tile;
   TILE_QUEUE->width = width;
   TILE_QUEUE->rows = rows;
+}
+
+u8 CardAnim_TilesQueued(void) {
+  return TILE_QUEUE->rows != 0;
 }
 
 /* A faster speed runs more of the script between the frames that are shown,

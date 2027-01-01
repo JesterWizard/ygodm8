@@ -256,3 +256,50 @@ SCENES.update({
     "ruin": _trap("WIDESPREAD_RUIN", "DARK_MAGICIAN"),
     "torrential": _trap("TORRENTIAL_TRIBUTE", "DARK_MAGICIAN"),
 })
+
+
+def _theirs_monster(card, board):
+    """The other player's monster effect, on their side of the field."""
+    scene = _theirs(card, board)
+    old = scene["board"][scene["board"].index("gTurnZones[3][1]->id"):
+                         scene["board"].index("SwitchTurn();\n      UpdateDuelZonePtrs(0)")]
+    return dict(scene, board=scene["board"].replace(
+        "extern void ActivateSpellEffect(void);",
+        "extern void ActivateMonsterEffect(void);").replace(old, f"""gTurnZones[2][1]->id = {card};
+      gTurnZones[2][1]->isFaceUp = 1;
+      gMonEffect.id = {card};
+      gMonEffect.row = 2;
+      gMonEffect.zone = 1;
+      UpdateDuelGfxExceptField();
+      ActivateMonsterEffect();
+      """))
+
+
+SCENES.update({
+    # two that age, one that doesn't
+    "timewizard": _monster("TIME_WIZARD", _foes("""
+    gTurnZones[2][0]->id = BABY_DRAGON; gTurnZones[2][0]->isFaceUp = 1;
+    gTurnZones[2][1]->id = KURIBOH; gTurnZones[2][1]->isFaceUp = 1;
+    gTurnZones[2][3]->id = DARK_MAGICIAN; gTurnZones[2][3]->isFaceUp = 1;""")),
+    # all four, one defending and one face down, with the card at the edge
+    "timewizardfull": {"board": """
+    gTurnZones[2][0]->id = TIME_WIZARD;
+    gTurnZones[2][1]->id = BABY_DRAGON; gTurnZones[2][1]->isFaceUp = 1;
+    gTurnZones[2][2]->id = DARK_MAGICIAN; gTurnZones[2][2]->isFaceUp = 1;
+    gTurnZones[2][2]->isDefending = 1;
+    gTurnZones[2][3]->id = BABY_DRAGON;
+    gTurnZones[2][4]->id = DARK_MAGICIAN; gTurnZones[2][4]->isFaceUp = 1;""" + _foes("""
+    gTurnZones[1][1]->id = WICKED_MIRROR; gTurnZones[1][1]->isFaceUp = 1;
+    gTurnZones[3][0]->id = 1; gTurnZones[3][1]->id = 1; gTurnZones[3][3]->id = 1;"""),
+                       "keys": START + [(1250, "UP"), (1280, "UP"), (1390, "A"),
+                                        (1450, "DOWN"), (1480, "RIGHT"), (1530, "A")],
+                       "activate": 1530},
+    "timewizardnone": _monster("TIME_WIZARD", _foes("""
+    gTurnZones[2][1]->id = KURIBOH; gTurnZones[2][1]->isFaceUp = 1;""")),
+    # the one they keep face down must not be given away
+    "timewizardtheirs": _theirs_monster("TIME_WIZARD", _foes("""
+    gTurnZones[1][0]->id = BABY_DRAGON; gTurnZones[1][0]->isFaceUp = 1;
+    gTurnZones[1][4]->id = BABY_DRAGON;
+    gTurnZones[2][0]->id = MYSTICAL_ELF; gTurnZones[2][0]->isFaceUp = 1;
+    gTurnZones[2][2]->id = JINZO; gTurnZones[2][2]->isFaceUp = 1;""")),
+})

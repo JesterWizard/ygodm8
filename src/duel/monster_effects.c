@@ -1620,6 +1620,14 @@ static u8 PlayMonsterAnimation (void)
         if (NumEmptyZonesAndGodCardsInRow(gTurnZones[1]) != MAX_ZONES_IN_ROW)
             targets[count++] = gTurnZones[1][(u8)HighestAtkMonInRowExceptGodCards(gTurnZones[1])];
     }
+    else if (gMonEffect.id == TIME_WIZARD)
+    {
+        /* the ones that will age, but not what the other player keeps hidden */
+        for (i = 0; i < MAX_ZONES_IN_ROW; i++)
+            if ((gTurnZones[2][i]->id == BABY_DRAGON || gTurnZones[2][i]->id == DARK_MAGICIAN) &&
+                (gTurnZones[2][i]->isFaceUp || WhoseTurn() == DUEL_PLAYER))
+                targets[count++] = gTurnZones[2][i];
+    }
     else for (i = 0; i < MAX_ZONES_IN_ROW; i++)
     {
         if (gMonEffect.id != OBELISK_THE_TORMENTOR)
