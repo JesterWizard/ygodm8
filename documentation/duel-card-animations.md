@@ -166,13 +166,13 @@ close on it and drag it across, turning it round, to the zone it now holds
 (`gone` and `raisedCard` in the context).
 
 Dian Keto the Cure Master has her own too (`card_anim_keto.c`,
-`gen_keto_frames.py`, 19 drawings, about 43 KB). The card lies down into a pool
+`gen_keto_frames.py`, 24 drawings, about 50 KB). The card lies down into a pool
 of light and she rises out of it as on her card, the orb in her hands. It swells
 twice, she opens her hands, and it flies to the life points of whoever played
 her, which count up on the board while the gain comes up over them; she sinks
 back into the light. She stands on the card, or beside it where she would cover
 the life points. For the opponent the board slides down and she stands on their
-side, and the orb goes to their figures on the right. It takes about 1.9
+side, and the orb goes to their figures on the right. It takes about 1.7
 seconds; the length of each beat is a constant at the top of the script.
 
 ### Speed and turning them off
@@ -192,7 +192,8 @@ same time at any speed.
 
 `tools/mods/preview_anim.py SCENE` builds a throwaway copy of the game that
 starts in a duel with the cards of the scene, drives it and writes a video and a
-sheet of frames to `/tmp/anim-preview/`, in a few seconds. Add a scene for a new
+sheet of frames to `/tmp/anim-preview/`, in a few seconds. `--walk` also writes
+every frame enlarged, in order, and a list of what changes. Add a scene for a new
 card to `tools/mods/preview/scenes.py`.
 
 Parts that move on their own (arms, fists, wings) read as alive far better than

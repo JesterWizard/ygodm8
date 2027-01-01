@@ -1,27 +1,38 @@
 # This project: ygodm8, `mods` branch
 
-What the skill leaves to the project. Lucy's `SKILL.md` is kept as they wrote it.
+What the skill leaves to the project. The other files here are Lucy's, kept as
+they wrote them.
 
 - **Also read** `.claude/skills/card-effect-animation/SKILL.md` (what Lucy has
   said about the look, and the pitfalls met) and
   `documentation/duel-card-animations.md` (engine calls, hooks, budget, files).
-- **Not here yet**: the files SKILL.md links under `references/` and `kit/` were
-  not uploaded with it. Until they are, use this instead:
+- **The kit** in `scripts/` simulates a duel with its own stand-in board. This
+  repo draws and plays scenes in the real game instead, so its `scene.js` tools
+  (`strip`, `walk`, `busy`, `anyboard`) have nothing to read here. Use:
 
-| SKILL.md names | Use |
+| The skill names | Here |
 |---|---|
-| `kit/` drawing tool | `tools/mods/fxkit.py`, `fxrender.py`, `figlib.py` and a `gen_<card>_frames.py` |
-| screen simulator, limits check, GIF maker | `tools/mods/preview_anim.py SCENE`, which plays the real game and writes a video and a sheet; scenes are in `tools/mods/preview/scenes.py` |
-| `references/brief.md` | the LOOKED AT note at the top of the generator, and the story at the top of the script |
-| numbers the owner can change | the tick constants at the top of `src/mods/card_anim_<card>.c` |
+| `ink.py`, `art.py` | `tools/mods/fxkit.py`, `fxrender.py`, `figlib.py` and a `gen_<card>_frames.py` |
+| `gba.js`, `scene.js`, `gif.js` | `src/mods/card_anim_<card>.c`, and `tools/mods/preview_anim.py SCENE`, which plays the real game and writes a video and a sheet; scenes are in `tools/mods/preview/scenes.py` |
+| `walk.js` (every frame, and a cause for each change) | `preview_anim.py SCENE --walk` writes the pages, the list and the single frames. Set `ANIM_PREVIEW` to another folder to run two at once |
+| `squares.py` | works as it is, on the single frames or a drawing |
+| the board's limits, `anyboard.js` | more scenes in `scenes.py`: the card in an edge column, a full row, a trap that answers it |
+| `SET`, the numbers the owner can change | the tick constants at the top of `card_anim_<card>.c` |
 
+- **The brief** goes at the top of the generator (LOOKED AT, what is made up)
+  and of the script (the story).
 - **The card's picture** is the game's own 80x80 art
   (`tools/mods/dump_card_art.py`). The printed card's art is often a different
   picture: Dian Keto's is.
 - **Both sides**: `_theirs(...)` in `scenes.py` plays a spell as the opponent.
 - **Limits**: 96x96 figure in 15 colours plus two more palettes, 48 sprites, 24
   matrices, tile columns 0-15 of rows 0-11.
-- **The `sprites` skill** is written for another ROM hack (`romhack/`, Python
-  3.14 on a PC, its own validator and palette banks). Here only its drawing
-  rules apply: open the references first, keep to the palette, go through the
-  drawing square by square, show the owner before it is final.
+- **The dusk**: start and end on the engine's own fade (`TINT_COLOR` by 9) and
+  keep one colour. Two tints that differ a little make the board change hue.
+- **The fresh eyes** of step 5: give a helper a neutral folder (`/tmp/r1`), no
+  card name, the still and the strip first, and the rest only afterwards. For
+  Dian Keto that found mirrored figures in the board's life points.
+- **The `sprites` skill** is about portraits and walking sprites. They are the
+  same ROM's, so its tools run on `baserom.gba`; write `extract/` outside the
+  repo. Here the art lives in the sources, not in a patched ROM: skip its part on
+  putting art in a ROM. For a card animation only its drawing rules apply.

@@ -2,7 +2,11 @@
 """Play a card effect animation in the emulator, without a save or a hand-made
 duel: build, drive the game, and write a video and a sheet of frames.
 
-usage: tools/mods/preview_anim.py SCENE [--out DIR]
+usage: tools/mods/preview_anim.py SCENE [--out DIR] [--walk]
+--walk also writes every frame, enlarged and in order (SCENE-walk-1.png and on),
+a list of what changes from each frame to the next (SCENE-walk.txt), and the
+frames themselves (SCENE-frames/), for the card-animations skill's frame by
+frame and square by square checks.
 Scenes are in tools/mods/preview/scenes.py. The test build is made from a copy
 of the tree in /tmp, so the sources here are never edited.
 Needs libmgba-dev, ffmpeg and Pillow, and a tree that already builds with
@@ -15,10 +19,10 @@ import shutil
 import subprocess
 import sys
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-WORK = "/tmp/anim-preview"
+WORK = os.environ.get("ANIM_PREVIEW", "/tmp/anim-preview")  # one each to run two at once
 TREE = WORK + "/tree"
 KEYS = {"A": 0x1, "B": 0x2, "SELECT": 0x4, "START": 0x8,
         "RIGHT": 0x10, "LEFT": 0x20, "UP": 0x40, "DOWN": 0x80}
@@ -97,10 +101,39 @@ def script(scene):
     return path
 
 
+def walk(pictures, end, out, scene):
+    """Every frame at double size, 3 by 3, and where each differs from the last."""
+    singles = f"{out}/{scene}-frames"
+    shutil.rmtree(singles, ignore_errors=True)
+    os.makedirs(singles)
+    for old in glob.glob(f"{out}/{scene}-walk-*.png"):
+        os.remove(old)
+    lines = []
+    for page in range(0, end, 9):
+        sheet = Image.new("RGB", (3 * 484, 3 * 334), (255, 0, 255))
+        draw = ImageDraw.Draw(sheet)
+        for i in range(page, min(page + 9, end)):
+            x, y = (i - page) % 3 * 484, (i - page) // 3 * 334
+            pictures[i].save(f"{singles}/{i:03}.png")
+            sheet.paste(pictures[i].resize((480, 320), Image.NEAREST), (x, y + 12))
+            draw.text((x + 2, y), str(i), fill=(255, 255, 0))
+            if i:
+                diff = ImageChops.difference(pictures[i - 1], pictures[i]).convert("L")
+                box = diff.getbbox()
+                if box:
+                    dots = sum(diff.point(lambda v: v > 24).histogram()[1:])
+                    lines.append(f"{i - 1}>{i}  {dots:5} dots  x {box[0]}-{box[2] - 1}"
+                                 f" y {box[1]}-{box[3] - 1}  why:")
+        sheet.save(f"{out}/{scene}-walk-{page // 9 + 1}.png")
+    with open(f"{out}/{scene}-walk.txt", "w") as f:
+        f.write("\n".join(lines) + "\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("scene", choices=sorted(SCENES))
     parser.add_argument("--out", default=WORK)
+    parser.add_argument("--walk", action="store_true")
     args = parser.parse_args()
     os.makedirs(WORK, exist_ok=True)
     os.makedirs(args.out, exist_ok=True)
@@ -142,6 +175,9 @@ def main():
         sheet.paste(pictures[i], (x, y))
         draw.text((x + 2, y + 2), str(i), fill=(255, 255, 0))
     sheet.save(f"{args.out}/{args.scene}.png")
+
+    if args.walk:
+        walk(pictures, end, args.out, args.scene)
 
     # stretches where the picture stands still while the effect is running
     held = []

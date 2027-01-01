@@ -1,0 +1,21 @@
+hail-theirs: 60 frames, walked as aad420230a. "12>13" is the step from frame 12 to frame 13; "!" asks for a second look. The pages show dots 93 to 210 across and 0 to 160 down; nothing of the scene lies outside
+  -1>5    | card hail moves, stone moves | why: The other side uses it: the card lifts towards the middle of the board, so that the screen's edge doesn't cut it, and turns edge-on. The field darkens with it. The ice comes up behind it.
+  5>6     | card hail moves, stone moves | why: The card is only a narrow strip now, and the ice behind it has grown past it.
+! 6>7     | card hail: gone at once (272 dots) [373 dots change] | why: The card is edge-on, thin as a line, and the ice, wider than that, stands in its place. The card is used up and does not come back.
+  7>11    | stone 1 new drawing (47% differs) | why: The ice comes out of the card's place and grows because it comes nearer to the eye. It hangs low enough to be whole on the screen.
+! 11>12   | stone: same shape, 41% of it in other colors [682 dots change] | why: It turns as it rises: the next of its eight drawings. The light stays at the upper left, so now other faces catch it.
+  12>15   | stone moves | why: It draws back 5 dots, away from its target, and still doesn't touch the screen's edge.
+! 15>16   | stone: same shape, 36% of it in other colors [696 dots change] | why: It turns on: the next drawing.
+  16>19   | stone 1 new drawing (21% differs) | why: It sets off towards the card it was aimed at, slowly at first, and turns on.
+! 19>20   | stone: same shape, 39% of it in other colors [824 dots change] | why: It turns in flight: the next drawing.
+  20>23   | stone moves | why: It flies faster and faster, on an arc, between the cards.
+! 23>24   | stone: same shape, 31% of it in other colors [1266 dots change] | why: It turns in flight: the last drawing before the hit.
+  24>25   | stone moves | why: The last stretch, over the edge of its target.
+! 25>26   | card owl: out of sight at once (932 dots); burst: there at once (611 dots) [2119 dots change] | why: The hit. The ice comes down on the card, covers it but for what shows in its cracks, and its cold light breaks out all round it; the card is knocked 3 dots on and a little askew, and the whole board shakes.
+  26>29   | stone 1 new drawing (39% differs), card owl 1 new drawing (40% differs), burst moves | why: Three frames held for the weight of the hit, while the board shakes. Then the ice opens along its cracks; the card is seen through them, still whole.
+! 29>30   | chip0: there at once (180 dots) [914 dots change] | why: The first splinters spring out of the open cracks.
+  30>36   | stone 3 new drawings (38-54% differs), chip0 come and go, pieces of owl come and go, burst moves, chip1 comes | why: The ice flies apart in five lumps that get smaller and smaller. The card breaks under them into pieces of its own picture, which are pushed outward the same way. The light in the middle fades.
+  36>42   | chip1 come and go, chip0 goes, pieces of owl come and go, stone goes, burst goes | why: The last lumps have gone to splinters and the light is out. Pieces and splinters slow down and begin to fall.
+  42>48   | chip2 come and go, chip1 come and go, pieces of owl come and go | why: They fall, turn over and get small; some drop over the screen's lower edge. The field begins to get lighter at 47.
+  48>54   | chip2 come and go, pieces of owl goes | why: The pieces are gone, the splinters are dots. The field is nearly bright again.
+  54>60   | chip2 come and go | why: The last dots go out. From 58 on this is the finished board.

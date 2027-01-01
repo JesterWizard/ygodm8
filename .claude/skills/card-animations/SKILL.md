@@ -52,7 +52,7 @@ and the rule happens on the side, or not at all.
 ## Look before you draw
 
 Drawing from memory feels like knowing. A heron drawn that way got the legs of a horse, and three dragons got the build
-of a dog. The drawers didn't notice; the owner did at first sight. So open pictures first, and look at them:
+of a dog. The drawers didn't notice; others did at first sight. So open pictures first, and look at them:
 
 - **the card's own picture,** enlarged. It decides the design, the angle and the parts;
 - **the show or the story,** for how it moves and for what the card's picture hides;
@@ -155,5 +155,4 @@ card's own art to act ([references/drawing.md](references/drawing.md#the-cards-o
 - It was run as each side, and everything stood in its right place both times; with full and empty rows; and with
   targets that survive. Every board on which the code takes another path was walked as well.
 - Every frame follows from the one before, on both sides, and the filled-in list is there to show it.
-- The owner has seen it move. Review scores never stand in for the owner's yes
-  ([references/evidence.md](references/evidence.md) has the numbers behind that).
+- The owner has seen it move. Review scores never stand in for the owner's yes.

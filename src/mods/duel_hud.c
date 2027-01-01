@@ -28,7 +28,7 @@ static void RenderText(const u8 *text, u32 length, u32 x, u16 tile) {
 
   CopyStringTilesToVRAMBuffer(gBgVram.cbb0 + tile * 32, (u8 *)text, 0x001);
   for (i = 0; i < length; i++)
-    map[i] = (map[i] & 0x0C00) | TILE_ATTR | (tile + i);
+    map[i] = TILE_ATTR | (tile + i); /* the field's own tiles can be mirrored */
 }
 
 static void LoadText(u32 length, u16 tile) {

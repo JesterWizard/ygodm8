@@ -14,8 +14,9 @@ a white cowl open to both shoulders, its peaks at (10, 21) and (69, 24), meeting
 at (43, 42), lined blue with a red edge; a rose dress under it; blue sleeves
 falling to the bottom; the orb at (43, 56), 14 across its radius; both hands
 with their backs to us, four fingers up, in front of the orb, thumbs outside;
-a white disc of light behind her with a blue rim. What the card hides (the open
-hands, the light she stands in) is made up.
+a white disc of light behind her with a blue rim. The show never has
+her move. From memory, with no photo: the open hands and their wrists. Made up:
+the light she stands in.
 """
 import math
 import multiprocessing
@@ -120,7 +121,7 @@ def pool(c, size, beat):
     """The light she stands in, in front of her: it is what cuts her off."""
     if size <= 0:
         return
-    rx, ry = 44 * size, 7 * min(size * 1.2, 1)
+    rx, ry = 44 * size, 6 * min(size * 1.2, 1)
     # its near edge wells up in slow, rounded waves
     wave = 1.3 * np.sin(XX / 5.2 + beat * TAU) + 0.9 * np.sin(XX / 2.9 - beat * TAU)
     high = np.clip(1 - ((XX - 48) / rx) ** 2, 0, 1) ** 0.5
@@ -182,37 +183,37 @@ def hair_front(f):
 # Her features, pixel for pixel on the art's grid from (33, 11): digits are
 # skin, i ink, w white, g and G green, r and R red.
 OPEN_EYES = """
-...0000.......... .
-..0....0....0000..
-...1111....0....0.
-..000000....1111..
-...wGiGw...000000.
-...1111.....wGiGw.
-....11......1111..
+..1111............
+.1....1...1111....
+...0000..1....1...
+..0wiGw0...000....
+...11111..0wiGw...
+....11.....1111...
+............11....
 """
 SHUT_EYES = """
-...0000.......... .
-..0....0....0000..
-...........0....0.
+..1111............
+.1....1...1111....
+.........1....1...
 ..0....0..........
-...0000....0....0.
-............0000..
-...11........11...
+...0000...0....0..
+....11.....0000...
+............11....
 """
 FEATURES = """
 .........33.......
-.........331....1.
-......1.1.311...1.
-.....1.01110.1....
-....1...000...1...
-....1...1111..1...
-.......rrirr......
-........RRR.......
-........11........
-......33333......0
-...1...333....10..
-...011......110...
-.....00000000.....
+.........331......
+.........311......
+......1.0110......
+.....2........2...
+....2..0....0.2...
+....2...riir..2...
+.........RR.......
+........1111......
+......33333.......
+.....3333.....10..
+...1........110...
+.....11111100.....
 """
 
 
@@ -224,6 +225,20 @@ def features(frame, shut, dx, dy):
             py, px = 21 + y + dy, 41 + x + dx
             if key != "." and py < FLOOR - 7:
                 frame.px[py, px] = PAL[names.get(key, "skin" + key)]
+
+
+def tidy(frame):
+    """Where white melts into blue, a dot can come out the colour of her skin:
+    each that stands alone takes the colour around it."""
+    warm = PAL.ramps["skin"]
+    for y in range(1, SIZE - 1):
+        for x in range(1, SIZE - 1):
+            around = [int(v) for v in frame.px[y - 1:y + 2, x - 1:x + 2].flat]
+            own = around.pop(4)
+            if own in warm and sum(v in warm for v in around) < 2:
+                cold = [v for v in around if v and v not in warm]
+                if cold:
+                    frame.px[y, x] = max(sorted(set(cold)), key=cold.count)
 
 
 def face(f, shut, warm):
@@ -251,7 +266,7 @@ def body(f, warm):
                 f.light(43, 54, 19, 22, 0, 0.0 + 0.1 * warm) + 0.12 * warm)
     for pts in (((28, 44), (28.5, 60), (29, 84)), ((59.5, 42), (59, 60), (58, 84)),
                 ((35, 44), (37, 58), (39.5, 84)), ((51, 44), (49.5, 58), (47, 84)),
-                ((43, 50), (43.4, 64), (43, 84))):
+                ((43, 40), (43.4, 62), (43, 84))):
         f.line(pts, 1.8, "red0", within=m)
     # the sleeves, with their folds
     left = f.shape([(11, 37), (18, 35), (22.5, 41), (25.5, 51), (25, 64), (23, 84), (-1, 84),
@@ -288,7 +303,8 @@ def cowl(f):
                  (43, 39), (50, 37.4), (58, 32), (64, 26), (68.5, 22.6), (71.5, 27), (72, 33),
                  (65, 37), (57.5, 41.6), (50, 44.6), (43, 45.6), (36, 44.6), (28, 41), (20, 34.5),
                  (13, 30), (8, 30.5), (3, 31.5)],
-                ("white0", "white1", "white1"), f.light(38, 22, 40, 26, -0.1, -0.1))
+                ("white0", "white1", "white1"), f.light(38, 22, 40, 26, -0.1, -0.1),
+                edge=2.6, ink="blue1")
     for w, fold in ((1.9, ((7, 25), (17, 27), (27, 35), (36, 40.6), (44, 42), (53, 39), (62, 32.4),
                            (70, 27))),
                     (1.5, ((16, 29.4), (24, 35), (33, 41), (43, 43.8), (52, 42), (60, 37.4),
@@ -321,14 +337,19 @@ def hand(f, side, wrist, angle, splay, warm):
                 f.c.poly(k.oval(p[0], p[1], (width + grow) / 2, (width + grow) / 2, 14), col(name))
         f.line([(x - 0.3, y) for x, y in pts[1:]], width * 0.5, lit)
 
-    # the cuff the wrist comes out of
-    cuff = [t(-9, -14), t(-8, -3), t(-5.5, 1.5), t(5.5, 1.5), t(9, -3), t(13, -14)]
+    # the wrist, coming out of the dark of her sleeve
+    f.shape([t(-7, -6), t(-4, -3), t(4, -3), t(7.5, -6), t(4, -9), t(-4, -9)], "blue0", None)
+    f.shape([t(-3.9, -9), t(-3.7, -4), t(-4.2, 1), t(4.2, 1), t(3.7, -4), t(3.9, -9)],
+            ("skin1", "skin1", "skin2"), f.light(*t(0, -1), 6, 9, -0.2, 0.0), edge=1.4)
+    cuff = [t(-8.4, -15), t(-7.4, -5.2), t(-3.5, -7), t(0, -7.4), t(3.5, -7), t(8, -5.2),
+            t(11, -15)]
     m = f.shape(cuff, ("blue0", "blue1", "blue2"),
-                f.light(*t(1, -5), 12, 10, -0.2, -0.4))
-    f.line([t(-2, 0), t(-2, -6), t(0, -14)], 1.6, "blue0", within=m)
-    f.line([t(5, 0), t(6, -6), t(9, -14)], 1.4, "blue0", within=m)
-    f.line([t(-5.5, 0.6), t(0, -0.6), t(5.5, 0.6)], 1.3, "blue2")
-    finger([(5, 4), (8.3 + splay, 8), (8.6 + 2 * splay, 12.2)], 3.3, "skin3")
+                f.light(*t(1, -9), 12, 10, -0.2, -0.4), smooth=False)
+    f.line([t(-2, -7), t(-2, -11), t(0, -16)], 1.6, "blue0", within=m)
+    f.line([t(5, -7), t(6, -11), t(9, -16)], 1.4, "blue0", within=m)
+    f.line([t(-7.4, -5.4), t(-3.5, -7.2), t(0, -7.6), t(3.5, -7.2), t(8, -5.4)], 1.3, "blue2")
+    # the thumb: short, thick and low on the hand
+    finger([(4, 2.2), (7.0 + 0.6 * splay, 5.2), (7.8 + 1.4 * splay, 8.4)], 3.9, "skin3")
     back = [t(-4.4, -1), t(-5.6, 5), t(-6, 10), t(0, 11), t(6, 10), t(6.2, 5), t(4.4, -1)]
     f.shape(back, ("skin1", "skin2", "skin2", "skin3"),
             f.light(*t(0, 6), 8, 8, -0.1, -0.4 - 0.3 * warm), edge=1.5)
@@ -377,28 +398,31 @@ def keto(rise=0.0, light=1.0, size=1.0, beat=0.0, heat=0.0, opening=0.0, held=Tr
     c.over(f.c.rgb, f.c.a)
     pool(c, size, beat)
     frame = c.frame(PAL)
+    frame.px[int(FLOOR) + 5:] = 0  # the pool's faint last row comes out dark
+    tidy(frame)
     features(frame, shut, 0, round(rise + breath))
     return frame
 
 
-RISE, HOLD, LET, FALL = 5, 6, 4, 4
+RISE, HOLD, LET, FALL = 8, 6, 4, 6
 
 
 def performance():
     """Every drawing, as the arguments keto() takes."""
     out = []
-    for i, (rise, light, size) in enumerate(((82, 0.0, 0.45), (64, 0.45, 0.8), (40, 0.75, 1.0),
-                                             (18, 0.94, 1.0), (4, 1.0, 1.0))):
-        out.append(dict(rise=rise, light=light, size=size, beat=i / 5))
+    for i, (rise, light, size) in enumerate(((82, 0.0, 0.45), (73, 0.26, 0.68), (64, 0.46, 0.86),
+                                             (46, 0.69, 0.97), (31, 0.84, 1.0), (18, 0.94, 1.0),
+                                             (8, 0.99, 1.0), (2, 1.0, 1.0))):
+        out.append(dict(rise=rise, light=light, size=size, beat=i / 8))
     # a breath: the orb swells with light twice, higher the second time
     for i, (heat, breath) in enumerate(((0.1, 0), (0.45, -0.5), (0.3, -0.5), (0.7, -1), (1.0, -1),
                                         (0.8, -0.5))):
         out.append(dict(beat=i / 6, heat=heat, breath=breath, shut=i >= 4))
     for i, (opening, lift) in enumerate(((0.3, 3), (0.65, 9), (0.95, 0), (1.0, 0))):
         out.append(dict(beat=i / 4, heat=0.8, opening=opening, lift=lift, held=i < 2, shut=True))
-    for i, (rise, light, size) in enumerate(((10, 0.9, 1.0), (34, 0.68, 1.0), (62, 0.4, 0.75),
-                                             (84, 0.0, 0.4))):
-        out.append(dict(rise=rise, light=light, size=size, beat=i / 4, opening=0.9, held=False,
+    for i, (rise, light, size) in enumerate(((5, 0.95, 1.0), (16, 0.85, 1.0), (31, 0.72, 1.0),
+                                             (46, 0.54, 0.9), (65, 0.34, 0.7), (82, 0.12, 0.42))):
+        out.append(dict(rise=rise, light=light, size=size, beat=i / 6, opening=0.9, held=False,
                         shut=True))
     return out
 

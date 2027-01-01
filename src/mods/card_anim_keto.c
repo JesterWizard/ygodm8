@@ -14,25 +14,26 @@
  */
 
 /* The speeds, in 60ths of a second. */
-#define CARD_TICKS 9   /* the card turns into light */
-#define RISE_TICKS 4   /* each drawing of her coming up */
-#define HOLD_TICKS 4   /* and of the orb swelling */
+#define CARD_TICKS 8   /* the card turns into light */
+#define RISE_TICKS 3   /* each drawing of her coming up */
+#define HOLD_TICKS 3   /* and of the orb swelling */
 #define OPEN_TICKS 3   /* and of her hands opening */
-#define FLIGHT_TICKS 20
-#define COUNT_TICKS 30 /* the life points counting up */
-#define STAY_TICKS 10  /* how long she stays after they start to */
-#define SINK_TICKS 4
-#define AFTER_TICKS 10 /* a look at the new number */
+#define FLIGHT_TICKS 18
+#define COUNT_TICKS 24 /* the life points counting up */
+#define STAY_TICKS 7   /* how long she stays after they start to */
+#define GLOW_TICKS 12  /* the board green with the light */
+#define SINK_TICKS 2
+#define AFTER_TICKS 8  /* a look at the new number */
 
 /* the drawings */
 #define RISE 0
-#define HOLD 5
-#define OPEN 11
-#define SINK 15
-#define FRAMES 19
+#define HOLD 8
+#define OPEN 14
+#define SINK 18
+#define FRAMES 24
 #define HELD 2 /* of the opening ones, how many still have the orb */
 
-#define AT_RISE 6
+#define AT_RISE (CARD_TICKS - 1)
 #define AT_HOLD (AT_RISE + (HOLD - RISE) * RISE_TICKS)
 #define AT_OPEN (AT_HOLD + (OPEN - HOLD) * HOLD_TICKS)
 #define AT_FLY (AT_OPEN + HELD * OPEN_TICKS)
@@ -62,8 +63,10 @@
 #define MTX_SPARK 6 /* 8 */
 
 #define PAL CARD_ANIM_PAL_B
-#define DUSK CARD_ANIM_RGB(1, 3, 7)
-#define SPRING CARD_ANIM_RGB(18, 31, 20)
+#define DUSK CARD_ANIM_RGB(1, 5, 8) /* what the engine fades to and from, by 9 */
+#define DIM 12      /* how far the board goes toward it, of 16 */
+#define DIM_CARDS 7 /* and the cards */
+#define DIM_TICKS 4
 
 #define FLOOR 40      /* her pool, below the middle of the drawing */
 #define HALF_WIDTH 46
@@ -118,7 +121,8 @@ static void Spark(u8 i, s16 x, s16 y, s16 size) {
                         MTX_SPARK + i, size, size, 0);
 }
 
-/* A trail behind the orb, then glints going up from the life points. */
+/* A trail behind the orb, then glints falling from the life points:
+   nothing crosses the figures while they count. */
 static void Sparks(u16 t, struct CardAnimPoint from, struct CardAnimPoint life) {
   u8 i;
 
@@ -133,9 +137,9 @@ static void Sparks(u16 t, struct CardAnimPoint from, struct CardAnimPoint life) 
       Spark(i, x + (i & 1 ? 4 : -4), y + age / 2, CardAnim_Lerp(240, 40, age, 12));
       continue;
     }
-    age = t - AT_HIT - i * 3;
+    age = t - AT_HIT - i * 2;
     if (t >= AT_HIT && age >= 0 && age < 18) {
-      Spark(i, life.x - 21 + i * 3 % 8 * 6, life.y + 2 - age * (3 + (i & 1)) / 4,
+      Spark(i, life.x - 21 + i * 3 % 8 * 6, life.y + 10 + age * (2 + (i & 1)) / 4,
             CardAnim_Sin(age * 7) * 220 / 256);
       continue;
     }
@@ -211,7 +215,8 @@ void CardAnim_Keto(const struct CardAnimContext *ctx) {
       CardAnim_CardSprite(ID_CARD, CardAnim_Mix(ctx->source.x, x, along),
                           CardAnim_Mix(ctx->source.y + pan, floor, along),
                           ctx->sourceCard, MTX_CARD, CardAnim_Mix(256, 320, along),
-                          CardAnim_Mix(256, 24, along), 0);
+                          CardAnim_Mix(256, 24, along),
+                          player == DUEL_PLAYER ? 0 : 128); /* theirs lies upside down */
     }
     else
       CardAnim_Hide(ID_CARD);
@@ -242,25 +247,25 @@ void CardAnim_Keto(const struct CardAnimContext *ctx) {
     for (i = 0; i < 2; i++) {
       if (age >= 0 && age < 14) {
         s32 along = CardAnim_EaseOut(age, 14);
-        s16 tall = CardAnim_Mix(40, 224, along);
+        s16 tall = CardAnim_Mix(140, 272, along); /* never across the figures */
 
         CardAnim_AffineSprite(ID_RING + i, life.x,
                               life.y + (i ? 8 : -8) * tall / 256, 32, 16, TILE_RING,
                               PAL, age > 8 ? CARD_ANIM_BLEND : 0, MTX_RING + i,
-                              CardAnim_Mix(128, 500, along), i ? -tall : tall, 0);
+                              CardAnim_Mix(440, 508, along), i ? -tall : tall, 0);
       }
       else
         CardAnim_Hide(ID_RING + i);
     }
 
     for (i = 0; i < digits; i++) {
-      s16 k = age - 3 - i * 2;
+      s16 k = age - 5 - i * 2;
 
       if (k < 0 || t >= AT_END - 2)
         CardAnim_Hide(ID_DIGITS + i);
       else
         CardAnim_Sprite(ID_DIGITS + i, first + i * 11,
-                        life.y - CardAnim_EaseOut(k, 8) * 17 / 256, 16, 16,
+                        life.y - 15 - CardAnim_EaseOut(k, 8) * 4 / 256, 16, 16,
                         digitTiles[i], PAL, t >= AT_END - 6 ? CARD_ANIM_BLEND : 0);
     }
     if (age >= 0 && age <= COUNT_TICKS && ((age & 1) == 0 || age == COUNT_TICKS))
@@ -272,26 +277,24 @@ void CardAnim_Keto(const struct CardAnimContext *ctx) {
     }
 
     CardAnim_Shake(pan);
-    /* dusk while she is there, with a breath of green as the light goes in */
-    if (age >= 0 && age < STAY_TICKS)
-      CardAnim_TintApart(CARD_ANIM_RGB(CardAnim_Lerp(3, 1, age, STAY_TICKS),
-                                       CardAnim_Lerp(13, 3, age, STAY_TICKS),
-                                       CardAnim_Lerp(8, 7, age, STAY_TICKS)),
-                         CardAnim_Lerp(10, 12, age, STAY_TICKS),
-                         CardAnim_Lerp(5, 7, age, STAY_TICKS));
-    else if (t < AT_SINK)
-      CardAnim_TintApart(DUSK, CardAnim_Lerp(9, 12, t, AT_HOLD),
-                         CardAnim_Lerp(9, 7, t, AT_HOLD));
-    else
-      CardAnim_TintApart(CARD_ANIM_RGB(1, 5, 8),
-                         CardAnim_Lerp(12, 9, t - AT_SINK, AT_END - AT_SINK),
-                         CardAnim_Lerp(7, 9, t - AT_SINK, AT_END - AT_SINK));
+    /* dusk falls as she comes, and turns green as the light goes in */
+    if (age >= -3 && age < GLOW_TICKS) {
+      s16 green = age < 0 ? 9 + age : CardAnim_Lerp(9, 5, age, GLOW_TICKS);
+
+      CardAnim_TintApart(CARD_ANIM_RGB(1, green, 8), DIM, DIM_CARDS);
+    }
+    else {
+      s16 in = t < AT_END - DIM_TICKS ? t : AT_END - 1 - t;
+
+      CardAnim_TintApart(DUSK, CardAnim_Lerp(9, DIM, in, DIM_TICKS),
+                         CardAnim_Lerp(9, DIM_CARDS, in, DIM_TICKS));
+    }
     /* the life points come out of the dusk as the orb nears them */
     if (t >= AT_COUNTED)
-      CardAnim_TintLifePoints(CARD_ANIM_RGB(1, 5, 8),
-                              CardAnim_Lerp(0, 9, t - AT_COUNTED, AFTER_TICKS));
+      CardAnim_TintLifePoints(DUSK,
+                              CardAnim_Lerp(0, DIM_CARDS, t - AT_COUNTED, AFTER_TICKS));
     else if (t >= AT_HIT)
-      CardAnim_TintLifePoints(SPRING, CardAnim_Lerp(12, 0, age, COUNT_TICKS));
+      CardAnim_TintLifePoints(DUSK, 0);
     else if (t >= AT_FLY)
       CardAnim_TintLifePoints(DUSK, CardAnim_Lerp(12, 0, t - AT_FLY, FLIGHT_TICKS));
   }
