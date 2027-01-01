@@ -1,0 +1,28 @@
+{
+ "banks": [
+  {
+   "bank": 10,
+   "name": "blonde, blue and pink",
+   "entries": "0 transparent; 1-3 skin; 4-6 blonde (light, mid, dark); 7, 8 and 10 pink (light, mid, dark); 9 white; 11 outline; 12-15 blue (shine, light, mid, dark)",
+   "bgr555": [
+    "03E0",
+    "639F",
+    "4AFE",
+    "3639",
+    "337F",
+    "1EBD",
+    "15D6",
+    "627F",
+    "4D9C",
+    "7FFF",
+    "38F5",
+    "1C85",
+    "7EAE",
+    "71C7",
+    "5D45",
+    "44E4"
+   ],
+   "note": "An example of an added bank: for new sprites whose blue, pink and blonde no bank of 0-6 holds together."
+  }
+ ]
+}

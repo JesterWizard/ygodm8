@@ -24,5 +24,11 @@ void CardAnim_FxFrame(const struct CardAnimContext *ctx,
                       const struct FxScene *scene, u8 *shown, u8 frame);
 /* 256 is the size it was painted; 0 hides it. */
 void CardAnim_FxFigure(s16 x, s16 y, s16 scaleX, s16 scaleY, u8 flags);
+/* Loads the 16 x 16 figures a number needs, one to a slot, from a strip of 0 to
+   9 and a sign, and gives the tile of each place, the sign first. Returns how
+   many there are, none for 0. Numbers have at most four figures; with a slot too few the
+   last is shared. */
+u8 CardAnim_FxNumber(const struct CardAnimGfx *strip, u16 n, const u16 *slots,
+                     u8 slotCount, u16 *tiles);
 
 #endif

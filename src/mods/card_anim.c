@@ -1,4 +1,5 @@
 #include "global.h"
+#include "mods.h"
 #include "card.h"
 #include "duel.h"
 #include "gfx_reg_buffers.h"
@@ -58,6 +59,9 @@ struct TileCopy {
 /* room for a script to keep things between preparing and playing */
 #define SCRATCH_WORK (SCRATCH_TILES + 32 * 64 / 2 + 16)
 
+/* whether new life points wait for the next vertical blank */
+#define LIFE_PENDING ((u16 *)(SCRATCH_WORK + 1024))
+
 #define FADE_STEPS 4
 #define TINT 9
 #define TINT_COLOR CARD_ANIM_RGB(1, 5, 8) /* a deep teal */
@@ -78,6 +82,9 @@ void UpdateDuelGfxExceptField(void);
 void RefreshAllFieldMiniCardsAndOam(void);
 extern u16 gMiniCardTileOffsets[];
 
+void RenderBoardLifePoints(u8 player, u16 value); /* duel_hud.c */
+void LoadBoardLifePoints(void);
+
 struct CardAnimEntry {
   u16 cardId;
   void (*prepare)(const struct CardAnimContext *);
@@ -97,6 +104,7 @@ static const struct CardAnimEntry sCardAnims[] = {
   {SPELLBINDING_CIRCLE, CardAnim_PrepareBinding, CardAnim_Binding},
   {POT_OF_GREED, CardAnim_PreparePot, CardAnim_Pot},
   {FINAL_DESTINY, CardAnim_PrepareDestiny, CardAnim_Destiny},
+  {DIAN_KETO_THE_CURE_MASTER, CardAnim_PrepareKeto, CardAnim_Keto},
   {DARK_HOLE, CardAnim_PrepareHole, CardAnim_Hole},
   {MONSTER_REBORN, CardAnim_PrepareReborn, CardAnim_Reborn},
   {BRAIN_CONTROL, CardAnim_PrepareBrain, CardAnim_Brain},
@@ -553,11 +561,42 @@ static void ShowFrame(void) {
     }
     TILE_QUEUE->rows = 0;
   }
+#if MOD_BOARD_HUD
+  if (*LIFE_PENDING) {
+    *LIFE_PENDING = 0;
+    LoadBoardLifePoints();
+  }
+#endif
   if (*TINT_PENDING == 0)
     return;
   *TINT_PENDING = 0;
   DmaCopy16(3, TINT_BUFFER, (u16 *)BG_PLTT, 256 * 2);
   DmaCopy16(3, TINT_BUFFER + 256, (u16 *)OBJ_PLTT, TINT_OBJ_COLORS * 2);
+}
+
+/* The life points lie on the board's map, in its row 19, in the board's
+   fourth palette, which nothing else there uses. */
+#define LIFE_MAP_Y (19 * 8 + 4)
+#define LIFE_PALETTE (3 * 16)
+
+struct CardAnimPoint CardAnim_LifePoints(u8 player) {
+  struct CardAnimPoint point;
+
+  point.x = player == DUEL_PLAYER ? 24 : 208;
+  point.y = LIFE_MAP_Y - gBG2VOFS;
+  return point;
+}
+
+void CardAnim_ShowLifePoints(u8 player, u16 value) {
+#if MOD_BOARD_HUD
+  RenderBoardLifePoints(player, value);
+  *LIFE_PENDING = 1;
+#endif
+}
+
+void CardAnim_TintLifePoints(u16 color, u8 amount) {
+  TintColors(gPaletteBuffer + LIFE_PALETTE, TINT_BUFFER + LIFE_PALETTE, 16,
+             color, amount);
 }
 
 void CardAnim_CardSprite(u8 id, s16 x, s16 y, u8 card, u8 matrix, s16 scaleX,
@@ -823,6 +862,7 @@ static void Play(u16 cardId, const struct CardAnimEntry *entry, struct DuelCard 
   *SHAKE_STATE = 0;
   *PACE_STATE = 0;
   *TINT_PENDING = 0;
+  *LIFE_PENDING = 0;
   TILE_QUEUE->rows = 0;
   CardAnim_RevealBoard();
   CardAnim_Frame();
@@ -864,9 +904,17 @@ static void Play(u16 cardId, const struct CardAnimEntry *entry, struct DuelCard 
         ctx.drawnCount++;
       }
     ctx.damage = 0;
-    for (i = 0; i < 2; i++)
+    ctx.healed = 0;
+    ctx.healedPlayer = WhoseTurn();
+    for (i = 0; i < 2; i++) {
       if (before[i] > gDuelLifePoints[i])
         ctx.damage = before[i] - gDuelLifePoints[i];
+      if (before[i] < gDuelLifePoints[i]) {
+        ctx.healed = gDuelLifePoints[i] - before[i];
+        ctx.healedPlayer = i;
+      }
+    }
+    ctx.lifeBefore = before[ctx.healedPlayer];
   }
   RefreshAllFieldMiniCardsAndOam();
   entry->prepare(&ctx);

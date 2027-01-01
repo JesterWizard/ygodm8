@@ -132,7 +132,48 @@ def _trap(card, attacker):
             "keys": START, "activate": 900}
 
 
+def _theirs(card, board):
+    """The other player's spell, on their side of the field: the turn is theirs
+    while it plays."""
+    return {"board": board + f"""
+    {{
+      extern void SwitchTurn(void);
+      extern void UpdateDuelZonePtrs(unsigned char);
+      extern u32 AdjustBackgroundBeforeTurnStart(u8);
+      extern void UpdateAllFieldMiniCardOamPositions(void);
+      extern void ActivateSpellEffect(void);
+
+      SwitchTurn();
+      UpdateDuelZonePtrs(1);
+      AdjustBackgroundBeforeTurnStart(1);
+      UpdateAllFieldMiniCardOamPositions();
+      gTurnZones[3][1]->id = {card};
+      gSpellEffectData.id = {card};
+      gSpellEffectData.row1 = 3;
+      gSpellEffectData.col1 = 1;
+      UpdateDuelGfxExceptField();
+      ActivateSpellEffect();
+      SwitchTurn();
+      UpdateDuelZonePtrs(0);
+    }}""",
+            "keys": START, "activate": 900}
+
+
+KETO_BOARD = """
+    gTurnZones[2][0]->id = DARK_MAGICIAN; gTurnZones[2][0]->isFaceUp = 1;
+    gTurnZones[2][3]->id = MYSTICAL_ELF; gTurnZones[2][3]->isFaceUp = 1;"""
+
 SCENES.update({
+    "keto": _spell("DIAN_KETO_THE_CURE_MASTER", _foes(KETO_BOARD + """
+    gDuelLifePoints[0] = 1350;""")),
+    # the first column of the row, and life points that can't take all of it
+    "ketoedge": {"board": """
+    gTurnZones[3][0]->id = DIAN_KETO_THE_CURE_MASTER; gDuelLifePoints[0] = 62655;""",
+                 "keys": START + [(1100, "UP"), (1200, "A")], "activate": 1200},
+    "ketotrap": _spell("DIAN_KETO_THE_CURE_MASTER", """
+    gTurnZones[0][2]->id = BAD_REACTION_TO_SIMOCHI;"""),
+    "ketotheirs": _theirs("DIAN_KETO_THE_CURE_MASTER", _foes(KETO_BOARD + """
+    gTurnZones[3][1]->id = 1; gDuelLifePoints[1] = 700;""")),
     "raigeki": _spell("RAIGEKI", _foes()),
     "stopdefense": _spell("STOP_DEFENSE", """
     gTurnZones[1][0]->id = JINZO; gTurnZones[1][0]->isDefending = 1;

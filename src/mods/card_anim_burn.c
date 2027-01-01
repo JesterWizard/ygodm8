@@ -43,7 +43,6 @@
 #define FLIGHT 16
 #define SPREAD 18 /* from the first ball thrown to the last */
 #define LEAVE_TICKS 18
-#define MINUS 10
 
 void PlayMusic(int);
 
@@ -69,51 +68,6 @@ static const struct Burning *Find(u16 card) {
     if (sBurnings[i].card == card)
       break;
   return &sBurnings[i];
-}
-
-/* One 16 x 16 picture of the strip of digits. */
-static void LoadDigit(u8 digit, u16 tile) {
-  struct CardAnimGfx one;
-
-  one.tiles = gFxDigits.tiles + digit * 4 * TILE_SIZE_4BPP;
-  one.width = 2;
-  one.height = 2;
-  CardAnim_Upload(&one, tile);
-}
-
-/* The minus sign and the figures of the damage: the tile of each, loading each
-   figure once. Returns how many there are. */
-static u8 LoadNumber(u16 n, u16 *tiles) {
-  u8 digits[5];
-  u8 loaded[4];
-  u8 slots = 0;
-  u8 length = 0;
-  u8 i;
-  u8 j;
-
-  if (n == 0)
-    return 0;
-  while (n && length < 4) {
-    digits[4 - length++] = n % 10;
-    n /= 10;
-  }
-  digits[4 - length] = MINUS;
-  for (i = 0; i <= length; i++) {
-    u8 digit = digits[4 - length + i];
-
-    for (j = 0; j < slots && loaded[j] != digit; j++)
-      ;
-    if (j == slots) {
-      if (slots == 4) /* five different figures: none has been met yet */
-        j = 3;
-      else {
-        loaded[slots++] = digit;
-        LoadDigit(digit, TILE_DIGIT(j));
-      }
-    }
-    tiles[i] = TILE_DIGIT(j);
-  }
-  return length + 1;
 }
 
 void CardAnim_PrepareBurn(const struct CardAnimContext *ctx) {
@@ -158,6 +112,8 @@ static void Path(u8 i, u8 count, s16 aim, s16 k, s16 *x, s16 *y) {
 }
 
 void CardAnim_Burn(const struct CardAnimContext *ctx) {
+  static const u16 sSlots[4] = {TILE_DIGIT(0), TILE_DIGIT(1), TILE_DIGIT(2),
+                                TILE_DIGIT(3)};
   const struct Burning *burning = Find(ctx->cardId);
   u8 count = burning->count;
   u8 stagger = count > 1 ? SPREAD / (count - 1) : 0;
@@ -168,7 +124,8 @@ void CardAnim_Burn(const struct CardAnimContext *ctx) {
   s16 sx = ctx->source.x;
   s16 sy = ctx->source.y;
   u16 digitTiles[5];
-  u8 digits = LoadNumber(ctx->damage, digitTiles);
+  u8 digits = CardAnim_FxNumber(&gFxDigits, ctx->damage, sSlots,
+                                ARRAY_COUNT(sSlots), digitTiles);
   u8 shown = 0;
   u16 t;
   u8 i;
