@@ -47,6 +47,7 @@ const struct ModSettingRow gModSettingRows[SETTING_COUNT] = {
   ROW(SHINY_ZONES, "Shiny Zones", "Sparkling cards on the ground"),
   ROW(MULTIPLE_DECKS, "Three Decks", "Deck 1, 2 and 3 in the menu"),
   ROW(SKIP_TO_DUEL, "Skip to Duel", "Boot straight into a duel"),
+  ROW(SKIP_TO_DUEL_TITLE, "Duel, Then Title", "After Skip to Duel, go to the main screen"),
   ROW(CASINO, "Casino", "Card games on the Domino Boat"),
   ROW(NEW_MAPS, "Graveyard Map", "North of the Maiden's Garden"),
   ROW(DECK_VIEWER, "Deck Viewer", "START facing a duelist"),
@@ -75,7 +76,8 @@ static void SetDefaults(void) {
   u32 i;
 
   for (i = 0; i < SETTING_COUNT; i++)
-    gModSettings[i] = i != SETTING_NO_TRIBUTES && i != SETTING_SKIP_TO_DUEL;
+    gModSettings[i] = i != SETTING_NO_TRIBUTES && i != SETTING_SKIP_TO_DUEL
+                      && i != SETTING_SKIP_TO_DUEL_TITLE;
 }
 
 void LoadModSettings(void) {

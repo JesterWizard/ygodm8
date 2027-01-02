@@ -56,6 +56,7 @@
 #define MOD_DECK_TO_TRUNK            1 /* new games also put the starting deck in the trunk */
 #define MOD_CASINO                   1 /* blackjack and Concentration on the Domino Boat */
 #define MOD_SKIP_TO_DUEL             1 /* boot straight into a duel, when chosen */
+#define MOD_SKIP_TO_DUEL_TITLE       1 /* after that duel, go to the main screen */
 #else
 #define MOD_FASTER_WALKING 0
 #define MOD_SKIP_OPENING 0
@@ -106,6 +107,7 @@
 #define MOD_PLAYER_PORTRAIT 0
 #define MOD_THOUGHT_BUBBLES 0
 #define MOD_SKIP_TO_DUEL 0
+#define MOD_SKIP_TO_DUEL_TITLE 0
 #endif
 
 /* New maps are stored in the packed tables, so they need PACK_DATA. */

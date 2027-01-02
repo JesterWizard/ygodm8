@@ -75,6 +75,7 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_FASTER_WALKING` | Walking moves two steps per input. | `faster_walking_speed` |
 | `MOD_SKIP_OPENING` | No intro cutscene or opening scene. | `skip_opening_sequence` |
 | `MOD_SKIP_TO_DUEL` | Boot straight into a duel (opponent 2) from power on, when chosen in Runtime Config. Off by default. | `skip_to_duel` |
+| `MOD_SKIP_TO_DUEL_TITLE` | With Skip to Duel on, go to the main (title) screen after the duel instead of the overworld. Off by default. | new |
 | `MOD_NO_BAN_LIST` | No forbidden or limited cards. | `disable_ban_list` |
 | `MOD_KEEP_LP_ABOVE_8000` | LP over 8000 carries over; lower LP is restored. | `restore_life_points_after_duel`, `preserve_life_points_above_8000_after_duel` |
 | `MOD_SELL_LAST_COPY` | The shop buys your only copy. | `allow_sell_one_copy_of_card` |
