@@ -20,5 +20,5 @@ Build + verify:
 ```bash
 make            # builds tools, converts graphics, links ygodm8.gba
 make compare    # clean rebuild + sha1 must print: ygodm8.gba: OK
-make MODS=1     # mods on: ygodm8_mods.gba (see docs/mods.md)
+make MODS=1     # mods on: ygodm8.gba (see docs/mods.md)
 ```

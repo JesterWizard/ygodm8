@@ -7,7 +7,7 @@
 #
 #   make            build ygodm8.gba (+ .elf/.map)
 #   make compare    rebuild and check sha1 against the retail ROM
-#   make MODS=1     build ygodm8_mods.gba with the mods on
+#   make MODS=1     build ygodm8.gba with the mods on (overwrites the retail image)
 #
 # Requires: baserom.gba in the repo root, arm-none-eabi-* (devkitARM or
 # system), tools/agbcc (see tools/agbcc/build.sh / INSTALL notes in README).
@@ -35,14 +35,10 @@ else
 EXE :=
 endif
 
-# MODS=1 builds ygodm8_mods.gba with the mods on; see docs/mods.md. The
-# default build stays byte-identical to retail.
+# Both builds write ygodm8.gba (plus .elf/.map); the mods build overwrites
+# the retail image. The default build stays byte-identical to retail.
 MODS ?= 0
-ifeq ($(MODS),1)
-BUILD_NAME := ygodm8_mods
-else
 BUILD_NAME := ygodm8
-endif
 
 CC1      := tools/agbcc/bin/agbcc$(EXE)
 PREPROC  := tools/preproc/preproc$(EXE)
@@ -360,6 +356,13 @@ graphics/mods/portraits/player.8bpp.lz: graphics/mods/portraits/player.png tools
 	tools/gbagfx/gbagfx graphics/mods/portraits/player.shifted.8bpp $@
 $(C_BUILDDIR)/mods/new_maps.o: graphics/mods/maps/graveyard/tiles.lz graphics/mods/maps/graveyard/palette.bin
 graphics/mods/maps/graveyard/tiles.lz: graphics/mods/maps/graveyard/tiles.bin | tools-rules
+	tools/gbagfx/gbagfx $< $@
+$(C_BUILDDIR)/mods/custom_cards.o: graphics/mods/cards/magic_cylinder.huff graphics/mods/cards/magic_cylinder.gbapal graphics/mods/cards/magic_cylinder_mini.lz
+graphics/mods/cards/%.huff: graphics/mods/cards/%.8bpp | tools-rules
+	tools/gbagfx/gbagfx $< $@ -depth 8 -ygodm
+graphics/mods/cards/%_mini.8bpp: graphics/mods/cards/%.png baserom.gba tools/mods/build_mini_art.py | tools-rules
+	python3 tools/mods/build_mini_art.py $< $@
+graphics/mods/cards/%_mini.lz: graphics/mods/cards/%_mini.8bpp | tools-rules
 	tools/gbagfx/gbagfx $< $@
 # Two 64x64 objects' tiles, laid out as they sit in OBJ memory, then LZ77.
 graphics/mods/thought_bubbles/%.lz: graphics/mods/thought_bubbles/%.png tools/mods/repack_128x64_obj.py | tools-rules

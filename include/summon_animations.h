@@ -3,5 +3,6 @@
 
 /* Does nothing for a card without full art. */
 void PlaySummonAnimation(u16 cardId);
+bool8 HasSummonAnimation(u16 cardId);
 
 #endif

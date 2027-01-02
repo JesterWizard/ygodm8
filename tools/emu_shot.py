@@ -6,7 +6,7 @@ Example:
 
 What it does:
   1. Copies the mods ROM to a temp file (the repo ROM is never modified).
-  2. Finds gEmuShotConfigRom in ygodm8_mods.elf (arm-none-eabi-nm) and turns its ROM
+  2. Finds gEmuShotConfigRom in ygodm8.elf (arm-none-eabi-nm) and turns its ROM
      address into a file offset (base 0x08000000).
   3. Gets the byte offsets of the EmuShotConfig fields it patches from a tiny host C
      program compiled against include/emu_shot_config.h, so the struct layout is never
@@ -260,8 +260,8 @@ def parse_args(argv):
                    help="comma-separated card ids/names for the opening hand (max 5); overridden by a layout")
     p.add_argument("--script", required=True, help="key script file (see tools/emu_shot/examples/)")
     p.add_argument("--out", required=True, help="output directory for PNG screenshots")
-    p.add_argument("--rom", default=os.path.join(REPO, "ygodm8_mods.gba"), help="mods ROM to copy and patch")
-    p.add_argument("--elf", default=os.path.join(REPO, "ygodm8_mods.elf"), help="linked mods ELF for symbol lookup")
+    p.add_argument("--rom", default=os.path.join(REPO, "ygodm8.gba"), help="mods ROM to copy and patch")
+    p.add_argument("--elf", default=os.path.join(REPO, "ygodm8.elf"), help="linked mods ELF for symbol lookup")
     p.add_argument("--nm", default="arm-none-eabi-nm", help="nm tool for the ELF")
     p.add_argument("--cc", default="cc", help="host C compiler for the offset probe")
     p.add_argument("--make", default="make", help="make used to build tools/emu_shot")

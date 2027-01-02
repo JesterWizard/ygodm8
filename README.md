@@ -10,7 +10,7 @@ root (sha1 `dad3aa7dd470c9b475236fed2ea867b04ab1b089`). [SETUP.md](SETUP.md)
 lists the toolchain.
 
 ```bash
-make MODS=1     # mods on: ygodm8_mods.gba (32 MiB)
+make MODS=1     # mods on: ygodm8.gba (32 MiB, overwrites the retail image)
 make            # mods off: ygodm8.gba, byte-identical to retail
 make compare    # clean rebuild and checksum of the retail build; must print OK
 ```

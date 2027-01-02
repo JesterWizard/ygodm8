@@ -1249,19 +1249,31 @@ static unsigned char ProcessInput (void) {
     return 7;
   if (gNewButtons & B_BUTTON)
     return 8;
-  if (gRepeatedOrNewButtons & START_BUTTON)
 #if MOD_START_TO_WIN
+  /* Written with a result variable on purpose: the straightforward
+     `if (START) return MOD_ON(...) ? 10 : 0; if (SELECT) return 0; return 0;`
+     miscompiles under agbcc, tail-merging the blocks so it returned 10
+     (win) whenever START_TO_WIN was on, even with no button pressed. */
+  {
+    unsigned char result = 0;
+    if (gRepeatedOrNewButtons & START_BUTTON)
+    {
 #if MOD_EMU_SHOT_CONFIG
-    if (EmuShotSuppressInstantWin())
-      return 0;
-#endif
-    return MOD_ON(START_TO_WIN) ? 10 : 0; /* 10 declares the opponent the loser */
+      if (!EmuShotSuppressInstantWin() && MOD_ON(START_TO_WIN))
 #else
-    return 0;
+      if (MOD_ON(START_TO_WIN))
 #endif
+        result = 10; /* 10 declares the opponent the loser */
+    }
+    return result;
+  }
+#else
+  if (gRepeatedOrNewButtons & START_BUTTON)
+    return 0;
   if (gRepeatedOrNewButtons & SELECT_BUTTON)
     return 0;
   return 0;
+#endif
 }
 
 

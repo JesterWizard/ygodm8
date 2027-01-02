@@ -8,6 +8,9 @@ gRomData_002:
     .global gMonsterEffectFlags
 gMonsterEffectFlags:
     .incbin "baserom.gba", 0x94CC3, 0x321
+.ifdef MODS
+    .byte 0
+    .endif
     .global gFieldStatModifiers
 gFieldStatModifiers:
     .incbin "baserom.gba", 0x94FE4, 0xA8

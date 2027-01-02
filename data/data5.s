@@ -1186,6 +1186,9 @@ gCardNames:
     .4byte gDataPtr_0809834C
     .4byte gDataPtr_080982DC
     .4byte gDataPtr_0809826C
+.ifdef MODS
+    .4byte gMagicCylinderName
+    .endif
     .global gCardDescriptionPtrs
 gCardDescriptionPtrs:
     .4byte gDataPtr_080AA774
@@ -1996,6 +1999,10 @@ gDataPtr_08DFD6D8:
     .global gCardBasePrices
 gCardBasePrices:
     .incbin "baserom.gba", 0xDFDB90, 0x1908
+.ifdef MODS
+    .4byte 6000
+    .4byte 0
+    .endif
 //end of card.c?
 
 

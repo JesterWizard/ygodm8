@@ -55,6 +55,13 @@ static u8 SummonArt(u16 cardId) {
   }
 }
 
+/* Whether this card has a full-art summon animation. Callers check this
+   so ordinary summons skip the pre-animation board reload (which blanks
+   the display for several frames) entirely. */
+bool8 HasSummonAnimation(u16 cardId) {
+  return SummonArt(cardId) != 0;
+}
+
 /* Slides the card's full art over the dimmed board. */
 void PlaySummonAnimation(u16 cardId) {
   struct GfxEffect effect;

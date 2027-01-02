@@ -28,6 +28,9 @@
 /* The randomized card cost seed, after a mark. */
 #define COSTS_OFFSET   (DECKS_OFFSET + 2 + sizeof(gModDecks))
 #define COSTS_MARK     0xC5
+/* The one-time custom-card trunk seed, after a mark and a done byte. */
+#define SEED_OFFSET    (COSTS_OFFSET + 5)
+#define SEED_MARK      0x5F
 
 extern u8 gCardAnimSpeed;
 #if MOD_RANDOMIZE_CARD_COSTS
@@ -161,5 +164,30 @@ void LoadModData(u32 copy) {
   }
 #endif
 }
+
+#if MOD_CUSTOM_CARDS
+/* Give the first custom card to a save that predates it, once: existing
+   saves never went through InitTrunkCards, so without this the card would
+   only exist on a new game. Seeded in both save copies' extra areas. */
+void CustomCards_SeedTrunk(void) {
+  u8 head[2];
+  int c;
+
+  for (c = 0; c < 2; c++) {
+    int address = (c == 0 ? FIRST_EXTRA : SECOND_EXTRA) + SEED_OFFSET;
+    gSaveAccessFunc(address, head, sizeof(head));
+    if (head[0] == SEED_MARK && head[1] == 1)
+      return;
+  }
+  if (gTrunkCardQty[MAGIC_CYLINDER] == 0)
+    gTrunkCardQty[MAGIC_CYLINDER] = 1;
+  head[0] = SEED_MARK;
+  head[1] = 1;
+  for (c = 0; c < 2; c++) {
+    int address = (c == 0 ? FIRST_EXTRA : SECOND_EXTRA) + SEED_OFFSET;
+    WriteBytesToSramVerified(head, address, sizeof(head));
+  }
+}
+#endif
 
 #endif

@@ -7,6 +7,10 @@ void DrawDuelIcons(void);
 /* MOD_PASSWORD_FEEDBACK */
 void ShowPasswordResult(bool8 accepted);
 
+/* MOD_CUSTOM_CARDS: seed the first custom card into an existing save's
+   trunk, once (extra_save.c). */
+void CustomCards_SeedTrunk(void);
+
 /* MOD_CARD_DETAIL_NAV: the list the card detail view was opened from. */
 #define CARD_NAV_NONE 0
 #define CARD_NAV_DECK 1

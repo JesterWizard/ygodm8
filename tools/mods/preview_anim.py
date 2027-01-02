@@ -146,7 +146,7 @@ def main():
     shutil.rmtree(frames, ignore_errors=True)
     os.makedirs(frames)
     first = SCENES[args.scene]["activate"]
-    run(shot, TREE + "/ygodm8_mods.gba", script(args.scene), str(first + LENGTH),
+    run(shot, TREE + "/ygodm8.gba", script(args.scene), str(first + LENGTH),
         frames + "/f", "1", str(first))
 
     pictures = [Image.open(p).convert("RGB") for p in sorted(glob.glob(frames + "/f_*.ppm"))]
