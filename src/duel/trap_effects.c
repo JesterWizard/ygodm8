@@ -25,6 +25,7 @@
 #define TRAP_SPIRIT_MESSAGE_A 18
 #define TRAP_SPIRIT_MESSAGE_L 19
 #define TRAP_DRAGON_CAPTURE_JAR 20
+#define TRAP_MAGIC_CYLINDER 21
 
 static bool8 ConditionHouseOfAdhesiveTape (void);
 static bool8 ConditionEatgaboon (void);
@@ -58,6 +59,10 @@ static bool8 ConditionSpiritMessageN (void);
 static bool8 ConditionSpiritMessageA (void);
 static bool8 ConditionSpiritMessageL (void);
 bool8 ConditionDragonCaptureJar_trap_effects (void);
+#if MOD_CUSTOM_CARDS
+static bool8 ConditionMagicCylinder (void);
+static void EffectMagicCylinder (void);
+#endif
 
 
 extern s16 gSpriteCoordListD[];
@@ -134,6 +139,11 @@ static signed char CheckTrapActivationConditions (u16 id) {
     case TRAP_DRAGON_CAPTURE_JAR:
         ret = ConditionDragonCaptureJar_trap_effects();
         break;
+#if MOD_CUSTOM_CARDS
+    case TRAP_MAGIC_CYLINDER:
+        ret = ConditionMagicCylinder();
+        break;
+#endif
     default:
         ret = 0;
     }
@@ -420,6 +430,42 @@ static void EffectInfiniteDismissal(void)
     }
 }
 
+#if MOD_CUSTOM_CARDS
+/* Magic Cylinder: negate the attack (the caller never queues the battle
+   when a trap triggers) and burn the attacking player for the attacker's
+   final ATK. The attacker stays on the field, locked for the turn. */
+static void EffectMagicCylinder(void)
+{
+    struct DuelCard *attacker = gTurnZones[gTrapEffectData.originRow][gTrapEffectData.originCol];
+    u16 atk;
+
+    gStatMod.card = attacker->id;
+    gStatMod.field = gDuel.field;
+    gStatMod.stage = GetFinalStage(attacker);
+    SetFinalStat(&gStatMod);
+    atk = gCardInfo.atk;
+
+    attacker->isFaceUp = TRUE;
+    attacker->isLocked = TRUE;
+
+    if (WhoseTurn() == DUEL_PLAYER)
+        SetPlayerLifePointsToSubtract(atk);
+    else
+        SetOpponentLifePointsToSubtract(atk);
+    HandleAtkAndLifePointsAction();
+    CheckLoserFlags();
+
+    ClearZoneAndSendMonToGraveyard(gTurnZones[0][gTrapEffectData.trapZoneCol], INACTIVE_DUELIST);
+
+    if (!gHideEffectText)
+    {
+        gCardEffectTextData.cardId = MAGIC_CYLINDER;
+        gCardEffectTextData.cardId2 = gTrapEffectData.originCardId;
+        ActivateCardEffectText();
+    }
+}
+#endif
+
 static void EffectAmazonArchers(void)
 {
     DecrementPermStage(gTurnZones[2][gTrapEffectData.originCol]);
@@ -542,6 +588,11 @@ void ActivateTrapEffect (u16 lp)
     case TRAP_AMAZON_ARCHERS:
         EffectAmazonArchers();
         break;
+#if MOD_CUSTOM_CARDS
+    case TRAP_MAGIC_CYLINDER:
+        EffectMagicCylinder();
+        break;
+#endif
     case TRAP_DESTINY_BOARD:
         EffectDestinyBoard();
         break;
@@ -772,6 +823,17 @@ static bool8 ConditionInfiniteDismissal(void)
     }
     return 0;
 }
+
+#if MOD_CUSTOM_CARDS
+static bool8 ConditionMagicCylinder(void)
+{
+    if (IsGodCard(gTrapEffectData.originCardId) == TRUE || GetTypeGroup(gTrapEffectData.originCardId) != TYPE_GROUP_MONSTER)
+        return 0;
+
+    gTrapEffectData.trapCardId = TRAP_MAGIC_CYLINDER;
+    return TRUE;
+}
+#endif
 
 //8058674
 static bool8 ConditionTorrentialTribute(void)

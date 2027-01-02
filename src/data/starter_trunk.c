@@ -849,5 +849,8 @@ const u8 gStarterTrunk[] =
     [TOTAL_DEFENSE_SHOGUN] = 0,
     [BEAST_OF_TALWAR] = 0,
     [CYBER_TECH_ALLIGATOR] = 0,
-    [TALONS_OF_SHURILANE] = 0
+    [TALONS_OF_SHURILANE] = 0,
+#if MOD_CUSTOM_CARDS
+    [MAGIC_CYLINDER] = 0
+#endif
 };

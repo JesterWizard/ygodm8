@@ -6,7 +6,7 @@ a switch.
 
 ```bash
 make            # retail, byte-identical (ygodm8.gba)
-make MODS=1     # mods on (ygodm8_mods.gba, 32 MiB)
+make MODS=1     # mods on (ygodm8.gba, 32 MiB; overwrites the retail image)
 ```
 
 ## Writing a mod
@@ -74,7 +74,7 @@ wrong graphics or text in a mods build and not in retail.
 |---|---|---|
 | `MOD_FASTER_WALKING` | Walking moves two steps per input. | `faster_walking_speed` |
 | `MOD_SKIP_OPENING` | No intro cutscene or opening scene. | `skip_opening_sequence` |
-| `MOD_SKIP_TO_DUEL` | Boot straight into a duel (opponent 2) from power on, when chosen in Runtime Config. Off by default. | `skip_to_duel` |
+| `MOD_SKIP_TO_DUEL` | Boot straight into a duel (opponent 2) from power on, when chosen in Runtime Config. Off by default. Its deck is all Magic Cylinders under `MOD_CUSTOM_CARDS`. | `skip_to_duel` |
 | `MOD_SKIP_TO_DUEL_TITLE` | With Skip to Duel on, go to the main (title) screen after the duel instead of the overworld. Off by default. | new |
 | `MOD_NO_BAN_LIST` | No forbidden or limited cards. | `disable_ban_list` |
 | `MOD_KEEP_LP_ABOVE_8000` | LP over 8000 carries over; lower LP is restored. | `restore_life_points_after_duel`, `preserve_life_points_above_8000_after_duel` |
@@ -86,7 +86,7 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_SHOP_LEVEL_DISCOUNT` | 5% off per 100 duelist levels, up to 50%. | `discount_shop_costs_by_duelist_level` |
 | `MOD_BIGGER_WIN_REWARDS` | 5 or 15 capacity per win; triple capacity and money if the opponent has LP left. | `repeatable_opponent_capacity_reward`, `story_opponent_capacity_reward`, `alternate_win_reward_multiplier` |
 | `MOD_START_TO_WIN` | START on the duel board wins the duel. | `instant_win_with_start_button` |
-| `MOD_NO_VISUAL_SCANNER` | No effect scanner; the board scrolls instantly. | `turn_off_visual_scanner` |
+| `MOD_NO_VISUAL_SCANNER` | No effect scanner; the board scrolls instantly. Off by default (retail scanner on; the instant scroll flashes). | `turn_off_visual_scanner` |
 | `MOD_CARD_ANIMATIONS` | [Animated card effects](../documentation/duel-card-animations.md). The player can turn them off in the debug menu or the duel B menu. | new |
 | `MOD_DYNAMIC_SHOP_PRICES` | A card's shop price is 40 times its deck cost, scaled by stock as before. | `dynamic_card_shop_costs` |
 | `MOD_SURRENDER` | Surrender in the duel B menu (not in link duels). With `MOD_CARD_ANIMATIONS`, R in that menu goes through the animation speeds and off. | `enable_surrender_in_duel_b_menu` |
@@ -135,6 +135,7 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_EXPANDED_CARD_HAND` | Hands may hold up to ten cards mid-turn (side slots, packed to the front), discarded down to six at end of turn. Off by default. | `expanded_card_hand` |
 | `MOD_CUSTOM_DECKS` | Tea in the card shop duels with her own retail deck, drops, capacity and domino range. Decks needing custom cards stay disabled. | `enable_custom_decks` |
 | `MOD_CUSTOM_EVENTS` | The old-mods overworld event scripts (`events/scripts/`, compiled by `tools/vanilla_events.py` into `src/mods/event_replacements.inc`, resolved in `InitiateScript`). English only. | `enable_custom_events` |
+| `MOD_CUSTOM_CARDS` | Compile-time gate for cards past the retail set (IDs from 801; retail build never sees them). First card: Magic Cylinder — when an opponent's monster declares an attack, negates the attack and inflicts damage equal to the attacker's ATK (God Cards excluded, as with the retail destroy traps). Obtainable by password `62231145` (and shop stock under `MOD_START_SHOP_ONE_COPY`), and in the skip-to-duel boot deck; not tradeable or linkable yet. Big and mini art both come from `graphics/mods/cards/magic_cylinder.png` (YGOProDeck API artwork), the mini via `tools/mods/build_mini_art.py`. | new |
 
 Compile-time defines in `include/mods.h` port the numeric old-mods fields:
 `MOD_SET_LIFE_POINTS_AFTER_DUEL` (0 = off), `MOD_DUEL_START_FIELD` (255 =

@@ -812,7 +812,10 @@ static const unsigned char sCardPasswords[][NUM_PASSWORD_DIGITS] = {
   [TOTAL_DEFENSE_SHOGUN] = {7, 5, 3, 7, 2, 2, 9, 0},
   [BEAST_OF_TALWAR] = {1, 1, 7, 6, 1, 8, 4, 5},
   [CYBER_TECH_ALLIGATOR] = {4, 8, 7, 6, 6, 5, 4, 3},
-  [TALONS_OF_SHURILANE] = {7, 4, 1, 5, 0, 6, 5, 8}
+  [TALONS_OF_SHURILANE] = {7, 4, 1, 5, 0, 6, 5, 8},
+#if MOD_CUSTOM_CARDS
+  [MAGIC_CYLINDER] = {6, 2, 2, 3, 1, 1, 4, 5}
+#endif
 };
 
 const unsigned char gUnusedCardCounts[] = {15, 15, 15, 15, 15, 15, 15, 15};

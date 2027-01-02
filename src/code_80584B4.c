@@ -186,7 +186,13 @@ void m4aSoundInit (void)
   mask = -2;
   CpuSet((const void *)(src & mask), (void *)gSoundMainIwramCopy, 0x04000100);
 #if MOD_HQ_MIXER
-  CpuSet(M4aHqMixerIwramStart, MixerBuffer, 0x04000000 | ((MixerSize + 3) / 4));
+  /* Copy via DMA3 registers instead of the CpuSet SWI: No$GBA's HLE BIOS
+     hangs on this copy (white screen at boot), everything else is fine
+     with a direct DMA transfer. */
+  REG_DMA3SAD = (u32)M4aHqMixerIwramStart;
+  REG_DMA3DAD = (u32)MixerBuffer;
+  REG_DMA3CNT_L = ((MixerSize + 3) / 4) | DMA_32BIT;
+  REG_DMA3CNT_H = DMA_ENABLE;
 #endif
   SoundInit((void *)0x020245C0);
   MPlayExtender((void *)0x02025600);

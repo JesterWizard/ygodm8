@@ -5492,7 +5492,7 @@ static void ExecuteHighestPriorityAiAction(void)
         RulesetAttackMade();
 #endif
 #if MOD_SUMMON_ANIMATIONS
-    if (summoned != CARD_NONE && MOD_ON(SUMMON_ANIMATIONS)) {
+    if (summoned != CARD_NONE && MOD_ON(SUMMON_ANIMATIONS) && HasSummonAnimation(summoned)) {
         UpdateAllDuelGfx();
         PlaySummonAnimation(summoned);
     }
@@ -8155,6 +8155,18 @@ static void CheckWidespreadRuinBeforeSpellActivation (void) {
 static void UpdateWidespreadRuinAfterSpellActivation (void) {
   gAiData->currentPriority = AI_PRIORITY_DISABLE;
 }
+
+#if MOD_CUSTOM_CARDS
+/* Attack-response traps are never manually activated; they fire from the
+   attack window. Disable manual activation like the other attack traps. */
+static void CheckMagicCylinderBeforeSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
+}
+
+static void UpdateMagicCylinderAfterSpellActivation (void) {
+  gAiData->currentPriority = AI_PRIORITY_DISABLE;
+}
+#endif
 
 static void CheckHouseOfAdhesiveTapeBeforeSpellActivation (void) {
   gAiData->currentPriority = AI_PRIORITY_DISABLE;
@@ -13012,7 +13024,11 @@ void (*gSpellPreActivationEffects[])(void) = {
   [SPELL_EFFECT_SPIRIT_MESSAGE_L] = CheckSpiritMessageLBeforeSpellActivation,
   [SPELL_EFFECT_JAM_BREEDING_MACHINE] = CheckJamBreedingMachineBeforeSpellActivation,
   [SPELL_EFFECT_CYCLON_LASER] = CheckCyclonLaserBeforeSpellActivation,
+#if MOD_CUSTOM_CARDS
+  [SPELL_EFFECT_MAGIC_CYLINDER] = CheckMagicCylinderBeforeSpellActivation,
+#else
   CheckSpellEffect134BeforeSpellActivation,
+#endif
   CheckSpellEffect135BeforeSpellActivation,
   CheckSpellEffect136BeforeSpellActivation,
   CheckSpellEffect137BeforeSpellActivation,
@@ -13165,7 +13181,11 @@ void (*gSpellAfterActivationEffects[])(void) = {
   [SPELL_EFFECT_SPIRIT_MESSAGE_L] = UpdateSpiritMessageLAfterSpellActivation,
   [SPELL_EFFECT_JAM_BREEDING_MACHINE] = UpdateJamBreedingMachineAfterSpellActivation,
   [SPELL_EFFECT_CYCLON_LASER] = UpdateCyclonLaserAfterSpellActivation,
+#if MOD_CUSTOM_CARDS
+  [SPELL_EFFECT_MAGIC_CYLINDER] = UpdateMagicCylinderAfterSpellActivation,
+#else
   UpdateSpellEffect134AfterSpellActivation,
+#endif
   UpdateSpellEffect135AfterSpellActivation,
   UpdateSpellEffect136AfterSpellActivation,
   UpdateSpellEffect137AfterSpellActivation,

@@ -88,7 +88,9 @@ static void SetDefaults(void) {
   u32 i;
 
   for (i = 0; i < SETTING_COUNT; i++)
-    gModSettings[i] = i != SETTING_NO_TRIBUTES && i != SETTING_SKIP_TO_DUEL
+    gModSettings[i] = i != SETTING_NO_TRIBUTES
+                      && i != SETTING_NO_VISUAL_SCANNER
+                      && i != SETTING_SKIP_TO_DUEL
                       && i != SETTING_SKIP_TO_DUEL_TITLE
                       && i != SETTING_CAP_LIFE_POINTS
                       && i != SETTING_MAX_MONEY_AT_START

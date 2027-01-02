@@ -1292,6 +1292,9 @@ gCardArts:
     .4byte gDataBlock_1035
     .4byte gDataBlock_1036
 
+.ifdef MODS
+    .4byte gMagicCylinderBigArt
+    .endif
     .global gCardArtPalettes @card art palettes
 gCardArtPalettes:
     .4byte gDataBlock_1838
@@ -2097,6 +2100,9 @@ gCardArtPalettes:
     .4byte gDataBlock_1836
 
 
+.ifdef MODS
+    .4byte gMagicCylinderBigPalette
+    .endif
     .global gCardColorTileB
 gCardColorTileB:
     .4byte gDataBlock_1839
@@ -3325,6 +3331,9 @@ gCardGfxPtrTable:
     .4byte gDataPtr_089A7180
     .4byte gDataPtr_089A73A0
     .4byte gDataPtr_089A75BC
+.ifdef MODS
+    .4byte gMagicCylinderMiniArt
+    .endif
     .global gDataPtr_08E18BF4
 gDataPtr_08E18BF4:
     .4byte gDataPtr_089A8D20
@@ -22291,6 +22300,9 @@ gDataPtr_08F1C1C0:
     .4byte gDataPtr_08F1B808
     .4byte gDataPtr_08F1B809
     .4byte gDataPtr_08F1B80A
+.ifdef MODS
+    .4byte gMagicCylinderActivationText
+    .endif
     .global gDataPtr_08F1C490
 gDataPtr_08F1C490:
     .incbin "baserom.gba", 0xF1C490, 0x3
@@ -26106,6 +26118,9 @@ gCardDescriptionTable:
     .4byte gDataPtr_08F97E10
     .4byte gDataPtr_08F980A1
     .4byte gDataPtr_08F9832E
+.ifdef MODS
+    .4byte gMagicCylinderDescription
+    .endif
     .global gDataPtr_08F99264
 gDataPtr_08F99264:
     .incbin "baserom.gba", 0xF99264, 0x1

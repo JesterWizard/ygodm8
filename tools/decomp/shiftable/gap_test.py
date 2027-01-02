@@ -20,7 +20,7 @@ import sys
 WORK = "shiftable-work"
 MODS = os.path.exists("include/mods.h")
 MAKE = ["make"] + (["MODS=1"] if MODS else [])
-ROM = "ygodm8_mods.gba" if MODS else "ygodm8.gba"
+ROM = "ygodm8.gba"
 BLOCK = re.compile(r"^([ \t]+)(?:data|src|\*lib)\S*\(\S+\);", re.M)
 
 

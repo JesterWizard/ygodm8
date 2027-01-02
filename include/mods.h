@@ -75,6 +75,7 @@
 #define MOD_CUSTOM_DECKS             1 /* Tea's card shop deck and rewards */
 #define MOD_EMU_SHOT_CONFIG          1 /* ROM config the emu_shot wrapper patches */
 #define MOD_CUSTOM_EVENTS            1 /* old-mods overworld event scripts */
+#define MOD_CUSTOM_CARDS             1 /* cards past the retail set, src/mods/custom_cards.c */
 #else
 #define MOD_FASTER_WALKING 0
 #define MOD_SKIP_OPENING 0
@@ -144,6 +145,7 @@
 #define MOD_CUSTOM_DECKS 0
 #define MOD_EMU_SHOT_CONFIG 0
 #define MOD_CUSTOM_EVENTS 0
+#define MOD_CUSTOM_CARDS 0
 #endif
 
 /* New maps are stored in the packed tables, so they need PACK_DATA. */

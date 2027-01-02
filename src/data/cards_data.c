@@ -804,7 +804,10 @@ const u16 gCardDefs[] =
     [TOTAL_DEFENSE_SHOGUN] = 2500,
     [BEAST_OF_TALWAR] = 2150,
     [CYBER_TECH_ALLIGATOR] = 1600,
-    [TALONS_OF_SHURILANE] = 2050
+    [TALONS_OF_SHURILANE] = 2050,
+#if MOD_CUSTOM_CARDS
+    [MAGIC_CYLINDER] = 0xFFFF,
+#endif
 };
 
 const u16 gCardAtks[] =
@@ -1609,7 +1612,10 @@ const u16 gCardAtks[] =
     [TOTAL_DEFENSE_SHOGUN] = 1550,
     [BEAST_OF_TALWAR] = 2400,
     [CYBER_TECH_ALLIGATOR] = 2500,
-    [TALONS_OF_SHURILANE] = 2100
+    [TALONS_OF_SHURILANE] = 2100,
+#if MOD_CUSTOM_CARDS
+    [MAGIC_CYLINDER] = 0xFFFF,
+#endif
 };
 
 const u32 gCardCosts[] =
@@ -2415,6 +2421,9 @@ const u32 gCardCosts[] =
     [BEAST_OF_TALWAR] = 12,
     [CYBER_TECH_ALLIGATOR] = 279,
     [TALONS_OF_SHURILANE] = 116,
+#if MOD_CUSTOM_CARDS
+    [MAGIC_CYLINDER] = 150,
+#endif
 };
 //TODO: make defines/enums for attributes
 const u8 gCardAttributes[] =
@@ -3219,7 +3228,10 @@ const u8 gCardAttributes[] =
     [TOTAL_DEFENSE_SHOGUN] = 1,
     [BEAST_OF_TALWAR] = 3,
     [CYBER_TECH_ALLIGATOR] = 7,
-    [TALONS_OF_SHURILANE] = 4
+    [TALONS_OF_SHURILANE] = 4,
+#if MOD_CUSTOM_CARDS
+    [MAGIC_CYLINDER] = 0,
+#endif
 };
 
 const u8 gCardLevels[] =
@@ -4025,6 +4037,9 @@ const u8 gCardLevels[] =
     [BEAST_OF_TALWAR] = 7,
     [CYBER_TECH_ALLIGATOR] = 5,
     [TALONS_OF_SHURILANE] = 6,
+#if MOD_CUSTOM_CARDS
+    [MAGIC_CYLINDER] = 0,
+#endif
 };
 //TODO: make defines/enums for types
 const u8 gCardTypes[] =
@@ -4829,7 +4844,10 @@ const u8 gCardTypes[] =
     [TOTAL_DEFENSE_SHOGUN] = 4,
     [BEAST_OF_TALWAR] = 8,
     [CYBER_TECH_ALLIGATOR] = 15,
-    [TALONS_OF_SHURILANE] = 8
+    [TALONS_OF_SHURILANE] = 8,
+#if MOD_CUSTOM_CARDS
+    [MAGIC_CYLINDER] = 22,
+#endif
 };
 //TODO: make defines/enums for colors
 const u8 gCardColors[] =
@@ -5634,7 +5652,10 @@ const u8 gCardColors[] =
     [TOTAL_DEFENSE_SHOGUN] = 0,
     [BEAST_OF_TALWAR] = 0,
     [CYBER_TECH_ALLIGATOR] = 0,
-    [TALONS_OF_SHURILANE] = 0
+    [TALONS_OF_SHURILANE] = 0,
+#if MOD_CUSTOM_CARDS
+    [MAGIC_CYLINDER] = 4,
+#endif
 };
 
 const u8 gCardMonsterEffects[] =
@@ -6439,7 +6460,10 @@ const u8 gCardMonsterEffects[] =
     [TOTAL_DEFENSE_SHOGUN] = 0,
     [BEAST_OF_TALWAR] = 0,
     [CYBER_TECH_ALLIGATOR] = 0,
-    [TALONS_OF_SHURILANE] = 0
+    [TALONS_OF_SHURILANE] = 0,
+#if MOD_CUSTOM_CARDS
+    [MAGIC_CYLINDER] = 0,
+#endif
 };
 
 const u8 gCardMagicEffect[] =
@@ -7244,7 +7268,10 @@ const u8 gCardMagicEffect[] =
     [TOTAL_DEFENSE_SHOGUN] = 2,
     [BEAST_OF_TALWAR] = 2,
     [CYBER_TECH_ALLIGATOR] = 2,
-    [TALONS_OF_SHURILANE] = 2
+    [TALONS_OF_SHURILANE] = 2,
+#if MOD_CUSTOM_CARDS
+    [MAGIC_CYLINDER] = 134,
+#endif
 };
 
 const u8 gCardTrapEffect[] =
@@ -8049,5 +8076,8 @@ const u8 gCardTrapEffect[] =
     [TOTAL_DEFENSE_SHOGUN] = 0,
     [BEAST_OF_TALWAR] = 0,
     [CYBER_TECH_ALLIGATOR] = 0,
-    [TALONS_OF_SHURILANE] = 0
+    [TALONS_OF_SHURILANE] = 0,
+#if MOD_CUSTOM_CARDS
+    [MAGIC_CYLINDER] = 21,
+#endif
 };

@@ -791,6 +791,9 @@ void TryRemoveSelectedCardFromDeck (void) {
 
 void InitTrunkData (void) {
   unsigned short cardId;
+#if MOD_CUSTOM_CARDS
+  CustomCards_SeedTrunk();
+#endif
   gTrunkMenu.currentPos = 0;
   gTrunkMenu.displayMode = 1;
   gTrunkMenu.sortMode = CARD_SORT_NUMBER;

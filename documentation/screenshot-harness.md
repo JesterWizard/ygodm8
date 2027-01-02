@@ -18,13 +18,13 @@
 
 ## Introduction
 
-The harness takes a screenshot of a chosen duel board without a window or a player. `tools/emu_shot` is a small C runner on top of **libmgba**. `tools/emu_shot.py` patches a copy of `ygodm8_mods.gba` so it boots straight into a duel, runs a key script, and writes PNGs.
+The harness takes a screenshot of a chosen duel board without a window or a player. `tools/emu_shot` is a small C runner on top of **libmgba**. `tools/emu_shot.py` patches a copy of `ygodm8.gba` so it boots straight into a duel, runs a key script, and writes PNGs.
 
 It exists so a change to a duel board, card, or effect can be checked by looking at the frame, not only by the host tests.
 
 ## Install
 
-- Build the mods ROM first (`make -j4 MODS=1`). The Python wrapper reads `ygodm8_mods.elf` and copies `ygodm8_mods.gba`.
+- Build the mods ROM first (`make -j4 MODS=1`). The Python wrapper reads `ygodm8.elf` and copies `ygodm8.gba`.
 - Install libmgba headers and library: `sudo apt install libmgba-dev` (libmgba 0.10 was used).
 - Build the runner: `make emu-shot` from the repo root (not part of `make all`). The Python wrapper also rebuilds it when needed.
 - The wrapper needs `arm-none-eabi-nm`, a host `cc`, and Pillow (`PIL`).
@@ -192,7 +192,7 @@ the first frame is wrong.
 | ROM config | `struct EmuShotConfig` in `include/emu_shot_config.h`, instance in `src/mods/emu_shot_config.c` | Patched by the wrapper in the ROM copy. |
 | Layout entries | `src/mods/puzzle_duel_data.inc` (emu shot section) | Retail-only screenshot boards (`sEmuShotLayout_*`) plus their `sTutorials` entries. |
 | Runner | `tools/emu_shot/emu_shot.c` | libmgba frame loop, key script, PPM output. |
-| Wrapper | `tools/emu_shot.py` | Patches a ROM copy using offsets from `ygodm8_mods.elf` and a host `offsetof` probe, runs the runner, converts PPM to PNG. |
+| Wrapper | `tools/emu_shot.py` | Patches a ROM copy using offsets from `ygodm8.elf` and a host `offsetof` probe, runs the runner, converts PPM to PNG. |
 | Build | `tools/emu_shot/Makefile`, `emu-shot` in top-level `Makefile` | Not part of `make all`. |
 
 ## TODO

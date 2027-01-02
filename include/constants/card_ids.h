@@ -1,6 +1,8 @@
 #ifndef GUARD_CONSTANTS_CARD_IDS_H
 #define GUARD_CONSTANTS_CARD_IDS_H
 
+#include "mods.h"
+
 #define CARD_NONE                                0x0000
 #define BLUE_EYES_WHITE_DRAGON                   0x0001
 #define MYSTICAL_ELF                             0x0002
@@ -802,7 +804,7 @@
 #define BEAST_OF_TALWAR                          0x031E
 #define CYBER_TECH_ALLIGATOR                     0x031F
 #define TALONS_OF_SHURILANE                      0x0320
-#define SORCERER_OF_DARK_MAGIC                   0x0321
+#define SORCERER_OF_DARK_MAGIC                   0x0353
 #define DECK_DESTRUCTION_VIRUS                   0x0322
 #define MAGICIANS_VALKYRIA                       0x0323
 #define BLUE_EYES_SHINING_DRAGON                 0x0324
@@ -852,7 +854,7 @@
 #define MYSTICAL_SHINE_BALL                      0x0350
 #define GOBLIN_THIEF                             0x0351
 #define HAYABUSA_KNIGHT                          0x0352
-#define MAGIC_CYLINDER                           0x0353
+#define MAGIC_CYLINDER                           0x0321
 #define BLOCK_ATTACK                             0x0354
 #define DELINQUENT_DUO                           0x0355
 #define DRAINING_SHIELD                          0x0356
@@ -2092,11 +2094,17 @@
 #define REPTILIANNE_TOKEN                        0x0828
 #define WICKED_TOKEN                             0x0829
 
+#if MOD_CUSTOM_CARDS
+#define NUM_CARDS                               0x0322
+#define NUM_TOTAL_CARDS                         0x0322
+#define NUM_CUSTOM_CARDS                        0x0001
+#else
 #define NUM_CARDS                               0x0321
-#define NUM_TRUE_CARDS                          (NUM_CARDS - 1)
-#define CUSTOM_CARD_START                       SORCERER_OF_DARK_MAGIC
 #define NUM_TOTAL_CARDS                         0x0321
 #define NUM_CUSTOM_CARDS                        0x0000
+#endif
+#define NUM_TRUE_CARDS                          (NUM_CARDS - 1)
+#define CUSTOM_CARD_START                       MAGIC_CYLINDER
 
 
 #endif // GUARD_CONSTANTS_CARD_IDS_H
