@@ -260,6 +260,9 @@ void InitNewGame (void) {
 #if MOD_EXTRA_SAVE
   ResetModSaveData();
 #endif
+#if MOD_RANDOMIZE_CARD_COSTS
+  InitRandomizedCardCostsAtNewGame();
+#endif
 }
 
 int ClearSaveWriteInProgress (void) {

@@ -1378,7 +1378,11 @@ static unsigned char ShopHasAtLeastQtyOfCard2 (u16 cardId, u8 qty) {
 void InitNewGameShopCards (void) {
   unsigned short cardId;
   for (cardId = 0; cardId < NUM_CARDS; cardId++)
+#if MOD_START_SHOP_ONE_COPY
+    gShopCardQty[cardId] = MOD_ON(START_SHOP_ONE_COPY) ? 1 : gStartingShopCards[cardId];
+#else
     gShopCardQty[cardId] = gStartingShopCards[cardId];
+#endif
 }
 
 static void MoveCursorLeftInBuyShop (void) {

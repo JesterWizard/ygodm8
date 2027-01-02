@@ -584,13 +584,62 @@ static void ClearCardInfoToNoneCard(void)
     sUnusedSignedByteA = 0;
 }
 
+#if MOD_RANDOMIZE_CARD_COSTS
+static unsigned short sRandomizedCardCosts[NUM_TOTAL_CARDS];
+u32 gRandomizedCardCostSeed = 0;
+extern u32 gLfsrState;
+
+static u32 XorShift32(u32 x)
+{
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+    return x;
+}
+
+void GenerateRandomizedCardCosts(u32 seed)
+{
+    unsigned short i;
+    u32 state = seed != 0 ? seed : 1;
+
+    gRandomizedCardCostSeed = seed;
+    sRandomizedCardCosts[0] = 0;
+    for (i = 1; i < NUM_TOTAL_CARDS; i++) {
+        state = XorShift32(state);
+        sRandomizedCardCosts[i] = state % 501;
+    }
+}
+
+unsigned short GetConfiguredCardCost(unsigned short cardId)
+{
+    if (MOD_ON(RANDOMIZE_CARD_COSTS))
+        return sRandomizedCardCosts[cardId];
+    return gCardCosts[cardId];
+}
+
+void InitRandomizedCardCostsAtNewGame(void)
+{
+    u32 seed = gLfsrState ^ (REG_VCOUNT << 16) ^ (u32)REG_KEYINPUT ^ 0x6D2B79F5u;
+
+    GenerateRandomizedCardCosts(seed != 0 ? seed : 1);
+}
+#endif
+
 void SetCardInfo(unsigned short id)
 {
     gCardInfo.id = id;
     gCardInfo.atk = gCardAtks[id];
     gCardInfo.def = gCardDefs[id];
+#if MOD_RANDOMIZE_CARD_COSTS
+    gCardInfo.cost = GetConfiguredCardCost(id);
+#else
     gCardInfo.cost = gCardCosts[id];
+#endif
     gCardInfo.attribute = gCardAttributes[id];
+#if MOD_DISABLE_ELEMENT_SYSTEM
+    if (MOD_ON(DISABLE_ELEMENT_SYSTEM))
+      gCardInfo.attribute = ATTRIBUTE_NONE;
+#endif
     gCardInfo.level = gCardLevels[id];
     gCardInfo.type = gCardTypes[id];
     gCardInfo.color = gCardColors[id];
@@ -653,10 +702,23 @@ static unsigned short GetFieldModifiedStat(unsigned short stat, u8 fieldMod)
     case 4:
         break;
     case 1:
+#if MOD_FIELD_STAT_CHANGE_PERCENT != 30
+        {
+          u32 percent = MOD_FIELD_STAT_CHANGE_PERCENT > 100 ? 100 : MOD_FIELD_STAT_CHANGE_PERCENT;
+          stat = stat * (100 - percent) / 100;
+          if (stat > 0xFFFE)
+            stat = 0xFFFE;
+        }
+#else
         stat *= 0.7;
+#endif
         break;
     case 3:
+#if MOD_FIELD_STAT_CHANGE_PERCENT != 30
+        stat = stat * (100 + MOD_FIELD_STAT_CHANGE_PERCENT) / 100;
+#else
         stat *= 1.3;
+#endif
         if (stat >= 0xFFFE) //0xFFFF is an invalid attack/defense(used for non-monster cards)
             stat = 0xFFFE;
         break;
@@ -1071,7 +1133,11 @@ extern u32 gCardCosts[];
 /* A card's shop price before stock is taken into account: 40 per deck cost. */
 static u64 GetShopBasePrice(u16 cardId)
 {
+#if MOD_RANDOMIZE_CARD_COSTS
+    u64 price = (u64)GetConfiguredCardCost(cardId) * 40;
+#else
     u64 price = (u64)gCardCosts[cardId] * 40;
+#endif
 
     if (!MOD_ON(DYNAMIC_SHOP_PRICES))
         return gCardBasePrices[cardId];

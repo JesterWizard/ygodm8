@@ -89,10 +89,26 @@ void ResetPlayerDecks(void);
 /* State that mods keep in SRAM; copy is 0 or 1. */
 #define MOD_EXTRA_SAVE \
   (MOD_SHINY_ZONES || MOD_MILLENNIUM_TRACKER || MOD_CARD_ANIMATIONS || MOD_DEBUG_MENU \
-   || MOD_MULTIPLE_DECKS)
+   || MOD_MULTIPLE_DECKS || MOD_RANDOMIZE_CARD_COSTS)
 void ResetModSaveData(void);
 void SaveModData(u32 copy);
 void LoadModData(u32 copy);
+
+/* MOD_SHOW_PIXEL_COORDS: src/mods/pixel_coords.c */
+#if MOD_SHOW_PIXEL_COORDS
+void UpdatePixelCoordsOverlay(void);
+#endif
+
+/* MOD_BIG_CARD_ART_PALETTE_EXTENSION: src/mods/big_card_art.c */
+#if MOD_BIG_CARD_ART_PALETTE_EXTENSION
+unsigned char CardUsesExtendedBigCardPalette(unsigned short cardId);
+void ApplyCardDetailPaletteExtension(void);
+#endif
+
+/* MOD_BGM_TEMPO_THRESHOLD != 0: src/mods/duel_bgm_tempo.c */
+#if MOD_BGM_TEMPO_THRESHOLD != 0
+void UpdateDuelBgmTempoForLifePoints(void);
+#endif
 
 /* MOD_VOICE_PORTRAITS: top left, until the board is next redrawn. */
 void ShowVoicePortrait(void); /* the opponent's */

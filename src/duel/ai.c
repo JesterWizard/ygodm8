@@ -6,6 +6,7 @@
 #include "debug_menu.h"
 #include "mods_audio.h"
 #include "graveyard.h"
+#include "expanded_card_hand.h"
 #include "summon_animations.h"
 
 #define AI_PRIORITY_DISABLE 0x7EDE89F9
@@ -6061,6 +6062,9 @@ static void SaveDuelDataForAiTestExecution(void)
 #if MOD_EXPANDED_GRAVEYARD
     SaveGraveyardHistory();
 #endif
+#if MOD_EXPANDED_CARD_HAND
+    ExpandedHand_Save();
+#endif
     for (i = 0; i < 2; i++)
     {
         gAiData->duelDecks[i].cardsDrawn = gDuelDecks[i].cardsDrawn;
@@ -6076,6 +6080,9 @@ static void RestoreDuelDataAfterAiTestExecution(void)
     gDuel = gAiData->duel;
 #if MOD_EXPANDED_GRAVEYARD
     RestoreGraveyardHistory();
+#endif
+#if MOD_EXPANDED_CARD_HAND
+    ExpandedHand_Restore();
 #endif
     for (i = 0; i < 2; i++)
     {
@@ -8511,7 +8518,13 @@ static void UpdatePotOfGreedAfterSpellActivation (void) {}
 
 //restructer revolution
 static void CheckRestructerRevolutionBeforeSpellActivation (void) {
+#if MOD_EXPANDED_CARD_HAND
+  u8 numNonEmptyZones = MOD_ON(EXPANDED_CARD_HAND)
+      ? ExpandedHand_Count(ExpandedHand_FixedDuelistForHandRow(gTurnHands[INACTIVE_DUELIST]))
+      : 5 - NumEmptyZonesInRow(gTurnHands[INACTIVE_DUELIST]);
+#else
   u8 numNonEmptyZones = 5 - NumEmptyZonesInRow(gTurnHands[INACTIVE_DUELIST]);
+#endif
   if (!numNonEmptyZones)
     gAiData->currentPriority = AI_PRIORITY_DISABLE;
   else if (gDuelLifePoints[sCurrentTurnOpponent[WhoseTurn()]] <= numNonEmptyZones * 200)
@@ -10348,7 +10361,13 @@ static void CheckByserShockBeforeMonsterActivation (void) {
 //XY_DRAGON Cannon?
 static void CheckXyDragonCannonBeforeMonsterActivation (void) {
   u8 i, numCards;
+#if MOD_EXPANDED_CARD_HAND
+  if ((MOD_ON(EXPANDED_CARD_HAND)
+        ? ExpandedHand_Count(ExpandedHand_FixedDuelistForHandRow(gTurnHands[ACTIVE_DUELIST])) == 0
+        : NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) == MAX_ZONES_IN_ROW)) {
+#else
   if (NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) == MAX_ZONES_IN_ROW) {
+#endif
     gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
@@ -10365,7 +10384,13 @@ static void CheckXyDragonCannonBeforeMonsterActivation (void) {
 //XZ_Tank Cannon?
 static void CheckXzTankCannonBeforeMonsterActivation (void) {
   u8 i, numCards;
+#if MOD_EXPANDED_CARD_HAND
+  if ((MOD_ON(EXPANDED_CARD_HAND)
+        ? ExpandedHand_Count(ExpandedHand_FixedDuelistForHandRow(gTurnHands[ACTIVE_DUELIST])) == 0
+        : NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) == MAX_ZONES_IN_ROW)) {
+#else
   if (NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) == MAX_ZONES_IN_ROW) {
+#endif
     gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
@@ -10381,7 +10406,13 @@ static void CheckXzTankCannonBeforeMonsterActivation (void) {
 
 static void CheckYzTankDragonBeforeMonsterActivation (void) {
   u8 i, numCards;
+#if MOD_EXPANDED_CARD_HAND
+  if ((MOD_ON(EXPANDED_CARD_HAND)
+        ? ExpandedHand_Count(ExpandedHand_FixedDuelistForHandRow(gTurnHands[ACTIVE_DUELIST])) == 0
+        : NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) == MAX_ZONES_IN_ROW)) {
+#else
   if (NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) == MAX_ZONES_IN_ROW) {
+#endif
     gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }
@@ -10397,7 +10428,13 @@ static void CheckYzTankDragonBeforeMonsterActivation (void) {
 
 static void CheckXyzDragonCannonBeforeMonsterActivation (void) {
   u8 i, numCards;
+#if MOD_EXPANDED_CARD_HAND
+  if ((MOD_ON(EXPANDED_CARD_HAND)
+        ? ExpandedHand_Count(ExpandedHand_FixedDuelistForHandRow(gTurnHands[ACTIVE_DUELIST])) == 0
+        : NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) == MAX_ZONES_IN_ROW)) {
+#else
   if (NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) == MAX_ZONES_IN_ROW) {
+#endif
     gAiData->currentPriority = AI_PRIORITY_DISABLE;
     return;
   }

@@ -25,8 +25,15 @@
 /* The decks not in use, after a mark and the number of the one in use. */
 #define DECKS_OFFSET   (TOOLS_OFFSET + 1 + sizeof(gTimedDuelsDone) + sizeof(gDeckBackup))
 #define DECKS_MARK     0xD3
+/* The randomized card cost seed, after a mark. */
+#define COSTS_OFFSET   (DECKS_OFFSET + 2 + sizeof(gModDecks))
+#define COSTS_MARK     0xC5
 
 extern u8 gCardAnimSpeed;
+#if MOD_RANDOMIZE_CARD_COSTS
+extern u32 gRandomizedCardCostSeed;
+void GenerateRandomizedCardCosts(u32 seed);
+#endif
 
 int WriteBytesToSramVerified(u8 *, int, int);
 extern void (*gSaveAccessFunc)(int, u8 *, int);
@@ -83,6 +90,9 @@ static void LoadDecks(int address) {
 #endif
 
 void ResetModSaveData(void) {
+#if MOD_RANDOMIZE_CARD_COSTS
+  gRandomizedCardCostSeed = 0;
+#endif
 #if MOD_MULTIPLE_DECKS
   ResetPlayerDecks();
 #endif
@@ -114,6 +124,13 @@ void SaveModData(u32 copy) {
 #if MOD_MULTIPLE_DECKS
   SaveDecks(address + DECKS_OFFSET);
 #endif
+#if MOD_RANDOMIZE_CARD_COSTS
+  {
+    u8 head = COSTS_MARK;
+    WriteBytesToSramVerified(&head, address + COSTS_OFFSET, 1);
+    WriteBytesToSramVerified((u8 *)&gRandomizedCardCostSeed, address + COSTS_OFFSET + 1, 4);
+  }
+#endif
 }
 
 void LoadModData(u32 copy) {
@@ -132,6 +149,16 @@ void LoadModData(u32 copy) {
 #endif
 #if MOD_MULTIPLE_DECKS
   LoadDecks(address + DECKS_OFFSET);
+#endif
+#if MOD_RANDOMIZE_CARD_COSTS
+  {
+    u8 head;
+    gSaveAccessFunc(address + COSTS_OFFSET, &head, 1);
+    if (head == COSTS_MARK) {
+      gSaveAccessFunc(address + COSTS_OFFSET + 1, (u8 *)&gRandomizedCardCostSeed, 4);
+      GenerateRandomizedCardCosts(gRandomizedCardCostSeed);
+    }
+  }
 #endif
 }
 

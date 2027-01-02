@@ -3,6 +3,12 @@
 #include "mod_settings.h"
 #include "ui_mods.h"
 
+#if MOD_RANDOMIZE_CARD_COSTS
+#define SORT_CARD_COST(id) GetConfiguredCardCost(id)
+#else
+#define SORT_CARD_COST(id) gCardCosts[id]
+#endif
+
 //TODO: rename file to card_sort.c; are some of these funcs used elsewhere (not just trunk)?
 //macroize these functions? they pretty much have the same structure
 
@@ -303,6 +309,11 @@ void BuildDeckSortKeysByAttribute (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
+#if MOD_DISABLE_ELEMENT_SYSTEM
+    if (MOD_ON(DISABLE_ELEMENT_SYSTEM))
+      gSortableEntries[i].sortKey = (u64)(256 - ATTRIBUTE_NONE & 0xFF) * 0x10000;
+    else
+#endif
     gSortableEntries[i].sortKey = (u64)(256 - gCardAttributes[gCardSortContext.cards[i]] & 0xFF) * 0x10000;
     gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
   }
@@ -611,6 +622,11 @@ void BuildSellShopSortKeysByAttribute (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
+#if MOD_DISABLE_ELEMENT_SYSTEM
+    if (MOD_ON(DISABLE_ELEMENT_SYSTEM))
+      gSortableEntries[i].sortKey = (u64)(256 - ATTRIBUTE_NONE & 0xFF) * 0x10000;
+    else
+#endif
     gSortableEntries[i].sortKey = (u64)(256 - gCardAttributes[gCardSortContext.cards[i]] & 0xFF) * 0x10000;
     gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
     if (gPlayerTempCardQty[gCardSortContext.cards[i]])
@@ -623,6 +639,11 @@ void BuildTrunkOwnedSortKeysByAttribute (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
+#if MOD_DISABLE_ELEMENT_SYSTEM
+    if (MOD_ON(DISABLE_ELEMENT_SYSTEM))
+      gSortableEntries[i].sortKey = (u64)(256 - ATTRIBUTE_NONE & 0xFF) * 0x10000;
+    else
+#endif
     gSortableEntries[i].sortKey = (u64)(256 - gCardAttributes[gCardSortContext.cards[i]] & 0xFF) * 0x10000;
     gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
     if (gTrunkCardQty[gCardSortContext.cards[i]])
@@ -635,6 +656,11 @@ void BuildBuyShopSortKeysByAttribute (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
+#if MOD_DISABLE_ELEMENT_SYSTEM
+    if (MOD_ON(DISABLE_ELEMENT_SYSTEM))
+      gSortableEntries[i].sortKey = (u64)(256 - ATTRIBUTE_NONE & 0xFF) * 0x10000;
+    else
+#endif
     gSortableEntries[i].sortKey = (u64)(256 - gCardAttributes[gCardSortContext.cards[i]] & 0xFF) * 0x10000;
     gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
     if (gShopTempCardQty[gCardSortContext.cards[i]])
@@ -649,7 +675,7 @@ void BuildTrunkOwnedSortKeysByCost (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
-    gSortableEntries[i].sortKey = (u64)gCardCosts[gCardSortContext.cards[i]] * 0x10000;
+    gSortableEntries[i].sortKey = (u64)SORT_CARD_COST(gCardSortContext.cards[i]) * 0x10000;
     gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
     if (gTrunkCardQty[gCardSortContext.cards[i]])
       gSortableEntries[i].sortKey |= 0x1000000000000000;
@@ -661,7 +687,7 @@ void BuildBuyShopSortKeysByCost (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
-    gSortableEntries[i].sortKey = (u64)gCardCosts[gCardSortContext.cards[i]] * 0x10000;
+    gSortableEntries[i].sortKey = (u64)SORT_CARD_COST(gCardSortContext.cards[i]) * 0x10000;
     gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
     if (gShopTempCardQty[gCardSortContext.cards[i]])
       gSortableEntries[i].sortKey |= 0x1000000000000000;
@@ -673,7 +699,7 @@ void BuildSellShopSortKeysByCost (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
-    gSortableEntries[i].sortKey = (u64)gCardCosts[gCardSortContext.cards[i]] * 0x10000;
+    gSortableEntries[i].sortKey = (u64)SORT_CARD_COST(gCardSortContext.cards[i]) * 0x10000;
     gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
     if (gPlayerTempCardQty[gCardSortContext.cards[i]])
       gSortableEntries[i].sortKey |= 0x1000000000000000;
@@ -697,6 +723,11 @@ void BuildTrunkSortKeysByAttribute (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
+#if MOD_DISABLE_ELEMENT_SYSTEM
+    if (MOD_ON(DISABLE_ELEMENT_SYSTEM))
+      gSortableEntries[i].sortKey = (u64)(256 - ATTRIBUTE_NONE & 0xFF) * 0x10000;
+    else
+#endif
     gSortableEntries[i].sortKey = (u64)(256 - gCardAttributes[gCardSortContext.cards[i]] & 0xFF) * 0x10000;
     gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
     if (gTotalCardQty[gCardSortContext.cards[i]])
@@ -709,7 +740,7 @@ void BuildSortKeysByCost (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
-    gSortableEntries[i].sortKey = (u64)gCardCosts[gCardSortContext.cards[i]] * 0x10000;
+    gSortableEntries[i].sortKey = (u64)SORT_CARD_COST(gCardSortContext.cards[i]) * 0x10000;
     gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
   }
 }
@@ -772,7 +803,7 @@ void BuildTrunkSortKeysByCost (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
-    gSortableEntries[i].sortKey = (u64)gCardCosts[gCardSortContext.cards[i]] * 0x10000;
+    gSortableEntries[i].sortKey = (u64)SORT_CARD_COST(gCardSortContext.cards[i]) * 0x10000;
     gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
     if (gTotalCardQty[gCardSortContext.cards[i]])
       gSortableEntries[i].sortKey |= 0x1000000000000000;
@@ -784,7 +815,7 @@ void BuildDeckSortKeysByCost (void) {
   unsigned i;
   for (i = 0; i < gCardSortContext.cardCount; i++) {
     gSortableEntries[i].cardId = gCardSortContext.cards[i];
-    gSortableEntries[i].sortKey = (u64)gCardCosts[gCardSortContext.cards[i]] * 0x10000;
+    gSortableEntries[i].sortKey = (u64)SORT_CARD_COST(gCardSortContext.cards[i]) * 0x10000;
     gSortableEntries[i].sortKey |= (800 - gCardSortContext.cards[i]);
   }
 }

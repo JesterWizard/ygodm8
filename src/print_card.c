@@ -1,4 +1,6 @@
 #include "global.h"
+#include "mods.h"
+#include "ui_mods.h"
 
 //TODO: rename file something similar to big card gfx copy
 
@@ -40,10 +42,21 @@ static void CopyCardArtDataToBuffers (void) {
   u8 ok = 0x48;
   HuffUnCompAndBlockDeltaDecode((void *)gCardArts[gCardInfo.id], gTileBufferA + 32);
   CpuFill16(0, gTileBufferA, 64); //clear first tile
+#if MOD_BIG_CARD_ART_PALETTE_EXTENSION
+  CpuCopy32(gCardArtPalettes[gCardInfo.id], gTileBufferB,
+            CardUsesExtendedBigCardPalette(gCardInfo.id) ? 224 : 128);
+#else
   CpuCopy32(gCardArtPalettes[gCardInfo.id], gTileBufferB, 128);
+#endif
   *gTileBufferB = 0;
   for (i = 0; i < 10; i++)
     CpuCopy32(gTileBufferRows[i], gTileBufferC + (10 * i + ok + i * 4), 20);
+#if MOD_BIG_CARD_ART_PALETTE_EXTENSION
+  /* The wide copy overwrites bank 4, where the frame palette was put
+     by CopyCardBorder before this copy; put it back. */
+  if (CardUsesExtendedBigCardPalette(gCardInfo.id))
+    CpuCopy32(gCardColorTileA[gCardInfo.color], gTileBufferB + 0x40, 40);
+#endif
 }
 
 static void CopyAttributeIcon (void) {

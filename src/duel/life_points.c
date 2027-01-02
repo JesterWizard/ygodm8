@@ -28,6 +28,12 @@ void SetDuelLifePoints (unsigned char i, unsigned short lifePoints) {
 }
 
 void InitLifePoints (void) {
+#if MOD_SET_LIFE_POINTS_AFTER_DUEL != 0
+  if (MOD_SET_LIFE_POINTS_AFTER_DUEL != 0) {
+    gLifePointsOutsideDuel = MOD_SET_LIFE_POINTS_AFTER_DUEL;
+    return;
+  }
+#endif
   gLifePointsOutsideDuel = 8000;
 }
 
@@ -43,6 +49,12 @@ static unsigned GetLifePointsOutsideDuel (void) {
 }
 
 void CapLifePointsAfterDuel (void) {
+#if MOD_SET_LIFE_POINTS_AFTER_DUEL != 0
+  if (MOD_SET_LIFE_POINTS_AFTER_DUEL != 0) {
+    gLifePointsOutsideDuel = MOD_SET_LIFE_POINTS_AFTER_DUEL;
+    return;
+  }
+#endif
   gLifePointsOutsideDuel = gDuelLifePoints[DUEL_PLAYER];
 
 #if MOD_KEEP_LP_ABOVE_8000
@@ -51,6 +63,12 @@ void CapLifePointsAfterDuel (void) {
       gLifePointsOutsideDuel = 8000;
     return;
   }
+#endif
+#if MOD_CAP_LIFE_POINTS
+  /* Old-mods semantics, inverted-looking: the cap is skipped when this
+     is on (and Keep LP above 8000 is off), so over-8000 carries over. */
+  if (MOD_ON(CAP_LIFE_POINTS))
+    return;
 #endif
   if (gLifePointsOutsideDuel > 8000)
     gLifePointsOutsideDuel = 8000;

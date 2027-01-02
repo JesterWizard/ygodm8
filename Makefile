@@ -371,7 +371,11 @@ endif
 $(C_BUILDDIR)/card.o: $(CARD_RENDER_ASSETS)
 $(C_BUILDDIR)/overworld/entities/entities.o: $(OVERWORLD_ENTITY_TILES) src/overworld/entities/palette.gbapal
 
-.PHONY: all clean compare shifted-rom
+.PHONY: all clean compare shifted-rom emu-shot
+
+# Headless libmgba screenshot runner (not part of `all`; needs libmgba-dev).
+emu-shot:
+	$(MAKE) -C tools/emu_shot
 
 clean:
 	rm -rf $(BUILD_DIR)

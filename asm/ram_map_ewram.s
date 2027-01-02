@@ -68,6 +68,9 @@ _kernel_malloc_ewram gMenuCursor, 4
 _kernel_malloc_ewram gMatchSetter, 4
 _kernel_malloc_ewram gMatchSetterSlot, 4
 _kernel_malloc_ewram gDeckBackup, 0x54
+_kernel_malloc_ewram gHandExtraSlots, 0x50
+_kernel_malloc_ewram gHandExtraSlotsSaved, 0x50
+_kernel_malloc_ewram gPendingCardShopDuel, 4
 _kernel_malloc_ewram gTimedDuelsDone, 4
 _kernel_malloc_ewram gPuzzleDuel, 0x10
 _kernel_malloc_ewram gDebugPanel, 0x5800

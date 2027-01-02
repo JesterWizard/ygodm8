@@ -17186,6 +17186,8 @@ gDataPtr_08F04034:
     .4byte gDataPtr_08F03AE0
     .4byte gNullScript
     .4byte gNullScript
+    .global gDataPtr_08F04040
+gDataPtr_08F04040:
     .global gNullScript
 gNullScript:
     .4byte gDataPtr_08F03AE1

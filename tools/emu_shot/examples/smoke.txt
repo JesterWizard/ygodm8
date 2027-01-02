@@ -1,0 +1,5 @@
+# Smoke test for emu shot board 1 (Sangan): run with `--layout 1`
+wait 600
+shot duel_start
+press A
+shot after_press_a

@@ -3,6 +3,33 @@
 #include "mod_settings.h"
 #include "ui_mods.h"
 
+#if MOD_HIDE_UNOWNED_TRUNK
+/* Cards with none in trunk or deck are hidden from the trunk list */
+static unsigned short sTrunkVisibleCount = NUM_TRUE_CARDS;
+
+static unsigned short TrunkListCount (void) {
+  if (MOD_ON(HIDE_UNOWNED_TRUNK) && sTrunkVisibleCount != 0)
+    return sTrunkVisibleCount;
+  return NUM_TRUE_CARDS;
+}
+
+static void CompactTrunkListToOwned (void) {
+  unsigned short read;
+  unsigned short write;
+
+  write = 0;
+  for (read = 0; read < NUM_TRUE_CARDS; read++) {
+    unsigned short cardId = gTrunkMenu.cards[read];
+    if (gTotalCardQty[cardId] != 0)
+      gTrunkMenu.cards[write++] = cardId;
+  }
+  sTrunkVisibleCount = write;
+}
+#define TRUNK_LIST_COUNT TrunkListCount()
+#else
+#define TRUNK_LIST_COUNT NUM_TRUE_CARDS
+#endif
+
 // Extra spaces used so that all languages (except Japanese) use the same tilemap?
 static const unsigned char gStringTilesF[] = _(
   "{ENG}"
@@ -771,6 +798,12 @@ void InitTrunkData (void) {
     gTotalCardQty[cardId] = gTrunkCardQty[cardId] + GetDeckCardQty(cardId);
   for (cardId = 0; cardId < NUM_TRUE_CARDS; cardId++)
     gTrunkMenu.cards[cardId] = cardId + 1;
+#if MOD_HIDE_UNOWNED_TRUNK
+  if (MOD_ON(HIDE_UNOWNED_TRUNK))
+    CompactTrunkListToOwned();
+  else
+    sTrunkVisibleCount = NUM_TRUE_CARDS;
+#endif
 }
 
 void RunTrunkTask (unsigned char task)
@@ -820,10 +853,10 @@ unsigned char GetTrunkMenuDisplayMode (void) {
 // 5 cards are visible at a time, with the middle/selected card being at n=2
 unsigned short GetNthCardOnScreen (unsigned char n) {
   signed short wrappedIndex = gTrunkMenu.currentPos + n - 2;
-  if (wrappedIndex >= NUM_TRUE_CARDS)
-    wrappedIndex -= NUM_TRUE_CARDS;
+  if (wrappedIndex >= TRUNK_LIST_COUNT)
+    wrappedIndex -= TRUNK_LIST_COUNT;
   else if (wrappedIndex < 0)
-    wrappedIndex += NUM_TRUE_CARDS;
+    wrappedIndex += TRUNK_LIST_COUNT;
   return gTrunkMenu.cards[wrappedIndex];
 }
 
@@ -838,7 +871,7 @@ static unsigned char GetCurrentSortMode (void) {
 
 void SetTrunkScrollbarPosition (void) {
   gTrunkMenuSnapshot.currentPos = gTrunkMenu.currentPos;
-  gTrunkMenuSnapshot.lastValidIndex = NUM_TRUE_CARDS - 1;
+  gTrunkMenuSnapshot.lastValidIndex = TRUNK_LIST_COUNT - 1;
 }
 
 void AddCardToTrunk (unsigned short cardId) {
@@ -851,34 +884,34 @@ void AddCardToTrunk (unsigned short cardId) {
 void TrunkMenuDefaultSort (void)
 {
   gCardSortContext.cards = gTrunkMenu.cards;
-  gCardSortContext.cardCount = NUM_TRUE_CARDS;
+  gCardSortContext.cardCount = TRUNK_LIST_COUNT;
   gCardSortContext.sortMode = gTrunkSortModeMap[gTrunkMenu.sortMode];
   SortCardsAccordingToContext();
 }
 
 void GoUpOnePosition (void) {
   if (--gTrunkMenu.currentPos < 0)
-    gTrunkMenu.currentPos += NUM_TRUE_CARDS;
+    gTrunkMenu.currentPos += TRUNK_LIST_COUNT;
   PlayMusic(SFX_MOVE_CURSOR);
 }
 
 void GoDownOnePosition (void) {
-  if (++gTrunkMenu.currentPos > NUM_TRUE_CARDS - 1)
-    gTrunkMenu.currentPos -= NUM_TRUE_CARDS;
+  if (++gTrunkMenu.currentPos > TRUNK_LIST_COUNT - 1)
+    gTrunkMenu.currentPos -= TRUNK_LIST_COUNT;
   PlayMusic(SFX_MOVE_CURSOR);
 }
 
 void GoUpFiftyPositions (void) {
   gTrunkMenu.currentPos -= 50;
   if (gTrunkMenu.currentPos < 0)
-    gTrunkMenu.currentPos += NUM_TRUE_CARDS;
+    gTrunkMenu.currentPos += TRUNK_LIST_COUNT;
   PlayMusic(SFX_MOVE_CURSOR);
 }
 
 void GoDownFiftyPositions (void) {
   gTrunkMenu.currentPos += 50;
-  if (gTrunkMenu.currentPos > NUM_TRUE_CARDS - 1)
-    gTrunkMenu.currentPos -= NUM_TRUE_CARDS;
+  if (gTrunkMenu.currentPos > TRUNK_LIST_COUNT - 1)
+    gTrunkMenu.currentPos -= TRUNK_LIST_COUNT;
   PlayMusic(SFX_MOVE_CURSOR);
 }
 
@@ -899,7 +932,7 @@ void ToggleSortMode(void)
 void ApplyNewSortMode(unsigned char val)
 {
     gCardSortContext.cards = gTrunkMenu.cards;
-    gCardSortContext.cardCount = NUM_TRUE_CARDS;
+    gCardSortContext.cardCount = TRUNK_LIST_COUNT;
     gCardSortContext.sortMode = gTrunkSortModeMap[val];
     SortCardsAccordingToContext();
     gTrunkMenu.currentPos = 0;

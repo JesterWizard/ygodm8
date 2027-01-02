@@ -10,8 +10,10 @@
  */
 #include "global.h"
 #include "mod_settings.h"
+#include "debug_tools.h"
 #include "duel.h"
 #include "duel_main.h"
+#include "emu_shot_config.h"
 #include "overworld.h"
 #include "ui_mods.h"
 
@@ -23,13 +25,27 @@
 void InitNewGame(void);
 
 bool8 TrySkipToDuel(void) {
-  if (!MOD_ON(SKIP_TO_DUEL))
+  u32 opponent = SKIP_TO_DUEL_OPPONENT;
+#if MOD_EMU_SHOT_CONFIG
+  bool8 emu = EmuShotEnabled();
+
+  if (emu && gEmuShotConfigRom.opponent != 0)
+    opponent = gEmuShotConfigRom.opponent;
+#else
+  bool8 emu = FALSE;
+#endif
+  if (!MOD_ON(SKIP_TO_DUEL) && !emu)
     return FALSE;
   InitNewGame();
   SetFlag(0x2b);
   SetFlag(0x8);
-  gDuelData.opponent = SKIP_TO_DUEL_OPPONENT;
+  gDuelData.opponent = opponent;
   REG_DISPCNT = 0;
+#if MOD_EMU_SHOT_CONFIG && MOD_DEBUG_MENU
+  if (emu && gEmuShotConfigRom.layout != 0)
+    RunTutorial(gEmuShotConfigRom.layout);
+  else
+#endif
   DuelMain();
   if (MOD_ON(SKIP_TO_DUEL_TITLE))
     return TRUE; /* progress to the main screen: CopyrightScreensMain

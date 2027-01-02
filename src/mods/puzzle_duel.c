@@ -14,7 +14,7 @@
 #if MOD_DEBUG_MENU
 
 #define BOARD_ROWS 4
-#define GRAVEYARD_CARDS 4
+#define GRAVEYARD_CARDS 40
 #define FRAMES_PER_SECOND 60
 
 struct PuzzleCard {

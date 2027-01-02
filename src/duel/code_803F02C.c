@@ -5,6 +5,8 @@
 #include "mod_settings.h"
 #include "debug_menu.h"
 #include "graveyard.h"
+#include "expanded_card_hand.h"
+#include "emu_shot_config.h"
 #define FLAG_GRAVEYARD_PLAYER 1
 #define FLAG_GRAVEYARD_OPPONENT 2
 #define FLAG_LOSER_PLAYER 4
@@ -582,6 +584,10 @@ static unsigned char ApplyOpponentAttributeAdvantageInAtkVsAtkBattle (void) {
 
 //TODO: create constants: e.g. ATTACKER_ATTR_BEATS_DEFENDER
 static inline unsigned char GetAttributeAdvantageResultInline (unsigned char a, unsigned char b) {
+#if MOD_DISABLE_ELEMENT_SYSTEM
+  if (MOD_ON(DISABLE_ELEMENT_SYSTEM))
+    return 1;
+#endif
   if (a == ATTRIBUTE_DIVINE || b == ATTRIBUTE_DIVINE)
     return 1;
   if (sAttributeAdvantages[a] == b) //if a beats b
@@ -637,6 +643,10 @@ static unsigned char ResolveOpponentAttackDefendingAttributeAdvantage (void) {
 }
 
 unsigned char GetAttributeAdvantageResult (unsigned char a, unsigned char b) {
+#if MOD_DISABLE_ELEMENT_SYSTEM
+  if (MOD_ON(DISABLE_ELEMENT_SYSTEM))
+    return 1;
+#endif
   if (a == ATTRIBUTE_DIVINE)
     return 1;
   if (b == ATTRIBUTE_DIVINE)
@@ -764,6 +774,9 @@ static CONST_DATA unsigned char gBoardDefendingTable[][5] = {
 void InitBoard (void) {
   unsigned char i, j;
   InitDuelZonePtrs(2);
+#if MOD_EXPANDED_CARD_HAND
+  ExpandedHand_Init();
+#endif
 #if MOD_EXPANDED_GRAVEYARD
   ResetGraveyards();
 #endif
@@ -781,7 +794,16 @@ void InitBoard (void) {
       ClearZone(&gDuel.hands[i][j]);
       TryDrawingCard(i);
     }
+#if MOD_EMU_SHOT_CONFIG
+  EmuShotApplyOpeningHand();
+#endif
+#if MOD_DUEL_START_FIELD != 255
+  /* MOD_DUEL_START_FIELD is a FIELD_* value in include/mods.h; 255 is
+     FIELD_NONE, each duelist's own field. */
+  gDuel.field = MOD_DUEL_START_FIELD < NUM_FIELDS ? MOD_DUEL_START_FIELD : gDuelData.duelist.field;
+#else
   gDuel.field = gDuelData.duelist.field;
+#endif
   for (i = 0; i < 2; i++) {
     gDuel.duelistbattleState[i].sorlTurns = 0;
     gDuel.duelistbattleState[i].defenseBlocked = 0;
@@ -886,6 +908,9 @@ void ClearZone (struct DuelCard *zone) {
   ResetTempStage(zone);
   zone->specialSummon = 0;
   zone->willChangeSides = 0;
+#if MOD_EXPANDED_CARD_HAND
+  ExpandedHand_OnZoneCleared(zone);
+#endif
 }
 
 void SetBoardZoneCardId (unsigned char col, unsigned char fixedRow, u16 cardId) {
@@ -1226,6 +1251,10 @@ static unsigned char ProcessInput (void) {
     return 8;
   if (gRepeatedOrNewButtons & START_BUTTON)
 #if MOD_START_TO_WIN
+#if MOD_EMU_SHOT_CONFIG
+    if (EmuShotSuppressInstantWin())
+      return 0;
+#endif
     return MOD_ON(START_TO_WIN) ? 10 : 0; /* 10 declares the opponent the loser */
 #else
     return 0;

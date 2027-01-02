@@ -1,6 +1,8 @@
 #ifndef GUARD_CARD_H
 #define GUARD_CARD_H
 
+#include "mods.h"
+
 //TODO: CARD_TYPE_
 enum CardType {
   TYPE_NONE,
@@ -117,6 +119,13 @@ void SetCardInfo (unsigned short);
 void SetCardInfoWithWarning (unsigned short*);
 u32 GetCardCostForDuelistCheck(u16 cardId);
 u8 CardExceedsCurrentDuelistLevel(u16 cardId);
+#if MOD_RANDOMIZE_CARD_COSTS
+/* The rolled cost of a card when Random Card Costs is on, else its own. */
+unsigned short GetConfiguredCardCost(unsigned short cardId);
+void GenerateRandomizedCardCosts(u32 seed);
+void InitRandomizedCardCostsAtNewGame(void);
+extern u32 gRandomizedCardCostSeed;
+#endif
 void ApplyDuelistLevelTooLowCardDescription(void);
 void LoadCardDetailScreenGraphics (void *r6); //TODO: change type
 void CopyCardDescriptionTilesToVram (void *src); //TODO: change type

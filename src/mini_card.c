@@ -1,6 +1,8 @@
 #include "global.h"
 #include "mods.h"
+#include "mod_settings.h"
 #include "ui_mods.h"
+#include "expanded_card_hand.h"
 extern const unsigned char gFacedownCardTiles[]; //facedown card tiles
 extern const unsigned char gCardLockIconTile[]; //card lock tile (E symbol)
 extern const unsigned char gMiniCardPalette[]; //mini-card palette
@@ -24,9 +26,9 @@ extern unsigned char* gCardGfxPtrTable[];
 extern struct O {unsigned long a; unsigned short b;} gOamBuffer[];
 
 static void SetMiniCardOamOrientationBits (struct O*, unsigned char, unsigned char);
-static void CopyMiniCardLockTile (unsigned char*);
+void CopyMiniCardLockTile (unsigned char*);
 static void CopyMiniCardStageDigitTile (unsigned char*, signed char);
-static void CopyMiniCardFaceDownIconTile (unsigned char*);
+void CopyMiniCardFaceDownIconTile (unsigned char*);
 static void CopyFieldMiniCardRitualTributesTile (unsigned char*, unsigned short);
 
 extern unsigned char gSharedMem[];
@@ -76,8 +78,14 @@ static void DrawAllFieldMiniCards (void) {
     CopyMiniCardTiles(gBgVram.cbb0 + 0x10000 + gMiniCardTileOffsets[i + 20] * 32, gFixedZones[4][i]->id);
     CopyFieldMiniCardAttributeIconTile(gBgVram.cbb0 + 0x10000 + gMiniCardTileOffsets[i + 20] * 32, gFixedZones[4][i]->id);
     CopyFieldMiniCardNumTributesTile(gBgVram.cbb0 + 0x10000 + gMiniCardTileOffsets[i + 20] * 32, gFixedZones[4][i]->id);
+#if MOD_EXPANDED_CARD_HAND
+    if (!ExpandedHand_ShouldHideHandAtkDef(DUEL_PLAYER)) {
+#endif
     CopyMiniCardAtkOverlayTiles(gBgVram.cbb0 + 0x10000 + gMiniCardTileOffsets[i + 20] * 32, gFixedZones[4][i]);
     CopyMiniCardDefOverlayTiles(gBgVram.cbb0 + 0x10000 + gMiniCardTileOffsets[i + 20] * 32, gFixedZones[4][i]);
+#if MOD_EXPANDED_CARD_HAND
+    }
+#endif
     if (gFixedZones[4][i]->isLocked)
       CopyMiniCardLockTile(gBgVram.cbb0 + 0x10000 + gMiniCardTileOffsets[i + 20] * 32);
     if (!gFixedZones[4][i]->isFaceUp)
@@ -146,7 +154,7 @@ static void CopyMiniCardArtIntoStridedBorderTiles (unsigned char* dest, unsigned
   }
 }*/
 
-static void CopyMiniCardArtIntoStridedBorderTiles (unsigned char* dest, unsigned char* art, unsigned char* src) {
+void CopyMiniCardArtIntoStridedBorderTiles (unsigned char* dest, unsigned char* art, unsigned char* src) {
   unsigned i, j, b0 = 0, b1, b2, a, o1, o2, o1b, o2b;
   unsigned char *q0, *q1, *q2, *q3, *q4, *q5, *q6, *q7, *q8, *q9, *q10, *q11, *q12, *q13, *q14, *q15, *q16, *q17, *q18, *q19, *q20, *q21, *q22, *q23, *q24, *q25, *q26, *q27, *q28, *q29;
   unsigned t0, t1, t2, t3, t4, t5, t6, t7;
@@ -893,6 +901,10 @@ static void CopyMiniCardPaletteToPaletteBufferOffset256 (void) {
 }
 
 int GetFieldCardXCoord (unsigned char arg0, unsigned char arg1) {
+#if MOD_EXPANDED_CARD_HAND
+  if (MOD_ON(EXPANDED_CARD_HAND) && (arg1 == PLAYER_HAND || arg1 == OPPONENT_HAND_ROW))
+    return ExpandedHand_GetScreenX(arg0, arg1 == OPPONENT_HAND_ROW ? DUEL_OPPONENT : DUEL_PLAYER);
+#endif
 #if MOD_OPPONENT_HAND_SCROLL
   if (arg1 == OPPONENT_HAND_ROW)
     arg1 = 4;
@@ -908,7 +920,7 @@ int GetFieldCardScrolledYCoord (unsigned char arg0_unused, unsigned char arg1) {
   return (signed short)(gBg2OffsetTable[arg1] - gBG2VOFS);
 }
 
-static void CopyMiniCardLockTile (unsigned char* arg0) {
+void CopyMiniCardLockTile (unsigned char* arg0) {
   arg0 += 0xCC0;
   CpuCopy16(gCardLockIconTile, arg0, 64);
 }
@@ -928,7 +940,7 @@ static void CopyMiniCardStageDigitTile (unsigned char* arg0, signed char arg1) {
   CpuCopy16(gStageDigitTiles + absoluteVal * 64, arg0, 64);
 }
 
-static void CopyMiniCardFaceDownIconTile (unsigned char* arg0) {
+void CopyMiniCardFaceDownIconTile (unsigned char* arg0) {
   arg0 += 0xC80;
   CpuCopy16(gFaceDownIconTile, arg0, 64);
 }
@@ -980,6 +992,10 @@ void RefreshAllFieldMiniCardsAndOam (void) {
   if (gDuelCursor.currentY == OPPONENT_HAND_ROW)
     DrawOpponentHand();
 #endif
+#if MOD_EXPANDED_CARD_HAND
+  ExpandedHand_MaybeBlankHandTiles();
+  ExpandedHand_DrawHandOam();
+#endif
 }
 
 void UpdateAllFieldMiniCardOamPositions (void) {
@@ -991,6 +1007,9 @@ void UpdateAllFieldMiniCardOamPositions (void) {
 #if MOD_OPPONENT_HAND_SCROLL
   if (gDuelCursor.currentY == OPPONENT_HAND_ROW)
     DrawOpponentHand();
+#endif
+#if MOD_EXPANDED_CARD_HAND
+  ExpandedHand_DrawHandOam();
 #endif
 }
 

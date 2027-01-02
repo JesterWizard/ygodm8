@@ -1,0 +1,67 @@
+#include "event_macros.h"
+#include "overworld.h"
+#include "constants/music_ids.h"
+
+/* map_38_state_01: map 38 state 1 */
+
+EVENT_SCRIPT_REPLACEMENT(0x08ED1640, map_38_state_01_08ED1640, EVENT_NOP, EVENT_NOP)
+  LOAD_SPRITE(1, SPRITE_WEEVIL)
+  PLAY_MUSIC(MUSIC_247)
+  DELAY(32)
+  WALK_OBJECT_X(1, 40)
+  DELAY(32)
+  WALK_OBJECT_Y(1, 48)
+  DELAY(32)
+  WALK_OBJECT_X(1, 56)
+  DELAY(32)
+  WALK_OBJECT_Y(1, 40)
+  DELAY(32)
+  MOVE_OBJECT(1, DIRECTION_DOWN, 0, 0)
+  DELAY(16)
+  TALK(PORTRAIT_WEEVIL, EXPRESSION_WEEVIL_HAPPY, PORTRAIT_POSITION_AUTO,
+      "Hyohyohyohyohyo!",
+      "This island is a treasure trove of rare insects!"
+  )
+  SET_FLAG(EVENT_FLAG_SAW_WEEVIL_TALK_TO_HIMSELF)
+  FALLTHROUGH()
+END_EVENT_SCRIPT()
+
+EVENT_SCRIPT_REPLACEMENT(0x08ED164C, map_38_state_01_08ED164C, EVENT_NOP, EVENT_NOP)
+  TALK(PORTRAIT_WEEVIL, EXPRESSION_NEUTRAL, PORTRAIT_POSITION_AUTO,
+      "Hyo? You're trying to steal my beautiful bugs, aren't",
+      "you?",
+      "I'm not sharing any of them with you!"
+  )
+  FALLTHROUGH()
+END_EVENT_SCRIPT()
+
+EVENT_SCRIPT_REPLACEMENT(0x08ED1658, map_38_state_01_08ED1658, 0x08ED1664, 0x08ED167C)
+  CHECK_FLAG(EVENT_FLAG_DEFEATED_WEEVIL)
+  FALLTHROUGH()
+END_EVENT_SCRIPT()
+
+EVENT_SCRIPT_REPLACEMENT(0x08ED1664, map_38_state_01_08ED1664, 0x08ED1670, 0x08F0404C)
+  TALK(PORTRAIT_WEEVIL, EXPRESSION_WEEVIL_HAPPY, PORTRAIT_POSITION_AUTO,
+      "Hyohyohyohyohyo! You measly maggot!",
+      "You must have the brains of a louse to challenge a",
+      "former champion!",
+      "Prepare for a bug bashing with my Super Insect Deck!"
+  )
+  DUEL(DUELIST_WEEVIL_049)
+  FALLTHROUGH()
+END_EVENT_SCRIPT()
+
+EVENT_SCRIPT_REPLACEMENT(0x08ED1670, map_38_state_01_08ED1670, EVENT_NOP, EVENT_NOP)
+  PLAY_MUSIC(MUSIC_247)
+  TALK(PORTRAIT_WEEVIL, EXPRESSION_NEUTRAL, PORTRAIT_POSITION_AUTO, "Don't get cocky! That was a fluke!")
+  SET_FLAG(EVENT_FLAG_DEFEATED_WEEVIL)
+  FALLTHROUGH()
+END_EVENT_SCRIPT()
+
+EVENT_SCRIPT_REPLACEMENT(0x08ED167C, map_38_state_01_08ED167C, EVENT_NOP, EVENT_NOP)
+  TALK(PORTRAIT_WEEVIL, EXPRESSION_NEUTRAL, PORTRAIT_POSITION_AUTO,
+      "I caught most of the rare insects in this area.",
+      "I think I'll go to China next."
+  )
+  FALLTHROUGH()
+END_EVENT_SCRIPT()

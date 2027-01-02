@@ -3,6 +3,7 @@
 #include "mods.h"
 #include "mod_settings.h"
 #include "ui_mods.h"
+#include "expanded_card_hand.h"
 #include "summon_animations.h"
 
 static CONST_DATA signed char gCardXTable[] = {
@@ -101,12 +102,18 @@ void MoveCursorUp (void) {
   /* Not while a card is being placed, or against another player. */
   if (MOD_ON(OPPONENT_HAND_SCROLL) && gDuelCursor.currentY == 0 && gDuelCursor.state == 0 && gDuelType == DUEL_TYPE_INGAME) {
     gDuelCursor.currentY = OPPONENT_HAND_ROW;
+#if MOD_EXPANDED_CARD_HAND
+    ExpandedHand_ClampCursorX();
+#endif
     return;
   }
 #endif
   if (gDuelCursor.currentY == 0)
     gDuelCursor.currentY++;
   gDuelCursor.currentY--;
+#if MOD_EXPANDED_CARD_HAND
+  ExpandedHand_ClampCursorX();
+#endif
 }
 
 void MoveCursorDown (void) {
@@ -114,21 +121,42 @@ void MoveCursorDown (void) {
 #if MOD_OPPONENT_HAND_SCROLL
   if (gDuelCursor.currentY == OPPONENT_HAND_ROW) {
     gDuelCursor.currentY = 0;
+#if MOD_EXPANDED_CARD_HAND
+    ExpandedHand_ClampCursorX();
+#endif
     return;
   }
 #endif
   if (++gDuelCursor.currentY > 4)
     gDuelCursor.currentY--;
+#if MOD_EXPANDED_CARD_HAND
+  ExpandedHand_ClampCursorX();
+#endif
 }
 
 void MoveCursorRight (void) {
   PlayMusic(SFX_MOVE_CURSOR);
+#if MOD_EXPANDED_CARD_HAND
+  if (MOD_ON(EXPANDED_CARD_HAND)) {
+    if (++gDuelCursor.currentX > ExpandedHand_CursorMaxX(gDuelCursor.currentY))
+      gDuelCursor.currentX = 0;
+    return;
+  }
+#endif
   if (++gDuelCursor.currentX == 5)
     gDuelCursor.currentX = 0;
 }
 
 void MoveCursorLeft (void) {
   PlayMusic(SFX_MOVE_CURSOR);
+#if MOD_EXPANDED_CARD_HAND
+  if (MOD_ON(EXPANDED_CARD_HAND)) {
+    if (gDuelCursor.currentX == 0)
+      gDuelCursor.currentX = ExpandedHand_CursorMaxX(gDuelCursor.currentY) + 1;
+    gDuelCursor.currentX--;
+    return;
+  }
+#endif
   if (gDuelCursor.currentX == 0)
     gDuelCursor.currentX = 5;
   gDuelCursor.currentX--;
@@ -154,6 +182,12 @@ u32 CanPlayerSeeCard (unsigned char y, unsigned char x) {
   switch (y) {
 #if MOD_OPPONENT_HAND_SCROLL
     case OPPONENT_HAND_ROW:
+#if MOD_EXPANDED_CARD_HAND
+      if (MOD_ON(EXPANDED_CARD_HAND)) {
+        struct DuelCard *card = OpponentHandCard(x);
+        return card != NULL && card->id != CARD_NONE && card->isFaceUp;
+      }
+#endif
       return OpponentHandCard(x)->id != CARD_NONE && OpponentHandCard(x)->isFaceUp;
 #endif
     case 0:
@@ -275,6 +309,28 @@ void HandleAButtonDefaultAction (void) {
       }
       break;
     case 4:
+#if MOD_EXPANDED_CARD_HAND
+      if (MOD_ON(EXPANDED_CARD_HAND)) {
+        struct DuelCard *handCard = ExpandedHand_GetPlayerHandZone(gDuelCursor.currentX);
+
+        if (handCard == NULL || handCard->id == CARD_NONE || handCard->isLocked) {
+          PlayMusic(SFX_FORBIDDEN);
+          WaitForVBlank();
+        }
+        else {
+          unsigned char numTributes = GetMonsterNumRequiredTributes(handCard->id);
+          if (numTributes) {
+            PlayMusic(SFX_FORBIDDEN);
+            DisplayNumRequiredTributesTextbox(numTributes);
+          }
+          else {
+            PlayMusic(SFX_SELECT);
+            SelectHandCardForPlacement();
+          }
+        }
+        break;
+      }
+#endif
       if (gFixedZones[4][gDuelCursor.currentX]->id == CARD_NONE || gFixedZones[4][gDuelCursor.currentX]->isLocked) {
         PlayMusic(SFX_FORBIDDEN);
         WaitForVBlank();
@@ -298,8 +354,17 @@ void HandleAButtonDefaultAction (void) {
 }
 
 void SelectHandCardForPlacement (void) {
+#if MOD_EXPANDED_CARD_HAND
+  struct DuelCard *selectedZone = MOD_ON(EXPANDED_CARD_HAND)
+      && gDuelCursor.currentY == PLAYER_HAND
+      ? ExpandedHand_GetPlayerHandZone(gDuelCursor.currentX)
+      : gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX];
+  u16 id = selectedZone->id;
+  SelectZone(selectedZone);
+#else
   u16 id = gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id;
   SelectZone(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
+#endif
   gDuelCursor.state = 1;
   ResetCursorDestToCurrentPos();
   switch (GetTypeGroup(id)) {
@@ -580,7 +645,13 @@ void PlaceSelectedCardAtCursor (void) {
   u16 summoned = CARD_NONE;
 
   if (gDuelCursor.destY == PLAYER_HAND && gDuelType != DUEL_TYPE_LINK)
+#if MOD_EXPANDED_CARD_HAND
+    summoned = MOD_ON(EXPANDED_CARD_HAND)
+        ? ExpandedHand_GetPlayerHandZone(gDuelCursor.destX)->id
+        : gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->id;
+#else
     summoned = gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->id;
+#endif
 #endif
   ClearZone(gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
   CopySelectedCardToZone(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);

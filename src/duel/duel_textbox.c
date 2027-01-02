@@ -376,6 +376,9 @@ void LoadAllDuelGfxBuffers (void) {
   if (MOD_ON(BOARD_HUD))
     DrawDuelBoardHud();
 #endif
+#if MOD_BGM_TEMPO_THRESHOLD != 0
+  UpdateDuelBgmTempoForLifePoints();
+#endif
 #if MOD_DEBUG_MENU
   if (IsTimedDuel())
     DrawPuzzleClock();

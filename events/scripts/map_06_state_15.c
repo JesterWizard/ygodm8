@@ -1,0 +1,83 @@
+#include "event_macros.h"
+#include "overworld.h"
+#include "constants/music_ids.h"
+
+/* map_06_state_15: map 6 state 15 */
+
+EVENT_SCRIPT_REPLACEMENT(0x08E5CDEC, map_06_state_15_08E5CDEC, EVENT_NOP, EVENT_NOP)
+  LOAD_SPRITE(1, SPRITE_TRISTAN)
+  LOAD_SPRITE(2, SPRITE_DUKE)
+  LOAD_SPRITE(3, SPRITE_SERENITY)
+  LOAD_SPRITE(4, SPRITE_LUCKY)
+  LOAD_SPRITE(5, SPRITE_TEA)
+  LOAD_SPRITE(6, SPRITE_GRANDPA_MUTO)
+  LOAD_SPRITE(7, SPRITE_KID_1)
+  LOAD_SPRITE(8, SPRITE_KID_2)
+  TALK(PORTRAIT_SOLOMON,
+      "The happy expressions on the children's faces...",
+      "Those are the faces of the Town of Domino at peace."
+  )
+  PORTRAIT(PORTRAIT_NONE, EXPRESSION_NEUTRAL, PORTRAIT_LEFT)
+  WALK_OBJECT_X(7, 96)
+  WALK_OBJECT_X(8, 96)
+  DELAY(16)
+  PLAY_MUSIC(MUSIC_293)
+  OBJECT_EFFECT(OBJECT_7, OBJECT_EFFECT_JUMPING)
+  TEXT("Hi! Can I see your cards?")
+  PLAY_MUSIC(MUSIC_293)
+  OBJECT_EFFECT(OBJECT_8, OBJECT_EFFECT_JUMPING)
+  TEXT("Do you have any new cards?")
+  HIDE_PORTRAIT()
+  DELAY(16)
+  MOVE_OBJECT(6, DIRECTION_RIGHT, 0, 0)
+  TALK(PORTRAIT_SOLOMON, "As a matter of fact, some rare cards have come in.")
+  PORTRAIT(PORTRAIT_NONE, EXPRESSION_NEUTRAL, PORTRAIT_LEFT)
+  PLAY_MUSIC(MUSIC_293)
+  OBJECT_EFFECT(OBJECT_7, OBJECT_EFFECT_JUMPING)
+  TEXT("Yeah! I'll buy some!")
+  PLAY_MUSIC(MUSIC_293)
+  OBJECT_EFFECT(OBJECT_8, OBJECT_EFFECT_JUMPING)
+  TEXT("Hey, no fair! They're mine!")
+  TALK(PORTRAIT_SOLOMON,
+      "There's no need to fight. I have two of each, so you",
+      "both can get one."
+  )
+  PORTRAIT(PORTRAIT_NONE, EXPRESSION_NEUTRAL, PORTRAIT_LEFT)
+  PLAY_MUSIC(MUSIC_293)
+  OBJECT_EFFECT(OBJECT_7, OBJECT_EFFECT_JUMPING)
+  TEXT("Okay!")
+  PLAY_MUSIC(MUSIC_293)
+  OBJECT_EFFECT(OBJECT_8, OBJECT_EFFECT_JUMPING)
+  TEXT("Sure!")
+  TALK(PORTRAIT_SOLOMON, "Fine, let's head inside.")
+  HIDE_PORTRAIT()
+  DELAY(16)
+  WALK_OBJECT_X(7, 75)
+  WALK_OBJECT_Y(7, 39)
+  SHOW_OBJECT(7, 128, 96, 0, 0, 0)
+  WALK_OBJECT_X(8, 84)
+  WALK_OBJECT_Y(8, 44)
+  WALK_OBJECT_X(8, 75)
+  WALK_OBJECT_Y(8, 39)
+  SHOW_OBJECT(8, 128, 96, 0, 0, 0)
+  HIDE_PORTRAIT()
+  DELAY(16)
+  MOVE_OBJECT(6, DIRECTION_LEFT, 0, 0)
+  TALK(PORTRAIT_SOLOMON,
+      "The boys will be back soon. There's no doubt.",
+      "Isn't that right, Tea?"
+  )
+  TALK(PORTRAIT_TEA, EXPRESSION_TEA_SAD, "...Yes. You're right.")
+  TALK(PORTRAIT_TEA, "I'll wait a little while longer...")
+  TALK(PORTRAIT_SOLOMON, "Yes, yes. That would be best.")
+  WALK_OBJECT_Y(6, 39)
+  SHOW_OBJECT(6, 128, 96, 0, 0, 0)
+  TALK(PORTRAIT_TRISTAN, "Though in all honesty, I'm getting kinda worried.")
+  TALK(PORTRAIT_SERENITY, EXPRESSION_SERENITY_SURPRISED, "L-look at that...")
+  TALK(PORTRAIT_DUKE, "That's KaibaCorp's helicopter.")
+  PLAY_MUSIC(MUSIC_271)
+  REACTION(REACTION_EXCLAMATION_MARK, OBJECT_1 | OBJECT_2 | OBJECT_3 | OBJECT_4 | OBJECT_5)
+  FADE_SCREEN(8)
+  WARP(LOCATION_CLOCK_TOWER_SQUARE_NORTHWEST, 19, 0, 0)
+  FALLTHROUGH()
+END_EVENT_SCRIPT()

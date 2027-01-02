@@ -4,6 +4,7 @@
 #include "mod_settings.h"
 #include "mods_audio.h"
 #include "ui_mods.h"
+#include "expanded_card_hand.h"
 #include "mods.h"
 #include "duel_mods.h"
 
@@ -39,6 +40,9 @@ static void InitLinkDuelData (void);
 static void InitDuelistsAndBoard (void);
 static void SetLinkDuelOutcomeFlag (void);
 static void FadeToBlackAfterLinkDuel (void);
+#if MOD_MOVE_CURSOR_TO_HAND_ON_DRAW
+void AdjustBackgroundForCursorRowChange (unsigned char arg0, unsigned char arg1);
+#endif
 
 
 
@@ -125,6 +129,16 @@ retry:
       if (IsDuelOver() == TRUE)
         break;
       PlayMusic(SFX_DRAW_CARD);
+#if MOD_MOVE_CURSOR_TO_HAND_ON_DRAW
+      if (turn == DUEL_PLAYER && MOD_ON(MOVE_CURSOR_TO_HAND_ON_DRAW)) {
+        unsigned char oldY = gDuelCursor.currentY;
+        gDuelCursor.currentY = PLAYER_HAND;
+        gDuelCursor.destY = PLAYER_HAND;
+        gDuelCursor.currentX = 0;
+        gDuelCursor.destX = 0;
+        AdjustBackgroundForCursorRowChange(oldY, PLAYER_HAND);
+      }
+#endif
     }
     UpdateDuelGfxExceptField();
     CheckWinConditionExodia(turn);
@@ -149,6 +163,9 @@ retry:
     if (IsDuelOver() == TRUE)
       break;
     ReturnMonstersToOwner();
+#if MOD_EXPANDED_CARD_HAND
+    ExpandedHand_EnforceSizeLimit(turn);
+#endif
     FlipAtkPosCardsFaceUp(2);
     EndFirstTurnAttackBan();
     SwitchTurn();

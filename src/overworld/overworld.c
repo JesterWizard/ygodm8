@@ -976,6 +976,9 @@ void UploadOverworldGraphicsBuffers (void) {
   LoadOam();
   LoadVRAM();
   LoadPalettes();
+#if MOD_SHOW_PIXEL_COORDS
+  UpdatePixelCoordsOverlay();
+#endif
 }
 
 void UploadPortraitAndTextboxGraphics (void) {
@@ -1093,6 +1096,9 @@ void RefreshOverworldSpritesWithoutAnimation (void) {
 #if MOD_THOUGHT_BUBBLES
   DrawThoughtBubble();
 #endif
+#if MOD_SHOW_PIXEL_COORDS
+  UpdatePixelCoordsOverlay();
+#endif
   SetVBlankCallback(RefreshOverworldOffsetsAndOamOnVBlank);
   WaitForVBlank();
   CpuFastCopy(gBgVram.cbb4, (void*)0x6010000, 0x4000);
@@ -1119,6 +1125,9 @@ void RefreshOverworldSpritesAfterMovement (void) {
 #endif
 #if MOD_THOUGHT_BUBBLES
   DrawThoughtBubble();
+#endif
+#if MOD_SHOW_PIXEL_COORDS
+  UpdatePixelCoordsOverlay();
 #endif
   SetVBlankCallback(RefreshOverworldOffsetsAndOamOnVBlank);
   WaitForVBlank();
@@ -1241,6 +1250,9 @@ void RefreshOverworldObjectsAndTextboxForScript (void) {
   WaitForVBlank();
   LoadOam();
   CpuCopy32(gBgVram.sbb1B, (void*)0x0600D800, 0xE20);
+#if MOD_SHOW_PIXEL_COORDS
+  UpdatePixelCoordsOverlay();
+#endif
 }
 
 void RefreshOverworldObjectsAfterScriptMove (void) {
@@ -1251,6 +1263,9 @@ void RefreshOverworldObjectsAfterScriptMove (void) {
   WaitForVBlank();
   LoadOam();
   CpuFastCopy(gBgVram.cbb4, (void*)0x06010000, 0x2000);
+#if MOD_SHOW_PIXEL_COORDS
+  UpdatePixelCoordsOverlay();
+#endif
 }
 
 void RefreshReactionBubbleOamForScript (void) {

@@ -1,5 +1,6 @@
 #include "global.h"
 #include "ui_mods.h"
+#include "custom_decks.h"
 #include "packed_data.h"
 #include "mods.h"
 #include "mod_settings.h"
@@ -397,6 +398,24 @@ void TryDueling (void) {
   LoadObjectCurrentSpriteFrame(objId);
   RefreshOverworldSpritesAfterMovement();
   LoadObjVRAM();
+#if MOD_CUSTOM_DECKS
+  if (MOD_ON(CUSTOM_DECKS)
+      && CustomDecks_ShouldUseCardShopDuel(gOverworld.objects[objId].spriteId, gOverworld.map.id)) {
+    u8 cardShopDuelText[128];
+    struct Script cardShopDuelScript;
+
+    CustomDecks_SetPendingCardShopDuel(gOverworld.objects[objId].spriteId, gOverworld.map.id);
+    cardShopDuelScript = CustomDecks_BuildCardShopDuelScript(
+      cardShopDuelText,
+      sizeof(cardShopDuelText),
+      gOverworld.objects[objId].spriteId,
+      gOverworld.map.id,
+      gOverworld.objects[objId].scriptR);
+    InitiateScript(&cardShopDuelScript);
+    return;
+  }
+  CustomDecks_ClearPendingCardShopDuel();
+#endif
 #if MOD_RETURN_HOME
   if (MOD_ON(RETURN_HOME)) {
     StartDuelScriptReturningHome(gOverworld.objects[objId].scriptR);

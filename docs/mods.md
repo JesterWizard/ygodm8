@@ -98,7 +98,7 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_SHOP_DROP_TEXT` | After a win, a textbox lists the cards added to the shop. | `show_duel_shop_card_drops` |
 | `MOD_OWNED_FIRST_SORT` | Every shop and trunk sort lists owned cards first. | `dynamic_card_shop_and_trunk_sorting` |
 | `MOD_SHINY_ZONES` | One-time card pickups marked by a sparkle (three in the player's house). | `enable_shiny_zones` |
-| `MOD_MILLENNIUM_TRACKER` | Seven Millennium Items on the status screen. Only scripts give them, so none are owned until the custom events are ported. | `enable_millennium_item_tracker` |
+| `MOD_MILLENNIUM_TRACKER` | Seven Millennium Items on the status screen. The custom event scripts award them. | `enable_millennium_item_tracker` |
 | `MOD_DECK_VIEWER` | START facing a duelist shows their deck. | `enable_duelist_deck_viewer` |
 | `MOD_ANTE_VIEWER` | SELECT facing a duelist lists their ante cards, the good pool in gold. | `enable_ante_card_viewer` |
 | `MOD_OPPONENT_HAND_SCROLL` | Up from the opponent's back row shows their hand (not in link duels). | `enable_opponent_hand_field_scroll` |
@@ -119,10 +119,27 @@ wrong graphics or text in a mods build and not in retail.
 | `MOD_DECK_TO_TRUNK` | A new game also puts one copy of each starting deck card in the trunk. `old-mods` had the switch but no code for it. | `add_all_cards_in_deck_to_trunk` |
 | `MOD_THOUGHT_BUBBLES` | L on the overworld shows a [thought bubble](../documentation/thought-bubbles.md) for the latest story event. | `enable_world_map_thought_bubbles` |
 | `MOD_BOOT_SCREENS` | Our own [boot splashes](../documentation/opening-screens.md). | `enable_custom_opening_screens` |
-| `MOD_PLAYER_PORTRAIT` | A [portrait](../documentation/custom-portraits.md) for the player in dialogue; nothing uses it until the custom events are ported. | custom portraits |
-| `MOD_NEW_MAPS` | The [graveyard map](../documentation/custom-maps.md), north of the back alley. | custom maps |
+| `MOD_PLAYER_PORTRAIT` | A [portrait](../documentation/custom-portraits.md) for the player in dialogue, used by the custom events. | custom portraits |
+| `MOD_NEW_MAPS` | The [graveyard map](../documentation/custom-maps.md), north of the back alley. This also covers old-mods' manifest map overrides: the alley's north-end collision opening, its connection to the graveyard and the arrival spawn are the only non-identity entries, and they are built in here (`tools/mods/pack_rom_data.py`, `src/mods/new_maps.c`). | custom maps, `enable_manifest_map_overrides` |
 | `MOD_MULTIPLE_DECKS` | [Three decks](../documentation/multiple-decks.md) in the start menu. | `enable_multiple_decks` |
 | `MOD_CASINO` | [Blackjack and Concentration](../documentation/domino-boat-casino.md) with the dealer and patron on the Domino Boat. | `enable_casino_minigames` |
+| `MOD_CAP_LIFE_POINTS` | No 8000 cap on life points after a duel (with Keep LP above 8000 off, over-8000 LP carries over instead of being capped). Off by default. The amount can also be fixed with the `MOD_SET_LIFE_POINTS_AFTER_DUEL` define in `include/mods.h`. | `cap_life_points_after_duel`, `set_life_points_after_duel` |
+| `MOD_MAX_MONEY_AT_START` | New games start at max money. Off by default, for the next new game. | `max_money_at_start` |
+| `MOD_HIDE_UNOWNED_TRUNK` | The trunk lists only cards owned in trunk or deck. Off by default. | `hide_unowned_trunk_cards` |
+| `MOD_START_SHOP_ONE_COPY` | The shop starts with one copy of every card. Off by default, for the next new game. | `start_shop_with_one_copy_of_every_card` |
+| `MOD_RANDOMIZE_CARD_COSTS` | Card costs are rolled (0–500) from a seed at new game, kept in the extra save, and drive the duelist-level gate, detail costs, shop prices and cost sorting. Off by default, for the next new game. | `randomize_card_costs_at_start` |
+| `MOD_DISABLE_ELEMENT_SYSTEM` | Attribute advantage is always neutral, attribute icons and attribute-count effects see none. Off by default. | `disable_element_system` |
+| `MOD_MOVE_CURSOR_TO_HAND_ON_DRAW` | After the draw phase the cursor snaps to the hand. Off by default. | `move_cursor_to_hand_on_draw` |
+| `MOD_SHOW_PIXEL_COORDS` | The player's screen X/Y on the overworld, top-left. Off by default. | `show_player_screen_pixel_coords` |
+| `MOD_BIG_CARD_ART_PALETTE_EXTENSION` | [112-colour big art](../documentation/big-card-art-palette-extension.md) in card detail (banks 0–6, frame palette at bank 7). No custom art exists yet, so nothing qualifies. Off by default. | `enable_big_card_art_palette_extension` |
+| `MOD_EXPANDED_CARD_HAND` | Hands may hold up to ten cards mid-turn (side slots, packed to the front), discarded down to six at end of turn. Off by default. | `expanded_card_hand` |
+| `MOD_CUSTOM_DECKS` | Tea in the card shop duels with her own retail deck, drops, capacity and domino range. Decks needing custom cards stay disabled. | `enable_custom_decks` |
+| `MOD_CUSTOM_EVENTS` | The old-mods overworld event scripts (`events/scripts/`, compiled by `tools/vanilla_events.py` into `src/mods/event_replacements.inc`, resolved in `InitiateScript`). English only. | `enable_custom_events` |
+
+Compile-time defines in `include/mods.h` port the numeric old-mods fields:
+`MOD_SET_LIFE_POINTS_AFTER_DUEL` (0 = off), `MOD_DUEL_START_FIELD` (255 =
+each duelist's own field), `MOD_FIELD_STAT_CHANGE_PERCENT` (30 = vanilla),
+`MOD_BGM_TEMPO_THRESHOLD` (0 = off) and `MOD_BGM_TEMPO_PERCENT` (125).
 
 `documentation/` and `.claude/` are copied from `old-mods` and describe it
 except where a page says otherwise.
@@ -134,10 +151,12 @@ Sequenced in [mods-porting-plan.md](mods-porting-plan.md).
 `enable_removed_from_play_zone` waits for the custom cards: no retail effect
 banishes a card, so the zone would stay empty.
 
-Everything else on `old-mods`: the rest of `configs/runtime.c` (including hands
-of more than five cards), custom cards and card effects, AI changes, custom
-events, the other map changes and art. Of the debug menu, 15 deck
-presets built on custom cards and the screenshot test boards are not ported. The
-new-game mods apply only to a new save. The retail save data is unchanged;
-`src/mods/extra_save.c` keeps some mod state after it, and
+Everything else still on `old-mods` is custom-card territory: the card data
+and effect bodies (Phases 1–2 of the plan), the mechanics they need (Extra
+Deck, Synchro/XYZ, new card colours, custom field spells, the removed-from-play
+zone), the 15 debug deck presets built on custom cards, and the ~680
+screenshot boards that use custom cards (the 69 retail-only boards are ported
+for `tools/emu_shot.py`). The smarter AI (`enable_smarter_ai`) is deliberately
+not ported. The new-game mods apply only to a new save. The retail save data
+is unchanged; `src/mods/extra_save.c` keeps some mod state after it, and
 `src/mods/mod_settings.c` keeps the switches after that.

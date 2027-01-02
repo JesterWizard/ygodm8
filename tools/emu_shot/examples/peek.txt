@@ -1,0 +1,16 @@
+# Memory peeks (tools/emu_shot.py resolves them against the ELF before the harness runs).
+# Usage: python3 tools/emu_shot.py --layout 1 --script tools/emu_shot/examples/peek.txt --out /tmp/shots/peek_demo
+#
+#   peek SYMBOL OFFSET LEN NAME           raw bytes (see tools/emu_shot.py docstring)
+#   peekcards SYMBOL OFFSET COUNT NAME    an array of COUNT DuelCard pointers
+#
+# Duel state used by the checks (ygodm8_mods.elf symbols):
+#   gTurnHands 20 5      the opponent's hand row during the player's turn
+#   gDuelDecks 84 84     the opponent's Deck (84 bytes per entry)
+#   gGraveyards 80 80    the opponent's expanded graveyard cards[1][40] u16
+wait 900
+peekcards gTurnHands 0 5 start_player_hand
+peekcards gTurnHands 20 5 start_opp_hand
+peek gDuelDecks 84 84 start_opp_deck
+peek gGraveyards 80 80 start_opp_gy
+shot peek_start

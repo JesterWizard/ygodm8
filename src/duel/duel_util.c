@@ -1,4 +1,9 @@
 #include "global.h"
+#include "mods.h"
+#include "mod_settings.h"
+#include "expanded_card_hand.h"
+#include "custom_decks.h"
+#include "emu_shot_config.h"
 
 void InitCardsForDuelDeck (unsigned char, unsigned short*);
 
@@ -187,9 +192,16 @@ unsigned long GetTotalFaceUpAtkAndDefInRow (unsigned char turnRow) {
 int NumCardMatchesInRow (struct DuelCard** zonePtr, unsigned short cardId) {
   signed char count = 0;
   unsigned char i;
+#if MOD_EXPANDED_CARD_HAND
+  struct DuelCard **rowStart = zonePtr;
+#endif
   for (i = 0; i < MAX_ZONES_IN_ROW; i++)
     if ((*zonePtr++)->id == cardId)
       count++;
+#if MOD_EXPANDED_CARD_HAND
+  if (MOD_ON(EXPANDED_CARD_HAND))
+    count += ExpandedHand_CountMatchingInRow(rowStart, cardId);
+#endif
   return count;
 }
 
@@ -279,9 +291,19 @@ int NumCardsOfTypeInRow (struct DuelCard** zonePtr, unsigned char type) {
 
 signed char FirstEmptyZoneInRow (struct DuelCard** zonePtr) {
   unsigned char i;
+#if MOD_EXPANDED_CARD_HAND
+  struct DuelCard **rowStart = zonePtr;
+#endif
   for (i = 0; i < MAX_ZONES_IN_ROW; i++)
     if ((*zonePtr++)->id == CARD_NONE)
       return i;
+#if MOD_EXPANDED_CARD_HAND
+  if (MOD_ON(EXPANDED_CARD_HAND)) {
+    signed char extra = ExpandedHand_FirstEmptyExtra(rowStart);
+    if (extra >= 0)
+      return HAND_SLOT_FIRST_EXTRA + extra;
+  }
+#endif
   return 0;
 }
 
@@ -436,6 +458,10 @@ unsigned NumFaceUpMatchingTypeInRow (unsigned char turnRow, unsigned char type) 
 
 unsigned NumFaceUpMatchingAttributeInRow (unsigned char turnRow, unsigned char attribute) {
   unsigned char i, count = 0;
+#if MOD_DISABLE_ELEMENT_SYSTEM
+  if (MOD_ON(DISABLE_ELEMENT_SYSTEM))
+    return 0;
+#endif
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     if (gTurnZones[turnRow][i]->id == CARD_NONE || !gTurnZones[turnRow][i]->isFaceUp)
       continue;
@@ -549,6 +575,10 @@ void TryDrawingCard (unsigned turn) {
   unsigned char i;
   unsigned short cardDrawn;
   unsigned char turn_u8 = turn;
+#if MOD_EXPANDED_CARD_HAND
+  if (MOD_ON(EXPANDED_CARD_HAND) && ExpandedHand_TryDrawCard(turn))
+    return;
+#endif
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     if (gDuel.hands[turn_u8][i].id != CARD_NONE)
       continue;
@@ -586,10 +616,33 @@ void ClearDuelDecks (void) {
 }
 
 void InitDuelDeck (unsigned char duelist, unsigned char duelistId) {
-  if (!duelistId)
+  if (!duelistId) {
+#if MOD_EMU_SHOT_CONFIG
+    if (EmuShotEnabled() && gEmuShotConfigRom.deckCard != CARD_NONE) {
+      unsigned short deck[40];
+      unsigned i;
+
+      for (i = 0; i < 40; i++)
+        deck[i] = gEmuShotConfigRom.deckCard;
+      InitCardsForDuelDeck(duelist, deck);
+      return;
+    }
+#endif
     InitCardsForDuelDeck(duelist, gDeckMenu.cards); // player deck
-  else
+  }
+  else {
+#if MOD_CUSTOM_DECKS
+    if (MOD_ON(CUSTOM_DECKS) && CustomDecks_IsPendingCardShopDuel()) {
+      const unsigned short *deck = CustomDecks_GetPendingCardShopDuelDeck();
+
+      if (deck != NULL) {
+        InitCardsForDuelDeck(duelist, (unsigned short *)deck);
+        return;
+      }
+    }
+#endif
     InitCardsForDuelDeck(duelist, gDuelData.duelist.deck);
+  }
 }
 
 void InitCardsForDuelDeck (unsigned char duelist, unsigned short* deck) {

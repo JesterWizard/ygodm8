@@ -3,6 +3,7 @@
 #include "mods.h"
 #include "mod_settings.h"
 #include "ui_mods.h"
+#include "custom_decks.h"
 #include "narrow_font.h"
 
 
@@ -614,6 +615,9 @@ render:
   gCurrentPageIndex = 0;
   ClearBackgroundCbbsForCardDetailView();
   LoadCardDetailScreenGraphics(gPageTileBuffers[gCurrentPageIndex]);
+#if MOD_BIG_CARD_ART_PALETTE_EXTENSION
+  ApplyCardDetailPaletteExtension();
+#endif
 #if MOD_NARROW_FONT
   if (MOD_ON(NARROW_FONT))
     NarrowFontApplyDescriptionTilemap();
@@ -740,6 +744,14 @@ void HandleWin (void) {
   }
 #endif
   gDuelData.capacityYield = gDuelistTable[gDuelData.opponent]->capacityYield;
+#if MOD_CUSTOM_DECKS
+  if (MOD_ON(CUSTOM_DECKS)) {
+    const CustomDuelRewardEntry *entry = CustomDecks_GetPendingCardShopDuelRewardEntry();
+
+    if (entry != NULL)
+      gDuelData.capacityYield = entry->capacityYield;
+  }
+#endif
 #if MOD_BIGGER_WIN_REWARDS
   if (MOD_ON(BIGGER_WIN_REWARDS)) {
     if (gDuelData.capacityYield == 1)
@@ -800,6 +812,9 @@ void HandleWin (void) {
   }
   if (gDuelType == DUEL_TYPE_INGAME)
     CapLifePointsAfterDuel();
+#if MOD_CUSTOM_DECKS
+  CustomDecks_ClearPendingCardShopDuel();
+#endif
 }
 
 void HandleLoss (void) {
@@ -879,6 +894,17 @@ void AddMoneyFromDuelVictory (void) {
       temp = 1;
       break;
   }
+#if MOD_CUSTOM_DECKS
+  if (MOD_ON(CUSTOM_DECKS)) {
+    const CustomDuelRewardEntry *entry = CustomDecks_GetPendingCardShopDuelRewardEntry();
+
+    if (entry != NULL) {
+      gDuelData.moneyReward = RandRangeU16(entry->minDomino, entry->maxDomino) * temp;
+      AddMoney(gDuelData.moneyReward);
+      return;
+    }
+  }
+#endif
   gDuelData.moneyReward = RandRangeU16(gDuelistTable[gDuelData.opponent]->minDomino, gDuelistTable[gDuelData.opponent]->maxDomino) * temp;
   AddMoney(gDuelData.moneyReward);
 }
@@ -930,6 +956,18 @@ static void AddRewardCardToTrunk (void) {
 u16 PickRandomAnteCardDrop (void) {
   u16 random;
   struct CardDrop* cardDrops;
+#if MOD_CUSTOM_DECKS
+  if (MOD_ON(CUSTOM_DECKS)) {
+    const CustomDuelRewardEntry *entry = CustomDecks_GetPendingCardShopDuelRewardEntry();
+
+    if (entry != NULL) {
+      const u16 *drops = IsNormalAnte(gAnte) == TRUE ? entry->normalDrops : entry->lowDrops;
+      unsigned count = IsNormalAnte(gAnte) == TRUE ? entry->normalDropCount : entry->lowDropCount;
+
+      return drops[RandRangeU16(1, count) - 1];
+    }
+  }
+#endif
   if (IsNormalAnte(gAnte) == TRUE)
     cardDrops = gDuelData.duelist.goodDrops;
   else

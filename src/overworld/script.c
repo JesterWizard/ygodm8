@@ -5,6 +5,7 @@
 #include "ui_mods.h"
 #include "common-chax.h"
 #include "casino.h"
+#include "custom_events.h"
 
 static void RunScriptLoop (struct ScriptCtx*);
 void ExecuteScriptCommand (struct ScriptCtx *);
@@ -34,6 +35,9 @@ void InitiateScript (struct Script *script) {
   struct ScriptCtx scriptCtx;
 #if MOD_CASINO
   script = CasinoMapScript(script);
+#endif
+#if MOD_CUSTOM_EVENTS
+  script = ResolveCustomEventScript(script);
 #endif
   scriptCtx.portraitId = PORTRAIT_NONE;
   scriptCtx.pointer = 0;

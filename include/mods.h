@@ -57,6 +57,24 @@
 #define MOD_CASINO                   1 /* blackjack and Concentration on the Domino Boat */
 #define MOD_SKIP_TO_DUEL             1 /* boot straight into a duel, when chosen */
 #define MOD_SKIP_TO_DUEL_TITLE       1 /* after that duel, go to the main screen */
+#define MOD_CAP_LIFE_POINTS          1 /* no 8000 cap on LP after a duel */
+#define MOD_MAX_MONEY_AT_START       1 /* new games start at max money */
+#define MOD_HIDE_UNOWNED_TRUNK       1 /* trunk lists only owned cards */
+#define MOD_START_SHOP_ONE_COPY      1 /* shop starts with one of every card */
+#define MOD_RANDOMIZE_CARD_COSTS     1 /* card costs rolled at new game */
+#define MOD_DISABLE_ELEMENT_SYSTEM   1 /* attribute advantage always neutral */
+#define MOD_MOVE_CURSOR_TO_HAND_ON_DRAW 1 /* cursor to hand after the draw */
+#define MOD_SHOW_PIXEL_COORDS        1 /* player screen X/Y on the overworld */
+#define MOD_SET_LIFE_POINTS_AFTER_DUEL 0 /* nonzero: LP at new game and after duels */
+#define MOD_DUEL_START_FIELD         255 /* FIELD_NONE: each duelist's own field */
+#define MOD_FIELD_STAT_CHANGE_PERCENT 30 /* field ATK/DEF boost/penalty percent */
+#define MOD_BGM_TEMPO_THRESHOLD      0 /* low-LP tempo boost at/below this LP; 0 off */
+#define MOD_BGM_TEMPO_PERCENT        125 /* boosted tempo, percent */
+#define MOD_BIG_CARD_ART_PALETTE_EXTENSION 1 /* 112-colour big art in card detail */
+#define MOD_EXPANDED_CARD_HAND       1 /* hands may hold more than five cards */
+#define MOD_CUSTOM_DECKS             1 /* Tea's card shop deck and rewards */
+#define MOD_EMU_SHOT_CONFIG          1 /* ROM config the emu_shot wrapper patches */
+#define MOD_CUSTOM_EVENTS            1 /* old-mods overworld event scripts */
 #else
 #define MOD_FASTER_WALKING 0
 #define MOD_SKIP_OPENING 0
@@ -108,6 +126,24 @@
 #define MOD_THOUGHT_BUBBLES 0
 #define MOD_SKIP_TO_DUEL 0
 #define MOD_SKIP_TO_DUEL_TITLE 0
+#define MOD_CAP_LIFE_POINTS 0
+#define MOD_MAX_MONEY_AT_START 0
+#define MOD_HIDE_UNOWNED_TRUNK 0
+#define MOD_START_SHOP_ONE_COPY 0
+#define MOD_RANDOMIZE_CARD_COSTS 0
+#define MOD_DISABLE_ELEMENT_SYSTEM 0
+#define MOD_MOVE_CURSOR_TO_HAND_ON_DRAW 0
+#define MOD_SHOW_PIXEL_COORDS 0
+#define MOD_SET_LIFE_POINTS_AFTER_DUEL 0
+#define MOD_DUEL_START_FIELD 255
+#define MOD_FIELD_STAT_CHANGE_PERCENT 30
+#define MOD_BGM_TEMPO_THRESHOLD 0
+#define MOD_BGM_TEMPO_PERCENT 125
+#define MOD_BIG_CARD_ART_PALETTE_EXTENSION 0
+#define MOD_EXPANDED_CARD_HAND 0
+#define MOD_CUSTOM_DECKS 0
+#define MOD_EMU_SHOT_CONFIG 0
+#define MOD_CUSTOM_EVENTS 0
 #endif
 
 /* New maps are stored in the packed tables, so they need PACK_DATA. */

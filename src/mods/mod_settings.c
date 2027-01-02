@@ -48,6 +48,18 @@ const struct ModSettingRow gModSettingRows[SETTING_COUNT] = {
   ROW(MULTIPLE_DECKS, "Three Decks", "Deck 1, 2 and 3 in the menu"),
   ROW(SKIP_TO_DUEL, "Skip to Duel", "Boot straight into a duel"),
   ROW(SKIP_TO_DUEL_TITLE, "Duel, Then Title", "After Skip to Duel, go to the main screen"),
+  ROW(CAP_LIFE_POINTS, "No LP Cap", "No 8000 cap on life points after a duel"),
+  ROW(MAX_MONEY_AT_START, "Max Money at Start", "For the next new game"),
+  ROW(HIDE_UNOWNED_TRUNK, "Hide Unowned Cards", "Trunk lists only cards you own"),
+  ROW(START_SHOP_ONE_COPY, "Full Shop at Start", "For the next new game"),
+  ROW(RANDOMIZE_CARD_COSTS, "Random Card Costs", "For the next new game"),
+  ROW(DISABLE_ELEMENT_SYSTEM, "No Element System", "Attribute advantage is always neutral"),
+  ROW(MOVE_CURSOR_TO_HAND_ON_DRAW, "Cursor to Hand", "After the draw, cursor goes to your hand"),
+  ROW(SHOW_PIXEL_COORDS, "Pixel Coords", "Show player screen X/Y on the overworld"),
+  ROW(BIG_CARD_ART_PALETTE_EXTENSION, "Big Art Palettes", "112-colour big card art in card detail"),
+  ROW(EXPANDED_CARD_HAND, "Expanded Hand", "Hands may exceed five cards; discard to six at turn end"),
+  ROW(CUSTOM_DECKS, "Custom Decks", "Tea's card shop deck and rewards"),
+  ROW(CUSTOM_EVENTS, "Custom Events", "Old-mods overworld event scripts (English)"),
   ROW(CASINO, "Casino", "Card games on the Domino Boat"),
   ROW(NEW_MAPS, "Graveyard Map", "North of the Maiden's Garden"),
   ROW(DECK_VIEWER, "Deck Viewer", "START facing a duelist"),
@@ -77,7 +89,17 @@ static void SetDefaults(void) {
 
   for (i = 0; i < SETTING_COUNT; i++)
     gModSettings[i] = i != SETTING_NO_TRIBUTES && i != SETTING_SKIP_TO_DUEL
-                      && i != SETTING_SKIP_TO_DUEL_TITLE;
+                      && i != SETTING_SKIP_TO_DUEL_TITLE
+                      && i != SETTING_CAP_LIFE_POINTS
+                      && i != SETTING_MAX_MONEY_AT_START
+                      && i != SETTING_HIDE_UNOWNED_TRUNK
+                      && i != SETTING_START_SHOP_ONE_COPY
+                      && i != SETTING_RANDOMIZE_CARD_COSTS
+                      && i != SETTING_DISABLE_ELEMENT_SYSTEM
+                      && i != SETTING_MOVE_CURSOR_TO_HAND_ON_DRAW
+                      && i != SETTING_SHOW_PIXEL_COORDS
+                      && i != SETTING_BIG_CARD_ART_PALETTE_EXTENSION
+                      && i != SETTING_EXPANDED_CARD_HAND;
 }
 
 void LoadModSettings(void) {

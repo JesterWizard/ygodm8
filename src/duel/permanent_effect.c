@@ -3,6 +3,7 @@
 #include "mod_settings.h"
 
 #include "card_anim.h"
+#include "expanded_card_hand.h"
 #define SHOW_SCANNER (!gHideEffectText && !MOD_ON(NO_VISUAL_SCANNER))
 
 static unsigned char CheckForMothEvolution (u16);
@@ -2597,6 +2598,18 @@ unsigned char CheckDarkJeroidOpponentMonsterPresent (void) {
 }
 
 unsigned char CheckBladeKnightOpponentHandMostlyEmpty (void) {
+#if MOD_EXPANDED_CARD_HAND
+  if (MOD_ON(EXPANDED_CARD_HAND)) {
+    if (gActiveEffect.turnRow == 2) {
+      if (ExpandedHand_Count(ExpandedHand_FixedDuelistForHandRow(gTurnHands[ACTIVE_DUELIST])) <= 1)
+        return 1;
+    }
+    else if (gActiveEffect.turnRow == 1)
+      if (ExpandedHand_Count(ExpandedHand_FixedDuelistForHandRow(gTurnHands[INACTIVE_DUELIST])) <= 1)
+        return 1;
+    return 0;
+  }
+#endif
   if (gActiveEffect.turnRow == 2) {
     if (NumEmptyZonesInRow(gTurnHands[ACTIVE_DUELIST]) > 3)
       return 1;
