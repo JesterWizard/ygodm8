@@ -69,6 +69,10 @@ void DrawThoughtBubble(void);
 void ShowBootScreens(void);
 void LoadPlayerPortrait(void);
 
+/* MOD_SKIP_TO_DUEL: src/mods/skip_to_duel.c. TRUE (and never returns
+   in practice) when it took the boot into a duel. */
+bool8 TrySkipToDuel(void);
+
 /* src/mods/new_maps.c */
 bool8 TryNewMapExit(u16 slot);
 void SetUpNewMapEntry(void);

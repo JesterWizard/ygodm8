@@ -46,6 +46,10 @@ extern u16 gPaletteBlockA[];
 
 void CopyrightScreensMain (void) {
   u8 i;
+#if MOD_SKIP_TO_DUEL
+  if (TrySkipToDuel())
+    return;
+#endif
 #if MOD_BOOT_SCREENS
   if (MOD_ON(BOOT_SCREENS)) {
     ShowBootScreens();
